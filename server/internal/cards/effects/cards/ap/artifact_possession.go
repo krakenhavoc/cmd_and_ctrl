@@ -22,7 +22,7 @@ func init() {
 	const label = "Artifact Possession — 2 damage to that artifact's controller"
 	t := effects.OnAny([]game.EventKind{game.EventTapCard, game.EventActivateAbility, game.EventManaAbilityActivated},
 		effects.OldB887ArtifactPossessionWhen, label, effects.OldB887ArtifactPossessionDamage)
-	t.Build = effects.OldB887ArtifactPossessionBuild(label)
+	t.Build = effects.OldB885HauntingWindBuild(label)
 	effects.Register(effects.Spec{
 		OracleID:     "5c641df8-97d7-484b-8d0e-790279fd6177",
 		Name:         "Artifact Possession",

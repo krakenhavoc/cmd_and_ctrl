@@ -132,7 +132,7 @@ func OldB885HauntingWindWhen(ev game.Event, _ *game.Card, _ game.Characteristic,
 }
 
 // OldB885HauntingWindBuild fixes the damaged player as the trigger is put on the stack: the
-// artifact's controller as it last existed (CR 608.2h).
+// artifact's controller as it last existed (CR 608.2h). Artifact Possession (S82 OLD b887) shares it.
 func OldB885HauntingWindBuild(label string) func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
 		item := game.NewTriggeredItem(source, label)

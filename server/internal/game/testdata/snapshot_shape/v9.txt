@@ -96965,6 +96965,7 @@ turnTally.damagedObjects[].victimCreature	bool
 turnTally.damagedPlayers	array
 turnTally.damagedPlayers[]	object
 turnTally.damagedPlayers[].amount	number:int
+turnTally.damagedPlayers[].artifact	bool
 turnTally.damagedPlayers[].source	object
 turnTally.damagedPlayers[].source.epoch	number:int
 turnTally.damagedPlayers[].source.id	custom(uuid.UUID)

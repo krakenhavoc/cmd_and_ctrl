@@ -28,7 +28,7 @@ func init() {
 						if !effects.OnBattlefield(g, id) {
 							continue
 						}
-						if err := (effects.DestroyTarget{Target: id, CantBeRegenerated: true}).Apply(ctx); err != nil {
+						if err := (effects.DestroyTarget{Target: id, CantBeRegenerated: true}).Apply(ctx.AsGroupMember()); err != nil {
 							return err
 						}
 					}

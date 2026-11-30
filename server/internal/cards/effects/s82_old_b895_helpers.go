@@ -51,8 +51,10 @@ func S82OldB895AnimateArtifact() game.StaticAbility {
 }
 
 // S82OldB895Kudzu is Kudzu's trigger body: "destroy it. That land's controller may attach this Aura
-// to a land of their choice." The land's controller, read before it is destroyed, picks any land on
-// the battlefield, or none, and the Aura is attached to it unless it can't be.
+// to a land of their choice." The land's controller is read before it is destroyed. The choice is
+// a keyed tail after the destruction (CR 614 may pause or cancel it), so the lands offered are the
+// ones on the battlefield once the destruction is settled: a land that survived it is still a land
+// of their choice. Any land, or none, may be picked, and the Aura is attached unless it can't be.
 func S82OldB895Kudzu(g *game.Game, item *game.StackItem) error {
 	if item.Trigger == nil {
 		return nil
@@ -62,16 +64,21 @@ func S82OldB895Kudzu(g *game.Game, item *game.StackItem) error {
 	if !ok {
 		return nil
 	}
-	owner := c.Controller
-	if err := (DestroyTarget{Target: land}).Apply(NewContext(g, item)); err != nil {
-		return err
-	}
-	if !OnBattlefield(g, item.SourceCardID) {
+	ctx := NewContext(g, item)
+	return g.DestroyPermanentsKeyedForEffect([]uuid.UUID{land}, WithCarry(ctx.ItemTail(s82OldB895KudzuOffer), c.Controller))
+}
+
+// s82OldB895KudzuOffer asks the destroyed land's controller where the Aura goes. An on-disk key:
+// never renamed, never reused.
+var s82OldB895KudzuOffer = CardTail("then/s82-old-b895-kudzu-offer", func(ctx *Context, o game.TailOutcome) error {
+	owner := TailCarry0(o)
+	g := ctx.Game
+	if owner == uuid.Nil || !OnBattlefield(g, ctx.Source()) {
 		return nil
 	}
 	var lands []uuid.UUID
 	for _, b := range g.BattlefieldCardsForEffect() {
-		if b.IsLand() && b.InstanceID != land {
+		if b.IsLand() {
 			lands = append(lands, b.InstanceID)
 		}
 	}
@@ -80,17 +87,17 @@ func S82OldB895Kudzu(g *game.Game, item *game.StackItem) error {
 	}
 	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
 		Chooser:  owner,
-		Source:   item.SourceCardID,
+		Source:   ctx.Source(),
 		Question: "Kudzu — attach it to a land of your choice?",
 		Cards:    lands,
 		Min:      0,
 		Max:      1,
 		ThenKey:  s82OldB895KudzuChosen,
 		LiveZone: game.ZoneBattlefield,
-		Asked:    game.NewAskedItem(item),
+		Asked:    game.NewAskedItem(ctx.Item),
 	})
 	return nil
-}
+})
 
 var s82OldB895KudzuChosen = AskedPick("choose-cards/s82-old-b895-kudzu-attach", func(ctx *Context, r game.CardsChosen) error {
 	if len(r.Picked) == 0 || !OnBattlefield(ctx.Game, r.Source) {

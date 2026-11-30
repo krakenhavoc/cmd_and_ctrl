@@ -110,11 +110,6 @@ func TestOldB887UrzasAvengerShrinksAndGrantsAKeyword(t *testing.T) {
 	}
 }
 
-func oldB887Card(g *game.Game, id uuid.UUID) game.Card {
-	c, _ := g.LookupCardForEffect(id)
-	return c
-}
-
 // Staff of Zegon: -2/-0 on the target until end of turn.
 func TestOldB887StaffOfZegon(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)

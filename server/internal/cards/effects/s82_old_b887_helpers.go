@@ -259,20 +259,6 @@ func OldB887ArtifactPossessionWhen(ev game.Event, source *game.Card, _ game.Char
 	return false
 }
 
-// OldB887ArtifactPossessionBuild fixes the damaged player as the trigger is put on the stack: the
-// enchanted artifact's controller as it last existed (CR 608.2h).
-func OldB887ArtifactPossessionBuild(label string) func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-		item := game.NewTriggeredItem(source, label)
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok && g.Battlefield.Contains(ev.CardID) {
-			item.Params.Player = c.Controller
-		} else if info, ok := g.LastKnownPermanentForEffect(ev.CardID); ok {
-			item.Params.Player = info.Controller
-		}
-		return item
-	}
-}
-
 // OldB887ArtifactPossessionDamage is "this Aura deals 2 damage to that artifact's controller".
 func OldB887ArtifactPossessionDamage(g *game.Game, item *game.StackItem) error {
 	if item.Params.Player == uuid.Nil || g.PlayerByIDForEffect(item.Params.Player) == nil {

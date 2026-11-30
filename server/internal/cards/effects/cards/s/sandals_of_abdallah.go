@@ -27,6 +27,7 @@ func init() {
 			Label:   "{2}, {T}: Target creature gains islandwalk until end of turn. When that creature dies this turn, destroy this artifact.",
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
 			Targets: effects.TargetCreature("target creature"),
+			Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "islandwalk")),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				target := effects.FirstLegalBattlefieldTarget(ctx)
