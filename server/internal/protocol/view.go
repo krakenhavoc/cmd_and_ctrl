@@ -788,6 +788,12 @@ type PendingChoiceView struct {
 	// also carries AcceptLabel / DeclineLabel when the engine named its
 	// branches. Absent for an offer that is only its card's text.
 	MayCastKeyword string `json:"may_cast_keyword,omitempty"`
+	// MustCast marks a resolution_cast prompt whose cast is an
+	// instruction: "the player casts it without paying its mana cost if
+	// able" (Omen Machine, Wild Evocation; S82 #5458). While a cast is
+	// among the legal moves the decline is not; with none, the decline is
+	// the only answer. Public, like the prompt's other words.
+	MustCast bool `json:"must_cast,omitempty"`
 	// MayCastCard is the instance id of the card a "may_cast" offers.
 	// The card is in exile face up, so its CardView is already on the
 	// wire; this says which one, so the client can show it and, after
@@ -11420,6 +11426,9 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			v.AcceptLabel = c.AcceptLabel
 			v.DeclineLabel = c.DeclineLabel
 			v.MayCastKeyword = c.MayCastKeyword
+			// S82 #5458: "casts it … if able" — no decline while a cast
+			// exists.
+			v.MustCast = c.MustCast
 		}
 		// PendingChoiceLoopShortcut — the CR 732 proposal (#804). The
 		// count is the N in "has resolved N times this turn" and the

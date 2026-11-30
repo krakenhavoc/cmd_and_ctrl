@@ -1378,6 +1378,9 @@ var pendingChoiceFields = plan(
 	// ADR 0099: the rule the may_cast is asked under, so a restored
 	// prompt words itself the same way.
 	"MayCastKeyword", carried, "",
+	// S82 #5458: "casts it … if able" — a restored prompt still refuses
+	// the decline while a cast exists.
+	"MustCast", carried, "",
 	// The chained-choice prompts (chained_choice.go). The labels are
 	// the card's own words for the two branches and the candidate set
 	// / bounds are what the enumerator reads to offer legal answers —

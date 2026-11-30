@@ -67,6 +67,10 @@
   );
   const casts = $derived(moves.filter((m) => m.type !== "resolve_choice"));
   const decline = $derived(moves.find((m) => m.type === "resolve_choice") ?? null);
+  // S82 #5458: "casts it … if able" — while a cast exists the server
+  // offers no decline, and the sheet shows none.
+  const must = $derived(!!active?.must_cast);
+  const canDecline = $derived(!must || casts.length === 0);
 
   function moveLabel(m: LegalMoveView): string {
     const prefix = `${source}: `;
@@ -96,7 +100,7 @@
         : null,
   );
   const secondary = $derived(
-    casts.length > 0 ? [{ id: "decline", label: declineLabel, onPress: sendDecline }] : [],
+    casts.length > 0 && canDecline ? [{ id: "decline", label: declineLabel, onPress: sendDecline }] : [],
   );
   // What the heading and the hint call the card on offer: its name, or
   // the keyword's word for several.
@@ -106,11 +110,13 @@
   // #4697: "play or cast" for an offer that also takes a land play.
   const verb = $derived(words?.verb ?? "cast");
   const hintLead = $derived(
-    `${verb.charAt(0).toUpperCase()}${verb.slice(1)} ${subject} now, or don't.`,
+    must
+      ? `You must ${verb} ${subject} now if you can.`
+      : `${verb.charAt(0).toUpperCase()}${verb.slice(1)} ${subject} now, or don't.`,
   );
   const heading = $derived(
     words
-      ? `${source}: you may ${verb} ${subject} ${words.how}`
+      ? `${source}: you ${must ? "" : "may "}${verb} ${subject} ${words.how}${must ? " if able" : ""}`
       : `${source}: you may cast ${copies.length === 1 ? `the copy of ${copies[0].name}` : "the copies"}`,
   );
 </script>
@@ -127,7 +133,7 @@
   >
     <p class="prompt-hint">
       {#if words}
-        {source} is still resolving. {hintLead} If you don't, {words.ifNot}.
+        {source} is still resolving. {hintLead} If you {must ? "can't" : "don't"}, {words.ifNot}.
       {:else}
         {source} is still resolving. Cast {copies.length === 1 ? "the copy" : "any of the copies"} now,
         or don't. A copy you don't cast stops existing.

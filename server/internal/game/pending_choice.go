@@ -1077,6 +1077,13 @@ type PendingChoice struct {
 	// do. Wire-serialised.
 	MayCastKeyword string
 
+	// MustCast marks a PendingChoiceResolutionCast whose cast is an
+	// instruction, "casts it without paying its mana cost if able" (Omen
+	// Machine, Wild Evocation; S82 #5458): the empty answer is refused
+	// while a candidate can be cast (ErrResolutionCastRequired). False
+	// for every other prompt. Wire-serialised; additive.
+	MustCast bool `json:",omitempty"`
+
 	// A PendingChoiceMayCast's answer is a registered key on PickThen
 	// (may_cast_keyed.go, #4361), with OptionCarry its data.
 

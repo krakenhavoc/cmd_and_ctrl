@@ -2279,6 +2279,7 @@ type pendingChoiceSnapshot struct {
 	SearchMin            int         `json:"searchMin,omitempty"`
 	MayCastCard          uuid.UUID   `json:"mayCastCard,omitempty"`
 	MayCastKeyword       string      `json:"mayCastKeyword,omitempty"`
+	MustCast             bool        `json:"mustCast,omitempty"`
 	AcceptLabel          string      `json:"acceptLabel,omitempty"`
 	LifeCost             int         `json:"lifeCost,omitempty"`
 	PoisonCost           int         `json:"poisonCost,omitempty"`
@@ -3910,6 +3911,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,
 		MayCastKeyword:        c.MayCastKeyword,
+		MustCast:              c.MustCast,
 		AcceptLabel:           c.AcceptLabel,
 		DeclineLabel:          c.DeclineLabel,
 		LifeCost:              c.LifeCost,
@@ -5103,6 +5105,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,
 		MayCastKeyword:        c.MayCastKeyword,
+		MustCast:              c.MustCast,
 		AcceptLabel:           c.AcceptLabel,
 		DeclineLabel:          c.DeclineLabel,
 		LifeCost:              c.LifeCost,
