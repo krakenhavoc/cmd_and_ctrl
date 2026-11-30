@@ -31,14 +31,7 @@ func init() {
 				Cost:         effects.Plus(effects.ManaCost("{2}"), effects.SacrificeThis()),
 				SorcerySpeed: true,
 				Targets:      effects.TargetPlayer("target player"),
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					t, ok := ctx.ClauseTarget(0)
-					if !ok || t.Kind != game.TargetPlayer {
-						return nil
-					}
-					return effects.DiscardCards{Player: t.ID, N: 1}.Apply(ctx)
-				},
+				Effect:       effects.OldB866TargetPlayerDiscardsAtRandom,
 			}},
 			Text: "{2}, Sacrifice this permanent: Target player discards a card at random. Activate only as a sorcery.",
 		}},

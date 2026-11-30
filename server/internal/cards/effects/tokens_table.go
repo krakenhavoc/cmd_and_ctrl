@@ -840,4 +840,6 @@ var TokenTable = map[string]game.Card{
 	// S82 OLD batch 813 (#5633): Jungle Patrol's Wood and Basalt Golem's Wall.
 	"0/1 green Wall with defender named Wood":   {Name: "Wood", TypeLine: "Token Creature — Wall", Power: 0, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"defender"}},
 	"0/2 colorless Wall artifact with defender": {Name: "Wall", TypeLine: "Token Artifact Creature — Wall", Power: 0, Toughness: 2, Keywords: []string{"defender"}},
+	// S82 OLD batch 866 (#5639): Master of the Hunt's Wolves of the Hunt.
+	"1/1 green Wolf named Wolves of the Hunt with bands with other creatures named Wolves of the Hunt": {Name: "Wolves of the Hunt", TypeLine: "Token Creature — Wolf", Power: 1, Toughness: 1, Colors: []string{"G"}, Keywords: []string{game.BandsWithOtherNamed("Wolves of the Hunt")}},
 }

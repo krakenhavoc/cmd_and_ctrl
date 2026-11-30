@@ -1311,6 +1311,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModNonbasicLandManaColorless: {reader: readerReplacement},
 	// Chaos Moon: lands of one type tapped for mana make colourless mana.
 	ModLandSubtypeManaColorless: {reader: readerReplacement},
+	// Quarum Trench Gnomes: one land's white mana is colourless, indefinitely.
+	ModLandManaWhiteToColorless: {reader: readerReplacement},
 	// ADR 0108 §4 (#1823): Yawgmoth's Will's replacement.
 	ModExileInsteadOfYourGraveyard: {reader: readerReplacement},
 	// Don't Blink: creatures entering from exile are shuffled into their

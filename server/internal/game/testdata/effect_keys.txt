@@ -1604,6 +1604,7 @@ choose choose-cards/path-of-the-schemer-reanimate
 choose choose-cards/patient-naturalist-land
 choose choose-cards/perception-bobblehead-cast
 choose choose-cards/perforating-artist-punisher-discarded
+choose choose-cards/petra-sphinx-take
 choose choose-cards/pia-aether-ascetic-search
 choose choose-cards/pile-split
 choose choose-cards/planetarium-of-wan-shi-tong-cast
@@ -5434,6 +5435,7 @@ tail peregrination/basic-land-to-hand
 tail perilous-voyage/scry-if-small
 tail permanents-pick/sacrificed
 tail pestilent-cauldron/draw-a-card
+tail petra-sphinx/named
 tail phantasmal-sphere/pay-upkeep
 tail phelia-exuberant-shepherd/counter-if-yours
 tail phelia-exuberant-shepherd/schedule-return
