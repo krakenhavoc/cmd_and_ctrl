@@ -9125,6 +9125,12 @@ A search's set rule is a registered rule (#4253 slice 5; the closure
 `SearchLibrary{Rule: searchRuleDifferentNames}` or
 `searchRuleTotalManaValueAtMost.WithN(6)` (`effects/search_rules.go`, or
 `game.RegisterSearchRule` for a new clause, ledgered `searchrule <key>`).
+"For each <permanent>, search for a card with the same name as that
+<permanent>" (Doubling Chant, Clarion Ultimatum, ADR 0015 amendment
+2026-11-30) is `game.SearchRuleSameNameAsEach(slots)`, one slot of names per
+permanent (`effects.S82SeamPermanentNames` reads them through the layers):
+the picks must match distinct slots by name (CR 201.2a). The whole search
+is `effects.S82SeamSearchSameNameAsEach`.
 Subtype and color words in a set rule use `Card.HasSubtypeWord` /
 `HasColorWord`, just like the candidate predicate. `SearchLibrary` captures
 the resolving spell or ability's text lens for the rule, including a

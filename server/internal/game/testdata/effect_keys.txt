@@ -974,6 +974,7 @@ choose choose-cards/choco-seeker-of-paradise-take
 choose choose-cards/chrome-courier-take
 choose choose-cards/cirdan-the-shipwright-put
 choose choose-cards/civil-servant-tap
+choose choose-cards/clarion-ultimatum-five-permanents
 choose choose-cards/cloak-a-card-from-your-hand
 choose choose-cards/cmdr2-b09-florian-exile
 choose choose-cards/cmdr2-b11-quickling-return
@@ -4400,6 +4401,7 @@ run shire-shirriff/exile
 run soulbond/pair
 run the-city-on-the-edge-of-forever/gain-five
 run wanderwine-prophets/extra-turn
+searchrule engine/search-name-slots
 searchrule search/aangs-journey-basic-land-and-shrine
 searchrule search/basic-land-and-jiang-yanggu
 searchrule search/basics-share-a-land-type
