@@ -41,6 +41,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
   - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
+  - ["You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)](#you-may-repeat-this-process-and-for-each-1-life-you-lost--unless-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -2666,6 +2667,30 @@ Sylex's bit in two ways, and the engine reads both:
   A new sacrifice cost asks it, never `permanentCantBeSacrificedLocked`.
   An effect's "sacrifice a creature" is no cost and is untouched, and a
   land still pays (a fetch land works).
+
+### "You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)
+
+Two keyed loops, each step queued by the answer to the one before, so a
+table waiting on any of them is a restore point:
+
+- **`PunisherRepeat.After`** (`punisher_repeat.go`) is what the card prints
+  once the punisher run is over. A punisher with an `After` carries the
+  asking item as data through every answer (the option pick, the
+  sacrifice tail, the discard), so `After` reads the spell's targets as
+  the spell did. Forbidden Ritual's `After` asks the caster "repeat this
+  process?" (`MayChoice` with `DeclineEndsLoop`), and a yes runs the
+  sacrifice and the punisher again against the same target. Set `After`
+  in `init`, not in the var, when it reaches the punisher again (Go's
+  initialization cycle). `AnyPermanent` is "sacrifices a permanent of
+  their choice", lands included.
+- **`SacrificeUnlessDiscardRepeat`** (`sacrifice_unless_discard_repeat.go`)
+  is "sacrifice a permanent unless you discard a card" asked `times`
+  times of the controller (Oath of Lim-Dûl: once per point of life lost,
+  the amount captured as it triggers). CR 118.12a: the sacrifice is the
+  first option and always legal; the discard is offered only with a card
+  in hand, and with an empty hand the sacrifice happens unasked.
+  `OtherThanSource` is "other than this enchantment". Register a card's
+  keys once with `RegisterSacrificeUnlessDiscard(r, slug)`.
 
 ### Adding a replacement effect (S17+)
 
