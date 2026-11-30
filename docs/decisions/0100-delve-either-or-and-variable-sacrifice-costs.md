@@ -404,3 +404,14 @@ Cards: Champion of the Clachan and Champions of the Perfect (both Full). Champio
 - **Snapshot.** No change. `PaidCost.OptionalCosts` already records the announcement, and the life is gone once it is paid.
 
 Cards: Slaughter and Phyrexian Scuta (both Full). Flowstone Flood still waits on a random discard as a cost, which the cast path does not have (CR 601.2h pays costs with random elements after the others).
+
+## Amendment 2026-11-30: keywords read off exiled cards with a counter (#5458, Rayami)
+
+**Rayami, First of the Fallen:** "If a nontoken creature would die, exile that card with a blood counter on it instead. As long as an exiled creature card with a blood counter on it has flying, Rayami has flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, protection, reach, trample, and vigilance."
+
+Soulflayer's static reads the keywords of the cards exiled with it; Rayami's reads every creature card in exile with a blood counter, whoever owns it and however it got there.
+
+- `Game.KeywordsOfExiledCreatureCardsWithCounterLocked(counter, keywords, protection)` (`game/exiled_counter_keywords.go`) is the read: the listed keyword tokens any such card has, what it prints plus a keyword counter (CR 122.1b), and every protection token with its quality (CR 702.16a). A face-down card gives nothing (CR 406.3). It walks exile only, so a layer 6 pass (CR 613.1f) can call it.
+- The static declares `DependsOnExile`, so a card leaving exile recomputes the layers. A card arriving from the battlefield or a graveyard, and the blood counter put on it, already bump.
+- The replacement is Dauthi Voidwalker's `ReplacementEvent.ExileCounter` over every nontoken creature (CR 614.1a, 700.4). No engine change was needed for it.
+- No snapshot, protocol or client change.
