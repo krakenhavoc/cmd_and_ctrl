@@ -25,6 +25,10 @@ type specialActionParams struct {
 	// #1986). The enumerator names the first of the payment order, the
 	// one a "choose for me" would give up.
 	SacrificeID string `json:"sacrifice_id,omitempty"`
+	// ExileIDs are the graveyard cards an ignore_effect whose price is
+	// "exile N cards from your graveyard" exiles (S82, Lost in Thought):
+	// the first N of the candidates the engine lists.
+	ExileIDs []string `json:"exile_ids,omitempty"`
 	// Route names which turn-face-up offer this is, sent only when the
 	// card offers turn_face_up more than once (ADR 0189 decision 4).
 	Route string `json:"route,omitempty"`
@@ -255,6 +259,27 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 func (e *enumerator) ignoreEffectMoves() {
 	for _, offer := range e.g.IgnoreEffectOffersLocked(e.seat) {
 		if !e.enter(scope{source: offer.Source}) {
+			continue
+		}
+		if offer.ExileCount > 0 {
+			// S82: paid by exiling N graveyard cards (Lost in Thought);
+			// the engine offers it only when N are there.
+			ids := make([]string, 0, offer.ExileCount)
+			for _, id := range offer.ExileCandidates[:offer.ExileCount] {
+				ids = append(ids, id.String())
+			}
+			e.add(Move{
+				Type:   TypeSpecialAction,
+				Player: e.seat,
+				Kind:   KindSpecialAction,
+				Label:  offer.Label,
+				Source: offer.Source,
+				Params: mustJSON(specialActionParams{
+					CardID:   offer.Source.String(),
+					Kind:     string(game.SpecialActionIgnoreEffect),
+					ExileIDs: ids,
+				}),
+			})
 			continue
 		}
 		if offer.ManaCost != "" {

@@ -365,6 +365,12 @@ type SpecialActionParams struct {
 	// refused on every other.
 	SacrificeID uuid.UUID
 
+	// ExileIDs are the graveyard cards an `ignore_effect` action whose
+	// price is "exile N cards from your graveyard" exiles (S82, Lost in
+	// Thought): the player's choice, named. Refused on every other kind
+	// and on every other price.
+	ExileIDs []uuid.UUID
+
 	// XValue is the value of X for an {X} in the action's cost — Aurelia's
 	// Vindicator's "Disguise {X}{3}{W}" (#5249). CR 107.3d: it is chosen
 	// by the player taking the special action immediately before they pay
@@ -594,7 +600,9 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	// S82: a sacrifice and an attach are named only for turn_face_up
 	// (Gift of Doom); ignore_effect, which also names a sacrifice, has
 	// returned above.
-	if (params.SacrificeID != uuid.Nil || params.AttachID != uuid.Nil) && kind != SpecialActionTurnFaceUp {
+	// Exiled graveyard cards are named only for ignore_effect (Lost in
+	// Thought).
+	if (params.SacrificeID != uuid.Nil || params.AttachID != uuid.Nil) && kind != SpecialActionTurnFaceUp || len(params.ExileIDs) > 0 {
 		return ErrInvalidParam
 	}
 	// #6249: a reveal is named only for turn_face_up.

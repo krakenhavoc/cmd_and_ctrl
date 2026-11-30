@@ -2498,8 +2498,8 @@ var items = []Item{
 		ADR:         "0109-rule-gates-land-types-mana-and-cost-components.md",
 		Tracked:     "#1986 (S52 tracker #1909; found landing ADR 0109 PR 5, #1895)",
 		Printed:     `(?i)\bto ignore this effect\b`,
-		Examples:    []string{"Damping Engine"},
-		EngineNotes: "**Shipped** (#1986, ADR 0109 amendment of 2026-10-23). `Spec.IgnorableEffect` names the ability and whom it bears on, and the restrictions that are it carry `Ignorable`. The `special_action` kind `ignore_effect` sacrifices a permanent of the player's choice (`sacrifice_id`) and writes a `ModIgnoreEffect` record naming the player and the source object until end of turn; `CastGateLocked` and `LandPlayGateLocked` skip an `Ignorable` restriction while it is live. `PlayerView.ignorable_effects` carries the buttons to the seat's own frame. Additive in snapshot v9 (a new mod kind).",
+		Examples:    []string{"Damping Engine", "Volrath's Curse", "Lost in Thought"},
+		EngineNotes: "**Shipped** (#1986, ADR 0109 amendment of 2026-10-23). `Spec.IgnorableEffect` names the ability and whom it bears on, and the restrictions that are it carry `Ignorable`. The `special_action` kind `ignore_effect` sacrifices a permanent of the player's choice (`sacrifice_id`) and writes a `ModIgnoreEffect` record naming the player and the source object until end of turn; `CastGateLocked` and `LandPlayGateLocked` skip an `Ignorable` restriction while it is live. `PlayerView.ignorable_effects` carries the buttons to the seat's own frame. Additive in snapshot v9 (a new mod kind). **S82 (#5458, ADR 0109 amendment of 2026-11-30):** the ignored effect may be an Aura's layer-6 restriction (`StaticAbility.Ignorable`, read through `Game.EffectIgnoredForEffect`; Volrath's Curse), and the price may be \"exile N cards from your graveyard\" (`IgnorableEffect.ExileFromGraveyard`, named on `exile_ids`; Lost in Thought).",
 	},
 	{
 		Slug: "play-from-other-players-graveyards", Name: "Playing cards from other players' graveyards", Kind: KindSeam, Status: StatusImplemented,

@@ -3168,6 +3168,10 @@ func dispatch(g *game.Game, a Action) error {
 			// sacrifices as its cost. Required for that kind, refused
 			// for every other.
 			SacrificeID string `json:"sacrifice_id,omitempty"`
+			// S82: the graveyard cards an ignore_effect whose price is
+			// "exile N cards from your graveyard" exiles (Lost in
+			// Thought). Refused for every other kind and price.
+			ExileIDs []string `json:"exile_ids,omitempty"`
 			// #5249, CR 107.3d: the X for an {X} in a turn_face_up
 			// cost (Aurelia's Vindicator's disguise {X}{3}{W}), chosen
 			// as the action is taken. Refused on any other cost.
@@ -3215,6 +3219,14 @@ func dispatch(g *game.Game, a Action) error {
 				return fmt.Errorf("special_action attach_id: %w", err)
 			}
 		}
+		var exileIDs []uuid.UUID
+		for i, raw := range p.ExileIDs {
+			id, err := uuid.Parse(raw)
+			if err != nil {
+				return fmt.Errorf("special_action exile_ids[%d]: %w", i, err)
+			}
+			exileIDs = append(exileIDs, id)
+		}
 		route, routeOK := game.ParseTurnFaceUpRoute(p.Route)
 		if !routeOK {
 			return fmt.Errorf("special_action route: %q is not mana_cost, morph or disguise", p.Route)
@@ -3234,6 +3246,7 @@ func dispatch(g *game.Game, a Action) error {
 			SacrificeID: sacrificeID,
 			RevealID:    revealID,
 			AttachID:    attachID,
+			ExileIDs:    exileIDs,
 		})
 
 	case TypeSacrificePermanent:

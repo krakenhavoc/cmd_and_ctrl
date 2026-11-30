@@ -2914,6 +2914,11 @@ export interface IgnorableEffectView {
   // #6247: the ignore's price in mana (Leonin Arbiter's "{2}"). Set, the
   // row pays it with auto-tap and names no sacrifice.
   mana_cost?: string;
+  // S82: the ignore's price as "exile N cards from your graveyard" (Lost
+  // in Thought's three): `exile_count` cards of the seat's choice among
+  // `exile_ids`, sent as `exile_ids` with no sacrifice.
+  exile_count?: number;
+  exile_ids?: string[];
 }
 
 // PayToCancelView is a "… unless they pay {N} before that step" payment
