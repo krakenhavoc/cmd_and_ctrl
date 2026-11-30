@@ -1,0 +1,2249 @@
+[
+ {
+  "group": "buildable-now",
+  "seam": "none: every piece already exists on origin/develop (or the card is already built on an unmerged batch branch)",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [],
+  "files": [],
+  "sketch": "Build on existing seams; for the 17 cards already written on feat/s82-old-b006 and feat/s82-old-b584, cherry-pick those card files and tests onto a fresh branch from develop, re-run the checks and fix any drift instead of rewriting them.",
+  "branch": null,
+  "cards": [
+   {
+    "name": "Koth of the Hammer",
+    "oracle_id": "589186e0-3ebe-46a3-a9e7-798b1712fa93",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 6,
+    "reason": "Built Full on feat/s82-old-b006 (\"Cards built (all Full, no caveats)\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Huatli, Radiant Champion",
+    "oracle_id": "5ab5b82a-83e1-44d7-b8c3-9cd7accc1ca4",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 6,
+    "reason": "Built Full on feat/s82-old-b006 (\"Cards built (all Full, no caveats)\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Kaya, Ghost Assassin",
+    "oracle_id": "5e4c81b9-a31e-45e6-983f-30f11b8a05c0",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 6,
+    "reason": "Built Full on feat/s82-old-b006 (\"Cards built (all Full, no caveats)\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Nahiri, Storm of Stone",
+    "oracle_id": "6332d6d3-1d77-486c-b040-02fc7225f245",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 6,
+    "reason": "Built Full on feat/s82-old-b006 (\"Cards built (all Full, no caveats)\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Chandra, Flame's Catalyst",
+    "oracle_id": "7721e800-fba6-4ae7-855e-631b2ecc8d6b",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 6,
+    "reason": "Built Full on feat/s82-old-b006 (\"Cards built (all Full, no caveats)\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Estrid, the Masked // Estrid, the Masked",
+    "oracle_id": "7cf1fa2e-1572-4d9d-8e93-e49016b34458",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 6,
+    "reason": "Built Full on feat/s82-old-b006 (\"Cards built (all Full, no caveats)\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Tezzeret, Agent of Bolas",
+    "oracle_id": "8ab7358e-a0f5-4220-8769-25177237bcdf",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 6,
+    "reason": "Built Full on feat/s82-old-b006 (\"Cards built (all Full, no caveats)\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Ashiok, Dream Render",
+    "oracle_id": "93723b12-db34-4047-885e-8606415b1553",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 6,
+    "reason": "Built Full on feat/s82-old-b006 (\"Cards built (all Full, no caveats)\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Jaya Ballard",
+    "oracle_id": "a56c5ca5-70eb-4d5f-8116-2acbe5f5a3cb",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 6,
+    "reason": "Built Full on feat/s82-old-b006 (\"Cards built (all Full, no caveats)\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Ajani, Mentor of Heroes",
+    "oracle_id": "a612bd38-069f-4bdc-9aa6-c172435e3841",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 6,
+    "reason": "Built Full on feat/s82-old-b006 (\"Cards built (all Full, no caveats)\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Soul Foundry",
+    "oracle_id": "47068c31-d07d-473c-aa89-6de8625f74df",
+    "setcode": "C19",
+    "issue": 5517,
+    "batch": 153,
+    "reason": "Skipped for \"X is the mana value of the exiled card\"; #6240 landed it (effects.XIsTheManaValueOfTheExiledCard, defined_x_cost.go names Soul Foundry)."
+   },
+   {
+    "name": "Heartwarming Redemption",
+    "oracle_id": "011af4c1-e8ed-44bf-b7b5-dfdc18524cd0",
+    "setcode": "WAR",
+    "issue": 5520,
+    "batch": 168,
+    "reason": "Batch 168 never ran (no feat/s82-old-b168 branch); every piece exists on develop."
+   },
+   {
+    "name": "Ignite the Beacon",
+    "oracle_id": "1f74d046-e695-4ad9-a27c-8ff1f30d4c23",
+    "setcode": "WAR",
+    "issue": 5520,
+    "batch": 168,
+    "reason": "Batch 168 never ran (no feat/s82-old-b168 branch); every piece exists on develop."
+   },
+   {
+    "name": "Topple the Statue",
+    "oracle_id": "3883f5de-92bf-4692-80e5-f03365bf7112",
+    "setcode": "WAR",
+    "issue": 5520,
+    "batch": 168,
+    "reason": "Batch 168 never ran (no feat/s82-old-b168 branch); every piece exists on develop."
+   },
+   {
+    "name": "God-Eternal Kefnet",
+    "oracle_id": "41d11144-32fc-4e45-a8db-3edb9dc0ce80",
+    "setcode": "WAR",
+    "issue": 5520,
+    "batch": 168,
+    "reason": "Batch 168 never ran (no feat/s82-old-b168 branch); every piece exists on develop. CopyAndCast CostLess/InHand were added for it (#6231); the first-draw reveal is Inquisitor Eisenhorn's shape; God-Eternal Oketra has the third-from-top return."
+   },
+   {
+    "name": "Jace's Ruse",
+    "oracle_id": "59cbed39-a07e-491e-a95a-adafe19eb652",
+    "setcode": "WAR",
+    "issue": 5520,
+    "batch": 168,
+    "reason": "Batch 168 never ran (no feat/s82-old-b168 branch); every piece exists on develop. Search library and/or graveyard by name."
+   },
+   {
+    "name": "Nissa's Triumph",
+    "oracle_id": "8d4ef98d-228e-41ff-9133-53f0987e58d8",
+    "setcode": "WAR",
+    "issue": 5520,
+    "batch": 168,
+    "reason": "Batch 168 never ran (no feat/s82-old-b168 branch); every piece exists on develop. Gideon's Triumph is the planeswalker-type precedent."
+   },
+   {
+    "name": "Soul Diviner",
+    "oracle_id": "a7c5318f-e579-447e-9109-7d2e4b3d2c17",
+    "setcode": "WAR",
+    "issue": 5520,
+    "batch": 168,
+    "reason": "Batch 168 never ran (no feat/s82-old-b168 branch); every piece exists on develop. CounterRemovalCost with From (Fain, the Broker) is \"remove a counter from a permanent you control\"."
+   },
+   {
+    "name": "Jace's Triumph",
+    "oracle_id": "bfcffe67-7db6-41bb-bfcc-400cbb8c8a9c",
+    "setcode": "WAR",
+    "issue": 5520,
+    "batch": 168,
+    "reason": "Batch 168 never ran (no feat/s82-old-b168 branch); every piece exists on develop."
+   },
+   {
+    "name": "Mind Grind",
+    "oracle_id": "8965ca34-5ea2-4797-9093-5a8ee02bfa43",
+    "setcode": "GTC",
+    "issue": 5565,
+    "batch": 411,
+    "reason": "Skipped for \"X can't be 0\" on a spell; #6221 landed Spec.XFloor (game/x_floor.go, Ertai's Meddling)."
+   },
+   {
+    "name": "Hatchet Bully",
+    "oracle_id": "860affd6-8f48-4630-b613-d147299b0355",
+    "setcode": "EVE",
+    "issue": 5590,
+    "batch": 522,
+    "reason": "Skipped for \"Put a -1/-1 counter on a creature you control\" as a cost; that is exactly blight 1 (CR 701.68a), BlightN(1) in an activation cost (#4684), and develop has no blight event a printed counter could wrongly fire."
+   },
+   {
+    "name": "Jiwari, the Earth Aflame",
+    "oracle_id": "03199a9e-3a52-42af-8027-50b455a054d4",
+    "setcode": "SOK",
+    "issue": 5601,
+    "batch": 584,
+    "reason": "Built Full on feat/s82-old-b584 (\"Skipped: None\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Shinen of Flight's Wings",
+    "oracle_id": "5fa542e5-d3a7-45d3-ac1d-32546fbfe784",
+    "setcode": "SOK",
+    "issue": 5601,
+    "batch": 584,
+    "reason": "Built Full on feat/s82-old-b584 (\"Skipped: None\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Shinen of Fear's Chill",
+    "oracle_id": "72e61b73-980c-4ee4-b529-a367897620ec",
+    "setcode": "SOK",
+    "issue": 5601,
+    "batch": 584,
+    "reason": "Built Full on feat/s82-old-b584 (\"Skipped: None\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Ghost-Lit Stalker",
+    "oracle_id": "90a4c5ed-d268-4216-9b55-0a38406efd74",
+    "setcode": "SOK",
+    "issue": 5601,
+    "batch": 584,
+    "reason": "Built Full on feat/s82-old-b584 (\"Skipped: None\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Ghost-Lit Nourisher",
+    "oracle_id": "acaed013-2e74-47e3-a687-084388b37a7b",
+    "setcode": "SOK",
+    "issue": 5601,
+    "batch": 584,
+    "reason": "Built Full on feat/s82-old-b584 (\"Skipped: None\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Ghost-Lit Warder",
+    "oracle_id": "cf1a4b18-62fa-46f3-baeb-c0f699c9cdde",
+    "setcode": "SOK",
+    "issue": 5601,
+    "batch": 584,
+    "reason": "Built Full on feat/s82-old-b584 (\"Skipped: None\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Shinen of Stars' Light",
+    "oracle_id": "d43f813b-3607-4bc3-b996-3dbad6977bd8",
+    "setcode": "SOK",
+    "issue": 5601,
+    "batch": 584,
+    "reason": "Built Full on feat/s82-old-b584 (\"Skipped: None\") but that branch was never rolled up into develop."
+   },
+   {
+    "name": "Quicksilver Fountain",
+    "oracle_id": "0e7cf14a-6149-4ba9-b3f5-c5faf9f772bc",
+    "setcode": "MRD",
+    "issue": 5606,
+    "batch": 603,
+    "reason": "Skipped for \"target ... of their choice\" chosen by the upkeep player; TargetSpec ChosenByTriggerActor (Oath of Druids / Oath of Mages) now does that, and ADR 0109 §2 counter-held land types exist."
+   },
+   {
+    "name": "Probe",
+    "oracle_id": "f8d227b6-1627-4ea1-b815-887094497abf",
+    "setcode": "INV",
+    "issue": 5616,
+    "batch": 650,
+    "reason": "Skipped for a target that exists only if kicked; Rushing River declares extra Targets on its kicker (effects.Kicker*.Targets), and CR 601.2c allows it."
+   },
+   {
+    "name": "Rowen",
+    "oracle_id": "eb44f5eb-1c6a-49f0-9751-23d167bf8288",
+    "setcode": "VIS",
+    "issue": 5631,
+    "batch": 787,
+    "reason": "Skipped for a reveal-as-drawn static; Inquisitor Eisenhorn ships the same first-draw reveal as one step (Full), Rowen is its mandatory form."
+   },
+   {
+    "name": "Wandering Mage",
+    "oracle_id": "ac9c81a1-f444-4051-b309-f1af1b5df12a",
+    "setcode": "ALL",
+    "issue": 5634,
+    "batch": 818,
+    "reason": "Same cost as Hatchet Bully: BlightN(1) (#4684); its other two abilities are ordinary prevention shields."
+   },
+   {
+    "name": "Earthlore",
+    "oracle_id": "91fbffd1-0886-45fa-bf3e-4c9864458431",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 829,
+    "reason": "Skipped for \"Tap enchanted land\" as a cost; TargetSpec.IsTheSourcesHost landed with b816 (game/targets.go)."
+   },
+   {
+    "name": "Tourach's Gate",
+    "oracle_id": "03e27ebd-6141-4002-b41f-0bf9d6ec2908",
+    "setcode": "FEM",
+    "issue": 5637,
+    "batch": 855,
+    "reason": "Skipped waiting on b816's \"Tap enchanted <permanent>\" cost; IsTheSourcesHost is now on develop."
+   }
+  ]
+ },
+ {
+  "group": "mana-q-cost",
+  "seam": "{Q} (untap this) in a mana ability's cost",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "107.6",
+   "605.1a",
+   "605.3b"
+  ],
+  "files": [
+   "server/internal/game/activated.go (ManaAbilityCost / ManaAbilityShape: add an Untap component next to Tap)",
+   "game mana-ability activation + auto-tapper (never auto-pay {Q})",
+   "server/internal/protocol/view.go (cost text)",
+   "server/internal/cards/effects (a ManaUntapCost() builder)"
+  ],
+  "sketch": "The non-mana {Q} cost already exists in game/activated.go; give ManaAbilityCost the same component. The auto-tapper must not plan a {Q} mana ability (it would have to be tapped first). Additive field; snapshot unaffected.",
+  "branch": "feat/s82-seam-mana-q-cost",
+  "cards": [
+   {
+    "name": "Pili-Pala",
+    "oracle_id": "ad97333e-733c-402f-8ca3-e836c96b843c",
+    "setcode": "SHM",
+    "issue": 5591,
+    "batch": 531,
+    "reason": "\"{2}, {Q}: Add one mana of any color\": ManaAbilityCost has no {Q} component."
+   }
+  ]
+ },
+ {
+  "group": "defined-cost-values",
+  "seam": "defined (computed) costs: an {X} or a mana cost the text defines from the board",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "107.3c",
+   "107.3a",
+   "601.2f"
+  ],
+  "files": [
+   "server/internal/game/activated.go + server/internal/cards/effects/defined_x_cost.go (extend AbilityCost.ManaValueOfExiledWith into a small enum of defined-X sources: counters on the source, cards in a chosen opponent's hand, the host's mana cost)",
+   "server/internal/game/x_ceiling.go / x_floor.go (an exact-X set for a spell: Spoils of War)",
+   "server/internal/protocol/view.go (x_max/x_min or a fixed price)",
+   "client X picker (fixed or listed values)"
+  ],
+  "sketch": "#6240 priced \"X is the mana value of the exiled card\" without asking for X. Generalise it: Chromatic Armor (X = sleight counters on this), Bargaining Table (X = cards in the hand of an opponent the activator names as they activate), Merseine (pay the enchanted creature's mana cost, read at announce), Spoils of War (X must equal the artifact/creature count in ONE opponent's graveyard as you cast it: the allowed X values are the per-opponent counts). Data only, additive.",
+  "branch": "feat/s82-seam-defined-cost-values",
+  "cards": [
+   {
+    "name": "Bargaining Table",
+    "oracle_id": "151d9035-c8e8-4794-8405-dc7744eb99a2",
+    "setcode": "MMQ",
+    "issue": 5619,
+    "batch": 689,
+    "reason": "\"{X}, {T}: Draw a card. X is the number of cards in an opponent's hand\": X defined by the board."
+   },
+   {
+    "name": "Chromatic Armor",
+    "oracle_id": "65b3a40e-1d2b-4b24-996f-c935414ded7d",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 829,
+    "reason": "\"{X}: ... X is the number of sleight counters on this Aura\": X defined by counters, not announced."
+   },
+   {
+    "name": "Spoils of War",
+    "oracle_id": "f3240a86-28b6-4338-9a59-1fb6f795d713",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 844,
+    "reason": "\"X is the number of artifact and/or creature cards in an opponent's graveyard as you cast this spell\": exact X, no seam for an allowed-values set."
+   },
+   {
+    "name": "Merseine",
+    "oracle_id": "b6b6e085-eef8-486d-9d66-1b7f1ee7d0dc",
+    "setcode": "FEM",
+    "issue": 5637,
+    "batch": 855,
+    "reason": "\"Pay enchanted creature's mana cost: Remove a net counter\": a cost read off the host."
+   }
+  ]
+ },
+ {
+  "group": "discard-cost-forms",
+  "seam": "more discard forms in a spell's additional or optional cost (at random, your whole hand, a creature card on a kicker) and reading the discarded card",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "601.2b",
+   "601.2h",
+   "701.9b",
+   "702.27a",
+   "702.33a",
+   "118.3"
+  ],
+  "files": [
+   "server/internal/game/additional_cost.go (DiscardAtRandom, DiscardHand on AdditionalCost; lift the Register refusal of DiscardCreature on an optional cost)",
+   "cast validate/pay path (random discard is paid last, CR 601.2h)",
+   "protocol view + client cast-cost modal (no picker for random or whole hand)",
+   "server/internal/cards/effects (builders; ctx read of the discarded card's LKI for Dralnu's Pet)"
+  ],
+  "sketch": "Abilities already have DiscardAtRandom and DiscardYourHand() (#1600); give spells the same. Sonic Burst (discard at random, mandatory), Flowstone Flood (buyback: pay 3 life and discard at random), Kaervek's Spite (sacrifice all permanents, #2097, plus discard your hand), Dralnu's Pet (kicker {2}{B} + discard a creature card; X = its mana value as the creature enters).",
+  "branch": "feat/s82-seam-discard-cost-forms",
+  "cards": [
+   {
+    "name": "Dralnu's Pet",
+    "oracle_id": "ee626bd3-c18b-4d26-a9bd-8c23bdc02090",
+    "setcode": "PLS",
+    "issue": 5615,
+    "batch": 641,
+    "reason": "\"Kicker—{2}{B}, Discard a creature card ... X is the discarded card's mana value\": Register refuses DiscardCreature on an optional cost."
+   },
+   {
+    "name": "Sonic Burst",
+    "oracle_id": "144d42b8-5c44-4a36-9028-75229047e56c",
+    "setcode": "EXO",
+    "issue": 5626,
+    "batch": 738,
+    "reason": "\"As an additional cost ... discard a card at random\": spells have no random-discard cost."
+   },
+   {
+    "name": "Flowstone Flood",
+    "oracle_id": "7f77de5d-1088-42d0-8f68-5633aeab0d74",
+    "setcode": "EXO",
+    "issue": 5626,
+    "batch": 744,
+    "reason": "\"Buyback—Pay 3 life, Discard a card at random\": same."
+   },
+   {
+    "name": "Kaervek's Spite",
+    "oracle_id": "7d69be1e-701a-4bcb-a83e-38b4174f7828",
+    "setcode": "VIS",
+    "issue": 5631,
+    "batch": 791,
+    "reason": "\"sacrifice all permanents you control and discard your hand\": SacrificeAll exists (#2097), \"discard your hand\" exists only on abilities (#1600)."
+   }
+  ]
+ },
+ {
+  "group": "multiple-multikickers",
+  "seam": "two independent repeatable optional costs on one spell",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "702.33c",
+   "702.33d",
+   "601.2c"
+  ],
+  "files": [
+   "server/internal/cards/effects/registry.go (allow several Repeat optional costs with distinct keys)",
+   "server/internal/game/additional_cost.go + cast path (per-key repeat counts)",
+   "protocol view + client (one counter per cost)"
+  ],
+  "sketch": "Primitive Justice: {1}{R} and/or {1}{G} any number of times; each payment adds a target artifact, and each {1}{G} also gains 1 life. CountedByKicks must read a per-key count.",
+  "branch": "feat/s82-seam-multiple-multikickers",
+  "cards": [
+   {
+    "name": "Primitive Justice",
+    "oracle_id": "cf38ac6e-e370-4ca5-90cd-26a1b812c63a",
+    "setcode": "ALL",
+    "issue": 5634,
+    "batch": 820,
+    "reason": "\"you may pay {1}{R} and/or {1}{G} any number of times\": Register refuses two optional costs on the multikicker key."
+   }
+  ]
+ },
+ {
+  "group": "cast-time-type-choice",
+  "seam": "\"As an additional cost to cast this spell, choose a creature type\"",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "601.2b",
+   "205.3m"
+  ],
+  "files": [
+   "server/internal/game/additional_cost.go (ChooseCreatureType)",
+   "cast_spell params + protocol view + client cast modal (type picker)",
+   "the permanent keeps the chosen type (same store the as-enters type choice uses)"
+  ],
+  "sketch": "Caller of the Hunt. The choice is made while casting, so it is a cast param, not the as-enters prompt; the resolved permanent reads it for its characteristic-defining P/T.",
+  "branch": "feat/s82-seam-cast-time-type-choice",
+  "cards": [
+   {
+    "name": "Caller of the Hunt",
+    "oracle_id": "2ad60059-7a29-40a8-b595-3932f1222d33",
+    "setcode": "MMQ",
+    "issue": 5619,
+    "batch": 687,
+    "reason": "\"As an additional cost to cast this spell, choose a creature type\": no cast-time type choice."
+   }
+  ]
+ },
+ {
+  "group": "total-power-tap-cost",
+  "seam": "a non-Crew, non-Saddle \"tap any number of creatures with total power N\" activation cost",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "702.122a",
+   "118.3"
+  ],
+  "files": [
+   "server/internal/game/activated.go (generalise AbilityCost.Saddle into TapTotalPower with a flag that records saddlers only for Saddle)",
+   "protocol view + client cost modal label"
+  ],
+  "sketch": "Mossbridge Troll. Same walk as crew/saddle, but no saddle event and no saddled state.",
+  "branch": "feat/s82-seam-total-power-tap-cost",
+  "cards": [
+   {
+    "name": "Mossbridge Troll",
+    "oracle_id": "87aa466e-7985-40ff-bef6-dcae35fe0106",
+    "setcode": "SHM",
+    "issue": 5591,
+    "batch": 528,
+    "reason": "\"Tap any number of untapped creatures ... with total power 10 or greater\": only Saddle sums power, and it emits saddle events."
+   }
+  ]
+ },
+ {
+  "group": "nonmana-morph-cost",
+  "seam": "a morph cost that is not mana, and \"as this Aura is turned face up, you may attach it\"",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "702.37a",
+   "702.37e",
+   "708.8"
+  ],
+  "files": [
+   "server/internal/game/face_down.go (FaceUpCost: a cost struct, not a mana string; sacrifice-another-creature first)",
+   "turn-face-up special action params + protocol view + client",
+   "an as-turned-face-up attach replacement"
+  ],
+  "sketch": "Gift of Doom: Morph—Sacrifice another creature. Reuse the AbilityCost sacrifice picker for the face-up special action.",
+  "branch": "feat/s82-seam-nonmana-morph-cost",
+  "cards": [
+   {
+    "name": "Gift of Doom",
+    "oracle_id": "2dd1450e-902e-480a-9c42-1c47549d2eeb",
+    "setcode": "C19",
+    "issue": 5517,
+    "batch": 152,
+    "reason": "\"Morph—Sacrifice another creature\" and \"As this Aura is turned face up, you may attach it\": FaceUpCost is a mana string."
+   }
+  ]
+ },
+ {
+  "group": "ignore-effect-costs",
+  "seam": "more costs and targets for the CR 116.2d \"ignore this effect until end of turn\" special action",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "116.2d"
+  ],
+  "files": [
+   "server/internal/game/ignore_effect.go (cost: exile N cards from your graveyard; cost: sacrifice a permanent; an Aura's restriction on the enchanted creature as the ignorable effect, Applies = that creature's controller)",
+   "protocol ignorable_effects.go + client special-action row"
+  ],
+  "sketch": "Lost in Thought (exile three cards from your graveyard) and Volrath's Curse (sacrifice a permanent). CR 116.2d settles the b764 question: it is a special action taken any time the player has priority, not an activated ability.",
+  "branch": "feat/s82-seam-ignore-effect-costs",
+  "cards": [
+   {
+    "name": "Lost in Thought",
+    "oracle_id": "820ba630-c543-491c-8c77-ada69b01c79d",
+    "setcode": "JUD",
+    "issue": 5611,
+    "batch": 625,
+    "reason": "\"Its controller may exile three cards from their graveyard ... to ignore this effect\": the ignore action takes only sacrifice or mana and only switches off cast/land gates."
+   },
+   {
+    "name": "Volrath's Curse",
+    "oracle_id": "f4ff3efb-c9ed-4451-a7f2-5ff52ffb6cab",
+    "setcode": "TMP",
+    "issue": 5628,
+    "batch": 764,
+    "reason": "\"may sacrifice a permanent ... to ignore this effect until end of turn\": CR 116.2d makes it a special action; the ignorable effect is an Aura's creature restriction."
+   }
+  ]
+ },
+ {
+  "group": "pay-unless-sacrificed-object",
+  "seam": "the pay-unless answer records which permanent was sacrificed",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "118.12",
+   "608.2h"
+  ],
+  "files": [
+   "server/internal/game/pay_unless_keyed.go (PayUnlessAnswer.Sacrificed []ObjectRef, LKI)",
+   "effects ctx read"
+  ],
+  "sketch": "Gargantuan Gorilla: \"If you sacrifice a snow Forest this way, this creature gains trample\". Additive field on a snapshot-visible struct: re-record the shape.",
+  "branch": "feat/s82-seam-pay-unless-sacrificed-object",
+  "cards": [
+   {
+    "name": "Gargantuan Gorilla",
+    "oracle_id": "8314bdf5-1539-4215-949e-f46584cb43bb",
+    "setcode": "ALL",
+    "issue": 5634,
+    "batch": 819,
+    "reason": "\"If you sacrifice a snow Forest this way\": PayUnlessAnswer does not say which permanent was sacrificed."
+   }
+  ]
+ },
+ {
+  "group": "shared-type-target-pair",
+  "seam": "a pair of targets that must share a permanent type",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "601.2c",
+   "701.12a",
+   "701.12b"
+  ],
+  "files": [
+   "server/internal/game/targets.go (a pairwise set rule, checked at announce, on the resolution re-check and by the enumerator)",
+   "client picker filters the second pick"
+  ],
+  "sketch": "Role Reversal. Exchange of control already exists (701.12b); only the pairwise legality is new.",
+  "branch": "feat/s82-seam-shared-type-target-pair",
+  "cards": [
+   {
+    "name": "Role Reversal",
+    "oracle_id": "8be783b2-7394-411a-8ab5-a8fffe8d714c",
+    "setcode": "WAR",
+    "issue": 5520,
+    "batch": 170,
+    "reason": "\"two target permanents that share a permanent type\": no pairwise target rule."
+   }
+  ]
+ },
+ {
+  "group": "retarget-to-players",
+  "seam": "a change-the-target effect that only accepts a player as the new target",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "115.7"
+  ],
+  "files": [
+   "server/internal/game/retarget.go (RetargetOffer.OnlyPlayers + \"spell that targets only a player\" target predicate)",
+   "snapshot: additive field"
+  ],
+  "sketch": "Rebound.",
+  "branch": "feat/s82-seam-retarget-to-players",
+  "cards": [
+   {
+    "name": "Rebound",
+    "oracle_id": "9769ed80-b546-49f5-9329-689e619dabdd",
+    "setcode": "STH",
+    "issue": 5627,
+    "batch": 749,
+    "reason": "\"The new target must be a player\": the retarget offer cannot be limited to players."
+   }
+  ]
+ },
+ {
+  "group": "per-player-shroud-waiver",
+  "seam": "\"can be the target of spells and abilities controlled by target player as though it didn't have shroud\"",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "702.18a",
+   "115.4"
+  ],
+  "files": [
+   "server/internal/game/hexproof_bypass.go (extend the per-player waiver to shroud, scoped to the named player, until end of turn)"
+  ],
+  "sketch": "Autumn Willow.",
+  "branch": "feat/s82-seam-per-player-shroud-waiver",
+  "cards": [
+   {
+    "name": "Autumn Willow",
+    "oracle_id": "c8c868f8-19a5-4cc5-b769-aa382f7b97ad",
+    "setcode": "HML",
+    "issue": 5635,
+    "batch": 821,
+    "reason": "\"as though it didn't have shroud\" for one player: only hexproof has a waiver."
+   }
+  ]
+ },
+ {
+  "group": "trample-over-planeswalkers",
+  "seam": "trample over planeswalkers",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "702.19c",
+   "702.19e"
+  ],
+  "files": [
+   "server/internal/game/keywords.go (keyword)",
+   "game combat damage assignment (mutations.go and the assignment prompt: excess past the planeswalker to its controller)"
+  ],
+  "sketch": "Thrasta, Tempest's Roar. The rest of the card (cost less per other spell this turn, hexproof while it entered this turn) is on develop.",
+  "branch": "feat/s82-seam-trample-over-planeswalkers",
+  "cards": [
+   {
+    "name": "Thrasta, Tempest's Roar",
+    "oracle_id": "19d258fb-4cda-4cbb-b07a-8b4670488867",
+    "setcode": "MH2",
+    "issue": 5501,
+    "batch": 36,
+    "reason": "\"Trample over planeswalkers\": no such keyword or damage-assignment variant."
+   }
+  ]
+ },
+ {
+  "group": "forced-attack-on-you",
+  "seam": "\"During target player's next turn, creatures that player controls attack you if able\"",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "508.1d",
+   "802.2"
+  ],
+  "files": [
+   "server/internal/game/attack_requirements.go (a requirement scoped to a player's creatures, including later ones, naming the required defender, for that player's next turn)"
+  ],
+  "sketch": "Taunt.",
+  "branch": "feat/s82-seam-forced-attack-on-you",
+  "cards": [
+   {
+    "name": "Taunt",
+    "oracle_id": "24cf7fad-233b-49fd-b2a1-a29e3e30041c",
+    "setcode": "POR",
+    "issue": 5630,
+    "batch": 781,
+    "reason": "\"During target player's next turn, creatures that player controls attack you if able\": no player-scoped attack requirement naming a defender."
+   }
+  ]
+ },
+ {
+  "group": "defending-player-referent",
+  "seam": "an activated ability that reads \"defending player\" (multiplayer)",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "802.2a",
+   "506.2"
+  ],
+  "files": [
+   "server/internal/game activation condition reading the current combat's defending players",
+   "server/internal/cards/effects condition builder"
+  ],
+  "sketch": "Kjeldoran Guard: \"only if defending player controls no snow lands\". CR 802.2a settles it: the controller of the ability chooses one defending player, so the ability may be activated when at least one defending player controls no snow lands. The delayed \"when that creature leaves the battlefield this turn, sacrifice this\" exists.",
+  "branch": "feat/s82-seam-defending-player-referent",
+  "cards": [
+   {
+    "name": "Kjeldoran Guard",
+    "oracle_id": "bd699cf8-56c7-4375-920e-8dd22c83a82c",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 835,
+    "reason": "\"only if defending player controls no snow lands\": the b835 worker asked who that is in multiplayer; CR 802.2a answers it (the controller chooses one)."
+   }
+  ]
+ },
+ {
+  "group": "lose-control-of-stolen",
+  "seam": "a delayed trigger \"when you lose control of <that object>\" created by a control-change effect",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "603.7",
+   "603.7a"
+  ],
+  "files": [
+   "server/internal/cards/effects/triggers_common.go (generalise WhenYouLoseControlOfThis to a delayed trigger naming an object)",
+   "game delayed triggers"
+  ],
+  "sketch": "Magus of the Unseen.",
+  "branch": "feat/s82-seam-lose-control-of-stolen",
+  "cards": [
+   {
+    "name": "Magus of the Unseen",
+    "oracle_id": "d8857977-c8a5-4703-9aaa-331b17c7a713",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 833,
+    "reason": "\"When you lose control of the artifact, tap it\": only WhenYouLoseControlOfThis (the source) exists."
+   }
+  ]
+ },
+ {
+  "group": "opponent-takes-control-choice",
+  "seam": "\"an opponent may gain control of a creature you control of their choice\" after \"sacrifice two Swamps. If you can't\"",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "118.12",
+   "101.4",
+   "611.2b"
+  ],
+  "files": [
+   "server/internal/cards/effects (ChoosePlayer among opponents, then that opponent's pick of your creature, then a control effect lasting while the source is on the battlefield)"
+  ],
+  "sketch": "Infernal Denizen. \"If you can't\" = you control fewer than two Swamps (CR 118.12: you can't sacrifice two). The opponent is chosen by the controller (ChoosePlayer, #929), then that opponent picks the creature. Uses existing prompts; needs the \"can't\" branch and the three-step chain.",
+  "branch": "feat/s82-seam-opponent-takes-control-choice",
+  "cards": [
+   {
+    "name": "Infernal Denizen",
+    "oracle_id": "2f33aced-c737-4b3c-ba25-aff7b340c2d7",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 831,
+    "reason": "\"sacrifice two Swamps. If you can't, ... an opponent may gain control of a creature you control of their choice\": a three-prompt chain not built."
+   }
+  ]
+ },
+ {
+  "group": "exile-cost-any-graveyard",
+  "seam": "an activation cost that exiles cards from a single graveyard of any player",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "601.2h",
+   "118.3"
+  ],
+  "files": [
+   "server/internal/game ExileCost (From: any graveyard, SameGraveyard)",
+   "protocol view + client exile picker"
+  ],
+  "sketch": "Night Soil.",
+  "branch": "feat/s82-seam-exile-cost-any-graveyard",
+  "cards": [
+   {
+    "name": "Night Soil",
+    "oracle_id": "3165fe8f-52d7-40f7-bb14-8f4300a564e6",
+    "setcode": "C13",
+    "issue": 5560,
+    "batch": 385,
+    "reason": "\"Exile two creature cards from a single graveyard\": ExileCost reads only the activator's graveyard."
+   }
+  ]
+ },
+ {
+  "group": "face-down-exile-looker",
+  "seam": "cards exiled face down that the player who exiled them may look at, regardless of who later controls the source",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "406.3",
+   "607.2a"
+  ],
+  "files": [
+   "server/internal/game face-down exile (record the looker on each card at exile; FaceDownHidden reads it)",
+   "protocol redaction"
+  ],
+  "sketch": "Jester's Scepter.",
+  "branch": "feat/s82-seam-face-down-exile-looker",
+  "cards": [
+   {
+    "name": "Jester's Scepter",
+    "oracle_id": "396b943c-b45d-4e5b-a9c1-f70bc603ee9f",
+    "setcode": "CSP",
+    "issue": 5597,
+    "batch": 567,
+    "reason": "\"You may look at those cards for as long as they remain exiled\": the look follows the source's controller, not the player who exiled them."
+   }
+  ]
+ },
+ {
+  "group": "mandatory-resolution-cast",
+  "seam": "\"casts it without paying its mana cost if able\" (a resolution-time cast the player cannot decline)",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "608.2g",
+   "118.8c",
+   "601.3"
+  ],
+  "files": [
+   "server/internal/game resolution_cast prompt (a Must flag: no decline while a legal cast exists)",
+   "protocol + client prompt wording (no decline button)"
+  ],
+  "sketch": "Omen Machine (also \"Players can't draw cards\"; check that half exists) and Wild Evocation.",
+  "branch": "feat/s82-seam-mandatory-resolution-cast",
+  "cards": [
+   {
+    "name": "Omen Machine",
+    "oracle_id": "dbf05c40-7274-4aaa-94d7-1f28cbe15e09",
+    "setcode": "NPH",
+    "issue": 5575,
+    "batch": 461,
+    "reason": "\"the player casts it without paying its mana cost if able\": the resolution_cast prompt can always be declined."
+   },
+   {
+    "name": "Wild Evocation",
+    "oracle_id": "9cf1af53-ab9f-4cce-bdb5-2c13b805523d",
+    "setcode": "M11",
+    "issue": 5579,
+    "batch": 476,
+    "reason": "Same mandatory cast; the random reveal and land half are on develop."
+   }
+  ]
+ },
+ {
+  "group": "entry-choice-from-exile",
+  "seam": "an as-enters choice of cards in exile (\"put two cards your opponents own from exile into their owners' graveyards\")",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "614.12",
+   "406.1"
+  ],
+  "files": [
+   "server/internal/game/entry_card_choice.go (ADR 0170: an exile-zone action)",
+   "protocol + client picker"
+  ],
+  "sketch": "Ulamog's Despoiler. Touches entry_card_choice.go like `linked-exile-copy-vehicle`; the two are independent, but the second to land rebases on the first.",
+  "branch": "feat/s82-seam-entry-choice-from-exile",
+  "cards": [
+   {
+    "name": "Ulamog's Despoiler",
+    "oracle_id": "e0457123-7ba1-44fa-8e0d-6f1f17534b29",
+    "setcode": "BFZ",
+    "issue": 5547,
+    "batch": 312,
+    "reason": "\"As this creature enters, you may put two cards your opponents own from exile into their owners' graveyards\": EntryCardChoice has hand and battlefield actions only."
+   }
+  ]
+ },
+ {
+  "group": "subset-picks",
+  "seam": "a pick restricted to the cards just drawn, and a random exile from looked-at cards",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "121.2",
+   "701.9a"
+  ],
+  "files": [
+   "server/internal/game DiscardPrompt (restrict to named card ids)",
+   "random subset from a looked-at set, then the top-of-library order prompt"
+  ],
+  "sketch": "Krovikan Sorcerer, Orcish Librarian.",
+  "branch": "feat/s82-seam-subset-picks",
+  "cards": [
+   {
+    "name": "Krovikan Sorcerer",
+    "oracle_id": "00e6808c-1f9e-4b6a-807c-83f433b81a41",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 836,
+    "reason": "\"Draw two cards, then discard one of them\": DiscardPrompt cannot be limited to the drawn cards."
+   },
+   {
+    "name": "Orcish Librarian",
+    "oracle_id": "3a05904d-5439-446d-a2a1-1475c9c7371d",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 836,
+    "reason": "\"Look at the top eight ... Exile four of them at random, then put the rest on top in any order\": no random exile among looked-at cards."
+   }
+  ]
+ },
+ {
+  "group": "graveyard-order-prompt",
+  "seam": "the player orders their graveyard as they choose",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "400.5",
+   "404.1"
+  ],
+  "files": [
+   "server/internal/game/graveyard_order.go (ReorderGraveyardForEffect exists; add a PendingChoice kind that asks for the order)",
+   "protocol + client order picker (reuse the library-order picker)"
+  ],
+  "sketch": "Fossil Find.",
+  "branch": "feat/s82-seam-graveyard-order-prompt",
+  "cards": [
+   {
+    "name": "Fossil Find",
+    "oracle_id": "97b97728-bfe6-483a-a323-c758f41ff9dc",
+    "setcode": "SHM",
+    "issue": 5591,
+    "batch": 541,
+    "reason": "\"then reorder your graveyard as you choose\": no prompt to choose a graveyard order."
+   }
+  ]
+ },
+ {
+  "group": "hidden-pile-split",
+  "seam": "a pile split where both piles stay face down",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "700.3",
+   "701.24a"
+  ],
+  "files": [
+   "server/internal/game/pile_split_keyed.go (a both-hidden mode)",
+   "redaction + client"
+  ],
+  "sketch": "Phyrexian Portal.",
+  "branch": "feat/s82-seam-hidden-pile-split",
+  "cards": [
+   {
+    "name": "Phyrexian Portal",
+    "oracle_id": "1a3ce329-ee48-4abc-b820-b43e9e68eae9",
+    "setcode": "ALL",
+    "issue": 5634,
+    "batch": 815,
+    "reason": "\"separates them into two face-down piles\": PileSplit always shows a pile."
+   }
+  ]
+ },
+ {
+  "group": "restricted-trigger-mana",
+  "seam": "a mana trigger that may add mana carrying a spend restriction",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "605.1a",
+   "106.4"
+  ],
+  "files": [
+   "server/internal/game/mana_restriction.go + ManaTrigger (stamp Restrictions on the added mana; a may-prompt in a triggered mana ability; the auto-tapper must not count restricted mana for a cast)"
+  ],
+  "sketch": "Snowfall (\"Spend this mana only to pay cumulative upkeep costs\").",
+  "branch": "feat/s82-seam-restricted-trigger-mana",
+  "cards": [
+   {
+    "name": "Snowfall",
+    "oracle_id": "5ffed544-1656-4753-ac8f-ad8fb4442c7f",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 838,
+    "reason": "\"may add an additional {U} ... Spend this mana only to pay cumulative upkeep costs\": ManaTrigger cannot stamp a restriction."
+   }
+  ]
+ },
+ {
+  "group": "name-multiset-search",
+  "seam": "a library search whose picks are limited by a multiset of names (one per chosen permanent / creature you control)",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "701.23a"
+  ],
+  "files": [
+   "server/internal/game search rules (SearchRule carrying a name multiset; one simultaneous entry)"
+  ],
+  "sketch": "Doubling Chant, Clarion Ultimatum (choose five permanents you control; enter tapped).",
+  "branch": "feat/s82-seam-name-multiset-search",
+  "cards": [
+   {
+    "name": "Doubling Chant",
+    "oracle_id": "be48877f-97b1-4a10-a618-cbc57515e617",
+    "setcode": "M12",
+    "issue": 5573,
+    "batch": 451,
+    "reason": "\"search ... for a creature card with the same name as that creature\" per creature: SearchRule cannot carry a name multiset."
+   },
+   {
+    "name": "Clarion Ultimatum",
+    "oracle_id": "5fbd39e9-8736-4722-bb9b-6a7da8e47c84",
+    "setcode": "ALA",
+    "issue": 5588,
+    "batch": 508,
+    "reason": "Five chosen permanents' names as a multiset, all put onto the battlefield tapped at once: same."
+   }
+  ]
+ },
+ {
+  "group": "repeat-loop-prompts",
+  "seam": "repeatable sacrifice-or-pay chains (\"You may repeat this process any number of times\", \"for each 1 life you lost\")",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "118.12",
+   "609.3"
+  ],
+  "files": [
+   "server/internal/cards/effects keyed continuations (a loop that asks the controller again, then the opponent's three-way answer)"
+  ],
+  "sketch": "Forbidden Ritual, Oath of Lim-Dûl.",
+  "branch": "feat/s82-seam-repeat-loop-prompts",
+  "cards": [
+   {
+    "name": "Forbidden Ritual",
+    "oracle_id": "4b5d9c76-8be8-4e25-b978-9750df3d8c15",
+    "setcode": "VIS",
+    "issue": 5631,
+    "batch": 791,
+    "reason": "\"You may repeat this process any number of times\": no keyed repeat loop of sacrifice and punisher prompts."
+   },
+   {
+    "name": "Oath of Lim-Dûl",
+    "oracle_id": "64e163c2-2378-4e4c-aefe-5e0d2fd19988",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 836,
+    "reason": "\"for each 1 life you lost, sacrifice a permanent ... unless you discard a card\": a repeated per-point prompt."
+   }
+  ]
+ },
+ {
+  "group": "restriction-bit-space",
+  "seam": "a new restriction for \"Players can't pay life or sacrifice creatures to cast spells or activate abilities\"",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "601.2h",
+   "118.3"
+  ],
+  "files": [
+   "server/internal/game/restrictions.go (ExtraRestriction is a full uint8: add an additive field or a third set, never retype it)",
+   "cast and activation gates (#6167's shape, narrowed to creatures)"
+  ],
+  "sketch": "Angel of Jubilation. Retyping ExtraRestrictions would be a snapshot bump (#522); add a new field instead.",
+  "branch": "feat/s82-seam-restriction-bit-space",
+  "cards": [
+   {
+    "name": "Angel of Jubilation",
+    "oracle_id": "36c2fc4c-7d8b-47c2-91c3-e356df60b219",
+    "setcode": "AVR",
+    "issue": 5570,
+    "batch": 434,
+    "reason": "\"Players can't pay life or sacrifice creatures to cast spells or activate abilities\": ExtraRestriction uint8 is full."
+   }
+  ]
+ },
+ {
+  "group": "since-last-upkeep-history",
+  "seam": "a per-creature \"attacked or blocked since your last upkeep\" record",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "603.4",
+   "400.7"
+  ],
+  "files": [
+   "server/internal/game (per-creature record stamped on attack/block, reset at the reading player's upkeep; spans other players' turns)"
+  ],
+  "sketch": "Shape of the Wiitigo.",
+  "branch": "feat/s82-seam-since-last-upkeep-history",
+  "cards": [
+   {
+    "name": "Shape of the Wiitigo",
+    "oracle_id": "16950554-0e39-4705-aab4-7a8734771844",
+    "setcode": "CSP",
+    "issue": 5597,
+    "batch": 568,
+    "reason": "\"if it attacked or blocked since your last upkeep\": attacks and blocks are kept for the current turn only."
+   }
+  ]
+ },
+ {
+  "group": "while-source-tapped-hold",
+  "seam": "a hold \"for as long as this remains tapped\" that also places counters each draw step and cleans them up when the source untaps or leaves",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "611.2b",
+   "603.7"
+  ],
+  "files": [
+   "server/internal/game (ADR 0109 §3 remains-tapped duration exists; add the recurring counter and the leave/untap cleanup trigger)"
+  ],
+  "sketch": "Giant Oyster (\"You may choose not to untap\" exists).",
+  "branch": "feat/s82-seam-while-source-tapped-hold",
+  "cards": [
+   {
+    "name": "Giant Oyster",
+    "oracle_id": "062b4d84-5ba3-417b-b8e1-65afce7b05e3",
+    "setcode": "HML",
+    "issue": 5635,
+    "batch": 822,
+    "reason": "\"For as long as this creature remains tapped ... put a -1/-1 counter ... remove all -1/-1 counters\" when it leaves or untaps."
+   }
+  ]
+ },
+ {
+  "group": "player-coolness-tally",
+  "seam": "a per-player \"coolness\" percentage",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "122.1"
+  ],
+  "files": [
+   "server/internal/game player counters (a coolness value per player, reset by the card)",
+   "protocol + client display on the player panel"
+  ],
+  "sketch": "Rainbow Dash. Model coolness as a per-player tally (it is not a counter, so nothing that moves counters may touch it); +20 per attacking creature with flying and/or haste, the mana ability checks >= 100.",
+  "branch": "feat/s82-seam-player-coolness-tally",
+  "cards": [
+   {
+    "name": "Rainbow Dash",
+    "oracle_id": "fe0b4822-7db2-4d74-ba31-8df495fbaeb1",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 4,
+    "reason": "\"you get 20% cooler\" / \"If you're at least 100% cool\": no per-player coolness value or display."
+   }
+  ]
+ },
+ {
+  "group": "mana-for-another-player",
+  "seam": "a mana ability whose mana goes to a chosen player",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "605.1a",
+   "605.3b",
+   "106.4"
+  ],
+  "files": [
+   "server/internal/game/activated.go + mana pool code (ManaAbilityShape.Recipient: controller | chosen player)",
+   "actions / protocol ActivateManaAbility params (a recipient player id, validated at activation)",
+   "client mana-ability activation (player picker)",
+   "aiseat legal enumerator"
+  ],
+  "sketch": "A mana ability still resolves at once with no stack (CR 605.3b), so the player is chosen as part of activation, carried on the activation params, and the mana is added to that player's pool. The auto-tapper only uses it when the recipient is the activator. Untapping in other players' untap steps (Victory Chimes) is Spec.UntapStep (#74).",
+  "branch": "feat/s82-seam-mana-for-another-player",
+  "cards": [
+   {
+    "name": "Victory Chimes",
+    "oracle_id": "be8b36ce-52c1-4ca0-9141-4c9a80dca3ea",
+    "setcode": "C21",
+    "issue": 5504,
+    "batch": 58,
+    "reason": "\"{T}: A player of your choice adds {C}\": a mana ability can only add to its controller."
+   },
+   {
+    "name": "Valleymaker",
+    "oracle_id": "57098671-016e-4adb-ba7d-ab2dd2bc34e3",
+    "setcode": "SHM",
+    "issue": 5591,
+    "batch": 530,
+    "reason": "\"{T}, Sacrifice a Forest: Choose a player. That player adds {G}{G}{G}\": same."
+   }
+  ]
+ },
+ {
+  "group": "x-sized-cost-components",
+  "seam": "cost components whose size is X (sacrifice X, exile X cards, exile a card with mana value X)",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "107.3a",
+   "601.2b",
+   "601.2h",
+   "702.34a"
+  ],
+  "files": [
+   "server/internal/game/additional_cost.go (alternative-cost SacrificeX / ExileX components; Register currently refuses a variable sacrifice in an alternative cost)",
+   "server/internal/game/exile_cost.go (ExileCost.ManaValueIsX)",
+   "protocol view + client cast/activation cost modal (pickers sized by the announced X)",
+   "aiseat legal enumerator"
+  ],
+  "sketch": "Flashback costs that print X (Firecat Blitz: sacrifice X Mountains; Flash of Insight: exile X blue cards, never itself) and an activation cost \"exile an artifact card with mana value X from your graveyard\" (Osgir). X is announced (CR 107.3a), then the picker demands exactly X objects / an object of mana value X.",
+  "branch": "feat/s82-seam-x-sized-cost-components",
+  "cards": [
+   {
+    "name": "Osgir, the Reconstructor",
+    "oracle_id": "add020f8-a6ae-4ce1-8d4e-f48f3fd14767",
+    "setcode": "C21",
+    "issue": 5504,
+    "batch": 54,
+    "reason": "\"{X}, {T}, Exile an artifact card with mana value X from your graveyard\": ExileCost has no X-aware match."
+   },
+   {
+    "name": "Firecat Blitz",
+    "oracle_id": "8f262a8b-2553-45c9-b37f-218a5547fcff",
+    "setcode": "JUD",
+    "issue": 5611,
+    "batch": 621,
+    "reason": "\"Flashback—{R}{R}, Sacrifice X Mountains\": Register refuses a variable sacrifice in an alternative cost."
+   },
+   {
+    "name": "Flash of Insight",
+    "oracle_id": "9196c8dc-bca6-4c35-949e-8c14a699a41d",
+    "setcode": "JUD",
+    "issue": 5611,
+    "batch": 621,
+    "reason": "\"Flashback—{1}{U}, Exile X blue cards from your graveyard\": variable exile in an alternative cost."
+   }
+  ]
+ },
+ {
+  "group": "optional-variable-extra-cost",
+  "seam": "a static that gives your creature spells an optional \"pay any amount of mana\" additional cost, carried to entry counters",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "118.8",
+   "601.2b",
+   "601.2f",
+   "614.12"
+  ],
+  "files": [
+   "server/internal/game/additional_cost.go + Spec.GrantedAlternativeCosts sibling (GrantedAdditionalCosts)",
+   "cast path (amount announce, paid with the spell)",
+   "entry counters from the paid amount",
+   "protocol view + client cast modal (amount input)"
+  ],
+  "sketch": "Chorus of the Conclave. The additional cost is granted while Chorus is on the battlefield; the amount is announced (CR 601.2b) and becomes that many +1/+1 counters as the creature enters.",
+  "branch": "feat/s82-seam-optional-variable-extra-cost",
+  "cards": [
+   {
+    "name": "Chorus of the Conclave",
+    "oracle_id": "e4e6ffab-3f0c-43f8-b1c3-b59c7fcb095d",
+    "setcode": "CMD",
+    "issue": 5574,
+    "batch": 454,
+    "reason": "\"As an additional cost to cast creature spells, you may pay any amount of mana\": no granted variable additional cost."
+   }
+  ]
+ },
+ {
+  "group": "variable-target-counts",
+  "seam": "a target count defined by text other than the announced X (twice X, counters removed, a count fixed by an earlier target)",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "601.2c",
+   "107.3a"
+  ],
+  "files": [
+   "server/internal/game/targets.go (TargetSpec.CountFromX with a factor; CountFromCountersRemoved; MaxFrom evaluated after an earlier clause is chosen)",
+   "cast/activation announce order (CR 601.2c: the number of targets is fixed before they are chosen)",
+   "protocol view + client target picker (ceiling recomputed per clause)"
+  ],
+  "sketch": "Erebos's Intervention (up to twice X), Waxmane Baku (tap X targets, X = ki counters removed as a cost), Reap (up to X, X = black permanents the targeted opponent controls as you cast).",
+  "branch": "feat/s82-seam-variable-target-counts",
+  "cards": [
+   {
+    "name": "Erebos's Intervention",
+    "oracle_id": "e078585e-7058-4746-a884-3c9a14630a1b",
+    "setcode": "THB",
+    "issue": 5514,
+    "batch": 135,
+    "reason": "\"Exile up to twice X target cards\": CountFromX has no factor."
+   },
+   {
+    "name": "Waxmane Baku",
+    "oracle_id": "bb23221a-f1d0-421d-9769-132e2b26b804",
+    "setcode": "BOK",
+    "issue": 5602,
+    "batch": 599,
+    "reason": "\"Remove X ki counters: Tap X target creatures\": no target count from counters removed."
+   },
+   {
+    "name": "Reap",
+    "oracle_id": "7fcb8472-1e77-4dcd-b18f-8abf8806da08",
+    "setcode": "TMP",
+    "issue": 5628,
+    "batch": 770,
+    "reason": "\"up to X target cards ..., where X is the number of black permanents target opponent controls\": a ceiling bound to an earlier target."
+   }
+  ]
+ },
+ {
+  "group": "linked-exile-copy-vehicle",
+  "seam": "imprint \"as this enters, exile a creature card from a graveyard\" and \"becomes a copy of the exiled card until end of turn, except it's a Vehicle artifact\"",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "614.12",
+   "607.2a",
+   "707.9",
+   "406.6"
+  ],
+  "files": [
+   "server/internal/game/entry_card_choice.go (a pick-from-any-graveyard-and-exile-linked action)",
+   "copy effect with exceptions (Adding a copy effect, docs/adding-cards.md)",
+   "protocol + client entry-choice picker"
+  ],
+  "sketch": "Dermotaxi. Shares entry_card_choice.go with `entry-choice-from-exile`. Crew-like cost \"Tap two untapped creatures you control\" exists (TapCreatures).",
+  "branch": "feat/s82-seam-linked-exile-copy-vehicle",
+  "cards": [
+   {
+    "name": "Dermotaxi",
+    "oracle_id": "b065ef1d-5cba-41f2-a4b4-a6ae479323d3",
+    "setcode": "MH2",
+    "issue": 5501,
+    "batch": 39,
+    "reason": "\"As this Vehicle enters, exile a creature card from a graveyard\" + \"becomes a copy of the exiled card\": no pick-and-link exile as-enters."
+   }
+  ]
+ },
+ {
+  "group": "exiled-card-grants",
+  "seam": "triggered abilities granted to a card in exile with a counter clock, and a cast permission that costs less",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "702.62a",
+   "113.6",
+   "601.2f"
+  ],
+  "files": [
+   "server/internal/game (abilities granted to an exiled card that function in exile, like suspend's)",
+   "cast permission with a cost reduction"
+  ],
+  "sketch": "Uvilda, Dean of Perfection // Nassari, Dean of Expression (Nassari's face is buildable; the MDFC ships whole).",
+  "branch": "feat/s82-seam-exiled-card-grants",
+  "cards": [
+   {
+    "name": "Uvilda, Dean of Perfection // Nassari, Dean of Expression",
+    "oracle_id": "63c4915f-5ad9-468f-95c5-d44f1b71631e",
+    "setcode": "STX",
+    "issue": 5502,
+    "batch": 40,
+    "reason": "Uvilda grants upkeep and last-counter triggers to a card in exile with a {4}-less cast; no such grant."
+   }
+  ]
+ },
+ {
+  "group": "exile-with-counter-keywords",
+  "seam": "a die-replacement that exiles with a counter, and a static that reads keywords off exiled cards with that counter",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "614.1a",
+   "613.1"
+  ],
+  "files": [
+   "server/internal/game/effect_api.go / mutations.go (the exile-with-counter replacement exists for Dauthi Voidwalker: widen it to \"nontoken creature would die\")",
+   "layer 6 static reading exiled cards' keywords (protection qualities included)"
+  ],
+  "sketch": "Rayami, First of the Fallen.",
+  "branch": "feat/s82-seam-exile-with-counter-keywords",
+  "cards": [
+   {
+    "name": "Rayami, First of the Fallen",
+    "oracle_id": "f196ae91-be5c-461b-a69f-aecb538923b4",
+    "setcode": "C19",
+    "issue": 5517,
+    "batch": 151,
+    "reason": "\"exile that card with a blood counter on it instead\" + keywords read off those exiled cards: no static reads exiled cards' keywords."
+   }
+  ]
+ },
+ {
+  "group": "play-permission-shapes",
+  "seam": "ADR 0066 play permissions: this-turn over counter-marked exiled cards, while-on-top-of-library, and a once-each-turn budget",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "601.3",
+   "611.2b",
+   "406.6"
+  ],
+  "files": [
+   "server/internal/game play permissions (ADR 0066): a turn-scoped permission keyed on a counter kind (lands included); a library-top permission that ends when the card leaves the top, with a timed public reveal; a per-turn cast budget on a standing linked-exile permission",
+   "protocol view of castable_here"
+  ],
+  "sketch": "Lara Croft, Tomb Raider; Temporal Aperture (free play, X = 0); Hedonist's Trove (one spell each turn from among the exiled cards). Amend ADR 0066.",
+  "branch": "feat/s82-seam-play-permission-shapes",
+  "cards": [
+   {
+    "name": "Lara Croft, Tomb Raider",
+    "oracle_id": "ddfd9dca-c886-4e13-b467-990469c31a61",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 11,
+    "reason": "\"You may play a card from exile with a discovery counter on it this turn\": no turn-limited permission keyed on a counter."
+   },
+   {
+    "name": "Hedonist's Trove",
+    "oracle_id": "9d5f712a-d46c-4d7e-8fea-45fdadb458df",
+    "setcode": "C19",
+    "issue": 5517,
+    "batch": 152,
+    "reason": "\"You can't cast more than one spell this way each turn\": no per-turn budget on a standing permission."
+   },
+   {
+    "name": "Temporal Aperture",
+    "oracle_id": "549fe3ff-70aa-4543-b427-40b814b29894",
+    "setcode": "USG",
+    "issue": 5624,
+    "batch": 722,
+    "reason": "\"for as long as that card remains on top of your library ... you may play that card without paying its mana cost\": no library-top permission that ends when the card moves."
+   }
+  ]
+ },
+ {
+  "group": "draw-replacement-bodies",
+  "seam": "draw replacements whose body draws, reveals, or takes from a linked pile",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "121.6",
+   "614.5",
+   "614.11",
+   "701.24a"
+  ],
+  "files": [
+   "server/internal/game draw pipeline (replacement bodies that perform a real draw without re-applying themselves, CR 614.5; reveal-and-pay-or-discard prompt; \"next time you would draw this turn\" one-shot; ordered hidden linked exile pile)"
+  ],
+  "sketch": "Breathstealer's Crypt, Enduring Renewal (also \"Play with your hand revealed\", ADR 0199), Mangara's Tome.",
+  "branch": "feat/s82-seam-draw-replacement-bodies",
+  "cards": [
+   {
+    "name": "Breathstealer's Crypt",
+    "oracle_id": "c9a9550c-e6bb-4fe3-930f-6266024dbead",
+    "setcode": "VIS",
+    "issue": 5631,
+    "batch": 787,
+    "reason": "\"instead they draw a card and reveal it ... discards it unless they pay 3 life\": a draw-instead body and a pay-or-discard prompt in the draw pipeline."
+   },
+   {
+    "name": "Mangara's Tome",
+    "oracle_id": "f515c691-07be-47ea-8bc0-46221eab8b46",
+    "setcode": "MIR",
+    "issue": 5633,
+    "batch": 801,
+    "reason": "\"The next time you would draw a card this turn, instead put the top card of the exiled pile into its owner's hand\": ordered hidden pile + one-shot draw replacement."
+   },
+   {
+    "name": "Enduring Renewal",
+    "oracle_id": "47a080c4-ff04-4f52-aca0-2b8e4f4d931e",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 836,
+    "reason": "\"If you would draw a card, reveal the top card instead. ... Otherwise, draw a card\": a replacement that may become a normal draw (CR 614.5)."
+   }
+  ]
+ },
+ {
+  "group": "budgeted-damage-shields",
+  "seam": "prevention and replacement shields with an amount budget: any source, aggregated across recipients, redirect the prevented amount, per-point counter spending",
+  "tier": "tier:3",
+  "size": "L",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "615.1a",
+   "615.5",
+   "615.6",
+   "615.7",
+   "614.1a"
+  ],
+  "files": [
+   "server/internal/game/prevent_next_from_source.go and the prevention shield code (Amount on a next-damage-from-source shield; any-source shield over \"you and/or permanents you control\"; a per-creature X across its recipients)",
+   "a damage replacement spending counters per point",
+   "effects follow-ups reading the amount prevented"
+  ],
+  "sketch": "Barbed Wire (prevent the next 1 damage this deals), Divine Deflection (prevent the next X to you and/or your permanents, then deal that much to any target), Cover of Winter (prevent X of a creature's combat damage to you and/or your creatures), Soul Echo (an opponent chooses at your upkeep; each 1 damage removes an echo counter instead).",
+  "branch": "feat/s82-seam-budgeted-damage-shields",
+  "cards": [
+   {
+    "name": "Divine Deflection",
+    "oracle_id": "fe4a9464-1581-40a3-a50f-fc4df8f91444",
+    "setcode": "AVR",
+    "issue": 5570,
+    "batch": 437,
+    "reason": "\"Prevent the next X damage ... to you and/or permanents you control ... deals that much damage to any target\": no any-source charged shield."
+   },
+   {
+    "name": "Cover of Winter",
+    "oracle_id": "f85a157f-d7ec-4e61-97df-2ca851b6c666",
+    "setcode": "CSP",
+    "issue": 5597,
+    "batch": 559,
+    "reason": "\"prevent X of that damage\" per creature across you and your creatures: the engine prevents per damage event."
+   },
+   {
+    "name": "Barbed Wire",
+    "oracle_id": "cdc6e187-73d2-4f79-a0ff-daa6d2de5bdb",
+    "setcode": "MMQ",
+    "issue": 5619,
+    "batch": 690,
+    "reason": "\"Prevent the next 1 damage that would be dealt by this artifact this turn\": the from-source shield prevents a whole damage event."
+   },
+   {
+    "name": "Soul Echo",
+    "oracle_id": "8bc5546e-554f-430d-80b1-99578b5ea188",
+    "setcode": "MIR",
+    "issue": 5633,
+    "batch": 804,
+    "reason": "\"for each 1 damage that would be dealt to you ..., you remove an echo counter instead\": no counter-spending damage replacement."
+   }
+  ]
+ },
+ {
+  "group": "mana-color-replacement",
+  "seam": "until end of turn, mana you would add as coloured is added as white, and white is spendable as any colour",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "614.1a",
+   "106.4"
+  ],
+  "files": [
+   "server/internal/game mana production (a player-scoped replacement over every mana-adding spell and ability, not only lands)",
+   "turn-scoped \"spend as though any colour\" grant (exists as a permanent static only)"
+  ],
+  "sketch": "False Dawn.",
+  "branch": "feat/s82-seam-mana-color-replacement",
+  "cards": [
+   {
+    "name": "False Dawn",
+    "oracle_id": "efd9cc25-f445-4de0-9a69-adab9f8878f4",
+    "setcode": "APC",
+    "issue": 5614,
+    "batch": 629,
+    "reason": "\"spells and abilities you control that would add colored mana instead add that much white mana\": only lands have a mana-colour replacement."
+   }
+  ]
+ },
+ {
+  "group": "rhystic-mana-ability",
+  "seam": "a mana ability with an \"unless any player pays {1}\" offer",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "605.1a",
+   "605.3b",
+   "118.12",
+   "101.4"
+  ],
+  "files": [
+   "server/internal/game/any_player_pays.go (ADR 0150) + mana-ability activation (hold the activation while the offer is answered; the auto-tapper never uses it)",
+   "docs/decisions/0150 amendment"
+  ],
+  "sketch": "Rhystic Cave. ADR 0150 keeps it out of scope; per the owner's rule (a printed card beats an ADR limit) amend ADR 0150 and build it: the mana is added only after every other player has declined, so it can be activated only while the player holds priority (OnlyAsAnInstant, #1600) and never mid-payment.",
+  "branch": "feat/s82-seam-rhystic-mana-ability",
+  "cards": [
+   {
+    "name": "Rhystic Cave",
+    "oracle_id": "609fbc2c-514a-4feb-aaad-b9e6dcfd335c",
+    "setcode": "PCY",
+    "issue": 5617,
+    "batch": 675,
+    "reason": "\"Add one mana of that color unless any player pays {1}\": ADR 0150 keeps a mana ability with an any-player offer out of scope."
+   }
+  ]
+ },
+ {
+  "group": "multi-player-slot-choices",
+  "seam": "each player chooses one permanent (or card) per category, from their own or another player's board, then the choices resolve together",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": true,
+  "decision": "Decide whether one permanent (or card) may fill more than one slot (an artifact creature as both \"an artifact\" and \"a creature\"; a multicoloured card as several colours) — options: (a) one object per slot, distinct; (b) one object may fill several slots and is chosen once; the owner should paste the Gatherer ruling for Release, Grenzo's Rebuttal and Noxious Vapors (this session could not reach Scryfall).",
+  "depends_on": [],
+  "cr": [
+   "101.4",
+   "700.2"
+  ],
+  "files": [
+   "server/internal/game ChoosePermanents (a per-leg chooser and a per-leg pool; a slot rule for objects with several types or colours)",
+   "protocol + client (multi-slot picker)"
+  ],
+  "sketch": "Catch // Release, Grenzo's Rebuttal, Noxious Vapors, Raiding Party.",
+  "branch": "feat/s82-seam-multi-player-slot-choices",
+  "cards": [
+   {
+    "name": "Grenzo's Rebuttal",
+    "oracle_id": "afcfcb74-ee64-4528-8498-2e8109ad5142",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 365,
+    "reason": "\"each player chooses an artifact, a creature, and a land from among the permanents controlled by the player to their left\": a chooser per leg over another player's board."
+   },
+   {
+    "name": "Catch // Release",
+    "oracle_id": "a7df5dc0-2564-4288-bc53-59affd896f79",
+    "setcode": "DGM",
+    "issue": 5564,
+    "batch": 402,
+    "reason": "Release: \"Each player sacrifices an artifact, a creature, an enchantment, a land, and a planeswalker\": per-category picks and the multi-type ruling."
+   },
+   {
+    "name": "Noxious Vapors",
+    "oracle_id": "cd16634e-b894-4cff-9d5b-408932863c1f",
+    "setcode": "PLS",
+    "issue": 5615,
+    "batch": 643,
+    "reason": "\"chooses one card of each color from it\": a per-colour hand pick with the multicolour ruling."
+   },
+   {
+    "name": "Raiding Party",
+    "oracle_id": "1d9b8859-14e3-4bbe-ad92-916b25a37b31",
+    "setcode": "FEM",
+    "issue": 5637,
+    "batch": 854,
+    "reason": "\"Each player may tap any number of untapped white creatures ... chooses up to two Plains\" for each, joined across players."
+   }
+  ]
+ },
+ {
+  "group": "conspiracy-draft-text",
+  "seam": "Conspiracy draft-time text: actions taken and values noted during a draft, carried into the game",
+  "tier": "tier:3",
+  "size": "L",
+  "owner_decision": true,
+  "decision": "#6102: (a) implement the draft-time text in C2's own draft and carry the notes into that draft's games (the cards are Full in a draft and blank-valued elsewhere, like ante, #5724); (b) build them with the draft-time text inert everywhere (Garbage Fire deals 0, Paliano Vanguard pumps nothing); or (c) leave these 27 out. Recommend (a), split into several workers (one per draft action shape) once decided.",
+  "depends_on": [],
+  "cr": [
+   "905.1",
+   "315.1"
+  ],
+  "files": [
+   "server/internal/draft (ADR 0222: C2 already runs drafts) — draft-time reveals, face-up/face-down state, noted values, extra picks, random picks",
+   "a per-player draft-notes record handed to the game with the drafted deck",
+   "server/internal/game conspiracy deal path (ADR 0227) reading the notes",
+   "protocol + client draft screen"
+  ],
+  "sketch": "Each card has rules text that only works during a Conspiracy draft (CR 905). C2 already has a draft (internal/draft, ADR 0222), so the text can be real there; outside a draft (a constructed Commander game) the notes are empty.",
+  "branch": "feat/s82-seam-conspiracy-draft-text",
+  "cards": [
+   {
+    "name": "Illusionary Informant",
+    "oracle_id": "5e8c6894-c9ad-4a50-af13-c2d95395c71e",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 267,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Arcane Savant",
+    "oracle_id": "6b8c69ac-1856-4070-9489-798a6b224268",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 267,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Archdemon of Paliano",
+    "oracle_id": "6ca0078f-d6b5-4643-b801-e7a98706f21c",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 267,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Paliano Vanguard",
+    "oracle_id": "6dd3be81-b6dc-42ee-9e0a-2e39e3f4e793",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 268,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Pyretic Hunter",
+    "oracle_id": "6ea507d3-2b8d-4f08-824c-0de0ae214da5",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 268,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Animus of Predation",
+    "oracle_id": "70ff487d-96b3-4322-9975-59bf3c6b517f",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 268,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Garbage Fire",
+    "oracle_id": "8ddbb63c-7f52-431b-bb82-e020b1c3749a",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 268,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Leovold's Operative",
+    "oracle_id": "8fedb2c2-fb13-4af1-b85e-714832562da7",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 268,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Noble Banneret",
+    "oracle_id": "96d88811-d0d8-4c64-b7f2-8304d81c8cfa",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 268,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Custodi Peacekeeper",
+    "oracle_id": "abd78909-72dc-4d36-8990-39995fd071da",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Spire Phantasm",
+    "oracle_id": "d5fc017a-7517-4737-ad5b-cc45f1e139ea",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Caller of the Untamed",
+    "oracle_id": "da81d8ad-b2f8-4d7c-bc41-749c95c967b5",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Regicide",
+    "oracle_id": "db8e3c05-12d6-41f6-8cc7-e64c863fca58",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Smuggler Captain",
+    "oracle_id": "dc90b4aa-ba5e-4188-939d-b3920bd9ab0d",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Volatile Chimera",
+    "oracle_id": "f343e5c8-7c43-4c97-b922-2002c7ab51ab",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Deal Broker",
+    "oracle_id": "1269f7dc-a5d6-48e9-8887-b581ce38c204",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 360,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Agent of Acquisitions",
+    "oracle_id": "19047c4b-0106-455d-ab71-68cabfae7404",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 360,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Lore Seeker",
+    "oracle_id": "19a3c505-b180-47cc-bef3-9e807a8a4a3d",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 360,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Lurking Automaton",
+    "oracle_id": "412fbf73-a471-42ad-83fe-14f19e4e9595",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 360,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Aether Searcher",
+    "oracle_id": "80ea63fd-691a-45ba-a4bf-862e5ec2922d",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Cogwork Spy",
+    "oracle_id": "adfd33cb-086c-48f4-b443-ba971ff43684",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Canal Dredger",
+    "oracle_id": "bb6bda0d-ddb8-47fa-be07-bbcd73a52830",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Cogwork Tracker",
+    "oracle_id": "c60ba5e9-dbfa-441b-a96f-9cc7fdfd2d76",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Paliano, the High City",
+    "oracle_id": "cf682012-de36-4ab4-ad94-c3c0fd7bce3f",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Whispergear Sneak",
+    "oracle_id": "e40daee2-f9e6-489f-b3dd-274e5a6b8604",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Cogwork Librarian",
+    "oracle_id": "ec0d964e-ca2c-4252-8551-cf1916576653",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   },
+   {
+    "name": "Cogwork Grinder",
+    "oracle_id": "f10898a5-87ec-4a30-a383-9f9bcba3e4d0",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Draft-time text (\"Draft this card face up\", \"Reveal this card as you draft it\", values noted during the draft): left out pending #6102."
+   }
+  ]
+ },
+ {
+  "group": "conspiracy-pregame-rules",
+  "seam": "conspiracies that change deck construction or the opening hand",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": true,
+  "decision": "A Commander deck is exactly 100 cards and a constructed game has no card pool (a C2 draft has one, ADR 0222), so decide: (a) build them for the C2 table (deck-size change and \"card pool\" read against the submitted deck; Sovereign's Realm's outside-the-game basics from the sideboard rules of ADR 0191), or (b) leave the construction-only ones (Advantageous Proclamation, Worldknit) out and build Backup Plan, Sovereign's Realm and Emissary's Ploy.",
+  "depends_on": [],
+  "cr": [
+   "315.1",
+   "103.5",
+   "100.2a",
+   "108.3"
+  ],
+  "files": [
+   "server/internal/game conspiracy deal path (ADR 0227): starting hand size, a second opening hand, playing basic lands from outside the game, deck-size and card-pool checks",
+   "lobby deck validation",
+   "protocol + client mulligan screen"
+  ],
+  "sketch": "Worldknit, Backup Plan, Advantageous Proclamation, Sovereign's Realm, Emissary's Ploy (a pre-deal number choice; buildable on ADR 0227 alone once the rest is decided).",
+  "branch": "feat/s82-seam-conspiracy-pregame-rules",
+  "cards": [
+   {
+    "name": "Emissary's Ploy",
+    "oracle_id": "88e936c3-cab9-430f-baa1-930ff557cbf6",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 268,
+    "reason": "\"Before drawing your opening hand, choose 1, 2, or 3\": a pre-deal number prompt (ADR 0227 waits only on hidden agenda names)."
+   },
+   {
+    "name": "Sovereign's Realm",
+    "oracle_id": "c100a597-8186-4b07-b34a-e1eca2146838",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "No basic lands in the starting deck, starting hand five, play basics from outside the game."
+   },
+   {
+    "name": "Worldknit",
+    "oracle_id": "652f6d90-b158-4f9b-a15e-3e677905331d",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 360,
+    "reason": "\"As long as every card in your card pool started the game in your library or in the command zone\": no card pool at a Commander table."
+   },
+   {
+    "name": "Backup Plan",
+    "oracle_id": "6f14f61f-e533-4541-b861-4dbaf0d88833",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 360,
+    "reason": "\"Draw an additional hand of seven cards as the game begins\": a second opening hand."
+   },
+   {
+    "name": "Advantageous Proclamation",
+    "oracle_id": "86373537-7424-416a-8d89-cc38f6538458",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "\"Your minimum deck size is reduced by five\": deck validation."
+   }
+  ]
+ },
+ {
+  "group": "random-card-name",
+  "seam": "choose a random nonland Magic card name and cast a copy of a spell with that name",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": true,
+  "decision": "Where the name pool comes from: (a) every nonland card the C2 catalog implements (castable copies, recommended), (b) every Scryfall nonland card (copies of unimplemented cards would be blank), or (c) leave the card out.",
+  "depends_on": [],
+  "cr": [
+   "707.10",
+   "601.3"
+  ],
+  "files": [
+   "server/internal/game/conjure.go (ADR 0099 conjure: build a card from a name)",
+   "a name pool source"
+  ],
+  "sketch": "Discord, Lord of Disharmony.",
+  "branch": "feat/s82-seam-random-card-name",
+  "cards": [
+   {
+    "name": "Discord, Lord of Disharmony",
+    "oracle_id": "b57d28e8-09dc-441e-837d-cffd81ad78c9",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 20,
+    "reason": "\"choose a random nonland Magic card name ... you may cast a copy of a spell with that name\": no name pool."
+   }
+  ]
+ },
+ {
+  "group": "physical-card-properties",
+  "seam": "text that reads a card's artwork or physical object (a smile in the art, a tail, a toy with wings or a horn, staring down a creature)",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": true,
+  "decision": "(a) Leave these three out permanently as not modellable; (b) curate a hand-made table of which catalog cards have a smile/tail/wings/horn in their art and model \"toys you own\" as a sideboard list, with \"stare down\" as a until-end-of-turn can't attack or block. Recommend (a).",
+  "depends_on": [],
+  "cr": [],
+  "files": [
+   "a curated per-card data table (art features) if built",
+   "client gesture for \"stare down\""
+  ],
+  "sketch": "Pinkie Pie, Fluttershy, Applejack (Secret Lair Ponies). The engine has no data for artwork or owned toys.",
+  "branch": "feat/s82-seam-physical-card-properties",
+  "cards": [
+   {
+    "name": "Fluttershy",
+    "oracle_id": "df6c25c9-da2b-44f5-97bc-3eef4d795ff9",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 9,
+    "reason": "\"each creature with a tail\" and \"Stare down\": art and a physical gesture."
+   },
+   {
+    "name": "Pinkie Pie",
+    "oracle_id": "818f7024-bdce-4cf2-af64-00ae7864defb",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 10,
+    "reason": "\"a spell with a smile in its art\": the engine has no art data; \"your party is always full\" alone is buildable."
+   },
+   {
+    "name": "Applejack",
+    "oracle_id": "c81f22a3-b93a-4ea4-b2ae-557c12e07288",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 11,
+    "reason": "\"put a toy you own onto the battlefield ... If the toy has wings ... a horn\": physical toys."
+   }
+  ]
+ },
+ {
+  "group": "ante-exchange-ownership",
+  "seam": "ante text plus exchanging ownership of two permanents",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": true,
+  "decision": "(a) Build it with \"may ante\" always declined, so the exchange always happens and the card is a {B}{B}{B} permanent artifact steal; (b) leave it out because ante is off. Recommend (a) to match #5724.",
+  "depends_on": [],
+  "cr": [
+   "407.1",
+   "108.3",
+   "701.12a"
+  ],
+  "files": [
+   "server/internal/game (an exchange-of-ownership effect: owner changes permanently, cards go to the new owners' graveyards)"
+  ],
+  "sketch": "Timmerian Fiends. With ante inert (#5724) the owner of the artifact can never ante, so the exchange always happens.",
+  "branch": "feat/s82-seam-ante-exchange-ownership",
+  "cards": [
+   {
+    "name": "Timmerian Fiends",
+    "oracle_id": "2d2fab27-8793-4212-a512-c4f0c8c55eeb",
+    "setcode": "HML",
+    "issue": 5635,
+    "batch": 821,
+    "reason": "\"may ante the top card ... If that player doesn't, exchange ownership\": ante is inert (#5724) and no exchange-of-ownership effect exists."
+   }
+  ]
+ },
+ {
+  "group": "not-a-card",
+  "seam": "none: the oracle_id is a token or a placeholder printing, not a playable card",
+  "tier": "-",
+  "size": "S",
+  "owner_decision": true,
+  "decision": "Drop these three ids from the S82 plan (recommended), or have the coverage count skip token and placeholder ids so they never show as missing.",
+  "depends_on": [],
+  "cr": [
+   "108.3"
+  ],
+  "files": [],
+  "sketch": "Drop these ids from the plan. Mechtitan is the token made by Mechtitan Core (on develop); Red Mana and Storm Counter are placeholder printings with type line \"Card\" and no text, which TestOracleFixtureIsCurrent refuses as a catalog card.",
+  "branch": null,
+  "cards": [
+   {
+    "name": "Mechtitan // Mechtitan",
+    "oracle_id": "a4fecf0a-a7b3-49e4-bbb2-9690dff5a8f4",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 15,
+    "reason": "The oracle id is the Mechtitan token (reversible token card); Mechtitan Core and the token row are on develop."
+   },
+   {
+    "name": "Red Mana",
+    "oracle_id": "b33fc3cd-da49-46d7-9816-a2ea50fba2ce",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 28,
+    "reason": "Placeholder printing (type line \"Card\", no text); TestOracleFixtureIsCurrent refuses it."
+   },
+   {
+    "name": "Storm Counter",
+    "oracle_id": "f5ad2fc1-79c1-4d37-ad3e-e57e67ce2739",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 28,
+    "reason": "Placeholder printing (type line \"Card\", no text); TestOracleFixtureIsCurrent refuses it."
+   }
+  ]
+ }
+]
