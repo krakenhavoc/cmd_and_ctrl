@@ -47,6 +47,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Keywords read off exiled cards with a counter (ADR 0100 amendment 2026-11-30, #5458)](#keywords-read-off-exiled-cards-with-a-counter-adr-0100-amendment-2026-11-30-5458)
   - ["As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)](#as-an-additional-cost-to-cast-this-spell-choose-a-creature-type-adr-0021-amendment-2026-11-30-5458)
   - ["It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)](#it-gains-a-countdown-in-exile-adr-0219-amendment-2026-11-30-5458)
+  - ["You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)](#you-may-put-two-cards-your-opponents-own-from-exile-into-their-owners-graveyards-as-this-enters-adr-0170-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
@@ -4059,6 +4060,20 @@ the cast inside that trigger's resolution (`resolution_cast`, `paid_cast`)
 at the card's cost reduced by N generic mana. The grant is the exiled
 object's: it ends when the card leaves exile (CR 400.7). Example:
 `cards/u/uvilda_dean_of_perfection.go`.
+
+### "You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)
+
+Ulamog's Despoiler's processor clause is an `EntryCardChoice` with
+`Action: game.EntryCardExileToGraveyard`, declared through
+`effects.AsEntersChoosePermanents` like Rescuer Sphinx. The prompt
+(`entry_exile_to_graveyard`) opens while the entry is paused (CR 614.12),
+over cards in exile (CR 400.1); `OpponentsOwn: true` keeps the ones an
+opponent owns. "You may put two" is `Min: 0, Max: 2, AllOrNone: true`: the
+answer is none or exactly two, a single card is refused, and with fewer
+than two candidates nothing is asked. The named cards go to their owners'
+graveyards as one move; `Then` runs only when every one of them got there
+(Rest in Peace means "you didn't"), and puts the counters on the ENTRY with
+`ev.AddCounterAtETB`. Example: `cards/u/ulamogs_despoiler.go`.
 
 ### Epic (#6141, CR 702.50)
 
