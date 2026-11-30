@@ -627,6 +627,7 @@ body sacrifice/old-b835-the-object
 body saheeli-radiant-creator/copy
 body sakashima/return-listed-to-hand
 body sample-collector/counter
+body sandals-of-abdallah/destroy-this
 body sandbender-scavengers/return-to-battlefield
 body saruman-of-many-colors/exile-and-copy
 body satya-aetherflux-genius/sacrifice-unless-energy
@@ -1335,6 +1336,7 @@ choose choose-cards/ludevic-olag-copy
 choose choose-cards/lumbering-battlement-exile
 choose choose-cards/mad-wizards-lair-cast
 choose choose-cards/maelstrom-archangel-cast
+choose choose-cards/magnetic-mountain-untap
 choose choose-cards/mairsil-cage
 choose choose-cards/make-your-own-luck-plot
 choose choose-cards/malcolm-free-cast-offer
@@ -2175,6 +2177,7 @@ choose take/old-b051-the-biblioplex
 coinflip coin-flip/aleatory
 coinflip coin-flip/bbd-flip-until-you-lose
 coinflip coin-flip/boompile
+coinflip coin-flip/bottle-of-suleiman
 coinflip coin-flip/breeches-the-blastmaker
 coinflip coin-flip/chaotic-goo
 coinflip coin-flip/chaotic-strike
@@ -3400,6 +3403,7 @@ payunless pay-unless/cumulative-upkeep-flip-coins
 payunless pay-unless/cumulative-upkeep-paid-or-sacrificed
 payunless pay-unless/curious-forager-return
 payunless pay-unless/customs-depot-loot
+payunless pay-unless/cyclone-wind
 payunless pay-unless/cyclops-superconductor-damage
 payunless pay-unless/darigaaz-the-igniter-hand
 payunless pay-unless/death-priest-of-myrkul-skeleton
@@ -3491,6 +3495,7 @@ payunless pay-unless/haazda-snare-squad-tap
 payunless pay-unless/halana-kessig-ranger-damage
 payunless pay-unless/halo-forager-x-cast
 payunless pay-unless/hashaton-scarabs-fist-zombie-copy
+payunless pay-unless/hasran-ogress-damage
 payunless pay-unless/haunted-library-spirit
 payunless pay-unless/hawkeye-trick-arrows
 payunless pay-unless/heavyweight-demolisher-tap
@@ -3544,6 +3549,7 @@ payunless pay-unless/lightning-runner-untap-and-extra-combat
 payunless pay-unless/lilianas-devotee-zombie
 payunless pay-unless/lorthos-tap-and-freeze
 payunless pay-unless/magmatic-sprinter-oil
+payunless pay-unless/magnetic-mountain-untap
 payunless pay-unless/mana-vault-untap
 payunless pay-unless/marchesa-dealer-of-death-look
 payunless pay-unless/markov-purifier-draw

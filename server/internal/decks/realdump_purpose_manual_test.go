@@ -497,6 +497,9 @@ var reviewedNotAWipe = map[string]string{
 	// Legends (S82 OLD batch 883): "exile all Sand Warriors" takes only the Sand
 	// Warrior tokens (its own and Desert Warfare's), not a board.
 	"Hazezon Tamar": "exiles only the Sand Warriors, which are its own tokens, not a board",
+
+	// S82 OLD batch 893 (#5641).
+	"Abu Ja'far": "its dies trigger destroys only the creatures blocking or blocked by itself, never a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
