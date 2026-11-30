@@ -277,6 +277,9 @@ var knownUnmatchedTokens = map[string]string{
 	// creature tokens". No Camarid token card was ever printed (token cards start in
 	// 2007) and the dump has none. The template follows the oracle text.
 	"1/1 blue Camarid": "no token card was ever printed for Homarid Spawning Bed's Camarid",
+	// Boris Devilboon (Legends) creates "a 1/1 black and red Demon creature token named Minor Demon". No token card
+	// was printed for it; the template follows the oracle text.
+	"1/1 black and red Demon named Minor Demon": "no Minor Demon token card was printed for Boris Devilboon",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
