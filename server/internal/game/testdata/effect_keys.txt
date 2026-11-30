@@ -303,6 +303,8 @@ body general-traag-heart-of-stone/strike
 body generous-plunderer/gift
 body ghireds-belligerence/populate
 body giant-caterpillar/butterfly
+body giant-oyster/draw-step-minus-counter
+body giant-oyster/remove-minus-counters
 body gift-of-immortality/return-aura
 body gilgamesh/attach-equipment
 body gilraen-dunedain-protector/return-with-counters
@@ -2371,6 +2373,7 @@ condition s82-old-b843/krovikan-vampire-lost
 condition stolen-uniform/lost-control-of-the-equipment
 condition tap/a-creature-becomes-tapped
 condition the-pandorica/untapped-or-left
+condition untap-or-ltb/giant-oyster
 condition until/returned-under-your-control
 condition zevlor/next-single-opponent-spell
 confirm avatar-b30/bison-whistle-take-creature

@@ -47,6 +47,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)](#players-cant-pay-life-or-sacrifice-creatures-to-cast-spells-or-activate-abilities-the-third-restriction-set-s82-5458)
   - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
   - ["If it attacked or blocked since your last upkeep" (S82 #5458)](#if-it-attacked-or-blocked-since-your-last-upkeep-s82-5458)
+  - [A delayed trigger "for as long as this remains tapped" (S82 #5458)](#a-delayed-trigger-for-as-long-as-this-remains-tapped-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -2769,6 +2770,24 @@ own `EventETB`, so a creature that left and came back starts clean
 (CR 400.7). Read it as the upkeep ability resolves (Shape of the
 Wiitigo); Wiitigo's "has blocked or been blocked" is the sibling walk
 `OldB845BlockedSinceYourLastUpkeep`.
+
+### A delayed trigger "for as long as this remains tapped" (S82 #5458)
+
+Giant Oyster's "for as long as this creature remains tapped, ... at the
+beginning of each of your draw steps, put a -1/-1 counter on that
+creature" is a step delayed trigger (`DelayedTrigger.At`) whose
+`Duration` is the ADR 0109 §3 remains-tapped duration
+(`DurationWhileThisRemainsTapped`), pinned to the creature with
+`g.PinnedTo`. A step trigger with a duration fires at every matching
+step (CR 603.7b). A `ForAsLongAs` duration on a delayed trigger is read
+in two places: `fireDelayedTriggersLocked` drops one whose duration is
+over instead of firing it, and `sweepEndedForAsLongAsDelayedTriggersLocked`
+drops it at the end of every layer recompute, beside the untap holds, so
+a source that untaps and is tapped again does not revive it (CR 611.2b).
+The "this turn" and "until your next turn" kinds keep their own sweeps.
+"When this creature leaves the battlefield or becomes untapped" is a
+one-shot `DelayedOnEvent` on `EventUntapCard` and `EventLTB` about the
+source as the object it is now, with `IndefiniteDuration()`.
 
 ### Adding a replacement effect (S17+)
 
