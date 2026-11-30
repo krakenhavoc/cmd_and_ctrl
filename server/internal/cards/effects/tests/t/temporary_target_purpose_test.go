@@ -169,6 +169,10 @@ var untilEndOfTurnExempt = map[string]string{
 	// The Dark (S82 OLD batch 858): takes forestwalk from its target until end of
 	// turn, a harm; the pattern reads "loses" as a benefit.
 	"Scarwood Hag": "removes an ability from its target; the check reads 'loses' as a benefit",
+
+	// Legends (S82 OLD batch 865): Shelkin Brownie takes "bands with other" abilities from its
+	// target until end of turn; the pattern reads "loses" as a benefit.
+	"Shelkin Brownie": "removes abilities from its target; the check reads 'loses' as a benefit",
 }
 
 // TestUntilEndOfTurnRowsDeclareTheirDirection holds every catalog
