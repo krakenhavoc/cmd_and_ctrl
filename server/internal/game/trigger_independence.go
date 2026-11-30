@@ -1784,8 +1784,10 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// StartingPlayer (Power Play) is read once, as the deal begins.
 	"StartingLoyalty": defFieldInert, "BattleDefense": defFieldInert, "HiddenAgenda": defFieldInert, "StartingPlayer": defFieldInert,
 	// Pregame (ADR 0227's 2026-11-30 amendment) is read as the deal begins.
-	"Pregame":    defFieldInert,
-	"TargetMode": defFieldInert, "Targets": defFieldInert, "ReturnedAura": defFieldInert, "Modes": defFieldInert,
+	"Pregame": defFieldInert,
+	// DraftPregameExile (#6102) is read once, as the deal begins.
+	"DraftPregameExile": defFieldInert,
+	"TargetMode":        defFieldInert, "Targets": defFieldInert, "ReturnedAura": defFieldInert, "Modes": defFieldInert,
 	"Purpose": defFieldInert, "ManaAbilities": defFieldInert, "Activated": defFieldInert,
 	"EntersWithCountersFromCast": defFieldInert, "PrintedKeywords": defFieldInert,
 	"ManaTriggers": defFieldInert, "AdditionalCost": defFieldInert,

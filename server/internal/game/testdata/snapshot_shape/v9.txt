@@ -93067,6 +93067,10 @@ seats[].discordAvatarHash	string
 seats[].discordId	string
 seats[].displayName	string
 seats[].draft	object
+seats[].draft.exiled	array
+seats[].draft.exiled[]	object
+seats[].draft.exiled[].card	string
+seats[].draft.exiled[].id	custom(uuid.UUID)
 seats[].draft.notes	array
 seats[].draft.notes[]	object
 seats[].draft.notes[].card	string
@@ -93079,6 +93083,7 @@ seats[].draft.notes[].seat	number:int
 seats[].draft.notes[].typeLine	string
 seats[].draft.notes[].values	array
 seats[].draft.notes[].values[]	string
+seats[].draft.pregameAsked	bool
 seats[].draft.seat	number:int
 seats[].dungeon	object
 seats[].dungeon.id	custom(uuid.UUID)

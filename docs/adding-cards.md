@@ -17092,6 +17092,11 @@ halves, in two places:
   `AttacksANotedPlayerEachCombat` ("a player you noted"), and
   `Game.DraftNotesFor` / `DraftNotedNames` for the other kinds. "You" is the
   controller (a spell's caster, an ability's activator).
+- **"Before you shuffle your deck to start the game, you may reveal this card
+  and exile ... you drafted that isn't in your deck"** is
+  `Spec.DraftPregameExile` (`effects.SavantPregame()`, `effects.CreaturePregame(n)`);
+  the engine asks as the deal begins. Read the cards back with
+  `effects.DraftExiledWithName` / `game.DraftExiledWith`.
 - A note belongs to "cards named X": its `Card` is the noting card's name, and a
   reader names the card it is for, never the card that reads it.
 - With no record (a constructed table) or no note, a number reads 0 and a player

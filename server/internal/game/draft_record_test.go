@@ -107,6 +107,11 @@ func TestTheDraftRecordRoundTrips(t *testing.T) {
 	g := draftedGame(t, rec)
 	_, restored := roundTrip(t, g)
 	got := restored.DraftRecordCopy(restored.Seats[0].ID)
+	// The deal asked its pregame question (draft_pregame.go): that flag
+	// is the game's, not the draft's.
+	if got != nil {
+		got.PregameAsked = false
+	}
 	if !reflect.DeepEqual(got, rec) {
 		t.Fatalf("restored record %+v, want %+v", got, rec)
 	}

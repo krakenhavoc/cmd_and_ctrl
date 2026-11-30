@@ -89,13 +89,20 @@ type DraftRecord struct {
 	// a player (DraftNotePlayer).
 	Seat  int         `json:"seat"`
 	Notes []DraftNote `json:"notes,omitempty"`
+	// Exiled is the cards this player exiled before this game with a
+	// card's "before you shuffle your deck" text (draft_pregame.go), and
+	// PregameAsked says the question has been asked this game. Both are
+	// this game's: the next game of a match asks again.
+	Exiled       []DraftExile `json:"exiled,omitempty"`
+	PregameAsked bool         `json:"pregameAsked,omitempty"`
 }
 
 func cloneDraftRecord(r *DraftRecord) *DraftRecord {
 	if r == nil {
 		return nil
 	}
-	out := &DraftRecord{Seat: r.Seat, Notes: make([]DraftNote, len(r.Notes))}
+	out := &DraftRecord{Seat: r.Seat, Notes: make([]DraftNote, len(r.Notes)),
+		Exiled: slices.Clone(r.Exiled), PregameAsked: r.PregameAsked}
 	for i, n := range r.Notes {
 		n.Values = slices.Clone(n.Values)
 		out.Notes[i] = n

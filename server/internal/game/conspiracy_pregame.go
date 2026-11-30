@@ -157,10 +157,11 @@ func (g *Game) openPromptKeyedLocked(key string) bool {
 }
 
 // dealWaitsLocked reports whether the deal is waiting on a choice made
-// before the opening hands: a hidden agenda's name or an Emissary's
+// before the opening hands: a hidden agenda's name, a drafted
+// card's pregame exile (#6102) or an Emissary's
 // Ploy number.
 func (g *Game) dealWaitsLocked() bool {
-	return g.agendaPromptsOpenLocked() || g.openPromptKeyedLocked(pregameNumberChosen.key)
+	return g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() || g.openPromptKeyedLocked(pregameNumberChosen.key)
 }
 
 // handKept is a Backup Plan owner's answer: the chosen hand stays, and
