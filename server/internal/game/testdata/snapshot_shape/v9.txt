@@ -83152,6 +83152,9 @@ pendingChoices[].searchPrompt.graveyardFinds[]	custom(uuid.UUID)
 pendingChoices[].searchPrompt.quality	bool
 pendingChoices[].searchPrompt.rule	string
 pendingChoices[].searchPrompt.ruleN	number:int
+pendingChoices[].searchPrompt.ruleNameSlots	array
+pendingChoices[].searchPrompt.ruleNameSlots[]	array
+pendingChoices[].searchPrompt.ruleNameSlots[][]	string
 pendingChoices[].searchPrompt.ruleWords	array
 pendingChoices[].searchPrompt.ruleWords[]	object
 pendingChoices[].searchPrompt.ruleWords[].from	string

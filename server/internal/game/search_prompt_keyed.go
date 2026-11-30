@@ -87,6 +87,9 @@ type SearchRule struct {
 	N int
 	// words is the captured source text substitution, never a live source.
 	words []TextWordChange
+	// slots is the name multiset of SearchRuleSameNameAsEach (#5458):
+	// each slot the names of one permanent. Nil for every other rule.
+	slots [][]string
 }
 
 // Key is the rule's on-disk key.
@@ -161,6 +164,10 @@ func (spec SearchLibrarySpec) setAllows(picked []Card) bool {
 	if spec.Rule.IsZero() {
 		return true
 	}
+	if spec.Rule.key == searchNameSlotsRule.key && !namesFitSlots(picked, spec.Rule.slots) {
+		// #5458: one card per named permanent, each sharing its name.
+		return false
+	}
 	fn, ok := lookupSearchRule(spec.Rule.key)
 	if !ok {
 		return false
@@ -211,6 +218,9 @@ type searchPromptSnapshot struct {
 	RuleN int    `json:"ruleN,omitempty"`
 	// RuleWords is the source text lens captured when the search began.
 	RuleWords []TextWordChange `json:"ruleWords,omitempty"`
+	// RuleNameSlots is SearchRule.slots (#5458): the names of each
+	// permanent a "same name as each" search may find a card for.
+	RuleNameSlots [][]string `json:"ruleNameSlots,omitempty"`
 	// Undecided is searchResumeFrame.undecided: a "you may search" not
 	// yet begun (#4134).
 	Undecided bool `json:"undecided,omitempty"`
@@ -264,6 +274,7 @@ func snapshotSearchPrompt(c *PendingChoice) *searchPromptSnapshot {
 		Rule:           f.rule.key,
 		RuleN:          f.rule.N,
 		RuleWords:      cloneTextWordChanges(f.rule.words),
+		RuleNameSlots:  cloneNameSlots(f.rule.slots),
 		Undecided:      f.undecided,
 		Zones:          f.zones.wire(),
 		GraveyardFinds: copyUUIDs(f.graveyardFinds),
@@ -274,7 +285,7 @@ func restoreSearchPrompt(s *searchPromptSnapshot) *searchResumeFrame {
 	return &searchResumeFrame{
 		data:           searchTailSpecOf(s.Spec.searchSpec()),
 		quality:        s.Quality,
-		rule:           SearchRule{key: s.Rule, N: s.RuleN, words: cloneTextWordChanges(s.RuleWords)},
+		rule:           SearchRule{key: s.Rule, N: s.RuleN, words: cloneTextWordChanges(s.RuleWords), slots: cloneNameSlots(s.RuleNameSlots)},
 		graveyardFinds: copyUUIDs(s.GraveyardFinds),
 		undecided:      s.Undecided,
 		zones:          searchZonesOfWire(s.Zones),
