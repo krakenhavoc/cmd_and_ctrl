@@ -139,6 +139,21 @@ export interface DraftAction {
   whole_pack?: boolean;
 }
 
+/**
+ * A colour the viewer is asked to choose as a card is drafted (#6102):
+ * "The player to your right chooses a color, you choose another color,
+ * then the player to your left chooses a third color."
+ */
+export interface DraftColorPrompt {
+  id: number;
+  /** The card the colours are for, and the seat that drafted it. */
+  card: string;
+  for: number;
+  chosen?: string[];
+  /** The colours left to choose, of W U B R G. */
+  options: string[];
+}
+
 /** A card a seat revealed as it drafted it (CR 905.2b, #6102). */
 export interface DraftReveal {
   seat: number;
@@ -277,6 +292,8 @@ export interface DraftView {
   looking?: DraftCard[];
   /** Packs waiting behind the one the viewer holds. */
   queued?: number;
+  /** Colours the viewer is asked to choose (Regicide, Paliano, #6102). */
+  prompts?: DraftColorPrompt[];
   /** The host's invite code, in the lobby of a draft that is not solo. */
   invite?: string;
   /** What follows the picks: absent until `state` is done. */

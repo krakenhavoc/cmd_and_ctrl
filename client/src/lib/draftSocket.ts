@@ -138,6 +138,11 @@ export class DraftSocket {
     return this.send("draft_pick", payload);
   }
 
+  /** Answers a colour prompt (#6102). Returns the frame's id or null. */
+  chooseColor(prompt: number, color: string): string | null {
+    return this.send("draft_choice", { prompt, color });
+  }
+
   /**
    * Sends the viewer's deck for the rounds (#5440). Returns the frame's
    * id, or null when the socket is not open and nothing was sent.

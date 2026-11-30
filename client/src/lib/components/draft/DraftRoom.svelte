@@ -123,6 +123,14 @@
   let pendingPick = $state<string | null>(null);
   // The face-up cards ticked to use on this pick (CR 905.2c, #6102).
   let uses = $state<string[]>([]);
+  const colorWords: Record<string, string> = {
+    W: "White",
+    U: "Blue",
+    B: "Black",
+    R: "Red",
+    G: "Green",
+  };
+  const colorWord = (c: string): string => colorWords[c] ?? c;
   // Lore Seeker's added pack, ticked (#6102).
   let addPack = $state(false);
   let pickError = $state("");
@@ -702,6 +710,27 @@
                     </p>
                   {/if}
 
+                  {#each view.prompts ?? [] as pr (pr.id)}
+                    <section class="card prompt" data-testid="draft-color-prompt">
+                      <h3>{L.draftColorPrompt}</h3>
+                      <p class="help">
+                        For {pr.card}, drafted by {view.players.find((p) => p.seat === pr.for)
+                          ?.name ?? `seat ${pr.for + 1}`}{#if pr.chosen?.length}; chosen so far: {pr.chosen.join(
+                            " ",
+                          )}{/if}.
+                      </p>
+                      <div class="colors">
+                        {#each pr.options as col (col)}
+                          <button
+                            type="button"
+                            class="btn"
+                            disabled={!live}
+                            onclick={() => sock?.chooseColor(pr.id, col)}>{colorWord(col)}</button
+                          >
+                        {/each}
+                      </div>
+                    </section>
+                  {/each}
                   {#if view.looking?.length}
                     <section class="card looking" data-testid="draft-looking">
                       <h3>{L.draftLooking}</h3>
@@ -1229,6 +1258,14 @@
   .looking,
   .random {
     margin: 0 0 12px;
+  }
+  .prompt {
+    margin: 0 0 12px;
+  }
+  .colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
   }
   .wholepack {
     margin: 0 0 12px;

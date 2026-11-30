@@ -488,6 +488,16 @@ func (f *draftFeed) Handle(frame protocol.Frame) *protocol.ErrorPayload {
 	if frame.Kind == protocol.KindDraftDeck {
 		return f.handleDeck(frame)
 	}
+	if frame.Kind == protocol.KindDraftChoice {
+		var body protocol.DraftChoicePayload
+		if err := json.Unmarshal(frame.Payload, &body); err != nil {
+			return &protocol.ErrorPayload{Code: protocol.CodeBadRequest, Message: "draft_choice payload is not valid"}
+		}
+		if err := f.room.ChooseColor(f.seat, body.Prompt, body.Color); err != nil {
+			return &protocol.ErrorPayload{Code: protocol.CodeDraftPickRefused, Message: "That colour can't be chosen."}
+		}
+		return nil
+	}
 	if frame.Kind != protocol.KindDraftPick {
 		return &protocol.ErrorPayload{Code: protocol.CodeBadRequest, Message: "unknown or unsupported kind"}
 	}

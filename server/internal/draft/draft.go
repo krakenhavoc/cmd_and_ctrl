@@ -321,6 +321,8 @@ type Draft struct {
 	// What the draft-time text that changes the picks needs
 	// (conspiracy_flow.go).
 	draftFlowState
+	// Colours chosen as a card is drafted (conspiracy_colors.go).
+	draftColorState
 }
 
 // New makes a draft in its lobby, with no seat taken.
@@ -767,6 +769,9 @@ func (d *Draft) pickFor(i int, s *Seat) {
 // bots pick, and once every seat has picked the packs pass, the next
 // round opens or the draft is done.
 func (d *Draft) advance(now time.Time) {
+	// A bot's colour choice is made as soon as it is asked
+	// (conspiracy_colors.go).
+	defer d.settleColors(false)
 	for d.state == StatePicking {
 		for i, s := range d.seats {
 			if s.picked {
@@ -808,9 +813,12 @@ func (d *Draft) pass(now time.Time) {
 				s.queue, s.looking = nil, nil
 			}
 			d.seq++
+			// Every colour is chosen by the end of the draft.
+			d.settleColors(true)
 			d.beginBuilding(now)
 			return
 		}
+		d.steps++
 		d.openRound(now)
 		return
 	}
@@ -842,6 +850,7 @@ func (d *Draft) pass(now time.Time) {
 		d.receive(s)
 	}
 	d.pick++
+	d.steps++
 	d.picksInRound = max(d.picksInRound, d.pick)
 	d.beginStep(now)
 }

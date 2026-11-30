@@ -3139,6 +3139,13 @@ export const LABEL_SPECS = {
     owners: [`${DRAFT}DraftRoom.svelte`],
     doc: "the pack the viewer passed this step without drafting from it (Leovold's Operative, Agent of Acquisitions, #6102), which it may look at",
   }),
+  draftColorPrompt: label({
+    name: "Choose a colour",
+    kind: "text",
+    role: "heading",
+    owners: [`${DRAFT}DraftRoom.svelte`],
+    doc: "a colour the viewer is asked to choose as a seat drafts Regicide or Paliano, the High City (#6102); one button per colour still open, sends draft_choice",
+  }),
   draftWaiting: label({
     name: "Waiting for the others",
     kind: "text",

@@ -401,6 +401,20 @@ func (r *Room) PickUsing(seat uuid.UUID, ids, uses []string) error {
 	return r.PickWith(seat, PickOptions{Cards: ids, Use: uses})
 }
 
+// ChooseColor answers a colour prompt (Draft.ChooseColor, #6102).
+func (r *Room) ChooseColor(seat uuid.UUID, prompt int, color string) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.closed {
+		return ErrBadChoice
+	}
+	if err := r.d.ChooseColor(seat, prompt, color, r.clock()); err != nil {
+		return err
+	}
+	r.changedLocked()
+	return nil
+}
+
 // PickWith is a pick with its options (Draft.PickWith, #6102).
 func (r *Room) PickWith(seat uuid.UUID, o PickOptions) error {
 	r.mu.Lock()

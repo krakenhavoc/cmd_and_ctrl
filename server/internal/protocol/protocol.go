@@ -54,6 +54,9 @@ const (
 	// KindDraftPick (client → server) is a seat's pick on the draft
 	// socket: DraftPickPayload.
 	KindDraftPick Kind = "draft_pick"
+	// KindDraftChoice (client → server) answers a colour prompt of the
+	// draft view's `prompts` (#6102): DraftChoicePayload.
+	KindDraftChoice Kind = "draft_choice"
 	// KindDraftDeck (client → server) is a seat's deck for the draft's
 	// rounds, on the draft socket: DraftDeckPayload (#5440).
 	KindDraftDeck Kind = "draft_deck"
@@ -493,6 +496,13 @@ type AckPayload struct {
 type DraftDeckPayload struct {
 	Main   []string       `json:"main"`
 	Basics map[string]int `json:"basics,omitempty"`
+}
+
+// DraftChoicePayload is the payload of a draft_choice frame: the prompt
+// answered and the colour chosen (W, U, B, R or G).
+type DraftChoicePayload struct {
+	Prompt int    `json:"prompt"`
+	Color  string `json:"color"`
 }
 
 // DraftPickPayload is the payload of a draft_pick frame: the cards the
