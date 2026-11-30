@@ -5628,6 +5628,7 @@ tail s82-old-b808/grinning-totem-grant
 tail s82-old-b843/shyft-colors
 tail s82-old-b854/necrite-destroy
 tail s82-old-b855/mindstab-thrull-discard
+tail s82-old-b874/scream-counters
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards

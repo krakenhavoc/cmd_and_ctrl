@@ -486,6 +486,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 872 (#5639).
 	"Hell Swarm": "every creature gets -1/-0 until end of turn: a power shrink that kills nothing and removes no permanent, so no sweep class names it",
+
+	// S82 OLD batch 874 (#5639).
+	"All Hallow's Eve": "returns creature cards from graveyards to the battlefield, putting itself into its owner's graveyard first: it destroys nothing, so there is no board to wipe",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
