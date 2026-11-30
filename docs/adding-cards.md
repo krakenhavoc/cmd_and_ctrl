@@ -37,6 +37,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
+  - ["Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)](#players-cant-pay-life-or-sacrifice-creatures-to-cast-spells-or-activate-abilities-the-third-restriction-set-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -2590,6 +2591,25 @@ Sylex's bit in two ways, and the engine reads both:
   A new sacrifice cost asks it, never `permanentCantBeSacrificedLocked`.
   An effect's "sacrifice a creature" is no cost and is untouched, and a
   land still pays (a fetch land works).
+
+### "Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)
+
+Angel of Jubilation's static is Yasharn's rule with the sacrifice half
+narrowed to creatures. Both `Restriction` and `ExtraRestriction` were
+full (eight bits each, `uint8` on disk), and retyping either is a
+snapshot bump (#522), so it is the first bit of a third set,
+`game.ThirdRestriction`, on `Characteristic.ThirdRestrictions`
+(omitempty, so an older snapshot loads with it empty). A source carries
+`PlayersCantPayLifeOrSacrificeCreaturesToCastOrActivate` on itself with a
+`SelfOnly` layer-6 static, as Yasharn does. The engine reads it in the
+same three places as Yasharn's bit: the life half through
+`cantPayLifeToCastOrActivateLocked` and `CanPayLifeForManaAbilityLocked`
+(mana abilities included), and the sacrifice half in
+`sacrificeCostBarredLocked`, which now also bars a creature. A Treasure
+or a fetch land still pays, and an effect's "sacrifice a creature" is no
+cost and is untouched. A new bit that fits none of the full sets goes
+here; no scoped effect writes this set yet, so one that needs to adds a
+`Mod` field beside `Mod.ExtraRestrictions`.
 
 ### Adding a replacement effect (S17+)
 

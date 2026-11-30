@@ -52,8 +52,9 @@ func (g *Game) cantPayLifeToCastOrActivateLocked() bool {
 			return true
 		}
 	}
-	// #6167: Yasharn's wider rule names casts and activations too.
-	return g.cantPayLifeOrSacrificeNonlandLocked()
+	// #6167: Yasharn's wider rule names casts and activations too, and
+	// so does Angel of Jubilation's (S82 #5458).
+	return g.cantPayLifeToCastOrActivateAnyLocked()
 }
 
 // CantPayLifeToCastOrActivateForEffect is the exported reader, for the
@@ -94,7 +95,7 @@ func (g *Game) CanPayLifeForManaAbilityLocked(p *Player, amount int) bool {
 	if amount <= 0 {
 		return true
 	}
-	if g.cantPayLifeOrSacrificeNonlandLocked() {
+	if g.cantPayLifeToCastOrActivateAnyLocked() {
 		return false
 	}
 	return g.CanPayLifeLocked(p, amount)

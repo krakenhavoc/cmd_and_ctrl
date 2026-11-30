@@ -6537,6 +6537,7 @@ frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Quality.SparesAuras	b
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Quality.Value	string
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Spells	bool
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+frozenEntries[].event.damageTail.sourceLki.ThirdRestrictions	number:uint8
 frozenEntries[].event.damageTail.sourceLki.Toughness	number:int
 frozenEntries[].event.damageTail.sourceLki.Types	array
 frozenEntries[].event.damageTail.sourceLki.Types[]	string
@@ -17204,6 +17205,7 @@ frozenEntries[].event.sourceLki.TargetingBars[].Quality.SparesAuras	bool
 frozenEntries[].event.sourceLki.TargetingBars[].Quality.Value	string
 frozenEntries[].event.sourceLki.TargetingBars[].Spells	bool
 frozenEntries[].event.sourceLki.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+frozenEntries[].event.sourceLki.ThirdRestrictions	number:uint8
 frozenEntries[].event.sourceLki.Toughness	number:int
 frozenEntries[].event.sourceLki.Types	array
 frozenEntries[].event.sourceLki.Types[]	string
@@ -25312,6 +25314,7 @@ heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Quality.SparesAuras	b
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Quality.Value	string
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Spells	bool
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+heldCombatDamage.answers[].frame.SourceLKI.ThirdRestrictions	number:uint8
 heldCombatDamage.answers[].frame.SourceLKI.Toughness	number:int
 heldCombatDamage.answers[].frame.SourceLKI.Types	array
 heldCombatDamage.answers[].frame.SourceLKI.Types[]	string
@@ -25697,6 +25700,7 @@ lastKnownBattlefield{}.TargetingBars[].Quality.SparesAuras	bool
 lastKnownBattlefield{}.TargetingBars[].Quality.Value	string
 lastKnownBattlefield{}.TargetingBars[].Spells	bool
 lastKnownBattlefield{}.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+lastKnownBattlefield{}.ThirdRestrictions	number:uint8
 lastKnownBattlefield{}.Toughness	number:int
 lastKnownBattlefield{}.Types	array
 lastKnownBattlefield{}.Types[]	string
@@ -26087,6 +26091,7 @@ lastKnownPermanents{}[].characteristic.TargetingBars[].Quality.SparesAuras	bool
 lastKnownPermanents{}[].characteristic.TargetingBars[].Quality.Value	string
 lastKnownPermanents{}[].characteristic.TargetingBars[].Spells	bool
 lastKnownPermanents{}[].characteristic.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+lastKnownPermanents{}[].characteristic.ThirdRestrictions	number:uint8
 lastKnownPermanents{}[].characteristic.Toughness	number:int
 lastKnownPermanents{}[].characteristic.Types	array
 lastKnownPermanents{}[].characteristic.Types[]	string
@@ -31453,6 +31458,7 @@ movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Quality.SparesAuras	b
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Quality.Value	string
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Spells	bool
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+movesAwaitingTokens[].damageTail.sourceLki.ThirdRestrictions	number:uint8
 movesAwaitingTokens[].damageTail.sourceLki.Toughness	number:int
 movesAwaitingTokens[].damageTail.sourceLki.Types	array
 movesAwaitingTokens[].damageTail.sourceLki.Types[]	string
@@ -42120,6 +42126,7 @@ movesAwaitingTokens[].sourceLki.TargetingBars[].Quality.SparesAuras	bool
 movesAwaitingTokens[].sourceLki.TargetingBars[].Quality.Value	string
 movesAwaitingTokens[].sourceLki.TargetingBars[].Spells	bool
 movesAwaitingTokens[].sourceLki.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+movesAwaitingTokens[].sourceLki.ThirdRestrictions	number:uint8
 movesAwaitingTokens[].sourceLki.Toughness	number:int
 movesAwaitingTokens[].sourceLki.Types	array
 movesAwaitingTokens[].sourceLki.Types[]	string
@@ -55216,6 +55223,7 @@ pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Quality.SparesAuras	
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Quality.Value	string
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Spells	bool
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+pendingChoices[].damageAssignment.SourceLKI.ThirdRestrictions	number:uint8
 pendingChoices[].damageAssignment.SourceLKI.Toughness	number:int
 pendingChoices[].damageAssignment.SourceLKI.Types	array
 pendingChoices[].damageAssignment.SourceLKI.Types[]	string
@@ -56419,6 +56427,7 @@ pendingChoices[].divideShield.staged[].lki.TargetingBars[].Quality.SparesAuras	b
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Quality.Value	string
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Spells	bool
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+pendingChoices[].divideShield.staged[].lki.ThirdRestrictions	number:uint8
 pendingChoices[].divideShield.staged[].lki.Toughness	number:int
 pendingChoices[].divideShield.staged[].lki.Types	array
 pendingChoices[].divideShield.staged[].lki.Types[]	string
@@ -56793,6 +56802,7 @@ pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Quality.SparesA
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Quality.Value	string
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Spells	bool
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+pendingChoices[].divideShield.staged[].sourceLki.ThirdRestrictions	number:uint8
 pendingChoices[].divideShield.staged[].sourceLki.Toughness	number:int
 pendingChoices[].divideShield.staged[].sourceLki.Types	array
 pendingChoices[].divideShield.staged[].sourceLki.Types[]	string
@@ -63960,6 +63970,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Qu
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Quality.Value	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Spells	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+pendingChoices[].replacementResume.event.damageTail.sourceLki.ThirdRestrictions	number:uint8
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Toughness	number:int
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Types	array
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Types[]	string
@@ -74627,6 +74638,7 @@ pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Quality.Spare
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Quality.Value	string
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Spells	bool
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+pendingChoices[].replacementResume.event.sourceLki.ThirdRestrictions	number:uint8
 pendingChoices[].replacementResume.event.sourceLki.Toughness	number:int
 pendingChoices[].replacementResume.event.sourceLki.Types	array
 pendingChoices[].replacementResume.event.sourceLki.Types[]	string
@@ -84668,6 +84680,7 @@ pendingChoices[].targetWalk.frame.lki.TargetingBars[].Quality.SparesAuras	bool
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Quality.Value	string
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Spells	bool
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+pendingChoices[].targetWalk.frame.lki.ThirdRestrictions	number:uint8
 pendingChoices[].targetWalk.frame.lki.Toughness	number:int
 pendingChoices[].targetWalk.frame.lki.Types	array
 pendingChoices[].targetWalk.frame.lki.Types[]	string
@@ -85753,6 +85766,7 @@ pendingChoices[].triggerFrame.lki.TargetingBars[].Quality.SparesAuras	bool
 pendingChoices[].triggerFrame.lki.TargetingBars[].Quality.Value	string
 pendingChoices[].triggerFrame.lki.TargetingBars[].Spells	bool
 pendingChoices[].triggerFrame.lki.TargetingBars[].UnlessAttackedOrBlockedThisTurn	bool
+pendingChoices[].triggerFrame.lki.ThirdRestrictions	number:uint8
 pendingChoices[].triggerFrame.lki.Toughness	number:int
 pendingChoices[].triggerFrame.lki.Types	array
 pendingChoices[].triggerFrame.lki.Types[]	string
