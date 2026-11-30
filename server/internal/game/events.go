@@ -2321,10 +2321,11 @@ type Event struct {
 	Boast bool `json:"boast,omitempty"`
 
 	// TapSymbol marks an EventActivateAbility or EventManaAbilityActivated
-	// whose cost includes the {T} symbol (CR 107.5): Haunting Wind's "activates
-	// an artifact's ability without {T} in its activation cost" reads its
-	// absence. Stamped at the announcement for Exhaust's reason. False on every
-	// other event. Additive within schema v9 (S82 OLD b885).
+	// whose cost includes the {T} symbol (CR 107.5): Haunting Wind's and
+	// Powerleech's "activates an artifact's ability without {T} in its
+	// activation cost" read its absence. Stamped at the announcement for
+	// Exhaust's reason. False on every other event. Additive within schema v9
+	// (S82 OLD b885, b886).
 	TapSymbol bool `json:"tap_symbol,omitempty"`
 
 	// PowerUp marks an EventActivateAbility whose ability is a power-up
