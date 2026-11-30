@@ -23,6 +23,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Where a card goes](#where-a-card-goes)
   - [Recipe](#recipe)
   - [Random effects (#744)](#random-effects-744)
+  - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
@@ -880,6 +881,21 @@ engine does the rest: the player may activate the `{T}` mana rows of
 any land another player controls until the turn ends, the mana goes to
 their pool tagged `purpose:cast`, the auto-tapper plans those lands for
 their casts, and the client shows the rows on their copy of the land.
+
+### "Draw two cards, then discard one of them" and "exile four of them at random" (#5458)
+
+"Draw N cards, then discard one of them" discards one of the cards drawn
+this way, never one already in hand (CR 608.2c): use
+`effects.S82SeamSubsetDrawThenDiscardOneOfThem(n, question)` as the
+ability's `Effect` (Krovikan Sorcerer; Soldevi Sage is the same pick for
+three). It queues a keyed choose-cards pick over the hand's new cards only.
+
+"Look at the top N cards of your library. Exile K of them at random, then
+put the rest on top of your library in any order" is
+`effects.S82SeamSubsetLookExileAtRandom{N, Exile}` (Orcish Librarian): the
+K come from `ChooseAtRandomForEffect` (the persisted pick stream), they are
+exiled as one keyed move, and the order prompt over the rest opens only
+once the exile has settled. Never draw randomness from anywhere else.
 
 ### Adding a mana ability (S15+)
 
