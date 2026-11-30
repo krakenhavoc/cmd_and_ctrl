@@ -2320,6 +2320,14 @@ type Event struct {
 	// knowable. False on every other event.
 	Boast bool `json:"boast,omitempty"`
 
+	// TapSymbol marks an EventActivateAbility or EventManaAbilityActivated
+	// whose cost includes the {T} symbol (CR 107.5): Artifact Possession's
+	// "activates an ability of enchanted artifact without {T} in its
+	// activation cost" reads its absence. Stamped at the announcement for
+	// Exhaust's reason. False on every other event. Additive within schema v9
+	// (S82 OLD b887).
+	TapSymbol bool `json:"tap_symbol,omitempty"`
+
 	// PowerUp marks an EventActivateAbility whose ability is a power-up
 	// ability (CR 702.193a, #4527): "whenever you activate a power-up
 	// ability" (Marvel Boy, Noh-Varr). Stamped at the announcement for

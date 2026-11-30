@@ -2202,6 +2202,7 @@ coinflip coin-flip/s82-old-b808-frenetic-efreet
 coinflip coin-flip/s82-old-b826-winter-sky
 coinflip coin-flip/s82-old-b851-game-of-chaos-flip
 coinflip coin-flip/s82-old-b852-goblin-kites
+coinflip coin-flip/s82-old-b887-goblin-artisans
 coinflip coin-flip/scoria-wurm-upkeep
 coinflip coin-flip/skyclaw-thrash
 coinflip coin-flip/sorcerers-strongbox
@@ -3184,6 +3185,7 @@ option option-pick/s82-old-b783-sacrifice-this-unless-you-sacrifice-a-forest
 option option-pick/s82-old-b784-sacrifice-this-unless-you-sacrifice-an-island
 option option-pick/s82-old-b818-natures-blessing
 option option-pick/s82-old-b852-sacrifice-unless-you-mill-two
+option option-pick/s82-old-b887-urzas-avenger-keyword
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
@@ -3692,6 +3694,7 @@ payunless pay-unless/s82-old-b842-stench-of-evil-damage
 payunless pay-unless/s82-old-b844-forgotten-lore-repeat
 payunless pay-unless/s82-old-b852-tidal-flats
 payunless pay-unless/s82-old-b856-thelons-curse-untap
+payunless pay-unless/s82-old-b887-transmute-artifact-choice
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/saheeli-radiant-creator-copy
@@ -4164,6 +4167,7 @@ run prompt-run/s82-old-b777-flux
 run prompt-run/s82-old-b779-tariff-picked
 run prompt-run/s82-old-b786-desolation-damage
 run prompt-run/s82-old-b798-natural-balance-keep
+run prompt-run/s82-old-b887-transmute-artifact
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
@@ -5602,6 +5606,7 @@ tail s82-old-b808/grinning-totem-grant
 tail s82-old-b843/shyft-colors
 tail s82-old-b854/necrite-destroy
 tail s82-old-b855/mindstab-thrull-discard
+tail s82-old-b887/transmute-artifact-found
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
