@@ -453,7 +453,11 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	// zone before the libraries are shuffled, and a hidden agenda's name is
 	// chosen as it goes in, so no hand is dealt until every name is.
 	// dealIfAgendasChosenLocked comes back here with the same seat.
-	if g.placeConspiraciesLocked() || g.agendaPromptsOpenLocked() {
+	// #6102: a drafted deck's "before you shuffle your deck" exiles are
+	// asked at the same time, and the deal waits for them too.
+	placed := g.placeConspiraciesLocked()
+	asked := g.placeDraftExilesLocked()
+	if placed || asked || g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() {
 		seat := startingSeat
 		g.PendingDealSeat = &seat
 		return

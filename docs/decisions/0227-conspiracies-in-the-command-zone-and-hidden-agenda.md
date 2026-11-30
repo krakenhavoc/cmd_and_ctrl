@@ -106,6 +106,52 @@ A player seated any other way has no record. A reader returns 0 for "the highest
 
 The seam and the cards that need nothing more (the noted round count: Pyretic Hunter, Garbage Fire, Lurking Automaton, Custodi Peacekeeper; the noted passer: Cogwork Tracker) are the first slice, with the draft half of Aether Searcher ("reveal the next card you draft and note its name"). Each further shape of draft action is its own slice on the same seam, and adds its calls below this line.
 
+### 7. "As you draft a card, you may …" (face-up cards used on a pick)
+
+Noble Banneret, Paliano Vanguard and Smuggler Captain note a card's name or creature types and turn face down; Cogwork Grinder and Animus of Predation remove the card from the draft (face down and face up) and stay face up.
+
+- **Using one is part of the pick.** `draft_pick` carries `use`, the face-up cards the drafter uses; the view lists them as `actions`. Each is used on the first card of the pick it fits, in the order the cards were named, and only on a card drafted after it was (so in pick two a card taken first can be used on the second). A use that cannot be made refuses the pick and changes nothing. The pick timer's auto-pick uses nothing: "you may" defaults to no.
+- **A removed card is drafted, then leaves the pile** (CR 905.2c, 905.1d): it counts toward "cards you've drafted this draft round", is not in the pool, and is never in a deck. Removed face down, nobody sees it and its note has no name; removed face up, it is revealed and its note keeps its name, type line and printed keywords (Scryfall's, lower case), which is what Animus of Predation reads.
+- **A bot uses them by a plain rule**: a noting card on the first card it fits (Smuggler Captain only on a rare or mythic), a removing card only in the last third of a round's picks (Animus of Predation only on a creature card with a keyword). Not tuned; it never breaks a pick.
+
+### 8. Draft-time text that changes the picks
+
+Cogwork Librarian, Leovold's Operative, Agent of Acquisitions, Archdemon of Paliano, Lore Seeker and Canal Dredger (`server/internal/draft/conspiracy_flow.go`).
+
+- **A seat holds a queue of packs.** CR 905.1a's one pack per seat no longer holds once a pack is added or a last card is passed to a Canal Dredger, so a seat drafts from the pack at the front of its queue and the step goes on until every pack and queue is empty. A pack keeps the seat that passed it (Cogwork Tracker's note).
+- **Extra cards and the whole pack are uses of the pick** (`use`, as in §7): a Librarian or an Operative adds one card to the pick; the Librarian then leaves the pile and goes into the pack it drafted from (it is passed on, and can be drafted again); the Operative turns face down and its drafter passes the next pack it receives without drafting from it, in this round or the next (it may look at it, `looking`). The Agent takes every card of the pack in the order named, each drafted in turn, then turns face down; for the rest of the round every pack its drafter receives is passed on undrafted.
+- **Archdemon of Paliano.** While it is face up and owed random cards, the view hides the pack (`random`, `pack_size`) and the pick is `random`: the cards are drawn from the draft's seed and where the pick falls. Three cards drafted that way turn it face down; two face-up Archdemons count the same cards. A face-up card used on a random pick is used only if it fits the cards drawn, and cards that draft more of the pack (Librarian, Operative, Agent) can't be used while drafting at random: the drafter can't look at the pack to choose them. *Call:* this is weaker than printed for that one pairing; a random extra card was the alternative and reads less like the card.
+- **Lore Seeker.** "You may add a booster pack" is a flag of the pick (`add_pack`), offered when the pack holds a Lore Seeker; the pack is drawn from the draft's own pack source on its own stream and goes to the front of the drafter's queue. In a cube draft it is another pack cut from the cube's list, which may repeat a card another pack holds. A source that can't make a pack adds none.
+- **Canal Dredger.** When a pack has one card left to pass, it goes to a seat that drafted a Canal Dredger instead of the next seat: the first such seat counting from the seat it would have gone to, in the passing direction, which may be the passer. *Call:* the rules let the passer choose among several Dredger drafters; C2 picks the nearest rather than asking.
+- **Bots:** always add Lore Seeker's pack, take a whole pack of ten or more with the Agent, and an extra card with the Librarian or Operative in a round's first four picks. The pick timer's auto-pick uses nothing, but drafts at random when it must.
+
+### 9. Colours chosen as a card is drafted
+
+Regicide and Paliano, the High City (`server/internal/draft/conspiracy_colors.go`): "The player to your right chooses a color, you choose another color, then the player to your left chooses a third color."
+
+- **A chain of three prompts**, one open at a time, asked of the seat to the drafter's right (the next lower seat number: packs pass left to the next higher one, CR 905.1b), the drafter, then the seat to its left; in a draft of two the other seat is both. The view's `prompts` shows a seat only the choice it is asked now, and a `draft_choice` frame answers it. Each colour is noted for the drafter as it is chosen (`color` notes, public by CR 905.2b).
+- **They do not hold up the picks** (CR 905.2a: a draft has no priority). A bot answers at once. A person's choice still open after the next pick step, and every open choice at the end of the draft, is answered by the bot's rule, as the pick timer picks for a person: the drafter takes the colour it has drafted most of, another seat the colour the drafter has drafted least of.
+- In a game, Regicide targets a creature of any colour its caster noted for Regicide, and Paliano taps for any colour its controller noted for it; with none (outside a draft) Regicide has no legal target and Paliano adds no mana.
+
+### 10. Looking at what others draft or hold
+
+Cogwork Spy, Spire Phantasm, Illusionary Informant and Whispergear Sneak (`server/internal/draft/conspiracy_look.go`).
+
+- **What a seat looks at is its own** (`View.Seen`): CR 905.1c lets a player look beyond its pack and picks only as such an ability says, so nobody else is shown it. Spire Phantasm's next card is the exception: "that player reveals the drafted card", to all (`reveals`).
+- **"The next card drafted from this booster pack"** is watched by the pack's cards: once the pick that drafted the Spy or the Phantasm is made, the next card any seat drafts from what is left of that pack answers it. A pack with nothing left is never drafted from again: the Spy sees nothing, and the Phantasm's guess is never right. In pick two the watch starts after the pick, so the second card of the same pick is not "the next card".
+- **The Phantasm's guess** is made with the pick (`guess`, a card left in the pack: the guesser has just seen them). A seat that names none, a bot, or the pick timer guesses the rarest card left.
+- **Informant and Sneak** turn face down with a `draft_action` any time during the picks. The Informant watches the chosen seat's next drafted card. *Call:* the Sneak's "any booster pack not being looked at by another player" is read as a pack waiting in a seat's queue behind the one it holds; a pack a seat has picked from and is about to pass is still that seat's for the moment and is not offered. Unopened packs are offered as well.
+- **Bots** never turn an Informant or a Sneak face down: the look changes nothing a bot uses.
+- In a game, Spire Phantasm's enters trigger is an intervening "if" on a right guess (CR 603.4); the other three are their bodies (flying on the Spy and the Informant).
+
+### 11. "Before you shuffle your deck to start the game"
+
+Arcane Savant, Caller of the Untamed and Volatile Chimera exile drafted cards before the game; Aether Searcher's game half searches for a noted name (`server/internal/game/draft_pregame.go`).
+
+- **"A card you drafted that isn't in your deck" is a sideboard card of a drafted player.** CR 100.4b: "In limited play involving individual players, all cards in a player's card pool not included in their deck are in that player's sideboard." A draft's match seats the rest of the pool as the sideboard (ADR 0222), so a player with a draft record has exactly those cards there; one without has drafted nothing and is not asked.
+- **Asked as the deal begins, beside the hidden agenda names.** A card declares it with `Spec.DraftPregameExile` (`CardDef.DraftPregameExile`). For each such card in a drafted player's library, the deal asks a choose_cards question over the sideboard cards that fit (none or one; for the Chimera none or three or more, a registered set rule), and waits for every answer before any library is shuffled, the way it waits for an agenda name (CR 905.4's "before decks are shuffled"). The answer reveals the card and moves the picked cards from the sideboard to exile, recorded on the player's draft record as exiled "with cards named" that card (`DraftRecord.Exiled`, snapshot additive). Each game of a match asks again (`PregameAsked` is the game's).
+- **In a game,** the Savant's enters trigger copies one such card still in exile (chosen when several) and offers a free cast of the copy during the resolution (CR 707.12, 608.2g); the Caller's {X} ability makes a token copy of one whose mana value is X, chosen as the ability resolves (*call*: X is defined by the card, CR 107.3c, so an X no such card has makes nothing, rather than choosing the card as the ability is activated); the Chimera picks one at random and becomes an indefinite copy that grants itself the ability back (CR 707.9a). Aether Searcher's search is Agency Outfitter's shape ("search your library as well as your hand?", then none or one card with a noted name), its free cast offered during the resolution, the library search's shuffle after it.
+
 ## Consequences
 
 - Conspiracy cards with hidden agenda or plain face-up text can now ship `Full` with no caveat, one file each, as long as their own abilities are expressible.

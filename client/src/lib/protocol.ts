@@ -25,6 +25,9 @@ export type Kind =
   // socket; lib/draftSocket.ts sends and reads them.
   | "draft"
   | "draft_pick"
+  // #6102: a colour choice on the draft socket (Regicide, Paliano).
+  | "draft_choice"
+  | "draft_action"
   | "draft_deck";
 
 export const ErrorCode = {
