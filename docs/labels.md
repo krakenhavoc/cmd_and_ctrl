@@ -401,6 +401,7 @@ registered, or when this file is stale.
 | `draftTimer` | `pick timer` | timer | aria | `lib/components/draft/DraftRoom.svelte` | the pick screen's countdown, run from the server's clock; urgent in the last 10 seconds |
 | `draftDeckView` | `Deck view` | button | text | `lib/components/draft/DraftCornerButtons.svelte` | #5848: the pick screen's corner button (key D) that swaps the pack for the deckbuilding layout of the picks so far, while the pick clock keeps running |
 | `draftBackToPack` | `Back to the pack` | button | text | `lib/components/draft/DraftCornerButtons.svelte` | #5848: the corner button's other state, in Deck view (key D): returns to the pack |
+| `draftPickActions` | `Your face-up cards` | heading | text | `lib/components/draft/DraftRoom.svelte` | the pick screen's list of the viewer's face-up Conspiracy cards it may use on the pick (CR 905.2c, #6102), each a checkbox; drawn only while it holds one |
 | `draftWaiting` | `Waiting for the others` | heading | text | `lib/components/draft/DraftRoom.svelte` | the pick screen after the viewer has picked, above the names of the seats still picking |
 | `draftYourPicks` | `Your picks` | heading | text | `lib/components/draft/DraftRoom.svelte` | the pick screen's list of the viewer's own picks so far, grouped by colour and mana value |
 | `draftYourPool` | `Your pool` | heading | text | `lib/components/draft/DraftRoom.svelte` | a finished draft's card pool, grouped by colour and mana value |

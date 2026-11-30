@@ -74,6 +74,11 @@ type View struct {
 	// Pool is the viewer's card pool, present once the draft is done.
 	Pool []Card `json:"pool,omitempty"`
 
+	// Actions is the viewer's face-up cards that it may use as it drafts
+	// its next card (CR 905.2c, #6102): a pick's `use` names them. Absent
+	// when it has none.
+	Actions []ActionView `json:"actions,omitempty"`
+
 	// Reveals is every card a seat revealed as it drafted it, with what
 	// it noted (CR 905.2b, #6102), oldest first. Every seat sees the
 	// same list: these are the cards the rules show to everyone.
@@ -251,6 +256,7 @@ func (d *Draft) ViewFor(seatID uuid.UUID, now time.Time, connected func(uuid.UUI
 		if !me.picked {
 			v.Pack = withRatings(append([]Card(nil), me.pack...))
 			v.Take = d.take(len(me.pack))
+			v.Actions = d.actionsOf(me)
 		}
 	case StateDone:
 		v.Pool = withRatings(append([]Card{}, me.picks...))

@@ -602,6 +602,14 @@ func (d *Draft) Pending() []*Seat {
 // different cards of that pack, named by ID. When the last seat has
 // picked, the packs pass.
 func (d *Draft) Pick(seatID uuid.UUID, ids []string, now time.Time) error {
+	return d.PickUsing(seatID, ids, nil, now)
+}
+
+// PickUsing is Pick with the seat's face-up cards it uses as it drafts
+// (CR 905.2c, conspiracy.go): each named card is used on the first card
+// of the pick it may be used on. A use that cannot be made refuses the
+// whole pick.
+func (d *Draft) PickUsing(seatID uuid.UUID, ids, uses []string, now time.Time) error {
 	if d.state != StatePicking {
 		return ErrNotPicking
 	}
@@ -609,15 +617,16 @@ func (d *Draft) Pick(seatID uuid.UUID, ids []string, now time.Time) error {
 	if s == nil {
 		return ErrNoSuchSeat
 	}
-	if err := d.apply(s, ids); err != nil {
+	if err := d.apply(s, ids, uses); err != nil {
 		return err
 	}
 	d.advance(now)
 	return nil
 }
 
-// apply moves the named cards from a seat's pack to its picks.
-func (d *Draft) apply(s *Seat, ids []string) error {
+// apply moves the named cards from a seat's pack to its picks, using the
+// face-up cards named by `uses` as it does (conspiracy.go).
+func (d *Draft) apply(s *Seat, ids, uses []string) error {
 	if s.picked {
 		return ErrAlreadyPick
 	}
@@ -643,14 +652,30 @@ func (d *Draft) apply(s *Seat, ids []string) error {
 	if len(taken) != want {
 		return fmt.Errorf("%w: a named card is not in the pack", ErrBadPick)
 	}
-	// In the order the seat named them, each drafted in turn (its
-	// draft-time text, conspiracy.go).
-	seat := d.SeatNumber(s.ID)
+	// In the order the seat named them.
+	ordered := make([]Card, 0, len(taken))
 	for _, id := range ids {
 		for _, c := range taken {
 			if c.ID == id {
-				s.picks = append(s.picks, c)
-				d.drafted(seat, s, c)
+				ordered = append(ordered, c)
+			}
+		}
+	}
+	plan, err := d.planUses(s, ordered, uses)
+	if err != nil {
+		return err
+	}
+	// Each drafted in turn: its own draft-time text, then the face-up
+	// cards used on it (conspiracy.go). A card removed from the draft
+	// leaves the pile it was drafted to (CR 905.2c).
+	seat := d.SeatNumber(s.ID)
+	for _, c := range ordered {
+		s.picks = append(s.picks, c)
+		d.drafted(seat, s, c)
+		for _, u := range plan {
+			if u.on == c.ID && d.applyUse(seat, s, u, c) {
+				s.picks = s.picks[:len(s.picks)-1]
+				delete(s.faceUp, c.ID)
 			}
 		}
 	}
@@ -707,14 +732,18 @@ func (d *Draft) pickFor(i int, s *Seat) {
 		Round:  d.round,
 		Pick:   d.pick,
 	})
-	if d.apply(s, ids) == nil {
+	var uses []string
+	if s.Bot {
+		uses = d.botUses(s, ids)
+	}
+	if d.apply(s, ids, uses) == nil {
 		return
 	}
 	first := make([]string, 0, want)
 	for _, c := range s.pack[:want] {
 		first = append(first, c.ID)
 	}
-	_ = d.apply(s, first)
+	_ = d.apply(s, first, nil)
 }
 
 // advance runs the draft forward as far as it goes without a person:
