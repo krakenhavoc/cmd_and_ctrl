@@ -74,6 +74,38 @@ type View struct {
 	// Pool is the viewer's card pool, present once the draft is done.
 	Pool []Card `json:"pool,omitempty"`
 
+	// Actions is the viewer's face-up cards that it may use as it drafts
+	// its next card (CR 905.2c, #6102): a pick's `use` names them. Absent
+	// when it has none.
+	Actions []ActionView `json:"actions,omitempty"`
+	// Random says the viewer must draft at random and can't look at the
+	// pack it holds (Archdemon of Paliano, #6102): Pack is absent and
+	// PackSize is how many cards it holds. A pick then sends `random`.
+	Random   bool `json:"random,omitempty"`
+	PackSize int  `json:"pack_size,omitempty"`
+	// AddPack offers Lore Seeker's "you may add a booster pack to the
+	// draft" on this pick: the pack holds a Lore Seeker (or, drafting at
+	// random, might). A pick that drafts one adds a pack with `add_pack`.
+	AddPack bool `json:"add_pack,omitempty"`
+	// Looking is the pack the viewer passed this step without drafting
+	// from it (Leovold's Operative, Agent of Acquisitions): it may look
+	// at it. Queued is how many packs wait behind the one it holds.
+	Looking []Card `json:"looking,omitempty"`
+	// Prompts is the colours the viewer is asked to choose (Regicide,
+	// Paliano, the High City, #6102), answered with a draft_choice frame.
+	Prompts []PromptView `json:"prompts,omitempty"`
+	// Seen is what the viewer has looked at with Cogwork Spy, Illusionary
+	// Informant or Whispergear Sneak (#6102): its own, oldest first.
+	Seen []Seen `json:"seen,omitempty"`
+	// LookActions is the viewer's face-up cards it may turn face down to
+	// look (a draft_action frame), and PackTargets the packs Whispergear
+	// Sneak may look at. Guess offers Spire Phantasm's guess on this
+	// pick: the pack holds one.
+	LookActions []ActionView `json:"look_actions,omitempty"`
+	PackTargets []PackTarget `json:"pack_targets,omitempty"`
+	Guess       bool         `json:"guess,omitempty"`
+	Queued      int          `json:"queued,omitempty"`
+
 	// Reveals is every card a seat revealed as it drafted it, with what
 	// it noted (CR 905.2b, #6102), oldest first. Every seat sees the
 	// same list: these are the cards the rules show to everyone.
@@ -243,15 +275,45 @@ func (d *Draft) ViewFor(seatID uuid.UUID, now time.Time, connected func(uuid.UUI
 		})
 	}
 	v.Reveals = d.Reveals()
+	v.Prompts = d.promptsFor(you)
+	v.Seen = d.SeenBy(you)
+	if d.state == StatePicking {
+		v.LookActions = d.lookActionsOf(me)
+		for _, a := range v.LookActions {
+			if a.Name == "Whispergear Sneak" {
+				v.PackTargets = d.packTargets()
+			}
+		}
+		for _, c := range me.pack {
+			if t, ok := textOf(c); ok && t.look == guessNextFromPack {
+				v.Guess = true
+			}
+		}
+	}
 	switch d.state {
 	case StatePicking:
 		v.Passing = DirectionOf(d.round)
 		deadline, at := d.deadline, now
 		v.Deadline, v.Now = &deadline, &at
 		if !me.picked {
-			v.Pack = withRatings(append([]Card(nil), me.pack...))
+			if mustDraftAtRandom(me) {
+				v.Random, v.PackSize = true, len(me.pack)
+			} else {
+				v.Pack = withRatings(append([]Card(nil), me.pack...))
+			}
 			v.Take = d.take(len(me.pack))
+			v.Actions = d.actionsOf(me)
+			for _, c := range me.pack {
+				if t, ok := textOf(c); ok && t.addsPack {
+					v.AddPack = true
+				}
+			}
 		}
+		v.Looking = withRatings(append([]Card(nil), me.looking...))
+		if len(v.Looking) == 0 {
+			v.Looking = nil
+		}
+		v.Queued = len(me.queue)
 	case StateDone:
 		v.Pool = withRatings(append([]Card{}, me.picks...))
 		d.playView(&v, you, now)
