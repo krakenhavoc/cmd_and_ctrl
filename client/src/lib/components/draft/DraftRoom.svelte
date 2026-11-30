@@ -35,6 +35,7 @@
     startDraft,
     storedDraftIDs,
     takeOf,
+    takeWith,
     timerAnnouncement,
     viewAnnouncement,
     waitingLine,
@@ -122,6 +123,8 @@
   let pendingPick = $state<string | null>(null);
   // The face-up cards ticked to use on this pick (CR 905.2c, #6102).
   let uses = $state<string[]>([]);
+  // Lore Seeker's added pack, ticked (#6102).
+  let addPack = $state(false);
   let pickError = $state("");
   // A deck on its way to the server, and the server's sentence for one
   // it refused (#5440).
@@ -195,6 +198,11 @@
   });
 
   const take = $derived(view ? takeOf(view) : 0);
+  // With the face-up cards ticked (#6102): more cards, or the whole pack.
+  const pickTake = $derived(view ? takeWith(view, uses) : 0);
+  const wholePack = $derived(
+    (view?.actions ?? []).some((a) => a.whole_pack && uses.includes(a.card)),
+  );
   // The pack, the picks, the build and the pool fill a large screen,
   // gutters kept (#5921); the lobby's form and the notices stay at the
   // site's 1200px column.
@@ -235,6 +243,7 @@
       pendingPick = null;
       pickError = "";
       uses = [];
+      addPack = false;
     }
     // A deck that landed, or a build that ended, is no longer on its way.
     if (pendingDeck !== null && (next.phase !== "building" || next.build?.submitted)) {
@@ -332,13 +341,14 @@
     if (said) announce = said;
   });
 
-  function pick(cards: string[]): void {
+  function pick(cards: string[], random = false): void {
     pickError = "";
     const usable = new Set((view?.actions ?? []).map((a) => a.card));
     const sent =
       sock?.pick(
         cards,
         uses.filter((u) => usable.has(u)),
+        { add_pack: addPack && !!view?.add_pack, random },
       ) ?? null;
     if (!sent) {
       pickError = "Not connected. Pick again once the connection is back.";
@@ -692,6 +702,32 @@
                     </p>
                   {/if}
 
+                  {#if view.looking?.length}
+                    <section class="card looking" data-testid="draft-looking">
+                      <h3>{L.draftLooking}</h3>
+                      <p class="help">{view.looking.map((c) => c.name).join(", ")}</p>
+                    </section>
+                  {/if}
+                  {#if view.add_pack && (take > 0 || view.random)}
+                    <label class="action addpack">
+                      <input type="checkbox" bind:checked={addPack} />
+                      <span>{L.draftAddPack}</span>
+                    </label>
+                  {/if}
+                  {#if view.random && (view.take ?? 0) > 0}
+                    <div class="card random" data-testid="draft-random">
+                      <p class="help">
+                        You must draft at random from a pack of {view.pack_size ?? 0} cards.
+                      </p>
+                      <button
+                        type="button"
+                        class="btn primary"
+                        disabled={pendingPick !== null || !live}
+                        onclick={() => pick([], true)}>{L.draftRandomPick}</button
+                      >
+                      {@render timer()}
+                    </div>
+                  {/if}
                   {#if view.pack && view.pack.length > 0 && take > 0 && view.actions?.length}
                     <fieldset class="card actions" data-testid="draft-actions">
                       <legend>{L.draftPickActions}</legend>
@@ -710,10 +746,21 @@
                       {/each}
                     </fieldset>
                   {/if}
-                  {#if view.pack && view.pack.length > 0 && take > 0}
+                  {#if wholePack && view.pack && take > 0}
+                    <button
+                      type="button"
+                      class="btn primary wholepack"
+                      disabled={pendingPick !== null || !live}
+                      onclick={() => pick((view?.pack ?? []).map((c) => c.id))}
+                      >{L.draftWholePack}</button
+                    >
+                  {/if}
+                  {#if view.random && (view.take ?? 0) > 0}
+                    <!-- The pick is the random button above. -->
+                  {:else if view.pack && view.pack.length > 0 && take > 0}
                     <DraftPack
                       pack={view.pack}
-                      {take}
+                      take={pickTake}
                       busy={pendingPick !== null || !live}
                       blocked={!live
                         ? "Reconnecting…"
@@ -1178,6 +1225,13 @@
     padding: 0 4px;
     font-size: 0.8125rem;
     font-weight: 600;
+  }
+  .looking,
+  .random {
+    margin: 0 0 12px;
+  }
+  .wholepack {
+    margin: 0 0 12px;
   }
   .action {
     display: flex;

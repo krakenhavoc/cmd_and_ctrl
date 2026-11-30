@@ -504,4 +504,9 @@ type DraftPickPayload struct {
 	// (CR 905.2c, #6102): each is one of the view's `actions`, used on
 	// the first card of the pick it fits. Absent for a plain pick.
 	Use []string `json:"use,omitempty"`
+	// AddPack adds a booster pack to the draft after drafting a Lore
+	// Seeker (the view's `add_pack`). Random is a pick by a seat that
+	// must draft at random (the view's `random`): Cards is then empty.
+	AddPack bool `json:"add_pack,omitempty"`
+	Random  bool `json:"random,omitempty"`
 }
