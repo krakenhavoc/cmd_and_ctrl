@@ -1,8 +1,6 @@
 package cardsr
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -34,20 +32,6 @@ func init() {
 			effects.Mode("Counter target blue spell.", effects.TargetSpell("target blue spell", effects.OfColor("U"))),
 			effects.Mode("Destroy target blue permanent.", effects.TargetPermanent("target blue permanent", effects.OfColor("U"))),
 		),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if len(item.Targets) == 0 {
-				return nil
-			}
-			switch {
-			case ctx.HasMode(0):
-				return effects.CounterTarget{StackID: item.Targets[0].ID}.Apply(ctx)
-			case ctx.HasMode(1):
-				if item.Targets[0].Kind != game.TargetCard {
-					return nil
-				}
-				return effects.DestroyTarget{Target: item.Targets[0].ID}.Apply(ctx)
-			}
-			return nil
-		},
+		OnResolve: effects.OldB905CounterSpellOrDestroyPermanent,
 	})
 }

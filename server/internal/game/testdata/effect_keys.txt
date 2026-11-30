@@ -164,6 +164,7 @@ body delayed/biolume-egg-return-transformed
 body delayed/daretti-scrap-savant-return
 body delayed/old-b443-return-this-card-transformed
 body delayed/old-b846-seraph-return
+body delayed/s82-old-b905-cyclopean-tomb-upkeep
 body delifs-cone/gain-life-equal-to-its-power
 body delifs-cube/no-combat-damage-and-a-cube-counter
 body departed/token-copies-of-artifacts-and-creatures
@@ -1882,6 +1883,8 @@ choose choose-cards/s82-old-b822-retribution
 choose choose-cards/s82-old-b826-forget-discarded
 choose choose-cards/s82-old-b844-forgotten-lore-chose
 choose choose-cards/s82-old-b856-thelons-curse-choose
+choose choose-cards/s82-old-b905-cyclopean-tomb-land
+choose choose-cards/s82-old-b905-demonic-hordes-land
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-snc-turf-war-take
@@ -2885,6 +2888,7 @@ number number/s82-old-b459-hex-parasite-remove
 number number/s82-old-b629-squees-revenge
 number number/s82-old-b705-scrying-glass
 number number/s82-old-b822-clockwork-put-counters
+number number/s82-old-b905-clockwork-beast-put-counters
 number number/sacrifice-a-random-pile-each
 number number/slippery-bogbonder-move-counters
 number number/store-the-life-paid-as-it-enters
@@ -3184,6 +3188,7 @@ option option-pick/s82-old-b783-sacrifice-this-unless-you-sacrifice-a-forest
 option option-pick/s82-old-b784-sacrifice-this-unless-you-sacrifice-an-island
 option option-pick/s82-old-b818-natures-blessing
 option option-pick/s82-old-b852-sacrifice-unless-you-mill-two
+option option-pick/s82-old-b905-demonic-hordes-opponent
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
@@ -3692,6 +3697,7 @@ payunless pay-unless/s82-old-b842-stench-of-evil-damage
 payunless pay-unless/s82-old-b844-forgotten-lore-repeat
 payunless pay-unless/s82-old-b852-tidal-flats
 payunless pay-unless/s82-old-b856-thelons-curse-untap
+payunless pay-unless/s82-old-b905-demonic-hordes-else
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/saheeli-radiant-creator-copy

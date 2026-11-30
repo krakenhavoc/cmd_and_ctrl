@@ -182,6 +182,8 @@ var pgReviewed = map[string]string{
 	"388fe92a-0bc0-4c0a-a7c6-910c5e71e342": "The Celestial Toymaker — notes its attack piles and reads the tally",
 
 	"4362efe4-339d-40e1-bd72-3cc9e41bf93f": "Bend or Break — SeparateIntoPiles",
+
+	"a2310312-6e1e-4e34-a351-9aef499a810f": "Raging River — notes its left and right piles (OldB905RagingRiverDivide)",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is
