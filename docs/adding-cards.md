@@ -74,6 +74,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a triggered ability (S19+)](#adding-a-triggered-ability-s19)
   - [Adding a triggered MANA ability (#763)](#adding-a-triggered-mana-ability-763)
   - ["Whenever a mana ability of this creature resolves" (#5644)](#whenever-a-mana-ability-of-this-creature-resolves-5644)
+  - [A mana ability "unless any player pays" (ADR 0150 amendment 2026-11-30, #5458)](#a-mana-ability-unless-any-player-pays-adr-0150-amendment-2026-11-30-5458)
   - [State triggers (ADR 0107, #1858)](#state-triggers-adr-0107-1858)
   - ["Activates a mana ability of each land" (ADR 0200, #3952)](#activates-a-mana-ability-of-each-land-adr-0200-3952)
   - [Choices made at resolution (#796, #568)](#choices-made-at-resolution-796-568)
@@ -10591,6 +10592,24 @@ What the planner makes of a card is tested through the real catalog in
 stubbed triggers, in
 [autotap_trigger_mana_test.go](../server/internal/game/autotap_trigger_mana_test.go)
 in `game`.
+
+### A mana ability "unless any player pays" (ADR 0150 amendment 2026-11-30, #5458)
+
+Rhystic Cave. Declare the payment on the mana ability, with the printed
+"Activate only as an instant":
+
+```go
+ManaAbilities: []effects.ManaAbility{{
+    Cost:                effects.ManaAbilityCost{Tap: true},
+    Produced:            "{W|U|B|R|G}",
+    Condition:           effects.OnlyAsAnInstant(),
+    UnlessAnyPlayerPays: "{1}",
+}},
+```
+
+The engine pays the cost, settles the colour, offers the payment to every
+player (`game/rhystic_mana.go`) and adds the mana only when all decline. The
+auto-tapper never plans the row.
 
 ### "Whenever a mana ability of this creature resolves" (#5644)
 

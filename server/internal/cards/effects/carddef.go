@@ -137,6 +137,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 			SpendRiders:               a.SpendRiders,
 		}
 		out[i].SourceBecomesProducedColor = a.SourceBecomesProducedColor
+		out[i].UnlessAnyPlayerPays = a.UnlessAnyPlayerPays
 	}
 	return out
 }
