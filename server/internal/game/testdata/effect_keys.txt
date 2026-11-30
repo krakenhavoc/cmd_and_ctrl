@@ -1016,6 +1016,7 @@ choose choose-cards/deathbonnet-hulk-exile
 choose choose-cards/deepfathom-echo-copy
 choose choose-cards/demogorgons-clutches-mill-and-drain
 choose choose-cards/demonlord-of-ashmouth-sacrifice
+choose choose-cards/dermotaxi-imprint
 choose choose-cards/descendants-fury-sacrifice
 choose choose-cards/desecrate-reality-return
 choose choose-cards/desecrator-hag-greatest-power

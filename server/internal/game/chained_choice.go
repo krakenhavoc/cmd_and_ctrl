@@ -266,6 +266,12 @@ type ChooseCardsPrompt struct {
 	// that zone, and the withdrawal runs the continuation with nothing
 	// picked.
 	LiveZone ZoneKind
+	// AnyOwner widens the live-zone re-check of a per-player zone to
+	// every player's copy of it (#5458): "exile a creature card from a
+	// graveyard" (Dermotaxi, CR 406.6) names cards in any graveyard, so a
+	// pick stays live while its card is in SOME graveyard, not only in
+	// FromPlayer's. False keeps the re-check to FromPlayer's zone.
+	AnyOwner bool
 	// CarryWord is the one word of the card's text a keyed continuation
 	// is handed (CardsChosen.Word, #4264): plain data on the prompt
 	// (PendingChoice.PickMatchArg).
@@ -347,6 +353,7 @@ func (g *Game) QueueChooseCardsForEffect(p ChooseCardsPrompt) uuid.UUID {
 		pickTail:          copyKeyedTail(p.Tail),
 		OptionCarry:       copyUUIDs(p.Carry),
 		ChooseLiveZone:    live,
+		ChooseAnyOwner:    p.AnyOwner && live != "",
 		// #4290: a keyed leg of a prompted run.
 		promptRun: p.promptRun,
 	})
@@ -653,8 +660,9 @@ func (g *Game) pickStillInPickZoneLocked(choice *PendingChoice, zone ZoneKind, i
 		return false
 	}
 	// Per-player zones carry an owner; the shared ones (battlefield,
-	// exile, stack) leave it nil.
-	return z.Owner == uuid.Nil || z.Owner == choice.FromPlayer
+	// exile, stack) leave it nil. An any-owner pick (#5458) accepts the
+	// zone of every player.
+	return z.Owner == uuid.Nil || choice.ChooseAnyOwner || z.Owner == choice.FromPlayer
 }
 
 // ChooseCardsPickLegalLocked reports whether `picks` is an answer

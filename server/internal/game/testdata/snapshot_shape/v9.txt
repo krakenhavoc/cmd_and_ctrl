@@ -53680,6 +53680,7 @@ pendingChoices[].autoAnswerKey	string
 pendingChoices[].autoAnswerPrompt	string
 pendingChoices[].castPile	array
 pendingChoices[].castPile[]	custom(uuid.UUID)
+pendingChoices[].chooseAnyOwner	bool
 pendingChoices[].chooseCards	array
 pendingChoices[].chooseCards[]	custom(uuid.UUID)
 pendingChoices[].chooseDestination	string
