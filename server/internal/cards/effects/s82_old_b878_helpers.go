@@ -55,7 +55,7 @@ func OldB878GainControlOfBlockers(label string) Effect {
 			if !ok {
 				return nil
 			}
-			if err := (GainControl{Target: c.InstanceID, Controller: item.Controller, Duration: d, Label: label}).Apply(ctx); err != nil {
+			if err := (GainControl{Target: c.InstanceID, Controller: item.Controller, Duration: d, Label: label}).Apply(ctx.AsGroupMember()); err != nil {
 				return err
 			}
 		}
