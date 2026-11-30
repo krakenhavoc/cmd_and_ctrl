@@ -70,6 +70,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Skip that draw" (#5246, CR 614.1b)](#skip-that-draw-5246-cr-6141b)
   - ["This ability triggers only once" (#5245)](#this-ability-triggers-only-once-5245)
   - [Conjure, perpetual changes and boons (ADR 0099 amendment 2026-11-24, #5948)](#conjure-perpetual-changes-and-boons-adr-0099-amendment-2026-11-24-5948)
+  - [A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)](#a-random-nonland-card-name-and-casting-a-copy-of-it-adr-0099-amendment-2026-11-30-5458)
   - [Attaching, and an ability whose source has gone (#812)](#attaching-and-an-ability-whose-source-has-gone-812)
   - ["Can be attached only to a legendary creature" (#5846)](#can-be-attached-only-to-a-legendary-creature-5846)
   - [Unattaching an Equipment as a cost (ADR 0020 amendment 2026-11-02, #4799)](#unattaching-an-equipment-as-a-cost-adr-0020-amendment-2026-11-02-4799)
@@ -5777,6 +5778,27 @@ carried by the snapshot and the last-known record (CR 608.2h).
   Triggered: […]}` on the Spec, with exactly one triggered ability (Tenacious
   Pup). The registry makes it trigger only once, and the boon is removed as soon
   as it has triggered.
+
+### A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)
+
+"Choose a random nonland Magic card name" (Discord, Lord of Disharmony) is
+`g.ChooseRandomCatalogNonlandNameForEffect()`. The pool, the owner's decision, is
+every nonland card the C2 catalog implements, so whatever is chosen can be cast:
+the server wires it from the card database at boot
+(`game.CatalogNonlandCardNames`, `deck.Collection.CatalogNonlandCardNames`), one
+entry per choosable name that names a castable spell (CR 201.4b-d). An empty pool
+(a bare engine, or a test that installs none) answers `""`; do nothing then.
+
+"You may cast a copy of a spell with that name" is
+`g.CopyNamedFromCollectionUntilYourNextEndStepForEffect(game.RandomNameCopyOffer{…}, name)`:
+Garth One-Eye's copy (CR 707.13) built from the database's record, outside the
+game, cast for its own costs at its own timing until the player's next end step,
+with mana of any type (`CastPermission.AnyType`), as the named face (`Faces`).
+`FollowUp` / `FollowUpObject` are the "if you cast a spell this way" body
+(`game.RegisterCastFollowUp`); "copy this ability" from there is
+`g.QueueTriggerForPermissionPlayForEffect` with a `game.ReflexiveBody` that runs
+the ability again. In a test, install `game.OutsideCollection` and
+`game.CatalogNonlandCardNames` and restore both.
 
 ### Attaching, and an ability whose source has gone (#812)
 

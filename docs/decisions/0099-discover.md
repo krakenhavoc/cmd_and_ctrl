@@ -460,3 +460,27 @@ The Comprehensive Rules (2026-09-25) do not define conjure, perpetual or boon. T
 **Lethal Sting's cost.** "As an additional cost to cast this spell, put a -1/-1 counter on a creature you control" is CR 701.68a's blight 1 under another name. It is now a mandatory blight component (`effects.MinusOneCounterOnACreatureYouControlCost`). The #1703 registry guard said a mandatory blight exists in print only as "blight N or pay {M}" or "blight X". It now allows this shape, but not beside an optional blight, because both would name the one creature on `blight_ids`. The client's cast chain asks for the creature (`castBlightOffer`).
 
 **Out of scope still.** Seek (Val, Marooned Surveyor), and the Alchemy-only (digital) cards that print conjure or perpetually. Those are not paper cards in the catalog's sets.
+
+## Amendment 2026-11-30: a random nonland card name, and a copy of it cast until your next end step (#5458)
+
+**Status:** Accepted · 2026-11-30 · S82 — Card coverage: sets outside Standard, newest first. **Decided by:** the owner, 2026-11-30, option (a) of the question in `s82/skipped.json` (group `random-card-name`): "the name pool is every nonland card the C2 catalog implements, so the copy is always castable."
+
+### Context
+
+Discord, Lord of Disharmony: "At the beginning of your end step, choose a random nonland Magic card name. Until your next end step, you may cast a copy of a spell with that name, and mana of any type can be spent to cast it. If you cast a spell this way, copy this ability if Discord is on the battlefield." The engine holds no card reference, so there was nowhere to draw a name from, and conjure's records (the 2026-11-24 amendment) cover only the cards a conjure names. From the pinned rules:
+
+- **CR 201.4.** "If an effect instructs a player to choose a card name, the player must choose the name of a card in the Oracle card reference." **201.4b–d:** a split card's half, a flip card's alternative name and a double-faced card's back face are names a player may choose, each judged by its own characteristics.
+- **CR 707.13.** A copy "of a card defined by name": "the player uses the Oracle card reference to determine the characteristics of the copy and creates the copy outside of the game."
+
+The card's rulings could not be read: this session's network refused api.scryfall.com.
+
+### Decision
+
+1. **The pool** is every nonland card the catalog implements, read from the card database the server loads (`deck.Collection.CatalogNonlandCardNames`, wired at boot as `game.CatalogNonlandCardNames`, a package hook like Spy Kit's `NonlegendaryCreatureCardName`; nothing reachable from `Game`). One entry per name that names a spell the copy can be cast as: a one-faced card's name, each half of a split or aftermath card, each face of an adventure or modal double-faced card, and only the front of any other multi-face card; a face whose type line is a land's is not an entry. Sorted, so the pick (`Game.ChooseRandomCatalogNonlandNameForEffect`, the game's seeded pick stream) is the same on every run of a seeded game. The name chosen is logged (`EventCardNameChosen`).
+2. **The copy** is Garth One-Eye's (named_card_copy.go), built from the database's record (`OutsideCollection.Named`) rather than a conjure record: `Game.CopyNamedFromCollectionUntilYourNextEndStepForEffect` puts it in the player's outside container under a `ScopeCards` permission that lasts until their next end step (`UntilYourNextEndStepDuration`), at the card's own timing and cost, with `AnyType` ("mana of any type can be spent"), opening only the named face (`Faces`). A copy not cast by then ceases to exist (CR 704.5e, the card-copy sweep).
+3. **"If you cast a spell this way, copy this ability if Discord is on the battlefield"** is the permission's cast follow-up (`discord-lord-of-disharmony/copy-ability`, an on-disk key): while the same Discord object (CR 400.7) is on the battlefield, a copy of the ability goes on the stack under its controller through `QueueTriggerForPermissionPlayForEffect`, and resolves by choosing a new name (`discord-lord-of-disharmony/ability-copy`, an on-disk key).
+
+### Consequences
+
+- Discord, Lord of Disharmony ships `Full`.
+- One package hook, one game entry point, two on-disk keys. No snapshot field, no closure-census line.
