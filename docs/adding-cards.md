@@ -50,6 +50,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Spells you control can't be countered" (ADR 0106, #1806)](#spells-you-control-cant-be-countered-adr-0106-1806)
   - ["If a spell or ability you control would counter a spell, instead …" (ADR 0113 amendment 2026-10-19, #4056)](#if-a-spell-or-ability-you-control-would-counter-a-spell-instead--adr-0113-amendment-2026-10-19-4056)
   - ["Produces mana of a color of your choice instead" (ADR 0013 amendment 2026-11-25, #6210)](#produces-mana-of-a-color-of-your-choice-instead-adr-0013-amendment-2026-11-25-6210)
+  - ["Spells and abilities you control that would add colored mana instead add white" (ADR 0013 amendment 2026-11-30, #5458)](#spells-and-abilities-you-control-that-would-add-colored-mana-instead-add-white-adr-0013-amendment-2026-11-30-5458)
   - ["As long as this is on the stack" (ADR 0048 amendment 2026-11-25, #6222)](#as-long-as-this-is-on-the-stack-adr-0048-amendment-2026-11-25-6222)
   - ["Counter target spell if it would destroy a land you control" (ADR 0228, #6225)](#counter-target-spell-if-it-would-destroy-a-land-you-control-adr-0228-6225)
   - ["Play with their hands revealed" (ADR 0199, #3953)](#play-with-their-hands-revealed-adr-0199-3953)
@@ -5193,6 +5194,22 @@ the replacement:
   `ctx.Game.LandsYouTapProduceOneManaOfAColorOfYourChoiceThisTurnForEffect(source, you, label)`.
 - Nothing else: a hand tap asks the five-colour pick, and the auto-tapper
   picks the colour the cost needs.
+
+### "Spells and abilities you control that would add colored mana instead add white" (ADR 0013 amendment 2026-11-30, #5458)
+
+False Dawn. Both clauses are turn-long records written as the spell
+resolves (`game/mana_color_replacement.go`):
+
+- **The replacement** reaches every mana production (CR 106.12b) by a
+  spell or ability the player controls, not only lands tapped for mana:
+  `ctx.Game.ManaYouAddIsColorThisTurnForEffect(source, you, "W", label)`.
+  Colourless mana is left alone and the amount is kept.
+- **"You may spend white mana as though it were mana of any color" until
+  end of turn**: `ctx.Game.SpendColorAsAnyColorThisTurnForEffect(source,
+  you, "W", label)`. It is read by the same spend reader as the printed
+  statics (`spendGrantLocked`), so every payment and probe sees it. A
+  static that does this for as long as a permanent is out stays
+  `CardDef.AnyColorSpend` with `From`.
 
 ### "As long as this is on the stack" (ADR 0048 amendment 2026-11-25, #6222)
 

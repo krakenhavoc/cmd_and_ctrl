@@ -4126,6 +4126,15 @@ var items = []Item{
 		Examples:    []string{"Sea Gate Restoration", "Agadeem's Awakening", "Valakut Awakening"},
 		EngineNotes: "**Shipped** (#4170, #4176): every one of the 23 Zendikar Rising modal double-faced cards whose front was missing has its front registered Full beside the land back that `cards/effects/mdfc_lands.go` registers under `<oracle_id>#1`. Not an engine seam: each front is one card file on the existing seams.",
 	},
+	{
+		Slug: "mana-color-replacement-for-a-player", Name: "Mana your spells and abilities add becomes one color", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "Until end of turn, the colored mana a player's spells and abilities would add is white instead, and that player may spend white mana as though it were any color, such as False Dawn.",
+		Rules:       []string{"614.1a", "106.12b", "609.4b"},
+		Issue:       5458,
+		ADR:         "0013-replacement-effects.md",
+		Examples:    []string{"False Dawn"},
+		EngineNotes: "**Shipped** (S82, #5458, [ADR 0013](decisions/0013-replacement-effects.md)'s amendment of 2026-11-30, `game/mana_color_replacement.go`): `ModManaYouAddIsColor` rewrites every coloured mana of a production whose spell or ability the player controls (CR 106.12b), not only a land's; `ModSpendColorAsAnyColor` is a turn-long one-colour spend grant folded into `spendGrantLocked` (CR 609.4b).",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR

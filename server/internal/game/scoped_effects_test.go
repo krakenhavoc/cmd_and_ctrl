@@ -554,6 +554,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		ModCantGetPoisonCounters: true,
 		// #6241: cases in cant_get_counters_test.go.
 		ModPlayerCantGetCounters: true,
+		// S82: False Dawn's mana colour replacement and spend grant; cases
+		// in mana_color_replacement_test.go.
+		ModManaYouAddIsColor:    true,
+		ModSpendColorAsAnyColor: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

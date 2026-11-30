@@ -5660,3 +5660,20 @@ Several replacements in one window are still applied in gather order (§5ab). Co
 ADR 0150's Rhystic Cave stays out: its question is "unless any player pays {1}", asked of other players. That is not a choice the tapping player can make as part of the tap.
 
 Tests (`internal/cards/effects/tests/m/mana_color_of_choice_test.go`): with the Pulse shape, the auto-tapper pays {G} with a Swamp, a hand tap asks for a colour and makes the one picked, a colour named up front needs no pick, and another player's Swamp still makes {B}. With Harvest Mage's record, a Swamp named red makes one {R}.
+
+## Amendment 2026-11-30 (S82, #5458): a mana colour replacement over every spell and ability you control
+
+**The card.** False Dawn: "Until end of turn, spells and abilities you control that would add colored mana instead add that much white mana. Until end of turn, you may spend white mana as though it were mana of any color."
+
+**The rules.** CR 614.1a ("instead") makes the first sentence a replacement, and CR 106.12b names its event: a spell or ability producing mana. CR 106.1b: colourless is not a colour. CR 609.4b: "as though it were mana of any color" changes how the player may pay, not the cost or the mana.
+
+**The gap.** Hall of Gemstone's `landManaIsColor` reaches only lands tapped for mana, and "spend as though any color" was a permanent's printed static only (`CardDef.AnyColorSpend`).
+
+**Decision.** Two `ScopedEffect` kinds, plain data, until end of turn (`game/mana_color_replacement.go`):
+
+1. `manaYouAddIsColor` (a replacement, `Player`, `Colors[0]`) applies to every `RepEventProduceMana` whose producing spell or ability that player controls: the source permanent's controller, the source spell's controller, or else the player the mana is for. It rewrites every coloured mana to `Colors[0]` with Hall of Gemstone's rewrite. Every production reaches `produceManaLocked`, so lands, creatures, spells ("Add {B}{B}{B}") and triggered mana abilities are all covered, and the auto-tap planner's preview walks the same window.
+2. `spendColorAsAnyColor` (a rules gate, `Player`, `Colors[0]`) is folded into `spendGrantLocked` beside the printed statics as a one-colour grant (`From`), so it reaches every payment and affordability probe and leaves the shown price alone.
+
+**Snapshot impact.** Two new mod kinds; a binary from before refuses a file naming them (the safe direction). No new fields.
+
+**Cards.** False Dawn ships `full`. Tests: `game/mana_color_replacement_test.go`, `effects/tests/ex/false_dawn_test.go`.
