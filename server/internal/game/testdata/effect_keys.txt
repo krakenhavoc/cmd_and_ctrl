@@ -467,6 +467,7 @@ body old-b813/basalt-golem-sacrifice-the-blocker
 body old-b814/draw-n-at-next-upkeep
 body old-b814/return-the-object-under-its-owners-control
 body old-b880/gain-life-equal-to-the-damage-dealt
+body old-b883/hazezon-sand-warriors
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -620,6 +621,7 @@ body s82-old-b852/goblin-kites-flip
 body s82-old-b865/giant-slug-upkeep
 body s82-old-b870/infinite-authority-counter
 body s82-old-b870/infinite-authority-destroy
+body s82-old-b876/glyph-of-doom-destroy
 body sacrifice/listed-cards
 body sacrifice/listed-objects-you-control
 body sacrifice/old-b834-the-object
@@ -1597,6 +1599,7 @@ choose choose-cards/old-b815-gusthas-scepter-exile
 choose choose-cards/old-b815-gusthas-scepter-return
 choose choose-cards/old-b816-discard-one-of-them
 choose choose-cards/old-b831-crown-of-the-ages-attach
+choose choose-cards/old-b883-recall-return
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -1895,6 +1898,7 @@ choose choose-cards/s82-old-b822-retribution
 choose choose-cards/s82-old-b826-forget-discarded
 choose choose-cards/s82-old-b844-forgotten-lore-chose
 choose choose-cards/s82-old-b856-thelons-curse-choose
+choose choose-cards/s82-old-b888-tetravus-exile-tokens
 choose choose-cards/s82-old-b895-kudzu-attach
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
@@ -2217,6 +2221,7 @@ coinflip coin-flip/s82-old-b808-frenetic-efreet
 coinflip coin-flip/s82-old-b826-winter-sky
 coinflip coin-flip/s82-old-b851-game-of-chaos-flip
 coinflip coin-flip/s82-old-b852-goblin-kites
+coinflip coin-flip/s82-old-b887-goblin-artisans
 coinflip coin-flip/scoria-wurm-upkeep
 coinflip coin-flip/skyclaw-thrash
 coinflip coin-flip/sorcerers-strongbox
@@ -2902,6 +2907,7 @@ number number/s82-old-b459-hex-parasite-remove
 number number/s82-old-b629-squees-revenge
 number number/s82-old-b705-scrying-glass
 number number/s82-old-b822-clockwork-put-counters
+number number/s82-old-b888-tetravus-make-tokens
 number number/sacrifice-a-random-pile-each
 number number/slippery-bogbonder-move-counters
 number number/store-the-life-paid-as-it-enters
@@ -3206,6 +3212,7 @@ option option-pick/s82-old-b857-psychic-allergy-two-islands-or-this
 option option-pick/s82-old-b860-curse-artifact
 option option-pick/s82-old-b871-rohgahh-gives-them-away
 option option-pick/s82-old-b872-gabriel-angelfire-ability
+option option-pick/s82-old-b887-urzas-avenger-keyword
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
@@ -3728,6 +3735,12 @@ payunless pay-unless/s82-old-b860-erosion-life
 payunless pay-unless/s82-old-b860-erosion-mana
 payunless pay-unless/s82-old-b867-elder-spawn
 payunless pay-unless/s82-old-b873-primordial-ooze
+payunless pay-unless/s82-old-b885-mishras-war-machine-damage
+payunless pay-unless/s82-old-b885-yawgmoth-demon-damage
+payunless pay-unless/s82-old-b886-bronze-tablet-outcome
+payunless pay-unless/s82-old-b886-tablet-of-epityr-gain-life
+payunless pay-unless/s82-old-b886-urzas-chalice-gain-life
+payunless pay-unless/s82-old-b887-transmute-artifact-choice
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/saheeli-radiant-creator-copy
@@ -4206,6 +4219,7 @@ run prompt-run/s82-old-b786-desolation-damage
 run prompt-run/s82-old-b798-natural-balance-keep
 run prompt-run/s82-old-b857-mind-bomb
 run prompt-run/s82-old-b857-psychic-allergy-two-islands
+run prompt-run/s82-old-b887-transmute-artifact
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
@@ -5315,6 +5329,7 @@ tail mass/s82-old-b023-gain-two-life-for-each
 tail mass/s82-old-b672-calming-verse-then
 tail mass/s82-old-b842-stench-of-evil
 tail mass/s82-old-b863-martyrs-cry-draws
+tail mass/s82-old-b876-hellfire-damage
 tail mass/seeds-of-innocence-life
 tail mass/settle-the-wreckage-fetch-basics
 tail mass/shai-hulud-search
@@ -5449,6 +5464,7 @@ tail old-b607/lightning-coils-exile-the-elementals
 tail old-b621/grave-consequences-then
 tail old-b623/scalpelexis-repeat
 tail old-b639/planeswalkers-mischief-exiled
+tail old-b883/stangg-twin-created
 tail old-hob/token-haste-and-destroy
 tail old-rutstein/after-mill
 tail olorins-searing-light/mastery-damage
@@ -5649,6 +5665,9 @@ tail s82-old-b843/shyft-colors
 tail s82-old-b854/necrite-destroy
 tail s82-old-b855/mindstab-thrull-discard
 tail s82-old-b874/scream-counters
+tail s82-old-b886/bronze-tablet-ask
+tail s82-old-b887/transmute-artifact-found
+tail s82-old-b888/tetravus-counters
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
