@@ -22,6 +22,11 @@ import (
 // There is no unfiltered view to redact, so nothing can leak by a
 // filter being forgotten. TestNoSeatSeesAnotherSeatsCards walks every
 // view of a whole draft to hold this.
+//
+// The rules make two kinds of card public, and the view shows them to
+// every seat: a card revealed as it is drafted (Reveals, CR 905.2b) and
+// a card drafted face up while it stays face up (PlayerView.FaceUp, CR
+// 905.2c). Both are the draft-time text of a Conspiracy card (#6102).
 type View struct {
 	ID      uuid.UUID `json:"id"`
 	Name    string    `json:"name"`
@@ -68,6 +73,11 @@ type View struct {
 	Picks []Card `json:"picks"`
 	// Pool is the viewer's card pool, present once the draft is done.
 	Pool []Card `json:"pool,omitempty"`
+
+	// Reveals is every card a seat revealed as it drafted it, with what
+	// it noted (CR 905.2b, #6102), oldest first. Every seat sees the
+	// same list: these are the cards the rules show to everyone.
+	Reveals []Reveal `json:"reveals,omitempty"`
 
 	// What follows the picks (limited.go, #5440). None of it holds a
 	// card of another seat: Deck names the viewer's own pool cards by
@@ -158,7 +168,8 @@ func matchView(p *Pairing) MatchView {
 }
 
 // PlayerView is one seat as every seat may see it. It has no card field
-// on purpose (see View).
+// on purpose (see View), but for the cards the rules make public: those
+// drafted face up (CR 905.2c).
 type PlayerView struct {
 	Seat      int    `json:"seat"`
 	Name      string `json:"name"`
@@ -172,6 +183,13 @@ type PlayerView struct {
 	Picked int `json:"picked"`
 	// Built says the seat has a deck for the rounds. A bot always has.
 	Built bool `json:"built,omitempty"`
+	// FaceUp is the cards the seat drafted face up that are still face
+	// up (CR 905.2c, #6102): all players may look at them, so they are
+	// the one exception to "no card field". Notes is what the seat has
+	// noted (CR 905.2b: "Any player can look at this information at any
+	// time during the draft or game").
+	FaceUp []Card           `json:"face_up,omitempty"`
+	Notes  []game.DraftNote `json:"notes,omitempty"`
 }
 
 // ViewFor builds the view of one seat. connected reports whether a seat
@@ -220,8 +238,11 @@ func (d *Draft) ViewFor(seatID uuid.UUID, now time.Time, connected func(uuid.UUI
 			Picking:   d.state == StatePicking && !s.picked,
 			Picked:    len(s.picks),
 			Built:     d.play != nil && d.play.built[i],
+			FaceUp:    d.FaceUp(i),
+			Notes:     d.Notes(i),
 		})
 	}
+	v.Reveals = d.Reveals()
 	switch d.state {
 	case StatePicking:
 		v.Passing = DirectionOf(d.round)
