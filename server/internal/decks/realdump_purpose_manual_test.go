@@ -480,6 +480,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 854 (#5637).
 	"Vodalian War Machine": "its dies trigger destroys only the Merfolk that were tapped to pay for its own abilities this turn, never a board",
+
+	// S82 OLD batch 874 (#5639).
+	"All Hallow's Eve": "returns creature cards from graveyards to the battlefield, putting itself into its owner's graveyard first: it destroys nothing, so there is no board to wipe",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

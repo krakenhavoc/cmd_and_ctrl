@@ -55,6 +55,15 @@ func SharesACreatureTypeWithTargetCard(spec *game.TargetSpec, slot int) *game.Ta
 	return spec
 }
 
+// BlockedThisTurnByTarget is "creature that target <blocker> blocked this
+// turn" (Glyph of Delusion), where slot names the earlier target, the blocker:
+// the candidate is a creature that blocker blocked this turn, judged as the
+// spell is cast (CR 601.2c) and again as it resolves (CR 608.2b).
+func BlockedThisTurnByTarget(spec *game.TargetSpec, slot int) *game.TargetSpec {
+	spec.Relation = &game.TargetRelation{Slot: slot, Kind: game.TargetBlockedThisTurnByTarget}
+	return spec
+}
+
 // SharesAnArtifactOrCreatureTypeWithTarget is "that shares one of those types
 // with it" over "artifact or creature" (Legerdemain), where slot names the
 // earlier target permanent: both are artifacts or both are creatures, judged

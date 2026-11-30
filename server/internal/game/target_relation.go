@@ -87,6 +87,14 @@ const (
 	// (CR 205.2a). A card type they share that is not artifact or creature
 	// does not count.
 	TargetSharesArtifactOrCreatureType TargetRelationKind = "shares_artifact_or_creature_type"
+	// TargetBlockedThisTurnByTarget is "creature that target <blocker>
+	// blocked this turn" (Glyph of Delusion's "target creature that target
+	// Wall blocked this turn"): the candidate is a creature on the battlefield
+	// that some block made this turn names as the attacker, and the earlier
+	// target, the anchor, as the blocker. Both are read as the objects they
+	// were when the block was made (CR 400.7): an anchor or a candidate that
+	// left and came back is a new object and never made or suffered that block.
+	TargetBlockedThisTurnByTarget TargetRelationKind = "blocked_this_turn_by_target"
 )
 
 // ManyPicks reports whether a dependent clause of this kind may pick
@@ -161,6 +169,21 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 		a := findBattlefieldCard(g, anchor.ID)
 		return anchor.Kind == TargetCard && a != nil && z.Kind == ZoneBattlefield &&
 			((a.HasCardType("Artifact") && c.HasCardType("Artifact")) || (a.HasCardType("Creature") && c.HasCardType("Creature")))
+	case TargetBlockedThisTurnByTarget:
+		if anchor.Kind != TargetCard || z.Kind != ZoneBattlefield {
+			return false
+		}
+		a := findBattlefieldCard(g, anchor.ID)
+		if a == nil {
+			return false
+		}
+		for _, b := range g.TurnTally.CombatBlocks {
+			if b.Blocker == (ObjectRef{ID: a.InstanceID, Epoch: a.ObjectEpoch}) &&
+				b.Attacker == (ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch}) {
+				return true
+			}
+		}
+		return false
 	case TargetCardSharesCreatureType:
 		if anchor.Kind != TargetCard {
 			return false
