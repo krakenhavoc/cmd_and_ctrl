@@ -1282,6 +1282,25 @@ real table reaches, and a card does not become incomplete for them.
 For non-mana, non-static activated abilities (planeswalker +1/-1,
 equip, cycling, etc.), wait — see the deferral list below.
 
+#### Mana a chosen player adds (ADR 0040 amendments 2026-11-27 and 2026-11-30)
+
+"Choose a player. That player adds …" is a mana ability whose row sets
+`ChosenPlayerAdds: true` (choosing a player is not targeting, CR 605.1a).
+The activator names the player with the activation
+(`ManaAbilityParams.ChosenPlayer`). What happens next depends on the
+printed output, and the card declares nothing more:
+
+- **A colour the chosen player picks** (`Produced: "{W|U|B|R|G}"`,
+  Spectral Searchlight): anyone but the activator is asked a
+  `mana_pick_for_player`, and their answer fills their pool.
+- **A printed output** (`Produced: "{G}{G}{G}"`, Valleymaker;
+  `Produced: "{C}"`, Victory Chimes): no prompt. The mana goes into the
+  chosen player's pool as the ability resolves (CR 605.3b, CR 106.4).
+
+Costs compose as on any other mana ability (Valleymaker's
+`SacrificeOther: B27SacrificeAForest()`). The auto-tapper never plans the
+row.
+
 ### Words for the ◆ chip (#2410)
 
 An art tile's ◆ chip lists a card's static abilities by their wording
