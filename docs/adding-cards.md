@@ -25,6 +25,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
+  - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
   - [Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)](#two-repeatable-optional-costs-and-a-target-per-payment-adr-0073-amendment-2026-11-30-5634)
@@ -11127,6 +11128,15 @@ ManaAbilities: []effects.ManaAbility{{
 The engine pays the cost, settles the colour, offers the payment to every
 player (`game/rhystic_mana.go`) and adds the mana only when all decline. The
 auto-tapper never plans the row.
+
+### "May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)
+
+Set `Optional: true` on the `game.ManaTrigger` for "its controller MAY add":
+a manual tap asks the player with a confirm (the trigger's `Label` is the
+question, so write it as one), and the auto-tapper declines. Set
+`Restrictions: []string{game.ManaRestrict…}` to stamp a spend restriction
+on the mana it adds (Snowfall's `game.ManaRestrictCumulativeUpkeep`). The
+planner never counts either kind of firing. Example: `cards/sh/snowfall.go`.
 
 ### "Whenever a mana ability of this creature resolves" (#5644)
 

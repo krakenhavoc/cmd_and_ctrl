@@ -2748,6 +2748,7 @@ confirm confirm/witch-maw-nephilim-counters
 confirm confirm/zagorka-sanctum
 confirm confirm/zareth-san-reanimate
 confirm confirm/zealot-il-vec-damage
+confirm engine/mana-trigger-may-add
 confirm fin-b1/sidequest-catch-a-fish-take
 confirm harbor-guardian/draw
 confirm may/alania-divergent-storm-draw-and-copy
@@ -4814,6 +4815,7 @@ tail cumulative-upkeep/ritual-of-subdual-cumulative-upkeep-2
 tail cumulative-upkeep/ronom-hulk-cumulative-upkeep-1
 tail cumulative-upkeep/royal-decree-cumulative-upkeep-w
 tail cumulative-upkeep/sheltering-ancient-cumulative-upkeep-put-a-1-1-counter-on-a-creature-an-opponent-controls
+tail cumulative-upkeep/snowfall-cumulative-upkeep-u
 tail cumulative-upkeep/soldevi-simulacrum-cumulative-upkeep-1
 tail cumulative-upkeep/splinter-cumulative-upkeep-g
 tail cumulative-upkeep/survivor-of-the-unseen-cumulative-upkeep-2

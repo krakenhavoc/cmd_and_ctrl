@@ -96,6 +96,12 @@ func (g *Game) triggerManaLocked(prod ManaProduced, priceProduction bool) trigge
 	var tm triggerMana
 	var key strings.Builder
 	for _, f := range g.manaTriggerFiringsLocked(prod) {
+		if !f.plannable() {
+			// #5458: a "may add" the executor declines, or mana restricted
+			// to a purpose this plan cannot see. Not counted: the weaker
+			// direction.
+			continue
+		}
 		key.WriteString(f.source.String())
 		key.WriteByte('=')
 		key.WriteString(f.produced)
