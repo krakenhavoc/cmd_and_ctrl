@@ -3096,6 +3096,8 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		ActivatedFrom: activatedFromZone(srcZone),
 		// CR 107.3a: an {X} mana symbol in the activation cost.
 		XCost: ab.Cost.XSlots() > 0,
+		// CR 107.5: the {T} symbol in the activation cost (Imprison).
+		TapCost: ab.Cost.Tap,
 		// #5662: every point of life this announcement paid, for "if
 		// life was paid to activate it" (Verrak, Warped Sengir). The
 		// life costs are all paid above; nothing below pays life.
