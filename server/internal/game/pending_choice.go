@@ -810,6 +810,10 @@ type PendingChoice struct {
 	// An entry card choice and a permanent pick read theirs off their kind
 	// (liveZone). Empty on every other prompt, which means no live re-check.
 	ChooseLiveZone ZoneKind
+	// ChooseAnyOwner widens that re-check to every player's copy of a
+	// per-player zone (ChooseCardsPrompt.AnyOwner, #5458): Dermotaxi's
+	// "a creature card from a graveyard". False on every other prompt.
+	ChooseAnyOwner bool
 	// PickMeasures is RevealedHandDiscard.Measure's reading of each
 	// candidate, in DiscardOptions order, taken as the pick was raised.
 	// Nil when the card measures nothing.

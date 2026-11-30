@@ -40,6 +40,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
+  - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
@@ -3890,6 +3891,23 @@ pick)` (pass `uuid.Nil` to decline) → assert on the battlefield card.
 Assert the OBSERVABLE result — name, P/T, types, counters, and for
 anything with a catalog entry, its behaviour — because a copy that
 rewrote only the display fields looks identical on the wire.
+
+### "Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)
+
+Dermotaxi's imprint names a card in ANY graveyard. Queue it from
+`Spec.AsEnters` as Mimeoplasm, Revered One does, gathering the candidates
+from every seat's graveyard, and set `AnyOwner: true` beside
+`LiveZone: game.ZoneGraveyard` on the `game.ChooseCardsPrompt`: without it
+the live re-check holds the pick to the chooser's own graveyard and refuses
+an opponent's card. The keyed answer re-checks that the card is still in a
+graveyard and exiles it with `g.ExileLinkedForEffect(ref, id)`, so it is
+"the exiled card" for the linked ability (CR 406.6, 607.2a). A mandatory
+"exile a card" is `Min: 1, Max: 1`; a "may" is `Min: 0`.
+
+"Becomes a copy of the exiled card" reads `g.ExiledWithForEffect` for the
+source object (`ctx.SourceRef()`) and hands the card to `effects.BecomeCopy`
+with the except clause (`AddCardType("Artifact")`, `AddSubtype("Vehicle")`).
+Nothing exiled is nothing copied. Example: `cards/d/dermotaxi.go`.
 
 ### Epic (#6141, CR 702.50)
 

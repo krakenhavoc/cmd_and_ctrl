@@ -2247,6 +2247,9 @@ type pendingChoiceSnapshot struct {
 	// ChooseLiveZone is PendingChoice's (#4291): the zone a keyed
 	// choose_cards pick's candidates are re-checked against.
 	ChooseLiveZone ZoneKind `json:"chooseLiveZone,omitempty"`
+	// #5458: PendingChoice's ChooseAnyOwner, the any-graveyard widening of
+	// that re-check. Additive within the version.
+	ChooseAnyOwner bool `json:"chooseAnyOwner,omitempty"`
 	// #3516: the source object a PickExile pick links its exiled card to
 	// (CR 607.2a). A pointer so a prompt that links nothing writes
 	// nothing; additive within the version.
@@ -3883,6 +3886,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		PickThen:              c.PickThen,
 		PickMatchArg:          c.PickMatchArg,
 		ChooseLiveZone:        c.ChooseLiveZone,
+		ChooseAnyOwner:        c.ChooseAnyOwner,
 		PickMeasures:          copyInts(c.PickMeasures),
 		PickSlots:             copyInts(c.PickSlots),
 		PickExiledWith:        pickExiledWithSnapshot(c.PickExiledWith),
@@ -5075,6 +5079,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		PickThen:              c.PickThen,
 		PickMatchArg:          c.PickMatchArg,
 		ChooseLiveZone:        c.ChooseLiveZone,
+		ChooseAnyOwner:        c.ChooseAnyOwner,
 		PickMeasures:          copyInts(c.PickMeasures),
 		PickSlots:             copyInts(c.PickSlots),
 		PickExiledWith:        pickExiledWithRestored(c.PickExiledWith),
