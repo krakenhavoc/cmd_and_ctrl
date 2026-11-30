@@ -28,12 +28,8 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature that's one or more of the colors chosen as you drafted cards named Regicide", effects.OfAChosenColor("Regicide")),
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			id, ok := effects.B16FirstLegalTargetCard(ctx)
-			if !ok {
-				return nil
-			}
-			return effects.DestroyTarget{Target: id}.Apply(ctx)
+		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
+			return effects.DestroyFirstLegalTarget(ctx.Game, item)
 		},
 	})
 }
