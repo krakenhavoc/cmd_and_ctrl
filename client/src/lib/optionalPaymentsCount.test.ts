@@ -6,7 +6,12 @@ import type { LegalTargetsView } from "./protocol";
 // #5634, Primitive Justice: "you may pay {1}{R} and/or {1}{G} any number
 // of times ... destroy another target artifact" for each payment.
 describe("count_from_optional_payments", () => {
-  const clause = { min: 1, max: 1, count_from_optional_payments: true, cards: ["a", "b", "c"] } as LegalTargetsView;
+  const clause = {
+    min: 1,
+    max: 1,
+    count_from_optional_payments: true,
+    cards: ["a", "b", "c"],
+  } as LegalTargetsView;
   it("asks for one target unpaid", () => {
     const [step] = stepsFor("permanent", clause, undefined, -1, { optionalCosts: [] });
     expect(step.min).toBe(1);

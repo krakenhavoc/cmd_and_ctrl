@@ -1053,9 +1053,7 @@ export function advance(t: TargetingState): TargetingState | null {
 export function ceilingByPick(s: TargetStep, done: TargetRef[]): number | undefined {
   if (!s.maxByPick) return undefined;
   const by = s.maxByPick;
-  const anchors = done.filter(
-    (p) => (p.mode ?? 0) === s.modeIndex && (p.slot ?? 0) === by.slot,
-  );
+  const anchors = done.filter((p) => (p.mode ?? 0) === s.modeIndex && (p.slot ?? 0) === by.slot);
   return anchors.length === 1 ? Math.max(by.max[anchors[0].id] ?? 0, 0) : 0;
 }
 

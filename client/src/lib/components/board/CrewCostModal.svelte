@@ -130,8 +130,8 @@
     secondary={[cancelAction(onCancel)]}
   >
     <p class="prompt-hint">
-      Tap any number of {saddle || tapPower ? "other " : ""}untapped creatures you control with total
-      power {need} or more.
+      Tap any number of {saddle || tapPower ? "other " : ""}untapped creatures you control with
+      total power {need} or more.
     </p>
     {#if options.length === 0}
       <p class="prompt-hint error">You control no untapped creatures to tap.</p>
