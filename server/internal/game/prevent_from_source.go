@@ -338,6 +338,9 @@ func (g *Game) fromSourceMeetsLocked(e ScopedEffect, m Mod, ev *ReplacementEvent
 		if !ok || (len(m.Queries) > 0 && !queriesMatchView(m.Queries, v)) || !sourceFilterMatches(e, m.SourceFilter[0], v) {
 			return false
 		}
+		if m.SourceFilter[0].CausedByTargeting && !g.resolvingTargetsLocked(ev.DamageTarget) {
+			return false
+		}
 	} else if len(m.Queries) > 0 && !queriesMatchCharacteristic(m.Queries, ev.SourceLKI) {
 		return false
 	}

@@ -38,6 +38,7 @@ anyplayer any-player/rhystic-scrying-discard
 anyplayer any-player/rhystic-shield-extra
 anyplayer any-player/rhystic-tutor-search
 anyplayer any-player/risk-factor-draw
+anyplayer any-player/s82-old-b858-scarwood-bandits-steal
 anyplayer any-player/sin-prodder-outcome
 anyplayer any-player/soul-strings-return
 anyplayer any-player/tuck-this-on-top-of-library
@@ -172,6 +173,7 @@ body desperate-measures/draw-two
 body destroy/old-b499-the-object
 body destroy/old-b681-the-object
 body destroy/old-b746-listed-cards
+body destroy/old-b858-war-barge-creature
 body destroy/that-creature-and-klingon-warrior
 body destroy/the-object
 body destroy/the-object-unless-it-attacked
@@ -613,6 +615,9 @@ body s82-old-b808/grinning-totem-graveyard
 body s82-old-b824/source-deals-two-to-the-creature
 body s82-old-b843/krovikan-vampire-sacrifice
 body s82-old-b852/goblin-kites-flip
+body s82-old-b865/giant-slug-upkeep
+body s82-old-b870/infinite-authority-counter
+body s82-old-b870/infinite-authority-destroy
 body sacrifice/listed-cards
 body sacrifice/listed-objects-you-control
 body sacrifice/old-b834-the-object
@@ -1604,6 +1609,7 @@ choose choose-cards/path-of-the-schemer-reanimate
 choose choose-cards/patient-naturalist-land
 choose choose-cards/perception-bobblehead-cast
 choose choose-cards/perforating-artist-punisher-discarded
+choose choose-cards/petra-sphinx-take
 choose choose-cards/pia-aether-ascetic-search
 choose choose-cards/pile-split
 choose choose-cards/planetarium-of-wan-shi-tong-cast
@@ -3184,6 +3190,10 @@ option option-pick/s82-old-b783-sacrifice-this-unless-you-sacrifice-a-forest
 option option-pick/s82-old-b784-sacrifice-this-unless-you-sacrifice-an-island
 option option-pick/s82-old-b818-natures-blessing
 option option-pick/s82-old-b852-sacrifice-unless-you-mill-two
+option option-pick/s82-old-b857-psychic-allergy-two-islands-or-this
+option option-pick/s82-old-b860-curse-artifact
+option option-pick/s82-old-b871-rohgahh-gives-them-away
+option option-pick/s82-old-b872-gabriel-angelfire-ability
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
@@ -3485,6 +3495,8 @@ payunless pay-unless/human-torch-share-damage
 payunless pay-unless/hurska-sweet-tooth-pump
 payunless pay-unless/hylda-of-the-icy-crown
 payunless pay-unless/icewrought-sentry-tap
+payunless pay-unless/imprison-counter-ability
+payunless pay-unless/imprison-remove-from-combat
 payunless pay-unless/inalla-archmage-ritualist-copy
 payunless pay-unless/insidious-bookworms-discard
 payunless pay-unless/insidious-mist-transform
@@ -3611,6 +3623,7 @@ payunless pay-unless/power-sink-tap-lands
 payunless pay-unless/power-taint-lose-2
 payunless pay-unless/primal-adversary-times
 payunless pay-unless/proft-consulting-detective-counter-and-draw
+payunless pay-unless/puppet-master-return-aura
 payunless pay-unless/purgatory-return
 payunless pay-unless/pyre-zombie-return
 payunless pay-unless/pyrewild-shaman-return
@@ -3635,6 +3648,7 @@ payunless pay-unless/roar-of-resistance-pump
 payunless pay-unless/rodolf-duskbringer-return
 payunless pay-unless/rogue-skycaptain-wages
 payunless pay-unless/rohgahh-kher-keep-overlord-dragon
+payunless pay-unless/rohgahh-of-kher-keep-upkeep
 payunless pay-unless/rose-room-treasurer-damage
 payunless pay-unless/rush-of-inspiration-discard
 payunless pay-unless/ruthless-sniper-counter
@@ -3692,6 +3706,10 @@ payunless pay-unless/s82-old-b842-stench-of-evil-damage
 payunless pay-unless/s82-old-b844-forgotten-lore-repeat
 payunless pay-unless/s82-old-b852-tidal-flats
 payunless pay-unless/s82-old-b856-thelons-curse-untap
+payunless pay-unless/s82-old-b860-erosion-life
+payunless pay-unless/s82-old-b860-erosion-mana
+payunless pay-unless/s82-old-b867-elder-spawn
+payunless pay-unless/s82-old-b873-primordial-ooze
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/saheeli-radiant-creator-copy
@@ -3723,6 +3741,7 @@ payunless pay-unless/spelltithe-enforcer-sacrifice
 payunless pay-unless/spined-tyrranax-counter
 payunless pay-unless/spirit-bonds-spirit
 payunless pay-unless/spirit-cairn-spirit
+payunless pay-unless/spitting-slug-first-strike
 payunless pay-unless/springheart-nantuko-copy-or-insect
 payunless pay-unless/starks-ingenuity-draw-x
 payunless pay-unless/string-of-disappearances-copy
@@ -3768,6 +3787,7 @@ payunless pay-unless/vivis-persistence-return
 payunless pay-unless/voltaic-brawler-pump
 payunless pay-unless/voracious-tome-skimmer-draw
 payunless pay-unless/vraska-the-silencer-return-as-treasure
+payunless pay-unless/wand-of-ith-discard
 payunless pay-unless/wandering-archaic-may-copy
 payunless pay-unless/warcry-phoenix-return
 payunless pay-unless/waterbending-lesson-discard
@@ -3860,6 +3880,7 @@ run engine/explore-each-pick
 run gap-b55-birthing-ritual/sacrifice
 run gap/tragic-lesson-return-a-land-or-discard
 run giant-opportunity/sacrifice-two-foods
+run leviathan/sacrifice-two-islands
 run old-b814/lord-of-tresserhorn-sacrifice-two
 run permanents-pick/s82-old-b432-sunken-hope-bounce
 run prompt-run/ace-fearless-rebel-sacrifice
@@ -4164,6 +4185,8 @@ run prompt-run/s82-old-b777-flux
 run prompt-run/s82-old-b779-tariff-picked
 run prompt-run/s82-old-b786-desolation-damage
 run prompt-run/s82-old-b798-natural-balance-keep
+run prompt-run/s82-old-b857-mind-bomb
+run prompt-run/s82-old-b857-psychic-allergy-two-islands
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
@@ -4539,6 +4562,7 @@ tail card-name/s82-old-b321-infinite-obliteration
 tail card-name/s82-old-b426-slaughter-games
 tail card-name/s82-old-b581-tunnel-vision
 tail card-name/s82-old-b757-cursed-scroll
+tail card-name/s82-old-b865-nebuchadnezzar
 tail card-name/wood-sage-reveal
 tail card/break-the-spell-draw
 tail card/deepfathom-echo-then
@@ -5270,6 +5294,7 @@ tail mass/reign-of-terror-life-loss
 tail mass/s82-old-b023-gain-two-life-for-each
 tail mass/s82-old-b672-calming-verse-then
 tail mass/s82-old-b842-stench-of-evil
+tail mass/s82-old-b863-martyrs-cry-draws
 tail mass/seeds-of-innocence-life
 tail mass/settle-the-wreckage-fetch-basics
 tail mass/shai-hulud-search
@@ -5434,6 +5459,7 @@ tail peregrination/basic-land-to-hand
 tail perilous-voyage/scry-if-small
 tail permanents-pick/sacrificed
 tail pestilent-cauldron/draw-a-card
+tail petra-sphinx/named
 tail phantasmal-sphere/pay-upkeep
 tail phelia-exuberant-shepherd/counter-if-yours
 tail phelia-exuberant-shepherd/schedule-return
@@ -5602,6 +5628,7 @@ tail s82-old-b808/grinning-totem-grant
 tail s82-old-b843/shyft-colors
 tail s82-old-b854/necrite-destroy
 tail s82-old-b855/mindstab-thrull-discard
+tail s82-old-b874/scream-counters
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
@@ -5914,6 +5941,7 @@ tail tail/s82-old-b110-idol-of-endurance-hold
 tail tail/s82-old-b627-morality-shift-library-moved
 tail tail/s82-old-b628-funeral-pyre-spirit
 tail tail/s82-old-b783-ask-shuffle
+tail tail/s82-old-b863-safe-haven-return
 tail tail/seal-of-the-guildpact-first-color
 tail tail/seal-of-the-guildpact-second-color
 tail tail/sensational-spider-man-after-stun
@@ -6372,6 +6400,12 @@ tail then/s82-old-b799-prismatic-lace-becomes-colors
 tail then/s82-old-b799-stupor-discard-a-card
 tail then/s82-old-b800-zirilan-haste-and-exile
 tail then/s82-old-b822-retribution-counter
+tail then/s82-old-b865-alchors-tomb-color
+tail then/s82-old-b865-giant-slug-landwalk
+tail then/s82-old-b865-knowledge-vault-sacrificed
+tail then/s82-old-b870-cocoon-hatches
+tail then/s82-old-b870-dream-coat-becomes-colors
+tail then/s82-old-b870-infinite-authority-destroyed
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take

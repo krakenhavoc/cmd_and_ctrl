@@ -302,6 +302,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// Deathpact Angel's Cleric (S82 OLD batch 416, #5565).
 	PrintedOldB416Cleric,
 
+	// Serpent Generator's Snake (S82 OLD batch 867, #5639).
+	PrintedOldB867Snake,
+
 	// Dragon Broodmother's Dragon (S82 OLD batch 503, #5586).
 	PrintedOldB503Dragon,
 
