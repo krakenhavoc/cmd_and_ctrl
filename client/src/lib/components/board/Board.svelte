@@ -1451,12 +1451,17 @@
   function confirmAltSacrifice(instanceIDs: string[]): void {
     const card = altSacPromptCard;
     const choices = altSacPromptChoices;
+    const clause = altSacPromptClause;
     altSacPromptCard = null;
     altSacPromptChoices = {};
     altSacPromptClause = undefined;
     altSacPromptPrices = undefined;
     if (!card) return;
-    afterAltCostPayment(card, { ...choices, altCostIDs: instanceIDs });
+    // #5458 (S82): "Flashback—{R}{R}, Sacrifice X Mountains" — the
+    // number picked IS the announced X (CR 107.3a), so the X prompt
+    // never opens.
+    const xValue = clause?.count_from_x ? instanceIDs.length : choices.xValue;
+    afterAltCostPayment(card, { ...choices, altCostIDs: instanceIDs, xValue });
   }
 
   // ADR 0135 §1: an offer whose card half TAPS permanents (Orim's Cure,
@@ -2414,6 +2419,7 @@
       abilitySacrificeX = undefined;
       abilityDiscardX = undefined;
       abilityExileX = undefined;
+      abilityExileCardX = undefined;
       abilityTapX = undefined;
       abilityCostBranch = undefined;
       guardedSendAction("activate_ability", params, viewerID ?? undefined);
@@ -2519,6 +2525,9 @@
   // #5401: the X a "with total mana value X" exile announces — the
   // picked permanents' total mana value.
   let abilityExileX: number | undefined;
+  // #5458 (S82): the X "Exile an artifact card with mana value X from your
+  // graveyard" announces — the picked card's mana value (Osgir).
+  let abilityExileCardX: number | undefined;
 
   const abilityExilePermanentOptions = $derived.by(() => {
     const p = abilityExilePermanentPrompt;
@@ -2867,6 +2876,7 @@
     abilitySacrificeX = undefined;
     abilityDiscardX = undefined;
     abilityExileX = undefined;
+    abilityExileCardX = undefined;
     abilityTapX = undefined;
     abilityRevealIDs = [];
     abilityRevealX = undefined;
@@ -3032,6 +3042,11 @@
     exileIDs: string[],
   ): void {
     abilityExileIDs = exileIDs;
+    // #5458 (S82): the card picked for "with mana value X" IS the
+    // announcement: its mana value is X.
+    abilityExileCardX = ability.exile_cost_mana_value_x
+      ? discardedManaValue(view.seats.find((s) => s.id === viewerID)?.graveyard.cards, exileIDs)
+      : undefined;
     // ADR 0109 §7: the card put on top of the library, skipped the same
     // way when the hand holds exactly what the clause demands.
     if (ability.top_cost_n) {
@@ -3760,6 +3775,8 @@
         xValue = abilityDiscardX;
       } else if (abilityRevealX !== undefined) {
         xValue = abilityRevealX;
+      } else if (abilityExileCardX !== undefined) {
+        xValue = abilityExileCardX;
       } else if (abilityExileX !== undefined) {
         // #5401: and the artifacts picked for "with total mana value X".
         xValue = abilityExileX;
@@ -3923,6 +3940,7 @@
     abilitySacrificeX = undefined;
     abilityDiscardX = undefined;
     abilityExileX = undefined;
+    abilityExileCardX = undefined;
     abilityTapX = undefined;
     abilityCostBranch = undefined;
     guardedSendAction("activate_ability", params, viewerID ?? undefined);
@@ -5119,6 +5137,7 @@
     count={altSacBounds.max}
     min={altSacBounds.min}
     eachOf={altSacPromptClause?.each_of}
+    countIsX={altSacPromptClause?.count_from_x === true}
     prices={altSacPromptPrices}
     castName={altSacPromptPrices ? altSacPromptCard?.name : undefined}
     onConfirm={confirmAltSacrifice}

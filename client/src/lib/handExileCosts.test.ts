@@ -156,3 +156,23 @@ describe("a flashback that removes X counters (Light Up the Night)", () => {
     ).toBeUndefined();
   });
 });
+
+// #5458 (S82): Firecat Blitz's "Flashback—{R}{R}, Sacrifice X Mountains":
+// the number of Mountains picked is the X, so the X prompt never opens.
+describe("a flashback that sacrifices X permanents (Firecat Blitz)", () => {
+  it("defines X from the sacrifice picker", () => {
+    const flashback: AlternativeCostView = {
+      key: "flashback",
+      sacrifice_options: { cards: ["m1", "m2"], min: 0, max: 0, count_from_x: true },
+    };
+    expect(altCostPayDefinesX(flashback)).toBe(true);
+  });
+
+  it("leaves a fixed sacrifice to the X prompt", () => {
+    const dreadReturn: AlternativeCostView = {
+      key: "flashback",
+      sacrifice_options: { cards: ["a", "b", "c"], min: 3, max: 3 },
+    };
+    expect(altCostPayDefinesX(dreadReturn)).toBe(false);
+  });
+});

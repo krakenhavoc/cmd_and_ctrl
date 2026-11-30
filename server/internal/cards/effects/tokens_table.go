@@ -851,4 +851,9 @@ var TokenTable = map[string]game.Card{
 	// S82 OLD batch 893 (#5641): Bottle of Suleiman's Djinn. No token card was printed for it
 	// (see knownUnmatchedTokens); the template follows the oracle text.
 	"5/5 colorless Djinn artifact with flying": {Name: "Djinn", TypeLine: "Token Artifact Creature — Djinn", Power: 5, Toughness: 5, Keywords: []string{"flying"}},
+
+	// S82 seam x-sized-cost-components (#5458): Firecat Blitz's Elemental Cats.
+	// No token card was printed for it (see knownUnmatchedTokens); the
+	// template follows the oracle text.
+	"1/1 red Elemental Cat with haste": {Name: "Elemental Cat", TypeLine: "Token Creature — Elemental Cat", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"haste"}},
 }

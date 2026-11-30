@@ -192,8 +192,10 @@ func TestRegisterRefusesAMalformedSacrificeAlternativeCost(t *testing.T) {
 		ac   game.AlternativeCost
 		want string
 	}{
-		{"sacrifice X", withSpec(func(ac *game.AlternativeCost) { ac.Sacrifice.CountFromX = true }),
-			"no X to announce"},
+		// #5458 (S82): "sacrifice X" is Firecat Blitz's flashback, so the
+		// alternative cost may print it, but only on a spell that reads X.
+		{"sacrifice X on a spell that reads no X", withSpec(func(ac *game.AlternativeCost) { ac.Sacrifice.CountFromX = true }),
+			"does not read X"},
 		{"any number", withSpec(func(ac *game.AlternativeCost) { ac.Sacrifice.Min, ac.Sacrifice.Max = 0, 0 }),
 			"any number"},
 		{"one or more", withSpec(func(ac *game.AlternativeCost) { ac.Sacrifice.Min, ac.Sacrifice.Max = 1, 0 }),

@@ -892,8 +892,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 					}
 					continue
 				}
-				if game.StepsBoundByCountersRemoved(steps) || ab.Cost.XSlots() == 0 {
-					if !game.StepsBoundByCountersRemoved(steps) &&
+				// #5458 (S82): "{X}, …, Exile an artifact card with mana value X"
+				// (Osgir) announces X with the card it exiles, so there is no
+				// ladder to walk: the payment below sets it.
+				if game.StepsBoundByCountersRemoved(steps) || ab.Cost.XSlots() == 0 || game.ExileManaValueX(ab.Cost.ExileCards) {
+					if !game.StepsBoundByCountersRemoved(steps) && !game.ExileManaValueX(ab.Cost.ExileCards) &&
 						!game.SacrificeCountFromX(ab.Cost.SacrificeOther) && !game.TapOthersCountFromX(ab.Cost.TapOthers) &&
 						!game.DiscardCountFromX(ab.Cost.DiscardCards) && !game.DiscardManaValueX(ab.Cost.DiscardCards) &&
 						!game.ExileTotalManaValueX(ab.Cost.ExilePermanents) &&
@@ -1036,6 +1039,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 						if dc, ok := g.LookupCardForEffect(discardIDs[0]); ok {
 							xValue, _ = dc.ParsedManaValue()
 						}
+					}
+					// #5458 (S82): and "Exile an artifact card with mana value
+					// X from your graveyard" (Osgir) announces the exiled
+					// card's mana value.
+					if mv, ok := g.ExileManaValueXForEffect(e.seat, ab.Cost.ExileCards, exileIDs); ok {
+						xValue = mv
 					}
 					// "Sacrifice a creature with mana value X" (Sidisi): the
 					// announced X is the sacrificed permanent's mana value.

@@ -132,6 +132,8 @@ var activatedRowScopes = map[string]rowScope{
 	// #4455's any-number form (Baron Helmut Zemo): the printed flag and
 	// the printed symbol floor.
 	"ExileCostAnyNumber": rowPublic, "ExileCostSymbolColor": rowPublic, "ExileCostSymbolMin": rowPublic,
+	// #5458 (S82): the printed "with mana value X" flag.
+	"ExileCostManaValueX": rowPublic,
 	// #5193's collect evidence floor: the printed N.
 	"ExileCostManaValueMin": rowPublic,
 	// ADR 0109 §7: the printed random flag, the printed counts of the
