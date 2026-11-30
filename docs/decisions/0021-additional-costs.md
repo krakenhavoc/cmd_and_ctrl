@@ -391,3 +391,14 @@ where the floor is read and in which order the client and the bot ask.
   each set it offers.
 
 Card: Urgent Necropsy, Full.
+
+## Amendment 2026-11-30: "choose a creature type" as an additional cost (#5458)
+
+**Caller of the Hunt:** "As an additional cost to cast this spell, choose a creature type. Caller of the Hunt's power and toughness are each equal to the number of creatures of the chosen type on the battlefield."
+
+The choice is announced with the cost (CR 601.2b), so it is the cast-time type #6245 built for Selective Snare: `Spec.ChoosesCreatureTypeAsCast`, `CastSpellParams.ChosenCreatureType` (required), stamped on the spell as `Card.NamedTribe`. Two things were Selective Snare's alone and are widened here:
+
+- **The permanent keeps it.** #6245 cleared the type as the card left the stack (CR 400.7). A permanent spell that chose a type as it was cast keeps it on the permanent it becomes: "An ability of a permanent can reference information about the spell that became that permanent as it resolved, including what costs were paid to cast that spell" (CR 400.7d). It is the same `NamedTribe` an as-enters choice fills, so every "the chosen type" reader works unchanged, and it is cleared when the permanent leaves the battlefield. A card that moves from the stack anywhere else, or that does not choose as it is cast, keeps nothing.
+- **A spell with no target asks too.** The cast surface's `cast_creature_types` was built from the target clause; a spell with none now gets every type a creature on the battlefield has plus the spell's own creature types (`Game.CastCreatureTypeOptionsForEffect`: the permanent it becomes counts itself), each with the creatures of that type on the battlefield. The bot enumerator walks the same list. The client picker words it as a plain choice, without targets.
+
+No snapshot change: `NamedTribe` is already carried on every card.

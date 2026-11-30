@@ -8487,6 +8487,9 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		}
 	}
 	if spec == nil {
+		// #5458: a spell with no target that names a creature type as it
+		// is cast (Caller of the Hunt's additional cost) still asks for it.
+		out.CastCreatureTypes = viewOfUntargetedCastCreatureTypes(g, src)
 		return out
 	}
 	// #5207, CR 601.3b: a printed cast open only because of the card's
@@ -8519,6 +8522,30 @@ func viewOfCastCreatureTypes(g *game.Game, src game.TargetSource, spec *game.Tar
 			continue
 		}
 		out = append(out, BeholdTypeOption{Type: t, Cards: cardIDStrings(lt.Cards)})
+	}
+	return out
+}
+
+// viewOfUntargetedCastCreatureTypes is CastSurfaceView.CastCreatureTypes
+// for a spell that names a creature type as it is cast and has no target
+// clause (#5458, Caller of the Hunt): every type worth offering
+// (Game.CastCreatureTypeOptionsForEffect), each with the creatures of that
+// type on the battlefield now, which the picker counts. Nil for every
+// other spell. Caller must hold g.mu.
+func viewOfUntargetedCastCreatureTypes(g *game.Game, src game.TargetSource) []BeholdTypeOption {
+	if src.Object == nil || !game.ChoosesCreatureTypeAsCast(*src.Object) {
+		return nil
+	}
+	types := g.CastCreatureTypeOptionsForEffect(*src.Object)
+	out := make([]BeholdTypeOption, 0, len(types))
+	for _, t := range types {
+		cards := []string{}
+		for _, c := range g.BattlefieldCardsForEffect() {
+			if c.IsCreature() && c.HasSubtype(t) {
+				cards = append(cards, c.InstanceID.String())
+			}
+		}
+		out = append(out, BeholdTypeOption{Type: t, Cards: cards})
 	}
 	return out
 }

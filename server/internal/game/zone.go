@@ -266,7 +266,11 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	savedCounters := c.Counters
 	// #6245, CR 400.7: a creature type named as a spell was cast is the
 	// spell's, and the card that leaves the stack is a new object.
-	if src.Kind == ZoneStack {
+	// #5458, CR 400.7d: except that a permanent spell becoming a permanent
+	// keeps it, since "an ability of a permanent can reference information
+	// about the spell that became that permanent as it resolved": Caller of
+	// the Hunt's "the chosen type" is the type chosen as it was cast.
+	if src.Kind == ZoneStack && (dst == nil || dst.Kind != ZoneBattlefield || !ChoosesCreatureTypeAsCast(c)) {
 		c.NamedTribe = ""
 	}
 	// Cards leaving the battlefield lose their tapped state and

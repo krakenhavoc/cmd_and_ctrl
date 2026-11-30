@@ -43,6 +43,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
   - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
   - [Keywords read off exiled cards with a counter (ADR 0100 amendment 2026-11-30, #5458)](#keywords-read-off-exiled-cards-with-a-counter-adr-0100-amendment-2026-11-30-5458)
+  - ["As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)](#as-an-additional-cost-to-cast-this-spell-choose-a-creature-type-adr-0021-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
@@ -3955,6 +3956,16 @@ Static: []game.StaticAbility{{
 The last argument copies every protection the cards have, with its quality.
 The "exile it with a counter instead of dying" half is
 `ReplacementEvent.ExileCounter`. Example: `cards/r/rayami_first_of_the_fallen.go`.
+
+### "As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)
+
+Declare `ChoosesCreatureTypeAsCast: true`. The caster names the type on
+`CastSpellParams.ChosenCreatureType` (required), the spell carries it as
+`Card.NamedTribe`, and a permanent spell's permanent keeps it (CR 400.7d), so
+a static reads "the chosen type" off `source.NamedTribe` as it would an
+as-enters choice. A spell with no target still gets the type picker
+(`cast_creature_types`, every battlefield creature type plus its own).
+Example: `cards/bu/caller_of_the_hunt.go`.
 
 ### Epic (#6141, CR 702.50)
 

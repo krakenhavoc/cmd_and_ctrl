@@ -50,6 +50,39 @@ func castCreatureTypeLocked(card Card, named string) (string, error) {
 	return t, nil
 }
 
+// CastCreatureTypeOptionsForEffect is the types worth offering for
+// `card`, a spell that names a creature type as it is cast: every type a
+// creature on the battlefield has (CastCreatureTypeCandidatesForEffect),
+// and, for a permanent spell, its own creature types too, which the
+// permanent it becomes will count (#5458, Caller of the Hunt: "creatures
+// of the chosen type on the battlefield" includes itself). Sorted, each
+// once.
+//
+// Caller must hold g.mu.
+func (g *Game) CastCreatureTypeOptionsForEffect(card Card) []string {
+	out := g.CastCreatureTypeCandidatesForEffect()
+	if !card.IsCreature() {
+		return out
+	}
+	seen := make(map[string]bool, len(out))
+	for _, t := range out {
+		seen[t] = true
+	}
+	added := false
+	_, _, subs := ParseTypeLine(card.TypeLine)
+	for _, st := range subs {
+		if t, ok := CanonicalCreatureType(st); ok && !seen[t] {
+			seen[t] = true
+			out = append(out, t)
+			added = true
+		}
+	}
+	if added {
+		sort.Strings(out)
+	}
+	return out
+}
+
 // CastCreatureTypeCandidatesForEffect is every creature type a creature
 // on the battlefield has, through the layers, in alphabetical order: the
 // types worth offering for a spell that names one (the enumerator, the
