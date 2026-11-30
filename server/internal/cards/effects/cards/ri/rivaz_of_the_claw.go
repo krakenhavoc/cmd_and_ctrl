@@ -77,7 +77,7 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: rivazOfTheClawDiesExileGrant,
 			Triggered: []game.TriggeredAbility{
-				effects.WhenThisDies("Rivaz of the Claw — this creature died, exile it", rivazExileTheCreatureThatDied),
+				effects.WhenThisDies("Rivaz of the Claw — this creature died, exile it", effects.OldB882ExileThisWhenItDies),
 			},
 			Text: "When this creature dies, exile it.",
 		}},
@@ -119,18 +119,4 @@ func rivazThatSpellGainsDiesExile(g *game.Game, item *game.StackItem) error {
 		game.ForThePermanentThisSpellBecomesDuration(spell),
 		"Rivaz of the Claw — it gains \"When this creature dies, exile it.\"")
 	return nil
-}
-
-// rivazExileTheCreatureThatDied is the granted trigger's body: the card
-// that died, while it is still that object in a graveyard, is exiled.
-func rivazExileTheCreatureThatDied(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	ctx := effects.NewContext(g, item)
-	dead := item.Trigger.Event.CardID
-	if !effects.DiedCardStillInGraveyard(ctx, dead) {
-		return nil
-	}
-	return effects.ExileTarget{Target: dead}.Apply(ctx)
 }

@@ -3109,6 +3109,7 @@ option option-pick/old-b387-order-of-succession-direction
 option option-pick/old-b586-blood-clock
 option option-pick/old-b606-loxodon-peacekeeper
 option option-pick/old-b827-chain-stasis-tap-or-untap
+option option-pick/old-b882-two-swamps-or-this
 option option-pick/olivia-crimson-bride-attack
 option option-pick/opponent-mode-chooser
 option option-pick/opponent-target-chooser
@@ -4123,6 +4124,7 @@ run prompt-run/old-b606-rust-elemental
 run prompt-run/old-b621-grave-consequences-exile
 run prompt-run/old-b637-urzas-guilt-lose-life
 run prompt-run/old-b679-stronghold-gambit
+run prompt-run/old-b882-two-swamps
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
 run prompt-run/osseous-sticktwister-discarded
