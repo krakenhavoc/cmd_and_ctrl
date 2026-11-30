@@ -144,6 +144,14 @@ Cogwork Spy, Spire Phantasm, Illusionary Informant and Whispergear Sneak (`serve
 - **Bots** never turn an Informant or a Sneak face down: the look changes nothing a bot uses.
 - In a game, Spire Phantasm's enters trigger is an intervening "if" on a right guess (CR 603.4); the other three are their bodies (flying on the Spy and the Informant).
 
+### 11. "Before you shuffle your deck to start the game"
+
+Arcane Savant, Caller of the Untamed and Volatile Chimera exile drafted cards before the game; Aether Searcher's game half searches for a noted name (`server/internal/game/draft_pregame.go`).
+
+- **"A card you drafted that isn't in your deck" is a sideboard card of a drafted player.** CR 100.4b: "In limited play involving individual players, all cards in a player's card pool not included in their deck are in that player's sideboard." A draft's match seats the rest of the pool as the sideboard (ADR 0222), so a player with a draft record has exactly those cards there; one without has drafted nothing and is not asked.
+- **Asked as the deal begins, beside the hidden agenda names.** A card declares it with `Spec.DraftPregameExile` (`CardDef.DraftPregameExile`). For each such card in a drafted player's library, the deal asks a choose_cards question over the sideboard cards that fit (none or one; for the Chimera none or three or more, a registered set rule), and waits for every answer before any library is shuffled, the way it waits for an agenda name (CR 905.4's "before decks are shuffled"). The answer reveals the card and moves the picked cards from the sideboard to exile, recorded on the player's draft record as exiled "with cards named" that card (`DraftRecord.Exiled`, snapshot additive). Each game of a match asks again (`PregameAsked` is the game's).
+- **In a game,** the Savant's enters trigger copies one such card still in exile (chosen when several) and offers a free cast of the copy during the resolution (CR 707.12, 608.2g); the Caller's {X} ability makes a token copy of one whose mana value is X, chosen as the ability resolves (*call*: X is defined by the card, CR 107.3c, so an X no such card has makes nothing, rather than choosing the card as the ability is activated); the Chimera picks one at random and becomes an indefinite copy that grants itself the ability back (CR 707.9a). Aether Searcher's search is Agency Outfitter's shape ("search your library as well as your hand?", then none or one card with a noted name), its free cast offered during the resolution, the library search's shuffle after it.
+
 ## Consequences
 
 - Conspiracy cards with hidden agenda or plain face-up text can now ship `Full` with no caveat, one file each, as long as their own abilities are expressible.

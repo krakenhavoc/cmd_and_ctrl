@@ -238,7 +238,7 @@ func (g *Game) agendaPromptsOpenLocked() bool {
 // dealIfAgendasChosenLocked goes on with the deal that waited for the
 // hidden agenda names, once none is left to answer.
 func (g *Game) dealIfAgendasChosenLocked() {
-	if g.PendingDealSeat == nil || g.agendaPromptsOpenLocked() {
+	if g.PendingDealSeat == nil || g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() {
 		return
 	}
 	seat := *g.PendingDealSeat
