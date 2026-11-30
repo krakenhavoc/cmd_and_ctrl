@@ -483,3 +483,14 @@ and exile in one discard; undo to the open CR 616 prompt and replay.
 ## Amendment 2026-10-24 — the ordering prompt can carry its "then" as data (#4301)
 
 `PutInLibrarySpec.ThenTail` (a `game.KeyedTail`, a registered `game.RegisterTail`) is `Then` as data, also on `PutInLibraryInAnyOrder` and `LookAtLibraryThenPlace`. A prompt queued with it holds `PendingChoice.libraryOrderKeyed` instead of the `libraryOrderResume` closure and is written to a restore point (`pendingChoices[].libraryOrder`), so a table waiting on the order is saveable. Portent and the London mulligan use it ([ADR 0018](0018-triggers-on-the-stack.md) and [ADR 0168](0168-the-london-mulligan.md), amendments of the same date); the closure form stays for the cards that have not moved.
+
+## Amendment 2026-11-30 — ordering a graveyard (#5458, Fossil Find)
+
+**Fossil Find:** "Return a card at random from your graveyard to your hand, then reorder your graveyard as you choose."
+
+CR 404.2: "Each graveyard is kept in a single face-up pile. A player can examine the cards in any graveyard at any time but normally can't change their order." The engine could already apply a chosen order (`ReorderGraveyardForEffect`, #6194) but had no way to ask for one.
+
+- A new prompt kind, `graveyard_order`, is this ADR's dialog with no away lane over a graveyard: `PendingChoice.ScryCards` holds the whole pile topmost first, and the answer is `{top_order}`, top-first, naming every card once (`partitionChoiceCards`, the same check). `game.AskGraveyardOrderForEffect` queues it; a pile of fewer than two cards asks nothing.
+- It is not a look: a graveyard is public, so nobody is made a knower, nothing is redacted, and it stays outside `IsLookAtTopKind`. It blocks the table (asked mid-resolution, like `look_at_top`) and is dropped when its chooser leaves (their graveyard leaves with them, CR 800.4a). The enumerator offers "leave the order alone" (always accepted) and each card pulled to the top.
+- A refused answer (a card missing, repeated or foreign, or another seat answering) leaves the prompt open and the pile unchanged. The prompt is plain data (kind, chooser, pile), so a table waiting on it is a restore point; no snapshot field was added.
+- "Then reorder" after a move that can pause is the registered tail `effects.S82SeamReorderYourGraveyard`, so the order is asked once the move has settled.
