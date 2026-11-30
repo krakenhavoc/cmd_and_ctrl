@@ -277,6 +277,12 @@ var knownUnmatchedTokens = map[string]string{
 	// creature tokens". No Camarid token card was ever printed (token cards start in
 	// 2007) and the dump has none. The template follows the oracle text.
 	"1/1 blue Camarid": "no token card was ever printed for Homarid Spawning Bed's Camarid",
+
+	// Bottle of Suleiman (Arabian Nights, S82 OLD batch 893) creates "a 5/5 colorless Djinn
+	// artifact creature token with flying". No Djinn token card of that size was ever printed
+	// (the dump's only Djinn tokens are the 2/2 blue Djinn Monk). The template follows the
+	// oracle text.
+	"5/5 colorless Djinn artifact with flying": "no 5/5 colorless Djinn token card was printed for Bottle of Suleiman",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

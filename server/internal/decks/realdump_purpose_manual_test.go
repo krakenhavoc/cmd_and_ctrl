@@ -480,6 +480,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 854 (#5637).
 	"Vodalian War Machine": "its dies trigger destroys only the Merfolk that were tapped to pay for its own abilities this turn, never a board",
+
+	// S82 OLD batch 893 (#5641).
+	"Abu Ja'far": "its dies trigger destroys only the creatures blocking or blocked by itself, never a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
