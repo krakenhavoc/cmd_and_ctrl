@@ -3692,6 +3692,9 @@ payunless pay-unless/s82-old-b842-stench-of-evil-damage
 payunless pay-unless/s82-old-b844-forgotten-lore-repeat
 payunless pay-unless/s82-old-b852-tidal-flats
 payunless pay-unless/s82-old-b856-thelons-curse-untap
+payunless pay-unless/s82-old-b886-bronze-tablet-outcome
+payunless pay-unless/s82-old-b886-tablet-of-epityr-gain-life
+payunless pay-unless/s82-old-b886-urzas-chalice-gain-life
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/saheeli-radiant-creator-copy
@@ -5602,6 +5605,7 @@ tail s82-old-b808/grinning-totem-grant
 tail s82-old-b843/shyft-colors
 tail s82-old-b854/necrite-destroy
 tail s82-old-b855/mindstab-thrull-discard
+tail s82-old-b886/bronze-tablet-ask
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
