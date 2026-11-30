@@ -4958,6 +4958,11 @@ export interface LegalTargetsView {
   // permanents target opponent controls", Reap): at most max[pick]
   // targets, none required.
   max_by_pick?: { slot: number; max: Record<string, number> };
+  // #5634: the clause's count is one plus every payment of the spell's
+  // optional costs ("for each additional {1}{R} ... and for each
+  // additional {1}{G} you paid, destroy another target artifact",
+  // Primitive Justice): CastChoices.optionalCosts' length.
+  count_from_optional_payments?: boolean;
   // #764: the clause's printed wording, shown in the picker banner
   // when a statement has more than one clause and the banner has to
   // say which question it is asking.

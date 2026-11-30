@@ -26,6 +26,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
+  - [Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)](#two-repeatable-optional-costs-and-a-target-per-payment-adr-0073-amendment-2026-11-30-5634)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
@@ -1481,6 +1482,10 @@ Right: Door{GrantedAlternativeCosts: []game.GrantedAlternativeCost{PayLifeForASp
 ### "You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)
 
 "As an additional cost to cast creature spells, you may pay any amount of mana. If you do, that creature enters with that many additional +1/+1 counters on it." (Chorus of the Conclave) is `PayAnyAmountForCountersOnCreatureSpells(from)` in `effects/granted_any_amount_counters.go`, declared in `Spec.GrantedOptionalCosts`. It is a granted optional cost of `{1}` that may be paid up to 99 times (the multikicker shape): the caster announces N payments (CR 601.2b) and pays {N} generic. The counters are an entry replacement (CR 614.1c) that `game.grantedEntryCountersLocked` seeds from the resolving spell's `PaidCost.GrantedOptional`, one counter per payment, so they arrive even if the grantor has left. Another payoff of the same shape is a new key in `grantedOptionalEntryCounters` (`game/granted_entry_counters.go`) and a new constructor; the key `granted-any-amount-counters` is an on-disk identity.
+
+### Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)
+
+"You may pay {1}{R} and/or {1}{G} any number of times. Destroy target artifact. For each additional {1}{R} you paid, destroy another target artifact. For each additional {1}{G} you paid, destroy another target artifact, and you gain 1 life." (Primitive Justice) is two `OptionalCosts` with keys of their own and `Repeat` (the multikicker cap, 20), and the clause `CountedByOptionalPayments(spec)`: one target plus one per payment of any optional cost (CR 601.2c), bound like `CountedByKicks`. Read each cost's payments with `ctx.OptionalCostTimes(key)`.
 
 ### "As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)
 

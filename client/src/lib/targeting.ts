@@ -1120,6 +1120,11 @@ function countOf(
     const n = Math.max(choices?.countersRemoved ?? 0, 0);
     return { min: n, max: n };
   }
+  if (lt.count_from_optional_payments) {
+    // #5634: one target plus one for each optional payment announced.
+    const n = 1 + (choices?.optionalCosts?.length ?? 0);
+    return { min: n, max: n };
+  }
   if (lt.count_from_kicks) {
     // #6150: one target plus one for each time the spell is kicked.
     const n = 1 + (choices?.kicks ?? 0);

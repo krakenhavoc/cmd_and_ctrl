@@ -1276,6 +1276,12 @@ type LegalTargetsView struct {
 	// (#5628): at most MaxByPick.Max[the anchor's pick] targets, zero
 	// allowed.
 	MaxByPick *TargetMaxByPickView `json:"max_by_pick,omitempty"`
+	// CountFromOptionalPayments marks a clause whose count is one plus
+	// every payment of the spell's optional costs (#5634, Primitive
+	// Justice's "for each additional {1}{R} ... and for each additional
+	// {1}{G} you paid, destroy another target artifact"). Min / Max are the
+	// unpaid count; the client adds the payments it collected.
+	CountFromOptionalPayments bool `json:"count_from_optional_payments,omitempty"`
 
 	// LifeTaxes is the extra life each legal card costs the caster to
 	// name, keyed by wire id (CR 601.2f, #3860): Terror of the Peaks'
@@ -9009,7 +9015,7 @@ func stampTargetSetRule(g *game.Game, v *LegalTargetsView, cards []uuid.UUID, sp
 }
 
 func viewOfLegalTargets(lt game.LegalTargets, spec *game.TargetSpec) *LegalTargetsView {
-	view := &LegalTargetsView{Min: spec.Min, Max: spec.Max, CountFromX: spec.CountFromX, UpToX: spec.CountFromX && spec.UpToX, CountFromKicks: spec.CountFromKicks, Distinct: spec.Distinct, Divide: divideView(spec.Divide), ChosenByOpponent: spec.ChosenByOpponent, AtRandom: spec.AtRandom, Harmful: spec.Harmful}
+	view := &LegalTargetsView{Min: spec.Min, Max: spec.Max, CountFromX: spec.CountFromX, UpToX: spec.CountFromX && spec.UpToX, CountFromKicks: spec.CountFromKicks, CountFromOptionalPayments: spec.CountFromOptionalPayments, Distinct: spec.Distinct, Divide: divideView(spec.Divide), ChosenByOpponent: spec.ChosenByOpponent, AtRandom: spec.AtRandom, Harmful: spec.Harmful}
 	// #5514, #5602: "twice X" and "X, the counters removed".
 	if spec.CountFromX && game.XFactorOf(spec) > 1 {
 		view.XFactor = game.XFactorOf(spec)
