@@ -94,7 +94,7 @@ type View struct {
 	// Prompts is the colours the viewer is asked to choose (Regicide,
 	// Paliano, the High City, #6102), answered with a draft_choice frame.
 	Prompts []PromptView `json:"prompts,omitempty"`
-	Queued  int    `json:"queued,omitempty"`
+	Queued  int          `json:"queued,omitempty"`
 
 	// Reveals is every card a seat revealed as it drafted it, with what
 	// it noted (CR 905.2b, #6102), oldest first. Every seat sees the
