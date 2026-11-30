@@ -39,6 +39,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
+  - ["As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)](#as-an-additional-cost-to-cast-this-spell-choose-a-creature-type-adr-0021-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
@@ -3866,6 +3867,16 @@ pick)` (pass `uuid.Nil` to decline) → assert on the battlefield card.
 Assert the OBSERVABLE result — name, P/T, types, counters, and for
 anything with a catalog entry, its behaviour — because a copy that
 rewrote only the display fields looks identical on the wire.
+
+### "As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)
+
+Declare `ChoosesCreatureTypeAsCast: true`. The caster names the type on
+`CastSpellParams.ChosenCreatureType` (required), the spell carries it as
+`Card.NamedTribe`, and a permanent spell's permanent keeps it (CR 400.7d), so
+a static reads "the chosen type" off `source.NamedTribe` as it would an
+as-enters choice. A spell with no target still gets the type picker
+(`cast_creature_types`, every battlefield creature type plus its own).
+Example: `cards/bu/caller_of_the_hunt.go`.
 
 ### Epic (#6141, CR 702.50)
 

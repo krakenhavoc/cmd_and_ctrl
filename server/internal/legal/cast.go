@@ -450,7 +450,7 @@ func (e *enumerator) castMovesForCard(card game.Card, from string, kind game.Zon
 	// clause of the chosen type sees it. A type no creature has would only
 	// ever find no targets.
 	if game.ChoosesCreatureTypeAsCast(card) && card.NamedTribe == "" {
-		for _, t := range e.g.CastCreatureTypeCandidatesForEffect() {
+		for _, t := range e.g.CastCreatureTypeOptionsForEffect(card) {
 			typed := card
 			typed.NamedTribe = t
 			e.castMovesForCard(typed, from, kind, perm, offer)

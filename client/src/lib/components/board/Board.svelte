@@ -4956,7 +4956,7 @@
     card={castTypePrompt?.card ?? null}
     types={castTypePrompt?.card.cast_creature_types ?? []}
     count={0}
-    purpose="target"
+    purpose={castTypePrompt?.card.target_mode ? "target" : "named"}
     onConfirm={confirmCastType}
     onCancel={() => (castTypePrompt = null)}
   />
