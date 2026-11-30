@@ -610,3 +610,13 @@ enumerator, dispatcher, snapshot and client each have their own
 `TestEnumeratorAsksTheZonesBeforeOfferingAnyCard`,
 `TestDispatchResolveChoiceSearchZones`, `TestTheZoneStepIsWrittenUnderItsOwnKey`
 and the "asked first (#4519)" render tests).
+
+## Amendment 2026-11-30 — "for each <permanent>, a card with the same name" (#5458)
+
+**Doubling Chant:** "For each creature you control, you may search your library for a creature card with the same name as that creature. Put those cards onto the battlefield, then shuffle." **Clarion Ultimatum:** "Choose five permanents you control. For each of those permanents, you may search your library for a card with the same name as that permanent. Put those cards onto the battlefield tapped, then shuffle."
+
+Each "for each" is one search with one simultaneous entry, but its picks are limited by a multiset of names: two Grizzly Bears allow two Grizzly Bears from the library, one allows one. A per-card predicate cannot say that, and a registered set rule saw only its number.
+
+- `game.SearchRuleSameNameAsEach(slots)` is a set rule carrying data: one SLOT per named permanent, each the names it has as the effect resolves (CR 201.2a: "the same name" is one name in common, so a slot may hold two; a nameless face-down permanent is no slot). A picked set is legal when its cards can be given distinct slots, each sharing a name with its own (a bipartite matching by augmenting paths), so the answer does not depend on the order the cards were picked in.
+- The slots ride the prompt (`searchPrompt.ruleNameSlots`, additive within v9) under the rule key `engine/search-name-slots`. A binary that does not know the key refuses the restore point rather than accept an unlimited pick.
+- The finds may be left (CR 701.23b: "the same name" is a stated quality), so the search is "up to" one per slot, and the library is shuffled whether or not anything was found.

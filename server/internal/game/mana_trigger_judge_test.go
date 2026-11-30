@@ -2,6 +2,7 @@ package game
 
 import (
 	"encoding/json"
+	"reflect"
 	"testing"
 	"time"
 
@@ -230,7 +231,7 @@ func TestManaTriggerJudgeChangesNothing(t *testing.T) {
 		t.Fatalf("two asks gave %d and %d firings", len(first), len(second))
 	}
 	for i := range first {
-		if first[i] != second[i] {
+		if !reflect.DeepEqual(first[i], second[i]) {
 			t.Errorf("firing %d differs between asks: %+v vs %+v", i, first[i], second[i])
 		}
 	}

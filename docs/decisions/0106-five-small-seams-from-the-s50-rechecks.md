@@ -636,3 +636,49 @@ Piracy: "Until end of turn, you may tap lands you don't control for mana. Spend 
 - **Bots.** No new prompt. A bot's casts go through the auto-tapper, which now plans the lands; the heuristic never takes a bare mana move.
 
 Cards: Piracy (OLD b701, built by its batch on `AllowTapForeignLandsThisTurnForEffect`).
+
+## Amendment 2026-11-30 — defined cost values and the enchanted creature's controller (#5458, S82)
+
+Four printed cards define a cost's value from the board rather than letting the player choose it (CR 107.3c: "the
+value of X is defined by the text of that spell or ability ... The controller of that spell or ability doesn't get
+to choose the value").
+
+### Decision 1 — X as one opponent's count
+
+Bargaining Table ("{X}, {T}: Draw a card. X is the number of cards in an opponent's hand") and Spoils of War ("X is
+the number of artifact and/or creature cards in an opponent's graveyard as you cast this spell") let the player
+choose an opponent, and the opponent matters for nothing but the number. So the choice is modelled as the choice of
+one of the per-opponent counts: `game.DefinedX` (plain data: a kind and, for the graveyard, card types) on
+`AbilityCost.DefinedX` or on the card definition (`Spec.DefinedX`, read through `CatalogDefinedX`).
+`DefinedXValuesLocked` lists one count per opponent still in the game, distinct and ascending. The announced X must be
+one of them, checked with the other announce-time X checks before anything is paid (`checkDefinedXLocked`, in
+`ActivateCatalogAbility` and `castSpellLocked`), and the {X} is paid at it. No opponent left leaves nothing to
+announce. The legal-move enumerator offers only those values (the activated ability walks its X ladder over them; a
+spell's announced X is capped at the largest count and kept only when it is one). The view sends `x_values` on the
+activated row and on the caster's card (per viewer, cleared for others like `x_max`), and the client's X picker offers
+exactly those values.
+
+### Decision 2 — "Pay enchanted creature's mana cost"
+
+Merseine's cost is the mana cost of the permanent it is attached to, read as the ability is activated
+(`AbilityCost.ManaFromAttachedHost`, priced by the one pricer `AbilityManaCostAtXForEffect`), with {X} as 0 (CR
+107.3h). A host with no mana cost, or no host, is an unpayable cost (CR 118.6): the activation refuses it
+(`ErrUnpayableCost`), the enumerator offers nothing and the view greys the row.
+
+### Decision 3 — "Only the controller of the enchanted creature may activate this ability"
+
+A sixth named activator, `ActivatedAbilityShape.EnchantedControllerOnly`, beside AnyPlayer, OpponentsOnly, OwnerOnly,
+GrantorOnly and DefendingPlayerOnly, and refused beside them. It needs the board, so every caller of `MayActivate`
+(the activation, the enumerator, the view) now asks `Game.MayActivateForEffect`, which answers it from the source's
+attachment and defers to `MayActivate` for everything else. The view names that controller in the row's `activator`
+(as for a granted row's grantor), and the client opens the row to that seat alone.
+
+Chromatic Armor's "{X}: … X is the number of sleight counters on this Aura" needed nothing new: it is
+`AbilityCost.ManaPerCounter` (Skeleton Scavengers' "Pay {1} for each counter"), a cost of {1} per counter that asks
+nothing.
+
+**Snapshot and wire impact.** New optional fields only (`DefinedX`, `ManaFromAttachedHost`, `EnchantedControllerOnly`
+on catalog shapes; `x_values` and `enchanted_controller_only` on the view). No closure: all data.
+
+**Cards.** Bargaining Table, Spoils of War, Merseine and Chromatic Armor (Full). Tests:
+`game/defined_cost_values_test.go` and the four cards' tests.

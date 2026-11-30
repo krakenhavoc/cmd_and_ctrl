@@ -25,6 +25,8 @@ export type Kind =
   // socket; lib/draftSocket.ts sends and reads them.
   | "draft"
   | "draft_pick"
+  // #6102: a colour choice on the draft socket (Regicide, Paliano).
+  | "draft_choice"
   | "draft_deck";
 
 export const ErrorCode = {
@@ -1814,6 +1816,11 @@ export interface PendingChoiceView {
     // third member and the one with no away lane — answered with
     // {top_order} alone, naming every looked-at card exactly once.
     | "look_at_top"
+    // #5458: "then reorder your graveyard as you choose" (Fossil Find).
+    // look_at_top's dialog over the chooser's whole graveyard, which is
+    // public (CR 404.2): options are the pile topmost first, answered
+    // with {top_order} naming every card exactly once, top-first.
+    | "graveyard_order"
     // #996 / ADR 0088: "put these cards on top of / on the bottom of
     // the library in any order" (Brainstorm's put-back, "the rest on
     // the bottom in any order", Aetherspouts' "top or bottom"). The
@@ -2963,6 +2970,9 @@ export interface PlayerView {
   // ADR 0138 (CR 702.179): the player's speed, 1 to 4; absent while
   // they have none. 4 is max speed (CR 702.179e). Public.
   speed?: number;
+  // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
+  // absent at 0%. Not a counter. Public.
+  coolness?: number;
   library: ZoneView;
   hand: ZoneView;
   graveyard: ZoneView;
@@ -4564,6 +4574,11 @@ export interface ActivatedAbilityView {
   // (Battlefield Scrounger): the graveyard pick on `exile_ids`, but the
   // cards go to the bottom of the library in the order picked, not to exile.
   exile_cost_to_library_bottom?: boolean;
+  // S82 #5458: "Exile N <kind> cards from a single graveyard" (Night Soil):
+  // `exile_cost_options` are cards in ANY player's graveyard (only the
+  // graveyards that hold `exile_cost_n` matches), and the picks must all
+  // share one graveyard. The server refuses a split.
+  exile_cost_single_graveyard?: boolean;
   exile_cost_symbol_color?: string;
   exile_cost_symbol_min?: number;
   // #5193: collect evidence N's floor — an `exile_cost_any_number` pick is
@@ -4713,6 +4728,12 @@ export interface ActivatedAbilityView {
   // ability" (Capricopian). Open to the viewer only while the card's
   // `attacking_target` is the viewer's seat. Absent on every other row.
   defending_player_only?: boolean;
+  // #5458 (S82): "Only the controller of the enchanted creature may
+  // activate this ability" (Merseine). `activator` names that controller.
+  enchanted_controller_only?: boolean;
+  // #5458 (S82, CR 107.3c): every X the activator may announce for an
+  // {X} the text defines as one opponent's count (Bargaining Table).
+  x_values?: number[];
   // #2449: a CR 702.6 equip ability. Bot data; the client does not
   // read it.
   equip?: boolean;
@@ -5356,6 +5377,10 @@ export interface CastSurfaceView {
   // larger X, so the X picker stops here. Absent for every card with no
   // printed ceiling; present-and-0 means X = 0 is the only announcement.
   x_max?: number;
+  // #5458 (S82, CR 107.3c): every X THIS viewer may announce for a spell
+  // whose X its text defines as one opponent's count (Spoils of War). The
+  // X picker offers these values only. Absent for every other card.
+  x_values?: number[];
 }
 
 // CastPriceView is one price a cast out of exile may claim (#1389).

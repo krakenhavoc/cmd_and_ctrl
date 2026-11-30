@@ -83723,6 +83723,9 @@ pendingChoices[].searchPrompt.graveyardFinds[]	custom(uuid.UUID)
 pendingChoices[].searchPrompt.quality	bool
 pendingChoices[].searchPrompt.rule	string
 pendingChoices[].searchPrompt.ruleN	number:int
+pendingChoices[].searchPrompt.ruleNameSlots	array
+pendingChoices[].searchPrompt.ruleNameSlots[]	array
+pendingChoices[].searchPrompt.ruleNameSlots[][]	string
 pendingChoices[].searchPrompt.ruleWords	array
 pendingChoices[].searchPrompt.ruleWords[]	object
 pendingChoices[].searchPrompt.ruleWords[].from	string
@@ -92522,6 +92525,7 @@ seats[].companion.kind	string
 seats[].companion.owner	custom(uuid.UUID)
 seats[].completedDungeons	array
 seats[].completedDungeons[]	string
+seats[].coolness	number:int
 seats[].counters	map:string
 seats[].counters{}	number:int
 seats[].deckImported	bool

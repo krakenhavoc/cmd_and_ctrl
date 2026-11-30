@@ -542,6 +542,12 @@ func (g *Game) fireDelayedTriggersLocked(step Step) {
 			dropped = true
 			continue
 		}
+		if dt.forAsLongAsEndedLocked(g) {
+			// S82 #5458, CR 611.2b: its "for as long as" is over, so
+			// it is owed nothing more, whatever step this is.
+			dropped = true
+			continue
+		}
 		if dt.At == step && g.Turn.Seq >= dt.NotBeforeSeq && (!dt.ControllerTurnOnly || g.activePlayerIDLocked() == dt.Controller) &&
 			(dt.TurnOf == uuid.Nil || g.activePlayerIDLocked() == dt.TurnOf) &&
 			(dt.OnExtraTurn == 0 || dt.OnExtraTurn == g.Turn.ExtraRef) &&
@@ -565,6 +571,43 @@ func (g *Game) fireDelayedTriggersLocked(step Step) {
 	for _, dt := range fire {
 		g.queueHarvestedTriggerLocked(dt.stackItem())
 	}
+}
+
+// forAsLongAsEndedLocked reports whether the trigger's stated duration
+// is a CR 611.2 "for as long as" (Duration.Kind ForAsLongAs) that is
+// over: "for as long as this creature remains tapped, ... at the
+// beginning of each of your draw steps, put a -1/-1 counter on that
+// creature" (Giant Oyster, S82 #5458). Only that kind is read here, so
+// the "this turn" and "until your next turn" triggers keep their own
+// boundaries (the cleanup and turn-begin sweeps).
+//
+// Caller must hold g.mu.
+func (dt *DelayedTrigger) forAsLongAsEndedLocked(g *Game) bool {
+	return dt.Duration != nil && dt.Duration.Kind == ForAsLongAs && g.durationExpiredLocked(*dt.Duration, false)
+}
+
+// sweepEndedForAsLongAsDelayedTriggersLocked drops every delayed trigger
+// whose "for as long as" duration is over (forAsLongAsEndedLocked). It
+// runs at the end of every layer recompute, beside sweepUntapHoldsLocked,
+// so an end stays an end (CR 611.2b): a source that untaps and is tapped
+// again does not revive the trigger. A fresh slice, for the reason
+// clearExpiredDelayedTriggersLocked gives.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) sweepEndedForAsLongAsDelayedTriggersLocked() {
+	ended := false
+	for _, dt := range g.DelayedTriggers {
+		if dt != nil && dt.forAsLongAsEndedLocked(g) {
+			ended = true
+			break
+		}
+	}
+	if !ended {
+		return
+	}
+	g.clearDelayedTriggersWhereLocked(false, func(d Duration) bool {
+		return d.Kind == ForAsLongAs && g.durationExpiredLocked(d, false)
+	})
 }
 
 // repeatsAtStep reports whether a step-conditioned trigger stays

@@ -2859,6 +2859,7 @@
       p.ability,
       view.exile,
       view.stack,
+      view.seats,
     );
   });
 
@@ -5305,6 +5306,8 @@
     verb={abilityExilePrompt ? exileCostVerb(abilityExilePrompt.ability) : "Exile"}
     note={abilityExilePrompt ? exileCostNote(abilityExilePrompt.ability) : undefined}
     where={abilityExilePrompt ? exileCostWhere(abilityExilePrompt.ability) : undefined}
+    sameGraveyard={abilityExilePrompt?.ability.exile_cost_single_graveyard}
+    ownerName={(id) => view.seats.find((s) => s.id === id)?.name ?? "A player"}
     onConfirm={confirmAbilityExileCost}
     onCancel={() => {
       abilityExilePrompt = null;
@@ -5566,6 +5569,7 @@
       ? Math.min(suggestedX, xPromptCard.additional_cost.blight_x_max ?? 0)
       : suggestedX}
     xCeiling={xPromptCard ? xCeilingFor(xPromptCard, xPromptChoices.altCost) : undefined}
+    xValues={xPromptCard?.x_values}
     minX={xPromptCard ? optionalCostXFloor(xPromptCard, xPromptChoices.optionalCosts) : 0}
     costLabel={xPromptCard
       ? alternativeCostByKey(xPromptCard, xPromptChoices.altCost)?.mana_cost
@@ -5591,6 +5595,7 @@
       ? abilityMaxX(xAbilityPrompt.ability, viewerEnergy, xAbilityLoyalty)
       : undefined}
     maxXUnit={xAbilityPrompt?.ability.loyalty_cost_x ? "loyalty" : "energy"}
+    xValues={xAbilityPrompt?.ability.x_values}
     confirmVerb="Activate"
     onConfirm={confirmAbilityX}
     onCancel={() => (xAbilityPrompt = null)}

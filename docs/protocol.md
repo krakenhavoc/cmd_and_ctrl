@@ -1046,6 +1046,16 @@ decline) and exactly `choose_max` cards; a partial set is refused. The
 candidates are in the shared exile zone, so the prompt is not redacted
 beyond the per-card knower filter.
 
+### `graveyard_order` — reorder your graveyard as you choose ([ADR 0088](decisions/0088-ordered-library-placement.md) amendment 2026-11-30, #5458, CR 404.2)
+
+`pending_choices` may carry `kind: "graveyard_order"`: "then reorder your
+graveyard as you choose" (Fossil Find). `options[]` is the chooser's whole
+graveyard, topmost first. It is answered like `look_at_top`:
+`resolve_choice { choice_id, top_order: [id…] }`, top-first, naming every
+card in `options` exactly once; anything else is refused and the prompt
+stays open. A graveyard is public, so every seat sees the same options.
+It blocks the table.
+
 ### `divide_shield` — which damage a charged shield prevents (ADR 0108 §7, #1904, CR 615.7)
 
 `pending_choices` may carry `kind: "divide_shield"`. It is asked when a
@@ -2314,6 +2324,13 @@ a stale one, and is not disconnected for falling behind. An `error` or a
     face down once used; a removing card (Cogwork Grinder, Animus of
     Predation) stays face up, and the card it removes is not added to the
     pool.
+  - `random`, `pack_size` (additive): the viewer must draft at random and
+    can't look at its pack (Archdemon of Paliano); `pack` is absent.
+    `add_pack` offers Lore Seeker's added pack on this pick. `looking` is
+    the pack the viewer passed this step without drafting from it (Leovold's
+    Operative, Agent of Acquisitions), its own to look at; `queued` is how
+    many packs wait behind the one it holds (an added pack, Canal Dredger's
+    last cards).
   The notes go with the seat's deck to each of its match tables, where the
   player's `draft_notes` carries them (see the game view).
 
@@ -2321,6 +2338,23 @@ a stale one, and is not disconnected for falling behind. An `error` or a
 pack or picks. The view is built per seat on the server; there is nothing
 to filter on the client. The one exception is what the rules make public:
 `reveals` and a seat's `face_up` cards (CR 905.2b, 905.2c).
+
+### `draft_choice` (client → server)
+
+```json
+{ "v": 0, "kind": "draft_choice", "id": "…", "payload": { "prompt": 3, "color": "B" } }
+```
+
+Answers one of the view's `prompts` (#6102): Regicide and Paliano, the High
+City ask "the player to your right chooses a color, you choose another color,
+then the player to your left chooses a third color". A prompt is
+`{ "id": 3, "card": "Regicide", "for": 2, "chosen"?: ["G"], "options": ["W", "U", "B", "R"] }`:
+the card, the seat that drafted it, the colours chosen so far and those left.
+Only the seat asked now sees it; each colour chosen becomes a public `color`
+note of the drafter's. A prompt does not hold up the picks; one still open
+after the next pick step, and every one at the end of the draft, is answered
+by the bot's rule. A refusal is an `error` frame with code
+`draft_pick_refused`.
 
 ### `draft_pick` (client → server)
 
@@ -2333,6 +2367,13 @@ to filter on the client. The one exception is what the rules make public:
 it drafts (CR 905.2c): each is the `card` of one of the view's `actions`,
 used on the first card of the pick it may be used on (a creature card for
 one marked `creature`). A use that cannot be made refuses the whole pick.
+An action with `extra` makes the pick take that many more cards (Cogwork
+Librarian, Leovold's Operative); one with `whole_pack` makes it take every
+card of the pack (Agent of Acquisitions). `add_pack` (optional) adds a
+booster pack after drafting a Lore Seeker, when the view offers `add_pack`.
+`random` (optional) is the pick of a seat whose view says `random`
+(Archdemon of Paliano): `cards` is then empty and the server drafts at
+random; a use that does not fit the random cards is not made.
 On success the seat's next `draft` frame shows the pick in `picks` and no
 `pack`; when the last seat has picked, every pack passes and every seat
 gets a new `draft` frame. A refusal is an `error` frame echoing the `id`,

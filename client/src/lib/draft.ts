@@ -133,6 +133,25 @@ export interface DraftAction {
   text: string;
   /** It may be used only on a creature card. */
   creature?: boolean;
+  /** Used, the pick takes this many more cards (Cogwork Librarian). */
+  extra?: number;
+  /** Used, the pick takes the whole pack (Agent of Acquisitions). */
+  whole_pack?: boolean;
+}
+
+/**
+ * A colour the viewer is asked to choose as a card is drafted (#6102):
+ * "The player to your right chooses a color, you choose another color,
+ * then the player to your left chooses a third color."
+ */
+export interface DraftColorPrompt {
+  id: number;
+  /** The card the colours are for, and the seat that drafted it. */
+  card: string;
+  for: number;
+  chosen?: string[];
+  /** The colours left to choose, of W U B R G. */
+  options: string[];
 }
 
 /** A card a seat revealed as it drafted it (CR 905.2b, #6102). */
@@ -260,6 +279,21 @@ export interface DraftView {
    * (CR 905.2c, #6102). A pick names the ones it uses in `use`.
    */
   actions?: DraftAction[];
+  /**
+   * The viewer must draft at random and can't look at its pack
+   * (Archdemon of Paliano, #6102): `pack` is absent, `pack_size` is its
+   * size, and a pick sends `random` with no cards.
+   */
+  random?: boolean;
+  pack_size?: number;
+  /** A Lore Seeker in this pick may add a booster pack (`add_pack`). */
+  add_pack?: boolean;
+  /** The pack the viewer passed this step without drafting from it. */
+  looking?: DraftCard[];
+  /** Packs waiting behind the one the viewer holds. */
+  queued?: number;
+  /** Colours the viewer is asked to choose (Regicide, Paliano, #6102). */
+  prompts?: DraftColorPrompt[];
   /** The host's invite code, in the lobby of a draft that is not solo. */
   invite?: string;
   /** What follows the picks: absent until `state` is done. */
@@ -670,6 +704,21 @@ export function takeOf(view: DraftView): number {
   if (view.state !== "picking" || !view.pack || view.pack.length === 0) return 0;
   const take = view.take ?? 0;
   return Math.max(0, Math.min(take, view.pack.length));
+}
+
+/**
+ * How many cards the pick takes with the face-up cards ticked to use
+ * (#6102): one more for each card that drafts an extra one, the whole
+ * pack for one that drafts it all.
+ */
+export function takeWith(view: DraftView, uses: readonly string[]): number {
+  const base = takeOf(view);
+  if (base === 0) return 0;
+  const used = (view.actions ?? []).filter((a) => uses.includes(a.card));
+  const size = view.pack?.length ?? 0;
+  if (used.some((a) => a.whole_pack)) return size;
+  const extra = used.reduce((n, a) => n + (a.extra ?? 0), 0);
+  return Math.min(size, base + extra);
 }
 
 // ---- The seats ----

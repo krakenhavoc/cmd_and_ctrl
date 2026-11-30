@@ -753,7 +753,8 @@ func TestOnlyTheViewersOwnFieldsHoldCards(t *testing.T) {
 	// Players and Reveals hold the cards the rules make public, and only
 	// those (CR 905.2b, 905.2c, #6102): a card revealed as drafted and a
 	// card drafted face up. TestNoSeatSeesAnotherSeatsCards covers both.
-	if want := []string{"Pack", "Picks", "Players", "Pool", "Reveals"}; !reflect.DeepEqual(got, want) {
+	// Looking is the viewer's own: a pack it held and passed undrafted.
+	if want := []string{"Looking", "Pack", "Picks", "Players", "Pool", "Reveals"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("View fields that can hold a card: %v, want %v. A new one must be the viewer's own, and TestNoSeatSeesAnotherSeatsCards must cover it.", got, want)
 	}
 	pt := reflect.TypeOf(PlayerView{})

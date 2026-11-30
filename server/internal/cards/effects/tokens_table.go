@@ -857,4 +857,7 @@ var TokenTable = map[string]game.Card{
 	// No token card was printed for it (see knownUnmatchedTokens); the
 	// template follows the oracle text.
 	"1/1 red Elemental Cat with haste": {Name: "Elemental Cat", TypeLine: "Token Creature — Elemental Cat", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"haste"}},
+
+	// S82 seam multi-player-slot-choices (#5458): Grenzo's Rebuttal's Ogre (the CNS token).
+	"4/4 red Ogre": {Name: "Ogre", TypeLine: "Token Creature — Ogre", Power: 4, Toughness: 4, Colors: []string{"R"}},
 }

@@ -181,6 +181,11 @@ var untilEndOfTurnExempt = map[string]string{
 	// Legends (S82 OLD batch 881): takes banding from its target until end of
 	// turn, a harm; the pattern reads "loses" as a benefit.
 	"Tolaria": "removes banding from its target; the check reads 'loses' as a benefit",
+
+	// "Untap target artifact an opponent controls and gain control of it
+	// until end of turn" (S82 #5458): Overtaker's change of control on an
+	// artifact; the haste is the thief's.
+	"Magus of the Unseen": "gains control of its target until end of turn; the target is an opposing artifact, not a recipient",
 }
 
 // TestUntilEndOfTurnRowsDeclareTheirDirection holds every catalog

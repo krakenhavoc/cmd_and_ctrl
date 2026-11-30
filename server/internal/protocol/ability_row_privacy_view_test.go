@@ -81,6 +81,9 @@ var activatedRowScopes = map[string]rowScope{
 	// ADR 0106 §1: the printed "Any player may activate this ability"
 	// and the catalog's declared purpose for it.
 	"AnyPlayer": rowPublic, "OpponentsOnly": rowPublic, "OwnerOnly": rowPublic, "GrantorOnly": rowPublic, "Activator": rowPublic, "DefendingPlayerOnly": rowPublic, "Purpose": rowPublic,
+	// #5458 (S82): the printed enchanted-controller-only flag, and X values
+	// counted off opponents' hands (a hand's size is public, CR 402.3).
+	"EnchantedControllerOnly": rowPublic, "XValues": rowPublic,
 	// #2449: the printed equip keyword (CR 702.6).
 	"Equip": rowPublic, "Reconfigure": rowPublic, "UntapSelf": rowPublic,
 	// The printed discard clause: the count in "Discard two cards"
@@ -129,6 +132,9 @@ var activatedRowScopes = map[string]rowScope{
 	"ExileCostN": rowPublic, "ExileCostLabel": rowPublic, "ExileCostZone": rowPublic,
 	// #6121: where the graveyard pick goes, a printed fact of the clause.
 	"ExileCostToLibraryBottom": rowPublic,
+	// S82 #5458: "from a single graveyard", a printed fact of the clause;
+	// every graveyard is public.
+	"ExileCostSingleGraveyard": rowPublic,
 	// #4455's any-number form (Baron Helmut Zemo): the printed flag and
 	// the printed symbol floor.
 	"ExileCostAnyNumber": rowPublic, "ExileCostSymbolColor": rowPublic, "ExileCostSymbolMin": rowPublic,

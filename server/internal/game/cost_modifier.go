@@ -1350,6 +1350,15 @@ func (g *Game) AbilityManaCostAtXForEffect(activator uuid.UUID, source Card, zon
 	if ab.Cost.ManaValueOfExiledWith && ab.Cost.Mana == "" {
 		ab.Cost.Mana = "{" + strconv.Itoa(g.exiledWithManaValueLocked(source)) + "}"
 	}
+	// #5458 (S82): "Pay enchanted creature's mana cost" (Merseine) is the
+	// host's mana cost as it is announced, {X} as 0 (CR 107.3h). An
+	// unpayable one (CR 118.6) is refused by the activation before it is
+	// priced; here it prices as the empty cost.
+	if ab.Cost.ManaFromAttachedHost && ab.Cost.Mana == "" {
+		if cost, ok := g.hostManaCostLocked(source); ok {
+			ab.Cost.Mana = cost
+		}
+	}
 	// Skeleton Scavengers: "pay {1} for each +1/+1 counter on this creature"
 	// is a number by now, read off the source as it is announced.
 	if ab.Cost.ManaPerCounter != "" && ab.Cost.Mana == "" {

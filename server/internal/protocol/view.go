@@ -2943,7 +2943,10 @@ type PlayerView struct {
 	// Speed is the player's speed (CR 702.179, ADR 0138): omitted
 	// while they have none, then 1 to 4; 4 is max speed (CR 702.178a).
 	// Public: every viewer gets the same number.
-	Speed     int      `json:"speed,omitempty"`
+	Speed int `json:"speed,omitempty"`
+	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
+	// #5458): omitted at 0%. Public: every viewer gets the same number.
+	Coolness  int      `json:"coolness,omitempty"`
 	Library   ZoneView `json:"library"`
 	Hand      ZoneView `json:"hand"`
 	Graveyard ZoneView `json:"graveyard"`
@@ -4966,6 +4969,13 @@ type CastSurfaceView struct {
 	// PER VIEWER, like `cast_prices`: "snow lands YOU control" is one
 	// seat's count.
 	XMax *int `json:"x_max,omitempty"`
+	// XValues is every X THIS viewer may announce for a spell whose X its
+	// text defines as one opponent's count (#5458, S82, CR 107.3c: Spoils
+	// of War's "artifact and/or creature cards in an opponent's
+	// graveyard"): game.DefinedXValuesForEffect, the list CastSpell
+	// refuses outside. The client's X picker offers these values only.
+	// Absent for every other card; PER VIEWER, like `x_max`.
+	XValues []int `json:"x_values,omitempty"`
 }
 
 // CastPriceView is one price a cast may claim, as the engine will
@@ -5701,6 +5711,13 @@ type ActivatedAbilityView struct {
 	// of the library in the order picked (CR 401.4) instead of to exile,
 	// so the picker says so. Absent for every other clause.
 	ExileCostToLibraryBottom bool `json:"exile_cost_to_library_bottom,omitempty"`
+	// ExileCostSingleGraveyard marks "Exile N <kind> cards from a single
+	// graveyard" (Night Soil, S82 #5458): ExileCostOptions are cards in ANY
+	// player's graveyard (only graveyards holding ExileCostN matches on
+	// their own), and the N picked must all share one graveyard, which the
+	// engine checks again. ExileCostZone is "graveyard". Absent for every
+	// other clause.
+	ExileCostSingleGraveyard bool `json:"exile_cost_single_graveyard,omitempty"`
 	// ReturnLabel / ReturnOptions describe a "Return a permanent you
 	// control to its owner's hand" cost component (#1213) — Quirion
 	// Ranger's Forest, Master Transmuter's artifact, Meloku's land.
@@ -5924,6 +5941,17 @@ type ActivatedAbilityView struct {
 	// the row to the viewer only while the permanent's attacking_target is
 	// the viewer's seat; whether it is live is still the digest's answer.
 	DefendingPlayerOnly bool `json:"defending_player_only,omitempty"`
+	// EnchantedControllerOnly is "Only the controller of the enchanted
+	// creature may activate this ability" (Merseine; #5458, S82). The
+	// row's `activator` names that controller now, as it names a granted
+	// row's grantor, so the client opens the row to that seat alone.
+	EnchantedControllerOnly bool `json:"enchanted_controller_only,omitempty"`
+	// XValues is every X the activator may announce for an {X} the text
+	// defines as one opponent's count (#5458, S82, CR 107.3c: Bargaining
+	// Table's "X is the number of cards in an opponent's hand"). The
+	// client's X picker offers these values only. Absent on every other
+	// row.
+	XValues []int `json:"x_values,omitempty"`
 	// Equip marks a CR 702.6 equip ability (game.ActivatedAbility.Equip,
 	// set by effects.EquipAbility and nothing else, #1208). Absent on
 	// every other row. Bot data (#2449): an equip that moves an
@@ -7546,6 +7574,8 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.CastPrices = nil
 	// #2581: and so is an X ceiling read off one seat's board.
 	s.XMax = nil
+	// #5458: and the X values counted off one seat's opponents.
+	s.XValues = nil
 	// ADR 0150 §5: and assist's offer, which is "who may YOU ask".
 	s.Assist = nil
 	// ADR 0202: the splice offers name other cards in the hand.
@@ -8278,6 +8308,14 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	}
 	if ok {
 		out.XMax = &ceiling
+	}
+	// #5458 (S82), CR 107.3c: a spell whose X is one opponent's count
+	// (Spoils of War) offers exactly the counts.
+	if dx := game.DefinedXFor(key); dx != nil {
+		out.XValues = g.DefinedXValuesForEffect(caster, dx)
+		if out.XValues == nil {
+			out.XValues = []int{}
+		}
 	}
 	// S22: convoke / waterbend. Stamped before the target clause
 	// because the caster pays it first, and the count of a "X target
@@ -10315,7 +10353,7 @@ func stampStackAbilities(g *game.Game, stack *ZoneView) {
 			rows := viewOfActivatedAbilities(g, *card, p.ID, game.ZoneStack, restricted)
 			mine := rows[:0:0]
 			for _, r := range rows {
-				if r.Index >= 0 && r.Index < len(raw) && game.MayActivate(p.ID, *card, game.ZoneStack, raw[r.Index], origins.At(r.Index)) {
+				if r.Index >= 0 && r.Index < len(raw) && g.MayActivateForEffect(p.ID, *card, game.ZoneStack, raw[r.Index], origins.At(r.Index)) {
 					mine = append(mine, r)
 				}
 			}
@@ -11466,6 +11504,18 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				v.TopDepth = c.LibraryTopDepth
 			}
 		}
+		// #5458's graveyard_order ("then reorder your graveyard as you
+		// choose", Fossil Find) projects its pile the same way, topmost
+		// first. A graveyard is public (CR 404.2), so nothing here is a
+		// secret and every seat sees the same cards.
+		if c.Kind == game.PendingChoiceGraveyardOrder && len(c.ScryCards) > 0 {
+			v.Options = make([]CardView, 0, len(c.ScryCards))
+			for _, id := range c.ScryCards {
+				if card, ok := g.LookupCardForEffect(id); ok {
+					v.Options = append(v.Options, viewOfCard(card))
+				}
+			}
+		}
 		if game.IsLookAtTopKind(c.Kind) && len(c.ScryCards) > 0 {
 			v.Options = make([]CardView, 0, len(c.ScryCards))
 			for _, id := range c.ScryCards {
@@ -12260,6 +12310,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Poison:                p.Poison,
 		Energy:                p.Energy,
 		Speed:                 p.Speed,
+		Coolness:              p.Coolness,
 		Library:               viewOfZone(p.Library, ids),
 		Hand:                  viewOfZone(p.Hand, ids),
 		Graveyard:             viewOfZone(p.Graveyard, ids),
@@ -13669,6 +13720,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// #2581: a printed X ceiling says the card has {X} and what it
 	// counts, which names it as loudly as its text.
 	out.XMax = nil
+	// #5458: and so does a defined X's value list.
+	out.XValues = nil
 	// #2167: the types a card could spend are its card types.
 	out.PermissionTypes = nil
 	// ADR 0073 §7: "Cast this spell only if you control a legendary
@@ -14860,6 +14913,27 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 				v.Activator = who.String()
 			}
 		}
+		// #5458 (S82): "Only the controller of the enchanted creature may
+		// activate this ability" (Merseine) — that controller, now.
+		v.EnchantedControllerOnly = a.EnchantedControllerOnly
+		if a.EnchantedControllerOnly {
+			if who := g.EnchantedControllerOf(c); who != uuid.Nil {
+				v.Activator = who.String()
+			}
+		}
+		// #5458 (S82), CR 107.3c: an X that is one opponent's count
+		// (Bargaining Table), counted for the activator.
+		if a.Cost.DefinedX != nil {
+			v.XValues = g.DefinedXValuesForEffect(caster, a.Cost.DefinedX)
+			if v.XValues == nil {
+				v.XValues = []int{}
+			}
+		}
+		// CR 118.6: "Pay enchanted creature's mana cost" with nothing to
+		// pay (Merseine).
+		if v.CantActivate == "" && g.HostManaCostUnpayableForEffect(c, a) {
+			v.CantActivate = "The enchanted creature has no mana cost to pay."
+		}
 		// ADR 0106 §1 decision 8 and ADR 0126 §6: what the row does,
 		// and the bot's reason to reach across.
 		v.Purpose = viewOfPurpose(a.Purpose)
@@ -15039,6 +15113,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 			v.ExileCostZone = string(ec.Zone())
 			v.ExileCostToLibraryBottom = ec.ToLibraryBottom
 			v.ExileCostManaValueX = ec.ManaValueX
+			v.ExileCostSingleGraveyard = ec.SingleGraveyard
 		}
 		if ec := a.Cost.ExileCards; ec != nil && ec.AnyNumber {
 			v.ExileCostAnyNumber = true

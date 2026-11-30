@@ -303,6 +303,8 @@ body general-traag-heart-of-stone/strike
 body generous-plunderer/gift
 body ghireds-belligerence/populate
 body giant-caterpillar/butterfly
+body giant-oyster/draw-step-minus-counter
+body giant-oyster/remove-minus-counters
 body gift-of-immortality/return-aura
 body gilgamesh/attach-equipment
 body gilraen-dunedain-protector/return-with-counters
@@ -395,6 +397,7 @@ body loathsome-curator/destroy
 body lockjaw/unblockable
 body long-river-lurker/flicker-that-creature
 body loot/jace-cunning-castaway
+body lose-control-of-that/tap-it
 body ltb/sacrifice-the-source
 body lucius-the-eternal/return-from-exile
 body madness/graveyard-if-not-cast
@@ -973,6 +976,7 @@ choose choose-cards/choco-seeker-of-paradise-take
 choose choose-cards/chrome-courier-take
 choose choose-cards/cirdan-the-shipwright-put
 choose choose-cards/civil-servant-tap
+choose choose-cards/clarion-ultimatum-five-permanents
 choose choose-cards/cloak-a-card-from-your-hand
 choose choose-cards/cmdr2-b09-florian-exile
 choose choose-cards/cmdr2-b11-quickling-return
@@ -1179,6 +1183,7 @@ choose choose-cards/green-goblin-revenant-draw
 choose choose-cards/green-suns-twilight-picked
 choose choose-cards/green-suns-twilight-placed
 choose choose-cards/green-suns-twilight-take
+choose choose-cards/grenzos-rebuttal-artifact-creature-land
 choose choose-cards/grim-captains-call-type
 choose choose-cards/grime-gorger-exile
 choose choose-cards/gruesome-menagerie
@@ -1572,6 +1577,7 @@ choose choose-cards/niv-mizzet-reborn-color-pair
 choose choose-cards/north-wind-avatar-take
 choose choose-cards/northampton-farm-return
 choose choose-cards/nothing
+choose choose-cards/noxious-vapors-one-of-each-color
 choose choose-cards/o-kagachi-made-manifest-pick
 choose choose-cards/oath-of-lim-dul-sacrifice-unless-discard-discarded
 choose choose-cards/ob-nixilis-the-adversary-discarded
@@ -1636,6 +1642,7 @@ choose choose-cards/patient-naturalist-land
 choose choose-cards/perception-bobblehead-cast
 choose choose-cards/perforating-artist-punisher-discarded
 choose choose-cards/petra-sphinx-take
+choose choose-cards/phyrexian-portal-take-then-shuffle
 choose choose-cards/pia-aether-ascetic-search
 choose choose-cards/pile-split
 choose choose-cards/planetarium-of-wan-shi-tong-cast
@@ -1704,6 +1711,7 @@ choose choose-cards/redcap-raiders-tap
 choose choose-cards/regnas-sanction-keep
 choose choose-cards/reinterpret-cast
 choose choose-cards/rejoin-the-fight-pick
+choose choose-cards/release-artifact-creature-enchantment-land-planeswalker
 choose choose-cards/relentless-pursuit-take
 choose choose-cards/relic-of-progenitus-exile
 choose choose-cards/remorseless-punishment-discarded
@@ -2345,6 +2353,7 @@ condition good-king-mog/you-cast-a-noncreature-spell
 condition graveyard/card-into-an-opponents
 condition havengul-lich/you-cast-it
 condition loki-laufeyson/next-cast
+condition lose-control-of-that/lost-control
 condition ltb/acidic-dagger-creature-left
 condition ltb/mechtitan-token
 condition ltb/the-listed-object
@@ -2364,6 +2373,7 @@ condition s82-old-b843/krovikan-vampire-lost
 condition stolen-uniform/lost-control-of-the-equipment
 condition tap/a-creature-becomes-tapped
 condition the-pandorica/untapped-or-left
+condition untap-or-ltb/giant-oyster
 condition until/returned-under-your-control
 condition zevlor/next-single-opponent-spell
 confirm avatar-b30/bison-whistle-take-creature
@@ -2742,6 +2752,7 @@ confirm confirm/witch-maw-nephilim-counters
 confirm confirm/zagorka-sanctum
 confirm confirm/zareth-san-reanimate
 confirm confirm/zealot-il-vec-damage
+confirm engine/mana-trigger-may-add
 confirm fin-b1/sidequest-catch-a-fish-take
 confirm harbor-guardian/draw
 confirm may/alania-divergent-storm-draw-and-copy
@@ -3167,6 +3178,7 @@ option option-pick/old-b827-chain-stasis-tap-or-untap
 option option-pick/old-b882-two-swamps-or-this
 option option-pick/olivia-crimson-bride-attack
 option option-pick/opponent-mode-chooser
+option option-pick/opponent-takes-control-choose-opponent
 option option-pick/opponent-target-chooser
 option option-pick/orcish-medicine-keyword
 option option-pick/orvar-the-all-form-copy
@@ -4129,6 +4141,7 @@ run prompt-run/gluttonous-hellkite-sacrificed
 run prompt-run/god-eternal-bontu-sacrifice
 run prompt-run/god-pharaohs-gift-exile
 run prompt-run/grab-the-reins-damage
+run prompt-run/grenzos-rebuttal-destroy
 run prompt-run/greven-predator-captain-sacrifice
 run prompt-run/grist-the-hunger-tide-sacrifice
 run prompt-run/guard-dogs-compare
@@ -4201,6 +4214,7 @@ run prompt-run/old-b882-two-swamps
 run prompt-run/old-b898-false-orders-block
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
+run prompt-run/opponent-takes-control-picked
 run prompt-run/osseous-sticktwister-discarded
 run prompt-run/osseous-sticktwister-sacrificed
 run prompt-run/phenomenon-investigators-return
@@ -4221,6 +4235,8 @@ run prompt-run/provisions-merchant-sacrifice-pump
 run prompt-run/put-chosen-permanent-on-top-of-library
 run prompt-run/pyroclastic-hellion-return-land
 run prompt-run/ragefire-hellkite-double-strike
+run prompt-run/raiding-party-plains
+run prompt-run/raiding-party-tap
 run prompt-run/rathi-dragon-two-mountains
 run prompt-run/ravenous-rotbelly-sacrifice
 run prompt-run/razias-purification-sacrifice-the-rest
@@ -4388,6 +4404,7 @@ run shire-shirriff/exile
 run soulbond/pair
 run the-city-on-the-edge-of-forever/gain-five
 run wanderwine-prophets/extra-turn
+searchrule engine/search-name-slots
 searchrule search/aangs-journey-basic-land-and-shrine
 searchrule search/basic-land-and-jiang-yanggu
 searchrule search/basics-share-a-land-type
@@ -4803,6 +4820,7 @@ tail cumulative-upkeep/ritual-of-subdual-cumulative-upkeep-2
 tail cumulative-upkeep/ronom-hulk-cumulative-upkeep-1
 tail cumulative-upkeep/royal-decree-cumulative-upkeep-w
 tail cumulative-upkeep/sheltering-ancient-cumulative-upkeep-put-a-1-1-counter-on-a-creature-an-opponent-controls
+tail cumulative-upkeep/snowfall-cumulative-upkeep-u
 tail cumulative-upkeep/soldevi-simulacrum-cumulative-upkeep-1
 tail cumulative-upkeep/splinter-cumulative-upkeep-g
 tail cumulative-upkeep/survivor-of-the-unseen-cumulative-upkeep-2
@@ -5491,6 +5509,7 @@ tail nissas-revelation/reveal
 tail nita-forum-conciliator/after-exile
 tail noctis/entered-unblockable
 tail now-for-wrath/vigilance-and-temptation
+tail noxious-vapors/discard-next
 tail nurturing-pixie/counter-if-returned
 tail nyla-shirshu-sleuth/lose-x-make-x-clues
 tail okiba-salvage/counters
@@ -5562,6 +5581,8 @@ tail phantasmal-sphere/pay-upkeep
 tail phelia-exuberant-shepherd/counter-if-yours
 tail phelia-exuberant-shepherd/schedule-return
 tail phthisis/controller-loses-life
+tail phyrexian-portal/exile-a-pile
+tail phyrexian-portal/search-the-other-pile
 tail picklock-prankster/after-mill
 tail pile/boneyard-parley-dealt
 tail pile/s82-old-b518-brilliant-ultimatum-dealt
@@ -5732,6 +5753,7 @@ tail s82-old-b886/bronze-tablet-ask
 tail s82-old-b887/transmute-artifact-found
 tail s82-old-b888/tetravus-counters
 tail s82-one-b08/expand-the-sphere-rest
+tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards

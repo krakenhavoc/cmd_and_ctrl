@@ -197,6 +197,24 @@ type ManaTrigger struct {
 	// landed in. Plain data, so the rider adds no closure route. Zero for
 	// every other card.
 	SourceDamagesTapper int
+
+	// Restrictions are stamped on every mana this ability adds
+	// (ManaToken.Restrictions, CR 106.6): Snowfall's "Spend this mana
+	// only to pay cumulative upkeep costs" is
+	// []string{ManaRestrictCumulativeUpkeep} (#5458). Plain data. The
+	// auto-tap planner never counts a restricted trigger's mana, so a
+	// cast is never planned on mana it cannot spend.
+	Restrictions []string
+
+	// Optional is "its controller MAY add" (Snowfall, #5458). The mana
+	// is added only if the player whose pool it would land in says so:
+	// on a manual tap the engine asks with a keyed confirm (CR 605.4a:
+	// the ability still uses no stack; the answer is its resolution),
+	// and the auto-tapper, which makes no further decisions, declines.
+	// The planner never counts an optional trigger's mana. Riders
+	// (TappedSkipsNextUntap, the damage riders) are not supported with
+	// it; no printed "may add" card has one.
+	Optional bool
 }
 
 // CatalogManaTriggers returns the registered triggered mana abilities
@@ -271,6 +289,17 @@ type manaTriggerFiring struct {
 	landDamage int
 	// sourceDamage is ManaTrigger.SourceDamagesTapper.
 	sourceDamage int
+	// restrictions is ManaTrigger.Restrictions (#5458).
+	restrictions []string
+	// optional is ManaTrigger.Optional (#5458).
+	optional bool
+}
+
+// plannable reports whether the auto-tap planner may count this firing's
+// mana: neither a "may" (the executor declines it) nor mana restricted
+// to a purpose the planner cannot see (#5458).
+func (f manaTriggerFiring) plannable() bool {
+	return !f.optional && len(f.restrictions) == 0
 }
 
 // addsMana reports whether p is a production that can trigger anything:
@@ -381,6 +410,8 @@ func (g *Game) manaTriggerFiringsLocked(prod ManaProduced) []manaTriggerFiring {
 
 				landDamage:   t.LandDamagesTapper,
 				sourceDamage: t.SourceDamagesTapper,
+				restrictions: t.Restrictions,
+				optional:     t.Optional,
 			})
 		}
 	}
@@ -443,15 +474,25 @@ func (g *Game) fireManaTriggersLocked(prod ManaProduced, pending *[]ColorRequire
 	if booked != nil {
 		n := 0
 		for _, f := range firings {
-			n += producedSlotCount(f.produced)
+			if f.plannable() {
+				n += producedSlotCount(f.produced)
+			}
 		}
 		if n != len(booked) {
 			booked = nil
 		}
 	}
 	for _, f := range firings {
+		if f.optional {
+			// #5458: "may add". The auto-tapper declines (it makes no
+			// further decisions); a manual tap asks.
+			if pending == nil {
+				g.askOptionalManaTriggerLocked(prod.Controller, f)
+			}
+			continue
+		}
 		var mine []string
-		if booked != nil {
+		if booked != nil && f.plannable() {
 			n := producedSlotCount(f.produced)
 			mine, booked = booked[:n], booked[n:]
 		}
@@ -459,7 +500,7 @@ func (g *Game) fireManaTriggersLocked(prod ManaProduced, pending *[]ColorRequire
 		if p := g.playerByIDLocked(prod.Controller); p != nil {
 			poolBefore = p.ManaPool.Total()
 		}
-		g.addTriggeredManaLocked(prod.Controller, f.source, f.label, f.produced, pending, mine)
+		g.addTriggeredManaLocked(prod.Controller, f.source, f.label, f.produced, pending, mine, f.restrictions)
 		// #5644: this triggered mana ability has resolved, or will once
 		// the colour it asked for is named.
 		g.manaTriggerResolvedLocked(prod.Controller, f.source, f.label, poolBefore, choicesBefore)
@@ -511,7 +552,7 @@ func producedSlotCount(produced string) int {
 // fireManaTriggersLocked).
 //
 // Caller must hold g.mu in write mode.
-func (g *Game) addTriggeredManaLocked(playerID, source uuid.UUID, label, produced string, pending *[]ColorRequirement, booked []string) {
+func (g *Game) addTriggeredManaLocked(playerID, source uuid.UUID, label, produced string, pending *[]ColorRequirement, booked []string, restrictions []string) {
 	p := g.playerByIDLocked(playerID)
 	if p == nil || p.Eliminated {
 		return
@@ -522,7 +563,7 @@ func (g *Game) addTriggeredManaLocked(playerID, source uuid.UUID, label, produce
 		}
 		return addManaReason(slot)
 	}
-	if err := g.addManaSlotsLocked(p, source, produced, false, nil, nil, pending, booked, reason); err != nil {
+	if err := g.addManaSlotsLocked(p, source, produced, false, restrictions, nil, pending, booked, reason); err != nil {
 		g.EmitEvent(Event{
 			Kind:     EventEffectError,
 			Actor:    playerID,

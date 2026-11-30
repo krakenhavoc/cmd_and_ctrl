@@ -1378,6 +1378,29 @@ func (e *enumerator) choiceMoves() bool {
 				}
 			}
 
+		case game.PendingChoiceGraveyardOrder:
+			// #5458: "reorder your graveyard as you choose". The answer
+			// space is permutations of the pile, so offer look_at_top's
+			// two that matter: leave it alone (always accepted, so it
+			// comes first), and pull each card to the top.
+			cards := c.ScryCards
+			p := base()
+			p.TopOrder = idStrings(cards)
+			e.addAlwaysLegalChoice(c, reason+": leave the order alone (top to bottom: "+pileOrder(g, cards, -1)+")", p)
+			for i, id := range cards {
+				if i == 0 {
+					continue
+				}
+				p = base()
+				p.TopOrder = []string{id.String()}
+				for j, other := range cards {
+					if j != i {
+						p.TopOrder = append(p.TopOrder, other.String())
+					}
+				}
+				e.addChoice(c, reason+": put "+cardName(g, id)+" on top (top to bottom: "+pileOrder(g, cards, i)+")", p)
+			}
+
 		case game.PendingChoiceLookAtTop:
 			// No away lane, so the answer space is permutations of
 			// the looked-at cards. Offer the two that matter — leave

@@ -357,6 +357,7 @@ func Register(spec Spec) {
 	checkCollectEvidenceFromTargets(spec)
 	// ADR 0100 §2: the either/or cost's shapes.
 	CheckEitherCost(spec)
+	checkDefinedCostValues(spec)
 	// ADR 0129 §5: energy in an additional cost, and replicate's pair.
 	checkReplicate(spec)
 	// #3999: an optional "you may waterbend {N}".
@@ -3029,6 +3030,14 @@ func checkExileCardsClause(name, where string, ec *game.ExileCost) {
 		// #6121: "Put N cards from your graveyard on the bottom of your
 		// library" is a CR 602 ability's printed count from the graveyard.
 		panic(fmt.Sprintf("effects.Register: %q %s puts cards on the bottom of a library — a CR 602 ability's printed count from the graveyard only (#6121)",
+			name, where))
+	}
+	if ec.SingleGraveyard && (!strings.HasPrefix(where, "ability ") || ec.Zone() != game.ZoneGraveyard || ec.N <= 0 || ec.AnyNumber ||
+		ec.CountFromX || ec.CountOpponents || ec.CountIsX || ec.TopOnly || ec.ToLibraryBottom || ec.LinkToSource ||
+		ec.SymbolTotal != nil || ec.ManaValueAtLeast != 0 || ec.ManaValueFromTargets) {
+		// S82 #5458: "Exile N <kind> cards from a single graveyard" (Night
+		// Soil) is a CR 602 ability's printed count from the graveyards.
+		panic(fmt.Sprintf("effects.Register: %q %s exiles from a single graveyard — a CR 602 ability's printed count from the graveyards only (#5458)",
 			name, where))
 	}
 	if ec.TopOnly && (ec.Zone() != game.ZoneGraveyard || ec.N <= 0 || ec.AnyNumber || ec.CountFromX || ec.CountOpponents || ec.CountIsX || ec.Processes()) {

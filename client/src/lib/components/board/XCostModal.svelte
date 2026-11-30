@@ -71,6 +71,11 @@
     // Cyclonic Rift, a flashed-back Deep Analysis. Ignored on the
     // ability branch, which prices the ability's own cost.
     castParams?: AutoTapCastParams;
+    // #5458 (S82, CR 107.3c): an X the text defines as one opponent's
+    // count (Bargaining Table, Spoils of War). The server sends the legal
+    // values (`x_values`); the picker offers those and nothing else, and
+    // an empty list (no opponent left) offers nothing to confirm.
+    xValues?: number[];
     confirmVerb?: string;
     onConfirm: (x: number) => void;
     onCancel: () => void;
@@ -86,6 +91,7 @@
     maxX = undefined,
     maxXUnit = "energy",
     xCeiling = undefined,
+    xValues = undefined,
     castParams = {},
     confirmVerb = "Cast",
     onConfirm,
@@ -122,7 +128,7 @@
     const key = card ? `${card.instance_id}:${abilityIndex ?? "cast"}` : null;
     if (key !== lastKey) {
       lastKey = key;
-      x = capX(Math.max(floor, suggestedMax));
+      x = xValues ? snapToValues(suggestedMax) : capX(Math.max(floor, suggestedMax));
       preview = null;
     }
   });
@@ -156,6 +162,15 @@
   });
 
   // capX holds X under the ceiling, when there is one.
+  // snapToValues is the largest listed value at or under n, else the
+  // smallest listed value (#5458).
+  function snapToValues(n: number): number {
+    const vals = xValues ?? [];
+    let best: number | undefined;
+    for (const v of vals) if (v <= n && (best === undefined || v > best)) best = v;
+    return best ?? vals[0] ?? 0;
+  }
+
   function capX(n: number): number {
     return ceiling !== undefined && n > ceiling ? Math.max(floor, ceiling) : n;
   }
@@ -167,6 +182,7 @@
 
   function confirm(): void {
     if (!card) return;
+    if (xValues && !xValues.includes(x)) return;
     onConfirm(x);
   }
 
@@ -193,10 +209,20 @@
     src={costLabel ?? card.mana_cost ?? "{X}"}
     width={440}
     sheetKey={`x:${card.instance_id}:${abilityIndex ?? "cast"}`}
-    primary={confirmAction(`${confirmVerb} with X = ${x}`, confirm)}
+    primary={confirmAction(`${confirmVerb} with X = ${x}`, confirm, {
+      disabled: xValues !== undefined && !xValues.includes(x),
+    })}
     secondary={[cancelAction(onCancel)]}
   >
-    {#if floor > 0}
+    {#if xValues}
+      <!-- #5458: X is one opponent's count (CR 107.3c); the server
+           refuses any other. -->
+      <p class="prompt-hint">
+        {xValues.length > 0
+          ? "X is one opponent's count. Pick the count for the opponent you choose."
+          : "No opponent is left to count."}
+      </p>
+    {:else if floor > 0}
       <!-- "X can't be 0" is a printed floor, not advice: the
            server refuses an announcement under it outright. -->
       <p class="prompt-hint">
@@ -243,37 +269,52 @@
            more, so this is a rule rather than advice. -->
       <p class="prompt-hint">This spell's X can't be greater than {printedCeiling} right now.</p>
     {/if}
-    <label class="x-row">
-      <span class="x-label">X =</span>
-      <input
-        type="number"
-        min={floor}
-        max={ceiling}
-        step="1"
-        value={x}
-        oninput={(e) => clampX((e.currentTarget as HTMLInputElement).value)}
-        onkeydown={onFieldKey}
-        aria-label="X value"
-        data-sheet-focus
-      />
-      <span class="status" class:ok={preview?.ok === true} class:bad={preview?.ok === false}>
-        {#if loading && !preview}
-          checking…
-        {:else if preview?.ok}
-          affordable — auto-tap would use {preview.plan?.length ?? 0} source{(preview.plan
-            ?.length ?? 0) === 1
-            ? ""
-            : "s"}
-        {:else if preview}
-          not affordable
-          {#if preview.missing && preview.missing.length > 0}
-            — missing {preview.missing.join(" ")}
+    {#if xValues}
+      <div class="x-row" role="radiogroup" aria-label="X value">
+        <span class="x-label">X =</span>
+        {#each xValues as v (v)}
+          <button
+            type="button"
+            class="x-choice"
+            role="radio"
+            aria-checked={x === v}
+            onclick={() => (x = v)}>{v}</button
+          >
+        {/each}
+      </div>
+    {:else}
+      <label class="x-row">
+        <span class="x-label">X =</span>
+        <input
+          type="number"
+          min={floor}
+          max={ceiling}
+          step="1"
+          value={x}
+          oninput={(e) => clampX((e.currentTarget as HTMLInputElement).value)}
+          onkeydown={onFieldKey}
+          aria-label="X value"
+          data-sheet-focus
+        />
+        <span class="status" class:ok={preview?.ok === true} class:bad={preview?.ok === false}>
+          {#if loading && !preview}
+            checking…
+          {:else if preview?.ok}
+            affordable — auto-tap would use {preview.plan?.length ?? 0} source{(preview.plan
+              ?.length ?? 0) === 1
+              ? ""
+              : "s"}
+          {:else if preview}
+            not affordable
+            {#if preview.missing && preview.missing.length > 0}
+              — missing {preview.missing.join(" ")}
+            {/if}
+          {:else}
+            &nbsp;
           {/if}
-        {:else}
-          &nbsp;
-        {/if}
-      </span>
-    </label>
+        </span>
+      </label>
+    {/if}
     {#if costNotes.length > 0}
       <p class="prompt-hint cost-note">
         Checked at one target.
@@ -303,6 +344,15 @@
     font-size: 15px;
     padding: 6px 10px;
     text-align: center;
+  }
+  .x-choice {
+    min-width: 2.5rem;
+    font-family: var(--font-mono);
+    font-size: 15px;
+    padding: 6px 10px;
+  }
+  .x-choice[aria-checked="true"] {
+    outline: 2px solid var(--accent);
   }
   .status {
     flex: 1;

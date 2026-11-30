@@ -21,7 +21,11 @@
   import type { CardView } from "../../protocol";
   import { cancelAction, confirmAction } from "../../dock";
   import DockSheet from "./DockSheet.svelte";
-  import { exileCostManaValueTotal, exileCostSymbolTotal } from "../../exileCost";
+  import {
+    exileCostManaValueTotal,
+    exileCostSameGraveyard,
+    exileCostSymbolTotal,
+  } from "../../exileCost";
   import {
     canPickDifferentNames,
     discardNameRepeats,
@@ -84,6 +88,12 @@
     // greyed, the confirm waits for a set that shares one, and a hand with
     // no name held often enough is short.
     sameName?: boolean;
+    // S82 #5458: "Exile two creature cards from a single graveyard" (Night
+    // Soil): the options span every graveyard; a card from a graveyard other
+    // than the first pick's is greyed, and `ownerName` labels each card
+    // with whose graveyard it is in.
+    sameGraveyard?: boolean;
+    ownerName?: (owner: string) => string;
   }
 
   const {
@@ -102,6 +112,8 @@
     manaValueMin,
     differentNames = false,
     sameName = false,
+    sameGraveyard = false,
+    ownerName,
   }: Props = $props();
 
   const need = $derived(needOverride ?? card?.additional_cost?.discard_cards ?? 0);
@@ -133,7 +145,8 @@
       : need > 0 &&
           chosen.length === need &&
           (!differentNames || discardNamesDiffer(options, chosen)) &&
-          (!sameName || discardNamesShared(options, chosen)),
+          (!sameName || discardNamesShared(options, chosen)) &&
+          (!sameGraveyard || chosen.every((id) => exileCostSameGraveyard(options, chosen, id))),
   );
   const short = $derived(
     !variable &&
@@ -150,6 +163,7 @@
     if (!variable && chosen.length >= need) return;
     if (differentNames && discardNameRepeats(options, chosen, id)) return;
     if (sameName && !discardNameJoins(options, chosen, id)) return;
+    if (sameGraveyard && !exileCostSameGraveyard(options, chosen, id)) return;
     chosen = [...chosen, id];
   }
 
@@ -186,6 +200,9 @@
     {#if sameName}
       <p class="prompt-hint">The ones you pick must have the same name.</p>
     {/if}
+    {#if sameGraveyard}
+      <p class="prompt-hint">The ones you pick must all be in the same graveyard.</p>
+    {/if}
     {#if short}
       <p class="prompt-hint error">
         {#if differentNames && options.length >= need}
@@ -207,11 +224,15 @@
               class:on={chosen.includes(c.instance_id)}
               aria-pressed={chosen.includes(c.instance_id)}
               disabled={(differentNames && discardNameRepeats(options, chosen, c.instance_id)) ||
-                (sameName && !discardNameJoins(options, chosen, c.instance_id))}
+                (sameName && !discardNameJoins(options, chosen, c.instance_id)) ||
+                (sameGraveyard && !exileCostSameGraveyard(options, chosen, c.instance_id))}
               onclick={() => toggle(c.instance_id)}
             >
               <span class="prompt-radio" aria-hidden="true"></span>
               <span class="name">{c.name}</span>
+              {#if sameGraveyard && ownerName && c.owner}
+                <span class="note">{ownerName(c.owner)}'s graveyard</span>
+              {/if}
               {#if c.mana_cost}
                 <span class="note cost"><ManaCost cost={c.mana_cost} size={14} /></span>
               {/if}

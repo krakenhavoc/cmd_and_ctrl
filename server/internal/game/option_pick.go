@@ -711,6 +711,30 @@ type PileSplitPrompt struct {
 	// is never revealed, so only the knower set keeps it off the chooser's
 	// wire and the table's.
 	FaceDown bool
+	// Hidden makes BOTH piles face down (Phyrexian Portal: "target
+	// opponent looks at the top ten cards of your library and separates
+	// them into two face-down piles", #5458). Nothing is revealed when the
+	// split is answered, and the chooser picks a pile without seeing it:
+	// the caller must have made the splitter the ONLY knower of the cards
+	// (LookAtTopOfPlayersLibraryForEffect), and the per-viewer knower
+	// filter keeps the faces off every other seat's wire, the chooser's
+	// included (CR 700.3c: the piles never leave the library). The options are
+	// "face-down pile 1" and "face-down pile 2", the splitter's pick first.
+	// Ignored with FaceDown.
+	Hidden bool
+}
+
+// hiddenPileLabel names one of a both-hidden split's piles for its option
+// button: "Face-down pile 1 (3 cards)".
+func hiddenPileLabel(n int, cards []uuid.UUID) string {
+	switch len(cards) {
+	case 0:
+		return "Face-down pile " + strconv.Itoa(n) + " (empty)"
+	case 1:
+		return "Face-down pile " + strconv.Itoa(n) + " (1 card)"
+	default:
+		return "Face-down pile " + strconv.Itoa(n) + " (" + strconv.Itoa(len(cards)) + " cards)"
+	}
 }
 
 // facePileLabel names a face-up or face-down pile for its option

@@ -532,6 +532,16 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		if c.ManaPerCounter != "" {
 			out.ManaPerCounter = c.ManaPerCounter
 		}
+		// #5458 (S82): and "X is the number of cards in an opponent's hand"
+		// (Bargaining Table) — dropped, X would be free to announce.
+		if c.DefinedX != nil {
+			out.DefinedX = c.DefinedX
+		}
+		// and "Pay enchanted creature's mana cost" (Merseine) — dropped,
+		// the ability would be free.
+		if c.ManaFromAttachedHost {
+			out.ManaFromAttachedHost = true
+		}
 		// Fishing Pole: and the tap-the-grantor component; dropped, the
 		// granted ability would be free of its Equipment tap.
 		if c.TapGrantor {
@@ -1132,6 +1142,14 @@ func ExileCardsFromHand(n int, label string, match func(game.Card) bool) *game.E
 // because the component's two owners share one shape.
 func ExileCardsFromGraveyard(n int, label string, match func(game.Card) bool) *game.ExileCost {
 	return &game.ExileCost{N: n, Label: label, From: game.ZoneGraveyard, Match: match}
+}
+
+// ExileFromASingleGraveyard is "Exile N <kind> cards from a single
+// graveyard" as a CR 602 activated ability's cost (Night Soil, S82 #5458):
+// the graveyard pick read against every player's graveyard, the N cards
+// named all from one of them (game.ExileCost.SingleGraveyard).
+func ExileFromASingleGraveyard(n int, label string, match func(game.Card) bool) game.AbilityCost {
+	return game.AbilityCost{ExileCards: &game.ExileCost{N: n, Label: label, From: game.ZoneGraveyard, Match: match, SingleGraveyard: true}}
 }
 
 // ProcessCards is "Put N cards an opponent owns from exile into that

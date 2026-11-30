@@ -946,6 +946,9 @@ var playerFields = plan(
 	// ADR 0138: the player's speed (CR 702.179). Carried: a player
 	// keeps it after the permanent that started it has gone.
 	"Speed", carried, "",
+	// S82 #5458: the player's coolness (Rainbow Dash). Carried: it is a
+	// fact of the player, not of any permanent.
+	"Coolness", carried, "",
 	"LandDropsPerTurn", carried, "",
 	"ManaPool", carried, "",
 	// ADR 0066 granted cast and play permissions. Carried, not

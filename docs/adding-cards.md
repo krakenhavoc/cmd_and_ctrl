@@ -25,6 +25,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
+  - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
   - [Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)](#two-repeatable-optional-costs-and-a-target-per-payment-adr-0073-amendment-2026-11-30-5634)
@@ -39,10 +40,15 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying energy (ADR 0129, #1995)](#paying-energy-adr-0129-1995)
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
+  - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
   - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
   - ["You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)](#you-may-repeat-this-process-and-for-each-1-life-you-lost--unless-s82-5458)
   - ["Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)](#players-cant-pay-life-or-sacrifice-creatures-to-cast-spells-or-activate-abilities-the-third-restriction-set-s82-5458)
+  - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
+  - ["If it attacked or blocked since your last upkeep" (S82 #5458)](#if-it-attacked-or-blocked-since-your-last-upkeep-s82-5458)
+  - [A delayed trigger "for as long as this remains tapped" (S82 #5458)](#a-delayed-trigger-for-as-long-as-this-remains-tapped-s82-5458)
+  - [A player's coolness (S82 #5458)](#a-players-coolness-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -169,6 +175,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
   - [Conspiracy cards and hidden agenda (#6102, ADR 0227, CR 315)](#conspiracy-cards-and-hidden-agenda-6102-adr-0227-cr-315)
   - [Conspiracies that change the start of the game (ADR 0227 amendment 2026-11-30, CR 315.5a)](#conspiracies-that-change-the-start-of-the-game-adr-0227-amendment-2026-11-30-cr-3155a)
+  - [One object per slot: "an artifact, a creature, and a land" (ADR 0230, #5458)](#one-object-per-slot-an-artifact-a-creature-and-a-land-adr-0230-5458)
   - [When in doubt](#when-in-doubt)
 
 ### Where a card goes
@@ -2597,6 +2604,20 @@ holds every catalog card whose printed text says "pile" or "guess" to one
 of those two: it fails on a new one until it either notes itself or is
 listed with the reason it does not.
 
+### Two face-down piles (#5458, CR 700.3)
+
+"Target opponent looks at the top ten cards of your library and separates
+them into two face-down piles. Exile one of those piles." (Phyrexian
+Portal) is `effects.PileSplit{…, Hidden: true}`. Make the splitter the only
+knower first (`g.LookAtTopOfPlayersLibraryForEffect(opp, you, n)`): nothing
+is revealed when the split is answered, and the chooser is offered
+"Face-down pile 1" and "Face-down pile 2" (the splitter's pick first) with
+the cards' faces kept off their wire by the knower filter (CR 700.3c: the
+piles never leave the library). The mode rides the split prompt as data
+(`PickNums[0]` = 2), so a table waiting on either prompt is a restore
+point. The tail is told the pile chosen first, as for every split.
+Example: `cards/p/phyrexian_portal.go`.
+
 ### Each player separates their permanents into piles (#6248, CR 700.3)
 
 "Starting with you, each player separates all permanents they control into
@@ -2669,6 +2690,19 @@ Sylex's bit in two ways, and the engine reads both:
   An effect's "sacrifice a creature" is no cost and is untouched, and a
   land still pays (a fetch land works).
 
+#### Costs the text defines (ADR 0106 amendment 2026-11-30)
+
+| printed | declare |
+|---|---|
+| "{X}, {T}: … X is the number of cards in an opponent's hand" | `Cost: Plus(ManaCost("{X}"), TapCost(), XIsTheNumberOfCardsInAnOpponentsHand())` |
+| "X is the number of artifact and/or creature cards in an opponent's graveyard as you cast this spell" | `DefinedX: XIsAnOpponentsGraveyardCount("artifact and/or creature cards", "Artifact", "Creature")`, with `XMatters: true` |
+| "{X}: … X is the number of <kind> counters on this" | `Cost: PayOnePerCounterOnThis("<kind>")` |
+| "Pay enchanted creature's mana cost: …" | `Cost: PayEnchantedCreaturesManaCost()` |
+| "Only the controller of the enchanted creature may activate this ability" | `EnchantedControllerOnly: true` on the `ActivatedAbility` |
+
+An opponent's count is announced as X: the engine refuses any X that is
+not one opponent's count, and the client offers only those values.
+
 ### "You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)
 
 Two keyed loops, each step queued by the answer to the one before, so a
@@ -2711,6 +2745,66 @@ or a fetch land still pays, and an effect's "sacrifice a creature" is no
 cost and is untouched. A new bit that fits none of the full sets goes
 here; no scoped effect writes this set yet, so one that needs to adds a
 `Mod` field beside `Mod.ExtraRestrictions`.
+
+### "Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)
+
+CR 404.2 fixes a graveyard's order unless an effect lets its owner change
+it. `g.AskGraveyardOrderForEffect(player, source, question)` asks for the
+order of the whole pile (the `graveyard_order` prompt; nothing is asked for
+fewer than two cards), and `g.ReorderGraveyardForEffect` applies one the
+card already knows. When the reorder comes after a move that can pause (a
+return to hand is a CR 903.9 destination), hand the move the registered
+tail `effects.S82SeamReorderYourGraveyard` (Tail.Player is the chooser,
+Tail.Word the question) so the order is asked once the move has settled.
+Fossil Find's whole body is `effects.S82SeamReturnAtRandomThenReorder`.
+Example: `cards/fl/fossil_find.go`.
+
+### "If it attacked or blocked since your last upkeep" (S82 #5458)
+
+A creature's combat history across other players' turns needs no new
+state: the event log (`g.Events`) is never trimmed and rides the
+snapshot. `effects.AttackedOrBlockedSinceYourLastUpkeep(g, id, you)`
+walks it back past `you`'s current upkeep to the one before, and answers
+yes on an `EventAttack` (a declared attacker, CR 508.3a) or an
+`EventBlock` (CR 509.3a) naming the creature. It stops at the creature's
+own `EventETB`, so a creature that left and came back starts clean
+(CR 400.7). Read it as the upkeep ability resolves (Shape of the
+Wiitigo); Wiitigo's "has blocked or been blocked" is the sibling walk
+`OldB845BlockedSinceYourLastUpkeep`.
+
+### A delayed trigger "for as long as this remains tapped" (S82 #5458)
+
+Giant Oyster's "for as long as this creature remains tapped, ... at the
+beginning of each of your draw steps, put a -1/-1 counter on that
+creature" is a step delayed trigger (`DelayedTrigger.At`) whose
+`Duration` is the ADR 0109 §3 remains-tapped duration
+(`DurationWhileThisRemainsTapped`), pinned to the creature with
+`g.PinnedTo`. A step trigger with a duration fires at every matching
+step (CR 603.7b). A `ForAsLongAs` duration on a delayed trigger is read
+in two places: `fireDelayedTriggersLocked` drops one whose duration is
+over instead of firing it, and `sweepEndedForAsLongAsDelayedTriggersLocked`
+drops it at the end of every layer recompute, beside the untap holds, so
+a source that untaps and is tapped again does not revive it (CR 611.2b).
+The "this turn" and "until your next turn" kinds keep their own sweeps.
+"When this creature leaves the battlefield or becomes untapped" is a
+one-shot `DelayedOnEvent` on `EventUntapCard` and `EventLTB` about the
+source as the object it is now, with `IndefiniteDuration()`.
+
+### A player's coolness (S82 #5458)
+
+Rainbow Dash's "you get 20% cooler" and "If you're at least 100% cool
+... reset your coolness" read and write `Player.Coolness`, a percentage
+that starts at 0. It is not a counter (CR 122.1): it lives beside
+`Player.Speed`, not in `Player.Counters`, so proliferate, counter
+removal and "players can't get counters" never touch it. Write it with
+`g.AddCoolnessForEffect(player, pct)` and `g.ResetCoolnessForEffect(player)`
+and read it with `g.CoolnessForEffect(player)` (`game/coolness.go`). It
+rides the snapshot (`playerSnapshot.Coolness`, omitempty, so an older
+file restores 0%), the undo clone and `PlayerView.coolness`, and the
+seat shows it as a chip in `PlayerIdentity.svelte` (`L.coolness`) while
+it is above 0%. Sonic Rainboom is a mana ability (CR 605.1a) whose
+`ProducedFunc` adds nothing below 100% and whose `Rider` draws and
+resets.
 
 ### Adding a replacement effect (S17+)
 
@@ -6982,6 +7076,18 @@ reads which ones through `ctx.Exiled()` (Holistic Wisdom). Not
 `ExileThis()`, which is the SOURCE. A variable count ("Exile X cards")
 has no shape yet.
 
+**"Exile N <kind> cards from a single graveyard" (S82 #5458):**
+`ExileFromASingleGraveyard(n, label, match)`, composed with `Plus` —
+Night Soil is
+`Plus(ManaCost("{1}"), ExileFromASingleGraveyard(2, "two creature cards", isCreature))`.
+`game.ExileCost.SingleGraveyard`: the walk reads every player's
+graveyard, offers only graveyards holding n matches, and the n picks on
+`exile_ids` must share one graveyard (CR 601.2h). The view's
+`exile_cost_single_graveyard` makes the client's picker read every seat
+and grey a card from another graveyard; the enumerator pays out of an
+opponent's graveyard first. A CR 602 ability's printed count only
+([ADR 0020](decisions/0020-activated-abilities.md), amendment 2026-11-30).
+
 **"Put a card an opponent owns from exile into that player's graveyard"
 (#5457):** `ProcessCards(n, label, match)`, composed with `Plus` — Void
 Attendant is
@@ -9069,6 +9175,12 @@ A search's set rule is a registered rule (#4253 slice 5; the closure
 `SearchLibrary{Rule: searchRuleDifferentNames}` or
 `searchRuleTotalManaValueAtMost.WithN(6)` (`effects/search_rules.go`, or
 `game.RegisterSearchRule` for a new clause, ledgered `searchrule <key>`).
+"For each <permanent>, search for a card with the same name as that
+<permanent>" (Doubling Chant, Clarion Ultimatum, ADR 0015 amendment
+2026-11-30) is `game.SearchRuleSameNameAsEach(slots)`, one slot of names per
+permanent (`effects.S82SeamPermanentNames` reads them through the layers):
+the picks must match distinct slots by name (CR 201.2a). The whole search
+is `effects.S82SeamSearchSameNameAsEach`.
 Subtype and color words in a set rule use `Card.HasSubtypeWord` /
 `HasColorWord`, just like the candidate predicate. `SearchLibrary` captures
 the resolving spell or ability's text lens for the rule, including a
@@ -10593,6 +10705,7 @@ devoid either.
 | "Whenever a creature / land you control enters" (landfall) | `EventETB` | `enteredUnderYourControl(ev, source, g, false)` then `c.IsCreature()` / `c.IsLand()` (Impact Tremors, Tireless Provisioner) |
 | "Whenever you create or sacrifice a token" | `EventTokenCreated` + `EventSacrifice` on one ability | `ev.Actor == source.Controller`, and for the sacrifice half `IsToken(LookupCardForEffect(ev.CardID))` — the sacrifice event fires **before** the zone move, so the token is still findable (Mirkwood Bats) |
 | "When you lose control of ~" (Khârn the Betrayer) | `EventControlChanged` | `ThisChangedController` — `WhenYouLoseControlOfThis`. The event names the permanent in `CardID`, the player who LOST control in `Target` and the one who GAINED it in `Actor`; the item goes on the stack for `ev.Target`, because by the time the event lands the permanent belongs to somebody else. Emitted from the one materialise step at the end of the layer pass (#930), so a theft, an exchange, an Aura being destroyed and a duration expiring all reach it |
+| "When you lose control of **that** <object>, tap it" — a delayed trigger a control effect creates for the object it took (Magus of the Unseen, S82 #5458) | `EventControlChanged` + `EventLTB` | `WhenYouLoseControlOfThatTapIt(ctx, id, label)` ([delayed_lose_control_of_that.go](../server/internal/cards/effects/delayed_lose_control_of_that.go)), called from the resolution after the steal. CR 603.7b: no stated duration, so it waits with an `IndefiniteDuration` until it triggers once, not until the turn ends; leaving the battlefield counts as losing control and the body then does nothing (CR 400.7). Keys `lose-control-of-that/lost-control` and `lose-control-of-that/tap-it`. Ray of Command predates it and keeps its own turn-long keys |
 | "When you gain control of ~ from another player" (Risky Move) | `EventControlChanged` | `ThisChangedController` — `WhenYouGainControlOfThis`; the gaining player already controls the permanent, so the ordinary item is theirs |
 | "Whenever an opponent gains control of a permanent you own" | `EventControlChanged` | `AnOpponentGainedControlOfAPermanentYouOwn` — `WheneverAnOpponentGainsControlOfAPermanentYouOwn`. The watcher is one permanent and the permanent that moved is another, linked by OWNERSHIP (CR 108.3), which no theft changes |
 | "When this card becomes plotted" (Longhorn Sharpshooter, Aloe Alchemist) | `EventBecomesPlotted` | `WhenThisBecomesPlotted(label, effect)` — `Self`, watched from **exile** (`InExile`, #925). One emitter, `Game.PlotExiledCardForEffect`, so the plot special action and an "it becomes plotted" effect (Aven Interrupter) both fire it and a plain exile never does. `ev.Actor` is the plotter (the owner for the special action, the resolving item's controller for an effect), `ev.Source` what did it; the trigger is the card's OWNER's either way (CR 108.4). #1382 |
@@ -11072,6 +11185,15 @@ The engine pays the cost, settles the colour, offers the payment to every
 player (`game/rhystic_mana.go`) and adds the mana only when all decline. The
 auto-tapper never plans the row.
 
+### "May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)
+
+Set `Optional: true` on the `game.ManaTrigger` for "its controller MAY add":
+a manual tap asks the player with a confirm (the trigger's `Label` is the
+question, so write it as one), and the auto-tapper declines. Set
+`Restrictions: []string{game.ManaRestrict…}` to stamp a spend restriction
+on the mana it adds (Snowfall's `game.ManaRestrictCumulativeUpkeep`). The
+planner never counts either kind of firing. Example: `cards/sh/snowfall.go`.
+
 ### "Whenever a mana ability of this creature resolves" (#5644)
 
 A STACK trigger that fires because a mana ability finished, and reads how
@@ -11281,6 +11403,21 @@ gets the player chosen (`uuid.Nil` when none could be asked) and the `Carry`
 the card put on the prompt. Gluntch, the Bestower, Sauron's Ransom, the
 flicker helper and the face-down pile cards are written this way. (Sweep batch
 02's `ChoosePlayerKeyed` was folded into this form.)
+
+**"An opponent may gain control of a creature you control of their
+choice for as long as this creature remains on the battlefield"**
+(Infernal Denizen, S82 #5458) is
+`AnOpponentMayTakeACreatureYouControlWhileThisRemains(ctx, question)`
+([opponent_takes_control_choice.go](../server/internal/cards/effects/opponent_takes_control_choice.go)):
+the ability's controller chooses one opponent (`ChoosePlayer` over
+`Opponents`; the card names no one else to decide), that opponent picks
+one creature the controller controls or none (`ChoosePermanents`,
+minimum 0: a choice, not a target), and `GainControl` gives it to them
+with `DurationWhileSourceRemains`. If the source has already left
+nobody is asked (CR 611.2b). The "sacrifice two Swamps. If you can't"
+before it is CR 118.12's cost paid on resolution: with fewer than two
+sacrificeable Swamps (`EffectSacrificeCandidatesForEffect`) none is
+sacrificed (CR 118.3) and the "if you can't" branch runs.
 
 The other prompt-level primitives have keyed forms too (#4253 slice 10b):
 pass the rest of the card as a registered tail instead of a closure and the
@@ -16861,6 +16998,22 @@ needs a seam the engine lacks, the usual rule applies: leave the card out.
   `g.ExchangeOwnershipAndPutIntoGraveyardsForEffect(actor, artifact, other)`: the
   two cards swap `Card.Owner` (CR 407.3, CR 701.12a: only when both are in the game)
   and each goes to its new owner's graveyard. Ownership changes nowhere else.
+
+### One object per slot: "an artifact, a creature, and a land" (ADR 0230, #5458)
+
+"Each player chooses an artifact, a creature, and a land", "one card of each
+color": one object per slot, each slot a different object (ADR 0230: the
+rulings could not be read, so the owner's fallback). Declare the slots
+(`effects.TypeSlot("artifact")`, `effects.ColorSlot("W")`), register the set rule
+once (`effects.RegisterSlotLegRule(key, slots)`, an on-disk key) and build each
+seat's prompt with `effects.SlotLeg(chooser, from, source, question, pool, slots,
+rule, dest)`: its candidates are the objects that fit a slot and its bounds are
+`game.MaxDistinctSlotFill`, the most slots they can fill. Hand the legs to
+`ChoosePermanentsInOrderKeyedForEffect` (or `ChoosePermanentsInOrderSacrificeForEffect`
+with `game.ChooseSacrifice`). A hand pick uses the keyed `choose_cards` prompt
+with `game.FillsDistinctSlots` as its rule (Noxious Vapors). A keep-set over a
+whole board, where one permanent may stand for several types (Cataclysmic
+Gearhulk, Liliana), is a different rule and stays in `keep_one_of_each_type.go`.
 
 ### Conspiracy cards and hidden agenda (#6102, ADR 0227, CR 315)
 

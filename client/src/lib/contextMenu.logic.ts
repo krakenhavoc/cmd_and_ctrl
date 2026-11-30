@@ -346,7 +346,8 @@ export function reachesAcross(a: ActivatedAbilityView): boolean {
     a.opponents_only === true ||
     a.owner_only === true ||
     a.grantor_only === true ||
-    a.defending_player_only === true
+    a.defending_player_only === true ||
+    a.enchanted_controller_only === true
   );
 }
 
@@ -366,6 +367,8 @@ export function rowOpenToViewer(
   if (a.opponents_only === true) return viewerID !== controller;
   if (a.owner_only === true) return viewerID === card.owner;
   if (a.grantor_only === true) return !!a.activator && viewerID === a.activator;
+  // #5458 (S82): the enchanted creature's controller, named by the server.
+  if (a.enchanted_controller_only === true) return !!a.activator && viewerID === a.activator;
   if (a.defending_player_only === true) {
     // #6170: the player the creature is attacking, never a planeswalker
     // or battle it attacks, and never its controller.
@@ -1360,7 +1363,8 @@ export function abilityRowBlocked(
     (named.opponents_only === true ||
       named.owner_only === true ||
       named.grantor_only === true ||
-      named.defending_player_only === true) &&
+      named.defending_player_only === true ||
+      named.enchanted_controller_only === true) &&
     !rowOpenToViewer(named as ActivatedAbilityView, ctx.card, viewer)
   ) {
     return ROW_NOT_OPEN_TO_YOU;
