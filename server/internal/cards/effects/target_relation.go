@@ -82,3 +82,14 @@ func SharesAnArtifactOrCreatureTypeWithTarget(spec *game.TargetSpec, slot int) *
 	spec.Relation = &game.TargetRelation{Slot: slot, Kind: game.TargetSharesArtifactOrCreatureType}
 	return spec
 }
+
+// SharesAPermanentTypeWithTarget is "that share a permanent type", where slot
+// names the earlier target permanent (Role Reversal's "two target permanents
+// that share a permanent type", #5520): both have one of the six permanent
+// types in common (CR 110.4), judged as the spell is cast (CR 601.2c) and
+// again as it resolves (CR 608.2b), on the types after the layers. Kindred
+// does not count.
+func SharesAPermanentTypeWithTarget(spec *game.TargetSpec, slot int) *game.TargetSpec {
+	spec.Relation = &game.TargetRelation{Slot: slot, Kind: game.TargetSharesPermanentType}
+	return spec
+}

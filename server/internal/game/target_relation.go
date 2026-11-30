@@ -102,7 +102,28 @@ const (
 	// both are lands after the layers (CR 205.2a). A card type they share that is
 	// not artifact, creature or land does not count.
 	TargetSharesArtifactCreatureOrLandType TargetRelationKind = "shares_artifact_creature_or_land_type"
+	// TargetSharesPermanentType is "that share a permanent type", where the
+	// other is the earlier target permanent (Role Reversal's "two target
+	// permanents that share a permanent type", #5520): both are on the
+	// battlefield and have at least one of the six permanent types in common
+	// after the layers (CR 110.4: "There are six permanent types: artifact,
+	// battle, creature, enchantment, land, and planeswalker"). Kindred is a
+	// card type but not a permanent type, so two Kindred permanents with no
+	// other type in common do not share one. Judged as the spell is cast (CR
+	// 601.2c) and again as it resolves (CR 608.2b).
+	TargetSharesPermanentType TargetRelationKind = "shares_permanent_type"
 )
+
+// sharePermanentType reports whether a and b have one of the six
+// permanent types (permanentTypes, CR 110.4) in common.
+func sharePermanentType(a, b *Card) bool {
+	for _, ty := range permanentTypes {
+		if a.HasCardType(ty) && b.HasCardType(ty) {
+			return true
+		}
+	}
+	return false
+}
 
 // ManyPicks reports whether a dependent clause of this kind may pick
 // more than one object. Such a kind must judge every pick against the
@@ -202,6 +223,9 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 			}
 		}
 		return false
+	case TargetSharesPermanentType:
+		a := findBattlefieldCard(g, anchor.ID)
+		return anchor.Kind == TargetCard && a != nil && z.Kind == ZoneBattlefield && sharePermanentType(a, c)
 	case TargetCardSharesCreatureType:
 		if anchor.Kind != TargetCard {
 			return false
