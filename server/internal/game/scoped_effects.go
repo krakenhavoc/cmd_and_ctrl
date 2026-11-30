@@ -631,6 +631,14 @@ const (
 	// the record's Controller. Not a layer operation: the targeting
 	// choke point reads it (hexproof_bypass.go).
 	ModWaiveHexproof ModKind = "waiveHexproof"
+	// ModWaiveShroud is "<affected> can be the target of spells and
+	// abilities controlled by <Player> as though it didn't have shroud"
+	// (Autumn Willow, #5635, CR 702.18a). Reads Player, the one player
+	// whose spells and abilities may ignore the shroud; refused without
+	// one. Not a layer operation: the targeting choke point reads it
+	// (shroud_waiver.go). Added after ModWaiveHexproof; an on-disk name,
+	// never renamed.
+	ModWaiveShroud ModKind = "waiveShroud"
 	// ModCantBeTargetedByOpponents is "<affected> can't be the target of
 	// spells or abilities your opponents control [this turn]" (Vines of
 	// Vastwood, #3860). Reads nothing; "you" is the record's
@@ -1444,6 +1452,8 @@ var modKinds = map[ModKind]modKindSpec{
 	// targeting.
 	ModCantHaveKeywords: {layer: Layer6Ability},
 	ModWaiveHexproof:    {reader: readerTargeting},
+	// #5635: Autumn Willow's per-player shroud waiver.
+	ModWaiveShroud: {reader: readerTargeting},
 	// #3860: Vines of Vastwood's "can't be the target of spells or
 	// abilities your opponents control this turn".
 	ModCantBeTargetedByOpponents: {reader: readerTargeting},

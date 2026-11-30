@@ -571,12 +571,13 @@ func (g *Game) canBeTargetedWithLocked(rs targetingRestrictions, c *Card, zone Z
 // The waiver is asked only once hexproof alone would refuse, so a
 // board with no hexproof on it never walks the battlefield for one,
 // and it waives ONLY hexproof: shroud is refused before it is asked
-// and protection after, exactly as they were before it existed.
+// and protection after, exactly as they were before it existed. Shroud
+// has its own waiver, scoped to one player (shroud_waiver.go, #5635).
 func canBeTargetedBy(g *Game, c *Card, zone ZoneKind, src TargetSource) bool {
 	if c == nil || zone != ZoneBattlefield {
 		return true
 	}
-	if HasKeyword(c, "shroud") {
+	if HasKeyword(c, "shroud") && !g.shroudWaivedLocked(c, src.Controller) {
 		return false
 	}
 	// #5718: "permanents can't be the targets of spells or activated
