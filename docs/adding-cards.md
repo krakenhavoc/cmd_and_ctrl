@@ -80,6 +80,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Blight as an activated ability's cost (ADR 0020 amendment 2026-11-03, #4684)](#blight-as-an-activated-abilitys-cost-adr-0020-amendment-2026-11-03-4684)
   - ["Unless they put a -1/-1 counter on a creature they control" (#5746)](#unless-they-put-a--1-1-counter-on-a-creature-they-control-5746)
   - ["If you sacrifice a snow Forest this way": what a sacrifice payment gave (#5634)](#if-you-sacrifice-a-snow-forest-this-way-what-a-sacrifice-payment-gave-5634)
+  - ["Two target permanents that share a permanent type" (#5520)](#two-target-permanents-that-share-a-permanent-type-5520)
   - [Collect evidence (ADR 0020 amendment 2026-11-06, #5193, CR 701.59)](#collect-evidence-adr-0020-amendment-2026-11-06-5193-cr-70159)
   - [Cloak (#4452, CR 701.58)](#cloak-4452-cr-70158)
   - [Adding a block-rule card (S37+, #750)](#adding-a-block-rule-card-s37-750)
@@ -6070,6 +6071,25 @@ var gorillaBranches = effects.PayUnlessBranches("pay-unless/<key>",
 	},
 	declineBody)
 ```
+
+### "Two target permanents that share a permanent type" (#5520)
+
+A pair of targets that must share one of the six permanent types (CR 110.4)
+is two clauses, the second related to the first's pick:
+
+```go
+Targets: effects.Clauses(
+	effects.TargetPermanent("target permanent"),
+	effects.Distinct(effects.SharesAPermanentTypeWithTarget(
+		effects.TargetPermanent("another target permanent that shares a permanent type with it"), 0)),
+),
+```
+
+`SharesAPermanentTypeWithTarget` is `game.TargetSharesPermanentType`. Unlike
+`SharesACardTypeWithTarget` (Shifting Loyalties' "share a card type"), Kindred
+does not count. The relation is judged at announcement (CR 601.2c) and again
+on resolution (CR 608.2b), so a pick that has stopped sharing a type with the
+other is illegal by then. Role Reversal is the example.
 
 ### Forage (#5184, CR 701.61a)
 
