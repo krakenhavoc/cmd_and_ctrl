@@ -2768,8 +2768,8 @@ drawinstead dredge-5
 drawinstead dredge-6
 drawinstead enduring-renewal
 drawinstead engine/next-draw-exile-top-play
-drawinstead engine/next-draw-instead
 drawinstead engine/next-draw-from-linked-pile
+drawinstead engine/next-draw-instead
 drawinstead eruth-tormented-prophet
 drawinstead forbidden-crypt
 drawinstead hullbreacher-treasure
