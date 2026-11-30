@@ -3111,6 +3111,9 @@ func (e *enumerator) exileCardsPayment(ec *game.ExileCost, sourceID uuid.UUID, t
 	if ec == nil || need <= 0 {
 		return nil, true
 	}
+	if ec.SingleGraveyard {
+		return e.singleGraveyardExilePayment(ec, sourceID, taken, need)
+	}
 	skip := make(map[uuid.UUID]bool, len(taken))
 	for _, id := range taken {
 		skip[id] = true
@@ -3128,6 +3131,52 @@ func (e *enumerator) exileCardsPayment(ec *game.ExileCost, sourceID uuid.UUID, t
 		return nil, false
 	}
 	return out, true
+}
+
+// singleGraveyardExilePayment is exileCardsPayment for "from a single
+// graveyard" (Night Soil, S82 #5458): `need` cards all out of one
+// graveyard, so the validator accepts it (#544). An opponent's graveyard
+// first, in seat order, since exiling their cards spends nothing of the
+// seat's own; the seat's own last, cheapest fuel first. ok is false when no
+// graveyard holds enough.
+func (e *enumerator) singleGraveyardExilePayment(ec *game.ExileCost, sourceID uuid.UUID, taken []uuid.UUID, need int) ([]uuid.UUID, bool) {
+	skip := make(map[uuid.UUID]bool, len(taken))
+	for _, id := range taken {
+		skip[id] = true
+	}
+	groups := e.g.ExileCostGraveyardGroupsForEffect(e.seat, sourceID, ec)
+	pick := func(ids []uuid.UUID) []uuid.UUID {
+		var out []uuid.UUID
+		for _, id := range ids {
+			if len(out) == need {
+				break
+			}
+			if !skip[id] {
+				out = append(out, id)
+			}
+		}
+		if len(out) < need {
+			return nil
+		}
+		return out
+	}
+	for _, grp := range groups {
+		if grp.Seat == e.seat {
+			continue
+		}
+		if out := pick(grp.Cards); out != nil {
+			return out, true
+		}
+	}
+	for _, grp := range groups {
+		if grp.Seat != e.seat {
+			continue
+		}
+		if out := pick(e.cheapestFuelFirst(grp.Cards)); out != nil {
+			return out, true
+		}
+	}
+	return nil, false
 }
 
 // exiledCardCostPick is #6270's pin: the first card of the exile

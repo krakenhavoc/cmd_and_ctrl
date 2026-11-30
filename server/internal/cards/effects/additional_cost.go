@@ -880,6 +880,9 @@ func checkCastExileCardsClause(name, where string, ec *game.ExileCost) {
 		}
 		return
 	}
+	if ec.SingleGraveyard {
+		panic(fmt.Sprintf("effects.Register: %q %s exiles from a single graveyard — a CR 602 ability's cost only (#5458)", name, where))
+	}
 	if ec.CountOpponents {
 		panic(fmt.Sprintf("effects.Register: %q %s exiles cards equal to the number of opponents — a CR 602 ability's cost only", name, where))
 	}

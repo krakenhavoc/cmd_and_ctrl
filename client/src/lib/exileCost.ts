@@ -17,6 +17,8 @@ interface ExileCostFields {
   exile_cost_zone?: ExileCostZone;
   // #6121: the graveyard pick goes to the library bottom, not to exile.
   exile_cost_to_library_bottom?: boolean;
+  // S82 #5458: "from a single graveyard" — any player's graveyard, one only.
+  exile_cost_single_graveyard?: boolean;
 }
 
 // The pile a clause reads. An older server that sent no zone only ever
@@ -31,14 +33,22 @@ export function exileCostZone(ability: ExileCostFields): ExileCostZone {
 // processing clause ("put a card an opponent owns from exile into that
 // player's graveyard") reads the shared exile zone instead. #5655:
 // "exile a spell you control" reads the shared stack.
+// S82 #5458: "from a single graveyard" reads every seat's graveyard, in
+// seat order, so `seats` is needed for that clause alone.
 export function exileCostOptionCards(
   seat: PlayerView | undefined,
   ability: ExileCostFields,
   exile?: ZoneView,
   stack?: ZoneView,
+  seats?: PlayerView[],
 ): CardView[] {
   const ids = new Set(ability.exile_cost_options ?? []);
   const zone = exileCostZone(ability);
+  if (ability.exile_cost_single_graveyard) {
+    return (seats ?? (seat ? [seat] : [])).flatMap((s) =>
+      (s.graveyard?.cards ?? []).filter((c) => ids.has(c.instance_id)),
+    );
+  }
   if (zone === "exile") return (exile?.cards ?? []).filter((c) => ids.has(c.instance_id));
   if (zone === "stack") return (stack?.cards ?? []).filter((c) => ids.has(c.instance_id));
   if (!seat) return [];
@@ -51,6 +61,9 @@ export function exileCostOptionCards(
 export function exileCostNote(ability: ExileCostFields): string {
   if (ability.exile_cost_to_library_bottom) {
     return "from your graveyard · to the bottom of your library in the order picked";
+  }
+  if (ability.exile_cost_single_graveyard) {
+    return "all from one graveyard · any player's · not a discard";
   }
   switch (exileCostZone(ability)) {
     case "exile":
@@ -66,6 +79,7 @@ export function exileCostNote(ability: ExileCostFields): string {
 
 // Where the shortfall message says the cards have to be.
 export function exileCostWhere(ability: ExileCostFields): string {
+  if (ability.exile_cost_single_graveyard) return "in a single graveyard";
   switch (exileCostZone(ability)) {
     case "exile":
       return "in exile";
@@ -114,4 +128,13 @@ export function exileCostManaValueTotal(cards: CardView[], ids: string[]): numbe
   return cards
     .filter((c) => picked.has(c.instance_id))
     .reduce((sum, c) => sum + manaValueOf(c.mana_cost ?? ""), 0);
+}
+
+// S82 #5458: "from a single graveyard" — whether `id` may join the picks
+// already made: the first pick names the graveyard (its card's owner), and
+// every later pick must be a card that owner owns.
+export function exileCostSameGraveyard(options: CardView[], chosen: string[], id: string): boolean {
+  if (chosen.length === 0) return true;
+  const owner = (x: string) => options.find((c) => c.instance_id === x)?.owner;
+  return owner(chosen[0]) === owner(id);
 }

@@ -5708,6 +5708,13 @@ type ActivatedAbilityView struct {
 	// of the library in the order picked (CR 401.4) instead of to exile,
 	// so the picker says so. Absent for every other clause.
 	ExileCostToLibraryBottom bool `json:"exile_cost_to_library_bottom,omitempty"`
+	// ExileCostSingleGraveyard marks "Exile N <kind> cards from a single
+	// graveyard" (Night Soil, S82 #5458): ExileCostOptions are cards in ANY
+	// player's graveyard (only graveyards holding ExileCostN matches on
+	// their own), and the N picked must all share one graveyard, which the
+	// engine checks again. ExileCostZone is "graveyard". Absent for every
+	// other clause.
+	ExileCostSingleGraveyard bool `json:"exile_cost_single_graveyard,omitempty"`
 	// ReturnLabel / ReturnOptions describe a "Return a permanent you
 	// control to its owner's hand" cost component (#1213) — Quirion
 	// Ranger's Forest, Master Transmuter's artifact, Meloku's land.
@@ -15090,6 +15097,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 			v.ExileCostZone = string(ec.Zone())
 			v.ExileCostToLibraryBottom = ec.ToLibraryBottom
 			v.ExileCostManaValueX = ec.ManaValueX
+			v.ExileCostSingleGraveyard = ec.SingleGraveyard
 		}
 		if ec := a.Cost.ExileCards; ec != nil && ec.AnyNumber {
 			v.ExileCostAnyNumber = true

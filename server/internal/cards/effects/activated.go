@@ -1144,6 +1144,14 @@ func ExileCardsFromGraveyard(n int, label string, match func(game.Card) bool) *g
 	return &game.ExileCost{N: n, Label: label, From: game.ZoneGraveyard, Match: match}
 }
 
+// ExileFromASingleGraveyard is "Exile N <kind> cards from a single
+// graveyard" as a CR 602 activated ability's cost (Night Soil, S82 #5458):
+// the graveyard pick read against every player's graveyard, the N cards
+// named all from one of them (game.ExileCost.SingleGraveyard).
+func ExileFromASingleGraveyard(n int, label string, match func(game.Card) bool) game.AbilityCost {
+	return game.AbilityCost{ExileCards: &game.ExileCost{N: n, Label: label, From: game.ZoneGraveyard, Match: match, SingleGraveyard: true}}
+}
+
 // ProcessCards is "Put N cards an opponent owns from exile into that
 // player's graveyard" as a CR 602 activated ability's cost (#5457): Void
 // Attendant, and the other Eldrazi Processors' activated abilities. The

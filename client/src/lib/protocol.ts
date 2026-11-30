@@ -4566,6 +4566,11 @@ export interface ActivatedAbilityView {
   // (Battlefield Scrounger): the graveyard pick on `exile_ids`, but the
   // cards go to the bottom of the library in the order picked, not to exile.
   exile_cost_to_library_bottom?: boolean;
+  // S82 #5458: "Exile N <kind> cards from a single graveyard" (Night Soil):
+  // `exile_cost_options` are cards in ANY player's graveyard (only the
+  // graveyards that hold `exile_cost_n` matches), and the picks must all
+  // share one graveyard. The server refuses a split.
+  exile_cost_single_graveyard?: boolean;
   exile_cost_symbol_color?: string;
   exile_cost_symbol_min?: number;
   // #5193: collect evidence N's floor — an `exile_cost_any_number` pick is
