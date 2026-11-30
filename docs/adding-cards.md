@@ -6623,6 +6623,18 @@ reads which ones through `ctx.Exiled()` (Holistic Wisdom). Not
 `ExileThis()`, which is the SOURCE. A variable count ("Exile X cards")
 has no shape yet.
 
+**"Exile N <kind> cards from a single graveyard" (S82 #5458):**
+`ExileFromASingleGraveyard(n, label, match)`, composed with `Plus` —
+Night Soil is
+`Plus(ManaCost("{1}"), ExileFromASingleGraveyard(2, "two creature cards", isCreature))`.
+`game.ExileCost.SingleGraveyard`: the walk reads every player's
+graveyard, offers only graveyards holding n matches, and the n picks on
+`exile_ids` must share one graveyard (CR 601.2h). The view's
+`exile_cost_single_graveyard` makes the client's picker read every seat
+and grey a card from another graveyard; the enumerator pays out of an
+opponent's graveyard first. A CR 602 ability's printed count only
+([ADR 0020](decisions/0020-activated-abilities.md), amendment 2026-11-30).
+
 **"Put a card an opponent owns from exile into that player's graveyard"
 (#5457):** `ProcessCards(n, label, match)`, composed with `Plus` — Void
 Attendant is

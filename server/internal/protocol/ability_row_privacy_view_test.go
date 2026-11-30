@@ -129,6 +129,9 @@ var activatedRowScopes = map[string]rowScope{
 	"ExileCostN": rowPublic, "ExileCostLabel": rowPublic, "ExileCostZone": rowPublic,
 	// #6121: where the graveyard pick goes, a printed fact of the clause.
 	"ExileCostToLibraryBottom": rowPublic,
+	// S82 #5458: "from a single graveyard", a printed fact of the clause;
+	// every graveyard is public.
+	"ExileCostSingleGraveyard": rowPublic,
 	// #4455's any-number form (Baron Helmut Zemo): the printed flag and
 	// the printed symbol floor.
 	"ExileCostAnyNumber": rowPublic, "ExileCostSymbolColor": rowPublic, "ExileCostSymbolMin": rowPublic,

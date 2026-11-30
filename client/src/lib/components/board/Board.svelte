@@ -2795,6 +2795,7 @@
       p.ability,
       view.exile,
       view.stack,
+      view.seats,
     );
   });
 
@@ -5231,6 +5232,8 @@
     verb={abilityExilePrompt ? exileCostVerb(abilityExilePrompt.ability) : "Exile"}
     note={abilityExilePrompt ? exileCostNote(abilityExilePrompt.ability) : undefined}
     where={abilityExilePrompt ? exileCostWhere(abilityExilePrompt.ability) : undefined}
+    sameGraveyard={abilityExilePrompt?.ability.exile_cost_single_graveyard}
+    ownerName={(id) => view.seats.find((s) => s.id === id)?.name ?? "A player"}
     onConfirm={confirmAbilityExileCost}
     onCancel={() => {
       abilityExilePrompt = null;
