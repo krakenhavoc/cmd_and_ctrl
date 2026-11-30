@@ -37,6 +37,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
+  - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -2590,6 +2591,19 @@ Sylex's bit in two ways, and the engine reads both:
   A new sacrifice cost asks it, never `permanentCantBeSacrificedLocked`.
   An effect's "sacrifice a creature" is no cost and is untouched, and a
   land still pays (a fetch land works).
+
+### "Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)
+
+CR 404.2 fixes a graveyard's order unless an effect lets its owner change
+it. `g.AskGraveyardOrderForEffect(player, source, question)` asks for the
+order of the whole pile (the `graveyard_order` prompt; nothing is asked for
+fewer than two cards), and `g.ReorderGraveyardForEffect` applies one the
+card already knows. When the reorder comes after a move that can pause (a
+return to hand is a CR 903.9 destination), hand the move the registered
+tail `effects.S82SeamReorderYourGraveyard` (Tail.Player is the chooser,
+Tail.Word the question) so the order is asked once the move has settled.
+Fossil Find's whole body is `effects.S82SeamReturnAtRandomThenReorder`.
+Example: `cards/fl/fossil_find.go`.
 
 ### Adding a replacement effect (S17+)
 

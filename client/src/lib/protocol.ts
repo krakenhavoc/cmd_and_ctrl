@@ -1814,6 +1814,11 @@ export interface PendingChoiceView {
     // third member and the one with no away lane — answered with
     // {top_order} alone, naming every looked-at card exactly once.
     | "look_at_top"
+    // #5458: "then reorder your graveyard as you choose" (Fossil Find).
+    // look_at_top's dialog over the chooser's whole graveyard, which is
+    // public (CR 404.2): options are the pile topmost first, answered
+    // with {top_order} naming every card exactly once, top-first.
+    | "graveyard_order"
     // #996 / ADR 0088: "put these cards on top of / on the bottom of
     // the library in any order" (Brainstorm's put-back, "the rest on
     // the bottom in any order", Aetherspouts' "top or bottom"). The

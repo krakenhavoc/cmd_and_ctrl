@@ -11310,6 +11310,18 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				v.TopDepth = c.LibraryTopDepth
 			}
 		}
+		// #5458's graveyard_order ("then reorder your graveyard as you
+		// choose", Fossil Find) projects its pile the same way, topmost
+		// first. A graveyard is public (CR 404.2), so nothing here is a
+		// secret and every seat sees the same cards.
+		if c.Kind == game.PendingChoiceGraveyardOrder && len(c.ScryCards) > 0 {
+			v.Options = make([]CardView, 0, len(c.ScryCards))
+			for _, id := range c.ScryCards {
+				if card, ok := g.LookupCardForEffect(id); ok {
+					v.Options = append(v.Options, viewOfCard(card))
+				}
+			}
+		}
 		if game.IsLookAtTopKind(c.Kind) && len(c.ScryCards) > 0 {
 			v.Options = make([]CardView, 0, len(c.ScryCards))
 			for _, id := range c.ScryCards {

@@ -189,6 +189,12 @@ var choiceGateDecisions = map[PendingChoiceKind]bool{
 	PendingChoiceScry:      true,
 	PendingChoiceSurveil:   true,
 	PendingChoiceLookAtTop: true,
+
+	// #5458: "then reorder your graveyard as you choose" (Fossil Find)
+	// is asked while the spell resolves; the table waits, as it does for
+	// look_at_top.
+	PendingChoiceGraveyardOrder: true,
+
 	// ADR 0088: the ordered placement. The effect that asked is
 	// paused mid-resolution with the pile still where it was, and the
 	// rest of the card (Brainstorm's nothing, Ponder-likes' draw)

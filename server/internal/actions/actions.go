@@ -2537,6 +2537,15 @@ func dispatch(g *game.Game, a Action) error {
 		// would send a surveil to ResolveScry and bury cards that
 		// should have been binned. One read-lock acquisition is a
 		// cheap price for not being able to get that wrong.
+		if kind, ok := g.PendingChoiceKindFor(choiceID); ok && kind == game.PendingChoiceGraveyardOrder {
+			// #5458: "reorder your graveyard as you choose". Look-at-top's
+			// answer key, top_order, top-first, over the whole graveyard.
+			top, err := parseUUIDs(p.TopOrder, "top_order")
+			if err != nil {
+				return err
+			}
+			return g.ResolveGraveyardOrder(choiceID, a.Player, top)
+		}
 		if kind, ok := g.PendingChoiceKindFor(choiceID); ok && game.IsLookAtTopKind(kind) {
 			top, err := parseUUIDs(p.TopOrder, "top_order")
 			if err != nil {

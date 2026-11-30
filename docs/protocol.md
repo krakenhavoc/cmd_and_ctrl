@@ -1029,6 +1029,16 @@ legal answer. `choose_suggested[]` is the card's recommended pick
 rule. The candidates are public permanents, so the options, bounds and
 suggestion reach every seat unredacted.
 
+### `graveyard_order` — reorder your graveyard as you choose ([ADR 0088](decisions/0088-ordered-library-placement.md) amendment 2026-11-30, #5458, CR 404.2)
+
+`pending_choices` may carry `kind: "graveyard_order"`: "then reorder your
+graveyard as you choose" (Fossil Find). `options[]` is the chooser's whole
+graveyard, topmost first. It is answered like `look_at_top`:
+`resolve_choice { choice_id, top_order: [id…] }`, top-first, naming every
+card in `options` exactly once; anything else is refused and the prompt
+stays open. A graveyard is public, so every seat sees the same options.
+It blocks the table.
+
 ### `divide_shield` — which damage a charged shield prevents (ADR 0108 §7, #1904, CR 615.7)
 
 `pending_choices` may carry `kind: "divide_shield"`. It is asked when a

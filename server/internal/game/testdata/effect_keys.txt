@@ -5694,6 +5694,7 @@ tail s82-old-b886/bronze-tablet-ask
 tail s82-old-b887/transmute-artifact-found
 tail s82-old-b888/tetravus-counters
 tail s82-one-b08/expand-the-sphere-rest
+tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
 tail sacrificed-one/prompt-run/ace-fearless-rebel-sacrifice

@@ -1476,8 +1476,13 @@
   const isPutInLibrary = $derived(active?.kind === "put_in_library");
   const placement = $derived(isPutInLibrary ? (active?.placement ?? "top") : null);
 
+  // #5458: "then reorder your graveyard as you choose" (Fossil Find).
+  // The same reorder-only dialog over the chooser's graveyard, which is
+  // public: the topmost card listed first is the top of the pile.
+  const isGraveyardOrder = $derived(active?.kind === "graveyard_order");
+
   const isReorderOnly = $derived(
-    active?.kind === "look_at_top" || (isPutInLibrary && placement === "top"),
+    active?.kind === "look_at_top" || isGraveyardOrder || (isPutInLibrary && placement === "top"),
   );
 
   // Everything goes under the library: the top lane is hidden and the
@@ -2001,25 +2006,31 @@
           c.reason ||
           (isPutInLibrary
             ? "Put them in your library"
-            : isSurveil
-              ? "Surveil"
-              : isReorderOnly
-                ? "Look at the top"
-                : "Scry"),
+            : isGraveyardOrder
+              ? "Reorder your graveyard"
+              : isSurveil
+                ? "Surveil"
+                : isReorderOnly
+                  ? "Look at the top"
+                  : "Scry"),
         src: isPutInLibrary
           ? "CR 401.4"
-          : isReorderOnly
-            ? undefined
-            : isSurveil
-              ? "CR 701.25"
-              : "CR 701.22",
+          : isGraveyardOrder
+            ? "CR 404.2"
+            : isReorderOnly
+              ? undefined
+              : isSurveil
+                ? "CR 701.25"
+                : "CR 701.22",
         count: isBottomOnly
           ? `${scryBottom.length} on the bottom`
-          : isReorderOnly
-            ? `${scryTop.length} ${isPutInLibrary ? "on top" : "back on top"}`
-            : `${scryTop.length}${topCount > 0 ? ` of ${topCount}` : ""} ${
-                topDepth > 1 ? topLaneLabel.toLowerCase() : "on top"
-              } · ${scryBottom.length} ${isSurveil ? "in the graveyard" : "on the bottom"}`,
+          : isGraveyardOrder
+            ? `${scryTop.length} in your graveyard`
+            : isReorderOnly
+              ? `${scryTop.length} ${isPutInLibrary ? "on top" : "back on top"}`
+              : `${scryTop.length}${topCount > 0 ? ` of ${topCount}` : ""} ${
+                  topDepth > 1 ? topLaneLabel.toLowerCase() : "on top"
+                } · ${scryBottom.length} ${isSurveil ? "in the graveyard" : "on the bottom"}`,
         width: 720,
         primary: confirmAction("Done", submitScry, {
           disabled: !canSubmitLookAtTop,
@@ -2591,6 +2602,8 @@
         {#if isBottomOnly}
           Put them on the bottom of the library in any order — the last one listed is the very
           bottom card.
+        {:else if isGraveyardOrder}
+          Put your graveyard in any order — the first one listed is its top card.
         {:else if isReorderOnly && topDepth > 1}
           Put them in any order, the first {topLaneLabel.toLowerCase()}.
         {:else if isReorderOnly}
@@ -2613,7 +2626,11 @@
             ? "into your graveyard"
             : "on the bottom"}.
         {/if}
-        {isPutInLibrary ? "Nobody else learns the order." : "Only you can see them."}
+        {isGraveyardOrder
+          ? "Everyone can see your graveyard."
+          : isPutInLibrary
+            ? "Nobody else learns the order."
+            : "Only you can see them."}
       </p>
       {#if !isBottomOnly}
         <div class="scry-lane">

@@ -797,6 +797,11 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	PendingChoiceScry:            {},
 	PendingChoiceSurveil:         {},
 	PendingChoiceLookAtTop:       {},
+
+	// #5458: the graveyard being ordered is the departed player's own,
+	// and leaves the game with them (CR 800.4a).
+	PendingChoiceGraveyardOrder: {},
+
 	// ADR 0088. Most printed choosers own the pile, and CR 800.4a
 	// takes it out of the game with them; the cards stay where the
 	// effect left them. #1298 added three whose chooser does NOT own
