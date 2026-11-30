@@ -139,7 +139,7 @@ func isCardSetPickKind(kind PendingChoiceKind) bool {
 	switch kind {
 	case PendingChoiceChooseCards, PendingChoiceUntapChoice, PendingChoiceEntryRevealFromHand,
 		PendingChoiceEntryDiscardFromHand, PendingChoiceEntrySacrifice, PendingChoiceEntryChoosePermanents, PendingChoiceChooseSource,
-		PendingChoiceRingBearer, PendingChoiceProliferate:
+		PendingChoiceRingBearer, PendingChoiceProliferate, PendingChoiceEntryExileToGraveyard:
 		return true
 	}
 	return isResolutionPickKind(kind)
@@ -593,8 +593,11 @@ func (g *Game) checkChooseCardsPicksLocked(choice *PendingChoice, picks []uuid.U
 		// carries as data (untap_choice.go).
 		validate = untapChoiceRule(choice)
 	case isEntryCardChoiceKind(choice.Kind):
-		// The entry choice's own declaration narrows its candidates; it
-		// has no set rule.
+		// The entry choice's own declaration narrows its candidates; its
+		// one set rule is AllOrNone ("you may put two cards").
+		if entryChoiceAllOrNoneRefuses(choice, picks) {
+			return ErrChoiceSetRejected
+		}
 	case choice.PickThen != "":
 		if rule := lookupChooseCardsRule(choice.PickThen); rule != nil {
 			// A keyed pick has no zone of its own, so a card the table

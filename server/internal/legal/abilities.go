@@ -2692,6 +2692,11 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 				continue
 			}
 		}
+		// #5458 (S82): {Q} (CR 107.6) needs a tapped source that can
+		// become untapped, and CR 302.6 for a creature.
+		if ab.UntapCost && (!source.Tapped || g.CantBecomeUntappedLocked(source) || g.ActivationSummoningSickLocked(source, e.seat)) {
+			continue
+		}
 		// CR 119.4 and CR 119.8, the same predicate one path
 		// over (#544, #1200).
 		if !g.CanPayLifeForManaAbilityLocked(e.p, ab.LifeCost) {

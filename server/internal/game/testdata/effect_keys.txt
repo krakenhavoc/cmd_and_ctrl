@@ -45,6 +45,11 @@ anyplayer any-player/tuck-this-on-top-of-library
 anyplayer any-player/vexing-devil-sacrifice
 anyplayer any-player/wild-might-extra
 anyplayer any-player/worms-of-the-earth-destroy
+anyplayer rhystic-mana/add-black
+anyplayer rhystic-mana/add-blue
+anyplayer rhystic-mana/add-green
+anyplayer rhystic-mana/add-red
+anyplayer rhystic-mana/add-white
 anyplayer s82-old-b635/ice-cave-counter
 anyplayer sword-point-diplomacy/card
 body aang-at-the-crossroads/transform
@@ -190,6 +195,7 @@ body diregraf-horde/exile
 body discard-by-opponent/return-the-discarded-card
 body discard-by-opponent/return-to-hand
 body discard-by-opponent/return-with-counter
+body discord-lord-of-disharmony/ability-copy
 body diver-skaab/tuck
 body dmu-b07/draw-a-card
 body dont-move/destroy-the-tapped-creature
@@ -232,6 +238,8 @@ body evoke/sacrifice
 body evolve/grow
 body exalted/pump
 body exile-and-return/hand
+body exile-countdown/cast
+body exile-countdown/tick
 body exile-top/play-until-end-of-your-next-turn
 body exile/glimpse-the-impossible-bin
 body exile/listed-cards
@@ -782,6 +790,7 @@ body zoraline-cosmos-caller/return
 castfollowup cemetery-illuminator-once-each-turn
 castfollowup chandra-torch-of-defiance-2-to-each-opponent
 castfollowup conduit-of-worlds-no-more-spells
+castfollowup discord-lord-of-disharmony/copy-ability
 castfollowup emet-selch-of-the-third-seat-once-each-turn
 castfollowup finale-of-promise/copy-twice
 castfollowup fires-of-mount-doom-played
@@ -1084,6 +1093,7 @@ choose choose-cards/emperor-of-bones-reanimate
 choose choose-cards/enchantment-alteration-attach
 choose choose-cards/end-blaze-epiphany-play
 choose choose-cards/endless-horizons-take
+choose choose-cards/engine-attach-as-turned-face-up
 choose choose-cards/ensign-pavel-chekov-picked
 choose choose-cards/entering-reanimate
 choose choose-cards/epistolary-librarian-cast
@@ -1120,6 +1130,7 @@ choose choose-cards/fireglass-mentor-play
 choose choose-cards/firja-judge-of-valor-take
 choose choose-cards/floriferous-vinewall-take
 choose choose-cards/forbidden-alchemy-take
+choose choose-cards/forbidden-ritual-punisher-discarded
 choose choose-cards/foreboding-steamboat-grave
 choose choose-cards/fork-in-the-road-settle
 choose choose-cards/formidable-speaker-search
@@ -1562,6 +1573,7 @@ choose choose-cards/north-wind-avatar-take
 choose choose-cards/northampton-farm-return
 choose choose-cards/nothing
 choose choose-cards/o-kagachi-made-manifest-pick
+choose choose-cards/oath-of-lim-dul-sacrifice-unless-discard-discarded
 choose choose-cards/ob-nixilis-the-adversary-discarded
 choose choose-cards/oblivion-sower-lands
 choose choose-cards/occult-epiphany-spirits
@@ -2084,6 +2096,7 @@ choose choose-cards/underrealm-lich-take
 choose choose-cards/unification-put-spacecraft
 choose choose-cards/untap-choice
 choose choose-cards/untap-up-to-lands
+choose choose-cards/uvilda-refine
 choose choose-cards/valakut-awakening-put-back
 choose choose-cards/vapor-snare-return-a-land
 choose choose-cards/vault-101-attach
@@ -2458,6 +2471,7 @@ confirm confirm/flaxen-intruder-sacrifice
 confirm confirm/flip-this
 confirm confirm/floral-spuzzem-destroy
 confirm confirm/foot-chopper-sacrifice
+confirm confirm/forbidden-ritual-repeat
 confirm confirm/furnace-scamp-sacrifice
 confirm confirm/gain-life
 confirm confirm/galadriel-reveal
@@ -3062,6 +3076,7 @@ option option-pick/faramir-prince-of-ithilien-opponent
 option option-pick/fateful-handoff-opponent
 option option-pick/fervent-mastery-opponent
 option option-pick/flicker-return-under-an-opponent
+option option-pick/forbidden-ritual-punisher
 option option-pick/galloping-lizrog-how-many
 option option-pick/gap-b82-indoraptor-answer
 option option-pick/gap-b82-owen-grady-counter
@@ -3138,6 +3153,7 @@ option option-pick/nick-fury-spymaster-attacks
 option option-pick/nicol-bolas-the-deceiver-punisher
 option option-pick/noctis-warp-strike-attack
 option option-pick/null-chamber-opponent
+option option-pick/oath-of-lim-dul-sacrifice-unless-discard
 option option-pick/ob-nixilis-the-adversary-answer
 option option-pick/ogre-marauder-answer
 option option-pick/old-b071-cosima-voyage
@@ -5637,6 +5653,7 @@ tail replicating-ring/check
 tail resplendent-marshal/exiled
 tail rex-cyber-hound/after-exile
 tail rhino-terrible-trampler/counters-and-trample
+tail rhystic-mana/color
 tail riders-of-the-mark/human-soldiers
 tail rionya-fire-dancer/exile-the-copies
 tail ripples-of-undeath/after-mill
@@ -5715,6 +5732,7 @@ tail s82-old-b886/bronze-tablet-ask
 tail s82-old-b887/transmute-artifact-found
 tail s82-old-b888/tetravus-counters
 tail s82-one-b08/expand-the-sphere-rest
+tail s82-seam-subset/put-the-rest-back-in-any-order
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
 tail sacrificed-one/prompt-run/ace-fearless-rebel-sacrifice
@@ -6226,6 +6244,8 @@ tail then/fistful-of-force-clashed
 tail then/flamespeaker-s-will-destroy
 tail then/flaxen-intruder-sacrificed
 tail then/for-the-ancestors-type-chosen
+tail then/forbidden-ritual-punisher-sacrificed
+tail then/forbidden-ritual-sacrificed
 tail then/frodo-adventurous-hobbit-draw
 tail then/full-flowering-populate-again
 tail then/furnace-scamp-damage
@@ -6349,6 +6369,7 @@ tail then/nicol-bolas-the-deceiver-punisher-sacrificed
 tail then/nissa-worldwaker-animate
 tail then/northampton-farm-rest-to-hand
 tail then/notion-rain-draw-and-damage
+tail then/oath-of-lim-dul-sacrifice-unless-discard-sacrificed
 tail then/offsprings-revenge-copy
 tail then/old-b071-cosima-draw
 tail then/old-b081-fact-or-fiction-take

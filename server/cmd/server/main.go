@@ -612,6 +612,10 @@ func main() {
 		// #6257: Spy Kit's "all names of nonlegendary creature cards"
 		// asks the same database which names those are.
 		game.NonlegendaryCreatureCardName = col.IsNonlegendaryCreatureCardName
+		// Discord, Lord of Disharmony's random nonland card name is chosen
+		// from every nonland card the catalog implements (ADR 0099's
+		// 2026-11-30 amendment).
+		game.CatalogNonlandCardNames = col.CatalogNonlandCardNames
 	}
 	// Timed and logged unconditionally (#524): the strong hypothesis
 	// on #515 is that startup — not this restore pass — dominates the

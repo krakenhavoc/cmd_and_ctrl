@@ -98,6 +98,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 			TapCost:                   a.Cost.Tap,
 			SacrificeCost:             a.Cost.Sacrifice,
 			SacrificeOther:            a.Cost.SacrificeOther,
+			UntapCost:                 a.Cost.Untap,
 			Answers:                   a.Answers,
 			TapOthers:                 a.Cost.TapOthers,
 			LifeCost:                  a.Cost.Life,
@@ -137,6 +138,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 			SpendRiders:               a.SpendRiders,
 		}
 		out[i].SourceBecomesProducedColor = a.SourceBecomesProducedColor
+		out[i].UnlessAnyPlayerPays = a.UnlessAnyPlayerPays
 	}
 	return out
 }

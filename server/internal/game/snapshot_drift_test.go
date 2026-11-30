@@ -542,6 +542,8 @@ var cardFields = plan(
 	// #4455: carried — a restore that dropped it would leave a card Kang
 	// Prime gave suspend counting down with no upkeep trigger and no free cast.
 	"SuspendGranted", carried, "",
+	// #5458: a countdown an effect gave an exiled card (Uvilda).
+	"ExileCountdown", carried, "",
 	// #6083: carried — a restore that dropped it would leave a haunting
 	// card in exile that no longer triggers when the creature it haunts dies.
 	"HauntedID", carried, "",
@@ -853,6 +855,9 @@ var playerFields = plan(
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",
+	// #6102: the notes a drafted deck brought. Carried: nothing on the
+	// board says what was noted during the draft.
+	"Draft", carried, "",
 	"CardPoolOutsideAtStart", carried, "",
 	"CommanderDamage", carried, "",
 	"LifeHistory", carried, "",
@@ -1294,6 +1299,7 @@ var pendingChoiceFields = plan(
 	// answer "which slot" rather than "where to".
 	"RetargetTo", carried, "",
 	"RetargetNewCreature", carried, "",
+	"RetargetNewPlayer", carried, "",
 	// #764 mode_pick. Carried for the same reason ChooseCards is:
 	// the offered options ARE the prompt, and a restored game that
 	// forgot them would put a question with no answers in front of a

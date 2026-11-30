@@ -402,3 +402,39 @@ The choice is announced with the cost (CR 601.2b), so it is the cast-time type #
 - **A spell with no target asks too.** The cast surface's `cast_creature_types` was built from the target clause; a spell with none now gets every type a creature on the battlefield has plus the spell's own creature types (`Game.CastCreatureTypeOptionsForEffect`: the permanent it becomes counts itself), each with the creatures of that type on the battlefield. The bot enumerator walks the same list. The client picker words it as a plain choice, without targets.
 
 No snapshot change: `NamedTribe` is already carried on every card.
+
+## Amendment (2026-11-30): discards the engine names, and a kicker that discards a creature card (#5458, #5615, #5626, #5631)
+
+Three printed discard forms on a spell's cost, the S82 seam discard-cost-forms:
+
+1. **At random** — "As an additional cost to cast this spell, discard a card
+   at random" (Sonic Burst) and "Buyback—Pay 3 life, Discard a card at
+   random" (Flowstone Flood). `AdditionalCost.DiscardAtRandom` turns the
+   clause's `DiscardCards` into a random draw (CR 701.9b). CR 601.2h: "First,
+   they pay all costs that don't involve random elements ... Then they pay
+   all remaining costs in any order." So the engine names the cards once the
+   rest of the announcement is validated, from the hand without the spell and
+   without the cards another component spends (`engineCastDiscardsLocked`,
+   engine_cast_discards.go), and pays them after the named discards; a hand
+   short of cards can't pay it (CR 118.3). Mandatory or optional.
+2. **Your hand** — "sacrifice all permanents you control and discard your
+   hand" (Kaervek's Spite). `AdditionalCost.DiscardHand` names every other
+   card in hand at the same point; an empty hand pays it. Mandatory slot only.
+3. **A creature card on a kicker** — "Kicker—{2}{B}, Discard a creature card"
+   (Dralnu's Pet). `effects.Register` now lets an optional cost carry
+   `DiscardCreature` with a count of one (the #5457 refusal stays for every
+   other narrowing). "X is the discarded card's mana value" reads
+   `CastCounts.DiscardedManaValue`, the mana value of the cost's discards
+   (`PaidCost.Discarded`), at entry (CR 614.1c).
+
+The caster sends no `discard_ids` for the first two (their
+`AdditionalCost.DiscardCount` is 0, and so is the view's `discard_cards`); the
+view ships `discard_at_random` / `discard_hand` instead, and an optional
+cost's narrowed discard ships `discard_options`. The client opens its discard
+picker for a claimed optional cost that discards (`castDiscardCost`), as it
+opens the sacrifice picker for one that sacrifices.
+
+The names ride the announcement (`CastSpellParams.engineDiscards`), so a cast
+parked on a CR 903.9 question and made again discards the same cards. Snapshot
+impact: `AssistAnnounce.EngineDiscards`, additive (a binary that drops the key
+draws again on the re-run, which is still a legal random discard).

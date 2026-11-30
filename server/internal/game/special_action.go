@@ -193,6 +193,18 @@ type SpecialAction struct {
 	// the colour letter the revealed card must have. Empty on every
 	// other offer. The card is named on SpecialActionParams.RevealID.
 	RevealColor string
+
+	// SacrificeAnotherCreature is a turn_face_up offer whose cost is
+	// "sacrifice another creature" (S82, Gift of Doom,
+	// FaceDownCast.FaceUpSacrificeAnotherCreature). The creature is named
+	// on SpecialActionParams.SacrificeID.
+	SacrificeAnotherCreature bool
+
+	// AttachTo is the creature named, as the action was taken, for "As
+	// this Aura is turned face up, you may attach it to a creature"
+	// (SpecialActionParams.AttachID). Set on the TAKEN action only, never
+	// on an offer.
+	AttachTo uuid.UUID
 }
 
 // CatalogSpecialActions is the catalog hook the effects package wires
@@ -353,6 +365,12 @@ type SpecialActionParams struct {
 	// refused on every other.
 	SacrificeID uuid.UUID
 
+	// ExileIDs are the graveyard cards an `ignore_effect` action whose
+	// price is "exile N cards from your graveyard" exiles (S82, Lost in
+	// Thought): the player's choice, named. Refused on every other kind
+	// and on every other price.
+	ExileIDs []uuid.UUID
+
 	// XValue is the value of X for an {X} in the action's cost — Aurelia's
 	// Vindicator's "Disguise {X}{3}{W}" (#5249). CR 107.3d: it is chosen
 	// by the player taking the special action immediately before they pay
@@ -367,6 +385,12 @@ type SpecialActionParams struct {
 	// cost is "reveal a <colour> card in your hand" reveals (#6249,
 	// CR 702.37e). Required for that offer, refused on every other.
 	RevealID uuid.UUID
+
+	// AttachID is the creature a turn_face_up attaches the Aura to as it
+	// is turned face up (S82, Gift of Doom, CR 708.11): uuid.Nil is "don't
+	// attach it" (the clause is a "may"). Refused for a card that prints
+	// no such clause and for every other kind.
+	AttachID uuid.UUID
 }
 
 // SpecialActionTimingOKLocked is the per-kind timing table, and the
@@ -573,7 +597,12 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if kind == SpecialActionPlanarDie {
 		return g.performPlanarDieLocked(p, cardID, params)
 	}
-	if params.SacrificeID != uuid.Nil {
+	// S82: a sacrifice and an attach are named only for turn_face_up
+	// (Gift of Doom); ignore_effect, which also names a sacrifice, has
+	// returned above.
+	// Exiled graveyard cards are named only for ignore_effect (Lost in
+	// Thought).
+	if (params.SacrificeID != uuid.Nil || params.AttachID != uuid.Nil) && kind != SpecialActionTurnFaceUp || len(params.ExileIDs) > 0 {
 		return ErrInvalidParam
 	}
 	// #6249: a reveal is named only for turn_face_up.
@@ -621,8 +650,20 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if err := g.checkFaceUpRevealLocked(p, *sa, params.RevealID); err != nil {
 		return err
 	}
+	// S82: Gift of Doom's "Morph—Sacrifice another creature", and its
+	// "As this Aura is turned face up, you may attach it to a creature",
+	// both checked before anything is paid.
+	if err := g.checkFaceUpSacrificeLocked(p, cardID, *sa, params.SacrificeID); err != nil {
+		return err
+	}
+	if kind == SpecialActionTurnFaceUp {
+		if err := g.checkFaceUpAttachLocked(cardID, params.SacrificeID, params.AttachID); err != nil {
+			return err
+		}
+	}
 	taken := *sa
 	taken.X = params.XValue
+	taken.AttachTo = params.AttachID
 	// The performer is looked up BEFORE the cost is paid, so a kind
 	// the engine declares but cannot yet carry out refuses for free
 	// rather than charging for nothing. That is not hypothetical
@@ -683,6 +724,9 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	// #6249: the reveal is the rest of the cost, paid with the mana
 	// (CR 702.37e: pay that cost, then turn the permanent face up).
 	g.payFaceUpRevealLocked(p, cardID, taken, params.RevealID)
+	if err := g.payFaceUpSacrificeLocked(taken, params.SacrificeID); err != nil {
+		return err
+	}
 	if err := perform(g, p, cardID, taken); err != nil {
 		return err
 	}

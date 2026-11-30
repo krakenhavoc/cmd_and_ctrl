@@ -293,3 +293,12 @@ describe("the four callers agree", () => {
     expect(battlefieldClickIntent(aura, ME, false, { manaClick: true })).toBe("none");
   });
 });
+
+// #5458 (S82): a mana row's {Q} (Pili-Pala, CR 107.6) is the mirror of
+// {T}: payable only while the card is tapped, and not while it is sick.
+describe("abilityRowBlocked on a {Q} mana row", () => {
+  it("greys an untapped card and passes a tapped one", () => {
+    expect(blocked({ untap_cost: true }, "mana")).toBe("not tapped");
+    expect(blocked({ untap_cost: true }, "mana", permanent({ tapped: true }))).toBe("");
+  });
+});

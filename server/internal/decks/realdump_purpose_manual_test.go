@@ -506,6 +506,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 old sets, batch 006 (own group).
 	"Ashiok, Dream Render": "its -1 exiles cards from graveyards, not permanents",
+
+	// S82 seam discard-cost-forms (#5631).
+	"Kaervek's Spite": "sacrifices only its caster's permanents, as a cost, as Soulblast does; the effect is one player losing 5 life",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

@@ -307,6 +307,16 @@ type ManaAbilityShape struct {
 	Zones []ZoneKind
 
 	TapCost bool
+	// UntapCost is the untap symbol {Q} in a mana ability's cost (CR
+	// 107.6: "Untap this permanent"; #5458, S82) — Pili-Pala's "{2}, {Q}:
+	// Add one mana of any color." AbilityCost.UntapSelf's twin for the CR
+	// 605 list: the source must be tapped and able to become untapped,
+	// and a creature must be past summoning sickness (CR 302.6). Untapping
+	// is not tapping for mana, so no "tapped for mana" trigger sees it (CR
+	// 605.1b). The AUTO-TAPPER never plans it: the source would have to be
+	// tapped first. effects.Register refuses it beside {T}. Data, false
+	// for every row before it, additive.
+	UntapCost bool `json:",omitempty"`
 	// SacrificeCost sacrifices the SOURCE as part of the cost
 	// (Treasure, Lotus Petal, an Eldrazi Spawn).
 	SacrificeCost bool
@@ -814,6 +824,16 @@ type ManaAbilityShape struct {
 	// layer 5 colour-setting effect (CR 613.1e) on the source, pinned
 	// to the object it is now, for the turn.
 	SourceBecomesProducedColor bool
+
+	// UnlessAnyPlayerPays is "Add one mana of that color unless any player
+	// pays <cost>" (Rhystic Cave, S82, ADR 0150 amendment 2026-11-30,
+	// rhystic_mana.go): the cost as ParseCost reads it. The activation
+	// pays its own cost, settles the colour, and then holds: the mana is
+	// added only when every player has declined the offer. Such a row is
+	// printed with "Activate only as an instant", so it is activated only
+	// while its controller holds priority and never mid-payment; the
+	// auto-tapper never plans it. Empty for every other row.
+	UnlessAnyPlayerPays string
 
 	// AnyPlayer is the mana ability's printed "Any player may activate
 	// this ability" (CR 602.2, CR 602.1b; ADR 0106 §1 amendment

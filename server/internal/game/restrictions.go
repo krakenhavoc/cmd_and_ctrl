@@ -259,6 +259,45 @@ const (
 	ObjectCantHaveCounters
 )
 
+// ThirdRestriction is the third restriction set, for the bits that did
+// not fit in ExtraRestriction once its eight were taken (S82 #5458). The
+// same kind of thing as the other two, written and read the same way:
+// OR'd into Characteristic.ThirdRestrictions by a static's Apply, never
+// cleared by a layer, read only post-layers. The field is omitempty, so a
+// snapshot written before this set existed loads with it empty, which is
+// what every permanent then had. No scoped effect writes it yet; one that
+// needs to adds a Mod field beside Mod.ExtraRestrictions.
+type ThirdRestriction uint8
+
+const (
+	// PlayersCantPayLifeOrSacrificeCreaturesToCastOrActivate is "Players
+	// can't pay life or sacrifice creatures to cast spells or activate
+	// abilities." (Angel of Jubilation, S82 #5458). Yasharn's world rule
+	// (PlayersCantPayLifeOrSacrificeNonlandToCastOrActivate) with the
+	// sacrifice half narrowed to creatures: the SOURCE carries it on
+	// itself, the life half is the same (every activated ability, mana
+	// abilities included, CR 605.1a), and no creature can pay a
+	// sacrifice COST (CR 118.3, CR 601.2h, CR 602.2b), while a noncreature
+	// artifact or a land still can. Read by cantPayLifeToCastOrActivateLocked,
+	// CanPayLifeForManaAbilityLocked and sacrificeCostBarredLocked
+	// (sacrifice_cost_bar.go). Absent from any wire list: it is no badge
+	// on the permanent that carries it.
+	PlayersCantPayLifeOrSacrificeCreaturesToCastOrActivate ThirdRestriction = 1 << iota
+)
+
+// Has reports whether every bit in `want` is set.
+func (r ThirdRestriction) Has(want ThirdRestriction) bool {
+	return r&want == want
+}
+
+// ThirdRestrictionsOn is RestrictionsOn for the third set.
+func ThirdRestrictionsOn(c *Card) ThirdRestriction {
+	if c == nil {
+		return 0
+	}
+	return c.Effective().ThirdRestrictions
+}
+
 // Has reports whether every bit in `want` is set.
 func (r ExtraRestriction) Has(want ExtraRestriction) bool {
 	return r&want == want

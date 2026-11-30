@@ -26,7 +26,9 @@ import (
 
 // AsEntersChoosePermanents is the replacement row for an as-enters
 // choice of other permanents. `question` is the prompt's header and the
-// row label; `choice` must have Action game.EntryCardChoose and a Then.
+// row label; `choice` must have Action game.EntryCardChoose (or
+// game.EntryCardExileToGraveyard, Ulamog's Despoiler's cards in exile,
+// ADR 0170 amendment 2026-11-30) and a Then.
 // The chooser is the player the permanent enters for
 // (EnteringPermanentChooser), and there is no "if you don't" branch.
 func AsEntersChoosePermanents(name, question string, choice *game.EntryCardChoice) game.ReplacementEffect {

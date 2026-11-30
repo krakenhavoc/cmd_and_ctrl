@@ -3,6 +3,8 @@ package legal
 import (
 	"fmt"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -23,6 +25,10 @@ type specialActionParams struct {
 	// #1986). The enumerator names the first of the payment order, the
 	// one a "choose for me" would give up.
 	SacrificeID string `json:"sacrifice_id,omitempty"`
+	// ExileIDs are the graveyard cards an ignore_effect whose price is
+	// "exile N cards from your graveyard" exiles (S82, Lost in Thought):
+	// the first N of the candidates the engine lists.
+	ExileIDs []string `json:"exile_ids,omitempty"`
 	// Route names which turn-face-up offer this is, sent only when the
 	// card offers turn_face_up more than once (ADR 0189 decision 4).
 	Route string `json:"route,omitempty"`
@@ -33,6 +39,9 @@ type specialActionParams struct {
 	// RevealID is the hand card a reveal morph cost shows (#6249,
 	// CR 702.37e). The enumerator names the first that can pay it.
 	RevealID string `json:"reveal_id,omitempty"`
+	// AttachID is the creature a turn_face_up attaches the Aura to as it
+	// turns face up (S82, Gift of Doom, CR 708.11).
+	AttachID string `json:"attach_id,omitempty"`
 }
 
 // specialActionMoves enumerates the CR 116.2 special actions the seat
@@ -193,6 +202,23 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 		if opts := g.FaceUpRevealOptionsForEffect(e.seat, sa); len(opts) > 0 {
 			params.RevealID = opts[0].String()
 		}
+		// S82: a sacrifice morph cost names the first creature that can
+		// pay it (the offer is made only while one exists), and "you may
+		// attach it to a creature" names the first of the seat's own
+		// creatures it could enchant, other than the one sacrificed.
+		var sacrificed uuid.UUID
+		if opts := g.FaceUpSacrificeOptionsForEffect(e.seat, card.InstanceID, sa); len(opts) > 0 {
+			sacrificed = opts[0]
+			params.SacrificeID = sacrificed.String()
+		}
+		if sa.Kind == game.SpecialActionTurnFaceUp {
+			for _, id := range g.FaceUpAttachOptionsForEffect(card.InstanceID, sacrificed) {
+				if h, ok := g.LookupCardForEffect(id); ok && h.Controller == e.seat {
+					params.AttachID = id.String()
+					break
+				}
+			}
+		}
 		// #1391: an offer a grant opened in another zone names its
 		// price, because the card may offer the same kind twice
 		// there (a Djinn of Fool's Fall under Fblthp: its own plot
@@ -233,6 +259,27 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 func (e *enumerator) ignoreEffectMoves() {
 	for _, offer := range e.g.IgnoreEffectOffersLocked(e.seat) {
 		if !e.enter(scope{source: offer.Source}) {
+			continue
+		}
+		if offer.ExileCount > 0 {
+			// S82: paid by exiling N graveyard cards (Lost in Thought);
+			// the engine offers it only when N are there.
+			ids := make([]string, 0, offer.ExileCount)
+			for _, id := range offer.ExileCandidates[:offer.ExileCount] {
+				ids = append(ids, id.String())
+			}
+			e.add(Move{
+				Type:   TypeSpecialAction,
+				Player: e.seat,
+				Kind:   KindSpecialAction,
+				Label:  offer.Label,
+				Source: offer.Source,
+				Params: mustJSON(specialActionParams{
+					CardID:   offer.Source.String(),
+					Kind:     string(game.SpecialActionIgnoreEffect),
+					ExileIDs: ids,
+				}),
+			})
 			continue
 		}
 		if offer.ManaCost != "" {

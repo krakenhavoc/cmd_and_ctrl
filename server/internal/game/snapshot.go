@@ -900,6 +900,10 @@ type playerSnapshot struct {
 	// had been emptied restores as a database pool, the one transitional
 	// case, and only for a game in flight across the deploy.
 	HasSideboard bool `json:"hasSideboard,omitempty"`
+	// Draft is Player.Draft (#6102): the notes a drafted deck brought
+	// to the table. Additive within v9; absent for a deck that was not
+	// drafted.
+	Draft *DraftRecord `json:"draft,omitempty"`
 	// CardPoolOutsideAtStart is Player.CardPoolOutsideAtStart (ADR 0227's
 	// 2026-11-30 amendment, Worldknit). Additive within v9: a file
 	// without the key restores false, which is every file written before
@@ -1276,8 +1280,12 @@ type cardSnapshot struct {
 	// SuspendGranted is Card.SuspendGranted (#4455): an exiled card an
 	// effect gave suspend. Absent from every earlier file, which restores as
 	// "has only its printed abilities".
-	SuspendGranted           bool `json:"suspendGranted,omitempty"`
-	MarkedLethalByDeathtouch bool `json:"markedLethalByDeathtouch"`
+	SuspendGranted bool `json:"suspendGranted,omitempty"`
+	// ExileCountdown is Card.ExileCountdown (#5458): a countdown an effect
+	// gave an exiled card. Additive within the version; absent restores as
+	// "no countdown".
+	ExileCountdown           *ExileCountdownSnapshot `json:"exileCountdown,omitempty"`
+	MarkedLethalByDeathtouch bool                    `json:"markedLethalByDeathtouch"`
 	// MarkedBySource is Card.MarkedBySource (#6209): the per-source split
 	// of the marked damage, for "lethal damage dealt by a single source".
 	// Additive — a file written before it restores an empty split, which
@@ -2214,8 +2222,10 @@ type pendingChoiceSnapshot struct {
 	RetargetReason   string         `json:"retargetReason,omitempty"`
 	RetargetTo       TargetRef      `json:"retargetTo,omitempty"`
 	// RetargetNewCreature is a retarget whose new target must be a creature
-	// (Silver Wyvern); additive within the version.
+	// (Silver Wyvern), and RetargetNewPlayer one whose new target must be a
+	// player (Rebound, #5627); additive within the version.
 	RetargetNewCreature bool        `json:"retargetNewCreature,omitempty"`
+	RetargetNewPlayer   bool        `json:"retargetNewPlayer,omitempty"`
 	ModeOptionIndex     []int       `json:"modeOptionIndex,omitempty"`
 	ModeOptionLabel     []string    `json:"modeOptionLabel,omitempty"`
 	ModeMin             int         `json:"modeMin,omitempty"`
@@ -3390,6 +3400,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Surveilled:                 c.Surveilled,
 		Milled:                     c.Milled,
 		SuspendGranted:             c.SuspendGranted,
+		ExileCountdown:             exileCountdownToSnapshot(c.ExileCountdown),
 		HauntedID:                  uuidPtrOrNil(c.HauntedID),
 		HauntedEpoch:               c.HauntedEpoch,
 		HauntingEpoch:              c.HauntingEpoch,
@@ -3521,6 +3532,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard,
+		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		CommanderDamage:             copyIntMap(p.CommanderDamage),
 		TurnsBegun:                  p.TurnsBegun,
@@ -3872,6 +3884,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		RetargetNext:          append([]TargetRef(nil), c.RetargetNext...),
 		RetargetTo:            c.RetargetTo,
 		RetargetNewCreature:   c.RetargetNewCreature,
+		RetargetNewPlayer:     c.RetargetNewPlayer,
 		ModeOptionIndex:       copyInts(c.ModeOptionIndex),
 		ModeOptionLabel:       copyStrings(c.ModeOptionLabel),
 		ModeMin:               c.ModeMin,
@@ -4608,6 +4621,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Surveilled:                 c.Surveilled,
 		Milled:                     c.Milled,
 		SuspendGranted:             c.SuspendGranted,
+		ExileCountdown:             exileCountdownFromSnapshot(c.ExileCountdown),
 		HauntedID:                  uuidOrNil(c.HauntedID),
 		HauntedEpoch:               c.HauntedEpoch,
 		HauntingEpoch:              c.HauntingEpoch,
@@ -4772,6 +4786,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
+		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
@@ -5066,6 +5081,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		RetargetNext:          append([]TargetRef(nil), c.RetargetNext...),
 		RetargetTo:            c.RetargetTo,
 		RetargetNewCreature:   c.RetargetNewCreature,
+		RetargetNewPlayer:     c.RetargetNewPlayer,
 		ModeOptionIndex:       copyInts(c.ModeOptionIndex),
 		ModeOptionLabel:       copyStrings(c.ModeOptionLabel),
 		ModeMin:               c.ModeMin,

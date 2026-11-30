@@ -479,6 +479,10 @@
   // Phylactery Lich's artifact, Sin's any number of countered permanents.
   // The card's suggested pick is pre-selected.
   const isEntryChoose = $derived(active?.kind === "entry_choose_permanents");
+  // ADR 0170 amendment 2026-11-30 — the same entry pause over cards in
+  // exile: Ulamog's Despoiler's "you may put two cards your opponents own
+  // from exile into their owners' graveyards". None, or exactly two.
+  const isEntryExileToGraveyard = $derived(active?.kind === "entry_exile_to_graveyard");
 
   // #1214 — the three resolution-time picks (CR 608.2). Same
   // {choice_id, card_ids} payload and the same choose_min / choose_max
@@ -541,6 +545,7 @@
       isEntryDiscard ||
       isEntrySacrifice ||
       isEntryChoose ||
+      isEntryExileToGraveyard ||
       isRevealPick ||
       isPermanentPick ||
       isChooseSource ||
@@ -567,7 +572,11 @@
           ? (active?.choose_min ?? 0)
           : (active?.count ?? 0),
   );
-  const canSubmit = $derived(selectionLegal(selected.size, pickMin, pickMax));
+  const canSubmit = $derived(
+    selectionLegal(selected.size, pickMin, pickMax) &&
+      // "You may put two": a partial answer is refused by the server.
+      (!isEntryExileToGraveyard || selected.size === 0 || selected.size === pickMax),
+  );
 
   // #2880: the grid's permanents are picked on the board too. While the
   // sheet is up and some of its options are permanents on the
@@ -2259,24 +2268,29 @@
                   ? [c.reason || "Sacrifice so it enters", "sacrifice · CR 614"]
                   : isEntryChoose
                     ? [c.reason || "Choose permanents as it enters", "as it enters · CR 614"]
-                    : isManifestPick
-                      ? [c.reason || "Choose cards to manifest", "manifest · CR 701.40"]
-                      : isChooseCards
-                        ? [c.reason || "Choose cards", "choose"]
-                        : isRevealPick
-                          ? [c.reason || "Choose from the revealed cards", "reveal · CR 701.20"]
-                          : isPermanentPick
-                            ? [c.reason || "Choose permanents", "choose · CR 608.2"]
-                            : isChooseSource
-                              ? [c.reason || "Choose a source of damage", "source · CR 609.7a"]
-                              : isRingBearer
-                                ? [c.reason || "choose your Ring-bearer", "the Ring · CR 701.54"]
-                                : isProliferate
-                                  ? [c.reason || "Proliferate", "proliferate · CR 701.34"]
-                                  : [
-                                      `${c.reason || "Choose"} — pick ${c.count} card${s(c.count)}`,
-                                      isExilePick ? "exile" : isSelfSource ? "discard" : "reveal",
-                                    ];
+                    : isEntryExileToGraveyard
+                      ? [
+                          c.reason || "Put cards from exile into graveyards?",
+                          "as it enters · CR 614",
+                        ]
+                      : isManifestPick
+                        ? [c.reason || "Choose cards to manifest", "manifest · CR 701.40"]
+                        : isChooseCards
+                          ? [c.reason || "Choose cards", "choose"]
+                          : isRevealPick
+                            ? [c.reason || "Choose from the revealed cards", "reveal · CR 701.20"]
+                            : isPermanentPick
+                              ? [c.reason || "Choose permanents", "choose · CR 608.2"]
+                              : isChooseSource
+                                ? [c.reason || "Choose a source of damage", "source · CR 609.7a"]
+                                : isRingBearer
+                                  ? [c.reason || "choose your Ring-bearer", "the Ring · CR 701.54"]
+                                  : isProliferate
+                                    ? [c.reason || "Proliferate", "proliferate · CR 701.34"]
+                                    : [
+                                        `${c.reason || "Choose"} — pick ${c.count} card${s(c.count)}`,
+                                        isExilePick ? "exile" : isSelfSource ? "discard" : "reveal",
+                                      ];
     // #3664: an "each player sacrifices" edict is a choose_cards tagged
     // "sacrifice"; its confirm keeps the verb the old sacrifice_choice had.
     const verb =
@@ -2320,19 +2334,23 @@
                         ? none
                           ? "Choose nothing"
                           : "Choose"
-                        : isChooseSource
-                          ? "Choose this source"
-                          : isProliferate
-                            ? none
-                              ? "Proliferate nothing"
-                              : "Proliferate"
-                            : isManifestPick
-                              ? "Manifest"
-                              : isChooseCards || isRevealPick || isPermanentPick || isRingBearer
-                                ? "Choose"
-                                : isRevealedVariant && none && pickMin === 0
-                                  ? "Choose nothing"
-                                  : "Confirm";
+                        : isEntryExileToGraveyard
+                          ? none
+                            ? "Leave them in exile"
+                            : "Put into graveyards"
+                          : isChooseSource
+                            ? "Choose this source"
+                            : isProliferate
+                              ? none
+                                ? "Proliferate nothing"
+                                : "Proliferate"
+                              : isManifestPick
+                                ? "Manifest"
+                                : isChooseCards || isRevealPick || isPermanentPick || isRingBearer
+                                  ? "Choose"
+                                  : isRevealedVariant && none && pickMin === 0
+                                    ? "Choose nothing"
+                                    : "Confirm";
     const clearable =
       (isSearch && !searchZonesPending) ||
       isCopyTarget ||
@@ -3412,6 +3430,10 @@
               ? "the permanents you pick (any number, or none)"
               : `the permanents you pick (${pickMin} to ${pickMax})`} happens before it arrives. The card
           says what that is above.
+        {:else if isEntryExileToGraveyard}
+          {enteringCardName(active.source)} is entering the battlefield. Pick exactly {pickMax} of these
+          exiled cards to put into their owners' graveyards and it gets what the card says above, or pick
+          none and it enters as it is.
         {:else if isChooseCards}
           {#if pickMin === pickMax}
             Pick {pickMax} of these.

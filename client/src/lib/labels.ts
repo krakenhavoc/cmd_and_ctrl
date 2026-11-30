@@ -277,6 +277,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerIdentity.svelte`],
     doc: "a seat's enduring story (CR 702.195b, #4475) in its marker column, drawn only once storied has given it; read-only, there is no toggle",
   }),
+  draftNotes: label({
+    name: "draft notes",
+    kind: "aria",
+    role: "status",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "what a seat noted during the draft its deck came from (CR 905.2b, #6102) in its marker column, the notes on hover; drawn only for a drafted deck that noted something",
+  }),
   stickerSheets: label({
     name: "sticker sheets",
     kind: "aria",
@@ -367,6 +374,17 @@ export const LABEL_SPECS = {
     role: "button",
     owners: [`${BOARD}IgnoreEffects.svelte`],
     doc: "the CR 116.2d special action (#1986): sacrifice a permanent of your choice to ignore a static ability's effect until end of turn (Damping Engine); on your own panel while the effect bears on you, and it opens the sacrifice picker",
+  }),
+  ignoreEffectExile: dynamicLabel({
+    stem: " (exile cards from your graveyard)",
+    match: "suffix",
+    shape: "Ignore <card name> (exile cards from your graveyard)",
+    make: (card: string) => `Ignore ${card} (exile cards from your graveyard)`,
+    example: ["Lost in Thought"],
+    kind: "aria",
+    role: "button",
+    owners: [`${BOARD}IgnoreEffects.svelte`],
+    doc: "the CR 116.2d special action paid by exiling cards from your graveyard (S82, Lost in Thought's three): on your own panel while the effect bears on you, and it opens the picker over your graveyard",
   }),
   ignoreEffectPay: dynamicLabel({
     stem: "Pay to ignore ",
@@ -3038,7 +3056,14 @@ export const LABEL_SPECS = {
     kind: "aria",
     role: "list",
     owners: [`${DRAFT}DraftSeats.svelte`],
-    doc: "the draft's seat list: each seat's name and status (host, bot, picking, picked, away) and how many cards it has drafted, never the cards",
+    doc: "the draft's seat list: each seat's name and status (host, bot, picking, picked, away) and how many cards it has drafted, and only the cards the rules make public: those drafted face up and what the seat noted (CR 905.2b-c, #6102)",
+  }),
+  draftReveals: label({
+    name: "cards revealed as drafted",
+    kind: "aria",
+    role: "list",
+    owners: [`${DRAFT}DraftSeats.svelte`],
+    doc: "the cards seats revealed as they drafted them and what each noted (CR 905.2b, #6102), newest first; drawn only once a card has been revealed",
   }),
   draftPack: label({
     name: "the pack you hold",
@@ -3078,6 +3103,13 @@ export const LABEL_SPECS = {
     role: "button",
     owners: [`${DRAFT}DraftCornerButtons.svelte`],
     doc: "#5848: the corner button's other state, in Deck view (key D): returns to the pack",
+  }),
+  draftPickActions: label({
+    name: "Your face-up cards",
+    kind: "text",
+    role: "heading",
+    owners: [`${DRAFT}DraftRoom.svelte`],
+    doc: "the pick screen's list of the viewer's face-up Conspiracy cards it may use on the pick (CR 905.2c, #6102), each a checkbox; drawn only while it holds one",
   }),
   draftWaiting: label({
     name: "Waiting for the others",

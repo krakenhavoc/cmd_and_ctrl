@@ -88,7 +88,9 @@ const (
 	// ModAttackPlayerIfAble is "attacks <that player> this turn if able"
 	// (#3172, encore's token copies: "For each opponent, create a token
 	// copy that attacks that opponent this turn if able"). Player is the
-	// player it must attack. Layer 6 and appended, like the plain
+	// player it must attack. AfterTurn, when above zero, holds it back
+	// until a later turn, as ModAttackPermanentIfAble's does (#5630,
+	// Taunt's "during target player's next turn"). Layer 6 and appended, like the plain
 	// requirement; its own kind, because an older binary that read it as
 	// the plain requirement would let the token attack anyone.
 	ModAttackPlayerIfAble ModKind = "attackPlayerIfAble" // layer 6
@@ -631,6 +633,14 @@ const (
 	// the record's Controller. Not a layer operation: the targeting
 	// choke point reads it (hexproof_bypass.go).
 	ModWaiveHexproof ModKind = "waiveHexproof"
+	// ModWaiveShroud is "<affected> can be the target of spells and
+	// abilities controlled by <Player> as though it didn't have shroud"
+	// (Autumn Willow, #5635, CR 702.18a). Reads Player, the one player
+	// whose spells and abilities may ignore the shroud; refused without
+	// one. Not a layer operation: the targeting choke point reads it
+	// (shroud_waiver.go). Added after ModWaiveHexproof; an on-disk name,
+	// never renamed.
+	ModWaiveShroud ModKind = "waiveShroud"
 	// ModCantBeTargetedByOpponents is "<affected> can't be the target of
 	// spells or abilities your opponents control [this turn]" (Vines of
 	// Vastwood, #3860). Reads nothing; "you" is the record's
@@ -1037,7 +1047,8 @@ type Mod struct {
 	DamageSince int `json:"damageSince,omitempty"`
 	// AfterTurn is ModAttackPermanentIfAble's turn stamp (#2567): the
 	// Turn.Seq the effect began in, so the requirement binds only in a
-	// later turn. Refused on every other kind (attackPermanentModProblem).
+	// later turn. ModAttackPlayerIfAble reads it too (#5630, Taunt).
+	// Refused on every other kind (attackPermanentModProblem).
 	AfterTurn int `json:"afterTurn,omitempty"`
 	// AnyController is ModSkipNextUntapStep's "Creatures don't untap"
 	// (Blinding Beam, #3995): every permanent of its Types that would
@@ -1444,6 +1455,8 @@ var modKinds = map[ModKind]modKindSpec{
 	// targeting.
 	ModCantHaveKeywords: {layer: Layer6Ability},
 	ModWaiveHexproof:    {reader: readerTargeting},
+	// #5635: Autumn Willow's per-player shroud waiver.
+	ModWaiveShroud: {reader: readerTargeting},
 	// #3860: Vines of Vastwood's "can't be the target of spells or
 	// abilities your opponents control this turn".
 	ModCantBeTargetedByOpponents: {reader: readerTargeting},
@@ -1675,6 +1688,15 @@ func AttackPlayerIfAbleMod(player uuid.UUID) Mod {
 	return Mod{Kind: ModAttackPlayerIfAble, Player: player}
 }
 
+// AttackPlayerIfAbleAfterTurnMod is AttackPlayerIfAbleMod held back until
+// a turn whose Turn.Seq is above `afterTurn` (#5630): pass the current
+// Turn.Seq for "during <a player's> NEXT turn", as Taunt's "During target
+// player's next turn, creatures that player controls attack you if able"
+// does. The record's duration says which turn ends it.
+func AttackPlayerIfAbleAfterTurnMod(player uuid.UUID, afterTurn int) Mod {
+	return Mod{Kind: ModAttackPlayerIfAble, Player: player, AfterTurn: afterTurn}
+}
+
 // AttackPermanentIfAbleMod is "attacks <permanent> if able" (#2567,
 // ModAttackPermanentIfAble): obeyed only by attacking that permanent as
 // the object `permanent` names, and binding only in a turn whose
@@ -1687,9 +1709,19 @@ func AttackPermanentIfAbleMod(permanent ObjectRef, afterTurn int) Mod {
 
 // attackPermanentModProblem is the registration and restore check for
 // ModAttackPermanentIfAble (#2567): exactly one named permanent and a
-// turn stamp that is not negative, and no turn stamp on any other kind.
+// turn stamp that is not negative, and no turn stamp on any other kind
+// but ModAttackPlayerIfAble, whose stamp is not negative either (#5630).
 // "" when the mod is sound.
 func attackPermanentModProblem(m Mod) string {
+	if m.Kind == ModAttackPlayerIfAble {
+		// #5630: Taunt's "during target player's next turn, creatures
+		// that player controls attack you if able" holds the player
+		// requirement back to a later turn too.
+		if m.AfterTurn < 0 {
+			return fmt.Sprintf("an attackPlayerIfAble mod needs a turn stamp of at least 0, got %d", m.AfterTurn)
+		}
+		return ""
+	}
 	if m.Kind != ModAttackPermanentIfAble {
 		if m.AfterTurn != 0 {
 			return fmt.Sprintf("mod %q carries afterTurn, which only attackPermanentIfAble reads", m.Kind)
@@ -2760,9 +2792,9 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 			ch.AttackRequirements = append(ch.AttackRequirements, r)
 		}
 	case ModAttackPlayerIfAble:
-		must := m.Player
+		must, after := m.Player, m.AfterTurn
 		return func(ch *Characteristic, _ *Card, _ *Game, src *Card) {
-			r := AttackRequirement{MustAttack: must}
+			r := AttackRequirement{MustAttack: must, AfterTurn: after}
 			if src != nil {
 				r.Source, r.SourceName = src.InstanceID, src.Name
 			}

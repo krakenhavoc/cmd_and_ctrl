@@ -1100,3 +1100,36 @@ context the engine charges with. The client asks for X with the existing X picke
 `TestAureliasVindicatorTriggerRestoresWithTheChosenX` and `TestAureliasVindicatorTurnUpOffersTheMaxX`
 (`internal/cards/effects`), and `TestHeuristicTurnsADisguiseXCreatureUpForTheMaxAffordableX`
 (`internal/aiseat`).
+
+## Amendment (2026-11-30, S82, #5458): a morph cost that is a sacrifice, and "as this Aura is turned face up, you may attach it" · Accepted · S82
+
+Gift of Doom: "Morph—Sacrifice another creature" and "As this Aura is turned face up, you may attach it to a creature."
+Both are additive and follow #6249's reveal cost (`face_up_reveal.go`), which made the first morph cost that is not mana.
+
+- **The sacrifice cost.** `FaceDownCast.FaceUpSacrificeAnotherCreature` on the declaration (`effects.MorphSacrificeAnother()`),
+  copied onto the offer as `SpecialAction.SacrificeAnotherCreature` with its own label. The offer is made only while the
+  controller controls a creature other than the face-down permanent that can be sacrificed (`SpecialActionsOfferedLocked`
+  through `faceUpSacrificePayableLocked`), so the enumerator, the view and the engine agree (CR 118.3). The payload names
+  the creature on `SpecialActionParams.SacrificeID` (wire `sacrifice_id`, the field ignore_effect already uses, now taken
+  by turn_face_up too and refused on every other kind); it must be one of `FaceUpSacrificeOptionsForEffect`, never the
+  permanent itself ("another"). It is sacrificed through the cost path every sacrifice cost uses
+  (`payCostSacrificesLocked`, CR 701.21a), after the mana and the reveal and before the permanent turns face up
+  (CR 702.37e: pay that cost, then turn it face up).
+- **The attach.** `FaceDownCast.AsTurnedFaceUpMayAttach` (`effects.AsTurnedFaceUpMayAttach`). CR 708.11 applies an "As
+  [this permanent] is turned face up" ability while it is being turned face up, so for the special action the choice
+  rides the payload: `SpecialActionParams.AttachID` (wire `attach_id`, uuid.Nil is "don't"), checked before anything is
+  paid against the card as it will be face up (its enchant clause and protection, through a probe of the face-up card,
+  `FaceUpAttachOptionsForEffect`), never the creature being sacrificed, and refused for a card that prints no such clause.
+  `finishTurnFaceUpLocked` attaches it before `EventTurnedFaceUp`. "Attach" is not "target" (CR 115.10a), so hexproof
+  does not stop it. An effect that turns the card face up (CR 708.8) has no payload, so its controller is asked with a
+  may-pick over the legal hosts (`choose-cards/engine-attach-as-turned-face-up`) while the resolution is held. Left
+  unattached, the Aura goes to its owner's graveyard by CR 704.5m, as printed.
+- **Wire.** The view's special-action row lists `sacrifice_options` and `attach_options`; the client asks for the
+  sacrifice, then for the host or none, and sends both. The enumerator names the first creature that can pay and the
+  first of the seat's own creatures it could enchant.
+- **Snapshot.** Nothing stored: the declaration is catalog data and the choice is part of the action. One new on-disk key,
+  the effect route's pick. No func reachable from `Game`.
+- **Tests.** `game/face_up_sacrifice_test.go` (the payment, the offer withheld with nothing to sacrifice, the refusals),
+  Gift of Doom's card tests (sacrifice and attach, declining the attach, the refusals, nothing to sacrifice), and the
+  client's `specialActionSacrificeAttach.test.ts`.
+- **Card.** Gift of Doom (Full).

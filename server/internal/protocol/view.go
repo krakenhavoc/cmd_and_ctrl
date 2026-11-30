@@ -1737,6 +1737,13 @@ type AdditionalCostView struct {
 	// that ceiling.
 	DiscardX    bool `json:"discard_x,omitempty"`
 	DiscardXMax int  `json:"discard_x_max,omitempty"`
+	// DiscardAtRandom is how many cards the cost discards at random
+	// (Sonic Burst, #5626): the server draws them as the cast is paid (CR
+	// 701.9b, 601.2h), so discard_cards is absent and nothing is picked.
+	DiscardAtRandom int `json:"discard_at_random,omitempty"`
+	// DiscardHand marks "discard your hand" (Kaervek's Spite, #5631): the
+	// server discards every other card in hand; nothing is picked.
+	DiscardHand bool `json:"discard_hand,omitempty"`
 	// SacrificeOptions lists the permanents that may pay a
 	// "sacrifice a creature" clause, already filtered to the
 	// caster's own board (CR 701.21a). Its min / max are how many
@@ -2012,6 +2019,13 @@ type OptionalCostView struct {
 	// offer cannot be taken right now.
 	DiscardCards     int               `json:"discard_cards,omitempty"`
 	SacrificeOptions *LegalTargetsView `json:"sacrifice_options,omitempty"`
+	// DiscardOptions lists the hand cards a narrowed discard accepts
+	// ("Kicker—{2}{B}, Discard a creature card", Dralnu's Pet, #5615), as
+	// AdditionalCostView's does; fewer than min means the offer can't be
+	// taken now. DiscardAtRandom is how many cards it discards at random
+	// (Flowstone Flood's buyback, #5626), drawn by the server.
+	DiscardOptions  *LegalTargetsView `json:"discard_options,omitempty"`
+	DiscardAtRandom int               `json:"discard_at_random,omitempty"`
 
 	// ChoosesOpponent marks gift's cost (CR 702.174a, ADR 0089): taking
 	// this offer means naming one of OpponentOptions, sent back on
@@ -3045,6 +3059,12 @@ type PlayerView struct {
 	// designation storied gives, kept for the rest of the game. Public
 	// and identical for every viewer, like the city's blessing. #4475.
 	EnduringStory bool `json:"enduring_story,omitempty"`
+	// DraftNotes is what the player noted during the draft their deck
+	// was drafted in (CR 905.2b, #6102): "Any player can look at this
+	// information at any time during the draft or game." Public,
+	// identical for every viewer; absent for a deck that was not
+	// drafted or noted nothing.
+	DraftNotes []DraftNoteView `json:"draft_notes,omitempty"`
 	// Dungeon is the dungeon card this player owns in the command zone,
 	// with its rooms and the room their venture marker is in (CR 309.4,
 	// ADR 0203). Absent when they own none. Public and identical for
@@ -5115,6 +5135,20 @@ type SpecialActionView struct {
 	// it. The client asks which one and sends it as `reveal_id`. The row
 	// is offered only while this is non-empty; absent on every other row.
 	RevealOptions []string `json:"reveal_options,omitempty"`
+	// SacrificeOptions marks a turn_face_up row whose morph cost is
+	// "sacrifice another creature" (S82, Gift of Doom, CR 702.37e): the
+	// creatures the viewer controls, other than this permanent, that may
+	// be sacrificed to pay it. The client asks which one and sends it as
+	// `sacrifice_id`. The row is offered only while this is non-empty.
+	SacrificeOptions []string `json:"sacrifice_options,omitempty"`
+	// AttachOptions marks a turn_face_up row whose card says "As this Aura
+	// is turned face up, you may attach it to a creature" (S82, Gift of
+	// Doom, CR 708.11): the creatures it could be attached to. The client
+	// asks, "none" allowed, and sends the pick as `attach_id`. When the
+	// row also has SacrificeOptions, the creature sacrificed is not a
+	// legal pick. Absent on every other row, and empty when nothing could
+	// be enchanted (the Aura is then turned up unattached).
+	AttachOptions []string `json:"attach_options,omitempty"`
 }
 
 // RoomDoorsView is a Room's unlocked designations (CR 709.5c, ADR
@@ -6039,6 +6073,10 @@ type ManaAbilityView struct {
 	// Petal); both went live in S21 sub-PR 1.
 	TapCost       bool `json:"tap_cost,omitempty"`
 	SacrificeCost bool `json:"sacrifice_cost,omitempty"`
+	// UntapCost is the untap symbol {Q} (CR 107.6; #5458, S82) —
+	// Pili-Pala's "{2}, {Q}: Add one mana of any color". The client
+	// greys the row while the source is untapped.
+	UntapCost bool `json:"untap_cost,omitempty"`
 	// ExileSelf is the "Exile this card from your hand" component of
 	// a mana ability that functions from a hand (#1228) — the Spirit
 	// Guides, and the whole printed family. The same wire name
@@ -9401,7 +9439,7 @@ func printedCostAmong(offers []*game.AlternativeCost) bool {
 // exactly as they read the card's cost. Caller must hold g.mu.
 func viewOfAdditionalCost(g *game.Game, caster, castID uuid.UUID, ac *game.AdditionalCost) *AdditionalCostView {
 	out := &AdditionalCostView{
-		DiscardCards: ac.DiscardCards,
+		DiscardCards: ac.DiscardCount(0),
 		DemandsX:     ac.PayLifeX || ac.BlightX || ac.DiscardX || (ac.ExileCards != nil && ac.ExileCards.CountFromX),
 		Label:        ac.Label,
 		ManaCost:     ac.ManaCost,
@@ -9419,6 +9457,11 @@ func viewOfAdditionalCost(g *game.Game, caster, castID uuid.UUID, ac *game.Addit
 			}
 		}
 	}
+	// #5626, #5631: the engine names these cards; the caster picks none.
+	if ac.DiscardAtRandom {
+		out.DiscardAtRandom = ac.DiscardCards
+	}
+	out.DiscardHand = ac.DiscardHand
 	if ac.DiscardFiltered() && ac.DiscardCards > 0 {
 		out.DiscardOptions = &LegalTargetsView{
 			Min:   ac.DiscardCards,
@@ -9566,7 +9609,21 @@ func viewOfOptionalCosts(g *game.Game, caster, castID uuid.UUID, src game.Target
 			MaxTimes:     oc.MaxPayments(),
 			XMin:         oc.MinX,
 			OpensFlash:   oc.AsThoughFlash,
-			DiscardCards: oc.DiscardCards,
+			DiscardCards: oc.DiscardCount(0),
+		}
+		// #5626: "Buyback—Pay 3 life, Discard a card at random" — the
+		// server draws the card; nothing is picked.
+		if oc.DiscardAtRandom {
+			v.DiscardAtRandom = oc.DiscardCards
+		}
+		// #5615: "Kicker—{2}{B}, Discard a creature card" — the hand cards
+		// the clause accepts, the walk the validator reads.
+		if oc.DiscardFiltered() && oc.DiscardCards > 0 {
+			v.DiscardOptions = &LegalTargetsView{
+				Min:   oc.DiscardCards,
+				Max:   oc.DiscardCards,
+				Cards: cardIDStrings(g.AdditionalDiscardOptionsForEffect(caster, castID, &costs[i])),
+			}
 		}
 		// ADR 0129 §5: an energy cost is paid only as many times as the
 		// viewer has the energy for (CR 118.3).
@@ -10427,6 +10484,17 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		// #6249: a reveal morph cost lists the hand cards that pay it.
 		for _, id := range g.FaceUpRevealOptionsForEffect(owner, sa) {
 			view.RevealOptions = append(view.RevealOptions, id.String())
+		}
+		// S82: Gift of Doom's sacrifice morph cost lists the creatures
+		// that pay it, and its "you may attach it to a creature" the
+		// creatures it could be attached to as it turns face up.
+		for _, id := range g.FaceUpSacrificeOptionsForEffect(owner, card.InstanceID, sa) {
+			view.SacrificeOptions = append(view.SacrificeOptions, id.String())
+		}
+		if sa.Kind == game.SpecialActionTurnFaceUp {
+			for _, id := range g.FaceUpAttachOptionsForEffect(card.InstanceID, uuid.Nil) {
+				view.AttachOptions = append(view.AttachOptions, id.String())
+			}
 		}
 		out = append(out, view)
 	}
@@ -12220,6 +12288,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		AgentClient:           p.AgentClient,
 		CitysBlessing:         p.CitysBlessing,
 		EnduringStory:         p.EnduringStory,
+		DraftNotes:            viewOfDraftNotes(p.Draft),
 		Dungeon:               dungeonView(p.Dungeon),
 		CompletedDungeons:     completedDungeonNames(p.CompletedDungeons),
 		TurnSkips:             g.TurnSkipsForLocked(p.ID),
@@ -15718,6 +15787,7 @@ func viewOfManaAbilitiesFromZone(c *game.Card, zone game.ZoneKind) []ManaAbility
 			BorrowedFrom:  borrowedFromView(nil, origins.At(i)),
 			Label:         game.BorrowedLabel(a.Label, origins.At(i), c.Name),
 			TapCost:       a.TapCost,
+			UntapCost:     a.UntapCost,
 			SacrificeCost: a.SacrificeCost,
 			ExileSelf:     a.ExileSelf,
 			LifeCost:      a.LifeCost,
@@ -16250,6 +16320,46 @@ func completedDungeonNames(keys []string) []string {
 	out := make([]string, len(keys))
 	for i, k := range keys {
 		out[i] = dungeonName(k)
+	}
+	return out
+}
+
+// DraftNoteView is one thing a player noted during a draft (CR 905.2b,
+// #6102), as every viewer sees it: the card it was noted for and the
+// value. A card removed from the draft face down is a note with no name.
+type DraftNoteView struct {
+	// Card is the name of the card the note was made for.
+	Card string `json:"card"`
+	// Kind is number, player, name, types, color, removed or guess.
+	Kind string `json:"kind"`
+	// Number is a noted number; Seat a noted player's draft seat.
+	Number int  `json:"number,omitempty"`
+	Seat   *int `json:"seat,omitempty"`
+	// Name is a noted card name: the name noted, the guess, or the card
+	// removed face up.
+	Name string `json:"name,omitempty"`
+	// Values is the creature types, colours or keywords noted.
+	Values []string `json:"values,omitempty"`
+	// Right says a guess was right.
+	Right bool `json:"right,omitempty"`
+}
+
+func viewOfDraftNotes(r *game.DraftRecord) []DraftNoteView {
+	if r == nil || len(r.Notes) == 0 {
+		return nil
+	}
+	out := make([]DraftNoteView, 0, len(r.Notes))
+	for _, n := range r.Notes {
+		v := DraftNoteView{Card: n.Card, Kind: string(n.Kind), Number: n.Number, Right: n.Right}
+		if n.Kind == game.DraftNotePlayer {
+			seat := n.Seat
+			v.Seat = &seat
+		}
+		if !n.FaceDown {
+			v.Name = n.Name
+			v.Values = append([]string(nil), n.Values...)
+		}
+		out = append(out, v)
 	}
 	return out
 }

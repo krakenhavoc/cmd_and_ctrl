@@ -53,6 +53,7 @@ const (
 	choiceEntryDiscard        = "entry_discard_from_hand"
 	choiceEntrySacrifice      = "entry_sacrifice"
 	choiceEntryChoose         = "entry_choose_permanents"
+	choiceEntryExileToGrave   = "entry_exile_to_graveyard"
 	choiceColor               = "choose_color"
 	choiceCoinCall            = "coin_call"
 	choiceEntryController     = "entry_controller"
@@ -558,6 +559,17 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			return 1, "reveal, so it enters untapped"
 		}
 		return 0.5, "reveal nothing"
+
+	case choiceEntryExileToGrave:
+		// ADR 0170 amendment 2026-11-30, Ulamog's Despoiler: "you may put
+		// two cards your opponents own from exile into their owners'
+		// graveyards. If you do, it enters with four +1/+1 counters".
+		// The cards are not ours and the counters are, so doing it beats
+		// declining; any legal set is as good as another.
+		if len(cp.CardIDs) > 0 {
+			return 1, "put them into graveyards, so it enters bigger"
+		}
+		return 0.5, "leave exile alone"
 
 	case choiceEntryDiscard:
 		// ADR 0098, Mox Diamond: "you may discard a land card instead.

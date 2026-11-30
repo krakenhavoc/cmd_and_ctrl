@@ -318,6 +318,11 @@ var choiceGateDecisions = map[PendingChoiceKind]bool{
 	// ADR 0170: "as this enters, put a counter on an artifact you
 	// control" (Phylactery Lich). The entry is suspended on the answer.
 	PendingChoiceEntryChoosePermanents: true,
+	// ADR 0170 amendment 2026-11-30: "as this enters, you may put two
+	// cards your opponents own from exile into their owners'
+	// graveyards" (Ulamog's Despoiler). The entry is suspended on the
+	// answer.
+	PendingChoiceEntryExileToGraveyard: true,
 	// ADR 0115 decision 3, CR 704.3. The CR 903.9a question is a
 	// state-based action, and CR 704.3 performs every state-based
 	// action before any player gets priority, so the table waits.

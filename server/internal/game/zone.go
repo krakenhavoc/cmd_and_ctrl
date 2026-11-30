@@ -236,6 +236,8 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// #4455 / CR 400.7: suspend an effect gave an exiled card belonged to
 	// that object. The card in its new zone has only what it prints.
 	c.SuspendGranted = false
+	// #5458 / CR 400.7: so did a countdown an effect gave it.
+	c.ExileCountdown = ExileCountdown{}
 	// ADR 0219 / CR 400.7: an ability a resolved effect gave the exiled
 	// card belonged to that object.
 	c.ExileGrants = nil

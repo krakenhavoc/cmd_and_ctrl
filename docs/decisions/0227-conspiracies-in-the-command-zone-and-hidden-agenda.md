@@ -1,6 +1,7 @@
 # ADR 0227 — Conspiracies in the command zone, and hidden agenda
 
 **Status:** Accepted · 2026-11-24 · S82 — Card coverage: sets outside Standard, newest first. Everything here follows the Comprehensive Rules (CR 315, 702.106, 905.4) on a C2 table; nothing in it needs an owner decision. Draft-time abilities do need one, and it is asked on [#6102](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6102), not answered here ([What this does not decide](#what-this-does-not-decide)).
+**Amended 2026-11-30:** draft-time abilities, the owner's call on #6102: option (a), carried out in C2's own draft and handed to that draft's games. See [Draft-time abilities (amendment 2026-11-30)](#draft-time-abilities-amendment-2026-11-30).
 **Issue:** [#6102](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6102) (Conspiracy Draft cards). This ADR builds the half of it that needs no decision.
 **Numbering:** checked on 2026-11-24 after `git fetch --all --prune`, with the loop in [README.md](README.md#picking-a-number) over `docs/decisions/` on all 538 remote branches. `develop` ends at 0225 and `feat/6103-subgames` holds 0226 (subgames and dexterity cards, since merged to `develop`), so this is **0227**.
 **Builds on:** [ADR 0064](0064-emblems.md) (the second command-zone container), [ADR 0069](0069-face-down-objects.md) (face-down kinds), [ADR 0172](0172-companion-a-card-outside-the-game.md) (a card that starts the game outside the library, and a special action derived from the card), [ADR 0191](0191-a-sideboard-is-the-outside-the-game-pool.md) (a deck's sideboard rides into the game), ADR 0041 P3 (the closure ratchet) and #522 (snapshots additive within a version).
@@ -68,7 +69,50 @@ A conspiracy card is one file and one `init()` like any other, keyed by oracle I
 
 ## What this does not decide
 
-**Draft-time abilities.** Many CNS and CN2 creatures, spells and one land have abilities that work during the draft, or read values noted while drafting (CR 905.2): "reveal this card as you draft it and note …", "draft this card face up", "before you shuffle your deck to start the game, … exile a card you drafted that isn't in your deck". C2's tables are Commander and constructed tables with no draft, and ADR 0222's booster draft is a 1v1 limited format that does not draft these sets. Whether that text is inert outside a Conspiracy Draft (as ante text is, #5724), is built into a draft, or something else, is the owner's call, and the options are on #6102. None of those cards is built here.
+**Draft-time abilities.** Many CNS and CN2 creatures, spells and one land have abilities that work during the draft, or read values noted while drafting (CR 905.2): "reveal this card as you draft it and note …", "draft this card face up", "before you shuffle your deck to start the game, … exile a card you drafted that isn't in your deck". C2's tables are Commander and constructed tables with no draft, and ADR 0222's booster draft is a 1v1 limited format that does not draft these sets. Whether that text is inert outside a Conspiracy Draft (as ante text is, #5724), is built into a draft, or something else, is the owner's call, and the options are on #6102. None of those cards is built here. *Decided 2026-11-30: see the amendment below.*
+
+## Draft-time abilities (amendment 2026-11-30)
+
+**Owner decision (#6102, 2026-11-30): option (a).** The draft-time text is implemented in C2's own bot draft, the set draft of [ADR 0222](0222-formats-beyond-commander-standard-1v1-and-booster-draft.md) (and its cube draft, which deals the same cards), and the actions taken and values noted during that draft are carried into that draft's games. Outside a draft these cards are blank-valued, as ante is (#5724): Garbage Fire deals 0, Pyretic Hunter enters with no counters, Cogwork Tracker has nobody to chase. The alternatives were (b) the text inert everywhere and (c) leaving the 27 cards out.
+
+The rules followed, from the pinned text:
+
+- **CR 905.2a.** "During a draft, there is no active player or system of priority. If multiple players wish to take an action at the same time during the draft and can't agree on an order, those actions are taken in a random order."
+- **CR 905.2b.** "Some cards instruct players to reveal them as they're drafted and then note some information, such as a number or color. This information can be referred to by other abilities during the game. Any player can look at this information at any time during the draft or game. After the information is noted, the drafted card is turned face down and added to the player's drafted cards pile."
+- **CR 905.2c.** "Some cards instruct players to draft them face up. Each such card remains face up until the draft is complete, an effect instructs the player who drafted it to turn it face down, or the card leaves that player's drafted cards pile. While the card is face up, all players may look at it."
+- **CR 905.1c.** A player may look at "cards that are currently revealed as described in rule 905.2b, and cards that have been drafted face up as described in rule 905.2c", and at nothing else of another player's.
+
+### 1. Two halves, two places
+
+A card's draft-time text is a rule of the draft, not of the game, so it lives in the draft: a table in `server/internal/draft/conspiracy.go` keyed by oracle id says whether the card is revealed as drafted, drafted face up, and what is noted. The card's catalog file holds only what it does in a game. The draft never imports the catalog, and the catalog never sees the draft.
+
+### 2. What the draft keeps
+
+Each seat keeps its notes (`game.DraftNote`: the noting card's name, a kind, and the value: a number, a draft seat, a card name, a list of creature types, colours or keywords, a removed card, a guess). The draft keeps a log of every card revealed as drafted (`Reveal`). A card drafted face up is marked on its drafter's pile until the draft is complete or an effect turns it face down. "How many cards you've drafted this draft round, including this card" counts each card as it is taken, so the second card of a pick-two pick counts two. "The player who passed it to you" is the seat the pack came from; a card in a pack its drafter opened was passed by nobody, and nothing is noted.
+
+### 3. What every seat sees
+
+`View.Reveals` (every reveal, with its note) and each seat's `PlayerView.FaceUp` and `PlayerView.Notes` are the same for every viewer. They are the only card fields of a view that are not the viewer's own, and the hidden-information tests allow exactly those (CR 905.1c). The client shows them on the draft's seat list.
+
+### 4. Carrying the notes into the games
+
+`game.DraftRecord` (the draft seat and the notes) is set on `Player.Draft` by the draft's match before its game starts (`Game.SetDraftRecord`). It is plain data: carried by `Clone`, the snapshot (additive within v9, `seats[].draft`), a restart and the next game of a best-of-three, and it adds no closure route. A noted player is found at the table by draft seat; one who is not at this table (a draft of eight plays one against one) is nobody here. The game view shows each player's notes as `draft_notes` (CR 905.2b: any player may look at them during the game), and the board shows them on the seat's marker column.
+
+### 5. Blank outside a draft
+
+A player seated any other way has no record. A reader returns 0 for "the highest number you noted" and nothing for "a player you noted" or "a name you noted". That is the printed text with nothing noted, so these cards ship `Full` with no caveat, as the ante cards do.
+
+### 6. Built in slices, by draft-action shape
+
+The seam and the cards that need nothing more (the noted round count: Pyretic Hunter, Garbage Fire, Lurking Automaton, Custodi Peacekeeper; the noted passer: Cogwork Tracker) are the first slice, with the draft half of Aether Searcher ("reveal the next card you draft and note its name"). Each further shape of draft action is its own slice on the same seam, and adds its calls below this line.
+
+### 7. "As you draft a card, you may …" (face-up cards used on a pick)
+
+Noble Banneret, Paliano Vanguard and Smuggler Captain note a card's name or creature types and turn face down; Cogwork Grinder and Animus of Predation remove the card from the draft (face down and face up) and stay face up.
+
+- **Using one is part of the pick.** `draft_pick` carries `use`, the face-up cards the drafter uses; the view lists them as `actions`. Each is used on the first card of the pick it fits, in the order the cards were named, and only on a card drafted after it was (so in pick two a card taken first can be used on the second). A use that cannot be made refuses the pick and changes nothing. The pick timer's auto-pick uses nothing: "you may" defaults to no.
+- **A removed card is drafted, then leaves the pile** (CR 905.2c, 905.1d): it counts toward "cards you've drafted this draft round", is not in the pool, and is never in a deck. Removed face down, nobody sees it and its note has no name; removed face up, it is revealed and its note keeps its name, type line and printed keywords (Scryfall's, lower case), which is what Animus of Predation reads.
+- **A bot uses them by a plain rule**: a noting card on the first card it fits (Smuggler Captain only on a rare or mythic), a removing card only in the last third of a round's picks (Animus of Predation only on a creature card with a keyword). Not tuned; it never breaks a pick.
 
 ## Consequences
 

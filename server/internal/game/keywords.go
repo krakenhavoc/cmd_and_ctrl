@@ -59,13 +59,18 @@ var canonicalKeywords = map[string]bool{
 	"deathtouch":    true,
 	"lifelink":      true,
 	"trample":       true,
-	"vigilance":     true,
-	"menace":        true,
-	"defender":      true,
-	"haste":         true,
-	"flash":         true,
-	"hexproof":      true,
-	"shroud":        true,
+	// Trample over planeswalkers (CR 702.19c, #5501) is trample with one
+	// exception: attacking a planeswalker, the excess past its loyalty may
+	// go to its controller. Its consumer is the combat damage pass
+	// (trample_over_planeswalkers.go).
+	KeywordTrampleOverPlaneswalkers: true,
+	"vigilance":                     true,
+	"menace":                        true,
+	"defender":                      true,
+	"haste":                         true,
+	"flash":                         true,
+	"hexproof":                      true,
+	"shroud":                        true,
 	// S25 (#77): indestructible's consumer is the destruction path,
 	// not combat or targeting — see indestructible.go for the rule
 	// and for the list of things it deliberately does not stop.
@@ -571,12 +576,13 @@ func (g *Game) canBeTargetedWithLocked(rs targetingRestrictions, c *Card, zone Z
 // The waiver is asked only once hexproof alone would refuse, so a
 // board with no hexproof on it never walks the battlefield for one,
 // and it waives ONLY hexproof: shroud is refused before it is asked
-// and protection after, exactly as they were before it existed.
+// and protection after, exactly as they were before it existed. Shroud
+// has its own waiver, scoped to one player (shroud_waiver.go, #5635).
 func canBeTargetedBy(g *Game, c *Card, zone ZoneKind, src TargetSource) bool {
 	if c == nil || zone != ZoneBattlefield {
 		return true
 	}
-	if HasKeyword(c, "shroud") {
+	if HasKeyword(c, "shroud") && !g.shroudWaivedLocked(c, src.Controller) {
 		return false
 	}
 	// #5718: "permanents can't be the targets of spells or activated

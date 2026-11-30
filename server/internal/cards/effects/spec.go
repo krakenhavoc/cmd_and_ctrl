@@ -2573,6 +2573,13 @@ type ManaAbility struct {
 	// (game.ManaAbilityShape.SourceBecomesProducedColor).
 	SourceBecomesProducedColor bool
 
+	// UnlessAnyPlayerPays is "Add one mana of that color unless any player
+	// pays <cost>" (Rhystic Cave): game.ManaAbilityShape.UnlessAnyPlayerPays.
+	// Declare it with Condition: OnlyAsAnInstant(), the printed "Activate
+	// only as an instant" every such card carries: the offer may pause only
+	// while the controller holds priority, never mid-payment.
+	UnlessAnyPlayerPays string
+
 	// AnyPlayer is the mana ability's printed "Any player may activate
 	// this ability" (CR 602.2, CR 602.1b; ADR 0106 §1 amendment
 	// 2026-10-16, #1864) — Mana Cache's "Remove a charge counter from
@@ -2900,6 +2907,10 @@ type ManaAbility struct {
 // demands them.
 type ManaAbilityCost struct {
 	Tap bool
+	// Untap is the untap symbol {Q} (CR 107.6; #5458, S82): Pili-Pala's
+	// "{2}, {Q}: Add one mana of any color." The source must be tapped.
+	// Never beside Tap. See game.ManaAbilityShape.UntapCost.
+	Untap bool
 	// Sacrifice sacrifices the SOURCE (Treasure, Lotus Petal).
 	Sacrifice bool
 	// SacrificeOther sacrifices OTHER permanents the activator

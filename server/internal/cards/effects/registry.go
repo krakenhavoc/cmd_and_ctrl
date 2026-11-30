@@ -41,6 +41,7 @@ func Register(spec Spec) {
 	// #6150: a target count set by the kicks.
 	checkCountFromKicks(spec)
 	checkVariableTargetCounts(spec)
+	checkDiscardCostForms(spec)
 	if spec.Modes != nil {
 		if spec.Targets != nil {
 			panic(fmt.Sprintf("effects.Register: %q declares both Targets and Modes — put the target clause on the mode", spec.Name))
@@ -997,6 +998,11 @@ func Register(spec Spec) {
 				spec.Name, i))
 		}
 		checkExileCardsClause(spec.Name, fmt.Sprintf("mana ability %d", i), ma.Cost.ExileCards)
+		// #5458 (S82): {Q} untaps a source that {T} would tap, and a
+		// source off the battlefield has neither.
+		if ma.Cost.Untap && (ma.Cost.Tap || len(ma.Zones) > 0) {
+			panic(fmt.Sprintf("effects.Register: %q mana ability %d pairs {Q} with {T} or works off the battlefield (CR 107.6)", spec.Name, i))
+		}
 		checkExilePermanentsClause(spec.Name, fmt.Sprintf("mana ability %d", i), ma.Cost.ExilePermanents)
 		checkManaForage(spec.Name, i, ma)
 		// ADR 0137: craft materials are a CR 602 ability's cost; no mana
@@ -1337,6 +1343,11 @@ func CheckIgnorableEffect(spec Spec) {
 	// #6247: "Players can't search libraries" is the ignorable effect
 	// itself (Leonin Arbiter); searchCantLocked asks the ignore record.
 	marked = marked || spec.PlayersCantSearchLibraries
+	// S82: an Aura's restriction static its creature's controller may
+	// ignore (Volrath's Curse, Lost in Thought).
+	for _, s := range spec.Static {
+		marked = marked || s.Ignorable
+	}
 	ig := spec.IgnorableEffect
 	if ig == nil {
 		// Mindlock Orb's "Players can't search libraries" has no ignore to
@@ -1353,6 +1364,9 @@ func CheckIgnorableEffect(spec Spec) {
 		if _, err := game.ParseCost(ig.ManaCost); err != nil {
 			panic(fmt.Sprintf("effects.Register: %q declares an IgnorableEffect with an unparseable ManaCost %q: %v", spec.Name, ig.ManaCost, err))
 		}
+	}
+	if ig.ExileFromGraveyard < 0 || (ig.ExileFromGraveyard > 0 && ig.ManaCost != "") {
+		panic(fmt.Sprintf("effects.Register: %q declares an IgnorableEffect with a bad exile price (%d, mana %q)", spec.Name, ig.ExileFromGraveyard, ig.ManaCost))
 	}
 	if !marked {
 		panic(fmt.Sprintf("effects.Register: %q declares an IgnorableEffect but no restriction is Ignorable, so ignoring it would switch nothing off", spec.Name))
@@ -2132,7 +2146,7 @@ func CheckFlatClauses(name string, spec *game.TargetSpec) {
 				panic(fmt.Sprintf("effects.Register: %q target clause %d must relate at most one pick", name, i))
 			}
 			switch r.Kind {
-			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType:
+			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType, game.TargetSharesPermanentType:
 			case game.TargetInTargetPlayersGraveyard:
 				checkPlayersGraveyardRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
 			case game.TargetControlledByOpponentOfPlayer:

@@ -303,7 +303,8 @@ type Card struct {
 	ActivatedAbilities []ActivatedAbilityShape
 
 	// Owner is the player who brought this card to the game. Ownership
-	// is fixed at deck-build time and never changes.
+	// is fixed at deck-build time and changes only through an ante card
+	// (CR 407.3: Timmerian Fiends' exchange, ownership_exchange.go).
 	Owner uuid.UUID
 
 	// Controller is the player who currently controls the card. May
@@ -1629,6 +1630,19 @@ type Card struct {
 	// (CR 707.2), so a copy of the card never has it. Carried by the
 	// snapshot, because no source on the battlefield rebuilds it.
 	ExileGrants []GrantedAbility
+
+	// ExileCountdown is a suspend-like countdown an effect gave this exiled
+	// card (#5458, exile_countdown.go): Uvilda, Dean of Perfection's "It
+	// gains 'At the beginning of your upkeep, if this card is exiled,
+	// remove a refine counter from it' and 'When the last refine counter is
+	// removed from this card, if it's exiled, you may cast it. It costs {4}
+	// less to cast this way.'" triggersOf derives the two exile-zone
+	// triggers from it, as it does suspend's from SuspendGranted. The zero
+	// value is no countdown.
+	//
+	// Per object (CR 400.7): cleared in MoveCard beside SuspendGranted.
+	// Carried by the snapshot.
+	ExileCountdown ExileCountdown
 
 	// zoneLayered is this object's characteristic after layers 4 and 5
 	// while it is NOT on the battlefield (#3862, ADR 0039 amendment

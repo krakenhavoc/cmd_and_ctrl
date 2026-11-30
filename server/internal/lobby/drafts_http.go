@@ -498,11 +498,18 @@ func (f *draftFeed) Handle(frame protocol.Frame) *protocol.ErrorPayload {
 	if len(body.Cards) == 0 || len(body.Cards) > draft.PickTwo.PerPick() {
 		return &protocol.ErrorPayload{Code: protocol.CodeDraftPickRefused, Message: "name the card or cards you are taking"}
 	}
-	if err := f.room.Pick(f.seat, body.Cards); err != nil {
+	if len(body.Use) > maxDraftPickUses {
+		return &protocol.ErrorPayload{Code: protocol.CodeDraftPickRefused, Message: "That pick could not be made."}
+	}
+	if err := f.room.PickUsing(f.seat, body.Cards, body.Use); err != nil {
 		return &protocol.ErrorPayload{Code: protocol.CodeDraftPickRefused, Message: draftPickMessage(err)}
 	}
 	return nil
 }
+
+// maxDraftPickUses bounds a draft_pick's `use`: no pool holds this many
+// face-up cards.
+const maxDraftPickUses = 45
 
 // draftPickMessage is the sentence a player sees for a refused pick.
 func draftPickMessage(err error) string {
