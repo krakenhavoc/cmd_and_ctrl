@@ -376,6 +376,12 @@ func registeredReplacementResumeKeys() []string {
 		out = append(out, "drawthen "+k)
 	}
 	drawThenMu.RUnlock()
+	// S82 (draw_modified.go): a modified draw's riders ride parked frames.
+	drawAfterMu.RLock()
+	for k := range drawAfterBodies {
+		out = append(out, "drawafter "+k)
+	}
+	drawAfterMu.RUnlock()
 	keywordInsteadMu.RLock()
 	for k := range keywordInsteadBodies {
 		out = append(out, "keywordinstead "+k)
@@ -453,6 +459,7 @@ var replacementEventFields = map[string]replacementEventField{
 	// it would not be keyed.
 	"DrawInstruction": repFieldGate,
 	"drawInstead":     repFieldCarried,
+	"drawAfter":       repFieldCarried,
 	"drawTail":        repFieldCarried,
 	"drawThen":        repFieldCarried,
 	"keywordInstead":  repFieldCarried,
@@ -806,6 +813,7 @@ type replacementEventSnapshot struct {
 	DrawCycled     *uuid.UUID            `json:"drawCycled,omitempty"`
 	DrawPending    []pendingDrawSnapshot `json:"drawPending,omitempty"`
 	DrawInstead    *insteadRunSnapshot   `json:"drawInstead,omitempty"`
+	DrawAfter      []insteadRunSnapshot  `json:"drawAfter,omitempty"`
 	DrawTail       int                   `json:"drawTail,omitempty"`
 	DrawThen       *drawThenSnapshot     `json:"drawThen,omitempty"`
 	KeywordInstead *insteadRunSnapshot   `json:"keywordInstead,omitempty"`
@@ -1105,6 +1113,8 @@ type pendingDrawSnapshot struct {
 	Player  uuid.UUID             `json:"player"`
 	Count   int                   `json:"count"`
 	Applied []ReplacementEffectID `json:"applied,omitempty"`
+	// After is pendingDraw.after (S82, draw_modified.go). Additive.
+	After []insteadRunSnapshot `json:"after,omitempty"`
 }
 
 // insteadRunSnapshot is a recorded draw-instead or keyword-instead body:
@@ -1112,6 +1122,12 @@ type pendingDrawSnapshot struct {
 type insteadRunSnapshot struct {
 	Key    string     `json:"key"`
 	Source *uuid.UUID `json:"source,omitempty"`
+	// Applied is a draw-instead body's drawInsteadRun.applied (S82,
+	// draw_modified.go). Additive.
+	Applied []ReplacementEffectID `json:"applied,omitempty"`
+	// Epoch is a draw-instead body's drawInsteadRun.epoch (S82,
+	// next_draw_linked_pile.go). Additive.
+	Epoch int `json:"epoch,omitempty"`
 	// N is a keyword-instead body's count (RegisterKeywordInsteadCount).
 	N int `json:"n,omitempty"`
 }
@@ -1261,6 +1277,17 @@ func permissionRefValue(r *PermissionCardRef) PermissionCardRef {
 	return *r
 }
 
+// drawInsteadSnapshotOrNil is a recorded draw-instead body, with the CR
+// 614.5 history a modified draw inherits (S82, draw_modified.go).
+func drawInsteadSnapshotOrNil(run drawInsteadRun) *insteadRunSnapshot {
+	out := insteadRunOrNil(run.ref.key, run.source, 0)
+	if out != nil {
+		out.Applied = copyReplacementEffectIDs(run.applied)
+		out.Epoch = run.epoch
+	}
+	return out
+}
+
 func insteadRunOrNil(key string, source uuid.UUID, n int) *insteadRunSnapshot {
 	if key == "" {
 		return nil
@@ -1298,7 +1325,8 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		DrawPlayer:                uuidPtrOrNil(ev.DrawPlayer),
 		DrawCount:                 ev.DrawCount,
 		DrawCycled:                uuidPtrOrNil(ev.DrawCycled),
-		DrawInstead:               insteadRunOrNil(ev.drawInstead.ref.key, ev.drawInstead.source, 0),
+		DrawInstead:               drawInsteadSnapshotOrNil(ev.drawInstead),
+		DrawAfter:                 snapshotDrawAfterRuns(ev.drawAfter),
 		DrawTail:                  ev.drawTail,
 		KeywordInstead:            insteadRunOrNil(ev.keywordInstead.ref.key, ev.keywordInstead.source, ev.keywordInstead.n),
 		KeywordAction:             ev.KeywordAction,
@@ -1406,7 +1434,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 	}
 	for _, p := range ev.drawPending {
 		out.DrawPending = append(out.DrawPending, pendingDrawSnapshot{
-			Player: p.player, Count: p.count, Applied: copyReplacementEffectIDs(p.applied),
+			Player: p.player, Count: p.count, Applied: copyReplacementEffectIDs(p.applied), After: snapshotDrawAfterRuns(p.after),
 		})
 	}
 	if ev.drawThen.Ref.key != "" {
@@ -1592,12 +1620,13 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 	}
 	for _, p := range s.DrawPending {
 		ev.drawPending = append(ev.drawPending, pendingDraw{
-			player: p.Player, count: p.Count, applied: copyReplacementEffectIDs(p.Applied),
+			player: p.Player, count: p.Count, applied: copyReplacementEffectIDs(p.Applied), after: restoreDrawAfterRuns(p.After),
 		})
 	}
 	if r := s.DrawInstead; r != nil {
-		ev.drawInstead = drawInsteadRun{ref: DrawInsteadRef{key: r.Key}, source: uuidOrNil(r.Source)}
+		ev.drawInstead = drawInsteadRun{ref: DrawInsteadRef{key: r.Key}, source: uuidOrNil(r.Source), applied: copyReplacementEffectIDs(r.Applied), epoch: r.Epoch}
 	}
+	ev.drawAfter = restoreDrawAfterRuns(s.DrawAfter)
 	if r := s.KeywordInstead; r != nil {
 		ev.keywordInstead = keywordInsteadRun{ref: KeywordInsteadRef{key: r.Key}, source: uuidOrNil(r.Source), n: r.N}
 	}
@@ -1711,6 +1740,10 @@ func unknownReplacementEventKeys(ev *replacementEventSnapshot) []string {
 	}
 	if r := ev.KeywordInstead; r != nil && !KnownKeywordInstead(r.Key) {
 		unknown = append(unknown, "keyword-instead body "+r.Key)
+	}
+	unknown = append(unknown, unknownDrawAfterKeys(ev.DrawAfter)...)
+	for _, p := range ev.DrawPending {
+		unknown = append(unknown, unknownDrawAfterKeys(p.After)...)
 	}
 	if t := ev.EntryTail; t != nil {
 		unknown = append(unknown, unknownSearchEntryKeys(t.Search)...)

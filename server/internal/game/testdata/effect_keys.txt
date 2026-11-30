@@ -2725,16 +2725,20 @@ confirm s82-rpr-b04/aid-from-the-cowl-bottom
 confirm s82-rpr-b04/aid-from-the-cowl-put
 confirm spark-of-creativity/damage-or-play
 confirm std-b9/traveling-botanist-take-land
+drawafter breathstealers-crypt/reveal
 drawinstead abundance
 drawinstead archmage-ascension-search
 drawinstead asmodeus-the-archfiend
+drawinstead breathstealers-crypt
 drawinstead dredge-1
 drawinstead dredge-2
 drawinstead dredge-3
 drawinstead dredge-4
 drawinstead dredge-5
 drawinstead dredge-6
+drawinstead enduring-renewal
 drawinstead engine/next-draw-exile-top-play
+drawinstead engine/next-draw-from-linked-pile
 drawinstead eruth-tormented-prophet
 drawinstead forbidden-crypt
 drawinstead hullbreacher-treasure
@@ -3354,6 +3358,7 @@ payunless pay-unless/bns-b52-taeko-unblockable
 payunless pay-unless/boneyard-scourge-return
 payunless pay-unless/bramble-sovereign-copy
 payunless pay-unless/brass-man-untap
+payunless pay-unless/breathstealers-crypt
 payunless pay-unless/brilliant-wings-attach
 payunless pay-unless/bullseye-death-dealer-damage
 payunless pay-unless/bushy-bodyguard-counters
@@ -4533,6 +4538,7 @@ tail bre-of-clan-stoutarm/after-exile
 tail breach-the-multiverse/phyrexians
 tail breaching-dragonstorm/after-exile
 tail breath-of-fury/sacrificed
+tail breathstealers-crypt/discarded
 tail brenard-ginger-sculptor/copy
 tail bring-to-light/cast
 tail bristlebud-farmer/after-mill
@@ -4882,6 +4888,7 @@ tail emeritus-of-truce/then-prepare
 tail empower-jace/finish
 tail empower-jace/place-counters
 tail encore/bind-tokens
+tail enduring-renewal/creature-to-graveyard
 tail engine/adventure-exiled
 tail engine/amass-counters-placed
 tail engine/amass-created
@@ -4927,6 +4934,7 @@ tail engine/meld-entered
 tail engine/meld-exiled
 tail engine/move-tokens-created
 tail engine/next-draw-exile-top-done
+tail engine/next-draw-from-linked-pile-done
 tail engine/omen-shuffled
 tail engine/opening-hand-entered
 tail engine/ordered-picks-sacrificed
@@ -5249,6 +5257,7 @@ tail make-your-own-luck/plot-then-rest
 tail makeshift-mannequin/grant-while-counter
 tail malcolm/draw-after-counter
 tail manaform-hellkite/exile-the-token
+tail mangaras-tome/shuffle-pile
 tail manifest-dread/again
 tail manifest-dread/attach-source
 tail manifest-dread/put-counters

@@ -52,3 +52,10 @@ A borrowed ability's lender in a revealed hand is named to every seat (`LenderKn
 
 - "Look at target player's hand" is a one-time private look and keeps its existing path.
 - Field of Dreams' "Players play with the top card of their libraries revealed" is about libraries; it stays on #1997.
+
+## Amendment 2026-11-30 — "Play with your hand revealed" (S82, #5458)
+
+Enduring Renewal's "Play with your hand revealed" is the controller's own hand, which neither scope above says. A third
+scope, `game.HandRevealYou`, is appended to `HandRevealScope` (the existing values keep their numbers) and read where the
+other two are (`HandRevealedLocked`): the hand of the permanent's controller, nobody else's, derived per frame. See ADR
+0013's 2026-11-30 amendment for the rest of the card.

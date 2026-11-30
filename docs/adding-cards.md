@@ -3098,6 +3098,16 @@ replacement apply from the drawing player's graveyard instead of the
 battlefield (and, for a learn, the learning player's: Retriever Phoenix,
 `game/learn_action.go`). See `game/draw_instead.go`.
 
+**A draw replaced by something that includes a draw (S82, ADR 0013 amendment 2026-11-30):** Breathstealer's Crypt's
+"instead they draw a card and reveal it ...", Enduring Renewal's "... Otherwise, draw a card". In the body, call
+`done.DrawModified(g, rider, source)` for the draw instead of `done.Run`: it draws as the modified event, with this
+replacement barred and every other draw replacement still able to apply (CR 614.5). `rider` is a
+`game.RegisterDrawAfter` body that runs with the card that draw actually drew ("and reveal it. If it's a creature card,
+..."), may queue a prompt, and must call its own `done` once; pass `game.DrawAfterRef{}` for none. "The next time you
+would draw a card this turn, instead put the top card of the exiled pile into its owner's hand" (Mangara's Tome) is
+`g.NextDrawFromLinkedPileForEffect(source, player, pileObject, label)`; shuffle a linked pile with
+`g.ShuffleExiledWithForEffect`.
+
 **"Except the first one you draw in each of your draw steps"** reads the
 completed-draw tally `Game.DrawnThisStep`, reset at every step boundary.
 `FirstDrawInOwnDrawStepForEffect` is the replacement-side reader; a draw

@@ -386,6 +386,13 @@ type ReplacementEvent struct {
 	// clone could share.
 	drawInstead drawInsteadRun
 
+	// drawAfter are the riders on a MODIFIED draw (draw_modified.go):
+	// Breathstealer's Crypt's "and reveal it. If it's a creature card,
+	// ...", run on the card this draw actually draws. A draw that is
+	// itself replaced passes them on to the draw that replaced it.
+	// Registered keys plus a source card, plain data.
+	drawAfter []drawAfterRun
+
 	// keywordInstead is drawInstead's sibling for a KEYWORD ACTION
 	// replaced by an effect: Retriever Phoenix's "return this card to
 	// the battlefield" in place of a learn. Set when a replacement
