@@ -66,6 +66,10 @@ type draftText struct {
 	// dredger: "Each player passes the last card from each booster pack
 	// to a player who drafted a card named Canal Dredger."
 	dredger bool
+	// colors: "The player to your right chooses a color, you choose
+	// another color, then the player to your left chooses a third
+	// color." (conspiracy_colors.go)
+	colors bool
 }
 
 // pickAbility is a face-up card's "As you draft a card, you may ..."
@@ -170,6 +174,8 @@ func init() {
 		"6ca0078f-d6b5-4643-b801-e7a98706f21c": {name: "Archdemon of Paliano", faceUp: true, randomThree: true},
 		"19a3c505-b180-47cc-bef3-9e807a8a4a3d": {name: "Lore Seeker", reveal: true, addsPack: true},
 		"bb6bda0d-ddb8-47fa-be07-bbcd73a52830": {name: "Canal Dredger", faceUp: true, dredger: true},
+		"db8e3c05-12d6-41f6-8cc7-e64c863fca58": {name: "Regicide", reveal: true, colors: true},
+		"cf682012-de36-4ab4-ad94-c3c0fd7bce3f": {name: "Paliano, the High City", reveal: true, colors: true},
 	} {
 		draftTexts[uuid.MustParse(id)] = t
 	}
@@ -266,6 +272,9 @@ func (d *Draft) drafted(seat int, s *Seat, c Card) {
 		d.reveal(seat, c, "", note)
 	} else if note != nil {
 		s.notes = append(s.notes, *note)
+	}
+	if t.colors {
+		d.startColorChain(seat, t.name)
 	}
 }
 

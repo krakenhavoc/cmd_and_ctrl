@@ -125,6 +125,14 @@ Cogwork Librarian, Leovold's Operative, Agent of Acquisitions, Archdemon of Pali
 - **Canal Dredger.** When a pack has one card left to pass, it goes to a seat that drafted a Canal Dredger instead of the next seat: the first such seat counting from the seat it would have gone to, in the passing direction, which may be the passer. *Call:* the rules let the passer choose among several Dredger drafters; C2 picks the nearest rather than asking.
 - **Bots:** always add Lore Seeker's pack, take a whole pack of ten or more with the Agent, and an extra card with the Librarian or Operative in a round's first four picks. The pick timer's auto-pick uses nothing, but drafts at random when it must.
 
+### 9. Colours chosen as a card is drafted
+
+Regicide and Paliano, the High City (`server/internal/draft/conspiracy_colors.go`): "The player to your right chooses a color, you choose another color, then the player to your left chooses a third color."
+
+- **A chain of three prompts**, one open at a time, asked of the seat to the drafter's right (the next lower seat number: packs pass left to the next higher one, CR 905.1b), the drafter, then the seat to its left; in a draft of two the other seat is both. The view's `prompts` shows a seat only the choice it is asked now, and a `draft_choice` frame answers it. Each colour is noted for the drafter as it is chosen (`color` notes, public by CR 905.2b).
+- **They do not hold up the picks** (CR 905.2a: a draft has no priority). A bot answers at once. A person's choice still open after the next pick step, and every open choice at the end of the draft, is answered by the bot's rule, as the pick timer picks for a person: the drafter takes the colour it has drafted most of, another seat the colour the drafter has drafted least of.
+- In a game, Regicide targets a creature of any colour its caster noted for Regicide, and Paliano taps for any colour its controller noted for it; with none (outside a draft) Regicide has no legal target and Paliano adds no mana.
+
 ## Consequences
 
 - Conspiracy cards with hidden agenda or plain face-up text can now ship `Full` with no caveat, one file each, as long as their own abilities are expressible.

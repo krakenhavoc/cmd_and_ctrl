@@ -2312,6 +2312,23 @@ pack or picks. The view is built per seat on the server; there is nothing
 to filter on the client. The one exception is what the rules make public:
 `reveals` and a seat's `face_up` cards (CR 905.2b, 905.2c).
 
+### `draft_choice` (client → server)
+
+```json
+{ "v": 0, "kind": "draft_choice", "id": "…", "payload": { "prompt": 3, "color": "B" } }
+```
+
+Answers one of the view's `prompts` (#6102): Regicide and Paliano, the High
+City ask "the player to your right chooses a color, you choose another color,
+then the player to your left chooses a third color". A prompt is
+`{ "id": 3, "card": "Regicide", "for": 2, "chosen"?: ["G"], "options": ["W", "U", "B", "R"] }`:
+the card, the seat that drafted it, the colours chosen so far and those left.
+Only the seat asked now sees it; each colour chosen becomes a public `color`
+note of the drafter's. A prompt does not hold up the picks; one still open
+after the next pick step, and every one at the end of the draft, is answered
+by the bot's rule. A refusal is an `error` frame with code
+`draft_pick_refused`.
+
 ### `draft_pick` (client → server)
 
 ```json

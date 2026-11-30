@@ -404,6 +404,7 @@ registered, or when this file is stale.
 | `draftRandomPick` | `Draft at random` | button | text | `lib/components/draft/DraftRoom.svelte` | the pick while Archdemon of Paliano is face up (#6102): the pack is hidden and this drafts its cards at random |
 | `draftWholePack` | `Draft the whole pack` | button | text | `lib/components/draft/DraftRoom.svelte` | Agent of Acquisitions' pick (#6102), shown once it is ticked: drafts every card of the pack |
 | `draftLooking` | `Passed without drafting` | heading | text | `lib/components/draft/DraftRoom.svelte` | the pack the viewer passed this step without drafting from it (Leovold's Operative, Agent of Acquisitions, #6102), which it may look at |
+| `draftColorPrompt` | `Choose a colour` | heading | text | `lib/components/draft/DraftRoom.svelte` | a colour the viewer is asked to choose as a seat drafts Regicide or Paliano, the High City (#6102); one button per colour still open, sends draft_choice |
 | `draftWaiting` | `Waiting for the others` | heading | text | `lib/components/draft/DraftRoom.svelte` | the pick screen after the viewer has picked, above the names of the seats still picking |
 | `draftYourPicks` | `Your picks` | heading | text | `lib/components/draft/DraftRoom.svelte` | the pick screen's list of the viewer's own picks so far, grouped by colour and mana value |
 | `draftYourPool` | `Your pool` | heading | text | `lib/components/draft/DraftRoom.svelte` | a finished draft's card pool, grouped by colour and mana value |

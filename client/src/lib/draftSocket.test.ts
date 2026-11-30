@@ -137,6 +137,16 @@ describe("the draft socket", () => {
     ]);
   });
 
+  it("sends a colour choice (#6102)", () => {
+    const { sock } = open();
+    last().frame("draft", view(1));
+    const id = sock.chooseColor(3, "B");
+    const sent = last()
+      .frames()
+      .filter((f) => f.kind === "draft_choice");
+    expect(sent).toEqual([{ v: 0, kind: "draft_choice", id, payload: { prompt: 3, color: "B" } }]);
+  });
+
   it("sends nothing, and says so, when the socket is not open", () => {
     const { sock } = open();
     last().readyState = 0;

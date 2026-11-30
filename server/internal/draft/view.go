@@ -91,6 +91,9 @@ type View struct {
 	// from it (Leovold's Operative, Agent of Acquisitions): it may look
 	// at it. Queued is how many packs wait behind the one it holds.
 	Looking []Card `json:"looking,omitempty"`
+	// Prompts is the colours the viewer is asked to choose (Regicide,
+	// Paliano, the High City, #6102), answered with a draft_choice frame.
+	Prompts []PromptView `json:"prompts,omitempty"`
 	Queued  int    `json:"queued,omitempty"`
 
 	// Reveals is every card a seat revealed as it drafted it, with what
@@ -262,6 +265,7 @@ func (d *Draft) ViewFor(seatID uuid.UUID, now time.Time, connected func(uuid.UUI
 		})
 	}
 	v.Reveals = d.Reveals()
+	v.Prompts = d.promptsFor(you)
 	switch d.state {
 	case StatePicking:
 		v.Passing = DirectionOf(d.round)
