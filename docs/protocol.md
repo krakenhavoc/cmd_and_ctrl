@@ -2324,7 +2324,7 @@ Whispergear Sneak names a `pack`, one of the view's `pack_targets` (an
 unopened pack, or one waiting in a seat's queue). What the viewer looks at
 this way, and what Cogwork Spy shows it (the next card drafted from the pack
 it was drafted from), is the view's `seen`: the viewer's own, `{ "why", "by",
-"card"? , "pack"? }`. A pick whose pack holds a Spire Phantasm may send
+"card"?, "cards"? }` (`cards` is a pack looked at). A pick whose pack holds a Spire Phantasm may send
 `guess`, a card id of the pack it leaves (the view's `guess` offers it);
 without one the rarest card left is guessed. The next card drafted from that
 pack is revealed to everyone and the guess is noted (`guess` note, `right`).

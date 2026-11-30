@@ -55,7 +55,7 @@ type Seen struct {
 	Why  string `json:"why"`
 	By   int    `json:"by"`
 	Card *Card  `json:"card,omitempty"`
-	Pack []Card `json:"pack,omitempty"`
+	Pack []Card `json:"cards,omitempty"`
 }
 
 // PackTarget is a pack Whispergear Sneak may look at: an unopened pack, or

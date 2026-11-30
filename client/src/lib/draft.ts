@@ -160,7 +160,8 @@ export interface DraftSeen {
   /** The seat that drafted the card; -1 for a pack. */
   by: number;
   card?: DraftCard;
-  pack?: DraftCard[];
+  /** The pack looked at (Whispergear Sneak). */
+  cards?: DraftCard[];
 }
 
 /** A card a seat revealed as it drafted it (CR 905.2b, #6102). */

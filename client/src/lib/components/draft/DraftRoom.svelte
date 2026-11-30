@@ -762,7 +762,7 @@
                       <ul class="help">
                         {#each view.seen as s, i (i)}
                           <li>
-                            {s.why}: {#if s.card}{s.card.name}{:else}{(s.pack ?? [])
+                            {s.why}: {#if s.card}{s.card.name}{:else}{(s.cards ?? [])
                                 .map((c) => c.name)
                                 .join(", ")}{/if}
                           </li>

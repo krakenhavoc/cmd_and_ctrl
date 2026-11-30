@@ -182,6 +182,10 @@ var pgReviewed = map[string]string{
 	"388fe92a-0bc0-4c0a-a7c6-910c5e71e342": "The Celestial Toymaker — notes its attack piles and reads the tally",
 
 	"4362efe4-339d-40e1-bd72-3cc9e41bf93f": "Bend or Break — SeparateIntoPiles",
+
+	// #6102: the guess is made during the draft (internal/draft), not in a
+	// game, so there is nothing for the game's tally to count.
+	"d5fc017a-7517-4737-ad5b-cc45f1e139ea": "Spire Phantasm — guesses during the draft, not the game",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is
