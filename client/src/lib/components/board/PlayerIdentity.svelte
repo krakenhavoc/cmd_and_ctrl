@@ -35,6 +35,7 @@
   import { playerKeywordBadges } from "../../playerKeywordBadges";
   import { isLevelledEmblem } from "../../ringEmblem";
   import { speedTitle } from "../../speed";
+  import { coolnessTitle, FULLY_COOL } from "../../coolness";
   import { turnSkipChip } from "../../turn";
   import { avatarExpand } from "../../boardExpand";
   import EmblemLevelChip from "./EmblemLevelChip.svelte";
@@ -703,6 +704,19 @@
           <Icon name="gauge" size={11} />{seat.speed}
         </span>
       {/if}
+      <!-- S82 #5458: coolness (Rainbow Dash) is public, a percentage
+           shown on every seat while it is above 0%. Not a counter, and
+           not a stepper: the engine is its only writer. -->
+      {#if (seat.coolness ?? 0) > 0}
+        <span
+          class="marker coolness"
+          class:max={(seat.coolness ?? 0) >= FULLY_COOL}
+          title={coolnessTitle(seat.coolness ?? 0)}
+          aria-label={L.coolness}
+        >
+          <Icon name="spark" size={11} />{seat.coolness}%
+        </span>
+      {/if}
       <!-- ADR 0208: the three sticker sheets this seat plays with are
            public (CR 123.2c); the count is the stickers still free to put
            on something, and the hover lists them. -->
@@ -1260,6 +1274,13 @@
   .marker.speed.max {
     border-color: color-mix(in srgb, var(--magenta) 70%, transparent);
     background: color-mix(in srgb, var(--magenta) 18%, transparent);
+  }
+  .marker.coolness {
+    color: var(--accent);
+  }
+  .marker.coolness.max {
+    border-color: color-mix(in srgb, var(--accent) 70%, transparent);
+    background: color-mix(in srgb, var(--accent) 18%, transparent);
   }
   .marker.counter {
     color: #b8c8e8;

@@ -2952,6 +2952,9 @@ export interface PlayerView {
   // ADR 0138 (CR 702.179): the player's speed, 1 to 4; absent while
   // they have none. 4 is max speed (CR 702.179e). Public.
   speed?: number;
+  // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
+  // absent at 0%. Not a counter. Public.
+  coolness?: number;
   library: ZoneView;
   hand: ZoneView;
   graveyard: ZoneView;

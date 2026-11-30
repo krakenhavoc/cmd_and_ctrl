@@ -112,6 +112,14 @@ type Player struct {
 	// action and the inherent once-per-turn trigger.
 	Speed int
 
+	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
+	// #5458: "you get 20% cooler", "If you're at least 100% cool ... reset
+	// your coolness"; "You start at 0% coolness"). Not a counter (CR
+	// 122.1 names counters as markers; this is not one), so nothing that
+	// moves, doubles or removes counters touches it. Written only by
+	// coolness.go.
+	Coolness int
+
 	// Private zones.
 	Library   *Zone
 	Hand      *Zone

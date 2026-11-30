@@ -424,6 +424,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"LifeAsTurnBegan": true, "LifeAsTurnBeganSeq": true,
 		// S82 OLD b900: and the untapped lands each turn began with.
 		"UntappedLandsAsTurnBegan": true, "UntappedLandsAsTurnBeganSeq": true,
+		// S82 #5458: a new game starts every player at 0% coolness.
+		"Coolness": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

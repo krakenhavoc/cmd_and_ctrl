@@ -37,6 +37,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
+  - [A player's coolness (S82 #5458)](#a-players-coolness-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -2590,6 +2591,22 @@ Sylex's bit in two ways, and the engine reads both:
   A new sacrifice cost asks it, never `permanentCantBeSacrificedLocked`.
   An effect's "sacrifice a creature" is no cost and is untouched, and a
   land still pays (a fetch land works).
+
+### A player's coolness (S82 #5458)
+
+Rainbow Dash's "you get 20% cooler" and "If you're at least 100% cool
+... reset your coolness" read and write `Player.Coolness`, a percentage
+that starts at 0. It is not a counter (CR 122.1): it lives beside
+`Player.Speed`, not in `Player.Counters`, so proliferate, counter
+removal and "players can't get counters" never touch it. Write it with
+`g.AddCoolnessForEffect(player, pct)` and `g.ResetCoolnessForEffect(player)`
+and read it with `g.CoolnessForEffect(player)` (`game/coolness.go`). It
+rides the snapshot (`playerSnapshot.Coolness`, omitempty, so an older
+file restores 0%), the undo clone and `PlayerView.coolness`, and the
+seat shows it as a chip in `PlayerIdentity.svelte` (`L.coolness`) while
+it is above 0%. Sonic Rainboom is a mana ability (CR 605.1a) whose
+`ProducedFunc` adds nothing below 100% and whose `Rider` draws and
+resets.
 
 ### Adding a replacement effect (S17+)
 

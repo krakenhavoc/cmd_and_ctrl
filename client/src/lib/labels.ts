@@ -277,6 +277,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerIdentity.svelte`],
     doc: "a seat's enduring story (CR 702.195b, #4475) in its marker column, drawn only once storied has given it; read-only, there is no toggle",
   }),
+  coolness: label({
+    name: "coolness",
+    kind: "aria",
+    role: "status",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "a seat's coolness (Rainbow Dash, S82 #5458) in its marker column, a percentage drawn only above 0%; read-only, the engine is its only writer",
+  }),
   stickerSheets: label({
     name: "sticker sheets",
     kind: "aria",
