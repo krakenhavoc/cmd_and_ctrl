@@ -1,0 +1,1172 @@
+[
+ {
+  "group": "buildable-now",
+  "seam": "none: every piece exists on origin/develop",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [],
+  "files": [],
+  "sketch": "Two cards, one worker on feat/s82-seam-buildable-now-2 (same brief, no seam step).",
+  "branch": null,
+  "cards": [
+   {
+    "name": "Chains of Mephistopheles",
+    "oracle_id": "eae87919-6322-4bd2-ae9c-b1ce25d686da",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 883,
+    "reason": "b883 said the draw-instead frame can't carry the replaced effect into a fresh draw (CR 614.5). Stale: the pass-1 draw-replacement-bodies seam landed DrawDone.DrawModified (game/draw_modified.go), which performs the draw as the modified event with this replacement barred and every other one free, and DrawDone.Park lets the body ask the discard first (dredge.go, s82_old_b600_helpers.go). 'Except the first one they draw in each of their draw steps' is Notion Thief's shared first-draw tally (S82GapB24OpponentDrawsExceptTheFirst, made for every player). Empty hand: mill a card instead."
+   },
+   {
+    "name": "Backdraft",
+    "oracle_id": "80734bb0-5032-4355-9304-49f4a4557aba",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 868,
+    "reason": "b868 said the engine keeps only cast counts, not which sorcery spells were cast or what each dealt. Stale: TurnTally.SpellColors records each cast spell with its caster and instance ID (casts only, no copies), and TurnTally.NoncombatDamage records every noncombat damage with its Source and the spell's SpellTypes (CR 608.2h). Join them for each player's cast sorceries and per-spell damage; choose the player with QueueChoosePlayerForEffect and the spell with QueueOptionPickForEffect. A player whose sorceries dealt no damage yields 0 either way. A test must show the damage record's Source is the cast spell's ID."
+   }
+  ]
+ },
+ {
+  "group": "defined-x-from-board",
+  "seam": "an activated ability's {X} defined from the board: N mana per counter of a kind on the source, and a multiple of the targeted spell's mana value",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [
+   "defined-cost-values"
+  ],
+  "cr": [
+   "107.3c",
+   "107.3i",
+   "601.2f",
+   "602.2b",
+   "115.7a"
+  ],
+  "files": [
+   "server/internal/game/activated.go (AbilityCost: a multiplier beside ManaPerCounter; a ManaFromTargetSpellManaValue component with a multiplier)",
+   "server/internal/game/cost_modifier.go (AbilityManaCostAtXForEffect already receives the targets: price both there)",
+   "server/internal/legal/abilities.go (enumerate after the target is chosen)",
+   "server/internal/protocol/view.go (cost text)",
+   "server/internal/cards/effects/activated.go + s82_old_b748_helpers.go (builders)"
+  ],
+  "sketch": "Develop prices 'Pay {1} for each <kind> counter' (AbilityCost.ManaPerCounter, Skeleton Scavengers) and 'X is the mana value of the exiled card' (ManaValueOfExiledWith, #6240) in the one pricer; Voodoo Doll's {X}{X} with X = pin counters is ManaPerCounter at 2 per counter. Reflecting Mirror's X = twice the targeted spell's mana value is priced after targets are chosen (CR 601.2f via 602.2b), read off the target as the cost is determined. Its targeting is Ricochet Trap's HasASingleTarget plus a spell-targets-you predicate (OldB158SpellTargetsYou); the retarget is Rebound's ChangeTargets{NewTargetPlayer}. Rebase after feat/s82-seam-defined-cost-values, which edits the same pricer, enumerator and view.",
+  "branch": "feat/s82-seam-defined-x-from-board",
+  "cards": [
+   {
+    "name": "Voodoo Doll",
+    "oracle_id": "4d330c40-3d72-4528-a254-d036683958d3",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 873,
+    "reason": "b873: '{X}{X}, {T}: ... X is the number of pin counters on this artifact.' Develop's ManaPerCounter charges {1} per counter, not {2}; a free X would let it be underpaid."
+   },
+   {
+    "name": "Reflecting Mirror",
+    "oracle_id": "2fb505c6-3d28-4b83-9820-4b9db64c8304",
+    "setcode": "DRK",
+    "issue": 5638,
+    "batch": 858,
+    "reason": "b858: 'X is twice the mana value of that spell.' The retarget-to-players half landed (Rebound, RetargetOffer.NewTargetPlayer); no cost component reads the targeted spell's mana value."
+   }
+  ]
+ },
+ {
+  "group": "land-mana-type-replacement",
+  "seam": "until end of turn, a player's lands tapped for mana produce one fixed type of mana instead of any other type, colourless included",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "106.1b",
+   "106.12",
+   "106.12b",
+   "614.1a"
+  ],
+  "files": [
+   "server/internal/game/mana_color_replacement.go (a new ModKind beside ModManaYouAddIsColor: Player, Colors[0], lands only, rewrites colourless too)",
+   "server/internal/game/scoped_effects.go + scoped_replacements.go (register the kind as a replacement reader)",
+   "auto-tap pricing (priceProducedSlotsLocked) so a Wastes under Deep Water books {U}",
+   "server/internal/cards/effects (builder)"
+  ],
+  "sketch": "False Dawn's ModManaYouAddIsColor (pass 1) is player-scoped but covers every spell and ability and leaves colourless alone; Hall of Gemstone's ModLandManaIsColor is lands-only but not per-player and also leaves colourless alone (CR 106.1b: colourless is a type, not a colour). Deep Water says 'type', so {C} becomes {U} too. Add one kind: lands the player controls tapped for mana (CR 106.12), every mana of the production becomes {U}, amount kept, until end of turn.",
+  "branch": "feat/s82-seam-land-mana-type-replacement",
+  "cards": [
+   {
+    "name": "Deep Water",
+    "oracle_id": "cf9ef041-5396-4f18-8233-42d667db0888",
+    "setcode": "DRK",
+    "issue": 5638,
+    "batch": 858,
+    "reason": "b858: '{U}: Until end of turn, if you tap a land you control for mana, it produces {U} instead of any other type.' No per-player land-mana replacement rewrites colourless."
+   }
+  ]
+ },
+ {
+  "group": "destroy-replacement-remove-damage",
+  "seam": "a one-shot 'the next time target land would be destroyed this turn, remove all damage marked on it instead'",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "614.1a",
+   "614.8",
+   "701.19a",
+   "701.8a",
+   "120.6"
+  ],
+  "files": [
+   "server/internal/game (a ScopedEffect mod beside regeneration.go: pinned permanent, this turn, spent when it replaces one destruction)",
+   "server/internal/cards/effects (builder)"
+  ],
+  "sketch": "Regeneration (CR 701.19a, 614.8) also taps and removes from combat, and 'can't be regenerated' stops it; this replacement does neither: it only removes marked damage (CR 120.6) and the permanent stays. A pinned record (CR 400.7) for this turn, spent on first use, read in the destroy replacement pass after regeneration's checks. The first mode (destroy target Aura attached to a land) exists.",
+  "branch": "feat/s82-seam-destroy-replacement-remove-damage",
+  "cards": [
+   {
+    "name": "Pyramids",
+    "oracle_id": "da2f0d16-3cb4-492d-8535-52a31dbae95e",
+    "setcode": "ARN",
+    "issue": 5641,
+    "batch": 893,
+    "reason": "b893: mode 2 'The next time target land would be destroyed this turn, remove all damage marked on it instead.' No non-regeneration one-shot destroy replacement."
+   }
+  ]
+ },
+ {
+  "group": "all-but-n-next-damage-shield",
+  "seam": "'prevent all but 1 of that damage' on a next-time shield against an unblocked creature of your choice",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "615.8",
+   "615.9",
+   "609.7b",
+   "509.1h"
+  ],
+  "files": [
+   "server/internal/game/prevent_next_from_source.go (an AllBut amount beside Half; combat damage to you only)",
+   "server/internal/cards/effects (builder; choose an unblocked attacking creature as it resolves via UnblockedAttackerForEffect)"
+  ],
+  "sketch": "ModPreventNextFromSource already pins a chosen source and has Half (Dark Sphere); add AllBut N: prevents damage minus N, and a shield that would prevent nothing (damage <= N) is not spent, as Half's zero case already isn't (CR 609.7b). The choice is made as the ability resolves among unblocked creatures (CR 509.1h, shield_source_filter.go's unblocked reader); the shield is spent by that creature's next combat damage to you this turn (CR 615.8).",
+  "branch": "feat/s82-seam-all-but-n-next-damage-shield",
+  "cards": [
+   {
+    "name": "Forcefield",
+    "oracle_id": "bd6823fb-a696-4e6d-9c5e-3b55dfe03730",
+    "setcode": "LEA",
+    "issue": 5642,
+    "batch": 900,
+    "reason": "b900: 'prevent all but 1 of that damage.' The next-damage shield prevents all or half, not all but N."
+   }
+  ]
+ },
+ {
+  "group": "counter-spending-prevention-static",
+  "seam": "a prevention static on a permanent that prevents each 1 damage to it by removing one of its own counters",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "615.1a",
+   "615.7",
+   "615.10",
+   "615.12",
+   "122.1a"
+  ],
+  "files": [
+   "server/internal/game/budgeted_shields.go (shape 3, ModDamageRemovesCounters, protects a player and is a replacement; add the permanent-protecting PREVENTION twin, spent by the apply loop like shape 2 so TestPreventionStaticsOnlyPrevent holds)",
+   "server/internal/game/divide_shield.go (several sources at once: the creature's controller divides, CR 615.7)",
+   "server/internal/cards/effects (a static builder)"
+  ],
+  "sketch": "Soul Echo (pass 1) spends counters per point but as a replacement on damage to a player; Cover of Winter's BudgetCounters is a prevention static whose budget is not spent from counters. Rock Hydra needs both: prevention (so unpreventable damage, CR 615.12, is dealt in full) on damage to itself, each 1 damage removing a +1/+1 counter while one is left, the rest dealt; simultaneous sources share the counters through the divide_shield prompt. Its {R} next-1 shield and upkeep counter ability exist.",
+  "branch": "feat/s82-seam-counter-spending-prevention-static",
+  "cards": [
+   {
+    "name": "Rock Hydra",
+    "oracle_id": "aff84707-f5f8-4f53-869e-feec78da8d8d",
+    "setcode": "LEA",
+    "issue": 5642,
+    "batch": 905,
+    "reason": "b905: 'For each 1 damage that would be dealt to this creature, if it has a +1/+1 counter on it, remove a +1/+1 counter from it and prevent that 1 damage.' A prevention Replace may not touch counters, and a Then runs at the end of the instance."
+   }
+  ]
+ },
+ {
+  "group": "attack-without-tapping",
+  "seam": "'attacking doesn't cause creatures you control to tap this combat' without granting vigilance, with a condition on the source",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "508.1f",
+   "702.20b"
+  ],
+  "files": [
+   "server/internal/game/declaration_control.go, mutations.go, attack_not_alone.go (the five HasKeyword(c, \"vigilance\") tap decisions: add an attacks-without-tapping read)",
+   "a turn-scoped (this combat) record keyed to the source, plus \"if Johan is untapped\" read as attackers are declared",
+   "server/internal/cards/effects (builder)"
+  ],
+  "sketch": "The tap on attacking is decided in five places that read only the vigilance keyword (CR 702.20b). Granting vigilance would be stronger than printed (other effects read the keyword). Add one predicate those sites call: vigilance OR a live 'doesn't tap to attack' effect for the controller this combat whose source is untapped (CR 508.1f). The optional 'Johan can't attack until end of combat' grant at the beginning of combat exists.",
+  "branch": "feat/s82-seam-attack-without-tapping",
+  "cards": [
+   {
+    "name": "Johan",
+    "oracle_id": "ad33ada7-4f89-4cab-88db-1f4d024baa36",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 878,
+    "reason": "b878: 'attacking doesn't cause creatures you control to tap this combat if Johan is untapped.' The engine knows vigilance only as a keyword."
+   }
+  ]
+ },
+ {
+  "group": "counter-cap-and-turn-start-untapped",
+  "seam": "'can't have more than N <kind> counters' (SBA) and 'if this started the turn untapped'",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "704.5r",
+   "122.4",
+   "605.1a"
+  ],
+  "files": [
+   "server/internal/game state-based actions (CR 704.5r: a printed MaxCounters on the characteristic)",
+   "server/internal/game/untapped_lands_as_turn_began.go (Power Surge) sibling: a per-permanent untapped-as-turn-began stamp (Card field, snapshot additive)",
+   "server/internal/cards/effects (builders)"
+  ],
+  "sketch": "Neither CR 704.5r nor a counter cap exists on develop (grep 704.5r: none). Add Characteristic.MaxCounters {kind: N} read by the SBA loop. Power Surge's turn-start stamp counts a player's untapped lands before the untap step; stamp each permanent's untapped state at the same moment for 'started the turn untapped'. The dream-counter mana and prevention abilities use existing remove-counter costs.",
+  "branch": "feat/s82-seam-counter-cap-and-turn-start-untapped",
+  "cards": [
+   {
+    "name": "Rasputin Dreamweaver",
+    "oracle_id": "fef452ee-9018-4175-bb79-476544e48433",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 874,
+    "reason": "b874: 'if Rasputin started the turn untapped' and 'Rasputin can't have more than seven dream counters on it.' No turn-start record per permanent, no counter cap."
+   }
+  ]
+ },
+ {
+  "group": "game-long-damage-record",
+  "seam": "a per-object 'players and planeswalkers this has dealt damage to this game' record",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "400.7",
+   "120.3"
+  ],
+  "files": [
+   "server/internal/game (Card field appended where TurnTally.DamagedPlayers / DamagedObjects are written: damage_to_player_by.go, damage_dealt_total.go; reset on zone change)",
+   "snapshot shape (additive field, re-record the shape)",
+   "server/internal/cards/effects (reader)"
+  ],
+  "sketch": "Damage records are per turn only. Keep on the dealing permanent the players and planeswalker ObjectRefs (with epoch) it has dealt damage to; a new object starts empty (CR 400.7). The Fallen's upkeep trigger deals 1 to each opponent in it and each planeswalker in it still on the battlefield as the same object.",
+  "branch": "feat/s82-seam-game-long-damage-record",
+  "cards": [
+   {
+    "name": "The Fallen",
+    "oracle_id": "19348c1e-b683-4d2c-b4eb-82e538b314b0",
+    "setcode": "DRK",
+    "issue": 5638,
+    "batch": 857,
+    "reason": "b857: 'each opponent and planeswalker it has dealt damage to this game.' The engine keeps damage records per turn only."
+   }
+  ]
+ },
+ {
+  "group": "target-clause-only-subtype",
+  "seam": "'can't be the target of spells or abilities that can target only Walls': a declared subtype restriction on a target clause",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "115.1",
+   "702.16b"
+  ],
+  "files": [
+   "server/internal/game target spec (a data field naming the only subtype a clause may target)",
+   "server/internal/game/source_targeting_bar.go (a SourceTargetingBar quality that reads it)",
+   "server/internal/cards/effects 'target Wall' constructors on develop (Glyph of Delusion, Word of Blasting, Blaster Mage, Fifty Feet of Rope, Goblin Masons and the other Glyphs): set the field"
+  ],
+  "sketch": "source_targeting_bar.go says a clause predicate is a closure, so nothing can tell whether a spell can target only Walls. Make it data: a target clause declares OnlySubtype 'Wall' (set by every catalog clause that reads 'target Wall'; a grep finds them), and Wall of Shadows' bar refuses a clause that declares it. An undeclared clause is not 'only Walls'. Data on the spec, no closure. Its 'prevent all damage from creatures it's blocking' exists.",
+  "branch": "feat/s82-seam-target-clause-only-subtype",
+  "cards": [
+   {
+    "name": "Wall of Shadows",
+    "oracle_id": "0e6ff89e-9ae7-4dc3-98b7-05401c5df266",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 875,
+    "reason": "b875: 'can't be the target of spells that can target only Walls or of abilities that can target only Walls.' The target clause is a closure the bar can't read."
+   }
+  ]
+ },
+ {
+  "group": "block-record-controller",
+  "seam": "who controlled an attacker the last time it became blocked by a given Wall, and one graveyard pick per creature that died",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "509.1a",
+   "509.1h",
+   "701.8a",
+   "608.2h",
+   "400.7"
+  ],
+  "files": [
+   "server/internal/game/combat_reassign.go (CombatBlockRecord: add the attacker's controller as the block is made; additive)",
+   "server/internal/cards/effects (sequential choose-cards prompts, one per creature that died, from that player's graveyard; onto the battlefield under the card's owner's control)"
+  ],
+  "sketch": "'Cast this spell only after combat' (Jabari's Influence) and 'can't be regenerated' exist. TurnTally.CombatBlocks records blocker and attacker but not the attacker's controller; stamp it (CR 509.1a) so a creature whose control changed after the block still points to the right graveyard. Then for each creature destroyed this way that died, the caster picks a creature card from that player's graveyard.",
+  "branch": "feat/s82-seam-block-record-controller",
+  "cards": [
+   {
+    "name": "Glyph of Reincarnation",
+    "oracle_id": "93d9a1c6-9f6f-487f-a46c-bfd80946ccdf",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 876,
+    "reason": "b876: 'the graveyard of the player who controlled that creature the last time it became blocked by that Wall.' CombatBlocks holds no controller."
+   }
+  ]
+ },
+ {
+  "group": "revealed-unplayable-hand-card",
+  "seam": "one card in a hand revealed to all and unplayable by its owner until that player's next turn",
+  "tier": "tier:2",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "614.1a",
+   "701.20a",
+   "402.3",
+   "400.7",
+   "611.2a"
+  ],
+  "files": [
+   "server/internal/game (a ScopedEffect pinned to the card in the hand by id and zone epoch: revealed, and a cast/play refusal; duration until that player's next turn)",
+   "server/internal/protocol/view.go (that hand card public to every viewer)",
+   "client hand rendering of an opponent's revealed card"
+  ],
+  "sketch": "The die-to-hand replacement exists. Hand reveals are whole-hand statics (hand_revealed.go, ADR 0199). Add a per-card record: it ends when the card leaves the hand (CR 400.7) or the player's next turn begins, and while it lasts the card is shown to everyone (CR 701.20a) and its owner can't play it.",
+  "branch": "feat/s82-seam-revealed-unplayable-hand-card",
+  "cards": [
+   {
+    "name": "Firestorm Phoenix",
+    "oracle_id": "5653b40f-c566-4a14-b188-a9268ea36218",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 875,
+    "reason": "b875: 'that player plays with that card revealed in their hand and can't play it.' No per-card reveal-in-hand or can't-play-this-card with a duration."
+   }
+  ]
+ },
+ {
+  "group": "ownership-exchange-hand-card",
+  "seam": "ADR 0229's exchange of ownership between a card in a hand and a card anywhere",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "701.12a",
+   "407.3",
+   "108.3",
+   "400.3",
+   "119.4",
+   "701.20a"
+  ],
+  "files": [
+   "server/internal/game/ownership_exchange.go (generalise ExchangeOwnershipAndPutIntoGraveyardsForEffect: per-card destination, hand or graveyard)",
+   "docs/decisions/0229-exchanging-ownership-of-two-cards.md (amend)",
+   "server/internal/cards/effects (card)"
+  ],
+  "sketch": "Timmerian Fiends' exchange requires the artifact on the battlefield and sends both cards to graveyards. Tempest Efreet: target opponent may pay 10 life (CR 119.4); if not, a card at random from their hand is revealed, the two cards swap owners (CR 701.12a: only if both are still in the game), the revealed card goes to your hand and Tempest Efreet from anywhere into that player's graveyard (CR 400.3). The ante line is inert (owner decision #5724).",
+  "branch": "feat/s82-seam-ownership-exchange-hand-card",
+  "cards": [
+   {
+    "name": "Tempest Efreet",
+    "oracle_id": "272016e1-df1e-4376-9851-af8b1ecba2f4",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 880,
+    "reason": "b880: 'Exchange ownership of the revealed card and Tempest Efreet.' ADR 0229 (pass 1) covers a battlefield artifact and graveyards only."
+   }
+  ]
+ },
+ {
+  "group": "ante-target-card",
+  "seam": "'target card in the ante', a target clause no game here can satisfy, so the cast is refused",
+  "tier": "tier:2",
+  "size": "S",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "407.1",
+   "407.4",
+   "601.2c",
+   "115.1"
+  ],
+  "files": [
+   "server/internal/game target spec (an ante-zone card target with no candidates: C2 has no ante zone)",
+   "server/internal/legal (the enumerator offers no cast)",
+   "server/internal/cards/effects (constructor; card)"
+  ],
+  "sketch": "docs/adding-cards.md, 'Ante cards': build Darkpact only if a target constructor can say 'a card in the ante' honestly, so the engine refuses the cast (CR 601.2c). Add that constructor: a declared ante-zone target whose candidate set is always empty because ante is always declined (owner decision #5724). Then Darkpact is Full: it can never be cast here.",
+  "branch": "feat/s82-seam-ante-target-card",
+  "cards": [
+   {
+    "name": "Darkpact",
+    "oracle_id": "74f10b9a-a286-49b2-bfa1-a427ff041bd4",
+    "setcode": "LEA",
+    "issue": 5642,
+    "batch": 898,
+    "reason": "b898: 'You own target card in the ante.' Nothing is ever in the ante and no target constructor says so."
+   }
+  ]
+ },
+ {
+  "group": "entry-exile-x-from-graveyard",
+  "seam": "as this enters, exile exactly X creature cards from your graveyard or go to the graveyard instead; one counter-kind choice per card exiled",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "614.1c",
+   "614.12",
+   "122.1a",
+   "701.13a",
+   "107.3c"
+  ],
+  "files": [
+   "server/internal/game/entry_card_choice.go (ADR 0170: an exile-from-your-graveyard EntryCardAction, Min = Max = X from the cast; fewer candidates applies Replace, Lotus Vale's graveyard-instead)",
+   "a chained per-card prompt (+2/+0, +1/+1 or +0/+2) that settles while the entry is paused (Then may not pause today)",
+   "server/internal/protocol + client picker",
+   "docs/decisions/0170 amendment"
+  ],
+  "sketch": "Develop's entry choices are reveal, discard, sacrifice, choose and exile-to-graveyard; none exiles from your graveyard, and Then must settle inline, so a choice per exiled card needs the entry to wait on a chain of prompts. P/T counters of any shape exist (pt_counters.go).",
+  "branch": "feat/s82-seam-entry-exile-x-from-graveyard",
+  "cards": [
+   {
+    "name": "Frankenstein's Monster",
+    "oracle_id": "100218ce-1572-4bce-bb00-d2df5f68705c",
+    "setcode": "DRK",
+    "issue": 5638,
+    "batch": 861,
+    "reason": "b861: 'exile X creature cards from your graveyard. If you can't, put this creature into its owner's graveyard ... enters with a +2/+0, +1/+1, or +0/+2 counter.' No graveyard-exile entry action, no per-card counter prompt."
+   }
+  ]
+ },
+ {
+  "group": "entry-replacement-then-sacrifice",
+  "seam": "an entry replacement on another player's land whose modified event is 'enters, then that player sacrifices a land', with no stack",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "614.1a",
+   "614.6",
+   "614.12",
+   "701.21a"
+  ],
+  "files": [
+   "server/internal/game replacement pipeline (an entry replacement watching any land entering under an opponent, condition read as the event would happen)",
+   "a post-entry continuation on the entry event: the sacrifice prompt for that player, which can pause, runs before anything else (no trigger, no priority)",
+   "docs/decisions/0170 amendment"
+  ],
+  "sketch": "A trigger would be weaker than printed (it can be responded to). The replacement's modified event (CR 614.6) is the entry followed at once by the sacrifice of a land of that player's choice. Condition: that player controls at least as many lands as Land Equilibrium's controller as the land would enter.",
+  "branch": "feat/s82-seam-entry-replacement-then-sacrifice",
+  "cards": [
+   {
+    "name": "Land Equilibrium",
+    "oracle_id": "a3711453-b17d-4b1c-b726-9b41f36d07ab",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 879,
+    "reason": "b879: 'that player instead puts that land onto the battlefield then sacrifices a land of their choice.' The replacement seam can't run a follow-up action after an entry."
+   }
+  ]
+ },
+ {
+  "group": "pay-any-time-prevention",
+  "seam": "'until end of turn, you may pay {1} any time you could cast an instant; if you do, prevent the next 1 damage to that permanent or player'",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [
+   "615.7",
+   "116.1",
+   "116.3",
+   "117.1a",
+   "400.7"
+  ],
+  "files": [
+   "server/internal/game (a turn-scoped grant to the spell's controller, recorded with the target: ObjectRef with epoch or player)",
+   "a special-action kind beside pay_to_cancel.go / licid.go (no stack; priority afterwards, CR 116.3) that pays {1} and adds a 1-point next-damage shield",
+   "server/internal/legal (enumerate it), protocol + client action button",
+   "bot: never or a plain rule"
+  ],
+  "sketch": "The first sentence is the existing X shield (CR 615.7). The repeatable pay-{1} is not an activated ability of any object; develop's closest shapes are the special actions that end or ignore an effect (CR 116.2c, 116.2d). Model it as a special action available while the grant lasts and the target is the same object (CR 400.7). The worker reads the card's Gatherer rulings before choosing the kind; if they call it something else, follow them.",
+  "branch": "feat/s82-seam-pay-any-time-prevention",
+  "cards": [
+   {
+    "name": "Guardian Angel",
+    "oracle_id": "1a91ca69-e890-41dc-866b-3aabf10c9a9c",
+    "setcode": "LEA",
+    "issue": 5642,
+    "batch": 898,
+    "reason": "b898: 'you may pay {1} any time you could cast an instant. If you do, prevent the next 1 damage.' No repeatable pay-any-time action from a resolved spell."
+   }
+  ]
+ },
+ {
+  "group": "static-outlives-source",
+  "seam": "'If this enchantment leaves the battlefield, this effect continues until end of turn'",
+  "tier": "tier:3",
+  "size": "M",
+  "owner_decision": true,
+  "decision": "After Titania's Song leaves, does its effect (a) keep applying until end of turn to every noncreature artifact as it comes and goes, as the static did (CR 611.3a), or (b) apply only to the artifacts it affected as it left? Paste the Gatherer ruling; with none, recommend (a), since the text says the same effect continues.",
+  "depends_on": [],
+  "cr": [
+   "611.3a",
+   "611.3b",
+   "611.2c",
+   "613.1d",
+   "613.1f",
+   "613.4b"
+  ],
+  "files": [
+   "server/internal/game (on leaving, register an until-end-of-turn ScopedEffect carrying the static's mods: lose all abilities, artifact creature, base P/T = mana value)",
+   "server/internal/game/scoped_effects.go (live or pinned match per the decision)",
+   "docs/engine-seams.md (#6229 names it as not covered)"
+  ],
+  "sketch": "A static applies only while its source is on the battlefield (CR 611.3b). On a leave event, copy its effect into a ScopedEffect until end of turn. CR 611.2c locks the affected set only for effects from resolving spells and abilities; this one comes from a static, so which artifacts it covers after the source leaves is the open point.",
+  "branch": "feat/s82-seam-static-outlives-source",
+  "cards": [
+   {
+    "name": "Titania's Song",
+    "oracle_id": "30ac0f06-3dd3-4827-8136-4cf8adbf9b12",
+    "setcode": "ATQ",
+    "issue": 5640,
+    "batch": 888,
+    "reason": "b888: 'If this enchantment leaves the battlefield, this effect continues until end of turn.' No static outlives its source; the affected set after it leaves is unsettled."
+   }
+  ]
+ },
+ {
+  "group": "dexterity",
+  "seam": "dexterity cards: where a flipped card lands",
+  "tier": "tier:3",
+  "size": "S",
+  "owner_decision": true,
+  "decision": "#6103 question 1: (a) leave Chaos Orb and Falling Star out for good (ADR 0226's recommendation), (b) a player-chosen stand-in, or (c) a seeded random stand-in; (b) and (c) can only ship Partial.",
+  "depends_on": [],
+  "cr": [],
+  "files": [
+   "docs/adding-cards.md (record the decision next to the ante decision)",
+   "docs/decisions/0226-subgames-and-dexterity-cards.md (accept)"
+  ],
+  "sketch": "The CR has no digital equivalent of a card touching or landing on permanents. Any version is an invented ruling and not Full; a cube only takes Full cards and both are banned in Commander (ADR 0226).",
+  "branch": "feat/s82-seam-dexterity",
+  "cards": [
+   {
+    "name": "Falling Star",
+    "oracle_id": "f5ca7b13-8003-4361-b827-7095c89f2750",
+    "setcode": "LEG",
+    "issue": 5639,
+    "batch": 864,
+    "reason": "b864: dexterity card; owner question 1 on #6103 is unanswered."
+   },
+   {
+    "name": "Chaos Orb",
+    "oracle_id": "edb455f4-8dc9-4b7c-b25c-cb51b7dfbb41",
+    "setcode": "LEA",
+    "issue": 5642,
+    "batch": 894,
+    "reason": "b894: dexterity card; owner question 1 on #6103 is unanswered."
+   }
+  ]
+ },
+ {
+  "group": "subgames",
+  "seam": "Magic subgames (CR 729)",
+  "tier": "tier:3",
+  "size": "L",
+  "owner_decision": true,
+  "decision": "#6103 question 2: (a) leave Shahrazad out for good (ADR 0226's recommendation), (b) build the subgame seam as its own scheduled tier:3 epic on ADR 0226, or (c) park it in the backlog with ADR 0226 as its design.",
+  "depends_on": [],
+  "cr": [
+   "729.1a",
+   "729.2",
+   "729.5",
+   "729.6"
+  ],
+  "files": [
+   "server/internal/game (suspend the main game as a nested optional snapshot field, additive in v9; build the subgame in place with ADR 0201's NewGame + RestoreFrom; return cards, apply the result)",
+   "a data continuation for the rest of Shahrazad's resolution keyed by catalog ref (like ADR 0201's RestartTail)",
+   "card identity mapping across the two games (CR 400.7)",
+   "undo/restore, match records and pods, scoped eliminations, CR 727.6 restarts inside a subgame",
+   "server/internal/protocol + client (suspended-main-game view)",
+   "aiseat (play a subgame knowing the stakes)"
+  ],
+  "sketch": "ADR 0226 (Proposed) is the design: clone and keep the main game suspended mid-resolution, build and adopt the subgame, then on its end collect each player's traditional cards, adopt the main game back, shuffle them into the libraries, apply 'each player who doesn't win loses half their life, rounded up', finish the resolution and put the CR 729.4a triggers on the stack. Nesting (CR 729.6) must work. Cross-cutting engine, protocol, client, stats and bot work: an epic in its own sprint, not one worker. b890 never ran.",
+  "branch": "feat/s82-seam-subgames",
+  "cards": [
+   {
+    "name": "Shahrazad",
+    "oracle_id": "fc04f621-338b-4d4c-bf57-5e5a00d990f0",
+    "setcode": "ARN",
+    "issue": 5641,
+    "batch": 890,
+    "reason": "b890 never ran (no feat/s82-old-b890); its batch waits on #6103. No subgame exists on develop."
+   }
+  ]
+ },
+ {
+  "group": "still-missing-from-pass-1",
+  "seam": "not a seam: pass-1 cards whose oracle_id is still absent from origin/develop",
+  "tier": "-",
+  "size": "-",
+  "owner_decision": false,
+  "decision": null,
+  "depends_on": [],
+  "cr": [],
+  "files": [],
+  "sketch": "Not for a seam worker. 'built, unmerged' cards need their branch rolled up; 'no branch' cards are rebuilt by their pass-1 group (skipped.json) on the branch named; the rest are dropped from the plan.",
+  "branch": null,
+  "cards": [
+   {
+    "name": "Bargaining Table",
+    "oracle_id": "151d9035-c8e8-4794-8405-dc7744eb99a2",
+    "setcode": "MMQ",
+    "issue": 5619,
+    "batch": 689,
+    "reason": "Built Full on feat/s82-seam-defined-cost-values ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "defined-cost-values",
+    "branch": "feat/s82-seam-defined-cost-values",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Chromatic Armor",
+    "oracle_id": "65b3a40e-1d2b-4b24-996f-c935414ded7d",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 829,
+    "reason": "Built Full on feat/s82-seam-defined-cost-values ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "defined-cost-values",
+    "branch": "feat/s82-seam-defined-cost-values",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Spoils of War",
+    "oracle_id": "f3240a86-28b6-4338-9a59-1fb6f795d713",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 844,
+    "reason": "Built Full on feat/s82-seam-defined-cost-values ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "defined-cost-values",
+    "branch": "feat/s82-seam-defined-cost-values",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Merseine",
+    "oracle_id": "b6b6e085-eef8-486d-9d66-1b7f1ee7d0dc",
+    "setcode": "FEM",
+    "issue": 5637,
+    "batch": 855,
+    "reason": "Built Full on feat/s82-seam-defined-cost-values ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "defined-cost-values",
+    "branch": "feat/s82-seam-defined-cost-values",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Magus of the Unseen",
+    "oracle_id": "d8857977-c8a5-4703-9aaa-331b17c7a713",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 833,
+    "reason": "Built Full on feat/s82-seam-lose-control-of-stolen ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "lose-control-of-stolen",
+    "branch": "feat/s82-seam-lose-control-of-stolen",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Infernal Denizen",
+    "oracle_id": "2f33aced-c737-4b3c-ba25-aff7b340c2d7",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 831,
+    "reason": "Built Full on feat/s82-seam-opponent-takes-control-choice ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "opponent-takes-control-choice",
+    "branch": "feat/s82-seam-opponent-takes-control-choice",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Night Soil",
+    "oracle_id": "3165fe8f-52d7-40f7-bb14-8f4300a564e6",
+    "setcode": "C13",
+    "issue": 5560,
+    "batch": 385,
+    "reason": "Built Full on feat/s82-seam-exile-cost-any-graveyard ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "exile-cost-any-graveyard",
+    "branch": "feat/s82-seam-exile-cost-any-graveyard",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Jester's Scepter",
+    "oracle_id": "396b943c-b45d-4e5b-a9c1-f70bc603ee9f",
+    "setcode": "CSP",
+    "issue": 5597,
+    "batch": 567,
+    "reason": "feat/s82-seam-face-down-exile-looker was never pushed; the pass-1 group is still open and its plan in skipped.json stands.",
+    "pass1_group": "face-down-exile-looker",
+    "branch": "feat/s82-seam-face-down-exile-looker",
+    "status": "no branch"
+   },
+   {
+    "name": "Omen Machine",
+    "oracle_id": "dbf05c40-7274-4aaa-94d7-1f28cbe15e09",
+    "setcode": "NPH",
+    "issue": 5575,
+    "batch": 461,
+    "reason": "feat/s82-seam-mandatory-resolution-cast was never pushed; the pass-1 group is still open and its plan in skipped.json stands.",
+    "pass1_group": "mandatory-resolution-cast",
+    "branch": "feat/s82-seam-mandatory-resolution-cast",
+    "status": "no branch"
+   },
+   {
+    "name": "Wild Evocation",
+    "oracle_id": "9cf1af53-ab9f-4cce-bdb5-2c13b805523d",
+    "setcode": "M11",
+    "issue": 5579,
+    "batch": 476,
+    "reason": "feat/s82-seam-mandatory-resolution-cast was never pushed; the pass-1 group is still open and its plan in skipped.json stands.",
+    "pass1_group": "mandatory-resolution-cast",
+    "branch": "feat/s82-seam-mandatory-resolution-cast",
+    "status": "no branch"
+   },
+   {
+    "name": "Fossil Find",
+    "oracle_id": "97b97728-bfe6-483a-a323-c758f41ff9dc",
+    "setcode": "SHM",
+    "issue": 5591,
+    "batch": 541,
+    "reason": "Built Full on feat/s82-seam-graveyard-order-prompt ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "graveyard-order-prompt",
+    "branch": "feat/s82-seam-graveyard-order-prompt",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Phyrexian Portal",
+    "oracle_id": "1a3ce329-ee48-4abc-b820-b43e9e68eae9",
+    "setcode": "ALL",
+    "issue": 5634,
+    "batch": 815,
+    "reason": "Built Full on feat/s82-seam-hidden-pile-split ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "hidden-pile-split",
+    "branch": "feat/s82-seam-hidden-pile-split",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Snowfall",
+    "oracle_id": "5ffed544-1656-4753-ac8f-ad8fb4442c7f",
+    "setcode": "ICE",
+    "issue": 5636,
+    "batch": 838,
+    "reason": "Built Full on feat/s82-seam-restricted-trigger-mana ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "restricted-trigger-mana",
+    "branch": "feat/s82-seam-restricted-trigger-mana",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Doubling Chant",
+    "oracle_id": "be48877f-97b1-4a10-a618-cbc57515e617",
+    "setcode": "M12",
+    "issue": 5573,
+    "batch": 451,
+    "reason": "Built Full on feat/s82-seam-name-multiset-search ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "name-multiset-search",
+    "branch": "feat/s82-seam-name-multiset-search",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Clarion Ultimatum",
+    "oracle_id": "5fbd39e9-8736-4722-bb9b-6a7da8e47c84",
+    "setcode": "ALA",
+    "issue": 5588,
+    "batch": 508,
+    "reason": "Built Full on feat/s82-seam-name-multiset-search ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "name-multiset-search",
+    "branch": "feat/s82-seam-name-multiset-search",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Shape of the Wiitigo",
+    "oracle_id": "16950554-0e39-4705-aab4-7a8734771844",
+    "setcode": "CSP",
+    "issue": 5597,
+    "batch": 568,
+    "reason": "Built Full on feat/s82-seam-since-last-upkeep-history ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "since-last-upkeep-history",
+    "branch": "feat/s82-seam-since-last-upkeep-history",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Giant Oyster",
+    "oracle_id": "062b4d84-5ba3-417b-b8e1-65afce7b05e3",
+    "setcode": "HML",
+    "issue": 5635,
+    "batch": 822,
+    "reason": "Built Full on feat/s82-seam-while-source-tapped-hold ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "while-source-tapped-hold",
+    "branch": "feat/s82-seam-while-source-tapped-hold",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Rainbow Dash",
+    "oracle_id": "fe0b4822-7db2-4d74-ba31-8df495fbaeb1",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 4,
+    "reason": "Built Full on feat/s82-seam-player-coolness-tally ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "player-coolness-tally",
+    "branch": "feat/s82-seam-player-coolness-tally",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Grenzo's Rebuttal",
+    "oracle_id": "afcfcb74-ee64-4528-8498-2e8109ad5142",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 365,
+    "reason": "Built Full on feat/s82-seam-multi-player-slot-choices ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "multi-player-slot-choices",
+    "branch": "feat/s82-seam-multi-player-slot-choices",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Catch // Release",
+    "oracle_id": "a7df5dc0-2564-4288-bc53-59affd896f79",
+    "setcode": "DGM",
+    "issue": 5564,
+    "batch": 402,
+    "reason": "Built Full on feat/s82-seam-multi-player-slot-choices ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "multi-player-slot-choices",
+    "branch": "feat/s82-seam-multi-player-slot-choices",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Noxious Vapors",
+    "oracle_id": "cd16634e-b894-4cff-9d5b-408932863c1f",
+    "setcode": "PLS",
+    "issue": 5615,
+    "batch": 643,
+    "reason": "Built Full on feat/s82-seam-multi-player-slot-choices ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "multi-player-slot-choices",
+    "branch": "feat/s82-seam-multi-player-slot-choices",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Raiding Party",
+    "oracle_id": "1d9b8859-14e3-4bbe-ad92-916b25a37b31",
+    "setcode": "FEM",
+    "issue": 5637,
+    "batch": 854,
+    "reason": "Built Full on feat/s82-seam-multi-player-slot-choices ('## Skipped: None', 2026-11-30) but not yet rolled up into develop.",
+    "pass1_group": "multi-player-slot-choices",
+    "branch": "feat/s82-seam-multi-player-slot-choices",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Illusionary Informant",
+    "oracle_id": "5e8c6894-c9ad-4a50-af13-c2d95395c71e",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 267,
+    "reason": "No branch built it. core's message says the other cards are on 'shape branches', but only note-on-pick, flow and colors exist. Proposed shape branch feat/s82-seam-conspiracy-draft-looks (made on develop after flow and colors land).",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-looks",
+    "status": "no branch"
+   },
+   {
+    "name": "Arcane Savant",
+    "oracle_id": "6b8c69ac-1856-4070-9489-798a6b224268",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 267,
+    "reason": "No branch built it. core's message says the other cards are on 'shape branches', but only note-on-pick, flow and colors exist. Proposed shape branch feat/s82-seam-conspiracy-draft-pool-exile (made on develop after flow and colors land).",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-pool-exile",
+    "status": "no branch"
+   },
+   {
+    "name": "Archdemon of Paliano",
+    "oracle_id": "6ca0078f-d6b5-4643-b801-e7a98706f21c",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 267,
+    "reason": "Built Full on feat/s82-seam-conspiracy-draft-flow (made on core + note-on-pick, both on develop); not yet rolled up. feat/s82-seam-conspiracy-draft-colors carries it too, by merge.",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-flow",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Leovold's Operative",
+    "oracle_id": "8fedb2c2-fb13-4af1-b85e-714832562da7",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 268,
+    "reason": "Built Full on feat/s82-seam-conspiracy-draft-flow (made on core + note-on-pick, both on develop); not yet rolled up. feat/s82-seam-conspiracy-draft-colors carries it too, by merge.",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-flow",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Spire Phantasm",
+    "oracle_id": "d5fc017a-7517-4737-ad5b-cc45f1e139ea",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "No branch built it. core's message says the other cards are on 'shape branches', but only note-on-pick, flow and colors exist. Proposed shape branch feat/s82-seam-conspiracy-draft-looks (made on develop after flow and colors land).",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-looks",
+    "status": "no branch"
+   },
+   {
+    "name": "Caller of the Untamed",
+    "oracle_id": "da81d8ad-b2f8-4d7c-bc41-749c95c967b5",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "No branch built it. core's message says the other cards are on 'shape branches', but only note-on-pick, flow and colors exist. Proposed shape branch feat/s82-seam-conspiracy-draft-pool-exile (made on develop after flow and colors land).",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-pool-exile",
+    "status": "no branch"
+   },
+   {
+    "name": "Regicide",
+    "oracle_id": "db8e3c05-12d6-41f6-8cc7-e64c863fca58",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "Built Full on feat/s82-seam-conspiracy-draft-colors (merges flow); roll up after flow.",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-colors",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Volatile Chimera",
+    "oracle_id": "f343e5c8-7c43-4c97-b922-2002c7ab51ab",
+    "setcode": "CN2",
+    "issue": 5540,
+    "batch": 269,
+    "reason": "No branch built it. core's message says the other cards are on 'shape branches', but only note-on-pick, flow and colors exist. Proposed shape branch feat/s82-seam-conspiracy-draft-pool-exile (made on develop after flow and colors land).",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-pool-exile",
+    "status": "no branch"
+   },
+   {
+    "name": "Deal Broker",
+    "oracle_id": "1269f7dc-a5d6-48e9-8887-b581ce38c204",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 360,
+    "reason": "No branch built it. core's message says the other cards are on 'shape branches', but only note-on-pick, flow and colors exist. Proposed shape branch feat/s82-seam-conspiracy-draft-trade (made on develop after flow and colors land).",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-trade",
+    "status": "no branch"
+   },
+   {
+    "name": "Agent of Acquisitions",
+    "oracle_id": "19047c4b-0106-455d-ab71-68cabfae7404",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 360,
+    "reason": "Built Full on feat/s82-seam-conspiracy-draft-flow (made on core + note-on-pick, both on develop); not yet rolled up. feat/s82-seam-conspiracy-draft-colors carries it too, by merge.",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-flow",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Lore Seeker",
+    "oracle_id": "19a3c505-b180-47cc-bef3-9e807a8a4a3d",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 360,
+    "reason": "Built Full on feat/s82-seam-conspiracy-draft-flow (made on core + note-on-pick, both on develop); not yet rolled up. feat/s82-seam-conspiracy-draft-colors carries it too, by merge.",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-flow",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Aether Searcher",
+    "oracle_id": "80ea63fd-691a-45ba-a4bf-862e5ec2922d",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "No branch built it. core's message says the other cards are on 'shape branches', but only note-on-pick, flow and colors exist. Proposed shape branch feat/s82-seam-conspiracy-draft-cast (made on develop after flow and colors land).",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-cast",
+    "status": "no branch"
+   },
+   {
+    "name": "Cogwork Spy",
+    "oracle_id": "adfd33cb-086c-48f4-b443-ba971ff43684",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "No branch built it. core's message says the other cards are on 'shape branches', but only note-on-pick, flow and colors exist. Proposed shape branch feat/s82-seam-conspiracy-draft-looks (made on develop after flow and colors land).",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-looks",
+    "status": "no branch"
+   },
+   {
+    "name": "Canal Dredger",
+    "oracle_id": "bb6bda0d-ddb8-47fa-be07-bbcd73a52830",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Built Full on feat/s82-seam-conspiracy-draft-flow (made on core + note-on-pick, both on develop); not yet rolled up. feat/s82-seam-conspiracy-draft-colors carries it too, by merge.",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-flow",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Paliano, the High City",
+    "oracle_id": "cf682012-de36-4ab4-ad94-c3c0fd7bce3f",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Built Full on feat/s82-seam-conspiracy-draft-colors (merges flow); roll up after flow.",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-colors",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Whispergear Sneak",
+    "oracle_id": "e40daee2-f9e6-489f-b3dd-274e5a6b8604",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "No branch built it. core's message says the other cards are on 'shape branches', but only note-on-pick, flow and colors exist. Proposed shape branch feat/s82-seam-conspiracy-draft-looks (made on develop after flow and colors land).",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-looks",
+    "status": "no branch"
+   },
+   {
+    "name": "Cogwork Librarian",
+    "oracle_id": "ec0d964e-ca2c-4252-8551-cf1916576653",
+    "setcode": "CNS",
+    "issue": 5557,
+    "batch": 361,
+    "reason": "Built Full on feat/s82-seam-conspiracy-draft-flow (made on core + note-on-pick, both on develop); not yet rolled up. feat/s82-seam-conspiracy-draft-colors carries it too, by merge.",
+    "pass1_group": "conspiracy-draft-text",
+    "branch": "feat/s82-seam-conspiracy-draft-flow",
+    "status": "built, unmerged"
+   },
+   {
+    "name": "Fluttershy",
+    "oracle_id": "df6c25c9-da2b-44f5-97bc-3eef4d795ff9",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 9,
+    "reason": "Owner decision: the My Little Pony cards are left out. Drop the id from the S82 plan.",
+    "pass1_group": "physical-card-properties",
+    "branch": null,
+    "status": "left out (owner)"
+   },
+   {
+    "name": "Pinkie Pie",
+    "oracle_id": "818f7024-bdce-4cf2-af64-00ae7864defb",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 10,
+    "reason": "Owner decision: the My Little Pony cards are left out. Drop the id from the S82 plan.",
+    "pass1_group": "physical-card-properties",
+    "branch": null,
+    "status": "left out (owner)"
+   },
+   {
+    "name": "Applejack",
+    "oracle_id": "c81f22a3-b93a-4ea4-b2ae-557c12e07288",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 11,
+    "reason": "Owner decision: the My Little Pony cards are left out. Drop the id from the S82 plan.",
+    "pass1_group": "physical-card-properties",
+    "branch": null,
+    "status": "left out (owner)"
+   },
+   {
+    "name": "Mechtitan // Mechtitan",
+    "oracle_id": "a4fecf0a-a7b3-49e4-bbb2-9690dff5a8f4",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 15,
+    "reason": "Not a card (pass 1). Drop the id from the S82 plan.",
+    "pass1_group": "not-a-card",
+    "branch": null,
+    "status": "not a card"
+   },
+   {
+    "name": "Red Mana",
+    "oracle_id": "b33fc3cd-da49-46d7-9816-a2ea50fba2ce",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 28,
+    "reason": "Not a card (pass 1). Drop the id from the S82 plan.",
+    "pass1_group": "not-a-card",
+    "branch": null,
+    "status": "not a card"
+   },
+   {
+    "name": "Storm Counter",
+    "oracle_id": "f5ad2fc1-79c1-4d37-ad3e-e57e67ce2739",
+    "setcode": "SLD",
+    "issue": 5462,
+    "batch": 28,
+    "reason": "Not a card (pass 1). Drop the id from the S82 plan.",
+    "pass1_group": "not-a-card",
+    "branch": null,
+    "status": "not a card"
+   }
+  ]
+ }
+]
