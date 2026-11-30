@@ -2516,6 +2516,7 @@ confirm confirm/old-b271-covenant-of-minds
 confirm confirm/old-b586-choice-of-damnations
 confirm confirm/old-b814-that-player-may-draw
 confirm confirm/old-b847-soldevi-golem-untap
+confirm confirm/old-b898-natural-selection-shuffle
 confirm confirm/opening-hand-offer
 confirm confirm/opening-hand-reveal
 confirm confirm/ophidian-draw
@@ -4094,6 +4095,7 @@ run prompt-run/old-b606-rust-elemental
 run prompt-run/old-b621-grave-consequences-exile
 run prompt-run/old-b637-urzas-guilt-lose-life
 run prompt-run/old-b679-stronghold-gambit
+run prompt-run/old-b898-false-orders-block
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
 run prompt-run/osseous-sticktwister-discarded
@@ -5404,6 +5406,7 @@ tail old-b607/lightning-coils-exile-the-elementals
 tail old-b621/grave-consequences-then
 tail old-b623/scalpelexis-repeat
 tail old-b639/planeswalkers-mischief-exiled
+tail old-b898/natural-selection-ask-shuffle
 tail old-hob/token-haste-and-destroy
 tail old-rutstein/after-mill
 tail olorins-searing-light/mastery-damage
