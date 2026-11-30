@@ -853,6 +853,9 @@ var playerFields = plan(
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",
+	// #6102: the notes a drafted deck brought. Carried: nothing on the
+	// board says what was noted during the draft.
+	"Draft", carried, "",
 	"CommanderDamage", carried, "",
 	"LifeHistory", carried, "",
 	// The seat-turn counter "until your next turn" durations end on

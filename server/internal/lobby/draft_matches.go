@@ -138,6 +138,9 @@ type draftMatchSeat struct {
 	main   []draft.Card
 	basics map[string]int
 	side   []draft.Card
+	// record is what the seat noted during the draft (CR 905.2b,
+	// #6102), handed to its player at the table.
+	record *game.DraftRecord
 }
 
 // watchDraft opens the tables a draft's rounds need and keeps the
@@ -178,6 +181,7 @@ func (l *Lobby) syncDraft(id uuid.UUID, e *draftEntry) {
 				s := all[num]
 				seat := draftMatchSeat{number: num, id: s.ID, name: s.Name, bot: s.Bot, user: s.UserID}
 				seat.main, seat.basics, seat.side, _ = d.DeckCards(num)
+				seat.record = d.Record(num)
 				o.seats[i] = seat
 			}
 			opens = append(opens, o)
@@ -325,6 +329,11 @@ func (l *Lobby) openDraftMatch(draftID uuid.UUID, e *draftEntry, draftName strin
 			// AddPlayer installs the deck; ReplaceDeck marks it as a
 			// real one (DeckImported), as every other seated deck is.
 			if err := g.ReplaceDeck(p.ID, decks[i]); err != nil {
+				return err
+			}
+			// The draft's notes come to the table with the deck (CR
+			// 905.2b): its Conspiracy cards read them in the game.
+			if err := g.SetDraftRecord(p.ID, s.record); err != nil {
 				return err
 			}
 			if s.bot {

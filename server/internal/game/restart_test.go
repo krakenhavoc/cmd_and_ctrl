@@ -394,6 +394,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"IsBot": true, "BotTier": true, "BotDeck": true, "Agent": true, "AgentClient": true,
 		"TriggerOrder": true, "AutoAnswers": true,
 		"Companion": true, "Sideboard": true, "HasSideboard": true,
+		// #6102: a restart plays the same drafted deck, so its notes stay.
+		"Draft": true,
 		// ADR 0208: the sticker sheets the deck revealed are outside
 		// the game too (CR 123.2).
 		"StickerSheetPool": true,
