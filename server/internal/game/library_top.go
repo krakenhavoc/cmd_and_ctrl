@@ -100,7 +100,16 @@ var CatalogLibraryTopVisibleWhen func(oracleID string) Designation
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibility {
-	if g.Battlefield == nil || CatalogLibraryTopVisible == nil || playerID == uuid.Nil {
+	if playerID == uuid.Nil {
+		return LibraryTopHidden
+	}
+	// Temporal Aperture (CastPermission.RevealsLibraryTop): a live stored
+	// permission reveals the top card to everybody, which is the strongest
+	// per-library answer there is.
+	if g.libraryTopRevealedByPermissionLocked(playerID) {
+		return LibraryTopRevealed
+	}
+	if g.Battlefield == nil || CatalogLibraryTopVisible == nil {
 		return LibraryTopHidden
 	}
 	out := LibraryTopHidden

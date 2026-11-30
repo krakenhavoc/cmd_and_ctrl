@@ -25,5 +25,8 @@ func (g *Game) shuffleLibraryLocked(p *Player, label string) {
 	}
 	p.Library.Shuffle(g.randForLocked(rngStream{kind: rngStreamShuffle, player: p.ID}))
 	clearKnownInZoneLocked(p.Library)
+	// Temporal Aperture: a shuffled card has not remained on top
+	// (CR 701.24a, library_top_permission.go).
+	g.lapseOffTopLibraryPermissionsLocked(p.ID)
 	g.EmitEvent(Event{Kind: EventLibraryShuffled, Actor: p.ID, Target: p.ID, Label: label})
 }

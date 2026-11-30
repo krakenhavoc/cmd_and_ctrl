@@ -5220,6 +5220,7 @@ tail lady-loki/spell-exiled
 tail lammastide-weave/milled
 tail lammastide-weave/named
 tail lantern-of-the-lost/draw
+tail lara-croft-tomb-raider/after-exile
 tail last-voyage-of-the-blank/attach-returned
 tail lazav-familiar-stranger/after-exile
 tail legions-initiative/haste-for-the-returned

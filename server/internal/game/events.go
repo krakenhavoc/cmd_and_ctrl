@@ -2742,5 +2742,9 @@ func (g *Game) EmitEvent(ev Event) {
 			"error", ev.ErrorMsg,
 		)
 	}
+	// Temporal Aperture's "for as long as that card remains on top"
+	// ends the moment it stops being true (CR 611.2b); every library
+	// mutation announces itself, so this is where it is noticed.
+	g.lapseOffTopLibraryPermissionsLocked(uuid.Nil)
 	g.notifyListenersLocked(ev)
 }

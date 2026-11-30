@@ -45,6 +45,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a "can't" card (S24+)](#adding-a-cant-card-s24)
   - ["Players can't play lands" (ADR 0109 §4, #1895)](#players-cant-play-lands-adr-0109-4-1895)
   - ["Each player may play the cards they exiled" and "can't play cards from your hand" (ADR 0066, #2559)](#each-player-may-play-the-cards-they-exiled-and-cant-play-cards-from-your-hand-adr-0066-2559)
+  - ["For as long as that card remains on top of your library" (ADR 0066 amendment 2026-11-30, S82)](#for-as-long-as-that-card-remains-on-top-of-your-library-adr-0066-amendment-2026-11-30-s82)
   - ["Cards in graveyards can't be targeted" (ADR 0109 §6, #1885)](#cards-in-graveyards-cant-be-targeted-adr-0109-6-1885)
   - [Targeting costs and bars (#3860)](#targeting-costs-and-bars-3860)
   - ["Spells you control can't be countered" (ADR 0106, #1806)](#spells-you-control-cant-be-countered-adr-0106-1806)
@@ -4904,6 +4905,32 @@ EntryRestrictions: []game.EntryRestriction{
   `g.CantPlayFromOwnGraveyardThisTurnForEffect(source, players, label)`. One
   stored `cantPlayFromOwnGraveyard` record that both gates read, for a card
   in that player's own graveyard only.
+
+### "For as long as that card remains on top of your library" (ADR 0066 amendment 2026-11-30, S82)
+
+Temporal Aperture's grant: a free play of one library card that lasts until end of turn **and** only while that card
+stays on top, with the top card revealed meanwhile. Grant a stored `ScopeCards` library permission naming the card
+object, with the two flags:
+
+```go
+g.GrantCastPermissionForEffect(game.CastPermission{
+	Player:            controller,
+	Zone:              game.ZoneLibrary,
+	Cards:             []game.PermissionCardRef{{ID: top.InstanceID, Epoch: top.ObjectEpoch}},
+	TopOfLibraryOnly:  true,
+	EndsOffLibraryTop: true, // CR 611.2b: ends the first time the card is not on top, never restarts
+	RevealsLibraryTop: true, // CR 401.5: "play with the top card of your library revealed" while it lasts
+	Cost:              "{0}", // "without paying its mana cost", X = 0 (CR 107.3b)
+})
+```
+
+- The permission is dropped at every event, every state-check pass and every shuffle of that library, so a card that is
+  covered and then uncovered is not opened again. A shuffle ends it even if the card lands on top.
+- Without `RevealsLibraryTop` the holder still needs a way to see the card (CR 401.5): `SeesLibraryTop` or a permanent's
+  `LibraryTopVisible`.
+- A turn-long permission over every exiled card with a given counter (Lara Croft, Tomb Raider) needs no new field: a stored
+  `ScopeStanding` exile permission with `Filter.WithCounter`. One spell a turn from a linked pile (Hedonist's Trove) is
+  `PerType: []string{game.PermissionTypePermanent}` on a `CastOnly` permission, with lands on a second, unbudgeted one.
 
 ### "Cards in graveyards can't be targeted" (ADR 0109 §6, #1885)
 

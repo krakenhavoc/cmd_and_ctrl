@@ -6445,6 +6445,9 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 	// the defender it ends the declaration on. No-op when nothing is
 	// staged, which is every call outside the declare-attackers step.
 	g.commitAttackDeclarationLocked()
+	// Temporal Aperture (library_top_permission.go): a permission whose
+	// card left the top of its library ends before anyone gets priority.
+	g.lapseOffTopLibraryPermissionsLocked(uuid.Nil)
 	const maxIter = 32
 	departuresPending := false
 	for i := 0; i < maxIter; i++ {
