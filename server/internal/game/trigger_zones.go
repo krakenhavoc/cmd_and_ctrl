@@ -289,7 +289,7 @@ func (g *Game) harvestFromDeclaredZone(pass *harvestPass, z *Zone, kind ZoneKind
 		// any card with this key declare a zone at all" — and it is
 		// answered before anything else because it is one map read
 		// and it skips the whole of every ordinary card.
-		if !z.Cards[i].SuspendGranted && !triggerZones.declares(CatalogKey(z.Cards[i])) {
+		if !z.Cards[i].SuspendGranted && !z.Cards[i].ExileCountdown.Active() && !triggerZones.declares(CatalogKey(z.Cards[i])) {
 			continue
 		}
 		source := z.Cards[i]

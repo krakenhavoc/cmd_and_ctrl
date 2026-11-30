@@ -542,6 +542,8 @@ var cardFields = plan(
 	// #4455: carried — a restore that dropped it would leave a card Kang
 	// Prime gave suspend counting down with no upkeep trigger and no free cast.
 	"SuspendGranted", carried, "",
+	// #5458: a countdown an effect gave an exiled card (Uvilda).
+	"ExileCountdown", carried, "",
 	// #6083: carried — a restore that dropped it would leave a haunting
 	// card in exile that no longer triggers when the creature it haunts dies.
 	"HauntedID", carried, "",

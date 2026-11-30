@@ -39,6 +39,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
+  - ["It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)](#it-gains-a-countdown-in-exile-adr-0219-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
@@ -3866,6 +3867,26 @@ pick)` (pass `uuid.Nil` to decline) → assert on the battlefield card.
 Assert the OBSERVABLE result — name, P/T, types, counters, and for
 anything with a catalog entry, its behaviour — because a copy that
 rewrote only the display fields looks identical on the wire.
+
+### "It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)
+
+Uvilda, Dean of Perfection gives an exiled card two suspend-shaped
+triggers: "At the beginning of your upkeep, if this card is exiled, remove
+a refine counter from it" and "When the last refine counter is removed
+from this card, if it's exiled, you may cast it. It costs {4} less to cast
+this way." Once the card is in exile, put its counters on it and call
+
+```go
+g.GrantExileCountdownForEffect(cardID, "refine", 4) // counter kind, {N} less
+```
+
+The engine derives both triggers from `Card.ExileCountdown`
+(`game/exile_countdown.go`): the owner's upkeep removes one counter while
+the card is exiled, and the last counter's removal, by any route, offers
+the cast inside that trigger's resolution (`resolution_cast`, `paid_cast`)
+at the card's cost reduced by N generic mana. The grant is the exiled
+object's: it ends when the card leaves exile (CR 400.7). Example:
+`cards/u/uvilda_dean_of_perfection.go`.
 
 ### Epic (#6141, CR 702.50)
 

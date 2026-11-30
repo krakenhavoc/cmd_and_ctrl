@@ -42,3 +42,16 @@ The pinned rules (20260925):
 - Any later "that card gains '<activated ability>'" on an exiled card follows the same recipe: an exile-zone bundle in `Spec.Grants` and a call to `GrantAbilityToExiledCardForEffect` from the effect's continuation. Its bundle key is an on-disk identity: never renamed, never reused.
 - Only exile is supported. A resolved effect that gives a card in a hand or graveyard an ability would widen the writer's zone check and the doc comment, nothing else. No printed card needs it yet.
 - A triggered or static ability gained by an exiled card is still not modelled. `checkZoneGrantBundle` refuses it at boot.
+
+## Amendment 2026-11-30: two triggered abilities an exiled card gains, a countdown (#5458)
+
+**Uvilda, Dean of Perfection:** "{T}: You may exile an instant or sorcery card from your hand and put three refine counters on it. It gains 'At the beginning of your upkeep, if this card is exiled, remove a refine counter from it' and 'When the last refine counter is removed from this card, if it's exiled, you may cast it. It costs {4} less to cast this way.'"
+
+The last consequence above said a TRIGGERED ability an exiled card gains is not modelled. This one card needs two, and they are suspend's two exile-zone triggers (CR 702.62a) with their own counter and their own cast. So they are modelled the way #4455 modelled a GRANTED suspend, not through a grant bundle:
+
+- `Card.ExileCountdown` (`game/exile_countdown.go`) is plain data, `{Counter, CostLess}`, set by `GrantExileCountdownForEffect` on a card in exile. `triggersOf` derives the two exile-zone triggers from it beside the granted-suspend pair, and the zone harvest walks a card that has one (`trigger_zones.go`). No func is stored, so the closure census does not move.
+- The upkeep trigger removes one counter "if this card is exiled" (CR 603.4, read again as it resolves). It does not need a counter to trigger, unlike suspend's "if it's suspended".
+- The last-counter trigger watches the counter event with a post-change count of 0, as suspend's does, so a counter removed by anything ends the countdown. It offers the cast during its own resolution (CR 608.2g) through the `resolution_cast` prompt (`paid_cast`), with a per-object ADR 0066 permission whose `CostLess` is the printed reduction (CR 601.2f). No haste, and declining leaves the card in exile.
+- It belongs to the exiled object (CR 400.7): `MoveCard` clears it beside `SuspendGranted`. It is snapshotted as `exileCountdown` (additive within v9).
+
+A future "it gains '<countdown>'" card with another counter or reduction is one call. A triggered ability that is not this countdown shape is still not modelled.
