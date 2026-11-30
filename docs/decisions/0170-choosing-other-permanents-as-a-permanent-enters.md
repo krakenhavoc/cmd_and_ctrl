@@ -73,3 +73,15 @@ The open prompt holds a resume frame, so like its ADR 0098 siblings it is not a 
 - It is plain data on the pending choice, `PendingChoice.ChooseAnyOwner`, snapshotted as `chooseAnyOwner` (additive within v9), so a table waiting on the pick stays a restore point.
 - The pick is mandatory (Min = Max = 1): it is not a "may", and with no creature card in any graveyard nothing is asked. It runs after the permanent has arrived, the engine-wide as-enters simplification above.
 - The copy is ADR 0043's duration copy (`effects.BecomeCopy`) of the card exiled with the object, with the except clause adding Artifact and Vehicle (CR 707.9b). No protocol or client change: the pick is an ordinary `choose_cards` whose options are public graveyard cards.
+
+## Amendment 2026-11-30: cards from exile, none or exactly N (#5458, Ulamog's Despoiler)
+
+**Ulamog's Despoiler:** "As this creature enters, you may put two cards your opponents own from exile into their owners' graveyards. If you do, this creature enters with four +1/+1 counters on it."
+
+The choice is CR 614.1c / 614.12's, so it belongs in the paused entry, not after the permanent has arrived: the counters are on it as it enters. `EntryCardChoice` had hand and battlefield actions only.
+
+- A fifth action, `EntryCardExileToGraveyard`, picks from exile (CR 400.1: one zone, shared by all players) and puts the named cards into their owners' graveyards as one move (`PutCardsIntoGraveyardKeyedForEffect`). The move can pause on a replacement's prompt, so the entry is frozen behind it exactly as a discard's is (Decision 3 of ADR 0098), and "if you do" is every named card really reaching a graveyard: under Rest in Peace nothing does, and `Then` does not run.
+- `OpponentsOwn` narrows the candidates to cards an opponent of the chooser owns (read off `Owner`; a card in exile has no controller).
+- `AllOrNone` is "you may put TWO": the answer is none or exactly `Max`. The prompt's floor stays 0, so the decline is still the enumerator's always-legal answer, and a partial set is refused by the one acceptance check (`checkChooseCardsPicksLocked`, so `ChooseCardsPickLegalLocked` never offers it). With fewer than `Max` candidates nothing is asked.
+- One new prompt kind, `entry_exile_to_graveyard`, joins its four siblings in every table: entry kinds, card-set picks, the table gate (it blocks: the entry waits on it), leave-game (dropped, as its siblings), the action router, the enumerator, the bot (it does it when it can) and the client's card-set grid, which enables its confirm only for none or exactly `choose_max`. Its candidates are cards in exile, public unless face down, so it is not redacted beyond the per-card knower filter every `options` list passes.
+- No snapshot change: the kind is a string and the declaration is regathered on restore like its siblings'.

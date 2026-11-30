@@ -1973,6 +1973,12 @@ export interface PendingChoiceView {
     // permanents, answered with card_ids before the permanent is on the
     // battlefield; choose_suggested is the card's recommended pick.
     | "entry_choose_permanents"
+    // ADR 0170 amendment 2026-11-30: "as this enters, you may put two
+    // cards your opponents own from exile into their owners' graveyards"
+    // (Ulamog's Despoiler). Cards in exile (public), answered with
+    // card_ids before the permanent is on the battlefield. A "may" with
+    // only two answers: none, or exactly choose_max.
+    | "entry_exile_to_graveyard"
     // #1214 CR 608.2 / CR 701.20: an opponent picks from a set you
     // revealed — "target opponent chooses two of those cards" (Gifts
     // Ungiven), and the first leg of a Fact or Fiction pile split.

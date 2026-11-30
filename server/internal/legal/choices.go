@@ -1059,7 +1059,8 @@ func (e *enumerator) choiceMoves() bool {
 			game.PendingChoiceEntrySacrifice, game.PendingChoiceRevealPick,
 			game.PendingChoiceTheirPermanents, game.PendingChoiceOwnPermanents,
 			game.PendingChoiceChooseSource, game.PendingChoiceRingBearer,
-			game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents:
+			game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents,
+			game.PendingChoiceEntryExileToGraveyard:
 			// "Choose N of these cards." The bounds ride on the
 			// choice, and a prompt may also carry a set-level
 			// Validate hook ("discard two unless you discard a
@@ -1145,6 +1146,11 @@ func (e *enumerator) choiceMoves() bool {
 				// candidates exist, and an open prompt blocks the
 				// table, so they are still there to be named.
 				verb = ": sacrifice"
+			case game.PendingChoiceEntryExileToGraveyard:
+				// ADR 0170 amendment 2026-11-30: Ulamog's Despoiler.
+				// None or exactly two: the partial set is refused by
+				// ChooseCardsPickLegalLocked, so it is never offered.
+				verb = ": put into graveyards"
 			case game.PendingChoiceTheirPermanents:
 				// The label says WHOSE board is on offer, because a
 				// run of these is one prompt per player and four

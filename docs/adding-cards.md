@@ -41,6 +41,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
   - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
+  - ["You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)](#you-may-put-two-cards-your-opponents-own-from-exile-into-their-owners-graveyards-as-this-enters-adr-0170-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
@@ -3909,6 +3910,20 @@ graveyard and exiles it with `g.ExileLinkedForEffect(ref, id)`, so it is
 source object (`ctx.SourceRef()`) and hands the card to `effects.BecomeCopy`
 with the except clause (`AddCardType("Artifact")`, `AddSubtype("Vehicle")`).
 Nothing exiled is nothing copied. Example: `cards/d/dermotaxi.go`.
+
+### "You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)
+
+Ulamog's Despoiler's processor clause is an `EntryCardChoice` with
+`Action: game.EntryCardExileToGraveyard`, declared through
+`effects.AsEntersChoosePermanents` like Rescuer Sphinx. The prompt
+(`entry_exile_to_graveyard`) opens while the entry is paused (CR 614.12),
+over cards in exile (CR 400.1); `OpponentsOwn: true` keeps the ones an
+opponent owns. "You may put two" is `Min: 0, Max: 2, AllOrNone: true`: the
+answer is none or exactly two, a single card is refused, and with fewer
+than two candidates nothing is asked. The named cards go to their owners'
+graveyards as one move; `Then` runs only when every one of them got there
+(Rest in Peace means "you didn't"), and puts the counters on the ENTRY with
+`ev.AddCounterAtETB`. Example: `cards/u/ulamogs_despoiler.go`.
 
 ### Epic (#6141, CR 702.50)
 

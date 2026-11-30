@@ -1029,6 +1029,23 @@ legal answer. `choose_suggested[]` is the card's recommended pick
 rule. The candidates are public permanents, so the options, bounds and
 suggestion reach every seat unredacted.
 
+### `entry_exile_to_graveyard` — cards from exile put into graveyards as a permanent enters ([ADR 0170](decisions/0170-choosing-other-permanents-as-a-permanent-enters.md) amendment 2026-11-30, #5458, CR 614.1c / 614.12)
+
+`pending_choices` may carry `kind: "entry_exile_to_graveyard"`. It is asked
+while a permanent is entering and before it is on the battlefield: "As
+this creature enters, you may put two cards your opponents own from exile
+into their owners' graveyards. If you do, this creature enters with four
++1/+1 counters on it" (Ulamog's Despoiler). The entry waits on it, so it
+blocks the table. `source` is the entering card and `reason` is the
+card's sentence.
+
+It carries and is answered like `choose_cards`: `options[]` are the cards
+in exile the clause admits, `choose_min` is 0 and `choose_max` is the
+clause's count. The only legal answers are an empty `card_ids` (the
+decline) and exactly `choose_max` cards; a partial set is refused. The
+candidates are in the shared exile zone, so the prompt is not redacted
+beyond the per-card knower filter.
+
 ### `divide_shield` — which damage a charged shield prevents (ADR 0108 §7, #1904, CR 615.7)
 
 `pending_choices` may carry `kind: "divide_shield"`. It is asked when a

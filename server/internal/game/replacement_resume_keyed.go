@@ -355,6 +355,9 @@ func entryCardChoiceZone(k PendingChoiceKind) ZoneKind {
 	if k == PendingChoiceEntrySacrifice || k == PendingChoiceEntryChoosePermanents {
 		return ZoneBattlefield
 	}
+	if k == PendingChoiceEntryExileToGraveyard {
+		return ZoneExile
+	}
 	return ZoneHand
 }
 
