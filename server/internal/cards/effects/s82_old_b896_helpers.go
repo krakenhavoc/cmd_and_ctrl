@@ -48,10 +48,11 @@ func S82OldB896AspectOfWolf() game.StaticAbility {
 		SubLayer:  game.SubLayer7C_Modify,
 		AppliesTo: AttachedToSource,
 		Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
+			forest := source.TextSubtype("Forest")
 			n := 0
 			for i := range g.Battlefield.Cards {
 				f := &g.Battlefield.Cards[i]
-				if f.Controller == source.Controller && f.HasSubtype("Forest") {
+				if f.Controller == source.Controller && f.HasSubtype(forest) {
 					n++
 				}
 			}
