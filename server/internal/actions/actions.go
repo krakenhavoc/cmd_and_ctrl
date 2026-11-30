@@ -3176,6 +3176,10 @@ func dispatch(g *game.Game, a Action) error {
 			// cost is "reveal a <colour> card in your hand" reveals.
 			// Required for that offer, refused on every other.
 			RevealID string `json:"reveal_id,omitempty"`
+			// S82, CR 708.11: the creature a turn_face_up attaches the
+			// Aura to as it turns face up (Gift of Doom). Optional for
+			// that card, refused on every other.
+			AttachID string `json:"attach_id,omitempty"`
 		}
 		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
 			return err
@@ -3204,6 +3208,13 @@ func dispatch(g *game.Game, a Action) error {
 				return fmt.Errorf("special_action reveal_id: %w", err)
 			}
 		}
+		var attachID uuid.UUID
+		if p.AttachID != "" {
+			attachID, err = uuid.Parse(p.AttachID)
+			if err != nil {
+				return fmt.Errorf("special_action attach_id: %w", err)
+			}
+		}
 		route, routeOK := game.ParseTurnFaceUpRoute(p.Route)
 		if !routeOK {
 			return fmt.Errorf("special_action route: %q is not mana_cost, morph or disguise", p.Route)
@@ -3222,6 +3233,7 @@ func dispatch(g *game.Game, a Action) error {
 
 			SacrificeID: sacrificeID,
 			RevealID:    revealID,
+			AttachID:    attachID,
 		})
 
 	case TypeSacrificePermanent:

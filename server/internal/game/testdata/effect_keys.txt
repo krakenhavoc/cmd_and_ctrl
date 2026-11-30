@@ -1075,6 +1075,7 @@ choose choose-cards/emperor-of-bones-reanimate
 choose choose-cards/enchantment-alteration-attach
 choose choose-cards/end-blaze-epiphany-play
 choose choose-cards/endless-horizons-take
+choose choose-cards/engine-attach-as-turned-face-up
 choose choose-cards/ensign-pavel-chekov-picked
 choose choose-cards/entering-reanimate
 choose choose-cards/epistolary-librarian-cast

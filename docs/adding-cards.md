@@ -7968,6 +7968,15 @@ turned face UP again is `TurnFaceUpOffer`'s, and the answer is the
 CARD's: CR 702.37e and CR 702.168d key on the card having morph or
 disguise, whatever put the permanent face down.
 
+**A morph cost that is not mana** (ADR 0082 amendments): "Morph—Reveal a
+<colour> card in your hand" is `MorphReveal("G")` (#6249), and
+"Morph—Sacrifice another creature" is `MorphSacrificeAnother()` (S82). "As
+this Aura is turned face up, you may attach it to a creature" wraps the
+declaration: `AsTurnedFaceUpMayAttach(MorphSacrificeAnother())` (Gift of
+Doom). The special action names the sacrifice on `sacrifice_id` and the
+host on `attach_id`; the view lists `sacrifice_options` and
+`attach_options`.
+
 **Life changes: "that much life" comes from a continuation, never from
 a read-back (#793).** A life change runs the CR 614 window (#482), so
 it can pause on a CR 616 ordering prompt exactly the way damage can

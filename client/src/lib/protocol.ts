@@ -4091,6 +4091,16 @@ export interface SpecialActionView {
   // and the payload carries it as `reveal_id`. The row is offered only
   // while this is non-empty. Absent on every other row.
   reveal_options?: string[];
+  // S82 (Gift of Doom, CR 702.37e): a turn_face_up whose morph cost is
+  // "sacrifice another creature" lists the creatures that may pay it; the
+  // client asks which one and sends it as `sacrifice_id`. The row is
+  // offered only while this is non-empty.
+  sacrifice_options?: string[];
+  // S82 (Gift of Doom, CR 708.11): "As this Aura is turned face up, you may
+  // attach it to a creature" lists the creatures it could be attached to;
+  // the client asks (none allowed) and sends the pick as `attach_id`. The
+  // creature a sacrifice cost gives up is not a legal pick.
+  attach_options?: string[];
 }
 
 // RoomDoorsView is a Room's two CR 709.5c designations (ADR 0103):
