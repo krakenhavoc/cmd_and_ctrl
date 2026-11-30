@@ -3082,6 +3082,13 @@ export const LABEL_SPECS = {
     owners: [`${DRAFT}DraftCornerButtons.svelte`],
     doc: "#5848: the corner button's other state, in Deck view (key D): returns to the pack",
   }),
+  draftPickActions: label({
+    name: "Your face-up cards",
+    kind: "text",
+    role: "heading",
+    owners: [`${DRAFT}DraftRoom.svelte`],
+    doc: "the pick screen's list of the viewer's face-up Conspiracy cards it may use on the pick (CR 905.2c, #6102), each a checkbox; drawn only while it holds one",
+  }),
   draftWaiting: label({
     name: "Waiting for the others",
     kind: "text",

@@ -126,8 +126,11 @@ export class DraftSocket {
    * Send a pick. Returns the frame's id, which a refusal echoes, or
    * null when the socket is not open and nothing was sent.
    */
-  pick(cards: readonly string[]): string | null {
-    return this.send("draft_pick", { cards: [...cards] });
+  pick(cards: readonly string[], use: readonly string[] = []): string | null {
+    return this.send(
+      "draft_pick",
+      use.length > 0 ? { cards: [...cards], use: [...use] } : { cards: [...cards] },
+    );
   }
 
   /**

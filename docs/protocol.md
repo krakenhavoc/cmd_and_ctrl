@@ -2290,6 +2290,13 @@ a stale one, and is not disconnected for falling behind. An `error` or a
     (`values`), `removed` (`name`, `typeLine`, `values` the printed keywords,
     `faceDown`; a card removed face down has no name) and `guess` (`name`,
     `right`).
+  - `actions` (additive, `omitempty`, the viewer's own) is the viewer's
+    face-up cards it may use as it drafts the card it is picking now:
+    `{ "card": "c12", "name": "Noble Banneret", "text": "…", "creature"?: true }`.
+    A pick names those it uses in `draft_pick`'s `use`. A noting card turns
+    face down once used; a removing card (Cogwork Grinder, Animus of
+    Predation) stays face up, and the card it removes is not added to the
+    pool.
   The notes go with the seat's deck to each of its match tables, where the
   player's `draft_notes` carries them (see the game view).
 
@@ -2305,6 +2312,10 @@ to filter on the client. The one exception is what the rules make public:
 ```
 
 `cards` holds exactly `take` different card ids from the viewer's `pack`.
+`use` (#6102, optional) names face-up cards of the viewer's pile it uses as
+it drafts (CR 905.2c): each is the `card` of one of the view's `actions`,
+used on the first card of the pick it may be used on (a creature card for
+one marked `creature`). A use that cannot be made refuses the whole pick.
 On success the seat's next `draft` frame shows the pick in `picks` and no
 `pack`; when the last seat has picked, every pack passes and every seat
 gets a new `draft` frame. A refusal is an `error` frame echoing the `id`,
