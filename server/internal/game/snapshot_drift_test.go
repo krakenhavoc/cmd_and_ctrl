@@ -853,6 +853,7 @@ var playerFields = plan(
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",
+	"CardPoolOutsideAtStart", carried, "",
 	"CommanderDamage", carried, "",
 	"LifeHistory", carried, "",
 	// The seat-turn counter "until your next turn" durations end on

@@ -2922,6 +2922,8 @@ number number/yusri-fortunes-flame-coins
 number token/attack-split
 number token/settled-split
 option cipher/encode
+option conspiracy/keep-one-hand
+option conspiracy/pre-deal-number
 option dice/ignore-roll
 option dice/order-replacements
 option meld/order

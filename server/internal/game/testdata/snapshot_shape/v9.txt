@@ -3408,6 +3408,7 @@ followUpParks[].then.permission.filter.artifactInstantOrSorceryOnly	bool
 followUpParks[].then.permission.filter.artifactOrColorlessOnly	bool
 followUpParks[].then.permission.filter.artifactOrSubtype	string
 followUpParks[].then.permission.filter.auraOrEquipmentOnly	bool
+followUpParks[].then.permission.filter.basicOnly	bool
 followUpParks[].then.permission.filter.cardInZone	bool
 followUpParks[].then.permission.filter.cardType	string
 followUpParks[].then.permission.filter.cardTypesAny	string
@@ -4203,6 +4204,7 @@ frozenEntries[].event.counterTail.then.permission.filter.artifactInstantOrSorcer
 frozenEntries[].event.counterTail.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.counterTail.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.counterTail.then.permission.filter.basicOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.cardInZone	bool
 frozenEntries[].event.counterTail.then.permission.filter.cardType	string
 frozenEntries[].event.counterTail.then.permission.filter.cardTypesAny	string
@@ -4975,6 +4977,7 @@ frozenEntries[].event.damageTail.each.each.permission.filter.artifactInstantOrSo
 frozenEntries[].event.damageTail.each.each.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.damageTail.each.each.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.damageTail.each.each.permission.filter.basicOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.cardInZone	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.cardType	string
 frozenEntries[].event.damageTail.each.each.permission.filter.cardTypesAny	string
@@ -5738,6 +5741,7 @@ frozenEntries[].event.damageTail.each.then.permission.filter.artifactInstantOrSo
 frozenEntries[].event.damageTail.each.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.damageTail.each.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.damageTail.each.then.permission.filter.basicOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.cardInZone	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.cardType	string
 frozenEntries[].event.damageTail.each.then.permission.filter.cardTypesAny	string
@@ -6880,6 +6884,7 @@ frozenEntries[].event.damageTail.then.permission.filter.artifactInstantOrSorcery
 frozenEntries[].event.damageTail.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.damageTail.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.damageTail.then.permission.filter.basicOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.cardInZone	bool
 frozenEntries[].event.damageTail.then.permission.filter.cardType	string
 frozenEntries[].event.damageTail.then.permission.filter.cardTypesAny	string
@@ -7779,6 +7784,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.artifa
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.basicOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.cardInZone	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.cardType	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.cardTypesAny	string
@@ -8623,6 +8629,7 @@ frozenEntries[].event.entryTail.batch.then.permission.filter.artifactInstantOrSo
 frozenEntries[].event.entryTail.batch.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.entryTail.batch.then.permission.filter.basicOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.cardInZone	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.cardType	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.cardTypesAny	string
@@ -9386,6 +9393,7 @@ frozenEntries[].event.entryTail.keyed.permission.filter.artifactInstantOrSorcery
 frozenEntries[].event.entryTail.keyed.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.entryTail.keyed.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.entryTail.keyed.permission.filter.basicOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.cardInZone	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.cardType	string
 frozenEntries[].event.entryTail.keyed.permission.filter.cardTypesAny	string
@@ -10185,6 +10193,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.artifactI
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.basicOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.cardInZone	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.cardType	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.cardTypesAny	string
@@ -10970,6 +10979,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.filter.artifactInstantOrS
 frozenEntries[].event.entryTail.tokens.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.entryTail.tokens.then.permission.filter.basicOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.cardInZone	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.cardType	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.cardTypesAny	string
@@ -12264,6 +12274,7 @@ frozenEntries[].event.keywordActionTail.then.permission.filter.artifactInstantOr
 frozenEntries[].event.keywordActionTail.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.keywordActionTail.then.permission.filter.basicOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.cardInZone	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.cardType	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.cardTypesAny	string
@@ -13053,6 +13064,7 @@ frozenEntries[].event.lifeTail.each.then.permission.filter.artifactInstantOrSorc
 frozenEntries[].event.lifeTail.each.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.lifeTail.each.then.permission.filter.basicOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.cardInZone	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.cardType	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.cardTypesAny	string
@@ -13819,6 +13831,7 @@ frozenEntries[].event.lifeTail.then.permission.filter.artifactInstantOrSorceryOn
 frozenEntries[].event.lifeTail.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.lifeTail.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.lifeTail.then.permission.filter.basicOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.cardInZone	bool
 frozenEntries[].event.lifeTail.then.permission.filter.cardType	string
 frozenEntries[].event.lifeTail.then.permission.filter.cardTypesAny	string
@@ -15601,6 +15614,7 @@ frozenEntries[].event.millTail.run.then.permission.filter.artifactInstantOrSorce
 frozenEntries[].event.millTail.run.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.millTail.run.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.millTail.run.then.permission.filter.basicOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.cardInZone	bool
 frozenEntries[].event.millTail.run.then.permission.filter.cardType	string
 frozenEntries[].event.millTail.run.then.permission.filter.cardTypesAny	string
@@ -16362,6 +16376,7 @@ frozenEntries[].event.millTail.then.permission.filter.artifactInstantOrSorceryOn
 frozenEntries[].event.millTail.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.millTail.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.millTail.then.permission.filter.basicOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.cardInZone	bool
 frozenEntries[].event.millTail.then.permission.filter.cardType	string
 frozenEntries[].event.millTail.then.permission.filter.cardTypesAny	string
@@ -18450,6 +18465,7 @@ frozenEntries[].event.tokenTail.then.permission.filter.artifactInstantOrSorceryO
 frozenEntries[].event.tokenTail.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.tokenTail.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.tokenTail.then.permission.filter.basicOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.cardInZone	bool
 frozenEntries[].event.tokenTail.then.permission.filter.cardType	string
 frozenEntries[].event.tokenTail.then.permission.filter.cardTypesAny	string
@@ -20767,6 +20783,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.artifactIn
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.basicOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.cardInZone	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.cardType	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.cardTypesAny	string
@@ -21566,6 +21583,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.arti
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.basicOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.cardInZone	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.cardType	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.cardTypesAny	string
@@ -22327,6 +22345,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.artifactInstant
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.basicOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.cardInZone	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.cardType	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.cardTypesAny	string
@@ -23108,6 +23127,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.artifactInsta
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.basicOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.cardInZone	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.cardType	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.cardTypesAny	string
@@ -23959,6 +23979,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.artifactInst
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.artifactOrColorlessOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.artifactOrSubtype	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.auraOrEquipmentOnly	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.basicOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.cardInZone	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.cardType	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.cardTypesAny	string
@@ -29079,6 +29100,7 @@ movesAwaitingTokens[].counterTail.then.permission.filter.artifactInstantOrSorcer
 movesAwaitingTokens[].counterTail.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].counterTail.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].counterTail.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.cardType	string
 movesAwaitingTokens[].counterTail.then.permission.filter.cardTypesAny	string
@@ -29851,6 +29873,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.filter.artifactInstantOrSo
 movesAwaitingTokens[].damageTail.each.each.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].damageTail.each.each.permission.filter.basicOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.cardInZone	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.cardType	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.cardTypesAny	string
@@ -30614,6 +30637,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.filter.artifactInstantOrSo
 movesAwaitingTokens[].damageTail.each.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].damageTail.each.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.cardType	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.cardTypesAny	string
@@ -31756,6 +31780,7 @@ movesAwaitingTokens[].damageTail.then.permission.filter.artifactInstantOrSorcery
 movesAwaitingTokens[].damageTail.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].damageTail.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].damageTail.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.cardType	string
 movesAwaitingTokens[].damageTail.then.permission.filter.cardTypesAny	string
@@ -32655,6 +32680,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.artifa
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.cardType	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.cardTypesAny	string
@@ -33499,6 +33525,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.filter.artifactInstantOrSo
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].entryTail.batch.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.cardType	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.cardTypesAny	string
@@ -34262,6 +34289,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.filter.artifactInstantOrSorcery
 movesAwaitingTokens[].entryTail.keyed.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].entryTail.keyed.permission.filter.basicOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.cardInZone	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.cardType	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.cardTypesAny	string
@@ -35061,6 +35089,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.artifactI
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.basicOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.cardInZone	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.cardType	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.cardTypesAny	string
@@ -35846,6 +35875,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.filter.artifactInstantOrS
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].entryTail.tokens.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.cardType	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.cardTypesAny	string
@@ -37140,6 +37170,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.filter.artifactInstantOr
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].keywordActionTail.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.cardType	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.cardTypesAny	string
@@ -37929,6 +37960,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.filter.artifactInstantOrSorc
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].lifeTail.each.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.cardType	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.cardTypesAny	string
@@ -38695,6 +38727,7 @@ movesAwaitingTokens[].lifeTail.then.permission.filter.artifactInstantOrSorceryOn
 movesAwaitingTokens[].lifeTail.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].lifeTail.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.cardType	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.cardTypesAny	string
@@ -40477,6 +40510,7 @@ movesAwaitingTokens[].millTail.run.then.permission.filter.artifactInstantOrSorce
 movesAwaitingTokens[].millTail.run.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].millTail.run.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.cardType	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.cardTypesAny	string
@@ -41238,6 +41272,7 @@ movesAwaitingTokens[].millTail.then.permission.filter.artifactInstantOrSorceryOn
 movesAwaitingTokens[].millTail.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].millTail.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].millTail.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].millTail.then.permission.filter.cardType	string
 movesAwaitingTokens[].millTail.then.permission.filter.cardTypesAny	string
@@ -43326,6 +43361,7 @@ movesAwaitingTokens[].tokenTail.then.permission.filter.artifactInstantOrSorceryO
 movesAwaitingTokens[].tokenTail.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].tokenTail.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.cardType	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.cardTypesAny	string
@@ -45643,6 +45679,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.artifactIn
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.cardType	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.cardTypesAny	string
@@ -46442,6 +46479,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.arti
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.basicOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.cardInZone	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.cardType	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.cardTypesAny	string
@@ -47203,6 +47241,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.artifactInstant
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.cardType	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.cardTypesAny	string
@@ -47984,6 +48023,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.artifactInsta
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.cardType	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.cardTypesAny	string
@@ -48835,6 +48875,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.artifactInst
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.artifactOrColorlessOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.artifactOrSubtype	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.auraOrEquipmentOnly	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.basicOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.cardInZone	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.cardType	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.cardTypesAny	string
@@ -52808,6 +52849,7 @@ pendingChoices[].attackSplit.tail.permission.filter.artifactInstantOrSorceryOnly
 pendingChoices[].attackSplit.tail.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.artifactOrSubtype	string
 pendingChoices[].attackSplit.tail.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].attackSplit.tail.permission.filter.basicOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.cardInZone	bool
 pendingChoices[].attackSplit.tail.permission.filter.cardType	string
 pendingChoices[].attackSplit.tail.permission.filter.cardTypesAny	string
@@ -55506,6 +55548,7 @@ pendingChoices[].diceRoll.then.permission.filter.artifactInstantOrSorceryOnly	bo
 pendingChoices[].diceRoll.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].diceRoll.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].diceRoll.then.permission.filter.basicOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.cardInZone	bool
 pendingChoices[].diceRoll.then.permission.filter.cardType	string
 pendingChoices[].diceRoll.then.permission.filter.cardTypesAny	string
@@ -57062,6 +57105,7 @@ pendingChoices[].divideShield.walk.each.permission.filter.artifactInstantOrSorce
 pendingChoices[].divideShield.walk.each.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.artifactOrSubtype	string
 pendingChoices[].divideShield.walk.each.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].divideShield.walk.each.permission.filter.basicOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.cardInZone	bool
 pendingChoices[].divideShield.walk.each.permission.filter.cardType	string
 pendingChoices[].divideShield.walk.each.permission.filter.cardTypesAny	string
@@ -57825,6 +57869,7 @@ pendingChoices[].divideShield.walk.then.permission.filter.artifactInstantOrSorce
 pendingChoices[].divideShield.walk.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].divideShield.walk.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].divideShield.walk.then.permission.filter.basicOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.cardInZone	bool
 pendingChoices[].divideShield.walk.then.permission.filter.cardType	string
 pendingChoices[].divideShield.walk.then.permission.filter.cardTypesAny	string
@@ -58594,6 +58639,7 @@ pendingChoices[].libraryOrder.then.permission.filter.artifactInstantOrSorceryOnl
 pendingChoices[].libraryOrder.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].libraryOrder.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].libraryOrder.then.permission.filter.basicOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.cardInZone	bool
 pendingChoices[].libraryOrder.then.permission.filter.cardType	string
 pendingChoices[].libraryOrder.then.permission.filter.cardTypesAny	string
@@ -59418,6 +59464,7 @@ pendingChoices[].nameThen.permission.filter.artifactInstantOrSorceryOnly	bool
 pendingChoices[].nameThen.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].nameThen.permission.filter.artifactOrSubtype	string
 pendingChoices[].nameThen.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].nameThen.permission.filter.basicOnly	bool
 pendingChoices[].nameThen.permission.filter.cardInZone	bool
 pendingChoices[].nameThen.permission.filter.cardType	string
 pendingChoices[].nameThen.permission.filter.cardTypesAny	string
@@ -60721,6 +60768,7 @@ pendingChoices[].pickTail.permission.filter.artifactInstantOrSorceryOnly	bool
 pendingChoices[].pickTail.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].pickTail.permission.filter.artifactOrSubtype	string
 pendingChoices[].pickTail.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].pickTail.permission.filter.basicOnly	bool
 pendingChoices[].pickTail.permission.filter.cardInZone	bool
 pendingChoices[].pickTail.permission.filter.cardType	string
 pendingChoices[].pickTail.permission.filter.cardTypesAny	string
@@ -61531,6 +61579,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.filter.arti
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.counterTail.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.cardTypesAny	string
@@ -62303,6 +62352,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.cardTypesAny	string
@@ -63066,6 +63116,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.cardTypesAny	string
@@ -64208,6 +64259,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.filter.artif
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.damageTail.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.cardTypesAny	string
@@ -65107,6 +65159,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.cardTypesAny	string
@@ -65951,6 +66004,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.cardTypesAny	string
@@ -66714,6 +66768,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.artif
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.cardTypesAny	string
@@ -67513,6 +67568,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.cardTypesAny	string
@@ -68298,6 +68354,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.cardTypesAny	string
@@ -69592,6 +69649,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filte
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.cardTypesAny	string
@@ -70381,6 +70439,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.ar
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.cardTypesAny	string
@@ -71147,6 +71206,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.artifac
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.cardTypesAny	string
@@ -72929,6 +72989,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.art
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.cardTypesAny	string
@@ -73690,6 +73751,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.filter.artifac
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.millTail.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.cardTypesAny	string
@@ -75778,6 +75840,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.artifa
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.cardTypesAny	string
@@ -78095,6 +78158,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.cardTypesAny	string
@@ -78894,6 +78958,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.cardTypesAny	string
@@ -79655,6 +79720,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fil
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.cardTypesAny	string
@@ -80436,6 +80502,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.f
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.cardTypesAny	string
@@ -81287,6 +81354,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.artifactOrSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.basicOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.cardInZone	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.cardType	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.cardTypesAny	string
@@ -82588,6 +82656,7 @@ pendingChoices[].scryThen.permission.filter.artifactInstantOrSorceryOnly	bool
 pendingChoices[].scryThen.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].scryThen.permission.filter.artifactOrSubtype	string
 pendingChoices[].scryThen.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].scryThen.permission.filter.basicOnly	bool
 pendingChoices[].scryThen.permission.filter.cardInZone	bool
 pendingChoices[].scryThen.permission.filter.cardType	string
 pendingChoices[].scryThen.permission.filter.cardTypesAny	string
@@ -83400,6 +83469,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.filter.artifactInstantOrS
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.artifactOrColorlessOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.artifactOrSubtype	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.auraOrEquipmentOnly	bool
+pendingChoices[].searchPrompt.spec.thenTail.permission.filter.basicOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.cardInZone	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.cardType	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.cardTypesAny	string
@@ -90561,6 +90631,7 @@ seats[].autoAnswers	map:string
 seats[].autoAnswers{}	string
 seats[].botDeck	string
 seats[].botTier	string
+seats[].cardPoolOutsideAtStart	bool
 seats[].castPermissions	array
 seats[].castPermissions[]	object
 seats[].castPermissions[].affinityFor	string
@@ -90634,6 +90705,7 @@ seats[].castPermissions[].filter.artifactInstantOrSorceryOnly	bool
 seats[].castPermissions[].filter.artifactOrColorlessOnly	bool
 seats[].castPermissions[].filter.artifactOrSubtype	string
 seats[].castPermissions[].filter.auraOrEquipmentOnly	bool
+seats[].castPermissions[].filter.basicOnly	bool
 seats[].castPermissions[].filter.cardInZone	bool
 seats[].castPermissions[].filter.cardType	string
 seats[].castPermissions[].filter.cardTypesAny	string
@@ -95543,6 +95615,7 @@ seats[].statics[].cantBeCountered.filter.artifactInstantOrSorceryOnly	bool
 seats[].statics[].cantBeCountered.filter.artifactOrColorlessOnly	bool
 seats[].statics[].cantBeCountered.filter.artifactOrSubtype	string
 seats[].statics[].cantBeCountered.filter.auraOrEquipmentOnly	bool
+seats[].statics[].cantBeCountered.filter.basicOnly	bool
 seats[].statics[].cantBeCountered.filter.cardInZone	bool
 seats[].statics[].cantBeCountered.filter.cardType	string
 seats[].statics[].cantBeCountered.filter.cardTypesAny	string
@@ -95602,6 +95675,7 @@ seats[].statics[].castBan.filter.artifactInstantOrSorceryOnly	bool
 seats[].statics[].castBan.filter.artifactOrColorlessOnly	bool
 seats[].statics[].castBan.filter.artifactOrSubtype	string
 seats[].statics[].castBan.filter.auraOrEquipmentOnly	bool
+seats[].statics[].castBan.filter.basicOnly	bool
 seats[].statics[].castBan.filter.cardInZone	bool
 seats[].statics[].castBan.filter.cardType	string
 seats[].statics[].castBan.filter.cardTypesAny	string
@@ -95719,6 +95793,7 @@ seats[].statics[].nextSpell.filter.artifactInstantOrSorceryOnly	bool
 seats[].statics[].nextSpell.filter.artifactOrColorlessOnly	bool
 seats[].statics[].nextSpell.filter.artifactOrSubtype	string
 seats[].statics[].nextSpell.filter.auraOrEquipmentOnly	bool
+seats[].statics[].nextSpell.filter.basicOnly	bool
 seats[].statics[].nextSpell.filter.cardInZone	bool
 seats[].statics[].nextSpell.filter.cardType	string
 seats[].statics[].nextSpell.filter.cardTypesAny	string
@@ -95790,6 +95865,7 @@ seats[].statics[].timing.filter.artifactInstantOrSorceryOnly	bool
 seats[].statics[].timing.filter.artifactOrColorlessOnly	bool
 seats[].statics[].timing.filter.artifactOrSubtype	string
 seats[].statics[].timing.filter.auraOrEquipmentOnly	bool
+seats[].statics[].timing.filter.basicOnly	bool
 seats[].statics[].timing.filter.cardInZone	bool
 seats[].statics[].timing.filter.cardType	string
 seats[].statics[].timing.filter.cardTypesAny	string

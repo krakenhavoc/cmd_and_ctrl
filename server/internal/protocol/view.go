@@ -10275,6 +10275,12 @@ func stampConspiracySpecialActions(g *game.Game, seat *PlayerView, owner uuid.UU
 	for i := range seat.Conspiracies {
 		if i < len(cards) {
 			seat.Conspiracies[i].SpecialActions = viewOfSpecialActions(g, cards[i], owner, game.ZoneCommand)
+			// ADR 0227's 2026-11-30 amendment: a face-up conspiracy's
+			// activated abilities (Sovereign's Realm), activated from the
+			// command zone as an emblem's are (#5868, CR 315.5).
+			if !cards[i].FaceDown {
+				seat.Conspiracies[i].ZoneAbilities = viewOfActivatedAbilities(g, cards[i], owner, game.ZoneCommand, g.AnyActivationRestrictionsForEffect())
+			}
 		}
 	}
 }
@@ -12646,6 +12652,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 				cs[i] = redactCardForViewer(c, isKnower(c))
 				if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
 					cs[i].SpecialActions = nil
+					cs[i].ZoneAbilities = nil
 				}
 			}
 			out.Conspiracies = cs

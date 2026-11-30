@@ -1340,7 +1340,14 @@
       />
       <!-- ADR 0227: your conspiracies in the command zone, with the reveal
            button on a face-down hidden agenda. Renders nothing without one. -->
-      <ConspiracySlot {seat} onSpecialAction={sendSpecialAction} {legal} legalGate={rowGate} />
+      <ConspiracySlot
+        {seat}
+        onSpecialAction={sendSpecialAction}
+        {legal}
+        legalGate={rowGate}
+        {onActivateAbility}
+        {hasPriority}
+      />
       <!-- #1986 (CR 116.2d): "ignore this effect until end of turn" for
            the price of a permanent of your choice (Damping Engine).
            Renders nothing unless an effect bears on you. -->

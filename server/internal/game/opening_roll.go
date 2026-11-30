@@ -453,7 +453,9 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	// zone before the libraries are shuffled, and a hidden agenda's name is
 	// chosen as it goes in, so no hand is dealt until every name is.
 	// dealIfAgendasChosenLocked comes back here with the same seat.
-	if g.placeConspiraciesLocked() || g.agendaPromptsOpenLocked() {
+	// Worldknit's question is asked before anything leaves the sideboard.
+	g.noteCardPoolAtStartLocked()
+	if g.placeConspiraciesLocked() || g.dealWaitsLocked() {
 		seat := startingSeat
 		g.PendingDealSeat = &seat
 		return
@@ -480,7 +482,9 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 		// from the top. If the library is too short to satisfy 7 (a
 		// malformed deck), stop early — the partial hand is still
 		// valid and tests can use small decks.
-		for i := g.dealScriptedLocked(p); i < OpeningHandSize; i++ {
+		// CR 103.5: the starting hand size, which a conspiracy may
+		// change (Sovereign's Realm, conspiracy_pregame.go).
+		for i := g.dealScriptedLocked(p); i < g.startingHandSizeLocked(p); i++ {
 			c, err := p.Library.PopTop()
 			if err != nil {
 				break
@@ -493,6 +497,13 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 		for i := range p.Hand.Cards {
 			p.Hand.Cards[i].AddKnower(p.ID)
 		}
+		// Backup Plan: the additional hands, and the question which to
+		// keep, before any mulligan is taken.
+		var first []uuid.UUID
+		for _, c := range p.Hand.Cards {
+			first = append(first, c.InstanceID)
+		}
+		g.dealExtraHandsLocked(p, first)
 	}
 	g.StartingSeat = startingSeat
 	// CR 103.1: with no roll, the starting player stands as the one

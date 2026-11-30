@@ -76,6 +76,11 @@ type CardDef struct {
 	// chosen at random." Read as the deal begins, once the conspiracies are in
 	// the command zone; see starting_player_conspiracy.go.
 	StartingPlayer bool
+	// Pregame is a face-up conspiracy's start-of-game rules (CR 315.5a):
+	// a starting hand size, extra opening hands, a number chosen before
+	// the deal. Nil for every other card. ADR 0227's 2026-11-30
+	// amendment; see conspiracy_pregame.go.
+	Pregame *ConspiracyPregame
 
 	// TargetMode is the client hint: the structured clause's Mode
 	// when there is one, else the legacy free-form string.

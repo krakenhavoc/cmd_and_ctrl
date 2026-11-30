@@ -422,6 +422,9 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"FirstSpellCast": true,
 		// #6164: the new game records its own turns' life totals.
 		"LifeAsTurnBegan": true, "LifeAsTurnBeganSeq": true,
+		// ADR 0227's 2026-11-30 amendment: recorded again as the new
+		// game's deal begins (noteCardPoolAtStartLocked).
+		"CardPoolOutsideAtStart": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

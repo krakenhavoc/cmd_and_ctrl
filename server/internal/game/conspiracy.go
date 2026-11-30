@@ -215,6 +215,11 @@ func (g *Game) placeConspiraciesLocked() bool {
 			if names > 0 {
 				g.queueAgendaPromptLocked(p.ID, c.InstanceID, 1, false)
 				waiting = true
+			} else if pg := pregameOf(c); pg != nil && len(pg.ChooseNumber) > 0 {
+				// Emissary's Ploy: "Before drawing your opening hand,
+				// choose 1, 2, or 3." The deal waits for it too.
+				g.queuePregameNumberLocked(c, pg.ChooseNumber)
+				waiting = true
 			}
 		}
 	}
@@ -238,7 +243,7 @@ func (g *Game) agendaPromptsOpenLocked() bool {
 // dealIfAgendasChosenLocked goes on with the deal that waited for the
 // hidden agenda names, once none is left to answer.
 func (g *Game) dealIfAgendasChosenLocked() {
-	if g.PendingDealSeat == nil || g.agendaPromptsOpenLocked() {
+	if g.PendingDealSeat == nil || g.dealWaitsLocked() {
 		return
 	}
 	seat := *g.PendingDealSeat

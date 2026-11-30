@@ -55,12 +55,16 @@ func validateConstructed(list *List, spec game.FormatSpec) error {
 
 	// The deck's size (CR 100.2a). The commanders are counted with the
 	// deck so the number matches what the player listed.
-	if total := len(list.Commanders) + len(list.Mainboard); total < rules.MinCards {
+	// A conspiracy may lower the minimum or bar basic land cards
+	// (conspiracy_deck.go).
+	cr := conspiracyRules(list)
+	if total, minCards := len(list.Commanders)+len(list.Mainboard), rules.MinCards-cr.minReduction; total < minCards {
 		vs = append(vs, Violation{
 			Code:    CodeWrongCardCount,
-			Message: fmt.Sprintf("deck has %d cards; a %s deck needs at least %d", total, spec.Name, rules.MinCards),
+			Message: fmt.Sprintf("deck has %d cards; a %s deck needs at least %d", total, spec.Name, minCards),
 		})
 	}
+	vs = append(vs, cr.noBasicsViolations(list)...)
 
 	// The sideboard's size (CR 100.4a).
 	side := constructedSideboard(list)
