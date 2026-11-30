@@ -45,6 +45,11 @@ anyplayer any-player/tuck-this-on-top-of-library
 anyplayer any-player/vexing-devil-sacrifice
 anyplayer any-player/wild-might-extra
 anyplayer any-player/worms-of-the-earth-destroy
+anyplayer rhystic-mana/add-black
+anyplayer rhystic-mana/add-blue
+anyplayer rhystic-mana/add-green
+anyplayer rhystic-mana/add-red
+anyplayer rhystic-mana/add-white
 anyplayer s82-old-b635/ice-cave-counter
 anyplayer sword-point-diplomacy/card
 body aang-at-the-crossroads/transform
@@ -5641,6 +5646,7 @@ tail replicating-ring/check
 tail resplendent-marshal/exiled
 tail rex-cyber-hound/after-exile
 tail rhino-terrible-trampler/counters-and-trample
+tail rhystic-mana/color
 tail riders-of-the-mark/human-soldiers
 tail rionya-fire-dancer/exile-the-copies
 tail ripples-of-undeath/after-mill

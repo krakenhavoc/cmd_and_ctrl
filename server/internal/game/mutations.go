@@ -9486,6 +9486,16 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		}
 		slots = nil
 	}
+	// S82 (ADR 0150 amendment 2026-11-30): "Add one mana of that color
+	// unless any player pays {1}" (Rhystic Cave). The cost is paid; the
+	// colour is settled and the offer made, and the mana is added only
+	// when every player has declined (rhystic_mana.go). Nothing is left
+	// for the slots below.
+	if ab.UnlessAnyPlayerPays != "" && !forChosen {
+		g.startUnlessAnyPlayerPaysManaLocked(playerID, cardID, ab, slots, params.Colors)
+		forChosen = true
+		slots = nil
+	}
 	// The commander's colour identity, read once for every slot — and
 	// only when a slot could use it, because the read walks every zone
 	// and a Forest's "{G}" has nothing to narrow or order.

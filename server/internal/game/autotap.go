@@ -1825,6 +1825,12 @@ func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a Man
 	// Spirit Guide cast as a creature is a 2/2 Ape with no
 	// abilities, which is the paper card. Its own picker is
 	// autoManaExileAbilityFor.
+	// S82: a mana ability that waits on an "unless any player pays"
+	// offer (Rhystic Cave) is never planned: it is activated only as an
+	// instant, never mid-payment (rhystic_mana.go).
+	if a.UnlessAnyPlayerPays != "" {
+		return false
+	}
 	if !ManaAbilityFunctionsFromZone(a, ZoneBattlefield) {
 		return false
 	}

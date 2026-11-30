@@ -825,6 +825,16 @@ type ManaAbilityShape struct {
 	// to the object it is now, for the turn.
 	SourceBecomesProducedColor bool
 
+	// UnlessAnyPlayerPays is "Add one mana of that color unless any player
+	// pays <cost>" (Rhystic Cave, S82, ADR 0150 amendment 2026-11-30,
+	// rhystic_mana.go): the cost as ParseCost reads it. The activation
+	// pays its own cost, settles the colour, and then holds: the mana is
+	// added only when every player has declined the offer. Such a row is
+	// printed with "Activate only as an instant", so it is activated only
+	// while its controller holds priority and never mid-payment; the
+	// auto-tapper never plans it. Empty for every other row.
+	UnlessAnyPlayerPays string
+
 	// AnyPlayer is the mana ability's printed "Any player may activate
 	// this ability" (CR 602.2, CR 602.1b; ADR 0106 §1 amendment
 	// 2026-10-16, #1864) — Mana Cache's "Remove a charge counter from
