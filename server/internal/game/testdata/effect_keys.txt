@@ -189,6 +189,7 @@ body diregraf-horde/exile
 body discard-by-opponent/return-the-discarded-card
 body discard-by-opponent/return-to-hand
 body discard-by-opponent/return-with-counter
+body discord-lord-of-disharmony/ability-copy
 body diver-skaab/tuck
 body dmu-b07/draw-a-card
 body dont-move/destroy-the-tapped-creature
@@ -780,6 +781,7 @@ body zoraline-cosmos-caller/return
 castfollowup cemetery-illuminator-once-each-turn
 castfollowup chandra-torch-of-defiance-2-to-each-opponent
 castfollowup conduit-of-worlds-no-more-spells
+castfollowup discord-lord-of-disharmony/copy-ability
 castfollowup emet-selch-of-the-third-seat-once-each-turn
 castfollowup finale-of-promise/copy-twice
 castfollowup fires-of-mount-doom-played
