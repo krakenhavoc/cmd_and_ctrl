@@ -997,6 +997,11 @@ func Register(spec Spec) {
 				spec.Name, i))
 		}
 		checkExileCardsClause(spec.Name, fmt.Sprintf("mana ability %d", i), ma.Cost.ExileCards)
+		// #5458 (S82): {Q} untaps a source that {T} would tap, and a
+		// source off the battlefield has neither.
+		if ma.Cost.Untap && (ma.Cost.Tap || len(ma.Zones) > 0) {
+			panic(fmt.Sprintf("effects.Register: %q mana ability %d pairs {Q} with {T} or works off the battlefield (CR 107.6)", spec.Name, i))
+		}
 		checkExilePermanentsClause(spec.Name, fmt.Sprintf("mana ability %d", i), ma.Cost.ExilePermanents)
 		checkManaForage(spec.Name, i, ma)
 		// ADR 0137: craft materials are a CR 602 ability's cost; no mana

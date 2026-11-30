@@ -8739,6 +8739,18 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// Same discipline as ActivateCatalogAbility: a half-paid cost
 	// must never strand the permanent. Ashnod's Altar with a tapped
 	// source has to fail WITHOUT eating the creature.
+	//
+	// #5458 (S82): {Q} (Pili-Pala) — CR 107.6, "A permanent that's
+	// already untapped can't be untapped again to pay the cost", and CR
+	// 302.6 for a creature, as AbilityCost.UntapSelf asks it.
+	if ab.UntapCost {
+		if !card.Tapped || g.CantBecomeUntappedLocked(card) {
+			return ErrNotTapped
+		}
+		if g.ActivationSummoningSickLocked(card, playerID) {
+			return ErrSummoningSick
+		}
+	}
 	if ab.TapCost {
 		if card.Tapped {
 			return ErrAlreadyTapped
@@ -9111,6 +9123,12 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		card.Tapped = true
 		tappedForMana = *card
 		g.EmitEvent(Event{Kind: EventTapCard, Actor: playerID, CardID: cardID})
+	}
+	// #5458 (S82), CR 107.6: {Q} untaps the source as a cost. Not a tap
+	// for mana, so tappedForMana stays empty and no CR 605.1b trigger
+	// fires.
+	if ab.UntapCost {
+		g.untapPermanentLocked(card)
 	}
 	// ADR 0130 §4: "Exert this land" (Arena of Glory), beside the {T}
 	// as the CR 602 path pays it, keyed to the activator's untap step

@@ -2900,6 +2900,10 @@ type ManaAbility struct {
 // demands them.
 type ManaAbilityCost struct {
 	Tap bool
+	// Untap is the untap symbol {Q} (CR 107.6; #5458, S82): Pili-Pala's
+	// "{2}, {Q}: Add one mana of any color." The source must be tapped.
+	// Never beside Tap. See game.ManaAbilityShape.UntapCost.
+	Untap bool
 	// Sacrifice sacrifices the SOURCE (Treasure, Lotus Petal).
 	Sacrifice bool
 	// SacrificeOther sacrifices OTHER permanents the activator

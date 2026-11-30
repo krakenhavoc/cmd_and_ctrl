@@ -6039,6 +6039,10 @@ type ManaAbilityView struct {
 	// Petal); both went live in S21 sub-PR 1.
 	TapCost       bool `json:"tap_cost,omitempty"`
 	SacrificeCost bool `json:"sacrifice_cost,omitempty"`
+	// UntapCost is the untap symbol {Q} (CR 107.6; #5458, S82) —
+	// Pili-Pala's "{2}, {Q}: Add one mana of any color". The client
+	// greys the row while the source is untapped.
+	UntapCost bool `json:"untap_cost,omitempty"`
 	// ExileSelf is the "Exile this card from your hand" component of
 	// a mana ability that functions from a hand (#1228) — the Spirit
 	// Guides, and the whole printed family. The same wire name
@@ -15718,6 +15722,7 @@ func viewOfManaAbilitiesFromZone(c *game.Card, zone game.ZoneKind) []ManaAbility
 			BorrowedFrom:  borrowedFromView(nil, origins.At(i)),
 			Label:         game.BorrowedLabel(a.Label, origins.At(i), c.Name),
 			TapCost:       a.TapCost,
+			UntapCost:     a.UntapCost,
 			SacrificeCost: a.SacrificeCost,
 			ExileSelf:     a.ExileSelf,
 			LifeCost:      a.LifeCost,

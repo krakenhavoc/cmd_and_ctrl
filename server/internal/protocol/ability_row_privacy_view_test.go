@@ -158,7 +158,7 @@ var activatedRowScopes = map[string]rowScope{
 
 // manaRowScopes is activatedRowScopes for ManaAbilityView.
 var manaRowScopes = map[string]rowScope{
-	"Index": rowPublic, "Label": rowPublic, "TapCost": rowPublic,
+	"Index": rowPublic, "Label": rowPublic, "TapCost": rowPublic, "UntapCost": rowPublic, // #5458: the printed {Q}
 	"Ref": rowPublic, "GrantedBy": rowPublic, "BorrowedFrom": rowPublic,
 	// #6101: the printed "Choose a player" (Spectral Searchlight).
 	"ChosenPlayer": rowPublic,

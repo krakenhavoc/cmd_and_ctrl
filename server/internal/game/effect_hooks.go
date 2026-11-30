@@ -307,6 +307,16 @@ type ManaAbilityShape struct {
 	Zones []ZoneKind
 
 	TapCost bool
+	// UntapCost is the untap symbol {Q} in a mana ability's cost (CR
+	// 107.6: "Untap this permanent"; #5458, S82) — Pili-Pala's "{2}, {Q}:
+	// Add one mana of any color." AbilityCost.UntapSelf's twin for the CR
+	// 605 list: the source must be tapped and able to become untapped,
+	// and a creature must be past summoning sickness (CR 302.6). Untapping
+	// is not tapping for mana, so no "tapped for mana" trigger sees it (CR
+	// 605.1b). The AUTO-TAPPER never plans it: the source would have to be
+	// tapped first. effects.Register refuses it beside {T}. Data, false
+	// for every row before it, additive.
+	UntapCost bool `json:",omitempty"`
 	// SacrificeCost sacrifices the SOURCE as part of the cost
 	// (Treasure, Lotus Petal, an Eldrazi Spawn).
 	SacrificeCost bool
