@@ -196,6 +196,14 @@ type StaticAbility struct {
 	// beside RemovesAbilities. See Characteristic.ManaAbilitiesKept.
 	KeepsManaAbilities bool
 
+	// Ignorable marks a restriction static whose effect a player may
+	// ignore until end of turn (CR 116.2d, S82): an Aura's "enchanted
+	// creature can't attack or block" with a price its creature's
+	// controller may pay (Volrath's Curse, Lost in Thought). Its AppliesTo
+	// asks Game.EffectIgnoredForEffect itself; the flag is what
+	// effects.Register reads to accept the card's IgnorableEffect.
+	Ignorable bool
+
 	// ContinuesAfterRemoval declares this static the later-layer half
 	// of a continuous effect that starts in an earlier layer, so
 	// CR 613.6 keeps it applying after its source has been silenced.

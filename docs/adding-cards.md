@@ -4821,6 +4821,16 @@ LandPlayRestrictions: []game.LandPlayRestriction{
   `ManaCost: "{2}"`. The ignore is then paid in mana and names no sacrifice.
   "Players can't search libraries" is `Spec.PlayersCantSearchLibraries`, which
   `Register` counts as the ignorable restriction.
+- **An Aura's "Enchanted creature can't attack or block, and its activated
+  abilities can't be activated. That creature's controller may <price> to
+  ignore this effect until end of turn"** (Volrath's Curse, Lost in Thought;
+  ADR 0109 amendment 2026-11-30, #5458): `Static: effects.IgnorableAuraArrest()`
+  (a restriction static marked `Ignorable`, whose `AppliesTo` asks
+  `Game.EffectIgnoredForEffect` for the creature's controller) and
+  `IgnorableEffect{Label, Applies: effects.IgnorableAuraArrestApplies}`. The
+  price is a sacrifice by default; `ExileFromGraveyard: 3` is "exile three
+  cards from their graveyard", named on the wire as `exile_ids` and picked in
+  the client's exile picker.
 - **A ban from a resolved spell or ability** ("target player can't play
   lands this turn": Turf Wound, Solfatara, Pardic Miner, Moonhold) is not
   this slot. Its source is gone the moment it resolves, so it is stored:

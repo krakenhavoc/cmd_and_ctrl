@@ -720,3 +720,18 @@ Additive within v9, recorded with `-update-shape`: `chosenSecondName` on a card,
 #### Cards
 
 Arboria, The Abyss, Magus of the Abyss (the same trigger on a creature) and Null Chamber ship Full. That leaves no card waiting on #1997.
+
+## Amendment 2026-11-30 (S82, #5458): an Aura's restriction as the ignored effect, and an exile price
+
+**The cards.** Volrath's Curse ("Enchanted creature can't attack or block, and its activated abilities can't be activated. That creature's controller may sacrifice a permanent of their choice for that player to ignore this effect until end of turn.") and Lost in Thought (the same restriction; "Its controller may exile three cards from their graveyard for that player to ignore this effect until end of turn.").
+
+**The rule.** CR 116.2d: "Some effects from static abilities allow a player to take an action to ignore the effect from that ability for a duration. Doing so is a special action. A player can take such an action any time they have priority." It is not an activated ability, so it uses no stack, and the Aura's restriction on the creature stops applying for that player.
+
+**Decision.**
+
+1. **The ignored effect may be a layer-6 restriction.** `game.StaticAbility.Ignorable` marks it, and `effects.Register` accepts an `IgnorableEffect` beside one. Its `AppliesTo` asks `Game.EffectIgnoredForEffect(host controller, Aura)`, the reader the cast and land gates already use, so the restriction is off while the record lives. Registering and sweeping the record move the layer version, so the creature's characteristics are recomputed both ways. The record names the player and the Aura object (CR 400.7): a new controller of the creature is restricted again, and the Aura returned and recast is a new effect. `Applies` is "this player controls the creature the Aura enchants" (`effects.IgnorableAuraArrestApplies`).
+2. **A third price, exile from the graveyard.** `IgnorableEffect.ExileFromGraveyard` N is "exile N cards from their graveyard": the offer lists the graveyard (`IgnoreEffectOffer.ExileCandidates`, offered only with N there), the action names its cards on `special_action.exile_ids` (`SpecialActionParams.ExileIDs`, refused on every other kind and price), and the engine validates and pays them as every exile cost is (`validateExileCardsCostLocked`, `payExileCardsCostLocked`). The view carries `exile_count` and `exile_ids`; the client opens the exile picker (`DiscardCostModal` with the exile wording) and sends exactly N; the enumerator offers the first N.
+
+**Snapshot impact.** None: the record kind is #1986's, and the new fields are on the action and the view.
+
+**Cards.** Volrath's Curse and Lost in Thought ship `full`. Tests: `game/ignore_effect_exile_test.go`, `effects/tests/s82m/s82_seam_ignore_effect_costs_test.go`, `client/src/lib/ignoreEffects.render.test.ts`.

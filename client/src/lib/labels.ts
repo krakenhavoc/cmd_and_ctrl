@@ -357,6 +357,17 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}IgnoreEffects.svelte`],
     doc: "the CR 116.2d special action (#1986): sacrifice a permanent of your choice to ignore a static ability's effect until end of turn (Damping Engine); on your own panel while the effect bears on you, and it opens the sacrifice picker",
   }),
+  ignoreEffectExile: dynamicLabel({
+    stem: " (exile cards from your graveyard)",
+    match: "suffix",
+    shape: "Ignore <card name> (exile cards from your graveyard)",
+    make: (card: string) => `Ignore ${card} (exile cards from your graveyard)`,
+    example: ["Lost in Thought"],
+    kind: "aria",
+    role: "button",
+    owners: [`${BOARD}IgnoreEffects.svelte`],
+    doc: "the CR 116.2d special action paid by exiling cards from your graveyard (S82, Lost in Thought's three): on your own panel while the effect bears on you, and it opens the picker over your graveyard",
+  }),
   ignoreEffectPay: dynamicLabel({
     stem: "Pay to ignore ",
     match: "prefix",

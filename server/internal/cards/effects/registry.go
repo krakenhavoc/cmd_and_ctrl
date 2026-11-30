@@ -1335,6 +1335,11 @@ func CheckIgnorableEffect(spec Spec) {
 	// #6247: "Players can't search libraries" is the ignorable effect
 	// itself (Leonin Arbiter); searchCantLocked asks the ignore record.
 	marked = marked || spec.PlayersCantSearchLibraries
+	// S82: an Aura's restriction static its creature's controller may
+	// ignore (Volrath's Curse, Lost in Thought).
+	for _, s := range spec.Static {
+		marked = marked || s.Ignorable
+	}
 	ig := spec.IgnorableEffect
 	if ig == nil {
 		// Mindlock Orb's "Players can't search libraries" has no ignore to
@@ -1351,6 +1356,9 @@ func CheckIgnorableEffect(spec Spec) {
 		if _, err := game.ParseCost(ig.ManaCost); err != nil {
 			panic(fmt.Sprintf("effects.Register: %q declares an IgnorableEffect with an unparseable ManaCost %q: %v", spec.Name, ig.ManaCost, err))
 		}
+	}
+	if ig.ExileFromGraveyard < 0 || (ig.ExileFromGraveyard > 0 && ig.ManaCost != "") {
+		panic(fmt.Sprintf("effects.Register: %q declares an IgnorableEffect with a bad exile price (%d, mana %q)", spec.Name, ig.ExileFromGraveyard, ig.ManaCost))
 	}
 	if !marked {
 		panic(fmt.Sprintf("effects.Register: %q declares an IgnorableEffect but no restriction is Ignorable, so ignoring it would switch nothing off", spec.Name))

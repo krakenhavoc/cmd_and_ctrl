@@ -353,6 +353,12 @@ type SpecialActionParams struct {
 	// refused on every other.
 	SacrificeID uuid.UUID
 
+	// ExileIDs are the graveyard cards an `ignore_effect` action whose
+	// price is "exile N cards from your graveyard" exiles (S82, Lost in
+	// Thought): the player's choice, named. Refused on every other kind
+	// and on every other price.
+	ExileIDs []uuid.UUID
+
 	// XValue is the value of X for an {X} in the action's cost — Aurelia's
 	// Vindicator's "Disguise {X}{3}{W}" (#5249). CR 107.3d: it is chosen
 	// by the player taking the special action immediately before they pay
@@ -573,7 +579,7 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if kind == SpecialActionPlanarDie {
 		return g.performPlanarDieLocked(p, cardID, params)
 	}
-	if params.SacrificeID != uuid.Nil {
+	if params.SacrificeID != uuid.Nil || len(params.ExileIDs) > 0 {
 		return ErrInvalidParam
 	}
 	// #6249: a reveal is named only for turn_face_up.
