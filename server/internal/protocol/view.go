@@ -5986,7 +5986,9 @@ type ManaAbilityView struct {
 	// activate_mana_ability's `chosen_player`. With the activator chosen
 	// the row is an ordinary colour pick (color_options apply); with
 	// anyone else no colour is sent, and that player is asked a
-	// mana_pick_for_player.
+	// mana_pick_for_player, or, for a printed output with nothing to
+	// pick (Valleymaker's {G}{G}{G}, Victory Chimes' {C}), simply gets
+	// the mana.
 	ChosenPlayer bool `json:"chosen_player,omitempty"`
 	// TapCost reflects the "{T}:" portion of the ability. Drives
 	// the client's greying of the menu entry when the source is

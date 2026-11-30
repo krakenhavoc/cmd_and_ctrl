@@ -1612,3 +1612,27 @@ player decisions", and the player and another seat's colour are both decisions.
 Tests: `cards/effects/tests/so/spectral_searchlight_test.go` (choosing yourself, choosing an opponent and the opponent's
 colour, refusals before payment, a chooser who leaves, a restore with the pick open, the chosen seat's legal moves, use
 mid-payment under a Rhystic Study tax, never auto-tapped) and the bot's answer in `aiseat/heuristic/choices_test.go`.
+
+## Amendment 2026-11-30 — a printed output for a chosen player (#5458, S82)
+
+Two printed cards choose a player for a fixed output: Valleymaker's "{T}, Sacrifice a Forest: Choose a player. That
+player adds {G}{G}{G}." and Victory Chimes' "{T}: A player of your choice adds {C}." Nothing is left to pick, so the
+2026-11-27 amendment's pause (Decision 2) has no question to ask.
+
+### Decision 4 — a fixed output goes straight to the chosen player
+
+`ChosenPlayerAdds` on a row whose produced string has only single-type slots (`fixedManaSlots`) adds that mana to the
+chosen player's pool as the activation resolves (CR 605.3b; CR 106.4: "When an effect instructs a player to add mana,
+that mana goes into a player's mana pool"), through `produceManaTappedByLocked` with the activator as the one who
+tapped the permanent (`produceForChosenPlayerLocked`). The activator stays the controller for triggered mana abilities
+(CR 605.1b) and the one `EventManaAbilityResolved` names, as in Decision 2. Choosing yourself, or naming nobody, is an
+ordinary fixed production. A colour named up front is still refused for another player. Decisions 1 and 3 are
+unchanged: the player is named with the activation, refused before anything is paid when they are not in the game, and
+the auto-tapper never plans the row. The client already asks for the player first (`chosen_player` on the row) and sends
+no colour for anyone else; nothing on the wire changes.
+
+**Snapshot and wire impact.** None. No closure: the census is unchanged.
+
+**Cards.** Victory Chimes and Valleymaker (Full). Tests: `game/mana_chosen_player_fixed_test.go` (the chosen
+opponent's pool, choosing yourself, refusals before payment, never auto-tapped) and the two cards' tests under
+`cards/effects/tests/u/`.

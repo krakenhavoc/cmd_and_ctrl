@@ -844,8 +844,12 @@ type ManaAbilityShape struct {
 	// ordinary pick of the printed colours; choosing anyone else pays
 	// the cost and pauses the ability on a mana_pick_for_player asked of
 	// that player, whose answer adds the mana to THEIR pool
-	// (mana_chosen_player.go). The auto-tapper never plans one. Data,
-	// not a func: nothing for the closure census to count.
+	// (mana_chosen_player.go). A PRINTED output with nothing to pick
+	// (#5458, S82: Valleymaker's "That player adds {G}{G}{G}", Victory
+	// Chimes' "A player of your choice adds {C}") asks nothing: the mana
+	// goes straight into the chosen player's pool
+	// (produceForChosenPlayerLocked). The auto-tapper never plans one.
+	// Data, not a func: nothing for the closure census to count.
 	ChosenPlayerAdds bool `json:",omitempty"`
 
 	// Rider is the post-production half of a mana ability whose
