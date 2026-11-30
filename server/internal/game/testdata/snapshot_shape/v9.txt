@@ -96703,6 +96703,7 @@ turnTally.damagedObjects[].source.epoch	number:int
 turnTally.damagedObjects[].source.id	custom(uuid.UUID)
 turnTally.damagedObjects[].sourceAllTypes	bool
 turnTally.damagedObjects[].sourceController	custom(uuid.UUID)
+turnTally.damagedObjects[].sourceName	string
 turnTally.damagedObjects[].sourceSpell	bool
 turnTally.damagedObjects[].sourceSubtypes	array
 turnTally.damagedObjects[].sourceSubtypes[]	string

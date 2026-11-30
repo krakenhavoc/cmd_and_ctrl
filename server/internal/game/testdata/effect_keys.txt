@@ -719,6 +719,7 @@ body thousand-moons-crackshot/tap
 body three-dog/copy-the-aura
 body thunder-of-unity/drain
 body tiger-tribe-hunter/damage
+body time-elemental/sacrifice-and-damage-at-end-of-combat
 body time-to-feed/gain-three-life
 body tip-the-scales/minus
 body tolarian-kraken/tap-or-untap
@@ -3371,6 +3372,7 @@ payunless pay-unless/consuls-shieldguard-indestructible
 payunless pay-unless/contract-hero-pump
 payunless pay-unless/copy-catchers-copy
 payunless pay-unless/corpses-of-the-lost-return
+payunless pay-unless/cosmic-horror-destroy
 payunless pay-unless/counter-guarded
 payunless pay-unless/counter-guarded-exile
 payunless pay-unless/cradle-of-vitality-counters
@@ -4541,6 +4543,7 @@ tail card-name/s82-old-b581-tunnel-vision
 tail card-name/s82-old-b757-cursed-scroll
 tail card-name/wood-sage-reveal
 tail card/break-the-spell-draw
+tail card/cosmic-horror-damage
 tail card/deepfathom-echo-then
 tail card/gloomlance-discard
 tail card/poison-the-well-damage
