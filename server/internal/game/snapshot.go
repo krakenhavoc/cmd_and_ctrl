@@ -900,6 +900,10 @@ type playerSnapshot struct {
 	// had been emptied restores as a database pool, the one transitional
 	// case, and only for a game in flight across the deploy.
 	HasSideboard bool `json:"hasSideboard,omitempty"`
+	// Draft is Player.Draft (#6102): the notes a drafted deck brought
+	// to the table. Additive within v9; absent for a deck that was not
+	// drafted.
+	Draft *DraftRecord `json:"draft,omitempty"`
 	// CommanderDamage is keyed by commander card instance ID since
 	// S25 (#77). A snapshot written before that rekey restores with
 	// player-ID keys, which read as damage from commanders that do
@@ -3508,6 +3512,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		StickerSheetPool:           cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:              cloneStickerSheets(p.StickerSheets),
 		HasSideboard:               p.HasSideboard,
+		Draft:                      cloneDraftRecord(p.Draft),
 		CommanderDamage:            copyIntMap(p.CommanderDamage),
 		TurnsBegun:                 p.TurnsBegun,
 		ExtraTurnsBegun:            p.ExtraTurnsBegun,
@@ -4755,6 +4760,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		StickerSheetPool:           cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:              cloneStickerSheets(p.StickerSheets),
 		HasSideboard:               p.HasSideboard || p.Sideboard != nil,
+		Draft:                      cloneDraftRecord(p.Draft),
 		TurnsBegun:                 p.TurnsBegun,
 		ExtraTurnsBegun:            p.ExtraTurnsBegun,
 		LifeAsTurnBegan:            p.LifeAsTurnBegan,
