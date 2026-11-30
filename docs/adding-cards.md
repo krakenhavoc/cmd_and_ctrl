@@ -67,6 +67,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Blight as an effect (#4683, CR 701.68)](#blight-as-an-effect-4683-cr-70168)
   - [Blight as an activated ability's cost (ADR 0020 amendment 2026-11-03, #4684)](#blight-as-an-activated-abilitys-cost-adr-0020-amendment-2026-11-03-4684)
   - ["Unless they put a -1/-1 counter on a creature they control" (#5746)](#unless-they-put-a--1-1-counter-on-a-creature-they-control-5746)
+  - [Trample over planeswalkers (#5501, CR 702.19c)](#trample-over-planeswalkers-5501-cr-70219c)
   - [Collect evidence (ADR 0020 amendment 2026-11-06, #5193, CR 701.59)](#collect-evidence-adr-0020-amendment-2026-11-06-5193-cr-70159)
   - [Cloak (#4452, CR 701.58)](#cloak-4452-cr-70158)
   - [Adding a block-rule card (S37+, #750)](#adding-a-block-rule-card-s37-750)
@@ -5780,6 +5781,16 @@ an upkeep, pass the same payment to `UpkeepPayUnless`.
 player who put it there is the event's `PutBy` (#5746), which is not
 always the player it entered under: the same reading as the Arboria
 record in "Who put it" above.
+
+### Trample over planeswalkers (#5501, CR 702.19c)
+
+Print it as a keyword: `PrintedKeywords: []string{"trample",
+game.KeywordTrampleOverPlaneswalkers}` (Thrasta, Tempest's Roar; Scryfall's
+`keywords` lists only "Trample", so name the variant yourself). The combat
+damage pass treats it as trample and sends what a planeswalker's loyalty
+doesn't need to that planeswalker's controller; a granted one works the same
+way (`GrantKeywordUntilEOT{Keywords: []string{game.KeywordTrampleOverPlaneswalkers}}`).
+ADR 0014's 2026-11-30 amendment has the rules.
 
 ### Forage (#5184, CR 701.61a)
 

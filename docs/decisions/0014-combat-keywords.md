@@ -466,3 +466,14 @@ one. A catalog entry declaring `PrintedKeywords: {"prowess",
 also counts two does not triple it. The client's badge row dedupes by
 token, so two instances still show one badge.
 
+
+## Amendment (2026-11-30, #5501): trample over planeswalkers
+
+Thrasta, Tempest's Roar. CR 702.19c: "If that creature is attacking a planeswalker, after lethal damage is assigned to all blocking creatures and damage at least equal to the loyalty of the planeswalker the creature is attacking is assigned to that planeswalker, further excess damage may be assigned as the attacking creature's controller chooses among those blocking creatures, that planeswalker, and that planeswalker's controller."
+
+- **The token.** `"trample over planeswalkers"` (`game.KeywordTrampleOverPlaneswalkers`) joins the canonical table. It is trample with one exception, so every trample read of the combat damage pass asks `tramples(atk)` (trample or the variant): lethal to the blockers first (CR 702.19b), a blocked attacker with no blockers left assigns to what it attacks (CR 702.19d), and the assignment prompt's `AllowTrample` is set.
+- **The exception.** Wherever the pass assigns an attacker's damage to what it attacks, `trampleOverPlaneswalkersLocked` splits it: a planeswalker keeps up to its loyalty less the damage other creatures have been assigned to it this step ("take into account damage from other creatures that's being assigned during the same combat damage step"), and the rest goes to its controller as combat damage to a player. The direct paths count the step's marks so far; an answered assignment prompt counts the step's marks and earlier answers as the held step settles. The prompt's frame snapshots the keyword (`DamageAssignmentFrame.TrampleOverPlaneswalkers`, an additive field), so the client's `trample_to_player` is split the same way; the wire is unchanged.
+- **The choice.** CR 702.19c lets the controller put more than the loyalty on the planeswalker. The engine makes that choice as it makes plain trample's excess (all of it to what the creature attacks, none extra to a blocker): every point the rules let past goes past.
+- **A planeswalker removed from combat** (CR 702.19e): all of the creature's damage that would go to it goes to the defending player instead (read from the attack's recorded defender), once the blockers have lethal damage or with none. It does not make the creature attack that player. Plain trample keeps CR 506.4c: nothing.
+
+**Card.** Thrasta, Tempest's Roar, `full`.

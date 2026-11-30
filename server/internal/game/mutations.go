@@ -11711,6 +11711,23 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 			marks = append(marks, heldCombatMark{source: source, target: target, amount: amount, toAttackTarget: true})
 		}
 	}
+	// overWalker assigns an attacker's damage to what it attacks, and,
+	// for trample over planeswalkers (#5501, CR 702.19c), what the
+	// planeswalker's loyalty doesn't need to its controller. "Take into
+	// account damage from other creatures that's being assigned during
+	// the same combat damage step": every mark on the walker so far.
+	overWalker := func(atk *Card, amount int) {
+		walker := atk.AttackingTarget
+		onWalker := 0
+		for _, m := range marks {
+			if m.target == walker {
+				onWalker += m.amount
+			}
+		}
+		toTarget, toPlayer, player := g.trampleOverPlaneswalkersLocked(atk.InstanceID, HasKeyword(atk, KeywordTrampleOverPlaneswalkers), walker, amount, onWalker)
+		markAttackTarget(walker, atk.InstanceID, toTarget)
+		markAttackTarget(player, atk.InstanceID, toPlayer)
+	}
 
 	for _, atkID := range attackerIDs {
 		atk := findBattlefieldCard(g, atkID)
@@ -11780,7 +11797,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 				// never blocked deals its damage to what it attacked,
 				// as it always did.
 				blocked := g.attackerBlockedLocked(atkID)
-				if atkPower > 0 && blocked && !HasKeyword(atk, "trample") && atk.assignsAsThoughUnblocked() {
+				if atkPower > 0 && blocked && !tramples(atk) && atk.assignsAsThoughUnblocked() {
 					// Wolverine, Claws Out: "you may have [it] assign its
 					// combat damage as though it weren't blocked" is a
 					// choice even with no blocker left, so it is asked
@@ -11799,8 +11816,11 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 					prompts = append(prompts, func() {
 						g.queueOneCreatureAssignmentPromptLocked(atk, creatures, p, step)
 					})
-				} else if atkPower > 0 && (!blocked || HasKeyword(atk, "trample")) {
-					markAttackTarget(atk.AttackingTarget, atkID, atkPower)
+				} else if atkPower > 0 && (!blocked || tramples(atk)) {
+					// #5501, CR 702.19c/e: trample over planeswalkers
+					// sends what the planeswalker's loyalty doesn't need
+					// to its controller.
+					overWalker(atk, atkPower)
 				}
 			} else if atkPower > 0 && atk.assignsAsThoughUnblocked() {
 				// CR 510.1c: the choice between dividing the damage among
@@ -11829,7 +11849,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 					}
 					toBlocker := atkPower
 					toPlayer := 0
-					if HasKeyword(atk, "trample") && atkPower > lethalThreshold {
+					if tramples(atk) && atkPower > lethalThreshold {
 						toBlocker = lethalThreshold
 						toPlayer = atkPower - lethalThreshold
 					}
@@ -11837,7 +11857,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 						mark(blkID, atkID, toBlocker)
 					}
 					if toPlayer > 0 {
-						markAttackTarget(atk.AttackingTarget, atkID, toPlayer)
+						overWalker(atk, toPlayer)
 					}
 				}
 			} else if atkPower > 0 {
@@ -11978,17 +11998,20 @@ func (g *Game) queueBandingAssignmentPromptLocked(atk *Card, blockerIDs []uuid.U
 // every source keyword snapshotted as the prompt is queued.
 func attackerDamageFrame(atk *Card, blockerIDs []uuid.UUID, atkPower int, step string) *DamageAssignmentFrame {
 	frame := &DamageAssignmentFrame{
-		AttackerID:        atk.InstanceID,
-		BlockerIDs:        append([]uuid.UUID(nil), blockerIDs...),
-		AttackerPower:     atkPower,
-		AllowTrample:      HasKeyword(atk, "trample"),
-		AsThoughUnblocked: atk.assignsAsThoughUnblocked(),
-		HasDeathtouch:     HasKeyword(atk, "deathtouch"),
-		FirstStrike:       step == CombatStepFirstStrike,
-		CombatStep:        step,
-		SourceLifelink:    HasKeyword(atk, "lifelink"),
-		SourceController:  atk.Controller,
-		SourceIsCommander: atk.IsCommander,
+		AttackerID:    atk.InstanceID,
+		BlockerIDs:    append([]uuid.UUID(nil), blockerIDs...),
+		AttackerPower: atkPower,
+		AllowTrample:  tramples(atk),
+		// #5501: the excess of a trample over planeswalkers past the
+		// walker's loyalty goes to its controller (CR 702.19c).
+		TrampleOverPlaneswalkers: HasKeyword(atk, KeywordTrampleOverPlaneswalkers),
+		AsThoughUnblocked:        atk.assignsAsThoughUnblocked(),
+		HasDeathtouch:            HasKeyword(atk, "deathtouch"),
+		FirstStrike:              step == CombatStepFirstStrike,
+		CombatStep:               step,
+		SourceLifelink:           HasKeyword(atk, "lifelink"),
+		SourceController:         atk.Controller,
+		SourceIsCommander:        atk.IsCommander,
 		// #662: CR 702.16e is read off the attacker as it was when it
 		// assigned, for the same reason lifelink and deathtouch are.
 		SourceLKI: SourceCharacteristics(atk),
