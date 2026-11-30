@@ -7152,6 +7152,20 @@ each turn" is `OncePerTurnActivation(label)` (Quirion Ranger), and
 the per-object announce tally, so an activation still on the stack
 counts, and the count starts over each turn.
 
+**"Activate only if defending player …" on an ability that isn't an
+attacking creature's (S82, #5458):** Kjeldoran Guard's "only if
+defending player controls no snow lands". In Commander every opponent
+of the attacking player is a defending player during the combat phase
+(CR 802.2, `game.IsDefendingPlayerForEffect`), and CR 802.2a has the
+ability's controller choose one of them, so the condition holds when at
+least one defending player satisfies it. Build it with
+`ADefendingPlayer(holds)` or `DefendingPlayerControlsNo(match)` from
+[defending_player_conditions.go](../server/internal/cards/effects/defending_player_conditions.go);
+outside the combat phase there is no defending player and it fails.
+An attacking creature's own "defending player" is the player it
+attacks (CR 802.2a); read that through
+`game.DefendingPlayerForAttackerForEffect`, not this builder.
+
 **Boast (CR 702.142, #2697):** never spell "attacked this turn" and
 "only once each turn" by hand. `Boast(text, cost, effect)` and
 `BoastTargeting(text, cost, targets, effect)` in
