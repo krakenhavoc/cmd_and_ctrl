@@ -487,6 +487,12 @@ func ownTriggersOf(c *Card) []TriggeredAbility {
 	if c.SuspendGranted {
 		keyword = append(keyword, SuspendUpkeepTrigger(), SuspendLastCounterTrigger())
 	}
+	// #5458: a countdown an effect gave an exiled card (Uvilda, Dean of
+	// Perfection) is two exile-zone triggers of the same shape, derived
+	// from the marker (exile_countdown.go).
+	if c.ExileCountdown.Active() {
+		keyword = append(keyword, exileCountdownTriggers(c.ExileCountdown)...)
+	}
 	// #5428, CR 702.175a: the enters trigger of a keyword a permanent
 	// gave this object's spell as it was cast (offspring from Zinnia,
 	// Valley's Voice), one per payment, read off its cast record.

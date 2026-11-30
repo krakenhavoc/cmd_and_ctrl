@@ -46,6 +46,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
   - [Keywords read off exiled cards with a counter (ADR 0100 amendment 2026-11-30, #5458)](#keywords-read-off-exiled-cards-with-a-counter-adr-0100-amendment-2026-11-30-5458)
   - ["As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)](#as-an-additional-cost-to-cast-this-spell-choose-a-creature-type-adr-0021-amendment-2026-11-30-5458)
+  - ["It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)](#it-gains-a-countdown-in-exile-adr-0219-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
@@ -4031,6 +4032,26 @@ a static reads "the chosen type" off `source.NamedTribe` as it would an
 as-enters choice. A spell with no target still gets the type picker
 (`cast_creature_types`, every battlefield creature type plus its own).
 Example: `cards/bu/caller_of_the_hunt.go`.
+
+### "It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)
+
+Uvilda, Dean of Perfection gives an exiled card two suspend-shaped
+triggers: "At the beginning of your upkeep, if this card is exiled, remove
+a refine counter from it" and "When the last refine counter is removed
+from this card, if it's exiled, you may cast it. It costs {4} less to cast
+this way." Once the card is in exile, put its counters on it and call
+
+```go
+g.GrantExileCountdownForEffect(cardID, "refine", 4) // counter kind, {N} less
+```
+
+The engine derives both triggers from `Card.ExileCountdown`
+(`game/exile_countdown.go`): the owner's upkeep removes one counter while
+the card is exiled, and the last counter's removal, by any route, offers
+the cast inside that trigger's resolution (`resolution_cast`, `paid_cast`)
+at the card's cost reduced by N generic mana. The grant is the exiled
+object's: it ends when the card leaves exile (CR 400.7). Example:
+`cards/u/uvilda_dean_of_perfection.go`.
 
 ### Epic (#6141, CR 702.50)
 

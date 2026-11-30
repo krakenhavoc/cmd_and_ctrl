@@ -1630,6 +1630,19 @@ type Card struct {
 	// snapshot, because no source on the battlefield rebuilds it.
 	ExileGrants []GrantedAbility
 
+	// ExileCountdown is a suspend-like countdown an effect gave this exiled
+	// card (#5458, exile_countdown.go): Uvilda, Dean of Perfection's "It
+	// gains 'At the beginning of your upkeep, if this card is exiled,
+	// remove a refine counter from it' and 'When the last refine counter is
+	// removed from this card, if it's exiled, you may cast it. It costs {4}
+	// less to cast this way.'" triggersOf derives the two exile-zone
+	// triggers from it, as it does suspend's from SuspendGranted. The zero
+	// value is no countdown.
+	//
+	// Per object (CR 400.7): cleared in MoveCard beside SuspendGranted.
+	// Carried by the snapshot.
+	ExileCountdown ExileCountdown
+
 	// zoneLayered is this object's characteristic after layers 4 and 5
 	// while it is NOT on the battlefield (#3862, ADR 0039 amendment
 	// 2026-10-15): Mycosynth Lattice's colourless card in a hand,

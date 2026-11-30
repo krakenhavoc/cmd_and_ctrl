@@ -1276,8 +1276,12 @@ type cardSnapshot struct {
 	// SuspendGranted is Card.SuspendGranted (#4455): an exiled card an
 	// effect gave suspend. Absent from every earlier file, which restores as
 	// "has only its printed abilities".
-	SuspendGranted           bool `json:"suspendGranted,omitempty"`
-	MarkedLethalByDeathtouch bool `json:"markedLethalByDeathtouch"`
+	SuspendGranted bool `json:"suspendGranted,omitempty"`
+	// ExileCountdown is Card.ExileCountdown (#5458): a countdown an effect
+	// gave an exiled card. Additive within the version; absent restores as
+	// "no countdown".
+	ExileCountdown           *ExileCountdownSnapshot `json:"exileCountdown,omitempty"`
+	MarkedLethalByDeathtouch bool                    `json:"markedLethalByDeathtouch"`
 	// MarkedBySource is Card.MarkedBySource (#6209): the per-source split
 	// of the marked damage, for "lethal damage dealt by a single source".
 	// Additive — a file written before it restores an empty split, which
@@ -3390,6 +3394,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Surveilled:                 c.Surveilled,
 		Milled:                     c.Milled,
 		SuspendGranted:             c.SuspendGranted,
+		ExileCountdown:             exileCountdownToSnapshot(c.ExileCountdown),
 		HauntedID:                  uuidPtrOrNil(c.HauntedID),
 		HauntedEpoch:               c.HauntedEpoch,
 		HauntingEpoch:              c.HauntingEpoch,
@@ -4608,6 +4613,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Surveilled:                 c.Surveilled,
 		Milled:                     c.Milled,
 		SuspendGranted:             c.SuspendGranted,
+		ExileCountdown:             exileCountdownFromSnapshot(c.ExileCountdown),
 		HauntedID:                  uuidOrNil(c.HauntedID),
 		HauntedEpoch:               c.HauntedEpoch,
 		HauntingEpoch:              c.HauntingEpoch,
