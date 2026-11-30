@@ -1882,6 +1882,7 @@ choose choose-cards/s82-old-b822-retribution
 choose choose-cards/s82-old-b826-forget-discarded
 choose choose-cards/s82-old-b844-forgotten-lore-chose
 choose choose-cards/s82-old-b856-thelons-curse-choose
+choose choose-cards/s82-old-b895-kudzu-attach
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-snc-turf-war-take
@@ -3433,6 +3434,7 @@ payunless pay-unless/eye-of-vecna-draw-and-lose
 payunless pay-unless/ezio-auditore-lose
 payunless pay-unless/ezuri-stalker-of-spheres-proliferate-twice
 payunless pay-unless/faith-of-the-devoted-drain
+payunless pay-unless/farmstead-gain-life
 payunless pay-unless/felhide-spiritbinder-copy
 payunless pay-unless/filigree-racer-jump-start
 payunless pay-unless/fire-lord-sozin-reanimate
