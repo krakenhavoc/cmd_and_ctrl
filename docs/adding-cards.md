@@ -3724,7 +3724,7 @@ for cards (Immortal Coil).
 
 #### Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)
 
-Three shapes, in `server/internal/game/budgeted_shields.go`:
+Three shapes, in `server/internal/game/budgeted_shields.go` (a fourth below):
 
 ```go
 // "Prevent the next X damage that would be dealt to you and/or permanents you
@@ -3750,6 +3750,20 @@ is more than the counters), the protected player divides it through the
 `divide_shield` prompt (CR 615.7). "Prevent the next N damage that would be dealt
 by this" (Barbed Wire) is a `DamageShield` with the permanent as `Source` and an
 `Amount`, which already existed.
+
+A fourth shape (ADR 0108's second amendment of 2026-11-30): "For each 1 damage that
+would be dealt to this creature, if it has a +1/+1 counter on it, remove a +1/+1
+counter from it and prevent that 1 damage" (Rock Hydra) is a Prevention static whose
+budget is spent from its own counters, one budget for every source:
+
+```go
+Replacements: []game.ReplacementEffect{
+    effects.PreventEachDamageToThisSpendingCounters(game.CounterPlusOne, label, rowLabel),
+},
+```
+
+It sets `BudgetCounters` and `BudgetSpent`; the apply loop prevents and removes the
+counters. Damage that can't be prevented removes none (CR 615.12).
 
 #### "Instead exile it and you gain 2 life" (ADR 0178, #2950)
 

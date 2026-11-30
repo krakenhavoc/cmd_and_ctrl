@@ -1876,6 +1876,21 @@ type ReplacementEffect struct {
 	// static.
 	BudgetCounters string
 
+	// BudgetSpent marks a BudgetCounters static whose budget IS its
+	// counters (S82 #5458, budgeted_shields.go shape 4): "for each 1
+	// damage that would be dealt to this creature, if it has a +1/+1
+	// counter on it, remove a +1/+1 counter from it and prevent that 1
+	// damage" (Rock Hydra). Each 1 damage the static prevents removes one
+	// counter of the kind from the static's own permanent, so the budget
+	// is shared by every source's damage of one damage instance, not set
+	// per source; when that damage adds up to more than the counters, the
+	// permanent's controller divides them through the divide_shield prompt
+	// (CR 615.7's chooser). The apply loop removes the counters
+	// (runReplaceLocked); the card still declares no Replace. Damage that
+	// can't be prevented is dealt in full and removes no counter (CR
+	// 615.12: a shield isn't reduced by it). Requires BudgetCounters.
+	BudgetSpent bool
+
 	// PromptQuestion is the text rendered in the yes/no Optional
 	// prompt. Short — fits in a modal header. Defaults to Label
 	// when empty.
