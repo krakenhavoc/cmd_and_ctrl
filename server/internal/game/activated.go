@@ -3087,6 +3087,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		Exhaust:     ab.Exhaust,
 		Boast:       ab.Boast,
 		PowerUp:     ab.PowerUp,
+		TapSymbol:   ab.Cost.Tap,
 		// ADR 0109 §2: "whenever you activate a loyalty ability of
 		// enchanted planeswalker" (Elspeth's and Rowan's Talents). A
 		// loyalty ability is one with a loyalty symbol in its cost

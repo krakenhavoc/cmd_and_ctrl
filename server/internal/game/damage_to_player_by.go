@@ -31,6 +31,10 @@ type PlayerDamageRecord struct {
 	Source ObjectRef `json:"source"`
 	Victim uuid.UUID `json:"victim"`
 	Amount int       `json:"amount"`
+	// Artifact is whether the source was an artifact when it dealt the damage
+	// (S82 OLD b886: Reverse Polarity's "damage dealt to you so far this turn by
+	// artifacts"). Additive within schema v9.
+	Artifact bool `json:"artifact,omitempty"`
 }
 
 // recordDamagedPlayerLocked notes the damage event `ev`, dealt to a
@@ -48,6 +52,9 @@ func (g *Game) recordDamagedPlayerLocked(ev Event) {
 		Source: ObjectRef{ID: src.InstanceID, Epoch: src.ObjectEpoch},
 		Victim: ev.Target,
 		Amount: ev.Amount,
+		// The source as it is as it deals the damage, through the layers when it is a
+		// permanent (CR 109.2 and 205.1).
+		Artifact: src.HasCardType("artifact"),
 	})
 }
 
@@ -70,6 +77,27 @@ func (g *Game) DamageDealtToPlayerThisTurnByObjectForEffect(source ObjectRef, vi
 	total := 0
 	for _, rec := range g.TurnTally.DamagedPlayers {
 		if rec.Source == source && rec.Victim == victim {
+			total += rec.Amount
+		}
+	}
+	return total
+}
+
+// DamageDealtToPlayerThisTurnByArtifactsForEffect is the total damage artifacts
+// have dealt to the player `victim` this turn, combat and noncombat together:
+// Reverse Polarity's "damage dealt to you so far this turn by artifacts". Each
+// record was judged on whether its source was an artifact as it dealt the
+// damage, so a source that has since left or stopped being one still counts
+// (CR 608.2h).
+//
+// Caller must hold g.mu.
+func (g *Game) DamageDealtToPlayerThisTurnByArtifactsForEffect(victim uuid.UUID) int {
+	if victim == uuid.Nil {
+		return 0
+	}
+	total := 0
+	for _, rec := range g.TurnTally.DamagedPlayers {
+		if rec.Victim == victim && rec.Artifact {
 			total += rec.Amount
 		}
 	}

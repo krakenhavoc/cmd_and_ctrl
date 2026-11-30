@@ -1,8 +1,6 @@
 package cardslu
 
 import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -45,20 +43,7 @@ func init() {
 			Cost:      effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Condition: effects.DuringYourUpkeep(),
 			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
-			Effect:    magusOfTheMirrorExchange,
+			Effect:    effects.OldB880ExchangeLifeWithTargetPlayer,
 		}},
 	})
-}
-
-// magusOfTheMirrorExchange swaps the activator's life total with the
-// chosen opponent's. "With" makes the controller one of the two
-// halves, read off the item rather than off the source — the source
-// is in the graveyard by now, sacrificed as part of the cost.
-func magusOfTheMirrorExchange(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	victim, ok := effects.FirstLegalPlayerTarget(ctx)
-	if !ok {
-		return nil
-	}
-	return effects.ExchangeLifeTotals(ctx, item.Controller, victim)
 }

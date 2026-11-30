@@ -35,18 +35,11 @@ func init() {
 		color := g.ChosenColorOf(source.InstanceID)
 		return player, color, player != uuid.Nil && color != ""
 	}
-	askColor := effects.ChooseColorAsEnters(game.ColorForFilter, "Call to Arms")
-	askPlayer := effects.ChoosePlayerAsEnters("Call to Arms", effects.Opponents)
 	effects.Register(effects.Spec{
 		OracleID:     "72eaaa73-3263-46e9-aa86-5862d3aed20a",
 		Name:         "Call to Arms",
 		Completeness: effects.CompletenessFull,
-		AsEnters: func(card *game.Card, ctx *effects.Context) error {
-			if err := askColor(card, ctx); err != nil {
-				return err
-			}
-			return askPlayer(card, ctx)
-		},
+		AsEnters:     effects.S82OldB893ChooseColorAndOpponentAsEnters("Call to Arms"),
 		Static: []game.StaticAbility{{
 			Label: "White creatures get +1/+1 as long as the chosen color is the most common color among nontoken permanents the chosen player controls but isn't tied for most common.",
 			Layer: game.Layer7PT, SubLayer: game.SubLayer7C_Modify,

@@ -847,4 +847,8 @@ var TokenTable = map[string]game.Card{
 
 	// S82 OLD batch 866 (#5639): Master of the Hunt's Wolves of the Hunt.
 	"1/1 green Wolf named Wolves of the Hunt with bands with other creatures named Wolves of the Hunt": {Name: "Wolves of the Hunt", TypeLine: "Token Creature — Wolf", Power: 1, Toughness: 1, Colors: []string{"G"}, Keywords: []string{game.BandsWithOtherNamed("Wolves of the Hunt")}},
+
+	// S82 OLD batch 893 (#5641): Bottle of Suleiman's Djinn. No token card was printed for it
+	// (see knownUnmatchedTokens); the template follows the oracle text.
+	"5/5 colorless Djinn artifact with flying": {Name: "Djinn", TypeLine: "Token Artifact Creature — Djinn", Power: 5, Toughness: 5, Keywords: []string{"flying"}},
 }

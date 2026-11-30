@@ -283,6 +283,12 @@ var knownUnmatchedTokens = map[string]string{
 	// Master of the Hunt (Legends) creates "a 1/1 green Wolf creature token named Wolves of the Hunt" with
 	// banding with others of that name. No token card was printed for it; the template follows the oracle text.
 	"1/1 green Wolf named Wolves of the Hunt with bands with other creatures named Wolves of the Hunt": "no Wolves of the Hunt token card was printed for Master of the Hunt",
+
+	// Bottle of Suleiman (Arabian Nights, S82 OLD batch 893) creates "a 5/5 colorless Djinn
+	// artifact creature token with flying". No Djinn token card of that size was ever printed
+	// (the dump's only Djinn tokens are the 2/2 blue Djinn Monk). The template follows the
+	// oracle text.
+	"5/5 colorless Djinn artifact with flying": "no 5/5 colorless Djinn token card was printed for Bottle of Suleiman",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
