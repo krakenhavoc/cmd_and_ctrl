@@ -145,6 +145,9 @@ func replacementModProblem(m Mod) string {
 		if m.Then != "" && !KnownEffectBody(m.Then) {
 			return fmt.Sprintf("%s names follow-up body %q, which is not registered", m.Kind, m.Then)
 		}
+	case ModDamageRemovesCounters:
+		// S82: Soul Echo (budgeted_shields.go).
+		return damageRemovesCountersModProblem(m)
 	case ModExileInsteadOfGraveyard:
 		if m.Then == "" || !KnownEffectBody(m.Then) {
 			return fmt.Sprintf("exileInsteadOfGraveyard names delayed-trigger body %q, which is not registered", m.Then)
@@ -233,7 +236,7 @@ var (
 func scopedReplacementWatches(kind ModKind) []EventKind {
 	switch kind {
 	case ModPreventCombatDamage, ModPreventDamage, ModPreventNextFromSource, ModPreventNextCombatFromSource, ModMultiplyDamage,
-		ModPreventFromSource, ModRedirectDamage, ModAddDamage:
+		ModPreventFromSource, ModRedirectDamage, ModAddDamage, ModDamageRemovesCounters:
 		return watchDamage
 	case ModExileInsteadOfLeaving, ModExileInsteadOfGraveyard, ModExileIfWouldDie, ModExileUncastCreatures,
 		ModExileUncastCreaturesAndTokens:
@@ -712,7 +715,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 			}
 			switch kind {
 			case ModPreventCombatDamage, ModPreventDamage, ModPreventNextFromSource, ModPreventNextCombatFromSource,
-				ModPreventFromSource, ModRedirectDamage,
+				ModPreventFromSource, ModRedirectDamage, ModDamageRemovesCounters,
 				// #4307: the roller orders dice replacements (CR 616.1).
 				ModRollExtraDieIgnoreOne,
 				// #5875: and the drawer draw replacements.
@@ -777,7 +780,7 @@ func scopedReplacementAppliesLocked(g *Game, e ScopedEffect, mod int, m Mod, ev 
 	if !scopedReplacementMeetsLocked(g, e, m, ev) {
 		return false
 	}
-	if _, charged := chargedShieldCharge(m); charged {
+	if _, charged := g.chargedShieldChargeLocked(m); charged {
 		return g.chargedShieldOpenToLocked(e.Seq, mod, ev)
 	}
 	return true
@@ -883,6 +886,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return g.addDamageAppliesLocked(e, m, ev)
 	case ModRedirectDamage:
 		return g.redirectDamageAppliesLocked(e, m, ev)
+	case ModDamageRemovesCounters:
+		return g.damageRemovesCountersAppliesLocked(m, ev)
 	}
 	return false
 }
@@ -923,6 +928,8 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		applyAddDamageLocked(m, ev)
 	case ModRedirectDamage:
 		g.applyRedirectDamageLocked(e, mod, m, ev)
+	case ModDamageRemovesCounters:
+		g.applyDamageRemovesCountersLocked(e, mod, m, ev)
 	case ModPreventDamage:
 		// CR 615.7's arithmetic, not "cancel if the shield covers any
 		// of it": a 4-point shield facing 6 damage prevents 4 and lets

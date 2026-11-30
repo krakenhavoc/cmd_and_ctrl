@@ -1296,8 +1296,10 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0109 §2 (#1604): "loses all land types", Ultima's.
 	ModLoseLandTypes: {layer: Layer4Type},
 	// Tier 3b (ADR 0041 P8): replacement effects, not layer operations.
-	ModPreventCombatDamage:     {reader: readerReplacement},
-	ModPreventDamage:           {reader: readerReplacement},
+	ModPreventCombatDamage: {reader: readerReplacement},
+	ModPreventDamage:       {reader: readerReplacement},
+	// S82: Soul Echo's "remove an echo counter instead" (budgeted_shields.go).
+	ModDamageRemovesCounters:   {reader: readerReplacement},
 	ModExileInsteadOfLeaving:   {reader: readerReplacement},
 	ModExileInsteadOfGraveyard: {reader: readerReplacement},
 	// ADR 0107 §5 (#1880): Flames of the Blood Hand's replacement.
@@ -1763,7 +1765,9 @@ func blockRequirementModProblem(m Mod) string {
 		if len(m.Objects) != 0 && !isNextFromSourceKind(m.Kind) && m.Kind != ModMultiplyDamage && m.Kind != ModPreventFromSource &&
 			m.Kind != ModRedirectDamage && m.Kind != ModCantBeRegenerated && m.Kind != ModExileIfWouldDie &&
 			m.Kind != ModAttackPermanentIfAble && m.Kind != ModCantBeBlockedByObject && m.Kind != ModCantBeBlockedExceptBy &&
-			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap {
+			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap &&
+			// S82: Soul Echo's record names the permanent whose counters it spends.
+			m.Kind != ModDamageRemovesCounters {
 			return fmt.Sprintf("mod %q names objects, which only a blocksAttacker requirement reads", m.Kind)
 		}
 		return ""

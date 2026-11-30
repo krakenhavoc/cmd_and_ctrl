@@ -36,6 +36,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
+  - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -3470,6 +3471,35 @@ one exists so the table stays a restore point:
 `game.ChoosePlayerPrompt{ThenKey: …}` for a player (Khârn the Betrayer),
 or `game.ChooseCardsPrompt{ThenKey: game.RegisterChooseCardsThen(…)}`
 for cards (Immortal Coil).
+
+#### Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)
+
+Three shapes, in `server/internal/game/budgeted_shields.go`:
+
+```go
+// "Prevent the next X damage that would be dealt to you and/or permanents you
+// control this turn" — any source, one charge for all of them (Divine Deflection):
+g.PreventDamageFromSourceThisTurnForEffect(game.DamageShield{
+    EffectSource: ctx.Source(), Controller: ctx.Controller(), ProtectPlayer: ctx.Controller(),
+    ProtectTypes: []string{"artifact", "battle", "creature", "enchantment", "land", "planeswalker"},
+    Amount: ctx.X(), Then: effects.DealThatMuchToTheChosenTargetBody, To: target})
+
+// "If a creature would deal combat damage to you and/or one or more creatures you
+// control, prevent X of that damage" — X shared by one source's events (Cover of Winter):
+// No Replace: the apply loop prevents within the budget and spends the division.
+game.ReplacementEffect{Prevention: true, BudgetCounters: game.CounterAge,
+    AppliesTo: /* the card's test */ && g.StaticBudgetOpenToLocked(src, ev)}
+
+// "For each 1 damage that would be dealt to you …, you remove an echo counter from
+// this enchantment instead" (Soul Echo):
+g.DamageRemovesCountersForEffect(source, controller, you, permanent, "echo", duration, label)
+```
+
+When one source's events add up to more than X (or several sources' damage to you
+is more than the counters), the protected player divides it through the
+`divide_shield` prompt (CR 615.7). "Prevent the next N damage that would be dealt
+by this" (Barbed Wire) is a `DamageShield` with the permanent as `Source` and an
+`Amount`, which already existed.
 
 #### "Instead exile it and you gain 2 life" (ADR 0178, #2950)
 

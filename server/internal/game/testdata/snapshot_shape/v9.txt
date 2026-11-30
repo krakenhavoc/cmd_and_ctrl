@@ -55902,6 +55902,8 @@ pendingChoices[].divideShield.rest[].label	string
 pendingChoices[].divideShield.rest[].mod	number:int
 pendingChoices[].divideShield.rest[].seq	number:int64
 pendingChoices[].divideShield.rest[].source	custom(uuid.UUID)
+pendingChoices[].divideShield.rest[].static	custom(uuid.UUID)
+pendingChoices[].divideShield.rest[].staticEpoch	number:int
 pendingChoices[].divideShield.rest[].verb	string
 pendingChoices[].divideShield.seq	number:int64
 pendingChoices[].divideShield.staged	array
@@ -56659,6 +56661,8 @@ pendingChoices[].divideShield.staged[].sourceLki.Types[]	string
 pendingChoices[].divideShield.staged[].sourceUnpreventable	bool
 pendingChoices[].divideShield.staged[].tailCombat	bool
 pendingChoices[].divideShield.staged[].target	custom(uuid.UUID)
+pendingChoices[].divideShield.static	custom(uuid.UUID)
+pendingChoices[].divideShield.staticEpoch	number:int
 pendingChoices[].divideShield.walk	object
 pendingChoices[].divideShield.walk.amount	number:int
 pendingChoices[].divideShield.walk.dealt	number:int
@@ -95817,6 +95821,8 @@ shieldDivisions[].instance	number:uint64
 shieldDivisions[].mod	number:int
 shieldDivisions[].seq	number:int64
 shieldDivisions[].source	custom(uuid.UUID)
+shieldDivisions[].static	custom(uuid.UUID)
+shieldDivisions[].staticEpoch	number:int
 shieldDivisions[].target	custom(uuid.UUID)
 sourceOrdinalNext	number:uint64
 sourceOrdinals	map:array

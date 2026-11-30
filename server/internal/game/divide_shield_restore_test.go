@@ -288,7 +288,7 @@ func TestDivideShieldMirrorsCarryEveryField(t *testing.T) {
 		TargetIsPlayer: true, Amount: 2, Combat: true,
 	}
 	need := divideNeed{
-		seq: 4, mod: 1, inst: 7, chooser: id("ch"), source: id("so"), label: "Trap", verb: "prevention",
+		seq: 4, mod: 1, inst: 7, static: id("st"), staticEpoch: 3, chooser: id("ch"), source: id("so"), label: "Trap", verb: "prevention",
 		charge: 2, entries: []DivideShieldEntry{entry},
 	}
 	for _, v := range []any{staged, need, entry} {
@@ -300,7 +300,7 @@ func TestDivideShieldMirrorsCarryEveryField(t *testing.T) {
 		}
 	}
 	p := &DivideShieldPrompt{
-		Label: "Trap", Charge: 2, Entries: []DivideShieldEntry{entry}, seq: 3, mod: 1, inst: 7,
+		Label: "Trap", Charge: 2, Entries: []DivideShieldEntry{entry}, seq: 3, mod: 1, inst: 7, static: id("ps"), staticEpoch: 2,
 		rest: []divideNeed{need}, land: divideShieldLand{staged: []stagedDamage{staged}, end: 7},
 	}
 	raw, err := json.Marshal(snapshotDivideShield(p))

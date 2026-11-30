@@ -4126,6 +4126,15 @@ var items = []Item{
 		Examples:    []string{"Sea Gate Restoration", "Agadeem's Awakening", "Valakut Awakening"},
 		EngineNotes: "**Shipped** (#4170, #4176): every one of the 23 Zendikar Rising modal double-faced cards whose front was missing has its front registered Full beside the land back that `cards/effects/mdfc_lands.go` registers under `<oracle_id>#1`. Not an engine seam: each front is one card file on the existing seams.",
 	},
+	{
+		Slug: "budgeted-damage-shields", Name: "Damage shields and replacements with an amount budget", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A shield that prevents the next X damage to you and your permanents from any source, a static that prevents X of one creature's combat damage across all its recipients, a 1-point shield against one source, and damage to you that removes counters instead, such as Divine Deflection, Cover of Winter, Barbed Wire and Soul Echo.",
+		Rules:       []string{"615.7", "615.10", "614.1a"},
+		Issue:       5458,
+		ADR:         "0108-turn-scoped-effects-object-history-and-damage-shields.md",
+		Examples:    []string{"Divine Deflection", "Cover of Winter", "Barbed Wire", "Soul Echo"},
+		EngineNotes: "**Shipped** (S82, #5458, [ADR 0108](decisions/0108-turn-scoped-effects-object-history-and-damage-shields.md)'s amendment of 2026-11-30, `game/budgeted_shields.go`): a charged `ModPreventFromSource` may name no source when it protects a player and their permanents (Divine Deflection); a Prevention static's `BudgetCounters` shares X, read off the permanent's counters, across one source's events of one damage instance and has its controller divide X through `divide_shield` when they add up to more (Cover of Winter, CR 615.10); `ModDamageRemovesCounters` replaces each 1 damage to a player with removing a counter from a named permanent while counters are left, divided like a charge (Soul Echo, CR 614.1a). Barbed Wire's 1-point shield against itself was already a charged `DamageShield`.",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR

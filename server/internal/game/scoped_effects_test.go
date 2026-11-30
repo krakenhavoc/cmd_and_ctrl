@@ -554,6 +554,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		ModCantGetPoisonCounters: true,
 		// #6241: cases in cant_get_counters_test.go.
 		ModPlayerCantGetCounters: true,
+		// S82: Soul Echo's counter-spending damage replacement; cases in
+		// budgeted_shields_test.go.
+		ModDamageRemovesCounters: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

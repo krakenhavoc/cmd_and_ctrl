@@ -1856,6 +1856,19 @@ type ReplacementEffect struct {
 	// counters").
 	ThenPer PreventionUnit
 
+	// BudgetCounters is a Prevention static's "prevent X of that damage,
+	// where X is the number of <kind> counters on this permanent", when X
+	// is shared by one source's damage to several recipients at once
+	// (S82, budgeted_shields.go, CR 615.10): Cover of Winter's age
+	// counters. Data, read off the permanent as the damage would be dealt.
+	// The engine stages the events of a combat damage step or a damage
+	// scope and has the static's controller divide X among one source's
+	// events that add up to more (CR 615.7's chooser). The card declares
+	// no Replace (the apply loop prevents within the budget) and its
+	// AppliesTo ANDs in StaticBudgetOpenToLocked. Empty for every other
+	// static.
+	BudgetCounters string
+
 	// PromptQuestion is the text rendered in the yes/no Optional
 	// prompt. Short — fits in a modal header. Defaults to Label
 	// when empty.
