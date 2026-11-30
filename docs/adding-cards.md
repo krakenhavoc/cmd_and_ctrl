@@ -39,6 +39,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying energy (ADR 0129, #1995)](#paying-energy-adr-0129-1995)
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
+  - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
   - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
   - ["You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)](#you-may-repeat-this-process-and-for-each-1-life-you-lost--unless-s82-5458)
@@ -2598,6 +2599,20 @@ the note is keyed by the resolving stack item.
 holds every catalog card whose printed text says "pile" or "guess" to one
 of those two: it fails on a new one until it either notes itself or is
 listed with the reason it does not.
+
+### Two face-down piles (#5458, CR 700.3)
+
+"Target opponent looks at the top ten cards of your library and separates
+them into two face-down piles. Exile one of those piles." (Phyrexian
+Portal) is `effects.PileSplit{…, Hidden: true}`. Make the splitter the only
+knower first (`g.LookAtTopOfPlayersLibraryForEffect(opp, you, n)`): nothing
+is revealed when the split is answered, and the chooser is offered
+"Face-down pile 1" and "Face-down pile 2" (the splitter's pick first) with
+the cards' faces kept off their wire by the knower filter (CR 700.3c: the
+piles never leave the library). The mode rides the split prompt as data
+(`PickNums[0]` = 2), so a table waiting on either prompt is a restore
+point. The tail is told the pile chosen first, as for every split.
+Example: `cards/p/phyrexian_portal.go`.
 
 ### Each player separates their permanents into piles (#6248, CR 700.3)
 

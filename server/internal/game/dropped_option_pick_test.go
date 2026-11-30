@@ -232,7 +232,7 @@ func TestADroppedPileSplitStillPutsThePilesSomewhere(t *testing.T) {
 	resetProbes()
 	g.WithWriteLock(func() {
 		if err := g.queuePilePickKeyedLocked(chooser.ID, owner.ID, source, "Take a pile",
-			all, all[:1], false, probeTail()); err != nil {
+			all, all[:1], pileOpen, probeTail()); err != nil {
 			t.Fatalf("queuePilePickKeyedLocked: %v", err)
 		}
 	})

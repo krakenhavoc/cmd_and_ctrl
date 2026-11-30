@@ -166,6 +166,7 @@ var pgReviewed = map[string]string{
 	"fe04a81b-413c-4bc8-bb83-29978da9a43d": "Sauron's Ransom — face-down piles",
 	"9938d178-0ce6-45c0-b317-fd5c54231579": "Curator of Destinies — face-down piles",
 	"78bed291-0ec7-466f-bc7a-9dae7d0b56ae": "Riddles in the Dark — face-down piles",
+	"1a3ce329-ee48-4abc-b820-b43e9e68eae9": "Phyrexian Portal — two face-down piles (PileSplit.Hidden)",
 	// Piles built in the card's own file; each notes the tally there.
 	"3e0e3676-e634-4e64-bdfd-4aaa5885461f": "Abstract Performance — notes its own piles",
 	"bac0fcee-9c1a-46b7-86c8-ffbfcc1e96de": "Become Anonymous — notes its own pile",

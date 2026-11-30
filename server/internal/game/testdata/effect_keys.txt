@@ -1639,6 +1639,7 @@ choose choose-cards/patient-naturalist-land
 choose choose-cards/perception-bobblehead-cast
 choose choose-cards/perforating-artist-punisher-discarded
 choose choose-cards/petra-sphinx-take
+choose choose-cards/phyrexian-portal-take-then-shuffle
 choose choose-cards/pia-aether-ascetic-search
 choose choose-cards/pile-split
 choose choose-cards/planetarium-of-wan-shi-tong-cast
@@ -5573,6 +5574,8 @@ tail phantasmal-sphere/pay-upkeep
 tail phelia-exuberant-shepherd/counter-if-yours
 tail phelia-exuberant-shepherd/schedule-return
 tail phthisis/controller-loses-life
+tail phyrexian-portal/exile-a-pile
+tail phyrexian-portal/search-the-other-pile
 tail picklock-prankster/after-mill
 tail pile/boneyard-parley-dealt
 tail pile/s82-old-b518-brilliant-ultimatum-dealt
