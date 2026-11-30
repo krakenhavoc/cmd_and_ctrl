@@ -57,6 +57,9 @@ const (
 	// KindDraftChoice (client → server) answers a colour prompt of the
 	// draft view's `prompts` (#6102): DraftChoicePayload.
 	KindDraftChoice Kind = "draft_choice"
+	// KindDraftAction (client → server) turns a face-up card face down to
+	// look (#6102): DraftActionPayload.
+	KindDraftAction Kind = "draft_action"
 	// KindDraftDeck (client → server) is a seat's deck for the draft's
 	// rounds, on the draft socket: DraftDeckPayload (#5440).
 	KindDraftDeck Kind = "draft_deck"
@@ -498,6 +501,15 @@ type DraftDeckPayload struct {
 	Basics map[string]int `json:"basics,omitempty"`
 }
 
+// DraftActionPayload is the payload of a draft_action frame: the face-up
+// card, and the seat (Illusionary Informant) or pack target (Whispergear
+// Sneak) it looks at.
+type DraftActionPayload struct {
+	Card string `json:"card"`
+	Seat int    `json:"seat,omitempty"`
+	Pack string `json:"pack,omitempty"`
+}
+
 // DraftChoicePayload is the payload of a draft_choice frame: the prompt
 // answered and the colour chosen (W, U, B, R or G).
 type DraftChoicePayload struct {
@@ -519,4 +531,7 @@ type DraftPickPayload struct {
 	// must draft at random (the view's `random`): Cards is then empty.
 	AddPack bool `json:"add_pack,omitempty"`
 	Random  bool `json:"random,omitempty"`
+	// Guess is Spire Phantasm's guess: a card ID of the pack the pick
+	// leaves (the view's `guess`).
+	Guess string `json:"guess,omitempty"`
 }

@@ -133,6 +133,17 @@ Regicide and Paliano, the High City (`server/internal/draft/conspiracy_colors.go
 - **They do not hold up the picks** (CR 905.2a: a draft has no priority). A bot answers at once. A person's choice still open after the next pick step, and every open choice at the end of the draft, is answered by the bot's rule, as the pick timer picks for a person: the drafter takes the colour it has drafted most of, another seat the colour the drafter has drafted least of.
 - In a game, Regicide targets a creature of any colour its caster noted for Regicide, and Paliano taps for any colour its controller noted for it; with none (outside a draft) Regicide has no legal target and Paliano adds no mana.
 
+### 10. Looking at what others draft or hold
+
+Cogwork Spy, Spire Phantasm, Illusionary Informant and Whispergear Sneak (`server/internal/draft/conspiracy_look.go`).
+
+- **What a seat looks at is its own** (`View.Seen`): CR 905.1c lets a player look beyond its pack and picks only as such an ability says, so nobody else is shown it. Spire Phantasm's next card is the exception: "that player reveals the drafted card", to all (`reveals`).
+- **"The next card drafted from this booster pack"** is watched by the pack's cards: once the pick that drafted the Spy or the Phantasm is made, the next card any seat drafts from what is left of that pack answers it. A pack with nothing left is never drafted from again: the Spy sees nothing, and the Phantasm's guess is never right. In pick two the watch starts after the pick, so the second card of the same pick is not "the next card".
+- **The Phantasm's guess** is made with the pick (`guess`, a card left in the pack: the guesser has just seen them). A seat that names none, a bot, or the pick timer guesses the rarest card left.
+- **Informant and Sneak** turn face down with a `draft_action` any time during the picks. The Informant watches the chosen seat's next drafted card. *Call:* the Sneak's "any booster pack not being looked at by another player" is read as a pack waiting in a seat's queue behind the one it holds; a pack a seat has picked from and is about to pass is still that seat's for the moment and is not offered. Unopened packs are offered as well.
+- **Bots** never turn an Informant or a Sneak face down: the look changes nothing a bot uses.
+- In a game, Spire Phantasm's enters trigger is an intervening "if" on a right guess (CR 603.4); the other three are their bodies (flying on the Spy and the Informant).
+
 ## Consequences
 
 - Conspiracy cards with hidden agenda or plain face-up text can now ship `Full` with no caveat, one file each, as long as their own abilities are expressible.

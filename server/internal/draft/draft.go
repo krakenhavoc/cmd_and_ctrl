@@ -236,6 +236,7 @@ type Seat struct {
 	// The seat's draft-time state (conspiracy.go, #6102).
 	seatDraftState
 	seatFlowState
+	seatLookState
 }
 
 // Config is what a draft is made with.
@@ -323,6 +324,8 @@ type Draft struct {
 	draftFlowState
 	// Colours chosen as a card is drafted (conspiracy_colors.go).
 	draftColorState
+	// Looks at what others draft or hold (conspiracy_look.go).
+	draftLookState
 }
 
 // New makes a draft in its lobby, with no seat taken.
@@ -675,6 +678,7 @@ func (d *Draft) takeCards(s *Seat, ids, uses []string, want int) error {
 	for _, c := range ordered {
 		s.picks = append(s.picks, c)
 		d.drafted(seat, s, c)
+		d.watchDrafted(seat, c)
 		for _, u := range plan {
 			if u.on == c.ID && d.applyUse(seat, s, u, c) {
 				s.picks = s.picks[:len(s.picks)-1]

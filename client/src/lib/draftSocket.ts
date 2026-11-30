@@ -129,13 +129,22 @@ export class DraftSocket {
   pick(
     cards: readonly string[],
     use: readonly string[] = [],
-    opts: { add_pack?: boolean; random?: boolean } = {},
+    opts: { add_pack?: boolean; random?: boolean; guess?: string } = {},
   ): string | null {
     const payload: Record<string, unknown> = { cards: [...cards] };
     if (use.length > 0) payload.use = [...use];
     if (opts.add_pack) payload.add_pack = true;
     if (opts.random) payload.random = true;
+    if (opts.guess) payload.guess = opts.guess;
     return this.send("draft_pick", payload);
+  }
+
+  /**
+   * Turns a face-up card face down to look (#6102): a seat for Illusionary
+   * Informant, a pack target for Whispergear Sneak.
+   */
+  look(card: string, target: { seat?: number; pack?: string }): string | null {
+    return this.send("draft_action", { card, ...target });
   }
 
   /** Answers a colour prompt (#6102). Returns the frame's id or null. */

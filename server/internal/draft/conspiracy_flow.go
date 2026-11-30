@@ -89,6 +89,9 @@ type PickOptions struct {
 	// Random: the seat must draft at random (Archdemon of Paliano), and
 	// does so.
 	Random bool
+	// Guess is Spire Phantasm's guess, a card of the pack the pick leaves
+	// (conspiracy_look.go). Absent, the guess is made for the seat.
+	Guess string
 }
 
 // PickWith is a pick with options. A seat drafting at random must say so
@@ -223,6 +226,9 @@ func (d *Draft) applyWith(seat int, s *Seat, o PickOptions) error {
 		}
 		cardUses = fitting
 	}
+	if o.Guess != "" && (slices.Contains(ids, o.Guess) || !slices.ContainsFunc(s.pack, func(c Card) bool { return c.ID == o.Guess })) {
+		return fmt.Errorf("%w: the guess is not a card left in the pack", ErrBadPick)
+	}
 	if err := d.takeCards(s, ids, cardUses, want); err != nil {
 		return err
 	}
@@ -268,6 +274,7 @@ func (d *Draft) applyWith(seat int, s *Seat, o PickOptions) error {
 			}
 		}
 	}
+	d.afterPickLook(seat, s, o.Guess)
 	d.seq++
 	return nil
 }

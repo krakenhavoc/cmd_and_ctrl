@@ -154,6 +154,15 @@ export interface DraftColorPrompt {
   options: string[];
 }
 
+/** A card or pack the viewer looked at with a Conspiracy card (#6102). */
+export interface DraftSeen {
+  why: string;
+  /** The seat that drafted the card; -1 for a pack. */
+  by: number;
+  card?: DraftCard;
+  pack?: DraftCard[];
+}
+
 /** A card a seat revealed as it drafted it (CR 905.2b, #6102). */
 export interface DraftReveal {
   seat: number;
@@ -294,6 +303,14 @@ export interface DraftView {
   queued?: number;
   /** Colours the viewer is asked to choose (Regicide, Paliano, #6102). */
   prompts?: DraftColorPrompt[];
+  /** What the viewer has looked at with its Conspiracy cards (#6102). */
+  seen?: DraftSeen[];
+  /** Face-up cards the viewer may turn face down to look (`draft_action`). */
+  look_actions?: DraftAction[];
+  /** The packs Whispergear Sneak may look at. */
+  pack_targets?: { id: string; label: string }[];
+  /** The pack holds a Spire Phantasm: a pick may send its `guess`. */
+  guess?: boolean;
   /** The host's invite code, in the lobby of a draft that is not solo. */
   invite?: string;
   /** What follows the picks: absent until `state` is done. */
