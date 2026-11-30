@@ -985,3 +985,22 @@ not, costs nothing, and a "can't gain life" shield (CR 119.7) is a zero.
 **Known limits.** The `/autotap` preview does not list a life-gain loss or an
 opponent-facing rider against the source; `AutoTapPlanEntry` has no field for
 them.
+
+## Amendment 2026-11-30 — {Q} in a mana ability's cost (#5458, S82)
+
+Pili-Pala: "{2}, {Q}: Add one mana of any color." The untap symbol (CR 107.6: "Untap this permanent. A permanent that's
+already untapped can't be untapped again to pay the cost") had a CR 602 form (`AbilityCost.UntapSelf`) and no mana
+ability form.
+
+- **Engine.** `ManaAbilityShape.UntapCost` (`effects.ManaAbilityCost.Untap`; data, additive). `ActivateManaAbility`
+  refuses it on an untapped source or one that can't become untapped (`ErrNotTapped`) and on a summoning-sick creature
+  (CR 302.6, `ErrSummoningSick`), before anything is paid, and untaps the source with the other costs. Untapping is not
+  tapping for mana, so no CR 605.1b trigger fires. The legal-move enumerator asks the same three questions.
+- **Auto-tapper.** Never plans a `{Q}` row (`autoTapAcceptsBesidesManaCost`): the source would have to be tapped first,
+  and the planner taps nothing it then untaps.
+- **Register.** Refused beside `{T}` and off the battlefield.
+- **Wire and client.** `untap_cost` on the mana row (additive); the menu greys it "not tapped" while the source is
+  untapped and "summoning sickness" while it is sick.
+- **Snapshot.** No change.
+
+Cards: Pili-Pala (Full). Tests: `game/mana_untap_cost_test.go` and `cards/effects/tests/p/pili_pala_test.go`.

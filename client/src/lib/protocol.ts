@@ -6189,6 +6189,9 @@ export interface ManaAbilityView {
   // publishes no `color_options`. Absent on every other row.
   chosen_player?: boolean;
   tap_cost?: boolean;
+  // #5458 (S82): the untap symbol {Q} (CR 107.6) — Pili-Pala's "{2}, {Q}".
+  // The source must be tapped to pay it.
+  untap_cost?: boolean;
   sacrifice_cost?: boolean;
   // #1228: the "Exile this card from your hand" component of a mana
   // ability that functions from a hand (CR 113.6) — the Spirit

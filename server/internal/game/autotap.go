@@ -1946,6 +1946,11 @@ func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a Man
 	if a.ChosenPlayerAdds {
 		return false
 	}
+	// #5458 (S82): {Q} (Pili-Pala) untaps its source, which would have to
+	// be tapped first: never a source the planner pays with.
+	if a.UntapCost {
+		return false
+	}
 	// #6085: "Reveal any number of …" (Rosheen, Roaring Prophet) asks
 	// which cards to show, and keeping them hidden is the player's call.
 	if a.RevealCards != nil {

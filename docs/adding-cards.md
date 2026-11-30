@@ -1319,6 +1319,23 @@ not.
   in `game/ability_row_labels_slots.go` (#3133). A new slot kind gets a
   row builder there and an entry in `staticRowSlots`, not a fallback.
 
+#### {Q} in a mana ability's cost (ADR 0011 amendment 2026-11-30)
+
+The untap symbol on a mana ability is `ManaAbilityCost{Untap: true}`,
+beside any other component but `{T}`:
+
+```go
+ManaAbilities: []effects.ManaAbility{{
+    Cost:     effects.ManaAbilityCost{Untap: true, Mana: "{2}"},
+    Produced: "{W|U|B|R|G}",
+    Label:    "{2}, {Q}: Add one mana of any color",
+}},
+```
+
+The engine refuses it while the source is untapped (CR 107.6) or a
+summoning-sick creature (CR 302.6), and the auto-tapper never plans it.
+On a CR 602 ability the same symbol is `game.AbilityCost{UntapSelf: true}`.
+
 ### Adding a static ability (S16+)
 
 Static abilities (anthems, type-changers, keyword grants, CDAs) live

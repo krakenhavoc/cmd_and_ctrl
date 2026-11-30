@@ -698,6 +698,9 @@ export function damageAction(card: CardView, delta: number): MenuAction {
 // of keeping a second, hand-rolled copy of the same shape.
 export interface AbilityCost {
   tap_cost?: boolean;
+  // #5458 (S82): a mana ability's {Q} (CR 107.6), payable only while the
+  // source is tapped.
+  untap_cost?: boolean;
   // #4566: the branches of an either/or cost, each with whether it can
   // be paid now. Activated abilities only.
   cost_branches?: { label: string; payable?: boolean }[];
@@ -1368,6 +1371,8 @@ export function abilityRowBlocked(
   if (a.cant_activate) return a.cant_activate;
   if (a.tap_cost && ctx.tapped && !a.tap_others_frees_source) return "already tapped";
   if (a.tap_cost && ctx.sick) return "summoning sickness";
+  if (a.untap_cost && !ctx.tapped) return "not tapped";
+  if (a.untap_cost && ctx.sick) return "summoning sickness";
   if (a.timing_closed && ctx.timingWords !== undefined) {
     return ctx.timingWords || ABILITY_NOT_RIGHT_NOW;
   }
