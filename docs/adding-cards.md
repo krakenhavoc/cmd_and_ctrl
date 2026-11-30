@@ -9722,6 +9722,17 @@ The player may pay any time they have priority until the step begins (the
 `pay_to_cancel` special action, a button on their panel); paying removes
 the trigger, so the body runs only when nobody paid and need not check.
 
+**"The next time you would draw a card this turn, instead …" (#5641,
+Aladdin's Lamp, Ring of Ma'rûf).** A one-shot draw replacement a resolving
+ability sets up: `g.NextDrawInsteadForEffect(source, controller, player, bodyKey,
+amount, label)` writes a `ModNextDrawInstead` record until end of turn. The body
+is registered in the card's file, `game.RegisterNextDrawBody("old-b891/…", func(g,
+drawer, source, amount, done) error)`, and gets the record's `amount` (Lamp's X);
+it spends the record itself, and must run `done` once (hand `done.Park(g)` to a
+prompt's Carry). The draw is cancelled, so no "whenever you draw" trigger sees it.
+Ledger kind `nextdraw`. Urabrask's `ModNextDrawExileTopPlay` is the same shape with
+a fixed body.
+
 **Event-conditioned delayed triggers (#663, CR 603.7b):** "When you
 next cast an instant or sorcery spell this turn, copy that spell"
 (Doublecast, Galvanic Iteration) waits for a THING TO HAPPEN rather

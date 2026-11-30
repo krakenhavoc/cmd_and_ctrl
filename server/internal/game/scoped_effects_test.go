@@ -372,6 +372,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// by no layer. Its cases are in next_draw_exile_top_test.go and
 		// cards/effects.
 		ModNextDrawExileTopPlay: true,
+		// #5641: Aladdin's Lamp's and Ring of Ma'rûf's next-draw replacement,
+		// read by no layer. Its cases are in next_draw_instead_test.go.
+		ModNextDrawInstead: true,
 		// #4973: Brad Boimler's extra counter, read by no layer. Its cases
 		// are in one_more_counter_test.go and cards/effects.
 		ModOneMoreCounter: true,
