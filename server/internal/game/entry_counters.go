@@ -458,6 +458,10 @@ func (g *Game) applyCastEntryCountersLocked(ev *ReplacementEvent, card Card, ite
 	// #1852: "that creature enters with an additional +1/+1 counter"
 	// from a spent next-spell promise (Savage Summoning).
 	g.promisedEntryCountersLocked(ev, item)
+	// #5574: "that creature enters with that many additional +1/+1
+	// counters on it" from a granted optional cost paid as the spell was
+	// cast (Chorus of the Conclave).
+	g.grantedEntryCountersLocked(ev, item)
 	// ADR 0109 §11 decision 2 and owner decision 1: sunburst is a
 	// keyword, counted on the permanent the entry look-ahead says this
 	// would be, so a granted instance counts like a printed one, each
