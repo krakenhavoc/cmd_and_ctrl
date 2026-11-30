@@ -11297,6 +11297,21 @@ the card put on the prompt. Gluntch, the Bestower, Sauron's Ransom, the
 flicker helper and the face-down pile cards are written this way. (Sweep batch
 02's `ChoosePlayerKeyed` was folded into this form.)
 
+**"An opponent may gain control of a creature you control of their
+choice for as long as this creature remains on the battlefield"**
+(Infernal Denizen, S82 #5458) is
+`AnOpponentMayTakeACreatureYouControlWhileThisRemains(ctx, question)`
+([opponent_takes_control_choice.go](../server/internal/cards/effects/opponent_takes_control_choice.go)):
+the ability's controller chooses one opponent (`ChoosePlayer` over
+`Opponents`; the card names no one else to decide), that opponent picks
+one creature the controller controls or none (`ChoosePermanents`,
+minimum 0: a choice, not a target), and `GainControl` gives it to them
+with `DurationWhileSourceRemains`. If the source has already left
+nobody is asked (CR 611.2b). The "sacrifice two Swamps. If you can't"
+before it is CR 118.12's cost paid on resolution: with fewer than two
+sacrificeable Swamps (`EffectSacrificeCandidatesForEffect`) none is
+sacrificed (CR 118.3) and the "if you can't" branch runs.
+
 The other prompt-level primitives have keyed forms too (#4253 slice 10b):
 pass the rest of the card as a registered tail instead of a closure and the
 prompt is data. `SacrificeChoice.ThenTail`, `Bolster.ThenTail` (told the

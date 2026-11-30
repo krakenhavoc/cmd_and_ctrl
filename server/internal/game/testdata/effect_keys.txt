@@ -3172,6 +3172,7 @@ option option-pick/old-b827-chain-stasis-tap-or-untap
 option option-pick/old-b882-two-swamps-or-this
 option option-pick/olivia-crimson-bride-attack
 option option-pick/opponent-mode-chooser
+option option-pick/opponent-takes-control-choose-opponent
 option option-pick/opponent-target-chooser
 option option-pick/orcish-medicine-keyword
 option option-pick/orvar-the-all-form-copy
@@ -4207,6 +4208,7 @@ run prompt-run/old-b882-two-swamps
 run prompt-run/old-b898-false-orders-block
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
+run prompt-run/opponent-takes-control-picked
 run prompt-run/osseous-sticktwister-discarded
 run prompt-run/osseous-sticktwister-sacrificed
 run prompt-run/phenomenon-investigators-return
