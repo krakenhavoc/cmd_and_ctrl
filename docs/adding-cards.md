@@ -42,6 +42,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
   - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
+  - [Keywords read off exiled cards with a counter (ADR 0100 amendment 2026-11-30, #5458)](#keywords-read-off-exiled-cards-with-a-counter-adr-0100-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
@@ -3932,6 +3933,28 @@ graveyard and exiles it with `g.ExileLinkedForEffect(ref, id)`, so it is
 source object (`ctx.SourceRef()`) and hands the card to `effects.BecomeCopy`
 with the except clause (`AddCardType("Artifact")`, `AddSubtype("Vehicle")`).
 Nothing exiled is nothing copied. Example: `cards/d/dermotaxi.go`.
+
+### Keywords read off exiled cards with a counter (ADR 0100 amendment 2026-11-30, #5458)
+
+"As long as an exiled creature card with a blood counter on it has flying,
+Rayami has flying" is a layer 6 static on the permanent itself:
+
+```go
+Static: []game.StaticAbility{{
+    Layer:          game.Layer6Ability,
+    AppliesTo:      effects.SelfOnly,
+    DependsOnExile: true, // a card leaving exile recomputes the layers
+    Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, _ *game.Card) {
+        for _, kw := range g.KeywordsOfExiledCreatureCardsWithCounterLocked("blood", keywords, true) {
+            // append kw to c.Abilities once
+        }
+    },
+}},
+```
+
+The last argument copies every protection the cards have, with its quality.
+The "exile it with a counter instead of dying" half is
+`ReplacementEvent.ExileCounter`. Example: `cards/r/rayami_first_of_the_fallen.go`.
 
 ### Epic (#6141, CR 702.50)
 
