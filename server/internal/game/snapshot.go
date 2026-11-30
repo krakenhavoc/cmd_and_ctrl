@@ -2222,8 +2222,10 @@ type pendingChoiceSnapshot struct {
 	RetargetReason   string         `json:"retargetReason,omitempty"`
 	RetargetTo       TargetRef      `json:"retargetTo,omitempty"`
 	// RetargetNewCreature is a retarget whose new target must be a creature
-	// (Silver Wyvern); additive within the version.
+	// (Silver Wyvern), and RetargetNewPlayer one whose new target must be a
+	// player (Rebound, #5627); additive within the version.
 	RetargetNewCreature bool        `json:"retargetNewCreature,omitempty"`
+	RetargetNewPlayer   bool        `json:"retargetNewPlayer,omitempty"`
 	ModeOptionIndex     []int       `json:"modeOptionIndex,omitempty"`
 	ModeOptionLabel     []string    `json:"modeOptionLabel,omitempty"`
 	ModeMin             int         `json:"modeMin,omitempty"`
@@ -3882,6 +3884,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		RetargetNext:          append([]TargetRef(nil), c.RetargetNext...),
 		RetargetTo:            c.RetargetTo,
 		RetargetNewCreature:   c.RetargetNewCreature,
+		RetargetNewPlayer:     c.RetargetNewPlayer,
 		ModeOptionIndex:       copyInts(c.ModeOptionIndex),
 		ModeOptionLabel:       copyStrings(c.ModeOptionLabel),
 		ModeMin:               c.ModeMin,
@@ -5078,6 +5081,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		RetargetNext:          append([]TargetRef(nil), c.RetargetNext...),
 		RetargetTo:            c.RetargetTo,
 		RetargetNewCreature:   c.RetargetNewCreature,
+		RetargetNewPlayer:     c.RetargetNewPlayer,
 		ModeOptionIndex:       copyInts(c.ModeOptionIndex),
 		ModeOptionLabel:       copyStrings(c.ModeOptionLabel),
 		ModeMin:               c.ModeMin,

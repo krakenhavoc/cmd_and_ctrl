@@ -81,6 +81,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Unless they put a -1/-1 counter on a creature they control" (#5746)](#unless-they-put-a--1-1-counter-on-a-creature-they-control-5746)
   - ["If you sacrifice a snow Forest this way": what a sacrifice payment gave (#5634)](#if-you-sacrifice-a-snow-forest-this-way-what-a-sacrifice-payment-gave-5634)
   - ["Two target permanents that share a permanent type" (#5520)](#two-target-permanents-that-share-a-permanent-type-5520)
+  - ["The new target must be a player" (#5627)](#the-new-target-must-be-a-player-5627)
   - [Collect evidence (ADR 0020 amendment 2026-11-06, #5193, CR 701.59)](#collect-evidence-adr-0020-amendment-2026-11-06-5193-cr-70159)
   - [Cloak (#4452, CR 701.58)](#cloak-4452-cr-70158)
   - [Adding a block-rule card (S37+, #750)](#adding-a-block-rule-card-s37-750)
@@ -6090,6 +6091,15 @@ Targets: effects.Clauses(
 does not count. The relation is judged at announcement (CR 601.2c) and again
 on resolution (CR 608.2b), so a pick that has stopped sharing a type with the
 other is illegal by then. Role Reversal is the example.
+
+### "The new target must be a player" (#5627)
+
+`effects.ChangeTargets{NewTargetPlayer: true}` is a retarget whose new target
+must be a player (Rebound), the player twin of Silver Wyvern's
+`NewTargetCreature`. The prompt offers only players, an answer naming a card
+is refused, and a spell with no other player to move to keeps its target (CR
+115.7a). `effects.SpellTargetsOnlyAPlayer()` is the "target spell that targets
+only a player" predicate for the clause.
 
 ### Forage (#5184, CR 701.61a)
 

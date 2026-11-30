@@ -1299,6 +1299,7 @@ var pendingChoiceFields = plan(
 	// answer "which slot" rather than "where to".
 	"RetargetTo", carried, "",
 	"RetargetNewCreature", carried, "",
+	"RetargetNewPlayer", carried, "",
 	// #764 mode_pick. Carried for the same reason ChooseCards is:
 	// the offered options ARE the prompt, and a restored game that
 	// forgot them would put a question with no answers in front of a

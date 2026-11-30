@@ -637,6 +637,10 @@ type PendingChoice struct {
 	// must name a creature on the battlefield (Silver Wyvern).
 	RetargetNewCreature bool
 
+	// RetargetNewPlayer is RetargetOffer.NewTargetPlayer: the answer must
+	// name a player (Rebound, #5627).
+	RetargetNewPlayer bool
+
 	// RetargetNext carries the uncommitted prefix of a related-target walk.
 	RetargetNext []TargetRef
 

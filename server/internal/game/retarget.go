@@ -170,6 +170,16 @@ type RetargetOffer struct {
 	// without it; with it the first slot that has somewhere to go is the one
 	// asked, since the printed card chooses no slot.
 	NewTargetCreature bool
+
+	// NewTargetPlayer is "the new target must be a player" (Rebound,
+	// #5627): a slot can be changed only to a player, on top of whatever
+	// its own clause demands (CR 115.7a: "each target can be changed only to another legal
+	// target"). Carried on the prompt (PendingChoice.RetargetNewPlayer)
+	// so a restored game still checks the answer. Ignored by a pinned
+	// offer. Like NewTargetCreature, a free "change the target" over an
+	// item with several targets is allowed with it: the first slot that
+	// has a player to go to is the one asked.
+	NewTargetPlayer bool
 }
 
 // pinnedRetarget reports whether `to` names a destination — the
@@ -490,7 +500,7 @@ func (g *Game) OfferRetargetForEffect(offer RetargetOffer) error {
 		// One target: "change the target" is CR 115.7b's walk.
 		offer.Policy = RetargetChangeOne
 	}
-	if offer.Policy == RetargetChangeOne && n > 1 && !offer.NewTargetCreature {
+	if offer.Policy == RetargetChangeOne && n > 1 && !offer.NewTargetCreature && !offer.NewTargetPlayer {
 		// See RetargetChangeOne's doc comment: no printed card gets
 		// here, and the prompt for it is undesigned.
 		return ErrInvalidParam
@@ -543,6 +553,10 @@ func (g *Game) queueRetargetStepLocked(offer RetargetOffer, from int) {
 		if offer.NewTargetCreature {
 			alt = g.onlyCreaturePermanentsLocked(alt)
 		}
+		if offer.NewTargetPlayer {
+			// "The new target must be a player": no card is an option.
+			alt = LegalTargets{Players: alt.Players}
+		}
 		if len(alt.Players) == 0 && len(alt.Cards) == 0 {
 			continue
 		}
@@ -577,6 +591,7 @@ func (g *Game) queueRetargetStepLocked(offer RetargetOffer, from int) {
 			RetargetReason:    offer.Reason,
 
 			RetargetNewCreature: offer.NewTargetCreature,
+			RetargetNewPlayer:   offer.NewTargetPlayer,
 		})
 		return
 	}
@@ -1021,6 +1036,7 @@ func (g *Game) ResolveRetarget(choiceID, chooserID uuid.UUID, targets []TargetRe
 		Reason:   choice.RetargetReason,
 
 		NewTargetCreature: choice.RetargetNewCreature,
+		NewTargetPlayer:   choice.RetargetNewPlayer,
 	}
 	item := g.StackMeta[offer.ItemID]
 	if item == nil {
@@ -1081,6 +1097,9 @@ func (g *Game) ResolveRetarget(choiceID, chooserID uuid.UUID, targets []TargetRe
 			if c := g.findBattlefieldCardLocked(t.ID); t.Kind != TargetCard || c == nil || !c.IsCreature() {
 				return ErrIllegalTarget
 			}
+		}
+		if choice.RetargetNewPlayer && t.Kind != TargetPlayer {
+			return ErrIllegalTarget
 		}
 		next := append([]TargetRef(nil), item.Targets...)
 		t.Mode, t.Slot = next[slot].Mode, next[slot].Slot

@@ -87,6 +87,10 @@ type ChangeTargets struct {
 	// NewTargetCreature is "the new target must be a creature" (Silver
 	// Wyvern): game.RetargetOffer.NewTargetCreature.
 	NewTargetCreature bool
+
+	// NewTargetPlayer is "the new target must be a player" (Rebound,
+	// #5627): game.RetargetOffer.NewTargetPlayer.
+	NewTargetPlayer bool
 }
 
 func (c ChangeTargets) Apply(ctx *Context) error {
@@ -120,6 +124,7 @@ func (c ChangeTargets) Apply(ctx *Context) error {
 		To:       to,
 
 		NewTargetCreature: c.NewTargetCreature,
+		NewTargetPlayer:   c.NewTargetPlayer,
 	})
 	if err == game.ErrCardNotFound {
 		return nil
