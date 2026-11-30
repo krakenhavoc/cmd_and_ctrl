@@ -37,6 +37,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
+  - ["If it attacked or blocked since your last upkeep" (S82 #5458)](#if-it-attacked-or-blocked-since-your-last-upkeep-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -2590,6 +2591,19 @@ Sylex's bit in two ways, and the engine reads both:
   A new sacrifice cost asks it, never `permanentCantBeSacrificedLocked`.
   An effect's "sacrifice a creature" is no cost and is untouched, and a
   land still pays (a fetch land works).
+
+### "If it attacked or blocked since your last upkeep" (S82 #5458)
+
+A creature's combat history across other players' turns needs no new
+state: the event log (`g.Events`) is never trimmed and rides the
+snapshot. `effects.AttackedOrBlockedSinceYourLastUpkeep(g, id, you)`
+walks it back past `you`'s current upkeep to the one before, and answers
+yes on an `EventAttack` (a declared attacker, CR 508.3a) or an
+`EventBlock` (CR 509.3a) naming the creature. It stops at the creature's
+own `EventETB`, so a creature that left and came back starts clean
+(CR 400.7). Read it as the upkeep ability resolves (Shape of the
+Wiitigo); Wiitigo's "has blocked or been blocked" is the sibling walk
+`OldB845BlockedSinceYourLastUpkeep`.
 
 ### Adding a replacement effect (S17+)
 
