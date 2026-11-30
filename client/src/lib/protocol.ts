@@ -3063,6 +3063,10 @@ export interface PlayerView {
   // gives for the rest of the game. Public, identical for every viewer;
   // absent until the seat has it.
   enduring_story?: boolean;
+  // #6102 (CR 905.2b): what the player noted during the draft their deck
+  // was drafted in. Public, identical for every viewer; absent for a deck
+  // that was not drafted or noted nothing.
+  draft_notes?: DraftNoteView[];
   // ADR 0203 (#4096, CR 309.4): the dungeon card this player owns in the
   // command zone, its rooms and the room their venture marker is in.
   // Public, identical for every viewer; absent when they own none.
@@ -6724,4 +6728,19 @@ export interface AltCostPriceView {
 export interface AltCostTapPriceView {
   power: number;
   price: string;
+}
+
+/**
+ * One thing a player noted during a draft (CR 905.2b, #6102): the card it
+ * was noted for and the value. A card removed face down has no name.
+ */
+export interface DraftNoteView {
+  card: string;
+  kind: "number" | "player" | "name" | "types" | "color" | "removed" | "guess";
+  number?: number;
+  /** A noted player's draft seat. */
+  seat?: number;
+  name?: string;
+  values?: string[];
+  right?: boolean;
 }
