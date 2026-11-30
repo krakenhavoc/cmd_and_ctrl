@@ -2818,6 +2818,11 @@ func (g *Game) SearchLibraryThenForEffect(spec SearchLibrarySpec) error {
 		}
 		return g.runSearchThenLocked(spec, nil)
 	}
+	// Ashiok, Dream Render: an opponent's spell or ability can't make its
+	// controller search their own library (search_cant_cause.go).
+	if spec.libraryOwnerID() == spec.Player && g.searchCausedByForbiddenLocked(spec.Player) {
+		return nil
+	}
 	// #4033: "all cards" has no count.
 	takeAllInGraveyard := spec.TakeAll && spec.AlsoGraveyardAndHand
 	if takeAllInGraveyard {

@@ -295,6 +295,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		OpponentsCantSearchLibraries:        spec.OpponentsCantSearchLibraries,
 		PlayersCantSearchLibraries:          spec.PlayersCantSearchLibraries,
 		AttackingPlayerChoosesBlocks:        spec.AttackingPlayerChoosesBlocks,
+		OpponentsCantCauseSearch:            spec.OpponentsCantCauseSearch,
 		DrawsFromBottom:                     spec.DrawsFromBottom,
 		DamageCantBePrevented:               spec.DamageCantBePrevented,
 		CantGainLife:                        spec.CantGainLife,

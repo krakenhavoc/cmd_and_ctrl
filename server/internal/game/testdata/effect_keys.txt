@@ -1710,6 +1710,7 @@ choose choose-cards/s82-afr-b08-holy-avenger-aura
 choose choose-cards/s82-bns-b05-mistbind-clique-champion
 choose choose-cards/s82-bns-b05-wanderwine-prophets-champion
 choose choose-cards/s82-bro-b13-play
+choose choose-cards/s82-buildable-now-soul-foundry-imprint
 choose choose-cards/s82-dmu-b10-keep-one-on-top
 choose choose-cards/s82-dmu-shadow-prophecy-take
 choose choose-cards/s82-gap-b138-wormfang-drake-exile
@@ -2445,6 +2446,7 @@ confirm confirm/gaze-of-pain-damage
 confirm confirm/geier-reach-bandit-transform
 confirm confirm/gilraen-dunedain-protector-return
 confirm confirm/gitaxian-anatomist-tap
+confirm confirm/god-eternal-kefnet-reveal
 confirm confirm/gogo-copy
 confirm confirm/gorbag-sacrifice
 confirm confirm/graha-tia-pay-and-create
@@ -2836,6 +2838,7 @@ milluntil until/illuna-nonland-permanent-card
 milluntil until/instant-or-sorcery-card
 milluntil until/land-card
 milluntil until/legendary-card
+milluntil until/n-land-cards
 milluntil until/nonland-card
 milluntil until/s82-old-b590-group-of-three-ends-on-a-land
 milluntil until/starrix-n-permanent-cards
@@ -3053,6 +3056,7 @@ option option-pick/intrude-on-the-mind-chooser
 option option-pick/invasion-of-arcavios-zones
 option option-pick/itazura-lingering-wick-opponent
 option option-pick/jeweled-spirit-protection
+option option-pick/kaya-ghost-assassin-exile
 option option-pick/kharn-the-betrayer-opponent
 option option-pick/khorvaths-fury-friend-or-foe
 option option-pick/kinscaer-sentry-attacks
@@ -5200,6 +5204,7 @@ tail kami-of-industry/entered
 tail kang-prime/time-counters
 tail kav-landseeker/sacrifice-the-lander-next-turn
 tail kaya-geist-hunter/spirits
+tail kaya-ghost-assassin/schedule-upkeep-return
 tail kaya-intangible-slayer/ask-next
 tail kaya-orzhov-usurper/gain-2-if-creature
 tail kiki-jiki-mirror-breaker/sacrifice-the-token
@@ -5401,6 +5406,7 @@ tail nyla-shirshu-sleuth/lose-x-make-x-clues
 tail okiba-salvage/counters
 tail oko-shadowmoor-scion/after-mill
 tail oko-shadowmoor-scion/emblem-type
+tail old-b006/estrid-return-auras
 tail old-b007/tezzeret-bridge-artifacts
 tail old-b008/cumulative-upkeep-add-r
 tail old-b036/glimpse-of-tomorrow-auras

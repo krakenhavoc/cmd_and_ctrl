@@ -489,6 +489,8 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 874 (#5639).
 	"All Hallow's Eve": "returns creature cards from graveyards to the battlefield, putting itself into its owner's graveyard first: it destroys nothing, so there is no board to wipe",
+	// S82 old sets, batch 006 (own group).
+	"Ashiok, Dream Render": "its -1 exiles cards from graveyards, not permanents",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

@@ -1553,6 +1553,10 @@ type Spec struct {
 	// game/declaration_control.go), for as long as the permanent is on the
 	// battlefield. Judged through CatalogAbilityKey.
 	AttackingPlayerChoosesBlocks bool
+	// OpponentsCantCauseSearch declares Ashiok, Dream Render's "Spells and
+	// abilities your opponents control can't cause their controller to
+	// search their library." (search_cant_cause.go).
+	OpponentsCantCauseSearch bool
 
 	// DrawsFromBottom declares River Song's "You draw cards from the
 	// bottom of your library rather than the top" (#6089): each draw its

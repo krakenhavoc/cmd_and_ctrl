@@ -28,18 +28,7 @@ func init() {
 		Name:         "Inquisitor Eisenhorn",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDrawCard, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Actor != source.Controller || g.TurnTallyFor(source.Controller).CardsDrawn != 1 {
-					return false
-				}
-				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && (c.IsInstant() || c.HasCardType("sorcery"))
-			}, "Inquisitor Eisenhorn — you may reveal the first card you draw each turn", func(g *game.Game, item *game.StackItem) error {
-				return effects.MayChoice{
-					Question: "Inquisitor Eisenhorn — reveal the instant or sorcery card you drew to create Cherubael?",
-					Then:     inquisitorEisenhornReveal,
-				}.Apply(effects.NewContext(g, item))
-			}),
+			effects.On(game.EventDrawCard, effects.FirstCardDrawnIsAnInstantOrSorcery, "Inquisitor Eisenhorn — you may reveal the first card you draw each turn", effects.MayRevealFirstDrawPrompt("Inquisitor Eisenhorn — reveal the instant or sorcery card you drew to create Cherubael?", inquisitorEisenhornReveal)),
 			{
 				Watches:   []game.EventKind{game.EventDealDamage},
 				AppliesTo: effects.ThisDealtCombatDamageToAPlayer,
