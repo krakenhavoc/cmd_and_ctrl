@@ -3888,6 +3888,17 @@ var items = []Item{
 		EngineNotes: "**Shipped** (S82, ADR 0066's 2026-11-30 amendment): `CastPermission.EndsOffLibraryTop` ends a stored library permission the first time its named card is not on top (every event, every state-check pass, and any shuffle of that library), and it never begins again (CR 611.2b); `CastPermission.RevealsLibraryTop` reveals the holder's top card to every player while the permission is live (`LibraryTopVisibilityLocked`).",
 	},
 	{
+		// S82 (#5458): Breathstealer's Crypt, Enduring Renewal, Mangara's Tome.
+		Slug: "draw-replaced-by-a-draw", Name: "Draws replaced by a draw that does more, or by a card from a pile", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A card drawn instead of the usual draw that is then revealed and judged, such as Breathstealer's Crypt's and Enduring Renewal's, and a draw replaced by the top card of an exiled pile, such as Mangara's Tome's.",
+		Rules:       []string{"614.5", "121.6b"},
+		Issue:       5458,
+		ADR:         "0013-replacement-effects.md",
+		Printed:     `(?i)\binstead they draw a card and reveal it\b|\bOtherwise, draw a card\b|\binstead put the top card of the exiled pile\b`,
+		Examples:    []string{"Breathstealer's Crypt", "Enduring Renewal", "Mangara's Tome"},
+		EngineNotes: "**Shipped** (S82, ADR 0013's 2026-11-30 amendment): `DrawDone.DrawModified` performs a draw-instead body's draw as the modified event, inheriting the replaced draw's CR 614.5 history so the replacement does not apply again and every other one may; `RegisterDrawAfter` riders run on the card that draw drew, before the rest of the instruction. `nextDrawFromLinkedPile` is Mangara's Tome's one-shot record, reading the pile of cards linked to an object in their exile order (`ShuffleExiledWithForEffect`).",
+	},
+	{
 		Slug: "choose-a-background", Name: "Choose a Background and the other partner pairings", Kind: KindSeam, Status: StatusImplemented,
 		Summary:  "A commander with Choose a Background and a Background enchantment as your two commanders, whose \"commander creatures you own have\" abilities work, and the same pairing for partner, partner—Friends forever and the other partner—[text] abilities, and Doctor's companion.",
 		Rules:    []string{"702.124h", "702.124i", "702.124k", "702.124m"},

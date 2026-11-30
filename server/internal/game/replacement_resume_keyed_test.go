@@ -44,8 +44,9 @@ func keyedFrameSample() *ReplacementEvent {
 	return &ReplacementEvent{
 		ID: 41, Kind: RepEventMove, Canceled: true, Actor: id("actor"), Source: id("source"), mustSettleNow: true,
 		DrawPlayer: id("drawer"), DrawCount: 2, DrawCycled: id("cycled"),
-		drawPending:    []pendingDraw{{player: id("p"), count: 3, applied: []ReplacementEffectID{7, 9}}},
-		drawInstead:    drawInsteadRun{ref: DrawInsteadRef{key: "di"}, source: id("di-src")},
+		drawPending:    []pendingDraw{{player: id("p"), count: 3, applied: []ReplacementEffectID{7, 9}, after: []drawAfterRun{{ref: DrawAfterRef{key: "pa"}, source: id("pa-src")}}}},
+		drawInstead:    drawInsteadRun{ref: DrawInsteadRef{key: "di"}, source: id("di-src"), applied: []ReplacementEffectID{4}, epoch: 2},
+		drawAfter:      []drawAfterRun{{ref: DrawAfterRef{key: "da"}, source: id("da-src")}},
 		drawTail:       4,
 		drawThen:       DrawThen{Ref: DrawThenRef{key: "dt"}, Player: id("dt-p"), Source: id("dt-s"), N: 5},
 		keywordInstead: keywordInsteadRun{ref: KeywordInsteadRef{key: "ki"}, source: id("ki-src")},

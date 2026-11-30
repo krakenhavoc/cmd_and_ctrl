@@ -172,6 +172,11 @@ func replacementModProblem(m Mod) string {
 		if !KnownNextDrawBody(m.Then) {
 			return fmt.Sprintf("nextDrawInstead names body %q, which is not registered", m.Then)
 		}
+	case ModNextDrawFromLinkedPile:
+		// S82: Mangara's Tome names the drawer and the pile's object.
+		if m.Player == uuid.Nil || len(m.Objects) == 0 {
+			return "a nextDrawFromLinkedPile replacement names no player or no pile"
+		}
 	case ModOneMoreCounter:
 		// #4973: Brad Boimler names whose permanents get the extra counter.
 		if m.Player == uuid.Nil {
@@ -251,7 +256,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchLife
 	case ModRollExtraDieIgnoreOne:
 		return watchRollDie
-	case ModNextDrawExileTopPlay, ModNextDrawInstead:
+	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile:
 		return watchDraw
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		return watchCounterPlaced
@@ -725,7 +730,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 				// #4307: the roller orders dice replacements (CR 616.1).
 				ModRollExtraDieIgnoreOne,
 				// #5875: and the drawer draw replacements.
-				ModNextDrawExileTopPlay, ModNextDrawInstead:
+				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile:
 				// CR 616.1 gives the ordering choice to the AFFECTED
 				// player — whoever is being dealt the damage — so a
 				// prevention shield or a redirection reports no
@@ -762,6 +767,10 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 	if kind == ModNextDrawInstead {
 		// #5641: the same, with the body the record names.
 		eff.DrawInstead = nextDrawInsteadRun
+	}
+	if kind == ModNextDrawFromLinkedPile {
+		// S82: Mangara's Tome, the same shape (next_draw_linked_pile.go).
+		eff.DrawInstead = nextDrawFromPileInstead
 	}
 	return eff
 }
@@ -868,6 +877,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return nextDrawExileTopAppliesLocked(m, ev)
 	case ModNextDrawInstead:
 		return nextDrawInsteadAppliesLocked(m, ev)
+	case ModNextDrawFromLinkedPile:
+		return nextDrawFromPileAppliesLocked(m, ev)
 	case ModOneMoreCounter:
 		return oneMoreCounterAppliesLocked(g, m, ev)
 	case ModOneMorePlusOneCounter:
@@ -996,6 +1007,8 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		g.applyNextDrawExileTopLocked(e, ev)
 	case ModNextDrawInstead:
 		g.applyNextDrawInsteadLocked(e, ev)
+	case ModNextDrawFromLinkedPile:
+		g.applyNextDrawFromPileLocked(e, m, ev)
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		// "That many plus one": one window per kind, so one more each.
 		ev.CounterDelta++

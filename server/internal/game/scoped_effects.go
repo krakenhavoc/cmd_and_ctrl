@@ -1360,6 +1360,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModNextDrawExileTopPlay: {reader: readerReplacement},
 	// #5641: the next draw replaced by a registered body this turn.
 	ModNextDrawInstead: {reader: readerReplacement},
+	// S82: Mangara's Tome's next draw replaced from its linked pile.
+	ModNextDrawFromLinkedPile: {reader: readerReplacement},
 	// #4973: Brad Boimler's one more counter of each kind this turn.
 	ModOneMoreCounter: {reader: readerReplacement},
 	// #5235: Prairie Dog's one more +1/+1 counter this turn.
@@ -1762,10 +1764,13 @@ func blockRequirementModProblem(m Mod) string {
 		// entry that spent it (nextEntersAsCopiesModProblem checks it).
 		// #6218: a returnAtNextUntap record names its permanent here
 		// (returnAtNextUntapModProblem checks it).
+		// S82: Mangara's Tome names the pile's object here
+		// (replacementModProblem checks it).
 		if len(m.Objects) != 0 && !isNextFromSourceKind(m.Kind) && m.Kind != ModMultiplyDamage && m.Kind != ModPreventFromSource &&
 			m.Kind != ModRedirectDamage && m.Kind != ModCantBeRegenerated && m.Kind != ModExileIfWouldDie &&
 			m.Kind != ModAttackPermanentIfAble && m.Kind != ModCantBeBlockedByObject && m.Kind != ModCantBeBlockedExceptBy &&
-			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap {
+			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap &&
+			m.Kind != ModNextDrawFromLinkedPile {
 			return fmt.Sprintf("mod %q names objects, which only a blocksAttacker requirement reads", m.Kind)
 		}
 		return ""

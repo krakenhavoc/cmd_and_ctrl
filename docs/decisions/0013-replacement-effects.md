@@ -5660,3 +5660,44 @@ Several replacements in one window are still applied in gather order (§5ab). Co
 ADR 0150's Rhystic Cave stays out: its question is "unless any player pays {1}", asked of other players. That is not a choice the tapping player can make as part of the tap.
 
 Tests (`internal/cards/effects/tests/m/mana_color_of_choice_test.go`): with the Pulse shape, the auto-tapper pays {G} with a Swamp, a hand tap asks for a colour and makes the one picked, a colour named up front needs no pick, and another player's Swamp still makes {B}. With Harvest Mage's record, a Swamp named red makes one {R}.
+
+## Amendment 2026-11-30 — a draw replacement whose body draws, and a one-shot draw from a linked pile (S82, #5458)
+
+Three cards replace a draw with something that includes a draw, or with a card from a pile. None of the shapes above could
+say them, and every one is additive.
+
+- **A body that draws: the modified event.** Breathstealer's Crypt: "If a player would draw a card, instead they draw a
+  card and reveal it. If it's a creature card, that player discards it unless they pay 3 life." Enduring Renewal: "If you
+  would draw a card, reveal the top card of your library instead. If it's a creature card, put it into your graveyard.
+  Otherwise, draw a card." The draw in the body is the modified event (CR 614.6). CR 614.5 gives the replacement that made
+  it no second opportunity, but every other draw replacement may still apply to it: a second Crypt, a dredge, Enduring
+  Renewal. So the body can call neither the raw draw (it would skip them) nor an ordinary draw (it would apply itself
+  forever). `DrawDone.DrawModified` (`game/draw_modified.go`) performs the draw as an amount replacement's descendant is
+  performed (`pendingDraw`): one individual draw for the same player in its own CR 614 window, inheriting the CR 614.5
+  history of the replaced draw, this body's own effect included (`drawInsteadRun.applied`, captured as the body is
+  recorded). The rest of the instruction follows it (CR 121.6b).
+- **A rider on the card the modified draw drew.** "... and reveal it. If it's a creature card, ..." is about the card the
+  modified draw actually drew. `RegisterDrawAfter` registers a rider; `DrawModified` hands it to the descendant draw
+  (`pendingDraw.after`, `ReplacementEvent.drawAfter`), and once that draw has drawn a card the riders run with it, in
+  order, before the tail, each with a `done` that holds the later riders and the tail (`parkedDraw.riders`). A modified
+  draw that is itself replaced draws nothing of its own, and its riders pass on to the draw that replaced it, innermost
+  first: two Crypts reveal the card twice and ask twice, which is what applying the second to the first's modified event
+  means. A draw from an empty library runs no rider.
+- **A one-shot draw from a linked pile.** Mangara's Tome: "{2}: The next time you would draw a card this turn, instead put
+  the top card of the exiled pile into its owner's hand." It is Urabrask's record (`next_draw_exile_top.go`) with another
+  body: the scoped kind `nextDrawFromLinkedPile` names the drawer and, in `Objects[0]`, the object whose pile it reads.
+  The pile is the cards in exile linked to that object (CR 406.6, 607.2a), in their exile order, top last; nothing
+  reorders exile, so that order is the pile's, and it is in every snapshot. `ShuffleExiledWithForEffect` randomizes it in
+  place (CR 701.24a) from the game's keyed shuffle stream. The body moves the top card to its owner's hand, which is not
+  a draw; an empty pile replaces the draw with nothing. The pile object's epoch rides the recorded body
+  (`drawInsteadRun.epoch`, `DrawDone.SourceEpoch`), so a Tome that left and returned has no pile (CR 400.7).
+- **"Play with your hand revealed"** (Enduring Renewal) is ADR 0199's derived reveal with one more scope,
+  `game.HandRevealYou`: the controller's own hand. Appended to the enum, so the existing values keep their numbers.
+- **Snapshot.** Additive: `drawAfter` on a paused replacement event, `after` on a pending draw, `applied` and `epoch` on a
+  recorded draw-instead body, and `drawer`, `replacedApplied`, `replacedAfter`, `riders`, `riderCard` and `sourceEpoch`
+  on a parked draw frame, all omitempty and recorded in `v9.txt`. Riders are registered keys (`drawafter <key>` in the
+  effect-key ledger). No func reachable from `Game`.
+- **Tests.** `game/draw_modified_test.go` (one draw with the rider, another replacement still applying to the modified
+  draw, a rider holding the rest of a draw across a snapshot, the pile's one-shot and its stale-epoch refusal, the pile
+  shuffle), and each card's tests (two Crypts ask twice; "draw two" waits on the first card's question).
+- **Cards.** Breathstealer's Crypt, Enduring Renewal and Mangara's Tome (Full).

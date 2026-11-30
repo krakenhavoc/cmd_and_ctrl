@@ -528,6 +528,8 @@ func handsRevealedRows(v reflect.Value) []string {
 		return []string{"Your opponents play with their hands revealed."}
 	case HandRevealEachPlayer:
 		return []string{"Players play with their hands revealed."}
+	case HandRevealYou:
+		return []string{"Play with your hand revealed."}
 	}
 	return nil
 }

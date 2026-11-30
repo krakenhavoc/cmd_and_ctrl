@@ -51,6 +51,10 @@ const (
 	// HandRevealEachPlayer is "players play with their hands revealed"
 	// (Revelation): every player, the controller too.
 	HandRevealEachPlayer
+	// HandRevealYou is "play with your hand revealed" (Enduring Renewal,
+	// S82): the controller's own hand, nobody else's. Appended, so the
+	// values above keep their numbers.
+	HandRevealYou
 )
 
 // CatalogHandsRevealed returns whose hands a battlefield permanent with
@@ -114,6 +118,10 @@ func (g *Game) HandRevealedLocked(player uuid.UUID) []string {
 				// Every other player is an opponent (the engine has
 				// no teams).
 				if c.Controller != player {
+					add(EffectiveOf(c).Name)
+				}
+			case HandRevealYou:
+				if c.Controller == player {
 					add(EffectiveOf(c).Name)
 				}
 			}
