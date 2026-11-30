@@ -1077,6 +1077,7 @@ choose choose-cards/eriettes-whisper-role
 choose choose-cards/ethereal-forager-return
 choose choose-cards/ethereal-valkyrie-foretell
 choose choose-cards/eumidian-wastewaker-discard
+choose choose-cards/eureka-pick
 choose choose-cards/evercoat-ursine-play-one
 choose choose-cards/everglades-return-an-untapped-swamp
 choose choose-cards/evidence-examiner-collect-evidence
@@ -1204,6 +1205,7 @@ choose choose-cards/jiang-yanggu-alone-rest
 choose choose-cards/jmp-inniaz-gale-force-control
 choose choose-cards/journey-to-the-lost-city-land
 choose choose-cards/jungle-basin-return-an-untapped-forest
+choose choose-cards/juxtapose-pick
 choose choose-cards/kaalia-of-the-vast-put
 choose choose-cards/kaalia-zenith-seeker-take
 choose choose-cards/kaito-dancing-shadow-return
@@ -2715,6 +2717,7 @@ confirm s82-dmu-b16/ajani-bottom
 confirm s82-old-b199/dryad-greenseeker-take-land
 confirm s82-old-b705/rayne-additional-draw
 confirm s82-old-b705/rayne-first-draw
+confirm s82-old-b877/visions-shuffle
 confirm s82-rpr-b04/aid-from-the-cowl-bottom
 confirm s82-rpr-b04/aid-from-the-cowl-put
 confirm spark-of-creativity/damage-or-play
