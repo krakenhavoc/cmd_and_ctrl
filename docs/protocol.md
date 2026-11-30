@@ -2297,6 +2297,13 @@ a stale one, and is not disconnected for falling behind. An `error` or a
     face down once used; a removing card (Cogwork Grinder, Animus of
     Predation) stays face up, and the card it removes is not added to the
     pool.
+  - `random`, `pack_size` (additive): the viewer must draft at random and
+    can't look at its pack (Archdemon of Paliano); `pack` is absent.
+    `add_pack` offers Lore Seeker's added pack on this pick. `looking` is
+    the pack the viewer passed this step without drafting from it (Leovold's
+    Operative, Agent of Acquisitions), its own to look at; `queued` is how
+    many packs wait behind the one it holds (an added pack, Canal Dredger's
+    last cards).
   The notes go with the seat's deck to each of its match tables, where the
   player's `draft_notes` carries them (see the game view).
 
@@ -2316,6 +2323,13 @@ to filter on the client. The one exception is what the rules make public:
 it drafts (CR 905.2c): each is the `card` of one of the view's `actions`,
 used on the first card of the pick it may be used on (a creature card for
 one marked `creature`). A use that cannot be made refuses the whole pick.
+An action with `extra` makes the pick take that many more cards (Cogwork
+Librarian, Leovold's Operative); one with `whole_pack` makes it take every
+card of the pack (Agent of Acquisitions). `add_pack` (optional) adds a
+booster pack after drafting a Lore Seeker, when the view offers `add_pack`.
+`random` (optional) is the pick of a seat whose view says `random`
+(Archdemon of Paliano): `cards` is then empty and the server drafts at
+random; a use that does not fit the random cards is not made.
 On success the seat's next `draft` frame shows the pick in `picks` and no
 `pack`; when the last seat has picked, every pack passes and every seat
 gets a new `draft` frame. A refusal is an `error` frame echoing the `id`,

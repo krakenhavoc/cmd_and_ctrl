@@ -398,12 +398,17 @@ func (r *Room) Pick(seat uuid.UUID, ids []string) error {
 // PickUsing is Pick with the face-up cards the seat uses as it drafts
 // (Draft.PickUsing, CR 905.2c).
 func (r *Room) PickUsing(seat uuid.UUID, ids, uses []string) error {
+	return r.PickWith(seat, PickOptions{Cards: ids, Use: uses})
+}
+
+// PickWith is a pick with its options (Draft.PickWith, #6102).
+func (r *Room) PickWith(seat uuid.UUID, o PickOptions) error {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.closed {
 		return ErrNotPicking
 	}
-	if err := r.d.PickUsing(seat, ids, uses, r.clock()); err != nil {
+	if err := r.d.PickWith(seat, o, r.clock()); err != nil {
 		return err
 	}
 	r.lastHuman = r.clock()

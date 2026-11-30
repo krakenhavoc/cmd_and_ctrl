@@ -53,6 +53,19 @@ type draftText struct {
 	// onPick is what the card, face up in its drafter's pile, may do as
 	// they draft a later card: "As you draft a card, you may ...".
 	onPick pickAbility
+	// flow is a face-up card's use that changes the pick itself
+	// (conspiracy_flow.go).
+	flow flowAbility
+	// randomThree: "As long as this card is face up during the draft, you
+	// can't look at booster packs and must draft cards at random. After
+	// you draft three cards this way, turn this card face down."
+	randomThree bool
+	// addsPack: "After you draft this card, you may add a booster pack to
+	// the draft."
+	addsPack bool
+	// dredger: "Each player passes the last card from each booster pack
+	// to a player who drafted a card named Canal Dredger."
+	dredger bool
 }
 
 // pickAbility is a face-up card's "As you draft a card, you may ..."
@@ -151,6 +164,12 @@ func init() {
 		"dc90b4aa-ba5e-4188-939d-b3920bd9ab0d": {name: "Smuggler Captain", faceUp: true, onPick: pickNoteName},
 		"f10898a5-87ec-4a30-a383-9f9bcba3e4d0": {name: "Cogwork Grinder", faceUp: true, onPick: pickRemoveFaceDown},
 		"70ff487d-96b3-4322-9975-59bf3c6b517f": {name: "Animus of Predation", faceUp: true, onPick: pickRemoveFaceUp},
+		"ec0d964e-ca2c-4252-8551-cf1916576653": {name: "Cogwork Librarian", faceUp: true, flow: flowExtraPutBack},
+		"8fedb2c2-fb13-4af1-b85e-714832562da7": {name: "Leovold's Operative", faceUp: true, flow: flowExtraSkipNext},
+		"19047c4b-0106-455d-ab71-68cabfae7404": {name: "Agent of Acquisitions", faceUp: true, flow: flowWholePack},
+		"6ca0078f-d6b5-4643-b801-e7a98706f21c": {name: "Archdemon of Paliano", faceUp: true, randomThree: true},
+		"19a3c505-b180-47cc-bef3-9e807a8a4a3d": {name: "Lore Seeker", reveal: true, addsPack: true},
+		"bb6bda0d-ddb8-47fa-be07-bbcd73a52830": {name: "Canal Dredger", faceUp: true, dredger: true},
 	} {
 		draftTexts[uuid.MustParse(id)] = t
 	}
@@ -220,6 +239,15 @@ func (d *Draft) drafted(seat int, s *Seat, c Card) {
 		}
 		s.faceUp[c.ID] = true
 		d.seq++
+	}
+	if t.randomThree {
+		if s.randomLeft == nil {
+			s.randomLeft = map[string]int{}
+		}
+		s.randomLeft[c.ID] = 3
+	}
+	if t.dredger {
+		s.dredger = true
 	}
 	var note *game.DraftNote
 	switch t.note {
@@ -402,6 +430,11 @@ type ActionView struct {
 	Text string `json:"text"`
 	// Creature says it may be used only on a creature card.
 	Creature bool `json:"creature,omitempty"`
+	// Extra is how many more cards the pick takes when it is used
+	// (Cogwork Librarian, Leovold's Operative); WholePack says the pick
+	// then takes every card of the pack (Agent of Acquisitions).
+	Extra     int  `json:"extra,omitempty"`
+	WholePack bool `json:"whole_pack,omitempty"`
 }
 
 // actionsOf is a seat's usable face-up cards, in the order drafted.
@@ -409,7 +442,23 @@ func (d *Draft) actionsOf(s *Seat) []ActionView {
 	var out []ActionView
 	for _, c := range s.picks {
 		t, ok := textOf(c)
-		if !ok || t.onPick == pickNothing || !s.faceUp[c.ID] {
+		if !ok || !s.faceUp[c.ID] {
+			continue
+		}
+		if t.flow != flowNothing {
+			if mustDraftAtRandom(s) {
+				continue
+			}
+			a := ActionView{Card: c.ID, Name: t.name, Text: flowAbilityText[t.flow]}
+			if t.flow == flowWholePack {
+				a.WholePack = true
+			} else {
+				a.Extra = 1
+			}
+			out = append(out, a)
+			continue
+		}
+		if t.onPick == pickNothing {
 			continue
 		}
 		out = append(out, ActionView{Card: c.ID, Name: t.name, Text: pickAbilityText[t.onPick],
