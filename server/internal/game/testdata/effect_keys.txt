@@ -3723,6 +3723,7 @@ payunless pay-unless/spelltithe-enforcer-sacrifice
 payunless pay-unless/spined-tyrranax-counter
 payunless pay-unless/spirit-bonds-spirit
 payunless pay-unless/spirit-cairn-spirit
+payunless pay-unless/spitting-slug-first-strike
 payunless pay-unless/springheart-nantuko-copy-or-insect
 payunless pay-unless/starks-ingenuity-draw-x
 payunless pay-unless/string-of-disappearances-copy
