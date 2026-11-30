@@ -483,6 +483,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 860 (#5638).
 	"Goblin Shrine": "deals 1 damage only to Goblin creatures when this Aura leaves, a drawback on a land Aura and not a board wipe",
+
+	// S82 OLD batch 872 (#5639).
+	"Hell Swarm": "every creature gets -1/-0 until end of turn: a power shrink that kills nothing and removes no permanent, so no sweep class names it",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

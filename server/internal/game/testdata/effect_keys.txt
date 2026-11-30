@@ -3193,6 +3193,7 @@ option option-pick/s82-old-b852-sacrifice-unless-you-mill-two
 option option-pick/s82-old-b857-psychic-allergy-two-islands-or-this
 option option-pick/s82-old-b860-curse-artifact
 option option-pick/s82-old-b871-rohgahh-gives-them-away
+option option-pick/s82-old-b872-gabriel-angelfire-ability
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
