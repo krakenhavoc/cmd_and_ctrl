@@ -99,7 +99,7 @@ func (g *Game) runReplaceLocked(ev *ReplacementEvent, a activeReplacement) {
 		g.recordKeywordInsteadLocked(ev, a)
 		return
 	}
-	if a.effect.Replace == nil {
+	if a.effect.Replace == nil && a.effect.BudgetCounters == "" {
 		return
 	}
 	// CR 615.5 and 615.13 both read what a prevention effect prevented:
@@ -108,7 +108,14 @@ func (g *Game) runReplaceLocked(ev *ReplacementEvent, a activeReplacement) {
 	measured := followUp || preventionMeasuredLocked(ev, a)
 	before, target := ev.DamageAmount, ev.DamageTarget
 	zoneBefore := ev.NewZone
-	if err := a.effect.Replace(ev, g, a.source); err != nil {
+	if a.effect.BudgetCounters != "" {
+		// S82 (budgeted_shields.go): a per-source budget static's Replace
+		// is the engine's, since it spends a division share; the card
+		// declares none.
+		if a.source != nil {
+			g.preventWithinBudgetLocked(a.source, ev, a.source.Counters[a.effect.BudgetCounters])
+		}
+	} else if err := a.effect.Replace(ev, g, a.source); err != nil {
 		g.EmitEvent(Event{Kind: EventEffectError, ErrorMsg: err.Error()})
 	}
 	endDestructionOnRedirectLocked(ev, zoneBefore)

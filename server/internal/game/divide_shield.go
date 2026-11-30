@@ -108,6 +108,11 @@ type ShieldDivision struct {
 	Source   uuid.UUID      `json:"source"`
 	Target   uuid.UUID      `json:"target"`
 	Amount   int            `json:"amount"`
+	// Static and StaticEpoch name the object whose budgeted prevention
+	// static is divided (budgeted_shields.go), with Seq zero and Mod -1;
+	// zero on a record's division.
+	Static      uuid.UUID `json:"static,omitempty"`
+	StaticEpoch int       `json:"staticEpoch,omitempty"`
 }
 
 // divisionDecidedLocked reports whether shield (seq, mod) has been divided
@@ -350,12 +355,12 @@ func (g *Game) anyChargedShieldLocked() bool {
 			continue
 		}
 		for _, m := range g.ScopedEffects[i].Mods {
-			if _, ok := chargedShieldCharge(m); ok {
+			if _, ok := g.chargedShieldChargeLocked(m); ok {
 				return true
 			}
 		}
 	}
-	return false
+	return g.anyBudgetedStaticLocked()
 }
 
 // openDamageStageLocked opens a group for instance `inst` and returns the
@@ -406,7 +411,7 @@ func (g *Game) chargedShieldCouldMeetLocked(ev *ReplacementEvent) bool {
 			continue
 		}
 		for j, m := range e.Mods {
-			if _, ok := chargedShieldCharge(m); !ok {
+			if _, ok := g.chargedShieldChargeLocked(m); !ok {
 				continue
 			}
 			if !g.divisionDecidedLocked(e.Seq, j, ev.DamageInstance) && scopedReplacementMeetsLocked(g, e, m, ev) {
@@ -414,7 +419,7 @@ func (g *Game) chargedShieldCouldMeetLocked(ev *ReplacementEvent) bool {
 			}
 		}
 	}
-	return false
+	return g.budgetedStaticCouldMeetLocked(ev)
 }
 
 // closeDamageStageLocked closes the open group and deals what it staged:
@@ -446,15 +451,19 @@ func (g *Game) closeDamageStageLocked(prev *damageStage) {
 // divideNeed is one charged shield that has to be divided among the
 // events of one instance.
 type divideNeed struct {
-	seq     int64
-	mod     int
-	inst    DamageInstance
-	chooser uuid.UUID
-	source  uuid.UUID
-	label   string
-	verb    string
-	charge  int
-	entries []DivideShieldEntry
+	seq  int64
+	mod  int
+	inst DamageInstance
+	// static and staticEpoch name a budgeted static's object instead of
+	// a record (budgeted_shields.go); seq is then zero.
+	static      uuid.UUID
+	staticEpoch int
+	chooser     uuid.UUID
+	source      uuid.UUID
+	label       string
+	verb        string
+	charge      int
+	entries     []DivideShieldEntry
 }
 
 // divideVerb is what the prompt calls dividing the charge of a kind.
@@ -486,7 +495,7 @@ func (g *Game) shieldDivisionNeedsLocked(evs []*ReplacementEvent) []divideNeed {
 			continue
 		}
 		for j, m := range e.Mods {
-			charge, ok := chargedShieldCharge(m)
+			charge, ok := g.chargedShieldChargeLocked(m)
 			if !ok || g.divisionDecidedLocked(e.Seq, j, inst) {
 				continue
 			}
@@ -499,11 +508,13 @@ func (g *Game) shieldDivisionNeedsLocked(evs []*ReplacementEvent) []divideNeed {
 				// CR 615.12: a prevention shield prevents none of an
 				// unpreventable event; a redirection redirects none of an
 				// event that can't be dealt instead (ADR 0108 §9).
+				// ModDamageRemovesCounters is a replacement, not a
+				// prevention effect: it replaces unpreventable damage too.
 				if m.Kind == ModRedirectDamage {
 					if g.damageCantBeRedirectedLocked(ev) {
 						continue
 					}
-				} else if g.damageUnpreventableLocked(ev) {
+				} else if m.Kind != ModDamageRemovesCounters && g.damageUnpreventableLocked(ev) {
 					continue
 				}
 				total += ev.DamageAmount
@@ -531,7 +542,7 @@ func (g *Game) shieldDivisionNeedsLocked(evs []*ReplacementEvent) []divideNeed {
 			})
 		}
 	}
-	return needs
+	return append(needs, g.budgetedStaticNeedsLocked(evs, inst)...)
 }
 
 // divideShieldEntryLocked describes one event for the prompt.
@@ -649,6 +660,10 @@ type DivideShieldPrompt struct {
 	seq  int64
 	mod  int
 	inst DamageInstance
+	// static and staticEpoch: a budgeted static's division
+	// (budgeted_shields.go), seq zero.
+	static      uuid.UUID
+	staticEpoch int
 
 	// rest and land are what the answer leads to, as data (#4361 S16):
 	// the next shields to divide, then the damage. Never mutated, so a
@@ -684,12 +699,13 @@ type DivideShieldEntry struct {
 func (g *Game) askShieldDivisionsLocked(needs []divideNeed, land divideShieldLand) error {
 	for len(needs) > 0 {
 		n, rest := needs[0], needs[1:]
-		if _, ok := g.scopedEffectIndexBySeqLocked(n.seq); !ok {
+		if !g.divideNeedLiveLocked(n) {
 			needs = rest
 			continue
 		}
 		prompt := &DivideShieldPrompt{
 			Label: n.label, Charge: n.charge, Entries: n.entries, seq: n.seq, mod: n.mod, inst: n.inst,
+			static: n.static, staticEpoch: n.staticEpoch,
 			rest: rest, land: land,
 		}
 		if who := g.playerByIDLocked(n.chooser); who == nil || who.Eliminated {
@@ -759,6 +775,7 @@ func (g *Game) writeShieldDivisionLocked(p *DivideShieldPrompt, dist map[uuid.UU
 		next = append(next, ShieldDivision{
 			Seq: p.seq, Mod: p.mod, Instance: p.inst,
 			Source: en.Source, Target: en.Target, Amount: dist[en.ID],
+			Static: p.static, StaticEpoch: p.staticEpoch,
 		})
 	}
 	g.shieldDivisions = next

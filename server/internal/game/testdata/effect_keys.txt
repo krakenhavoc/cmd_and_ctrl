@@ -2639,6 +2639,7 @@ confirm confirm/smellerbee-rebel-fighter-discard-hand
 confirm confirm/smokestack-add-soot
 confirm confirm/snort-wheel
 confirm confirm/social-snub-copy
+confirm confirm/soul-echo-damage-removes-counters
 confirm confirm/spare-dagger-sacrifice
 confirm confirm/spm-cheering-crowd
 confirm confirm/sporogenesis-fungus-counter
@@ -4727,6 +4728,7 @@ tail cumulative-upkeep/brand-of-ill-omen-cumulative-upkeep-r
 tail cumulative-upkeep/breath-of-dreams-cumulative-upkeep-u
 tail cumulative-upkeep/cold-snap-cumulative-upkeep-2
 tail cumulative-upkeep/corrosion-cumulative-upkeep-1
+tail cumulative-upkeep/cover-of-winter-cumulative-upkeep-s
 tail cumulative-upkeep/cumulative-upkeep-1
 tail cumulative-upkeep/cumulative-upkeep-2
 tail cumulative-upkeep/cumulative-upkeep-pay-1-life

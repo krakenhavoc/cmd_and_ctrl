@@ -71,13 +71,16 @@ func (g *Game) landDivisionLocked(l divideShieldLand) error {
 // divideShieldSnapshot is a DivideShieldPrompt on disk: the prompt, the
 // shield it divides, the shields after it and the landing step.
 type divideShieldSnapshot struct {
-	Label    string               `json:"label"`
-	Charge   int                  `json:"charge"`
-	Entries  []DivideShieldEntry  `json:"entries"`
-	Seq      int64                `json:"seq"`
-	Mod      int                  `json:"mod"`
-	Instance DamageInstance       `json:"instance"`
-	Rest     []divideNeedSnapshot `json:"rest,omitempty"`
+	Label    string              `json:"label"`
+	Charge   int                 `json:"charge"`
+	Entries  []DivideShieldEntry `json:"entries"`
+	Seq      int64               `json:"seq"`
+	Mod      int                 `json:"mod"`
+	Instance DamageInstance      `json:"instance"`
+	// Static and StaticEpoch: a budgeted static's division (S82).
+	Static      uuid.UUID            `json:"static,omitempty"`
+	StaticEpoch int                  `json:"staticEpoch,omitempty"`
+	Rest        []divideNeedSnapshot `json:"rest,omitempty"`
 	// Staged and End, or Walk: the landing step (divideShieldLand).
 	Staged []stagedDamageSnapshot `json:"staged,omitempty"`
 	End    DamageInstance         `json:"end,omitempty"`
@@ -95,6 +98,9 @@ type divideNeedSnapshot struct {
 	Verb     string              `json:"verb"`
 	Charge   int                 `json:"charge"`
 	Entries  []DivideShieldEntry `json:"entries"`
+	// Static and StaticEpoch: a budgeted static's division (S82).
+	Static      uuid.UUID `json:"static,omitempty"`
+	StaticEpoch int       `json:"staticEpoch,omitempty"`
 }
 
 // stagedDamageSnapshot is a stagedDamage on disk: the event's fields and
@@ -156,6 +162,7 @@ func snapshotDivideNeed(n divideNeed) divideNeedSnapshot {
 	return divideNeedSnapshot{
 		Seq: n.seq, Mod: n.mod, Instance: n.inst, Chooser: n.chooser, Source: n.source,
 		Label: n.label, Verb: n.verb, Charge: n.charge, Entries: slices.Clone(n.entries),
+		Static: n.static, StaticEpoch: n.staticEpoch,
 	}
 }
 
@@ -163,6 +170,7 @@ func restoreDivideNeed(s divideNeedSnapshot) divideNeed {
 	return divideNeed{
 		seq: s.Seq, mod: s.Mod, inst: s.Instance, chooser: s.Chooser, source: s.Source,
 		label: s.Label, verb: s.Verb, charge: s.Charge, entries: slices.Clone(s.Entries),
+		static: s.Static, staticEpoch: s.StaticEpoch,
 	}
 }
 
@@ -175,6 +183,7 @@ func snapshotDivideShield(p *DivideShieldPrompt) *divideShieldSnapshot {
 	out := &divideShieldSnapshot{
 		Label: p.Label, Charge: p.Charge, Entries: slices.Clone(p.Entries),
 		Seq: p.seq, Mod: p.mod, Instance: p.inst,
+		Static: p.static, StaticEpoch: p.staticEpoch,
 		End: p.land.end, Walk: cloneDamageEachRun(p.land.walk),
 	}
 	for _, n := range p.rest {
@@ -194,6 +203,7 @@ func restoreDivideShield(s *divideShieldSnapshot) *DivideShieldPrompt {
 	out := &DivideShieldPrompt{
 		Label: s.Label, Charge: s.Charge, Entries: slices.Clone(s.Entries),
 		seq: s.Seq, mod: s.Mod, inst: s.Instance,
+		static: s.Static, staticEpoch: s.StaticEpoch,
 		land: divideShieldLand{end: s.End, walk: cloneDamageEachRun(s.Walk)},
 	}
 	for _, n := range s.Rest {
