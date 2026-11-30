@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { exileCostNote, exileCostOptionCards, exileCostSameGraveyard, exileCostWhere } from "./exileCost";
+import {
+  exileCostNote,
+  exileCostOptionCards,
+  exileCostSameGraveyard,
+  exileCostWhere,
+} from "./exileCost";
 import type { CardView, PlayerView, ZoneView } from "./protocol";
 
 // S82 #5458: Night Soil's "Exile two creature cards from a single
