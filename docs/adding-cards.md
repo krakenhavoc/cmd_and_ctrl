@@ -46,6 +46,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)](#you-may-repeat-this-process-and-for-each-1-life-you-lost--unless-s82-5458)
   - ["Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)](#players-cant-pay-life-or-sacrifice-creatures-to-cast-spells-or-activate-abilities-the-third-restriction-set-s82-5458)
   - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
+  - ["If it attacked or blocked since your last upkeep" (S82 #5458)](#if-it-attacked-or-blocked-since-your-last-upkeep-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -2755,6 +2756,19 @@ tail `effects.S82SeamReorderYourGraveyard` (Tail.Player is the chooser,
 Tail.Word the question) so the order is asked once the move has settled.
 Fossil Find's whole body is `effects.S82SeamReturnAtRandomThenReorder`.
 Example: `cards/fl/fossil_find.go`.
+
+### "If it attacked or blocked since your last upkeep" (S82 #5458)
+
+A creature's combat history across other players' turns needs no new
+state: the event log (`g.Events`) is never trimmed and rides the
+snapshot. `effects.AttackedOrBlockedSinceYourLastUpkeep(g, id, you)`
+walks it back past `you`'s current upkeep to the one before, and answers
+yes on an `EventAttack` (a declared attacker, CR 508.3a) or an
+`EventBlock` (CR 509.3a) naming the creature. It stops at the creature's
+own `EventETB`, so a creature that left and came back starts clean
+(CR 400.7). Read it as the upkeep ability resolves (Shape of the
+Wiitigo); Wiitigo's "has blocked or been blocked" is the sibling walk
+`OldB845BlockedSinceYourLastUpkeep`.
 
 ### Adding a replacement effect (S17+)
 
