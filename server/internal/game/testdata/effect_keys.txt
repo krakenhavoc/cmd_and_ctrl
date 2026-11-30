@@ -463,6 +463,7 @@ body old-b804/cycle-of-life-counter
 body old-b813/basalt-golem-sacrifice-the-blocker
 body old-b814/draw-n-at-next-upkeep
 body old-b814/return-the-object-under-its-owners-control
+body old-b891/nafs-asp-lose-life
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -1585,6 +1586,7 @@ choose choose-cards/old-b815-gusthas-scepter-exile
 choose choose-cards/old-b815-gusthas-scepter-return
 choose choose-cards/old-b816-discard-one-of-them
 choose choose-cards/old-b831-crown-of-the-ages-attach
+choose choose-cards/old-b891-aladdins-lamp-keep
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -2131,6 +2133,7 @@ choose engine/outside-pick-plain
 choose grasping-tentacles/take-pick
 choose hama/exile-pick
 choose manifest-dread/pick
+choose outside-pick/old-b891-ring-of-maruf
 choose resolution-cast/abstract-performance-rest-to-hand
 choose resolution-cast/baral-and-kari-zev-ragavan
 choose resolution-cast/cmdr-troi-copy-or-draw
@@ -2729,6 +2732,7 @@ drawinstead dredge-4
 drawinstead dredge-5
 drawinstead dredge-6
 drawinstead engine/next-draw-exile-top-play
+drawinstead engine/next-draw-instead
 drawinstead eruth-tormented-prophet
 drawinstead forbidden-crypt
 drawinstead hullbreacher-treasure
@@ -2789,6 +2793,8 @@ drawthen occult-epiphany-discard
 drawthen old-b043-discard-two-unless-instant-or-sorcery
 drawthen old-b193/dream-cache-put-back
 drawthen old-b559/survivor-of-the-unseen-put-back
+drawthen old-b891/aladdins-lamp-drew
+drawthen old-b891/sindbad-drew
 drawthen rowans-grim-search/lose-life
 drawthen s82-bns-b27/cavalier-of-gales-put-back
 drawthen s82-old-b259/discard-if-no-artifacts
@@ -2835,6 +2841,8 @@ milluntil until/s82-old-b590-group-of-three-ends-on-a-land
 milluntil until/starrix-n-permanent-cards
 milluntil until/strago-and-relm-hit
 milluntil until/total-mana-value
+nextdraw old-b891/aladdins-lamp
+nextdraw old-b891/ring-of-maruf
 number assist/help-pay-for-a-spell
 number esper-terra/lore-counters
 number number/aether-refinery-create-an-aetherborn

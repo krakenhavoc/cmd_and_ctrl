@@ -163,6 +163,15 @@ func replacementModProblem(m Mod) string {
 		if m.Player == uuid.Nil {
 			return "a nextDrawExileTopPlay replacement names no player"
 		}
+	case ModNextDrawInstead:
+		// #5641: Aladdin's Lamp and Ring of Ma'rûf name the player who draws
+		// and a registered body.
+		if m.Player == uuid.Nil {
+			return "a nextDrawInstead replacement names no player"
+		}
+		if !KnownNextDrawBody(m.Then) {
+			return fmt.Sprintf("nextDrawInstead names body %q, which is not registered", m.Then)
+		}
 	case ModOneMoreCounter:
 		// #4973: Brad Boimler names whose permanents get the extra counter.
 		if m.Player == uuid.Nil {
@@ -240,7 +249,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchLife
 	case ModRollExtraDieIgnoreOne:
 		return watchRollDie
-	case ModNextDrawExileTopPlay:
+	case ModNextDrawExileTopPlay, ModNextDrawInstead:
 		return watchDraw
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		return watchCounterPlaced
@@ -713,7 +722,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 				// #4307: the roller orders dice replacements (CR 616.1).
 				ModRollExtraDieIgnoreOne,
 				// #5875: and the drawer draw replacements.
-				ModNextDrawExileTopPlay:
+				ModNextDrawExileTopPlay, ModNextDrawInstead:
 				// CR 616.1 gives the ordering choice to the AFFECTED
 				// player — whoever is being dealt the damage — so a
 				// prevention shield or a redirection reports no
@@ -746,6 +755,10 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 		// window has settled (draw_instead.go); Replace above still runs
 		// as it applies, to spend the record.
 		eff.DrawInstead = nextDrawExileTopInstead
+	}
+	if kind == ModNextDrawInstead {
+		// #5641: the same, with the body the record names.
+		eff.DrawInstead = nextDrawInsteadRun
 	}
 	return eff
 }
@@ -850,6 +863,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return rollExtraDieAppliesLocked(m, ev)
 	case ModNextDrawExileTopPlay:
 		return nextDrawExileTopAppliesLocked(m, ev)
+	case ModNextDrawInstead:
+		return nextDrawInsteadAppliesLocked(m, ev)
 	case ModOneMoreCounter:
 		return oneMoreCounterAppliesLocked(g, m, ev)
 	case ModOneMorePlusOneCounter:
@@ -974,6 +989,8 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		g.applyRollExtraDieLocked(e, ev)
 	case ModNextDrawExileTopPlay:
 		g.applyNextDrawExileTopLocked(e, ev)
+	case ModNextDrawInstead:
+		g.applyNextDrawInsteadLocked(e, ev)
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		// "That many plus one": one window per kind, so one more each.
 		ev.CounterDelta++

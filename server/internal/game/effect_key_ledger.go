@@ -133,6 +133,9 @@ func ledgerLineResolves(line string) bool {
 		return KnownDrawInstead(ledgerLineKey(line))
 	case "drawthen":
 		return KnownDrawThen(ledgerLineKey(line))
+	case "nextdraw":
+		// #5641: a one-shot next-draw replacement's body (RegisterNextDrawBody).
+		return KnownNextDrawBody(ledgerLineKey(line))
 	case "keywordinstead":
 		return KnownKeywordInstead(ledgerLineKey(line))
 	case "tail":
