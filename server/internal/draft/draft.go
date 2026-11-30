@@ -232,6 +232,9 @@ type Seat struct {
 	picked bool
 	// picks is every card the seat has drafted, in the order taken.
 	picks []Card
+
+	// The seat's draft-time state (conspiracy.go, #6102).
+	seatDraftState
 }
 
 // Config is what a draft is made with.
@@ -309,6 +312,10 @@ type Draft struct {
 	// play is the build and the rounds (limited.go), nil until the last
 	// pick is made.
 	play *play
+
+	// reveals is every card revealed as drafted (conspiracy.go, CR
+	// 905.2b), oldest first.
+	reveals []Reveal
 }
 
 // New makes a draft in its lobby, with no seat taken.
@@ -548,6 +555,7 @@ func (d *Draft) openRound(now time.Time) {
 		s.pack = d.unopened[d.round-1][i]
 		s.rest = nil
 		s.picked = false
+		s.roundDrafted, s.from = 0, -1
 		most = max(most, len(s.pack))
 	}
 	d.unopened[d.round-1] = nil
@@ -635,11 +643,14 @@ func (d *Draft) apply(s *Seat, ids []string) error {
 	if len(taken) != want {
 		return fmt.Errorf("%w: a named card is not in the pack", ErrBadPick)
 	}
-	// In the order the seat named them.
+	// In the order the seat named them, each drafted in turn (its
+	// draft-time text, conspiracy.go).
+	seat := d.SeatNumber(s.ID)
 	for _, id := range ids {
 		for _, c := range taken {
 			if c.ID == id {
 				s.picks = append(s.picks, c)
+				d.drafted(seat, s, c)
 			}
 		}
 	}
@@ -763,7 +774,8 @@ func (d *Draft) pass(now time.Time) {
 	}
 	for i, s := range d.seats {
 		// Seat i passes to seat i+step, so it receives from i-step.
-		s.pack = rests[((i-step)%n+n)%n]
+		s.from = ((i-step)%n + n) % n
+		s.pack = rests[s.from]
 		s.rest = nil
 		s.picked = false
 	}

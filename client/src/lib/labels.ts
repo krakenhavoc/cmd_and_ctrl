@@ -277,6 +277,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerIdentity.svelte`],
     doc: "a seat's enduring story (CR 702.195b, #4475) in its marker column, drawn only once storied has given it; read-only, there is no toggle",
   }),
+  draftNotes: label({
+    name: "draft notes",
+    kind: "aria",
+    role: "status",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "what a seat noted during the draft its deck came from (CR 905.2b, #6102) in its marker column, the notes on hover; drawn only for a drafted deck that noted something",
+  }),
   stickerSheets: label({
     name: "sticker sheets",
     kind: "aria",
@@ -3027,7 +3034,14 @@ export const LABEL_SPECS = {
     kind: "aria",
     role: "list",
     owners: [`${DRAFT}DraftSeats.svelte`],
-    doc: "the draft's seat list: each seat's name and status (host, bot, picking, picked, away) and how many cards it has drafted, never the cards",
+    doc: "the draft's seat list: each seat's name and status (host, bot, picking, picked, away) and how many cards it has drafted, and only the cards the rules make public: those drafted face up and what the seat noted (CR 905.2b-c, #6102)",
+  }),
+  draftReveals: label({
+    name: "cards revealed as drafted",
+    kind: "aria",
+    role: "list",
+    owners: [`${DRAFT}DraftSeats.svelte`],
+    doc: "the cards seats revealed as they drafted them and what each noted (CR 905.2b, #6102), newest first; drawn only once a card has been revealed",
   }),
   draftPack: label({
     name: "the pack you hold",

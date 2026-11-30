@@ -270,6 +270,12 @@ func TestOnePersonAndSevenBotsPlayThreeRounds(t *testing.T) {
 			t.Fatalf("round %d: bot seat %s, %d runners", round, bot, len(bots.Runners(meta.ID)))
 		}
 		ref := entry.draftMatch
+		// Each player brings its draft seat's record (CR 905.2b, #6102).
+		for i, num := range ref.numbers {
+			if rec := g.DraftRecordCopy(ref.players[i]); rec == nil || rec.Seat != num {
+				t.Fatalf("round %d: the player of draft seat %d has the record %+v", round, num, rec)
+			}
+		}
 		for i, num := range ref.numbers {
 			if ref.players[i] == bot {
 				if opponents[num] {

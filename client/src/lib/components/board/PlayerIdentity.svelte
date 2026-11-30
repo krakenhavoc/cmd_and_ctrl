@@ -35,6 +35,7 @@
   import { playerKeywordBadges } from "../../playerKeywordBadges";
   import { isLevelledEmblem } from "../../ringEmblem";
   import { speedTitle } from "../../speed";
+  import { draftNotesText } from "../../draftNotes";
   import { turnSkipChip } from "../../turn";
   import { avatarExpand } from "../../boardExpand";
   import EmblemLevelChip from "./EmblemLevelChip.svelte";
@@ -568,6 +569,15 @@
           class="marker enduring-story active"
           title={L.enduringStory}
           aria-label={L.enduringStory}><Icon name="book" size={12} /></span
+        >
+      {/if}
+      <!-- Draft notes (CR 905.2b, #6102): what this seat noted while
+           drafting, which its Conspiracy cards read. Public, read-only. -->
+      {#if seat.draft_notes?.length}
+        <span
+          class="marker draft-notes active"
+          title={`${L.draftNotes}: ${draftNotesText(seat.draft_notes)}`}
+          aria-label={L.draftNotes}><Icon name="book" size={12} /></span
         >
       {/if}
       {#if isSelf}
