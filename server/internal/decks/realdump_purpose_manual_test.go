@@ -493,6 +493,10 @@ var reviewedNotAWipe = map[string]string{
 	// S82 OLD batch 876 (#5639).
 	"Acid Rain":          "destroys only the Forests, which are lands, and no sweep class names lands (Armageddon declares none)",
 	"Gauntlets of Chaos": "destroys only the Auras attached to the two permanents it exchanged, never a board",
+
+	// Legends (S82 OLD batch 883): "exile all Sand Warriors" takes only the Sand
+	// Warrior tokens (its own and Desert Warfare's), not a board.
+	"Hazezon Tamar": "exiles only the Sand Warriors, which are its own tokens, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
