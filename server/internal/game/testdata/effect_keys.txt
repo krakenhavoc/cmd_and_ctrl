@@ -465,6 +465,7 @@ body old-b804/cycle-of-life-counter
 body old-b813/basalt-golem-sacrifice-the-blocker
 body old-b814/draw-n-at-next-upkeep
 body old-b814/return-the-object-under-its-owners-control
+body old-b880/gain-life-equal-to-the-damage-dealt
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -2321,6 +2322,7 @@ condition ogre-geargrabber/lost-control-of-the-equipment
 condition old-b050/any-creature-blocks
 condition old-b059/flying-creatures-hit-a-player
 condition old-b059/you-cast-mv-5-or-more
+condition old-b880/wall-dealt-damage-by-an-attacking-creature
 condition pit-automaton/next-exhaust-activation
 condition ray-of-command/lost-control-of-the-creature
 condition repeated-reverberation/next-instant-sorcery-or-loyalty
