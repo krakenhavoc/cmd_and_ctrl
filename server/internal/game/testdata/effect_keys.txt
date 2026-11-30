@@ -89,6 +89,7 @@ body boilerbilges-ripper/damage
 body bolg-of-the-north/damage
 body borborygmos-and-fblthp/damage
 body bounce/old-b833-the-object
+body bounce/old-b884-the-object
 body bounty-of-the-hunt/remove-counters
 body brass-infiniscope/draw-and-gain-half-x
 body breathkeeper-seraph/may-return-the-object
