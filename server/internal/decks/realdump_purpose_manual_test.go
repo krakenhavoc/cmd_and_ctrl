@@ -480,6 +480,10 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 854 (#5637).
 	"Vodalian War Machine": "its dies trigger destroys only the Merfolk that were tapped to pay for its own abilities this turn, never a board",
+
+	// Legends (S82 OLD batch 883): "exile all Sand Warriors" takes only the Sand
+	// Warrior tokens (its own and Desert Warfare's), not a board.
+	"Hazezon Tamar": "exiles only the Sand Warriors, which are its own tokens, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
