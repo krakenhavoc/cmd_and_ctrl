@@ -3698,9 +3698,10 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 			// kind it is holding. EventActivateAbility has always set
 			// both; this one set only Source, which made a source
 			// predicate silently match nothing on the mana path.
-			CardID:  cardID,
-			Label:   ab.Label,
-			Exhaust: ab.Exhaust,
+			CardID:    cardID,
+			Label:     ab.Label,
+			Exhaust:   ab.Exhaust,
+			TapSymbol: ab.TapCost,
 		})
 		// #6217, CR 106.12: a land tapped for mana this turn.
 		g.noteManaAbilityTappedLocked(p.ID, cardID, ab.TapCost)
@@ -4007,12 +4008,13 @@ func (g *Game) materializeExiledManaSourceLocked(
 	// so a watcher sees one kind of event whichever route produced
 	// the mana.
 	g.EmitEvent(Event{
-		Kind:    EventManaAbilityActivated,
-		Actor:   p.ID,
-		Source:  cardID,
-		CardID:  cardID,
-		Label:   ab.Label,
-		Exhaust: ab.Exhaust,
+		Kind:      EventManaAbilityActivated,
+		Actor:     p.ID,
+		Source:    cardID,
+		CardID:    cardID,
+		Label:     ab.Label,
+		Exhaust:   ab.Exhaust,
+		TapSymbol: ab.TapCost,
 	})
 	// #6217, CR 106.12: a land tapped for mana this turn.
 	g.noteManaAbilityTappedLocked(p.ID, cardID, ab.TapCost)
@@ -9313,8 +9315,9 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// carries. A mana ability is an activated ability (CR 605.1a),
 		// so "whenever you activate an exhaust ability" watches this
 		// kind too — it just never used the stack to get here.
-		Label:   ab.Label,
-		Exhaust: ab.Exhaust,
+		Label:     ab.Label,
+		Exhaust:   ab.Exhaust,
+		TapSymbol: ab.TapCost,
 	})
 	// #6217, CR 106.12: a land tapped for mana this turn.
 	g.noteManaAbilityTappedLocked(playerID, cardID, ab.TapCost)
