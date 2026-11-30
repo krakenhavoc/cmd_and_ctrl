@@ -480,6 +480,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 854 (#5637).
 	"Vodalian War Machine": "its dies trigger destroys only the Merfolk that were tapped to pay for its own abilities this turn, never a board",
+
+	// S82 OLD batch 860 (#5638).
+	"Goblin Shrine": "deals 1 damage only to Goblin creatures when this Aura leaves, a drawback on a land Aura and not a board wipe",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
