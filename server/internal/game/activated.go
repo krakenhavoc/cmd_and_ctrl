@@ -213,6 +213,22 @@ type AbilityCost struct {
 	// auto-tap preview all charge it. Empty is no such component.
 	ManaPerCounter string
 
+	// DefinedX is an {X} the text defines as a count in one opponent's
+	// zone, the opponent the activator's to choose (#5458, S82;
+	// defined_cost_values.go): Bargaining Table's "X is the number of
+	// cards in an opponent's hand". The announced X must be one of the
+	// per-opponent counts (CR 107.3c). Plain data; nil is every other
+	// cost.
+	DefinedX *DefinedX `json:",omitempty"`
+
+	// ManaFromAttachedHost is "Pay enchanted creature's mana cost"
+	// (Merseine; #5458, S82): the mana component is the mana cost of the
+	// permanent the source is attached to, read as the activation is
+	// announced, {X} as 0 (CR 107.3h), written in by the one pricer
+	// (AbilityManaCostAtXForEffect). A host with no mana cost, or none at
+	// all, is an unpayable cost (CR 118.6): the activation refuses it.
+	ManaFromAttachedHost bool `json:",omitempty"`
+
 	// SpendOnly is the ability's printed "spend only <colour> mana"
 	// clause (#1600, spend_only.go) — Throne of Eldraine's "Spend only
 	// mana of the chosen color to activate this ability", Crypt Rats'
@@ -1320,6 +1336,14 @@ type ActivatedAbilityShape struct {
 	// beside the other named activators, and refused beside them.
 	DefendingPlayerOnly bool
 
+	// EnchantedControllerOnly is "Only the controller of the enchanted
+	// creature may activate this ability" (Merseine; #5458, S82): the one
+	// activator is the controller of the permanent the source is attached
+	// to, read through MayActivateForEffect (defined_cost_values.go),
+	// which every caller of MayActivate asks. Refused beside the other
+	// named activators.
+	EnchantedControllerOnly bool `json:",omitempty"`
+
 	// Purpose is what the ability does, as printed amounts (ADR 0126
 	// §6): a loot's draw and discard, a sweep. On an AnyPlayer row it is
 	// also what the row buys an activator who does not control the
@@ -1825,7 +1849,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// CR 602.2 / ADR 0106 §1 decision 2: may THIS player activate THIS
 	// row. The one predicate the enumerator and the view also ask.
 	// Before anything is validated or paid, so a refusal costs nothing.
-	if !MayActivate(playerID, *source, srcZone, ab, origins.At(index)) {
+	if !g.MayActivateForEffect(playerID, *source, srcZone, ab, origins.At(index)) {
 		return ErrCardCallerMismatch
 	}
 	// Who controlled the permanent when another player reached across
@@ -1969,6 +1993,16 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// cost, so announcing under it is an illegal announcement,
 		// not a cheap one.
 		return ErrInvalidParam
+	}
+	// #5458 (S82), CR 107.3c: "X is the number of cards in an opponent's
+	// hand" (Bargaining Table) — the X announced is one opponent's count.
+	if err := g.checkDefinedXLocked(playerID, ab.Cost.DefinedX, params.XValue); err != nil {
+		return err
+	}
+	// CR 118.6: "Pay enchanted creature's mana cost" with no creature, or
+	// one with no mana cost, is unpayable (Merseine).
+	if g.HostManaCostUnpayableForEffect(*source, ab) {
+		return ErrUnpayableCost
 	}
 	// CR 107.4f / CR 602.2b (#917): the Phyrexian half of the
 	// announcement. How many symbols the cost prints, and whether

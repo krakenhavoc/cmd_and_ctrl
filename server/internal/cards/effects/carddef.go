@@ -78,6 +78,9 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 			MayQuestion:         a.May.question(),
 			Effect:              a.Effect,
 		}
+		// #5458 (S82): Merseine's "Only the controller of the enchanted
+		// creature may activate this ability".
+		out[i].EnchantedControllerOnly = a.EnchantedControllerOnly
 	}
 	return out
 }
@@ -321,6 +324,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		LoyaltyCostAdd:                      spec.LoyaltyCostAdd,
 		CommanderTaxInLife:                  spec.CommanderTaxInLife,
 		XCeiling:                            spec.XCeiling,
+		DefinedX:                            spec.DefinedX,
 		XFloor:                              spec.XFloor,
 		CastPermissions:                     standingCastPermissions(spec.CastPermissions),
 		GatedCastPermissions:                gatedStandingCastPermissions(spec.GatedCastPermissions),

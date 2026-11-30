@@ -2,6 +2,7 @@ package legal
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -300,7 +301,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		// all — its controller always, anyone else only when the row
 		// says "Any player may activate this ability". The predicate
 		// ActivateCatalogAbility refuses on (#544).
-		if !game.MayActivate(e.seat, *source, zone, ab, origins.At(idx)) {
+		if !g.MayActivateForEffect(e.seat, *source, zone, ab, origins.At(idx)) {
+			continue
+		}
+		// #5458 (S82), CR 118.6: "Pay enchanted creature's mana cost" with
+		// nothing to pay it with (Merseine) is refused by the activation.
+		if g.HostManaCostUnpayableForEffect(*source, ab) {
 			continue
 		}
 		// #3275, CR 118.3: "Sacrifice this" can't be paid by a
@@ -845,7 +851,10 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			// #1657: a divided amount read off the board, sized as
 			// the activation gate will size it.
 			g.BindDivideAmountsForEffect(steps, game.DivideAmountArgs{Controller: e.seat, Source: source.InstanceID, Unattached: unattach})
-			if game.StepsBoundByX(steps) {
+			// #5458 (S82): an X the text defines as one opponent's count
+			// (Bargaining Table) is a short list of values, so it walks the
+			// ladder below too, keeping only the counts.
+			if game.StepsBoundByX(steps) || ab.Cost.DefinedX != nil {
 				// #1723: an X-bound target clause ("with mana value
 				// X") is NOT monotonic in X the way "X or less" is —
 				// a larger X can have FEWER legal targets, not more —
@@ -912,7 +921,13 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 					continue
 				}
 				floor := enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())
+				// #5458 (S82), CR 107.3c: "X is the number of cards in an
+				// opponent's hand" (Bargaining Table) — only the counts.
+				allowedX := g.DefinedXValuesForEffect(e.seat, ab.Cost.DefinedX)
 				for x := floor; x <= basePay.xValue; x++ {
+					if ab.Cost.DefinedX != nil && !slices.Contains(allowedX, x) {
+						continue
+					}
 					xs := game.AnnouncedClauses(ab.Targets, ab.Modes, modes)
 					g.BindDivideAmountsForEffect(xs, game.DivideAmountArgs{Controller: e.seat, Source: source.InstanceID, Unattached: unattach})
 					game.BindStepsXForEffect(xs, x)

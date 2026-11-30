@@ -5492,6 +5492,7 @@
       ? Math.min(suggestedX, xPromptCard.additional_cost.blight_x_max ?? 0)
       : suggestedX}
     xCeiling={xPromptCard ? xCeilingFor(xPromptCard, xPromptChoices.altCost) : undefined}
+    xValues={xPromptCard?.x_values}
     minX={xPromptCard ? optionalCostXFloor(xPromptCard, xPromptChoices.optionalCosts) : 0}
     costLabel={xPromptCard
       ? alternativeCostByKey(xPromptCard, xPromptChoices.altCost)?.mana_cost
@@ -5517,6 +5518,7 @@
       ? abilityMaxX(xAbilityPrompt.ability, viewerEnergy, xAbilityLoyalty)
       : undefined}
     maxXUnit={xAbilityPrompt?.ability.loyalty_cost_x ? "loyalty" : "energy"}
+    xValues={xAbilityPrompt?.ability.x_values}
     confirmVerb="Activate"
     onConfirm={confirmAbilityX}
     onCancel={() => (xAbilityPrompt = null)}

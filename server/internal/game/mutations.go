@@ -1191,6 +1191,17 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		)
 		return ErrInvalidParam
 	}
+	// #5458 (S82), CR 107.3c: "X is the number of artifact and/or creature
+	// cards in an opponent's graveyard as you cast this spell" (Spoils of
+	// War) — the X announced is one opponent's count, read now.
+	if err := g.checkDefinedXLocked(playerID, DefinedXFor(CatalogKey(card)), params.XValue); err != nil {
+		slog.Warn("cast_spell rejected: X is not an opponent's count",
+			"card_name", card.Name,
+			"oracle_id", card.OracleID,
+			"x_value", params.XValue,
+		)
+		return err
+	}
 	// #2581, CR 107.3a / 601.2b: a printed "X can't be greater than
 	// <count>" bounds the announcement, so the count is read HERE, as
 	// X is announced, and never again — the stack item keeps the X

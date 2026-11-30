@@ -529,6 +529,16 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		if c.ManaPerCounter != "" {
 			out.ManaPerCounter = c.ManaPerCounter
 		}
+		// #5458 (S82): and "X is the number of cards in an opponent's hand"
+		// (Bargaining Table) — dropped, X would be free to announce.
+		if c.DefinedX != nil {
+			out.DefinedX = c.DefinedX
+		}
+		// and "Pay enchanted creature's mana cost" (Merseine) — dropped,
+		// the ability would be free.
+		if c.ManaFromAttachedHost {
+			out.ManaFromAttachedHost = true
+		}
 		// Fishing Pole: and the tap-the-grantor component; dropped, the
 		// granted ability would be free of its Equipment tap.
 		if c.TapGrantor {

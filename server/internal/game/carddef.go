@@ -732,6 +732,11 @@ type CardDef struct {
 	// x_ceiling.go. Nil for nearly every card.
 	XCeiling *XCeiling
 
+	// DefinedX is a spell's X its text defines as one opponent's count
+	// (#5458, S82), read at announce through DefinedXFor; see
+	// defined_cost_values.go. Nil for nearly every card.
+	DefinedX *DefinedX
+
 	// XFloor is the spell's printed "X can't be 0" (Ertai's Meddling, CR
 	// 107.3a, 601.2b): the smallest X the caster may announce. Zero is no
 	// floor. Read at announce through XFloorFor; see x_floor.go.
@@ -1612,6 +1617,12 @@ func init() {
 			return d.MadnessLife
 		}
 		return 0
+	}
+	CatalogDefinedX = func(key string) *DefinedX {
+		if d := catalogDef(key); d != nil {
+			return d.DefinedX
+		}
+		return nil
 	}
 	CatalogXCeiling = func(key string) *XCeiling {
 		if d := catalogDef(key); d != nil {

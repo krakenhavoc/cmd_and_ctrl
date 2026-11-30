@@ -2,6 +2,7 @@ package legal
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -1050,6 +1051,14 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	// with no {X} slot as the PRICE of X, which this is not.
 	if cost.XSlots > 0 {
 		xLifeCeiling = e.printedXCeiling(game.CatalogKey(card), offer, xLifeCeiling)
+		// #5458 (S82): and a spell whose X is one opponent's count (Spoils
+		// of War) announces at most the largest count; the emitter keeps
+		// only an X that is one of them.
+		if vals := g.DefinedXValuesForEffect(e.seat, game.DefinedXFor(game.CatalogKey(card))); len(vals) > 0 {
+			if top := vals[len(vals)-1]; xLifeCeiling == noXCeiling || top < xLifeCeiling {
+				xLifeCeiling = top
+			}
+		}
 		// #5207: and "as though it had flash if X is N or less", when the
 		// cast needs that permission (CR 601.3b).
 		if c, ok := flashIf.XCeilingUnder(0, false); ok && (xLifeCeiling == noXCeiling || c < xLifeCeiling) {
@@ -2022,7 +2031,14 @@ func (e *enumerator) castMoveEmitter(
 		return func([]uuid.UUID, []int, []game.TargetRef, int, int, game.ParsedCost, map[uuid.UUID]int, []uuid.UUID, []uuid.UUID, []uuid.UUID, *MoveValue) {
 		}
 	}
+	// #5458 (S82), CR 107.3c: a spell whose X is one opponent's count
+	// (Spoils of War) is offered only at one of the counts.
+	definedX := game.DefinedXFor(game.CatalogKey(card))
+	allowedX := g.DefinedXValuesForEffect(e.seat, definedX)
 	return func(altPaid []uuid.UUID, modes []int, targets []game.TargetRef, setX, phyLife int, mana game.ParsedCost, dist map[uuid.UUID]int, discards, sacs, delve []uuid.UUID, xv *MoveValue) {
+		if definedX != nil && !slices.Contains(allowedX, setX) {
+			return
+		}
 		// #1948: an "exile X cards" cost names exactly the announced X.
 		exileCardIDs := exileCardsForX(paying, exilePool, setX)
 		// #6122: and a "return X …" cost names exactly X permanents.
