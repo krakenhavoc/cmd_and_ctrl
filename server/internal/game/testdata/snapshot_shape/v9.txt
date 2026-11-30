@@ -51576,6 +51576,8 @@ pendingChoices[].assist	object
 pendingChoices[].assist.announce	object
 pendingChoices[].assist.announce.commander	map:array
 pendingChoices[].assist.announce.commander{}	bool
+pendingChoices[].assist.announce.engineDiscards	array
+pendingChoices[].assist.announce.engineDiscards[]	custom(uuid.UUID)
 pendingChoices[].assist.announce.opponent	array
 pendingChoices[].assist.announce.opponentMode	object
 pendingChoices[].assist.announce.opponentMode.answered	bool
@@ -60567,6 +60569,8 @@ pendingChoices[].parked.card	custom(uuid.UUID)
 pendingChoices[].parked.cast	object
 pendingChoices[].parked.cast.commander	map:array
 pendingChoices[].parked.cast.commander{}	bool
+pendingChoices[].parked.cast.engineDiscards	array
+pendingChoices[].parked.cast.engineDiscards[]	custom(uuid.UUID)
 pendingChoices[].parked.cast.opponent	array
 pendingChoices[].parked.cast.opponentMode	object
 pendingChoices[].parked.cast.opponentMode.answered	bool

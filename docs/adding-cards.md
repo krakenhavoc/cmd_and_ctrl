@@ -27,6 +27,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
   - [Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)](#two-repeatable-optional-costs-and-a-target-per-payment-adr-0073-amendment-2026-11-30-5634)
+  - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
@@ -1509,6 +1510,10 @@ Right: Door{GrantedAlternativeCosts: []game.GrantedAlternativeCost{PayLifeForASp
 ### Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)
 
 "You may pay {1}{R} and/or {1}{G} any number of times. Destroy target artifact. For each additional {1}{R} you paid, destroy another target artifact. For each additional {1}{G} you paid, destroy another target artifact, and you gain 1 life." (Primitive Justice) is two `OptionalCosts` with keys of their own and `Repeat` (the multikicker cap, 20), and the clause `CountedByOptionalPayments(spec)`: one target plus one per payment of any optional cost (CR 601.2c), bound like `CountedByKicks`. Read each cost's payments with `ctx.OptionalCostTimes(key)`.
+
+### A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)
+
+"As an additional cost to cast this spell, discard a card at random" is `AdditionalCost: DiscardAtRandomCost()` (Sonic Burst); "Buyback—Pay 3 life, Discard a card at random" is `BuybackPayLifeDiscardAtRandom(3)` (Flowstone Flood); "sacrifice all permanents you control and discard your hand" is `SacrificeAllPermanentsAndDiscardYourHand()` (Kaervek's Spite). The engine names those cards (CR 701.9b, 601.2h; `game/engine_cast_discards.go`), so a test sends no `DiscardIDs` for them. "Kicker—{2}{B}, Discard a creature card" is `KickerDiscardACreatureCard("{2}{B}")` (Dralnu's Pet), and an entry clause reads the discarded card's mana value as `game.CastCounts.DiscardedManaValue`. The constructors and their Register guard are in `effects/discard_cost_forms.go`.
 
 ### "As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)
 
