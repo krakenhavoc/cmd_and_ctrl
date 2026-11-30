@@ -3192,6 +3192,7 @@ option option-pick/s82-old-b818-natures-blessing
 option option-pick/s82-old-b852-sacrifice-unless-you-mill-two
 option option-pick/s82-old-b857-psychic-allergy-two-islands-or-this
 option option-pick/s82-old-b860-curse-artifact
+option option-pick/s82-old-b871-rohgahh-gives-them-away
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
@@ -3646,6 +3647,7 @@ payunless pay-unless/roar-of-resistance-pump
 payunless pay-unless/rodolf-duskbringer-return
 payunless pay-unless/rogue-skycaptain-wages
 payunless pay-unless/rohgahh-kher-keep-overlord-dragon
+payunless pay-unless/rohgahh-of-kher-keep-upkeep
 payunless pay-unless/rose-room-treasurer-damage
 payunless pay-unless/rush-of-inspiration-discard
 payunless pay-unless/ruthless-sniper-counter
