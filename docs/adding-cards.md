@@ -67,6 +67,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Blight as an effect (#4683, CR 701.68)](#blight-as-an-effect-4683-cr-70168)
   - [Blight as an activated ability's cost (ADR 0020 amendment 2026-11-03, #4684)](#blight-as-an-activated-abilitys-cost-adr-0020-amendment-2026-11-03-4684)
   - ["Unless they put a -1/-1 counter on a creature they control" (#5746)](#unless-they-put-a--1-1-counter-on-a-creature-they-control-5746)
+  - ["As though it didn't have shroud" for one player (#5635)](#as-though-it-didnt-have-shroud-for-one-player-5635)
   - [Collect evidence (ADR 0020 amendment 2026-11-06, #5193, CR 701.59)](#collect-evidence-adr-0020-amendment-2026-11-06-5193-cr-70159)
   - [Cloak (#4452, CR 701.58)](#cloak-4452-cr-70158)
   - [Adding a block-rule card (S37+, #750)](#adding-a-block-rule-card-s37-750)
@@ -5780,6 +5781,16 @@ an upkeep, pass the same payment to `UpkeepPayUnless`.
 player who put it there is the event's `PutBy` (#5746), which is not
 always the player it entered under: the same reading as the Arboria
 record in "Who put it" above.
+
+### "As though it didn't have shroud" for one player (#5635)
+
+`game.WaiveShroudForPlayerMod(player)` is a timed record over a permanent that
+lets spells and abilities `player` controls target it as though it didn't have
+shroud (CR 702.18a). Register it over the permanent with a duration, e.g.
+`effects.UntilEndOfTurn(ctx, ctx.Source(), nil, label,
+game.WaiveShroudForPlayerMod(t.ID))` (Autumn Willow). The permanent keeps
+shroud; every other player is still refused, and hexproof and protection are
+not waived.
 
 ### Forage (#5184, CR 701.61a)
 
