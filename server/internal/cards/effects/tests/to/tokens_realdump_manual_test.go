@@ -289,6 +289,11 @@ var knownUnmatchedTokens = map[string]string{
 	// (the dump's only Djinn tokens are the 2/2 blue Djinn Monk). The template follows the
 	// oracle text.
 	"5/5 colorless Djinn artifact with flying": "no 5/5 colorless Djinn token card was printed for Bottle of Suleiman",
+
+	// Firecat Blitz (Judgment, S82 seam x-sized-cost-components) creates "X 1/1 red Elemental Cat
+	// creature tokens with haste". No Elemental Cat token card was printed for it; the template
+	// follows the oracle text.
+	"1/1 red Elemental Cat with haste": "no Elemental Cat token card was printed for Firecat Blitz",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

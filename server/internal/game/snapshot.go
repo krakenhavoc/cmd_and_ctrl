@@ -900,6 +900,11 @@ type playerSnapshot struct {
 	// had been emptied restores as a database pool, the one transitional
 	// case, and only for a game in flight across the deploy.
 	HasSideboard bool `json:"hasSideboard,omitempty"`
+	// CardPoolOutsideAtStart is Player.CardPoolOutsideAtStart (ADR 0227's
+	// 2026-11-30 amendment, Worldknit). Additive within v9: a file
+	// without the key restores false, which is every file written before
+	// it, when no game could read it.
+	CardPoolOutsideAtStart bool `json:"cardPoolOutsideAtStart,omitempty"`
 	// CommanderDamage is keyed by commander card instance ID since
 	// S25 (#77). A snapshot written before that rekey restores with
 	// player-ID keys, which read as damage from commanders that do
@@ -3516,6 +3521,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard,
+		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		CommanderDamage:             copyIntMap(p.CommanderDamage),
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
@@ -4766,6 +4772,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
+		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,

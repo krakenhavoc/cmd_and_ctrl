@@ -845,6 +845,7 @@ func clonePlayer(p *Player) *Player {
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		HasSideboard:                p.HasSideboard,
+		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		Dungeon:                     cloneDungeonState(p.Dungeon),
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		FirstSpellCast:              p.FirstSpellCast,
@@ -1179,7 +1180,14 @@ func cloneReplacementResume(f *replacementResumeFrame) *replacementResumeFrame {
 			ev.drawPending = append([]pendingDraw(nil), f.ev.drawPending...)
 			for i := range ev.drawPending {
 				ev.drawPending[i].applied = append([]ReplacementEffectID(nil), f.ev.drawPending[i].applied...)
+				ev.drawPending[i].after = copyDrawAfterRuns(f.ev.drawPending[i].after)
 			}
+		}
+		// S82 (draw_modified.go): the riders and the history a modified
+		// draw inherits, each its own slice.
+		ev.drawAfter = copyDrawAfterRuns(f.ev.drawAfter)
+		if len(f.ev.drawInstead.applied) > 0 {
+			ev.drawInstead.applied = append([]ReplacementEffectID(nil), f.ev.drawInstead.applied...)
 		}
 		if f.ev.keywordAction != nil {
 			// #976, the same reason as the token tail above: the

@@ -217,6 +217,9 @@ func (g *Game) spendGrantLocked(payer uuid.UUID, ctx ManaSpendContext) spendGran
 	if o := ctx.AbilityOrigin; o.Borrowed && o.Lent != nil && o.Lent.SpendFrom != "" && o.Lent.Activator == payer {
 		out.note(false, o.Lent.SpendFrom)
 	}
+	// S82: a resolved "until end of turn, you may spend white mana as
+	// though it were mana of any color" (False Dawn).
+	g.noteScopedSpendGrantsLocked(payer, &out)
 	if CatalogAnyColorSpend == nil || g.Battlefield == nil {
 		return out
 	}

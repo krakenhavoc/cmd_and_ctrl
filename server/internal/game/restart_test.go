@@ -424,6 +424,9 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"LifeAsTurnBegan": true, "LifeAsTurnBeganSeq": true,
 		// S82 OLD b900: and the untapped lands each turn began with.
 		"UntappedLandsAsTurnBegan": true, "UntappedLandsAsTurnBeganSeq": true,
+		// ADR 0227's 2026-11-30 amendment: recorded again as the new
+		// game's deal begins (noteCardPoolAtStartLocked).
+		"CardPoolOutsideAtStart": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

@@ -820,6 +820,8 @@ export interface AbilityCost {
   crew_options?: { players?: string[]; cards?: string[] };
   // #2695: the crew fields above are a saddle ability's too (CR 702.171a).
   saddle?: boolean;
+  // S82: and a keyword-less "tap creatures with total power N" cost's.
+  tap_power?: boolean;
   // #625, then #789: the counter components — a "remove N counters"
   // cost's shape and what can pay it right now, and a cost that puts
   // one on. Mirrors ActivatedAbilityView in protocol.ts, and since
@@ -1120,6 +1122,7 @@ export function abilityBlocked(
   // and duplicating the sum in the menu row would put two answers on
   // screen at once.
   if (a.crew_cost && (a.crew_options?.cards?.length ?? 0) === 0) {
+    if (a.tap_power) return "no other untapped creatures to tap";
     return a.saddle
       ? "no other untapped creatures to saddle with"
       : "no untapped creatures to crew with";

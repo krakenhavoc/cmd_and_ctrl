@@ -46,6 +46,21 @@ type parkedDraw struct {
 	then    DrawThen
 	// cycled is the draw's ReplacementEvent.DrawCycled (#6169).
 	cycled uuid.UUID
+
+	// S82 (draw_modified.go). drawer is the replaced draw's player, who a
+	// modified draw (DrawDone.DrawModified) is for. replacedApplied are
+	// the effects already applied to the replaced draw, this body's own
+	// included (CR 614.5), and replacedAfter the riders it carried: both
+	// pass on to the modified draw. riders are the riders still owed on
+	// riderCard, the card a modified draw has just drawn; they run before
+	// the tail. All zero on every frame written before them.
+	drawer          uuid.UUID
+	replacedApplied []ReplacementEffectID
+	replacedAfter   []drawAfterRun
+	riders          []drawAfterRun
+	riderCard       uuid.UUID
+	// sourceEpoch is drawInsteadRun.epoch, for the body (SourceEpoch).
+	sourceEpoch int
 }
 
 // newParkedDraw copies the tail a draw owes out of its event.
@@ -53,8 +68,10 @@ func newParkedDraw(ev *ReplacementEvent) *parkedDraw {
 	p := &parkedDraw{actor: ev.Actor, tail: ev.drawTail, then: ev.drawThen, cycled: ev.DrawCycled}
 	for _, d := range ev.drawPending {
 		d.applied = append([]ReplacementEffectID(nil), d.applied...)
+		d.after = copyDrawAfterRuns(d.after)
 		p.pending = append(p.pending, d)
 	}
+	p.drawer = ev.DrawPlayer
 	return p
 }
 
@@ -63,6 +80,7 @@ func (p *parkedDraw) event() *ReplacementEvent {
 	ev := &ReplacementEvent{Kind: RepEventDraw, Actor: p.actor, drawTail: p.tail, drawThen: p.then, DrawCycled: p.cycled}
 	for _, d := range p.pending {
 		d.applied = append([]ReplacementEffectID(nil), d.applied...)
+		d.after = copyDrawAfterRuns(d.after)
 		ev.drawPending = append(ev.drawPending, d)
 	}
 	return ev
@@ -108,6 +126,24 @@ func (d DrawDone) Cycled(g *Game) uuid.UUID {
 	return d.frame.cycled
 }
 
+// SourceEpoch is the CR 400.7 epoch of the object the body's `source`
+// names, when the replacement recorded one (Mangara's Tome's pile, S82),
+// else zero. A parked handle reads its stored frame.
+//
+// Caller must hold g.mu.
+func (d DrawDone) SourceEpoch(g *Game) int {
+	if d.id != uuid.Nil {
+		if p := g.parkedDraws[d.id]; p != nil {
+			return p.sourceEpoch
+		}
+		return 0
+	}
+	if d.frame == nil {
+		return 0
+	}
+	return d.frame.sourceEpoch
+}
+
 // DrawDoneByID is the handle for a frame Park stored. Running a handle whose
 // frame is gone (it was paid already) pays nothing.
 func DrawDoneByID(id uuid.UUID) DrawDone { return DrawDone{id: id} }
@@ -127,12 +163,23 @@ func (d DrawDone) Run(g *Game) error {
 		if len(g.parkedDraws) == 0 {
 			g.parkedDraws = nil
 		}
-		return g.finishDrawTailLocked(p.event())
+		return g.payParkedDrawLocked(p)
 	}
 	if d.frame == nil {
 		return nil
 	}
-	return g.finishDrawTailLocked(d.frame.event())
+	return g.payParkedDrawLocked(d.frame)
+}
+
+// payParkedDrawLocked pays a frame: the riders still owed on a card a
+// modified draw drew (draw_modified.go), then the rest of the instruction.
+//
+// Caller must hold g.mu (write).
+func (g *Game) payParkedDrawLocked(p *parkedDraw) error {
+	if len(p.riders) > 0 {
+		return g.runDrawRidersLocked(cloneParkedDraw(p))
+	}
+	return g.finishDrawTailLocked(p.event())
 }
 
 func cloneParkedDraw(p *parkedDraw) *parkedDraw {
@@ -143,8 +190,14 @@ func cloneParkedDraw(p *parkedDraw) *parkedDraw {
 	out.pending = nil
 	for _, d := range p.pending {
 		d.applied = append([]ReplacementEffectID(nil), d.applied...)
+		d.after = copyDrawAfterRuns(d.after)
 		out.pending = append(out.pending, d)
 	}
+	if len(p.replacedApplied) > 0 {
+		out.replacedApplied = append([]ReplacementEffectID(nil), p.replacedApplied...)
+	}
+	out.replacedAfter = copyDrawAfterRuns(p.replacedAfter)
+	out.riders = copyDrawAfterRuns(p.riders)
 	return &out
 }
 
@@ -169,6 +222,14 @@ type parkedDrawSnapshot struct {
 	Then    *drawThenSnapshot     `json:"then,omitempty"`
 	// Cycled is parkedDraw.cycled (#6169).
 	Cycled *uuid.UUID `json:"cycled,omitempty"`
+	// S82 (draw_modified.go): parkedDraw's drawer, replacedApplied,
+	// replacedAfter, riders and riderCard. Additive.
+	Drawer          *uuid.UUID            `json:"drawer,omitempty"`
+	ReplacedApplied []ReplacementEffectID `json:"replacedApplied,omitempty"`
+	ReplacedAfter   []insteadRunSnapshot  `json:"replacedAfter,omitempty"`
+	Riders          []insteadRunSnapshot  `json:"riders,omitempty"`
+	RiderCard       *uuid.UUID            `json:"riderCard,omitempty"`
+	SourceEpoch     int                   `json:"sourceEpoch,omitempty"`
 }
 
 // snapshotParkedDraws writes the parked frames, ordered by ID so two captures
@@ -179,9 +240,13 @@ func snapshotParkedDraws(in map[uuid.UUID]*parkedDraw) []parkedDrawSnapshot {
 	}
 	out := make([]parkedDrawSnapshot, 0, len(in))
 	for id, p := range in {
-		s := parkedDrawSnapshot{ID: id, Actor: p.actor, Tail: p.tail, Cycled: uuidPtrOrNil(p.cycled)}
+		s := parkedDrawSnapshot{ID: id, Actor: p.actor, Tail: p.tail, Cycled: uuidPtrOrNil(p.cycled),
+			Drawer: uuidPtrOrNil(p.drawer), ReplacedApplied: copyReplacementEffectIDs(p.replacedApplied),
+			ReplacedAfter: snapshotDrawAfterRuns(p.replacedAfter), Riders: snapshotDrawAfterRuns(p.riders),
+			RiderCard: uuidPtrOrNil(p.riderCard), SourceEpoch: p.sourceEpoch}
 		for _, d := range p.pending {
-			s.Pending = append(s.Pending, pendingDrawSnapshot{Player: d.player, Count: d.count, Applied: append([]ReplacementEffectID(nil), d.applied...)})
+			s.Pending = append(s.Pending, pendingDrawSnapshot{Player: d.player, Count: d.count, Applied: append([]ReplacementEffectID(nil), d.applied...),
+				After: snapshotDrawAfterRuns(d.after)})
 		}
 		if p.then.Ref.key != "" {
 			s.Then = &drawThenSnapshot{
@@ -203,9 +268,13 @@ func restoreParkedDraws(in []parkedDrawSnapshot) map[uuid.UUID]*parkedDraw {
 	}
 	out := make(map[uuid.UUID]*parkedDraw, len(in))
 	for _, s := range in {
-		p := &parkedDraw{actor: s.Actor, tail: s.Tail, cycled: uuidOrNil(s.Cycled)}
+		p := &parkedDraw{actor: s.Actor, tail: s.Tail, cycled: uuidOrNil(s.Cycled),
+			drawer: uuidOrNil(s.Drawer), replacedApplied: copyReplacementEffectIDs(s.ReplacedApplied),
+			replacedAfter: restoreDrawAfterRuns(s.ReplacedAfter), riders: restoreDrawAfterRuns(s.Riders),
+			riderCard: uuidOrNil(s.RiderCard), sourceEpoch: s.SourceEpoch}
 		for _, d := range s.Pending {
-			p.pending = append(p.pending, pendingDraw{player: d.Player, count: d.Count, applied: append([]ReplacementEffectID(nil), d.Applied...)})
+			p.pending = append(p.pending, pendingDraw{player: d.Player, count: d.Count, applied: append([]ReplacementEffectID(nil), d.Applied...),
+				after: restoreDrawAfterRuns(d.After)})
 		}
 		if d := s.Then; d != nil {
 			p.then = DrawThen{Ref: DrawThenRef{key: d.Key}, Player: uuidOrNil(d.Player), Source: uuidOrNil(d.Source), N: d.N}
@@ -223,6 +292,11 @@ func unknownParkedDrawKeys(in []parkedDrawSnapshot) []string {
 	for _, s := range in {
 		if d := s.Then; d != nil && !KnownDrawThen(d.Key) {
 			out = append(out, "draw-then body "+d.Key)
+		}
+		out = append(out, unknownDrawAfterKeys(s.ReplacedAfter)...)
+		out = append(out, unknownDrawAfterKeys(s.Riders)...)
+		for _, d := range s.Pending {
+			out = append(out, unknownDrawAfterKeys(d.After)...)
 		}
 	}
 	return out

@@ -75,3 +75,34 @@ A conspiracy card is one file and one `init()` like any other, keyed by oracle I
 - Conspiracy cards with hidden agenda or plain face-up text can now ship `Full` with no caveat, one file each, as long as their own abilities are expressible.
 - The emblem container now holds two kinds of object. Any new reader of `Player.Emblems` that means "emblem" asks `IsConspiracy` (or `IsEmblem`) first.
 - One more face-down kind, one more special action, one more on-disk tail key and one more snapshot field. No closure-census line, no snapshot version bump.
+
+## Amendment (2026-11-30, #5458): conspiracies that change the start of the game
+
+**Status:** Accepted · 2026-11-30 · S82 — Card coverage: sets outside Standard, newest first. **Decided by:** the owner, 2026-11-30, option (a) of the question in `s82/skipped.json` (group `conspiracy-pregame-rules`): "build all 5 (deck-size change and 'card pool' read against the submitted deck; Sovereign's Realm's outside-the-game basics via the sideboard rules of ADR 0191)."
+
+### Context
+
+Five conspiracies were left out because they change the start of the game or the deck, which a Commander table does not obviously have room for. CR 315.1 says conspiracies are "used only in limited play"; a C2 table is constructed, so the owner was asked whether to read their deck and pool clauses against the deck a player submits, or to leave the construction-only ones out. The rules, from the pinned text:
+
+- **CR 315.5a.** "Abilities of conspiracy cards may affect the start-of-game procedure."
+- **CR 103.5.** "Each player draws a number of cards equal to their starting hand size, which is normally seven. (Some effects can modify a player's starting hand size.) … To take a mulligan, a player shuffles the cards in their hand back into their library, draws a new hand of cards equal to their starting hand size …"
+- **CR 100.2a / 903.5a.** A constructed deck's minimum is 60; a Commander deck's minimum and maximum are both 100.
+- **CR 400.11a.** "Cards in a player's sideboard are outside the game."
+
+The official rulings for these cards could not be read: this session's network refused api.scryfall.com. The build follows the printed text and the CR.
+
+### Decision
+
+1. **Start-of-game rules are catalog data**, `Spec.Pregame` (`game.ConspiracyPregame`), read only off a **face-up** conspiracy (CR 315.5b) once the conspiracies are in the command zone (`game/conspiracy_pregame.go`):
+   - `StartingHandSize` (Sovereign's Realm, five): the opening hand and every mulligan's new hand, and the London mulligan's "until the opening hand would be zero" bound (CR 103.5).
+   - `ExtraHands` (Backup Plan, one): after the opening hand the owner draws one more hand of seven per copy, into the hand. An option pick (`conspiracy/keep-one-hand`, an on-disk key) whose options carry each hand's cards asks which to keep; the cards of every other hand are shuffled into the library and forgotten. "Before taking mulligans": keep and mulligan are refused with `ErrDealPending`, and the enumerator offers neither, while one is open. A seat that leaves unanswered keeps its first hand.
+   - `ChooseNumber` (Emissary's Ploy, 1, 2 or 3): an option pick (`conspiracy/pre-deal-number`, an on-disk key) queued as the conspiracy goes in. The deal waits for it exactly as it waits for a hidden agenda's name (§4; `dealWaitsLocked` now asks both), and the answer is the conspiracy's `ChosenNumber`. The spend grant reads it (`effects.YouMaySpendManaAsAnyColorToCastCreatureSpellsWithTheChosenManaValue`, CR 609.4b).
+2. **Deck rules are the deck checker's** (`internal/deck/conspiracy_deck.go`), read off the oracle text of the conspiracies in the deck's sideboard, which is where a conspiracy that goes into the command zone is listed (§2): "Your minimum deck size is reduced by five" lowers the minimum by five per copy (a Commander deck may then hold 95 to 100 cards; the maximum stays 100), and "Your starting deck can't have basic land cards" refuses each basic land card in the deck (`basic_land_not_allowed`). A conspiracy in the main deck changes nothing.
+3. **"Your card pool" is the submitted deck.** As the deal begins the engine records, per seat, whether any card of it started the game outside the library and the command zone: a sideboard card that is not a conspiracy, a companion, an Attraction or a sticker sheet (`Player.CardPoolOutsideAtStart`, snapshot `cardPoolOutsideAtStart`, additive within v9, `omitempty`). Worldknit's grant reads `CardPoolStartedInLibraryOrCommandZoneForEffect`.
+4. **A conspiracy's activated ability** functions from the command zone (CR 315.5) and is activated through the path an emblem's uses (#5868): `ActivateCatalogAbility` already finds it in the emblem container. The owner's `PlayerView.conspiracies[i].zone_abilities` carries the rows, stripped for every other seat as the reveal row is, and `ConspiracySlot` shows a button per row (`L.conspiracyAbility`).
+5. **"From outside the game" is the sideboard** (ADR 0191). Sovereign's Realm's ability stores a standing, until-end-of-turn permission over the sideboard with `PermissionFilter{LandsOnly, BasicOnly}` (`BasicOnly` is new, additive, CR 205.4c) and no count; each basic land played through it is a land drop (CR 305.2). A player who wants to use it lists basic lands in their sideboard.
+
+### Consequences
+
+- Emissary's Ploy, Sovereign's Realm, Worldknit, Backup Plan and Advantageous Proclamation ship `Full`.
+- Two more on-disk option-pick keys, one `Spec` slot, one `Player` field and snapshot key, one permission-filter field, one deck-check code and one label. No closure-census line, no snapshot version bump.

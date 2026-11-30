@@ -558,6 +558,15 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 				continue
 			}
 		}
+		// S82: "tap any number of untapped creatures you control other
+		// than this creature with total power N" (Mossbridge Troll) is
+		// saddle's set with plain power (use 0).
+		if ab.Cost.TapPower > 0 {
+			crewIDs = e.crewPayment(ab.Cost.TapPower, source.InstanceID, 0)
+			if crewIDs == nil {
+				continue
+			}
+		}
 		sacrificeSets := [][]uuid.UUID{nil}
 		if ab.Cost.SacrificeOther != nil {
 			// #2028: a return-this cost spends the source as surely as a
@@ -838,6 +847,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			// opened to 0..revealMaxX, and each (payment, targets) pair
 			// is judged against the payment's X in the innermost loop.
 			xCounted []int
+			// byCounters lists the steps whose target COUNT is the
+			// counters the cost removes (#5602, Waxmane Baku). Built
+			// opened to 0..the most a payment removes, and each
+			// (payment, targets) pair is held to the payment's total in
+			// the innermost loop.
+			byCounters []int
 		}
 		var announcements []announcement
 		for si, modes := range modeSets {
@@ -892,8 +907,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 					}
 					continue
 				}
-				if game.StepsBoundByCountersRemoved(steps) || ab.Cost.XSlots() == 0 {
-					if !game.StepsBoundByCountersRemoved(steps) &&
+				// #5458 (S82): "{X}, …, Exile an artifact card with mana value X"
+				// (Osgir) announces X with the card it exiles, so there is no
+				// ladder to walk: the payment below sets it.
+				if game.StepsBoundByCountersRemoved(steps) || ab.Cost.XSlots() == 0 || game.ExileManaValueX(ab.Cost.ExileCards) {
+					if !game.StepsBoundByCountersRemoved(steps) && !game.ExileManaValueX(ab.Cost.ExileCards) &&
 						!game.SacrificeCountFromX(ab.Cost.SacrificeOther) && !game.TapOthersCountFromX(ab.Cost.TapOthers) &&
 						!game.DiscardCountFromX(ab.Cost.DiscardCards) && !game.DiscardManaValueX(ab.Cost.DiscardCards) &&
 						!game.ExileTotalManaValueX(ab.Cost.ExilePermanents) &&
@@ -933,9 +951,21 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 					steps = openRevealCountedSteps(steps, xCounted, revealMaxX)
 				}
 			}
+			// #5602: a count defined by the counters the cost removes,
+			// opened to the most any payment removes and held to each
+			// payment's own total below (the engine's
+			// resolveStepCountsFromCounters).
+			var byCounters []int
+			if byCounters = stepsCountedByCountersRemoved(steps); len(byCounters) > 0 {
+				most := 0
+				for _, cc := range counterChoices {
+					most = max(most, cc.total)
+				}
+				steps = openCountersCountedSteps(steps, byCounters, most)
+			}
 			sets := e.legalStepSets(abilitySrc, steps, budget)
 			for _, ts := range sets {
-				announcements = append(announcements, announcement{sel: si, modes: modes, targets: ts, steps: steps, xValue: -1, xCounted: xCounted})
+				announcements = append(announcements, announcement{sel: si, modes: modes, targets: ts, steps: steps, xValue: -1, xCounted: xCounted, byCounters: byCounters})
 			}
 		}
 		if len(announcements) == 0 {
@@ -1037,6 +1067,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 							xValue, _ = dc.ParsedManaValue()
 						}
 					}
+					// #5458 (S82): and "Exile an artifact card with mana value
+					// X from your graveyard" (Osgir) announces the exiled
+					// card's mana value.
+					if mv, ok := g.ExileManaValueXForEffect(e.seat, ab.Cost.ExileCards, exileIDs); ok {
+						xValue = mv
+					}
 					// "Sacrifice a creature with mana value X" (Sidisi): the
 					// announced X is the sacrificed permanent's mana value.
 					if game.SacrificeManaValueX(ab.Cost.SacrificeOther) && len(sacs) == 1 {
@@ -1112,6 +1148,9 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 								// sacrifice or tap count announces. A pair
 								// the engine would refuse is never offered
 								// (#544), and costs no budget.
+								if len(ann.byCounters) > 0 && !countersCountedTargetsFit(ann.steps, ann.byCounters, targets, cc.total) {
+									continue
+								}
 								if ann.bounded && !g.TargetsWithinBoundForEffect(ann.steps, targets,
 									game.AnnouncedBound{X: tapXValue, CountersRemoved: cc.total}) {
 									continue
@@ -3097,4 +3136,56 @@ func manaMoveX(ab game.ManaAbilityShape, manaX int, sacs []uuid.UUID) int {
 		return len(sacs)
 	}
 	return manaX
+}
+
+// stepsCountedByCountersRemoved lists the steps whose target count is the
+// counters the activation's cost removes (#5602).
+func stepsCountedByCountersRemoved(steps []game.AnnouncedClause) []int {
+	var out []int
+	for i := range steps {
+		if steps[i].Clause.CountFromCountersRemoved {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// openCountersCountedSteps returns a copy of `steps` with every
+// counters-counted clause opened to 0..most (#5602): the count is not
+// known until a payment is chosen, so each (payment, targets) pair is
+// judged by countersCountedTargetsFit. With nothing removable the clause
+// takes none, held to a Max of 1 with nothing to pick (Max 0 reads as
+// unbounded).
+func openCountersCountedSteps(steps []game.AnnouncedClause, idx []int, most int) []game.AnnouncedClause {
+	out := append([]game.AnnouncedClause(nil), steps...)
+	for _, i := range idx {
+		c := &out[i].Clause
+		c.CountFromCountersRemoved = false
+		c.Min, c.Max = 0, max(most, 1)
+		if most < 1 {
+			c.Zones, c.Players = nil, false
+		}
+	}
+	return out
+}
+
+// countersCountedTargetsFit reports whether a target set answers every
+// counters-counted step with exactly the payment's total, the engine's
+// exact-count check (#5602, CR 602.2b).
+func countersCountedTargetsFit(steps []game.AnnouncedClause, idx []int, targets []game.TargetRef, removed int) bool {
+	for _, i := range idx {
+		n := 0
+		for _, t := range targets {
+			if t.Kind == game.TargetSelf || t.Kind == game.TargetNone {
+				continue
+			}
+			if t.Mode == steps[i].Mode && t.Slot == steps[i].Slot {
+				n++
+			}
+		}
+		if n != removed {
+			return false
+		}
+	}
+	return true
 }

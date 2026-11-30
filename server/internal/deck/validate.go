@@ -243,23 +243,34 @@ func validateCommander(list *List) error {
 		}
 	}
 
-	// Total count: commanders + mainboard should be 100.
+	// Total count: commanders + mainboard should be 100. A conspiracy may
+	// lower the minimum (Advantageous Proclamation, conspiracy_deck.go);
+	// the maximum stays 100 (CR 903.5a).
 	total := len(list.Commanders) + len(list.Mainboard)
+	cr := conspiracyRules(list)
+	minCards := 100 - cr.minReduction
 	if rb := commanderRulebreaker(list.Commanders); rb.noMaxDeckSize {
 		// "No maximum deck size" (rulebreaker.go): a deck still holds at
 		// least 100 cards.
-		if total < 100 {
+		if total < minCards {
 			vs = append(vs, Violation{
 				Code:    CodeWrongCardCount,
-				Message: fmt.Sprintf("deck has %d cards; expected at least 100", total),
+				Message: fmt.Sprintf("deck has %d cards; expected at least %d", total, minCards),
 			})
 		}
-	} else if total != 100 {
+	} else if cr.minReduction > 0 && (total < minCards || total > 100) {
+		vs = append(vs, Violation{
+			Code:    CodeWrongCardCount,
+			Message: fmt.Sprintf("deck has %d cards; expected %d to 100", total, minCards),
+		})
+	} else if cr.minReduction == 0 && total != 100 {
 		vs = append(vs, Violation{
 			Code:    CodeWrongCardCount,
 			Message: fmt.Sprintf("deck has %d cards; expected 100", total),
 		})
 	}
+	// Sovereign's Realm: no basic land cards.
+	vs = append(vs, cr.noBasicsViolations(list)...)
 
 	// Singleton: at most one of each non-basic card, unless the card's
 	// own text says otherwise (CR 113.6n, CR 903.5b's exception).

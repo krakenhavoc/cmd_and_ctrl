@@ -1733,3 +1733,33 @@ keys with a granted entry trigger). The table is package data, not a route from
 `Game`.
 
 **Snapshot impact.** None: `PaidCost.GrantedOptional` already carries the key.
+
+## Amendment 2026-11-30: two repeatable optional costs, and a target count from every payment (#5634, #5458)
+
+Primitive Justice: "As an additional cost to cast this spell, you may pay
+{1}{R} and/or {1}{G} any number of times. Destroy target artifact. For each
+additional {1}{R} you paid, destroy another target artifact. For each
+additional {1}{G} you paid, destroy another target artifact, and you gain 1
+life."
+
+**The costs.** Two optional costs under keys of their own
+(`primitive-justice/1r`, `primitive-justice/1g`, on-disk identities), each a
+mana-only cost with `Repeat` 20, the multikicker cap. Neither is kicker, so
+neither takes the kicker keys, and nothing new was needed to declare them: the
+key-uniqueness rule (§1) already allows any number of distinct keys, the
+announcement repeats each index once per payment (CR 601.2b), the validator,
+pricing and auto-tapper sum them, and the client's stepper is per offer. The
+bot's policy (§9) still pays one repeatable cost at a time, so it never
+announces both; it is never offered a cast it cannot pay.
+
+**The count.** `TargetSpec.CountFromOptionalPayments` is CountFromKicks's
+sibling: one target plus one for each payment of any optional cost, bound in
+`bindCountFromKicks` (through `TargetSpecUnderOptionalCosts`, which the
+announce, the CR 608.2b re-check, the view and the enumerator all read) before
+targets are chosen (CR 601.2c). The wire ships `count_from_optional_payments`
+and the picker adds the length of the announced optional costs.
+`effects.CountedByOptionalPayments`; Register holds it to a spell's single
+card-level clause on a card with an optional cost. The life is the card's own
+read of `ctx.OptionalCostTimes(key)`.
+
+**Snapshot impact.** None: the clause is catalog data.

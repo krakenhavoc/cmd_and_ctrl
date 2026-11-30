@@ -503,6 +503,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 905 (#5642).
 	"Tsunami": "destroys only the Islands, which are lands, and no sweep class names lands (Armageddon declares none)",
+
+	// S82 old sets, batch 006 (own group).
+	"Ashiok, Dream Render": "its -1 exiles cards from graveyards, not permanents",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

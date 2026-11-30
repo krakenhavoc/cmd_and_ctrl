@@ -193,6 +193,12 @@ type PermissionFilter struct {
 	// no spell.
 	LandsOnly bool `json:"landsOnly,omitempty"`
 
+	// BasicOnly is Sovereign's Realm's "you may play BASIC lands from
+	// outside the game" (ADR 0227's 2026-11-30 amendment): the card has
+	// the basic supertype (CR 205.4c). Beside LandsOnly it is "basic land
+	// cards".
+	BasicOnly bool `json:"basicOnly,omitempty"`
+
 	// NonLandOnly is Underworld Breach's "each NONLAND card in your
 	// graveyard has escape".
 	NonLandOnly bool `json:"nonLandOnly,omitempty"`
@@ -552,6 +558,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.NonLandOnly && c.IsLand() {
+		return false
+	}
+	if f.BasicOnly && !c.HasSupertype("Basic") {
 		return false
 	}
 	if f.NonLandPermanentOnly && (c.IsLand() || !c.IsPermanent()) {

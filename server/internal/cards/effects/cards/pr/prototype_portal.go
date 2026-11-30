@@ -36,18 +36,7 @@ func init() {
 			Label:   "{X}, {T}: Create a token that's a copy of the exiled card. X is the mana value of that card.",
 			Cost:    effects.Plus(effects.XIsTheManaValueOfTheExiledCard(), effects.TapCost()),
 			Purpose: game.Purpose{Tokens: 1, Answers: game.AnswerMakesBlocker},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				ref, ok := ctx.SourceRef()
-				if !ok {
-					return nil
-				}
-				linked := g.ExiledWithForEffect(game.PermissionCardRef(ref))
-				if len(linked) == 0 {
-					return nil
-				}
-				return effects.CreateTokenCopy{Controller: item.Controller, Copy: linked[len(linked)-1].InstanceID, N: 1}.Apply(ctx)
-			},
+			Effect:  effects.TokenCopyOfTheExiledCard,
 		}},
 	})
 }

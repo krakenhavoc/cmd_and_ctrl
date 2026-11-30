@@ -874,8 +874,12 @@ func (a *AlternativeCost) PaymentDefinesX() bool {
 // cards named is the spell's X, announced with the cast (an alternative
 // cost that includes X, so CR 107.3b does not lock it at 0), and the
 // spell reads it with ctx.X(). X = 0 exiles nothing. Nil-safe.
+//
+// #5458 (S82): so is "Sacrifice X <permanents>" (Firecat Blitz's
+// "Flashback—{R}{R}, Sacrifice X Mountains"): the number of permanents
+// named is the X, and X = 0 sacrifices nothing.
 func (a *AlternativeCost) CardCountFromX() bool {
-	return a != nil && a.ExileFromGraveyard != nil && a.ExileFromGraveyard.CountFromX
+	return a != nil && ((a.ExileFromGraveyard != nil && a.ExileFromGraveyard.CountFromX) || SacrificeCountFromX(a.Sacrifice))
 }
 
 // AltCostXCeilingForEffect is the largest X an offer whose card count is
@@ -1428,7 +1432,13 @@ func (g *Game) validateAlternativeCostPaymentLocked(playerID, castID uuid.UUID, 
 		// matching the clause, with nothing moved on any failure. The
 		// spell being cast is on the stack (CR 601.2a), so it cannot be
 		// among them; there is no X to announce for a fixed clause.
-		_, err := g.validateSacrificeCostLocked(playerID, castID, AbilityCost{SacrificeOther: alt.Sacrifice}, ids, 0)
+		// #5458 (S82): "Sacrifice X Mountains" names exactly the X the
+		// cast announced (SacrificeCountLegal reads it).
+		sx := 0
+		if SacrificeCountFromX(alt.Sacrifice) {
+			sx = max(x, 0)
+		}
+		_, err := g.validateSacrificeCostLocked(playerID, castID, AbilityCost{SacrificeOther: alt.Sacrifice}, ids, sx)
 		return err
 	}
 	if alt.TapOthers != nil {

@@ -387,6 +387,54 @@ type ExileCost struct {
 	// graveyard clause with a printed count only; effects.Register
 	// refuses it elsewhere. False is every clause before it, additive.
 	TopOnly bool
+
+	// ManaValueX is "Exile an artifact card with mana value X from your
+	// graveyard" as a CR 602 ability's cost beside an {X} (#5458, S82:
+	// Osgir, the Reconstructor's "{X}, {T}, Exile an artifact card with
+	// mana value X from your graveyard: Create two tokens that are copies
+	// of the exiled card"). X is announced with the activation (CR 107.3a,
+	// CR 602.2b) and the one card named must have that mana value (CR
+	// 202.3, the card as it is in the graveyard), so the card IS the
+	// announcement: ActivateCatalogAbility reads X off it, as it does for
+	// the CountIsX form, and the {X} is paid at that value. N is 1.
+	// effects.Register refuses it anywhere but a CR 602 ability's
+	// one-card graveyard clause. Plain data, false for every clause
+	// before it, additive.
+	ManaValueX bool `json:",omitempty"`
+}
+
+// ExileManaValueX reports the "exile a card with mana value X" form
+// (ExileCost.ManaValueX). Nil-safe.
+func ExileManaValueX(e *ExileCost) bool {
+	return e != nil && e.ManaValueX
+}
+
+// exileManaValueXLocked is the mana value (CR 202.3) of the one card a
+// ManaValueX clause names, as it sits in the activator's graveyard: the
+// X that payment announces. ok is false for any other clause, for a
+// payment that does not name exactly one card, and for a card that is not
+// in that pile or whose cost cannot be read.
+//
+// Caller must hold g.mu.
+func (g *Game) exileManaValueXLocked(playerID uuid.UUID, cost *ExileCost, ids []uuid.UUID) (int, bool) {
+	if !ExileManaValueX(cost) || len(ids) != 1 {
+		return 0, false
+	}
+	p := g.playerByIDLocked(playerID)
+	if p == nil {
+		return 0, false
+	}
+	c := findZoneCard(g.exileCostPileLocked(p, cost), ids[0])
+	if c == nil {
+		return 0, false
+	}
+	return c.ParsedManaValue()
+}
+
+// ExileManaValueXForEffect is exileManaValueXLocked for the legal-move
+// enumerator and the view. Pure read; caller holds g.mu.
+func (g *Game) ExileManaValueXForEffect(playerID uuid.UUID, cost *ExileCost, ids []uuid.UUID) (int, bool) {
+	return g.exileManaValueXLocked(playerID, cost, ids)
 }
 
 // TotalManaValue is the sum of `cards`' mana values as they sit in a

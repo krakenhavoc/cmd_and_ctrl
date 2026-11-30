@@ -346,6 +346,17 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}ConspiracySlot.svelte`],
     doc: "the hidden agenda special action (CR 702.106c, ADR 0227): turn your face-down conspiracy face up and reveal the chosen name, any time you have priority",
   }),
+  conspiracyAbility: dynamicLabel({
+    stem: "Activate conspiracy ",
+    match: "prefix",
+    shape: "Activate conspiracy <card name>: <cost>",
+    make: (card: string, cost: string) => `Activate conspiracy ${card}: ${cost}`,
+    example: ["Sovereign's Realm", "Exile a card from your hand"],
+    kind: "aria",
+    role: "button",
+    owners: [`${BOARD}ConspiracySlot.svelte`],
+    doc: "a face-up conspiracy's activated ability (Sovereign's Realm, ADR 0227's 2026-11-30 amendment), the button under your own conspiracy; only the owner's frame carries the row",
+  }),
   ignoreEffect: dynamicLabel({
     stem: " (sacrifice a permanent)",
     match: "suffix",

@@ -404,3 +404,40 @@ Cards: Champion of the Clachan and Champions of the Perfect (both Full). Champio
 - **Snapshot.** No change. `PaidCost.OptionalCosts` already records the announcement, and the life is gone once it is paid.
 
 Cards: Slaughter and Phyrexian Scuta (both Full). Flowstone Flood still waits on a random discard as a cost, which the cast path does not have (CR 601.2h pays costs with random elements after the others).
+
+## Amendment 2026-11-30 — "Sacrifice X" in an alternative cost (#5458, S82)
+
+Firecat Blitz: "Flashback—{R}{R}, Sacrifice X Mountains." §3 kept the variable sacrifice on the cast's mandatory
+additional cost, and Register refused "sacrifice X" in an alternative cost because no printed one had it. One does.
+
+- **The rule.** CR 107.3a: an alternative cost "with an {X}, [-X], or X in it" has its X announced as the spell is
+  cast, so CR 107.3b does not lock it at 0. The caster announces X and names exactly X permanents they control that
+  match the clause, on `alt_cost_ids`; they are sacrificed as the cost is paid (CR 601.2h). X = 0 sacrifices nothing.
+- **Engine.** `AlternativeCost.CardCountFromX` (#6122's "exile X cards from your graveyard") now also reports a
+  `Sacrifice` clause with `CountFromX`, so `PaymentDefinesX`, the X ceiling (`AltCostXCeilingForEffect`, the matching
+  permanents), the payable check and the bot's one-payment-per-X ladder all read it with no new code. The payment
+  validator hands the announced X to `validateSacrificeCostLocked` (`SacrificeCountLegal`: named == X).
+- **Register.** `CheckSacrificeClause` allows X on an alternative cost; `checkAltCostExileX` holds it to the #6122
+  rules (the card reads X, no `{X}` in the offer's mana, no counter X beside it) and refuses a set, mana-value or
+  emerge rule on it. Build it with `effects.FlashbackSacrificeX(mana, label, preds...)`.
+- **Client.** The alternative cost's sacrifice picker (`SacrificeCostModal`) takes `count_from_x` as the cast's
+  sacrifice picker does, sends the count as `x_value`, and `altCostPayDefinesX` skips the X prompt.
+- **Snapshot and wire.** No change: `sacrifice_options.count_from_x` already exists on the view.
+
+Also here, for the same flashback family: `effects.FlashbackExileXMatching` narrows #6122's "Exile X cards" to a
+clause (Flash of Insight's "X blue cards from your graveyard"); the spell is on the stack as the cost is paid (CR
+601.2a), so it can never exile itself.
+
+Cards: Firecat Blitz and Flash of Insight (both Full). Tests: `game/x_sized_cost_components_test.go` and the two cards'
+tests.
+
+## Amendment 2026-11-30: keywords read off exiled cards with a counter (#5458, Rayami)
+
+**Rayami, First of the Fallen:** "If a nontoken creature would die, exile that card with a blood counter on it instead. As long as an exiled creature card with a blood counter on it has flying, Rayami has flying. The same is true for first strike, double strike, deathtouch, haste, hexproof, indestructible, lifelink, menace, protection, reach, trample, and vigilance."
+
+Soulflayer's static reads the keywords of the cards exiled with it; Rayami's reads every creature card in exile with a blood counter, whoever owns it and however it got there.
+
+- `Game.KeywordsOfExiledCreatureCardsWithCounterLocked(counter, keywords, protection)` (`game/exiled_counter_keywords.go`) is the read: the listed keyword tokens any such card has, what it prints plus a keyword counter (CR 122.1b), and every protection token with its quality (CR 702.16a). A face-down card gives nothing (CR 406.3). It walks exile only, so a layer 6 pass (CR 613.1f) can call it.
+- The static declares `DependsOnExile`, so a card leaving exile recomputes the layers. A card arriving from the battlefield or a graveyard, and the blood counter put on it, already bump.
+- The replacement is Dauthi Voidwalker's `ReplacementEvent.ExileCounter` over every nontoken creature (CR 614.1a, 700.4). No engine change was needed for it.
+- No snapshot, protocol or client change.

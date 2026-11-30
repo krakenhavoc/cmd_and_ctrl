@@ -450,7 +450,7 @@ func (e *enumerator) castMovesForCard(card game.Card, from string, kind game.Zon
 	// clause of the chosen type sees it. A type no creature has would only
 	// ever find no targets.
 	if game.ChoosesCreatureTypeAsCast(card) && card.NamedTribe == "" {
-		for _, t := range e.g.CastCreatureTypeCandidatesForEffect() {
+		for _, t := range e.g.CastCreatureTypeOptionsForEffect(card) {
 			typed := card
 			typed.NamedTribe = t
 			e.castMovesForCard(typed, from, kind, perm, offer)
@@ -2775,6 +2775,14 @@ func (e *enumerator) legalStepSets(src game.TargetSource, steps []game.Announced
 				lt := e.g.LegalTargetsForAnnouncedClauseForEffect(src, steps, i, append([]game.TargetRef{}, prefix...))
 				prefixPicks = e.legalTargetSetsFrom(&clause, budget, lt)
 			}
+			// #5628, CR 601.2b: a ceiling read off an earlier pick is
+			// bound from this prefix's anchor, as the cast path binds it.
+			if !clause.MaxFromPick.IsZero() {
+				bound := []game.AnnouncedClause{steps[i]}
+				e.g.BindPickCountsForEffect(bound, src.Controller, prefix)
+				lt := e.g.LegalTargetsForAnnouncedClauseForEffect(src, bound, 0, nil)
+				prefixPicks = e.legalTargetSetsFrom(&bound[0].Clause, budget, lt)
+			}
 			for _, pick := range prefixPicks {
 				combined := append([]game.TargetRef(nil), prefix...)
 				skip := false
@@ -2854,7 +2862,8 @@ func stepsCountedByX(steps []game.AnnouncedClause) []int {
 func openXCountedSteps(steps []game.AnnouncedClause, bound int) []game.AnnouncedClause {
 	out := append([]game.AnnouncedClause(nil), steps...)
 	for _, i := range stepsCountedByX(out) {
-		out[i].Clause.Min, out[i].Clause.Max = 1, bound
+		// #5514: "up to twice X" opens to twice the X bound.
+		out[i].Clause.Min, out[i].Clause.Max = 1, bound*game.XFactorOf(&out[i].Clause)
 		out[i].Clause.CountFromX = false
 	}
 	return out
@@ -2878,6 +2887,15 @@ func announcedXCount(steps []game.AnnouncedClause, xSteps []int, targets []game.
 			if t.Mode == steps[i].Mode && t.Slot == steps[i].Slot {
 				n++
 			}
+		}
+		// #5514: a "twice X" step announces the X its picks need: the
+		// least X whose 2X holds them when the step is "up to", and
+		// exactly a half otherwise.
+		if f := game.XFactorOf(&steps[i].Clause); f > 1 {
+			if !steps[i].Clause.UpToX && n%f != 0 {
+				return 0, false
+			}
+			n = (n + f - 1) / f
 		}
 		if k >= 0 && n != k {
 			return 0, false

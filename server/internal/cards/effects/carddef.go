@@ -295,6 +295,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		OpponentsCantSearchLibraries:        spec.OpponentsCantSearchLibraries,
 		PlayersCantSearchLibraries:          spec.PlayersCantSearchLibraries,
 		AttackingPlayerChoosesBlocks:        spec.AttackingPlayerChoosesBlocks,
+		OpponentsCantCauseSearch:            spec.OpponentsCantCauseSearch,
 		DrawsFromBottom:                     spec.DrawsFromBottom,
 		DamageCantBePrevented:               spec.DamageCantBePrevented,
 		CantGainLife:                        spec.CantGainLife,
@@ -360,6 +361,7 @@ func BuildDef(spec Spec) *game.CardDef {
 	}
 	d.HiddenAgenda = spec.HiddenAgenda
 	d.StartingPlayer = spec.StartingPlayer
+	d.Pregame = spec.Pregame
 	// #659 / CR 702.62b: suspend's two triggered abilities are the
 	// KEYWORD's, not the card's. Grown here from the declaration so
 	// three card files cannot spell them three ways and the fourth

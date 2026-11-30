@@ -1783,6 +1783,8 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// HiddenAgenda (ADR 0227) is read once, as a conspiracy goes into the command zone.
 	// StartingPlayer (Power Play) is read once, as the deal begins.
 	"StartingLoyalty": defFieldInert, "BattleDefense": defFieldInert, "HiddenAgenda": defFieldInert, "StartingPlayer": defFieldInert,
+	// Pregame (ADR 0227's 2026-11-30 amendment) is read as the deal begins.
+	"Pregame":    defFieldInert,
 	"TargetMode": defFieldInert, "Targets": defFieldInert, "ReturnedAura": defFieldInert, "Modes": defFieldInert,
 	"Purpose": defFieldInert, "ManaAbilities": defFieldInert, "Activated": defFieldInert,
 	"EntersWithCountersFromCast": defFieldInert, "PrintedKeywords": defFieldInert,
@@ -1829,6 +1831,9 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// S82 older sets (#5462): Invasion Plans hands the block declaration
 	// to the attacking player while its permanent is there.
 	"AttackingPlayerChoosesBlocks": defFieldOwnRules,
+	// Ashiok, Dream Render: an opponent's spell or ability can't make
+	// its controller search their library while its permanent is there.
+	"OpponentsCantCauseSearch": defFieldOwnRules,
 	// #6089: River Song changes which card its controller's draws take
 	// while its permanent is there.
 	"DrawsFromBottom": defFieldOwnRules,

@@ -27,7 +27,10 @@
     // #6245: "target" is a spell that names a creature type as it is cast
     // (Selective Snare): the type limits its targets, and each row counts
     // the creatures it could target. "behold" (the default) is #5406's.
-    purpose?: "behold" | "target";
+    // #5458: "named" is the same choice on a spell with no target (Caller
+    // of the Hunt's additional cost); each row counts the creatures of
+    // that type on the battlefield.
+    purpose?: "behold" | "target" | "named";
   }
 
   const { card, types, count, onConfirm, onCancel, purpose = "behold" }: Props = $props();
@@ -89,12 +92,14 @@
     width={420}
     sheetKey={`${purpose}-type:${card.instance_id}`}
     primary={confirmAction(
-      `${purpose === "target" ? "Choose" : "Behold"} ${types[chosen]?.type ?? ""}`,
+      `${purpose === "behold" ? "Behold" : "Choose"} ${types[chosen]?.type ?? ""}`,
       confirm,
     )}
     secondary={[cancelAction(onCancel)]}
   >
-    {#if purpose === "target"}
+    {#if purpose === "named"}
+      <p class="prompt-hint">Choose a creature type as you cast this spell.</p>
+    {:else if purpose === "target"}
       <p class="prompt-hint">
         Choose a creature type. The spell's targets must be creatures of that type.
       </p>
@@ -119,7 +124,11 @@
             }}
           >
             <span class="type-name">{t.type}</span>
-            <span class="type-note">{t.cards.length} to choose from</span>
+            <span class="type-note"
+              >{purpose === "named"
+                ? `${t.cards.length} on the battlefield`
+                : `${t.cards.length} to choose from`}</span
+            >
           </button>
         </li>
       {/each}

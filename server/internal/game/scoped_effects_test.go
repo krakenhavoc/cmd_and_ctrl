@@ -375,6 +375,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// #5641: Aladdin's Lamp's and Ring of Ma'rûf's next-draw replacement,
 		// read by no layer. Its cases are in next_draw_instead_test.go.
 		ModNextDrawInstead: true,
+		// S82: Mangara's Tome's next-draw replacement from its linked
+		// pile, read by no layer. Its cases are in draw_modified_test.go
+		// and cards/effects.
+		ModNextDrawFromLinkedPile: true,
 		// #4973: Brad Boimler's extra counter, read by no layer. Its cases
 		// are in one_more_counter_test.go and cards/effects.
 		ModOneMoreCounter: true,
@@ -557,6 +561,13 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		ModCantGetPoisonCounters: true,
 		// #6241: cases in cant_get_counters_test.go.
 		ModPlayerCantGetCounters: true,
+		// S82: Soul Echo's counter-spending damage replacement; cases in
+		// budgeted_shields_test.go.
+		ModDamageRemovesCounters: true,
+		// S82: False Dawn's mana colour replacement and spend grant; cases
+		// in mana_color_replacement_test.go.
+		ModManaYouAddIsColor:    true,
+		ModSpendColorAsAnyColor: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

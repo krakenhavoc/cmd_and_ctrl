@@ -64,8 +64,11 @@
   // crew's floor on total power — over OTHER creatures, so the server's
   // crew_options already leaves the Mount out. Only the words change.
   const saddle = $derived(ability?.saddle === true);
-  const keyword = $derived(saddle ? "Saddle" : keywordProp);
-  const rule = $derived(saddle ? "CR 702.171" : ruleProp);
+  // S82: Mossbridge Troll's keyword-less cost — the same picker over
+  // OTHER creatures, counting plain power, worded as the tap it is.
+  const tapPower = $derived(ability?.tap_power === true);
+  const keyword = $derived(saddle ? "Saddle" : tapPower ? "Tap" : keywordProp);
+  const rule = $derived(saddle ? "CR 702.171" : tapPower ? "CR 118.3" : ruleProp);
 
   let chosen = $state<string[]>([]);
 
@@ -127,8 +130,8 @@
     secondary={[cancelAction(onCancel)]}
   >
     <p class="prompt-hint">
-      Tap any number of {saddle ? "other " : ""}untapped creatures you control with total power {need}
-      or more.
+      Tap any number of {saddle || tapPower ? "other " : ""}untapped creatures you control with
+      total power {need} or more.
     </p>
     {#if options.length === 0}
       <p class="prompt-hint error">You control no untapped creatures to tap.</p>

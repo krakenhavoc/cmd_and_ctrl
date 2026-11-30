@@ -3888,6 +3888,28 @@ var items = []Item{
 		EngineNotes: "**Shipped** (S82, ADR 0066's 2026-11-30 amendment): `CastPermission.EndsOffLibraryTop` ends a stored library permission the first time its named card is not on top (every event, every state-check pass, and any shuffle of that library), and it never begins again (CR 611.2b); `CastPermission.RevealsLibraryTop` reveals the holder's top card to every player while the permission is live (`LibraryTopVisibilityLocked`).",
 	},
 	{
+		// S82 (#5458): Breathstealer's Crypt, Enduring Renewal, Mangara's Tome.
+		Slug: "draw-replaced-by-a-draw", Name: "Draws replaced by a draw that does more, or by a card from a pile", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A card drawn instead of the usual draw that is then revealed and judged, such as Breathstealer's Crypt's and Enduring Renewal's, and a draw replaced by the top card of an exiled pile, such as Mangara's Tome's.",
+		Rules:       []string{"614.5", "121.6b"},
+		Issue:       5458,
+		ADR:         "0013-replacement-effects.md",
+		Printed:     `(?i)\binstead they draw a card and reveal it\b|\bOtherwise, draw a card\b|\binstead put the top card of the exiled pile\b`,
+		Examples:    []string{"Breathstealer's Crypt", "Enduring Renewal", "Mangara's Tome"},
+		EngineNotes: "**Shipped** (S82, ADR 0013's 2026-11-30 amendment): `DrawDone.DrawModified` performs a draw-instead body's draw as the modified event, inheriting the replaced draw's CR 614.5 history so the replacement does not apply again and every other one may; `RegisterDrawAfter` riders run on the card that draw drew, before the rest of the instruction. `nextDrawFromLinkedPile` is Mangara's Tome's one-shot record, reading the pile of cards linked to an object in their exile order (`ShuffleExiledWithForEffect`).",
+	},
+	{
+		// S82 (#5458): Mossbridge Troll.
+		Slug: "tap-creatures-with-total-power", Name: "Tapping creatures with a total power as a cost, without crew or saddle", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A cost of tapping any number of your other untapped creatures whose total power reaches a number, printed without crew or saddle, such as Mossbridge Troll's.",
+		Rules:       []string{"118.3", "302.6"},
+		Issue:       5458,
+		ADR:         "0186-crewing-and-saddling-who-paid-and-what-they-count-for.md",
+		Probe:       activated(func(ab effects.ActivatedAbility) bool { return ab.Cost.TapPower > 0 }),
+		Examples:    []string{"Mossbridge Troll"},
+		EngineNotes: "**Shipped** (S82, ADR 0186's 2026-11-30 amendment): `AbilityCost.TapPower` shares the crew and saddle validator (other creatures, plain power, a floor, no summoning-sickness check) and the `crew_ids` payload, writes no crew record and emits no crew or saddle event; the view flags it `tap_power` for the picker.",
+	},
+	{
 		Slug: "choose-a-background", Name: "Choose a Background and the other partner pairings", Kind: KindSeam, Status: StatusImplemented,
 		Summary:  "A commander with Choose a Background and a Background enchantment as your two commanders, whose \"commander creatures you own have\" abilities work, and the same pairing for partner, partner—Friends forever and the other partner—[text] abilities, and Doctor's companion.",
 		Rules:    []string{"702.124h", "702.124i", "702.124k", "702.124m"},
@@ -4136,6 +4158,24 @@ var items = []Item{
 		ADR:         "0034-multi-face-cards.md",
 		Examples:    []string{"Sea Gate Restoration", "Agadeem's Awakening", "Valakut Awakening"},
 		EngineNotes: "**Shipped** (#4170, #4176): every one of the 23 Zendikar Rising modal double-faced cards whose front was missing has its front registered Full beside the land back that `cards/effects/mdfc_lands.go` registers under `<oracle_id>#1`. Not an engine seam: each front is one card file on the existing seams.",
+	},
+	{
+		Slug: "budgeted-damage-shields", Name: "Damage shields and replacements with an amount budget", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A shield that prevents the next X damage to you and your permanents from any source, a static that prevents X of one creature's combat damage across all its recipients, a 1-point shield against one source, and damage to you that removes counters instead, such as Divine Deflection, Cover of Winter, Barbed Wire and Soul Echo.",
+		Rules:       []string{"615.7", "615.10", "614.1a"},
+		Issue:       5458,
+		ADR:         "0108-turn-scoped-effects-object-history-and-damage-shields.md",
+		Examples:    []string{"Divine Deflection", "Cover of Winter", "Barbed Wire", "Soul Echo"},
+		EngineNotes: "**Shipped** (S82, #5458, [ADR 0108](decisions/0108-turn-scoped-effects-object-history-and-damage-shields.md)'s amendment of 2026-11-30, `game/budgeted_shields.go`): a charged `ModPreventFromSource` may name no source when it protects a player and their permanents (Divine Deflection); a Prevention static's `BudgetCounters` shares X, read off the permanent's counters, across one source's events of one damage instance and has its controller divide X through `divide_shield` when they add up to more (Cover of Winter, CR 615.10); `ModDamageRemovesCounters` replaces each 1 damage to a player with removing a counter from a named permanent while counters are left, divided like a charge (Soul Echo, CR 614.1a). Barbed Wire's 1-point shield against itself was already a charged `DamageShield`.",
+	},
+	{
+		Slug: "mana-color-replacement-for-a-player", Name: "Mana your spells and abilities add becomes one color", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "Until end of turn, the colored mana a player's spells and abilities would add is white instead, and that player may spend white mana as though it were any color, such as False Dawn.",
+		Rules:       []string{"614.1a", "106.12b", "609.4b"},
+		Issue:       5458,
+		ADR:         "0013-replacement-effects.md",
+		Examples:    []string{"False Dawn"},
+		EngineNotes: "**Shipped** (S82, #5458, [ADR 0013](decisions/0013-replacement-effects.md)'s amendment of 2026-11-30, `game/mana_color_replacement.go`): `ModManaYouAddIsColor` rewrites every coloured mana of a production whose spell or ability the player controls (CR 106.12b), not only a land's; `ModSpendColorAsAnyColor` is a turn-long one-colour spend grant folded into `spendGrantLocked` (CR 609.4b).",
 	},
 }
 

@@ -4516,6 +4516,11 @@ export interface ActivatedAbilityView {
   // `exile_cost_symbol_min` symbols of the colour letter
   // `exile_cost_symbol_color`. The server refuses a pick below the floor.
   exile_cost_any_number?: boolean;
+  // #5458 (S82): "Exile an artifact card with mana value X from your
+  // graveyard" beside an {X} (Osgir, the Reconstructor). `exile_cost_n` is
+  // 1 and `demands_x` is set, but X is not asked for: the card picked IS
+  // the announcement, so its mana value rides as `x_value`.
+  exile_cost_mana_value_x?: boolean;
   // #6121: "Put N cards from your graveyard on the bottom of your library"
   // (Battlefield Scrounger): the graveyard pick on `exile_ids`, but the
   // cards go to the bottom of the library in the order picked, not to exile.
@@ -4550,6 +4555,12 @@ export interface ActivatedAbilityView {
   // itself: the cost taps OTHER creatures. Absent — not `false` — for
   // every other ability.
   saddle?: boolean;
+  // S82: the same cost printed with no keyword — "Tap any number of
+  // untapped creatures you control other than this creature with total
+  // power N or greater" (Mossbridge Troll). crew_cost carries N and
+  // crew_options leaves out the source, as for saddle; the prompt says
+  // "Tap". Absent for every other ability.
+  tap_power?: boolean;
   // #625: a "remove N counters" cost component. counter_cost_n is how
   // many, and its presence marks the component.
   //
@@ -4941,6 +4952,23 @@ export interface LegalTargetsView {
   // kicked", Comet Storm). min / max are the unkicked count; the picker
   // adds the kicks collected in the cost prompt (CastChoices.kicks).
   count_from_kicks?: boolean;
+  // #5514: with count_from_x, the count is X times this ("up to twice X
+  // target cards", Erebos's Intervention). Absent is 1.
+  x_factor?: number;
+  // #5602: the clause's count is the number of counters the activation's
+  // cost removes ("Remove X ki counters: Tap X target creatures", Waxmane
+  // Baku) — CastChoices.countersRemoved.
+  count_from_counters_removed?: boolean;
+  // #5628: the clause's ceiling is read off the pick of the clause at
+  // `slot` ("up to X target cards, where X is the number of black
+  // permanents target opponent controls", Reap): at most max[pick]
+  // targets, none required.
+  max_by_pick?: { slot: number; max: Record<string, number> };
+  // #5634: the clause's count is one plus every payment of the spell's
+  // optional costs ("for each additional {1}{R} ... and for each
+  // additional {1}{G} you paid, destroy another target artifact",
+  // Primitive Justice): CastChoices.optionalCosts' length.
+  count_from_optional_payments?: boolean;
   // #764: the clause's printed wording, shown in the picker banner
   // when a statement has more than one clause and the banner has to
   // say which question it is asking.

@@ -1296,8 +1296,10 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0109 §2 (#1604): "loses all land types", Ultima's.
 	ModLoseLandTypes: {layer: Layer4Type},
 	// Tier 3b (ADR 0041 P8): replacement effects, not layer operations.
-	ModPreventCombatDamage:     {reader: readerReplacement},
-	ModPreventDamage:           {reader: readerReplacement},
+	ModPreventCombatDamage: {reader: readerReplacement},
+	ModPreventDamage:       {reader: readerReplacement},
+	// S82: Soul Echo's "remove an echo counter instead" (budgeted_shields.go).
+	ModDamageRemovesCounters:   {reader: readerReplacement},
 	ModExileInsteadOfLeaving:   {reader: readerReplacement},
 	ModExileInsteadOfGraveyard: {reader: readerReplacement},
 	// ADR 0107 §5 (#1880): Flames of the Blood Hand's replacement.
@@ -1307,6 +1309,11 @@ var modKinds = map[ModKind]modKindSpec{
 	ModLandManaIsColor: {reader: readerReplacement},
 	// #6210: Harvest Mage's "one mana of a color of your choice instead".
 	ModLandManaOfChosenColor: {reader: readerReplacement},
+	// S82: False Dawn's "spells and abilities you control that would add
+	// colored mana instead add that much white mana" and its spend grant
+	// (mana_color_replacement.go).
+	ModManaYouAddIsColor:    {reader: readerReplacement},
+	ModSpendColorAsAnyColor: {reader: readerRule},
 	// Pale Moon: nonbasic lands tapped for mana make colourless mana.
 	ModNonbasicLandManaColorless: {reader: readerReplacement},
 	// Chaos Moon: lands of one type tapped for mana make colourless mana.
@@ -1360,6 +1367,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModNextDrawExileTopPlay: {reader: readerReplacement},
 	// #5641: the next draw replaced by a registered body this turn.
 	ModNextDrawInstead: {reader: readerReplacement},
+	// S82: Mangara's Tome's next draw replaced from its linked pile.
+	ModNextDrawFromLinkedPile: {reader: readerReplacement},
 	// #4973: Brad Boimler's one more counter of each kind this turn.
 	ModOneMoreCounter: {reader: readerReplacement},
 	// #5235: Prairie Dog's one more +1/+1 counter this turn.
@@ -1762,10 +1771,15 @@ func blockRequirementModProblem(m Mod) string {
 		// entry that spent it (nextEntersAsCopiesModProblem checks it).
 		// #6218: a returnAtNextUntap record names its permanent here
 		// (returnAtNextUntapModProblem checks it).
+		// S82: Mangara's Tome names the pile's object here
+		// (replacementModProblem checks it).
 		if len(m.Objects) != 0 && !isNextFromSourceKind(m.Kind) && m.Kind != ModMultiplyDamage && m.Kind != ModPreventFromSource &&
 			m.Kind != ModRedirectDamage && m.Kind != ModCantBeRegenerated && m.Kind != ModExileIfWouldDie &&
 			m.Kind != ModAttackPermanentIfAble && m.Kind != ModCantBeBlockedByObject && m.Kind != ModCantBeBlockedExceptBy &&
-			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap {
+			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap &&
+			m.Kind != ModNextDrawFromLinkedPile &&
+			// S82: Soul Echo's record names the permanent whose counters it spends.
+			m.Kind != ModDamageRemovesCounters {
 			return fmt.Sprintf("mod %q names objects, which only a blocksAttacker requirement reads", m.Kind)
 		}
 		return ""

@@ -1264,6 +1264,24 @@ type LegalTargetsView struct {
 	// Max are the unkicked count; the client adds the kicks it collected
 	// in the cost prompt.
 	CountFromKicks bool `json:"count_from_kicks,omitempty"`
+	// XFactor multiplies a count_from_x clause's X: "up to twice X target
+	// cards" (Erebos's Intervention, #5514) ships 2. Absent is 1.
+	XFactor int `json:"x_factor,omitempty"`
+	// CountFromCountersRemoved marks a clause whose count is the number of
+	// counters the activation's cost removes (#5602, Waxmane Baku's "Remove
+	// X ki counters: Tap X target creatures"). Min / Max are meaningless
+	// until the client has collected that number.
+	CountFromCountersRemoved bool `json:"count_from_counters_removed,omitempty"`
+	// MaxByPick, when present, bounds this clause by another clause's pick
+	// (#5628): at most MaxByPick.Max[the anchor's pick] targets, zero
+	// allowed.
+	MaxByPick *TargetMaxByPickView `json:"max_by_pick,omitempty"`
+	// CountFromOptionalPayments marks a clause whose count is one plus
+	// every payment of the spell's optional costs (#5634, Primitive
+	// Justice's "for each additional {1}{R} ... and for each additional
+	// {1}{G} you paid, destroy another target artifact"). Min / Max are the
+	// unpaid count; the client adds the payments it collected.
+	CountFromOptionalPayments bool `json:"count_from_optional_payments,omitempty"`
 
 	// LifeTaxes is the extra life each legal card costs the caster to
 	// name, keyed by wire id (CR 601.2f, #3860): Terror of the Peaks'
@@ -1421,6 +1439,16 @@ type LegalTargetsView struct {
 type TargetRelationView struct {
 	Slot  int                 `json:"slot"`
 	Pairs map[string][]string `json:"pairs"`
+}
+
+// TargetMaxByPickView is LegalTargetsView.MaxByPick (#5628): the clause's
+// ceiling for each player the anchor clause at Slot could name, by wire
+// id. "Up to X target cards …, where X is the number of black permanents
+// target opponent controls" (Reap): the picker asks for the anchor first
+// and allows at most Max[anchor] picks here, none when that is 0.
+type TargetMaxByPickView struct {
+	Slot int            `json:"slot"`
+	Max  map[string]int `json:"max"`
 }
 
 // TargetSharesView is LegalTargetsView.Shares: the rule's printed words
@@ -5426,6 +5454,12 @@ type ActivatedAbilityView struct {
 	// over-counts.
 	CrewPower map[string]int `json:"crew_power,omitempty"`
 	Saddle    bool           `json:"saddle,omitempty"`
+	// TapPower is the same cost with no keyword (S82): "Tap any number of
+	// untapped creatures you control other than this creature with total
+	// power N or greater" (Mossbridge Troll). CrewCost carries N, and
+	// CrewOptions leaves out the source, as for Saddle; the picker says
+	// "Tap" and counts plain power.
+	TapPower bool `json:"tap_power,omitempty"`
 	// CounterCostView is the counter half of the cost — embedded, so
 	// its fields sit at the top level of the JSON exactly as they did
 	// before #789 split them out, and so a mana ability can carry the
@@ -5611,7 +5645,14 @@ type ActivatedAbilityView struct {
 	// their printed costs hold ExileCostSymbolMin symbols of
 	// ExileCostSymbolColor (a colour letter). The engine refuses a pick
 	// below the floor; the client only shows the running total.
-	ExileCostAnyNumber   bool   `json:"exile_cost_any_number,omitempty"`
+	ExileCostAnyNumber bool `json:"exile_cost_any_number,omitempty"`
+	// ExileCostManaValueX marks "Exile an artifact card with mana value X
+	// from your graveyard" beside an {X} (#5458, S82: Osgir, the
+	// Reconstructor): ExileCostN is 1 and `demands_x` is set, but X is not
+	// asked for. The card picked IS the announcement, so the client sends
+	// its mana value as `x_value` (the engine reads it off the card and
+	// refuses any other).
+	ExileCostManaValueX  bool   `json:"exile_cost_mana_value_x,omitempty"`
 	ExileCostSymbolColor string `json:"exile_cost_symbol_color,omitempty"`
 	ExileCostSymbolMin   int    `json:"exile_cost_symbol_min,omitempty"`
 	// ExileCostManaValueMin is collect evidence N's floor (CR 701.59a,
@@ -8452,6 +8493,9 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		}
 	}
 	if spec == nil {
+		// #5458: a spell with no target that names a creature type as it
+		// is cast (Caller of the Hunt's additional cost) still asks for it.
+		out.CastCreatureTypes = viewOfUntargetedCastCreatureTypes(g, src)
 		return out
 	}
 	// #5207, CR 601.3b: a printed cast open only because of the card's
@@ -8484,6 +8528,30 @@ func viewOfCastCreatureTypes(g *game.Game, src game.TargetSource, spec *game.Tar
 			continue
 		}
 		out = append(out, BeholdTypeOption{Type: t, Cards: cardIDStrings(lt.Cards)})
+	}
+	return out
+}
+
+// viewOfUntargetedCastCreatureTypes is CastSurfaceView.CastCreatureTypes
+// for a spell that names a creature type as it is cast and has no target
+// clause (#5458, Caller of the Hunt): every type worth offering
+// (Game.CastCreatureTypeOptionsForEffect), each with the creatures of that
+// type on the battlefield now, which the picker counts. Nil for every
+// other spell. Caller must hold g.mu.
+func viewOfUntargetedCastCreatureTypes(g *game.Game, src game.TargetSource) []BeholdTypeOption {
+	if src.Object == nil || !game.ChoosesCreatureTypeAsCast(*src.Object) {
+		return nil
+	}
+	types := g.CastCreatureTypeOptionsForEffect(*src.Object)
+	out := make([]BeholdTypeOption, 0, len(types))
+	for _, t := range types {
+		cards := []string{}
+		for _, c := range g.BattlefieldCardsForEffect() {
+			if c.IsCreature() && c.HasSubtype(t) {
+				cards = append(cards, c.InstanceID.String())
+			}
+		}
+		out = append(out, BeholdTypeOption{Type: t, Cards: cards})
 	}
 	return out
 }
@@ -8980,7 +9048,12 @@ func stampTargetSetRule(g *game.Game, v *LegalTargetsView, cards []uuid.UUID, sp
 }
 
 func viewOfLegalTargets(lt game.LegalTargets, spec *game.TargetSpec) *LegalTargetsView {
-	view := &LegalTargetsView{Min: spec.Min, Max: spec.Max, CountFromX: spec.CountFromX, UpToX: spec.CountFromX && spec.UpToX, CountFromKicks: spec.CountFromKicks, Distinct: spec.Distinct, Divide: divideView(spec.Divide), ChosenByOpponent: spec.ChosenByOpponent, AtRandom: spec.AtRandom, Harmful: spec.Harmful}
+	view := &LegalTargetsView{Min: spec.Min, Max: spec.Max, CountFromX: spec.CountFromX, UpToX: spec.CountFromX && spec.UpToX, CountFromKicks: spec.CountFromKicks, CountFromOptionalPayments: spec.CountFromOptionalPayments, Distinct: spec.Distinct, Divide: divideView(spec.Divide), ChosenByOpponent: spec.ChosenByOpponent, AtRandom: spec.AtRandom, Harmful: spec.Harmful}
+	// #5514, #5602: "twice X" and "X, the counters removed".
+	if spec.CountFromX && game.XFactorOf(spec) > 1 {
+		view.XFactor = game.XFactorOf(spec)
+	}
+	view.CountFromCountersRemoved = spec.CountFromCountersRemoved
 	for _, id := range lt.Players {
 		view.Players = append(view.Players, id.String())
 	}
@@ -9766,6 +9839,15 @@ func viewOfClauses(g *game.Game, src game.TargetSource, spec *game.TargetSpec) [
 				v.Relation.Pairs[anchor.String()] = wire
 			}
 		}
+		// #5628, CR 601.2b: the ceiling each anchor pick would fix.
+		if !c.MaxFromPick.IsZero() {
+			v.MaxByPick = &TargetMaxByPickView{Slot: c.MaxFromPickSlot, Max: map[string]int{}}
+			for _, p := range g.Seats {
+				if p != nil {
+					v.MaxByPick.Max[p.ID.String()] = g.PickCountForEffect(c.MaxFromPick, src.Controller, p.ID)
+				}
+			}
+		}
 		out = append(out, *v)
 	}
 	return out
@@ -10277,6 +10359,12 @@ func stampConspiracySpecialActions(g *game.Game, seat *PlayerView, owner uuid.UU
 	for i := range seat.Conspiracies {
 		if i < len(cards) {
 			seat.Conspiracies[i].SpecialActions = viewOfSpecialActions(g, cards[i], owner, game.ZoneCommand)
+			// ADR 0227's 2026-11-30 amendment: a face-up conspiracy's
+			// activated abilities (Sovereign's Realm), activated from the
+			// command zone as an emblem's are (#5868, CR 315.5).
+			if !cards[i].FaceDown {
+				seat.Conspiracies[i].ZoneAbilities = viewOfActivatedAbilities(g, cards[i], owner, game.ZoneCommand, g.AnyActivationRestrictionsForEffect())
+			}
 		}
 	}
 }
@@ -12648,6 +12736,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 				cs[i] = redactCardForViewer(c, isKnower(c))
 				if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
 					cs[i].SpecialActions = nil
+					cs[i].ZoneAbilities = nil
 				}
 			}
 			out.Conspiracies = cs
@@ -14802,6 +14891,12 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 			v.Saddle = true
 			v.CrewOptions, v.CrewPower = crewOptions(g, caster, c.InstanceID, game.CostPowerSaddle)
 		}
+		if a.Cost.TapPower > 0 {
+			// S82: Mossbridge Troll's cost rides the crew fields too.
+			v.CrewCost = a.Cost.TapPower
+			v.TapPower = true
+			v.CrewOptions, v.CrewPower = crewOptions(g, caster, c.InstanceID, 0)
+		}
 		v.CounterCostView = counterCostView(g, caster, c.InstanceID, a.Cost.RemoveCounters, a.Cost.AddCounter)
 		if a.Cost.DemandsX() {
 			v.DemandsX = true
@@ -14874,6 +14969,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 			v.ExileCostOptions = cardIDStrings(g.ExileCostOptionsForEffect(caster, c.InstanceID, ec))
 			v.ExileCostZone = string(ec.Zone())
 			v.ExileCostToLibraryBottom = ec.ToLibraryBottom
+			v.ExileCostManaValueX = ec.ManaValueX
 		}
 		if ec := a.Cost.ExileCards; ec != nil && ec.AnyNumber {
 			v.ExileCostAnyNumber = true

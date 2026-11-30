@@ -368,6 +368,20 @@ type AbilityCost struct {
 	// constructor sets; it is not part of the cost.
 	Saddle int
 
+	// TapPower is the same cost printed without a keyword (S82, #5458):
+	// "Tap any number of untapped creatures you control other than this
+	// creature with total power N or greater" (Mossbridge Troll). Zero
+	// means none. It is Saddle's walk exactly — OTHER creatures, any
+	// number, summoning sickness not asked (tapping a creature to pay
+	// another permanent's cost is not its {T}, CR 302.6), power read at
+	// payment from the post-layer value, the number a floor — with no
+	// keyword behind it: the creatures neither crew nor saddle anything,
+	// so no crew record is written and no crew or saddle event is
+	// emitted, and every creature counts its plain power (no
+	// CostPowerRule names this cost). The creatures ride the same
+	// ActivateAbilityParams.CrewIDs. Never beside Crew or Saddle.
+	TapPower int
+
 	// RemoveCounters is a "remove N counters" component (#625): from
 	// the source ("Remove a gold counter from this artifact"), from
 	// another permanent the activator controls ("remove a loyalty
@@ -908,7 +922,7 @@ type AbilityCost struct {
 func (c AbilityCost) DemandsX() bool {
 	return c.XSlots() > 0 || SacrificeCountFromX(c.SacrificeOther) || TapOthersCountFromX(c.TapOthers) || c.EnergyX || c.LifeX || c.LoyaltyX || SacrificeManaValueX(c.SacrificeOther) ||
 		DiscardCountFromX(c.DiscardCards) || DiscardManaValueX(c.DiscardCards) || RevealCardsCountFromX(c.RevealCards) ||
-		ExileTotalManaValueX(c.ExilePermanents)
+		ExileTotalManaValueX(c.ExilePermanents) || ExileManaValueX(c.ExileCards)
 }
 
 // LoyaltyDelta is the loyalty counters an activation of this cost puts
@@ -1960,6 +1974,17 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// pays exactly the X the cards say.
 		params.XValue = len(params.ExileIDs)
 	}
+	if ExileManaValueX(ab.Cost.ExileCards) {
+		// #5458 (S82): "{X}, …, Exile an artifact card with mana value X
+		// from your graveyard" (Osgir, the Reconstructor): the card named
+		// IS the announcement (CR 107.3a, 602.2b), so X is its mana value
+		// (CR 202.3) and the {X} is paid at that value. A payment that
+		// names no readable card keeps the X sent, and the validator
+		// below refuses it.
+		if mv, ok := g.exileManaValueXLocked(playerID, ab.Cost.ExileCards, params.ExileIDs); ok {
+			params.XValue = mv
+		}
+	}
 	if !ab.Cost.DemandsX() {
 		if params.XValue != 0 {
 			return ErrInvalidParam
@@ -2277,6 +2302,13 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err != nil {
 		return err
 	}
+	// #5458 (S82): the card named for "with mana value X" has the X
+	// announced (CR 202.3), or the cost is not paid.
+	if ExileManaValueX(ab.Cost.ExileCards) {
+		if mv, ok := g.exileManaValueXLocked(playerID, ab.Cost.ExileCards, exiles); !ok || mv != params.XValue {
+			return ErrInvalidParam
+		}
+	}
 	// #6270: "and pay its mana cost" — the card just named to the exile
 	// component sets the mana half, so every reader of the price below
 	// (the gate, the pricer, the payment) sees the total cost (CR 601.2f).
@@ -2360,6 +2392,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		return ErrInvalidParam
 	}
 	xSteps := resolveStepCountsFromX(steps, params.XValue)
+	// #5602: "Remove X ki counters from this creature: Tap X target
+	// creatures" — the count is the counters the cost removes, validated
+	// above and announced with it (CR 602.2b).
+	counterSteps := resolveStepCountsFromCounters(steps, counters.total)
 	// #1559: "with mana value X or less" — X is announced before
 	// targets (CR 601.2b / 602.2b), so the bound is known here. ADR
 	// 0109 §9: and so is the number of counters the cost removes,
@@ -2390,6 +2426,11 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	}
 	for _, i := range xSteps {
 		if _, bad := xCountMismatch(steps[i], params.Targets, params.XValue); bad {
+			return ErrInvalidParam
+		}
+	}
+	for _, i := range counterSteps {
+		if stepTargetCount(steps[i], params.Targets) != counters.total {
 			return ErrInvalidParam
 		}
 	}
@@ -2652,6 +2693,12 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 			// record is written here and not when the ability resolves:
 			// a crew ability that is countered still had its creatures
 			// crew the Vehicle.
+			//
+			// S82: a TapPower cost is no keyword, so the creature
+			// crewed and saddled nothing: no record, no event.
+			if ab.Cost.TapPower > 0 {
+				continue
+			}
 			g.recordCrewLocked(ab.Cost.Saddle > 0,
 				sourceObject,
 				ObjectRef{ID: id, Epoch: c.ObjectEpoch})
@@ -3229,6 +3276,12 @@ func (g *Game) validateCrewCostLocked(playerID, sourceID uuid.UUID, cost Ability
 	if cost.Saddle > 0 {
 		need, saddle = cost.Saddle, true
 		use = CostPowerSaddle
+	}
+	// S82: TapPower is saddle's walk ("other" creatures, any of them) with
+	// plain power and no keyword.
+	if cost.TapPower > 0 {
+		need, saddle = cost.TapPower, true
+		use = 0
 	}
 	if need <= 0 {
 		if len(chosen) > 0 {

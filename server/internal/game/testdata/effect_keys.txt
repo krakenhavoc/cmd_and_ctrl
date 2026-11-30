@@ -1724,6 +1724,7 @@ choose choose-cards/s82-afr-b08-holy-avenger-aura
 choose choose-cards/s82-bns-b05-mistbind-clique-champion
 choose choose-cards/s82-bns-b05-wanderwine-prophets-champion
 choose choose-cards/s82-bro-b13-play
+choose choose-cards/s82-buildable-now-soul-foundry-imprint
 choose choose-cards/s82-dmu-b10-keep-one-on-top
 choose choose-cards/s82-dmu-shadow-prophecy-take
 choose choose-cards/s82-gap-b138-wormfang-drake-exile
@@ -2469,6 +2470,7 @@ confirm confirm/gaze-of-pain-damage
 confirm confirm/geier-reach-bandit-transform
 confirm confirm/gilraen-dunedain-protector-return
 confirm confirm/gitaxian-anatomist-tap
+confirm confirm/god-eternal-kefnet-reveal
 confirm confirm/gogo-copy
 confirm confirm/gorbag-sacrifice
 confirm confirm/graha-tia-pay-and-create
@@ -2637,6 +2639,7 @@ confirm confirm/smellerbee-rebel-fighter-discard-hand
 confirm confirm/smokestack-add-soot
 confirm confirm/snort-wheel
 confirm confirm/social-snub-copy
+confirm confirm/soul-echo-damage-removes-counters
 confirm confirm/spare-dagger-sacrifice
 confirm confirm/spm-cheering-crowd
 confirm confirm/sporogenesis-fungus-counter
@@ -2752,16 +2755,20 @@ confirm s82-rpr-b04/aid-from-the-cowl-bottom
 confirm s82-rpr-b04/aid-from-the-cowl-put
 confirm spark-of-creativity/damage-or-play
 confirm std-b9/traveling-botanist-take-land
+drawafter breathstealers-crypt/reveal
 drawinstead abundance
 drawinstead archmage-ascension-search
 drawinstead asmodeus-the-archfiend
+drawinstead breathstealers-crypt
 drawinstead dredge-1
 drawinstead dredge-2
 drawinstead dredge-3
 drawinstead dredge-4
 drawinstead dredge-5
 drawinstead dredge-6
+drawinstead enduring-renewal
 drawinstead engine/next-draw-exile-top-play
+drawinstead engine/next-draw-from-linked-pile
 drawinstead engine/next-draw-instead
 drawinstead eruth-tormented-prophet
 drawinstead forbidden-crypt
@@ -2866,6 +2873,7 @@ milluntil until/illuna-nonland-permanent-card
 milluntil until/instant-or-sorcery-card
 milluntil until/land-card
 milluntil until/legendary-card
+milluntil until/n-land-cards
 milluntil until/nonland-card
 milluntil until/s82-old-b590-group-of-three-ends-on-a-land
 milluntil until/starrix-n-permanent-cards
@@ -2939,6 +2947,8 @@ number number/yusri-fortunes-flame-coins
 number token/attack-split
 number token/settled-split
 option cipher/encode
+option conspiracy/keep-one-hand
+option conspiracy/pre-deal-number
 option dice/ignore-roll
 option dice/order-replacements
 option meld/order
@@ -3087,6 +3097,7 @@ option option-pick/intrude-on-the-mind-chooser
 option option-pick/invasion-of-arcavios-zones
 option option-pick/itazura-lingering-wick-opponent
 option option-pick/jeweled-spirit-protection
+option option-pick/kaya-ghost-assassin-exile
 option option-pick/kharn-the-betrayer-opponent
 option option-pick/khorvaths-fury-friend-or-foe
 option option-pick/kinscaer-sentry-attacks
@@ -3391,6 +3402,7 @@ payunless pay-unless/bns-b52-taeko-unblockable
 payunless pay-unless/boneyard-scourge-return
 payunless pay-unless/bramble-sovereign-copy
 payunless pay-unless/brass-man-untap
+payunless pay-unless/breathstealers-crypt
 payunless pay-unless/brilliant-wings-attach
 payunless pay-unless/bullseye-death-dealer-damage
 payunless pay-unless/bushy-bodyguard-counters
@@ -3765,6 +3777,7 @@ payunless pay-unless/s82-old-b905-demonic-hordes-else
 payunless pay-unless/s82-old-b906-soul-net-gain-life
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
+payunless pay-unless/s82-seam-gargantuan-gorilla
 payunless pay-unless/saheeli-radiant-creator-copy
 payunless pay-unless/satya-sacrifice-token
 payunless pay-unless/savai-thundermane-damage
@@ -4589,6 +4602,7 @@ tail bre-of-clan-stoutarm/after-exile
 tail breach-the-multiverse/phyrexians
 tail breaching-dragonstorm/after-exile
 tail breath-of-fury/sacrificed
+tail breathstealers-crypt/discarded
 tail brenard-ginger-sculptor/copy
 tail bring-to-light/cast
 tail bristlebud-farmer/after-mill
@@ -4717,6 +4731,7 @@ tail cumulative-upkeep/brand-of-ill-omen-cumulative-upkeep-r
 tail cumulative-upkeep/breath-of-dreams-cumulative-upkeep-u
 tail cumulative-upkeep/cold-snap-cumulative-upkeep-2
 tail cumulative-upkeep/corrosion-cumulative-upkeep-1
+tail cumulative-upkeep/cover-of-winter-cumulative-upkeep-s
 tail cumulative-upkeep/cumulative-upkeep-1
 tail cumulative-upkeep/cumulative-upkeep-2
 tail cumulative-upkeep/cumulative-upkeep-pay-1-life
@@ -4939,6 +4954,7 @@ tail emeritus-of-truce/then-prepare
 tail empower-jace/finish
 tail empower-jace/place-counters
 tail encore/bind-tokens
+tail enduring-renewal/creature-to-graveyard
 tail engine/adventure-exiled
 tail engine/amass-counters-placed
 tail engine/amass-created
@@ -4984,6 +5000,7 @@ tail engine/meld-entered
 tail engine/meld-exiled
 tail engine/move-tokens-created
 tail engine/next-draw-exile-top-done
+tail engine/next-draw-from-linked-pile-done
 tail engine/omen-shuffled
 tail engine/opening-hand-entered
 tail engine/ordered-picks-sacrificed
@@ -5072,6 +5089,7 @@ tail fin/triple-triad-grant
 tail final-parting/graveyard-search
 tail finale-of-devastation/pump
 tail finneas-ace-archer/draw-on-power
+tail firecat-blitz/exile-the-cats
 tail fireglass-mentor/choose-exiled
 tail firion-wild-rose-warrior/sacrifice-the-copy
 tail first-responder/counters
@@ -5257,6 +5275,7 @@ tail kami-of-industry/entered
 tail kang-prime/time-counters
 tail kav-landseeker/sacrifice-the-lander-next-turn
 tail kaya-geist-hunter/spirits
+tail kaya-ghost-assassin/schedule-upkeep-return
 tail kaya-intangible-slayer/ask-next
 tail kaya-orzhov-usurper/gain-2-if-creature
 tail kiki-jiki-mirror-breaker/sacrifice-the-token
@@ -5307,6 +5326,7 @@ tail make-your-own-luck/plot-then-rest
 tail makeshift-mannequin/grant-while-counter
 tail malcolm/draw-after-counter
 tail manaform-hellkite/exile-the-token
+tail mangaras-tome/shuffle-pile
 tail manifest-dread/again
 tail manifest-dread/attach-source
 tail manifest-dread/put-counters
@@ -5460,6 +5480,7 @@ tail nyla-shirshu-sleuth/lose-x-make-x-clues
 tail okiba-salvage/counters
 tail oko-shadowmoor-scion/after-mill
 tail oko-shadowmoor-scion/emblem-type
+tail old-b006/estrid-return-auras
 tail old-b007/tezzeret-bridge-artifacts
 tail old-b008/cumulative-upkeep-add-r
 tail old-b036/glimpse-of-tomorrow-auras

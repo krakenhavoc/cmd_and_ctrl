@@ -184,7 +184,8 @@ type NextSpellPromise struct {
 	// FromHandOnly narrows the promise to a spell cast from its caster's
 	// hand: "the next time you cast an instant or sorcery spell from your
 	// hand this turn" (Soulfire Grand Master). A spell cast from another zone
-	// does not spend it. Additive within the schema version.
+	// does not spend it, and a WithoutPayingManaCost promise is offered only
+	// for a spell cast from the hand (Chandra, Flame's Catalyst). Additive within the schema version.
 	FromHandOnly bool `json:"fromHandOnly,omitempty"`
 
 	// HandInsteadOfGraveyard is "put that card into your hand instead of into

@@ -281,7 +281,13 @@ func TestEveryXDefinedTargetCountIsSound(t *testing.T) {
 						}
 					}
 					tied++
-					if x != n {
+					// #5514: an "up to twice X" step announces the least X
+					// whose multiple holds its picks.
+					want := n
+					if f := game.XFactorOf(&st.Clause); f > 1 {
+						want = (n + f - 1) / f
+					}
+					if x != want {
 						t.Errorf("%s: %q announced X=%d for %d targets on its X-defined step",
 							spec.Name, m.Label, x, n)
 					}

@@ -75,7 +75,7 @@ var activatedRowScopes = map[string]rowScope{
 	// the shortfall it greys the row with is too.
 	"MillCost":     rowPublic,
 	"SorcerySpeed": rowPublic, "LoyaltyCost": rowPublic, "LoyaltyCostX": rowPublic, "DiscardSelf": rowPublic,
-	"ExileSelf": rowPublic, "ReturnSelf": rowPublic, "BottomSelf": rowPublic, "ExileGrantor": rowPublic, "TapGrantor": rowPublic, "SacrificeGrantor": rowPublic, "Exert": rowPublic, "CrewCost": rowPublic, "Saddle": rowPublic, "DemandsX": rowPublic,
+	"ExileSelf": rowPublic, "ReturnSelf": rowPublic, "BottomSelf": rowPublic, "ExileGrantor": rowPublic, "TapGrantor": rowPublic, "SacrificeGrantor": rowPublic, "Exert": rowPublic, "CrewCost": rowPublic, "Saddle": rowPublic, "TapPower": rowPublic, "DemandsX": rowPublic,
 	"MinX": rowPublic, "XSlots": rowPublic, "PhyrexianSymbols": rowPublic, "PhyrexianGranted": rowPublic,
 	"TargetMode": rowPublic, "Modes": rowPublic,
 	// ADR 0106 §1: the printed "Any player may activate this ability"
@@ -132,6 +132,8 @@ var activatedRowScopes = map[string]rowScope{
 	// #4455's any-number form (Baron Helmut Zemo): the printed flag and
 	// the printed symbol floor.
 	"ExileCostAnyNumber": rowPublic, "ExileCostSymbolColor": rowPublic, "ExileCostSymbolMin": rowPublic,
+	// #5458 (S82): the printed "with mana value X" flag.
+	"ExileCostManaValueX": rowPublic,
 	// #5193's collect evidence floor: the printed N.
 	"ExileCostManaValueMin": rowPublic,
 	// ADR 0109 §7: the printed random flag, the printed counts of the

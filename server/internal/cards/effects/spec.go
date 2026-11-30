@@ -1553,6 +1553,10 @@ type Spec struct {
 	// game/declaration_control.go), for as long as the permanent is on the
 	// battlefield. Judged through CatalogAbilityKey.
 	AttackingPlayerChoosesBlocks bool
+	// OpponentsCantCauseSearch declares Ashiok, Dream Render's "Spells and
+	// abilities your opponents control can't cause their controller to
+	// search their library." (search_cant_cause.go).
+	OpponentsCantCauseSearch bool
 
 	// DrawsFromBottom declares River Song's "You draw cards from the
 	// bottom of your library rather than the top" (#6089): each draw its
@@ -2231,6 +2235,13 @@ type Spec struct {
 	// turn, whoever the opening roll chose (CR 103.1). Zero for every other
 	// card.
 	StartingPlayer bool
+
+	// Pregame is a face-up conspiracy's start-of-game rules (CR 315.5a):
+	// "your starting hand size is five" (Sovereign's Realm), "draw an
+	// additional hand of seven cards as the game begins" (Backup Plan),
+	// "before drawing your opening hand, choose 1, 2, or 3" (Emissary's
+	// Ploy). Nil for every other card. ADR 0227's 2026-11-30 amendment.
+	Pregame *game.ConspiracyPregame
 
 	// XMatters declares that everything this card does scales with
 	// the announced X (CR 601.2b / 602.2b), so an announcement of

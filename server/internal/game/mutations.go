@@ -1521,6 +1521,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// its answer rides params.opponentPicks (opponent_target.go).
 	// #4497: a pick that names no clause is filed by what it can target.
 	params.Targets = g.fitAnnouncedSlotsLocked(castSrc, StepsChosenByController(steps), params.Targets, params.TargetsStamped)
+	// #5628, CR 601.2b: "up to X target cards, where X is the number of
+	// black permanents target opponent controls" — the opponent is the
+	// choice that fixes X, so the ceiling is bound from it here, before
+	// any count is checked.
+	g.bindPickCountsLocked(steps, playerID, params.Targets)
 	ownTargets := params.Targets
 	oppTargets, oppErr := splitOpponentTargets(steps, params.Targets, params.opponentPicks)
 	if oppErr != nil {
@@ -12364,8 +12369,10 @@ func (g *Game) Mulligan(playerID uuid.UUID, newHandSize int) error {
 		// ADR 0121 §1: no hand has been dealt yet.
 		return ErrOpeningRollOpen
 	}
-	if g.PendingDealSeat != nil {
-		// ADR 0227: nor while the deal waits for a hidden agenda.
+	if g.PendingDealSeat != nil || g.BackupHandsOpenLocked() {
+		// ADR 0227: nor while the deal waits for a hidden agenda, nor
+		// while a Backup Plan's hands wait to be chosen among ("Before
+		// taking mulligans", its 2026-11-30 amendment).
 		return ErrDealPending
 	}
 	if newHandSize < 0 {
@@ -12385,7 +12392,9 @@ func (g *Game) Mulligan(playerID uuid.UUID, newHandSize int) error {
 		if !g.MulliganAllowedLocked(p) {
 			return ErrNoMoreMulligans
 		}
-		newHandSize = OpeningHandSize
+		// CR 103.5: "a new hand of cards equal to their starting hand
+		// size" (Sovereign's Realm makes it five).
+		newHandSize = g.startingHandSizeLocked(p)
 	}
 	for _, c := range p.Hand.Cards {
 		p.Library.PushTop(c)
@@ -12437,8 +12446,10 @@ func (g *Game) KeepHand(playerID uuid.UUID) error {
 		// ADR 0121 §1: no hand has been dealt yet.
 		return ErrOpeningRollOpen
 	}
-	if g.PendingDealSeat != nil {
-		// ADR 0227: nor while the deal waits for a hidden agenda.
+	if g.PendingDealSeat != nil || g.BackupHandsOpenLocked() {
+		// ADR 0227: nor while the deal waits for a hidden agenda, nor
+		// while a Backup Plan's hands wait to be chosen among ("Before
+		// taking mulligans", its 2026-11-30 amendment).
 		return ErrDealPending
 	}
 	p := g.playerByIDLocked(playerID)

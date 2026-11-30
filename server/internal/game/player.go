@@ -201,6 +201,15 @@ type Player struct {
 	// collection into the container does not make one.
 	HasSideboard bool
 
+	// CardPoolOutsideAtStart is Worldknit's question asked as the game
+	// began (ADR 0227's 2026-11-30 amendment): some card of the deck the
+	// player submitted, which is their card pool on a C2 table, started
+	// the game somewhere other than their library or the command zone (a
+	// sideboard card that is not a conspiracy, a companion, an Attraction
+	// or a sticker sheet). Set as the deal begins
+	// (noteCardPoolAtStartLocked) and never again.
+	CardPoolOutsideAtStart bool
+
 	// CommanderDamage maps commander INSTANCE ID → total damage that
 	// one commander has dealt to this player across the game
 	// (CR 903.10a). See the note above the struct.
