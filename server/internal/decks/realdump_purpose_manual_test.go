@@ -480,6 +480,10 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 854 (#5637).
 	"Vodalian War Machine": "its dies trigger destroys only the Merfolk that were tapped to pay for its own abilities this turn, never a board",
+
+	// S82 OLD batch 876 (#5639).
+	"Acid Rain":          "destroys only the Forests, which are lands, and no sweep class names lands (Armageddon declares none)",
+	"Gauntlets of Chaos": "destroys only the Auras attached to the two permanents it exchanged, never a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

@@ -87,6 +87,13 @@ const (
 	// (CR 205.2a). A card type they share that is not artifact or creature
 	// does not count.
 	TargetSharesArtifactOrCreatureType TargetRelationKind = "shares_artifact_or_creature_type"
+	// TargetSharesArtifactCreatureOrLandType is "that shares one of those types
+	// with it" over "artifact, creature, or land" (Gauntlets of Chaos's "target
+	// permanent an opponent controls that shares one of those types with it"):
+	// both are on the battlefield and both are artifacts, both are creatures or
+	// both are lands after the layers (CR 205.2a). A card type they share that is
+	// not artifact, creature or land does not count.
+	TargetSharesArtifactCreatureOrLandType TargetRelationKind = "shares_artifact_creature_or_land_type"
 )
 
 // ManyPicks reports whether a dependent clause of this kind may pick
@@ -161,6 +168,17 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 		a := findBattlefieldCard(g, anchor.ID)
 		return anchor.Kind == TargetCard && a != nil && z.Kind == ZoneBattlefield &&
 			((a.HasCardType("Artifact") && c.HasCardType("Artifact")) || (a.HasCardType("Creature") && c.HasCardType("Creature")))
+	case TargetSharesArtifactCreatureOrLandType:
+		a := findBattlefieldCard(g, anchor.ID)
+		if anchor.Kind != TargetCard || a == nil || z.Kind != ZoneBattlefield {
+			return false
+		}
+		for _, ty := range []string{"Artifact", "Creature", "Land"} {
+			if a.HasCardType(ty) && c.HasCardType(ty) {
+				return true
+			}
+		}
+		return false
 	case TargetCardSharesCreatureType:
 		if anchor.Kind != TargetCard {
 			return false

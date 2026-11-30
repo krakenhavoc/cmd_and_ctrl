@@ -613,6 +613,7 @@ body s82-old-b808/grinning-totem-graveyard
 body s82-old-b824/source-deals-two-to-the-creature
 body s82-old-b843/krovikan-vampire-sacrifice
 body s82-old-b852/goblin-kites-flip
+body s82-old-b876/glyph-of-doom-destroy
 body sacrifice/listed-cards
 body sacrifice/listed-objects-you-control
 body sacrifice/old-b834-the-object
@@ -5270,6 +5271,7 @@ tail mass/reign-of-terror-life-loss
 tail mass/s82-old-b023-gain-two-life-for-each
 tail mass/s82-old-b672-calming-verse-then
 tail mass/s82-old-b842-stench-of-evil
+tail mass/s82-old-b876-hellfire-damage
 tail mass/seeds-of-innocence-life
 tail mass/settle-the-wreckage-fetch-basics
 tail mass/shai-hulud-search
