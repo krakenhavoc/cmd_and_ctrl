@@ -280,6 +280,9 @@ var knownUnmatchedTokens = map[string]string{
 	// Boris Devilboon (Legends) creates "a 1/1 black and red Demon creature token named Minor Demon". No token card
 	// was printed for it; the template follows the oracle text.
 	"1/1 black and red Demon named Minor Demon": "no Minor Demon token card was printed for Boris Devilboon",
+	// Master of the Hunt (Legends) creates "a 1/1 green Wolf creature token named Wolves of the Hunt" with
+	// banding with others of that name. No token card was printed for it; the template follows the oracle text.
+	"1/1 green Wolf named Wolves of the Hunt with bands with other creatures named Wolves of the Hunt": "no Wolves of the Hunt token card was printed for Master of the Hunt",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
