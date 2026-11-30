@@ -31,8 +31,16 @@ describe("castDiscardCost", () => {
 
   // #5626, #5631: the server names a random or whole-hand discard.
   it("asks for nothing for a random or whole-hand discard", () => {
-    const burst = { instance_id: "b", name: "Sonic Burst", additional_cost: { discard_at_random: 1 } } as unknown as CardView;
-    const spite = { instance_id: "s", name: "Kaervek's Spite", additional_cost: { discard_hand: true } } as unknown as CardView;
+    const burst = {
+      instance_id: "b",
+      name: "Sonic Burst",
+      additional_cost: { discard_at_random: 1 },
+    } as unknown as CardView;
+    const spite = {
+      instance_id: "s",
+      name: "Kaervek's Spite",
+      additional_cost: { discard_hand: true },
+    } as unknown as CardView;
     expect(discardCostOf(burst)).toBe(0);
     expect(discardCostOf(spite)).toBe(0);
   });

@@ -35,7 +35,10 @@ function rowFor(view: GameView, p: Record<string, unknown>): SpecialActionMorphR
  * specialActionNeedsSacrifice finds the row a `special_action` payload names
  * when its morph cost is a sacrifice and the payload names none yet, or null.
  */
-export function specialActionNeedsSacrifice(view: GameView, params: unknown): SpecialActionMorphRow | null {
+export function specialActionNeedsSacrifice(
+  view: GameView,
+  params: unknown,
+): SpecialActionMorphRow | null {
   if (!params || typeof params !== "object") return null;
   const p = params as Record<string, unknown>;
   if (p.sacrifice_id !== undefined) return null;
@@ -57,7 +60,10 @@ export function attachOptionIDs(row: SpecialActionView, params: unknown): string
  * when it may attach the card as it turns face up, the payload has not
  * answered, and some host is left to pick, or null.
  */
-export function specialActionNeedsAttach(view: GameView, params: unknown): SpecialActionMorphRow | null {
+export function specialActionNeedsAttach(
+  view: GameView,
+  params: unknown,
+): SpecialActionMorphRow | null {
   if (!params || typeof params !== "object") return null;
   const p = params as Record<string, unknown>;
   if (p.attach_id !== undefined) return null;

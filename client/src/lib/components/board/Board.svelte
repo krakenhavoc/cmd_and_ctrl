@@ -5612,7 +5612,9 @@
        "you may attach it to a creature" as it turns face up. -->
   <SacrificeCostModal
     source={morphSpecialPrompt?.card ?? null}
-    label={morphSpecialPrompt?.stage === "attach" ? "a creature to attach it to" : "another creature"}
+    label={morphSpecialPrompt?.stage === "attach"
+      ? "a creature to attach it to"
+      : "another creature"}
     options={morphSpecialOptions}
     count={1}
     min={morphSpecialPrompt?.stage === "attach" ? 0 : 1}
