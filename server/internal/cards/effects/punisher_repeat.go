@@ -50,11 +50,25 @@ type PunisherRepeat struct {
 	// Creature is "or sacrifice a CREATURE" in place of a nonland
 	// permanent (Polygraph Orb, #5193).
 	Creature bool
+	// AnyPermanent is "sacrifices a permanent of their choice", lands
+	// included (Forbidden Ritual, S82 #5458).
+	AnyPermanent bool
+	// After is what the card prints once the run is over, run when the last
+	// question has been answered (or nobody was left to ask): Forbidden
+	// Ritual's "you may repeat this process any number of times". A punisher
+	// with an After carries the asking item through every answer (its
+	// targets, its controller), so After reads the item as the spell did.
+	// Nil on the punishers whose run is the end of the effect. Captured only
+	// by the continuations RegisterPunisher registers, never by a prompt.
+	After func(ctx *Context) error
 }
 
 // sacrificeLabel and sacrificeCandidates are the sacrifice branch's words
 // and the victim's permanents that can pay it.
 func (p PunisherRepeat) sacrificeLabel() string {
+	if p.AnyPermanent {
+		return punisherSacrificeAnyLabel
+	}
 	if p.Creature {
 		return punisherSacrificeCreatureLabel
 	}
@@ -62,6 +76,9 @@ func (p PunisherRepeat) sacrificeLabel() string {
 }
 
 func (p PunisherRepeat) sacrificeCandidates(g *game.Game, victim uuid.UUID) []uuid.UUID {
+	if p.AnyPermanent {
+		return PermanentsControlledBy(g, victim)
+	}
 	if p.Creature {
 		return CreaturesControlledByPlayer(g, victim)
 	}
@@ -113,12 +130,34 @@ func (p PunisherRepeat) step(ctx *Context, remaining []uuid.UUID) error {
 			Options:  p.options(ctx, victim),
 			// The opponents (and repetitions) still to ask are the carry
 			// (#4253); the branch is the option chosen, read by its label.
-			ThenKey: keys.answer,
-			Carry:   rest,
+			ThenKey:  keys.answer,
+			Carry:    rest,
+			WithItem: p.After != nil,
 		}
 		return queued.Apply(ctx)
 	}
+	if p.After != nil {
+		return p.After(ctx)
+	}
 	return nil
+}
+
+// sacrificeTail is the keyed tail the sacrifice branch hands its rest to:
+// with the asking item as data when the run has an After to read it.
+func (p PunisherRepeat) sacrificeTail(ctx *Context, ref game.TailRef) game.KeyedTail {
+	if p.After != nil {
+		return ctx.ItemTail(ref)
+	}
+	return ctx.Tail(ref)
+}
+
+// askedForDiscard is the asking item as data for the discard branch, nil
+// when the run has no After to read it.
+func (p PunisherRepeat) askedForDiscard(ctx *Context) *game.AskedItem {
+	if p.After == nil {
+		return nil
+	}
+	return game.NewAskedItem(ctx.Item)
 }
 
 // options builds this player's option list. The branch an answer took is
@@ -144,6 +183,7 @@ func (p PunisherRepeat) options(ctx *Context, victim uuid.UUID) []game.ChoiceOpt
 const (
 	PunisherSacrificeLabel         = "Sacrifice a nonland permanent"
 	punisherSacrificeCreatureLabel = "Sacrifice a creature"
+	punisherSacrificeAnyLabel      = "Sacrifice a permanent"
 	punisherDiscardLabel           = "Discard a card"
 )
 
@@ -174,6 +214,10 @@ func RegisterPunisher(p PunisherRepeat, slug string) {
 	next := func(ctx *Context, rest []uuid.UUID) error { return p.step(ctx, rest) }
 	keys := punisherKeys{}
 	keys.discard = game.RegisterDiscardThen("choose-cards/"+slug+"-punisher-discarded", func(g *game.Game, r game.DiscardsDone) error {
+		if r.Item != nil {
+			// A run with an After carried the asking item (askedForDiscard).
+			return next(NewContext(g, r.Item), r.Carry[1:])
+		}
 		return next(KeyedContext(g, r.Carry[0], r.Source), r.Carry[1:])
 	})
 	// The sacrifice's rest is a keyed tail (SacrificeChoice.ThenTail): the
@@ -191,12 +235,12 @@ func RegisterPunisher(p PunisherRepeat, slug string) {
 			return next(ctx, rest)
 		}
 		switch r.Option.Label {
-		case PunisherSacrificeLabel, punisherSacrificeCreatureLabel:
+		case PunisherSacrificeLabel, punisherSacrificeCreatureLabel, punisherSacrificeAnyLabel:
 			return SacrificeChoice{
 				Player:     victim,
 				Candidates: p.sacrificeCandidates(ctx.Game, victim),
 				Question:   p.Name + " — " + strings.ToLower(p.sacrificeLabel()[:1]) + p.sacrificeLabel()[1:],
-				ThenTail:   WithCarry(ctx.Tail(keys.sacrifice), rest...),
+				ThenTail:   WithCarry(p.sacrificeTail(ctx, keys.sacrifice), rest...),
 			}.Apply(ctx)
 		case punisherDiscardLabel:
 			return ctx.Game.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
@@ -204,6 +248,7 @@ func RegisterPunisher(p PunisherRepeat, slug string) {
 				Source:   ctx.Source(),
 				N:        1,
 				Question: p.Name + " — discard a card",
+				Asked:    p.askedForDiscard(ctx),
 			}, keys.discard, append([]uuid.UUID{ctx.Controller()}, rest...))
 		default:
 			if err := ctx.Game.ChangePlayerLifeForEffect(ctx.Source(), victim, -p.Life); err != nil {

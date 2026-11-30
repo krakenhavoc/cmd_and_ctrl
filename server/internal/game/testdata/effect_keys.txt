@@ -1120,6 +1120,7 @@ choose choose-cards/fireglass-mentor-play
 choose choose-cards/firja-judge-of-valor-take
 choose choose-cards/floriferous-vinewall-take
 choose choose-cards/forbidden-alchemy-take
+choose choose-cards/forbidden-ritual-punisher-discarded
 choose choose-cards/foreboding-steamboat-grave
 choose choose-cards/fork-in-the-road-settle
 choose choose-cards/formidable-speaker-search
@@ -1562,6 +1563,7 @@ choose choose-cards/north-wind-avatar-take
 choose choose-cards/northampton-farm-return
 choose choose-cards/nothing
 choose choose-cards/o-kagachi-made-manifest-pick
+choose choose-cards/oath-of-lim-dul-sacrifice-unless-discard-discarded
 choose choose-cards/ob-nixilis-the-adversary-discarded
 choose choose-cards/oblivion-sower-lands
 choose choose-cards/occult-epiphany-spirits
@@ -2457,6 +2459,7 @@ confirm confirm/flaxen-intruder-sacrifice
 confirm confirm/flip-this
 confirm confirm/floral-spuzzem-destroy
 confirm confirm/foot-chopper-sacrifice
+confirm confirm/forbidden-ritual-repeat
 confirm confirm/furnace-scamp-sacrifice
 confirm confirm/gain-life
 confirm confirm/galadriel-reveal
@@ -3052,6 +3055,7 @@ option option-pick/faramir-prince-of-ithilien-opponent
 option option-pick/fateful-handoff-opponent
 option option-pick/fervent-mastery-opponent
 option option-pick/flicker-return-under-an-opponent
+option option-pick/forbidden-ritual-punisher
 option option-pick/galloping-lizrog-how-many
 option option-pick/gap-b82-indoraptor-answer
 option option-pick/gap-b82-owen-grady-counter
@@ -3127,6 +3131,7 @@ option option-pick/nick-fury-spymaster-attacks
 option option-pick/nicol-bolas-the-deceiver-punisher
 option option-pick/noctis-warp-strike-attack
 option option-pick/null-chamber-opponent
+option option-pick/oath-of-lim-dul-sacrifice-unless-discard
 option option-pick/ob-nixilis-the-adversary-answer
 option option-pick/ogre-marauder-answer
 option option-pick/old-b071-cosima-voyage
@@ -6205,6 +6210,8 @@ tail then/fistful-of-force-clashed
 tail then/flamespeaker-s-will-destroy
 tail then/flaxen-intruder-sacrificed
 tail then/for-the-ancestors-type-chosen
+tail then/forbidden-ritual-punisher-sacrificed
+tail then/forbidden-ritual-sacrificed
 tail then/frodo-adventurous-hobbit-draw
 tail then/full-flowering-populate-again
 tail then/furnace-scamp-damage
@@ -6328,6 +6335,7 @@ tail then/nicol-bolas-the-deceiver-punisher-sacrificed
 tail then/nissa-worldwaker-animate
 tail then/northampton-farm-rest-to-hand
 tail then/notion-rain-draw-and-damage
+tail then/oath-of-lim-dul-sacrifice-unless-discard-sacrificed
 tail then/offsprings-revenge-copy
 tail then/old-b071-cosima-draw
 tail then/old-b081-fact-or-fiction-take
