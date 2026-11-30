@@ -2312,6 +2312,22 @@ pack or picks. The view is built per seat on the server; there is nothing
 to filter on the client. The one exception is what the rules make public:
 `reveals` and a seat's `face_up` cards (CR 905.2b, 905.2c).
 
+### `draft_trade` (client → server)
+
+```json
+{ "v": 0, "kind": "draft_trade", "id": "…", "payload": { "trade": 1, "card": "c12" } }
+```
+
+Answers Deal Broker's open trade (#6102), the view's `trade`:
+`{ "id", "broker", "stage": "reveal" | "offers" | "accept", "revealed"?, "offers"?: [{ "seat", "card" }], "act"? }`.
+At `reveal` the drafter names a card of its pool or declines; at `offers`
+each other seat names one card of its pool or declines; at `accept` the
+drafter names a `seat` whose offer it takes, or declines. `decline: true`
+declines. The revealed card is shown to every seat, an offer to the drafter
+and to the seat that made it; `act` says the viewer must answer now. A trade
+runs during the build and is declined if still open when the build ends. A
+refusal is an `error` frame with code `draft_deck_refused`.
+
 ### `draft_action` (client → server)
 
 ```json

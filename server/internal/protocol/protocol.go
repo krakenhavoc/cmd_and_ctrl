@@ -60,6 +60,9 @@ const (
 	// KindDraftAction (client → server) turns a face-up card face down to
 	// look (#6102): DraftActionPayload.
 	KindDraftAction Kind = "draft_action"
+	// KindDraftTrade (client → server) answers Deal Broker's trade
+	// (#6102): DraftTradePayload.
+	KindDraftTrade Kind = "draft_trade"
 	// KindDraftDeck (client → server) is a seat's deck for the draft's
 	// rounds, on the draft socket: DraftDeckPayload (#5440).
 	KindDraftDeck Kind = "draft_deck"
@@ -499,6 +502,16 @@ type AckPayload struct {
 type DraftDeckPayload struct {
 	Main   []string       `json:"main"`
 	Basics map[string]int `json:"basics,omitempty"`
+}
+
+// DraftTradePayload is the payload of a draft_trade frame: the trade
+// answered, and a card of the seat's pool (the reveal, or an offer), the
+// seat whose offer the drafter accepts, or decline.
+type DraftTradePayload struct {
+	Trade   int    `json:"trade"`
+	Card    string `json:"card,omitempty"`
+	Seat    int    `json:"seat,omitempty"`
+	Decline bool   `json:"decline,omitempty"`
 }
 
 // DraftActionPayload is the payload of a draft_action frame: the face-up

@@ -131,6 +131,8 @@
     G: "Green",
   };
   const colorWord = (c: string): string => colorWords[c] ?? c;
+  // The card chosen for Deal Broker's trade (#6102).
+  let tradeCard = $state("");
   // Spire Phantasm's guess, and the targets of the looks (#6102).
   let guess = $state("");
   let lookSeat = $state<Record<string, number>>({});
@@ -895,6 +897,55 @@
                 </section>
               </div>
             {:else if building}
+              {#if view.trade}
+                {@const tr = view.trade}
+                <section class="card prompt" data-testid="draft-trade">
+                  <h3>{L.draftTrade}</h3>
+                  <p class="help">
+                    {view.players.find((p) => p.seat === tr.broker)?.name ?? "A seat"}
+                    {tr.stage === "reveal"
+                      ? "may reveal a card of their pool."
+                      : tr.stage === "offers"
+                        ? `revealed ${tr.revealed?.name ?? "a card"}; each other player may offer one card for it.`
+                        : "is choosing an offer."}
+                  </p>
+                  {#each tr.offers ?? [] as o (o.seat)}
+                    <p class="help">
+                      {view.players.find((p) => p.seat === o.seat)?.name}: {o.card.name}
+                      {#if tr.act && tr.stage === "accept"}
+                        <button
+                          type="button"
+                          class="btn"
+                          onclick={() => sock?.trade(tr.id, { seat: o.seat })}
+                          >{L.draftTradeAccept}</button
+                        >
+                      {/if}
+                    </p>
+                  {/each}
+                  {#if tr.act && tr.stage !== "accept"}
+                    <select bind:value={tradeCard}>
+                      {#each view.pool ?? [] as c (c.id)}
+                        <option value={c.id}>{c.name}</option>
+                      {/each}
+                    </select>
+                    <button
+                      type="button"
+                      class="btn"
+                      disabled={!tradeCard}
+                      onclick={() => sock?.trade(tr.id, { card: tradeCard })}
+                      >{tr.stage === "reveal" ? L.draftTradeReveal : L.draftTradeOffer}</button
+                    >
+                  {/if}
+                  {#if tr.act}
+                    <button
+                      type="button"
+                      class="btn"
+                      onclick={() => sock?.trade(tr.id, { decline: true })}
+                      >{L.draftTradeDecline}</button
+                    >
+                  {/if}
+                </section>
+              {/if}
               <DraftBuild
                 {view}
                 {live}

@@ -147,6 +147,14 @@ export class DraftSocket {
     return this.send("draft_action", { card, ...target });
   }
 
+  /**
+   * Answers Deal Broker's trade (#6102): a card of the viewer's pool (the
+   * reveal or an offer), the seat whose offer is accepted, or decline.
+   */
+  trade(trade: number, answer: { card?: string; seat?: number; decline?: boolean }): string | null {
+    return this.send("draft_trade", { trade, ...answer });
+  }
+
   /** Answers a colour prompt (#6102). Returns the frame's id or null. */
   chooseColor(prompt: number, color: string): string | null {
     return this.send("draft_choice", { prompt, color });

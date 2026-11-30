@@ -154,6 +154,21 @@ export interface DraftColorPrompt {
   options: string[];
 }
 
+/**
+ * Deal Broker's trade (#6102): its drafter reveals a card of its pool,
+ * each other seat may offer one, and the drafter may accept one.
+ */
+export interface DraftTrade {
+  id: number;
+  broker: number;
+  stage: "reveal" | "offers" | "accept";
+  revealed?: DraftCard;
+  /** The offers the viewer is shown: made to it, or by it. */
+  offers?: { seat: number; card: DraftCard }[];
+  /** The viewer must answer now. */
+  act?: boolean;
+}
+
 /** A card or pack the viewer looked at with a Conspiracy card (#6102). */
 export interface DraftSeen {
   why: string;
@@ -312,6 +327,8 @@ export interface DraftView {
   pack_targets?: { id: string; label: string }[];
   /** The pack holds a Spire Phantasm: a pick may send its `guess`. */
   guess?: boolean;
+  /** Deal Broker's open trade, during the build (#6102). */
+  trade?: DraftTrade;
   /** The host's invite code, in the lobby of a draft that is not solo. */
   invite?: string;
   /** What follows the picks: absent until `state` is done. */

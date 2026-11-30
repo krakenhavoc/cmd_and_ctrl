@@ -326,6 +326,8 @@ type Draft struct {
 	draftColorState
 	// Looks at what others draft or hold (conspiracy_look.go).
 	draftLookState
+	// Deal Broker's trades (conspiracy_trade.go).
+	draftTradeState
 }
 
 // New makes a draft in its lobby, with no seat taken.

@@ -73,6 +73,9 @@ type draftText struct {
 	// look is text that looks at what others draft or hold
 	// (conspiracy_look.go).
 	look lookAbility
+	// broker: Deal Broker's trade immediately after the draft
+	// (conspiracy_trade.go).
+	broker bool
 }
 
 // pickAbility is a face-up card's "As you draft a card, you may ..."
@@ -183,6 +186,7 @@ func init() {
 		"d5fc017a-7517-4737-ad5b-cc45f1e139ea": {name: "Spire Phantasm", reveal: true, look: guessNextFromPack},
 		"5e8c6894-c9ad-4a50-af13-c2d95395c71e": {name: "Illusionary Informant", faceUp: true, look: lookNextBySeat},
 		"e40daee2-f9e6-489f-b3dd-274e5a6b8604": {name: "Whispergear Sneak", faceUp: true, look: lookAtPack},
+		"1269f7dc-a5d6-48e9-8887-b581ce38c204": {name: "Deal Broker", faceUp: true, broker: true},
 	} {
 		draftTexts[uuid.MustParse(id)] = t
 	}
