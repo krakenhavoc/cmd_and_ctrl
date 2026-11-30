@@ -19,8 +19,8 @@ func init() {
 		OracleID:     "8d51d448-14a6-4125-aa80-159ed6afbd03",
 		Name:         "Part Water",
 		Completeness: effects.CompletenessFull,
-		XMatters:     true,
 		Targets:      targets,
+		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "islandwalk")),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {
