@@ -222,6 +222,15 @@ type PaidCost struct {
 	// a question nobody on this component asks.
 	Exiled []uuid.UUID `json:"exiled,omitempty"`
 
+	// Processed is the cards a processing component (ExileCost.Processes:
+	// "Put a card … from exile into its owner's graveyard") moved, in the
+	// order paid, for an ability that reads "that card" (Jester's Scepter's
+	// "Counter target spell if it has the same name as that card", S82
+	// #5458). Each is the card really moved: an anonymous face-down pick is
+	// the one drawn from its group (processedCardLocked). Recorded by the
+	// CR 602 activation; nil for every other payment. Additive.
+	Processed []uuid.UUID `json:"processed,omitempty"`
+
 	// Milled is the cards a "Mill N cards" cost component put into the
 	// payer's graveyard, in the order they came off the top (#3849;
 	// ADR 0020's 2026-10-15 amendment). Charmed Pendant's "for each
@@ -620,6 +629,9 @@ func clonePaidCost(p PaidCost) PaidCost {
 	}
 	if len(p.Exiled) > 0 {
 		out.Exiled = append([]uuid.UUID(nil), p.Exiled...)
+	}
+	if len(p.Processed) > 0 {
+		out.Processed = append([]uuid.UUID(nil), p.Processed...)
 	}
 	if len(p.Milled) > 0 {
 		out.Milled = append([]uuid.UUID(nil), p.Milled...)

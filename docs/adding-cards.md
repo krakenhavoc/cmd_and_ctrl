@@ -6642,6 +6642,19 @@ picks are the cards exiled WITH the paying object (`Card.ExiledWith`
 against the source as it is now, CR 607.2a, 400.7), whoever owns them,
 and each still goes to its owner's graveyard.
 
+**"Exile the top N cards of target player's library face down. You may look
+at those cards for as long as they remain exiled" (S82 #5458):**
+`g.ExileTopFaceDownLinkedSeenByForEffect(source, player, looker, n)` —
+Jester's Scepter. One face-down batch linked to the source object, and the
+looker (the ability's controller, CR 109.5) becomes a knower of each card
+until it leaves exile (CR 406.3); the look does not follow the source to a
+new controller, which is what `hideaway` would do. When the same card's
+processing cost ("Put a card exiled with this artifact into its owner's
+graveyard") is paid by a player who may look at the face-down card, that
+card is the one moved, and the effect reads it as "that card" from
+`item.Paid.Processed` ([ADR 0069](decisions/0069-face-down-objects.md),
+amendment 2026-11-30).
+
 **"Exile a spell you control" (#5655):** `ExileASpellYouControl()`,
 composed with `Plus` — Synthesis Pod is
 `Plus(ManaCost("{1}{U/P}"), TapCost(), ExileASpellYouControl())`. It is
