@@ -33,9 +33,11 @@ func DraftHighestNoted(g *game.Game, player uuid.UUID, name string) int {
 // replacement, counted as the creature enters, for the player it enters
 // under.
 func EntersWithDraftNotedCounters(name string) game.ReplacementEffect {
-	return B19EntersWithCountersCounted(game.CounterPlusOne, func(g *game.Game, src *game.Card) int {
+	r := B19EntersWithCountersCounted(game.CounterPlusOne, func(g *game.Game, src *game.Card) int {
 		return DraftHighestNoted(g, src.Controller, name)
-	}, name+" enters with X +1/+1 counters, X the highest number you noted for cards named "+name)
+	}, "")
+	r.Label = name + " enters with X +1/+1 counters, X the highest number you noted for cards named " + name
+	return r
 }
 
 // PowerAtMostDraftNoted is a target restriction, "creature with power

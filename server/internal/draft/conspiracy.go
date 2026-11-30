@@ -52,7 +52,8 @@ type draftText struct {
 type noteOnDraft int
 
 const (
-	noteNothing noteOnDraft = iota
+	// The zero value notes nothing.
+	_ noteOnDraft = iota
 	// noteRoundCount: "note how many cards you've drafted this draft
 	// round, including this card".
 	noteRoundCount

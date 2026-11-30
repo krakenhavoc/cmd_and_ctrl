@@ -18,7 +18,9 @@ import (
 // by seat.
 type fixedDealer struct{ packs [][]Card }
 
-func (f fixedDealer) Pack(*rand.Rand) ([]Card, error) { return nil, fmt.Errorf("fixedDealer only deals") }
+func (f fixedDealer) Pack(*rand.Rand) ([]Card, error) {
+	return nil, fmt.Errorf("fixedDealer only deals")
+}
 
 func (f fixedDealer) Deal(_ *rand.Rand, n int) ([][]Card, error) {
 	if n != len(f.packs) {
