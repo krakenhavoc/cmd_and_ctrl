@@ -3877,6 +3877,17 @@ var items = []Item{
 		Examples: []string{"Muldrotha, the Gravetide", "Aminatou's Augury"},
 	},
 	{
+		// S82 (#5458): Mossbridge Troll.
+		Slug: "tap-creatures-with-total-power", Name: "Tapping creatures with a total power as a cost, without crew or saddle", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A cost of tapping any number of your other untapped creatures whose total power reaches a number, printed without crew or saddle, such as Mossbridge Troll's.",
+		Rules:       []string{"118.3", "302.6"},
+		Issue:       5458,
+		ADR:         "0186-crewing-and-saddling-who-paid-and-what-they-count-for.md",
+		Probe:       activated(func(ab effects.ActivatedAbility) bool { return ab.Cost.TapPower > 0 }),
+		Examples:    []string{"Mossbridge Troll"},
+		EngineNotes: "**Shipped** (S82, ADR 0186's 2026-11-30 amendment): `AbilityCost.TapPower` shares the crew and saddle validator (other creatures, plain power, a floor, no summoning-sickness check) and the `crew_ids` payload, writes no crew record and emits no crew or saddle event; the view flags it `tap_power` for the picker.",
+	},
+	{
 		Slug: "choose-a-background", Name: "Choose a Background and the other partner pairings", Kind: KindSeam, Status: StatusImplemented,
 		Summary:  "A commander with Choose a Background and a Background enchantment as your two commanders, whose \"commander creatures you own have\" abilities work, and the same pairing for partner, partner—Friends forever and the other partner—[text] abilities, and Doctor's companion.",
 		Rules:    []string{"702.124h", "702.124i", "702.124k", "702.124m"},

@@ -558,6 +558,15 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 				continue
 			}
 		}
+		// S82: "tap any number of untapped creatures you control other
+		// than this creature with total power N" (Mossbridge Troll) is
+		// saddle's set with plain power (use 0).
+		if ab.Cost.TapPower > 0 {
+			crewIDs = e.crewPayment(ab.Cost.TapPower, source.InstanceID, 0)
+			if crewIDs == nil {
+				continue
+			}
+		}
 		sacrificeSets := [][]uuid.UUID{nil}
 		if ab.Cost.SacrificeOther != nil {
 			// #2028: a return-this cost spends the source as surely as a

@@ -5426,6 +5426,12 @@ type ActivatedAbilityView struct {
 	// over-counts.
 	CrewPower map[string]int `json:"crew_power,omitempty"`
 	Saddle    bool           `json:"saddle,omitempty"`
+	// TapPower is the same cost with no keyword (S82): "Tap any number of
+	// untapped creatures you control other than this creature with total
+	// power N or greater" (Mossbridge Troll). CrewCost carries N, and
+	// CrewOptions leaves out the source, as for Saddle; the picker says
+	// "Tap" and counts plain power.
+	TapPower bool `json:"tap_power,omitempty"`
 	// CounterCostView is the counter half of the cost — embedded, so
 	// its fields sit at the top level of the JSON exactly as they did
 	// before #789 split them out, and so a mana ability can carry the
@@ -14799,6 +14805,12 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 			v.CrewCost = a.Cost.Saddle
 			v.Saddle = true
 			v.CrewOptions, v.CrewPower = crewOptions(g, caster, c.InstanceID, game.CostPowerSaddle)
+		}
+		if a.Cost.TapPower > 0 {
+			// S82: Mossbridge Troll's cost rides the crew fields too.
+			v.CrewCost = a.Cost.TapPower
+			v.TapPower = true
+			v.CrewOptions, v.CrewPower = crewOptions(g, caster, c.InstanceID, 0)
 		}
 		v.CounterCostView = counterCostView(g, caster, c.InstanceID, a.Cost.RemoveCounters, a.Cost.AddCounter)
 		if a.Cost.DemandsX() {

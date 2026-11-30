@@ -117,6 +117,12 @@ describe("abilityBlocked for a crew ability", () => {
     expect(abilityBlocked(empty, false, false)).toBe("no other untapped creatures to saddle with");
   });
 
+  // S82: Mossbridge Troll's keyword-less "tap creatures with total power N".
+  it("says so in a plain tap's words for a tap_power cost", () => {
+    const empty: ActivatedAbilityView = { ...crew4, tap_power: true, crew_options: { cards: [] } };
+    expect(abilityBlocked(empty, false, false)).toBe("no other untapped creatures to tap");
+  });
+
   it("leaves the row open when creatures exist, even if they fall short", () => {
     // Whether they ADD UP is the prompt's job, with the running
     // total in front of the player — two answers on screen would be

@@ -4550,6 +4550,12 @@ export interface ActivatedAbilityView {
   // itself: the cost taps OTHER creatures. Absent — not `false` — for
   // every other ability.
   saddle?: boolean;
+  // S82: the same cost printed with no keyword — "Tap any number of
+  // untapped creatures you control other than this creature with total
+  // power N or greater" (Mossbridge Troll). crew_cost carries N and
+  // crew_options leaves out the source, as for saddle; the prompt says
+  // "Tap". Absent for every other ability.
+  tap_power?: boolean;
   // #625: a "remove N counters" cost component. counter_cost_n is how
   // many, and its presence marks the component.
   //
