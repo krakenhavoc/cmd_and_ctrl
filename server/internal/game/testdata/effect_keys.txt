@@ -5074,6 +5074,7 @@ tail evelyn-the-covetous/collect
 tail evelyn-the-covetous/exile-step
 tail ever-after/black-zombies-then-library
 tail evolving-door/cast
+tail exile-face-down/exiler-may-look
 tail exile-from-hand-and-plot/plot
 tail exile-pile/praesidium-protectiva-back-on-top
 tail exile-then-token-copy/anikthea-hand-of-erebos

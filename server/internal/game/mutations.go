@@ -2654,7 +2654,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			// #5457: "put a card an opponent owns from exile into that
 			// player's graveyard" as an additional cost (Processor Assault):
 			// the picks leave exile for their owners' graveyards.
-			err = g.payProcessCostLocked(playerID, cardID, params.ExileIDs)
+			_, err = g.payProcessCostLocked(playerID, cardID, params.ExileIDs)
 		} else {
 			err = g.payExileCardsCostToLocked(playerID, cardID, params.ExileIDs, params.commanderAnswers, link)
 		}

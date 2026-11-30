@@ -2939,8 +2939,15 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// #5457: "Put a card an opponent owns from exile into that
 		// player's graveyard" (Void Attendant). The picks leave exile,
 		// so nothing is recorded as exiled.
-		if err := g.payProcessCostLocked(playerID, cardID, exiles); err != nil {
+		processed, err := g.payProcessCostLocked(playerID, cardID, exiles)
+		if err != nil {
 			return err
+		}
+		// S82 #5458: "that card" (Jester's Scepter) — the card really
+		// moved, which for an anonymous face-down pick is the one drawn
+		// at random from its group.
+		if len(processed) > 0 {
+			paid.Processed = processed
 		}
 		exiles = nil
 	} else if ab.Cost.ExileCards != nil && ab.Cost.ExileCards.ToLibraryBottom {

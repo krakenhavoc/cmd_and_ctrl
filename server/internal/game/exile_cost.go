@@ -986,7 +986,7 @@ func (g *Game) payGraveyardToBottomCostLocked(playerID, sourceID uuid.UUID, ids 
 // (processedCardLocked).
 //
 // Caller must hold g.mu for writing and have validated the list.
-func (g *Game) payProcessCostLocked(playerID, sourceID uuid.UUID, ids []uuid.UUID) error {
+func (g *Game) payProcessCostLocked(playerID, sourceID uuid.UUID, ids []uuid.UUID) ([]uuid.UUID, error) {
 	moved := make([]uuid.UUID, 0, len(ids))
 	for _, id := range ids {
 		id = g.processedCardLocked(playerID, sourceID, id, ids, moved)
@@ -998,11 +998,11 @@ func (g *Game) payProcessCostLocked(playerID, sourceID uuid.UUID, ids []uuid.UUI
 			Cause:         MoveCause{Kind: MoveCauseCost, Controller: playerID},
 			MustSettleNow: true,
 		}); err != nil {
-			return err
+			return moved, err
 		}
 		moved = append(moved, id)
 	}
-	return nil
+	return moved, nil
 }
 
 // processedCardLocked is the card a processing cost really moves for the
@@ -1017,10 +1017,16 @@ func (g *Game) payProcessCostLocked(playerID, sourceID uuid.UUID, ids []uuid.UUI
 // are one group. Cards another pick of the same payment names or has
 // already moved are left out, so two picks move two cards.
 //
+// A face-down card the PAYER may look at is not anonymous to them: CR 406.3
+// lets a player allowed to look at a card exiled face down keep looking at
+// it while it stays in exile, so they choose that very card (Jester's
+// Scepter's "Put a card exiled with this artifact into its owner's
+// graveyard", whose controller looked at the cards it exiled, S82 #5458).
+//
 // Caller must hold g.mu for writing (it draws from the game's RNG).
 func (g *Game) processedCardLocked(playerID, sourceID, id uuid.UUID, named, moved []uuid.UUID) uuid.UUID {
 	pick := findZoneCard(g.Exile, id)
-	if pick == nil || !pick.FaceDown {
+	if pick == nil || !pick.FaceDown || (playerID != uuid.Nil && pick.IsKnownTo(playerID)) {
 		return id
 	}
 	group := []uuid.UUID{id}
