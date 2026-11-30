@@ -3709,6 +3709,7 @@ payunless pay-unless/s82-old-b856-thelons-curse-untap
 payunless pay-unless/s82-old-b860-erosion-life
 payunless pay-unless/s82-old-b860-erosion-mana
 payunless pay-unless/s82-old-b867-elder-spawn
+payunless pay-unless/s82-old-b873-primordial-ooze
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/saheeli-radiant-creator-copy
