@@ -3,6 +3,8 @@ package legal
 import (
 	"fmt"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -33,6 +35,9 @@ type specialActionParams struct {
 	// RevealID is the hand card a reveal morph cost shows (#6249,
 	// CR 702.37e). The enumerator names the first that can pay it.
 	RevealID string `json:"reveal_id,omitempty"`
+	// AttachID is the creature a turn_face_up attaches the Aura to as it
+	// turns face up (S82, Gift of Doom, CR 708.11).
+	AttachID string `json:"attach_id,omitempty"`
 }
 
 // specialActionMoves enumerates the CR 116.2 special actions the seat
@@ -192,6 +197,23 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 		// made only while one exists, so the first is always there.
 		if opts := g.FaceUpRevealOptionsForEffect(e.seat, sa); len(opts) > 0 {
 			params.RevealID = opts[0].String()
+		}
+		// S82: a sacrifice morph cost names the first creature that can
+		// pay it (the offer is made only while one exists), and "you may
+		// attach it to a creature" names the first of the seat's own
+		// creatures it could enchant, other than the one sacrificed.
+		var sacrificed uuid.UUID
+		if opts := g.FaceUpSacrificeOptionsForEffect(e.seat, card.InstanceID, sa); len(opts) > 0 {
+			sacrificed = opts[0]
+			params.SacrificeID = sacrificed.String()
+		}
+		if sa.Kind == game.SpecialActionTurnFaceUp {
+			for _, id := range g.FaceUpAttachOptionsForEffect(card.InstanceID, sacrificed) {
+				if h, ok := g.LookupCardForEffect(id); ok && h.Controller == e.seat {
+					params.AttachID = id.String()
+					break
+				}
+			}
 		}
 		// #1391: an offer a grant opened in another zone names its
 		// price, because the card may offer the same kind twice

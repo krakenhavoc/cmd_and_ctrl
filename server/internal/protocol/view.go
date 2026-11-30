@@ -5129,6 +5129,20 @@ type SpecialActionView struct {
 	// it. The client asks which one and sends it as `reveal_id`. The row
 	// is offered only while this is non-empty; absent on every other row.
 	RevealOptions []string `json:"reveal_options,omitempty"`
+	// SacrificeOptions marks a turn_face_up row whose morph cost is
+	// "sacrifice another creature" (S82, Gift of Doom, CR 702.37e): the
+	// creatures the viewer controls, other than this permanent, that may
+	// be sacrificed to pay it. The client asks which one and sends it as
+	// `sacrifice_id`. The row is offered only while this is non-empty.
+	SacrificeOptions []string `json:"sacrifice_options,omitempty"`
+	// AttachOptions marks a turn_face_up row whose card says "As this Aura
+	// is turned face up, you may attach it to a creature" (S82, Gift of
+	// Doom, CR 708.11): the creatures it could be attached to. The client
+	// asks, "none" allowed, and sends the pick as `attach_id`. When the
+	// row also has SacrificeOptions, the creature sacrificed is not a
+	// legal pick. Absent on every other row, and empty when nothing could
+	// be enchanted (the Aura is then turned up unattached).
+	AttachOptions []string `json:"attach_options,omitempty"`
 }
 
 // RoomDoorsView is a Room's unlocked designations (CR 709.5c, ADR
@@ -10464,6 +10478,17 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		// #6249: a reveal morph cost lists the hand cards that pay it.
 		for _, id := range g.FaceUpRevealOptionsForEffect(owner, sa) {
 			view.RevealOptions = append(view.RevealOptions, id.String())
+		}
+		// S82: Gift of Doom's sacrifice morph cost lists the creatures
+		// that pay it, and its "you may attach it to a creature" the
+		// creatures it could be attached to as it turns face up.
+		for _, id := range g.FaceUpSacrificeOptionsForEffect(owner, card.InstanceID, sa) {
+			view.SacrificeOptions = append(view.SacrificeOptions, id.String())
+		}
+		if sa.Kind == game.SpecialActionTurnFaceUp {
+			for _, id := range g.FaceUpAttachOptionsForEffect(card.InstanceID, uuid.Nil) {
+				view.AttachOptions = append(view.AttachOptions, id.String())
+			}
 		}
 		out = append(out, view)
 	}

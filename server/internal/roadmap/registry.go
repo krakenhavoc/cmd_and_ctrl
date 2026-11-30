@@ -3908,6 +3908,17 @@ var items = []Item{
 		EngineNotes: "**Shipped** (S82, ADR 0186's 2026-11-30 amendment): `AbilityCost.TapPower` shares the crew and saddle validator (other creatures, plain power, a floor, no summoning-sickness check) and the `crew_ids` payload, writes no crew record and emits no crew or saddle event; the view flags it `tap_power` for the picker.",
 	},
 	{
+		// S82 (#5458): Gift of Doom.
+		Slug: "morph-sacrifice-and-attach-as-turned-up", Name: "A morph cost that is a sacrifice, and an Aura attached as it is turned face up", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "Morph paid by sacrificing another creature, and an Aura that may be attached to a creature as it is turned face up, such as Gift of Doom's.",
+		Rules:       []string{"702.37e", "708.11"},
+		Issue:       5458,
+		ADR:         "0082-casting-face-down-and-turning-face-up.md",
+		Printed:     `(?i)\bMorph—Sacrifice another creature\b|\bAs this Aura is turned face up, you may attach it\b`,
+		Examples:    []string{"Gift of Doom"},
+		EngineNotes: "**Shipped** (S82, ADR 0082's 2026-11-30 amendment): `FaceDownCast.FaceUpSacrificeAnotherCreature` (offer `SpecialAction.SacrificeAnotherCreature`, payload `sacrifice_id`, view `sacrifice_options`) and `FaceDownCast.AsTurnedFaceUpMayAttach` (payload `attach_id`, view `attach_options`, attached before `EventTurnedFaceUp`; an effect's turn-up asks).",
+	},
+	{
 		Slug: "choose-a-background", Name: "Choose a Background and the other partner pairings", Kind: KindSeam, Status: StatusImplemented,
 		Summary:  "A commander with Choose a Background and a Background enchantment as your two commanders, whose \"commander creatures you own have\" abilities work, and the same pairing for partner, partner—Friends forever and the other partner—[text] abilities, and Doctor's companion.",
 		Rules:    []string{"702.124h", "702.124i", "702.124k", "702.124m"},

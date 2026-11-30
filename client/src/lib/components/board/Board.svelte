@@ -299,6 +299,15 @@
     withReveal,
     type SpecialActionRevealRow,
   } from "../../specialActionReveal";
+  import {
+    attachOptionIDs,
+    pickCards,
+    specialActionNeedsAttach,
+    specialActionNeedsSacrifice,
+    type SpecialActionMorphRow,
+    withAttach,
+    withSacrifice,
+  } from "../../specialActionSacrificeAttach";
   import TapCostModal from "./TapCostModal.svelte";
   import DelveCostModal from "./DelveCostModal.svelte";
   import { delveOptionIDs, hasDelveChoice } from "../../delve";
@@ -430,9 +439,54 @@
         revealSpecialPrompt = { ...needsReveal, params, player };
         return;
       }
+      // S82 (Gift of Doom): a morph cost of "sacrifice another creature"
+      // names the creature (CR 702.37e), then "you may attach it to a
+      // creature" names the host or none (CR 708.11).
+      const needsSacrifice = specialActionNeedsSacrifice(view, params);
+      if (needsSacrifice) {
+        morphSpecialPrompt = { ...needsSacrifice, params, player, stage: "sacrifice" };
+        return;
+      }
+      const needsAttach = specialActionNeedsAttach(view, params);
+      if (needsAttach) {
+        morphSpecialPrompt = { ...needsAttach, params, player, stage: "attach" };
+        return;
+      }
     }
     sendAction(type, params, player);
   };
+
+  // S82: Gift of Doom's turn face up, waiting on its sacrifice, then on
+  // where it is attached.
+  let morphSpecialPrompt = $state<
+    | (SpecialActionMorphRow & {
+        params: ActionPayload["params"];
+        player?: string;
+        stage: "sacrifice" | "attach";
+      })
+    | null
+  >(null);
+  const morphSpecialOptions = $derived(
+    morphSpecialPrompt
+      ? pickCards(
+          view,
+          morphSpecialPrompt.stage === "sacrifice"
+            ? (morphSpecialPrompt.row.sacrifice_options ?? [])
+            : attachOptionIDs(morphSpecialPrompt.row, morphSpecialPrompt.params),
+        )
+      : [],
+  );
+  function confirmSpecialMorph(ids: string[]): void {
+    const p = morphSpecialPrompt;
+    morphSpecialPrompt = null;
+    if (!p || disabled) return;
+    if (p.stage === "sacrifice") {
+      if (ids.length !== 1) return;
+      guardedSendAction("special_action", withSacrifice(p.params, ids[0]), p.player);
+      return;
+    }
+    sendAction("special_action", withAttach(p.params, ids[0] ?? null), p.player);
+  }
 
   // #6249: the turn-face-up waiting on the card it reveals.
   let revealSpecialPrompt = $state<
@@ -5553,6 +5607,18 @@
     confirmVerb={L.xPickerTurnFaceUp}
     onConfirm={confirmSpecialX}
     onCancel={() => (xSpecialPrompt = null)}
+  />
+  <!-- S82: Gift of Doom's morph cost (sacrifice another creature) and its
+       "you may attach it to a creature" as it turns face up. -->
+  <SacrificeCostModal
+    source={morphSpecialPrompt?.card ?? null}
+    label={morphSpecialPrompt?.stage === "attach" ? "a creature to attach it to" : "another creature"}
+    options={morphSpecialOptions}
+    count={1}
+    min={morphSpecialPrompt?.stage === "attach" ? 0 : 1}
+    verb={morphSpecialPrompt?.stage === "attach" ? "Attach" : "Sacrifice"}
+    onConfirm={confirmSpecialMorph}
+    onCancel={() => (morphSpecialPrompt = null)}
   />
   <!-- #6249: and for a morph cost that is a reveal (CR 702.37e), the
        one card picker the reveal costs use, asking for one card. -->
