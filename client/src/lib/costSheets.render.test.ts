@@ -174,6 +174,23 @@ const CASES: Case[] = [
     confirms: [["ox"]],
   },
   {
+    // S82: Mossbridge Troll's keyword-less total-power cost is the same
+    // picker, worded as the tap it is.
+    title: "the total-power tap picker",
+    component: CrewCostModal as never,
+    props: (c) => ({
+      card: card("troll", "Mossbridge Troll"),
+      ability: { index: 0, crew_cost: 1, tap_power: true },
+      options: [ox],
+      onConfirm: (ids: string[]) => c.confirmed.push([ids]),
+      onCancel: () => c.cancelled++,
+    }),
+    dialog: "Mossbridge Troll",
+    primary: "Tap",
+    pick: firstOption,
+    confirms: [["ox"]],
+  },
+  {
     title: "the counter-cost picker",
     component: CounterCostModal as never,
     props: (c) => ({

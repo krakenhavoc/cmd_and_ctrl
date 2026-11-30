@@ -14303,6 +14303,13 @@ Triggered: []game.TriggeredAbility{
 },
 ```
 
+The same cost printed WITHOUT the keyword — "Tap any number of untapped
+creatures you control other than this creature with total power N or
+greater" (Mossbridge Troll, S82, ADR 0186 amendment 2026-11-30) — is
+`effects.TapOtherCreaturesWithTotalPower(n)` (`AbilityCost.TapPower`):
+saddle's validator and `crew_ids` payload with plain power, and no crew
+or saddle record or event, because nothing is crewed or saddled.
+
 `Saddle(n)` is crew's cost over OTHER creatures (`AbilityCost.Saddle`,
 paid through the same validator and `crew_ids` payload; the Mount can
 never tap itself) at sorcery speed. The designation is `Card.Saddled`,
