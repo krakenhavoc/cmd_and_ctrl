@@ -62,3 +62,14 @@ The open prompt holds a resume frame, so like its ADR 0098 siblings it is not a 
 
 - One new prompt kind on the wire (`entry_choose_permanents`), documented in `docs/protocol.md` and rendered by the client's card-set grid and board pick.
 - A future "as this enters, choose a permanent" card is a declaration: `AsEntersChoosePermanents` plus a `Then`.
+
+## Amendment 2026-11-30: a card from any graveyard (#5458, Dermotaxi)
+
+**Dermotaxi:** "Imprint — As this Vehicle enters, exile a creature card from a graveyard. Tap two untapped creatures you control: Until end of turn, this Vehicle becomes a copy of the exiled card, except it's a Vehicle artifact in addition to its other types."
+
+"A graveyard" is any player's. The as-enters exile is Mimeoplasm, Revered One's (`Spec.AsEnters` queuing a keyed choose-cards pick whose answer is exiled linked to the object, CR 406.6 and 607.2a), but that pick's live-zone re-check (`ChooseCardsPrompt.LiveZone`, #4291) held a per-player zone to one owner, `FromPlayer`. So a pick over several graveyards could not be re-checked.
+
+- `ChooseCardsPrompt.AnyOwner` widens the re-check to every player's copy of the live zone: a candidate stays live while it is in SOME graveyard, and is refused (and the prompt withdrawn once every candidate has gone) when it has left the graveyards. False keeps the old one-owner rule, so no existing pick changes.
+- It is plain data on the pending choice, `PendingChoice.ChooseAnyOwner`, snapshotted as `chooseAnyOwner` (additive within v9), so a table waiting on the pick stays a restore point.
+- The pick is mandatory (Min = Max = 1): it is not a "may", and with no creature card in any graveyard nothing is asked. It runs after the permanent has arrived, the engine-wide as-enters simplification above.
+- The copy is ADR 0043's duration copy (`effects.BecomeCopy`) of the card exiled with the object, with the except clause adding Artifact and Vehicle (CR 707.9b). No protocol or client change: the pick is an ordinary `choose_cards` whose options are public graveyard cards.

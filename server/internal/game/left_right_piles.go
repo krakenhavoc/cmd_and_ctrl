@@ -55,6 +55,22 @@ func (g *Game) QueueLeftRightPilesForEffect(source, controller uuid.UUID) {
 	g.askNextLeftPileLocked(source, controller, uuid.Nil, nil, nil)
 }
 
+// LeftRightPilesAreMadeForEffect reports whether Raging River's division
+// forms any pile at all: some defending player controls a creature without
+// flying to divide. The turn's pile tally counts the ability only then
+// (CR 700.3, #6175).
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) LeftRightPilesAreMadeForEffect() bool {
+	g.RecomputeLayersIfStaleLocked()
+	for _, seat := range g.defendingSeatsAPNAPLocked() {
+		if len(g.leftPileCandidatesLocked(seat)) > 0 {
+			return true
+		}
+	}
+	return false
+}
+
 // leftPileCandidatesLocked is the creatures without flying `seat`
 // controls.
 //

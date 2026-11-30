@@ -1358,6 +1358,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModRollExtraDieIgnoreOne: {reader: readerReplacement},
 	// #5875: the next draw replaced by an impulse exile this turn.
 	ModNextDrawExileTopPlay: {reader: readerReplacement},
+	// #5641: the next draw replaced by a registered body this turn.
+	ModNextDrawInstead: {reader: readerReplacement},
 	// #4973: Brad Boimler's one more counter of each kind this turn.
 	ModOneMoreCounter: {reader: readerReplacement},
 	// #5235: Prairie Dog's one more +1/+1 counter this turn.

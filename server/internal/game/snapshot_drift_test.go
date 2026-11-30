@@ -867,6 +867,8 @@ var playerFields = plan(
 	// Baron). Carried: the life has moved since.
 	"LifeAsTurnBegan", carried, "",
 	"LifeAsTurnBeganSeq", carried, "",
+	"UntappedLandsAsTurnBegan", carried, "",
+	"UntappedLandsAsTurnBeganSeq", carried, "",
 	// ADR 0108 §5: the upkeep counter Card.ControlledSinceUpkeep is
 	// compared against. Carried, for TurnsBegun's reason.
 	"UpkeepsBegun", carried, "",
@@ -1394,6 +1396,8 @@ var pendingChoiceFields = plan(
 	"PickMatchArg", carried, "",
 	// #4291: a keyed choose_cards pick's live-zone re-check.
 	"ChooseLiveZone", carried, "",
+	// #5458: its any-owner widening (Dermotaxi's "from a graveyard").
+	"ChooseAnyOwner", carried, "",
 	// #4264: a keyed pay-unless's non-mana payment.
 	"PayActionClause", carried, "",
 	// #6189: the mana spend purpose a cumulative upkeep's prompt pays

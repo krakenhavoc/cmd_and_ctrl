@@ -500,6 +500,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 893 (#5641).
 	"Abu Ja'far": "its dies trigger destroys only the creatures blocking or blocked by itself, never a board",
+
+	// S82 OLD batch 905 (#5642).
+	"Tsunami": "destroys only the Islands, which are lands, and no sweep class names lands (Armageddon declares none)",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

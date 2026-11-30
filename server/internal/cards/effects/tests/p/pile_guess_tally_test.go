@@ -139,6 +139,9 @@ var (
 // The audit below fails on a card that is not here, so a new pile or
 // guess card cannot be added without someone deciding which it is.
 var pgReviewed = map[string]string{
+	// The piles are formed by the declare blockers step, after the spell has
+	// resolved: the engine notes the tally as it asks for the first pile.
+	"9cf44db4-627a-4197-9588-6da72e41f03d": "Camouflage — game.askPileLocked notes the tally",
 	// The shared split (effects.PileSplit) notes the tally for all of these.
 	"437b2dab-15e0-4b9a-a204-58622d37a3b3": "Fact or Fiction — PileSplit",
 	"f25af42d-f1bf-4bd3-aded-ecadafdbf6e6": "Do or Die — PileSplit",
@@ -182,6 +185,8 @@ var pgReviewed = map[string]string{
 	"388fe92a-0bc0-4c0a-a7c6-910c5e71e342": "The Celestial Toymaker — notes its attack piles and reads the tally",
 
 	"4362efe4-339d-40e1-bd72-3cc9e41bf93f": "Bend or Break — SeparateIntoPiles",
+
+	"a2310312-6e1e-4e34-a351-9aef499a810f": "Raging River — notes its left and right piles (OldB905RagingRiverDivide)",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is

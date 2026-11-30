@@ -5181,3 +5181,37 @@ Three additive pieces from the GAP2 one-shot play and cast offers (#5948, batch 
   Anrakyr the Traveller (Full). Lobelia's one free play, The Face of Boe's suspend-cost cast and Anrakyr's hand-or-graveyard
   life cast needed no new field: a `CastsLeft` of one (spent by a land play too, #3955), a hand permission per card with
   its own `Cost` tied by `BudgetGroup`, and two permissions tied the same way.
+
+## Amendment — 2026-11-30 (S82, #5458): a library-top permission for as long as the card stays on top, and three play-permission shapes that needed nothing new
+
+The S82 seam pass over the skipped play-permission cards (Lara Croft, Tomb Raider; Hedonist's Trove; Temporal Aperture).
+One piece is new; the other two cards were already expressible and ship on what is above.
+
+- **"For as long as that card remains on top of your library."** Temporal Aperture grants a free play of the card it
+  revealed, a stored `ScopeCards` library permission (`TopOfLibraryOnly`, `Cost: "{0}"`). The epoch (decision 2) ends it
+  when the card leaves the library, but not when the card stays in the library and stops being on top: covered by another
+  card, sent down by a scry, or shuffled. CR 611.2b says a "for as long as" duration that ends does not begin again, so a
+  card that is covered and then uncovered must not be opened again, which a lazy position check alone would do. The new
+  `CastPermission.EndsOffLibraryTop` is read twice: `CastPermissionActiveForEffect` refuses the permission whenever its card
+  is not on top right now, and `lapseOffTopLibraryPermissionsLocked` (`game/library_top_permission.go`) drops it from the
+  holder's stored slice at every `EmitEvent`, every state-check pass, and every shuffle of that library. Every library
+  mutation announces itself with an event, so the drop happens at the moment the duration ends. **A shuffle ends it even
+  when the card lands on top again**: shuffling randomizes the library (CR 701.24a), and the card has not remained there.
+- **"Play with the top card of your library revealed", granted by a resolution.** Decision 5 derives the reveal from the
+  battlefield, which cannot say "until end of turn, for as long as that card remains on top". The new
+  `CastPermission.RevealsLibraryTop` makes `LibraryTopVisibilityLocked` answer `LibraryTopRevealed` for the holder's own
+  library while the permission is live, so the view's knower stamp and the cast path's position check read the same rule
+  (CR 401.5), and the reveal ends exactly when the permission does.
+- **A turn-long permission keyed on a counter needed nothing new.** Lara Croft's "You may play a card from exile with a
+  discovery counter on it this turn" is a stored `ScopeStanding` permission over exile (Xanathar's stored standing shape,
+  #1035) with `Filter.WithCounter: "discovery"` (Tinybones' clause) and the zero `Duration`, until end of turn. It is a rule
+  over exile, not a list, so it opens every card there with a discovery counter this turn.
+- **A once-each-turn budget on a standing linked-exile permission needed nothing new.** Hedonist's Trove's "You can't cast
+  more than one spell this way each turn" is Serra Paragon's one-use `PerType` budget (`PermissionTypePermanent`, the
+  2026-10-09 amendment) on a `CastOnly` permission, kept per Trove object on the turn tally; its lands are a second,
+  unbudgeted `LandsOnly` permission. Both read `ExiledWithSource`.
+- **Snapshot.** Additive: `endsOffLibraryTop` and `revealsLibraryTop` (omitempty), recorded in `v9.txt`. No func reachable
+  from `Game`.
+- **Tests.** `game/library_top_permission_test.go` (the reveal and free play, covered and not restarted, a shuffle, the
+  refusals, a snapshot round trip), and each card's test.
+- **Cards.** Lara Croft, Tomb Raider; Hedonist's Trove; Temporal Aperture (Full).

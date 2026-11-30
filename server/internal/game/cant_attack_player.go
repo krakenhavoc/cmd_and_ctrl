@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"strings"
+
+	"github.com/google/uuid"
+)
 
 // cant_attack_player.go — #2109, ADR 0063's 2026-10-08 amendment:
 // "<player> can't attack you or permanents you control during their
@@ -105,6 +109,28 @@ type CantAttackScope struct {
 	// Subtype, when set, narrows the covered permanents to that
 	// subtype: "Jaces you control" is PlaneswalkersOnly with "Jace".
 	Subtype string `json:"subtype,omitempty"`
+
+	// ExceptKeywords exempts an attacker that has any of these keywords,
+	// space-separated (a string so the scope stays comparable):
+	// "you can't be attacked except by creatures with flying and/or
+	// islandwalk" (Island Sanctuary, #5642). It narrows by the ATTACKER,
+	// read through the layered view when the attack is declared, so a
+	// creature that gains flying later in the window may attack.
+	ExceptKeywords string `json:"exceptKeywords,omitempty"`
+}
+
+// exempts reports whether `attacker` has a keyword this scope lets
+// through. Caller must hold g.mu with fresh layers.
+func (s CantAttackScope) exempts(attacker *Card) bool {
+	if len(s.ExceptKeywords) == 0 || attacker == nil {
+		return false
+	}
+	for _, kw := range strings.Fields(s.ExceptKeywords) {
+		if containsKeyword(attacker.Effective().Abilities, kw) {
+			return true
+		}
+	}
+	return false
 }
 
 // covers reports whether the attack target `target` is something this
@@ -260,7 +286,7 @@ func (g *Game) playerCantAttackRefusalLocked(attacker *Card, target uuid.UUID) e
 		if g.durationExpiredLocked(s.Duration, false) {
 			continue
 		}
-		if !s.CantAttack.Scope.covers(g, target, s.CantAttack.Protected) {
+		if !s.CantAttack.Scope.covers(g, target, s.CantAttack.Protected) || s.CantAttack.Scope.exempts(attacker) {
 			continue
 		}
 		return &PlayerCantAttackError{

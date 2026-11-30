@@ -257,6 +257,15 @@ type Player struct {
 	LifeAsTurnBegan    int
 	LifeAsTurnBeganSeq int
 
+	// UntappedLandsAsTurnBegan is how many untapped lands this player
+	// controlled as the current turn began, before the untap step (S82 OLD
+	// b900, Power Surge's "the number of untapped lands they controlled at
+	// the beginning of this turn"), and UntappedLandsAsTurnBeganSeq the
+	// Turn.Seq it was taken on. Stamped with LifeAsTurnBegan; read through
+	// UntappedLandsAsTurnBeganForEffect.
+	UntappedLandsAsTurnBegan    int
+	UntappedLandsAsTurnBeganSeq int
+
 	// UpkeepsBegun counts the upkeep steps this player has begun
 	// (ADR 0108 §5, #1888). It goes up by one as the step begins,
 	// before any "at the beginning of your upkeep" trigger is checked,

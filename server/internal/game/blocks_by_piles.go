@@ -209,6 +209,9 @@ func (g *Game) askPileLocked(seat, source uuid.UUID, n int, members []uuid.UUID,
 		return false
 	}
 	nums := append([]int{n}, sizes...)
+	// The piles are formed here, as the declare blockers step asks for them,
+	// so this is where the spell counts for the turn's pile tally (#6175).
+	g.NotePileOrGuessForEffect(source)
 	return g.QueueChooseCardsForEffect(ChooseCardsPrompt{
 		Chooser:    seat,
 		FromPlayer: seat,

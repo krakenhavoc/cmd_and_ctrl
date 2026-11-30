@@ -376,6 +376,11 @@ func registeredReplacementResumeKeys() []string {
 		out = append(out, "drawthen "+k)
 	}
 	drawThenMu.RUnlock()
+	nextDrawBodyMu.RLock()
+	for k := range nextDrawBodies {
+		out = append(out, "nextdraw "+k)
+	}
+	nextDrawBodyMu.RUnlock()
 	keywordInsteadMu.RLock()
 	for k := range keywordInsteadBodies {
 		out = append(out, "keywordinstead "+k)

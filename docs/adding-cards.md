@@ -28,6 +28,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
+  - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
   - [Abilities any player may activate (ADR 0106, #1793)](#abilities-any-player-may-activate-adr-0106-1793)
   - [A token with "all triggered abilities of" other cards, and exiling by name as a cost (#5683)](#a-token-with-all-triggered-abilities-of-other-cards-and-exiling-by-name-as-a-cost-5683)
   - [Declaring what a card does: Purpose (ADR 0126 §6)](#declaring-what-a-card-does-purpose-adr-0126-6)
@@ -39,12 +40,14 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
+  - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
   - [Adding a "can't" card (S24+)](#adding-a-cant-card-s24)
   - ["Players can't play lands" (ADR 0109 §4, #1895)](#players-cant-play-lands-adr-0109-4-1895)
   - ["Each player may play the cards they exiled" and "can't play cards from your hand" (ADR 0066, #2559)](#each-player-may-play-the-cards-they-exiled-and-cant-play-cards-from-your-hand-adr-0066-2559)
+  - ["For as long as that card remains on top of your library" (ADR 0066 amendment 2026-11-30, S82)](#for-as-long-as-that-card-remains-on-top-of-your-library-adr-0066-amendment-2026-11-30-s82)
   - ["Cards in graveyards can't be targeted" (ADR 0109 §6, #1885)](#cards-in-graveyards-cant-be-targeted-adr-0109-6-1885)
   - [Targeting costs and bars (#3860)](#targeting-costs-and-bars-3860)
   - ["Spells you control can't be countered" (ADR 0106, #1806)](#spells-you-control-cant-be-countered-adr-0106-1806)
@@ -1282,6 +1285,25 @@ real table reaches, and a card does not become incomplete for them.
 For non-mana, non-static activated abilities (planeswalker +1/-1,
 equip, cycling, etc.), wait — see the deferral list below.
 
+#### Mana a chosen player adds (ADR 0040 amendments 2026-11-27 and 2026-11-30)
+
+"Choose a player. That player adds …" is a mana ability whose row sets
+`ChosenPlayerAdds: true` (choosing a player is not targeting, CR 605.1a).
+The activator names the player with the activation
+(`ManaAbilityParams.ChosenPlayer`). What happens next depends on the
+printed output, and the card declares nothing more:
+
+- **A colour the chosen player picks** (`Produced: "{W|U|B|R|G}"`,
+  Spectral Searchlight): anyone but the activator is asked a
+  `mana_pick_for_player`, and their answer fills their pool.
+- **A printed output** (`Produced: "{G}{G}{G}"`, Valleymaker;
+  `Produced: "{C}"`, Victory Chimes): no prompt. The mana goes into the
+  chosen player's pool as the ability resolves (CR 605.3b, CR 106.4).
+
+Costs compose as on any other mana ability (Valleymaker's
+`SacrificeOther: B27SacrificeAForest()`). The auto-tapper never plans the
+row.
+
 ### Words for the ◆ chip (#2410)
 
 An art tile's ◆ chip lists a card's static abilities by their wording
@@ -1437,6 +1459,10 @@ A Room door's grant goes in `Door.GrantedAlternativeCosts`, and `Room` gates it 
 ```go
 Right: Door{GrantedAlternativeCosts: []game.GrantedAlternativeCost{PayLifeForASpellFromHandOnceEachOfYourTurns()}},
 ```
+
+### "You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)
+
+"As an additional cost to cast creature spells, you may pay any amount of mana. If you do, that creature enters with that many additional +1/+1 counters on it." (Chorus of the Conclave) is `PayAnyAmountForCountersOnCreatureSpells(from)` in `effects/granted_any_amount_counters.go`, declared in `Spec.GrantedOptionalCosts`. It is a granted optional cost of `{1}` that may be paid up to 99 times (the multikicker shape): the caster announces N payments (CR 601.2b) and pays {N} generic. The counters are an entry replacement (CR 614.1c) that `game.grantedEntryCountersLocked` seeds from the resolving spell's `PaidCost.GrantedOptional`, one counter per payment, so they arrive even if the grantor has left. Another payoff of the same shape is a new key in `grantedOptionalEntryCounters` (`game/granted_entry_counters.go`) and a new constructor; the key `granted-any-amount-counters` is an on-disk identity.
 
 ### "As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)
 
@@ -3867,6 +3893,23 @@ Assert the OBSERVABLE result — name, P/T, types, counters, and for
 anything with a catalog entry, its behaviour — because a copy that
 rewrote only the display fields looks identical on the wire.
 
+### "Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)
+
+Dermotaxi's imprint names a card in ANY graveyard. Queue it from
+`Spec.AsEnters` as Mimeoplasm, Revered One does, gathering the candidates
+from every seat's graveyard, and set `AnyOwner: true` beside
+`LiveZone: game.ZoneGraveyard` on the `game.ChooseCardsPrompt`: without it
+the live re-check holds the pick to the chooser's own graveyard and refuses
+an opponent's card. The keyed answer re-checks that the card is still in a
+graveyard and exiles it with `g.ExileLinkedForEffect(ref, id)`, so it is
+"the exiled card" for the linked ability (CR 406.6, 607.2a). A mandatory
+"exile a card" is `Min: 1, Max: 1`; a "may" is `Min: 0`.
+
+"Becomes a copy of the exiled card" reads `g.ExiledWithForEffect` for the
+source object (`ctx.SourceRef()`) and hands the card to `effects.BecomeCopy`
+with the except clause (`AddCardType("Artifact")`, `AddSubtype("Vehicle")`).
+Nothing exiled is nothing copied. Example: `cards/d/dermotaxi.go`.
+
 ### Epic (#6141, CR 702.50)
 
 Wrap the spell's `OnResolve` in `effects.Epic`. It applies both epic
@@ -4904,6 +4947,32 @@ EntryRestrictions: []game.EntryRestriction{
   `g.CantPlayFromOwnGraveyardThisTurnForEffect(source, players, label)`. One
   stored `cantPlayFromOwnGraveyard` record that both gates read, for a card
   in that player's own graveyard only.
+
+### "For as long as that card remains on top of your library" (ADR 0066 amendment 2026-11-30, S82)
+
+Temporal Aperture's grant: a free play of one library card that lasts until end of turn **and** only while that card
+stays on top, with the top card revealed meanwhile. Grant a stored `ScopeCards` library permission naming the card
+object, with the two flags:
+
+```go
+g.GrantCastPermissionForEffect(game.CastPermission{
+	Player:            controller,
+	Zone:              game.ZoneLibrary,
+	Cards:             []game.PermissionCardRef{{ID: top.InstanceID, Epoch: top.ObjectEpoch}},
+	TopOfLibraryOnly:  true,
+	EndsOffLibraryTop: true, // CR 611.2b: ends the first time the card is not on top, never restarts
+	RevealsLibraryTop: true, // CR 401.5: "play with the top card of your library revealed" while it lasts
+	Cost:              "{0}", // "without paying its mana cost", X = 0 (CR 107.3b)
+})
+```
+
+- The permission is dropped at every event, every state-check pass and every shuffle of that library, so a card that is
+  covered and then uncovered is not opened again. A shuffle ends it even if the card lands on top.
+- Without `RevealsLibraryTop` the holder still needs a way to see the card (CR 401.5): `SeesLibraryTop` or a permanent's
+  `LibraryTopVisible`.
+- A turn-long permission over every exiled card with a given counter (Lara Croft, Tomb Raider) needs no new field: a stored
+  `ScopeStanding` exile permission with `Filter.WithCounter`. One spell a turn from a linked pile (Hedonist's Trove) is
+  `PerType: []string{game.PermissionTypePermanent}` on a `CastOnly` permission, with lands on a second, unbudgeted one.
 
 ### "Cards in graveyards can't be targeted" (ADR 0109 §6, #1885)
 
@@ -9721,6 +9790,17 @@ Params, PayToCancel: &game.PayToCancel{Player: player, Cost: "{1}"}}`.
 The player may pay any time they have priority until the step begins (the
 `pay_to_cancel` special action, a button on their panel); paying removes
 the trigger, so the body runs only when nobody paid and need not check.
+
+**"The next time you would draw a card this turn, instead …" (#5641,
+Aladdin's Lamp, Ring of Ma'rûf).** A one-shot draw replacement a resolving
+ability sets up: `g.NextDrawInsteadForEffect(source, controller, player, bodyKey,
+amount, label)` writes a `ModNextDrawInstead` record until end of turn. The body
+is registered in the card's file, `game.RegisterNextDrawBody("old-b891/…", func(g,
+drawer, source, amount, done) error)`, and gets the record's `amount` (Lamp's X);
+it spends the record itself, and must run `done` once (hand `done.Park(g)` to a
+prompt's Carry). The draw is cancelled, so no "whenever you draw" trigger sees it.
+Ledger kind `nextdraw`. Urabrask's `ModNextDrawExileTopPlay` is the same shape with
+a fixed body.
 
 **Event-conditioned delayed triggers (#663, CR 603.7b):** "When you
 next cast an instant or sorcery spell this turn, copy that spell"
