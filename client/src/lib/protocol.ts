@@ -4941,6 +4941,18 @@ export interface LegalTargetsView {
   // kicked", Comet Storm). min / max are the unkicked count; the picker
   // adds the kicks collected in the cost prompt (CastChoices.kicks).
   count_from_kicks?: boolean;
+  // #5514: with count_from_x, the count is X times this ("up to twice X
+  // target cards", Erebos's Intervention). Absent is 1.
+  x_factor?: number;
+  // #5602: the clause's count is the number of counters the activation's
+  // cost removes ("Remove X ki counters: Tap X target creatures", Waxmane
+  // Baku) — CastChoices.countersRemoved.
+  count_from_counters_removed?: boolean;
+  // #5628: the clause's ceiling is read off the pick of the clause at
+  // `slot` ("up to X target cards, where X is the number of black
+  // permanents target opponent controls", Reap): at most max[pick]
+  // targets, none required.
+  max_by_pick?: { slot: number; max: Record<string, number> };
   // #764: the clause's printed wording, shown in the picker banner
   // when a statement has more than one clause and the banner has to
   // say which question it is asking.

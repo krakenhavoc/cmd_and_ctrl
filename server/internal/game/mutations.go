@@ -1521,6 +1521,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// its answer rides params.opponentPicks (opponent_target.go).
 	// #4497: a pick that names no clause is filed by what it can target.
 	params.Targets = g.fitAnnouncedSlotsLocked(castSrc, StepsChosenByController(steps), params.Targets, params.TargetsStamped)
+	// #5628, CR 601.2b: "up to X target cards, where X is the number of
+	// black permanents target opponent controls" — the opponent is the
+	// choice that fixes X, so the ceiling is bound from it here, before
+	// any count is checked.
+	g.bindPickCountsLocked(steps, playerID, params.Targets)
 	ownTargets := params.Targets
 	oppTargets, oppErr := splitOpponentTargets(steps, params.Targets, params.opponentPicks)
 	if oppErr != nil {
