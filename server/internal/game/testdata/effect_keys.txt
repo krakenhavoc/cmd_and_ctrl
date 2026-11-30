@@ -387,6 +387,7 @@ body loathsome-curator/destroy
 body lockjaw/unblockable
 body long-river-lurker/flicker-that-creature
 body loot/jace-cunning-castaway
+body lose-control-of-that/tap-it
 body ltb/sacrifice-the-source
 body lucius-the-eternal/return-from-exile
 body madness/graveyard-if-not-cast
@@ -2331,6 +2332,7 @@ condition good-king-mog/you-cast-a-noncreature-spell
 condition graveyard/card-into-an-opponents
 condition havengul-lich/you-cast-it
 condition loki-laufeyson/next-cast
+condition lose-control-of-that/lost-control
 condition ltb/acidic-dagger-creature-left
 condition ltb/mechtitan-token
 condition ltb/the-listed-object
