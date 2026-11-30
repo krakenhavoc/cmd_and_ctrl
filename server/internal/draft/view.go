@@ -94,7 +94,17 @@ type View struct {
 	// Prompts is the colours the viewer is asked to choose (Regicide,
 	// Paliano, the High City, #6102), answered with a draft_choice frame.
 	Prompts []PromptView `json:"prompts,omitempty"`
-	Queued  int          `json:"queued,omitempty"`
+	// Seen is what the viewer has looked at with Cogwork Spy, Illusionary
+	// Informant or Whispergear Sneak (#6102): its own, oldest first.
+	Seen []Seen `json:"seen,omitempty"`
+	// LookActions is the viewer's face-up cards it may turn face down to
+	// look (a draft_action frame), and PackTargets the packs Whispergear
+	// Sneak may look at. Guess offers Spire Phantasm's guess on this
+	// pick: the pack holds one.
+	LookActions []ActionView `json:"look_actions,omitempty"`
+	PackTargets []PackTarget `json:"pack_targets,omitempty"`
+	Guess       bool         `json:"guess,omitempty"`
+	Queued      int          `json:"queued,omitempty"`
 
 	// Reveals is every card a seat revealed as it drafted it, with what
 	// it noted (CR 905.2b, #6102), oldest first. Every seat sees the
@@ -266,6 +276,20 @@ func (d *Draft) ViewFor(seatID uuid.UUID, now time.Time, connected func(uuid.UUI
 	}
 	v.Reveals = d.Reveals()
 	v.Prompts = d.promptsFor(you)
+	v.Seen = d.SeenBy(you)
+	if d.state == StatePicking {
+		v.LookActions = d.lookActionsOf(me)
+		for _, a := range v.LookActions {
+			if a.Name == "Whispergear Sneak" {
+				v.PackTargets = d.packTargets()
+			}
+		}
+		for _, c := range me.pack {
+			if t, ok := textOf(c); ok && t.look == guessNextFromPack {
+				v.Guess = true
+			}
+		}
+	}
 	switch d.state {
 	case StatePicking:
 		v.Passing = DirectionOf(d.round)

@@ -3153,6 +3153,27 @@ export const LABEL_SPECS = {
     owners: [`${DRAFT}DraftRoom.svelte`],
     doc: "a colour the viewer is asked to choose as a seat drafts Regicide or Paliano, the High City (#6102); one button per colour still open, sends draft_choice",
   }),
+  draftGuess: label({
+    name: "Spire Phantasm's guess",
+    kind: "text",
+    role: "combobox",
+    owners: [`${DRAFT}DraftRoom.svelte`],
+    doc: "the guess sent with a pick that drafts Spire Phantasm (#6102): one of the other cards of the pack",
+  }),
+  draftLook: label({
+    name: "Turn face down and look",
+    kind: "text",
+    role: "button",
+    owners: [`${DRAFT}DraftRoom.svelte`],
+    doc: "Illusionary Informant's and Whispergear Sneak's look (#6102): sends draft_action with the seat or pack chosen beside it",
+  }),
+  draftSeen: label({
+    name: "What you have seen",
+    kind: "text",
+    role: "heading",
+    owners: [`${DRAFT}DraftRoom.svelte`],
+    doc: "the cards and packs the viewer looked at with Cogwork Spy, Illusionary Informant or Whispergear Sneak (#6102); its own",
+  }),
   draftWaiting: label({
     name: "Waiting for the others",
     kind: "text",

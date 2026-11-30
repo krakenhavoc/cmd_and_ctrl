@@ -131,6 +131,10 @@
     G: "Green",
   };
   const colorWord = (c: string): string => colorWords[c] ?? c;
+  // Spire Phantasm's guess, and the targets of the looks (#6102).
+  let guess = $state("");
+  let lookSeat = $state<Record<string, number>>({});
+  let lookPack = $state<Record<string, string>>({});
   // Lore Seeker's added pack, ticked (#6102).
   let addPack = $state(false);
   let pickError = $state("");
@@ -252,6 +256,7 @@
       pickError = "";
       uses = [];
       addPack = false;
+      guess = "";
     }
     // A deck that landed, or a build that ended, is no longer on its way.
     if (pendingDeck !== null && (next.phase !== "building" || next.build?.submitted)) {
@@ -356,7 +361,7 @@
       sock?.pick(
         cards,
         uses.filter((u) => usable.has(u)),
-        { add_pack: addPack && !!view?.add_pack, random },
+        { add_pack: addPack && !!view?.add_pack, random, guess: view?.guess ? guess : "" },
       ) ?? null;
     if (!sent) {
       pickError = "Not connected. Pick again once the connection is back.";
@@ -710,6 +715,61 @@
                     </p>
                   {/if}
 
+                  {#if view.guess && view.pack && take > 0}
+                    <label class="action guess">
+                      <span>{L.draftGuess}:</span>
+                      <select bind:value={guess}>
+                        <option value="">(the rarest card left)</option>
+                        {#each view.pack as c (c.id)}
+                          <option value={c.id}>{c.name}</option>
+                        {/each}
+                      </select>
+                    </label>
+                  {/if}
+                  {#each view.look_actions ?? [] as a (a.card)}
+                    <section class="card prompt" data-testid="draft-look">
+                      <p class="help"><strong>{a.name}</strong>: {a.text}</p>
+                      {#if a.name === "Whispergear Sneak"}
+                        <select bind:value={lookPack[a.card]}>
+                          {#each view.pack_targets ?? [] as pt (pt.id)}
+                            <option value={pt.id}>{pt.label}</option>
+                          {/each}
+                        </select>
+                      {:else}
+                        <select bind:value={lookSeat[a.card]}>
+                          {#each view.players as p (p.seat)}
+                            <option value={p.seat}>{p.name}</option>
+                          {/each}
+                        </select>
+                      {/if}
+                      <button
+                        type="button"
+                        class="btn"
+                        disabled={!live}
+                        onclick={() =>
+                          sock?.look(
+                            a.card,
+                            a.name === "Whispergear Sneak"
+                              ? { pack: lookPack[a.card] ?? view?.pack_targets?.[0]?.id }
+                              : { seat: lookSeat[a.card] ?? 0 },
+                          )}>{L.draftLook}</button
+                      >
+                    </section>
+                  {/each}
+                  {#if view.seen?.length}
+                    <section class="card prompt" data-testid="draft-seen">
+                      <h3>{L.draftSeen}</h3>
+                      <ul class="help">
+                        {#each view.seen as s, i (i)}
+                          <li>
+                            {s.why}: {#if s.card}{s.card.name}{:else}{(s.cards ?? [])
+                                .map((c) => c.name)
+                                .join(", ")}{/if}
+                          </li>
+                        {/each}
+                      </ul>
+                    </section>
+                  {/if}
                   {#each view.prompts ?? [] as pr (pr.id)}
                     <section class="card prompt" data-testid="draft-color-prompt">
                       <h3>{L.draftColorPrompt}</h3>

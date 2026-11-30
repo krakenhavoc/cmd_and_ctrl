@@ -488,6 +488,16 @@ func (f *draftFeed) Handle(frame protocol.Frame) *protocol.ErrorPayload {
 	if frame.Kind == protocol.KindDraftDeck {
 		return f.handleDeck(frame)
 	}
+	if frame.Kind == protocol.KindDraftAction {
+		var body protocol.DraftActionPayload
+		if err := json.Unmarshal(frame.Payload, &body); err != nil {
+			return &protocol.ErrorPayload{Code: protocol.CodeBadRequest, Message: "draft_action payload is not valid"}
+		}
+		if err := f.room.Look(f.seat, draft.LookAction{Card: body.Card, Seat: body.Seat, Pack: body.Pack}); err != nil {
+			return &protocol.ErrorPayload{Code: protocol.CodeDraftPickRefused, Message: "That can't be done now."}
+		}
+		return nil
+	}
 	if frame.Kind == protocol.KindDraftChoice {
 		var body protocol.DraftChoicePayload
 		if err := json.Unmarshal(frame.Payload, &body); err != nil {
@@ -511,7 +521,7 @@ func (f *draftFeed) Handle(frame protocol.Frame) *protocol.ErrorPayload {
 	if len(body.Use) > maxDraftPickUses {
 		return &protocol.ErrorPayload{Code: protocol.CodeDraftPickRefused, Message: "That pick could not be made."}
 	}
-	if err := f.room.PickWith(f.seat, draft.PickOptions{Cards: body.Cards, Use: body.Use, AddPack: body.AddPack, Random: body.Random}); err != nil {
+	if err := f.room.PickWith(f.seat, draft.PickOptions{Cards: body.Cards, Use: body.Use, AddPack: body.AddPack, Random: body.Random, Guess: body.Guess}); err != nil {
 		return &protocol.ErrorPayload{Code: protocol.CodeDraftPickRefused, Message: draftPickMessage(err)}
 	}
 	return nil
