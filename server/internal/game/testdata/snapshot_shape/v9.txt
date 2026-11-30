@@ -95883,6 +95883,8 @@ seats[].triggerOrderMemory{}.rows[]	string
 seats[].triggerOrderMemory{}.used	number:int
 seats[].turnsBegun	number:int
 seats[].undosRemaining	number:int
+seats[].untappedLandsAsTurnBegan	number:int
+seats[].untappedLandsAsTurnBeganSeq	number:int
 seats[].upkeepsBegun	number:int
 settings	object
 settings.allowSpawn	bool

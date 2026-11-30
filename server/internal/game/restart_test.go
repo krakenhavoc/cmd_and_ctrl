@@ -422,6 +422,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"FirstSpellCast": true,
 		// #6164: the new game records its own turns' life totals.
 		"LifeAsTurnBegan": true, "LifeAsTurnBeganSeq": true,
+		// S82 OLD b900: and the untapped lands each turn began with.
+		"UntappedLandsAsTurnBegan": true, "UntappedLandsAsTurnBeganSeq": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

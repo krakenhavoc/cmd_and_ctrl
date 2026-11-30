@@ -867,6 +867,8 @@ var playerFields = plan(
 	// Baron). Carried: the life has moved since.
 	"LifeAsTurnBegan", carried, "",
 	"LifeAsTurnBeganSeq", carried, "",
+	"UntappedLandsAsTurnBegan", carried, "",
+	"UntappedLandsAsTurnBeganSeq", carried, "",
 	// ADR 0108 §5: the upkeep counter Card.ControlledSinceUpkeep is
 	// compared against. Carried, for TurnsBegun's reason.
 	"UpkeepsBegun", carried, "",
