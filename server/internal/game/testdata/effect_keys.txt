@@ -166,6 +166,7 @@ body delayed/biolume-egg-return-transformed
 body delayed/daretti-scrap-savant-return
 body delayed/old-b443-return-this-card-transformed
 body delayed/old-b846-seraph-return
+body delayed/s82-old-b905-cyclopean-tomb-upkeep
 body delifs-cone/gain-life-equal-to-its-power
 body delifs-cube/no-combat-damage-and-a-cube-counter
 body departed/token-copies-of-artifacts-and-creatures
@@ -468,6 +469,7 @@ body old-b814/draw-n-at-next-upkeep
 body old-b814/return-the-object-under-its-owners-control
 body old-b880/gain-life-equal-to-the-damage-dealt
 body old-b883/hazezon-sand-warriors
+body old-b891/nafs-asp-lose-life
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -1601,6 +1603,7 @@ choose choose-cards/old-b815-gusthas-scepter-return
 choose choose-cards/old-b816-discard-one-of-them
 choose choose-cards/old-b831-crown-of-the-ages-attach
 choose choose-cards/old-b883-recall-return
+choose choose-cards/old-b891-aladdins-lamp-keep
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -1901,6 +1904,8 @@ choose choose-cards/s82-old-b844-forgotten-lore-chose
 choose choose-cards/s82-old-b856-thelons-curse-choose
 choose choose-cards/s82-old-b888-tetravus-exile-tokens
 choose choose-cards/s82-old-b895-kudzu-attach
+choose choose-cards/s82-old-b905-cyclopean-tomb-land
+choose choose-cards/s82-old-b905-demonic-hordes-land
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-snc-turf-war-take
@@ -2150,6 +2155,7 @@ choose engine/outside-pick-plain
 choose grasping-tentacles/take-pick
 choose hama/exile-pick
 choose manifest-dread/pick
+choose outside-pick/old-b891-ring-of-maruf
 choose resolution-cast/abstract-performance-rest-to-hand
 choose resolution-cast/baral-and-kari-zev-ragavan
 choose resolution-cast/cmdr-troi-copy-or-draw
@@ -2541,6 +2547,7 @@ confirm confirm/old-b271-covenant-of-minds
 confirm confirm/old-b586-choice-of-damnations
 confirm confirm/old-b814-that-player-may-draw
 confirm confirm/old-b847-soldevi-golem-untap
+confirm confirm/old-b898-natural-selection-shuffle
 confirm confirm/opening-hand-offer
 confirm confirm/opening-hand-reveal
 confirm confirm/ophidian-draw
@@ -2755,6 +2762,7 @@ drawinstead dredge-4
 drawinstead dredge-5
 drawinstead dredge-6
 drawinstead engine/next-draw-exile-top-play
+drawinstead engine/next-draw-instead
 drawinstead eruth-tormented-prophet
 drawinstead forbidden-crypt
 drawinstead hullbreacher-treasure
@@ -2815,6 +2823,8 @@ drawthen occult-epiphany-discard
 drawthen old-b043-discard-two-unless-instant-or-sorcery
 drawthen old-b193/dream-cache-put-back
 drawthen old-b559/survivor-of-the-unseen-put-back
+drawthen old-b891/aladdins-lamp-drew
+drawthen old-b891/sindbad-drew
 drawthen rowans-grim-search/lose-life
 drawthen s82-bns-b27/cavalier-of-gales-put-back
 drawthen s82-old-b259/discard-if-no-artifacts
@@ -2861,6 +2871,8 @@ milluntil until/s82-old-b590-group-of-three-ends-on-a-land
 milluntil until/starrix-n-permanent-cards
 milluntil until/strago-and-relm-hit
 milluntil until/total-mana-value
+nextdraw old-b891/aladdins-lamp
+nextdraw old-b891/ring-of-maruf
 number assist/help-pay-for-a-spell
 number esper-terra/lore-counters
 number number/aether-refinery-create-an-aetherborn
@@ -2912,6 +2924,7 @@ number number/s82-old-b629-squees-revenge
 number number/s82-old-b705-scrying-glass
 number number/s82-old-b822-clockwork-put-counters
 number number/s82-old-b888-tetravus-make-tokens
+number number/s82-old-b905-clockwork-beast-put-counters
 number number/sacrifice-a-random-pile-each
 number number/slippery-bogbonder-move-counters
 number number/store-the-life-paid-as-it-enters
@@ -3217,6 +3230,7 @@ option option-pick/s82-old-b860-curse-artifact
 option option-pick/s82-old-b871-rohgahh-gives-them-away
 option option-pick/s82-old-b872-gabriel-angelfire-ability
 option option-pick/s82-old-b887-urzas-avenger-keyword
+option option-pick/s82-old-b905-demonic-hordes-opponent
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
@@ -3634,6 +3648,8 @@ payunless pay-unless/old-b829-seizures-damage
 payunless pay-unless/old-b830-mind-whip
 payunless pay-unless/old-b847-talisman-untap
 payunless pay-unless/old-b881-upkeep-destroy
+payunless pay-unless/old-b897-power-leak-damage
+payunless pay-unless/old-b900-force-of-nature-damage
 payunless pay-unless/olivia-mobilized-for-war-discarded
 payunless pay-unless/oloro-draw-and-drain
 payunless pay-unless/order-of-the-golden-cricket-flying
@@ -3745,6 +3761,8 @@ payunless pay-unless/s82-old-b886-bronze-tablet-outcome
 payunless pay-unless/s82-old-b886-tablet-of-epityr-gain-life
 payunless pay-unless/s82-old-b886-urzas-chalice-gain-life
 payunless pay-unless/s82-old-b887-transmute-artifact-choice
+payunless pay-unless/s82-old-b905-demonic-hordes-else
+payunless pay-unless/s82-old-b906-soul-net-gain-life
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/saheeli-radiant-creator-copy
@@ -4151,6 +4169,7 @@ run prompt-run/old-b621-grave-consequences-exile
 run prompt-run/old-b637-urzas-guilt-lose-life
 run prompt-run/old-b679-stronghold-gambit
 run prompt-run/old-b882-two-swamps
+run prompt-run/old-b898-false-orders-block
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
 run prompt-run/osseous-sticktwister-discarded
@@ -5470,6 +5489,7 @@ tail old-b621/grave-consequences-then
 tail old-b623/scalpelexis-repeat
 tail old-b639/planeswalkers-mischief-exiled
 tail old-b883/stangg-twin-created
+tail old-b898/natural-selection-ask-shuffle
 tail old-hob/token-haste-and-destroy
 tail old-rutstein/after-mill
 tail olorins-searing-light/mastery-damage
