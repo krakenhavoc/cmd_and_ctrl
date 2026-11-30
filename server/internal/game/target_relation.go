@@ -95,6 +95,13 @@ const (
 	// were when the block was made (CR 400.7): an anchor or a candidate that
 	// left and came back is a new object and never made or suffered that block.
 	TargetBlockedThisTurnByTarget TargetRelationKind = "blocked_this_turn_by_target"
+	// TargetSharesArtifactCreatureOrLandType is "that shares one of those types
+	// with it" over "artifact, creature, or land" (Gauntlets of Chaos's "target
+	// permanent an opponent controls that shares one of those types with it"):
+	// both are on the battlefield and both are artifacts, both are creatures or
+	// both are lands after the layers (CR 205.2a). A card type they share that is
+	// not artifact, creature or land does not count.
+	TargetSharesArtifactCreatureOrLandType TargetRelationKind = "shares_artifact_creature_or_land_type"
 )
 
 // ManyPicks reports whether a dependent clause of this kind may pick
@@ -180,6 +187,17 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 		for _, b := range g.TurnTally.CombatBlocks {
 			if b.Blocker == (ObjectRef{ID: a.InstanceID, Epoch: a.ObjectEpoch}) &&
 				b.Attacker == (ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch}) {
+				return true
+			}
+		}
+		return false
+	case TargetSharesArtifactCreatureOrLandType:
+		a := findBattlefieldCard(g, anchor.ID)
+		if anchor.Kind != TargetCard || a == nil || z.Kind != ZoneBattlefield {
+			return false
+		}
+		for _, ty := range []string{"Artifact", "Creature", "Land"} {
+			if a.HasCardType(ty) && c.HasCardType(ty) {
 				return true
 			}
 		}

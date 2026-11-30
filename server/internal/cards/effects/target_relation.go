@@ -64,6 +64,16 @@ func BlockedThisTurnByTarget(spec *game.TargetSpec, slot int) *game.TargetSpec {
 	return spec
 }
 
+// SharesAnArtifactCreatureOrLandTypeWithTarget is "that shares one of those types
+// with it" over "artifact, creature, or land" (Gauntlets of Chaos), where slot
+// names the earlier target permanent: both are artifacts, both are creatures or both
+// are lands, judged as the ability is activated (CR 602.2b) and again as it
+// resolves (CR 608.2b).
+func SharesAnArtifactCreatureOrLandTypeWithTarget(spec *game.TargetSpec, slot int) *game.TargetSpec {
+	spec.Relation = &game.TargetRelation{Slot: slot, Kind: game.TargetSharesArtifactCreatureOrLandType}
+	return spec
+}
+
 // SharesAnArtifactOrCreatureTypeWithTarget is "that shares one of those types
 // with it" over "artifact or creature" (Legerdemain), where slot names the
 // earlier target permanent: both are artifacts or both are creatures, judged

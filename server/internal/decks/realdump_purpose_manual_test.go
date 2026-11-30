@@ -489,6 +489,10 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 874 (#5639).
 	"All Hallow's Eve": "returns creature cards from graveyards to the battlefield, putting itself into its owner's graveyard first: it destroys nothing, so there is no board to wipe",
+
+	// S82 OLD batch 876 (#5639).
+	"Acid Rain":          "destroys only the Forests, which are lands, and no sweep class names lands (Armageddon declares none)",
+	"Gauntlets of Chaos": "destroys only the Auras attached to the two permanents it exchanged, never a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
