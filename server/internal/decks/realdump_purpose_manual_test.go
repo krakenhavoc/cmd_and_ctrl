@@ -480,6 +480,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 854 (#5637).
 	"Vodalian War Machine": "its dies trigger destroys only the Merfolk that were tapped to pay for its own abilities this turn, never a board",
+
+	// S82 OLD batch 872 (#5639).
+	"Hell Swarm": "every creature gets -1/-0 until end of turn: a power shrink that kills nothing and removes no permanent, so no sweep class names it",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
