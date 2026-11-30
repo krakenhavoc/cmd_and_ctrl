@@ -2352,6 +2352,17 @@ type Event struct {
 	// schema v9.
 	XCost bool `json:"x_cost,omitempty"`
 
+	// TapCost marks an EventActivateAbility whose ability has the {T}
+	// symbol in its activation cost (CR 107.5): "whenever a player
+	// activates an ability of enchanted creature with {T} in its
+	// activation cost that isn't a mana ability" (Imprison, S82 OLD
+	// batch 869). Only the tap symbol counts, not "tap an untapped
+	// creature you control" and not the untap symbol. A mana ability
+	// never reaches this event. False on every other event. A bit on
+	// the event for Exhaust's reason: the announcement is the one moment
+	// the ability's cost is plainly knowable. Additive within schema v9.
+	TapCost bool `json:"tap_cost,omitempty"`
+
 	// ActivatedFrom is, on an EventActivateAbility, the zone the ability's
 	// source was in as it was activated (CR 602.2): the graveyard for an
 	// unearth or a graveyard ability, the hand for cycling, the battlefield

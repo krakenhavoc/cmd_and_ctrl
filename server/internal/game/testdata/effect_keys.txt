@@ -3491,6 +3491,8 @@ payunless pay-unless/human-torch-share-damage
 payunless pay-unless/hurska-sweet-tooth-pump
 payunless pay-unless/hylda-of-the-icy-crown
 payunless pay-unless/icewrought-sentry-tap
+payunless pay-unless/imprison-counter-ability
+payunless pay-unless/imprison-remove-from-combat
 payunless pay-unless/inalla-archmage-ritualist-copy
 payunless pay-unless/insidious-bookworms-discard
 payunless pay-unless/insidious-mist-transform
@@ -3617,6 +3619,7 @@ payunless pay-unless/power-sink-tap-lands
 payunless pay-unless/power-taint-lose-2
 payunless pay-unless/primal-adversary-times
 payunless pay-unless/proft-consulting-detective-counter-and-draw
+payunless pay-unless/puppet-master-return-aura
 payunless pay-unless/purgatory-return
 payunless pay-unless/pyre-zombie-return
 payunless pay-unless/pyrewild-shaman-return
