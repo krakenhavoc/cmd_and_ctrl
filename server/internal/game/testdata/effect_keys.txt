@@ -1882,6 +1882,7 @@ choose choose-cards/s82-old-b822-retribution
 choose choose-cards/s82-old-b826-forget-discarded
 choose choose-cards/s82-old-b844-forgotten-lore-chose
 choose choose-cards/s82-old-b856-thelons-curse-choose
+choose choose-cards/s82-old-b888-tetravus-exile-tokens
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-snc-turf-war-take
@@ -2885,6 +2886,7 @@ number number/s82-old-b459-hex-parasite-remove
 number number/s82-old-b629-squees-revenge
 number number/s82-old-b705-scrying-glass
 number number/s82-old-b822-clockwork-put-counters
+number number/s82-old-b888-tetravus-make-tokens
 number number/sacrifice-a-random-pile-each
 number number/slippery-bogbonder-move-counters
 number number/store-the-life-paid-as-it-enters
@@ -5602,6 +5604,7 @@ tail s82-old-b808/grinning-totem-grant
 tail s82-old-b843/shyft-colors
 tail s82-old-b854/necrite-destroy
 tail s82-old-b855/mindstab-thrull-discard
+tail s82-old-b888/tetravus-counters
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
