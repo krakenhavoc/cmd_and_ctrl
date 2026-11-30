@@ -13,6 +13,7 @@ import "github.com/google/uuid"
 // life they had as the turn began. Run from startTurnLocked, once per turn
 // that really begins. Caller must hold g.mu.
 func (g *Game) stampLifeAsTurnBeganLocked() {
+	g.stampUntappedLandsAsTurnBeganLocked()
 	for _, p := range g.Seats {
 		if p == nil {
 			continue
