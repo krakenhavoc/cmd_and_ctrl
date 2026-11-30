@@ -852,4 +852,7 @@ var TokenTable = map[string]game.Card{
 	// S82 OLD batch 893 (#5641): Bottle of Suleiman's Djinn. No token card was printed for it
 	// (see knownUnmatchedTokens); the template follows the oracle text.
 	"5/5 colorless Djinn artifact with flying": {Name: "Djinn", TypeLine: "Token Artifact Creature — Djinn", Power: 5, Toughness: 5, Keywords: []string{"flying"}},
+
+	// S82 seam multi-player-slot-choices (#5458): Grenzo's Rebuttal's Ogre (the CNS token).
+	"4/4 red Ogre": {Name: "Ogre", TypeLine: "Token Creature — Ogre", Power: 4, Toughness: 4, Colors: []string{"R"}},
 }

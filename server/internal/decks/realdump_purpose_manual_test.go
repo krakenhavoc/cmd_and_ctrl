@@ -503,6 +503,10 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 905 (#5642).
 	"Tsunami": "destroys only the Islands, which are lands, and no sweep class names lands (Armageddon declares none)",
+
+	// S82 seam multi-player-slot-choices (#5458, ADR 0230).
+	"Grenzo's Rebuttal": "destroys at most three permanents of each player, an artifact, a creature and a land chosen by the player to their right: removal, not a board",
+	"Raiding Party":     "destroys only the Plains no player chose, which are lands, and no sweep class names lands (Tsunami declares none)",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
