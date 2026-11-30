@@ -3184,6 +3184,7 @@ option option-pick/s82-old-b783-sacrifice-this-unless-you-sacrifice-a-forest
 option option-pick/s82-old-b784-sacrifice-this-unless-you-sacrifice-an-island
 option option-pick/s82-old-b818-natures-blessing
 option option-pick/s82-old-b852-sacrifice-unless-you-mill-two
+option option-pick/s82-old-b857-psychic-allergy-two-islands-or-this
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
@@ -4164,6 +4165,8 @@ run prompt-run/s82-old-b777-flux
 run prompt-run/s82-old-b779-tariff-picked
 run prompt-run/s82-old-b786-desolation-damage
 run prompt-run/s82-old-b798-natural-balance-keep
+run prompt-run/s82-old-b857-mind-bomb
+run prompt-run/s82-old-b857-psychic-allergy-two-islands
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
