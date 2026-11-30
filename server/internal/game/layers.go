@@ -1197,6 +1197,10 @@ func (g *Game) recomputeLayersLocked() {
 	// is undone before the next pass cannot revive it. Holds are not
 	// layer inputs, so this does not touch the layer version.
 	g.sweepUntapHoldsLocked()
+	// S82 #5458: a delayed trigger owed "for as long as" a condition
+	// holds (Giant Oyster's draw-step counter) ends with it, for the
+	// untap holds' reason.
+	g.sweepEndedForAsLongAsDelayedTriggersLocked()
 	// CR 702.95e (#5675): a pair ends when either creature changes
 	// controller, stops being a creature or leaves the battlefield, and
 	// all three are settled only now. Swept here for the untap holds'

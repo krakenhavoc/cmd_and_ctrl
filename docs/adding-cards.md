@@ -37,6 +37,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
+  - [A delayed trigger "for as long as this remains tapped" (S82 #5458)](#a-delayed-trigger-for-as-long-as-this-remains-tapped-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -2590,6 +2591,24 @@ Sylex's bit in two ways, and the engine reads both:
   A new sacrifice cost asks it, never `permanentCantBeSacrificedLocked`.
   An effect's "sacrifice a creature" is no cost and is untouched, and a
   land still pays (a fetch land works).
+
+### A delayed trigger "for as long as this remains tapped" (S82 #5458)
+
+Giant Oyster's "for as long as this creature remains tapped, ... at the
+beginning of each of your draw steps, put a -1/-1 counter on that
+creature" is a step delayed trigger (`DelayedTrigger.At`) whose
+`Duration` is the ADR 0109 §3 remains-tapped duration
+(`DurationWhileThisRemainsTapped`), pinned to the creature with
+`g.PinnedTo`. A step trigger with a duration fires at every matching
+step (CR 603.7b). A `ForAsLongAs` duration on a delayed trigger is read
+in two places: `fireDelayedTriggersLocked` drops one whose duration is
+over instead of firing it, and `sweepEndedForAsLongAsDelayedTriggersLocked`
+drops it at the end of every layer recompute, beside the untap holds, so
+a source that untaps and is tapped again does not revive it (CR 611.2b).
+The "this turn" and "until your next turn" kinds keep their own sweeps.
+"When this creature leaves the battlefield or becomes untapped" is a
+one-shot `DelayedOnEvent` on `EventUntapCard` and `EventLTB` about the
+source as the object it is now, with `IndefiniteDuration()`.
 
 ### Adding a replacement effect (S17+)
 
