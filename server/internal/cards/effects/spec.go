@@ -2583,7 +2583,10 @@ type ManaAbility struct {
 	// ChosenPlayerAdds is "Choose a player. That player adds one mana of
 	// any color they choose." (Spectral Searchlight, #6101): the
 	// activator names a player, and that player picks the colour of
-	// Produced and gets the mana. See game.ManaAbilityShape.ChosenPlayerAdds.
+	// Produced and gets the mana. A printed Produced with nothing to pick
+	// ("That player adds {G}{G}{G}", Valleymaker; "A player of your
+	// choice adds {C}", Victory Chimes) goes to that player with no
+	// prompt. See game.ManaAbilityShape.ChosenPlayerAdds.
 	ChosenPlayerAdds bool
 
 	// Rider is everything the oracle text says AFTER the "Add …"

@@ -9415,9 +9415,23 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// ability pauses on that player's colour pick, and their answer
 	// adds the mana to their pool (mana_chosen_player.go). Nothing is
 	// left for the slots below.
+	// #763: the mana types this activation put in the pool DIRECTLY,
+	// for the triggered mana abilities fired at the bottom of this
+	// function. A slot that queued a pick contributes nothing here —
+	// its colour is not known yet, and ResolveManaChoice fires for it.
+	var addedColors []string
 	forChosen := false
 	if chosen != playerID {
-		forChosen = g.queueManaForChosenPlayerLocked(playerID, chosen, cardID, &ab, slots, srcKinds)
+		if fixed, ok := fixedManaSlots(slots); ok {
+			// #5458 (S82): "That player adds {G}{G}{G}" (Valleymaker),
+			// "A player of your choice adds {C}" (Victory Chimes): a
+			// printed output with nothing to pick goes straight into the
+			// chosen player's pool (CR 106.4), still as the activator's
+			// tap (mana_chosen_player.go).
+			addedColors = append(addedColors, g.produceForChosenPlayerLocked(playerID, chosen, cardID, &ab, fixed, srcKinds)...)
+		} else {
+			forChosen = g.queueManaForChosenPlayerLocked(playerID, chosen, cardID, &ab, slots, srcKinds)
+		}
 		slots = nil
 	}
 	// The commander's colour identity, read once for every slot — and
@@ -9427,11 +9441,6 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	if ab.NarrowToCommanderIdentity || hasMultiOptionSlot(slots) {
 		identity = commanderIdentityFor(g, p)
 	}
-	// #763: the mana types this activation put in the pool DIRECTLY,
-	// for the triggered mana abilities fired at the bottom of this
-	// function. A slot that queued a pick contributes nothing here —
-	// its colour is not known yet, and ResolveManaChoice fires for it.
-	var addedColors []string
 	// #1443: the colours named up front, consumed one per picking slot
 	// in output order — the order ManaAbilityColorOptions lists them.
 	upfront := params.Colors
