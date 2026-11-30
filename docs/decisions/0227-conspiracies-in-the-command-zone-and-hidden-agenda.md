@@ -106,6 +106,14 @@ A player seated any other way has no record. A reader returns 0 for "the highest
 
 The seam and the cards that need nothing more (the noted round count: Pyretic Hunter, Garbage Fire, Lurking Automaton, Custodi Peacekeeper; the noted passer: Cogwork Tracker) are the first slice, with the draft half of Aether Searcher ("reveal the next card you draft and note its name"). Each further shape of draft action is its own slice on the same seam, and adds its calls below this line.
 
+### 7. "As you draft a card, you may …" (face-up cards used on a pick)
+
+Noble Banneret, Paliano Vanguard and Smuggler Captain note a card's name or creature types and turn face down; Cogwork Grinder and Animus of Predation remove the card from the draft (face down and face up) and stay face up.
+
+- **Using one is part of the pick.** `draft_pick` carries `use`, the face-up cards the drafter uses; the view lists them as `actions`. Each is used on the first card of the pick it fits, in the order the cards were named, and only on a card drafted after it was (so in pick two a card taken first can be used on the second). A use that cannot be made refuses the pick and changes nothing. The pick timer's auto-pick uses nothing: "you may" defaults to no.
+- **A removed card is drafted, then leaves the pile** (CR 905.2c, 905.1d): it counts toward "cards you've drafted this draft round", is not in the pool, and is never in a deck. Removed face down, nobody sees it and its note has no name; removed face up, it is revealed and its note keeps its name, type line and printed keywords (Scryfall's, lower case), which is what Animus of Predation reads.
+- **A bot uses them by a plain rule**: a noting card on the first card it fits (Smuggler Captain only on a rare or mythic), a removing card only in the last third of a round's picks (Animus of Predation only on a creature card with a keyword). Not tuned; it never breaks a pick.
+
 ## Consequences
 
 - Conspiracy cards with hidden agenda or plain face-up text can now ship `Full` with no caveat, one file each, as long as their own abilities are expressible.

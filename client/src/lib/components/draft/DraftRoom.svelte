@@ -120,6 +120,8 @@
   );
 
   let pendingPick = $state<string | null>(null);
+  // The face-up cards ticked to use on this pick (CR 905.2c, #6102).
+  let uses = $state<string[]>([]);
   let pickError = $state("");
   // A deck on its way to the server, and the server's sentence for one
   // it refused (#5440).
@@ -232,6 +234,7 @@
     if (!samePack) {
       pendingPick = null;
       pickError = "";
+      uses = [];
     }
     // A deck that landed, or a build that ended, is no longer on its way.
     if (pendingDeck !== null && (next.phase !== "building" || next.build?.submitted)) {
@@ -331,7 +334,12 @@
 
   function pick(cards: string[]): void {
     pickError = "";
-    const sent = sock?.pick(cards) ?? null;
+    const usable = new Set((view?.actions ?? []).map((a) => a.card));
+    const sent =
+      sock?.pick(
+        cards,
+        uses.filter((u) => usable.has(u)),
+      ) ?? null;
     if (!sent) {
       pickError = "Not connected. Pick again once the connection is back.";
       return;
@@ -684,6 +692,24 @@
                     </p>
                   {/if}
 
+                  {#if view.pack && view.pack.length > 0 && take > 0 && view.actions?.length}
+                    <fieldset class="card actions" data-testid="draft-actions">
+                      <legend>{L.draftPickActions}</legend>
+                      {#each view.actions as a (a.card)}
+                        <label class="action">
+                          <input
+                            type="checkbox"
+                            checked={uses.includes(a.card)}
+                            onchange={(e) =>
+                              (uses = e.currentTarget.checked
+                                ? [...uses, a.card]
+                                : uses.filter((u) => u !== a.card))}
+                          />
+                          <span><strong>{a.name}</strong>: {a.text}</span>
+                        </label>
+                      {/each}
+                    </fieldset>
+                  {/if}
                   {#if view.pack && view.pack.length > 0 && take > 0}
                     <DraftPack
                       pack={view.pack}
@@ -1142,5 +1168,22 @@
   .timer.urgent .t-word {
     font-weight: 700;
     color: var(--fg);
+  }
+  .actions {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+  }
+  .actions legend {
+    padding: 0 4px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .action {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 0.8125rem;
+    line-height: 1.5;
   }
 </style>

@@ -122,6 +122,19 @@ export interface DraftPlayer {
   notes?: DraftNoteView[];
 }
 
+/**
+ * A face-up card of the viewer's it may use as it drafts its next card
+ * (CR 905.2c, #6102): "As you draft a card, you may ...".
+ */
+export interface DraftAction {
+  /** The face-up card's id, which a pick's `use` names. */
+  card: string;
+  name: string;
+  text: string;
+  /** It may be used only on a creature card. */
+  creature?: boolean;
+}
+
 /** A card a seat revealed as it drafted it (CR 905.2b, #6102). */
 export interface DraftReveal {
   seat: number;
@@ -242,6 +255,11 @@ export interface DraftView {
   pool?: DraftCard[];
   /** Every card revealed as drafted, oldest first (CR 905.2b, #6102). */
   reveals?: DraftReveal[];
+  /**
+   * The viewer's face-up cards it may use as it drafts its next card
+   * (CR 905.2c, #6102). A pick names the ones it uses in `use`.
+   */
+  actions?: DraftAction[];
   /** The host's invite code, in the lobby of a draft that is not solo. */
   invite?: string;
   /** What follows the picks: absent until `state` is done. */
