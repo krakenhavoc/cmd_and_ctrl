@@ -495,14 +495,26 @@ func (f *draftFeed) Handle(frame protocol.Frame) *protocol.ErrorPayload {
 	if err := json.Unmarshal(frame.Payload, &body); err != nil {
 		return &protocol.ErrorPayload{Code: protocol.CodeBadRequest, Message: "draft_pick payload is not valid"}
 	}
-	if len(body.Cards) == 0 || len(body.Cards) > draft.PickTwo.PerPick() {
+	if (len(body.Cards) == 0 && !body.Random) || len(body.Cards) > maxDraftPickCards {
 		return &protocol.ErrorPayload{Code: protocol.CodeDraftPickRefused, Message: "name the card or cards you are taking"}
 	}
-	if err := f.room.Pick(f.seat, body.Cards); err != nil {
+	if len(body.Use) > maxDraftPickUses {
+		return &protocol.ErrorPayload{Code: protocol.CodeDraftPickRefused, Message: "That pick could not be made."}
+	}
+	if err := f.room.PickWith(f.seat, draft.PickOptions{Cards: body.Cards, Use: body.Use, AddPack: body.AddPack, Random: body.Random}); err != nil {
 		return &protocol.ErrorPayload{Code: protocol.CodeDraftPickRefused, Message: draftPickMessage(err)}
 	}
 	return nil
 }
+
+// maxDraftPickCards bounds a draft_pick's cards: a pick takes one or two
+// cards, more with Cogwork Librarian or Leovold's Operative, and a whole
+// pack with Agent of Acquisitions (#6102). No pack is this large.
+const maxDraftPickCards = 40
+
+// maxDraftPickUses bounds a draft_pick's `use`: no pool holds this many
+// face-up cards.
+const maxDraftPickUses = 45
 
 // draftPickMessage is the sentence a player sees for a refused pick.
 func draftPickMessage(err error) string {
