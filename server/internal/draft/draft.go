@@ -235,6 +235,7 @@ type Seat struct {
 
 	// The seat's draft-time state (conspiracy.go, #6102).
 	seatDraftState
+	seatFlowState
 }
 
 // Config is what a draft is made with.
@@ -316,6 +317,12 @@ type Draft struct {
 	// reveals is every card revealed as drafted (conspiracy.go, CR
 	// 905.2b), oldest first.
 	reveals []Reveal
+
+	// What the draft-time text that changes the picks needs
+	// (conspiracy_flow.go).
+	draftFlowState
+	// Colours chosen as a card is drafted (conspiracy_colors.go).
+	draftColorState
 }
 
 // New makes a draft in its lobby, with no seat taken.
@@ -491,6 +498,7 @@ func (d *Draft) Start(by uuid.UUID, src Source, now time.Time) error {
 		return err
 	}
 	d.unopened = packs
+	d.src = src
 	d.state = StatePicking
 	d.round = 0
 	d.openRound(now)
@@ -556,7 +564,11 @@ func (d *Draft) openRound(now time.Time) {
 		s.rest = nil
 		s.picked = false
 		s.roundDrafted, s.from = 0, -1
-		most = max(most, len(s.pack))
+		s.queue, s.roundOver = nil, false
+		// A pack owed to be passed undrafted is this one, even in a new
+		// round (conspiracy_flow.go).
+		d.receive(s)
+		most = max(most, len(s.pack), len(s.rest))
 	}
 	d.unopened[d.round-1] = nil
 	per := d.cfg.Mode.PerPick()
@@ -602,26 +614,26 @@ func (d *Draft) Pending() []*Seat {
 // different cards of that pack, named by ID. When the last seat has
 // picked, the packs pass.
 func (d *Draft) Pick(seatID uuid.UUID, ids []string, now time.Time) error {
-	if d.state != StatePicking {
-		return ErrNotPicking
-	}
-	_, s := d.seat(seatID)
-	if s == nil {
-		return ErrNoSuchSeat
-	}
-	if err := d.apply(s, ids); err != nil {
-		return err
-	}
-	d.advance(now)
-	return nil
+	return d.PickUsing(seatID, ids, nil, now)
 }
 
-// apply moves the named cards from a seat's pack to its picks.
-func (d *Draft) apply(s *Seat, ids []string) error {
-	if s.picked {
-		return ErrAlreadyPick
-	}
-	want := d.take(len(s.pack))
+// PickUsing is Pick with the seat's face-up cards it uses as it drafts
+// (CR 905.2c, conspiracy.go): each named card is used on the first card
+// of the pick it may be used on. A use that cannot be made refuses the
+// whole pick.
+func (d *Draft) PickUsing(seatID uuid.UUID, ids, uses []string, now time.Time) error {
+	return d.PickWith(seatID, PickOptions{Cards: ids, Use: uses}, now)
+}
+
+// apply moves the named cards from a seat's pack to its picks, using the
+// face-up cards named by `uses` as it does (conspiracy.go).
+func (d *Draft) apply(s *Seat, ids, uses []string) error {
+	return d.applyWith(d.SeatNumber(s.ID), s, PickOptions{Cards: ids, Use: uses})
+}
+
+// takeCards moves exactly `want` named cards from a seat's pack to its
+// picks, using the face-up cards named by `uses` on them.
+func (d *Draft) takeCards(s *Seat, ids, uses []string, want int) error {
 	if len(ids) != want {
 		return fmt.Errorf("%w: %d cards named, this pick takes %d", ErrBadPick, len(ids), want)
 	}
@@ -643,14 +655,30 @@ func (d *Draft) apply(s *Seat, ids []string) error {
 	if len(taken) != want {
 		return fmt.Errorf("%w: a named card is not in the pack", ErrBadPick)
 	}
-	// In the order the seat named them, each drafted in turn (its
-	// draft-time text, conspiracy.go).
-	seat := d.SeatNumber(s.ID)
+	// In the order the seat named them.
+	ordered := make([]Card, 0, len(taken))
 	for _, id := range ids {
 		for _, c := range taken {
 			if c.ID == id {
-				s.picks = append(s.picks, c)
-				d.drafted(seat, s, c)
+				ordered = append(ordered, c)
+			}
+		}
+	}
+	plan, err := d.planUses(s, ordered, uses)
+	if err != nil {
+		return err
+	}
+	// Each drafted in turn: its own draft-time text, then the face-up
+	// cards used on it (conspiracy.go). A card removed from the draft
+	// leaves the pile it was drafted to (CR 905.2c).
+	seat := d.SeatNumber(s.ID)
+	for _, c := range ordered {
+		s.picks = append(s.picks, c)
+		d.drafted(seat, s, c)
+		for _, u := range plan {
+			if u.on == c.ID && d.applyUse(seat, s, u, c) {
+				s.picks = s.picks[:len(s.picks)-1]
+				delete(s.faceUp, c.ID)
 			}
 		}
 	}
@@ -697,6 +725,18 @@ func (d *Draft) pickFor(i int, s *Seat) {
 		s.pack, s.rest, s.picked = nil, nil, true
 		return
 	}
+	if mustDraftAtRandom(s) {
+		// Archdemon of Paliano: the seat drafts at random, bot or not.
+		var uses []string
+		if s.Bot {
+			uses = d.botUses(s, d.randomCards(i, s, want))
+		}
+		if d.applyWith(i, s, PickOptions{Use: uses, Random: true}) == nil {
+			return
+		}
+		_ = d.applyWith(i, s, PickOptions{Random: true})
+		return
+	}
 	ids := d.picker.Pick(PickRequest{
 		Pack:   append([]Card(nil), s.pack...),
 		Picked: append([]Card(nil), s.picks...),
@@ -707,20 +747,31 @@ func (d *Draft) pickFor(i int, s *Seat) {
 		Round:  d.round,
 		Pick:   d.pick,
 	})
-	if d.apply(s, ids) == nil {
+	if s.Bot {
+		if d.applyWith(i, s, d.botFlowPick(i, s, ids)) == nil {
+			return
+		}
+		if d.apply(s, ids, d.botUses(s, ids)) == nil {
+			return
+		}
+	}
+	if d.apply(s, ids, nil) == nil {
 		return
 	}
 	first := make([]string, 0, want)
 	for _, c := range s.pack[:want] {
 		first = append(first, c.ID)
 	}
-	_ = d.apply(s, first)
+	_ = d.apply(s, first, nil)
 }
 
 // advance runs the draft forward as far as it goes without a person:
 // bots pick, and once every seat has picked the packs pass, the next
 // round opens or the draft is done.
 func (d *Draft) advance(now time.Time) {
+	// A bot's colour choice is made as soon as it is asked
+	// (conspiracy_colors.go).
+	defer d.settleColors(false)
 	for d.state == StatePicking {
 		for i, s := range d.seats {
 			if s.picked {
@@ -747,7 +798,10 @@ func (d *Draft) pass(now time.Time) {
 	n := len(d.seats)
 	left := 0
 	for _, s := range d.seats {
-		left += len(s.rest)
+		left += len(s.rest) + len(s.pack)
+		for _, h := range s.queue {
+			left += len(h.cards)
+		}
 	}
 	if left == 0 {
 		if d.round >= Rounds {
@@ -756,11 +810,15 @@ func (d *Draft) pass(now time.Time) {
 			d.deadline, d.stepAt = time.Time{}, time.Time{}
 			for _, s := range d.seats {
 				s.pack, s.rest, s.picked = nil, nil, false
+				s.queue, s.looking = nil, nil
 			}
 			d.seq++
+			// Every colour is chosen by the end of the draft.
+			d.settleColors(true)
 			d.beginBuilding(now)
 			return
 		}
+		d.steps++
 		d.openRound(now)
 		return
 	}
@@ -768,18 +826,32 @@ func (d *Draft) pass(now time.Time) {
 	if DirectionOf(d.round) == Right {
 		step = -1
 	}
-	rests := make([][]Card, n)
+	// Seat i passes to seat i+step, but the last card of a pack goes to
+	// a Canal Dredger's drafter when there is one (conspiracy_flow.go).
+	// A pack joins the back of its receiver's queue.
+	incoming := make([][]heldPack, n)
 	for i, s := range d.seats {
-		rests[i] = s.rest
+		if len(s.rest) == 0 {
+			s.rest = nil
+			continue
+		}
+		to := ((i+step)%n + n) % n
+		if len(s.rest) == 1 {
+			if dd := d.dredgerFor(to, step); dd >= 0 {
+				to = dd
+			}
+		}
+		incoming[to] = append(incoming[to], heldPack{cards: s.rest, from: i})
+		s.rest = nil
 	}
 	for i, s := range d.seats {
-		// Seat i passes to seat i+step, so it receives from i-step.
-		s.from = ((i-step)%n + n) % n
-		s.pack = rests[s.from]
-		s.rest = nil
 		s.picked = false
+		s.queue = append(s.queue, incoming[i]...)
+		d.receive(s)
 	}
 	d.pick++
+	d.steps++
+	d.picksInRound = max(d.picksInRound, d.pick)
 	d.beginStep(now)
 }
 
