@@ -20,6 +20,14 @@ import (
 // combined free-play offer (#4697) also takes a land play of each land
 // face of its card that can be played now (resolutionLandPlays).
 
+func init() {
+	// S82 #5458: "casts it … if able" refuses the decline exactly when a
+	// cast is offered here (#544).
+	game.SetResolutionCastProbe(func(g *game.Game, chooser, card uuid.UUID) bool {
+		return len(resolutionCastCasts(g, chooser, card, Options{}.withDefaults())) > 0
+	})
+}
+
 // resolutionCastExpansion is the cap on one copy's casts: every target
 // and mode of the one card is a choice the caster is owed.
 const resolutionCastExpansion = 200
@@ -99,6 +107,7 @@ func (e *enumerator) resolutionCastMoves(c *game.PendingChoice) {
 	if reason == "" {
 		reason = "Cast the copy"
 	}
+	cast := false
 	for _, id := range c.DiscardOptions {
 		for _, m := range append(resolutionLandPlays(e.g, c, id), resolutionCastCasts(e.g, c.Chooser, id, e.opts)...) {
 			var params map[string]any
@@ -110,7 +119,13 @@ func (e *enumerator) resolutionCastMoves(c *game.PendingChoice) {
 			m.Label = reason + ": " + m.Label
 			m.ResolutionCast = c.ID.String()
 			e.add(m)
+			cast = true
 		}
+	}
+	if c.MustCast && cast {
+		// "Casts it … if able" (S82 #5458): a cast exists, so not casting
+		// is no answer (game.ErrResolutionCastRequired).
+		return
 	}
 	e.add(Move{
 		Type:           TypeResolveChoice,

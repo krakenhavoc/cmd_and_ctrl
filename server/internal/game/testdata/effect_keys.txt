@@ -5362,6 +5362,7 @@ tail makeshift-mannequin/grant-while-counter
 tail malcolm/draw-after-counter
 tail manaform-hellkite/exile-the-token
 tail mangaras-tome/shuffle-pile
+tail mandatory-free-cast/exiled-top
 tail manifest-dread/again
 tail manifest-dread/attach-source
 tail manifest-dread/put-counters

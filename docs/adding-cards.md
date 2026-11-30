@@ -7120,6 +7120,18 @@ card is the one moved, and the effect reads it as "that card" from
 `item.Paid.Processed` ([ADR 0069](decisions/0069-face-down-objects.md),
 amendment 2026-11-30).
 
+**"Otherwise, the player casts it without paying its mana cost if able"
+(S82 #5458):** `LandOntoBattlefieldOrMustCastFree(g, player, source, name, id)` —
+Omen Machine (from exile, after `ExileTopKeyedForEffect` with the
+`ExiledTopThenLandOrMustCast` tail) and Wild Evocation (from the hand,
+after `OldB639RevealRandomFromHand`). Any other mandatory cast is
+`game.ResolutionCastOffer{…, Must: true}`: the prompt refuses the decline
+while the enumerator offers a cast (`ErrResolutionCastRequired`), and
+accepts it when there is none ("if able"). Give its permission
+`TimingFlash`, since the cast is part of the resolution (CR 608.2g)
+([ADR 0066](decisions/0066-granted-cast-and-play-permissions.md),
+amendment 2026-11-30, mandatory resolution cast).
+
 **"Exile a spell you control" (#5655):** `ExileASpellYouControl()`,
 composed with `Plus` — Synthesis Pod is
 `Plus(ManaCost("{1}{U/P}"), TapCost(), ExileASpellYouControl())`. It is

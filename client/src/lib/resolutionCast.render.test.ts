@@ -410,3 +410,49 @@ describe("ResolutionCastSheet — play a land or cast a spell from the top (#469
     expect(primary && nameOf(primary)).toBe("Play Fixture Town");
   });
 });
+
+describe("ResolutionCastSheet — a cast it must make if able (S82 #5458)", () => {
+  const omen = { keyword: "free_cast", reason: "Omen Machine", decline: "Leave it in exile" };
+  const omenDialog = (): Element | null =>
+    document.querySelector('[role="dialog"][aria-label^="Omen Machine"]');
+
+  function mountMust(moves: LegalMoveView[]): { sent: Sent[] } {
+    const sent: Sent[] = [];
+    const snap = snapWith(moves, "me", omen) as unknown as {
+      pending_choices: { must_cast?: boolean }[];
+    };
+    snap.pending_choices[0].must_cast = true;
+    render(
+      ChoiceDockHarness as never,
+      {
+        snap,
+        viewerID: "me",
+        sendAction: (type: ActionType, params?: unknown, player?: string) =>
+          sent.push({ type, params, player }),
+        lastError: null,
+      } as never,
+    );
+    return { sent };
+  }
+
+  it("offers the cast and no decline while a cast exists", () => {
+    mountMust([castMove("Cast Dark Ritual")]);
+    expect(nameOf(omenDialog()!)).toBe(
+      "Omen Machine: you cast Dark Ritual without paying its mana cost if able",
+    );
+    const primary = barPrimary();
+    expect(primary && nameOf(primary)).toContain("Cast Dark Ritual");
+    const buttons = [...document.querySelectorAll("button")].map((b) => nameOf(b));
+    expect(buttons).not.toContain("Leave it in exile");
+  });
+
+  it("lets the card stay when there is no way to cast it", () => {
+    const { sent } = mountMust([declineMove]);
+    const primary = barPrimary();
+    expect(primary && nameOf(primary)).toBe("Leave it in exile");
+    click(primary!);
+    expect(sent).toEqual([
+      { type: "resolve_choice", player: "me", params: { choice_id: "rc-1", card_ids: [] } },
+    ]);
+  });
+});

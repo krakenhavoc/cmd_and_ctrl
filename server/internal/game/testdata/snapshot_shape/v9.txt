@@ -59585,6 +59585,7 @@ pendingChoices[].modeUsedIndex	array
 pendingChoices[].modeUsedIndex[]	number:int
 pendingChoices[].modeUsedLabel	array
 pendingChoices[].modeUsedLabel[]	string
+pendingChoices[].mustCast	bool
 pendingChoices[].nameThen	object
 pendingChoices[].nameThen.asked	object
 pendingChoices[].nameThen.asked.controller	custom(uuid.UUID)
