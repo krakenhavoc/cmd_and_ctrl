@@ -1264,6 +1264,18 @@ type LegalTargetsView struct {
 	// Max are the unkicked count; the client adds the kicks it collected
 	// in the cost prompt.
 	CountFromKicks bool `json:"count_from_kicks,omitempty"`
+	// XFactor multiplies a count_from_x clause's X: "up to twice X target
+	// cards" (Erebos's Intervention, #5514) ships 2. Absent is 1.
+	XFactor int `json:"x_factor,omitempty"`
+	// CountFromCountersRemoved marks a clause whose count is the number of
+	// counters the activation's cost removes (#5602, Waxmane Baku's "Remove
+	// X ki counters: Tap X target creatures"). Min / Max are meaningless
+	// until the client has collected that number.
+	CountFromCountersRemoved bool `json:"count_from_counters_removed,omitempty"`
+	// MaxByPick, when present, bounds this clause by another clause's pick
+	// (#5628): at most MaxByPick.Max[the anchor's pick] targets, zero
+	// allowed.
+	MaxByPick *TargetMaxByPickView `json:"max_by_pick,omitempty"`
 
 	// LifeTaxes is the extra life each legal card costs the caster to
 	// name, keyed by wire id (CR 601.2f, #3860): Terror of the Peaks'
@@ -1421,6 +1433,16 @@ type LegalTargetsView struct {
 type TargetRelationView struct {
 	Slot  int                 `json:"slot"`
 	Pairs map[string][]string `json:"pairs"`
+}
+
+// TargetMaxByPickView is LegalTargetsView.MaxByPick (#5628): the clause's
+// ceiling for each player the anchor clause at Slot could name, by wire
+// id. "Up to X target cards …, where X is the number of black permanents
+// target opponent controls" (Reap): the picker asks for the anchor first
+// and allows at most Max[anchor] picks here, none when that is 0.
+type TargetMaxByPickView struct {
+	Slot int            `json:"slot"`
+	Max  map[string]int `json:"max"`
 }
 
 // TargetSharesView is LegalTargetsView.Shares: the rule's printed words
@@ -8988,6 +9010,11 @@ func stampTargetSetRule(g *game.Game, v *LegalTargetsView, cards []uuid.UUID, sp
 
 func viewOfLegalTargets(lt game.LegalTargets, spec *game.TargetSpec) *LegalTargetsView {
 	view := &LegalTargetsView{Min: spec.Min, Max: spec.Max, CountFromX: spec.CountFromX, UpToX: spec.CountFromX && spec.UpToX, CountFromKicks: spec.CountFromKicks, Distinct: spec.Distinct, Divide: divideView(spec.Divide), ChosenByOpponent: spec.ChosenByOpponent, AtRandom: spec.AtRandom, Harmful: spec.Harmful}
+	// #5514, #5602: "twice X" and "X, the counters removed".
+	if spec.CountFromX && game.XFactorOf(spec) > 1 {
+		view.XFactor = game.XFactorOf(spec)
+	}
+	view.CountFromCountersRemoved = spec.CountFromCountersRemoved
 	for _, id := range lt.Players {
 		view.Players = append(view.Players, id.String())
 	}
@@ -9771,6 +9798,15 @@ func viewOfClauses(g *game.Game, src game.TargetSource, spec *game.TargetSpec) [
 					wire = append(wire, id.String())
 				}
 				v.Relation.Pairs[anchor.String()] = wire
+			}
+		}
+		// #5628, CR 601.2b: the ceiling each anchor pick would fix.
+		if !c.MaxFromPick.IsZero() {
+			v.MaxByPick = &TargetMaxByPickView{Slot: c.MaxFromPickSlot, Max: map[string]int{}}
+			for _, p := range g.Seats {
+				if p != nil {
+					v.MaxByPick.Max[p.ID.String()] = g.PickCountForEffect(c.MaxFromPick, src.Controller, p.ID)
+				}
 			}
 		}
 		out = append(out, *v)

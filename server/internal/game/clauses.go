@@ -347,7 +347,8 @@ func resolveStepCountsFromX(steps []AnnouncedClause, x int) []int {
 		if !steps[i].Clause.CountFromX {
 			continue
 		}
-		steps[i].Clause.Min, steps[i].Clause.Max = x, x
+		n := x * steps[i].Clause.xFactor()
+		steps[i].Clause.Min, steps[i].Clause.Max = n, n
 		if steps[i].Clause.UpToX {
 			// "Up to X": the ceiling is X and zero is allowed. UpToX
 			// stays set for the caller, which checks the count against
@@ -365,10 +366,42 @@ func resolveStepCountsFromX(steps []AnnouncedClause, x int) []int {
 // targets: exactly X, or at most X for an "up to X" clause.
 func xCountMismatch(step AnnouncedClause, targets []TargetRef, x int) (n int, bad bool) {
 	n = stepTargetCount(step, targets)
+	want := x * step.Clause.xFactor()
 	if step.Clause.UpToX {
-		return n, n > x
+		return n, n > want
 	}
-	return n, n != x
+	return n, n != want
+}
+
+// xFactor is the multiplier a CountFromX clause applies to X: XFactor,
+// or 1 when it is unset ("twice X", Erebos's Intervention, #5514).
+// Nil-safe.
+func (s *TargetSpec) xFactor() int {
+	if s == nil || s.XFactor < 1 {
+		return 1
+	}
+	return s.XFactor
+}
+
+// XFactorOf is xFactor for the bot's enumerator and the view.
+func XFactorOf(s *TargetSpec) int { return s.xFactor() }
+
+// resolveStepCountsFromCounters rewrites every step counted by the
+// counters an activation's cost removes (CountFromCountersRemoved,
+// #5602) to exactly that many targets, and returns their indices for
+// the exact-count check (CR 601.2c, 602.2b). The steps hold clause
+// copies, so nothing mutates the catalog's clause.
+func resolveStepCountsFromCounters(steps []AnnouncedClause, removed int) []int {
+	var out []int
+	for i := range steps {
+		if !steps[i].Clause.CountFromCountersRemoved {
+			continue
+		}
+		steps[i].Clause.Min, steps[i].Clause.Max = removed, removed
+		steps[i].Clause.CountFromCountersRemoved = false
+		out = append(out, i)
+	}
+	return out
 }
 
 // stepTargetCount counts the refs that answer one step.

@@ -2378,6 +2378,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		return ErrInvalidParam
 	}
 	xSteps := resolveStepCountsFromX(steps, params.XValue)
+	// #5602: "Remove X ki counters from this creature: Tap X target
+	// creatures" — the count is the counters the cost removes, validated
+	// above and announced with it (CR 602.2b).
+	counterSteps := resolveStepCountsFromCounters(steps, counters.total)
 	// #1559: "with mana value X or less" — X is announced before
 	// targets (CR 601.2b / 602.2b), so the bound is known here. ADR
 	// 0109 §9: and so is the number of counters the cost removes,
@@ -2408,6 +2412,11 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	}
 	for _, i := range xSteps {
 		if _, bad := xCountMismatch(steps[i], params.Targets, params.XValue); bad {
+			return ErrInvalidParam
+		}
+	}
+	for _, i := range counterSteps {
+		if stepTargetCount(steps[i], params.Targets) != counters.total {
 			return ErrInvalidParam
 		}
 	}

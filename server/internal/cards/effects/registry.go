@@ -40,6 +40,7 @@ func Register(spec Spec) {
 	registerStickerSheet(spec)
 	// #6150: a target count set by the kicks.
 	checkCountFromKicks(spec)
+	checkVariableTargetCounts(spec)
 	if spec.Modes != nil {
 		if spec.Targets != nil {
 			panic(fmt.Sprintf("effects.Register: %q declares both Targets and Modes — put the target clause on the mode", spec.Name))

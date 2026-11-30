@@ -49,6 +49,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Each player may play the cards they exiled" and "can't play cards from your hand" (ADR 0066, #2559)](#each-player-may-play-the-cards-they-exiled-and-cant-play-cards-from-your-hand-adr-0066-2559)
   - ["For as long as that card remains on top of your library" (ADR 0066 amendment 2026-11-30, S82)](#for-as-long-as-that-card-remains-on-top-of-your-library-adr-0066-amendment-2026-11-30-s82)
   - ["Cards in graveyards can't be targeted" (ADR 0109 §6, #1885)](#cards-in-graveyards-cant-be-targeted-adr-0109-6-1885)
+  - [Target counts defined by other text: twice X, the counters removed, another target (ADR 0065 amendment 2026-11-30, #5458)](#target-counts-defined-by-other-text-twice-x-the-counters-removed-another-target-adr-0065-amendment-2026-11-30-5458)
   - [Targeting costs and bars (#3860)](#targeting-costs-and-bars-3860)
   - ["Spells you control can't be countered" (ADR 0106, #1806)](#spells-you-control-cant-be-countered-adr-0106-1806)
   - ["If a spell or ability you control would counter a spell, instead …" (ADR 0113 amendment 2026-10-19, #4056)](#if-a-spell-or-ability-you-control-would-counter-a-spell-instead--adr-0113-amendment-2026-10-19-4056)
@@ -5026,6 +5027,10 @@ TargetingRestrictions: []game.TargetingRestriction{
 - A restriction about graveyards is listed on
   `GameView.graveyard_target_bans`, which the graveyard viewer shows as a
   banner.
+
+### Target counts defined by other text: twice X, the counters removed, another target (ADR 0065 amendment 2026-11-30, #5458)
+
+"Exile up to twice X target cards" (Erebos's Intervention) is `UpToTwiceXTargets(spec)`: `CountFromX`, `UpToX` and `XFactor: 2`. "Remove X ki counters from this creature: Tap X target creatures" (Waxmane Baku) is `TargetsCountedByTheCountersRemoved(spec)` on an activated ability whose cost is `RemoveCountersXFromThis`: the count is exactly the counters removed (CR 602.2b). "Up to X target cards …, where X is the number of black permanents target opponent controls" (Reap) is a two-clause statement whose first clause is the player and whose second is `UpToXTargetsReadOffAnotherPick(spec, 0, rule)`, `rule` a `game.RegisterPickCount` declared once in the card file: CR 601.2b moves the choice that defines X to the announcement, so the engine binds the ceiling from that pick before the count is checked (CR 601.2c). `effects.Register` holds each to where the engine binds it (variable_target_counts.go).
 
 ### Targeting costs and bars (#3860)
 
