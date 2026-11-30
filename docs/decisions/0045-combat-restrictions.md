@@ -5009,3 +5009,9 @@ Back-out: complete pending defenders before the piles (`autoCompleteBlockDeclara
 `TestRagingRiverLabelsLimitBlockersToTheChosenPile` fails.
 
 Tests: `game/blocks_by_piles_test.go`.
+
+## Amendment (2026-11-30, #5630): a player's creatures attack you during their next turn
+
+Taunt: "During target player's next turn, creatures that player controls attack you if able." Gideon Jura's +2 (the 2026-10-22 amendment) with a player in place of the planeswalker. The record is the same: the live set "creatures that player controls" (`ScopeYourCreatures` with the target player as its "you", so a creature that player gains or casts later is bound too), lasting until the end of that player's next turn (`UntilEndOfYourNextTurnDuration`). The requirement is `ModAttackPlayerIfAble` naming the resolving ability's controller, which is obeyed only by attacking that player themself, not their planeswalkers or battles (CR 508.1d). It now reads `Mod.AfterTurn` as `ModAttackPermanentIfAble` does (`AttackPlayerIfAbleAfterTurnMod`): held back until a turn after the one it was made in, so a copy cast during the target player's own turn does not reach the rest of that turn. `attackPermanentModProblem` accepts a non-negative stamp on this kind too and still refuses one on any other. An older binary refuses a file with the stamp on this kind, which is the safe direction. No new snapshot field.
+
+**Card.** Taunt, `full`.
