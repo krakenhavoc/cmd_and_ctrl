@@ -29,8 +29,9 @@ import (
 const volatileChimeraGrant = "volatile-chimera/this-ability"
 
 var volatileChimeraAbility = effects.ActivatedAbility{
-	Label: "{1}{R}: Choose a card at random you exiled with cards named Volatile Chimera. This creature becomes a copy of that card, except it has this ability.",
-	Cost:  effects.ManaCost("{1}{R}"),
+	Label:   "{1}{R}: Choose a card at random you exiled with cards named Volatile Chimera. This creature becomes a copy of that card, except it has this ability.",
+	Cost:    effects.ManaCost("{1}{R}"),
+	Purpose: game.Purpose{Answers: game.AnswerValue},
 	Effect: func(g *game.Game, item *game.StackItem) error {
 		ctx := effects.NewContext(g, item)
 		picked := effects.RandomPick(ctx, effects.DraftExiledWithName(g, item.Controller, "Volatile Chimera"), 1)

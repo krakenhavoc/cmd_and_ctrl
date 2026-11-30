@@ -28,10 +28,11 @@ func init() {
 		Name:              "Caller of the Untamed",
 		Completeness:      effects.CompletenessFull,
 		DraftPregameExile: effects.CreaturePregame(0),
+		XMatters:          true,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{X}, {T}: Create a token that's a copy of a card you exiled with cards named Caller of the Untamed. X is the mana value of that card.",
 			Cost:    effects.Plus(effects.ManaCost("{X}"), effects.TapCost()),
-			Purpose: game.Purpose{Tokens: 1},
+			Purpose: game.Purpose{Tokens: 1, Answers: game.AnswerMakesBlocker},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				ids := effects.DraftExiledWithManaValue(g, item.Controller, "Caller of the Untamed", ctx.X())
