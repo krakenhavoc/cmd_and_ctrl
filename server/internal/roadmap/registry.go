@@ -86,8 +86,8 @@ var items = []Item{
 		Slug: "trample", Name: "Trample", Kind: KindKeyword, Status: StatusImplemented,
 		Summary:  "An attacking creature with trample deals the damage its blockers don't need to the player or permanent it is attacking.",
 		Rules:    []string{"702.19"},
-		Keywords: []string{"trample"},
-		Probe:    hasKeyword("trample"),
+		Keywords: []string{"trample", "trample over planeswalkers"},
+		Probe:    hasKeyword("trample", "trample over planeswalkers"),
 		Printed:  printedKeyword("trample"),
 	},
 	{

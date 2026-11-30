@@ -83,6 +83,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Two target permanents that share a permanent type" (#5520)](#two-target-permanents-that-share-a-permanent-type-5520)
   - ["The new target must be a player" (#5627)](#the-new-target-must-be-a-player-5627)
   - ["As though it didn't have shroud" for one player (#5635)](#as-though-it-didnt-have-shroud-for-one-player-5635)
+  - [Trample over planeswalkers (#5501, CR 702.19c)](#trample-over-planeswalkers-5501-cr-70219c)
   - [Collect evidence (ADR 0020 amendment 2026-11-06, #5193, CR 701.59)](#collect-evidence-adr-0020-amendment-2026-11-06-5193-cr-70159)
   - [Cloak (#4452, CR 701.58)](#cloak-4452-cr-70158)
   - [Adding a block-rule card (S37+, #750)](#adding-a-block-rule-card-s37-750)
@@ -6111,6 +6112,16 @@ shroud (CR 702.18a). Register it over the permanent with a duration, e.g.
 game.WaiveShroudForPlayerMod(t.ID))` (Autumn Willow). The permanent keeps
 shroud; every other player is still refused, and hexproof and protection are
 not waived.
+
+### Trample over planeswalkers (#5501, CR 702.19c)
+
+Print it as a keyword: `PrintedKeywords: []string{"trample",
+game.KeywordTrampleOverPlaneswalkers}` (Thrasta, Tempest's Roar; Scryfall's
+`keywords` lists only "Trample", so name the variant yourself). The combat
+damage pass treats it as trample and sends what a planeswalker's loyalty
+doesn't need to that planeswalker's controller; a granted one works the same
+way (`GrantKeywordUntilEOT{Keywords: []string{game.KeywordTrampleOverPlaneswalkers}}`).
+ADR 0014's 2026-11-30 amendment has the rules.
 
 ### Forage (#5184, CR 701.61a)
 

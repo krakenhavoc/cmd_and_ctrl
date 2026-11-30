@@ -59,13 +59,18 @@ var canonicalKeywords = map[string]bool{
 	"deathtouch":    true,
 	"lifelink":      true,
 	"trample":       true,
-	"vigilance":     true,
-	"menace":        true,
-	"defender":      true,
-	"haste":         true,
-	"flash":         true,
-	"hexproof":      true,
-	"shroud":        true,
+	// Trample over planeswalkers (CR 702.19c, #5501) is trample with one
+	// exception: attacking a planeswalker, the excess past its loyalty may
+	// go to its controller. Its consumer is the combat damage pass
+	// (trample_over_planeswalkers.go).
+	KeywordTrampleOverPlaneswalkers: true,
+	"vigilance":                     true,
+	"menace":                        true,
+	"defender":                      true,
+	"haste":                         true,
+	"flash":                         true,
+	"hexproof":                      true,
+	"shroud":                        true,
 	// S25 (#77): indestructible's consumer is the destruction path,
 	// not combat or targeting — see indestructible.go for the rule
 	// and for the list of things it deliberately does not stop.

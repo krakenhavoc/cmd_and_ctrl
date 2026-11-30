@@ -1639,6 +1639,14 @@ type DamageAssignmentFrame struct {
 	// keyword. The client renders a "to player" input only when
 	// set; the server accepts trample_to_player > 0 only when set.
 	AllowTrample bool
+
+	// TrampleOverPlaneswalkers is the attacker's trample over
+	// planeswalkers (CR 702.19c, #5501), snapshotted as the prompt is
+	// queued: the trample_to_player share, when the attacker attacks a
+	// planeswalker, goes to the walker up to its loyalty and the rest to
+	// its controller (trampleOverPlaneswalkersLocked). False in every
+	// other prompt. Additive within the snapshot version.
+	TrampleOverPlaneswalkers bool `json:",omitempty"`
 	// BlockerDivides marks the CR 510.1d prompt (#1706): the source is
 	// a BLOCKER that blocks two or more attackers, AttackerID names the
 	// blocker, BlockerIDs the attackers it blocks, and the chooser is
@@ -3860,7 +3868,7 @@ func (g *Game) ResolveDamageAssignment(
 	if g.anyChargedShieldLocked() {
 		prevStage, staged = g.openDamageStageLocked(g.combatDamageInstanceLocked(), true, false)
 	}
-	g.applyDamageAssignmentLocked(frame, ordered, trampleToPlayer)
+	g.applyDamageAssignmentLocked(frame, ordered, trampleToPlayer, g.answerWalkerSplitLocked(frame, ordered, trampleToPlayer, nil))
 	if staged {
 		g.closeDamageStageLocked(prevStage)
 	}
@@ -3879,10 +3887,15 @@ func (g *Game) ResolveDamageAssignment(
 // blockers' damage first), so looking up HasKeyword on it now would
 // miss deathtouch / lifelink.
 //
+// `split` is a trample over planeswalkers' trample share divided
+// between the walker and its controller (answerWalkerSplitLocked, taken
+// before any of the step's damage was dealt); the zero value leaves the
+// share on what the attacker attacks.
+//
 // The caller opens any damage stage and runs the state-based actions.
 //
 // Caller must hold g.mu.
-func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered []DamageAssignmentEntry, trampleToPlayer int) {
+func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered []DamageAssignmentEntry, trampleToPlayer int, split walkerSplit) {
 	for _, e := range ordered {
 		if e.Amount <= 0 {
 			continue
@@ -3907,6 +3920,15 @@ func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered
 	var defenderID uuid.UUID
 	if atkCard := findBattlefieldCard(g, frame.AttackerID); atkCard != nil {
 		defenderID = atkCard.AttackingTarget
+	}
+	if split.toPlayer > 0 && split.player != uuid.Nil {
+		// #5501, CR 702.19c/e: past the walker's loyalty, to its
+		// controller.
+		if split.toWalker > 0 && defenderID != uuid.Nil {
+			g.markCombatDamageFromFrameLocked(defenderID, split.toWalker, frame)
+		}
+		g.markCombatDamageToPlayerFromFrameLocked(split.player, split.toPlayer, frame)
+		return
 	}
 	if defenderID != uuid.Nil && g.classifyAttackTargetLocked(defenderID) != AttackTargetPlayer {
 		g.markCombatDamageFromFrameLocked(defenderID, trampleToPlayer, frame)
