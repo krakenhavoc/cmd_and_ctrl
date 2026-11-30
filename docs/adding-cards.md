@@ -16448,6 +16448,13 @@ other text is exact is `CompletenessFull` with no `Caveats`. Say in its header
 comment that the ante clause is inert and link this section. If the non-ante text
 needs a seam the engine lacks, the usual rule applies: leave the card out.
 
+- **"Exchange ownership of …" after a declined ante** (Timmerian Fiends, [ADR
+  0229](decisions/0229-exchanging-ownership-of-two-cards.md)): "may ante" is always
+  declined, so the exchange always happens. It is
+  `g.ExchangeOwnershipAndPutIntoGraveyardsForEffect(actor, artifact, other)`: the
+  two cards swap `Card.Owner` (CR 407.3, CR 701.12a: only when both are in the game)
+  and each goes to its new owner's graveyard. Ownership changes nowhere else.
+
 ### Conspiracy cards and hidden agenda (#6102, ADR 0227, CR 315)
 
 A conspiracy card is built like any other card: one file, one `init()`, keyed by

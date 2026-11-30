@@ -303,7 +303,8 @@ type Card struct {
 	ActivatedAbilities []ActivatedAbilityShape
 
 	// Owner is the player who brought this card to the game. Ownership
-	// is fixed at deck-build time and never changes.
+	// is fixed at deck-build time and changes only through an ante card
+	// (CR 407.3: Timmerian Fiends' exchange, ownership_exchange.go).
 	Owner uuid.UUID
 
 	// Controller is the player who currently controls the card. May
