@@ -48,6 +48,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
   - ["If it attacked or blocked since your last upkeep" (S82 #5458)](#if-it-attacked-or-blocked-since-your-last-upkeep-s82-5458)
   - [A delayed trigger "for as long as this remains tapped" (S82 #5458)](#a-delayed-trigger-for-as-long-as-this-remains-tapped-s82-5458)
+  - [A player's coolness (S82 #5458)](#a-players-coolness-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
@@ -2788,6 +2789,22 @@ The "this turn" and "until your next turn" kinds keep their own sweeps.
 "When this creature leaves the battlefield or becomes untapped" is a
 one-shot `DelayedOnEvent` on `EventUntapCard` and `EventLTB` about the
 source as the object it is now, with `IndefiniteDuration()`.
+
+### A player's coolness (S82 #5458)
+
+Rainbow Dash's "you get 20% cooler" and "If you're at least 100% cool
+... reset your coolness" read and write `Player.Coolness`, a percentage
+that starts at 0. It is not a counter (CR 122.1): it lives beside
+`Player.Speed`, not in `Player.Counters`, so proliferate, counter
+removal and "players can't get counters" never touch it. Write it with
+`g.AddCoolnessForEffect(player, pct)` and `g.ResetCoolnessForEffect(player)`
+and read it with `g.CoolnessForEffect(player)` (`game/coolness.go`). It
+rides the snapshot (`playerSnapshot.Coolness`, omitempty, so an older
+file restores 0%), the undo clone and `PlayerView.coolness`, and the
+seat shows it as a chip in `PlayerIdentity.svelte` (`L.coolness`) while
+it is above 0%. Sonic Rainboom is a mana ability (CR 605.1a) whose
+`ProducedFunc` adds nothing below 100% and whose `Rider` draws and
+resets.
 
 ### Adding a replacement effect (S17+)
 

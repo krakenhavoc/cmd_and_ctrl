@@ -92525,6 +92525,7 @@ seats[].companion.kind	string
 seats[].companion.owner	custom(uuid.UUID)
 seats[].completedDungeons	array
 seats[].completedDungeons[]	string
+seats[].coolness	number:int
 seats[].counters	map:string
 seats[].counters{}	number:int
 seats[].deckImported	bool

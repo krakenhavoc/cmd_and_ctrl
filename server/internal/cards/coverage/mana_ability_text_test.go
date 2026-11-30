@@ -33,6 +33,12 @@ var knownManaAbilityDisagreements = map[string]string{
 	// no target, so it is a mana ability (CR 605.1a); the classifier does not
 	// read "last noted type and amount of mana" as an amount of mana.
 	"Ice Cauldron": "adds this artifact's last noted type and amount of mana, which the classifier does not read as mana",
+	// Rainbow Dash's "Sonic Rainboom — {T}: If you're at least 100% cool,
+	// add {W}{U}{B}{R}{G}, draw a card, and reset your coolness." has no
+	// target and could add mana, so it is a mana ability (CR 605.1a); the
+	// classifier does not read an "add" behind a leading "If ..." clause
+	// (S82 #5458).
+	"Rainbow Dash": "a conditional \"If you're at least 100% cool, add ...\" the classifier does not read as adding mana",
 }
 
 // intrinsicReminderRE is the reminder text Scryfall prints on a land

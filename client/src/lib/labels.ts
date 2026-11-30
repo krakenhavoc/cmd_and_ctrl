@@ -284,6 +284,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerIdentity.svelte`],
     doc: "what a seat noted during the draft its deck came from (CR 905.2b, #6102) in its marker column, the notes on hover; drawn only for a drafted deck that noted something",
   }),
+  coolness: label({
+    name: "coolness",
+    kind: "aria",
+    role: "status",
+    owners: [`${BOARD}PlayerIdentity.svelte`],
+    doc: "a seat's coolness (Rainbow Dash, S82 #5458) in its marker column, a percentage drawn only above 0%; read-only, the engine is its only writer",
+  }),
   stickerSheets: label({
     name: "sticker sheets",
     kind: "aria",

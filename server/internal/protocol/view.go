@@ -2943,7 +2943,10 @@ type PlayerView struct {
 	// Speed is the player's speed (CR 702.179, ADR 0138): omitted
 	// while they have none, then 1 to 4; 4 is max speed (CR 702.178a).
 	// Public: every viewer gets the same number.
-	Speed     int      `json:"speed,omitempty"`
+	Speed int `json:"speed,omitempty"`
+	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
+	// #5458): omitted at 0%. Public: every viewer gets the same number.
+	Coolness  int      `json:"coolness,omitempty"`
 	Library   ZoneView `json:"library"`
 	Hand      ZoneView `json:"hand"`
 	Graveyard ZoneView `json:"graveyard"`
@@ -12307,6 +12310,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Poison:                p.Poison,
 		Energy:                p.Energy,
 		Speed:                 p.Speed,
+		Coolness:              p.Coolness,
 		Library:               viewOfZone(p.Library, ids),
 		Hand:                  viewOfZone(p.Hand, ids),
 		Graveyard:             viewOfZone(p.Graveyard, ids),

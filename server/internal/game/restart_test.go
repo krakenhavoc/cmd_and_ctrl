@@ -429,6 +429,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// ADR 0227's 2026-11-30 amendment: recorded again as the new
 		// game's deal begins (noteCardPoolAtStartLocked).
 		"CardPoolOutsideAtStart": true,
+		// S82 #5458: a new game starts every player at 0% coolness.
+		"Coolness": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {
