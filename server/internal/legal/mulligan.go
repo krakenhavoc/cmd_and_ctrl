@@ -4,8 +4,6 @@ import (
 	"fmt"
 
 	"github.com/google/uuid"
-
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 type mulliganParams struct {
@@ -32,6 +30,12 @@ func (e *enumerator) mulliganMoves() {
 	if e.g.MulliganDeciderLocked() != p.Seat {
 		return
 	}
+	// Backup Plan (ADR 0227's 2026-11-30 amendment): no keep or
+	// mulligan until the seats with several hands have kept one; the
+	// engine refuses both with ErrDealPending.
+	if e.g.BackupHandsOpenLocked() {
+		return
+	}
 	keep := "Keep hand"
 	if n := e.g.MulliganBottomCountLocked(p); n > 0 {
 		keep = fmt.Sprintf("Keep hand (put %d on the bottom)", n)
@@ -46,16 +50,19 @@ func (e *enumerator) mulliganMoves() {
 		return
 	}
 	bottom := e.g.MulliganNextBottomLocked(p)
-	label := "Mulligan (draw 7, free)"
+	// CR 103.5: the new hand is the starting hand size (Sovereign's
+	// Realm makes it five).
+	size := e.g.StartingHandSizeForEffect(p)
+	label := fmt.Sprintf("Mulligan (draw %d, free)", size)
 	if bottom > 0 {
-		label = fmt.Sprintf("Mulligan (draw 7, then put %d on the bottom)", bottom)
+		label = fmt.Sprintf("Mulligan (draw %d, then put %d on the bottom)", size, bottom)
 	}
 	e.add(Move{
 		Type:   TypeMulligan,
 		Player: e.seat,
 		Kind:   KindMulligan,
 		Label:  label,
-		Params: mustJSON(mulliganParams{HandSize: game.OpeningHandSize - bottom}),
+		Params: mustJSON(mulliganParams{HandSize: size - bottom}),
 	})
 }
 

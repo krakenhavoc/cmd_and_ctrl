@@ -154,6 +154,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
   - [Conspiracy cards and hidden agenda (#6102, ADR 0227, CR 315)](#conspiracy-cards-and-hidden-agenda-6102-adr-0227-cr-315)
+  - [Conspiracies that change the start of the game (ADR 0227 amendment 2026-11-30, CR 315.5a)](#conspiracies-that-change-the-start-of-the-game-adr-0227-amendment-2026-11-30-cr-3155a)
   - [When in doubt](#when-in-doubt)
 
 ### Where a card goes
@@ -16602,6 +16603,42 @@ abilities work from there only while it is face up (CR 315.5). The reveal is the
 - **Draft-time text** ("reveal this card as you draft it", "draft this card face
   up", a value noted during the draft) is not decided yet: leave those cards out
   until #6102's owner question is answered.
+
+### Conspiracies that change the start of the game (ADR 0227 amendment 2026-11-30, CR 315.5a)
+
+"Abilities of conspiracy cards may affect the start-of-game procedure" (CR
+315.5a). The owner decided to build them for the C2 table: a deck-construction
+clause and "your card pool" are read against the deck the player submitted, and
+"from outside the game" is the sideboard (ADR 0191). The shapes:
+
+- **`Spec.Pregame`** (`game.ConspiracyPregame`), read off a face-up conspiracy as
+  the deal begins (`game/conspiracy_pregame.go`):
+  - `StartingHandSize` is "your starting hand size is N": the opening hand and
+    every mulligan's new hand (CR 103.5).
+  - `ExtraHands` is "draw an additional hand of seven cards as the game begins
+    … shuffle all but one of your hands into your library" (Backup Plan): the
+    hands go into the hand, an option pick whose options carry each hand's cards
+    asks which to keep, and no keep or mulligan is taken until it is answered.
+  - `ChooseNumber` is "Before drawing your opening hand, choose 1, 2, or 3"
+    (Emissary's Ploy): an option pick queued as the conspiracy goes in; the deal
+    waits for it as for a hidden agenda's name, and the answer is the card's
+    `ChosenNumber`.
+- **A deck rule** on a conspiracy ("Your minimum deck size is reduced by five",
+  "Your starting deck can't have basic land cards") is the deck checker's
+  (`internal/deck/conspiracy_deck.go`), read off the oracle text of the
+  conspiracies in the deck's sideboard. The card file declares nothing for it.
+- **"Every card in your card pool started the game in your library or in the
+  command zone"** is `game.CardPoolStartedInLibraryOrCommandZoneForEffect`,
+  recorded as the deal begins (`Player.CardPoolOutsideAtStart`); Worldknit's
+  grant reads it through `effects.LandsYouControlWhileYourCardPoolStartedInTheGame`.
+- **An activated ability** of a face-up conspiracy is activated from the command
+  zone as an emblem's is (#5868); the owner's view carries its rows on the
+  conspiracy's `zone_abilities` and `ConspiracySlot` shows the button
+  (`L.conspiracyAbility`).
+- **"This turn, you may play basic lands from outside the game"** is
+  `effects.PlayBasicLandsFromOutsideTheGameThisTurn`: a standing permission over
+  the sideboard (`PermissionFilter.LandsOnly` + `BasicOnly`), no count, each play
+  a land drop.
 
 ### When in doubt
 
