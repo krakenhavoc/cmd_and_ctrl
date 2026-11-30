@@ -156,10 +156,10 @@ registry disagree.
 
 | Measured | Count |
 |---|---:|
-| Registry keys (`len(effects.All())`) | **31903** |
-| — whole cards (bare `oracle_id`) | **31094** |
+| Registry keys (`len(effects.All())`) | **32005** |
+| — whole cards (bare `oracle_id`) | **31196** |
 | — back faces (`<oracle_id>#1`) | 809 |
-| Declared `full` | 31902 |
+| Declared `full` | 32004 |
 | Declared `caveats` | 1 |
 | Declared `unreviewed` | 0 |
 | Planes and phenomena in the card database with a catalog row | 14 of 196 |
