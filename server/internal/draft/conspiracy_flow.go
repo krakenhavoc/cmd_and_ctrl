@@ -363,7 +363,7 @@ var flowAbilityText = map[flowAbility]string{
 // pack a Lore Seeker offers, takes a whole pack of ten or more with Agent
 // of Acquisitions, and takes an extra card with Cogwork Librarian or
 // Leovold's Operative in the first four picks of a round.
-func (d *Draft) botFlowPick(seat int, s *Seat, ids []string) (PickOptions, bool) {
+func (d *Draft) botFlowPick(seat int, s *Seat, ids []string) PickOptions {
 	o := PickOptions{Cards: ids, Use: d.botUses(s, ids), AddPack: true}
 	for _, a := range d.actionsOf(s) {
 		switch {
@@ -372,7 +372,7 @@ func (d *Draft) botFlowPick(seat int, s *Seat, ids []string) (PickOptions, bool)
 			for _, c := range s.pack {
 				all = append(all, c.ID)
 			}
-			return PickOptions{Cards: all, Use: []string{a.Card}, AddPack: true}, true
+			return PickOptions{Cards: all, Use: []string{a.Card}, AddPack: true}
 		case a.Extra > 0 && d.pick <= 4 && len(s.pack) > len(o.Cards):
 			var restPack []Card
 			for _, c := range s.pack {
@@ -388,5 +388,5 @@ func (d *Draft) botFlowPick(seat int, s *Seat, ids []string) (PickOptions, bool)
 			}
 		}
 	}
-	return o, true
+	return o
 }

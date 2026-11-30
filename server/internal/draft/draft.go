@@ -746,7 +746,7 @@ func (d *Draft) pickFor(i int, s *Seat) {
 		Pick:   d.pick,
 	})
 	if s.Bot {
-		if o, ok := d.botFlowPick(i, s, ids); ok && d.applyWith(i, s, o) == nil {
+		if d.applyWith(i, s, d.botFlowPick(i, s, ids)) == nil {
 			return
 		}
 		if d.apply(s, ids, d.botUses(s, ids)) == nil {
