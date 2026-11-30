@@ -192,6 +192,8 @@ func replacementModProblem(m Mod) string {
 		}
 	case ModNonbasicLandManaColorless:
 		// Pale Moon: no parameters.
+	case ModLandManaWhiteToColorless:
+		// Quarum Trench Gnomes: no parameters; the land is the record's Affected.
 	case ModLandSubtypeManaColorless:
 		if len(m.Subtypes) != 1 {
 			return "a landSubtypeManaColorless replacement names no single land type"
@@ -260,7 +262,8 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 	case ModNextEntersAsCopies:
 		// #6160: Mystic Reflection's one-shot entry copy.
 		return watchZoneMove
-	case ModLandManaIsColor, ModLandManaOfChosenColor, ModNonbasicLandManaColorless, ModLandSubtypeManaColorless:
+	case ModLandManaIsColor, ModLandManaOfChosenColor, ModNonbasicLandManaColorless, ModLandSubtypeManaColorless,
+		ModLandManaWhiteToColorless:
 		return watchManaAdded
 	}
 	return nil
@@ -720,7 +723,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 				// controller (S17's Fog).
 				return uuid.Nil
 			}
-			if kind == ModNonbasicLandManaColorless || kind == ModLandSubtypeManaColorless {
+			if kind == ModNonbasicLandManaColorless || kind == ModLandSubtypeManaColorless || kind == ModLandManaWhiteToColorless {
 				// Pale Moon reaches every player's lands: the one whose land
 				// is making the mana orders it (CR 616.1).
 				return ev.ManaPlayer
@@ -866,6 +869,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return nonbasicLandManaColorlessAppliesLocked(g, m, ev)
 	case ModLandSubtypeManaColorless:
 		return landSubtypeManaColorlessAppliesLocked(g, m, ev)
+	case ModLandManaWhiteToColorless:
+		return landManaWhiteToColorlessAppliesLocked(g, e, ev)
 	case ModExileIfWouldDie:
 		return exileIfWouldDieAppliesLocked(g, e, m, ev)
 	case ModPreventNextFromSource, ModPreventNextCombatFromSource:
@@ -993,6 +998,9 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 	case ModNonbasicLandManaColorless, ModLandSubtypeManaColorless:
 		// Pale Moon, Chaos Moon: every mana of the production is colourless.
 		applyNonbasicLandManaColorlessLocked(ev)
+	case ModLandManaWhiteToColorless:
+		// Quarum Trench Gnomes: each white mana of the production is colourless.
+		applyLandManaWhiteToColorlessLocked(ev)
 	case ModExileInsteadOfGraveyard:
 		ev.NewZone = ZoneExile
 		ev.NewZoneOwner = uuid.Nil

@@ -844,4 +844,7 @@ var TokenTable = map[string]game.Card{
 	// S82 OLD batch 865 (#5639): Boris Devilboon's Minor Demon. No token card was printed for
 	// it (see knownUnmatchedTokens); the template follows the oracle text.
 	"1/1 black and red Demon named Minor Demon": {Name: "Minor Demon", TypeLine: "Token Creature — Demon", Power: 1, Toughness: 1, Colors: []string{"B", "R"}},
+
+	// S82 OLD batch 866 (#5639): Master of the Hunt's Wolves of the Hunt.
+	"1/1 green Wolf named Wolves of the Hunt with bands with other creatures named Wolves of the Hunt": {Name: "Wolves of the Hunt", TypeLine: "Token Creature — Wolf", Power: 1, Toughness: 1, Colors: []string{"G"}, Keywords: []string{game.BandsWithOtherNamed("Wolves of the Hunt")}},
 }

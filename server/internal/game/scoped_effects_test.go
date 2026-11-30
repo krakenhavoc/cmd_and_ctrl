@@ -547,6 +547,8 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		ModNonbasicLandManaColorless: true,
 		// Chaos Moon (S82 OLD b834): cases in land_mana_colorless_test.go.
 		ModLandSubtypeManaColorless: true,
+		// Quarum Trench Gnomes (S82 OLD b866): cases in land_mana_white_colorless_test.go.
+		ModLandManaWhiteToColorless: true,
 		// Melira, the Living Cure: a rule gate on poison counters for one
 		// player. Its cases are in cant_get_poison_test.go.
 		ModCantGetPoisonCounters: true,
