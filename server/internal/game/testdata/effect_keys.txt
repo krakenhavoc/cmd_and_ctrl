@@ -3692,6 +3692,7 @@ payunless pay-unless/s82-old-b842-stench-of-evil-damage
 payunless pay-unless/s82-old-b844-forgotten-lore-repeat
 payunless pay-unless/s82-old-b852-tidal-flats
 payunless pay-unless/s82-old-b856-thelons-curse-untap
+payunless pay-unless/s82-old-b867-elder-spawn
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/saheeli-radiant-creator-copy

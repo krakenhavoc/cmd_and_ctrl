@@ -2957,6 +2957,7 @@ extraTurns[].effects[].mods[].row	number:int
 extraTurns[].effects[].mods[].slot	string
 extraTurns[].effects[].mods[].sourceFilter	array
 extraTurns[].effects[].mods[].sourceFilter[]	object
+extraTurns[].effects[].mods[].sourceFilter[].causedByTargeting	bool
 extraTurns[].effects[].mods[].sourceFilter[].colorless	bool
 extraTurns[].effects[].mods[].sourceFilter[].combat	string
 extraTurns[].effects[].mods[].sourceFilter[].controller	string
@@ -3718,6 +3719,7 @@ followUpParks[].then.records[].mods[].row	number:int
 followUpParks[].then.records[].mods[].slot	string
 followUpParks[].then.records[].mods[].sourceFilter	array
 followUpParks[].then.records[].mods[].sourceFilter[]	object
+followUpParks[].then.records[].mods[].sourceFilter[].causedByTargeting	bool
 followUpParks[].then.records[].mods[].sourceFilter[].colorless	bool
 followUpParks[].then.records[].mods[].sourceFilter[].combat	string
 followUpParks[].then.records[].mods[].sourceFilter[].controller	string
@@ -4510,6 +4512,7 @@ frozenEntries[].event.counterTail.then.records[].mods[].row	number:int
 frozenEntries[].event.counterTail.then.records[].mods[].slot	string
 frozenEntries[].event.counterTail.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.counterTail.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.counterTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.counterTail.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.counterTail.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.counterTail.then.records[].mods[].sourceFilter[].controller	string
@@ -5279,6 +5282,7 @@ frozenEntries[].event.damageTail.each.each.records[].mods[].row	number:int
 frozenEntries[].event.damageTail.each.each.records[].mods[].slot	string
 frozenEntries[].event.damageTail.each.each.records[].mods[].sourceFilter	array
 frozenEntries[].event.damageTail.each.each.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.damageTail.each.each.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.damageTail.each.each.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.damageTail.each.each.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.damageTail.each.each.records[].mods[].sourceFilter[].controller	string
@@ -6039,6 +6043,7 @@ frozenEntries[].event.damageTail.each.then.records[].mods[].row	number:int
 frozenEntries[].event.damageTail.each.then.records[].mods[].slot	string
 frozenEntries[].event.damageTail.each.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.damageTail.each.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.damageTail.each.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.damageTail.each.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.damageTail.each.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.damageTail.each.then.records[].mods[].sourceFilter[].controller	string
@@ -7178,6 +7183,7 @@ frozenEntries[].event.damageTail.then.records[].mods[].row	number:int
 frozenEntries[].event.damageTail.then.records[].mods[].slot	string
 frozenEntries[].event.damageTail.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.damageTail.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.damageTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.damageTail.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.damageTail.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.damageTail.then.records[].mods[].sourceFilter[].controller	string
@@ -8074,6 +8080,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].row	num
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].slot	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].controller	string
@@ -8915,6 +8922,7 @@ frozenEntries[].event.entryTail.batch.then.records[].mods[].row	number:int
 frozenEntries[].event.entryTail.batch.then.records[].mods[].slot	string
 frozenEntries[].event.entryTail.batch.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.entryTail.batch.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.entryTail.batch.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.entryTail.batch.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.entryTail.batch.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.entryTail.batch.then.records[].mods[].sourceFilter[].controller	string
@@ -9675,6 +9683,7 @@ frozenEntries[].event.entryTail.keyed.records[].mods[].row	number:int
 frozenEntries[].event.entryTail.keyed.records[].mods[].slot	string
 frozenEntries[].event.entryTail.keyed.records[].mods[].sourceFilter	array
 frozenEntries[].event.entryTail.keyed.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.entryTail.keyed.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.entryTail.keyed.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.entryTail.keyed.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.entryTail.keyed.records[].mods[].sourceFilter[].controller	string
@@ -10471,6 +10480,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].row	number
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].slot	string
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter	array
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].controller	string
@@ -11253,6 +11263,7 @@ frozenEntries[].event.entryTail.tokens.then.records[].mods[].row	number:int
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].slot	string
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.entryTail.tokens.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].sourceFilter[].controller	string
@@ -12544,6 +12555,7 @@ frozenEntries[].event.keywordActionTail.then.records[].mods[].row	number:int
 frozenEntries[].event.keywordActionTail.then.records[].mods[].slot	string
 frozenEntries[].event.keywordActionTail.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.keywordActionTail.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.keywordActionTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.keywordActionTail.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.keywordActionTail.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.keywordActionTail.then.records[].mods[].sourceFilter[].controller	string
@@ -13330,6 +13342,7 @@ frozenEntries[].event.lifeTail.each.then.records[].mods[].row	number:int
 frozenEntries[].event.lifeTail.each.then.records[].mods[].slot	string
 frozenEntries[].event.lifeTail.each.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.lifeTail.each.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.lifeTail.each.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.lifeTail.each.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.lifeTail.each.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.lifeTail.each.then.records[].mods[].sourceFilter[].controller	string
@@ -14093,6 +14106,7 @@ frozenEntries[].event.lifeTail.then.records[].mods[].row	number:int
 frozenEntries[].event.lifeTail.then.records[].mods[].slot	string
 frozenEntries[].event.lifeTail.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.lifeTail.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.lifeTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.lifeTail.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.lifeTail.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.lifeTail.then.records[].mods[].sourceFilter[].controller	string
@@ -15872,6 +15886,7 @@ frozenEntries[].event.millTail.run.then.records[].mods[].row	number:int
 frozenEntries[].event.millTail.run.then.records[].mods[].slot	string
 frozenEntries[].event.millTail.run.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.millTail.run.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.millTail.run.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.millTail.run.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.millTail.run.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.millTail.run.then.records[].mods[].sourceFilter[].controller	string
@@ -16630,6 +16645,7 @@ frozenEntries[].event.millTail.then.records[].mods[].row	number:int
 frozenEntries[].event.millTail.then.records[].mods[].slot	string
 frozenEntries[].event.millTail.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.millTail.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.millTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.millTail.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.millTail.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.millTail.then.records[].mods[].sourceFilter[].controller	string
@@ -18713,6 +18729,7 @@ frozenEntries[].event.tokenTail.then.records[].mods[].row	number:int
 frozenEntries[].event.tokenTail.then.records[].mods[].slot	string
 frozenEntries[].event.tokenTail.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.tokenTail.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.tokenTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.tokenTail.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.tokenTail.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.tokenTail.then.records[].mods[].sourceFilter[].controller	string
@@ -21027,6 +21044,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].row	number:
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].slot	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].controller	string
@@ -21823,6 +21841,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].row	n
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].slot	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].controller	string
@@ -22581,6 +22600,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].row	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].slot	string
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].controller	string
@@ -23359,6 +23379,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].row	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].slot	string
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].controller	string
@@ -24207,6 +24228,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].row	number:in
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].slot	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[]	object
+frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].colorless	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].combat	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].controller	string
@@ -29322,6 +29344,7 @@ movesAwaitingTokens[].counterTail.then.records[].mods[].row	number:int
 movesAwaitingTokens[].counterTail.then.records[].mods[].slot	string
 movesAwaitingTokens[].counterTail.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].counterTail.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].counterTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].counterTail.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].counterTail.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].counterTail.then.records[].mods[].sourceFilter[].controller	string
@@ -30091,6 +30114,7 @@ movesAwaitingTokens[].damageTail.each.each.records[].mods[].row	number:int
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].slot	string
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].damageTail.each.each.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].sourceFilter[].controller	string
@@ -30851,6 +30875,7 @@ movesAwaitingTokens[].damageTail.each.then.records[].mods[].row	number:int
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].slot	string
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].damageTail.each.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].sourceFilter[].controller	string
@@ -31990,6 +32015,7 @@ movesAwaitingTokens[].damageTail.then.records[].mods[].row	number:int
 movesAwaitingTokens[].damageTail.then.records[].mods[].slot	string
 movesAwaitingTokens[].damageTail.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].damageTail.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].damageTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].damageTail.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].damageTail.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].damageTail.then.records[].mods[].sourceFilter[].controller	string
@@ -32886,6 +32912,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].row	num
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].slot	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].controller	string
@@ -33727,6 +33754,7 @@ movesAwaitingTokens[].entryTail.batch.then.records[].mods[].row	number:int
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].slot	string
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].entryTail.batch.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].sourceFilter[].controller	string
@@ -34487,6 +34515,7 @@ movesAwaitingTokens[].entryTail.keyed.records[].mods[].row	number:int
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].slot	string
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].entryTail.keyed.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].sourceFilter[].controller	string
@@ -35283,6 +35312,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].row	number
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].slot	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].controller	string
@@ -36065,6 +36095,7 @@ movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].row	number:int
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].slot	string
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].sourceFilter[].controller	string
@@ -37356,6 +37387,7 @@ movesAwaitingTokens[].keywordActionTail.then.records[].mods[].row	number:int
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].slot	string
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].keywordActionTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].sourceFilter[].controller	string
@@ -38142,6 +38174,7 @@ movesAwaitingTokens[].lifeTail.each.then.records[].mods[].row	number:int
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].slot	string
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].lifeTail.each.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].sourceFilter[].controller	string
@@ -38905,6 +38938,7 @@ movesAwaitingTokens[].lifeTail.then.records[].mods[].row	number:int
 movesAwaitingTokens[].lifeTail.then.records[].mods[].slot	string
 movesAwaitingTokens[].lifeTail.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].lifeTail.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].lifeTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].lifeTail.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].lifeTail.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].lifeTail.then.records[].mods[].sourceFilter[].controller	string
@@ -40684,6 +40718,7 @@ movesAwaitingTokens[].millTail.run.then.records[].mods[].row	number:int
 movesAwaitingTokens[].millTail.run.then.records[].mods[].slot	string
 movesAwaitingTokens[].millTail.run.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].millTail.run.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].millTail.run.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].millTail.run.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].millTail.run.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].millTail.run.then.records[].mods[].sourceFilter[].controller	string
@@ -41442,6 +41477,7 @@ movesAwaitingTokens[].millTail.then.records[].mods[].row	number:int
 movesAwaitingTokens[].millTail.then.records[].mods[].slot	string
 movesAwaitingTokens[].millTail.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].millTail.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].millTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].millTail.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].millTail.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].millTail.then.records[].mods[].sourceFilter[].controller	string
@@ -43525,6 +43561,7 @@ movesAwaitingTokens[].tokenTail.then.records[].mods[].row	number:int
 movesAwaitingTokens[].tokenTail.then.records[].mods[].slot	string
 movesAwaitingTokens[].tokenTail.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].tokenTail.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].tokenTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].tokenTail.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].tokenTail.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].tokenTail.then.records[].mods[].sourceFilter[].controller	string
@@ -45839,6 +45876,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].row	number:
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].slot	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].controller	string
@@ -46635,6 +46673,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].row	n
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].slot	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].controller	string
@@ -47393,6 +47432,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].row	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].slot	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].controller	string
@@ -48171,6 +48211,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].row	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].slot	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].controller	string
@@ -49019,6 +49060,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].row	number:in
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].slot	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[]	object
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].colorless	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].combat	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].controller	string
@@ -52981,6 +53023,7 @@ pendingChoices[].attackSplit.tail.records[].mods[].row	number:int
 pendingChoices[].attackSplit.tail.records[].mods[].slot	string
 pendingChoices[].attackSplit.tail.records[].mods[].sourceFilter	array
 pendingChoices[].attackSplit.tail.records[].mods[].sourceFilter[]	object
+pendingChoices[].attackSplit.tail.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].attackSplit.tail.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].attackSplit.tail.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].attackSplit.tail.records[].mods[].sourceFilter[].controller	string
@@ -55674,6 +55717,7 @@ pendingChoices[].diceRoll.then.records[].mods[].row	number:int
 pendingChoices[].diceRoll.then.records[].mods[].slot	string
 pendingChoices[].diceRoll.then.records[].mods[].sourceFilter	array
 pendingChoices[].diceRoll.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].diceRoll.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].diceRoll.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].diceRoll.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].diceRoll.then.records[].mods[].sourceFilter[].controller	string
@@ -57227,6 +57271,7 @@ pendingChoices[].divideShield.walk.each.records[].mods[].row	number:int
 pendingChoices[].divideShield.walk.each.records[].mods[].slot	string
 pendingChoices[].divideShield.walk.each.records[].mods[].sourceFilter	array
 pendingChoices[].divideShield.walk.each.records[].mods[].sourceFilter[]	object
+pendingChoices[].divideShield.walk.each.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].divideShield.walk.each.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].divideShield.walk.each.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].divideShield.walk.each.records[].mods[].sourceFilter[].controller	string
@@ -57987,6 +58032,7 @@ pendingChoices[].divideShield.walk.then.records[].mods[].row	number:int
 pendingChoices[].divideShield.walk.then.records[].mods[].slot	string
 pendingChoices[].divideShield.walk.then.records[].mods[].sourceFilter	array
 pendingChoices[].divideShield.walk.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].divideShield.walk.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].divideShield.walk.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].divideShield.walk.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].divideShield.walk.then.records[].mods[].sourceFilter[].controller	string
@@ -58753,6 +58799,7 @@ pendingChoices[].libraryOrder.then.records[].mods[].row	number:int
 pendingChoices[].libraryOrder.then.records[].mods[].slot	string
 pendingChoices[].libraryOrder.then.records[].mods[].sourceFilter	array
 pendingChoices[].libraryOrder.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].libraryOrder.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].libraryOrder.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].libraryOrder.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].libraryOrder.then.records[].mods[].sourceFilter[].controller	string
@@ -59574,6 +59621,7 @@ pendingChoices[].nameThen.records[].mods[].row	number:int
 pendingChoices[].nameThen.records[].mods[].slot	string
 pendingChoices[].nameThen.records[].mods[].sourceFilter	array
 pendingChoices[].nameThen.records[].mods[].sourceFilter[]	object
+pendingChoices[].nameThen.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].nameThen.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].nameThen.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].nameThen.records[].mods[].sourceFilter[].controller	string
@@ -60872,6 +60920,7 @@ pendingChoices[].pickTail.records[].mods[].row	number:int
 pendingChoices[].pickTail.records[].mods[].slot	string
 pendingChoices[].pickTail.records[].mods[].sourceFilter	array
 pendingChoices[].pickTail.records[].mods[].sourceFilter[]	object
+pendingChoices[].pickTail.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].pickTail.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].pickTail.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].pickTail.records[].mods[].sourceFilter[].controller	string
@@ -61679,6 +61728,7 @@ pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].row	n
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].sourceFilter[].controller	string
@@ -62448,6 +62498,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].r
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].sourceFilter[].controller	string
@@ -63208,6 +63259,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].r
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].sourceFilter[].controller	string
@@ -64347,6 +64399,7 @@ pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].row	nu
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].sourceFilter[].controller	string
@@ -65243,6 +65296,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.recor
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].sourceFilter[].controller	string
@@ -66084,6 +66138,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].r
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].sourceFilter[].controller	string
@@ -66844,6 +66899,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].row	nu
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].sourceFilter[].controller	string
@@ -67640,6 +67696,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].sourceFilter[].controller	string
@@ -68422,6 +68479,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].sourceFilter[].controller	string
@@ -69713,6 +69771,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[]
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].sourceFilter[].controller	string
@@ -70499,6 +70558,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].row
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].sourceFilter[].controller	string
@@ -71262,6 +71322,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].row	numb
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].sourceFilter[].controller	string
@@ -73041,6 +73102,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].row	
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].sourceFilter[].controller	string
@@ -73799,6 +73861,7 @@ pendingChoices[].replacementResume.event.millTail.then.records[].mods[].row	numb
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.millTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].sourceFilter[].controller	string
@@ -75882,6 +75945,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].row	num
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].sourceFilter[].controller	string
@@ -78196,6 +78260,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[]
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].sourceFilter[].controller	string
@@ -78992,6 +79057,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.rec
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].sourceFilter[].controller	string
@@ -79750,6 +79816,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].sourceFilter[].controller	string
@@ -80528,6 +80595,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mo
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].sourceFilter[].controller	string
@@ -81376,6 +81444,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].m
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].slot	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[]	object
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].sourceFilter[].controller	string
@@ -82674,6 +82743,7 @@ pendingChoices[].scryThen.records[].mods[].row	number:int
 pendingChoices[].scryThen.records[].mods[].slot	string
 pendingChoices[].scryThen.records[].mods[].sourceFilter	array
 pendingChoices[].scryThen.records[].mods[].sourceFilter[]	object
+pendingChoices[].scryThen.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].scryThen.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].scryThen.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].scryThen.records[].mods[].sourceFilter[].controller	string
@@ -83483,6 +83553,7 @@ pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].row	number:int
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].slot	string
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].sourceFilter	array
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].sourceFilter[]	object
+pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].sourceFilter[].causedByTargeting	bool
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].sourceFilter[].colorless	bool
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].sourceFilter[].combat	string
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].sourceFilter[].controller	string
@@ -83659,6 +83730,7 @@ pendingChoices[].sourceShield.prevent.Duration.SourceEnteredAt	number:int64
 pendingChoices[].sourceShield.prevent.Duration.SourceEpoch	number:int
 pendingChoices[].sourceShield.prevent.EffectSource	custom(uuid.UUID)
 pendingChoices[].sourceShield.prevent.Filter	object
+pendingChoices[].sourceShield.prevent.Filter.causedByTargeting	bool
 pendingChoices[].sourceShield.prevent.Filter.colorless	bool
 pendingChoices[].sourceShield.prevent.Filter.combat	string
 pendingChoices[].sourceShield.prevent.Filter.controller	string
@@ -83857,6 +83929,7 @@ pendingChoices[].sourceShield.redirect.Source	object
 pendingChoices[].sourceShield.redirect.Source.epoch	number:int
 pendingChoices[].sourceShield.redirect.Source.id	custom(uuid.UUID)
 pendingChoices[].sourceShield.redirect.SourceFilter	object
+pendingChoices[].sourceShield.redirect.SourceFilter.causedByTargeting	bool
 pendingChoices[].sourceShield.redirect.SourceFilter.colorless	bool
 pendingChoices[].sourceShield.redirect.SourceFilter.combat	string
 pendingChoices[].sourceShield.redirect.SourceFilter.controller	string
@@ -86693,6 +86766,7 @@ phaseEffects[].effect.mods[].row	number:int
 phaseEffects[].effect.mods[].slot	string
 phaseEffects[].effect.mods[].sourceFilter	array
 phaseEffects[].effect.mods[].sourceFilter[]	object
+phaseEffects[].effect.mods[].sourceFilter[].causedByTargeting	bool
 phaseEffects[].effect.mods[].sourceFilter[].colorless	bool
 phaseEffects[].effect.mods[].sourceFilter[].combat	string
 phaseEffects[].effect.mods[].sourceFilter[].controller	string
@@ -89708,6 +89782,7 @@ scopedEffects[].mods[].row	number:int
 scopedEffects[].mods[].slot	string
 scopedEffects[].mods[].sourceFilter	array
 scopedEffects[].mods[].sourceFilter[]	object
+scopedEffects[].mods[].sourceFilter[].causedByTargeting	bool
 scopedEffects[].mods[].sourceFilter[].colorless	bool
 scopedEffects[].mods[].sourceFilter[].combat	string
 scopedEffects[].mods[].sourceFilter[].controller	string

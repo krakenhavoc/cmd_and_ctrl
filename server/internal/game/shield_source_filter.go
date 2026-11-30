@@ -160,13 +160,21 @@ type DamageSourceFilter struct {
 	// with SourceControllerPlayer.
 	Controller       SourceControllerRel `json:"controller,omitempty"`
 	ControllerPlayer uuid.UUID           `json:"controllerPlayer,omitempty"`
+
+	// CausedByTargeting is "if a spell or ability that targets that
+	// creature would cause a source to deal damage to that creature"
+	// (Silhouette, S82 OLD batch 867): the damage is dealt while a spell or
+	// ability that targets the protected permanent resolves. Read as the
+	// damage would be dealt, from the item resolving now (resolvingTargetsLocked).
+	// Additive within the snapshot version: absent means no such test.
+	CausedByTargeting bool `json:"causedByTargeting,omitempty"`
 }
 
 // IsZero reports whether f asks nothing.
 func (f DamageSourceFilter) IsZero() bool {
 	return len(f.Except) == 0 && len(f.ExceptObjects) == 0 && !f.PowerBounded && f.PowerAtMost == 0 &&
 		!f.Colorless && len(f.NoCounters) == 0 && f.Combat == SourceCombatAny &&
-		f.Controller == SourceControllerAny && f.ControllerPlayer == uuid.Nil
+		f.Controller == SourceControllerAny && f.ControllerPlayer == uuid.Nil && !f.CausedByTargeting
 }
 
 // clone deep-copies f.
@@ -374,4 +382,21 @@ func (v damageSourceView) matches(q PermanentQuery) bool {
 // source.
 func queriesMatchView(qs []PermanentQuery, v damageSourceView) bool {
 	return slices.ContainsFunc(qs, v.matches)
+}
+
+// resolvingTargetsLocked reports whether the spell or ability resolving now
+// targets the object id (CR 115.1): the cause of a damage event is the item
+// whose resolution deals it. False with nothing resolving. Caller must hold
+// g.mu.
+func (g *Game) resolvingTargetsLocked(id uuid.UUID) bool {
+	r := g.resolving
+	if r == nil || r.item == nil || id == uuid.Nil {
+		return false
+	}
+	for _, t := range r.item.Targets {
+		if t.ID == id {
+			return true
+		}
+	}
+	return false
 }
