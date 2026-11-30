@@ -16708,8 +16708,38 @@ abilities work from there only while it is face up (CR 315.5). The reveal is the
   are in the command zone (`game.conspiracyStartingSeatLocked`), and several
   owners pick one at random.
 - **Draft-time text** ("reveal this card as you draft it", "draft this card face
-  up", a value noted during the draft) is not decided yet: leave those cards out
-  until #6102's owner question is answered.
+  up", a value noted during the draft): see the next subsection.
+
+### Conspiracy draft-time text (#6102, ADR 0227 amendment, CR 905.2)
+
+The owner's call on #6102 (2026-11-30): the draft-time text is carried out in
+C2's own draft ([ADR 0222](decisions/0222-formats-beyond-commander-standard-1v1-and-booster-draft.md)),
+and what it leaves behind goes to that draft's games. Outside a draft the
+draft-dependent text is blank-valued, as ante text is (#5724). A card has two
+halves, in two places:
+
+- **The draft half** is a row of `draftTexts` in `server/internal/draft/conspiracy.go`,
+  keyed by oracle id: `reveal` ("Reveal this card as you draft it"), `faceUp`
+  ("Draft this card face up") and what is noted as it is drafted (`note`). The
+  draft reveals the card to every seat (`View.Reveals`), shows a face-up card on
+  its drafter's row (`PlayerView.FaceUp`) and keeps each seat's notes
+  (`Draft.Notes`). Add a new draft action there, never in the catalog.
+- **The game half** is the card's ordinary catalog file. Its notes come to the
+  table as `game.DraftRecord` on `Player.Draft` (seat and notes, set by the draft's
+  match before the game starts). Read them only through the readers in
+  `effects/conspiracy_draft_notes.go` and `game/draft_record.go`:
+  `DraftHighestNoted` / `EntersWithDraftNotedCounters` ("the highest number you
+  noted for cards named X"), `PowerAtMostDraftNoted` (a target bound),
+  `AttacksANotedPlayerEachCombat` ("a player you noted"), and
+  `Game.DraftNotesFor` / `DraftNotedNames` for the other kinds. "You" is the
+  controller (a spell's caster, an ability's activator).
+- A note belongs to "cards named X": its `Card` is the noting card's name, and a
+  reader names the card it is for, never the card that reads it.
+- With no record (a constructed table) or no note, a number reads 0 and a player
+  or a name reads none. That is the printed text with nothing noted, not a
+  simplification: declare the card `Full` with no caveat.
+- Tests: give the player a record with `Game.SetDraftRecordForTest` and test the
+  card with notes, with other names' notes, and with none.
 
 ### Conspiracies that change the start of the game (ADR 0227 amendment 2026-11-30, CR 315.5a)
 

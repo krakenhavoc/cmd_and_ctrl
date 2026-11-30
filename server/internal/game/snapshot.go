@@ -900,6 +900,10 @@ type playerSnapshot struct {
 	// had been emptied restores as a database pool, the one transitional
 	// case, and only for a game in flight across the deploy.
 	HasSideboard bool `json:"hasSideboard,omitempty"`
+	// Draft is Player.Draft (#6102): the notes a drafted deck brought
+	// to the table. Additive within v9; absent for a deck that was not
+	// drafted.
+	Draft *DraftRecord `json:"draft,omitempty"`
 	// CardPoolOutsideAtStart is Player.CardPoolOutsideAtStart (ADR 0227's
 	// 2026-11-30 amendment, Worldknit). Additive within v9: a file
 	// without the key restores false, which is every file written before
@@ -3526,6 +3530,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard,
+		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		CommanderDamage:             copyIntMap(p.CommanderDamage),
 		TurnsBegun:                  p.TurnsBegun,
@@ -4778,6 +4783,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
+		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,

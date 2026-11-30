@@ -3059,6 +3059,12 @@ type PlayerView struct {
 	// designation storied gives, kept for the rest of the game. Public
 	// and identical for every viewer, like the city's blessing. #4475.
 	EnduringStory bool `json:"enduring_story,omitempty"`
+	// DraftNotes is what the player noted during the draft their deck
+	// was drafted in (CR 905.2b, #6102): "Any player can look at this
+	// information at any time during the draft or game." Public,
+	// identical for every viewer; absent for a deck that was not
+	// drafted or noted nothing.
+	DraftNotes []DraftNoteView `json:"draft_notes,omitempty"`
 	// Dungeon is the dungeon card this player owns in the command zone,
 	// with its rooms and the room their venture marker is in (CR 309.4,
 	// ADR 0203). Absent when they own none. Public and identical for
@@ -12282,6 +12288,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		AgentClient:           p.AgentClient,
 		CitysBlessing:         p.CitysBlessing,
 		EnduringStory:         p.EnduringStory,
+		DraftNotes:            viewOfDraftNotes(p.Draft),
 		Dungeon:               dungeonView(p.Dungeon),
 		CompletedDungeons:     completedDungeonNames(p.CompletedDungeons),
 		TurnSkips:             g.TurnSkipsForLocked(p.ID),
@@ -16313,6 +16320,46 @@ func completedDungeonNames(keys []string) []string {
 	out := make([]string, len(keys))
 	for i, k := range keys {
 		out[i] = dungeonName(k)
+	}
+	return out
+}
+
+// DraftNoteView is one thing a player noted during a draft (CR 905.2b,
+// #6102), as every viewer sees it: the card it was noted for and the
+// value. A card removed from the draft face down is a note with no name.
+type DraftNoteView struct {
+	// Card is the name of the card the note was made for.
+	Card string `json:"card"`
+	// Kind is number, player, name, types, color, removed or guess.
+	Kind string `json:"kind"`
+	// Number is a noted number; Seat a noted player's draft seat.
+	Number int  `json:"number,omitempty"`
+	Seat   *int `json:"seat,omitempty"`
+	// Name is a noted card name: the name noted, the guess, or the card
+	// removed face up.
+	Name string `json:"name,omitempty"`
+	// Values is the creature types, colours or keywords noted.
+	Values []string `json:"values,omitempty"`
+	// Right says a guess was right.
+	Right bool `json:"right,omitempty"`
+}
+
+func viewOfDraftNotes(r *game.DraftRecord) []DraftNoteView {
+	if r == nil || len(r.Notes) == 0 {
+		return nil
+	}
+	out := make([]DraftNoteView, 0, len(r.Notes))
+	for _, n := range r.Notes {
+		v := DraftNoteView{Card: n.Card, Kind: string(n.Kind), Number: n.Number, Right: n.Right}
+		if n.Kind == game.DraftNotePlayer {
+			seat := n.Seat
+			v.Seat = &seat
+		}
+		if !n.FaceDown {
+			v.Name = n.Name
+			v.Values = append([]string(nil), n.Values...)
+		}
+		out = append(out, v)
 	}
 	return out
 }

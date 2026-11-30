@@ -14,6 +14,7 @@
 
 import type { CardImageSize } from "./cardImage";
 import type { DraftRating } from "./draftRatings";
+import type { DraftNoteView } from "./protocol";
 import { L } from "./labels";
 import { costWords } from "./manaSymbol";
 import { currentSession, type Session } from "./session";
@@ -111,6 +112,25 @@ export interface DraftPlayer {
   picked?: number;
   /** It has a deck for the rounds. A bot always has. */
   built?: boolean;
+  /**
+   * The cards it drafted face up that are still face up (CR 905.2c,
+   * #6102): the one exception to "never cards", because the rules let
+   * every player look at them.
+   */
+  face_up?: DraftCard[];
+  /** What it noted while drafting (CR 905.2b): public. */
+  notes?: DraftNoteView[];
+}
+
+/** A card a seat revealed as it drafted it (CR 905.2b, #6102). */
+export interface DraftReveal {
+  seat: number;
+  round: number;
+  pick: number;
+  card: DraftCard;
+  /** The card whose text revealed it, when not the card itself. */
+  why?: string;
+  note?: DraftNoteView;
 }
 
 /** Where a draft is once its picks are done (#5440). */
@@ -220,6 +240,8 @@ export interface DraftView {
   picks?: DraftCard[];
   /** The viewer's whole pool, once the draft is done. */
   pool?: DraftCard[];
+  /** Every card revealed as drafted, oldest first (CR 905.2b, #6102). */
+  reveals?: DraftReveal[];
   /** The host's invite code, in the lobby of a draft that is not solo. */
   invite?: string;
   /** What follows the picks: absent until `state` is done. */
