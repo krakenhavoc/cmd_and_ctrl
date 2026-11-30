@@ -305,6 +305,11 @@ type Characteristic struct {
 	// the same way. restrictions.go.
 	ExtraRestrictions ExtraRestriction `json:",omitempty"`
 
+	// ThirdRestrictions is the third restriction set (Angel of
+	// Jubilation's world rule), for the bits that no longer fit in
+	// ExtraRestrictions; written and read the same way. restrictions.go.
+	ThirdRestrictions ThirdRestriction `json:",omitempty"`
+
 	// ManaAbilityLifeTax is the life each mana ability of this
 	// permanent costs on top of its own cost: Thran Portal's "Mana
 	// abilities of this land cost an additional 1 life to activate"
