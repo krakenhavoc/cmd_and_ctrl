@@ -4853,7 +4853,18 @@ func (g *Game) answerPayUnlessLocked(idx int, choice *PendingChoice, chooserID u
 		// #4361 S8: the "yes" waits for the payment as data, the
 		// answered prompt's own (payUnlessPaidTail runs its onPay as
 		// runBranch would).
-		if err := g.payActionLocked(chooserID, choice.Source, action, cardIDs, payUnlessPaidTailOf(choice)); err != nil {
+		tail := payUnlessPaidTailOf(choice)
+		if tail.paid != nil && (action.Kind == PayActionSacrifice || action.Kind == PayActionSacrificeTotalPower) {
+			// #5634: name each permanent the payment gives as the
+			// battlefield object it is now, before it leaves, so the
+			// "yes" reads it as it last existed (CR 608.2h).
+			for _, id := range cardIDs {
+				if ref, ok := g.PermanentRefForEffect(id); ok {
+					tail.paid.Sacrificed = append(tail.paid.Sacrificed, ref)
+				}
+			}
+		}
+		if err := g.payActionLocked(chooserID, choice.Source, action, cardIDs, tail); err != nil {
 			g.EmitEvent(Event{Kind: EventEffectError, Actor: chooserID, Source: choice.Source, ErrorMsg: err.Error()})
 		} else if frame.action != nil && frame.action.Forage {
 			// #5184, CR 701.61a: either branch of a forage, once paid, is

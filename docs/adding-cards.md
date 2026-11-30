@@ -67,6 +67,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Blight as an effect (#4683, CR 701.68)](#blight-as-an-effect-4683-cr-70168)
   - [Blight as an activated ability's cost (ADR 0020 amendment 2026-11-03, #4684)](#blight-as-an-activated-abilitys-cost-adr-0020-amendment-2026-11-03-4684)
   - ["Unless they put a -1/-1 counter on a creature they control" (#5746)](#unless-they-put-a--1-1-counter-on-a-creature-they-control-5746)
+  - ["If you sacrifice a snow Forest this way": what a sacrifice payment gave (#5634)](#if-you-sacrifice-a-snow-forest-this-way-what-a-sacrifice-payment-gave-5634)
   - [Collect evidence (ADR 0020 amendment 2026-11-06, #5193, CR 701.59)](#collect-evidence-adr-0020-amendment-2026-11-06-5193-cr-70159)
   - [Cloak (#4452, CR 701.58)](#cloak-4452-cr-70158)
   - [Adding a block-rule card (S37+, #750)](#adding-a-block-rule-card-s37-750)
@@ -5780,6 +5781,31 @@ an upkeep, pass the same payment to `UpkeepPayUnless`.
 player who put it there is the event's `PutBy` (#5746), which is not
 always the player it entered under: the same reading as the Arboria
 record in "Who put it" above.
+
+### "If you sacrifice a snow Forest this way": what a sacrifice payment gave (#5634)
+
+The pay branch of a sacrifice pay-unless (`PayActionSacrifice`,
+`PayActionSacrificeTotalPower`) is handed the permanents the payment gave as
+`PayUnlessAnswer.Sacrificed`, each an `ObjectRef` taken as the battlefield
+object it was just before it left. Read one with `g.PermanentForEffect(ref)`:
+it answers with the object's last-known information (CR 608.2h), so a snow
+Forest that is now in the graveyard still reads as a snow Forest. The decline
+gave nothing and is handed nothing. The refs ride the paid tail
+(`payUnlessPaid.Sacrificed`), so a payment paused part-way keeps them on a
+restore point. Gargantuan Gorilla is the example:
+
+```go
+var gorillaBranches = effects.PayUnlessBranches("pay-unless/<key>",
+	func(ctx *effects.Context, r game.PayUnlessAnswer) error {
+		for _, ref := range r.Sacrificed {
+			if info, ok := ctx.Game.PermanentForEffect(ref); ok && isSnowForest(info.Characteristic) {
+				return effects.GrantKeywordUntilEOT{Target: r.Source, Keywords: []string{"trample"}}.Apply(ctx)
+			}
+		}
+		return nil
+	},
+	declineBody)
+```
 
 ### Forage (#5184, CR 701.61a)
 

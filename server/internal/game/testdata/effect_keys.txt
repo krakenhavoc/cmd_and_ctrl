@@ -3743,6 +3743,7 @@ payunless pay-unless/s82-old-b886-urzas-chalice-gain-life
 payunless pay-unless/s82-old-b887-transmute-artifact-choice
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
+payunless pay-unless/s82-seam-gargantuan-gorilla
 payunless pay-unless/saheeli-radiant-creator-copy
 payunless pay-unless/satya-sacrifice-token
 payunless pay-unless/savai-thundermane-damage

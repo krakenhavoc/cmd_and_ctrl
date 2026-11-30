@@ -40,6 +40,12 @@ type payUnlessPaid struct {
 	CauseController uuid.UUID       `json:"causeController"`
 	CauseItem       uuid.UUID       `json:"causeItem"`
 	AutoAnswerKey   string          `json:"autoAnswerKey,omitempty"`
+	// Sacrificed are the permanents a sacrifice payment gave, each named
+	// as the object it was on the battlefield (#5634): the "yes" branch
+	// reads them through PermanentForEffect, so it sees each one as it
+	// last existed there (CR 608.2h). Gargantuan Gorilla's "If you
+	// sacrifice a snow Forest this way". Empty for any other payment.
+	Sacrificed []ObjectRef `json:"sacrificed,omitempty"`
 }
 
 // payUnlessPaidTailOf is the tail a non-mana payment of `c` runs once it
@@ -83,6 +89,7 @@ func copyPayUnlessPaid(p *payUnlessPaid) *payUnlessPaid {
 	out.Action = copyPayAction(p.Action)
 	out.Offer = cloneAnyPlayerOffer(p.Offer)
 	out.Objects = cloneObjectRefs(p.Objects)
+	out.Sacrificed = cloneObjectRefs(p.Sacrificed)
 	return &out
 }
 
@@ -109,7 +116,7 @@ var payUnlessPaidTail = RegisterTail("pay-unless/paid", func(g *Game, o TailOutc
 		return nil
 	}
 	choice := paidChoice(o.Tail)
-	frame := payUnlessFrameOf(choice)
+	frame := payUnlessFrameOfPaid(choice, o.Tail.paid.Sacrificed)
 	if frame == nil {
 		return nil
 	}
