@@ -2,7 +2,6 @@ package cardsmi
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Mirror Universe — Artifact {6} (Legends, S82 OLD batch 880, #5639):
@@ -27,14 +26,7 @@ func init() {
 			Cost:      effects.Plus(effects.TapCost(), effects.SacrificeThis()),
 			Condition: effects.DuringYourUpkeep(),
 			Targets:   effects.TargetPlayer("target opponent", effects.Opponent()),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				victim, ok := effects.FirstLegalPlayerTarget(ctx)
-				if !ok {
-					return nil
-				}
-				return effects.ExchangeLifeTotals(ctx, item.Controller, victim)
-			},
+			Effect:    effects.OldB880ExchangeLifeWithTargetPlayer,
 		}},
 	})
 }

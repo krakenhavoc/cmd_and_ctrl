@@ -36,3 +36,16 @@ var OldB880GainThatMuchLife = game.SimpleDelayedBody("old-b880/gain-life-equal-t
 		}
 		return GainLife{Amount: item.Trigger.Event.Amount}.Apply(NewContext(g, item))
 	})
+
+// OldB880ExchangeLifeWithTargetPlayer swaps the activator's life total with the
+// first legal player target's (Magus of the Mirror, Mirror Universe). The
+// controller is read off the item rather than off the source, which may be in
+// the graveyard by now, sacrificed as part of the cost.
+func OldB880ExchangeLifeWithTargetPlayer(g *game.Game, item *game.StackItem) error {
+	ctx := NewContext(g, item)
+	victim, ok := FirstLegalPlayerTarget(ctx)
+	if !ok {
+		return nil
+	}
+	return ExchangeLifeTotals(ctx, item.Controller, victim)
+}
