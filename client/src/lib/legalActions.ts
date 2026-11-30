@@ -410,7 +410,8 @@ export function acrossActions(
               a.opponents_only ||
               a.owner_only ||
               a.grantor_only ||
-              a.defending_player_only) &&
+              a.defending_player_only ||
+              a.enchanted_controller_only) &&
             a.ref,
         )
         .map((a) => a.ref),

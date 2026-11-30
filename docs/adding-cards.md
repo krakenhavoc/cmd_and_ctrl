@@ -2669,6 +2669,19 @@ Sylex's bit in two ways, and the engine reads both:
   An effect's "sacrifice a creature" is no cost and is untouched, and a
   land still pays (a fetch land works).
 
+#### Costs the text defines (ADR 0106 amendment 2026-11-30)
+
+| printed | declare |
+|---|---|
+| "{X}, {T}: … X is the number of cards in an opponent's hand" | `Cost: Plus(ManaCost("{X}"), TapCost(), XIsTheNumberOfCardsInAnOpponentsHand())` |
+| "X is the number of artifact and/or creature cards in an opponent's graveyard as you cast this spell" | `DefinedX: XIsAnOpponentsGraveyardCount("artifact and/or creature cards", "Artifact", "Creature")`, with `XMatters: true` |
+| "{X}: … X is the number of <kind> counters on this" | `Cost: PayOnePerCounterOnThis("<kind>")` |
+| "Pay enchanted creature's mana cost: …" | `Cost: PayEnchantedCreaturesManaCost()` |
+| "Only the controller of the enchanted creature may activate this ability" | `EnchantedControllerOnly: true` on the `ActivatedAbility` |
+
+An opponent's count is announced as X: the engine refuses any X that is
+not one opponent's count, and the client offers only those values.
+
 ### "You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)
 
 Two keyed loops, each step queued by the answer to the one before, so a

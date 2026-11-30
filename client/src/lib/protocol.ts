@@ -4713,6 +4713,12 @@ export interface ActivatedAbilityView {
   // ability" (Capricopian). Open to the viewer only while the card's
   // `attacking_target` is the viewer's seat. Absent on every other row.
   defending_player_only?: boolean;
+  // #5458 (S82): "Only the controller of the enchanted creature may
+  // activate this ability" (Merseine). `activator` names that controller.
+  enchanted_controller_only?: boolean;
+  // #5458 (S82, CR 107.3c): every X the activator may announce for an
+  // {X} the text defines as one opponent's count (Bargaining Table).
+  x_values?: number[];
   // #2449: a CR 702.6 equip ability. Bot data; the client does not
   // read it.
   equip?: boolean;
@@ -5356,6 +5362,10 @@ export interface CastSurfaceView {
   // larger X, so the X picker stops here. Absent for every card with no
   // printed ceiling; present-and-0 means X = 0 is the only announcement.
   x_max?: number;
+  // #5458 (S82, CR 107.3c): every X THIS viewer may announce for a spell
+  // whose X its text defines as one opponent's count (Spoils of War). The
+  // X picker offers these values only. Absent for every other card.
+  x_values?: number[];
 }
 
 // CastPriceView is one price a cast out of exile may claim (#1389).

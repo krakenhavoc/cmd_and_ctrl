@@ -2282,6 +2282,14 @@ type Spec struct {
 	// card.
 	XCeiling *game.XCeiling
 
+	// DefinedX is a spell's X that its text defines as a count in one
+	// opponent's zone (#5458, S82, CR 107.3c): Spoils of War's "X is the
+	// number of artifact and/or creature cards in an opponent's graveyard
+	// as you cast this spell". The announced X must be one of the
+	// per-opponent counts (game/defined_cost_values.go). Build it with
+	// XIsAnOpponentsGraveyardCount. Spells only; nil for nearly every card.
+	DefinedX *game.DefinedX
+
 	// XFloor is the spell's printed "X can't be 0" (Ertai's Meddling, CR
 	// 107.3a, 601.2b): the cast is refused below it. Zero is no floor; a
 	// negative one panics at Register. Spells only: an activated ability's
@@ -2451,6 +2459,13 @@ type ActivatedAbility struct {
 	// AnyPlayer refuses, and with a Purpose. See
 	// game.ActivatedAbilityShape.DefendingPlayerOnly.
 	DefendingPlayerOnly bool
+	// EnchantedControllerOnly is "Only the controller of the enchanted
+	// creature may activate this ability" (Merseine; #5458, S82): the only
+	// activator is the controller of the permanent the source is attached
+	// to. Register refuses it beside the other named activators, with the
+	// components AnyPlayer refuses, and with a Purpose. See
+	// game.ActivatedAbilityShape.EnchantedControllerOnly.
+	EnchantedControllerOnly bool
 	// Purpose is what the ability does, as printed amounts, for the bot
 	// (ADR 0126 §6): a loot's {Draws: 1, Discards: 1}, a sweep. On an
 	// AnyPlayer row it is also what the row buys an activator who does

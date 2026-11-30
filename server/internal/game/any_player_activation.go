@@ -134,7 +134,7 @@ func HasAnyPlayerManaAbility(c Card) bool {
 // only the owner, only the player who granted the row, or only the
 // player the source is attacking.
 func (ab ActivatedAbilityShape) ReachesAcross() bool {
-	return ab.AnyPlayer || ab.OpponentsOnly || ab.OwnerOnly || ab.GrantorOnly || ab.DefendingPlayerOnly
+	return ab.AnyPlayer || ab.OpponentsOnly || ab.OwnerOnly || ab.GrantorOnly || ab.DefendingPlayerOnly || ab.EnchantedControllerOnly
 }
 
 // HasAnyPlayerAbility reports whether any activated ability `c` offers

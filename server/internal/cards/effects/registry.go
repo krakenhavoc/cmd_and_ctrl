@@ -357,6 +357,7 @@ func Register(spec Spec) {
 	checkCollectEvidenceFromTargets(spec)
 	// ADR 0100 §2: the either/or cost's shapes.
 	CheckEitherCost(spec)
+	checkDefinedCostValues(spec)
 	// ADR 0129 §5: energy in an additional cost, and replicate's pair.
 	checkReplicate(spec)
 	// #3999: an optional "you may waterbend {N}".
