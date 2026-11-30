@@ -3430,6 +3430,13 @@ export interface AdditionalCostView {
   // ("discard X land cards") lists its cards on `discard_options`.
   discard_x?: boolean;
   discard_x_max?: number;
+  // #5626: how many cards the cost discards at random (Sonic Burst). The
+  // server draws them as the cast is paid (CR 701.9b); nothing is picked
+  // and `discard_cards` is absent.
+  discard_at_random?: number;
+  // #5631: "discard your hand" (Kaervek's Spite): the server discards
+  // every other card in hand; nothing is picked.
+  discard_hand?: boolean;
   // S21 sub-PR 6: the permanents that may pay a "sacrifice a
   // creature" clause, already filtered to the caster's own board.
   // The picked IDs ride cast_spell as `sacrifice_ids`.
@@ -3637,6 +3644,13 @@ export interface OptionalCostView {
   // sacrifice_options means the offer cannot be taken right now.
   discard_cards?: number;
   sacrifice_options?: LegalTargetsView;
+  // #5615: the hand cards a narrowed discard accepts ("Kicker—{2}{B},
+  // Discard a creature card", Dralnu's Pet); fewer than `min` means the
+  // offer cannot be taken now. #5626: `discard_at_random` is how many
+  // cards it discards at random, drawn by the server (Flowstone Flood's
+  // buyback).
+  discard_options?: LegalTargetsView;
+  discard_at_random?: number;
   // CR 702.174a (#1267): a gift offer. Taking it means naming one
   // opponent to promise the gift to, and that choice rides cast_spell
   // as `gift_opponent`. `opponent_options` is who may be named — the

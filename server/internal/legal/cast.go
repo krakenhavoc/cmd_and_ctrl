@@ -768,7 +768,9 @@ func costPaymentDemands(mandatory *game.AdditionalCost, optional []game.Addition
 		if c == nil || c.Empty() {
 			return true
 		}
-		discards += c.DiscardCards
+		// #5626, #5631: a random or whole-hand discard is the engine's to
+		// name; the move sends no ids for it.
+		discards += c.DiscardCount(0)
 		if c.DiscardFiltered() && c.DiscardCards > 0 {
 			discardLand = c
 		}
@@ -1166,6 +1168,11 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	// a mandatory one would. The wire lists are flat and the engine
 	// walks them in the same order.
 	discards, sacrifice, discardLand, ok := costPaymentDemands(addCost, optional, chosen)
+	// #5626: a random discard draws from the hand the named discards
+	// leave (CR 118.3); a hand too short is no cast.
+	if !e.g.RandomCastDiscardsPayableForEffect(e.seat, card.InstanceID, addCost, optional, chosen, discards) {
+		return
+	}
 	// #6145: a "discard X cards" clause beside a fixed discard (an
 	// optional cost's, escalate's) would need the two pools walked in the
 	// engine's order. No printed card has both, so it is not enumerated.

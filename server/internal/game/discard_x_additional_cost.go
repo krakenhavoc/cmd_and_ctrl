@@ -36,6 +36,11 @@ func (c *AdditionalCost) DiscardCount(x int) int {
 	if c.DiscardX {
 		return max(x, 0)
 	}
+	// #5626, #5631: the engine names a random or whole-hand discard
+	// (engine_cast_discards.go); the caster names none.
+	if c.DiscardAtRandom || c.DiscardHand {
+		return 0
+	}
 	return c.DiscardCards
 }
 

@@ -124,6 +124,10 @@ type AssistAnnounce struct {
 	// named to choose an "An opponent chooses one" spell's mode, and
 	// their answer once given. Additive: absent on every other cast.
 	OpponentMode *AssistOpponentMode `json:"opponentMode,omitempty"`
+	// EngineDiscards is CastSpellParams.engineDiscards (#5626): the cards
+	// a random or whole-hand discard named before the park. Additive:
+	// absent on every other cast.
+	EngineDiscards []uuid.UUID `json:"engineDiscards,omitempty"`
 }
 
 // AssistOpponentMode is an opponentModeAnswer as data.
@@ -144,8 +148,9 @@ type AssistOpponentPick struct {
 
 // newAssistAnnounce is the data of an announcement.
 func newAssistAnnounce(p CastSpellParams) *AssistAnnounce {
-	out := &AssistAnnounce{Params: p, Spliced: append([]TargetRef(nil), p.splicedRefs...)}
+	out := &AssistAnnounce{Params: p, Spliced: append([]TargetRef(nil), p.splicedRefs...), EngineDiscards: copyUUIDs(p.engineDiscards)}
 	out.Params.splicedRefs, out.Params.commanderAnswers, out.Params.opponentPicks = nil, nil, nil
+	out.Params.engineDiscards = nil
 	out.Params.opponentMode = nil
 	if m := p.opponentMode; m != nil {
 		out.OpponentMode = &AssistOpponentMode{Chooser: m.chooser, Answered: m.answered, Modes: copyInts(m.modes)}
@@ -173,6 +178,7 @@ func (a *AssistAnnounce) params() CastSpellParams {
 	c := a.clone()
 	p := c.Params
 	p.splicedRefs = c.Spliced
+	p.engineDiscards = copyUUIDs(c.EngineDiscards)
 	if len(c.Commander) > 0 {
 		p.commanderAnswers = c.Commander
 	}
@@ -195,6 +201,8 @@ func (a *AssistAnnounce) clone() *AssistAnnounce {
 	out := *a
 	out.Params.splicedRefs, out.Params.commanderAnswers, out.Params.opponentPicks = nil, nil, nil
 	out.Params.opponentMode = nil
+	out.Params.engineDiscards = nil
+	out.EngineDiscards = copyUUIDs(a.EngineDiscards)
 	if m := a.OpponentMode; m != nil {
 		out.OpponentMode = &AssistOpponentMode{Chooser: m.Chooser, Answered: m.Answered, Modes: copyInts(m.Modes)}
 	}

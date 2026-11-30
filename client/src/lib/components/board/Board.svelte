@@ -161,6 +161,7 @@
     castLocksXAtZero,
     isModal,
     discardCostOf,
+    castDiscardCost,
     discardXCount,
     castAdditionalCost,
     assistOf,
@@ -1589,7 +1590,7 @@
     }
     // ADR 0100: an either/or cost's discard is the chosen branch's.
     if (discardCostOf(card, choices) > 0) {
-      discardPromptCost = castAdditionalCost(card, choices);
+      discardPromptCost = castDiscardCost(card, choices);
       discardPromptNeed = undefined;
       discardPromptAfterX = false;
       discardPromptChoices = choices;

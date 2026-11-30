@@ -71,6 +71,30 @@ type AdditionalCost struct {
 	// through DiscardAccepts, as DiscardLand is.
 	DiscardCreature bool
 
+	// DiscardAtRandom makes DiscardCards a random discard: "As an
+	// additional cost to cast this spell, discard a card at random"
+	// (Sonic Burst, #5626) or a buyback that does (Flowstone Flood's
+	// "Buyback—Pay 3 life, Discard a card at random"). CR 701.9b: the
+	// caster chooses nothing. The engine draws the DiscardCards cards from
+	// the hand, the spell itself and every card another component of the
+	// cast spends excluded, after the rest of the announcement has been
+	// validated, so it is the draw CR 601.2h makes ("First, they pay all
+	// costs that don't involve random elements ... Then they pay all
+	// remaining costs"). The draw rides the announcement (CastSpellParams.
+	// engineDiscards), so a CR 903.9 re-run discards the same cards; it is
+	// recorded on PaidCost.Discarded after the named discards. A hand short
+	// of cards can't pay it (CR 118.3). The caster sends no discard_ids for
+	// it. See engine_cast_discards.go. S82 seam discard-cost-forms.
+	DiscardAtRandom bool
+
+	// DiscardHand is "As an additional cost to cast this spell, ...
+	// discard your hand" (Kaervek's Spite, #5631): every card in the
+	// caster's hand other than the spell and the cards another component
+	// spends, named by the engine at the same point as a random discard,
+	// recorded and re-run the same way. An empty hand pays it (CR 118.3).
+	// DiscardCards is 0 beside it. Mandatory slot only (effects.Register).
+	DiscardHand bool
+
 	// DiscardColors narrows a discard to cards of one of these colours
 	// ("discard a red or green card", Surge of Strength; letters W U B R
 	// G). Data, read through DiscardAccepts like DiscardLand; the card is
@@ -588,7 +612,7 @@ func (c *AdditionalCost) MaxPayments() int {
 
 // Empty reports whether the cost demands nothing. Nil-safe.
 func (c *AdditionalCost) Empty() bool {
-	return c == nil || (c.DiscardCards == 0 && !c.DiscardX && c.Sacrifice == nil && !c.PayLifeX && c.ManaCost == "" && !c.ChoosesOpponent &&
+	return c == nil || (c.DiscardCards == 0 && !c.DiscardX && !c.DiscardHand && c.Sacrifice == nil && !c.PayLifeX && c.ManaCost == "" && !c.ChoosesOpponent &&
 		c.Teamwork == 0 && c.Blight == 0 && !c.BlightX && c.PayLife == 0 && c.Energy == 0 && c.TapCreatures == 0 && len(c.Either) == 0 &&
 		c.Reveal == nil && c.ExilePermanents.Empty() && c.ExileFromHand == nil && c.ExileCards == nil && c.TapOthers.Empty() &&
 		c.ReturnToHand.Empty() && c.RemoveCounters == nil)
@@ -1229,6 +1253,11 @@ func (g *Game) AnyAdditionalCostBranchPayableLocked(playerID uuid.UUID, card Car
 		if ac != nil && !ac.ReturnToHand.Empty() {
 			return g.ReturnToHandPayable(playerID, card.InstanceID, ac.ReturnToHand)
 		}
+		// #5626: and "discard a card at random" with no other card in
+		// hand (CR 118.3).
+		if ac != nil && ac.DiscardAtRandom && len(g.RandomDiscardPoolForEffect(playerID, card.InstanceID, nil)) < ac.DiscardCards {
+			return false
+		}
 		return true
 	}
 	for i := range ac.Either {
@@ -1301,7 +1330,7 @@ func (g *Game) additionalCostPayableLocked(playerID, castID uuid.UUID, cost *Add
 	if cost.PayLife > 0 && !g.CanPayLifeToCastOrActivateLocked(p, cost.PayLife) {
 		return false
 	}
-	if cost.DiscardCards > 0 {
+	if cost.DiscardCards > 0 && !cost.DiscardAtRandom {
 		have := 0
 		for _, c := range p.Hand.Cards {
 			if c.InstanceID != castID && cost.DiscardAccepts(c) {
@@ -1311,6 +1340,10 @@ func (g *Game) additionalCostPayableLocked(playerID, castID uuid.UUID, cost *Add
 		if have < cost.DiscardCards {
 			return false
 		}
+	}
+	// #5626: a random discard draws from every other hand card (CR 118.3).
+	if cost.DiscardCards > 0 && cost.DiscardAtRandom && len(g.RandomDiscardPoolForEffect(playerID, castID, nil)) < cost.DiscardCards {
+		return false
 	}
 	if cost.Sacrifice != nil {
 		// #3275: the permanents that can pay it, so one that can't be

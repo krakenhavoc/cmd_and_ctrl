@@ -1709,6 +1709,13 @@ type AdditionalCostView struct {
 	// that ceiling.
 	DiscardX    bool `json:"discard_x,omitempty"`
 	DiscardXMax int  `json:"discard_x_max,omitempty"`
+	// DiscardAtRandom is how many cards the cost discards at random
+	// (Sonic Burst, #5626): the server draws them as the cast is paid (CR
+	// 701.9b, 601.2h), so discard_cards is absent and nothing is picked.
+	DiscardAtRandom int `json:"discard_at_random,omitempty"`
+	// DiscardHand marks "discard your hand" (Kaervek's Spite, #5631): the
+	// server discards every other card in hand; nothing is picked.
+	DiscardHand bool `json:"discard_hand,omitempty"`
 	// SacrificeOptions lists the permanents that may pay a
 	// "sacrifice a creature" clause, already filtered to the
 	// caster's own board (CR 701.21a). Its min / max are how many
@@ -1984,6 +1991,13 @@ type OptionalCostView struct {
 	// offer cannot be taken right now.
 	DiscardCards     int               `json:"discard_cards,omitempty"`
 	SacrificeOptions *LegalTargetsView `json:"sacrifice_options,omitempty"`
+	// DiscardOptions lists the hand cards a narrowed discard accepts
+	// ("Kicker—{2}{B}, Discard a creature card", Dralnu's Pet, #5615), as
+	// AdditionalCostView's does; fewer than min means the offer can't be
+	// taken now. DiscardAtRandom is how many cards it discards at random
+	// (Flowstone Flood's buyback, #5626), drawn by the server.
+	DiscardOptions  *LegalTargetsView `json:"discard_options,omitempty"`
+	DiscardAtRandom int               `json:"discard_at_random,omitempty"`
 
 	// ChoosesOpponent marks gift's cost (CR 702.174a, ADR 0089): taking
 	// this offer means naming one of OpponentOptions, sent back on
@@ -9326,7 +9340,7 @@ func printedCostAmong(offers []*game.AlternativeCost) bool {
 // exactly as they read the card's cost. Caller must hold g.mu.
 func viewOfAdditionalCost(g *game.Game, caster, castID uuid.UUID, ac *game.AdditionalCost) *AdditionalCostView {
 	out := &AdditionalCostView{
-		DiscardCards: ac.DiscardCards,
+		DiscardCards: ac.DiscardCount(0),
 		DemandsX:     ac.PayLifeX || ac.BlightX || ac.DiscardX || (ac.ExileCards != nil && ac.ExileCards.CountFromX),
 		Label:        ac.Label,
 		ManaCost:     ac.ManaCost,
@@ -9344,6 +9358,11 @@ func viewOfAdditionalCost(g *game.Game, caster, castID uuid.UUID, ac *game.Addit
 			}
 		}
 	}
+	// #5626, #5631: the engine names these cards; the caster picks none.
+	if ac.DiscardAtRandom {
+		out.DiscardAtRandom = ac.DiscardCards
+	}
+	out.DiscardHand = ac.DiscardHand
 	if ac.DiscardFiltered() && ac.DiscardCards > 0 {
 		out.DiscardOptions = &LegalTargetsView{
 			Min:   ac.DiscardCards,
@@ -9491,7 +9510,21 @@ func viewOfOptionalCosts(g *game.Game, caster, castID uuid.UUID, src game.Target
 			MaxTimes:     oc.MaxPayments(),
 			XMin:         oc.MinX,
 			OpensFlash:   oc.AsThoughFlash,
-			DiscardCards: oc.DiscardCards,
+			DiscardCards: oc.DiscardCount(0),
+		}
+		// #5626: "Buyback—Pay 3 life, Discard a card at random" — the
+		// server draws the card; nothing is picked.
+		if oc.DiscardAtRandom {
+			v.DiscardAtRandom = oc.DiscardCards
+		}
+		// #5615: "Kicker—{2}{B}, Discard a creature card" — the hand cards
+		// the clause accepts, the walk the validator reads.
+		if oc.DiscardFiltered() && oc.DiscardCards > 0 {
+			v.DiscardOptions = &LegalTargetsView{
+				Min:   oc.DiscardCards,
+				Max:   oc.DiscardCards,
+				Cards: cardIDStrings(g.AdditionalDiscardOptionsForEffect(caster, castID, &costs[i])),
+			}
 		}
 		// ADR 0129 §5: an energy cost is paid only as many times as the
 		// viewer has the energy for (CR 118.3).

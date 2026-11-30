@@ -655,6 +655,12 @@ type CastSpellParams struct {
 	// another player's commander.
 	commanderAnswers map[uuid.UUID]bool
 
+	// engineDiscards are the cards a random or whole-hand discard named
+	// for this announcement (#5626, engine_cast_discards.go), kept so a
+	// parked cast made again discards the same cards. Unexported: no
+	// payload chooses a random discard.
+	engineDiscards []uuid.UUID
+
 	// AssistPlayer is the player the caster asks to help pay the
 	// generic mana of a spell with assist (CR 702.132a, ADR 0150 §4).
 	// Must be another player still in the game, and the spell must have
@@ -2177,7 +2183,24 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// has not answered CR 903.9 parks the cast on that question, with
 	// the card still where it was; the answer casts it again. See
 	// cost_commander_choice.go.
-	moving := append(append(append([]uuid.UUID(nil), params.DiscardIDs...), params.SacrificeIDs...), params.AltCostIDs...)
+	// #5626, #5631, CR 601.2h: the random and whole-hand discards, named
+	// by the engine now that everything else is validated, from the hand
+	// without the cards the rest of the payment spends. They follow the
+	// named discards everywhere below (the CR 903.9 question, the payment
+	// and the record); the payload's own list is kept for a re-run.
+	engineDiscards, err := g.engineCastDiscardsLocked(playerID, cardID, costPlan,
+		append(append(append([]uuid.UUID(nil), params.DiscardIDs...), params.AltCostIDs...), params.ExileFromHandIDs...), params.engineDiscards)
+	if err != nil {
+		slog.Warn("cast_spell rejected: the random or whole-hand discard can't be paid",
+			"card_name", card.Name,
+			"oracle_id", card.OracleID,
+			"err", err,
+		)
+		return err
+	}
+	params.engineDiscards = engineDiscards
+	allDiscards := append(append([]uuid.UUID(nil), params.DiscardIDs...), engineDiscards...)
+	moving := append(append(append([]uuid.UUID(nil), allDiscards...), params.SacrificeIDs...), params.AltCostIDs...)
 	// ADR 0100: and the graveyard cards delve exiles — a delved
 	// commander is asked about CR 903.9 before anything is paid.
 	moving = append(moving, params.DelveIDs...)
@@ -2483,7 +2506,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// Celestial Reunion's "the revealed card is the chosen type".
 		Paid: paidWithBeholdType(paidWithAltCostObjects(paidWithBranchAndDiscards(
 			paidWithGift(paidWithExiledCards(paidWithExiledPermanents(paidWithSacrifices(paidWithOptionalCosts(paid, costPlan), g.sacrificeRefsLocked(params.SacrificeIDs)), params.ExilePermanentIDs, g.exiledRefsLocked(params.ExilePermanentIDs)), params.ExileIDs), params.GiftOpponent),
-			params.CostBranch, params.DiscardIDs), g.sacrificeRefsLocked(params.AltCostIDs)), planBeholdType(costPlan, params.BeholdType)),
+			params.CostBranch, allDiscards), g.sacrificeRefsLocked(params.AltCostIDs)), planBeholdType(costPlan, params.BeholdType)),
 		Seq: g.nextStackSeqLocked(),
 		// S20: remember the clause the targets were validated under so
 		// the resolution re-check and per-slot effect checks use it.
@@ -2551,7 +2574,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			item.Paid.CountersRemoved = altCounters.total
 		}
 	}
-	if err := g.payAdditionalCostLocked(playerID, params.DiscardIDs, params.SacrificeIDs, payLife, params.commanderAnswers); err != nil {
+	if err := g.payAdditionalCostLocked(playerID, allDiscards, params.SacrificeIDs, payLife, params.commanderAnswers); err != nil {
 		slog.Error("cast_spell: additional cost failed after validation",
 			"card_name", card.Name,
 			"oracle_id", card.OracleID,

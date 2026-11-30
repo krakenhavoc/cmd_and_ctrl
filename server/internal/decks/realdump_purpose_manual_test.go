@@ -489,6 +489,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 874 (#5639).
 	"All Hallow's Eve": "returns creature cards from graveyards to the battlefield, putting itself into its owner's graveyard first: it destroys nothing, so there is no board to wipe",
+
+	// S82 seam discard-cost-forms (#5631).
+	"Kaervek's Spite": "sacrifices only its caster's permanents, as a cost, as Soulblast does; the effect is one player losing 5 life",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

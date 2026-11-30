@@ -1214,7 +1214,27 @@ export function isModal(card: CardView): boolean {
 // none. For an either/or cost pass the cast's choices: the discard is
 // the chosen branch's (castAdditionalCost).
 export function discardCostOf(card: CardView, choices?: CastChoices): number {
-  return castAdditionalCost(card, choices)?.discard_cards ?? 0;
+  return castDiscardCost(card, choices)?.discard_cards ?? 0;
+}
+
+// castDiscardCost is the discard clause THIS cast pays a picker for: the
+// mandatory cost's (or the chosen branch's), or — when that discards
+// nothing — the first claimed optional cost that does (#5615, "Kicker—
+// {2}{B}, Discard a creature card"; Forbid's "Buyback—Discard two
+// cards"). castSacrificeClause's rule, one component over. A random or
+// whole-hand discard asks nothing (#5626, #5631): the server names those
+// cards, and their `discard_cards` is absent.
+export function castDiscardCost(
+  card: CardView,
+  choices?: CastChoices,
+): { discard_cards?: number; discard_options?: LegalTargetsView; label?: string } | undefined {
+  const mandatory = castAdditionalCost(card, choices);
+  if ((mandatory?.discard_cards ?? 0) > 0) return mandatory;
+  for (const index of choices?.optionalCosts ?? []) {
+    const offer = optionalCostsOf(card)[index];
+    if ((offer?.discard_cards ?? 0) > 0) return offer;
+  }
+  return mandatory;
 }
 
 // discardXCount is how many cards a "discard X cards" additional cost
