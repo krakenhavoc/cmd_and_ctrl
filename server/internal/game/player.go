@@ -201,6 +201,12 @@ type Player struct {
 	// collection into the container does not make one.
 	HasSideboard bool
 
+	// Draft is what this player brings from the draft their deck was
+	// drafted in (CR 905.2b, draft_record.go): their draft seat and the
+	// values they noted. Nil for a deck that was not drafted, which
+	// noted nothing. Set by SetDraftRecord before the game starts.
+	Draft *DraftRecord
+
 	// CommanderDamage maps commander INSTANCE ID → total damage that
 	// one commander has dealt to this player across the game
 	// (CR 903.10a). See the note above the struct.

@@ -4,7 +4,9 @@
   // One row per seat: its name, whether it is you, the host or a bot,
   // what it is doing (picking, picked, away) and how many cards it has
   // drafted. That is everything the wire says about another seat: a
-  // name, a status and a count, never a card (CR 905.1c).
+  // name, a status and a count, never a card (CR 905.1c), but for what
+  // the rules make public (#6102): the cards it drafted face up (CR
+  // 905.2c), what it noted and the cards revealed as drafted (CR 905.2b).
   //
   // A draft has up to eight seats, so the table's four seat colours are
   // not used here: they mean a seat at a table (DESIGN.md §2).
@@ -17,6 +19,7 @@
     type DraftView,
   } from "../../draft";
   import { L } from "../../labels";
+  import { draftNoteText } from "../../draftNotes";
   import Icon from "../Icon.svelte";
 
   interface Props {
@@ -27,6 +30,9 @@
   const players = $derived([...view.players].sort((a, b) => a.seat - b.seat));
   const open = $derived(openSeats(view));
   const showCounts = $derived(view.state !== "lobby");
+  const reveals = $derived([...(view.reveals ?? [])].reverse());
+  const nameOf = (seat: number): string =>
+    view.players.find((p) => p.seat === seat)?.name ?? `Seat ${seat + 1}`;
 
   function roles(p: DraftPlayer): string[] {
     const out: string[] = [];
@@ -57,6 +63,12 @@
       {#if showCounts}
         <span class="count">{cardCount(p.picked ?? 0)}</span>
       {/if}
+      {#if p.face_up?.length}
+        <span class="public">Face up: {p.face_up.map((c) => c.name).join(", ")}</span>
+      {/if}
+      {#if p.notes?.length}
+        <span class="public">Noted: {p.notes.map(draftNoteText).join("; ")}</span>
+      {/if}
     </li>
   {/each}
   {#each { length: open } as _, i (i)}
@@ -67,6 +79,16 @@
     </li>
   {/each}
 </ul>
+{#if reveals.length}
+  <ul class="reveals" aria-label={L.draftReveals}>
+    {#each reveals as r, i (i)}
+      <li>
+        <span class="name">{nameOf(r.seat)}</span> revealed {r.card.name}{#if r.why}
+          (for {r.why}){/if}{#if r.note}: {draftNoteText(r.note)}{/if}
+      </li>
+    {/each}
+  </ul>
+{/if}
 
 <style>
   .seats {
@@ -144,5 +166,23 @@
   }
   .seat.open {
     border-top-style: dashed;
+  }
+  .public {
+    flex: 1 0 100%;
+    padding-left: calc(2ch + 10px);
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+    overflow-wrap: anywhere;
+  }
+  .reveals {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 8px 0 0;
+    border-top: 1px solid var(--border);
+    font-size: 0.8125rem;
+    color: var(--fg-muted);
+  }
+  .reveals li + li {
+    margin-top: 4px;
   }
 </style>

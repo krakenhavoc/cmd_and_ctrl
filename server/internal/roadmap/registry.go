@@ -1046,6 +1046,17 @@ var items = []Item{
 	// that turned out fully closed stays here as implemented and its
 	// prose moved to that doc's Closed seams list.
 	{
+		Slug: "conspiracy-draft-time-text", Name: "Conspiracy draft-time text", Kind: KindSeam, Status: StatusPartial,
+		Summary:     "Some Conspiracy cards do something while you draft them, such as revealing themselves and noting a number, and read what you noted during the game. They work in a draft on this site; anywhere else nothing was noted.",
+		Missing:     "Draft actions that change how you pick (drafting extra cards, removing cards, choosing colours, looking at other packs) and actions taken before the game starts are still being built.",
+		Rules:       []string{"905.2"},
+		Issue:       6102,
+		ADR:         "0227-conspiracies-in-the-command-zone-and-hidden-agenda.md",
+		Examples:    []string{"Garbage Fire", "Pyretic Hunter", "Lurking Automaton", "Custodi Peacekeeper", "Cogwork Tracker"},
+		Phrases:     []string{"as you draft", "you noted for cards named"},
+		EngineNotes: "ADR 0227's 2026-11-30 amendment (owner decision on #6102, option (a)): the draft half is `server/internal/draft/conspiracy.go` (a table of draft-time text by oracle id; each seat's notes, the reveal log and face-up cards, shown to every seat, CR 905.2b-c); the game half is `game.DraftRecord` on `Player.Draft`, set by the draft's match before its game starts, carried by Clone, the snapshot (additive in v9), restarts and the next game of a match, and shown as `draft_notes` on the player view. Card-side readers: `effects/conspiracy_draft_notes.go`. A player who was not drafted noted nothing (#5724's blank value). Shipped: the noted round count and the noted passer.",
+	},
+	{
 		Slug: "abilities-granted-to-other-permanents", Name: "Abilities granted to other permanents", Kind: KindSeam, Status: StatusImplemented,
 		Summary:     "Effects that give other permanents a new activated, triggered, mana or loyalty ability, such as Cryptolith Rite letting your creatures tap for mana or Teferi's Talent giving a planeswalker a new loyalty ability.",
 		Issue:       1604,

@@ -843,6 +843,7 @@ func clonePlayer(p *Player) *Player {
 		CitysBlessing:              p.CitysBlessing,
 		EnduringStory:              p.EnduringStory,
 		HasSideboard:               p.HasSideboard,
+		Draft:                      cloneDraftRecord(p.Draft),
 		Dungeon:                    cloneDungeonState(p.Dungeon),
 		CompletedDungeons:          append([]string(nil), p.CompletedDungeons...),
 		FirstSpellCast:             p.FirstSpellCast,
