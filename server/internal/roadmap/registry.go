@@ -4168,6 +4168,15 @@ var items = []Item{
 		Examples:    []string{"Divine Deflection", "Cover of Winter", "Barbed Wire", "Soul Echo"},
 		EngineNotes: "**Shipped** (S82, #5458, [ADR 0108](decisions/0108-turn-scoped-effects-object-history-and-damage-shields.md)'s amendment of 2026-11-30, `game/budgeted_shields.go`): a charged `ModPreventFromSource` may name no source when it protects a player and their permanents (Divine Deflection); a Prevention static's `BudgetCounters` shares X, read off the permanent's counters, across one source's events of one damage instance and has its controller divide X through `divide_shield` when they add up to more (Cover of Winter, CR 615.10); `ModDamageRemovesCounters` replaces each 1 damage to a player with removing a counter from a named permanent while counters are left, divided like a charge (Soul Echo, CR 614.1a). Barbed Wire's 1-point shield against itself was already a charged `DamageShield`.",
 	},
+	{
+		Slug: "mana-color-replacement-for-a-player", Name: "Mana your spells and abilities add becomes one color", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "Until end of turn, the colored mana a player's spells and abilities would add is white instead, and that player may spend white mana as though it were any color, such as False Dawn.",
+		Rules:       []string{"614.1a", "106.12b", "609.4b"},
+		Issue:       5458,
+		ADR:         "0013-replacement-effects.md",
+		Examples:    []string{"False Dawn"},
+		EngineNotes: "**Shipped** (S82, #5458, [ADR 0013](decisions/0013-replacement-effects.md)'s amendment of 2026-11-30, `game/mana_color_replacement.go`): `ModManaYouAddIsColor` rewrites every coloured mana of a production whose spell or ability the player controls (CR 106.12b), not only a land's; `ModSpendColorAsAnyColor` is a turn-long one-colour spend grant folded into `spendGrantLocked` (CR 609.4b).",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR

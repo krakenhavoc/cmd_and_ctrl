@@ -564,6 +564,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82: Soul Echo's counter-spending damage replacement; cases in
 		// budgeted_shields_test.go.
 		ModDamageRemovesCounters: true,
+		// S82: False Dawn's mana colour replacement and spend grant; cases
+		// in mana_color_replacement_test.go.
+		ModManaYouAddIsColor:    true,
+		ModSpendColorAsAnyColor: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

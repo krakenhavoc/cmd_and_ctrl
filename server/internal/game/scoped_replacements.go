@@ -203,6 +203,10 @@ func replacementModProblem(m Mod) string {
 	case ModLandManaIsColor:
 		// #1997: Hall of Gemstone's chosen colour.
 		return landManaColorProblem(m)
+	case ModManaYouAddIsColor, ModSpendColorAsAnyColor:
+		// S82: False Dawn (mana_color_replacement.go); the spend grant is
+		// a rules gate, checked here with its sibling.
+		return playerColorModProblem(m)
 	case ModLandManaOfChosenColor:
 		if m.Player == uuid.Nil {
 			return "a landManaOfChosenColor replacement names no player"
@@ -279,7 +283,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 	case ModNextEntersAsCopies:
 		// #6160: Mystic Reflection's one-shot entry copy.
 		return watchZoneMove
-	case ModLandManaIsColor, ModLandManaOfChosenColor, ModNonbasicLandManaColorless, ModLandSubtypeManaColorless,
+	case ModLandManaIsColor, ModLandManaOfChosenColor, ModNonbasicLandManaColorless, ModLandSubtypeManaColorless, ModManaYouAddIsColor,
 		ModLandManaWhiteToColorless:
 		return watchManaAdded
 	}
@@ -894,6 +898,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return landManaColorAppliesLocked(g, m, ev)
 	case ModLandManaOfChosenColor:
 		return landManaOfChosenColorAppliesLocked(g, m, ev)
+	case ModManaYouAddIsColor:
+		return manaYouAddIsColorAppliesLocked(g, m, ev)
 	case ModNonbasicLandManaColorless:
 		return nonbasicLandManaColorlessAppliesLocked(g, m, ev)
 	case ModLandSubtypeManaColorless:
@@ -1026,8 +1032,9 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// "Created under your control instead".
 		ev.TokenController = m.Player
 		ev.Actor = m.Player
-	case ModLandManaIsColor:
-		// #1997: every coloured mana becomes the chosen colour.
+	case ModLandManaIsColor, ModManaYouAddIsColor:
+		// #1997: every coloured mana becomes the chosen colour; S82's
+		// False Dawn the same for every spell and ability you control.
 		applyLandManaColorLocked(m, ev)
 	case ModLandManaOfChosenColor:
 		// #6210: one mana of the colour chosen at the tap.

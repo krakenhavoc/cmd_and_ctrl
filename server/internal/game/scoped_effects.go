@@ -1309,6 +1309,11 @@ var modKinds = map[ModKind]modKindSpec{
 	ModLandManaIsColor: {reader: readerReplacement},
 	// #6210: Harvest Mage's "one mana of a color of your choice instead".
 	ModLandManaOfChosenColor: {reader: readerReplacement},
+	// S82: False Dawn's "spells and abilities you control that would add
+	// colored mana instead add that much white mana" and its spend grant
+	// (mana_color_replacement.go).
+	ModManaYouAddIsColor:    {reader: readerReplacement},
+	ModSpendColorAsAnyColor: {reader: readerRule},
 	// Pale Moon: nonbasic lands tapped for mana make colourless mana.
 	ModNonbasicLandManaColorless: {reader: readerReplacement},
 	// Chaos Moon: lands of one type tapped for mana make colourless mana.
