@@ -38,6 +38,7 @@ anyplayer any-player/rhystic-scrying-discard
 anyplayer any-player/rhystic-shield-extra
 anyplayer any-player/rhystic-tutor-search
 anyplayer any-player/risk-factor-draw
+anyplayer any-player/s82-old-b858-scarwood-bandits-steal
 anyplayer any-player/sin-prodder-outcome
 anyplayer any-player/soul-strings-return
 anyplayer any-player/tuck-this-on-top-of-library
@@ -172,6 +173,7 @@ body desperate-measures/draw-two
 body destroy/old-b499-the-object
 body destroy/old-b681-the-object
 body destroy/old-b746-listed-cards
+body destroy/old-b858-war-barge-creature
 body destroy/that-creature-and-klingon-warrior
 body destroy/the-object
 body destroy/the-object-unless-it-attacked
