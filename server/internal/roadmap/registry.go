@@ -3877,6 +3877,17 @@ var items = []Item{
 		Examples: []string{"Muldrotha, the Gravetide", "Aminatou's Augury"},
 	},
 	{
+		// S82 (#5458): Temporal Aperture.
+		Slug: "play-the-top-card-while-it-remains", Name: "Playing the top card of your library for as long as it stays there", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "Permission to play the card on top of your library, with it revealed, for as long as that card stays on top, such as Temporal Aperture's.",
+		Rules:       []string{"401.5", "611.2b"},
+		Issue:       5458,
+		ADR:         "0066-granted-cast-and-play-permissions.md",
+		Printed:     `(?i)\bfor as long as that card remains on top of your library\b`,
+		Examples:    []string{"Temporal Aperture"},
+		EngineNotes: "**Shipped** (S82, ADR 0066's 2026-11-30 amendment): `CastPermission.EndsOffLibraryTop` ends a stored library permission the first time its named card is not on top (every event, every state-check pass, and any shuffle of that library), and it never begins again (CR 611.2b); `CastPermission.RevealsLibraryTop` reveals the holder's top card to every player while the permission is live (`LibraryTopVisibilityLocked`).",
+	},
+	{
 		Slug: "choose-a-background", Name: "Choose a Background and the other partner pairings", Kind: KindSeam, Status: StatusImplemented,
 		Summary:  "A commander with Choose a Background and a Background enchantment as your two commanders, whose \"commander creatures you own have\" abilities work, and the same pairing for partner, partner—Friends forever and the other partner—[text] abilities, and Doctor's companion.",
 		Rules:    []string{"702.124h", "702.124i", "702.124k", "702.124m"},
