@@ -1935,10 +1935,15 @@ export function castHandExileCost(
 // #6122: so does "Exile X cards from your graveyard" (Summons of
 // Saruman's flashback), shipped as `pay_options.count_from_x`: the
 // number of cards picked is the X.
+//
+// #5458 (S82): so does "Sacrifice X Mountains" (Firecat Blitz's
+// flashback), shipped as `sacrifice_options.count_from_x`: the number of
+// permanents picked is the X.
 export function altCostPayDefinesX(offer: AlternativeCostView | undefined): boolean {
   return (
     offer?.pay_options?.mana_value_equals_x === true ||
     altCostPayCountIsX(offer) ||
+    offer?.sacrifice_options?.count_from_x === true ||
     altCostCountersDefineX(offer)
   );
 }

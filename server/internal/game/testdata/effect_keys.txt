@@ -5076,6 +5076,7 @@ tail fin/triple-triad-grant
 tail final-parting/graveyard-search
 tail finale-of-devastation/pump
 tail finneas-ace-archer/draw-on-power
+tail firecat-blitz/exile-the-cats
 tail fireglass-mentor/choose-exiled
 tail firion-wild-rose-warrior/sacrifice-the-copy
 tail first-responder/counters

@@ -1437,6 +1437,23 @@ Reach for `BoostUntilEOT` / `GrantKeywordUntilEOT` for the first row and `Scoped
 
 An optional "you may" that trades the source for the spell declares `OptionalPrompt.Trade`, so a bot can weigh the trade (Perplexing Chimera).
 
+#### Cost components sized by X (ADR 0100 and ADR 0020 amendments 2026-11-30)
+
+A cost component whose size is the X the cast or activation announces
+(CR 107.3a). The picks ARE the announcement, so the client never asks for
+X separately:
+
+| printed | build it with | where |
+|---|---|---|
+| "Flashback—{R}{R}, Sacrifice X Mountains" | `FlashbackSacrificeX("{R}{R}", "X Mountains", HasSubtype("Mountain"))` | `AlternativeCosts` |
+| "Flashback—{3}{U}{R}, Exile X cards from your graveyard" | `FlashbackExileX("{3}{U}{R}")` | `AlternativeCosts` |
+| "Flashback—{1}{U}, Exile X blue cards from your graveyard" | `FlashbackExileXMatching("{1}{U}", "X blue cards from your graveyard", OfColor("U"))` | `AlternativeCosts` |
+| "{X}, {T}, Exile an artifact card with mana value X from your graveyard" | `Plus(ManaCost("{X}"), TapCost(), ExileCardWithManaValueXFromGraveyard("an artifact card with mana value X", IsArtifactCard))` | `ActivatedAbility.Cost` |
+
+The flashback forms need `XMatters: true` and `CastableZones:
+[]game.ZoneKind{game.ZoneGraveyard}`, and the spell reads `ctx.X()`. The
+exile form's effect reads the card with `ctx.Exiled()`.
+
 ### Alternative costs for every spell you cast (ADR 0118, #2163)
 
 "You may pay {W}{U}{B}{R}{G} rather than pay the mana cost for spells you cast" (Fist of Suns, Jodah) and "You may cast spells from your hand without paying their mana costs" (Omniscience) are a static that gives each spell its controller casts one more alternative cost (CR 118.9). Declare it with `Spec.GrantedAlternativeCosts` and one of the helpers in `effects/granted_alternative_cost.go`:

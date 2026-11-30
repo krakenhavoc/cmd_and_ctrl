@@ -5611,7 +5611,14 @@ type ActivatedAbilityView struct {
 	// their printed costs hold ExileCostSymbolMin symbols of
 	// ExileCostSymbolColor (a colour letter). The engine refuses a pick
 	// below the floor; the client only shows the running total.
-	ExileCostAnyNumber   bool   `json:"exile_cost_any_number,omitempty"`
+	ExileCostAnyNumber bool `json:"exile_cost_any_number,omitempty"`
+	// ExileCostManaValueX marks "Exile an artifact card with mana value X
+	// from your graveyard" beside an {X} (#5458, S82: Osgir, the
+	// Reconstructor): ExileCostN is 1 and `demands_x` is set, but X is not
+	// asked for. The card picked IS the announcement, so the client sends
+	// its mana value as `x_value` (the engine reads it off the card and
+	// refuses any other).
+	ExileCostManaValueX  bool   `json:"exile_cost_mana_value_x,omitempty"`
 	ExileCostSymbolColor string `json:"exile_cost_symbol_color,omitempty"`
 	ExileCostSymbolMin   int    `json:"exile_cost_symbol_min,omitempty"`
 	// ExileCostManaValueMin is collect evidence N's floor (CR 701.59a,
@@ -14874,6 +14881,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 			v.ExileCostOptions = cardIDStrings(g.ExileCostOptionsForEffect(caster, c.InstanceID, ec))
 			v.ExileCostZone = string(ec.Zone())
 			v.ExileCostToLibraryBottom = ec.ToLibraryBottom
+			v.ExileCostManaValueX = ec.ManaValueX
 		}
 		if ec := a.Cost.ExileCards; ec != nil && ec.AnyNumber {
 			v.ExileCostAnyNumber = true

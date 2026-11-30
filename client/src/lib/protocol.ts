@@ -4516,6 +4516,11 @@ export interface ActivatedAbilityView {
   // `exile_cost_symbol_min` symbols of the colour letter
   // `exile_cost_symbol_color`. The server refuses a pick below the floor.
   exile_cost_any_number?: boolean;
+  // #5458 (S82): "Exile an artifact card with mana value X from your
+  // graveyard" beside an {X} (Osgir, the Reconstructor). `exile_cost_n` is
+  // 1 and `demands_x` is set, but X is not asked for: the card picked IS
+  // the announcement, so its mana value rides as `x_value`.
+  exile_cost_mana_value_x?: boolean;
   // #6121: "Put N cards from your graveyard on the bottom of your library"
   // (Battlefield Scrounger): the graveyard pick on `exile_ids`, but the
   // cards go to the bottom of the library in the order picked, not to exile.

@@ -234,11 +234,11 @@ func Register(spec Spec) {
 		}
 		CheckAltCostBehold(spec.Name, ac)
 		// The sacrifice component is the additional cost's clause and
-		// is held to the same shape, minus the two variable forms: no
-		// printed alternative cost sacrifices "X" or "any number", and
-		// a fixed count is what the announce path, the picker and the
-		// enumerator all read off it.
-		CheckSacrificeClause(spec.Name, fmt.Sprintf("alternative cost %q", ac.Key), ac.Sacrifice, false, false, false)
+		// is held to the same shape, minus "any number": no printed
+		// alternative cost sacrifices any number. "Sacrifice X" is
+		// Firecat Blitz's flashback (#5458, S82, FlashbackSacrificeX),
+		// held to one announced X by checkAltCostExileX.
+		CheckSacrificeClause(spec.Name, fmt.Sprintf("alternative cost %q", ac.Key), ac.Sacrifice, false, true, false)
 		RefuseSacrificeDifferent(spec.Name, fmt.Sprintf("alternative cost %q", ac.Key), ac.Sacrifice)
 		checkAltCostSetRule(spec.Name, ac)
 		checkAltCostReturnCount(spec.Name, ac)
@@ -797,6 +797,7 @@ func Register(spec Spec) {
 		// #1297: the exile-N-cards component, held to the rules its
 		// mana owner is held to (checkExileCardsClause).
 		checkExileCardsClause(spec.Name, fmt.Sprintf("ability %d", i), ab.Cost.ExileCards)
+		checkExileManaValueX(spec.Name, fmt.Sprintf("ability %d", i), ab.Cost)
 		if ab.Cost.ManaFromExiledCard && (ab.Cost.ExileCards == nil || ab.Cost.ExileCards.N != 1 || ab.Cost.ExileCards.AnyNumber ||
 			ab.Cost.ExileCards.CountFromX || ab.Cost.ExileCards.CountOpponents || ab.Cost.ExileCards.Processes() || ab.Cost.ExileCards.ExilesSpell()) {
 			// #6270: "and pay its mana cost" reads the ONE card exiled.
@@ -3003,6 +3004,10 @@ func checkLibraryCosts(name string, i int, cost game.AbilityCost) {
 func checkExileCardsClause(name, where string, ec *game.ExileCost) {
 	if ec == nil {
 		return
+	}
+	if ec.ManaValueX && !strings.HasPrefix(where, "ability ") {
+		// #5458 (S82): "with mana value X" is a CR 602 ability's clause.
+		panic(fmt.Sprintf("effects.Register: %q %s exiles a card with mana value X — a CR 602 ability's cost only (#5458)", name, where))
 	}
 	if ec.ToLibraryBottom && (!strings.HasPrefix(where, "ability ") || ec.Zone() != game.ZoneGraveyard || ec.N <= 0 || ec.AnyNumber ||
 		ec.CountFromX || ec.CountOpponents || ec.CountIsX || ec.TopOnly || ec.LinkToSource || ec.SymbolTotal != nil || ec.ManaValueAtLeast != 0) {

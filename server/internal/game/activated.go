@@ -908,7 +908,7 @@ type AbilityCost struct {
 func (c AbilityCost) DemandsX() bool {
 	return c.XSlots() > 0 || SacrificeCountFromX(c.SacrificeOther) || TapOthersCountFromX(c.TapOthers) || c.EnergyX || c.LifeX || c.LoyaltyX || SacrificeManaValueX(c.SacrificeOther) ||
 		DiscardCountFromX(c.DiscardCards) || DiscardManaValueX(c.DiscardCards) || RevealCardsCountFromX(c.RevealCards) ||
-		ExileTotalManaValueX(c.ExilePermanents)
+		ExileTotalManaValueX(c.ExilePermanents) || ExileManaValueX(c.ExileCards)
 }
 
 // LoyaltyDelta is the loyalty counters an activation of this cost puts
@@ -1960,6 +1960,17 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// pays exactly the X the cards say.
 		params.XValue = len(params.ExileIDs)
 	}
+	if ExileManaValueX(ab.Cost.ExileCards) {
+		// #5458 (S82): "{X}, …, Exile an artifact card with mana value X
+		// from your graveyard" (Osgir, the Reconstructor): the card named
+		// IS the announcement (CR 107.3a, 602.2b), so X is its mana value
+		// (CR 202.3) and the {X} is paid at that value. A payment that
+		// names no readable card keeps the X sent, and the validator
+		// below refuses it.
+		if mv, ok := g.exileManaValueXLocked(playerID, ab.Cost.ExileCards, params.ExileIDs); ok {
+			params.XValue = mv
+		}
+	}
 	if !ab.Cost.DemandsX() {
 		if params.XValue != 0 {
 			return ErrInvalidParam
@@ -2276,6 +2287,13 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	exiles, err := g.validateExileCardsCostLocked(playerID, cardID, ab.Cost.ExileCards, params.ExileIDs, discards)
 	if err != nil {
 		return err
+	}
+	// #5458 (S82): the card named for "with mana value X" has the X
+	// announced (CR 202.3), or the cost is not paid.
+	if ExileManaValueX(ab.Cost.ExileCards) {
+		if mv, ok := g.exileManaValueXLocked(playerID, ab.Cost.ExileCards, exiles); !ok || mv != params.XValue {
+			return ErrInvalidParam
+		}
 	}
 	// #6270: "and pay its mana cost" — the card just named to the exile
 	// component sets the mana half, so every reader of the price below
