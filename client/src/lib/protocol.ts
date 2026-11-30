@@ -4941,6 +4941,11 @@ export interface LegalTargetsView {
   // kicked", Comet Storm). min / max are the unkicked count; the picker
   // adds the kicks collected in the cost prompt (CastChoices.kicks).
   count_from_kicks?: boolean;
+  // #5634: the clause's count is one plus every payment of the spell's
+  // optional costs ("for each additional {1}{R} ... and for each
+  // additional {1}{G} you paid, destroy another target artifact",
+  // Primitive Justice): CastChoices.optionalCosts' length.
+  count_from_optional_payments?: boolean;
   // #764: the clause's printed wording, shown in the picker banner
   // when a statement has more than one clause and the banner has to
   // say which question it is asking.

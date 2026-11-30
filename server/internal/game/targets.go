@@ -1271,6 +1271,20 @@ type TargetSpec struct {
 	// card-level clause only (effects.Register).
 	CountFromKicks bool
 
+	// CountFromOptionalPayments makes the clause's target count one plus
+	// the number of payments of the spell's optional additional costs,
+	// whatever their keys (S82 seam multiple-multikickers, #5634):
+	// Primitive Justice's "you may pay {1}{R} and/or {1}{G} any number of
+	// times. Destroy target artifact. For each additional {1}{R} you paid,
+	// destroy another target artifact. For each additional {1}{G} you paid,
+	// destroy another target artifact". CountFromKicks's sibling for costs
+	// that are not kicker (CR 601.2b announces them, CR 601.2c fixes the
+	// count), bound in the same place (bindCountFromKicks). Min and Max
+	// are the unpaid count, 1. The wire ships it as
+	// count_from_optional_payments. A spell's single card-level clause
+	// only (effects.Register).
+	CountFromOptionalPayments bool
+
 	// UpToX turns CountFromX into "up to X": the announced X is the
 	// CEILING and zero targets is a legal pick ("up to X target cards
 	// from graveyards", Kozilek's Command; "up to X targets", Crackle

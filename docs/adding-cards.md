@@ -26,6 +26,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
+  - [Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)](#two-repeatable-optional-costs-and-a-target-per-payment-adr-0073-amendment-2026-11-30-5634)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - [Abilities any player may activate (ADR 0106, #1793)](#abilities-any-player-may-activate-adr-0106-1793)
@@ -1437,6 +1438,10 @@ A Room door's grant goes in `Door.GrantedAlternativeCosts`, and `Room` gates it 
 ```go
 Right: Door{GrantedAlternativeCosts: []game.GrantedAlternativeCost{PayLifeForASpellFromHandOnceEachOfYourTurns()}},
 ```
+
+### Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)
+
+"You may pay {1}{R} and/or {1}{G} any number of times. Destroy target artifact. For each additional {1}{R} you paid, destroy another target artifact. For each additional {1}{G} you paid, destroy another target artifact, and you gain 1 life." (Primitive Justice) is two `OptionalCosts` with keys of their own and `Repeat` (the multikicker cap, 20), and the clause `CountedByOptionalPayments(spec)`: one target plus one per payment of any optional cost (CR 601.2c), bound like `CountedByKicks`. Read each cost's payments with `ctx.OptionalCostTimes(key)`.
 
 ### "As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)
 

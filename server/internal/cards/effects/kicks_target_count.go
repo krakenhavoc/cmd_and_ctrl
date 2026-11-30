@@ -24,6 +24,7 @@ func CountedByKicks(t *game.TargetSpec) *game.TargetSpec {
 // size: it binds only a spell's single card-level clause, from the kicks
 // the spell's own kicker or multikicker announces.
 func checkCountFromKicks(spec Spec) {
+	checkCountFromOptionalPayments(spec)
 	if spec.Targets == nil || !spec.Targets.CountFromKicks {
 		return
 	}
@@ -36,4 +37,30 @@ func checkCountFromKicks(spec Spec) {
 		}
 	}
 	panic(fmt.Sprintf("effects.Register: %q counts its targets by its kicks but has no kicker or multikicker", spec.Name))
+}
+
+// CountedByOptionalPayments is "<target>, and another <target> for each
+// additional cost you paid" (#5634, Primitive Justice): one target unpaid
+// and one more for each payment of any of the spell's optional costs,
+// bound with them (game.TargetSpecUnderOptionalCosts). Mutates and returns
+// the clause.
+func CountedByOptionalPayments(t *game.TargetSpec) *game.TargetSpec {
+	t.Min, t.Max = 1, 1
+	t.CountFromOptionalPayments = true
+	return t
+}
+
+// checkCountFromOptionalPayments refuses a clause counted by the optional
+// payments where the engine does not bind it: a spell's single card-level
+// clause, on a card with an optional cost to pay.
+func checkCountFromOptionalPayments(spec Spec) {
+	if spec.Targets == nil || !spec.Targets.CountFromOptionalPayments {
+		return
+	}
+	if spec.Targets.ClauseCount() != 1 || spec.Targets.CountFromKicks {
+		panic(fmt.Sprintf("effects.Register: %q counts a clause of a multi-clause statement, or a kick-counted one, by its optional payments", spec.Name))
+	}
+	if len(spec.OptionalCosts) == 0 {
+		panic(fmt.Sprintf("effects.Register: %q counts its targets by its optional payments but has no optional cost", spec.Name))
+	}
 }

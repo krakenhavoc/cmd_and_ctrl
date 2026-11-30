@@ -145,17 +145,22 @@ func TargetSpecUnderOptionalCosts(base *TargetSpec, optional []AdditionalCost, p
 // count check enforces it and the catalog's clause is never touched; a
 // base without the flag comes back as it is.
 func bindCountFromKicks(base *TargetSpec, optional []AdditionalCost, paid []int) *TargetSpec {
-	if base == nil || !base.CountFromKicks {
+	if base == nil || (!base.CountFromKicks && !base.CountFromOptionalPayments) {
 		return base
 	}
 	kicks := 0
 	for _, i := range paid {
-		if i >= 0 && i < len(optional) && (optional[i].Key == KickerKey || optional[i].Key == MultikickerKey) {
+		if i < 0 || i >= len(optional) {
+			continue
+		}
+		// #5634: every optional payment counts for a
+		// CountFromOptionalPayments clause; only a kick for CountFromKicks.
+		if base.CountFromOptionalPayments || optional[i].Key == KickerKey || optional[i].Key == MultikickerKey {
 			kicks++
 		}
 	}
 	out := *base
 	out.Min, out.Max = 1+kicks, 1+kicks
-	out.CountFromKicks = false
+	out.CountFromKicks, out.CountFromOptionalPayments = false, false
 	return &out
 }
