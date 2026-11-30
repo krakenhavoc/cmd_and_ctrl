@@ -1179,6 +1179,7 @@ choose choose-cards/green-goblin-revenant-draw
 choose choose-cards/green-suns-twilight-picked
 choose choose-cards/green-suns-twilight-placed
 choose choose-cards/green-suns-twilight-take
+choose choose-cards/grenzos-rebuttal-artifact-creature-land
 choose choose-cards/grim-captains-call-type
 choose choose-cards/grime-gorger-exile
 choose choose-cards/gruesome-menagerie
@@ -1572,6 +1573,7 @@ choose choose-cards/niv-mizzet-reborn-color-pair
 choose choose-cards/north-wind-avatar-take
 choose choose-cards/northampton-farm-return
 choose choose-cards/nothing
+choose choose-cards/noxious-vapors-one-of-each-color
 choose choose-cards/o-kagachi-made-manifest-pick
 choose choose-cards/oath-of-lim-dul-sacrifice-unless-discard-discarded
 choose choose-cards/ob-nixilis-the-adversary-discarded
@@ -1704,6 +1706,7 @@ choose choose-cards/redcap-raiders-tap
 choose choose-cards/regnas-sanction-keep
 choose choose-cards/reinterpret-cast
 choose choose-cards/rejoin-the-fight-pick
+choose choose-cards/release-artifact-creature-enchantment-land-planeswalker
 choose choose-cards/relentless-pursuit-take
 choose choose-cards/relic-of-progenitus-exile
 choose choose-cards/remorseless-punishment-discarded
@@ -4129,6 +4132,7 @@ run prompt-run/gluttonous-hellkite-sacrificed
 run prompt-run/god-eternal-bontu-sacrifice
 run prompt-run/god-pharaohs-gift-exile
 run prompt-run/grab-the-reins-damage
+run prompt-run/grenzos-rebuttal-destroy
 run prompt-run/greven-predator-captain-sacrifice
 run prompt-run/grist-the-hunger-tide-sacrifice
 run prompt-run/guard-dogs-compare
@@ -4221,6 +4225,8 @@ run prompt-run/provisions-merchant-sacrifice-pump
 run prompt-run/put-chosen-permanent-on-top-of-library
 run prompt-run/pyroclastic-hellion-return-land
 run prompt-run/ragefire-hellkite-double-strike
+run prompt-run/raiding-party-plains
+run prompt-run/raiding-party-tap
 run prompt-run/rathi-dragon-two-mountains
 run prompt-run/ravenous-rotbelly-sacrifice
 run prompt-run/razias-purification-sacrifice-the-rest
@@ -5491,6 +5497,7 @@ tail nissas-revelation/reveal
 tail nita-forum-conciliator/after-exile
 tail noctis/entered-unblockable
 tail now-for-wrath/vigilance-and-temptation
+tail noxious-vapors/discard-next
 tail nurturing-pixie/counter-if-returned
 tail nyla-shirshu-sleuth/lose-x-make-x-clues
 tail okiba-salvage/counters

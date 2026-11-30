@@ -169,6 +169,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
   - [Conspiracy cards and hidden agenda (#6102, ADR 0227, CR 315)](#conspiracy-cards-and-hidden-agenda-6102-adr-0227-cr-315)
   - [Conspiracies that change the start of the game (ADR 0227 amendment 2026-11-30, CR 315.5a)](#conspiracies-that-change-the-start-of-the-game-adr-0227-amendment-2026-11-30-cr-3155a)
+  - [One object per slot: "an artifact, a creature, and a land" (ADR 0230, #5458)](#one-object-per-slot-an-artifact-a-creature-and-a-land-adr-0230-5458)
   - [When in doubt](#when-in-doubt)
 
 ### Where a card goes
@@ -16874,6 +16875,22 @@ needs a seam the engine lacks, the usual rule applies: leave the card out.
   `g.ExchangeOwnershipAndPutIntoGraveyardsForEffect(actor, artifact, other)`: the
   two cards swap `Card.Owner` (CR 407.3, CR 701.12a: only when both are in the game)
   and each goes to its new owner's graveyard. Ownership changes nowhere else.
+
+### One object per slot: "an artifact, a creature, and a land" (ADR 0230, #5458)
+
+"Each player chooses an artifact, a creature, and a land", "one card of each
+color": one object per slot, each slot a different object (ADR 0230: the
+rulings could not be read, so the owner's fallback). Declare the slots
+(`effects.TypeSlot("artifact")`, `effects.ColorSlot("W")`), register the set rule
+once (`effects.RegisterSlotLegRule(key, slots)`, an on-disk key) and build each
+seat's prompt with `effects.SlotLeg(chooser, from, source, question, pool, slots,
+rule, dest)`: its candidates are the objects that fit a slot and its bounds are
+`game.MaxDistinctSlotFill`, the most slots they can fill. Hand the legs to
+`ChoosePermanentsInOrderKeyedForEffect` (or `ChoosePermanentsInOrderSacrificeForEffect`
+with `game.ChooseSacrifice`). A hand pick uses the keyed `choose_cards` prompt
+with `game.FillsDistinctSlots` as its rule (Noxious Vapors). A keep-set over a
+whole board, where one permanent may stand for several types (Cataclysmic
+Gearhulk, Liliana), is a different rule and stays in `keep_one_of_each_type.go`.
 
 ### Conspiracy cards and hidden agenda (#6102, ADR 0227, CR 315)
 
