@@ -82,7 +82,7 @@ func (g *Game) noteCombatBlockLocked(blocker, attacker uuid.UUID) {
 	if slices.Contains(g.TurnTally.CombatBlocks, rec) {
 		return
 	}
-	out := make([]CombatBlockRecord, len(g.TurnTally.CombatBlocks), len(g.TurnTally.CombatBlocks)+1)
+	out := make([]CombatBlockRecord, len(g.TurnTally.CombatBlocks))
 	copy(out, g.TurnTally.CombatBlocks)
 	g.TurnTally.CombatBlocks = append(out, rec)
 }
