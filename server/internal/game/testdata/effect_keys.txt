@@ -6086,6 +6086,7 @@ tail tail/s82-old-b627-morality-shift-library-moved
 tail tail/s82-old-b628-funeral-pyre-spirit
 tail tail/s82-old-b783-ask-shuffle
 tail tail/s82-old-b863-safe-haven-return
+tail tail/scion-of-the-ur-dragon-found
 tail tail/seal-of-the-guildpact-first-color
 tail tail/seal-of-the-guildpact-second-color
 tail tail/sensational-spider-man-after-stun
