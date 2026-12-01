@@ -3551,7 +3551,14 @@ DESTROY `RepEventMove` and, when it applies, cancels the move, taps
 the permanent, removes all damage from it, takes it out of combat and
 spends one shield (CR 701.19a). Two shields never prompt — a built-in
 is registered once per game, so two of them are one applicable
-effect. (A shielded COMMANDER used to prompt because CR 903.9 applied
+effect. The exception is a shield an ability made with "when it
+regenerates this way, put a counter on it" (`RegenerateThisWithRider`,
+`Game.RegenerateWithCounterRiderForEffect`: Skeleton Scavengers, Matopi
+Golem): it is a second built-in, `regenerationCounterShieldReplacement`,
+so beside a plain shield the permanent's controller picks which one a
+destruction uses (CR 616.1), and only that ability's own shield fires its
+`WhenThisRegeneratesThisWay` trigger (ADR 0013 amendment 2026-12-01,
+#5631). (A shielded COMMANDER used to prompt because CR 903.9 applied
 to the same event; since ADR 0115 a destroyed commander is not
 replaced, so the shield alone applies and no order is asked.)
 
