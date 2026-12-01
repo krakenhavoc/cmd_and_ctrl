@@ -45,6 +45,7 @@ anyplayer any-player/tuck-this-on-top-of-library
 anyplayer any-player/vexing-devil-sacrifice
 anyplayer any-player/wild-might-extra
 anyplayer any-player/worms-of-the-earth-destroy
+anyplayer any-player/zurs-weirding
 anyplayer rhystic-mana/add-black
 anyplayer rhystic-mana/add-blue
 anyplayer rhystic-mana/add-green
@@ -2821,6 +2822,7 @@ drawinstead sages-of-the-anima
 drawinstead scion-of-halaster
 drawinstead underrealm-lich
 drawinstead unpredictable-cyclone
+drawinstead zurs-weirding
 drawthen aetherflux-conduit-after-draw
 drawthen alpharael-discard-two-unless-artifact
 drawthen aminatou-the-fateshifter-put-back
@@ -6815,6 +6817,7 @@ tail zethi/kick-counters
 tail zimones-experiment/creatures-then-rest
 tail zombie-apocalypse/destroy-humans
 tail zukos-exile/after-exile
+tail zurs-weirding/card-to-graveyard
 tapcost waterbend
 vote secret/call-to-the-void
 vote secret/goblin-game

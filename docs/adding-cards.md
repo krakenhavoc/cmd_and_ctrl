@@ -3411,6 +3411,13 @@ would draw a card this turn, instead put the top card of the exiled pile into it
 `g.NextDrawFromLinkedPileForEffect(source, player, pileObject, label)`; shuffle a linked pile with
 `g.ShuffleExiledWithForEffect`.
 
+**"They reveal it instead. Then any other player may pay 2 life" (S82, #5607):** Zur's Weirding
+(`cards/x/zurs_weirding.go`) parks the draw (`done.Park(g)`) and puts its ID, then the revealed card, on the
+`Carry` of a keyed any-player offer (`QueueAnyPlayerPaysKeyedForEffect`, ADR 0150) whose `Controller` is the
+drawer and `Opponents: true`, which is "any other player". The "if a player does" consequence puts the card into
+its owner's graveyard and then runs the parked draw's rest (`DrawDoneByID(id).Run`); "otherwise" is
+`DrawDoneByID(id).DrawModified(g, game.DrawAfterRef{}, source)`.
+
 **"Except the first one you draw in each of your draw steps"** reads the
 completed-draw tally `Game.DrawnThisStep`, reset at every step boundary.
 `FirstDrawInOwnDrawStepForEffect` is the replacement-side reader; a draw
