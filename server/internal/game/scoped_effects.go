@@ -1402,6 +1402,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0066 amendment 2026-10-10 (#2559): the hand ban, read by
 	// both the cast gate and the land-play gate.
 	ModCantPlayFromHand: {reader: readerRule},
+	// S82: Firestorm Phoenix's one revealed, unplayable hand card, read
+	// by both gates and the view (hand_card_lock.go).
+	ModHandCardLocked: {reader: readerRule},
 	// ADR 0066 amendment 2026-10-16 (#1987): the own-graveyard ban,
 	// read by both gates.
 	ModCantPlayFromOwnGraveyard: {reader: readerRule},
@@ -1810,6 +1813,8 @@ func blockRequirementModProblem(m Mod) string {
 			m.Kind != ModAttackPermanentIfAble && m.Kind != ModCantBeBlockedByObject && m.Kind != ModCantBeBlockedExceptBy &&
 			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap &&
 			m.Kind != ModNextDrawFromLinkedPile &&
+			// S82: Firestorm Phoenix's record names the hand card it locks.
+			m.Kind != ModHandCardLocked &&
 			// S82: Soul Echo's record names the permanent whose counters it spends.
 			m.Kind != ModDamageRemovesCounters {
 			return fmt.Sprintf("mod %q names objects, which only a blocksAttacker requirement reads", m.Kind)
@@ -2103,6 +2108,9 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := defenderControlsModProblem(m); problem != "" {
+			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+		}
+		if problem := handCardLockModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := landTypesModProblem(m); problem != "" {

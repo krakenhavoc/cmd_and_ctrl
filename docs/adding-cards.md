@@ -74,6 +74,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["As long as this is on the stack" (ADR 0048 amendment 2026-11-25, #6222)](#as-long-as-this-is-on-the-stack-adr-0048-amendment-2026-11-25-6222)
   - ["Counter target spell if it would destroy a land you control" (ADR 0228, #6225)](#counter-target-spell-if-it-would-destroy-a-land-you-control-adr-0228-6225)
   - ["Play with their hands revealed" (ADR 0199, #3953)](#play-with-their-hands-revealed-adr-0199-3953)
+  - ["That player plays with that card revealed in their hand and can't play it" (ADR 0199 amendment 2026-11-30, #5458)](#that-player-plays-with-that-card-revealed-in-their-hand-and-cant-play-it-adr-0199-amendment-2026-11-30-5458)
   - [Six small shapes from the world enchantments (ADR 0109 amendment 2026-10-23, #1997)](#six-small-shapes-from-the-world-enchantments-adr-0109-amendment-2026-10-23-1997)
   - [Who put it, "that player's choice", and two chosen names (ADR 0109 amendment 2026-10-23, second part, #1997)](#who-put-it-that-players-choice-and-two-chosen-names-adr-0109-amendment-2026-10-23-second-part-1997)
   - ["Can't draw more than one card each turn" (#3927, CR 121.2b)](#cant-draw-more-than-one-card-each-turn-3927-cr-1212b)
@@ -5663,6 +5664,21 @@ label, source, d)` with a duration from `durations.go` (Stromgald Spy uses
 false). Never stamp `KnownBy` on the hand's cards for these: the view
 derives the reveal per frame (`game.HandRevealedLocked`), so cards drawn
 later are shown and the hand is hidden again when the effect ends.
+
+### "That player plays with that card revealed in their hand and can't play it" (ADR 0199 amendment 2026-11-30, #5458)
+
+ONE card in a hand, revealed to every player and unplayable by its owner
+until that player's next turn (Firestorm Phoenix). Call
+`g.LockHandCardForEffect(source, card, label)` while the card is in the
+hand: one `handCardLocked` record that the cast gate, the land-play gate
+and the view all read (`game/hand_card_lock.go`). It names the card as
+the object it is now, so it ends early if the card leaves the hand
+(CR 400.7). From a replacement that puts the card into a hand ("return it
+to its owner's hand instead. Until that player's next turn, …"), never
+write it inside `Replace`: declare it with
+`g.LockHandCardAfterReplacedMoveForEffect(ev, source, label)`, and the
+move writes it once the card has landed in a hand, and not at all if a
+later replacement sent it elsewhere (CR 614.6).
 
 ### Six small shapes from the world enchantments (ADR 0109 amendment 2026-10-23, #1997)
 

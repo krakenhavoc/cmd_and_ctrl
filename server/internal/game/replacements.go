@@ -986,6 +986,15 @@ type ReplacementEvent struct {
 	// (runMoveTailLocked). Unexported engine plumbing.
 	extraTurnsAfterMove []extraTurnInstruction
 
+	// handLocksAfterMove is the list of hand locks a replacement declared
+	// as part of the modified move ("return it to its owner's hand
+	// instead. Until that player's next turn, that player plays with that
+	// card revealed in their hand and can't play it", S82 Firestorm
+	// Phoenix), set only through LockHandCardAfterReplacedMoveForEffect.
+	// Each is written after the card has landed, if it landed in a hand
+	// (runMoveTailLocked). Unexported engine plumbing.
+	handLocksAfterMove []handLockInstruction
+
 	// reflexiveAfterMove is the list of CR 603.12 reflexive triggers a
 	// replacement declared as part of the modified move ("exile it
 	// instead. When you do, …", #4517), set only through

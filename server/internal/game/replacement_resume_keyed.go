@@ -537,6 +537,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"zoneRoute":                 repFieldCarried, // its data half; see replacementFrameKeyable
 	"lifeAfterMove":             repFieldCarried,
 	"extraTurnsAfterMove":       repFieldCarried,
+	"handLocksAfterMove":        repFieldCarried,
 	"reflexiveAfterMove":        repFieldCarried,
 	"tokensAfterMove":           repFieldCarried,
 	"asCommanderMove":           repFieldCarried,
@@ -893,6 +894,9 @@ type replacementEventSnapshot struct {
 	ReflexiveAfterMove []moveReflexiveSnapshot `json:"reflexiveAfterMove,omitempty"`
 	// #4522: token creations a replacement declared on the move.
 	TokensAfterMove []moveTokensSnapshot `json:"tokensAfterMove,omitempty"`
+	// S82: hand locks a replacement declared on the move (Firestorm
+	// Phoenix).
+	HandLocksAfterMove []moveHandLockSnapshot `json:"handLocksAfterMove,omitempty"`
 
 	// #4253 slice 2: a keyword action's tail (its data half), a counter
 	// placement and a life change.
@@ -1225,6 +1229,12 @@ type moveTurnSnapshot struct {
 	Player uuid.UUID  `json:"player"`
 }
 
+// moveHandLockSnapshot is a handLockInstruction (S82, hand_card_lock.go).
+type moveHandLockSnapshot struct {
+	Source *uuid.UUID `json:"source,omitempty"`
+	Label  string     `json:"label,omitempty"`
+}
+
 // moveReflexiveSnapshot is a reflexiveMoveInstruction (#4517, ADR 0178
 // amendment of 2026-10-29). Body is a ReflexiveBody key, checked at
 // restore.
@@ -1502,6 +1512,9 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 	for _, x := range ev.extraTurnsAfterMove {
 		out.ExtraTurnsAfterMove = append(out.ExtraTurnsAfterMove, moveTurnSnapshot{Source: uuidPtrOrNil(x.Source), Player: x.Player})
 	}
+	for _, x := range ev.handLocksAfterMove {
+		out.HandLocksAfterMove = append(out.HandLocksAfterMove, moveHandLockSnapshot{Source: uuidPtrOrNil(x.Source), Label: x.Label})
+	}
 	for _, r := range ev.reflexiveAfterMove {
 		out.ReflexiveAfterMove = append(out.ReflexiveAfterMove, snapshotMoveReflexive(r))
 	}
@@ -1685,6 +1698,9 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 	}
 	for _, x := range s.ExtraTurnsAfterMove {
 		ev.extraTurnsAfterMove = append(ev.extraTurnsAfterMove, extraTurnInstruction{Source: uuidOrNil(x.Source), Player: x.Player})
+	}
+	for _, x := range s.HandLocksAfterMove {
+		ev.handLocksAfterMove = append(ev.handLocksAfterMove, handLockInstruction{Source: uuidOrNil(x.Source), Label: x.Label})
 	}
 	for _, r := range s.ReflexiveAfterMove {
 		ev.reflexiveAfterMove = append(ev.reflexiveAfterMove, restoreMoveReflexive(r))
