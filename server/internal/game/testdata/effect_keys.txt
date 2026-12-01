@@ -4314,6 +4314,7 @@ run prompt-run/s82-old-b798-natural-balance-keep
 run prompt-run/s82-old-b857-mind-bomb
 run prompt-run/s82-old-b857-psychic-allergy-two-islands
 run prompt-run/s82-old-b887-transmute-artifact
+run prompt-run/s82-old-c011-ichorid-exile
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
@@ -6573,6 +6574,7 @@ tail then/s82-old-b870-cocoon-hatches
 tail then/s82-old-b870-dream-coat-becomes-colors
 tail then/s82-old-b870-infinite-authority-destroyed
 tail then/s82-old-b895-kudzu-offer
+tail then/s82-old-c011-ichorid-return
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
