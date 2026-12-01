@@ -3930,6 +3930,17 @@ var items = []Item{
 		EngineNotes: "**Shipped** (S82, ADR 0082's 2026-11-30 amendment): `FaceDownCast.FaceUpSacrificeAnotherCreature` (offer `SpecialAction.SacrificeAnotherCreature`, payload `sacrifice_id`, view `sacrifice_options`) and `FaceDownCast.AsTurnedFaceUpMayAttach` (payload `attach_id`, view `attach_options`, attached before `EventTurnedFaceUp`; an effect's turn-up asks).",
 	},
 	{
+		// S82 (#5458): Guardian Angel.
+		Slug: "pay-any-time-to-prevent", Name: "Paying any time you could cast an instant to prevent more damage", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "Until end of turn, paying {1} any time you could cast an instant to prevent 1 more damage to the same permanent or player, as often as you like, such as Guardian Angel's.",
+		Rules:       []string{"116.2e", "116.3", "615.7", "400.7"},
+		Issue:       5458,
+		ADR:         "0108-turn-scoped-effects-object-history-and-damage-shields.md",
+		Printed:     `(?i)\byou may pay \{1\} any time you could cast an instant\. If you do, prevent the next 1 damage\b`,
+		Examples:    []string{"Guardian Angel"},
+		EngineNotes: "**Shipped** (S82, ADR 0108's 2026-11-30 amendment): `Game.GrantPayToPreventThisTurnForEffect` writes a `payToPrevent` record (`ModPayToPrevent`) until end of turn, pinned to the permanent or naming the player; the `pay_to_prevent` special action (instant timing, not under split second) pays its cost and tops up that source's shield on the recipient (`topUpPayToPreventShieldLocked`), so one source's shields on one recipient ask no CR 616 order. `PlayerView.pay_to_prevent`, one enumerated move per recipient, a panel button (`L.payToPrevent`); the bot never takes it.",
+	},
+	{
 		Slug: "choose-a-background", Name: "Choose a Background and the other partner pairings", Kind: KindSeam, Status: StatusImplemented,
 		Summary:  "A commander with Choose a Background and a Background enchantment as your two commanders, whose \"commander creatures you own have\" abilities work, and the same pairing for partner, partner—Friends forever and the other partner—[text] abilities, and Doctor's companion.",
 		Rules:    []string{"702.124h", "702.124i", "702.124k", "702.124m"},

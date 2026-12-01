@@ -415,6 +415,17 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PayToCancel.svelte`],
     doc: '#6220: pay a cost now so a delayed trigger waiting on you never happens ("… unless they pay {1} before that draw step", Nafs Asp); on your own panel while it waits, live while you have priority and can pay',
   }),
+  payToPrevent: dynamicLabel({
+    stem: "Pay to prevent damage to ",
+    match: "prefix",
+    shape: "Pay to prevent damage to <permanent or player> (<cost>, <card name>)",
+    make: (what: string) => `Pay to prevent damage to ${what}`,
+    example: ["Grizzly Bears ({1}, Guardian Angel)"],
+    kind: "aria",
+    role: "button",
+    owners: [`${BOARD}PayToPrevent.svelte`],
+    doc: 'S82 (#5458): Guardian Angel\'s "until end of turn, you may pay {1} any time you could cast an instant. If you do, prevent the next 1 damage that would be dealt to that permanent or player this turn"; on your own panel until end of turn, live while you could cast an instant and can pay, and it may be pressed any number of times',
+  }),
   expandBoard: dynamicLabel({
     stem: "Expand ",
     match: "prefix",

@@ -745,6 +745,13 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// Vultures) gains nothing this evaluator can see, and loses
 			// the card. Never taken on its own.
 			return -1, "discard as a special action"
+		case "pay_to_prevent":
+			// S82 (#5458): Guardian Angel's "pay {1}: prevent the next 1
+			// damage" may be paid any number of times, so pricing it as a
+			// flat positive would spend every land on shields nobody
+			// needs. This evaluator cannot see the damage coming. Never
+			// taken on its own.
+			return -1, "pay to prevent damage"
 		case "end_effect":
 			// #5781, CR 116.2c: ending a licid's effect (the licids) takes
 			// its Aura off the creature it was put on, which this

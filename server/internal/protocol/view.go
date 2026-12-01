@@ -3381,6 +3381,15 @@ type PlayerView struct {
 	// as ignorable_effects is. Empty for almost every seat.
 	PayToCancel []PayToCancelView `json:"pay_to_cancel,omitempty"`
 
+	// PayToPrevent are the "you may pay {1} any time you could cast an
+	// instant. If you do, prevent the next 1 damage ..." payments this
+	// player may make until end of turn (S82, #5458, Guardian Angel): each
+	// a button on the seat's own panel that sends `special_action {kind:
+	// "pay_to_prevent", card_id: target, strict: true, auto_tap: true}`.
+	// The seat's own (and its controller's), as pay_to_cancel is. Empty
+	// for almost every seat.
+	PayToPrevent []PayToPreventView `json:"pay_to_prevent,omitempty"`
+
 	// HandRevealed names why this player plays with their hand revealed
 	// right now ("Telepathy", "Stromgald Spy"), or is empty (ADR 0199,
 	// #3953). Public: the cards themselves reach every seat through the
@@ -12368,6 +12377,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		CantPlayFromHand:    g.HandPlayBanFor(p.ID),
 		IgnorableEffects:    viewOfIgnorableEffects(g, p.ID),
 		PayToCancel:         viewOfPayToCancel(g, p.ID),
+		PayToPrevent:        viewOfPayToPrevent(g, p.ID),
 		HandRevealed:        g.HandRevealedLocked(p.ID),
 		CantLose:            lossCauseStrings(g.CantLoseCausesForEffect(p)),
 		CantWin:             g.CantWinForEffect(p),
@@ -12791,6 +12801,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		if viewerID != "" && p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
 			out.IgnorableEffects = nil
 			out.PayToCancel = nil
+			out.PayToPrevent = nil
 		}
 		// #5868: an emblem's ability rows are its owner's (or the
 		// controller's of the owner's whole turn), for the reason a

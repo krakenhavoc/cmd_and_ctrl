@@ -43,6 +43,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
   - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
+  - ["You may pay {1} any time you could cast an instant. If you do, prevent the next 1 damage" (ADR 0108 amendment 2026-11-30, #5458)](#you-may-pay-1-any-time-you-could-cast-an-instant-if-you-do-prevent-the-next-1-damage-adr-0108-amendment-2026-11-30-5458)
   - ["You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)](#you-may-repeat-this-process-and-for-each-1-life-you-lost--unless-s82-5458)
   - ["Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)](#players-cant-pay-life-or-sacrifice-creatures-to-cast-spells-or-activate-abilities-the-third-restriction-set-s82-5458)
   - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
@@ -3750,6 +3751,22 @@ is more than the counters), the protected player divides it through the
 `divide_shield` prompt (CR 615.7). "Prevent the next N damage that would be dealt
 by this" (Barbed Wire) is a `DamageShield` with the permanent as `Source` and an
 `Amount`, which already existed.
+
+#### "You may pay {1} any time you could cast an instant. If you do, prevent the next 1 damage" (ADR 0108 amendment 2026-11-30, #5458)
+
+Guardian Angel's second sentence is a grant, not an ability of any object:
+after the X shield, the spell calls
+
+```go
+ctx.Game.GrantPayToPreventThisTurnForEffect(ctx.Source(), item.Controller, target, 1, "{1}", label)
+```
+
+which writes a `payToPrevent` record until end of turn (pinned to the
+permanent, or naming the player). The payer takes the `pay_to_prevent`
+special action (CR 116.2e's "any time you could cast an instant") from a
+button on their own panel, any number of times; each payment adds the
+grant's amount to the charge of that spell's shield on the recipient
+(`game/pay_to_prevent.go`). Example: `cards/gr/guardian_angel.go`.
 
 #### "Instead exile it and you gain 2 life" (ADR 0178, #2950)
 

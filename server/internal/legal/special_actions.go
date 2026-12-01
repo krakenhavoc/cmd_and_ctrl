@@ -2,6 +2,7 @@ package legal
 
 import (
 	"fmt"
+	"strconv"
 
 	"github.com/google/uuid"
 
@@ -69,6 +70,7 @@ func (e *enumerator) specialActionMoves() {
 	e.outsidePlayMove()
 	e.ignoreEffectMoves()
 	e.payToCancelMoves()
+	e.payToPreventMoves()
 	e.planarDieMove()
 	if p.Hand != nil {
 		for i := range p.Hand.Cards {
@@ -410,6 +412,39 @@ func (e *enumerator) payToCancelMoves() {
 			Params: mustJSON(specialActionParams{
 				CardID:  o.ID.String(),
 				Kind:    string(game.SpecialActionPayToCancel),
+				Strict:  true,
+				AutoTap: true,
+			}),
+		})
+	}
+}
+
+// payToPreventMoves offers each "you may pay {1} any time you could cast an
+// instant. If you do, prevent the next 1 damage that would be dealt to that
+// permanent or player this turn" payment the seat holds (S82, #5458,
+// Guardian Angel; game/pay_to_prevent.go) while the engine's timing allows
+// it and the seat can afford it, priced with the zero spend context the
+// engine pays it with. The payment may be made any number of times, so the
+// move stays on offer after it is taken.
+func (e *enumerator) payToPreventMoves() {
+	g := e.g
+	if !g.SpecialActionTimingOKLocked(e.seat, game.Card{}, game.SpecialActionPayToPrevent) {
+		return
+	}
+	for _, o := range g.PayToPreventOffersLocked(e.seat) {
+		cost, ok := g.PayToPreventCostForEffect(e.seat, o.Target)
+		if !ok || !e.canPay(cost, 0, game.ManaSpendContext{}) {
+			continue
+		}
+		label := "Pay " + o.Cost + ": prevent the next " + strconv.Itoa(o.Amount) + " damage to " + o.TargetName
+		e.add(Move{
+			Type:   TypeSpecialAction,
+			Player: e.seat,
+			Kind:   KindSpecialAction,
+			Label:  label,
+			Params: mustJSON(specialActionParams{
+				CardID:  o.Target.String(),
+				Kind:    string(game.SpecialActionPayToPrevent),
 				Strict:  true,
 				AutoTap: true,
 			}),
