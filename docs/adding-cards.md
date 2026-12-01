@@ -27,6 +27,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
+  - [A static whose effect outlives its source, and one set across layers (ADR 0067 amendment 2026-12-01, #5640)](#a-static-whose-effect-outlives-its-source-and-one-set-across-layers-adr-0067-amendment-2026-12-01-5640)
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
   - [Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)](#two-repeatable-optional-costs-and-a-target-per-payment-adr-0073-amendment-2026-11-30-5634)
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
@@ -1522,6 +1523,48 @@ X separately:
 The flashback forms need `XMatters: true` and `CastableZones:
 []game.ZoneKind{game.ZoneGraveyard}`, and the spell reads `ctx.X()`. The
 exile form's effect reads the card with `ctx.Exiled()`.
+
+### A static whose effect outlives its source, and one set across layers (ADR 0067 amendment 2026-12-01, #5640)
+
+"If this enchantment leaves the battlefield, this effect continues until end of
+turn" (Titania's Song) is `OutlivesSourceUntilEndOfTurn: true` on **every** row
+of that static ability. As the permanent leaves the battlefield the engine keeps
+those rows applying until the cleanup step, at the permanent's timestamp, each
+with its own `AppliesTo` read live: an object that arrives later is covered, as
+it was while the source was there (CR 611.3a; owner decision 2026-11-30). Write
+nothing else for it: no leaves trigger, no `ScopedEffectFor`. The engine starts
+nothing if the source had lost all its abilities or was face down as it left.
+`effects.Register` refuses the flag beside a declared zone, a spell clause, a
+zone grant, an off-battlefield clause, a designation gate or a counter
+threshold. The seam is `game/static_outlives_source.go`.
+
+"Each noncreature artifact loses all abilities and becomes an artifact creature
+with power and toughness each equal to its mana value" is one effect in three
+layers, and its later parts apply to the objects its first part began with
+(CR 613.6), even though "noncreature" is no longer true of them. Give the layer-4
+row a `Label` and the `AppliesTo`, and give each later row
+`SameSetAs: <that label>` and **no** `AppliesTo`:
+
+```go
+const typeRow = "Each noncreature artifact becomes an artifact creature."
+Static: []game.StaticAbility{
+	{Label: typeRow, Layer: game.Layer4Type, AppliesTo: noncreatureArtifact, Apply: addCreatureType},
+	{Label: "Each such artifact loses all abilities.", Layer: game.Layer6Ability,
+		RemovesAbilities: true, ContinuesAfterRemoval: true, SameSetAs: typeRow, Apply: nothing},
+	{Label: "Each such artifact has power and toughness each equal to its mana value.",
+		Layer: game.Layer7PT, SubLayer: game.SubLayer7B_Set, ContinuesAfterRemoval: true,
+		SameSetAs: typeRow, Apply: sizeByManaValue},
+},
+```
+
+An artifact that an earlier effect, or a dependency (CR 613.8), had already made
+a creature is then not in the set in any layer. The older idiom, a later row
+whose `AppliesTo` reads the printed type line (`PrintedIsCreature`, March of the
+Machines), gets that case wrong; prefer `SameSetAs` for new cards.
+`effects.Register` refuses a `SameSetAs` that names no row of the list, a row in
+the same or a later layer, a row that itself declares `SameSetAs`, a row that
+declares `AppliesTo` too, or a pair that disagrees on
+`OutlivesSourceUntilEndOfTurn`.
 
 ### Alternative costs for every spell you cast (ADR 0118, #2163)
 
