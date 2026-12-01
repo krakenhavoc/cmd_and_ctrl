@@ -4197,6 +4197,15 @@ var items = []Item{
 		Examples:    []string{"False Dawn"},
 		EngineNotes: "**Shipped** (S82, #5458, [ADR 0013](decisions/0013-replacement-effects.md)'s amendment of 2026-11-30, `game/mana_color_replacement.go`): `ModManaYouAddIsColor` rewrites every coloured mana of a production whose spell or ability the player controls (CR 106.12b), not only a land's; `ModSpendColorAsAnyColor` is a turn-long one-colour spend grant folded into `spendGrantLocked` (CR 609.4b).",
 	},
+	{
+		Slug: "next-damage-shield-all-but-n", Name: "Prevent all but N of the next damage from an unblocked creature of your choice", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A next-damage shield that lets N damage through and prevents the rest, against an unblocked creature you choose, such as Forcefield's.",
+		Rules:       []string{"615.8", "615.9", "609.7b", "509.1h"},
+		Issue:       5642,
+		ADR:         "0108-turn-scoped-effects-object-history-and-damage-shields.md",
+		Examples:    []string{"Forcefield"},
+		EngineNotes: "**Shipped** (S82 second pass, #5642, [ADR 0108](decisions/0108-turn-scoped-effects-object-history-and-damage-shields.md)'s amendment of 2026-11-30, `game/prevent_next_from_source.go`): `Mod.AllBut` on the next-damage shield kinds reduces the event to N and prevents the rest; N damage or less prevents nothing, so the shield is not used up (CR 609.7b). A next-damage shield accepts a combat-status `SourceFilter` (`{Combat: unblocked}`), rechecked as the damage would be dealt (CR 615.9), and `ChooseSourcePrompt.Unblocked` offers only the unblocked attacking creatures (CR 509.1h). Card side: `effects.PreventNextDamageFromSource.AllBut` and `.UnblockedCreature`.",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR

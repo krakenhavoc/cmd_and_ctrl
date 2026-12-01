@@ -299,8 +299,8 @@ func fromSourceModProblem(m Mod) string {
 			return "a preventFromSource recheck cannot ask whether a source is enchanted"
 		}
 	}
-	if m.SpentBatch != 0 || m.SpentInstance != 0 || m.Half {
-		return "a preventFromSource shield carries a next-time field (spentBatch, spentInstance or half)"
+	if m.SpentBatch != 0 || m.SpentInstance != 0 || m.Half || m.AllBut != 0 {
+		return "a preventFromSource shield carries a next-time field (spentBatch, spentInstance, half or allBut)"
 	}
 	if m.AndDealtBy && (len(m.Objects) != 0 || len(m.Queries) != 0 || len(m.SourceFilter) != 0 || m.Player != uuid.Nil || len(m.Types) != 0 || m.Amount != 0) {
 		return "a to-and-by preventFromSource shield names a source, a property, a player or a charge; its pinned objects are both"

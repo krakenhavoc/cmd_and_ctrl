@@ -2795,6 +2795,7 @@ extraTurns[].effects[].label	string
 extraTurns[].effects[].mods	array
 extraTurns[].effects[].mods[]	object
 extraTurns[].effects[].mods[].afterTurn	number:int
+extraTurns[].effects[].mods[].allBut	number:int
 extraTurns[].effects[].mods[].amount	number:int
 extraTurns[].effects[].mods[].andDealtBy	bool
 extraTurns[].effects[].mods[].anyController	bool
@@ -3566,6 +3567,7 @@ followUpParks[].then.records[].label	string
 followUpParks[].then.records[].mods	array
 followUpParks[].then.records[].mods[]	object
 followUpParks[].then.records[].mods[].afterTurn	number:int
+followUpParks[].then.records[].mods[].allBut	number:int
 followUpParks[].then.records[].mods[].amount	number:int
 followUpParks[].then.records[].mods[].andDealtBy	bool
 followUpParks[].then.records[].mods[].anyController	bool
@@ -4368,6 +4370,7 @@ frozenEntries[].event.counterTail.then.records[].label	string
 frozenEntries[].event.counterTail.then.records[].mods	array
 frozenEntries[].event.counterTail.then.records[].mods[]	object
 frozenEntries[].event.counterTail.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.counterTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.counterTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.counterTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.counterTail.then.records[].mods[].anyController	bool
@@ -5147,6 +5150,7 @@ frozenEntries[].event.damageTail.each.each.records[].label	string
 frozenEntries[].event.damageTail.each.each.records[].mods	array
 frozenEntries[].event.damageTail.each.each.records[].mods[]	object
 frozenEntries[].event.damageTail.each.each.records[].mods[].afterTurn	number:int
+frozenEntries[].event.damageTail.each.each.records[].mods[].allBut	number:int
 frozenEntries[].event.damageTail.each.each.records[].mods[].amount	number:int
 frozenEntries[].event.damageTail.each.each.records[].mods[].andDealtBy	bool
 frozenEntries[].event.damageTail.each.each.records[].mods[].anyController	bool
@@ -5917,6 +5921,7 @@ frozenEntries[].event.damageTail.each.then.records[].label	string
 frozenEntries[].event.damageTail.each.then.records[].mods	array
 frozenEntries[].event.damageTail.each.then.records[].mods[]	object
 frozenEntries[].event.damageTail.each.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.damageTail.each.then.records[].mods[].allBut	number:int
 frozenEntries[].event.damageTail.each.then.records[].mods[].amount	number:int
 frozenEntries[].event.damageTail.each.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.damageTail.each.then.records[].mods[].anyController	bool
@@ -7067,6 +7072,7 @@ frozenEntries[].event.damageTail.then.records[].label	string
 frozenEntries[].event.damageTail.then.records[].mods	array
 frozenEntries[].event.damageTail.then.records[].mods[]	object
 frozenEntries[].event.damageTail.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.damageTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.damageTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.damageTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.damageTail.then.records[].mods[].anyController	bool
@@ -7992,6 +7998,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.records[].label	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[]	object
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].allBut	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].amount	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].anyController	bool
@@ -8843,6 +8850,7 @@ frozenEntries[].event.entryTail.batch.then.records[].label	string
 frozenEntries[].event.entryTail.batch.then.records[].mods	array
 frozenEntries[].event.entryTail.batch.then.records[].mods[]	object
 frozenEntries[].event.entryTail.batch.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.entryTail.batch.then.records[].mods[].allBut	number:int
 frozenEntries[].event.entryTail.batch.then.records[].mods[].amount	number:int
 frozenEntries[].event.entryTail.batch.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.entryTail.batch.then.records[].mods[].anyController	bool
@@ -9613,6 +9621,7 @@ frozenEntries[].event.entryTail.keyed.records[].label	string
 frozenEntries[].event.entryTail.keyed.records[].mods	array
 frozenEntries[].event.entryTail.keyed.records[].mods[]	object
 frozenEntries[].event.entryTail.keyed.records[].mods[].afterTurn	number:int
+frozenEntries[].event.entryTail.keyed.records[].mods[].allBut	number:int
 frozenEntries[].event.entryTail.keyed.records[].mods[].amount	number:int
 frozenEntries[].event.entryTail.keyed.records[].mods[].andDealtBy	bool
 frozenEntries[].event.entryTail.keyed.records[].mods[].anyController	bool
@@ -10419,6 +10428,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.records[].label	string
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods	array
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[]	object
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].afterTurn	number:int
+frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].allBut	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].amount	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].andDealtBy	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].anyController	bool
@@ -11211,6 +11221,7 @@ frozenEntries[].event.entryTail.tokens.then.records[].label	string
 frozenEntries[].event.entryTail.tokens.then.records[].mods	array
 frozenEntries[].event.entryTail.tokens.then.records[].mods[]	object
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.entryTail.tokens.then.records[].mods[].allBut	number:int
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].amount	number:int
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].anyController	bool
@@ -12515,6 +12526,7 @@ frozenEntries[].event.keywordActionTail.then.records[].label	string
 frozenEntries[].event.keywordActionTail.then.records[].mods	array
 frozenEntries[].event.keywordActionTail.then.records[].mods[]	object
 frozenEntries[].event.keywordActionTail.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.keywordActionTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.keywordActionTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.keywordActionTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.keywordActionTail.then.records[].mods[].anyController	bool
@@ -13314,6 +13326,7 @@ frozenEntries[].event.lifeTail.each.then.records[].label	string
 frozenEntries[].event.lifeTail.each.then.records[].mods	array
 frozenEntries[].event.lifeTail.each.then.records[].mods[]	object
 frozenEntries[].event.lifeTail.each.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.lifeTail.each.then.records[].mods[].allBut	number:int
 frozenEntries[].event.lifeTail.each.then.records[].mods[].amount	number:int
 frozenEntries[].event.lifeTail.each.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.lifeTail.each.then.records[].mods[].anyController	bool
@@ -14087,6 +14100,7 @@ frozenEntries[].event.lifeTail.then.records[].label	string
 frozenEntries[].event.lifeTail.then.records[].mods	array
 frozenEntries[].event.lifeTail.then.records[].mods[]	object
 frozenEntries[].event.lifeTail.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.lifeTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.lifeTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.lifeTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.lifeTail.then.records[].mods[].anyController	bool
@@ -15882,6 +15896,7 @@ frozenEntries[].event.millTail.run.then.records[].label	string
 frozenEntries[].event.millTail.run.then.records[].mods	array
 frozenEntries[].event.millTail.run.then.records[].mods[]	object
 frozenEntries[].event.millTail.run.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.millTail.run.then.records[].mods[].allBut	number:int
 frozenEntries[].event.millTail.run.then.records[].mods[].amount	number:int
 frozenEntries[].event.millTail.run.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.millTail.run.then.records[].mods[].anyController	bool
@@ -16650,6 +16665,7 @@ frozenEntries[].event.millTail.then.records[].label	string
 frozenEntries[].event.millTail.then.records[].mods	array
 frozenEntries[].event.millTail.then.records[].mods[]	object
 frozenEntries[].event.millTail.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.millTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.millTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.millTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.millTail.then.records[].mods[].anyController	bool
@@ -18749,6 +18765,7 @@ frozenEntries[].event.tokenTail.then.records[].label	string
 frozenEntries[].event.tokenTail.then.records[].mods	array
 frozenEntries[].event.tokenTail.then.records[].mods[]	object
 frozenEntries[].event.tokenTail.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.tokenTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.tokenTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.tokenTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.tokenTail.then.records[].mods[].anyController	bool
@@ -21082,6 +21099,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].label	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].allBut	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].anyController	bool
@@ -21888,6 +21906,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].label	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[]	object
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].afterTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].allBut	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].andDealtBy	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].anyController	bool
@@ -22656,6 +22675,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.records[].label	string
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods	array
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[]	object
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].allBut	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].anyController	bool
@@ -23444,6 +23464,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.records[].label	string
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods	array
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[]	object
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].allBut	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].amount	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].anyController	bool
@@ -24302,6 +24323,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].label	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[]	object
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].afterTurn	number:int
+frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].allBut	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].amount	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].anyController	bool
@@ -29448,6 +29470,7 @@ movesAwaitingTokens[].counterTail.then.records[].label	string
 movesAwaitingTokens[].counterTail.then.records[].mods	array
 movesAwaitingTokens[].counterTail.then.records[].mods[]	object
 movesAwaitingTokens[].counterTail.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].counterTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].counterTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].counterTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].counterTail.then.records[].mods[].anyController	bool
@@ -30227,6 +30250,7 @@ movesAwaitingTokens[].damageTail.each.each.records[].label	string
 movesAwaitingTokens[].damageTail.each.each.records[].mods	array
 movesAwaitingTokens[].damageTail.each.each.records[].mods[]	object
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].damageTail.each.each.records[].mods[].allBut	number:int
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].amount	number:int
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].anyController	bool
@@ -30997,6 +31021,7 @@ movesAwaitingTokens[].damageTail.each.then.records[].label	string
 movesAwaitingTokens[].damageTail.each.then.records[].mods	array
 movesAwaitingTokens[].damageTail.each.then.records[].mods[]	object
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].damageTail.each.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].anyController	bool
@@ -32147,6 +32172,7 @@ movesAwaitingTokens[].damageTail.then.records[].label	string
 movesAwaitingTokens[].damageTail.then.records[].mods	array
 movesAwaitingTokens[].damageTail.then.records[].mods[]	object
 movesAwaitingTokens[].damageTail.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].damageTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].damageTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].damageTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].damageTail.then.records[].mods[].anyController	bool
@@ -33072,6 +33098,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].label	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[]	object
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].anyController	bool
@@ -33923,6 +33950,7 @@ movesAwaitingTokens[].entryTail.batch.then.records[].label	string
 movesAwaitingTokens[].entryTail.batch.then.records[].mods	array
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[]	object
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].entryTail.batch.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].anyController	bool
@@ -34693,6 +34721,7 @@ movesAwaitingTokens[].entryTail.keyed.records[].label	string
 movesAwaitingTokens[].entryTail.keyed.records[].mods	array
 movesAwaitingTokens[].entryTail.keyed.records[].mods[]	object
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].entryTail.keyed.records[].mods[].allBut	number:int
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].amount	number:int
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].anyController	bool
@@ -35499,6 +35528,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].label	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[]	object
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].allBut	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].amount	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].anyController	bool
@@ -36291,6 +36321,7 @@ movesAwaitingTokens[].entryTail.tokens.then.records[].label	string
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods	array
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[]	object
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].anyController	bool
@@ -37595,6 +37626,7 @@ movesAwaitingTokens[].keywordActionTail.then.records[].label	string
 movesAwaitingTokens[].keywordActionTail.then.records[].mods	array
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[]	object
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].keywordActionTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].anyController	bool
@@ -38394,6 +38426,7 @@ movesAwaitingTokens[].lifeTail.each.then.records[].label	string
 movesAwaitingTokens[].lifeTail.each.then.records[].mods	array
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[]	object
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].lifeTail.each.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].anyController	bool
@@ -39167,6 +39200,7 @@ movesAwaitingTokens[].lifeTail.then.records[].label	string
 movesAwaitingTokens[].lifeTail.then.records[].mods	array
 movesAwaitingTokens[].lifeTail.then.records[].mods[]	object
 movesAwaitingTokens[].lifeTail.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].lifeTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].lifeTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].lifeTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].lifeTail.then.records[].mods[].anyController	bool
@@ -40962,6 +40996,7 @@ movesAwaitingTokens[].millTail.run.then.records[].label	string
 movesAwaitingTokens[].millTail.run.then.records[].mods	array
 movesAwaitingTokens[].millTail.run.then.records[].mods[]	object
 movesAwaitingTokens[].millTail.run.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].millTail.run.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].millTail.run.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].millTail.run.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].millTail.run.then.records[].mods[].anyController	bool
@@ -41730,6 +41765,7 @@ movesAwaitingTokens[].millTail.then.records[].label	string
 movesAwaitingTokens[].millTail.then.records[].mods	array
 movesAwaitingTokens[].millTail.then.records[].mods[]	object
 movesAwaitingTokens[].millTail.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].millTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].millTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].millTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].millTail.then.records[].mods[].anyController	bool
@@ -43829,6 +43865,7 @@ movesAwaitingTokens[].tokenTail.then.records[].label	string
 movesAwaitingTokens[].tokenTail.then.records[].mods	array
 movesAwaitingTokens[].tokenTail.then.records[].mods[]	object
 movesAwaitingTokens[].tokenTail.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].tokenTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].tokenTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].tokenTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].tokenTail.then.records[].mods[].anyController	bool
@@ -46162,6 +46199,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].label	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].anyController	bool
@@ -46968,6 +47006,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].label	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].allBut	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].anyController	bool
@@ -47736,6 +47775,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].label	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].anyController	bool
@@ -48524,6 +48564,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].label	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[]	object
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].anyController	bool
@@ -49382,6 +49423,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].label	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[]	object
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].afterTurn	number:int
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].anyController	bool
@@ -53402,6 +53444,7 @@ pendingChoices[].attackSplit.tail.records[].label	string
 pendingChoices[].attackSplit.tail.records[].mods	array
 pendingChoices[].attackSplit.tail.records[].mods[]	object
 pendingChoices[].attackSplit.tail.records[].mods[].afterTurn	number:int
+pendingChoices[].attackSplit.tail.records[].mods[].allBut	number:int
 pendingChoices[].attackSplit.tail.records[].mods[].amount	number:int
 pendingChoices[].attackSplit.tail.records[].mods[].andDealtBy	bool
 pendingChoices[].attackSplit.tail.records[].mods[].anyController	bool
@@ -56116,6 +56159,7 @@ pendingChoices[].diceRoll.then.records[].label	string
 pendingChoices[].diceRoll.then.records[].mods	array
 pendingChoices[].diceRoll.then.records[].mods[]	object
 pendingChoices[].diceRoll.then.records[].mods[].afterTurn	number:int
+pendingChoices[].diceRoll.then.records[].mods[].allBut	number:int
 pendingChoices[].diceRoll.then.records[].mods[].amount	number:int
 pendingChoices[].diceRoll.then.records[].mods[].andDealtBy	bool
 pendingChoices[].diceRoll.then.records[].mods[].anyController	bool
@@ -57685,6 +57729,7 @@ pendingChoices[].divideShield.walk.each.records[].label	string
 pendingChoices[].divideShield.walk.each.records[].mods	array
 pendingChoices[].divideShield.walk.each.records[].mods[]	object
 pendingChoices[].divideShield.walk.each.records[].mods[].afterTurn	number:int
+pendingChoices[].divideShield.walk.each.records[].mods[].allBut	number:int
 pendingChoices[].divideShield.walk.each.records[].mods[].amount	number:int
 pendingChoices[].divideShield.walk.each.records[].mods[].andDealtBy	bool
 pendingChoices[].divideShield.walk.each.records[].mods[].anyController	bool
@@ -58455,6 +58500,7 @@ pendingChoices[].divideShield.walk.then.records[].label	string
 pendingChoices[].divideShield.walk.then.records[].mods	array
 pendingChoices[].divideShield.walk.then.records[].mods[]	object
 pendingChoices[].divideShield.walk.then.records[].mods[].afterTurn	number:int
+pendingChoices[].divideShield.walk.then.records[].mods[].allBut	number:int
 pendingChoices[].divideShield.walk.then.records[].mods[].amount	number:int
 pendingChoices[].divideShield.walk.then.records[].mods[].andDealtBy	bool
 pendingChoices[].divideShield.walk.then.records[].mods[].anyController	bool
@@ -59231,6 +59277,7 @@ pendingChoices[].libraryOrder.then.records[].label	string
 pendingChoices[].libraryOrder.then.records[].mods	array
 pendingChoices[].libraryOrder.then.records[].mods[]	object
 pendingChoices[].libraryOrder.then.records[].mods[].afterTurn	number:int
+pendingChoices[].libraryOrder.then.records[].mods[].allBut	number:int
 pendingChoices[].libraryOrder.then.records[].mods[].amount	number:int
 pendingChoices[].libraryOrder.then.records[].mods[].andDealtBy	bool
 pendingChoices[].libraryOrder.then.records[].mods[].anyController	bool
@@ -60062,6 +60109,7 @@ pendingChoices[].nameThen.records[].label	string
 pendingChoices[].nameThen.records[].mods	array
 pendingChoices[].nameThen.records[].mods[]	object
 pendingChoices[].nameThen.records[].mods[].afterTurn	number:int
+pendingChoices[].nameThen.records[].mods[].allBut	number:int
 pendingChoices[].nameThen.records[].mods[].amount	number:int
 pendingChoices[].nameThen.records[].mods[].andDealtBy	bool
 pendingChoices[].nameThen.records[].mods[].anyController	bool
@@ -61374,6 +61422,7 @@ pendingChoices[].pickTail.records[].label	string
 pendingChoices[].pickTail.records[].mods	array
 pendingChoices[].pickTail.records[].mods[]	object
 pendingChoices[].pickTail.records[].mods[].afterTurn	number:int
+pendingChoices[].pickTail.records[].mods[].allBut	number:int
 pendingChoices[].pickTail.records[].mods[].amount	number:int
 pendingChoices[].pickTail.records[].mods[].andDealtBy	bool
 pendingChoices[].pickTail.records[].mods[].anyController	bool
@@ -62191,6 +62240,7 @@ pendingChoices[].replacementResume.event.counterTail.then.records[].label	string
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods	array
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].anyController	bool
@@ -62970,6 +63020,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.records[].label	st
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods	array
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[]	object
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].anyController	bool
@@ -63740,6 +63791,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.records[].label	st
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods	array
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].anyController	bool
@@ -64890,6 +64942,7 @@ pendingChoices[].replacementResume.event.damageTail.then.records[].label	string
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods	array
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].anyController	bool
@@ -65815,6 +65868,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.recor
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].anyController	bool
@@ -66666,6 +66720,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.records[].label	st
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].anyController	bool
@@ -67436,6 +67491,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.records[].label	string
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods	array
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[]	object
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].anyController	bool
@@ -68242,6 +68298,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[]	object
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].anyController	bool
@@ -69034,6 +69091,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].label	s
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].anyController	bool
@@ -70338,6 +70396,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.records[].label	
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].anyController	bool
@@ -71137,6 +71196,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.records[].label	stri
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].anyController	bool
@@ -71910,6 +71970,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.records[].label	string
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods	array
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].anyController	bool
@@ -73705,6 +73766,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.records[].label	strin
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods	array
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].anyController	bool
@@ -74473,6 +74535,7 @@ pendingChoices[].replacementResume.event.millTail.then.records[].label	string
 pendingChoices[].replacementResume.event.millTail.then.records[].mods	array
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.millTail.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].anyController	bool
@@ -76572,6 +76635,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.records[].label	string
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods	array
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].anyController	bool
@@ -78905,6 +78969,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[]
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].anyController	bool
@@ -79711,6 +79776,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.rec
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].anyController	bool
@@ -80479,6 +80545,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].labe
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].anyController	bool
@@ -81267,6 +81334,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].la
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].anyController	bool
@@ -82125,6 +82193,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].l
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[]	object
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].afterTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].allBut	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].anyController	bool
@@ -83437,6 +83506,7 @@ pendingChoices[].scryThen.records[].label	string
 pendingChoices[].scryThen.records[].mods	array
 pendingChoices[].scryThen.records[].mods[]	object
 pendingChoices[].scryThen.records[].mods[].afterTurn	number:int
+pendingChoices[].scryThen.records[].mods[].allBut	number:int
 pendingChoices[].scryThen.records[].mods[].amount	number:int
 pendingChoices[].scryThen.records[].mods[].andDealtBy	bool
 pendingChoices[].scryThen.records[].mods[].anyController	bool
@@ -84259,6 +84329,7 @@ pendingChoices[].searchPrompt.spec.thenTail.records[].label	string
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods	array
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[]	object
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].afterTurn	number:int
+pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].allBut	number:int
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].amount	number:int
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].andDealtBy	bool
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].anyController	bool
@@ -84540,6 +84611,7 @@ pendingChoices[].secondName	bool
 pendingChoices[].source	custom(uuid.UUID)
 pendingChoices[].sourceShield	object
 pendingChoices[].sourceShield.next	object
+pendingChoices[].sourceShield.next.AllBut	number:int
 pendingChoices[].sourceShield.next.CombatOnly	bool
 pendingChoices[].sourceShield.next.Controller	custom(uuid.UUID)
 pendingChoices[].sourceShield.next.EffectSource	custom(uuid.UUID)
@@ -84581,6 +84653,49 @@ pendingChoices[].sourceShield.next.Queries[].WithoutTypes[]	string
 pendingChoices[].sourceShield.next.Source	object
 pendingChoices[].sourceShield.next.Source.epoch	number:int
 pendingChoices[].sourceShield.next.Source.id	custom(uuid.UUID)
+pendingChoices[].sourceShield.next.SourceFilter	object
+pendingChoices[].sourceShield.next.SourceFilter.causedByTargeting	bool
+pendingChoices[].sourceShield.next.SourceFilter.colorless	bool
+pendingChoices[].sourceShield.next.SourceFilter.combat	string
+pendingChoices[].sourceShield.next.SourceFilter.controller	string
+pendingChoices[].sourceShield.next.SourceFilter.controllerPlayer	custom(uuid.UUID)
+pendingChoices[].sourceShield.next.SourceFilter.except	array
+pendingChoices[].sourceShield.next.SourceFilter.exceptObjects	array
+pendingChoices[].sourceShield.next.SourceFilter.exceptObjects[]	object
+pendingChoices[].sourceShield.next.SourceFilter.exceptObjects[].epoch	number:int
+pendingChoices[].sourceShield.next.SourceFilter.exceptObjects[].id	custom(uuid.UUID)
+pendingChoices[].sourceShield.next.SourceFilter.except[]	object
+pendingChoices[].sourceShield.next.SourceFilter.except[].Colors	array
+pendingChoices[].sourceShield.next.SourceFilter.except[].Colors[]	string
+pendingChoices[].sourceShield.next.SourceFilter.except[].Enchanted	bool
+pendingChoices[].sourceShield.next.SourceFilter.except[].ExactPower	number:int
+pendingChoices[].sourceShield.next.SourceFilter.except[].ExactToughness	number:int
+pendingChoices[].sourceShield.next.SourceFilter.except[].HasExactPT	bool
+pendingChoices[].sourceShield.next.SourceFilter.except[].HasManaValue	bool
+pendingChoices[].sourceShield.next.SourceFilter.except[].HasPowerAtLeast	bool
+pendingChoices[].sourceShield.next.SourceFilter.except[].HasPowerAtMost	bool
+pendingChoices[].sourceShield.next.SourceFilter.except[].Keyword	string
+pendingChoices[].sourceShield.next.SourceFilter.except[].ManaValue	number:int
+pendingChoices[].sourceShield.next.SourceFilter.except[].Monocolored	bool
+pendingChoices[].sourceShield.next.SourceFilter.except[].Names	array
+pendingChoices[].sourceShield.next.SourceFilter.except[].Names[]	string
+pendingChoices[].sourceShield.next.SourceFilter.except[].PowerAtLeast	number:int
+pendingChoices[].sourceShield.next.SourceFilter.except[].PowerAtMost	number:int
+pendingChoices[].sourceShield.next.SourceFilter.except[].Subtypes	array
+pendingChoices[].sourceShield.next.SourceFilter.except[].Subtypes[]	string
+pendingChoices[].sourceShield.next.SourceFilter.except[].Supertypes	array
+pendingChoices[].sourceShield.next.SourceFilter.except[].Supertypes[]	string
+pendingChoices[].sourceShield.next.SourceFilter.except[].ToughnessOverPower	bool
+pendingChoices[].sourceShield.next.SourceFilter.except[].Types	array
+pendingChoices[].sourceShield.next.SourceFilter.except[].Types[]	string
+pendingChoices[].sourceShield.next.SourceFilter.except[].Untapped	bool
+pendingChoices[].sourceShield.next.SourceFilter.except[].WithoutKeyword	string
+pendingChoices[].sourceShield.next.SourceFilter.except[].WithoutTypes	array
+pendingChoices[].sourceShield.next.SourceFilter.except[].WithoutTypes[]	string
+pendingChoices[].sourceShield.next.SourceFilter.noCounters	array
+pendingChoices[].sourceShield.next.SourceFilter.noCounters[]	string
+pendingChoices[].sourceShield.next.SourceFilter.powerAtMost	number:int
+pendingChoices[].sourceShield.next.SourceFilter.powerBounded	bool
 pendingChoices[].sourceShield.next.SourceZone	string
 pendingChoices[].sourceShield.next.Then	object
 pendingChoices[].sourceShield.next.ThisCombat	bool
@@ -87486,6 +87601,7 @@ phaseEffects[].effect.label	string
 phaseEffects[].effect.mods	array
 phaseEffects[].effect.mods[]	object
 phaseEffects[].effect.mods[].afterTurn	number:int
+phaseEffects[].effect.mods[].allBut	number:int
 phaseEffects[].effect.mods[].amount	number:int
 phaseEffects[].effect.mods[].andDealtBy	bool
 phaseEffects[].effect.mods[].anyController	bool
@@ -90518,6 +90634,7 @@ scopedEffects[].label	string
 scopedEffects[].mods	array
 scopedEffects[].mods[]	object
 scopedEffects[].mods[].afterTurn	number:int
+scopedEffects[].mods[].allBut	number:int
 scopedEffects[].mods[].amount	number:int
 scopedEffects[].mods[].andDealtBy	bool
 scopedEffects[].mods[].anyController	bool
