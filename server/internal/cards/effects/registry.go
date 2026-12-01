@@ -287,6 +287,14 @@ func Register(spec Spec) {
 					spec.Name, ac.Key, r))
 			}
 		}
+		// S82: a discard or return morph cost is the whole cost, and a
+		// return names a subtype and a count of at least one.
+		if (ac.FaceDown.FaceUpDiscard || ac.FaceDown.FaceUpReturn != nil) && ac.FaceDown.FaceUpCost != "" {
+			panic(fmt.Sprintf("effects.Register: %q offers %q with a discard or return morph cost and mana beside it", spec.Name, ac.Key))
+		}
+		if r := ac.FaceDown.FaceUpReturn; r != nil && (r.Subtype == "" || r.Count < 1) {
+			panic(fmt.Sprintf("effects.Register: %q offers %q with a return morph cost that names no subtype or count", spec.Name, ac.Key))
+		}
 		// A face-down cast has no targets, no modes and no
 		// additional costs, because the object it produces has no
 		// text (CR 708.2a) — CastSpell stamps the state before every

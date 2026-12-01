@@ -3895,6 +3895,7 @@ frozenEntries[].event.commanderAnswer	number:uint8
 frozenEntries[].event.conniveExtraDraws	number:int
 frozenEntries[].event.copySource	custom(uuid.UUID)
 frozenEntries[].event.copyUntilEndOfTurn	bool
+frozenEntries[].event.copyUntilTurnedFaceDown	bool
 frozenEntries[].event.counterDelta	number:int
 frozenEntries[].event.counterFromCombatDamage	bool
 frozenEntries[].event.counterFromCost	bool
@@ -23879,6 +23880,7 @@ frozenEntries[].event.zoneRoute.exchange.copy.TypeLine	string
 frozenEntries[].event.zoneRoute.exchange.copy.VariableToughness	bool
 frozenEntries[].event.zoneRoute.exchange.copySource	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.exchange.copyUntilEndOfTurn	bool
+frozenEntries[].event.zoneRoute.exchange.copyUntilTurnedFaceDown	bool
 frozenEntries[].event.zoneRoute.exchange.counters	map:string
 frozenEntries[].event.zoneRoute.exchange.counters{}	number:int
 frozenEntries[].event.zoneRoute.exchange.devoured	number:int
@@ -29094,6 +29096,7 @@ movesAwaitingTokens[].commanderAnswer	number:uint8
 movesAwaitingTokens[].conniveExtraDraws	number:int
 movesAwaitingTokens[].copySource	custom(uuid.UUID)
 movesAwaitingTokens[].copyUntilEndOfTurn	bool
+movesAwaitingTokens[].copyUntilTurnedFaceDown	bool
 movesAwaitingTokens[].counterDelta	number:int
 movesAwaitingTokens[].counterFromCombatDamage	bool
 movesAwaitingTokens[].counterFromCost	bool
@@ -49078,6 +49081,7 @@ movesAwaitingTokens[].zoneRoute.exchange.copy.TypeLine	string
 movesAwaitingTokens[].zoneRoute.exchange.copy.VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.exchange.copySource	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.exchange.copyUntilEndOfTurn	bool
+movesAwaitingTokens[].zoneRoute.exchange.copyUntilTurnedFaceDown	bool
 movesAwaitingTokens[].zoneRoute.exchange.counters	map:string
 movesAwaitingTokens[].zoneRoute.exchange.counters{}	number:int
 movesAwaitingTokens[].zoneRoute.exchange.devoured	number:int
@@ -61970,6 +61974,7 @@ pendingChoices[].replacementResume.event.commanderAnswer	number:uint8
 pendingChoices[].replacementResume.event.conniveExtraDraws	number:int
 pendingChoices[].replacementResume.event.copySource	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.copyUntilEndOfTurn	bool
+pendingChoices[].replacementResume.event.copyUntilTurnedFaceDown	bool
 pendingChoices[].replacementResume.event.counterDelta	number:int
 pendingChoices[].replacementResume.event.counterFromCombatDamage	bool
 pendingChoices[].replacementResume.event.counterFromCost	bool
@@ -81954,6 +81959,7 @@ pendingChoices[].replacementResume.event.zoneRoute.exchange.copy.TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.exchange.copy.VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.exchange.copySource	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.exchange.copyUntilEndOfTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.exchange.copyUntilTurnedFaceDown	bool
 pendingChoices[].replacementResume.event.zoneRoute.exchange.counters	map:string
 pendingChoices[].replacementResume.event.zoneRoute.exchange.counters{}	number:int
 pendingChoices[].replacementResume.event.zoneRoute.exchange.devoured	number:int

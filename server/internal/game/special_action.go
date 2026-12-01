@@ -200,6 +200,25 @@ type SpecialAction struct {
 	// on SpecialActionParams.SacrificeID.
 	SacrificeAnotherCreature bool
 
+	// DiscardCost is a turn_face_up offer whose cost is "discard a card"
+	// (S82, Gathan Raiders, FaceDownCast.FaceUpDiscard). The card is named
+	// on SpecialActionParams.DiscardID.
+	DiscardCost bool
+
+	// ReturnSubtype and ReturnCount are a turn_face_up offer whose cost is
+	// "return <ReturnCount> <ReturnSubtype>s you control to their owner's
+	// hand" (S82, Fathom Seer, FaceDownCast.FaceUpReturn). ReturnCount 0
+	// on every other offer. The permanents are named on
+	// SpecialActionParams.ReturnIDs.
+	ReturnSubtype string
+	ReturnCount   int
+
+	// CopyOf is the creature named, as the action was taken, for Vesuvan
+	// Shapeshifter's "As this creature ... is turned face up, you may
+	// choose another creature" (SpecialActionParams.CopyID). Set on the
+	// TAKEN action only, never on an offer.
+	CopyOf uuid.UUID
+
 	// AttachTo is the creature named, as the action was taken, for "As
 	// this Aura is turned face up, you may attach it to a creature"
 	// (SpecialActionParams.AttachID). Set on the TAKEN action only, never
@@ -391,6 +410,23 @@ type SpecialActionParams struct {
 	// attach it" (the clause is a "may"). Refused for a card that prints
 	// no such clause and for every other kind.
 	AttachID uuid.UUID
+
+	// DiscardID is the card in the actor's hand a turn_face_up whose cost
+	// is "discard a card" discards (S82, Gathan Raiders, CR 702.37e).
+	// Required for that offer, refused on every other.
+	DiscardID uuid.UUID
+
+	// ReturnIDs are the permanents a turn_face_up whose cost is "return
+	// two Islands you control to their owner's hand" returns (S82, Fathom
+	// Seer, CR 702.37e). Required for that offer, exactly its count, and
+	// refused on every other.
+	ReturnIDs []uuid.UUID
+
+	// CopyID is the creature a turn_face_up makes the permanent a copy of
+	// as it is turned face up (S82, Vesuvan Shapeshifter, CR 708.11):
+	// uuid.Nil is "choose none" (the clause is a "may"). Refused for a
+	// card that prints no such clause and for every other kind.
+	CopyID uuid.UUID
 }
 
 // SpecialActionTimingOKLocked is the per-kind timing table, and the
@@ -621,6 +657,10 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if params.RevealID != uuid.Nil && kind != SpecialActionTurnFaceUp {
 		return ErrInvalidParam
 	}
+	// S82: so are a discard, returned permanents and a copy choice.
+	if (params.DiscardID != uuid.Nil || len(params.ReturnIDs) > 0 || params.CopyID != uuid.Nil) && kind != SpecialActionTurnFaceUp {
+		return ErrInvalidParam
+	}
 	// WHERE the card is, is the kind's business (specialActionZone).
 	// Foretell and suspend act on a card in its owner's HAND
 	// (CR 702.143a, CR 702.62a), and a hand in this engine holds only
@@ -673,9 +713,25 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 			return err
 		}
 	}
+	// S82: Gathan Raiders' "Morph—Discard a card", Fathom Seer's
+	// "Morph—Return two Islands you control to their owner's hand" and
+	// Vesuvan Shapeshifter's "you may choose another creature", all
+	// checked before anything is paid.
+	if err := g.checkFaceUpDiscardLocked(p, *sa, params.DiscardID); err != nil {
+		return err
+	}
+	if err := g.checkFaceUpReturnLocked(p, cardID, *sa, params.ReturnIDs); err != nil {
+		return err
+	}
+	if kind == SpecialActionTurnFaceUp {
+		if err := g.checkFaceUpCopyLocked(cardID, params.CopyID); err != nil {
+			return err
+		}
+	}
 	taken := *sa
 	taken.X = params.XValue
 	taken.AttachTo = params.AttachID
+	taken.CopyOf = params.CopyID
 	// The performer is looked up BEFORE the cost is paid, so a kind
 	// the engine declares but cannot yet carry out refuses for free
 	// rather than charging for nothing. That is not hypothetical
@@ -737,6 +793,12 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	// (CR 702.37e: pay that cost, then turn the permanent face up).
 	g.payFaceUpRevealLocked(p, cardID, taken, params.RevealID)
 	if err := g.payFaceUpSacrificeLocked(taken, params.SacrificeID); err != nil {
+		return err
+	}
+	if err := g.payFaceUpDiscardLocked(p, cardID, taken, params.DiscardID); err != nil {
+		return err
+	}
+	if err := g.payFaceUpReturnLocked(p, cardID, taken, params.ReturnIDs); err != nil {
 		return err
 	}
 	if err := perform(g, p, cardID, taken); err != nil {

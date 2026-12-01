@@ -1133,3 +1133,39 @@ Both are additive and follow #6249's reveal cost (`face_up_reveal.go`), which ma
   Gift of Doom's card tests (sacrifice and attach, declining the attach, the refusals, nothing to sacrifice), and the
   client's `specialActionSacrificeAttach.test.ts`.
 - **Card.** Gift of Doom (Full).
+
+## Amendment (2026-12-01, S82, #5580, #5553, #5517): discard and return morph costs, and a copy made as the permanent is turned face up · Accepted · S82
+
+Gathan Raiders ("Morph—Discard a card"), Fathom Seer ("Morph—Return two Islands you control to their owner's hand") and
+Vesuvan Shapeshifter ("As this creature enters or is turned face up, you may choose another creature on the battlefield.
+If you do, until this creature is turned face down, it becomes a copy of that creature, except it has ..."). All additive,
+on the shape the reveal (#6249) and sacrifice (2026-11-30) amendments set (`face_up_discard_return.go`, `face_up_copy.go`).
+
+- **The discard cost.** `FaceDownCast.FaceUpDiscard` (`effects.MorphDiscard()`), copied onto the offer as
+  `SpecialAction.DiscardCost`. Offered only while the controller has a card in hand
+  (`faceUpDiscardReturnPayableLocked`). The payload names the card on `SpecialActionParams.DiscardID` (wire `discard_id`),
+  one of `FaceUpDiscardOptionsForEffect`; it is discarded as a cost (CR 701.9a, `DiscardCauseCost`) after the mana and
+  before the permanent turns face up (CR 702.37e).
+- **The return cost.** `FaceDownCast.FaceUpReturn` (`effects.MorphReturn("Island", 2)`), copied as
+  `SpecialAction.ReturnSubtype` / `ReturnCount`. Offered only while the controller controls that many permanents with the
+  subtype, read through the layers, other than the face-down permanent. The payload names exactly that many distinct ones
+  on `SpecialActionParams.ReturnIDs` (wire `return_ids`); they go to their owners' hands through
+  `payReturnToHandCostLocked`, the path every return-to-hand cost uses.
+- **The copy.** A new duration, `UntilTurnedFaceDown` (the eighteenth `DurationKind`, appended, so every persisted int
+  keeps its meaning), pinned to the permanent and ended by `TurnFaceDownListedForEffect` before the permanent takes its
+  face-down form (`endTurnedFaceDownCopiesLocked`), so the card under it is its own again and its morph cost turns it back
+  up. As it enters, the ordinary copy selector with `CopySelector.UntilTurnedFaceDown`, re-filed under the new duration by
+  `settleTimedEntryCopyLocked` as Cursed Mirror's "until end of turn" is (the replacement event carries the flag,
+  persisted additively as `copyUntilTurnedFaceDown`). As it is turned face up (CR 614.1e, CR 708.11),
+  `FaceDownCast.AsTurnedFaceUpMayCopy` (data only: the granted bundle's key): for the special action the choice rides the
+  payload, `SpecialActionParams.CopyID` (wire `copy_id`, none allowed), checked before anything is paid against
+  `FaceUpCopyOptionsForEffect` (any other creature; not targeted), and the copy is registered before
+  `EventTurnedFaceUp`. An effect's turn-up (CR 708.8) asks the controller (`choose-cards/engine-copy-as-turned-face-up`)
+  and the event waits on the answer, so a "when this is turned face up" ability of the creature copied sees the copy on
+  both routes. `effects.CopyUntilTurnedFaceDown` exposes the duration to `BecomeCopy`.
+- **Wire.** The view's special-action row lists `discard_options`, `return_options` with `return_count`, and
+  `copy_options`; the client asks and sends them. The enumerator names the first that pay, and the strongest creature to
+  copy (a Shapeshifter that copies nothing is a 0/0); the bot prices the discard and the returned lands as a cast's costs.
+- **Snapshot.** Additive: `copyUntilTurnedFaceDown` on a paused replacement event, and the new duration kind on a scoped
+  effect (a binary from before refuses it through `Known`). One new on-disk key. No func reachable from `Game`.
+- **Cards.** Gathan Raiders, Fathom Seer, Vesuvan Shapeshifter (Full).

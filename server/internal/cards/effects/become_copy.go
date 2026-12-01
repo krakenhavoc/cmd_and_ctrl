@@ -76,6 +76,11 @@ const (
 	// (game.UntilNextEndStep), a window of its own: shorter than "until end
 	// of turn" and not tied to any player's turn.
 	CopyUntilNextEndStep
+	// CopyUntilTurnedFaceDown is "until this creature is turned face down"
+	// (S82, Vesuvan Shapeshifter): the copy ends as the one permanent that
+	// became it is turned face down (game.UntilTurnedFaceDown). It needs
+	// exactly one target.
+	CopyUntilTurnedFaceDown
 )
 
 // BecomeCopy makes each of Targets a copy of Of.
@@ -188,6 +193,11 @@ func copyDurationFor(g *game.Game, kind CopyDuration, source, controller, of uui
 		return g.WhileAttachedToDuration(source, targets[0])
 	case CopyUntilNextEndStep:
 		return g.UntilNextEndStepDuration(), true
+	case CopyUntilTurnedFaceDown:
+		if len(targets) != 1 {
+			return game.Duration{}, false
+		}
+		return g.PinnedTo(game.Duration{Kind: game.UntilTurnedFaceDown}, targets[0]), true
 	}
 	return g.UntilEndOfTurnDuration(), true
 }

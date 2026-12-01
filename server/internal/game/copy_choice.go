@@ -95,6 +95,15 @@ type CopySelector struct {
 	// end.
 	UntilEndOfTurn bool
 
+	// UntilTurnedFaceDown makes the copy last until the permanent is
+	// turned face down (S82, #5517): Vesuvan Shapeshifter's "As this
+	// creature enters ..., you may choose another creature on the
+	// battlefield. If you do, until this creature is turned face down, it
+	// becomes a copy of that creature". It lands as an entry copy, like
+	// UntilEndOfTurn's, and settleTimedEntryCopyLocked re-files it with
+	// the UntilTurnedFaceDown duration.
+	UntilTurnedFaceDown bool
+
 	// ExchangeText makes the pick the creature to EXCHANGE TEXT BOXES
 	// with instead of the object to copy (ADR 0160 Decision 6): "As
 	// Deadpool enters, you may exchange his text box and another
@@ -286,6 +295,7 @@ func (g *Game) ResolveCopyTarget(choiceID, chooserID, cardID uuid.UUID) error {
 			}
 			ev.EntersAsCopyOf = &values
 			ev.copyUntilEndOfTurn = chosen.effect.CopySelector != nil && chosen.effect.CopySelector.UntilEndOfTurn
+			ev.copyUntilTurnedFaceDown = chosen.effect.CopySelector != nil && chosen.effect.CopySelector.UntilTurnedFaceDown
 		}
 	}
 

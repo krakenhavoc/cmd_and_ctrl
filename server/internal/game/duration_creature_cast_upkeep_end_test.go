@@ -100,8 +100,10 @@ func TestUntilEndOfYourNextUpkeepLastsThroughThatUpkeep(t *testing.T) {
 // The two kinds are appended, so every persisted int keeps its meaning:
 // 15 and 16, and the last known.
 func TestNewDurationKindsKeepTheirPersistedInts(t *testing.T) {
-	if int(UntilACreatureSpellIsCast) != 15 || int(UntilEndOfYourNextUpkeep) != 16 || (UntilEndOfYourNextUpkeep + 1).Known() {
-		t.Errorf("persisted ints %d, %d; want 15, 16 and the last known kind", UntilACreatureSpellIsCast, UntilEndOfYourNextUpkeep)
+	// S82 appended UntilTurnedFaceDown after them; its own test checks
+	// that it is the last known kind (face_up_copy_test.go).
+	if int(UntilACreatureSpellIsCast) != 15 || int(UntilEndOfYourNextUpkeep) != 16 {
+		t.Errorf("persisted ints %d, %d; want 15, 16", UntilACreatureSpellIsCast, UntilEndOfYourNextUpkeep)
 	}
 }
 

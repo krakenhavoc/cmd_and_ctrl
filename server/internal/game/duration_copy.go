@@ -390,7 +390,7 @@ func OwnPrintedValues(c Card) PrintedValues {
 //
 // Caller must hold g.mu (write).
 func (g *Game) settleTimedEntryCopyLocked(ev *ReplacementEvent, cardID uuid.UUID) {
-	if ev == nil || ev.EntersAsCopyOf == nil || !ev.copyUntilEndOfTurn {
+	if ev == nil || ev.EntersAsCopyOf == nil || (!ev.copyUntilEndOfTurn && !ev.copyUntilTurnedFaceDown) {
 		return
 	}
 	c, ok := g.battlefieldCardLocked(cardID)
@@ -403,6 +403,12 @@ func (g *Game) settleTimedEntryCopyLocked(ev *ReplacementEvent, cardID uuid.UUID
 	label := fmt.Sprintf("%s — a copy until end of turn", own.Name)
 	affected := g.PinnedObjectsLocked(cardID)
 	d := g.PinnedTo(g.UntilEndOfTurnDuration(), cardID)
+	if ev.copyUntilTurnedFaceDown {
+		// S82 (#5517): Vesuvan Shapeshifter's "until this creature is
+		// turned face down".
+		label = fmt.Sprintf("%s — a copy until it is turned face down", own.Name)
+		d = g.PinnedTo(Duration{Kind: UntilTurnedFaceDown}, cardID)
+	}
 	if !g.appendScopedEffectLocked(cardID, affected, ScopeNone, uuid.Nil, []Mod{BecomeCopyMod(values)}, d, label, timeNowUnixNano()) {
 		// Unreachable — the card is on the battlefield — but a copy
 		// with no end must not be left looking like one that has.

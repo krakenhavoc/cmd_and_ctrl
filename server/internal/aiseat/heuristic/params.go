@@ -135,6 +135,11 @@ type specialActionParams struct {
 	// XValue is the X a turn-face-up move pays for an {X} in its cost
 	// (#5249): the enumerator's largest affordable X, which the bot keeps.
 	XValue int `json:"x_value"`
+	// DiscardID and ReturnIDs pay a turn-face-up whose morph cost is a
+	// discard (Gathan Raiders) or a return (Fathom Seer), S82: the cards
+	// the enumerator named, priced as a cast's discard and return costs.
+	DiscardID string   `json:"discard_id"`
+	ReturnIDs []string `json:"return_ids"`
 }
 
 type attackParams struct {

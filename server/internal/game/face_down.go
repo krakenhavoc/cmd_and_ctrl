@@ -364,6 +364,45 @@ type FaceDownCast struct {
 	// 708.11 choice made while it is turned face up, on every route up.
 	// face_up_sacrifice_attach.go.
 	AsTurnedFaceUpMayAttach bool
+
+	// FaceUpDiscard is a morph cost that is a discard: "Morph—Discard a
+	// card" (Gathan Raiders, S82, #5580). Paying it is discarding one card
+	// the controller names from their hand (CR 702.37e, 701.9a);
+	// FaceUpCost is "" beside it. face_up_discard_return.go.
+	FaceUpDiscard bool
+
+	// FaceUpReturn is a morph cost that returns permanents: "Morph—Return
+	// two Islands you control to their owner's hand" (Fathom Seer, S82,
+	// #5553). Nil for every other cost; FaceUpCost is "" beside it. A
+	// pointer, so FaceDownCast stays comparable. face_up_discard_return.go.
+	FaceUpReturn *FaceUpReturnCost
+
+	// AsTurnedFaceUpMayCopy is the card's own "As this creature enters or
+	// is turned face up, you may choose another creature on the
+	// battlefield. If you do, until this creature is turned face down, it
+	// becomes a copy of that creature, except it has ..." (Vesuvan
+	// Shapeshifter, S82, #5517), for the turn-face-up half: a CR 708.11
+	// choice made while it is turned face up, on every route up. The entry
+	// half is an ordinary copy-selector replacement with
+	// CopySelector.UntilTurnedFaceDown. Nil for every other card; a
+	// pointer, so FaceDownCast stays comparable. face_up_copy.go.
+	AsTurnedFaceUpMayCopy *AsTurnedFaceUpCopy
+}
+
+// FaceUpReturnCost is the payload of FaceDownCast.FaceUpReturn: return
+// Count permanents with the land subtype Subtype that the controller
+// controls to their owner's hand.
+type FaceUpReturnCost struct {
+	Subtype string
+	Count   int
+}
+
+// AsTurnedFaceUpCopy is the payload of FaceDownCast.AsTurnedFaceUpMayCopy.
+// Grant is the catalog key of the ability bundle the copy's except clause
+// gives it (CR 707.9a, PrintedValues.GrantAbility); "" for none. Data
+// only, never a closure (the closure ratchet).
+type AsTurnedFaceUpCopy struct {
+	Grant string
 }
 
 // FaceUpCostReduction is the payload of FaceDownCast.FaceUpCostLess.
@@ -538,12 +577,23 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 		RevealColor:   alt.FaceDown.FaceUpReveal,
 
 		SacrificeAnotherCreature: alt.FaceDown.FaceUpSacrificeAnotherCreature,
+
+		DiscardCost: alt.FaceDown.FaceUpDiscard,
+	}
+	if r := alt.FaceDown.FaceUpReturn; r != nil {
+		sa.ReturnSubtype, sa.ReturnCount = r.Subtype, r.Count
 	}
 	if sa.RevealColor != "" {
 		sa.Label = turnFaceUpRevealLabel(sa.RevealColor)
 	}
 	if sa.SacrificeAnotherCreature {
 		sa.Label = turnFaceUpSacrificeLabel
+	}
+	if sa.DiscardCost {
+		sa.Label = turnFaceUpDiscardLabel
+	}
+	if sa.ReturnCount > 0 {
+		sa.Label = turnFaceUpReturnLabel(sa.ReturnSubtype, sa.ReturnCount)
 	}
 	return sa
 }
@@ -745,7 +795,7 @@ func (g *Game) turnFaceUpLocked(p *Player, cardID uuid.UUID, sa SpecialAction) e
 	// Source: it turns ITSELF face up and nothing else is involved. It
 	// also carries the X chosen as the action was taken (CR 107.3d,
 	// CR 702.168e, #5249).
-	return g.finishTurnFaceUpLocked(idx, p.ID, cardID, cardID, sa.FaceUpCounter, sa.X, sa.AttachTo, false)
+	return g.finishTurnFaceUpLocked(idx, p.ID, cardID, cardID, sa.FaceUpCounter, sa.X, sa.AttachTo, sa.CopyOf, false)
 }
 
 // CanTurnFaceUpForEffect reports whether an instruction to turn this
@@ -827,7 +877,7 @@ func (g *Game) TurnFaceUpForEffect(source, actor, id uuid.UUID) bool {
 	// error is the AsTurnedFaceUp placement's, on a permanent it has
 	// just found on the battlefield, so it cannot happen either.
 	// No X either: an effect pays no cost, so there is no X to choose.
-	return g.finishTurnFaceUpLocked(idx, actor, source, id, false, 0, uuid.Nil, true) == nil
+	return g.finishTurnFaceUpLocked(idx, actor, source, id, false, 0, uuid.Nil, uuid.Nil, true) == nil
 }
 
 // finishTurnFaceUpLocked is the one writer of "this permanent is now
@@ -868,7 +918,14 @@ func (g *Game) TurnFaceUpForEffect(source, actor, id uuid.UUID) bool {
 // asks the controller instead when an effect turned it up and so named
 // nothing. The attach is made before EventTurnedFaceUp, as CR 708.11
 // orders it.
-func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, counter bool, x int, attach uuid.UUID, fromEffect bool) error {
+//
+// S82 (Vesuvan Shapeshifter, face_up_copy.go): `copyOf` is the creature
+// the special action named for "As this creature ... is turned face up,
+// you may choose another creature" (uuid.Nil for none). The copy is made
+// before EventTurnedFaceUp (CR 708.11). When an effect turned it up and a
+// creature could be chosen, the controller is asked and the event waits
+// on the answer.
+func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, counter bool, x int, attach, copyOf uuid.UUID, fromEffect bool) error {
 	c := &g.Battlefield.Cards[idx]
 	c.ClearFaceDown()
 	// ADR 0103: a Room turned face up is a Room on the battlefield
@@ -911,6 +968,11 @@ func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, 
 	g.asTurnedFaceUpChoiceLocked(cardID)
 	// S82, CR 708.11: Gift of Doom's "you may attach it to a creature".
 	g.attachAsTurnedFaceUpLocked(cardID, attach, fromEffect)
+	// S82, CR 708.11: Vesuvan Shapeshifter's "you may choose another
+	// creature"; an effect's turn-up asks, and the event waits.
+	if g.copyAsTurnedFaceUpLocked(cardID, copyOf, actor, source, x, fromEffect) {
+		return nil
+	}
 	g.EmitEvent(Event{
 		Kind:   EventTurnedFaceUp,
 		Actor:  actor,
@@ -1129,6 +1191,12 @@ func (g *Game) TurnFaceDownListedForEffect(source uuid.UUID, listed *FaceDownLis
 		// of its own to report, and layer 2 rides through unchanged
 		// anyway (faceDownCharacteristic keeps baseController).
 		actors[id] = g.Battlefield.Cards[idx].Controller
+		// S82 (Vesuvan Shapeshifter): a copy that lasts "until this
+		// creature is turned face down" ends now, so the card under the
+		// face-down permanent is its own again (face_up_copy.go).
+		if g.endTurnedFaceDownCopiesLocked(id) {
+			idx = findCardOnBattlefield(g, id)
+		}
 		g.applyFaceDownLandingLocked(g.Battlefield, id, FaceDownTurned, listed)
 		// CR 613.7f (#1271): a new timestamp for turning face down.
 		// FaceTurnedAt rather than EnteredBattlefieldAt, which is the
