@@ -74,6 +74,19 @@ func castHasSplitSecond(card *Card, faceDown FaceDownKind, sandboxFlag bool) boo
 	return sandboxFlag || HasKeyword(card, KeywordSplitSecond)
 }
 
+// castHasSplitSecondIfKicked is "If this spell was kicked, it has split
+// second" (Molten Disaster): the catalog row says the clause is printed and the
+// optional costs the caster chose (their positions in the card's list) say a
+// kicker was among them. A spell cast face down has no text (CR 708.2), so no
+// clause. `card` is CastSpell's announce copy.
+func castHasSplitSecondIfKicked(card *Card, faceDown FaceDownKind, paid []int) bool {
+	if faceDown != FaceDownNone || len(paid) == 0 {
+		return false
+	}
+	def := catalogDef(CatalogKey(*card))
+	return def != nil && def.SplitSecondIfKicked && KickedTimesPaid(*card, paid) > 0
+}
+
 // SplitSecondGrant is a static ability of a permanent that gives split
 // second to the spells its controller controls: "Instant and sorcery
 // spells you control have split second." (Samut, Tyrant of Naktamun,

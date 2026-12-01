@@ -111,6 +111,9 @@ var xMattersAllowlist = map[string]string{
 
 	"gridlock.go Gridlock": "X is the target count (CountFromX on S82OldB411XTargetNonlandPermanents' targets), which the scan cannot see; at X=0 it targets nothing and taps nothing",
 	"ice_cave.go Ice Cave": "no X cost of its own: its trigger reads the triggering spell's XValue to price that spell's mana cost (CR 107.3b), not an X Ice Cave announced",
+
+	// S82 OLD gap batch c020, roll-up 64 (#5578).
+	"swell_of_courage.go Swell of Courage": "X exists only in the reinforce cost of its hand ability (S82OldB37ReinforceX): the spell itself has no X, and +2/+2 to your creatures happens whatever X is",
 }
 
 // xMattersFinding is one disagreement between a Spec's source and its

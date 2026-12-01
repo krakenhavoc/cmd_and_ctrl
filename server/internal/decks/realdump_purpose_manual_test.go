@@ -519,6 +519,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 older-set gap batch c010 (own group).
 	"Trial // Error": "Trial returns only the creatures blocking or blocked by one target creature, a handful of attackers in one combat, not a board",
+
+	// S82 OLD gap batch c020 (#5579).
+	"Haunting Echoes": "exiles the cards in a graveyard, not permanents, and searches one library for their names",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

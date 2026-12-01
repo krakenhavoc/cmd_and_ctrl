@@ -3444,6 +3444,7 @@ payunless pay-unless/assemble-the-rank-and-vile-zombie
 payunless pay-unless/assimilate-essence-incubate
 payunless pay-unless/aurora-shifter-copy
 payunless pay-unless/avatar-b30-moku-pump-and-haste
+payunless pay-unless/avatar-of-discord-sacrifice
 payunless pay-unless/azra-oddsmaker-choose
 payunless pay-unless/balduvian-horde-sacrifice
 payunless pay-unless/balthier-and-fran-extra-combat
@@ -4013,6 +4014,7 @@ run giant-opportunity/sacrifice-two-foods
 run leviathan/sacrifice-two-islands
 run old-b814/lord-of-tresserhorn-sacrifice-two
 run permanents-pick/s82-old-b432-sunken-hope-bounce
+run permanents-pick/s82-old-c020-return-together
 run prompt-run/ace-fearless-rebel-sacrifice
 run prompt-run/acererak-the-archlich-sacrificed
 run prompt-run/aclazotz-draw
@@ -5149,6 +5151,7 @@ tail fabled-passage/untap-that-land
 tail faerie-artisans/exile-other-tokens
 tail faerie-impostor/after-bounce
 tail fang-rokus-companion/spirit
+tail fated-return/entered
 tail fecund-greenshell/land-declined-into-hand
 tail feldon-of-the-third-path/haste-and-sacrifice-copy
 tail felhide-spiritbinder/haste-and-exile-copy
@@ -5238,6 +5241,7 @@ tail grave-upheaval/haste
 tail graveyard-auras/attach-and-schedule-sacrifice
 tail graveyard-exile/drain-once-if-creature
 tail graveyard-exile/drain-per-creature
+tail graveyard-exile/haunting-echoes-search
 tail graveyard-exile/hour-of-eternity-zombie-copies
 tail graveyard-exile/malanthrope-counters
 tail graveyard-exile/suffer-the-past-drain
@@ -5474,6 +5478,7 @@ tail memory-jar/exile-hand-step
 tail memory-jar/schedule-return
 tail memory-vessel/ban-hands
 tail mercy-killing/elf-warriors
+tail metamorphose/after-tuck
 tail mgb/bull-elephant-after-return
 tail mgb/ovinomancer-after-return
 tail mill-then-take/cache-grab
@@ -5644,6 +5649,8 @@ tail portent/ask-shuffle
 tail possibility-storm/walk
 tail postmortem-lunge/haste-and-exile
 tail power-pack/after-exile
+tail predict/milled
+tail predict/named
 tail preeminent-captain/entered
 tail primal-amulet/ask
 tail primal-amulet/transform
@@ -5796,6 +5803,8 @@ tail s82-old-b874/scream-counters
 tail s82-old-b886/bronze-tablet-ask
 tail s82-old-b887/transmute-artifact-found
 tail s82-old-b888/tetravus-counters
+tail s82-old-c012/grave-peril-destroy
+tail s82-old-c012/llanowar-empath-reveal
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
@@ -6111,6 +6120,7 @@ tail tail/s82-old-b627-morality-shift-library-moved
 tail tail/s82-old-b628-funeral-pyre-spirit
 tail tail/s82-old-b783-ask-shuffle
 tail tail/s82-old-b863-safe-haven-return
+tail tail/scion-of-the-ur-dragon-found
 tail tail/seal-of-the-guildpact-first-color
 tail tail/seal-of-the-guildpact-second-color
 tail tail/sensational-spider-man-after-stun
@@ -6462,6 +6472,7 @@ tail then/old-c006-day-of-the-dragons-make-dragons
 tail then/old-c006-day-of-the-dragons-return
 tail then/old-c006-oblation-shuffle-then-draw
 tail then/old-c007-rise-from-the-grave-black-zombie
+tail then/old-c008-hunting-wilds-kicked
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
