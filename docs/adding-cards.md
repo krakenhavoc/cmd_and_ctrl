@@ -2697,11 +2697,20 @@ Sylex's bit in two ways, and the engine reads both:
 | "{X}, {T}: … X is the number of cards in an opponent's hand" | `Cost: Plus(ManaCost("{X}"), TapCost(), XIsTheNumberOfCardsInAnOpponentsHand())` |
 | "X is the number of artifact and/or creature cards in an opponent's graveyard as you cast this spell" | `DefinedX: XIsAnOpponentsGraveyardCount("artifact and/or creature cards", "Artifact", "Creature")`, with `XMatters: true` |
 | "{X}: … X is the number of <kind> counters on this" | `Cost: PayOnePerCounterOnThis("<kind>")` |
+| "{X}{X}, {T}: … X is the number of <kind> counters on this" | `Cost: Plus(XXIsTheNumberOfCountersOnThis("<kind>"), TapCost())` |
+| "{X}, {T}: … target spell … X is twice the mana value of that spell" | `Cost: Plus(XIsTimesTheTargetSpellsManaValue(2), TapCost())`, with the spell as the ability's target |
 | "Pay enchanted creature's mana cost: …" | `Cost: PayEnchantedCreaturesManaCost()` |
 | "Only the controller of the enchanted creature may activate this ability" | `EnchantedControllerOnly: true` on the `ActivatedAbility` |
 
 An opponent's count is announced as X: the engine refuses any X that is
 not one opponent's count, and the client offers only those values.
+
+A count of counters or a targeted spell's mana value is not announced:
+the pricer writes it in (`ManaPerCounterTimes`,
+`ManaFromTargetSpellManaValue`; ADR 0106 amendment 2026-11-30, second
+part). The targeted spell's price is read after the targets are chosen
+(CR 602.2b through 601.2c and 601.2f), so the enumerator and the view
+price each target on its own.
 
 ### "You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)
 
