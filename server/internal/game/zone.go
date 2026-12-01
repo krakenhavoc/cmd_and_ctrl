@@ -453,6 +453,8 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		// ADR 0108 §5: so is when it came under its controller's
 		// control; the next entry stamps it afresh.
 		c.ControlledSinceUpkeep = 0
+		// S82 / CR 400.7: and so is "started the turn untapped".
+		c.UntappedAsTurnBeganSeq = 0
 		// #1271 / CR 613.7f: the face-change timestamp is the
 		// permanent's too, and goes with the entry stamp it competes
 		// with in layerTimestamp.

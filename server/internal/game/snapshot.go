@@ -1265,6 +1265,11 @@ type cardSnapshot struct {
 	// Absent from every earlier file, which restores as 0.
 	ControlledSinceUpkeep int  `json:"controlledSinceUpkeep,omitempty"`
 	SummonedThisTurn      bool `json:"summonedThisTurn"`
+	// UntappedAsTurnBeganSeq is Card.UntappedAsTurnBeganSeq (S82,
+	// Rasputin Dreamweaver): the Turn.Seq of the turn this permanent
+	// began untapped. Absent from every earlier file, which restores as
+	// 0, "did not start this turn untapped".
+	UntappedAsTurnBeganSeq int `json:"untappedAsTurnBeganSeq,omitempty"`
 	// PutInGraveyardFrom / PutInGraveyardThisTurn are Card's graveyard
 	// arrival record (#3769, Banon): carried, because a restore that
 	// dropped them would shut a graveyard permission that reads "put
@@ -3400,6 +3405,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		TurnOvers:                  c.TurnOvers,
 		ControlledSinceUpkeep:      c.ControlledSinceUpkeep,
 		SummonedThisTurn:           c.SummonedThisTurn,
+		UntappedAsTurnBeganSeq:     c.UntappedAsTurnBeganSeq,
 		PutInGraveyardFrom:         c.PutInGraveyardFrom,
 		PutInGraveyardThisTurn:     c.PutInGraveyardThisTurn,
 		Surveilled:                 c.Surveilled,
@@ -4623,6 +4629,7 @@ func restoreCard(c *cardSnapshot) Card {
 		TurnOvers:                  c.TurnOvers,
 		ControlledSinceUpkeep:      c.ControlledSinceUpkeep,
 		SummonedThisTurn:           c.SummonedThisTurn,
+		UntappedAsTurnBeganSeq:     c.UntappedAsTurnBeganSeq,
 		PutInGraveyardFrom:         c.PutInGraveyardFrom,
 		PutInGraveyardThisTurn:     c.PutInGraveyardThisTurn,
 		Surveilled:                 c.Surveilled,

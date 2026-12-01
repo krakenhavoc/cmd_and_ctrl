@@ -9,6 +9,12 @@ import "github.com/google/uuid"
 // is taken as the turn begins, before its untap step, so a land tapped on
 // the opponent's turn and untapped by this turn's untap step is not counted.
 // It is recorded for every player on Player (carried by the snapshot).
+//
+// The same pass stamps every untapped permanent's own
+// Card.UntappedAsTurnBeganSeq (S82): Rasputin Dreamweaver's "if Rasputin
+// started the turn untapped", read by StartedTurnUntappedForEffect. A
+// phased-out permanent is not on Battlefield and is not stamped: it is
+// treated as though it doesn't exist (CR 702.26b).
 
 // stampUntappedLandsAsTurnBeganLocked records every player's untapped lands
 // as the turn began. Run from stampLifeAsTurnBeganLocked, once per turn that
@@ -17,7 +23,11 @@ func (g *Game) stampUntappedLandsAsTurnBeganLocked() {
 	counts := map[uuid.UUID]int{}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.IsLand() && !c.Tapped {
+		if c.Tapped {
+			continue
+		}
+		c.UntappedAsTurnBeganSeq = g.Turn.Seq
+		if c.IsLand() {
 			counts[c.Controller]++
 		}
 	}
@@ -46,4 +56,16 @@ func (g *Game) UntappedLandsAsTurnBeganForEffect(player uuid.UUID) int {
 		return 0
 	}
 	return 0
+}
+
+// StartedTurnUntappedForEffect reports whether the permanent `cardID` is on
+// the battlefield and was there, untapped, as the current turn began,
+// before its untap step (Rasputin Dreamweaver). A permanent that has left
+// and returned since is a new object that did not (CR 400.7). A game
+// restored from a file written before the record existed reads false.
+//
+// Caller must hold either lock.
+func (g *Game) StartedTurnUntappedForEffect(cardID uuid.UUID) bool {
+	c, ok := g.battlefieldCardLocked(cardID)
+	return ok && c.UntappedAsTurnBeganSeq != 0 && c.UntappedAsTurnBeganSeq == g.Turn.Seq
 }

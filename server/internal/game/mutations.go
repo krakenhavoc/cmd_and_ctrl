@@ -6296,6 +6296,15 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		fired = true
 	}
 
+	// 704.5r (S82) — a permanent with an ability that says it can't have
+	// more than N counters of a kind loses all but N of them. Beside the
+	// 704.5q cancel and for the same CR 704.3 reason: it runs after the
+	// doomed set is swept, and removing counters of a capped kind never
+	// dooms anything this check has not already looked at.
+	if g.capCountersLocked() {
+		fired = true
+	}
+
 	// 704.5s (S27) — a Saga at or past its final chapter, with no
 	// chapter ability of its own still on the stack, is SACRIFICED by
 	// its controller. Separate from the `doomed` loop above because
