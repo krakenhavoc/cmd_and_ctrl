@@ -1489,6 +1489,9 @@ func NewGame() *Game {
 	g.BuiltinReplacements = append(g.BuiltinReplacements,
 		commanderZoneReplacement,
 		regenerationShieldReplacement,
+		// #5631, CR 616.1: a shield with a counter rider is its own
+		// effect, so its controller picks it or a plain shield.
+		regenerationCounterShieldReplacement,
 		// ADR 0207, CR 717.6: an Astrotorium-backed card goes to its
 		// owner's junkyard instead of a hand, library or graveyard.
 		astrotoriumJunkyardReplacement,

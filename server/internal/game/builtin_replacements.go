@@ -23,10 +23,12 @@ import "github.com/google/uuid"
 // — the Asceticism that regenerated your creature may be gone by the
 // time the shield is spent, and the shield does not care.
 //
-// A built-in is registered ONCE per game, so two shields on one
-// permanent are still ONE applicable replacement in the CR 616 gather:
-// there is no ordering prompt to ask about, and the second shield
-// waits for the next destruction. See replacementIdentity — a built-in
+// A built-in is registered ONCE per game, so two shields of one kind on
+// one permanent are still ONE applicable replacement in the CR 616
+// gather: there is no ordering prompt to ask about, and the second shield
+// waits for the next destruction. (A shield with a counter rider is a
+// second built-in since #5631, so a plain shield beside one is asked
+// about: regenerationCounterShieldReplacement.) See replacementIdentity — a built-in
 // deliberately has none, because two registrations of one built-in
 // would not be two printings of one effect.
 //
@@ -129,8 +131,9 @@ var commanderZoneReplacement = ReplacementEffect{
 // gives the affected permanent's controller the choice. (Before
 // ADR 0115 the common case was a shielded COMMANDER, where CR 903.9 was
 // also offering; a destroyed commander is no longer replaced, so that
-// prompt is gone.) Two SHIELDS never prompt, because they are one
-// registration of one built-in — see the file header.
+// prompt is gone.) Two plain SHIELDS never prompt, because they are one
+// registration of one built-in — see the file header; a plain shield
+// beside a counter-rider shield does (#5631).
 //
 // Controlled by the permanent's controller: a regeneration shield
 // is created for a permanent and CR 701.19a hands the actions to "its
@@ -148,6 +151,34 @@ var regenerationShieldReplacement = ReplacementEffect{
 		return g.controllerOfBattlefieldCardLocked(ev.CardID)
 	},
 	Label: "Regeneration shield",
+}
+
+// regenerationCounterShieldReplacement is CR 701.19a for a shield an
+// ability made with "when it regenerates this way, put a counter on it"
+// (Skeleton Scavengers' +1/+1, Matopi Golem's -1/-1; #5631). It is the
+// shield built-in above split in two by what the shield carries: a
+// permanent with only one kind of shield has one applicable effect and no
+// prompt, as before, but with a plain shield (from a spell, another
+// ability) and a rider shield up at once, the two are different
+// replacement effects and CR 616.1 gives the permanent's controller the
+// choice of which applies. Only the rider shield announces the
+// regeneration with EventRegenerated Amount 1, so "regenerates this way"
+// fires for that ability's own shield and no other.
+//
+// Controlled, like the plain one, by the permanent's controller.
+var regenerationCounterShieldReplacement = ReplacementEffect{
+	Watches: []EventKind{EventZoneMove},
+	AppliesTo: func(ev *ReplacementEvent, g *Game, _ *Card) bool {
+		return g.regenerationCounterShieldAppliesLocked(ev)
+	},
+	Replace: func(ev *ReplacementEvent, g *Game, _ *Card) error {
+		g.applyRegenerationCounterShieldLocked(ev)
+		return nil
+	},
+	Controller: func(ev *ReplacementEvent, g *Game, _ *Card) uuid.UUID {
+		return g.controllerOfBattlefieldCardLocked(ev.CardID)
+	},
+	Label: "Regeneration shield (when it regenerates this way, a counter)",
 }
 
 // protectionPreventsDamageReplacement implements CR 702.16e: "any

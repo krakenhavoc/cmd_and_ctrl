@@ -5732,3 +5732,17 @@ say them, and every one is additive.
 **Snapshot impact.** One new mod kind; a binary from before refuses a file naming it (the safe direction). No new fields.
 
 **Cards.** Deep Water ships `full`. Tests: `game/land_mana_type_replacement_test.go`, `effects/tests/cr/deep_water_test.go`.
+
+## Amendment 2026-12-01 (S82, #5631): a shield with a counter rider is its own built-in
+
+**The card.** Matopi Golem: "{1}: Regenerate this creature. When it regenerates this way, put a -1/-1 counter on it."
+
+**The rules.** CR 701.19a: "If the effect of a resolving spell or ability regenerates a permanent, it creates a replacement effect that protects the permanent the next time it would be destroyed this turn." Each shield is its own replacement effect, and CR 616.1 gives the affected object's controller the choice when two or more apply ("chooses one to apply"; CR 616.1e: "Any of the applicable replacement and/or prevention effects may be chosen"). "Regenerates this way" is true only when this ability's shield is the one applied.
+
+**The gap.** §5p made every shield one built-in, a count on the permanent, so two shields never prompted. Skeleton Scavengers' seam (`RegenerateWithCounterRiderForEffect`) added `Card.RegenerationCounterShields` and spent a rider shield first whenever one was up. For the Scavengers' +1/+1 counter that was the order its controller wants; for the Golem's -1/-1 counter it was not, and the Golem shipped with the caveat "If it also has a regeneration shield from another source, it still gets the -1/-1 counter when it regenerates."
+
+**Decision.** The shields are split in two built-ins by what they carry. `regenerationShieldReplacement` applies while the permanent has a shield without a counter rider (`RegenerationShields - RegenerationCounterShields > 0`) and spends one with no rider (Debt of Loyalty's gain-control rider and Soldevi Sentry's drawer still ride these). The new `regenerationCounterShieldReplacement` applies while it has a counter-rider shield and spends one, announcing `EventRegenerated` with Amount 1. A permanent with one kind of shield has one applicable effect and asks nothing, as before; with both kinds up, the ordinary CR 616 prompt asks its controller which shield the destruction uses. "It can't be regenerated" (CR 701.19c) gates both through the shared `regenerationShieldTargetLocked`, and neither shield is spent. `spendRegenerationRiderLocked` (Debt of Loyalty) now counts only the plain shields left.
+
+**Snapshot impact.** None: no new field or kind. The counts were already written, and built-ins are registered by `NewGame`, not serialised. A table waiting on the shield choice is a restore point, as every CR 616 prompt with a shield is.
+
+**Cards.** Matopi Golem ships `full`. Skeleton Scavengers' controller is now asked when another source's shield is up beside its own, as CR 616.1 says. Tests: `game/regeneration_counter_shield_test.go`, and the Golem's two-shield tests in `effects/tests/s82m/s82_old_b785_cards_test.go`.

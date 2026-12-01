@@ -45,15 +45,15 @@ func TestOldB785CardsAreFull(t *testing.T) {
 	}
 }
 
-// Matopi Golem rides develop's regeneration-rider seam, which spends the
-// rider shield first, so it declares that one caveat.
-func TestOldB785MatopiGolemDeclaresItsCaveat(t *testing.T) {
+// Matopi Golem is Full since #5631: its rider shield is its own engine
+// replacement, so a shield from another source is chosen apart from it.
+func TestOldB785MatopiGolemIsFull(t *testing.T) {
 	spec, ok := effects.Lookup(oldB785Matopi)
 	if !ok {
 		t.Fatal("Matopi Golem is not registered")
 	}
-	if spec.Completeness != effects.CompletenessCaveats || len(spec.Caveats) != 1 {
-		t.Errorf("Matopi Golem: completeness %s, caveats %v", spec.Completeness, spec.Caveats)
+	if spec.Name != "Matopi Golem" || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+		t.Errorf("Matopi Golem: name %q, completeness %s, caveats %v", spec.Name, spec.Completeness, spec.Caveats)
 	}
 }
 
@@ -113,6 +113,103 @@ func TestOldB785MatopiGolemAnotherSourcesRegenerationPutsNoCounter(t *testing.T)
 	}
 	if n := oldB785Counters(t, g, golem, game.CounterMinusOne); n != 0 {
 		t.Errorf("%d -1/-1 counters after another source's regeneration, want 0", n)
+	}
+}
+
+// oldB785GolemWithTwoShields is a Matopi Golem with two regeneration
+// shields from different sources: its own ability's (the -1/-1 rider) and a
+// plain one from another source (a "regenerate target creature" spell).
+func oldB785GolemWithTwoShields(t *testing.T) (*game.Game, *game.Player, uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	golem := effectstest.B12Push(g, me.ID, "Matopi Golem", "Artifact Creature — Golem", oldB785Matopi, 3, 3)
+	effectstest.B06AddMana(me, "R")
+	effectstest.B16Activate(t, g, me.ID, golem, 0, game.ActivateAbilityParams{Strict: true})
+	effectstest.PassPriorityAroundTable(t, g)
+	g.WithWriteLock(func() {
+		if err := g.RegenerateForEffect(golem); err != nil {
+			t.Fatal(err)
+		}
+	})
+	if n := effectstest.RegenShieldsOn(t, g, golem); n != 2 {
+		t.Fatalf("%d shields, want the Golem's own and another source's", n)
+	}
+	return g, me, golem
+}
+
+const (
+	oldB785PlainShield = "Regeneration shield"
+	oldB785RiderShield = "Regeneration shield (when it regenerates this way, a counter)"
+)
+
+// CR 616.1 / CR 701.19a: with its own shield and another source's both up,
+// the Golem's controller picks the shield a destruction uses. The other
+// source's regenerates it with no counter, and its own shield, still up,
+// is spent by the next destruction with the counter.
+func TestOldB785MatopiGolemTwoShieldsTheOtherSourcesPutsNoCounter(t *testing.T) {
+	g, me, golem := oldB785GolemWithTwoShields(t)
+	effectstest.DestroyIt(t, g, golem)
+	p := effectstest.B06ReplacementOrderFor(g, me.ID)
+	if p == nil {
+		t.Fatal("no CR 616 choice between the two shields")
+	}
+	if err := g.ResolveReplacementOrder(p.ID, me.ID, effectstest.ReplacementOrderByLabel(t, g, p, oldB785PlainShield, oldB785RiderShield)); err != nil {
+		t.Fatal(err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g.Battlefield.Contains(golem) {
+		t.Fatal("the Golem died despite its shields")
+	}
+	if n := oldB785Counters(t, g, golem, game.CounterMinusOne); n != 0 {
+		t.Fatalf("%d -1/-1 counters after another source's shield was used, want 0", n)
+	}
+	if n := effectstest.RegenShieldsOn(t, g, golem); n != 1 {
+		t.Fatalf("%d shields left, want the Golem's own", n)
+	}
+	effectstest.DestroyIt(t, g, golem)
+	if effectstest.B06ReplacementOrderFor(g, me.ID) != nil {
+		t.Fatal("a choice was asked with one shield left")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g.Battlefield.Contains(golem) {
+		t.Fatal("the Golem died despite its own shield")
+	}
+	if n := oldB785Counters(t, g, golem, game.CounterMinusOne); n != 1 {
+		t.Fatalf("%d -1/-1 counters after its own shield was used, want 1", n)
+	}
+}
+
+// The same two shields, its own picked first: the counter comes, and the
+// other source's shield is left for later.
+func TestOldB785MatopiGolemTwoShieldsItsOwnPutsTheCounter(t *testing.T) {
+	g, me, golem := oldB785GolemWithTwoShields(t)
+	effectstest.DestroyIt(t, g, golem)
+	p := effectstest.B06ReplacementOrderFor(g, me.ID)
+	if p == nil {
+		t.Fatal("no CR 616 choice between the two shields")
+	}
+	g = effectstest.RestoreRoundTrip(t, g, true)
+	me = g.Seats[g.Turn.ActiveSeat]
+	p = effectstest.B06ReplacementOrderFor(g, me.ID)
+	if p == nil {
+		t.Fatal("the choice did not survive the restore")
+	}
+	if err := g.ResolveReplacementOrder(p.ID, me.ID, effectstest.ReplacementOrderByLabel(t, g, p, oldB785RiderShield, oldB785PlainShield)); err != nil {
+		t.Fatal(err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g.Battlefield.Contains(golem) {
+		t.Fatal("the Golem died despite its shields")
+	}
+	if n := oldB785Counters(t, g, golem, game.CounterMinusOne); n != 1 {
+		t.Fatalf("%d -1/-1 counters after its own shield was used, want 1", n)
+	}
+	effectstest.DestroyIt(t, g, golem)
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := oldB785Counters(t, g, golem, game.CounterMinusOne); !g.Battlefield.Contains(golem) || n != 1 {
+		t.Fatalf("after the other source's shield: on battlefield %v, %d counters; want alive with 1", g.Battlefield.Contains(golem), n)
 	}
 }
 
