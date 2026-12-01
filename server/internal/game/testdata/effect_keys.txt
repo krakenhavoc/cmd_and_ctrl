@@ -6430,6 +6430,7 @@ tail then/old-b814-lat-nams-legacy-tucked
 tail then/old-b827-broken-visage-create-spirit
 tail then/old-b827-broken-visage-sacrifice-spirit
 tail then/old-b833-snowwalk-type-chosen
+tail then/old-c008-hunting-wilds-kicked
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
