@@ -573,6 +573,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82: Deep Water's land mana type replacement; cases in
 		// land_mana_type_replacement_test.go.
 		ModLandManaIsTypeForPlayer: true,
+		// S82: Pyramids' one-shot destruction replacement; cases in
+		// next_destroy_removes_damage_test.go.
+		ModNextDestroyRemovesDamage: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

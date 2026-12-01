@@ -1349,6 +1349,10 @@ var modKinds = map[ModKind]modKindSpec{
 	// #6160: Mystic Reflection's "the next time one or more creatures or
 	// planeswalkers enter this turn, they enter as copies".
 	ModNextEntersAsCopies: {reader: readerReplacement},
+	// S82: Pyramids' "the next time target land would be destroyed this
+	// turn, remove all damage marked on it instead"
+	// (next_destroy_removes_damage.go).
+	ModNextDestroyRemovesDamage: {reader: readerReplacement},
 	// #6147: Due Respect's and Nahiri's Lithoforming's "<permanents>
 	// enter tapped this turn" (scoped_permanents_enter_tapped.go).
 	ModPermanentsEnterTapped: {reader: readerReplacement},

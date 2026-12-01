@@ -43,6 +43,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
   - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
+  - ["The next time it would be destroyed this turn, remove all damage from it instead" (ADR 0108 amendment 2026-11-30, #5641)](#the-next-time-it-would-be-destroyed-this-turn-remove-all-damage-from-it-instead-adr-0108-amendment-2026-11-30-5641)
   - ["You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)](#you-may-repeat-this-process-and-for-each-1-life-you-lost--unless-s82-5458)
   - ["Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)](#players-cant-pay-life-or-sacrifice-creatures-to-cast-spells-or-activate-abilities-the-third-restriction-set-s82-5458)
   - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
@@ -3760,6 +3761,29 @@ is more than the counters), the protected player divides it through the
 `divide_shield` prompt (CR 615.7). "Prevent the next N damage that would be dealt
 by this" (Barbed Wire) is a `DamageShield` with the permanent as `Source` and an
 `Amount`, which already existed.
+
+#### "The next time it would be destroyed this turn, remove all damage from it instead" (ADR 0108 amendment 2026-11-30, #5641)
+
+Pyramids' second mode is a one-shot destruction replacement that is not a
+regeneration: `game.ModNextDestroyRemovesDamage`
+(`server/internal/game/next_destroy_removes_damage.go`), pinned to the permanent
+until cleanup and dropped by the first destruction it replaces. It cancels the
+destruction and removes the marked damage (CR 120.6) and nothing else: the
+permanent is not tapped or removed from combat, no `EventRegenerated` fires, and
+"can't be regenerated" (CR 701.19c) does not stop it. A sacrifice, a
+zero-toughness death or an exile never meets it.
+
+```go
+// "The next time target land would be destroyed this turn, remove all damage
+// marked on it instead" as a mode's or an ability's whole body:
+effects.NextDestroyRemovesDamageOnTheTarget("Pyramids")(ctx.Game, item)
+
+// or, from an engine-side caller holding the write lock:
+g.NextDestroyRemovesDamageThisTurnForEffect(ctx.Source(), permanentID, label)
+```
+
+Beside a regeneration shield on the same permanent, its controller picks which
+applies (CR 616.1), as for any two replacements.
 
 #### "Instead exile it and you gain 2 life" (ADR 0178, #2950)
 
