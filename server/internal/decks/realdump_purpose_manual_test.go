@@ -516,6 +516,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 seam sequential-pick-from-exile (#5607).
 	"Thieves' Auction": "exiles every nontoken permanent and puts each one back onto the battlefield under the player who chose it: a redistribution, nothing leaves play for good",
+
+	// S82 older-set gap batch c010 (own group).
+	"Trial // Error": "Trial returns only the creatures blocking or blocked by one target creature, a handful of attackers in one combat, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
