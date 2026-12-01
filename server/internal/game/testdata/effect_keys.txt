@@ -2227,6 +2227,7 @@ coinflip coin-flip/chaotic-strike
 coinflip coin-flip/creepy-doll-destroy
 coinflip coin-flip/crooked-scales
 coinflip coin-flip/fighting-chance-shields
+coinflip coin-flip/frenetic-sliver
 coinflip coin-flip/goblin-kaboomist
 coinflip coin-flip/goblin-lyre
 coinflip coin-flip/goblin-psychopath
@@ -2774,6 +2775,9 @@ confirm may/deceiver-of-form-bottom
 confirm may/deceiver-of-form-copies
 confirm may/gempalm-incinerator-damage
 confirm may/jecht-reluctant-guardian-transform
+confirm may/old-c002-fateseal-bottom
+confirm may/old-c002-kinship-play-land
+confirm may/old-c002-kinship-reveal
 confirm may/radha-heir-to-keld-add-mana
 confirm may/shakedown-heavy-draw
 confirm may/soulbright-flamekin-add-mana
@@ -3190,6 +3194,7 @@ option option-pick/old-b586-blood-clock
 option option-pick/old-b606-loxodon-peacekeeper
 option option-pick/old-b827-chain-stasis-tap-or-untap
 option option-pick/old-b882-two-swamps-or-this
+option option-pick/old-c002-fateseal
 option option-pick/olivia-crimson-bride-attack
 option option-pick/opponent-mode-chooser
 option option-pick/opponent-takes-control-choose-opponent
@@ -6346,6 +6351,7 @@ tail then/jaces-mindseeker-cast
 tail then/jeskai-infiltrator-exiled
 tail then/jinx-delayed-draw
 tail then/kaito-dancing-shadow-bounced
+tail then/karona-false-god-type-chosen
 tail then/kaya-intangible-slayer-copy
 tail then/kaya-spirits-justice-exile-from-a-graveyard
 tail then/keldon-flamesage-bottom-then-cast
