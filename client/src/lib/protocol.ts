@@ -25,6 +25,10 @@ export type Kind =
   // socket; lib/draftSocket.ts sends and reads them.
   | "draft"
   | "draft_pick"
+  // #6102: a colour choice on the draft socket (Regicide, Paliano).
+  | "draft_choice"
+  | "draft_action"
+  | "draft_trade"
   | "draft_deck";
 
 export const ErrorCode = {
@@ -1814,6 +1818,11 @@ export interface PendingChoiceView {
     // third member and the one with no away lane — answered with
     // {top_order} alone, naming every looked-at card exactly once.
     | "look_at_top"
+    // #5458: "then reorder your graveyard as you choose" (Fossil Find).
+    // look_at_top's dialog over the chooser's whole graveyard, which is
+    // public (CR 404.2): options are the pile topmost first, answered
+    // with {top_order} naming every card exactly once, top-first.
+    | "graveyard_order"
     // #996 / ADR 0088: "put these cards on top of / on the bottom of
     // the library in any order" (Brainstorm's put-back, "the rest on
     // the bottom in any order", Aetherspouts' "top or bottom"). The
@@ -1973,6 +1982,27 @@ export interface PendingChoiceView {
     // permanents, answered with card_ids before the permanent is on the
     // battlefield; choose_suggested is the card's recommended pick.
     | "entry_choose_permanents"
+    // ADR 0170 amendment 2026-11-30: "as this enters, you may put two
+    // cards your opponents own from exile into their owners' graveyards"
+    // (Ulamog's Despoiler). Cards in exile (public), answered with
+    // card_ids before the permanent is on the battlefield. A "may" with
+    // only two answers: none, or exactly choose_max.
+    | "entry_exile_to_graveyard"
+    // ADR 0170 amendment 2026-12-01: "as this creature enters, exile X
+    // creature cards from your graveyard. If you can't, put this creature
+    // into its owner's graveyard instead" (Frankenstein's Monster). Cards
+    // in the chooser's own graveyard (public), answered with card_ids
+    // before the permanent is on the battlefield. Not a "may": choose_min
+    // == choose_max == X; with fewer candidates the server never asks.
+    | "entry_exile_from_graveyard"
+    // The same amendment's per-card question that follows it: "for each
+    // creature card exiled this way, this creature enters with a +2/+0,
+    // +1/+1, or +0/+2 counter on it". The counter kinds ride pick_options
+    // (each label is the counter's name, "+2/+0"); count is how many cards
+    // are still to answer for, this one included. The answer is
+    // {option_index: N}, and the question is asked again until count
+    // reaches zero. source is the entering permanent.
+    | "entry_counter_kind"
     // #1214 CR 608.2 / CR 701.20: an opponent picks from a set you
     // revealed — "target opponent chooses two of those cards" (Gifts
     // Ungiven), and the first leg of a Fact or Fiction pile split.
@@ -2408,6 +2438,10 @@ export interface PendingChoiceView {
   // instance id of the exiled card it offers. A may_cast also carries
   // accept_label / decline_label when the server named its branches.
   may_cast_keyword?: string;
+  // S82 #5458: a resolution_cast whose cast is an instruction, "the player
+  // casts it without paying its mana cost if able" (Omen Machine, Wild
+  // Evocation). While a cast is among the legal moves there is no decline.
+  must_cast?: boolean;
   may_cast_card?: string;
   // ADR 0115 decision 2: populated for kind "commander_return" — the
   // owner could cast or play the commander from the graveyard or exile
@@ -2914,6 +2948,11 @@ export interface IgnorableEffectView {
   // #6247: the ignore's price in mana (Leonin Arbiter's "{2}"). Set, the
   // row pays it with auto-tap and names no sacrifice.
   mana_cost?: string;
+  // S82: the ignore's price as "exile N cards from your graveyard" (Lost
+  // in Thought's three): `exile_count` cards of the seat's choice among
+  // `exile_ids`, sent as `exile_ids` with no sacrifice.
+  exile_count?: number;
+  exile_ids?: string[];
 }
 
 // PayToCancelView is a "… unless they pay {N} before that step" payment
@@ -2927,6 +2966,21 @@ export interface PayToCancelView {
   label: string;
   source_name?: string;
   at: string;
+}
+
+// PayToPreventView is Guardian Angel's "until end of turn, you may pay {1}
+// any time you could cast an instant. If you do, prevent the next 1 damage
+// that would be dealt to that permanent or player this turn" (S82, #5458):
+// a button on the seat's own panel that sends `special_action { kind:
+// "pay_to_prevent", card_id: target, strict: true, auto_tap: true }`.
+// `target` is the permanent's or the player's ID, `amount` the damage one
+// payment prevents.
+export interface PayToPreventView {
+  target: string;
+  target_name: string;
+  cost: string;
+  amount: number;
+  source_name?: string;
 }
 
 // PlayerManaAbilityView is a mana ability a PLAYER has, bound to no card
@@ -2952,6 +3006,9 @@ export interface PlayerView {
   // ADR 0138 (CR 702.179): the player's speed, 1 to 4; absent while
   // they have none. 4 is max speed (CR 702.179e). Public.
   speed?: number;
+  // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
+  // absent at 0%. Not a counter. Public.
+  coolness?: number;
   library: ZoneView;
   hand: ZoneView;
   graveyard: ZoneView;
@@ -3063,6 +3120,10 @@ export interface PlayerView {
   // gives for the rest of the game. Public, identical for every viewer;
   // absent until the seat has it.
   enduring_story?: boolean;
+  // #6102 (CR 905.2b): what the player noted during the draft their deck
+  // was drafted in. Public, identical for every viewer; absent for a deck
+  // that was not drafted or noted nothing.
+  draft_notes?: DraftNoteView[];
   // ADR 0203 (#4096, CR 309.4): the dungeon card this player owns in the
   // command zone, its rooms and the room their venture marker is in.
   // Public, identical for every viewer; absent when they own none.
@@ -3250,6 +3311,11 @@ export interface PlayerView {
   // `special_action { kind: "pay_to_cancel", card_id: id, strict: true,
   // auto_tap: true }`; live while the seat's legal_moves carry that move.
   pay_to_cancel?: PayToCancelView[];
+  // S82 (#5458): Guardian Angel's pay-{1} shields this seat may buy until
+  // end of turn. Its own frame only. Each row is a button that sends
+  // `special_action { kind: "pay_to_prevent", card_id: target, strict:
+  // true, auto_tap: true }`; live while the seat's legal_moves carry it.
+  pay_to_prevent?: PayToPreventView[];
   // ADR 0199 (#3953, CR 701.20a): why this seat plays with its hand
   // revealed right now ("Telepathy", "Stromgald Spy"). While it is set the
   // hand's cards reach every seat face up, cards drawn later included.
@@ -3430,6 +3496,13 @@ export interface AdditionalCostView {
   // ("discard X land cards") lists its cards on `discard_options`.
   discard_x?: boolean;
   discard_x_max?: number;
+  // #5626: how many cards the cost discards at random (Sonic Burst). The
+  // server draws them as the cast is paid (CR 701.9b); nothing is picked
+  // and `discard_cards` is absent.
+  discard_at_random?: number;
+  // #5631: "discard your hand" (Kaervek's Spite): the server discards
+  // every other card in hand; nothing is picked.
+  discard_hand?: boolean;
   // S21 sub-PR 6: the permanents that may pay a "sacrifice a
   // creature" clause, already filtered to the caster's own board.
   // The picked IDs ride cast_spell as `sacrifice_ids`.
@@ -3637,6 +3710,13 @@ export interface OptionalCostView {
   // sacrifice_options means the offer cannot be taken right now.
   discard_cards?: number;
   sacrifice_options?: LegalTargetsView;
+  // #5615: the hand cards a narrowed discard accepts ("Kicker—{2}{B},
+  // Discard a creature card", Dralnu's Pet); fewer than `min` means the
+  // offer cannot be taken now. #5626: `discard_at_random` is how many
+  // cards it discards at random, drawn by the server (Flowstone Flood's
+  // buyback).
+  discard_options?: LegalTargetsView;
+  discard_at_random?: number;
   // CR 702.174a (#1267): a gift offer. Taking it means naming one
   // opponent to promise the gift to, and that choice rides cast_spell
   // as `gift_opponent`. `opponent_options` is who may be named — the
@@ -4091,6 +4171,16 @@ export interface SpecialActionView {
   // and the payload carries it as `reveal_id`. The row is offered only
   // while this is non-empty. Absent on every other row.
   reveal_options?: string[];
+  // S82 (Gift of Doom, CR 702.37e): a turn_face_up whose morph cost is
+  // "sacrifice another creature" lists the creatures that may pay it; the
+  // client asks which one and sends it as `sacrifice_id`. The row is
+  // offered only while this is non-empty.
+  sacrifice_options?: string[];
+  // S82 (Gift of Doom, CR 708.11): "As this Aura is turned face up, you may
+  // attach it to a creature" lists the creatures it could be attached to;
+  // the client asks (none allowed) and sends the pick as `attach_id`. The
+  // creature a sacrifice cost gives up is not a legal pick.
+  attach_options?: string[];
 }
 
 // RoomDoorsView is a Room's two CR 709.5c designations (ADR 0103):
@@ -4516,10 +4606,20 @@ export interface ActivatedAbilityView {
   // `exile_cost_symbol_min` symbols of the colour letter
   // `exile_cost_symbol_color`. The server refuses a pick below the floor.
   exile_cost_any_number?: boolean;
+  // #5458 (S82): "Exile an artifact card with mana value X from your
+  // graveyard" beside an {X} (Osgir, the Reconstructor). `exile_cost_n` is
+  // 1 and `demands_x` is set, but X is not asked for: the card picked IS
+  // the announcement, so its mana value rides as `x_value`.
+  exile_cost_mana_value_x?: boolean;
   // #6121: "Put N cards from your graveyard on the bottom of your library"
   // (Battlefield Scrounger): the graveyard pick on `exile_ids`, but the
   // cards go to the bottom of the library in the order picked, not to exile.
   exile_cost_to_library_bottom?: boolean;
+  // S82 #5458: "Exile N <kind> cards from a single graveyard" (Night Soil):
+  // `exile_cost_options` are cards in ANY player's graveyard (only the
+  // graveyards that hold `exile_cost_n` matches), and the picks must all
+  // share one graveyard. The server refuses a split.
+  exile_cost_single_graveyard?: boolean;
   exile_cost_symbol_color?: string;
   exile_cost_symbol_min?: number;
   // #5193: collect evidence N's floor — an `exile_cost_any_number` pick is
@@ -4550,6 +4650,12 @@ export interface ActivatedAbilityView {
   // itself: the cost taps OTHER creatures. Absent — not `false` — for
   // every other ability.
   saddle?: boolean;
+  // S82: the same cost printed with no keyword — "Tap any number of
+  // untapped creatures you control other than this creature with total
+  // power N or greater" (Mossbridge Troll). crew_cost carries N and
+  // crew_options leaves out the source, as for saddle; the prompt says
+  // "Tap". Absent for every other ability.
+  tap_power?: boolean;
   // #625: a "remove N counters" cost component. counter_cost_n is how
   // many, and its presence marks the component.
   //
@@ -4663,6 +4769,12 @@ export interface ActivatedAbilityView {
   // ability" (Capricopian). Open to the viewer only while the card's
   // `attacking_target` is the viewer's seat. Absent on every other row.
   defending_player_only?: boolean;
+  // #5458 (S82): "Only the controller of the enchanted creature may
+  // activate this ability" (Merseine). `activator` names that controller.
+  enchanted_controller_only?: boolean;
+  // #5458 (S82, CR 107.3c): every X the activator may announce for an
+  // {X} the text defines as one opponent's count (Bargaining Table).
+  x_values?: number[];
   // #2449: a CR 702.6 equip ability. Bot data; the client does not
   // read it.
   equip?: boolean;
@@ -4941,6 +5053,23 @@ export interface LegalTargetsView {
   // kicked", Comet Storm). min / max are the unkicked count; the picker
   // adds the kicks collected in the cost prompt (CastChoices.kicks).
   count_from_kicks?: boolean;
+  // #5514: with count_from_x, the count is X times this ("up to twice X
+  // target cards", Erebos's Intervention). Absent is 1.
+  x_factor?: number;
+  // #5602: the clause's count is the number of counters the activation's
+  // cost removes ("Remove X ki counters: Tap X target creatures", Waxmane
+  // Baku) — CastChoices.countersRemoved.
+  count_from_counters_removed?: boolean;
+  // #5628: the clause's ceiling is read off the pick of the clause at
+  // `slot` ("up to X target cards, where X is the number of black
+  // permanents target opponent controls", Reap): at most max[pick]
+  // targets, none required.
+  max_by_pick?: { slot: number; max: Record<string, number> };
+  // #5634: the clause's count is one plus every payment of the spell's
+  // optional costs ("for each additional {1}{R} ... and for each
+  // additional {1}{G} you paid, destroy another target artifact",
+  // Primitive Justice): CastChoices.optionalCosts' length.
+  count_from_optional_payments?: boolean;
   // #764: the clause's printed wording, shown in the picker banner
   // when a statement has more than one clause and the banner has to
   // say which question it is asking.
@@ -5289,6 +5418,10 @@ export interface CastSurfaceView {
   // larger X, so the X picker stops here. Absent for every card with no
   // printed ceiling; present-and-0 means X = 0 is the only announcement.
   x_max?: number;
+  // #5458 (S82, CR 107.3c): every X THIS viewer may announce for a spell
+  // whose X its text defines as one opponent's count (Spoils of War). The
+  // X picker offers these values only. Absent for every other card.
+  x_values?: number[];
 }
 
 // CastPriceView is one price a cast out of exile may claim (#1389).
@@ -6189,6 +6322,9 @@ export interface ManaAbilityView {
   // publishes no `color_options`. Absent on every other row.
   chosen_player?: boolean;
   tap_cost?: boolean;
+  // #5458 (S82): the untap symbol {Q} (CR 107.6) — Pili-Pala's "{2}, {Q}".
+  // The source must be tapped to pay it.
+  untap_cost?: boolean;
   sacrifice_cost?: boolean;
   // #1228: the "Exile this card from your hand" component of a mana
   // ability that functions from a hand (CR 113.6) — the Spirit
@@ -6724,4 +6860,19 @@ export interface AltCostPriceView {
 export interface AltCostTapPriceView {
   power: number;
   price: string;
+}
+
+/**
+ * One thing a player noted during a draft (CR 905.2b, #6102): the card it
+ * was noted for and the value. A card removed face down has no name.
+ */
+export interface DraftNoteView {
+  card: string;
+  kind: "number" | "player" | "name" | "types" | "color" | "removed" | "guess";
+  number?: number;
+  /** A noted player's draft seat. */
+  seat?: number;
+  name?: string;
+  values?: string[];
+  right?: boolean;
 }

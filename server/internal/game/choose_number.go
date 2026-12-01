@@ -62,6 +62,11 @@ type ChooseNumber struct {
 	// ignored for it; NoMax is a number with no ceiling at all.
 	Max   int
 	NoMax bool
+	// CapLife makes Max a ceiling on a life payment as well ("The amount you
+	// pay can't be more than …", Nameless Race): the payer may pay at most
+	// the smaller of their life total (CR 119.4) and Max, and nobody is asked
+	// when that is 0. Only meaningful with Resource PayResourceLife.
+	CapLife bool
 	// Goal is the number that reaches what the card is for, or 0: the
 	// target's lethal damage for Volcano Hellion. A bot answers it when
 	// it can afford to; a person's stepper opens on it.
@@ -119,6 +124,9 @@ func (g *Game) QueueChooseNumberForEffect(p ChooseNumber) error {
 	case p.Resource == PayResourceLife:
 		ceiling = g.lifePayableLocked(pl)
 		p.NoMax = false
+		if p.CapLife {
+			ceiling = min(ceiling, max(p.Max, 0))
+		}
 	case p.NoMax:
 		ceiling = PayAmountNoMaxCeiling
 	}

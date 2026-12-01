@@ -487,6 +487,12 @@ func ownTriggersOf(c *Card) []TriggeredAbility {
 	if c.SuspendGranted {
 		keyword = append(keyword, SuspendUpkeepTrigger(), SuspendLastCounterTrigger())
 	}
+	// #5458: a countdown an effect gave an exiled card (Uvilda, Dean of
+	// Perfection) is two exile-zone triggers of the same shape, derived
+	// from the marker (exile_countdown.go).
+	if c.ExileCountdown.Active() {
+		keyword = append(keyword, exileCountdownTriggers(c.ExileCountdown)...)
+	}
 	// #5428, CR 702.175a: the enters trigger of a keyword a permanent
 	// gave this object's spell as it was cast (offspring from Zinnia,
 	// Valley's Voice), one per payment, read off its cast record.
@@ -848,7 +854,7 @@ type CrewRecord struct {
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) recordCrewLocked(saddle bool, permanent, creature ObjectRef) {
-	crews := make([]CrewRecord, len(g.TurnTally.Crews), len(g.TurnTally.Crews)+1)
+	crews := make([]CrewRecord, len(g.TurnTally.Crews))
 	copy(crews, g.TurnTally.Crews)
 	g.TurnTally.Crews = append(crews, CrewRecord{Saddle: saddle, Permanent: permanent, Creature: creature})
 }
@@ -881,7 +887,7 @@ func (g *Game) noteCrewAbilityResolvedLocked(item *StackItem) {
 	if c == nil || ref.ID != c.InstanceID || ref.Epoch != c.ObjectEpoch {
 		return
 	}
-	crewed := make([]ObjectRef, len(g.TurnTally.BecameCrewed), len(g.TurnTally.BecameCrewed)+1)
+	crewed := make([]ObjectRef, len(g.TurnTally.BecameCrewed))
 	copy(crewed, g.TurnTally.BecameCrewed)
 	g.TurnTally.BecameCrewed = append(crewed, ref)
 	n := 0

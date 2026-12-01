@@ -349,6 +349,11 @@ func (g *Game) CastGateLocked(caster uuid.UUID, card Card, zone ZoneKind, params
 		if reason, banSource, ok := g.handPlayBanLocked(caster); ok {
 			return &CantCastError{Reason: reason, Source: banSource}
 		}
+		// S82: "that player plays with that card revealed in their
+		// hand and can't play it" (Firestorm Phoenix).
+		if reason, banSource, ok := g.handCardLockLocked(caster, card); ok {
+			return &CantCastError{Reason: reason, Source: banSource}
+		}
 	}
 	// #1987: "can't cast spells from their graveyards" (Shaman's
 	// Trance), the stored ban both this gate and the land-play gate

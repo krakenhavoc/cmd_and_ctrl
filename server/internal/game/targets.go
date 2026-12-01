@@ -164,6 +164,14 @@ type TargetSource struct {
 	// still being cast, when the clause reads the game live.
 	castValues map[string]int
 
+	// onlySubtype is the walked clause's TargetSpec.OnlySubtype, set by
+	// forClause as specMatchesLocked and specMatchLocked start a TARGETING
+	// walk (the legal set, the CR 601.2c announce check and the CR 608.2b
+	// re-check all pass through them), so the targeting gate can ask
+	// whether this spell or ability can target only one subtype (Wall of
+	// Shadows, #5639). Empty on every other walk.
+	onlySubtype string
+
 	// modeChooser is the opponent who chose the walked spell's mode
 	// (ModeSpec.ChosenByOpponent, #5771): the "that player" a
 	// ControlledByModeChooser clause reads. Set by the cast once the mode
@@ -171,6 +179,22 @@ type TargetSource struct {
 	// and by stackItemSourceLocked from StackItem.ModeChooser. uuid.Nil
 	// on every other walk.
 	modeChooser uuid.UUID
+}
+
+// forClause is this source judging the target clause `spec`: it carries
+// the clause's declared OnlySubtype to the targeting gate (#5639).
+func (s TargetSource) forClause(spec *TargetSpec) TargetSource {
+	if spec != nil {
+		s.onlySubtype = spec.OnlySubtype
+	}
+	return s
+}
+
+// CanTargetOnlySubtype reports whether the clause this source is judging
+// declares that it can target only `subtype` (TargetSpec.OnlySubtype),
+// compared without regard to case. False on a walk with no clause.
+func (s TargetSource) CanTargetOnlySubtype(subtype string) bool {
+	return s.onlySubtype != "" && strings.EqualFold(s.onlySubtype, subtype)
 }
 
 // IsSpell reports whether the source is a spell (a card being cast, a
@@ -602,6 +626,20 @@ type TargetSpec struct {
 	// Label is the human-readable targeting clause, shown in the
 	// picker banner: "target non-black creature".
 	Label string
+
+	// OnlySubtype is the one subtype this clause can ever target, declared
+	// by a catalog clause whose spell or ability can target nothing else
+	// ("Destroy target Wall."). CardOK is a closure and can't say so
+	// itself, and Wall of Shadows' "can't be the target of spells that can
+	// target only Walls or of abilities that can target only Walls" asks
+	// exactly that (SourceTargetingBar.OnlySubtypeClause, #5639). Data,
+	// not a predicate: the targeting gate reads it off the clause being
+	// walked. A clause declares it only when every target clause of its
+	// spell or ability (of the chosen mode, CR 700.2a) names the subtype,
+	// so "target creature that target Wall blocked" (Glyph of Delusion)
+	// and its Wall clause leave it empty. Empty is the default and means
+	// "not only one subtype", which no bar refuses.
+	OnlySubtype string
 
 	// Players allows seated, non-eliminated players as targets,
 	// filtered by PlayerOK when set.
@@ -1271,6 +1309,59 @@ type TargetSpec struct {
 	// card-level clause only (effects.Register).
 	CountFromKicks bool
 
+	// XFactor multiplies a CountFromX clause's count: "Exile up to twice X
+	// target cards from graveyards" (Erebos's Intervention, #5514, S82
+	// seam variable-target-counts) is CountFromX, UpToX and XFactor 2, so
+	// the announced X (CR 601.2b) fixes a count of 2X before targets are
+	// chosen (CR 601.2c). 0 and 1 both mean X itself. Meaningless without
+	// CountFromX; effects.Register allows it only on a spell's clause. The
+	// wire ships it as x_factor so the picker asks for X times it.
+	XFactor int
+
+	// CountFromCountersRemoved makes the clause's target count the number
+	// of counters the activation's cost removes (#5602, Waxmane Baku's
+	// "{1}, Remove X ki counters from this creature: Tap X target
+	// creatures"): X is defined by the cost, announced with it (CR 602.2b,
+	// 601.2b), so the count is fixed before targets are chosen (CR 601.2c).
+	// The activation path replaces Min and Max with the counters removed
+	// and checks the exact count, as CountFromX does with the announced X.
+	// effects.Register allows it only on an activated ability whose cost
+	// removes a variable number of counters. The wire ships it as
+	// count_from_counters_removed.
+	CountFromCountersRemoved bool
+
+	// MaxFromPick is "up to X targets, where X is <a number read off
+	// another target of the same spell>": Reap's "Return up to X target
+	// cards from your graveyard to your hand, where X is the number of
+	// black permanents target opponent controls as you cast this spell"
+	// (#5628). The count is defined by a choice made later in the
+	// announcement, so that choice is made first (CR 601.2b: "If the value
+	// of that variable is defined in the text of the spell by a choice
+	// that player would make later in the announcement or resolution of
+	// the spell, that player makes that choice at this time instead"):
+	// the clause at MaxFromPickSlot of the same statement, a player
+	// clause, is the anchor, and the registered rule (RegisterPickCount)
+	// reads the player picked there as the spell is cast. The cast path
+	// binds the answer into Max with a Min of 0 once the picks are filed
+	// (bindPickCountsLocked); the catalog's clause is never touched. Data,
+	// not a func, for the reason MaxFrom is. The zero value is no rule.
+	MaxFromPick     PickCount
+	MaxFromPickSlot int
+
+	// CountFromOptionalPayments makes the clause's target count one plus
+	// the number of payments of the spell's optional additional costs,
+	// whatever their keys (S82 seam multiple-multikickers, #5634):
+	// Primitive Justice's "you may pay {1}{R} and/or {1}{G} any number of
+	// times. Destroy target artifact. For each additional {1}{R} you paid,
+	// destroy another target artifact. For each additional {1}{G} you paid,
+	// destroy another target artifact". CountFromKicks's sibling for costs
+	// that are not kicker (CR 601.2b announces them, CR 601.2c fixes the
+	// count), bound in the same place (bindCountFromKicks). Min and Max
+	// are the unpaid count, 1. The wire ships it as
+	// count_from_optional_payments. A spell's single card-level clause
+	// only (effects.Register).
+	CountFromOptionalPayments bool
+
 	// UpToX turns CountFromX into "up to X": the announced X is the
 	// CEILING and zero targets is a legal pick ("up to X target cards
 	// from graveyards", Kozilek's Command; "up to X targets", Crackle
@@ -1803,6 +1894,9 @@ func (g *Game) specMatchesLocked(src TargetSource, spec *TargetSpec, targeting b
 	if spec == nil {
 		return out
 	}
+	if targeting {
+		src = src.forClause(spec)
+	}
 	if spec.Players {
 		for _, p := range g.Seats {
 			if p == nil || p.Eliminated {
@@ -2055,6 +2149,12 @@ func (g *Game) zonesOfKindLocked(kind ZoneKind) []*Zone {
 			}
 		}
 		return out
+	case ZoneAnte:
+		// "Target card in the ante" (Darkpact): no game here plays for
+		// ante (owner decision #5724, CR 407.1), so there is no ante zone
+		// and the clause has no candidate. A spell that requires one is
+		// never cast (CR 601.2c, 601.2e).
+		return nil
 	}
 	return nil
 }
@@ -2078,6 +2178,9 @@ func (g *Game) targetLegalLocked(src TargetSource, spec *TargetSpec, ref TargetR
 // targeting=false: they reuse TargetSpec purely as a predicate over
 // permanents, and paying a cost never targets.
 func (g *Game) specMatchLocked(src TargetSource, spec *TargetSpec, ref TargetRef, targeting bool) bool {
+	if targeting && spec != nil {
+		src = src.forClause(spec)
+	}
 	switch ref.Kind {
 	case TargetSelf, TargetNone:
 		return true

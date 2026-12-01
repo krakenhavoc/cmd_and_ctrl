@@ -2175,3 +2175,46 @@ either question is open resumes, the departures),
 `aiseat/opponent_mode_bot_test.go` and
 `aiseat/heuristic/opponent_mode_pick_test.go` (the bot chooser), and
 `client/src/lib/modePrompt.render.test.ts`.
+
+## Amendment 2026-11-30: target counts defined by other text — twice X, the counters removed, another target (#5458, #5514, #5602, #5628)
+
+CR 601.2c fixes the number of targets before they are chosen. Three printed
+counts are not the announced X itself, and each is now a field on the clause,
+data the engine binds at announce on the per-announcement clause copy:
+
+1. **`TargetSpec.XFactor`** — "Exile up to twice X target cards from
+   graveyards" (Erebos's Intervention). With `CountFromX` the count is X times
+   the factor: `resolveStepCountsFromX` and `xCountMismatch` multiply, the
+   wire ships `x_factor` and the picker multiplies the X it collected. The
+   bot's enumerator opens the step to the factor times its X bound and reads
+   back the least X whose multiple holds the picks (`announcedXCount`).
+   Spells only (`effects.Register`); `effects.UpToTwiceXTargets`.
+2. **`TargetSpec.CountFromCountersRemoved`** — "{1}, Remove X ki counters from
+   this creature: Tap X target creatures" (Waxmane Baku). X is the counters
+   the cost removes, announced with the activation (CR 602.2b), so the
+   activation path pins the step to exactly that many
+   (`resolveStepCountsFromCounters`) and refuses any other count. The wire
+   ships `count_from_counters_removed` and the picker reads
+   `CastChoices.countersRemoved`; the enumerator opens the step to the most a
+   payment removes and holds each (payment, targets) pair to the payment's
+   total. Activated abilities whose cost removes a variable number of
+   counters only; `effects.TargetsCountedByTheCountersRemoved`.
+3. **`TargetSpec.MaxFromPick` + `MaxFromPickSlot`** — "Return up to X target
+   cards from your graveyard to your hand, where X is the number of black
+   permanents target opponent controls as you cast this spell" (Reap). CR
+   601.2b: "If the value of that variable is defined in the text of the spell
+   by a choice that player would make later in the announcement or resolution
+   of the spell, that player makes that choice at this time instead". So the
+   card declares the opponent clause first and the cards clause names it as
+   its anchor; a registered rule (`game.RegisterPickCount`, keyed, package
+   state, no route from Game) reads the anchor's player. The cast path binds
+   the answer into Max, Min 0, once the picks are filed and before the count
+   is checked (`bindPickCountsLocked`); a ceiling of 0 leaves nothing to pick,
+   as `bindMaxFromLocked` reads one. The view ships `max_by_pick` (the
+   ceiling for each player the anchor could name) and the picker bounds the
+   step by its anchor's pick, skipping it at 0; the enumerator binds the step
+   from each prefix of picks. A spell's card-level statement only, with an
+   earlier one-player anchor.
+
+**Snapshot impact.** The clause fields are catalog data, re-derived on
+restore; no persisted field changes.

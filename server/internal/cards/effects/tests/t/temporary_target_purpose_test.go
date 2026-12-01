@@ -165,6 +165,27 @@ var untilEndOfTurnExempt = map[string]string{
 	// Orc creature gets +2/+0 until end of turn. If you lose the flip, it gets -0/-2":
 	// the flip, made as it resolves, picks the direction.
 	"Orcish Captain": "the coin flip chooses a pump or a shrink at resolution",
+
+	// The Dark (S82 OLD batch 858): takes forestwalk from its target until end of
+	// turn, a harm; the pattern reads "loses" as a benefit.
+	"Scarwood Hag": "removes an ability from its target; the check reads 'loses' as a benefit",
+
+	// Legends (S82 OLD batch 865): Shelkin Brownie takes "bands with other" abilities from its
+	// target until end of turn; the pattern reads "loses" as a benefit.
+	"Shelkin Brownie": "removes abilities from its target; the check reads 'loses' as a benefit",
+
+	// Legends (S82 OLD batch 866): takes flying from its target until end of
+	// turn, which is a harm; the pattern reads "loses" as a benefit (Urborg's case).
+	"Radjan Spirit": "removes flying from its target; the check reads 'loses' as a benefit",
+
+	// Legends (S82 OLD batch 881): takes banding from its target until end of
+	// turn, a harm; the pattern reads "loses" as a benefit.
+	"Tolaria": "removes banding from its target; the check reads 'loses' as a benefit",
+
+	// "Untap target artifact an opponent controls and gain control of it
+	// until end of turn" (S82 #5458): Overtaker's change of control on an
+	// artifact; the haste is the thief's.
+	"Magus of the Unseen": "gains control of its target until end of turn; the target is an opposing artifact, not a recipient",
 }
 
 // TestUntilEndOfTurnRowsDeclareTheirDirection holds every catalog

@@ -38,6 +38,11 @@ import "github.com/google/uuid"
 //     seat that is disconnected or played by a bot answers through the
 //     same paths every prompt does (the auto-answer timer and the bot
 //     seat's choice moves).
+//   - A printed output with nothing to pick (#5458, S82: Valleymaker's
+//     "That player adds {G}{G}{G}", Victory Chimes' "A player of your
+//     choice adds {C}") asks nobody anything: the mana enters the
+//     chosen player's pool as the activation resolves
+//     (produceForChosenPlayerLocked).
 //   - The auto-tapper never plans the ability (autotap.go): its
 //     contract is "no further player decisions", and another seat's
 //     answer is one.
@@ -146,4 +151,57 @@ func manaPickActor(c *PendingChoice) uuid.UUID {
 		return c.FromPlayer
 	}
 	return c.Chooser
+}
+
+// fixedManaSlots reports whether every slot of a produced output is a
+// single printed type with nothing to pick, and returns those types in
+// output order: "{G}{G}{G}" (Valleymaker), "{C}" (Victory Chimes).
+// An output with any multi-option slot is a pick (Spectral Searchlight)
+// and reports false. An empty output reports false: nothing to add.
+func fixedManaSlots(slots []ProducedManaEntry) ([]string, bool) {
+	if len(slots) == 0 {
+		return nil, false
+	}
+	out := make([]string, 0, len(slots))
+	for _, slot := range slots {
+		if len(slot.Options) != 1 || slot.Distinct != 0 {
+			return nil, false
+		}
+		out = append(out, repeatColor(slot.Options[0], slot.AmountFor(slot.Options[0]))...)
+	}
+	return out, true
+}
+
+// produceForChosenPlayerLocked is the #5458 (S82) half of "Choose a
+// player. That player adds …" for a PRINTED output, with nothing to
+// pick:
+//
+//	Valleymaker     "{T}, Sacrifice a Forest: Choose a player. That
+//	                 player adds {G}{G}{G}."
+//	Victory Chimes  "{T}: A player of your choice adds {C}."
+//
+// The ability still resolves the moment it is activated (CR 605.3b),
+// so nothing is asked: the mana enters the chosen player's pool (CR
+// 106.4) through the one production body, with the ACTIVATOR as the
+// one who tapped the permanent for mana (a CR 106.12b replacement such
+// as Mana Reflection's "If you tap a permanent for mana" reads the
+// activator, produceManaTappedByLocked). Returns the types added, for
+// the activation's triggered mana abilities (CR 605.1b). A chosen
+// player gone since the check gets nothing.
+//
+// Caller must hold g.mu (write).
+func (g *Game) produceForChosenPlayerLocked(activator, chosen, cardID uuid.UUID, ab *ManaAbilityShape, colors []string, kinds ManaSourceKinds) []string {
+	cp := g.playerByIDLocked(chosen)
+	if cp == nil || cp.Eliminated {
+		return nil
+	}
+	return g.produceManaTappedByLocked(
+		activator, cp, cardID,
+		colors,
+		restrictionsFor(g, ab, activator, cardID),
+		spendRidersFor(g, ab, cardID),
+		kinds,
+		ab.TapCost,
+		nil,
+	)
 }

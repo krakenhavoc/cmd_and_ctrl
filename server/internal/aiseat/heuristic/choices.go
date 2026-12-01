@@ -53,6 +53,9 @@ const (
 	choiceEntryDiscard        = "entry_discard_from_hand"
 	choiceEntrySacrifice      = "entry_sacrifice"
 	choiceEntryChoose         = "entry_choose_permanents"
+	choiceEntryExileToGrave   = "entry_exile_to_graveyard"
+	choiceEntryExileFromGrave = "entry_exile_from_graveyard"
+	choiceEntryCounterKind    = "entry_counter_kind"
 	choiceColor               = "choose_color"
 	choiceCoinCall            = "coin_call"
 	choiceEntryController     = "entry_controller"
@@ -178,6 +181,8 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		return readAheadValue(cp.OptionIndex)
 	case choiceEntryAttackTarget:
 		return st.entryAttackTargetValue(ch, cp.OptionIndex)
+	case choiceEntryCounterKind:
+		return entryCounterKindValue(ch, cp.OptionIndex)
 	case choiceOptionPick:
 		// ADR 0146: a ballot (vote.go).
 		if v, why, ok := st.voteValue(ch, cp.OptionIndex); ok {
@@ -558,6 +563,25 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 			return 1, "reveal, so it enters untapped"
 		}
 		return 0.5, "reveal nothing"
+
+	case choiceEntryExileToGrave:
+		// ADR 0170 amendment 2026-11-30, Ulamog's Despoiler: "you may put
+		// two cards your opponents own from exile into their owners'
+		// graveyards. If you do, it enters with four +1/+1 counters".
+		// The cards are not ours and the counters are, so doing it beats
+		// declining; any legal set is as good as another.
+		if len(cp.CardIDs) > 0 {
+			return 1, "put them into graveyards, so it enters bigger"
+		}
+		return 0.5, "leave exile alone"
+
+	case choiceEntryExileFromGrave:
+		// ADR 0170 amendment 2026-12-01, Frankenstein's Monster: "exile X
+		// creature cards from your graveyard". Not a "may": the floor and
+		// the ceiling are both X, so every offered answer exiles the same
+		// number of cards and buys the same number of counters. Any legal
+		// set is as good as another.
+		return 1, "exile them, so it enters"
 
 	case choiceEntryDiscard:
 		// ADR 0098, Mox Diamond: "you may discard a land card instead.
@@ -1440,6 +1464,22 @@ func readAheadValue(index *int) (float64, string) {
 		return 0, "read ahead: chapter I"
 	}
 	return -float64(*index), "read ahead: start early and get every chapter"
+}
+
+// entryCounterKindValue scores one counter kind of an entry_counter_kind
+// prompt (Frankenstein's Monster's "+2/+0, +1/+1, or +0/+2"). Each adds
+// the same total to power and toughness, so the +1/+1 counter wins: it
+// is the one every "+1/+1 counter" payoff and CR 704.5q read. The
+// enumerator's first offered kind wins any other tie.
+func entryCounterKindValue(ch *protocol.PendingChoiceView, index *int) (float64, string) {
+	if ch == nil || index == nil || *index < 0 || *index >= len(ch.PickOptions) {
+		return 0, "entry counter: the first kind"
+	}
+	label := ch.PickOptions[*index].Label
+	if label == "+1/+1" {
+		return 1, "a +1/+1 counter"
+	}
+	return -float64(*index) / 1000, "a " + label + " counter"
 }
 
 // entryAttackTargetValue scores one defender of an entry_attack_target

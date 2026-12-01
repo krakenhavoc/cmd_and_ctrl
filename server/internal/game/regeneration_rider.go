@@ -63,7 +63,10 @@ func (g *Game) regenerationRiderIndexesLocked(c *Card) []int {
 // Caller must hold g.mu (write).
 func (g *Game) spendRegenerationRiderLocked(c *Card) {
 	idx := g.regenerationRiderIndexesLocked(c)
-	if len(idx) == 0 || len(idx) <= c.RegenerationShields {
+	// Only the shields without a counter rider are this built-in's to
+	// spend (#5631): a counter-rider shield is never the one a gain-control
+	// rider rode on.
+	if len(idx) == 0 || len(idx) <= c.RegenerationShields-c.RegenerationCounterShields {
 		return
 	}
 	rec := g.ScopedEffects[idx[0]]

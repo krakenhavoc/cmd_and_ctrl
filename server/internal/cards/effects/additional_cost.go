@@ -672,7 +672,11 @@ func CheckEitherCost(spec Spec) {
 	}
 	checkDiscardX(spec)
 	for _, oc := range spec.OptionalCosts {
-		if oc.DiscardFiltered() || oc.DiscardX {
+		// #5615: "Kicker—{2}{B}, Discard a creature card" (Dralnu's Pet)
+		// is the one narrowed discard an optional cost prints: one
+		// creature card, no other narrowing.
+		creatureKicker := oc.DiscardCreature && oc.DiscardCards == 1 && !oc.DiscardLand && len(oc.DiscardColors) == 0 && !oc.DiscardAtRandom
+		if (oc.DiscardFiltered() && !creatureKicker) || oc.DiscardX {
 			panic(fmt.Sprintf("effects.Register: %q optional cost %q discards a land card — only the mandatory slot may (#5457)", spec.Name, oc.Key))
 		}
 		if oc.ExileFromHand != nil {
@@ -875,6 +879,9 @@ func checkCastExileCardsClause(name, where string, ec *game.ExileCost) {
 			panic(fmt.Sprintf("effects.Register: %q %s is a malformed target-sized collect evidence clause — build it with CollectEvidenceFromTargetsCost (#5240)", name, where))
 		}
 		return
+	}
+	if ec.SingleGraveyard {
+		panic(fmt.Sprintf("effects.Register: %q %s exiles from a single graveyard — a CR 602 ability's cost only (#5458)", name, where))
 	}
 	if ec.CountOpponents {
 		panic(fmt.Sprintf("effects.Register: %q %s exiles cards equal to the number of opponents — a CR 602 ability's cost only", name, where))

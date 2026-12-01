@@ -387,6 +387,66 @@ type ExileCost struct {
 	// graveyard clause with a printed count only; effects.Register
 	// refuses it elsewhere. False is every clause before it, additive.
 	TopOnly bool
+
+	// SingleGraveyard is "Exile two creature cards from a single graveyard"
+	// (Night Soil, S82 #5458): the clause reads EVERY player's graveyard,
+	// not only the activator's, and the N cards named must all come from
+	// one of them (CR 601.2h, 602.2b: the cost is paid as named or not at
+	// all; CR 118.3: a graveyard holding fewer than N matching cards can't
+	// pay it). The walk offers only the cards of graveyards that hold N or
+	// more matches, so the payable check is the count test it always was.
+	// A CR 602 ability with a printed count from the graveyard only;
+	// effects.Register refuses it anywhere else. False is every clause
+	// before it, additive.
+	SingleGraveyard bool `json:",omitempty"`
+
+	// ManaValueX is "Exile an artifact card with mana value X from your
+	// graveyard" as a CR 602 ability's cost beside an {X} (#5458, S82:
+	// Osgir, the Reconstructor's "{X}, {T}, Exile an artifact card with
+	// mana value X from your graveyard: Create two tokens that are copies
+	// of the exiled card"). X is announced with the activation (CR 107.3a,
+	// CR 602.2b) and the one card named must have that mana value (CR
+	// 202.3, the card as it is in the graveyard), so the card IS the
+	// announcement: ActivateCatalogAbility reads X off it, as it does for
+	// the CountIsX form, and the {X} is paid at that value. N is 1.
+	// effects.Register refuses it anywhere but a CR 602 ability's
+	// one-card graveyard clause. Plain data, false for every clause
+	// before it, additive.
+	ManaValueX bool `json:",omitempty"`
+}
+
+// ExileManaValueX reports the "exile a card with mana value X" form
+// (ExileCost.ManaValueX). Nil-safe.
+func ExileManaValueX(e *ExileCost) bool {
+	return e != nil && e.ManaValueX
+}
+
+// exileManaValueXLocked is the mana value (CR 202.3) of the one card a
+// ManaValueX clause names, as it sits in the activator's graveyard: the
+// X that payment announces. ok is false for any other clause, for a
+// payment that does not name exactly one card, and for a card that is not
+// in that pile or whose cost cannot be read.
+//
+// Caller must hold g.mu.
+func (g *Game) exileManaValueXLocked(playerID uuid.UUID, cost *ExileCost, ids []uuid.UUID) (int, bool) {
+	if !ExileManaValueX(cost) || len(ids) != 1 {
+		return 0, false
+	}
+	p := g.playerByIDLocked(playerID)
+	if p == nil {
+		return 0, false
+	}
+	c := findZoneCard(g.exileCostPileLocked(p, cost), ids[0])
+	if c == nil {
+		return 0, false
+	}
+	return c.ParsedManaValue()
+}
+
+// ExileManaValueXForEffect is exileManaValueXLocked for the legal-move
+// enumerator and the view. Pure read; caller holds g.mu.
+func (g *Game) ExileManaValueXForEffect(playerID uuid.UUID, cost *ExileCost, ids []uuid.UUID) (int, bool) {
+	return g.exileManaValueXLocked(playerID, cost, ids)
 }
 
 // TotalManaValue is the sum of `cards`' mana values as they sit in a
@@ -586,10 +646,25 @@ func (g *Game) ExileCostOptionsForEffect(playerID, sourceID uuid.UUID, cost *Exi
 	if cost == nil || (cost.N <= 0 && !cost.CountFromX && !cost.AnyNumber && !cost.CountOpponents) {
 		return nil
 	}
+	if cost.SingleGraveyard {
+		return g.singleGraveyardExileOptionsLocked(playerID, sourceID, cost)
+	}
 	pile := g.exileCostPileLocked(g.playerByIDLocked(playerID), cost)
 	if pile == nil {
 		return nil
 	}
+	out := g.exileCostMatchesInPileLocked(playerID, sourceID, cost, pile)
+	if cost.TopOnly {
+		// #6194: only the topmost N matches, never one below them.
+		out = topOfPileOrder(out, g.ExileCostCountForEffect(playerID, cost))
+	}
+	return out
+}
+
+// exileCostMatchesInPileLocked is the walk over one pile: every card in
+// it, in pile order, that could pay `cost`, the source excluded. Caller
+// must hold g.mu.
+func (g *Game) exileCostMatchesInPileLocked(playerID, sourceID uuid.UUID, cost *ExileCost, pile *Zone) []uuid.UUID {
 	// The clause's words read as its source's text says them
 	// (costTextLocked, #3984).
 	text := g.costTextLocked(sourceID)
@@ -601,9 +676,57 @@ func (g *Game) ExileCostOptionsForEffect(playerID, sourceID uuid.UUID, cost *Exi
 		}
 		out = append(out, c.InstanceID)
 	}
-	if cost.TopOnly {
-		// #6194: only the topmost N matches, never one below them.
-		out = topOfPileOrder(out, g.ExileCostCountForEffect(playerID, cost))
+	return out
+}
+
+// exileCostGraveyardsLocked is every graveyard a SingleGraveyard clause
+// reads, in seat order: each seated player still in the game (a player who
+// has left takes their cards with them, CR 800.4a). Caller must hold g.mu.
+func (g *Game) exileCostGraveyardsLocked() []*Zone {
+	var out []*Zone
+	for _, p := range g.Seats {
+		if p == nil || p.Eliminated || p.Graveyard == nil {
+			continue
+		}
+		out = append(out, p.Graveyard)
+	}
+	return out
+}
+
+// singleGraveyardExileOptionsLocked is the walk for "from a single
+// graveyard" (ExileCost.SingleGraveyard): the matching cards of every
+// graveyard that holds at least the count on its own, graveyard by
+// graveyard in seat order. A graveyard with fewer can't supply the whole
+// payment, and the cards may not be split between graveyards, so none of
+// its cards is offered. Caller must hold g.mu.
+func (g *Game) singleGraveyardExileOptionsLocked(playerID, sourceID uuid.UUID, cost *ExileCost) []uuid.UUID {
+	need := g.ExileCostCountForEffect(playerID, cost)
+	var out []uuid.UUID
+	for _, pile := range g.exileCostGraveyardsLocked() {
+		if ids := g.exileCostMatchesInPileLocked(playerID, sourceID, cost, pile); len(ids) >= need {
+			out = append(out, ids...)
+		}
+	}
+	return out
+}
+
+// ExileCostGraveyardGroupsForEffect is a SingleGraveyard clause's options
+// grouped by the graveyard they are in, each group with the graveyard's
+// owner, in seat order: the payments the enumerator may choose between.
+// Nil for any other clause. CALLER MUST ALREADY HOLD g.mu (read or write).
+func (g *Game) ExileCostGraveyardGroupsForEffect(playerID, sourceID uuid.UUID, cost *ExileCost) []SeatCards {
+	if cost == nil || !cost.SingleGraveyard {
+		return nil
+	}
+	need := g.ExileCostCountForEffect(playerID, cost)
+	var out []SeatCards
+	for _, p := range g.Seats {
+		if p == nil || p.Eliminated || p.Graveyard == nil {
+			continue
+		}
+		if ids := g.exileCostMatchesInPileLocked(playerID, sourceID, cost, p.Graveyard); len(ids) >= need {
+			out = append(out, SeatCards{Seat: p.ID, Cards: ids})
+		}
 	}
 	return out
 }
@@ -631,11 +754,26 @@ func (g *Game) exileCostCardsLocked(playerID uuid.UUID, cost *ExileCost, ids []u
 	pile := g.exileCostPileLocked(g.playerByIDLocked(playerID), cost)
 	var out []Card
 	for _, id := range ids {
-		if c := findZoneCard(pile, id); c != nil {
+		c := findZoneCard(pile, id)
+		if c == nil && cost.SingleGraveyard {
+			c, _ = g.findInGraveyardsLocked(id)
+		}
+		if c != nil {
 			out = append(out, *c)
 		}
 	}
 	return out
+}
+
+// findInGraveyardsLocked finds `id` in the graveyards a SingleGraveyard
+// clause reads, and the graveyard it is in. Caller must hold g.mu.
+func (g *Game) findInGraveyardsLocked(id uuid.UUID) (*Card, *Zone) {
+	for _, pile := range g.exileCostGraveyardsLocked() {
+		if c := findZoneCard(pile, id); c != nil {
+			return c, pile
+		}
+	}
+	return nil, nil
 }
 
 // ExileCostCheapestSufficientForEffect picks cards, out of the options in
@@ -692,6 +830,13 @@ func (g *Game) validateExileCardsCostLocked(playerID, sourceID uuid.UUID, cost *
 	pile := g.exileCostPileLocked(p, cost)
 	if pile == nil {
 		return nil, ErrInvalidParam
+	}
+	if cost.SingleGraveyard && len(chosen) > 0 {
+		// "From a single graveyard": the first card named says which one,
+		// and every other card must be in it too (CR 601.2h).
+		if _, gy := g.findInGraveyardsLocked(chosen[0]); gy != nil {
+			pile = gy
+		}
 	}
 	spent := make(map[uuid.UUID]bool, len(alsoSpent))
 	for _, id := range alsoSpent {
@@ -841,7 +986,7 @@ func (g *Game) payGraveyardToBottomCostLocked(playerID, sourceID uuid.UUID, ids 
 // (processedCardLocked).
 //
 // Caller must hold g.mu for writing and have validated the list.
-func (g *Game) payProcessCostLocked(playerID, sourceID uuid.UUID, ids []uuid.UUID) error {
+func (g *Game) payProcessCostLocked(playerID, sourceID uuid.UUID, ids []uuid.UUID) ([]uuid.UUID, error) {
 	moved := make([]uuid.UUID, 0, len(ids))
 	for _, id := range ids {
 		id = g.processedCardLocked(playerID, sourceID, id, ids, moved)
@@ -853,11 +998,11 @@ func (g *Game) payProcessCostLocked(playerID, sourceID uuid.UUID, ids []uuid.UUI
 			Cause:         MoveCause{Kind: MoveCauseCost, Controller: playerID},
 			MustSettleNow: true,
 		}); err != nil {
-			return err
+			return moved, err
 		}
 		moved = append(moved, id)
 	}
-	return nil
+	return moved, nil
 }
 
 // processedCardLocked is the card a processing cost really moves for the
@@ -872,10 +1017,16 @@ func (g *Game) payProcessCostLocked(playerID, sourceID uuid.UUID, ids []uuid.UUI
 // are one group. Cards another pick of the same payment names or has
 // already moved are left out, so two picks move two cards.
 //
+// A face-down card the PAYER may look at is not anonymous to them: CR 406.3
+// lets a player allowed to look at a card exiled face down keep looking at
+// it while it stays in exile, so they choose that very card (Jester's
+// Scepter's "Put a card exiled with this artifact into its owner's
+// graveyard", whose controller looked at the cards it exiled, S82 #5458).
+//
 // Caller must hold g.mu for writing (it draws from the game's RNG).
 func (g *Game) processedCardLocked(playerID, sourceID, id uuid.UUID, named, moved []uuid.UUID) uuid.UUID {
 	pick := findZoneCard(g.Exile, id)
-	if pick == nil || !pick.FaceDown {
+	if pick == nil || !pick.FaceDown || (playerID != uuid.Nil && pick.IsKnownTo(playerID)) {
 		return id
 	}
 	group := []uuid.UUID{id}

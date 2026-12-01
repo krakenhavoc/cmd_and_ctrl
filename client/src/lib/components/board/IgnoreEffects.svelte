@@ -19,6 +19,12 @@
   //   special_action { card_id, kind: "ignore_effect", strict, auto_tap }
   // at once, with no picker: there is nothing to choose.
   //
+  // S82: a row with an `exile_count` (Lost in Thought's "exile three cards
+  // from their graveyard") opens the exile picker over the graveyard cards
+  // the server listed, and a confirm sends
+  //   special_action { card_id, kind: "ignore_effect", exile_ids }
+  // with exactly that many of them.
+  //
   // Renders nothing when no effect bears on the seat, which is almost
   // always.
   import type {
@@ -31,6 +37,7 @@
   import { orderSacrificeOptions } from "../../sacrificeCost";
   import { L } from "../../labels";
   import SacrificeCostModal from "./SacrificeCostModal.svelte";
+  import DiscardCostModal from "./DiscardCostModal.svelte";
 
   type ActionSender = (type: ActionType, params?: ActionPayload["params"], player?: string) => void;
 
@@ -44,6 +51,21 @@
   const { seatID, effects, view, sendAction }: Props = $props();
 
   let picking = $state<IgnorableEffectView | null>(null);
+  let exiling = $state<IgnorableEffectView | null>(null);
+
+  const exileSource: CardView | null = $derived(
+    exiling
+      ? (view.battlefield.cards.find((c) => c.instance_id === exiling!.source_id) ?? null)
+      : null,
+  );
+  const exileOptions: CardView[] = $derived.by(() => {
+    if (!exiling) return [];
+    const yard = view.seats.find((p) => p.id === seatID)?.graveyard.cards ?? [];
+    const ids = exiling.exile_ids ?? [];
+    return ids
+      .map((id) => yard.find((c) => c.instance_id === id))
+      .filter((c): c is CardView => !!c);
+  });
 
   const source: CardView | null = $derived(
     picking
@@ -55,6 +77,10 @@
   );
 
   function take(row: IgnorableEffectView): void {
+    if (row.exile_count) {
+      exiling = row;
+      return;
+    }
     if (!row.mana_cost) {
       picking = row;
       return;
@@ -62,6 +88,17 @@
     sendAction(
       "special_action",
       { card_id: row.source_id, kind: "ignore_effect", strict: true, auto_tap: true },
+      seatID,
+    );
+  }
+
+  function confirmExile(ids: string[]): void {
+    const row = exiling;
+    exiling = null;
+    if (!row || ids.length !== row.exile_count) return;
+    sendAction(
+      "special_action",
+      { card_id: row.source_id, kind: "ignore_effect", exile_ids: ids },
       seatID,
     );
   }
@@ -85,9 +122,11 @@
         type="button"
         class="ignore"
         title={row.label}
-        aria-label={row.mana_cost
-          ? L.ignoreEffectPay(row.source_name)
-          : L.ignoreEffect(row.source_name)}
+        aria-label={row.exile_count
+          ? L.ignoreEffectExile(row.source_name)
+          : row.mana_cost
+            ? L.ignoreEffectPay(row.source_name)
+            : L.ignoreEffect(row.source_name)}
         onclick={() => take(row)}
       >
         Ignore {row.source_name}{row.mana_cost ? ` (${row.mana_cost})` : ""}
@@ -95,6 +134,18 @@
     {/each}
   </div>
 {/if}
+
+<DiscardCostModal
+  card={exileSource}
+  options={exileOptions}
+  need={exiling?.exile_count}
+  label="cards from your graveyard"
+  verb="Exile"
+  note="exiled from your graveyard · not a discard"
+  where="in your graveyard"
+  onConfirm={confirmExile}
+  onCancel={() => (exiling = null)}
+/>
 
 <SacrificeCostModal
   {source}

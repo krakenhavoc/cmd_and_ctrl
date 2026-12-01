@@ -25,7 +25,7 @@ func init() {
 			Label:   "{R}, {T}, Discard a card: Destroy target Wall.",
 			Purpose: game.Purpose{Answers: game.AnswerRemove},
 			Cost:    effects.Plus(effects.ManaCost("{R}"), effects.TapCost(), effects.DiscardACard()),
-			Targets: effects.TargetPermanent("target Wall", effects.HasSubtype("Wall")),
+			Targets: effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.HasSubtype("Wall"))),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.DestroyTheTargetPermanent(item, effects.NewContext(g, item))
 			},

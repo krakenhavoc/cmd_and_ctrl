@@ -539,3 +539,35 @@ The rule now:
   offers and search / choose-cards prompts were already seat-only. Pending-choice
   options and log entries go through the same knower predicate, so a spectator
   gets only what every seat knows.
+
+## Amendment 2026-11-30: the player who exiled a card face down may look at it (#5458)
+
+**Sprint:** S82 — Card coverage: sets outside Standard, newest first. Card:
+Jester's Scepter (#5597).
+
+"When this artifact enters, exile the top five cards of target player's
+library face down. You may look at those cards for as long as they remain
+exiled." Decision 2's table had two answers for an effect's face-down exile:
+nobody (`exiled`) or the controller of the source (`hideaway`). Neither is this
+card: "you" is the trigger's controller (CR 109.5), and CR 406.3 has a player
+who is allowed to look at a card exiled face down keep looking "until it leaves
+the exile zone". If another player gains control of the Scepter, they do not
+inherit the look, and the player who exiled the cards does not lose it.
+
+1. **The look is a knower, not a kind.** The cards land `exiled` (nobody else
+   may look, CR 406.3a), linked to the source object (CR 607.2a), and once the
+   batch has landed a registered tail (`exile-face-down/exiler-may-look`) adds
+   the exiling player to each card's `KnownBy`. No sweep re-derives `KnownBy`
+   for an `exiled` card, and every zone change clears it, which is exactly the
+   duration printed. A commander its owner sends to the command zone never
+   landed and is not stamped. `Game.ExileTopFaceDownLinkedSeenByForEffect`.
+2. **A payer who may look chooses the card.** The processing cost's face-down
+   pick was always anonymous: the card moved is drawn at random from its group
+   (the Battle for Zendikar ruling). A payer who is a knower of the face-down
+   card is not choosing blind, so `processedCardLocked` moves the card named.
+3. **"That card".** `PaidCost.Processed` records the cards a processing
+   component really moved, for "counter target spell if it has the same name as
+   that card". Additive in the current snapshot version (`processed`).
+
+The wire needs nothing new: the per-viewer projection already reads `KnownBy`,
+so the exiler's client shows the five names and every other client five backs.

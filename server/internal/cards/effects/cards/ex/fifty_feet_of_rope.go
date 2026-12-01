@@ -26,7 +26,7 @@ func init() {
 				Label:   "Climb Over — {T}: Target Wall can't block this turn.",
 				Purpose: effects.ForTargets(effects.CantBlockUntilEOT(0, 0, 0)),
 				Cost:    effects.TapCost(),
-				Targets: effects.TargetPermanent("target Wall", effects.Subtype("Wall")),
+				Targets: effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.Subtype("Wall"))),
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					id, ok := effects.B16FirstLegalTargetCard(ctx)

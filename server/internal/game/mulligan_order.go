@@ -92,14 +92,14 @@ func (g *Game) MulliganBottomCountLocked(p *Player) int {
 // MulliganNextBottomLocked is how many cards p would put on the bottom
 // if it took one more mulligan and then kept: what the mulligan costs.
 func (g *Game) MulliganNextBottomLocked(p *Player) int {
-	return min(OpeningHandSize, max(0, p.MulligansTaken+1-g.freeMulligansLocked()))
+	return min(g.startingHandSizeLocked(p), max(0, p.MulligansTaken+1-g.freeMulligansLocked()))
 }
 
 // MulliganAllowedLocked reports whether p may take another mulligan
 // inside the window: its counted mulligans have not yet reached the
 // starting hand size (CR 103.5). Caller must hold g.mu.
 func (g *Game) MulliganAllowedLocked(p *Player) bool {
-	return g.countedMulligansLocked(p) < OpeningHandSize
+	return g.countedMulligansLocked(p) < g.startingHandSizeLocked(p)
 }
 
 // queueMulliganBottomLocked asks p, which has just kept, to put n cards

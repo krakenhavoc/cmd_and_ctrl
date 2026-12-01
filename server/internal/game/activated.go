@@ -213,6 +213,43 @@ type AbilityCost struct {
 	// auto-tap preview all charge it. Empty is no such component.
 	ManaPerCounter string
 
+	// ManaPerCounterTimes is how many generic mana each ManaPerCounter
+	// counter charges, for a cost that prints more than one {X} over the
+	// one count (#5458, S82 defined-x-from-board): Voodoo Doll's "{X}{X},
+	// {T}: … X is the number of pin counters on this artifact" is two per
+	// pin counter (CR 107.3c: X is defined by the text, and each {X} is
+	// that number). Zero is one per counter, every earlier card.
+	ManaPerCounterTimes int `json:",omitempty"`
+
+	// ManaFromTargetSpellManaValue is "{X} … X is N times the mana value
+	// of that spell" over the spell the ability targets (#5458, S82
+	// defined-x-from-board; Reflecting Mirror's "X is twice the mana value
+	// of that spell"): the mana component is generic mana equal to this
+	// many times the mana value of the first announced target that is a
+	// spell on the stack, its announced X counted (CR 202.3e). CR 602.2b
+	// runs CR 601.2c (targets) before 601.2f (the total cost), so the one
+	// pricer (AbilityManaCostAtXForEffect) reads it off the targets the
+	// activation names, and AbilityPriceReadsTargetsForEffect answers true
+	// so the enumerator and the view price each target on its own. Before
+	// a target is chosen it prices {0}. Zero is no such component.
+	ManaFromTargetSpellManaValue int `json:",omitempty"`
+
+	// DefinedX is an {X} the text defines as a count in one opponent's
+	// zone, the opponent the activator's to choose (#5458, S82;
+	// defined_cost_values.go): Bargaining Table's "X is the number of
+	// cards in an opponent's hand". The announced X must be one of the
+	// per-opponent counts (CR 107.3c). Plain data; nil is every other
+	// cost.
+	DefinedX *DefinedX `json:",omitempty"`
+
+	// ManaFromAttachedHost is "Pay enchanted creature's mana cost"
+	// (Merseine; #5458, S82): the mana component is the mana cost of the
+	// permanent the source is attached to, read as the activation is
+	// announced, {X} as 0 (CR 107.3h), written in by the one pricer
+	// (AbilityManaCostAtXForEffect). A host with no mana cost, or none at
+	// all, is an unpayable cost (CR 118.6): the activation refuses it.
+	ManaFromAttachedHost bool `json:",omitempty"`
+
 	// SpendOnly is the ability's printed "spend only <colour> mana"
 	// clause (#1600, spend_only.go) — Throne of Eldraine's "Spend only
 	// mana of the chosen color to activate this ability", Crypt Rats'
@@ -367,6 +404,20 @@ type AbilityCost struct {
 	// Sorcery timing is the ability's SorcerySpeed, which the Saddle
 	// constructor sets; it is not part of the cost.
 	Saddle int
+
+	// TapPower is the same cost printed without a keyword (S82, #5458):
+	// "Tap any number of untapped creatures you control other than this
+	// creature with total power N or greater" (Mossbridge Troll). Zero
+	// means none. It is Saddle's walk exactly — OTHER creatures, any
+	// number, summoning sickness not asked (tapping a creature to pay
+	// another permanent's cost is not its {T}, CR 302.6), power read at
+	// payment from the post-layer value, the number a floor — with no
+	// keyword behind it: the creatures neither crew nor saddle anything,
+	// so no crew record is written and no crew or saddle event is
+	// emitted, and every creature counts its plain power (no
+	// CostPowerRule names this cost). The creatures ride the same
+	// ActivateAbilityParams.CrewIDs. Never beside Crew or Saddle.
+	TapPower int
 
 	// RemoveCounters is a "remove N counters" component (#625): from
 	// the source ("Remove a gold counter from this artifact"), from
@@ -908,7 +959,7 @@ type AbilityCost struct {
 func (c AbilityCost) DemandsX() bool {
 	return c.XSlots() > 0 || SacrificeCountFromX(c.SacrificeOther) || TapOthersCountFromX(c.TapOthers) || c.EnergyX || c.LifeX || c.LoyaltyX || SacrificeManaValueX(c.SacrificeOther) ||
 		DiscardCountFromX(c.DiscardCards) || DiscardManaValueX(c.DiscardCards) || RevealCardsCountFromX(c.RevealCards) ||
-		ExileTotalManaValueX(c.ExilePermanents)
+		ExileTotalManaValueX(c.ExilePermanents) || ExileManaValueX(c.ExileCards)
 }
 
 // LoyaltyDelta is the loyalty counters an activation of this cost puts
@@ -1319,6 +1370,14 @@ type ActivatedAbilityShape struct {
 	// cannot attack its own controller (CR 508.1b). Read in MayActivate
 	// beside the other named activators, and refused beside them.
 	DefendingPlayerOnly bool
+
+	// EnchantedControllerOnly is "Only the controller of the enchanted
+	// creature may activate this ability" (Merseine; #5458, S82): the one
+	// activator is the controller of the permanent the source is attached
+	// to, read through MayActivateForEffect (defined_cost_values.go),
+	// which every caller of MayActivate asks. Refused beside the other
+	// named activators.
+	EnchantedControllerOnly bool `json:",omitempty"`
 
 	// Purpose is what the ability does, as printed amounts (ADR 0126
 	// §6): a loot's draw and discard, a sweep. On an AnyPlayer row it is
@@ -1825,7 +1884,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// CR 602.2 / ADR 0106 §1 decision 2: may THIS player activate THIS
 	// row. The one predicate the enumerator and the view also ask.
 	// Before anything is validated or paid, so a refusal costs nothing.
-	if !MayActivate(playerID, *source, srcZone, ab, origins.At(index)) {
+	if !g.MayActivateForEffect(playerID, *source, srcZone, ab, origins.At(index)) {
 		return ErrCardCallerMismatch
 	}
 	// Who controlled the permanent when another player reached across
@@ -1960,6 +2019,17 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// pays exactly the X the cards say.
 		params.XValue = len(params.ExileIDs)
 	}
+	if ExileManaValueX(ab.Cost.ExileCards) {
+		// #5458 (S82): "{X}, …, Exile an artifact card with mana value X
+		// from your graveyard" (Osgir, the Reconstructor): the card named
+		// IS the announcement (CR 107.3a, 602.2b), so X is its mana value
+		// (CR 202.3) and the {X} is paid at that value. A payment that
+		// names no readable card keeps the X sent, and the validator
+		// below refuses it.
+		if mv, ok := g.exileManaValueXLocked(playerID, ab.Cost.ExileCards, params.ExileIDs); ok {
+			params.XValue = mv
+		}
+	}
 	if !ab.Cost.DemandsX() {
 		if params.XValue != 0 {
 			return ErrInvalidParam
@@ -1969,6 +2039,16 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// cost, so announcing under it is an illegal announcement,
 		// not a cheap one.
 		return ErrInvalidParam
+	}
+	// #5458 (S82), CR 107.3c: "X is the number of cards in an opponent's
+	// hand" (Bargaining Table) — the X announced is one opponent's count.
+	if err := g.checkDefinedXLocked(playerID, ab.Cost.DefinedX, params.XValue); err != nil {
+		return err
+	}
+	// CR 118.6: "Pay enchanted creature's mana cost" with no creature, or
+	// one with no mana cost, is unpayable (Merseine).
+	if g.HostManaCostUnpayableForEffect(*source, ab) {
+		return ErrUnpayableCost
 	}
 	// CR 107.4f / CR 602.2b (#917): the Phyrexian half of the
 	// announcement. How many symbols the cost prints, and whether
@@ -2277,6 +2357,13 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err != nil {
 		return err
 	}
+	// #5458 (S82): the card named for "with mana value X" has the X
+	// announced (CR 202.3), or the cost is not paid.
+	if ExileManaValueX(ab.Cost.ExileCards) {
+		if mv, ok := g.exileManaValueXLocked(playerID, ab.Cost.ExileCards, exiles); !ok || mv != params.XValue {
+			return ErrInvalidParam
+		}
+	}
 	// #6270: "and pay its mana cost" — the card just named to the exile
 	// component sets the mana half, so every reader of the price below
 	// (the gate, the pricer, the payment) sees the total cost (CR 601.2f).
@@ -2360,6 +2447,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		return ErrInvalidParam
 	}
 	xSteps := resolveStepCountsFromX(steps, params.XValue)
+	// #5602: "Remove X ki counters from this creature: Tap X target
+	// creatures" — the count is the counters the cost removes, validated
+	// above and announced with it (CR 602.2b).
+	counterSteps := resolveStepCountsFromCounters(steps, counters.total)
 	// #1559: "with mana value X or less" — X is announced before
 	// targets (CR 601.2b / 602.2b), so the bound is known here. ADR
 	// 0109 §9: and so is the number of counters the cost removes,
@@ -2390,6 +2481,11 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	}
 	for _, i := range xSteps {
 		if _, bad := xCountMismatch(steps[i], params.Targets, params.XValue); bad {
+			return ErrInvalidParam
+		}
+	}
+	for _, i := range counterSteps {
+		if stepTargetCount(steps[i], params.Targets) != counters.total {
 			return ErrInvalidParam
 		}
 	}
@@ -2652,6 +2748,12 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 			// record is written here and not when the ability resolves:
 			// a crew ability that is countered still had its creatures
 			// crew the Vehicle.
+			//
+			// S82: a TapPower cost is no keyword, so the creature
+			// crewed and saddled nothing: no record, no event.
+			if ab.Cost.TapPower > 0 {
+				continue
+			}
 			g.recordCrewLocked(ab.Cost.Saddle > 0,
 				sourceObject,
 				ObjectRef{ID: id, Epoch: c.ObjectEpoch})
@@ -2858,8 +2960,15 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// #5457: "Put a card an opponent owns from exile into that
 		// player's graveyard" (Void Attendant). The picks leave exile,
 		// so nothing is recorded as exiled.
-		if err := g.payProcessCostLocked(playerID, cardID, exiles); err != nil {
+		processed, err := g.payProcessCostLocked(playerID, cardID, exiles)
+		if err != nil {
 			return err
+		}
+		// S82 #5458: "that card" (Jester's Scepter) — the card really
+		// moved, which for an anonymous face-down pick is the one drawn
+		// at random from its group.
+		if len(processed) > 0 {
+			paid.Processed = processed
 		}
 		exiles = nil
 	} else if ab.Cost.ExileCards != nil && ab.Cost.ExileCards.ToLibraryBottom {
@@ -3087,6 +3196,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		Exhaust:     ab.Exhaust,
 		Boast:       ab.Boast,
 		PowerUp:     ab.PowerUp,
+		TapSymbol:   ab.Cost.Tap,
 		// ADR 0109 §2: "whenever you activate a loyalty ability of
 		// enchanted planeswalker" (Elspeth's and Rowan's Talents). A
 		// loyalty ability is one with a loyalty symbol in its cost
@@ -3096,6 +3206,8 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		ActivatedFrom: activatedFromZone(srcZone),
 		// CR 107.3a: an {X} mana symbol in the activation cost.
 		XCost: ab.Cost.XSlots() > 0,
+		// CR 107.5: the {T} symbol in the activation cost (Imprison).
+		TapCost: ab.Cost.Tap,
 		// #5662: every point of life this announcement paid, for "if
 		// life was paid to activate it" (Verrak, Warped Sengir). The
 		// life costs are all paid above; nothing below pays life.
@@ -3226,6 +3338,12 @@ func (g *Game) validateCrewCostLocked(playerID, sourceID uuid.UUID, cost Ability
 	if cost.Saddle > 0 {
 		need, saddle = cost.Saddle, true
 		use = CostPowerSaddle
+	}
+	// S82: TapPower is saddle's walk ("other" creatures, any of them) with
+	// plain power and no keyword.
+	if cost.TapPower > 0 {
+		need, saddle = cost.TapPower, true
+		use = 0
 	}
 	if need <= 0 {
 		if len(chosen) > 0 {

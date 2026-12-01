@@ -303,7 +303,8 @@ type Card struct {
 	ActivatedAbilities []ActivatedAbilityShape
 
 	// Owner is the player who brought this card to the game. Ownership
-	// is fixed at deck-build time and never changes.
+	// is fixed at deck-build time and changes only through an ante card
+	// (CR 407.3: Timmerian Fiends' exchange, ownership_exchange.go).
 	Owner uuid.UUID
 
 	// Controller is the player who currently controls the card. May
@@ -639,6 +640,17 @@ type Card struct {
 	//
 	// Meaningful on the battlefield only; every entry overwrites it.
 	ControlledSinceUpkeep int
+
+	// UntappedAsTurnBeganSeq is the Turn.Seq of the turn this permanent
+	// was on the battlefield and untapped as it began, before that turn's
+	// untap step (S82, Rasputin Dreamweaver's "if Rasputin started the
+	// turn untapped"). stampUntappedAsTurnBeganLocked writes it with
+	// Power Surge's land count. Zero, or any other turn's number, is
+	// "did not start this turn untapped": a permanent that was tapped,
+	// or was not on the battlefield, as the turn began. Cleared when the
+	// permanent leaves (CR 400.7), so a permanent that returns this turn
+	// is a new object that did not start the turn at all.
+	UntappedAsTurnBeganSeq int
 
 	// SummonedThisTurn and MarkedLethalByDeathtouch live in the bool
 	// block at the end of Card, for alignment.
@@ -1217,6 +1229,20 @@ type Card struct {
 	// (PermanentInfo.CraftedWith). Not a copiable value (CR 707.2).
 	CraftedWith []ObjectRef
 
+	// DealtDamageThisGame is the players and permanents this OBJECT has
+	// dealt damage to this game (S82, The Fallen's "each opponent and
+	// planeswalker it has dealt damage to this game"): a player as
+	// ObjectRef{ID: player}, a permanent as the object it was as the
+	// damage was dealt (CR 400.7), each once. DealtDamageThisGameEpoch is
+	// the ObjectEpoch of the object that dealt it: a write from a later
+	// object starts the list afresh, and a read for another object finds
+	// nothing, so the list is never cleared on a zone change and the
+	// object's last-known record still answers after it has left (CR
+	// 608.2h). recordDealtDamageThisGameLocked writes it beside the turn
+	// tally; DealtDamageThisGameForEffect reads it.
+	DealtDamageThisGame      []ObjectRef
+	DealtDamageThisGameEpoch int
+
 	// FaceDownKind is WHY this object is face down (ADR 0069). Empty
 	// exactly when FaceDown is false; the two are written only by
 	// SetFaceDown / ClearFaceDown, so "face down with no rule
@@ -1629,6 +1655,19 @@ type Card struct {
 	// (CR 707.2), so a copy of the card never has it. Carried by the
 	// snapshot, because no source on the battlefield rebuilds it.
 	ExileGrants []GrantedAbility
+
+	// ExileCountdown is a suspend-like countdown an effect gave this exiled
+	// card (#5458, exile_countdown.go): Uvilda, Dean of Perfection's "It
+	// gains 'At the beginning of your upkeep, if this card is exiled,
+	// remove a refine counter from it' and 'When the last refine counter is
+	// removed from this card, if it's exiled, you may cast it. It costs {4}
+	// less to cast this way.'" triggersOf derives the two exile-zone
+	// triggers from it, as it does suspend's from SuspendGranted. The zero
+	// value is no countdown.
+	//
+	// Per object (CR 400.7): cleared in MoveCard beside SuspendGranted.
+	// Carried by the snapshot.
+	ExileCountdown ExileCountdown
 
 	// zoneLayered is this object's characteristic after layers 4 and 5
 	// while it is NOT on the battlefield (#3862, ADR 0039 amendment

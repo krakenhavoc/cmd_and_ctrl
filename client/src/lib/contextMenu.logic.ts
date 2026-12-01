@@ -346,7 +346,8 @@ export function reachesAcross(a: ActivatedAbilityView): boolean {
     a.opponents_only === true ||
     a.owner_only === true ||
     a.grantor_only === true ||
-    a.defending_player_only === true
+    a.defending_player_only === true ||
+    a.enchanted_controller_only === true
   );
 }
 
@@ -366,6 +367,8 @@ export function rowOpenToViewer(
   if (a.opponents_only === true) return viewerID !== controller;
   if (a.owner_only === true) return viewerID === card.owner;
   if (a.grantor_only === true) return !!a.activator && viewerID === a.activator;
+  // #5458 (S82): the enchanted creature's controller, named by the server.
+  if (a.enchanted_controller_only === true) return !!a.activator && viewerID === a.activator;
   if (a.defending_player_only === true) {
     // #6170: the player the creature is attacking, never a planeswalker
     // or battle it attacks, and never its controller.
@@ -698,6 +701,9 @@ export function damageAction(card: CardView, delta: number): MenuAction {
 // of keeping a second, hand-rolled copy of the same shape.
 export interface AbilityCost {
   tap_cost?: boolean;
+  // #5458 (S82): a mana ability's {Q} (CR 107.6), payable only while the
+  // source is tapped.
+  untap_cost?: boolean;
   // #4566: the branches of an either/or cost, each with whether it can
   // be paid now. Activated abilities only.
   cost_branches?: { label: string; payable?: boolean }[];
@@ -820,6 +826,8 @@ export interface AbilityCost {
   crew_options?: { players?: string[]; cards?: string[] };
   // #2695: the crew fields above are a saddle ability's too (CR 702.171a).
   saddle?: boolean;
+  // S82: and a keyword-less "tap creatures with total power N" cost's.
+  tap_power?: boolean;
   // #625, then #789: the counter components — a "remove N counters"
   // cost's shape and what can pay it right now, and a cost that puts
   // one on. Mirrors ActivatedAbilityView in protocol.ts, and since
@@ -1120,6 +1128,7 @@ export function abilityBlocked(
   // and duplicating the sum in the menu row would put two answers on
   // screen at once.
   if (a.crew_cost && (a.crew_options?.cards?.length ?? 0) === 0) {
+    if (a.tap_power) return "no other untapped creatures to tap";
     return a.saddle
       ? "no other untapped creatures to saddle with"
       : "no untapped creatures to crew with";
@@ -1354,7 +1363,8 @@ export function abilityRowBlocked(
     (named.opponents_only === true ||
       named.owner_only === true ||
       named.grantor_only === true ||
-      named.defending_player_only === true) &&
+      named.defending_player_only === true ||
+      named.enchanted_controller_only === true) &&
     !rowOpenToViewer(named as ActivatedAbilityView, ctx.card, viewer)
   ) {
     return ROW_NOT_OPEN_TO_YOU;
@@ -1368,6 +1378,8 @@ export function abilityRowBlocked(
   if (a.cant_activate) return a.cant_activate;
   if (a.tap_cost && ctx.tapped && !a.tap_others_frees_source) return "already tapped";
   if (a.tap_cost && ctx.sick) return "summoning sickness";
+  if (a.untap_cost && !ctx.tapped) return "not tapped";
+  if (a.untap_cost && ctx.sick) return "summoning sickness";
   if (a.timing_closed && ctx.timingWords !== undefined) {
     return ctx.timingWords || ABILITY_NOT_RIGHT_NOW;
   }

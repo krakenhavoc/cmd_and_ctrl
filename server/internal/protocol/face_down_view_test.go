@@ -499,6 +499,8 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 		CastPrices: []CastPriceView{{AlternativeCost: "foretell", Label: "Foretell", Cost: "{1}{U}", Life: 1, Energy: 1, Printed: true}},
 		// #2581: the viewer's own printed X ceiling.
 		XMax: new(int),
+		// #5458: the viewer's own defined-X values.
+		XValues: []int{1, 3},
 		// ADR 0150 §5: the viewer's own assist offer.
 		Assist: &AssistOfferView{Max: 3, Players: []string{"p"}},
 		// ADR 0202: the viewer's own splice offers.
@@ -911,6 +913,8 @@ var castSurfaceScopes = map[string]castSurfaceScope{
 	"CastPrices": surfacePrivate,
 	// #2581: a count read off the asking seat's board.
 	"XMax": surfacePrivate,
+	// #5458: counts read off the asking seat's opponents, for that seat.
+	"XValues": surfacePrivate,
 	// ADR 0150 §5: who the asking seat may ask to help pay.
 	"Assist": surfacePrivate,
 	// ADR 0202: the splice offers are other cards in the asking seat's

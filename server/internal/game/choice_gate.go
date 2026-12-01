@@ -189,6 +189,12 @@ var choiceGateDecisions = map[PendingChoiceKind]bool{
 	PendingChoiceScry:      true,
 	PendingChoiceSurveil:   true,
 	PendingChoiceLookAtTop: true,
+
+	// #5458: "then reorder your graveyard as you choose" (Fossil Find)
+	// is asked while the spell resolves; the table waits, as it does for
+	// look_at_top.
+	PendingChoiceGraveyardOrder: true,
+
 	// ADR 0088: the ordered placement. The effect that asked is
 	// paused mid-resolution with the pile still where it was, and the
 	// rest of the card (Brainstorm's nothing, Ponder-likes' draw)
@@ -318,6 +324,17 @@ var choiceGateDecisions = map[PendingChoiceKind]bool{
 	// ADR 0170: "as this enters, put a counter on an artifact you
 	// control" (Phylactery Lich). The entry is suspended on the answer.
 	PendingChoiceEntryChoosePermanents: true,
+	// ADR 0170 amendment 2026-11-30: "as this enters, you may put two
+	// cards your opponents own from exile into their owners'
+	// graveyards" (Ulamog's Despoiler). The entry is suspended on the
+	// answer.
+	PendingChoiceEntryExileToGraveyard: true,
+	// ADR 0170 amendment 2026-12-01: "as this creature enters, exile X
+	// creature cards from your graveyard" and the per-card counter
+	// question that follows it (Frankenstein's Monster). The entry is
+	// suspended on each answer.
+	PendingChoiceEntryExileFromGraveyard: true,
+	PendingChoiceEntryCounterKind:        true,
 	// ADR 0115 decision 3, CR 704.3. The CR 903.9a question is a
 	// state-based action, and CR 704.3 performs every state-based
 	// action before any player gets priority, so the table waits.

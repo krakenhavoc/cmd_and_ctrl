@@ -2491,6 +2491,12 @@ func dispatch(g *game.Game, a Action) error {
 		if kind, ok := g.PendingChoiceKindFor(choiceID); ok && kind == game.PendingChoiceEntryAttackTarget {
 			return g.ResolveEntryAttackTarget(choiceID, a.Player, p.OptionIndex)
 		}
+		// ADR 0170 amendment 2026-12-01: the counter one card exiled by
+		// Frankenstein's Monster buys. The same {option_index} payload;
+		// the option names the counter.
+		if kind, ok := g.PendingChoiceKindFor(choiceID); ok && kind == game.PendingChoiceEntryCounterKind {
+			return g.ResolveEntryCounterKind(choiceID, a.Player, p.OptionIndex)
+		}
 		// #764, CR 603.3c: the mode of a modal triggered ability,
 		// chosen as the ability is put on the stack. Routed by kind
 		// for the same reason the two above are.
@@ -2537,6 +2543,15 @@ func dispatch(g *game.Game, a Action) error {
 		// would send a surveil to ResolveScry and bury cards that
 		// should have been binned. One read-lock acquisition is a
 		// cheap price for not being able to get that wrong.
+		if kind, ok := g.PendingChoiceKindFor(choiceID); ok && kind == game.PendingChoiceGraveyardOrder {
+			// #5458: "reorder your graveyard as you choose". Look-at-top's
+			// answer key, top_order, top-first, over the whole graveyard.
+			top, err := parseUUIDs(p.TopOrder, "top_order")
+			if err != nil {
+				return err
+			}
+			return g.ResolveGraveyardOrder(choiceID, a.Player, top)
+		}
 		if kind, ok := g.PendingChoiceKindFor(choiceID); ok && game.IsLookAtTopKind(kind) {
 			top, err := parseUUIDs(p.TopOrder, "top_order")
 			if err != nil {
@@ -2863,13 +2878,17 @@ func dispatch(g *game.Game, a Action) error {
 				// of the count guards like the two above it.
 				return g.ResolveEntryRevealFromHand(choiceID, a.Player, ids)
 			case game.PendingChoiceEntryDiscardFromHand, game.PendingChoiceEntrySacrifice,
-				game.PendingChoiceEntryChoosePermanents:
+				game.PendingChoiceEntryChoosePermanents, game.PendingChoiceEntryExileToGraveyard,
+				game.PendingChoiceEntryExileFromGraveyard:
 				// ADR 0098: "you may discard a land card instead"
 				// (Mox Diamond, floor zero — the empty list is the
 				// decline that puts it into its owner's graveyard) and
 				// "sacrifice a Forest instead" (floor N). The same
 				// payload and resolver as the reveal above. ADR 0170's
-				// entry_choose_permanents (Phylactery Lich, Sin) too.
+				// entry_choose_permanents (Phylactery Lich, Sin) too, and
+				// its amendments' entry_exile_to_graveyard (Ulamog's
+				// Despoiler) and entry_exile_from_graveyard
+				// (Frankenstein's Monster, floor and ceiling X).
 				return g.ResolveEntryCardChoice(choiceID, a.Player, ids)
 			case game.PendingChoiceRevealPick:
 				// #1214, CR 608.2 / CR 701.20: "an opponent chooses
@@ -3168,6 +3187,10 @@ func dispatch(g *game.Game, a Action) error {
 			// sacrifices as its cost. Required for that kind, refused
 			// for every other.
 			SacrificeID string `json:"sacrifice_id,omitempty"`
+			// S82: the graveyard cards an ignore_effect whose price is
+			// "exile N cards from your graveyard" exiles (Lost in
+			// Thought). Refused for every other kind and price.
+			ExileIDs []string `json:"exile_ids,omitempty"`
 			// #5249, CR 107.3d: the X for an {X} in a turn_face_up
 			// cost (Aurelia's Vindicator's disguise {X}{3}{W}), chosen
 			// as the action is taken. Refused on any other cost.
@@ -3176,6 +3199,10 @@ func dispatch(g *game.Game, a Action) error {
 			// cost is "reveal a <colour> card in your hand" reveals.
 			// Required for that offer, refused on every other.
 			RevealID string `json:"reveal_id,omitempty"`
+			// S82, CR 708.11: the creature a turn_face_up attaches the
+			// Aura to as it turns face up (Gift of Doom). Optional for
+			// that card, refused on every other.
+			AttachID string `json:"attach_id,omitempty"`
 		}
 		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
 			return err
@@ -3204,6 +3231,21 @@ func dispatch(g *game.Game, a Action) error {
 				return fmt.Errorf("special_action reveal_id: %w", err)
 			}
 		}
+		var attachID uuid.UUID
+		if p.AttachID != "" {
+			attachID, err = uuid.Parse(p.AttachID)
+			if err != nil {
+				return fmt.Errorf("special_action attach_id: %w", err)
+			}
+		}
+		var exileIDs []uuid.UUID
+		for i, raw := range p.ExileIDs {
+			id, err := uuid.Parse(raw)
+			if err != nil {
+				return fmt.Errorf("special_action exile_ids[%d]: %w", i, err)
+			}
+			exileIDs = append(exileIDs, id)
+		}
 		route, routeOK := game.ParseTurnFaceUpRoute(p.Route)
 		if !routeOK {
 			return fmt.Errorf("special_action route: %q is not mana_cost, morph or disguise", p.Route)
@@ -3222,6 +3264,8 @@ func dispatch(g *game.Game, a Action) error {
 
 			SacrificeID: sacrificeID,
 			RevealID:    revealID,
+			AttachID:    attachID,
+			ExileIDs:    exileIDs,
 		})
 
 	case TypeSacrificePermanent:

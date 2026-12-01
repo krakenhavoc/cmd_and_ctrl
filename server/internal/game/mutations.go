@@ -655,6 +655,12 @@ type CastSpellParams struct {
 	// another player's commander.
 	commanderAnswers map[uuid.UUID]bool
 
+	// engineDiscards are the cards a random or whole-hand discard named
+	// for this announcement (#5626, engine_cast_discards.go), kept so a
+	// parked cast made again discards the same cards. Unexported: no
+	// payload chooses a random discard.
+	engineDiscards []uuid.UUID
+
 	// AssistPlayer is the player the caster asks to help pay the
 	// generic mana of a spell with assist (CR 702.132a, ADR 0150 §4).
 	// Must be another player still in the game, and the spell must have
@@ -1191,6 +1197,17 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		)
 		return ErrInvalidParam
 	}
+	// #5458 (S82), CR 107.3c: "X is the number of artifact and/or creature
+	// cards in an opponent's graveyard as you cast this spell" (Spoils of
+	// War) — the X announced is one opponent's count, read now.
+	if err := g.checkDefinedXLocked(playerID, DefinedXFor(CatalogKey(card)), params.XValue); err != nil {
+		slog.Warn("cast_spell rejected: X is not an opponent's count",
+			"card_name", card.Name,
+			"oracle_id", card.OracleID,
+			"x_value", params.XValue,
+		)
+		return err
+	}
 	// #2581, CR 107.3a / 601.2b: a printed "X can't be greater than
 	// <count>" bounds the announcement, so the count is read HERE, as
 	// X is announced, and never again — the stack item keeps the X
@@ -1521,6 +1538,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// its answer rides params.opponentPicks (opponent_target.go).
 	// #4497: a pick that names no clause is filed by what it can target.
 	params.Targets = g.fitAnnouncedSlotsLocked(castSrc, StepsChosenByController(steps), params.Targets, params.TargetsStamped)
+	// #5628, CR 601.2b: "up to X target cards, where X is the number of
+	// black permanents target opponent controls" — the opponent is the
+	// choice that fixes X, so the ceiling is bound from it here, before
+	// any count is checked.
+	g.bindPickCountsLocked(steps, playerID, params.Targets)
 	ownTargets := params.Targets
 	oppTargets, oppErr := splitOpponentTargets(steps, params.Targets, params.opponentPicks)
 	if oppErr != nil {
@@ -2177,7 +2199,24 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// has not answered CR 903.9 parks the cast on that question, with
 	// the card still where it was; the answer casts it again. See
 	// cost_commander_choice.go.
-	moving := append(append(append([]uuid.UUID(nil), params.DiscardIDs...), params.SacrificeIDs...), params.AltCostIDs...)
+	// #5626, #5631, CR 601.2h: the random and whole-hand discards, named
+	// by the engine now that everything else is validated, from the hand
+	// without the cards the rest of the payment spends. They follow the
+	// named discards everywhere below (the CR 903.9 question, the payment
+	// and the record); the payload's own list is kept for a re-run.
+	engineDiscards, err := g.engineCastDiscardsLocked(playerID, cardID, costPlan,
+		append(append(append([]uuid.UUID(nil), params.DiscardIDs...), params.AltCostIDs...), params.ExileFromHandIDs...), params.engineDiscards)
+	if err != nil {
+		slog.Warn("cast_spell rejected: the random or whole-hand discard can't be paid",
+			"card_name", card.Name,
+			"oracle_id", card.OracleID,
+			"err", err,
+		)
+		return err
+	}
+	params.engineDiscards = engineDiscards
+	allDiscards := append(append([]uuid.UUID(nil), params.DiscardIDs...), engineDiscards...)
+	moving := append(append(append([]uuid.UUID(nil), allDiscards...), params.SacrificeIDs...), params.AltCostIDs...)
 	// ADR 0100: and the graveyard cards delve exiles — a delved
 	// commander is asked about CR 903.9 before anything is paid.
 	moving = append(moving, params.DelveIDs...)
@@ -2383,7 +2422,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// recomputeSplitSecondLocked can never disagree about where the
 	// fact came from. Read off the announce copy, which carries the
 	// chosen face and, for a face-down cast, has no text at all.
-	splitSecond := castHasSplitSecond(&card, faceDown, params.SplitSecond)
+	splitSecond := castHasSplitSecond(&card, faceDown, params.SplitSecond) ||
+		castHasSplitSecondIfKicked(&card, faceDown, params.OptionalCosts)
 	g.StackMeta[cardID] = &StackItem{
 		ID:           cardID,
 		Kind:         StackItemSpell,
@@ -2483,7 +2523,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// Celestial Reunion's "the revealed card is the chosen type".
 		Paid: paidWithBeholdType(paidWithAltCostObjects(paidWithBranchAndDiscards(
 			paidWithGift(paidWithExiledCards(paidWithExiledPermanents(paidWithSacrifices(paidWithOptionalCosts(paid, costPlan), g.sacrificeRefsLocked(params.SacrificeIDs)), params.ExilePermanentIDs, g.exiledRefsLocked(params.ExilePermanentIDs)), params.ExileIDs), params.GiftOpponent),
-			params.CostBranch, params.DiscardIDs), g.sacrificeRefsLocked(params.AltCostIDs)), planBeholdType(costPlan, params.BeholdType)),
+			params.CostBranch, allDiscards), g.sacrificeRefsLocked(params.AltCostIDs)), planBeholdType(costPlan, params.BeholdType)),
 		Seq: g.nextStackSeqLocked(),
 		// S20: remember the clause the targets were validated under so
 		// the resolution re-check and per-slot effect checks use it.
@@ -2551,7 +2591,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			item.Paid.CountersRemoved = altCounters.total
 		}
 	}
-	if err := g.payAdditionalCostLocked(playerID, params.DiscardIDs, params.SacrificeIDs, payLife, params.commanderAnswers); err != nil {
+	if err := g.payAdditionalCostLocked(playerID, allDiscards, params.SacrificeIDs, payLife, params.commanderAnswers); err != nil {
 		slog.Error("cast_spell: additional cost failed after validation",
 			"card_name", card.Name,
 			"oracle_id", card.OracleID,
@@ -2615,7 +2655,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			// #5457: "put a card an opponent owns from exile into that
 			// player's graveyard" as an additional cost (Processor Assault):
 			// the picks leave exile for their owners' graveyards.
-			err = g.payProcessCostLocked(playerID, cardID, params.ExileIDs)
+			_, err = g.payProcessCostLocked(playerID, cardID, params.ExileIDs)
 		} else {
 			err = g.payExileCardsCostToLocked(playerID, cardID, params.ExileIDs, params.commanderAnswers, link)
 		}
@@ -3698,9 +3738,10 @@ func (g *Game) materializePlanInLocked(p *Player, plan tapPlan, cost ParsedCost,
 			// kind it is holding. EventActivateAbility has always set
 			// both; this one set only Source, which made a source
 			// predicate silently match nothing on the mana path.
-			CardID:  cardID,
-			Label:   ab.Label,
-			Exhaust: ab.Exhaust,
+			CardID:    cardID,
+			Label:     ab.Label,
+			Exhaust:   ab.Exhaust,
+			TapSymbol: ab.TapCost,
 		})
 		// #6217, CR 106.12: a land tapped for mana this turn.
 		g.noteManaAbilityTappedLocked(p.ID, cardID, ab.TapCost)
@@ -4007,12 +4048,13 @@ func (g *Game) materializeExiledManaSourceLocked(
 	// so a watcher sees one kind of event whichever route produced
 	// the mana.
 	g.EmitEvent(Event{
-		Kind:    EventManaAbilityActivated,
-		Actor:   p.ID,
-		Source:  cardID,
-		CardID:  cardID,
-		Label:   ab.Label,
-		Exhaust: ab.Exhaust,
+		Kind:      EventManaAbilityActivated,
+		Actor:     p.ID,
+		Source:    cardID,
+		CardID:    cardID,
+		Label:     ab.Label,
+		Exhaust:   ab.Exhaust,
+		TapSymbol: ab.TapCost,
 	})
 	// #6217, CR 106.12: a land tapped for mana this turn.
 	g.noteManaAbilityTappedLocked(p.ID, cardID, ab.TapCost)
@@ -6255,6 +6297,15 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		fired = true
 	}
 
+	// 704.5r (S82) — a permanent with an ability that says it can't have
+	// more than N counters of a kind loses all but N of them. Beside the
+	// 704.5q cancel and for the same CR 704.3 reason: it runs after the
+	// doomed set is swept, and removing counters of a capped kind never
+	// dooms anything this check has not already looked at.
+	if g.capCountersLocked() {
+		fired = true
+	}
+
 	// 704.5s (S27) — a Saga at or past its final chapter, with no
 	// chapter ability of its own still on the stack, is SACRIFICED by
 	// its controller. Separate from the `doomed` loop above because
@@ -6445,6 +6496,9 @@ func (g *Game) stateChecksLocked(drain bool) (sbaFired bool) {
 	// the defender it ends the declaration on. No-op when nothing is
 	// staged, which is every call outside the declare-attackers step.
 	g.commitAttackDeclarationLocked()
+	// Temporal Aperture (library_top_permission.go): a permission whose
+	// card left the top of its library ends before anyone gets priority.
+	g.lapseOffTopLibraryPermissionsLocked(uuid.Nil)
 	const maxIter = 32
 	departuresPending := false
 	for i := 0; i < maxIter; i++ {
@@ -8729,6 +8783,18 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// Same discipline as ActivateCatalogAbility: a half-paid cost
 	// must never strand the permanent. Ashnod's Altar with a tapped
 	// source has to fail WITHOUT eating the creature.
+	//
+	// #5458 (S82): {Q} (Pili-Pala) — CR 107.6, "A permanent that's
+	// already untapped can't be untapped again to pay the cost", and CR
+	// 302.6 for a creature, as AbilityCost.UntapSelf asks it.
+	if ab.UntapCost {
+		if !card.Tapped || g.CantBecomeUntappedLocked(card) {
+			return ErrNotTapped
+		}
+		if g.ActivationSummoningSickLocked(card, playerID) {
+			return ErrSummoningSick
+		}
+	}
 	if ab.TapCost {
 		if card.Tapped {
 			return ErrAlreadyTapped
@@ -8832,6 +8898,13 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// names, which for the Spirit Guides is the hand. Free: srcZone
 	// is the zone the activation was already validated against.
 	if err := g.validateManaExileSelfCostLocked(srcZone, ab); err != nil {
+		return err
+	}
+	// S82 older-set gap c005: the return-this component (Grinning Ignus),
+	// validated by the SAME function the CR 602 path uses; the source may
+	// not also pay a sacrifice or an exile-a-permanent component.
+	if err := validateReturnSelfCostLocked(cardID, srcZone, AbilityCost{ReturnSelf: ab.ReturnSelf, SacrificeSelf: ab.SacrificeCost, ExileSelf: ab.ExileSelf},
+		sacrifices, params.ExilePermanentIDs); err != nil {
 		return err
 	}
 	// #1600: the exile-a-permanent component (Food Chain), validated by
@@ -8960,7 +9033,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// question, and the answer activates it again. See
 	// cost_commander_choice.go.
 	moving := append(append(append([]uuid.UUID(nil), sacrifices...), discards...), exiles...)
-	if ab.ExileSelf {
+	if ab.ExileSelf || ab.ReturnSelf {
 		moving = append(moving, cardID)
 	}
 	// #1600: a commander exiled to Food Chain is offered the command
@@ -9101,6 +9174,12 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		card.Tapped = true
 		tappedForMana = *card
 		g.EmitEvent(Event{Kind: EventTapCard, Actor: playerID, CardID: cardID})
+	}
+	// #5458 (S82), CR 107.6: {Q} untaps the source as a cost. Not a tap
+	// for mana, so tappedForMana stays empty and no CR 605.1b trigger
+	// fires.
+	if ab.UntapCost {
+		g.untapPermanentLocked(card)
 	}
 	// ADR 0130 §4: "Exert this land" (Arena of Glory), beside the {T}
 	// as the CR 602 path pays it, keyed to the activator's untap step
@@ -9291,6 +9370,17 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// discard above each take.
 		needStateChecks = true
 	}
+	// S82 older-set gap c005: the return-this component, paid the way the
+	// exile-this one above is and for the same reason: it moves the SOURCE,
+	// through the one battlefield exit with MustSettleNow (CR 605.3a leaves
+	// no window to pause in), after every other component.
+	if ab.ReturnSelf {
+		if err := g.payReturnSelfCostLocked(playerID, cardID, AbilityCost{ReturnSelf: true}, params.commanderAnswers); err != nil {
+			return err
+		}
+		card = nil
+		needStateChecks = true
+	}
 	defer func() {
 		if needStateChecks || len(g.PendingTriggers) > pendingBefore {
 			g.runStateChecksLocked()
@@ -9313,8 +9403,9 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// carries. A mana ability is an activated ability (CR 605.1a),
 		// so "whenever you activate an exhaust ability" watches this
 		// kind too — it just never used the stack to get here.
-		Label:   ab.Label,
-		Exhaust: ab.Exhaust,
+		Label:     ab.Label,
+		Exhaust:   ab.Exhaust,
+		TapSymbol: ab.TapCost,
 	})
 	// #6217, CR 106.12: a land tapped for mana this turn.
 	g.noteManaAbilityTappedLocked(playerID, cardID, ab.TapCost)
@@ -9415,9 +9506,33 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// ability pauses on that player's colour pick, and their answer
 	// adds the mana to their pool (mana_chosen_player.go). Nothing is
 	// left for the slots below.
+	// #763: the mana types this activation put in the pool DIRECTLY,
+	// for the triggered mana abilities fired at the bottom of this
+	// function. A slot that queued a pick contributes nothing here —
+	// its colour is not known yet, and ResolveManaChoice fires for it.
+	var addedColors []string
 	forChosen := false
 	if chosen != playerID {
-		forChosen = g.queueManaForChosenPlayerLocked(playerID, chosen, cardID, &ab, slots, srcKinds)
+		if fixed, ok := fixedManaSlots(slots); ok {
+			// #5458 (S82): "That player adds {G}{G}{G}" (Valleymaker),
+			// "A player of your choice adds {C}" (Victory Chimes): a
+			// printed output with nothing to pick goes straight into the
+			// chosen player's pool (CR 106.4), still as the activator's
+			// tap (mana_chosen_player.go).
+			addedColors = append(addedColors, g.produceForChosenPlayerLocked(playerID, chosen, cardID, &ab, fixed, srcKinds)...)
+		} else {
+			forChosen = g.queueManaForChosenPlayerLocked(playerID, chosen, cardID, &ab, slots, srcKinds)
+		}
+		slots = nil
+	}
+	// S82 (ADR 0150 amendment 2026-11-30): "Add one mana of that color
+	// unless any player pays {1}" (Rhystic Cave). The cost is paid; the
+	// colour is settled and the offer made, and the mana is added only
+	// when every player has declined (rhystic_mana.go). Nothing is left
+	// for the slots below.
+	if ab.UnlessAnyPlayerPays != "" && !forChosen {
+		g.startUnlessAnyPlayerPaysManaLocked(playerID, cardID, ab, slots, params.Colors)
+		forChosen = true
 		slots = nil
 	}
 	// The commander's colour identity, read once for every slot — and
@@ -9427,11 +9542,6 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	if ab.NarrowToCommanderIdentity || hasMultiOptionSlot(slots) {
 		identity = commanderIdentityFor(g, p)
 	}
-	// #763: the mana types this activation put in the pool DIRECTLY,
-	// for the triggered mana abilities fired at the bottom of this
-	// function. A slot that queued a pick contributes nothing here —
-	// its colour is not known yet, and ResolveManaChoice fires for it.
-	var addedColors []string
 	// #1443: the colours named up front, consumed one per picking slot
 	// in output order — the order ManaAbilityColorOptions lists them.
 	upfront := params.Colors
@@ -10996,7 +11106,7 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			// one keyword whose job is specifically to skip this
 			// tap — without it, the creature is tapped as a cost of
 			// attacking.
-			if !HasKeyword(card, "vigilance") {
+			if g.attackTapsLocked(card) {
 				card.Tapped = true
 			}
 			// A card declared as attacker can't simultaneously be a
@@ -11287,7 +11397,7 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		}
 		// CR 508.1f: declaring an attacker taps it unless it has
 		// vigilance (CR 702.20).
-		if !HasKeyword(card, "vigilance") {
+		if g.attackTapsLocked(card) {
 			card.Tapped = true
 		}
 		// Attacking and blocking are mutually exclusive per card.
@@ -11708,6 +11818,23 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 			marks = append(marks, heldCombatMark{source: source, target: target, amount: amount, toAttackTarget: true})
 		}
 	}
+	// overWalker assigns an attacker's damage to what it attacks, and,
+	// for trample over planeswalkers (#5501, CR 702.19c), what the
+	// planeswalker's loyalty doesn't need to its controller. "Take into
+	// account damage from other creatures that's being assigned during
+	// the same combat damage step": every mark on the walker so far.
+	overWalker := func(atk *Card, amount int) {
+		walker := atk.AttackingTarget
+		onWalker := 0
+		for _, m := range marks {
+			if m.target == walker {
+				onWalker += m.amount
+			}
+		}
+		toTarget, toPlayer, player := g.trampleOverPlaneswalkersLocked(atk.InstanceID, HasKeyword(atk, KeywordTrampleOverPlaneswalkers), walker, amount, onWalker)
+		markAttackTarget(walker, atk.InstanceID, toTarget)
+		markAttackTarget(player, atk.InstanceID, toPlayer)
+	}
 
 	for _, atkID := range attackerIDs {
 		atk := findBattlefieldCard(g, atkID)
@@ -11777,7 +11904,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 				// never blocked deals its damage to what it attacked,
 				// as it always did.
 				blocked := g.attackerBlockedLocked(atkID)
-				if atkPower > 0 && blocked && !HasKeyword(atk, "trample") && atk.assignsAsThoughUnblocked() {
+				if atkPower > 0 && blocked && !tramples(atk) && atk.assignsAsThoughUnblocked() {
 					// Wolverine, Claws Out: "you may have [it] assign its
 					// combat damage as though it weren't blocked" is a
 					// choice even with no blocker left, so it is asked
@@ -11796,8 +11923,11 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 					prompts = append(prompts, func() {
 						g.queueOneCreatureAssignmentPromptLocked(atk, creatures, p, step)
 					})
-				} else if atkPower > 0 && (!blocked || HasKeyword(atk, "trample")) {
-					markAttackTarget(atk.AttackingTarget, atkID, atkPower)
+				} else if atkPower > 0 && (!blocked || tramples(atk)) {
+					// #5501, CR 702.19c/e: trample over planeswalkers
+					// sends what the planeswalker's loyalty doesn't need
+					// to its controller.
+					overWalker(atk, atkPower)
 				}
 			} else if atkPower > 0 && atk.assignsAsThoughUnblocked() {
 				// CR 510.1c: the choice between dividing the damage among
@@ -11826,7 +11956,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 					}
 					toBlocker := atkPower
 					toPlayer := 0
-					if HasKeyword(atk, "trample") && atkPower > lethalThreshold {
+					if tramples(atk) && atkPower > lethalThreshold {
 						toBlocker = lethalThreshold
 						toPlayer = atkPower - lethalThreshold
 					}
@@ -11834,7 +11964,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 						mark(blkID, atkID, toBlocker)
 					}
 					if toPlayer > 0 {
-						markAttackTarget(atk.AttackingTarget, atkID, toPlayer)
+						overWalker(atk, toPlayer)
 					}
 				}
 			} else if atkPower > 0 {
@@ -11975,17 +12105,20 @@ func (g *Game) queueBandingAssignmentPromptLocked(atk *Card, blockerIDs []uuid.U
 // every source keyword snapshotted as the prompt is queued.
 func attackerDamageFrame(atk *Card, blockerIDs []uuid.UUID, atkPower int, step string) *DamageAssignmentFrame {
 	frame := &DamageAssignmentFrame{
-		AttackerID:        atk.InstanceID,
-		BlockerIDs:        append([]uuid.UUID(nil), blockerIDs...),
-		AttackerPower:     atkPower,
-		AllowTrample:      HasKeyword(atk, "trample"),
-		AsThoughUnblocked: atk.assignsAsThoughUnblocked(),
-		HasDeathtouch:     HasKeyword(atk, "deathtouch"),
-		FirstStrike:       step == CombatStepFirstStrike,
-		CombatStep:        step,
-		SourceLifelink:    HasKeyword(atk, "lifelink"),
-		SourceController:  atk.Controller,
-		SourceIsCommander: atk.IsCommander,
+		AttackerID:    atk.InstanceID,
+		BlockerIDs:    append([]uuid.UUID(nil), blockerIDs...),
+		AttackerPower: atkPower,
+		AllowTrample:  tramples(atk),
+		// #5501: the excess of a trample over planeswalkers past the
+		// walker's loyalty goes to its controller (CR 702.19c).
+		TrampleOverPlaneswalkers: HasKeyword(atk, KeywordTrampleOverPlaneswalkers),
+		AsThoughUnblocked:        atk.assignsAsThoughUnblocked(),
+		HasDeathtouch:            HasKeyword(atk, "deathtouch"),
+		FirstStrike:              step == CombatStepFirstStrike,
+		CombatStep:               step,
+		SourceLifelink:           HasKeyword(atk, "lifelink"),
+		SourceController:         atk.Controller,
+		SourceIsCommander:        atk.IsCommander,
 		// #662: CR 702.16e is read off the attacker as it was when it
 		// assigned, for the same reason lifelink and deathtouch are.
 		SourceLKI: SourceCharacteristics(atk),
@@ -12349,8 +12482,10 @@ func (g *Game) Mulligan(playerID uuid.UUID, newHandSize int) error {
 		// ADR 0121 §1: no hand has been dealt yet.
 		return ErrOpeningRollOpen
 	}
-	if g.PendingDealSeat != nil {
-		// ADR 0227: nor while the deal waits for a hidden agenda.
+	if g.PendingDealSeat != nil || g.BackupHandsOpenLocked() {
+		// ADR 0227: nor while the deal waits for a hidden agenda, nor
+		// while a Backup Plan's hands wait to be chosen among ("Before
+		// taking mulligans", its 2026-11-30 amendment).
 		return ErrDealPending
 	}
 	if newHandSize < 0 {
@@ -12370,7 +12505,9 @@ func (g *Game) Mulligan(playerID uuid.UUID, newHandSize int) error {
 		if !g.MulliganAllowedLocked(p) {
 			return ErrNoMoreMulligans
 		}
-		newHandSize = OpeningHandSize
+		// CR 103.5: "a new hand of cards equal to their starting hand
+		// size" (Sovereign's Realm makes it five).
+		newHandSize = g.startingHandSizeLocked(p)
 	}
 	for _, c := range p.Hand.Cards {
 		p.Library.PushTop(c)
@@ -12422,8 +12559,10 @@ func (g *Game) KeepHand(playerID uuid.UUID) error {
 		// ADR 0121 §1: no hand has been dealt yet.
 		return ErrOpeningRollOpen
 	}
-	if g.PendingDealSeat != nil {
-		// ADR 0227: nor while the deal waits for a hidden agenda.
+	if g.PendingDealSeat != nil || g.BackupHandsOpenLocked() {
+		// ADR 0227: nor while the deal waits for a hidden agenda, nor
+		// while a Backup Plan's hands wait to be chosen among ("Before
+		// taking mulligans", its 2026-11-30 amendment).
 		return ErrDealPending
 	}
 	p := g.playerByIDLocked(playerID)

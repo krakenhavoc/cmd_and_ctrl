@@ -2,6 +2,7 @@ package legal
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -450,7 +451,7 @@ func (e *enumerator) castMovesForCard(card game.Card, from string, kind game.Zon
 	// clause of the chosen type sees it. A type no creature has would only
 	// ever find no targets.
 	if game.ChoosesCreatureTypeAsCast(card) && card.NamedTribe == "" {
-		for _, t := range e.g.CastCreatureTypeCandidatesForEffect() {
+		for _, t := range e.g.CastCreatureTypeOptionsForEffect(card) {
 			typed := card
 			typed.NamedTribe = t
 			e.castMovesForCard(typed, from, kind, perm, offer)
@@ -768,7 +769,9 @@ func costPaymentDemands(mandatory *game.AdditionalCost, optional []game.Addition
 		if c == nil || c.Empty() {
 			return true
 		}
-		discards += c.DiscardCards
+		// #5626, #5631: a random or whole-hand discard is the engine's to
+		// name; the move sends no ids for it.
+		discards += c.DiscardCount(0)
 		if c.DiscardFiltered() && c.DiscardCards > 0 {
 			discardLand = c
 		}
@@ -1050,6 +1053,14 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	// with no {X} slot as the PRICE of X, which this is not.
 	if cost.XSlots > 0 {
 		xLifeCeiling = e.printedXCeiling(game.CatalogKey(card), offer, xLifeCeiling)
+		// #5458 (S82): and a spell whose X is one opponent's count (Spoils
+		// of War) announces at most the largest count; the emitter keeps
+		// only an X that is one of them.
+		if vals := g.DefinedXValuesForEffect(e.seat, game.DefinedXFor(game.CatalogKey(card))); len(vals) > 0 {
+			if top := vals[len(vals)-1]; xLifeCeiling == noXCeiling || top < xLifeCeiling {
+				xLifeCeiling = top
+			}
+		}
 		// #5207: and "as though it had flash if X is N or less", when the
 		// cast needs that permission (CR 601.3b).
 		if c, ok := flashIf.XCeilingUnder(0, false); ok && (xLifeCeiling == noXCeiling || c < xLifeCeiling) {
@@ -1166,6 +1177,11 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	// a mandatory one would. The wire lists are flat and the engine
 	// walks them in the same order.
 	discards, sacrifice, discardLand, ok := costPaymentDemands(addCost, optional, chosen)
+	// #5626: a random discard draws from the hand the named discards
+	// leave (CR 118.3); a hand too short is no cast.
+	if !e.g.RandomCastDiscardsPayableForEffect(e.seat, card.InstanceID, addCost, optional, chosen, discards) {
+		return
+	}
 	// #6145: a "discard X cards" clause beside a fixed discard (an
 	// optional cost's, escalate's) would need the two pools walked in the
 	// engine's order. No printed card has both, so it is not enumerated.
@@ -2022,7 +2038,14 @@ func (e *enumerator) castMoveEmitter(
 		return func([]uuid.UUID, []int, []game.TargetRef, int, int, game.ParsedCost, map[uuid.UUID]int, []uuid.UUID, []uuid.UUID, []uuid.UUID, *MoveValue) {
 		}
 	}
+	// #5458 (S82), CR 107.3c: a spell whose X is one opponent's count
+	// (Spoils of War) is offered only at one of the counts.
+	definedX := game.DefinedXFor(game.CatalogKey(card))
+	allowedX := g.DefinedXValuesForEffect(e.seat, definedX)
 	return func(altPaid []uuid.UUID, modes []int, targets []game.TargetRef, setX, phyLife int, mana game.ParsedCost, dist map[uuid.UUID]int, discards, sacs, delve []uuid.UUID, xv *MoveValue) {
+		if definedX != nil && !slices.Contains(allowedX, setX) {
+			return
+		}
 		// #1948: an "exile X cards" cost names exactly the announced X.
 		exileCardIDs := exileCardsForX(paying, exilePool, setX)
 		// #6122: and a "return X …" cost names exactly X permanents.
@@ -2775,6 +2798,14 @@ func (e *enumerator) legalStepSets(src game.TargetSource, steps []game.Announced
 				lt := e.g.LegalTargetsForAnnouncedClauseForEffect(src, steps, i, append([]game.TargetRef{}, prefix...))
 				prefixPicks = e.legalTargetSetsFrom(&clause, budget, lt)
 			}
+			// #5628, CR 601.2b: a ceiling read off an earlier pick is
+			// bound from this prefix's anchor, as the cast path binds it.
+			if !clause.MaxFromPick.IsZero() {
+				bound := []game.AnnouncedClause{steps[i]}
+				e.g.BindPickCountsForEffect(bound, src.Controller, prefix)
+				lt := e.g.LegalTargetsForAnnouncedClauseForEffect(src, bound, 0, nil)
+				prefixPicks = e.legalTargetSetsFrom(&bound[0].Clause, budget, lt)
+			}
 			for _, pick := range prefixPicks {
 				combined := append([]game.TargetRef(nil), prefix...)
 				skip := false
@@ -2854,7 +2885,8 @@ func stepsCountedByX(steps []game.AnnouncedClause) []int {
 func openXCountedSteps(steps []game.AnnouncedClause, bound int) []game.AnnouncedClause {
 	out := append([]game.AnnouncedClause(nil), steps...)
 	for _, i := range stepsCountedByX(out) {
-		out[i].Clause.Min, out[i].Clause.Max = 1, bound
+		// #5514: "up to twice X" opens to twice the X bound.
+		out[i].Clause.Min, out[i].Clause.Max = 1, bound*game.XFactorOf(&out[i].Clause)
 		out[i].Clause.CountFromX = false
 	}
 	return out
@@ -2878,6 +2910,15 @@ func announcedXCount(steps []game.AnnouncedClause, xSteps []int, targets []game.
 			if t.Mode == steps[i].Mode && t.Slot == steps[i].Slot {
 				n++
 			}
+		}
+		// #5514: a "twice X" step announces the X its picks need: the
+		// least X whose 2X holds them when the step is "up to", and
+		// exactly a half otherwise.
+		if f := game.XFactorOf(&steps[i].Clause); f > 1 {
+			if !steps[i].Clause.UpToX && n%f != 0 {
+				return 0, false
+			}
+			n = (n + f - 1) / f
 		}
 		if k >= 0 && n != k {
 			return 0, false

@@ -62,3 +62,53 @@ The open prompt holds a resume frame, so like its ADR 0098 siblings it is not a 
 
 - One new prompt kind on the wire (`entry_choose_permanents`), documented in `docs/protocol.md` and rendered by the client's card-set grid and board pick.
 - A future "as this enters, choose a permanent" card is a declaration: `AsEntersChoosePermanents` plus a `Then`.
+
+## Amendment 2026-11-30: a card from any graveyard (#5458, Dermotaxi)
+
+**Dermotaxi:** "Imprint — As this Vehicle enters, exile a creature card from a graveyard. Tap two untapped creatures you control: Until end of turn, this Vehicle becomes a copy of the exiled card, except it's a Vehicle artifact in addition to its other types."
+
+"A graveyard" is any player's. The as-enters exile is Mimeoplasm, Revered One's (`Spec.AsEnters` queuing a keyed choose-cards pick whose answer is exiled linked to the object, CR 406.6 and 607.2a), but that pick's live-zone re-check (`ChooseCardsPrompt.LiveZone`, #4291) held a per-player zone to one owner, `FromPlayer`. So a pick over several graveyards could not be re-checked.
+
+- `ChooseCardsPrompt.AnyOwner` widens the re-check to every player's copy of the live zone: a candidate stays live while it is in SOME graveyard, and is refused (and the prompt withdrawn once every candidate has gone) when it has left the graveyards. False keeps the old one-owner rule, so no existing pick changes.
+- It is plain data on the pending choice, `PendingChoice.ChooseAnyOwner`, snapshotted as `chooseAnyOwner` (additive within v9), so a table waiting on the pick stays a restore point.
+- The pick is mandatory (Min = Max = 1): it is not a "may", and with no creature card in any graveyard nothing is asked. It runs after the permanent has arrived, the engine-wide as-enters simplification above.
+- The copy is ADR 0043's duration copy (`effects.BecomeCopy`) of the card exiled with the object, with the except clause adding Artifact and Vehicle (CR 707.9b). No protocol or client change: the pick is an ordinary `choose_cards` whose options are public graveyard cards.
+
+## Amendment 2026-11-30: cards from exile, none or exactly N (#5458, Ulamog's Despoiler)
+
+**Ulamog's Despoiler:** "As this creature enters, you may put two cards your opponents own from exile into their owners' graveyards. If you do, this creature enters with four +1/+1 counters on it."
+
+The choice is CR 614.1c / 614.12's, so it belongs in the paused entry, not after the permanent has arrived: the counters are on it as it enters. `EntryCardChoice` had hand and battlefield actions only.
+
+- A fifth action, `EntryCardExileToGraveyard`, picks from exile (CR 400.1: one zone, shared by all players) and puts the named cards into their owners' graveyards as one move (`PutCardsIntoGraveyardKeyedForEffect`). The move can pause on a replacement's prompt, so the entry is frozen behind it exactly as a discard's is (Decision 3 of ADR 0098), and "if you do" is every named card really reaching a graveyard: under Rest in Peace nothing does, and `Then` does not run.
+- `OpponentsOwn` narrows the candidates to cards an opponent of the chooser owns (read off `Owner`; a card in exile has no controller).
+- `AllOrNone` is "you may put TWO": the answer is none or exactly `Max`. The prompt's floor stays 0, so the decline is still the enumerator's always-legal answer, and a partial set is refused by the one acceptance check (`checkChooseCardsPicksLocked`, so `ChooseCardsPickLegalLocked` never offers it). With fewer than `Max` candidates nothing is asked.
+- One new prompt kind, `entry_exile_to_graveyard`, joins its four siblings in every table: entry kinds, card-set picks, the table gate (it blocks: the entry waits on it), leave-game (dropped, as its siblings), the action router, the enumerator, the bot (it does it when it can) and the client's card-set grid, which enables its confirm only for none or exactly `choose_max`. Its candidates are cards in exile, public unless face down, so it is not redacted beyond the per-card knower filter every `options` list passes.
+- No snapshot change: the kind is a string and the declaration is regathered on restore like its siblings'.
+
+## Amendment 2026-12-01: exile exactly X from your graveyard, then a counter per card (#5458, Frankenstein's Monster)
+
+**Frankenstein's Monster:** "As this creature enters, exile X creature cards from your graveyard. If you can't, put this creature into its owner's graveyard instead of onto the battlefield. For each creature card exiled this way, this creature enters with a +2/+0, +1/+1, or +0/+2 counter on it."
+
+The whole sentence is one CR 614.1c replacement, so every choice in it is made while the entry is paused (CR 614.12) and the counters are on the creature as it arrives. Two things were missing: an action that exiles from the chooser's own graveyard with a count read off the spell, and a way for the entry to wait on a chain of prompts after the action (a `Then` must settle inline).
+
+- A sixth action, `EntryCardExileFromGraveyard`, picks from the chooser's own graveyard (CR 404.2: public) and exiles the named cards as one move (`ExileCardsKeyedForEffect`, CR 701.13a). It is not a "may": like a sacrifice, Min = Max and the bounds are not clipped to the candidates, so with fewer candidates than the count the offer applies `Replace` (the "if you can't" branch, Lotus Vale's graveyard-instead) without asking. Once asked, "for each card exiled this way" counts what really reached exile; a card a replacement sends elsewhere is not one, and there is no "you didn't" branch after the answer.
+- `CountIsX` sets Min = Max = the X of the spell the permanent was (`EntryCastCountsForEffect(ev).X`; CR 107.3m: an entry replacement that refers to X uses the spell's X). An entry that was not a resolving spell has X = 0 (CR 107.3g), and a count of 0 asks nothing and applies neither branch: exiling no cards is always possible, so the creature enters with no counters.
+- `CounterPerCard` is the list of counter kinds a card may buy, each a P/T counter (`ParsePTCounter`, CR 122.1a). After the exile, one new prompt, `entry_counter_kind`, asks which kind once per card that really moved: each answer adds one counter to the paused entry (`ReplacementEvent.AddCounterAtETB`, so the ordinary counter window sees it), and the prompt is queued again with one fewer left (`Count`) until the last, which re-enters the apply-loop. An entry that cannot pause, or a chooser who has left, takes the first kind for every card.
+- The counter prompt's frame carries the event alone, as `aura_host`'s does (`keyedPromptNeedsApplicable` is false for it): its effect has already applied (CR 614.5) and the resolver reads only the event, the option labels (each the counter's name) and `Count`. So it is a keyed restore point with no snapshot change; a test restores a table between two answers.
+- Two new prompt kinds, `entry_exile_from_graveyard` (card-set, joins its five siblings in every table) and `entry_counter_kind` (option index, entry_read_ahead's shape): entry kinds, card-set picks, the table gate (both block), leave-game (dropped), the action router, the enumerator (the counter's first kind is the always-legal answer), the bot (any exile set; the +1/+1 counter), the protocol's `pick_options` projection and the client's card-set grid and option buttons.
+
+## Amendment 2026-11-30: an entry followed by a sacrifice (#5458, Land Equilibrium)
+
+**Land Equilibrium:** "If an opponent who controls at least as many lands as you do would put a land onto the battlefield, that player instead puts that land onto the battlefield then sacrifices a land of their choice."
+
+CR 614.1a makes it a replacement effect, and CR 614.6 makes the entry-then-sacrifice the event that happens instead. A trigger would be weaker than printed: it uses the stack, so a player could respond between the entry and the sacrifice, and the land's own abilities could be used in between. The replacement seam had no way to run an action after an entry it modified.
+
+- `Game.SacrificeLandAfterReplacedEntryForEffect(ev, source, player)` declares, from a `Replace` callback, "then `player` sacrifices a land of their choice" on the battlefield entry being modified (`ReplacementEvent.sacrificeAfterEntry`). It is the entry-side sibling of ADR 0188's `TakeExtraTurnAfterReplacedMoveForEffect`: `Replace` must not queue a prompt while the window is open, and the entry may still pause or be redirected.
+- The entry's finisher asks it once the permanent has landed and been announced (`runEntryHooksLocked`, which every entry door runs: a single entry, a simultaneous batch and a routed entry). The question is an ordinary `sacrifice` prompt (CR 701.21a), which blocks the table, so no player gets priority and no trigger is put on the stack until it is answered. The land just put onto the battlefield is one of the choices. A player with no land to sacrifice is not asked (CR 614.6: an impossible instruction is ignored).
+- A later replacement that redirects the entry (CR 616.2) leaves the declared sacrifice standing, and the redirect branch of `executeEntryToBattlefieldLocked` asks it too.
+- The declaration is plain data (a source and a player), carried by a paused entry's resume frame, cloned for undo, and snapshotted as `sacrificeAfterEntry` (additive within v9).
+- What "put a land onto the battlefield" covers: playing a land (CR 305.1, "the player simply puts the land onto the battlefield"), an effect putting a land card onto the battlefield, and creating a land token (CR 701.7a, "put the specified number of tokens ... onto the battlefield"). "That player" is the player the land would enter under (`ev.Actor`). The land count is read as the event would happen, before the land arrives, on both sides.
+- Ordering inside a resolving effect: the prompt is asked as the entry finishes, and anything the same effect does afterwards that asks nothing (a search's shuffle) happens before the answer. No card's outcome depends on that order.
+
+Land Equilibrium ships Full on it.

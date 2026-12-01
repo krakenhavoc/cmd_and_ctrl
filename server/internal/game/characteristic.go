@@ -305,6 +305,11 @@ type Characteristic struct {
 	// the same way. restrictions.go.
 	ExtraRestrictions ExtraRestriction `json:",omitempty"`
 
+	// ThirdRestrictions is the third restriction set (Angel of
+	// Jubilation's world rule), for the bits that no longer fit in
+	// ExtraRestrictions; written and read the same way. restrictions.go.
+	ThirdRestrictions ThirdRestriction `json:",omitempty"`
+
 	// ManaAbilityLifeTax is the life each mana ability of this
 	// permanent costs on top of its own cost: Thran Portal's "Mana
 	// abilities of this land cost an additional 1 life to activate"
@@ -392,6 +397,17 @@ type Characteristic struct {
 	// abilities does not lift it; every counter placement, cost and
 	// proliferate choice asks cantHaveCountersLocked (cant_have_counters.go).
 	CantHaveCounters bool `json:",omitempty"`
+
+	// CounterCapKind / CounterCap are "this permanent can't have more than
+	// N <kind> counters on it" (S82, Rasputin Dreamweaver's seven dream
+	// counters). The ability is the permanent's own, written by an ordinary
+	// layer-6 static on itself (effects.CounterCap), so a permanent that
+	// loses its abilities loses the cap. It does not stop a counter being
+	// put on: CR 122.4 / 704.5r remove all but N of that kind as a
+	// state-based action (capCountersLocked). CounterCap is meaningful only
+	// with a CounterCapKind; an empty kind is no cap.
+	CounterCapKind string `json:",omitempty"`
+	CounterCap     int    `json:",omitempty"`
 
 	// ColorlessDamageSourceColors is a world rule the permanent carries
 	// on itself (#6230): "Black and/or red permanents and spells are
@@ -813,7 +829,7 @@ func mergePrintedKeywords(catalog, imported []string) []string {
 	catalogCounts := countKeywords(catalog)
 	importedCounts := countKeywords(imported)
 
-	out := make([]string, 0, len(catalog)+len(imported))
+	out := make([]string, 0, len(catalog))
 	seen := map[string]bool{}
 	add := func(kw string) {
 		if seen[kw] {

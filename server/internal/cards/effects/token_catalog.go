@@ -302,6 +302,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// Deathpact Angel's Cleric (S82 OLD batch 416, #5565).
 	PrintedOldB416Cleric,
 
+	// Serpent Generator's Snake (S82 OLD batch 867, #5639).
+	PrintedOldB867Snake,
+
 	// Dragon Broodmother's Dragon (S82 OLD batch 503, #5586).
 	PrintedOldB503Dragon,
 
@@ -310,6 +313,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	PrintedOldB356Dragon,
 	PrintedOldB356LandMine,
 	PrintedOldB356Treefolk,
+
+	// Triskelavus's Triskelavite (S82 OLD gap batch c019, #5574).
+	PrintedC019Triskelavite,
 
 	// #1945: the Role tokens.
 	printedMonsterRoleToken,
@@ -605,6 +611,10 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// token with enchant land that gives the land a mana ability.
 	printedGapB63SettlementToken,
 
+	// Estrid, the Masked's Mask (S82 old sets batch 006, #5462): a white Aura
+	// token with enchant permanent and umbra armor.
+	printedOldB006MaskToken,
+
 	// Moira Brown, Guide Author's Wasteland Survival Guide (Fallout, #5948).
 	printedGapB64SurvivalGuideToken,
 
@@ -640,6 +650,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	PrintedOldB560SoundTheCallWolf,
 	// Splintering Wind's Splinter (S82 OLD batch 818, #5634).
 	PrintedOldB818Splinter,
+
+	// Tetravus's Tetravite: flying and "This token can't be enchanted." (S82 OLD batch 888, #5640).
+	PrintedOldB888Tetravite,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init

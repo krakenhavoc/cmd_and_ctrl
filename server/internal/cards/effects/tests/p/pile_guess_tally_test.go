@@ -139,6 +139,9 @@ var (
 // The audit below fails on a card that is not here, so a new pile or
 // guess card cannot be added without someone deciding which it is.
 var pgReviewed = map[string]string{
+	// The piles are formed by the declare blockers step, after the spell has
+	// resolved: the engine notes the tally as it asks for the first pile.
+	"9cf44db4-627a-4197-9588-6da72e41f03d": "Camouflage — game.askPileLocked notes the tally",
 	// The shared split (effects.PileSplit) notes the tally for all of these.
 	"437b2dab-15e0-4b9a-a204-58622d37a3b3": "Fact or Fiction — PileSplit",
 	"f25af42d-f1bf-4bd3-aded-ecadafdbf6e6": "Do or Die — PileSplit",
@@ -163,6 +166,7 @@ var pgReviewed = map[string]string{
 	"fe04a81b-413c-4bc8-bb83-29978da9a43d": "Sauron's Ransom — face-down piles",
 	"9938d178-0ce6-45c0-b317-fd5c54231579": "Curator of Destinies — face-down piles",
 	"78bed291-0ec7-466f-bc7a-9dae7d0b56ae": "Riddles in the Dark — face-down piles",
+	"1a3ce329-ee48-4abc-b820-b43e9e68eae9": "Phyrexian Portal — two face-down piles (PileSplit.Hidden)",
 	// Piles built in the card's own file; each notes the tally there.
 	"3e0e3676-e634-4e64-bdfd-4aaa5885461f": "Abstract Performance — notes its own piles",
 	"bac0fcee-9c1a-46b7-86c8-ffbfcc1e96de": "Become Anonymous — notes its own pile",
@@ -182,6 +186,13 @@ var pgReviewed = map[string]string{
 	"388fe92a-0bc0-4c0a-a7c6-910c5e71e342": "The Celestial Toymaker — notes its attack piles and reads the tally",
 
 	"4362efe4-339d-40e1-bd72-3cc9e41bf93f": "Bend or Break — SeparateIntoPiles",
+
+	"a2310312-6e1e-4e34-a351-9aef499a810f": "Raging River — notes its left and right piles (OldB905RagingRiverDivide)",
+	// S82 (#5458).
+	"f515c691-07be-47ea-8bc0-46221eab8b46": "Mangara's Tome — notes its face-down pile",
+	// #6102: the guess is made during the draft (internal/draft), not in a
+	// game, so there is nothing for the game's tally to count.
+	"d5fc017a-7517-4737-ad5b-cc45f1e139ea": "Spire Phantasm — guesses during the draft, not the game",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is

@@ -50,6 +50,16 @@ const (
 	// (CR 608.2h, the Secret Tunnel ruling), so the creature still here is
 	// still a legal target as long as it shares one of them.
 	TargetSharesCreatureType TargetRelationKind = "shares_creature_type"
+	// TargetSharesNoCreatureType is "that share no creature types", where the
+	// other is the earlier target permanent (Rivals' Duel's "two target
+	// creatures that share no creature types"): the exact complement of
+	// TargetSharesCreatureType on the creature types both have after the layers,
+	// so a changeling shares a type with every creature that has one and two
+	// creatures with no creature type at all share none. An anchor that has left
+	// the battlefield answers with the creature types it had as it last existed
+	// (CR 608.2h). Judged as the spell is cast (CR 601.2c) and again as it
+	// resolves (CR 608.2b).
+	TargetSharesNoCreatureType TargetRelationKind = "shares_no_creature_type"
 	// TargetCardSharesCreatureType is TargetSharesCreatureType for two
 	// CARDS in a graveyard (Unbury's "two target creature cards that share
 	// a creature type"). The anchor is read wherever its card is now, so a
@@ -87,7 +97,43 @@ const (
 	// (CR 205.2a). A card type they share that is not artifact or creature
 	// does not count.
 	TargetSharesArtifactOrCreatureType TargetRelationKind = "shares_artifact_or_creature_type"
+	// TargetBlockedThisTurnByTarget is "creature that target <blocker>
+	// blocked this turn" (Glyph of Delusion's "target creature that target
+	// Wall blocked this turn"): the candidate is a creature on the battlefield
+	// that some block made this turn names as the attacker, and the earlier
+	// target, the anchor, as the blocker. Both are read as the objects they
+	// were when the block was made (CR 400.7): an anchor or a candidate that
+	// left and came back is a new object and never made or suffered that block.
+	TargetBlockedThisTurnByTarget TargetRelationKind = "blocked_this_turn_by_target"
+	// TargetSharesArtifactCreatureOrLandType is "that shares one of those types
+	// with it" over "artifact, creature, or land" (Gauntlets of Chaos's "target
+	// permanent an opponent controls that shares one of those types with it"):
+	// both are on the battlefield and both are artifacts, both are creatures or
+	// both are lands after the layers (CR 205.2a). A card type they share that is
+	// not artifact, creature or land does not count.
+	TargetSharesArtifactCreatureOrLandType TargetRelationKind = "shares_artifact_creature_or_land_type"
+	// TargetSharesPermanentType is "that share a permanent type", where the
+	// other is the earlier target permanent (Role Reversal's "two target
+	// permanents that share a permanent type", #5520): both are on the
+	// battlefield and have at least one of the six permanent types in common
+	// after the layers (CR 110.4: "There are six permanent types: artifact,
+	// battle, creature, enchantment, land, and planeswalker"). Kindred is a
+	// card type but not a permanent type, so two Kindred permanents with no
+	// other type in common do not share one. Judged as the spell is cast (CR
+	// 601.2c) and again as it resolves (CR 608.2b).
+	TargetSharesPermanentType TargetRelationKind = "shares_permanent_type"
 )
+
+// sharePermanentType reports whether a and b have one of the six
+// permanent types (permanentTypes, CR 110.4) in common.
+func sharePermanentType(a, b *Card) bool {
+	for _, ty := range permanentTypes {
+		if a.HasCardType(ty) && b.HasCardType(ty) {
+			return true
+		}
+	}
+	return false
+}
 
 // ManyPicks reports whether a dependent clause of this kind may pick
 // more than one object. Such a kind must judge every pick against the
@@ -161,25 +207,55 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 		a := findBattlefieldCard(g, anchor.ID)
 		return anchor.Kind == TargetCard && a != nil && z.Kind == ZoneBattlefield &&
 			((a.HasCardType("Artifact") && c.HasCardType("Artifact")) || (a.HasCardType("Creature") && c.HasCardType("Creature")))
+	case TargetBlockedThisTurnByTarget:
+		if anchor.Kind != TargetCard || z.Kind != ZoneBattlefield {
+			return false
+		}
+		a := findBattlefieldCard(g, anchor.ID)
+		if a == nil {
+			return false
+		}
+		for _, b := range g.TurnTally.CombatBlocks {
+			if b.Blocker == (ObjectRef{ID: a.InstanceID, Epoch: a.ObjectEpoch}) &&
+				b.Attacker == (ObjectRef{ID: c.InstanceID, Epoch: c.ObjectEpoch}) {
+				return true
+			}
+		}
+		return false
+	case TargetSharesArtifactCreatureOrLandType:
+		a := findBattlefieldCard(g, anchor.ID)
+		if anchor.Kind != TargetCard || a == nil || z.Kind != ZoneBattlefield {
+			return false
+		}
+		for _, ty := range []string{"Artifact", "Creature", "Land"} {
+			if a.HasCardType(ty) && c.HasCardType(ty) {
+				return true
+			}
+		}
+		return false
+	case TargetSharesPermanentType:
+		a := findBattlefieldCard(g, anchor.ID)
+		return anchor.Kind == TargetCard && a != nil && z.Kind == ZoneBattlefield && sharePermanentType(a, c)
 	case TargetCardSharesCreatureType:
 		if anchor.Kind != TargetCard {
 			return false
 		}
 		a := g.findCardByIDLocked(anchor.ID)
 		return a != nil && SharesCreatureType(a, c)
-	case TargetSharesCreatureType:
+	case TargetSharesCreatureType, TargetSharesNoCreatureType:
 		if anchor.Kind != TargetCard || z.Kind != ZoneBattlefield {
 			return false
 		}
+		want := r.Kind == TargetSharesCreatureType
 		if a := findBattlefieldCard(g, anchor.ID); a != nil {
-			return SharesCreatureType(a, c)
+			return SharesCreatureType(a, c) == want
 		}
 		info, ok := g.LastKnownPermanentForEffect(anchor.ID)
 		if !ok {
 			return false
 		}
 		last := info.Characteristic
-		return SharesCreatureType(&Card{effective: &last}, c)
+		return SharesCreatureType(&Card{effective: &last}, c) == want
 	}
 	return false
 }

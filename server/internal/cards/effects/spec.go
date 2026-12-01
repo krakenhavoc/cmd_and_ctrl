@@ -839,6 +839,14 @@ type Spec struct {
 	// with InstantAndSorcerySpellsYouControlHaveSplitSecond.
 	SplitSecondGrants []game.SplitSecondGrant
 
+	// SplitSecondIfKicked is the spell's own "If this spell was kicked, it has
+	// split second" (CR 702.61, CR 702.33; Molten Disaster): the spell has
+	// split second from the moment it is on the stack if any kicker was paid
+	// for it, an unkicked cast has none. Read once at the cast, with the
+	// optional costs the caster chose, so the opponents' responses are refused
+	// from the first instant (no cast trigger, which they could answer).
+	SplitSecondIfKicked bool
+
 	// GrantedOptionalCosts are a permanent's "<spells> you cast have
 	// <optional cost>" (#3245): Silverquill, the Disputant's casualty 1.
 	// Build each with SpellsYouCastHave (casualty.go). Read from the
@@ -1553,6 +1561,10 @@ type Spec struct {
 	// game/declaration_control.go), for as long as the permanent is on the
 	// battlefield. Judged through CatalogAbilityKey.
 	AttackingPlayerChoosesBlocks bool
+	// OpponentsCantCauseSearch declares Ashiok, Dream Render's "Spells and
+	// abilities your opponents control can't cause their controller to
+	// search their library." (search_cant_cause.go).
+	OpponentsCantCauseSearch bool
 
 	// DrawsFromBottom declares River Song's "You draw cards from the
 	// bottom of your library rather than the top" (#6089): each draw its
@@ -2225,12 +2237,27 @@ type Spec struct {
 	// Zero for every other card. #6102, ADR 0227.
 	HiddenAgenda int
 
+	// DraftPregameExile is "Before you shuffle your deck to start the
+	// game, you may reveal this card from your deck and exile ... you
+	// drafted that isn't in your deck" (Arcane Savant, Caller of the
+	// Untamed, Volatile Chimera; #6102): what may be exiled. The engine
+	// asks a drafted player as the deal begins (game/draft_pregame.go);
+	// read the cards back with game.DraftExiledWith.
+	DraftPregameExile *game.DraftPregameExile
+
 	// StartingPlayer is a face-up conspiracy's "You are the starting player.
 	// If multiple players would be the starting player, one of those players
 	// is chosen at random." (Power Play, #5557): its owner takes the first
 	// turn, whoever the opening roll chose (CR 103.1). Zero for every other
 	// card.
 	StartingPlayer bool
+
+	// Pregame is a face-up conspiracy's start-of-game rules (CR 315.5a):
+	// "your starting hand size is five" (Sovereign's Realm), "draw an
+	// additional hand of seven cards as the game begins" (Backup Plan),
+	// "before drawing your opening hand, choose 1, 2, or 3" (Emissary's
+	// Ploy). Nil for every other card. ADR 0227's 2026-11-30 amendment.
+	Pregame *game.ConspiracyPregame
 
 	// XMatters declares that everything this card does scales with
 	// the announced X (CR 601.2b / 602.2b), so an announcement of
@@ -2270,6 +2297,14 @@ type Spec struct {
 	// ceilings in x_ceiling.go here. Spells only; nil for nearly every
 	// card.
 	XCeiling *game.XCeiling
+
+	// DefinedX is a spell's X that its text defines as a count in one
+	// opponent's zone (#5458, S82, CR 107.3c): Spoils of War's "X is the
+	// number of artifact and/or creature cards in an opponent's graveyard
+	// as you cast this spell". The announced X must be one of the
+	// per-opponent counts (game/defined_cost_values.go). Build it with
+	// XIsAnOpponentsGraveyardCount. Spells only; nil for nearly every card.
+	DefinedX *game.DefinedX
 
 	// XFloor is the spell's printed "X can't be 0" (Ertai's Meddling, CR
 	// 107.3a, 601.2b): the cast is refused below it. Zero is no floor; a
@@ -2440,6 +2475,13 @@ type ActivatedAbility struct {
 	// AnyPlayer refuses, and with a Purpose. See
 	// game.ActivatedAbilityShape.DefendingPlayerOnly.
 	DefendingPlayerOnly bool
+	// EnchantedControllerOnly is "Only the controller of the enchanted
+	// creature may activate this ability" (Merseine; #5458, S82): the only
+	// activator is the controller of the permanent the source is attached
+	// to. Register refuses it beside the other named activators, with the
+	// components AnyPlayer refuses, and with a Purpose. See
+	// game.ActivatedAbilityShape.EnchantedControllerOnly.
+	EnchantedControllerOnly bool
 	// Purpose is what the ability does, as printed amounts, for the bot
 	// (ADR 0126 §6): a loot's {Draws: 1, Discards: 1}, a sweep. On an
 	// AnyPlayer row it is also what the row buys an activator who does
@@ -2562,6 +2604,13 @@ type ManaAbility struct {
 	// (game.ManaAbilityShape.SourceBecomesProducedColor).
 	SourceBecomesProducedColor bool
 
+	// UnlessAnyPlayerPays is "Add one mana of that color unless any player
+	// pays <cost>" (Rhystic Cave): game.ManaAbilityShape.UnlessAnyPlayerPays.
+	// Declare it with Condition: OnlyAsAnInstant(), the printed "Activate
+	// only as an instant" every such card carries: the offer may pause only
+	// while the controller holds priority, never mid-payment.
+	UnlessAnyPlayerPays string
+
 	// AnyPlayer is the mana ability's printed "Any player may activate
 	// this ability" (CR 602.2, CR 602.1b; ADR 0106 §1 amendment
 	// 2026-10-16, #1864) — Mana Cache's "Remove a charge counter from
@@ -2583,7 +2632,10 @@ type ManaAbility struct {
 	// ChosenPlayerAdds is "Choose a player. That player adds one mana of
 	// any color they choose." (Spectral Searchlight, #6101): the
 	// activator names a player, and that player picks the colour of
-	// Produced and gets the mana. See game.ManaAbilityShape.ChosenPlayerAdds.
+	// Produced and gets the mana. A printed Produced with nothing to pick
+	// ("That player adds {G}{G}{G}", Valleymaker; "A player of your
+	// choice adds {C}", Victory Chimes) goes to that player with no
+	// prompt. See game.ManaAbilityShape.ChosenPlayerAdds.
 	ChosenPlayerAdds bool
 
 	// Rider is everything the oracle text says AFTER the "Add …"
@@ -2886,6 +2938,10 @@ type ManaAbility struct {
 // demands them.
 type ManaAbilityCost struct {
 	Tap bool
+	// Untap is the untap symbol {Q} (CR 107.6; #5458, S82): Pili-Pala's
+	// "{2}, {Q}: Add one mana of any color." The source must be tapped.
+	// Never beside Tap. See game.ManaAbilityShape.UntapCost.
+	Untap bool
 	// Sacrifice sacrifices the SOURCE (Treasure, Lotus Petal).
 	Sacrifice bool
 	// SacrificeOther sacrifices OTHER permanents the activator
@@ -3096,6 +3152,13 @@ type ManaAbilityCost struct {
 	// requires it on one that does (there would be no cost at all,
 	// and a free repeatable mana source is not a card).
 	ExileSelf bool
+
+	// ReturnSelf is "Return this creature to its owner's hand" as a mana
+	// ability's cost (Grinning Ignus, S82 older-set gap c005):
+	// game.ManaAbilityShape.ReturnSelf. Battlefield only, and never beside
+	// Tap, Sacrifice, ExileSelf or Exert (one permanent pays one component,
+	// CR 118.3).
+	ReturnSelf bool
 }
 
 // ZeroUUID is an alias for uuid.Nil. Mostly used in tests to

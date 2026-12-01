@@ -1,0 +1,328 @@
+package game
+
+import (
+	"slices"
+	"strconv"
+
+	"github.com/google/uuid"
+)
+
+// conspiracy_pregame.go — conspiracies that change the start of the game
+// (S82 seam, #5458; ADR 0227's 2026-11-30 amendment).
+//
+//	315.5a Abilities of conspiracy cards may affect the start-of-game
+//	       procedure.
+//	103.5  Each player draws a number of cards equal to their starting
+//	       hand size, which is normally seven. (Some effects can modify a
+//	       player's starting hand size.) … To take a mulligan, a player
+//	       shuffles the cards in their hand back into their library, draws
+//	       a new hand of cards equal to their starting hand size, …
+//
+// The owner's decision (2026-11-30): these conspiracies are built for the
+// C2 table. A deck-construction clause is read against the deck the player
+// submitted (the lobby's checker, internal/deck), and so is "your card
+// pool" (Worldknit). The basic lands Sovereign's Realm plays "from outside
+// the game" are the player's sideboard (ADR 0191).
+//
+// Three of them act as the deal begins, once the conspiracies are in the
+// command zone and face up (CR 315.5), and are declared on the card's
+// catalog entry as data (CardDef.Pregame):
+//
+//   - StartingHandSize: "your starting hand size is five" (Sovereign's
+//     Realm). The opening hand and every mulligan's new hand.
+//   - ExtraHands: "Draw an additional hand of seven cards as the game
+//     begins. Before taking mulligans, shuffle all but one of your hands
+//     into your library." (Backup Plan). The hands are dealt into the hand
+//     and the owner keeps one through an option pick whose options carry
+//     the cards; no keep or mulligan is taken until it is answered.
+//   - ChooseNumber: "Before drawing your opening hand, choose 1, 2, or 3."
+//     (Emissary's Ploy). An option pick queued as the conspiracy goes in;
+//     the deal waits for it as it waits for a hidden agenda's name, and the
+//     answer is the conspiracy's Card.ChosenNumber.
+
+// ConspiracyPregame is a conspiracy's start-of-game rules. Catalog data.
+type ConspiracyPregame struct {
+	// StartingHandSize replaces the starting hand size of seven
+	// (CR 103.5). Zero changes nothing.
+	StartingHandSize int
+	// ExtraHands is how many additional hands of seven its owner draws as
+	// the game begins.
+	ExtraHands int
+	// ChooseNumber is the numbers its owner chooses among before the
+	// opening hand is drawn. Empty asks nothing.
+	ChooseNumber []int
+}
+
+// conspiracyHandSize is the "additional hand of seven cards" Backup Plan
+// prints: seven whatever the starting hand size is.
+const conspiracyHandSize = 7
+
+// pregameOf is c's start-of-game rules: a face-up conspiracy's catalog
+// entry, nil for anything else (a face-down one has no abilities, CR
+// 315.5b).
+func pregameOf(c Card) *ConspiracyPregame {
+	if !IsConspiracy(c) || c.FaceDown {
+		return nil
+	}
+	if d := catalogDef(CatalogKey(c)); d != nil {
+		return d.Pregame
+	}
+	return nil
+}
+
+// startingHandSizeLocked is p's starting hand size (CR 103.5): seven, or
+// the smallest a face-up conspiracy of theirs sets.
+//
+// Caller must hold g.mu.
+func (g *Game) startingHandSizeLocked(p *Player) int {
+	size := OpeningHandSize
+	if p == nil || p.Emblems == nil {
+		return size
+	}
+	for _, c := range p.Emblems.Cards {
+		if pg := pregameOf(c); pg != nil && pg.StartingHandSize > 0 && pg.StartingHandSize < size {
+			size = pg.StartingHandSize
+		}
+	}
+	return size
+}
+
+// StartingHandSizeForEffect is startingHandSizeLocked for the view and
+// the enumerator. Caller must hold g.mu.
+func (g *Game) StartingHandSizeForEffect(p *Player) int {
+	return g.startingHandSizeLocked(p)
+}
+
+// extraOpeningHandsLocked is how many additional hands p draws as the game
+// begins: one for each face-up Backup Plan.
+func extraOpeningHandsLocked(p *Player) int {
+	n := 0
+	if p == nil || p.Emblems == nil {
+		return 0
+	}
+	for _, c := range p.Emblems.Cards {
+		if pg := pregameOf(c); pg != nil {
+			n += pg.ExtraHands
+		}
+	}
+	return n
+}
+
+// pregameNumberChosen stores an Emissary's Ploy answer on the conspiracy
+// (Carry[0]) and lets the waiting deal go on. Dropped unanswered (its
+// owner left), it stores nothing. An on-disk key.
+var pregameNumberChosen OptionPickThen
+
+func init() {
+	pregameNumberChosen = RegisterOptionPickThen("conspiracy/pre-deal-number", pregameNumberAnswered)
+}
+
+func pregameNumberAnswered(g *Game, r OptionPicked) error {
+	if r.Option != nil && len(r.Carry) > 0 && r.Index >= 0 && r.Index < len(r.Nums) {
+		if c := g.conspiracyByIDLocked(r.Carry[0]); c != nil {
+			c.ChosenNumber = r.Nums[r.Index]
+		}
+	}
+	g.dealIfAgendasChosenLocked()
+	return nil
+}
+
+// queuePregameNumberLocked asks the owner of the conspiracy c to choose
+// one of its numbers before the opening hand is drawn.
+func (g *Game) queuePregameNumberLocked(c Card, nums []int) {
+	opts := make([]ChoiceOption, len(nums))
+	for i, n := range nums {
+		opts[i] = ChoiceOption{Label: strconv.Itoa(n)}
+	}
+	g.QueueOptionPickForEffect(OptionPickPrompt{
+		Chooser:  c.Owner,
+		Source:   c.InstanceID,
+		Question: c.Name + ": before drawing your opening hand, choose a number",
+		Options:  opts,
+		ThenKey:  pregameNumberChosen,
+		Carry:    []uuid.UUID{c.InstanceID},
+		Nums:     slices.Clone(nums),
+	})
+}
+
+// openPromptKeyedLocked reports whether a prompt continued by `key` is
+// still waiting for its answer.
+func (g *Game) openPromptKeyedLocked(key string) bool {
+	for _, c := range g.PendingChoices {
+		if c != nil && c.PickThen == key {
+			return true
+		}
+	}
+	return false
+}
+
+// dealWaitsLocked reports whether the deal is waiting on a choice made
+// before the opening hands: a hidden agenda's name, a drafted
+// card's pregame exile (#6102) or an Emissary's
+// Ploy number.
+func (g *Game) dealWaitsLocked() bool {
+	return g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() || g.openPromptKeyedLocked(pregameNumberChosen.key)
+}
+
+// handKept is a Backup Plan owner's answer: the chosen hand stays, and
+// every other hand (the cards on the options not chosen) is shuffled into
+// the library. Dropped unanswered, the first hand stays. An on-disk key.
+var handKept = RegisterOptionPickThen("conspiracy/keep-one-hand", func(g *Game, r OptionPicked) error {
+	p := g.playerByIDLocked(r.Chooser)
+	if p == nil {
+		return nil
+	}
+	// Carry is every hand's cards in order, and Nums[0] the first hand's
+	// size, which is the hand kept when nobody chose.
+	var keep []uuid.UUID
+	switch {
+	case r.Option != nil:
+		keep = r.Option.Cards
+	case len(r.Nums) > 0 && r.Nums[0] <= len(r.Carry):
+		keep = r.Carry[:r.Nums[0]]
+	}
+	moved := false
+	for _, id := range r.Carry {
+		if slices.Contains(keep, id) {
+			continue
+		}
+		card, err := p.Hand.Remove(id)
+		if err != nil {
+			continue
+		}
+		card.ClearKnown()
+		p.Library.PushTop(card)
+		moved = true
+	}
+	if moved {
+		p.Library.Shuffle(g.randForLocked(rngStream{kind: rngStreamShuffle, player: p.ID}))
+		clearKnownInZoneLocked(p.Library)
+	}
+	return nil
+})
+
+// dealExtraHandsLocked draws p's additional hands of seven after its
+// opening hand, and asks it which one to keep. firstHand is the opening
+// hand's cards. Reports whether it asked.
+func (g *Game) dealExtraHandsLocked(p *Player, firstHand []uuid.UUID) bool {
+	extra := extraOpeningHandsLocked(p)
+	if extra == 0 {
+		return false
+	}
+	var source uuid.UUID
+	for _, c := range p.Emblems.Cards {
+		if pg := pregameOf(c); pg != nil && pg.ExtraHands > 0 {
+			source = c.InstanceID
+			break
+		}
+	}
+	hands := [][]uuid.UUID{firstHand}
+	for range extra {
+		var hand []uuid.UUID
+		for range conspiracyHandSize {
+			c, err := p.Library.PopTop()
+			if err != nil {
+				break
+			}
+			c.AddKnower(p.ID)
+			p.Hand.PushTop(c)
+			hand = append(hand, c.InstanceID)
+		}
+		if len(hand) == 0 {
+			break
+		}
+		hands = append(hands, hand)
+	}
+	if len(hands) < 2 {
+		return false
+	}
+	opts := make([]ChoiceOption, len(hands))
+	var all []uuid.UUID
+	for i, h := range hands {
+		opts[i] = ChoiceOption{Label: "Keep hand " + strconv.Itoa(i+1), Cards: h}
+		all = append(all, h...)
+	}
+	return g.QueueOptionPickForEffect(OptionPickPrompt{
+		Chooser:  p.ID,
+		Source:   source,
+		Question: "Backup Plan: keep one hand; the others are shuffled into your library",
+		Options:  opts,
+		ThenKey:  handKept,
+		Carry:    all,
+		Nums:     []int{len(firstHand)},
+	}) != uuid.Nil
+}
+
+// BackupHandsOpenLocked reports whether a player still has more than one
+// hand to choose from: no keep or mulligan is taken until they have
+// chosen ("Before taking mulligans", Backup Plan). Caller must hold g.mu.
+func (g *Game) BackupHandsOpenLocked() bool {
+	return g.openPromptKeyedLocked(handKept.key)
+}
+
+// noteCardPoolAtStartLocked records, for each seat, whether a card of its
+// card pool started the game outside its library and the command zone
+// (Worldknit). On a C2 table the pool is the submitted deck (the owner's
+// decision, ADR 0227's 2026-11-30 amendment): its commanders start in the
+// command zone, its main deck in the library and its conspiracies in the
+// command zone (CR 315.2); a companion, any other sideboard card, an
+// Attraction or a sticker sheet starts outside the game (CR 400.11a) or
+// in another zone. Idempotent: the deal that waited for a hidden agenda
+// asks it again with the conspiracies already moved, and the answer is the
+// same.
+func (g *Game) noteCardPoolAtStartLocked() {
+	for _, p := range g.Seats {
+		if p == nil {
+			continue
+		}
+		outside := (p.Companion != nil && len(p.Companion.Cards) > 0) ||
+			(p.AttractionDeck != nil && len(p.AttractionDeck.Cards) > 0) ||
+			len(p.StickerSheetPool) > 0
+		if p.Sideboard != nil && slices.ContainsFunc(p.Sideboard.Cards, func(c Card) bool { return !IsConspiracy(c) }) {
+			outside = true
+		}
+		p.CardPoolOutsideAtStart = outside
+	}
+}
+
+// CardPoolStartedInLibraryOrCommandZoneForEffect is Worldknit's condition:
+// "every card in your card pool started the game in your library or in the
+// command zone". Caller must hold g.mu.
+func (g *Game) CardPoolStartedInLibraryOrCommandZoneForEffect(player uuid.UUID) bool {
+	p := g.playerByIDLocked(player)
+	return p != nil && !p.CardPoolOutsideAtStart
+}
+
+// OutsideBasicLandPlaysPermission is Sovereign's Realm's "This turn, you
+// may play basic lands from outside the game": a standing permission over
+// the holder's sideboard (ADR 0191), until end of turn, for basic land
+// cards only, with no count (each play is still one of the turn's land
+// drops, CR 305.2).
+//
+// Caller must hold g.mu.
+func (g *Game) OutsideBasicLandPlaysPermission(player, source uuid.UUID, sourceName string) CastPermission {
+	return CastPermission{
+		Player:     player,
+		Zone:       ZoneOutside,
+		Scope:      ScopeStanding,
+		Duration:   g.UntilEndOfTurnDuration(),
+		Timing:     TimingNormal,
+		Filter:     PermissionFilter{LandsOnly: true, BasicOnly: true},
+		Source:     source,
+		SourceName: sourceName,
+		Label:      sourceName + " — play basic lands from outside the game",
+	}
+}
+
+// GrantOutsideBasicLandPlaysForEffect stores Sovereign's Realm's right for
+// `player`. Reports whether it was stored: nothing is granted to a player
+// whose outside pool is closed (ADR 0167 §5).
+//
+// Caller must hold g.mu (write).
+func (g *Game) GrantOutsideBasicLandPlaysForEffect(player, source uuid.UUID, sourceName string) bool {
+	if !g.outsidePoolOpenLocked(player) {
+		return false
+	}
+	g.GrantCastPermissionForEffect(g.OutsideBasicLandPlaysPermission(player, source, sourceName))
+	return true
+}

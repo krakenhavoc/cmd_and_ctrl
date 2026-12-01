@@ -2320,6 +2320,14 @@ type Event struct {
 	// knowable. False on every other event.
 	Boast bool `json:"boast,omitempty"`
 
+	// TapSymbol marks an EventActivateAbility or EventManaAbilityActivated
+	// whose cost includes the {T} symbol (CR 107.5): Haunting Wind's,
+	// Powerleech's and Artifact Possession's "activates an [artifact's]
+	// ability without {T} in its activation cost" read its absence. Stamped at
+	// the announcement for Exhaust's reason. False on every other event.
+	// Additive within schema v9 (S82 OLD b885, b886, b887).
+	TapSymbol bool `json:"tap_symbol,omitempty"`
+
 	// PowerUp marks an EventActivateAbility whose ability is a power-up
 	// ability (CR 702.193a, #4527): "whenever you activate a power-up
 	// ability" (Marvel Boy, Noh-Varr). Stamped at the announcement for
@@ -2351,6 +2359,17 @@ type Event struct {
 	// plainly knowable. False on every other event. Additive within
 	// schema v9.
 	XCost bool `json:"x_cost,omitempty"`
+
+	// TapCost marks an EventActivateAbility whose ability has the {T}
+	// symbol in its activation cost (CR 107.5): "whenever a player
+	// activates an ability of enchanted creature with {T} in its
+	// activation cost that isn't a mana ability" (Imprison, S82 OLD
+	// batch 869). Only the tap symbol counts, not "tap an untapped
+	// creature you control" and not the untap symbol. A mana ability
+	// never reaches this event. False on every other event. A bit on
+	// the event for Exhaust's reason: the announcement is the one moment
+	// the ability's cost is plainly knowable. Additive within schema v9.
+	TapCost bool `json:"tap_cost,omitempty"`
 
 	// ActivatedFrom is, on an EventActivateAbility, the zone the ability's
 	// source was in as it was activated (CR 602.2): the graveyard for an
@@ -2731,5 +2750,9 @@ func (g *Game) EmitEvent(ev Event) {
 			"error", ev.ErrorMsg,
 		)
 	}
+	// Temporal Aperture's "for as long as that card remains on top"
+	// ends the moment it stops being true (CR 611.2b); every library
+	// mutation announces itself, so this is where it is noticed.
+	g.lapseOffTopLibraryPermissionsLocked(uuid.Nil)
 	g.notifyListenersLocked(ev)
 }

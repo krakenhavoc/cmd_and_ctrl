@@ -145,6 +145,9 @@ func replacementModProblem(m Mod) string {
 		if m.Then != "" && !KnownEffectBody(m.Then) {
 			return fmt.Sprintf("%s names follow-up body %q, which is not registered", m.Kind, m.Then)
 		}
+	case ModDamageRemovesCounters:
+		// S82: Soul Echo (budgeted_shields.go).
+		return damageRemovesCountersModProblem(m)
 	case ModExileInsteadOfGraveyard:
 		if m.Then == "" || !KnownEffectBody(m.Then) {
 			return fmt.Sprintf("exileInsteadOfGraveyard names delayed-trigger body %q, which is not registered", m.Then)
@@ -162,6 +165,20 @@ func replacementModProblem(m Mod) string {
 		// #5875: Urabrask, Heretic Praetor names the player who draws.
 		if m.Player == uuid.Nil {
 			return "a nextDrawExileTopPlay replacement names no player"
+		}
+	case ModNextDrawInstead:
+		// #5641: Aladdin's Lamp and Ring of Ma'rûf name the player who draws
+		// and a registered body.
+		if m.Player == uuid.Nil {
+			return "a nextDrawInstead replacement names no player"
+		}
+		if !KnownNextDrawBody(m.Then) {
+			return fmt.Sprintf("nextDrawInstead names body %q, which is not registered", m.Then)
+		}
+	case ModNextDrawFromLinkedPile:
+		// S82: Mangara's Tome names the drawer and the pile's object.
+		if m.Player == uuid.Nil || len(m.Objects) == 0 {
+			return "a nextDrawFromLinkedPile replacement names no player or no pile"
 		}
 	case ModOneMoreCounter:
 		// #4973: Brad Boimler names whose permanents get the extra counter.
@@ -186,12 +203,22 @@ func replacementModProblem(m Mod) string {
 	case ModLandManaIsColor:
 		// #1997: Hall of Gemstone's chosen colour.
 		return landManaColorProblem(m)
+	case ModAttackingDoesntTap:
+		// S82: Johan (attacking_doesnt_tap.go), a rules gate checked here
+		// as False Dawn's spend grant is.
+		return attackingDoesntTapModProblem(m)
+	case ModManaYouAddIsColor, ModSpendColorAsAnyColor, ModLandManaIsTypeForPlayer:
+		// S82: False Dawn (mana_color_replacement.go); the spend grant is
+		// a rules gate, checked here with its sibling.
+		return playerColorModProblem(m)
 	case ModLandManaOfChosenColor:
 		if m.Player == uuid.Nil {
 			return "a landManaOfChosenColor replacement names no player"
 		}
 	case ModNonbasicLandManaColorless:
 		// Pale Moon: no parameters.
+	case ModLandManaWhiteToColorless:
+		// Quarum Trench Gnomes: no parameters; the land is the record's Affected.
 	case ModLandSubtypeManaColorless:
 		if len(m.Subtypes) != 1 {
 			return "a landSubtypeManaColorless replacement names no single land type"
@@ -231,7 +258,7 @@ var (
 func scopedReplacementWatches(kind ModKind) []EventKind {
 	switch kind {
 	case ModPreventCombatDamage, ModPreventDamage, ModPreventNextFromSource, ModPreventNextCombatFromSource, ModMultiplyDamage,
-		ModPreventFromSource, ModRedirectDamage, ModAddDamage:
+		ModPreventFromSource, ModRedirectDamage, ModAddDamage, ModDamageRemovesCounters:
 		return watchDamage
 	case ModExileInsteadOfLeaving, ModExileInsteadOfGraveyard, ModExileIfWouldDie, ModExileUncastCreatures,
 		ModExileUncastCreaturesAndTokens:
@@ -240,7 +267,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchLife
 	case ModRollExtraDieIgnoreOne:
 		return watchRollDie
-	case ModNextDrawExileTopPlay:
+	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile:
 		return watchDraw
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		return watchCounterPlaced
@@ -260,7 +287,11 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 	case ModNextEntersAsCopies:
 		// #6160: Mystic Reflection's one-shot entry copy.
 		return watchZoneMove
-	case ModLandManaIsColor, ModLandManaOfChosenColor, ModNonbasicLandManaColorless, ModLandSubtypeManaColorless:
+	case ModNextDestroyRemovesDamage:
+		// S82: Pyramids' one-shot destruction replacement.
+		return watchZoneMove
+	case ModLandManaIsColor, ModLandManaOfChosenColor, ModNonbasicLandManaColorless, ModLandSubtypeManaColorless, ModManaYouAddIsColor,
+		ModLandManaWhiteToColorless, ModLandManaIsTypeForPlayer:
 		return watchManaAdded
 	}
 	return nil
@@ -709,18 +740,18 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 			}
 			switch kind {
 			case ModPreventCombatDamage, ModPreventDamage, ModPreventNextFromSource, ModPreventNextCombatFromSource,
-				ModPreventFromSource, ModRedirectDamage,
+				ModPreventFromSource, ModRedirectDamage, ModDamageRemovesCounters,
 				// #4307: the roller orders dice replacements (CR 616.1).
 				ModRollExtraDieIgnoreOne,
 				// #5875: and the drawer draw replacements.
-				ModNextDrawExileTopPlay:
+				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile:
 				// CR 616.1 gives the ordering choice to the AFFECTED
 				// player — whoever is being dealt the damage — so a
 				// prevention shield or a redirection reports no
 				// controller (S17's Fog).
 				return uuid.Nil
 			}
-			if kind == ModNonbasicLandManaColorless || kind == ModLandSubtypeManaColorless {
+			if kind == ModNonbasicLandManaColorless || kind == ModLandSubtypeManaColorless || kind == ModLandManaWhiteToColorless {
 				// Pale Moon reaches every player's lands: the one whose land
 				// is making the mana orders it (CR 616.1).
 				return ev.ManaPlayer
@@ -746,6 +777,14 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 		// window has settled (draw_instead.go); Replace above still runs
 		// as it applies, to spend the record.
 		eff.DrawInstead = nextDrawExileTopInstead
+	}
+	if kind == ModNextDrawInstead {
+		// #5641: the same, with the body the record names.
+		eff.DrawInstead = nextDrawInsteadRun
+	}
+	if kind == ModNextDrawFromLinkedPile {
+		// S82: Mangara's Tome, the same shape (next_draw_linked_pile.go).
+		eff.DrawInstead = nextDrawFromPileInstead
 	}
 	return eff
 }
@@ -774,7 +813,7 @@ func scopedReplacementAppliesLocked(g *Game, e ScopedEffect, mod int, m Mod, ev 
 	if !scopedReplacementMeetsLocked(g, e, m, ev) {
 		return false
 	}
-	if _, charged := chargedShieldCharge(m); charged {
+	if _, charged := g.chargedShieldChargeLocked(m); charged {
 		return g.chargedShieldOpenToLocked(e.Seq, mod, ev)
 	}
 	return true
@@ -850,6 +889,10 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return rollExtraDieAppliesLocked(m, ev)
 	case ModNextDrawExileTopPlay:
 		return nextDrawExileTopAppliesLocked(m, ev)
+	case ModNextDrawInstead:
+		return nextDrawInsteadAppliesLocked(m, ev)
+	case ModNextDrawFromLinkedPile:
+		return nextDrawFromPileAppliesLocked(m, ev)
 	case ModOneMoreCounter:
 		return oneMoreCounterAppliesLocked(g, m, ev)
 	case ModOneMorePlusOneCounter:
@@ -862,12 +905,20 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return landManaColorAppliesLocked(g, m, ev)
 	case ModLandManaOfChosenColor:
 		return landManaOfChosenColorAppliesLocked(g, m, ev)
+	case ModManaYouAddIsColor:
+		return manaYouAddIsColorAppliesLocked(g, m, ev)
+	case ModLandManaIsTypeForPlayer:
+		return landManaIsTypeForPlayerAppliesLocked(g, m, ev)
 	case ModNonbasicLandManaColorless:
 		return nonbasicLandManaColorlessAppliesLocked(g, m, ev)
 	case ModLandSubtypeManaColorless:
 		return landSubtypeManaColorlessAppliesLocked(g, m, ev)
+	case ModLandManaWhiteToColorless:
+		return landManaWhiteToColorlessAppliesLocked(g, e, ev)
 	case ModExileIfWouldDie:
 		return exileIfWouldDieAppliesLocked(g, e, m, ev)
+	case ModNextDestroyRemovesDamage:
+		return nextDestroyRemovesDamageAppliesLocked(g, e, ev)
 	case ModPreventNextFromSource, ModPreventNextCombatFromSource:
 		return g.nextFromSourceAppliesLocked(e, m, ev)
 	case ModPreventFromSource:
@@ -878,6 +929,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return g.addDamageAppliesLocked(e, m, ev)
 	case ModRedirectDamage:
 		return g.redirectDamageAppliesLocked(e, m, ev)
+	case ModDamageRemovesCounters:
+		return g.damageRemovesCountersAppliesLocked(m, ev)
 	}
 	return false
 }
@@ -918,6 +971,8 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		applyAddDamageLocked(m, ev)
 	case ModRedirectDamage:
 		g.applyRedirectDamageLocked(e, mod, m, ev)
+	case ModDamageRemovesCounters:
+		g.applyDamageRemovesCountersLocked(e, mod, m, ev)
 	case ModPreventDamage:
 		// CR 615.7's arithmetic, not "cancel if the shield covers any
 		// of it": a 4-point shield facing 6 damage prevents 4 and lets
@@ -965,6 +1020,10 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// #6160: "they enter as copies of the chosen creature" (CR 707.2,
 		// 614.1c), landed by the entry path before any event.
 		g.applyNextEntersAsCopiesLocked(e, mod, m, ev)
+	case ModNextDestroyRemovesDamage:
+		// S82: Pyramids' "remove all damage marked on it instead" (CR
+		// 614.1a, 120.6).
+		g.applyNextDestroyRemovesDamageLocked(e, mod, ev)
 	case ModGainNoLife:
 		// "That player gains no life instead": CR 614.10's null
 		// replacement. No EventChangeLife, so "whenever you gain life"
@@ -974,6 +1033,10 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		g.applyRollExtraDieLocked(e, ev)
 	case ModNextDrawExileTopPlay:
 		g.applyNextDrawExileTopLocked(e, ev)
+	case ModNextDrawInstead:
+		g.applyNextDrawInsteadLocked(e, ev)
+	case ModNextDrawFromLinkedPile:
+		g.applyNextDrawFromPileLocked(e, m, ev)
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		// "That many plus one": one window per kind, so one more each.
 		ev.CounterDelta++
@@ -984,15 +1047,22 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// "Created under your control instead".
 		ev.TokenController = m.Player
 		ev.Actor = m.Player
-	case ModLandManaIsColor:
-		// #1997: every coloured mana becomes the chosen colour.
+	case ModLandManaIsColor, ModManaYouAddIsColor:
+		// #1997: every coloured mana becomes the chosen colour; S82's
+		// False Dawn the same for every spell and ability you control.
 		applyLandManaColorLocked(m, ev)
+	case ModLandManaIsTypeForPlayer:
+		// S82: Deep Water, every type, colourless included (CR 106.1b).
+		applyLandManaIsTypeLocked(m, ev)
 	case ModLandManaOfChosenColor:
 		// #6210: one mana of the colour chosen at the tap.
 		ev.ManaColors = []string{ManaOfChosenColor}
 	case ModNonbasicLandManaColorless, ModLandSubtypeManaColorless:
 		// Pale Moon, Chaos Moon: every mana of the production is colourless.
 		applyNonbasicLandManaColorlessLocked(ev)
+	case ModLandManaWhiteToColorless:
+		// Quarum Trench Gnomes: each white mana of the production is colourless.
+		applyLandManaWhiteToColorlessLocked(ev)
 	case ModExileInsteadOfGraveyard:
 		ev.NewZone = ZoneExile
 		ev.NewZoneOwner = uuid.Nil

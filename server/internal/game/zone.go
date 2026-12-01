@@ -27,6 +27,16 @@ const (
 	// does not cover it, so nothing that moves or finds a card by
 	// reference can reach a card there (CR 400.11c).
 	ZoneOutside ZoneKind = "outside"
+
+	// ZoneAnte is the ante zone, named so a target clause can say
+	// "target card in the ante" (Darkpact, #5458). CR 400.1: "Some older
+	// cards also use the ante zone." C2 never plays for ante (owner
+	// decision #5724, CR 407.1), so no game here holds an ante zone and
+	// zonesOfKindLocked returns none for this kind: a clause over it has
+	// no legal target, and a spell that requires one cannot be cast (CR
+	// 601.2c, 601.2e). Nothing moves a card here and no snapshot carries
+	// it.
+	ZoneAnte ZoneKind = "ante"
 )
 
 // Zone is an ordered collection of cards at a named location in the
@@ -236,6 +246,8 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// #4455 / CR 400.7: suspend an effect gave an exiled card belonged to
 	// that object. The card in its new zone has only what it prints.
 	c.SuspendGranted = false
+	// #5458 / CR 400.7: so did a countdown an effect gave it.
+	c.ExileCountdown = ExileCountdown{}
 	// ADR 0219 / CR 400.7: an ability a resolved effect gave the exiled
 	// card belonged to that object.
 	c.ExileGrants = nil
@@ -266,7 +278,11 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	savedCounters := c.Counters
 	// #6245, CR 400.7: a creature type named as a spell was cast is the
 	// spell's, and the card that leaves the stack is a new object.
-	if src.Kind == ZoneStack {
+	// #5458, CR 400.7d: except that a permanent spell becoming a permanent
+	// keeps it, since "an ability of a permanent can reference information
+	// about the spell that became that permanent as it resolved": Caller of
+	// the Hunt's "the chosen type" is the type chosen as it was cast.
+	if src.Kind == ZoneStack && (dst == nil || dst.Kind != ZoneBattlefield || !ChoosesCreatureTypeAsCast(c)) {
 		c.NamedTribe = ""
 	}
 	// Cards leaving the battlefield lose their tapped state and
@@ -447,6 +463,8 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		// ADR 0108 §5: so is when it came under its controller's
 		// control; the next entry stamps it afresh.
 		c.ControlledSinceUpkeep = 0
+		// S82 / CR 400.7: and so is "started the turn untapped".
+		c.UntappedAsTurnBeganSeq = 0
 		// #1271 / CR 613.7f: the face-change timestamp is the
 		// permanent's too, and goes with the entry stamp it competes
 		// with in layerTimestamp.

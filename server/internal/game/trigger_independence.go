@@ -1506,10 +1506,12 @@ var characteristicModKinds = map[ModKind]bool{
 // player with protection or a lock, which is a player static or a
 // rules-bearing slot and makes the board opaque already.
 var knownBuiltinReplacementLabels = map[string]bool{
-	commanderZoneReplacement.Label:            true,
-	regenerationShieldReplacement.Label:       true,
-	protectionPreventsDamageReplacement.Label: true,
-	lifeTotalCantChangeReplacement.Label:      true,
+	commanderZoneReplacement.Label:      true,
+	regenerationShieldReplacement.Label: true,
+	// #5631: the counter-rider shield, for the plain shield's reason.
+	regenerationCounterShieldReplacement.Label: true,
+	protectionPreventsDamageReplacement.Label:  true,
+	lifeTotalCantChangeReplacement.Label:       true,
 	// CR 717.6 moves a card with the Astrotorium back to the command
 	// zone, never into a graveyard, hand or library a step could read.
 	astrotoriumJunkyardReplacement.Label: true,
@@ -1783,13 +1785,17 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// HiddenAgenda (ADR 0227) is read once, as a conspiracy goes into the command zone.
 	// StartingPlayer (Power Play) is read once, as the deal begins.
 	"StartingLoyalty": defFieldInert, "BattleDefense": defFieldInert, "HiddenAgenda": defFieldInert, "StartingPlayer": defFieldInert,
-	"TargetMode": defFieldInert, "Targets": defFieldInert, "ReturnedAura": defFieldInert, "Modes": defFieldInert,
+	// Pregame (ADR 0227's 2026-11-30 amendment) is read as the deal begins.
+	"Pregame": defFieldInert,
+	// DraftPregameExile (#6102) is read once, as the deal begins.
+	"DraftPregameExile": defFieldInert,
+	"TargetMode":        defFieldInert, "Targets": defFieldInert, "ReturnedAura": defFieldInert, "Modes": defFieldInert,
 	"Purpose": defFieldInert, "ManaAbilities": defFieldInert, "Activated": defFieldInert,
 	"EntersWithCountersFromCast": defFieldInert, "PrintedKeywords": defFieldInert,
 	"ManaTriggers": defFieldInert, "AdditionalCost": defFieldInert,
 	"OptionalCosts": defFieldInert, "AlternativeCosts": defFieldInert,
 	"TapCost": defFieldInert, "Delve": defFieldInert, "CantSpendMana": defFieldInert, "Splice": defFieldInert, "SpendOnly": defFieldInert,
-	"SpendOnlySources": defFieldInert, "SpellsYouCastHaveDelve": defFieldInert, "FirstSpellHasAssist": defFieldInert, "AsYouCascadePutALand": defFieldInert, "SplitSecondGrants": defFieldInert, "GrantedOptionalCosts": defFieldInert, "GrantedTapCosts": defFieldInert,
+	"SpendOnlySources": defFieldInert, "SpellsYouCastHaveDelve": defFieldInert, "FirstSpellHasAssist": defFieldInert, "AsYouCascadePutALand": defFieldInert, "SplitSecondGrants": defFieldInert, "SplitSecondIfKicked": defFieldInert, "GrantedOptionalCosts": defFieldInert, "GrantedTapCosts": defFieldInert,
 	"CostModifiers": defFieldInert, "SelfCostModifiers": defFieldInert,
 	"ExhaustPermissions": defFieldInert, "BoastLimits": defFieldInert, "PowerUpExtras": defFieldInert,
 	"AttackTaxes": defFieldInert, "BlockTaxes": defFieldInert, "EquipCostAlternatives": defFieldInert, "CyclingCostAlternatives": defFieldInert, "TargetTaxes": defFieldInert, "ImposedSacrifices": defFieldInert, "LifePerTarget": defFieldInert, "BlockRules": defFieldInert, "AttackLimits": defFieldInert,
@@ -1829,6 +1835,9 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// S82 older sets (#5462): Invasion Plans hands the block declaration
 	// to the attacking player while its permanent is there.
 	"AttackingPlayerChoosesBlocks": defFieldOwnRules,
+	// Ashiok, Dream Render: an opponent's spell or ability can't make
+	// its controller search their library while its permanent is there.
+	"OpponentsCantCauseSearch": defFieldOwnRules,
 	// #6089: River Song changes which card its controller's draws take
 	// while its permanent is there.
 	"DrawsFromBottom": defFieldOwnRules,
@@ -1838,7 +1847,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"AttachOnlyTo": defFieldOwnRules,
 	"LifeForMana":  defFieldInert, "Emblem": defFieldInert, "TokenText": defFieldInert,
 	"GrantedReplacements": defFieldInert, // a grant bundle's own slot: merged into the composite's Replacements (copy_grants.go)
-	"GrantText":           defFieldInert, "MergedComponent": defFieldInert, "MadnessLife": defFieldInert, "LoyaltyCostAdd": defFieldInert, "CommanderTaxInLife": defFieldInert, "XMatters": defFieldInert, "XCeiling": defFieldInert, "XFloor": defFieldInert,
+	"GrantText":           defFieldInert, "MergedComponent": defFieldInert, "MadnessLife": defFieldInert, "LoyaltyCostAdd": defFieldInert, "CommanderTaxInLife": defFieldInert, "XMatters": defFieldInert, "XCeiling": defFieldInert, "XFloor": defFieldInert, "DefinedX": defFieldInert,
 	"WantsDistinctColors": defFieldInert, "WantsManaFrom": defFieldInert, "WantsColors": defFieldInert, "ReadsManaSpent": defFieldInert,
 	"AdditionalLandPlays": defFieldInert, "ConditionalLandPlays": defFieldInert, "CastPermissions": defFieldInert,
 	"GatedCastPermissions": defFieldInert, "CastTimings": defFieldInert,

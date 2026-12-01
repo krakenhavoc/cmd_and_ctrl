@@ -637,6 +637,17 @@ func TestNoSeatSeesAnotherSeatsCards(t *testing.T) {
 					for _, c := range d.Pool(id) {
 						allowed[c.ID] = true
 					}
+					// The cards the rules make public (CR 905.2b, 905.2c).
+					for _, r := range d.Reveals() {
+						note([]Card{r.Card})
+						allowed[r.Card.ID] = true
+					}
+					for k := range d.Seats() {
+						for _, c := range d.FaceUp(k) {
+							note([]Card{c})
+							allowed[c.ID] = true
+						}
+					}
 					v, ok := d.ViewFor(id, t0, nil)
 					if !ok {
 						t.Fatalf("no view for seat %d", i)
@@ -739,11 +750,21 @@ func TestOnlyTheViewersOwnFieldsHoldCards(t *testing.T) {
 		}
 	}
 	sort.Strings(got)
-	if want := []string{"Pack", "Picks", "Pool"}; !reflect.DeepEqual(got, want) {
+	// Players and Reveals hold the cards the rules make public, and only
+	// those (CR 905.2b, 905.2c, #6102): a card revealed as drafted and a
+	// card drafted face up. TestNoSeatSeesAnotherSeatsCards covers both.
+	// Looking is the viewer's own: a pack it held and passed undrafted.
+	// Seen is the viewer's own: what its own Conspiracy cards let it see.
+	// Trade holds Deal Broker's revealed card (public) and the offers the
+	// viewer is shown (made to it, or by it).
+	if want := []string{"Looking", "Pack", "Picks", "Players", "Pool", "Reveals", "Seen", "Trade"}; !reflect.DeepEqual(got, want) {
 		t.Fatalf("View fields that can hold a card: %v, want %v. A new one must be the viewer's own, and TestNoSeatSeesAnotherSeatsCards must cover it.", got, want)
 	}
-	if holds(reflect.TypeOf(PlayerView{})) {
-		t.Fatal("PlayerView can hold a card: every seat sees every PlayerView")
+	pt := reflect.TypeOf(PlayerView{})
+	for i := range pt.NumField() {
+		if f := pt.Field(i); f.Name != "FaceUp" && holds(f.Type) {
+			t.Fatalf("PlayerView.%s can hold a card: every seat sees every PlayerView, and only face-up cards are public (CR 905.2c)", f.Name)
+		}
 	}
 	if holds(reflect.TypeOf(Preview{})) {
 		t.Fatal("Preview can hold a card")

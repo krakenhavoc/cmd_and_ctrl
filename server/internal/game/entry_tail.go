@@ -382,6 +382,7 @@ func (g *Game) resetAsNewObjectLocked(oldID uuid.UUID) uuid.UUID {
 		c.EnteredBattlefieldAt = 0
 		c.EntryOrdinal = 0
 		c.FaceTurnedAt = 0
+		c.UntappedAsTurnBeganSeq = 0
 		c.SummonedThisTurn = false
 		c.NamedTribe = ""
 		c.TextBox = nil

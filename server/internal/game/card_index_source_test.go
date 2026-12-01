@@ -109,6 +109,10 @@ func TestZoneCardsAreWrittenOnlyAtKnownPoints(t *testing.T) {
 		// zone holds the scratch zone, and the caller gives every card
 		// it returns a new instance ID before placing it.
 		"restartCards": "fills a scratch zone it has just made, for one MoveCard",
+		// S82: Mangara's Tome's pile shuffle permutes cards that are
+		// already in the exile zone among their own slots; every
+		// instance ID stays in that one zone.
+		"ShuffleExiledWithForEffect": "permutes exiled cards among their own slots in the exile zone",
 		// Moves that do their own remove-then-add, in one function.
 		"phaseOutLocked": "battlefield → PhasedOut: spliced out of one slice, then appended to the other",
 		"phaseInLocked":  "PhasedOut → battlefield: spliced out of one slice, then appended to the other",

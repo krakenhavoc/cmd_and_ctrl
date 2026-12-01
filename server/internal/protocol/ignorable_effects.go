@@ -29,6 +29,12 @@ type IgnorableEffectView struct {
 	// "{2}"), fired as `special_action {kind: "ignore_effect", card_id,
 	// auto_tap: true}` with no sacrifice. Absent for a sacrifice cost.
 	ManaCost string `json:"mana_cost,omitempty"`
+	// ExileCount and ExileIDs are an "exile N cards from your graveyard"
+	// price (S82, Lost in Thought's three): fired as `special_action
+	// {kind: "ignore_effect", card_id, exile_ids: <N of exile_ids>}`, the
+	// seat choosing which. Absent for every other price.
+	ExileCount int      `json:"exile_count,omitempty"`
+	ExileIDs   []string `json:"exile_ids,omitempty"`
 }
 
 // viewOfIgnorableEffects projects the seat's CR 116.2d offers from the
@@ -43,12 +49,18 @@ func viewOfIgnorableEffects(g *game.Game, seat uuid.UUID) []IgnorableEffectView 
 		for i, id := range offer.Candidates {
 			ids[i] = id.String()
 		}
+		var exile []string
+		for _, id := range offer.ExileCandidates {
+			exile = append(exile, id.String())
+		}
 		out = append(out, IgnorableEffectView{
 			SourceID:     offer.Source.String(),
 			SourceName:   offer.SourceName,
 			Label:        offer.Label,
 			SacrificeIDs: ids,
 			ManaCost:     offer.ManaCost,
+			ExileCount:   offer.ExileCount,
+			ExileIDs:     exile,
 		})
 	}
 	return out

@@ -39,14 +39,14 @@ func FlashbackExileX(mana string) game.AlternativeCost {
 }
 
 // checkAltCostExileX is the boot-time rule for an alternative cost whose
-// graveyard exile counts X (#6122): the spell must read X (XMatters), and
-// nothing else in the offer may claim the same announced X — no {X} in
+// graveyard exile counts X (#6122), or since #5458 (S82) whose sacrifice
+// does: the spell must read X (XMatters), and nothing else in the offer may claim the same announced X — no {X} in
 // its mana, no counter removal of X — since one X cannot pay two printed
 // costs. Every other card component counts a printed number.
 func checkAltCostExileX(spec Spec, ac game.AlternativeCost) {
-	for _, s := range []*game.TargetSpec{ac.ExileFromHand, ac.ReturnToHand, ac.Sacrifice, ac.DiscardFromHand} {
+	for _, s := range []*game.TargetSpec{ac.ExileFromHand, ac.ReturnToHand, ac.DiscardFromHand} {
 		if s != nil && s.CountFromX {
-			panic(fmt.Sprintf("effects.Register: %q alternative cost %q counts a component other than a graveyard exile by X — only FlashbackExileX does", spec.Name, ac.Key))
+			panic(fmt.Sprintf("effects.Register: %q alternative cost %q counts a component other than a graveyard exile or a sacrifice by X — only FlashbackExileX and FlashbackSacrificeX do", spec.Name, ac.Key))
 		}
 	}
 	if !ac.CardCountFromX() {
@@ -54,12 +54,54 @@ func checkAltCostExileX(spec Spec, ac game.AlternativeCost) {
 	}
 	switch {
 	case !spec.XMatters:
-		panic(fmt.Sprintf("effects.Register: %q alternative cost %q exiles X cards but the card does not read X (XMatters)", spec.Name, ac.Key))
+		panic(fmt.Sprintf("effects.Register: %q alternative cost %q exiles or sacrifices X but the card does not read X (XMatters)", spec.Name, ac.Key))
 	case strings.Contains(ac.ManaCost, "{X}"):
 		panic(fmt.Sprintf("effects.Register: %q alternative cost %q exiles X cards AND has {X} in its mana — one announced X cannot pay both", spec.Name, ac.Key))
 	case ac.CountersDefineX():
 		panic(fmt.Sprintf("effects.Register: %q alternative cost %q exiles X cards AND removes X counters — one announced X cannot pay both", spec.Name, ac.Key))
+	case ac.Sacrifice != nil:
+		// #5458 (S82): the sacrifice form is a plain clause, one count.
+		if len(ac.Sacrifice.EachOf) > 0 || ac.Sacrifice.ManaValueEqualsX || ac.ReducedBySacrificedManaValue {
+			panic(fmt.Sprintf("effects.Register: %q alternative cost %q sacrifices X with a set, mana-value or emerge rule — no printed card has one", spec.Name, ac.Key))
+		}
 	case ac.GraveyardTopOnly || len(ac.ExileFromGraveyard.EachOf) > 0 || ac.ExileFromGraveyard.ManaValueEqualsX:
 		panic(fmt.Sprintf("effects.Register: %q alternative cost %q exiles X cards with a top-only, set or mana-value rule — no printed card has one", spec.Name, ac.Key))
 	}
+}
+
+// FlashbackExileXMatching is FlashbackExileX narrowed to the cards a
+// clause names (#5458, S82): Flash of Insight's "Flashback—{1}{U}, Exile X
+// blue cards from your graveyard." `label` is the clause as printed
+// ("X blue cards from your graveyard"). The spell itself is on the stack
+// as the cost is paid (CR 601.2a), so it can never pay its own cost.
+//
+//	AlternativeCosts: []game.AlternativeCost{FlashbackExileXMatching("{1}{U}", "X blue cards from your graveyard", OfColor("U"))},
+func FlashbackExileXMatching(mana, label string, preds ...CardPredicate) game.AlternativeCost {
+	ac := Flashback(mana)
+	ac.Label = "Flashback—" + mana + ", Exile " + label
+	spec := CardsInYourGraveyard(0, label, preds...)
+	spec.CountFromX = true
+	ac.ExileFromGraveyard = spec
+	ac.PayLabel = label
+	return ac
+}
+
+// FlashbackSacrificeX is "Flashback—<mana>, Sacrifice X <permanents>"
+// (#5458, S82, CR 702.34a, CR 107.3a): Firecat Blitz's "Flashback—{R}{R},
+// Sacrifice X Mountains." The flashback cost is an alternative cost that
+// includes X, so the caster announces X with the cast (CR 601.2b) and
+// names exactly X permanents they control matching the clause on
+// `alt_cost_ids`; they are sacrificed as the cost is paid (CR 601.2h).
+// The spell reads that X with ctx.X(). X = 0 sacrifices nothing. The card
+// file lists ZoneGraveyard in CastableZones and declares XMatters.
+//
+//	AlternativeCosts: []game.AlternativeCost{FlashbackSacrificeX("{R}{R}", "X Mountains", HasSubtype("Mountain"))},
+func FlashbackSacrificeX(mana, label string, preds ...CardPredicate) game.AlternativeCost {
+	ac := Flashback(mana)
+	ac.Label = "Flashback—" + mana + ", Sacrifice " + label
+	spec := SacrificeSpec(label, preds...)
+	spec.CountFromX = true
+	ac.Sacrifice = spec
+	ac.PayLabel = label
+	return ac
 }

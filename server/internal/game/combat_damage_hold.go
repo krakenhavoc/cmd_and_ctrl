@@ -190,11 +190,22 @@ func (g *Game) settleHeldCombatDamageLocked() bool {
 			defer g.closeDamageStageLocked(prev)
 		}
 	}
+	// #5501, CR 702.19c: a trample over planeswalkers answer is split
+	// against the walker's loyalty before any of the step is dealt,
+	// counting the damage the rest of the step assigned to it.
+	assigned := map[uuid.UUID]int{}
+	for _, m := range h.marks {
+		assigned[m.target] += m.amount
+	}
+	splits := make([]walkerSplit, len(h.answers))
+	for i, a := range h.answers {
+		splits[i] = g.answerWalkerSplitLocked(a.frame, a.ordered, a.trample, assigned)
+	}
 	for _, m := range h.marks {
 		g.dealCombatMarkLocked(m, h.step)
 	}
-	for _, a := range h.answers {
-		g.applyDamageAssignmentLocked(a.frame, a.ordered, a.trample)
+	for i, a := range h.answers {
+		g.applyDamageAssignmentLocked(a.frame, a.ordered, a.trample, splits[i])
 	}
 	return true
 }

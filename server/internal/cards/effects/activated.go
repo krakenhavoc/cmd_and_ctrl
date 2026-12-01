@@ -375,6 +375,9 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		if c.Saddle != 0 {
 			out.Saddle = c.Saddle
 		}
+		if c.TapPower != 0 {
+			out.TapPower = c.TapPower
+		}
 		// #625: without this a composed "{T}, Remove a +1/+1 counter"
 		// silently loses its counter component and the ability becomes
 		// free to repeat — stronger than printed, the #259 direction.
@@ -528,6 +531,26 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		// Skeleton Scavengers: and "pay {1} for each counter on this".
 		if c.ManaPerCounter != "" {
 			out.ManaPerCounter = c.ManaPerCounter
+		}
+		// Voodoo Doll: and "{X}{X}" over that count; dropped, it would
+		// charge half.
+		if c.ManaPerCounterTimes != 0 {
+			out.ManaPerCounterTimes = c.ManaPerCounterTimes
+		}
+		// Reflecting Mirror: and "X is twice the mana value of that
+		// spell"; dropped, the retarget would be free.
+		if c.ManaFromTargetSpellManaValue != 0 {
+			out.ManaFromTargetSpellManaValue = c.ManaFromTargetSpellManaValue
+		}
+		// #5458 (S82): and "X is the number of cards in an opponent's hand"
+		// (Bargaining Table) — dropped, X would be free to announce.
+		if c.DefinedX != nil {
+			out.DefinedX = c.DefinedX
+		}
+		// and "Pay enchanted creature's mana cost" (Merseine) — dropped,
+		// the ability would be free.
+		if c.ManaFromAttachedHost {
+			out.ManaFromAttachedHost = true
 		}
 		// Fishing Pole: and the tap-the-grantor component; dropped, the
 		// granted ability would be free of its Equipment tap.
@@ -1129,6 +1152,14 @@ func ExileCardsFromHand(n int, label string, match func(game.Card) bool) *game.E
 // because the component's two owners share one shape.
 func ExileCardsFromGraveyard(n int, label string, match func(game.Card) bool) *game.ExileCost {
 	return &game.ExileCost{N: n, Label: label, From: game.ZoneGraveyard, Match: match}
+}
+
+// ExileFromASingleGraveyard is "Exile N <kind> cards from a single
+// graveyard" as a CR 602 activated ability's cost (Night Soil, S82 #5458):
+// the graveyard pick read against every player's graveyard, the N cards
+// named all from one of them (game.ExileCost.SingleGraveyard).
+func ExileFromASingleGraveyard(n int, label string, match func(game.Card) bool) game.AbilityCost {
+	return game.AbilityCost{ExileCards: &game.ExileCost{N: n, Label: label, From: game.ZoneGraveyard, Match: match, SingleGraveyard: true}}
 }
 
 // ProcessCards is "Put N cards an opponent owns from exile into that

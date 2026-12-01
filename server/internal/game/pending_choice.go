@@ -637,6 +637,10 @@ type PendingChoice struct {
 	// must name a creature on the battlefield (Silver Wyvern).
 	RetargetNewCreature bool
 
+	// RetargetNewPlayer is RetargetOffer.NewTargetPlayer: the answer must
+	// name a player (Rebound, #5627).
+	RetargetNewPlayer bool
+
 	// RetargetNext carries the uncommitted prefix of a related-target walk.
 	RetargetNext []TargetRef
 
@@ -810,6 +814,10 @@ type PendingChoice struct {
 	// An entry card choice and a permanent pick read theirs off their kind
 	// (liveZone). Empty on every other prompt, which means no live re-check.
 	ChooseLiveZone ZoneKind
+	// ChooseAnyOwner widens that re-check to every player's copy of a
+	// per-player zone (ChooseCardsPrompt.AnyOwner, #5458): Dermotaxi's
+	// "a creature card from a graveyard". False on every other prompt.
+	ChooseAnyOwner bool
 	// PickMeasures is RevealedHandDiscard.Measure's reading of each
 	// candidate, in DiscardOptions order, taken as the pick was raised.
 	// Nil when the card measures nothing.
@@ -1072,6 +1080,13 @@ type PendingChoice struct {
 	// The branch names ride AcceptLabel / DeclineLabel, as a confirm's
 	// do. Wire-serialised.
 	MayCastKeyword string
+
+	// MustCast marks a PendingChoiceResolutionCast whose cast is an
+	// instruction, "casts it without paying its mana cost if able" (Omen
+	// Machine, Wild Evocation; S82 #5458): the empty answer is refused
+	// while a candidate can be cast (ErrResolutionCastRequired). False
+	// for every other prompt. Wire-serialised; additive.
+	MustCast bool `json:",omitempty"`
 
 	// A PendingChoiceMayCast's answer is a registered key on PickThen
 	// (may_cast_keyed.go, #4361), with OptionCarry its data.
@@ -1631,6 +1646,14 @@ type DamageAssignmentFrame struct {
 	// keyword. The client renders a "to player" input only when
 	// set; the server accepts trample_to_player > 0 only when set.
 	AllowTrample bool
+
+	// TrampleOverPlaneswalkers is the attacker's trample over
+	// planeswalkers (CR 702.19c, #5501), snapshotted as the prompt is
+	// queued: the trample_to_player share, when the attacker attacks a
+	// planeswalker, goes to the walker up to its loyalty and the rest to
+	// its controller (trampleOverPlaneswalkersLocked). False in every
+	// other prompt. Additive within the snapshot version.
+	TrampleOverPlaneswalkers bool `json:",omitempty"`
 	// BlockerDivides marks the CR 510.1d prompt (#1706): the source is
 	// a BLOCKER that blocks two or more attackers, AttackerID names the
 	// blocker, BlockerIDs the attackers it blocks, and the chooser is
@@ -3852,7 +3875,7 @@ func (g *Game) ResolveDamageAssignment(
 	if g.anyChargedShieldLocked() {
 		prevStage, staged = g.openDamageStageLocked(g.combatDamageInstanceLocked(), true, false)
 	}
-	g.applyDamageAssignmentLocked(frame, ordered, trampleToPlayer)
+	g.applyDamageAssignmentLocked(frame, ordered, trampleToPlayer, g.answerWalkerSplitLocked(frame, ordered, trampleToPlayer, nil))
 	if staged {
 		g.closeDamageStageLocked(prevStage)
 	}
@@ -3871,10 +3894,15 @@ func (g *Game) ResolveDamageAssignment(
 // blockers' damage first), so looking up HasKeyword on it now would
 // miss deathtouch / lifelink.
 //
+// `split` is a trample over planeswalkers' trample share divided
+// between the walker and its controller (answerWalkerSplitLocked, taken
+// before any of the step's damage was dealt); the zero value leaves the
+// share on what the attacker attacks.
+//
 // The caller opens any damage stage and runs the state-based actions.
 //
 // Caller must hold g.mu.
-func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered []DamageAssignmentEntry, trampleToPlayer int) {
+func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered []DamageAssignmentEntry, trampleToPlayer int, split walkerSplit) {
 	for _, e := range ordered {
 		if e.Amount <= 0 {
 			continue
@@ -3899,6 +3927,15 @@ func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered
 	var defenderID uuid.UUID
 	if atkCard := findBattlefieldCard(g, frame.AttackerID); atkCard != nil {
 		defenderID = atkCard.AttackingTarget
+	}
+	if split.toPlayer > 0 && split.player != uuid.Nil {
+		// #5501, CR 702.19c/e: past the walker's loyalty, to its
+		// controller.
+		if split.toWalker > 0 && defenderID != uuid.Nil {
+			g.markCombatDamageFromFrameLocked(defenderID, split.toWalker, frame)
+		}
+		g.markCombatDamageToPlayerFromFrameLocked(split.player, split.toPlayer, frame)
+		return
 	}
 	if defenderID != uuid.Nil && g.classifyAttackTargetLocked(defenderID) != AttackTargetPlayer {
 		g.markCombatDamageFromFrameLocked(defenderID, trampleToPlayer, frame)
@@ -4853,7 +4890,18 @@ func (g *Game) answerPayUnlessLocked(idx int, choice *PendingChoice, chooserID u
 		// #4361 S8: the "yes" waits for the payment as data, the
 		// answered prompt's own (payUnlessPaidTail runs its onPay as
 		// runBranch would).
-		if err := g.payActionLocked(chooserID, choice.Source, action, cardIDs, payUnlessPaidTailOf(choice)); err != nil {
+		tail := payUnlessPaidTailOf(choice)
+		if tail.paid != nil && (action.Kind == PayActionSacrifice || action.Kind == PayActionSacrificeTotalPower) {
+			// #5634: name each permanent the payment gives as the
+			// battlefield object it is now, before it leaves, so the
+			// "yes" reads it as it last existed (CR 608.2h).
+			for _, id := range cardIDs {
+				if ref, ok := g.PermanentRefForEffect(id); ok {
+					tail.paid.Sacrificed = append(tail.paid.Sacrificed, ref)
+				}
+			}
+		}
+		if err := g.payActionLocked(chooserID, choice.Source, action, cardIDs, tail); err != nil {
 			g.EmitEvent(Event{Kind: EventEffectError, Actor: chooserID, Source: choice.Source, ErrorMsg: err.Error()})
 		} else if frame.action != nil && frame.action.Forage {
 			// #5184, CR 701.61a: either branch of a forage, once paid, is
@@ -5796,7 +5844,13 @@ func (g *Game) ResolveScry(choiceID, chooserID uuid.UUID, bottom, topOrder []uui
 	if choice.Chooser != chooserID {
 		return ErrNotTheChooser
 	}
-	p := g.playerByIDLocked(chooserID)
+	// The library looked at is the prompt's FromPlayer: the chooser's own
+	// for a scry, an opponent's for a fateseal (CR 701.29a).
+	owner := choice.FromPlayer
+	if owner == uuid.Nil {
+		owner = chooserID
+	}
+	p := g.playerByIDLocked(owner)
 	if p == nil {
 		return ErrPlayerNotFound
 	}
@@ -5825,18 +5879,22 @@ func (g *Game) ResolveScry(choiceID, chooserID uuid.UUID, bottom, topOrder []uui
 	for i := len(topOrder) - 1; i >= 0; i-- {
 		p.Library.PushTop(pulled[topOrder[i]])
 	}
-	g.EmitEvent(Event{
-		Kind:   EventScry,
-		Actor:  chooserID,
-		Source: choice.Source,
-		Amount: len(bottom),
-		// The size of the scry, not the size of the motion: the cards
-		// the prompt was asking about, which is what the CR 614
-		// keyword-action window settled on clamped to the library
-		// (see Event.LookedAt). Both numbers are on the event because
-		// the log says both.
-		LookedAt: len(choice.ScryCards),
-	})
+	// A fateseal (the library is an opponent's) is not a scry (CR 701.29),
+	// so "whenever you scry" does not see it.
+	if owner == chooserID {
+		g.EmitEvent(Event{
+			Kind:   EventScry,
+			Actor:  chooserID,
+			Source: choice.Source,
+			Amount: len(bottom),
+			// The size of the scry, not the size of the motion: the cards
+			// the prompt was asking about, which is what the CR 614
+			// keyword-action window settled on clamped to the library
+			// (see Event.LookedAt). Both numbers are on the event because
+			// the log says both.
+			LookedAt: len(choice.ScryCards),
+		})
+	}
 	// The rest of the effect, now that the library is in the order the
 	// player chose. Preordain's draw happens here, which is what makes
 	// "then" mean what it says.

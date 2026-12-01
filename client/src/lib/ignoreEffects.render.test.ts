@@ -141,4 +141,60 @@ describe("IgnoreEffects", () => {
       },
     ]);
   });
+
+  // S82: Lost in Thought's "exile three cards from their graveyard". The
+  // row opens the exile picker over the listed graveyard cards and sends
+  // exactly three of them as `exile_ids`.
+  it("exiles the chosen graveyard cards for an exile-priced ignore", () => {
+    const lost: IgnorableEffectView = {
+      source_id: "engine",
+      source_name: "Lost in Thought",
+      label:
+        "Exile three cards from your graveyard: ignore Lost in Thought's effect until end of turn",
+      sacrifice_ids: [],
+      exile_count: 3,
+      exile_ids: ["g1", "g2", "g3", "g4"],
+    };
+    const sent: { type: string; params: unknown; player?: string }[] = [];
+    const base = dockTestView();
+    const yard = ["g1", "g2", "g3", "g4"].map((id, i) => permanent(id, `Card ${i + 1}`, "Instant"));
+    const view = {
+      ...base,
+      battlefield: { ...base.battlefield, count: 1, cards: [engine] },
+      seats: base.seats.map((p) =>
+        p.id === ME ? { ...p, graveyard: { kind: "graveyard", count: 4, cards: yard } } : p,
+      ),
+    };
+    const { container } = render(
+      DockHarness as never,
+      {
+        component: IgnoreEffects,
+        props: {
+          seatID: ME,
+          effects: [lost],
+          view,
+          sendAction: (type: ActionType, params?: unknown, player?: string) =>
+            sent.push({ type, params, player }),
+        },
+      } as never,
+    );
+    const btn = container.querySelector<HTMLButtonElement>(
+      "button[aria-label='Ignore Lost in Thought (exile cards from your graveyard)']",
+    );
+    expect(btn).not.toBeNull();
+    click(btn!);
+    const picks = rows(container);
+    expect(picks).toHaveLength(4);
+    click(picks[0]);
+    click(picks[2]);
+    click(picks[3]);
+    click(barPrimary(container)!);
+    expect(sent).toEqual([
+      {
+        type: "special_action",
+        params: { card_id: "engine", kind: "ignore_effect", exile_ids: ["g1", "g3", "g4"] },
+        player: ME,
+      },
+    ]);
+  });
 });

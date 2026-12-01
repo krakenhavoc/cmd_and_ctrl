@@ -193,6 +193,12 @@ type PermissionFilter struct {
 	// no spell.
 	LandsOnly bool `json:"landsOnly,omitempty"`
 
+	// BasicOnly is Sovereign's Realm's "you may play BASIC lands from
+	// outside the game" (ADR 0227's 2026-11-30 amendment): the card has
+	// the basic supertype (CR 205.4c). Beside LandsOnly it is "basic land
+	// cards".
+	BasicOnly bool `json:"basicOnly,omitempty"`
+
 	// NonLandOnly is Underworld Breach's "each NONLAND card in your
 	// graveyard has escape".
 	NonLandOnly bool `json:"nonLandOnly,omitempty"`
@@ -554,6 +560,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 	if f.NonLandOnly && c.IsLand() {
 		return false
 	}
+	if f.BasicOnly && !c.HasSupertype("Basic") {
+		return false
+	}
 	if f.NonLandPermanentOnly && (c.IsLand() || !c.IsPermanent()) {
 		return false
 	}
@@ -807,6 +816,34 @@ type CastPermission struct {
 	// cannot see is a card you cannot play, and the failure is a card
 	// file that does nothing rather than one that cheats.
 	SeesLibraryTop bool `json:"seesLibraryTop,omitempty"`
+
+	// EndsOffLibraryTop is Temporal Aperture's "for as long as that card
+	// remains on top of your library" (S82, ADR 0066's 2026-11-30
+	// amendment): a ScopeCards library permission that ENDS, for good,
+	// the first time its named card is not the top card of its owner's
+	// library. CR 611.2b: a "for as long as" duration that ends does not
+	// begin again, so a card that has something put on top of it and
+	// drawn off again is on top once more but is no longer opened.
+	//
+	// It is enforced twice. CastPermissionActiveForEffect refuses the
+	// permission whenever its card is not on top right now, so no surface
+	// can open it a moment too long; lapseOffTopLibraryPermissionsLocked
+	// drops it at every event, every state-check pass and every shuffle
+	// of that library, so a card that comes back to the top is not opened
+	// again. A shuffle ends it even if the card lands on top: shuffling
+	// randomizes the library (CR 701.24a), and the card has not remained
+	// there. Additive within the snapshot version (#522).
+	EndsOffLibraryTop bool `json:"endsOffLibraryTop,omitempty"`
+
+	// RevealsLibraryTop is "play with the top card of your library
+	// revealed" carried by a stored permission rather than by a permanent
+	// (Temporal Aperture): while the permission is live, its holder's top
+	// library card is revealed to every player (CR 401.5), read by
+	// LibraryTopVisibilityLocked beside the derived clause. With
+	// EndsOffLibraryTop it is exactly "until end of turn, for as long as
+	// that card remains on top of your library, play with the top card of
+	// your library revealed". Additive.
+	RevealsLibraryTop bool `json:"revealsLibraryTop,omitempty"`
 
 	// --- the price -------------------------------------------------
 
@@ -1584,6 +1621,11 @@ func (g *Game) CastPermissionActiveForEffect(p *CastPermission, playerID uuid.UU
 	// #3192: a conditional permission is dormant, not over, while its
 	// condition is false.
 	if !g.permissionConditionHoldsLocked(p, playerID) {
+		return false
+	}
+	// Temporal Aperture: off the top is over (CR 611.2b), even before
+	// the sweep has dropped it.
+	if p.EndsOffLibraryTop && !g.namedCardOnLibraryTopLocked(p) {
 		return false
 	}
 	// `false`: this is a query, not the cleanup sweep. An

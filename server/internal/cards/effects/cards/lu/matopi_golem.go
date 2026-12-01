@@ -17,15 +17,17 @@ import (
 // Amount 1, and the Golem's trigger puts a -1/-1 counter on it, on the stack
 // above whatever follows. A regeneration from any other source never does.
 //
-// Simplification: with a shield from another source up as well, the engine
-// spends the rider shield first (the order Skeleton Scavengers wants), so the
-// controller cannot choose the plain one (CR 616.1).
+// A rider shield is its own engine replacement (#5631), so with a shield
+// from another source up as well the Golem's controller chooses which one a
+// destruction uses (CR 616.1): the counter comes only when this ability's
+// own shield is the one used (CR 701.19a, "regenerates this way").
+//
+// No simplification.
 func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "0308b9f2-11da-41d0-8d18-18e8c0c600ab",
 		Name:         "Matopi Golem",
-		Completeness: effects.CompletenessCaveats,
-		Caveats:      []string{"If it also has a regeneration shield from another source, it still gets the -1/-1 counter when it regenerates."},
+		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}: Regenerate this creature. When it regenerates this way, put a -1/-1 counter on it.",
 			Purpose: game.Purpose{Answers: game.AnswerSurvive},

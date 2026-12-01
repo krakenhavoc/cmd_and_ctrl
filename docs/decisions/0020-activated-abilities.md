@@ -4238,3 +4238,64 @@ generic `CostReduction`, built with `effects.KeepsOneMana`. Three decisions:
 `effects.Register` refuses the flag on an increase, a `CostFloor`, a
 reduction with a mana `Unit` and an ability's own cost clause; the pass
 refuses it the same way (`CostModifier.KeepsOneManaProblem`).
+
+## Amendment 2026-11-30 ([#5458](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5458), S82): "Exile a card with mana value X" as a cost
+
+Osgir, the Reconstructor: "{X}, {T}, Exile an artifact card with mana value X from your graveyard: Create two tokens
+that are copies of the exiled card. Activate only as a sorcery."
+
+X is announced with the activation (CR 107.3a, CR 602.2b), and the one card named must have mana value X (CR 202.3).
+As for Kozilek's "Discard a card with mana value X" (#2190) and Necropolis Fiend's "Exile X cards" (#5368), the card
+IS the announcement:
+
+- **Engine.** `game.ExileCost.ManaValueX` (plain data, additive). `AbilityCost.DemandsX` counts it.
+  `ActivateCatalogAbility` reads X off the named card (`exileManaValueXLocked`) before the X checks, so the {X} is
+  priced and paid at that value, and refuses a payment whose card has any other mana value. One card, from the
+  activator's graveyard, matching the clause, as for any `ExileCards` component.
+- **Register.** `checkExileManaValueX`: a CR 602 ability's one-card graveyard clause, beside an `{X}` in the same cost,
+  and nowhere else. Build it with `effects.ExileCardWithManaValueXFromGraveyard(label, match)`.
+- **Bots.** The enumerator walks no X ladder for it: the one exile payment it names (the cheapest fuel) sets the move's
+  `x_value` to that card's mana value (`ExileManaValueXForEffect`).
+- **Wire and client.** `exile_cost_mana_value_x` on the activated row (additive). The client opens the exile picker as
+  for any one-card exile, then sends the picked card's mana value as `x_value` and skips the X stepper.
+- **Snapshot.** No change: the exiled card rides `PaidCost.Exiled`, which the effect reads.
+
+Cards: Osgir, the Reconstructor (Full). Tests: `game/x_sized_cost_components_test.go` and
+`cards/effects/tests/o/osgir_the_reconstructor_test.go`.
+
+## Amendment 2026-11-30 ([#5458](https://github.com/krakenhavoc/cmd_and_ctrl/issues/5458)): exiling cards from a single graveyard as a cost
+
+**Sprint:** S82 — Card coverage: sets outside Standard, newest first. Card:
+Night Soil (#5560).
+
+"{1}, Exile two creature cards from a single graveyard: Create a 1/1 green
+Saproling creature token." The `ExileCost` component read only the
+activator's own hand or graveyard (CR 108.4's "your"). Night Soil names any
+graveyard, so the component gains `ExileCost.SingleGraveyard`
+(`effects.ExileFromASingleGraveyard`):
+
+1. **The walk reads every graveyard.** Each seated player still in the game,
+   in seat order (a player who left took their cards, CR 800.4a). A graveyard
+   is public, so the options ship to every viewer as the graveyard form
+   always has.
+2. **One graveyard pays.** CR 601.2h: "Partial payments are not allowed.
+   Unpayable costs can't be paid", and CR 602.2b applies it to activations.
+   The N cards named must all be in one graveyard: the validator takes the
+   first card's graveyard as the pile and refuses any card outside it. The
+   walk offers only graveyards holding N matches on their own, so the
+   payable check stays the count test (CR 118.3: one creature card in each
+   of four graveyards pays nothing).
+3. **Who it is offered to.** The enumerator groups the options by graveyard
+   (`Game.ExileCostGraveyardGroupsForEffect`) and pays out of an opponent's
+   graveyard first, in seat order, then the seat's own, cheapest fuel first,
+   the order Jötun Grunt's "from a single graveyard" payment already takes
+   (`graveyardGroupPayments`). A commander in another player's graveyard is
+   offered to its owner before the payment (#1397), as for any cost.
+
+The view stamps `exile_cost_single_graveyard`; the client's exile picker
+resolves the options out of every seat's graveyard, labels each with whose
+graveyard it is in and greys a card from a graveyard other than the first
+pick's. `effects.Register` refuses the flag anywhere but a CR 602 ability's
+printed count from the graveyard. Snapshot: none (an `ExileCost` is catalog
+data, not game state, and `TestSnapshotShapeIsRecorded` is unchanged); no
+closure route, no effect key.

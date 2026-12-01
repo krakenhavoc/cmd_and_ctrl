@@ -650,3 +650,9 @@ modelled.
 
 Back-out: remove the `scopedTargetingBarLocked` test from `canBeTargetedBy` and all four `TestVinesOfVastwood…` tests
 fail.
+
+## Amendment (2026-11-30, #5635): a timed shroud waiver for one player
+
+Autumn Willow: "{G}: Until end of turn, Autumn Willow can be the target of spells and abilities controlled by target player as though it didn't have shroud." The 2026-09-28 amendment's timed hexproof waiver, turned on shroud (CR 702.18a) and narrowed to one named player: an ADR 0041 data record carrying `ModWaiveShroud` with `Mod.Player` the player whose spells and abilities may ignore the shroud, over the permanent as the object it is (`WaiveShroudForPlayerMod`, registered with `RegisterScopedEffectForEffect`). It is not a layer effect: the permanent keeps shroud, every other player's spells and abilities are still refused, and nothing about its characteristics changes. `canBeTargetedBy` asks it (`shroudWaivedLocked`) only once shroud is what would refuse, so the announce gate (CR 601.2c) and the resolution re-check (CR 608.2b) read it alike, and it waives only shroud: hexproof, protection and the targeting bars are judged after it as before. A record with no player is refused at registration. It rides undo and the snapshot with the rest of the registry (no new field: `Mod.Player` exists) and ends at cleanup.
+
+**Card.** Autumn Willow, `full`.

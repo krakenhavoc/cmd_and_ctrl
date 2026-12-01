@@ -544,6 +544,8 @@ export interface TotalRule {
 export interface TargetStep {
   // #1943: the second clause is narrowed once its anchor is picked.
   relation?: LegalTargetsView["relation"];
+  // #5628: the clause's ceiling is read off its anchor clause's pick.
+  maxByPick?: LegalTargetsView["max_by_pick"];
   mode: TargetingMode;
   legal?: { players: Set<string>; cards: Set<string> };
   label?: string;
@@ -824,6 +826,7 @@ export function stepsFor(
               ? { label: c.total.label, max: c.total.max, values: c.total.values ?? {} }
               : undefined,
             relation: c.relation,
+            maxByPick: c.max_by_pick,
             divide: c.divide
               ? divideTotal(c.divide, choices?.xValue, choices?.unattachIDs)
               : undefined,
@@ -1024,13 +1027,14 @@ export function advance(t: TargetingState): TargetingState | null {
   while (next < t.steps.length && skippable(t.steps[next], done)) next++;
   if (next >= t.steps.length) return null;
   const s = t.steps[next];
+  const ceiling = ceilingByPick(s, done);
   return {
     ...t,
     mode: s.mode,
-    legal: pruneRelation(s, done),
+    legal: ceiling === 0 ? { players: new Set(), cards: new Set() } : pruneRelation(s, done),
     label: s.label,
-    min: s.min,
-    max: s.max,
+    min: ceiling === undefined ? s.min : 0,
+    max: ceiling === undefined ? s.max : ceiling,
     picked: [],
     step: next,
     done,
@@ -1043,9 +1047,20 @@ export function advance(t: TargetingState): TargetingState | null {
   };
 }
 
+// ceilingByPick is a max_by_pick step's ceiling under the picks so far
+// (#5628): the count the server quoted for its anchor's pick, 0 with no
+// anchor picked. Undefined for every other step.
+export function ceilingByPick(s: TargetStep, done: TargetRef[]): number | undefined {
+  if (!s.maxByPick) return undefined;
+  const by = s.maxByPick;
+  const anchors = done.filter((p) => (p.mode ?? 0) === s.modeIndex && (p.slot ?? 0) === by.slot);
+  return anchors.length === 1 ? Math.max(by.max[anchors[0].id] ?? 0, 0) : 0;
+}
+
 // skippable reports whether a step has nothing to ask: it may be left
 // empty and, after the picks so far, nothing is legal for it.
 function skippable(s: TargetStep, done: TargetRef[] = []): boolean {
+  if (ceilingByPick(s, done) === 0) return true;
   const legal = pruneRelation(s, done);
   const n = (legal?.players.size ?? 0) + (legal?.cards.size ?? 0);
   return n === 0 && s.min === 0;
@@ -1093,9 +1108,20 @@ function countOf(
 ): { min: number; max: number } {
   if (!lt) return { min: 1, max: 1 };
   if (lt.count_from_x) {
-    const x = choices?.xValue ?? 0;
+    // #5514: "twice X" multiplies the announced X.
+    const x = (choices?.xValue ?? 0) * Math.max(lt.x_factor ?? 1, 1);
     // "Up to X": the announced X is a ceiling and zero picks is legal.
     return { min: lt.up_to_x ? 0 : x, max: x };
+  }
+  if (lt.count_from_counters_removed) {
+    // #5602: exactly as many targets as counters the cost removes.
+    const n = Math.max(choices?.countersRemoved ?? 0, 0);
+    return { min: n, max: n };
+  }
+  if (lt.count_from_optional_payments) {
+    // #5634: one target plus one for each optional payment announced.
+    const n = 1 + (choices?.optionalCosts?.length ?? 0);
+    return { min: n, max: n };
   }
   if (lt.count_from_kicks) {
     // #6150: one target plus one for each time the spell is kicked.
@@ -1214,7 +1240,27 @@ export function isModal(card: CardView): boolean {
 // none. For an either/or cost pass the cast's choices: the discard is
 // the chosen branch's (castAdditionalCost).
 export function discardCostOf(card: CardView, choices?: CastChoices): number {
-  return castAdditionalCost(card, choices)?.discard_cards ?? 0;
+  return castDiscardCost(card, choices)?.discard_cards ?? 0;
+}
+
+// castDiscardCost is the discard clause THIS cast pays a picker for: the
+// mandatory cost's (or the chosen branch's), or — when that discards
+// nothing — the first claimed optional cost that does (#5615, "Kicker—
+// {2}{B}, Discard a creature card"; Forbid's "Buyback—Discard two
+// cards"). castSacrificeClause's rule, one component over. A random or
+// whole-hand discard asks nothing (#5626, #5631): the server names those
+// cards, and their `discard_cards` is absent.
+export function castDiscardCost(
+  card: CardView,
+  choices?: CastChoices,
+): { discard_cards?: number; discard_options?: LegalTargetsView; label?: string } | undefined {
+  const mandatory = castAdditionalCost(card, choices);
+  if ((mandatory?.discard_cards ?? 0) > 0) return mandatory;
+  for (const index of choices?.optionalCosts ?? []) {
+    const offer = optionalCostsOf(card)[index];
+    if ((offer?.discard_cards ?? 0) > 0) return offer;
+  }
+  return mandatory;
 }
 
 // discardXCount is how many cards a "discard X cards" additional cost
@@ -1935,10 +1981,15 @@ export function castHandExileCost(
 // #6122: so does "Exile X cards from your graveyard" (Summons of
 // Saruman's flashback), shipped as `pay_options.count_from_x`: the
 // number of cards picked is the X.
+//
+// #5458 (S82): so does "Sacrifice X Mountains" (Firecat Blitz's
+// flashback), shipped as `sacrifice_options.count_from_x`: the number of
+// permanents picked is the X.
 export function altCostPayDefinesX(offer: AlternativeCostView | undefined): boolean {
   return (
     offer?.pay_options?.mana_value_equals_x === true ||
     altCostPayCountIsX(offer) ||
+    offer?.sacrifice_options?.count_from_x === true ||
     altCostCountersDefineX(offer)
   );
 }

@@ -257,3 +257,28 @@ Each slice is one PR into `develop`. Run Go only through `scripts/go-docker.sh`.
 - `Card.SaddledBy` becomes a compatibility mirror. It can be dropped at the next schema bump, with its fallback.
 - A future "as though its power were greater" for station adds `CostPowerStation` and freezes the counted value on `PaidTap` (Tapestry Warden's last-known ruling).
 - **The thing most likely to be got wrong later.** Reading `Card.SaddledBy`, or looking the Vehicle or Mount up on the battlefield, to answer "creatures that crewed/saddled it". Both forget a permanent that has left. Ask the tally by the source's `ObjectRef`.
+
+## Amendment 2026-11-30 — the same cost with no keyword (S82, #5458)
+
+Mossbridge Troll: "Tap any number of untapped creatures you control other than this creature with total power 10 or
+greater: This creature gets +20/+20 until end of turn." That is saddle's cost word for word, printed without the
+keyword, so none of this ADR's records apply: tapping the creatures neither crews nor saddles anything.
+
+- **`AbilityCost.TapPower`** (`game/activated.go`) is the number. It shares `validateCrewCostLocked` with Crew and Saddle:
+  the source is refused wherever it is named ("other than this creature"), any number of the controller's untapped
+  creatures may pay, summoning sickness is not asked (CR 302.6 is about a creature's own {T}), power is read as the cost
+  is paid from the post-layer value, and the number is a floor (CR 118.3). Every creature counts its plain power: no
+  `CostPowerRule` names this cost (it is `CostPowerUse` zero, teamwork's reading), and a creature that "can't crew
+  Vehicles" still pays it.
+- **No record, no event.** The payment taps the creatures and stops there: no `TurnTally.Crews` record (Decision 1) and
+  no `EventCrewedVehicle` or `EventSaddledMount` (Decision 2).
+- **The same wire.** The creatures ride `crew_ids`. The view sends the number as `crew_cost`, the options as
+  `crew_options` (the source left out) with `crew_power`, and a new `tap_power` flag so the client's crew picker says
+  "Tap" and "other". The enumerator pays it with saddle's cheapest set at plain power.
+- **Effects vocabulary.** `effects.TapOtherCreaturesWithTotalPower(n)`; `Plus` carries the component; an any-player row
+  and a grantor-exiling row refuse it at `Register`, as they refuse Crew and Saddle.
+- **Snapshot.** Nothing stored: the cost is catalog data. No func reachable from `Game`.
+- **Tests.** `game/tap_power_cost_test.go` (the payment, no record or event, the refusals), Mossbridge Troll's card tests
+  (the activation, the refusals, the view's options and flag, the enumerator, regeneration), and the client's picker and
+  blocked-row tests.
+- **Card.** Mossbridge Troll (Full).

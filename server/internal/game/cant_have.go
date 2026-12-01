@@ -1,6 +1,10 @@
 package game
 
-import "fmt"
+import (
+	"fmt"
+
+	"github.com/google/uuid"
+)
 
 // cant_have.go — "loses <keyword> and can't have <keyword>" (#1651,
 // ADR 0038's amendment of 2026-09-28, B2). Arcane Lighthouse's "until
@@ -104,6 +108,10 @@ func hexproofModProblem(m Mod) string {
 	case ModWaiveHexproof:
 		if len(m.Keywords) != 0 {
 			return fmt.Sprintf("a waiveHexproof mod reads no keywords, got %v", m.Keywords)
+		}
+	case ModWaiveShroud:
+		if m.Player == uuid.Nil {
+			return "a waiveShroud mod names no player"
 		}
 	}
 	return ""

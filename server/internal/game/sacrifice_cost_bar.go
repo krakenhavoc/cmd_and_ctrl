@@ -52,9 +52,37 @@ func (g *Game) cantPayLifeOrSacrificeNonlandLocked() bool {
 	return false
 }
 
+// cantPayLifeOrSacrificeCreaturesLocked is cantPayLifeOrSacrificeNonlandLocked
+// for Angel of Jubilation's narrower rule (S82 #5458): "Players can't pay
+// life or sacrifice creatures to cast spells or activate abilities." The
+// third-set bit PlayersCantPayLifeOrSacrificeCreaturesToCastOrActivate,
+// read off the layered view of every permanent on the battlefield.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) cantPayLifeOrSacrificeCreaturesLocked() bool {
+	if g == nil || g.Battlefield == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		if ThirdRestrictionsOn(&g.Battlefield.Cards[i]).Has(PlayersCantPayLifeOrSacrificeCreaturesToCastOrActivate) {
+			return true
+		}
+	}
+	return false
+}
+
+// cantPayLifeToCastOrActivateAnyLocked is the life half both world rules
+// share: Yasharn's and Angel of Jubilation's.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) cantPayLifeToCastOrActivateAnyLocked() bool {
+	return g.cantPayLifeOrSacrificeNonlandLocked() || g.cantPayLifeOrSacrificeCreaturesLocked()
+}
+
 // sacrificeCostBarredLocked reports whether the permanent `c` can't be
 // sacrificed to pay a cost right now: it can't be sacrificed at all
-// (#3275), or it is a nonland permanent while Yasharn's rule is live.
+// (#3275), or it is a nonland permanent while Yasharn's rule is live, or
+// a creature while Angel of Jubilation's is.
 // False for nil.
 //
 // Caller must hold g.mu.
@@ -65,7 +93,11 @@ func (g *Game) sacrificeCostBarredLocked(c *Card) bool {
 	if g.permanentCantBeSacrificedLocked(c) {
 		return true
 	}
-	return !c.IsLand() && g.cantPayLifeOrSacrificeNonlandLocked()
+	if !c.IsLand() && g.cantPayLifeOrSacrificeNonlandLocked() {
+		return true
+	}
+	// Angel of Jubilation: a creature can't pay a sacrifice cost.
+	return c.IsCreature() && g.cantPayLifeOrSacrificeCreaturesLocked()
 }
 
 // SacrificeCostBarredForEffect is sacrificeCostBarredLocked by instance

@@ -2,6 +2,7 @@ package legal
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
@@ -300,7 +301,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		// all — its controller always, anyone else only when the row
 		// says "Any player may activate this ability". The predicate
 		// ActivateCatalogAbility refuses on (#544).
-		if !game.MayActivate(e.seat, *source, zone, ab, origins.At(idx)) {
+		if !g.MayActivateForEffect(e.seat, *source, zone, ab, origins.At(idx)) {
+			continue
+		}
+		// #5458 (S82), CR 118.6: "Pay enchanted creature's mana cost" with
+		// nothing to pay it with (Merseine) is refused by the activation.
+		if g.HostManaCostUnpayableForEffect(*source, ab) {
 			continue
 		}
 		// #3275, CR 118.3: "Sacrifice this" can't be paid by a
@@ -554,6 +560,15 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		// out, which the engine would refuse (ErrInvalidParam).
 		if ab.Cost.Saddle > 0 {
 			crewIDs = e.crewPayment(ab.Cost.Saddle, source.InstanceID, game.CostPowerSaddle)
+			if crewIDs == nil {
+				continue
+			}
+		}
+		// S82: "tap any number of untapped creatures you control other
+		// than this creature with total power N" (Mossbridge Troll) is
+		// saddle's set with plain power (use 0).
+		if ab.Cost.TapPower > 0 {
+			crewIDs = e.crewPayment(ab.Cost.TapPower, source.InstanceID, 0)
 			if crewIDs == nil {
 				continue
 			}
@@ -838,6 +853,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			// opened to 0..revealMaxX, and each (payment, targets) pair
 			// is judged against the payment's X in the innermost loop.
 			xCounted []int
+			// byCounters lists the steps whose target COUNT is the
+			// counters the cost removes (#5602, Waxmane Baku). Built
+			// opened to 0..the most a payment removes, and each
+			// (payment, targets) pair is held to the payment's total in
+			// the innermost loop.
+			byCounters []int
 		}
 		var announcements []announcement
 		for si, modes := range modeSets {
@@ -845,7 +866,10 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			// #1657: a divided amount read off the board, sized as
 			// the activation gate will size it.
 			g.BindDivideAmountsForEffect(steps, game.DivideAmountArgs{Controller: e.seat, Source: source.InstanceID, Unattached: unattach})
-			if game.StepsBoundByX(steps) {
+			// #5458 (S82): an X the text defines as one opponent's count
+			// (Bargaining Table) is a short list of values, so it walks the
+			// ladder below too, keeping only the counts.
+			if game.StepsBoundByX(steps) || ab.Cost.DefinedX != nil {
 				// #1723: an X-bound target clause ("with mana value
 				// X") is NOT monotonic in X the way "X or less" is —
 				// a larger X can have FEWER legal targets, not more —
@@ -892,8 +916,11 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 					}
 					continue
 				}
-				if game.StepsBoundByCountersRemoved(steps) || ab.Cost.XSlots() == 0 {
-					if !game.StepsBoundByCountersRemoved(steps) &&
+				// #5458 (S82): "{X}, …, Exile an artifact card with mana value X"
+				// (Osgir) announces X with the card it exiles, so there is no
+				// ladder to walk: the payment below sets it.
+				if game.StepsBoundByCountersRemoved(steps) || ab.Cost.XSlots() == 0 || game.ExileManaValueX(ab.Cost.ExileCards) {
+					if !game.StepsBoundByCountersRemoved(steps) && !game.ExileManaValueX(ab.Cost.ExileCards) &&
 						!game.SacrificeCountFromX(ab.Cost.SacrificeOther) && !game.TapOthersCountFromX(ab.Cost.TapOthers) &&
 						!game.DiscardCountFromX(ab.Cost.DiscardCards) && !game.DiscardManaValueX(ab.Cost.DiscardCards) &&
 						!game.ExileTotalManaValueX(ab.Cost.ExilePermanents) &&
@@ -912,7 +939,13 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 					continue
 				}
 				floor := enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())
+				// #5458 (S82), CR 107.3c: "X is the number of cards in an
+				// opponent's hand" (Bargaining Table) — only the counts.
+				allowedX := g.DefinedXValuesForEffect(e.seat, ab.Cost.DefinedX)
 				for x := floor; x <= basePay.xValue; x++ {
+					if ab.Cost.DefinedX != nil && !slices.Contains(allowedX, x) {
+						continue
+					}
 					xs := game.AnnouncedClauses(ab.Targets, ab.Modes, modes)
 					g.BindDivideAmountsForEffect(xs, game.DivideAmountArgs{Controller: e.seat, Source: source.InstanceID, Unattached: unattach})
 					game.BindStepsXForEffect(xs, x)
@@ -933,9 +966,21 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 					steps = openRevealCountedSteps(steps, xCounted, revealMaxX)
 				}
 			}
+			// #5602: a count defined by the counters the cost removes,
+			// opened to the most any payment removes and held to each
+			// payment's own total below (the engine's
+			// resolveStepCountsFromCounters).
+			var byCounters []int
+			if byCounters = stepsCountedByCountersRemoved(steps); len(byCounters) > 0 {
+				most := 0
+				for _, cc := range counterChoices {
+					most = max(most, cc.total)
+				}
+				steps = openCountersCountedSteps(steps, byCounters, most)
+			}
 			sets := e.legalStepSets(abilitySrc, steps, budget)
 			for _, ts := range sets {
-				announcements = append(announcements, announcement{sel: si, modes: modes, targets: ts, steps: steps, xValue: -1, xCounted: xCounted})
+				announcements = append(announcements, announcement{sel: si, modes: modes, targets: ts, steps: steps, xValue: -1, xCounted: xCounted, byCounters: byCounters})
 			}
 		}
 		if len(announcements) == 0 {
@@ -1037,6 +1082,12 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 							xValue, _ = dc.ParsedManaValue()
 						}
 					}
+					// #5458 (S82): and "Exile an artifact card with mana value
+					// X from your graveyard" (Osgir) announces the exiled
+					// card's mana value.
+					if mv, ok := g.ExileManaValueXForEffect(e.seat, ab.Cost.ExileCards, exileIDs); ok {
+						xValue = mv
+					}
 					// "Sacrifice a creature with mana value X" (Sidisi): the
 					// announced X is the sacrificed permanent's mana value.
 					if game.SacrificeManaValueX(ab.Cost.SacrificeOther) && len(sacs) == 1 {
@@ -1112,6 +1163,9 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 								// sacrifice or tap count announces. A pair
 								// the engine would refuse is never offered
 								// (#544), and costs no budget.
+								if len(ann.byCounters) > 0 && !countersCountedTargetsFit(ann.steps, ann.byCounters, targets, cc.total) {
+									continue
+								}
 								if ann.bounded && !g.TargetsWithinBoundForEffect(ann.steps, targets,
 									game.AnnouncedBound{X: tapXValue, CountersRemoved: cc.total}) {
 									continue
@@ -2653,6 +2707,11 @@ func (e *enumerator) manaMovesForSource(source *game.Card, zone game.ZoneKind, r
 				continue
 			}
 		}
+		// #5458 (S82): {Q} (CR 107.6) needs a tapped source that can
+		// become untapped, and CR 302.6 for a creature.
+		if ab.UntapCost && (!source.Tapped || g.CantBecomeUntappedLocked(source) || g.ActivationSummoningSickLocked(source, e.seat)) {
+			continue
+		}
 		// CR 119.4 and CR 119.8, the same predicate one path
 		// over (#544, #1200).
 		if !g.CanPayLifeForManaAbilityLocked(e.p, ab.LifeCost) {
@@ -3052,6 +3111,9 @@ func (e *enumerator) exileCardsPayment(ec *game.ExileCost, sourceID uuid.UUID, t
 	if ec == nil || need <= 0 {
 		return nil, true
 	}
+	if ec.SingleGraveyard {
+		return e.singleGraveyardExilePayment(ec, sourceID, taken, need)
+	}
 	skip := make(map[uuid.UUID]bool, len(taken))
 	for _, id := range taken {
 		skip[id] = true
@@ -3069,6 +3131,52 @@ func (e *enumerator) exileCardsPayment(ec *game.ExileCost, sourceID uuid.UUID, t
 		return nil, false
 	}
 	return out, true
+}
+
+// singleGraveyardExilePayment is exileCardsPayment for "from a single
+// graveyard" (Night Soil, S82 #5458): `need` cards all out of one
+// graveyard, so the validator accepts it (#544). An opponent's graveyard
+// first, in seat order, since exiling their cards spends nothing of the
+// seat's own; the seat's own last, cheapest fuel first. ok is false when no
+// graveyard holds enough.
+func (e *enumerator) singleGraveyardExilePayment(ec *game.ExileCost, sourceID uuid.UUID, taken []uuid.UUID, need int) ([]uuid.UUID, bool) {
+	skip := make(map[uuid.UUID]bool, len(taken))
+	for _, id := range taken {
+		skip[id] = true
+	}
+	groups := e.g.ExileCostGraveyardGroupsForEffect(e.seat, sourceID, ec)
+	pick := func(ids []uuid.UUID) []uuid.UUID {
+		var out []uuid.UUID
+		for _, id := range ids {
+			if len(out) == need {
+				break
+			}
+			if !skip[id] {
+				out = append(out, id)
+			}
+		}
+		if len(out) < need {
+			return nil
+		}
+		return out
+	}
+	for _, grp := range groups {
+		if grp.Seat == e.seat {
+			continue
+		}
+		if out := pick(grp.Cards); out != nil {
+			return out, true
+		}
+	}
+	for _, grp := range groups {
+		if grp.Seat != e.seat {
+			continue
+		}
+		if out := pick(e.cheapestFuelFirst(grp.Cards)); out != nil {
+			return out, true
+		}
+	}
+	return nil, false
 }
 
 // exiledCardCostPick is #6270's pin: the first card of the exile
@@ -3097,4 +3205,56 @@ func manaMoveX(ab game.ManaAbilityShape, manaX int, sacs []uuid.UUID) int {
 		return len(sacs)
 	}
 	return manaX
+}
+
+// stepsCountedByCountersRemoved lists the steps whose target count is the
+// counters the activation's cost removes (#5602).
+func stepsCountedByCountersRemoved(steps []game.AnnouncedClause) []int {
+	var out []int
+	for i := range steps {
+		if steps[i].Clause.CountFromCountersRemoved {
+			out = append(out, i)
+		}
+	}
+	return out
+}
+
+// openCountersCountedSteps returns a copy of `steps` with every
+// counters-counted clause opened to 0..most (#5602): the count is not
+// known until a payment is chosen, so each (payment, targets) pair is
+// judged by countersCountedTargetsFit. With nothing removable the clause
+// takes none, held to a Max of 1 with nothing to pick (Max 0 reads as
+// unbounded).
+func openCountersCountedSteps(steps []game.AnnouncedClause, idx []int, most int) []game.AnnouncedClause {
+	out := append([]game.AnnouncedClause(nil), steps...)
+	for _, i := range idx {
+		c := &out[i].Clause
+		c.CountFromCountersRemoved = false
+		c.Min, c.Max = 0, max(most, 1)
+		if most < 1 {
+			c.Zones, c.Players = nil, false
+		}
+	}
+	return out
+}
+
+// countersCountedTargetsFit reports whether a target set answers every
+// counters-counted step with exactly the payment's total, the engine's
+// exact-count check (#5602, CR 602.2b).
+func countersCountedTargetsFit(steps []game.AnnouncedClause, idx []int, targets []game.TargetRef, removed int) bool {
+	for _, i := range idx {
+		n := 0
+		for _, t := range targets {
+			if t.Kind == game.TargetSelf || t.Kind == game.TargetNone {
+				continue
+			}
+			if t.Mode == steps[i].Mode && t.Slot == steps[i].Slot {
+				n++
+			}
+		}
+		if n != removed {
+			return false
+		}
+	}
+	return true
 }

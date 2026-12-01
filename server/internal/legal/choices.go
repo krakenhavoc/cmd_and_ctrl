@@ -1059,7 +1059,8 @@ func (e *enumerator) choiceMoves() bool {
 			game.PendingChoiceEntrySacrifice, game.PendingChoiceRevealPick,
 			game.PendingChoiceTheirPermanents, game.PendingChoiceOwnPermanents,
 			game.PendingChoiceChooseSource, game.PendingChoiceRingBearer,
-			game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents:
+			game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents,
+			game.PendingChoiceEntryExileToGraveyard, game.PendingChoiceEntryExileFromGraveyard:
 			// "Choose N of these cards." The bounds ride on the
 			// choice, and a prompt may also carry a set-level
 			// Validate hook ("discard two unless you discard a
@@ -1145,6 +1146,16 @@ func (e *enumerator) choiceMoves() bool {
 				// candidates exist, and an open prompt blocks the
 				// table, so they are still there to be named.
 				verb = ": sacrifice"
+			case game.PendingChoiceEntryExileToGraveyard:
+				// ADR 0170 amendment 2026-11-30: Ulamog's Despoiler.
+				// None or exactly two: the partial set is refused by
+				// ChooseCardsPickLegalLocked, so it is never offered.
+				verb = ": put into graveyards"
+			case game.PendingChoiceEntryExileFromGraveyard:
+				// ADR 0170 amendment 2026-12-01: Frankenstein's Monster.
+				// Floor and ceiling X: the offer only asks when X
+				// candidates exist, as a sacrifice's does.
+				verb = ": exile"
 			case game.PendingChoiceTheirPermanents:
 				// The label says WHOSE board is on offer, because a
 				// run of these is one prompt per player and four
@@ -1265,6 +1276,24 @@ func (e *enumerator) choiceMoves() bool {
 				e.addChoice(c, reason+": "+label, p)
 			}
 
+		case game.PendingChoiceEntryCounterKind:
+			// ADR 0170 amendment 2026-12-01: the counter one exiled card
+			// buys (Frankenstein's Monster). One answer per counter kind;
+			// ResolveEntryCounterKind accepts every one, and the first,
+			// the kind an entry that cannot ask takes, is the always-legal
+			// answer.
+			for i, opt := range c.PickOptions {
+				p := base()
+				idx := i
+				p.OptionIndex = &idx
+				label := "a " + opt.Label + " counter"
+				if i == 0 {
+					e.addAlwaysLegalChoice(c, reason+": "+label, p)
+					continue
+				}
+				e.addChoice(c, reason+": "+label, p)
+			}
+
 		case game.PendingChoiceEntryReadAhead:
 			// Read ahead (CR 702.155b, #2123): the chapter the Saga
 			// starts on, one answer per chapter. ResolveEntryReadAhead
@@ -1370,6 +1399,29 @@ func (e *enumerator) choiceMoves() bool {
 					}
 					e.addChoice(c, reason+": "+cardName(g, id)+" to graveyard", p)
 				}
+			}
+
+		case game.PendingChoiceGraveyardOrder:
+			// #5458: "reorder your graveyard as you choose". The answer
+			// space is permutations of the pile, so offer look_at_top's
+			// two that matter: leave it alone (always accepted, so it
+			// comes first), and pull each card to the top.
+			cards := c.ScryCards
+			p := base()
+			p.TopOrder = idStrings(cards)
+			e.addAlwaysLegalChoice(c, reason+": leave the order alone (top to bottom: "+pileOrder(g, cards, -1)+")", p)
+			for i, id := range cards {
+				if i == 0 {
+					continue
+				}
+				p = base()
+				p.TopOrder = []string{id.String()}
+				for j, other := range cards {
+					if j != i {
+						p.TopOrder = append(p.TopOrder, other.String())
+					}
+				}
+				e.addChoice(c, reason+": put "+cardName(g, id)+" on top (top to bottom: "+pileOrder(g, cards, i)+")", p)
 			}
 
 		case game.PendingChoiceLookAtTop:

@@ -293,6 +293,8 @@ func replacementThenProblem(r game.ReplacementEffect) string {
 		return fmt.Sprintf("declares Then with no unit (ThenPer %q): \"damage would be dealt to X\" is per recipient, \"a source would deal damage to X\" per source", r.ThenPer)
 	case !hasThen && r.ThenPer != "":
 		return "declares ThenPer without Then"
+	case r.BudgetSpent && (r.BudgetCounters == "" || !r.Prevention):
+		return "declares BudgetSpent without a Prevention BudgetCounters: the counters it spends are the budget"
 	}
 	return ""
 }

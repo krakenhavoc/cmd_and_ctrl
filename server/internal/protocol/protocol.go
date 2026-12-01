@@ -54,6 +54,15 @@ const (
 	// KindDraftPick (client → server) is a seat's pick on the draft
 	// socket: DraftPickPayload.
 	KindDraftPick Kind = "draft_pick"
+	// KindDraftChoice (client → server) answers a colour prompt of the
+	// draft view's `prompts` (#6102): DraftChoicePayload.
+	KindDraftChoice Kind = "draft_choice"
+	// KindDraftAction (client → server) turns a face-up card face down to
+	// look (#6102): DraftActionPayload.
+	KindDraftAction Kind = "draft_action"
+	// KindDraftTrade (client → server) answers Deal Broker's trade
+	// (#6102): DraftTradePayload.
+	KindDraftTrade Kind = "draft_trade"
 	// KindDraftDeck (client → server) is a seat's deck for the draft's
 	// rounds, on the draft socket: DraftDeckPayload (#5440).
 	KindDraftDeck Kind = "draft_deck"
@@ -495,9 +504,47 @@ type DraftDeckPayload struct {
 	Basics map[string]int `json:"basics,omitempty"`
 }
 
+// DraftTradePayload is the payload of a draft_trade frame: the trade
+// answered, and a card of the seat's pool (the reveal, or an offer), the
+// seat whose offer the drafter accepts, or decline.
+type DraftTradePayload struct {
+	Trade   int    `json:"trade"`
+	Card    string `json:"card,omitempty"`
+	Seat    int    `json:"seat,omitempty"`
+	Decline bool   `json:"decline,omitempty"`
+}
+
+// DraftActionPayload is the payload of a draft_action frame: the face-up
+// card, and the seat (Illusionary Informant) or pack target (Whispergear
+// Sneak) it looks at.
+type DraftActionPayload struct {
+	Card string `json:"card"`
+	Seat int    `json:"seat,omitempty"`
+	Pack string `json:"pack,omitempty"`
+}
+
+// DraftChoicePayload is the payload of a draft_choice frame: the prompt
+// answered and the colour chosen (W, U, B, R or G).
+type DraftChoicePayload struct {
+	Prompt int    `json:"prompt"`
+	Color  string `json:"color"`
+}
+
 // DraftPickPayload is the payload of a draft_pick frame: the cards the
 // seat takes from the pack it holds, by their draft card IDs. Exactly
 // as many as the pick takes (one, or two in pick two).
 type DraftPickPayload struct {
 	Cards []string `json:"cards"`
+	// Use names face-up cards of the seat's pile it uses as it drafts
+	// (CR 905.2c, #6102): each is one of the view's `actions`, used on
+	// the first card of the pick it fits. Absent for a plain pick.
+	Use []string `json:"use,omitempty"`
+	// AddPack adds a booster pack to the draft after drafting a Lore
+	// Seeker (the view's `add_pack`). Random is a pick by a seat that
+	// must draft at random (the view's `random`): Cards is then empty.
+	AddPack bool `json:"add_pack,omitempty"`
+	Random  bool `json:"random,omitempty"`
+	// Guess is Spire Phantasm's guess: a card ID of the pack the pick
+	// leaves (the view's `guess`).
+	Guess string `json:"guess,omitempty"`
 }

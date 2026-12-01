@@ -88,7 +88,9 @@ const (
 	// ModAttackPlayerIfAble is "attacks <that player> this turn if able"
 	// (#3172, encore's token copies: "For each opponent, create a token
 	// copy that attacks that opponent this turn if able"). Player is the
-	// player it must attack. Layer 6 and appended, like the plain
+	// player it must attack. AfterTurn, when above zero, holds it back
+	// until a later turn, as ModAttackPermanentIfAble's does (#5630,
+	// Taunt's "during target player's next turn"). Layer 6 and appended, like the plain
 	// requirement; its own kind, because an older binary that read it as
 	// the plain requirement would let the token attack anyone.
 	ModAttackPlayerIfAble ModKind = "attackPlayerIfAble" // layer 6
@@ -437,6 +439,16 @@ const (
 	// older binary refuses the file instead of locking the player out
 	// again. Reads Player.
 	ModIgnoreEffect ModKind = "ignoreEffect"
+	// ModPayToPrevent is "until end of turn, you may pay {1} any time you
+	// could cast an instant. If you do, prevent the next 1 damage that
+	// would be dealt to that permanent or player this turn" (S82, #5458,
+	// Guardian Angel; pay_to_prevent.go). The record's Controller may
+	// pay; the recipient is its one pinned affected object, or Player on
+	// a ScopeGame record. Amount is the damage one payment prevents and
+	// Text its cost. Read only by the pay_to_prevent special action. A
+	// ScopedEffect for ModCantPlayLands' reason: an older binary refuses
+	// the file instead of dropping the grant. Reads Player, Amount, Text.
+	ModPayToPrevent ModKind = "payToPrevent"
 	// ModCantBecomeMonarch is "<player> can't become the monarch this
 	// turn" (ADR 0096 amendment 2026-10-08, #2039; CR 725): Jared
 	// Carthalion's "You can't become the monarch this turn". Scope
@@ -631,6 +643,14 @@ const (
 	// the record's Controller. Not a layer operation: the targeting
 	// choke point reads it (hexproof_bypass.go).
 	ModWaiveHexproof ModKind = "waiveHexproof"
+	// ModWaiveShroud is "<affected> can be the target of spells and
+	// abilities controlled by <Player> as though it didn't have shroud"
+	// (Autumn Willow, #5635, CR 702.18a). Reads Player, the one player
+	// whose spells and abilities may ignore the shroud; refused without
+	// one. Not a layer operation: the targeting choke point reads it
+	// (shroud_waiver.go). Added after ModWaiveHexproof; an on-disk name,
+	// never renamed.
+	ModWaiveShroud ModKind = "waiveShroud"
 	// ModCantBeTargetedByOpponents is "<affected> can't be the target of
 	// spells or abilities your opponents control [this turn]" (Vines of
 	// Vastwood, #3860). Reads nothing; "you" is the record's
@@ -789,7 +809,7 @@ func KnownAffectedScope(s AffectedScope) bool {
 		ScopeCreatures, ScopeDealtDamageBy, ScopeCreaturesThatArentLands,
 		ScopeCreaturesOddManaValue, ScopeCreaturesEvenManaValue,
 		ScopeCreaturesPowerThreeOrLess, ScopeCreaturesExceptObjects, ScopeYourCreaturesExceptObjects,
-		ScopeCreaturesMatching, ScopeOpponentsCreaturesMatching:
+		ScopeCreaturesMatching, ScopeOpponentsCreaturesMatching, ScopeContinuedStatic:
 		return true
 	}
 	return false
@@ -964,6 +984,13 @@ type Mod struct {
 	// refused on every other kind. ModPreventFromSource (ADR 0108 §7)
 	// reads Objects, SourceZone and Queries too, with the same meaning.
 	Half bool `json:"half,omitempty"`
+	// AllBut is ModPreventNextFromSource's and
+	// ModPreventNextCombatFromSource's "prevent all but N of that damage"
+	// (Forcefield, S82 #5642; CR 615.8): N is dealt and the rest of the
+	// event's damage is prevented. Zero is the whole event. A shield that
+	// would prevent nothing (damage N or less) is not applied, and so is
+	// not used up (CR 609.7b). Refused beside Half and on every other kind.
+	AllBut int `json:"allBut,omitempty"`
 	// AndDealtBy is ModPreventFromSource's "dealt to and dealt by" (ADR
 	// 0108 Delivery PR 7, #1904): the record's pinned objects are both
 	// what the shield protects and the sources whose damage it prevents.
@@ -1037,7 +1064,8 @@ type Mod struct {
 	DamageSince int `json:"damageSince,omitempty"`
 	// AfterTurn is ModAttackPermanentIfAble's turn stamp (#2567): the
 	// Turn.Seq the effect began in, so the requirement binds only in a
-	// later turn. Refused on every other kind (attackPermanentModProblem).
+	// later turn. ModAttackPlayerIfAble reads it too (#5630, Taunt).
+	// Refused on every other kind (attackPermanentModProblem).
 	AfterTurn int `json:"afterTurn,omitempty"`
 	// AnyController is ModSkipNextUntapStep's "Creatures don't untap"
 	// (Blinding Beam, #3995): every permanent of its Types that would
@@ -1296,8 +1324,10 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0109 §2 (#1604): "loses all land types", Ultima's.
 	ModLoseLandTypes: {layer: Layer4Type},
 	// Tier 3b (ADR 0041 P8): replacement effects, not layer operations.
-	ModPreventCombatDamage:     {reader: readerReplacement},
-	ModPreventDamage:           {reader: readerReplacement},
+	ModPreventCombatDamage: {reader: readerReplacement},
+	ModPreventDamage:       {reader: readerReplacement},
+	// S82: Soul Echo's "remove an echo counter instead" (budgeted_shields.go).
+	ModDamageRemovesCounters:   {reader: readerReplacement},
 	ModExileInsteadOfLeaving:   {reader: readerReplacement},
 	ModExileInsteadOfGraveyard: {reader: readerReplacement},
 	// ADR 0107 §5 (#1880): Flames of the Blood Hand's replacement.
@@ -1307,10 +1337,23 @@ var modKinds = map[ModKind]modKindSpec{
 	ModLandManaIsColor: {reader: readerReplacement},
 	// #6210: Harvest Mage's "one mana of a color of your choice instead".
 	ModLandManaOfChosenColor: {reader: readerReplacement},
+	// S82: False Dawn's "spells and abilities you control that would add
+	// colored mana instead add that much white mana" and its spend grant
+	// (mana_color_replacement.go).
+	ModManaYouAddIsColor:    {reader: readerReplacement},
+	ModSpendColorAsAnyColor: {reader: readerRule},
+	// S82: Deep Water's "if you tap a land you control for mana, it
+	// produces {U} instead of any other type" (land_mana_type_replacement.go).
+	ModLandManaIsTypeForPlayer: {reader: readerReplacement},
+	// S82: Johan's "attacking doesn't cause creatures you control to tap
+	// this combat" (attacking_doesnt_tap.go).
+	ModAttackingDoesntTap: {reader: readerRule},
 	// Pale Moon: nonbasic lands tapped for mana make colourless mana.
 	ModNonbasicLandManaColorless: {reader: readerReplacement},
 	// Chaos Moon: lands of one type tapped for mana make colourless mana.
 	ModLandSubtypeManaColorless: {reader: readerReplacement},
+	// Quarum Trench Gnomes: one land's white mana is colourless, indefinitely.
+	ModLandManaWhiteToColorless: {reader: readerReplacement},
 	// ADR 0108 §4 (#1823): Yawgmoth's Will's replacement.
 	ModExileInsteadOfYourGraveyard: {reader: readerReplacement},
 	// Don't Blink: creatures entering from exile are shuffled into their
@@ -1326,6 +1369,10 @@ var modKinds = map[ModKind]modKindSpec{
 	// #6160: Mystic Reflection's "the next time one or more creatures or
 	// planeswalkers enter this turn, they enter as copies".
 	ModNextEntersAsCopies: {reader: readerReplacement},
+	// S82: Pyramids' "the next time target land would be destroyed this
+	// turn, remove all damage marked on it instead"
+	// (next_destroy_removes_damage.go).
+	ModNextDestroyRemovesDamage: {reader: readerReplacement},
 	// #6147: Due Respect's and Nahiri's Lithoforming's "<permanents>
 	// enter tapped this turn" (scoped_permanents_enter_tapped.go).
 	ModPermanentsEnterTapped: {reader: readerReplacement},
@@ -1356,6 +1403,10 @@ var modKinds = map[ModKind]modKindSpec{
 	ModRollExtraDieIgnoreOne: {reader: readerReplacement},
 	// #5875: the next draw replaced by an impulse exile this turn.
 	ModNextDrawExileTopPlay: {reader: readerReplacement},
+	// #5641: the next draw replaced by a registered body this turn.
+	ModNextDrawInstead: {reader: readerReplacement},
+	// S82: Mangara's Tome's next draw replaced from its linked pile.
+	ModNextDrawFromLinkedPile: {reader: readerReplacement},
 	// #4973: Brad Boimler's one more counter of each kind this turn.
 	ModOneMoreCounter: {reader: readerReplacement},
 	// #5235: Prairie Dog's one more +1/+1 counter this turn.
@@ -1378,6 +1429,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0066 amendment 2026-10-10 (#2559): the hand ban, read by
 	// both the cast gate and the land-play gate.
 	ModCantPlayFromHand: {reader: readerRule},
+	// S82: Firestorm Phoenix's one revealed, unplayable hand card, read
+	// by both gates and the view (hand_card_lock.go).
+	ModHandCardLocked: {reader: readerRule},
 	// ADR 0066 amendment 2026-10-16 (#1987): the own-graveyard ban,
 	// read by both gates.
 	ModCantPlayFromOwnGraveyard: {reader: readerRule},
@@ -1386,6 +1440,8 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0109 §4 amendment 2026-10-23 (#1986): an ignored static
 	// ability, read by both gates.
 	ModIgnoreEffect: {reader: readerRule},
+	// S82 (#5458): Guardian Angel's pay-{1} grant (pay_to_prevent.go).
+	ModPayToPrevent: {reader: readerRule},
 	// ADR 0096 amendment (#2039): the monarch gate.
 	ModCantBecomeMonarch: {reader: readerRule},
 	// ADR 0032 amendment (#3515): the turn-limited legend-rule exemption.
@@ -1431,6 +1487,8 @@ var modKinds = map[ModKind]modKindSpec{
 	// targeting.
 	ModCantHaveKeywords: {layer: Layer6Ability},
 	ModWaiveHexproof:    {reader: readerTargeting},
+	// #5635: Autumn Willow's per-player shroud waiver.
+	ModWaiveShroud: {reader: readerTargeting},
 	// #3860: Vines of Vastwood's "can't be the target of spells or
 	// abilities your opponents control this turn".
 	ModCantBeTargetedByOpponents: {reader: readerTargeting},
@@ -1509,6 +1567,10 @@ var modKinds = map[ModKind]modKindSpec{
 	// S82 OLD b385: "this turn, creatures can't block unless their controller
 	// pays {X} for each" (War Cadence), block_tax_this_turn.go.
 	ModBlockTaxThisTurn: {reader: readerRule},
+	// S82 ATQ: Titania's Song's "If this enchantment leaves the
+	// battlefield, this effect continues until end of turn"
+	// (static_outlives_source.go).
+	ModContinueStatic: {reader: readerContinuedStatic},
 }
 
 // KnownModKind reports whether this binary can interpret k.
@@ -1662,6 +1724,15 @@ func AttackPlayerIfAbleMod(player uuid.UUID) Mod {
 	return Mod{Kind: ModAttackPlayerIfAble, Player: player}
 }
 
+// AttackPlayerIfAbleAfterTurnMod is AttackPlayerIfAbleMod held back until
+// a turn whose Turn.Seq is above `afterTurn` (#5630): pass the current
+// Turn.Seq for "during <a player's> NEXT turn", as Taunt's "During target
+// player's next turn, creatures that player controls attack you if able"
+// does. The record's duration says which turn ends it.
+func AttackPlayerIfAbleAfterTurnMod(player uuid.UUID, afterTurn int) Mod {
+	return Mod{Kind: ModAttackPlayerIfAble, Player: player, AfterTurn: afterTurn}
+}
+
 // AttackPermanentIfAbleMod is "attacks <permanent> if able" (#2567,
 // ModAttackPermanentIfAble): obeyed only by attacking that permanent as
 // the object `permanent` names, and binding only in a turn whose
@@ -1674,9 +1745,19 @@ func AttackPermanentIfAbleMod(permanent ObjectRef, afterTurn int) Mod {
 
 // attackPermanentModProblem is the registration and restore check for
 // ModAttackPermanentIfAble (#2567): exactly one named permanent and a
-// turn stamp that is not negative, and no turn stamp on any other kind.
+// turn stamp that is not negative, and no turn stamp on any other kind
+// but ModAttackPlayerIfAble, whose stamp is not negative either (#5630).
 // "" when the mod is sound.
 func attackPermanentModProblem(m Mod) string {
+	if m.Kind == ModAttackPlayerIfAble {
+		// #5630: Taunt's "during target player's next turn, creatures
+		// that player controls attack you if able" holds the player
+		// requirement back to a later turn too.
+		if m.AfterTurn < 0 {
+			return fmt.Sprintf("an attackPlayerIfAble mod needs a turn stamp of at least 0, got %d", m.AfterTurn)
+		}
+		return ""
+	}
 	if m.Kind != ModAttackPermanentIfAble {
 		if m.AfterTurn != 0 {
 			return fmt.Sprintf("mod %q carries afterTurn, which only attackPermanentIfAble reads", m.Kind)
@@ -1758,10 +1839,19 @@ func blockRequirementModProblem(m Mod) string {
 		// entry that spent it (nextEntersAsCopiesModProblem checks it).
 		// #6218: a returnAtNextUntap record names its permanent here
 		// (returnAtNextUntapModProblem checks it).
+		// S82: Mangara's Tome names the pile's object here
+		// (replacementModProblem checks it).
 		if len(m.Objects) != 0 && !isNextFromSourceKind(m.Kind) && m.Kind != ModMultiplyDamage && m.Kind != ModPreventFromSource &&
 			m.Kind != ModRedirectDamage && m.Kind != ModCantBeRegenerated && m.Kind != ModExileIfWouldDie &&
 			m.Kind != ModAttackPermanentIfAble && m.Kind != ModCantBeBlockedByObject && m.Kind != ModCantBeBlockedExceptBy &&
-			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap {
+			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap &&
+			m.Kind != ModNextDrawFromLinkedPile &&
+			// S82: Firestorm Phoenix's record names the hand card it locks.
+			m.Kind != ModHandCardLocked &&
+			// S82: Soul Echo's record names the permanent whose counters it spends.
+			m.Kind != ModDamageRemovesCounters &&
+			// S82: Johan's record names the permanent that must be untapped.
+			m.Kind != ModAttackingDoesntTap {
 			return fmt.Sprintf("mod %q names objects, which only a blocksAttacker requirement reads", m.Kind)
 		}
 		return ""
@@ -2055,6 +2145,9 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 		if problem := defenderControlsModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
+		if problem := handCardLockModProblem(m); problem != "" {
+			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+		}
 		if problem := landTypesModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
@@ -2137,6 +2230,11 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 	// #6237: a query-filtered record carries one addRestrictions mod per
 	// filter, each with at least one query (scope_matching.go).
 	if problem := matchingScopeProblem(scope, mods); problem != "" {
+		panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+	}
+	// S82: a continued static names one catalog key, under its own scope
+	// (static_outlives_source.go).
+	if problem := continueStaticModProblem(scope, mods); problem != "" {
 		panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 	}
 	// ADR 0109 Shared machinery 2: a duration restore would refuse is a
@@ -2374,6 +2472,12 @@ func adaptScopedEffects(records []ScopedEffect) []ContinuousEffect {
 			applies = scopePredicate(e.Scope, e.Controller)
 		}
 		for _, m := range e.Mods {
+			if m.Kind == ModContinueStatic {
+				// A departed source's static, row by row
+				// (static_outlives_source.go).
+				out = append(out, continuedStaticEffects(e, m)...)
+				continue
+			}
 			spec, ok := modKinds[m.Kind]
 			if !ok || spec.reader != readerLayer {
 				// Unknown: unreachable, since registration and restore
@@ -2742,9 +2846,9 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 			ch.AttackRequirements = append(ch.AttackRequirements, r)
 		}
 	case ModAttackPlayerIfAble:
-		must := m.Player
+		must, after := m.Player, m.AfterTurn
 		return func(ch *Characteristic, _ *Card, _ *Game, src *Card) {
-			r := AttackRequirement{MustAttack: must}
+			r := AttackRequirement{MustAttack: must, AfterTurn: after}
 			if src != nil {
 				r.Source, r.SourceName = src.InstanceID, src.Name
 			}

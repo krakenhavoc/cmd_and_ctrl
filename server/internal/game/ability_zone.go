@@ -88,6 +88,9 @@ func AbilityNeedsPermanentSource(cost AbilityCost) string {
 		return "a crew cost"
 	case cost.Saddle > 0:
 		return "a saddle cost"
+	case cost.TapPower > 0:
+		// S82: Mossbridge Troll's "tap creatures with total power N".
+		return "a tap-creatures-with-total-power cost"
 	case cost.Loyalty != nil:
 		return "a loyalty cost"
 	case cost.UnattachEquipment > 0:

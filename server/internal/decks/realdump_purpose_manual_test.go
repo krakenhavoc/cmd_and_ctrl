@@ -480,6 +480,48 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD batch 854 (#5637).
 	"Vodalian War Machine": "its dies trigger destroys only the Merfolk that were tapped to pay for its own abilities this turn, never a board",
+
+	// S82 OLD batch 860 (#5638).
+	"Goblin Shrine": "deals 1 damage only to Goblin creatures when this Aura leaves, a drawback on a land Aura and not a board wipe",
+
+	// S82 OLD batch 872 (#5639).
+	"Hell Swarm": "every creature gets -1/-0 until end of turn: a power shrink that kills nothing and removes no permanent, so no sweep class names it",
+
+	// S82 OLD batch 874 (#5639).
+	"All Hallow's Eve": "returns creature cards from graveyards to the battlefield, putting itself into its owner's graveyard first: it destroys nothing, so there is no board to wipe",
+
+	// S82 OLD batch 876 (#5639).
+	"Acid Rain":          "destroys only the Forests, which are lands, and no sweep class names lands (Armageddon declares none)",
+	"Gauntlets of Chaos": "destroys only the Auras attached to the two permanents it exchanged, never a board",
+
+	// Legends (S82 OLD batch 883): "exile all Sand Warriors" takes only the Sand
+	// Warrior tokens (its own and Desert Warfare's), not a board.
+	"Hazezon Tamar": "exiles only the Sand Warriors, which are its own tokens, not a board",
+
+	// S82 OLD batch 893 (#5641).
+	"Abu Ja'far": "its dies trigger destroys only the creatures blocking or blocked by itself, never a board",
+
+	// S82 OLD batch 905 (#5642).
+	"Tsunami": "destroys only the Islands, which are lands, and no sweep class names lands (Armageddon declares none)",
+
+	// S82 old sets, batch 006 (own group).
+	"Ashiok, Dream Render": "its -1 exiles cards from graveyards, not permanents",
+
+	// S82 seam discard-cost-forms (#5631).
+	"Kaervek's Spite": "sacrifices only its caster's permanents, as a cost, as Soulblast does; the effect is one player losing 5 life",
+
+	// S82 seam multi-player-slot-choices (#5458, ADR 0230).
+	"Grenzo's Rebuttal": "destroys at most three permanents of each player, an artifact, a creature and a land chosen by the player to their right: removal, not a board",
+	"Raiding Party":     "destroys only the Plains no player chose, which are lands, and no sweep class names lands (Tsunami declares none)",
+
+	// S82 seam sequential-pick-from-exile (#5607).
+	"Thieves' Auction": "exiles every nontoken permanent and puts each one back onto the battlefield under the player who chose it: a redistribution, nothing leaves play for good",
+
+	// S82 older-set gap batch c010 (own group).
+	"Trial // Error": "Trial returns only the creatures blocking or blocked by one target creature, a handful of attackers in one combat, not a board",
+
+	// S82 OLD gap batch c020 (#5579).
+	"Haunting Echoes": "exiles the cards in a graveyard, not permanents, and searches one library for their names",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

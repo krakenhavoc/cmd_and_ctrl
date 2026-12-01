@@ -161,6 +161,7 @@
     castLocksXAtZero,
     isModal,
     discardCostOf,
+    castDiscardCost,
     discardXCount,
     castAdditionalCost,
     assistOf,
@@ -298,6 +299,15 @@
     withReveal,
     type SpecialActionRevealRow,
   } from "../../specialActionReveal";
+  import {
+    attachOptionIDs,
+    pickCards,
+    specialActionNeedsAttach,
+    specialActionNeedsSacrifice,
+    type SpecialActionMorphRow,
+    withAttach,
+    withSacrifice,
+  } from "../../specialActionSacrificeAttach";
   import TapCostModal from "./TapCostModal.svelte";
   import DelveCostModal from "./DelveCostModal.svelte";
   import { delveOptionIDs, hasDelveChoice } from "../../delve";
@@ -429,9 +439,54 @@
         revealSpecialPrompt = { ...needsReveal, params, player };
         return;
       }
+      // S82 (Gift of Doom): a morph cost of "sacrifice another creature"
+      // names the creature (CR 702.37e), then "you may attach it to a
+      // creature" names the host or none (CR 708.11).
+      const needsSacrifice = specialActionNeedsSacrifice(view, params);
+      if (needsSacrifice) {
+        morphSpecialPrompt = { ...needsSacrifice, params, player, stage: "sacrifice" };
+        return;
+      }
+      const needsAttach = specialActionNeedsAttach(view, params);
+      if (needsAttach) {
+        morphSpecialPrompt = { ...needsAttach, params, player, stage: "attach" };
+        return;
+      }
     }
     sendAction(type, params, player);
   };
+
+  // S82: Gift of Doom's turn face up, waiting on its sacrifice, then on
+  // where it is attached.
+  let morphSpecialPrompt = $state<
+    | (SpecialActionMorphRow & {
+        params: ActionPayload["params"];
+        player?: string;
+        stage: "sacrifice" | "attach";
+      })
+    | null
+  >(null);
+  const morphSpecialOptions = $derived(
+    morphSpecialPrompt
+      ? pickCards(
+          view,
+          morphSpecialPrompt.stage === "sacrifice"
+            ? (morphSpecialPrompt.row.sacrifice_options ?? [])
+            : attachOptionIDs(morphSpecialPrompt.row, morphSpecialPrompt.params),
+        )
+      : [],
+  );
+  function confirmSpecialMorph(ids: string[]): void {
+    const p = morphSpecialPrompt;
+    morphSpecialPrompt = null;
+    if (!p || disabled) return;
+    if (p.stage === "sacrifice") {
+      if (ids.length !== 1) return;
+      guardedSendAction("special_action", withSacrifice(p.params, ids[0]), p.player);
+      return;
+    }
+    sendAction("special_action", withAttach(p.params, ids[0] ?? null), p.player);
+  }
 
   // #6249: the turn-face-up waiting on the card it reveals.
   let revealSpecialPrompt = $state<
@@ -1451,12 +1506,17 @@
   function confirmAltSacrifice(instanceIDs: string[]): void {
     const card = altSacPromptCard;
     const choices = altSacPromptChoices;
+    const clause = altSacPromptClause;
     altSacPromptCard = null;
     altSacPromptChoices = {};
     altSacPromptClause = undefined;
     altSacPromptPrices = undefined;
     if (!card) return;
-    afterAltCostPayment(card, { ...choices, altCostIDs: instanceIDs });
+    // #5458 (S82): "Flashback—{R}{R}, Sacrifice X Mountains" — the
+    // number picked IS the announced X (CR 107.3a), so the X prompt
+    // never opens.
+    const xValue = clause?.count_from_x ? instanceIDs.length : choices.xValue;
+    afterAltCostPayment(card, { ...choices, altCostIDs: instanceIDs, xValue });
   }
 
   // ADR 0135 §1: an offer whose card half TAPS permanents (Orim's Cure,
@@ -1589,7 +1649,7 @@
     }
     // ADR 0100: an either/or cost's discard is the chosen branch's.
     if (discardCostOf(card, choices) > 0) {
-      discardPromptCost = castAdditionalCost(card, choices);
+      discardPromptCost = castDiscardCost(card, choices);
       discardPromptNeed = undefined;
       discardPromptAfterX = false;
       discardPromptChoices = choices;
@@ -2414,6 +2474,7 @@
       abilitySacrificeX = undefined;
       abilityDiscardX = undefined;
       abilityExileX = undefined;
+      abilityExileCardX = undefined;
       abilityTapX = undefined;
       abilityCostBranch = undefined;
       guardedSendAction("activate_ability", params, viewerID ?? undefined);
@@ -2519,6 +2580,9 @@
   // #5401: the X a "with total mana value X" exile announces — the
   // picked permanents' total mana value.
   let abilityExileX: number | undefined;
+  // #5458 (S82): the X "Exile an artifact card with mana value X from your
+  // graveyard" announces — the picked card's mana value (Osgir).
+  let abilityExileCardX: number | undefined;
 
   const abilityExilePermanentOptions = $derived.by(() => {
     const p = abilityExilePermanentPrompt;
@@ -2795,6 +2859,7 @@
       p.ability,
       view.exile,
       view.stack,
+      view.seats,
     );
   });
 
@@ -2867,6 +2932,7 @@
     abilitySacrificeX = undefined;
     abilityDiscardX = undefined;
     abilityExileX = undefined;
+    abilityExileCardX = undefined;
     abilityTapX = undefined;
     abilityRevealIDs = [];
     abilityRevealX = undefined;
@@ -3032,6 +3098,11 @@
     exileIDs: string[],
   ): void {
     abilityExileIDs = exileIDs;
+    // #5458 (S82): the card picked for "with mana value X" IS the
+    // announcement: its mana value is X.
+    abilityExileCardX = ability.exile_cost_mana_value_x
+      ? discardedManaValue(view.seats.find((s) => s.id === viewerID)?.graveyard.cards, exileIDs)
+      : undefined;
     // ADR 0109 §7: the card put on top of the library, skipped the same
     // way when the hand holds exactly what the clause demands.
     if (ability.top_cost_n) {
@@ -3760,6 +3831,8 @@
         xValue = abilityDiscardX;
       } else if (abilityRevealX !== undefined) {
         xValue = abilityRevealX;
+      } else if (abilityExileCardX !== undefined) {
+        xValue = abilityExileCardX;
       } else if (abilityExileX !== undefined) {
         // #5401: and the artifacts picked for "with total mana value X".
         xValue = abilityExileX;
@@ -3923,6 +3996,7 @@
     abilitySacrificeX = undefined;
     abilityDiscardX = undefined;
     abilityExileX = undefined;
+    abilityExileCardX = undefined;
     abilityTapX = undefined;
     abilityCostBranch = undefined;
     guardedSendAction("activate_ability", params, viewerID ?? undefined);
@@ -4956,7 +5030,7 @@
     card={castTypePrompt?.card ?? null}
     types={castTypePrompt?.card.cast_creature_types ?? []}
     count={0}
-    purpose="target"
+    purpose={castTypePrompt?.card.target_mode ? "target" : "named"}
     onConfirm={confirmCastType}
     onCancel={() => (castTypePrompt = null)}
   />
@@ -5119,6 +5193,7 @@
     count={altSacBounds.max}
     min={altSacBounds.min}
     eachOf={altSacPromptClause?.each_of}
+    countIsX={altSacPromptClause?.count_from_x === true}
     prices={altSacPromptPrices}
     castName={altSacPromptPrices ? altSacPromptCard?.name : undefined}
     onConfirm={confirmAltSacrifice}
@@ -5231,6 +5306,8 @@
     verb={abilityExilePrompt ? exileCostVerb(abilityExilePrompt.ability) : "Exile"}
     note={abilityExilePrompt ? exileCostNote(abilityExilePrompt.ability) : undefined}
     where={abilityExilePrompt ? exileCostWhere(abilityExilePrompt.ability) : undefined}
+    sameGraveyard={abilityExilePrompt?.ability.exile_cost_single_graveyard}
+    ownerName={(id) => view.seats.find((s) => s.id === id)?.name ?? "A player"}
     onConfirm={confirmAbilityExileCost}
     onCancel={() => {
       abilityExilePrompt = null;
@@ -5492,6 +5569,7 @@
       ? Math.min(suggestedX, xPromptCard.additional_cost.blight_x_max ?? 0)
       : suggestedX}
     xCeiling={xPromptCard ? xCeilingFor(xPromptCard, xPromptChoices.altCost) : undefined}
+    xValues={xPromptCard?.x_values}
     minX={xPromptCard ? optionalCostXFloor(xPromptCard, xPromptChoices.optionalCosts) : 0}
     costLabel={xPromptCard
       ? alternativeCostByKey(xPromptCard, xPromptChoices.altCost)?.mana_cost
@@ -5517,6 +5595,7 @@
       ? abilityMaxX(xAbilityPrompt.ability, viewerEnergy, xAbilityLoyalty)
       : undefined}
     maxXUnit={xAbilityPrompt?.ability.loyalty_cost_x ? "loyalty" : "energy"}
+    xValues={xAbilityPrompt?.ability.x_values}
     confirmVerb="Activate"
     onConfirm={confirmAbilityX}
     onCancel={() => (xAbilityPrompt = null)}
@@ -5533,6 +5612,20 @@
     confirmVerb={L.xPickerTurnFaceUp}
     onConfirm={confirmSpecialX}
     onCancel={() => (xSpecialPrompt = null)}
+  />
+  <!-- S82: Gift of Doom's morph cost (sacrifice another creature) and its
+       "you may attach it to a creature" as it turns face up. -->
+  <SacrificeCostModal
+    source={morphSpecialPrompt?.card ?? null}
+    label={morphSpecialPrompt?.stage === "attach"
+      ? "a creature to attach it to"
+      : "another creature"}
+    options={morphSpecialOptions}
+    count={1}
+    min={morphSpecialPrompt?.stage === "attach" ? 0 : 1}
+    verb={morphSpecialPrompt?.stage === "attach" ? "Attach" : "Sacrifice"}
+    onConfirm={confirmSpecialMorph}
+    onCancel={() => (morphSpecialPrompt = null)}
   />
   <!-- #6249: and for a morph cost that is a reveal (CR 702.37e), the
        one card picker the reveal costs use, asking for one card. -->

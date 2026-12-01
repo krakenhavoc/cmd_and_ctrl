@@ -176,24 +176,13 @@ func cmdr2S34AskCounters(ctx *Context, players, chosen, choosers []uuid.UUID, ri
 	}
 	p, rest := players[0], append([]uuid.UUID(nil), players[1:]...)
 	return ChoosePermanents{
-		Player:   p,
-		Of:       []uuid.UUID{p},
-		Question: "You may put two +1/+1 counters on a creature you control",
-		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-			var ids []uuid.UUID
-			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.Controller == of && c.IsCreature() {
-					ids = append(ids, c.InstanceID)
-				}
-			}
-			if len(ids) == 0 {
-				return nil, 0, 0
-			}
-			return ids, 0, 1
-		},
-		Keyed: cmdr2S34CountersPicked,
-		Carry: PackIDLists(rest, chosen, choosers),
-		Nums:  []int{rider},
+		Player:     p,
+		Of:         []uuid.UUID{p},
+		Question:   "You may put two +1/+1 counters on a creature you control",
+		Candidates: UpToOneCreatureOf,
+		Keyed:      cmdr2S34CountersPicked,
+		Carry:      PackIDLists(rest, chosen, choosers),
+		Nums:       []int{rider},
 	}.Apply(ctx)
 }
 

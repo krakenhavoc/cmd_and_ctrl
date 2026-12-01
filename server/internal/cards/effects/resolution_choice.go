@@ -201,6 +201,12 @@ type PileSplit struct {
 	// are the face-down pile; the rest are revealed when the split is
 	// answered. See game.PileSplitPrompt.FaceDown.
 	FaceDown bool
+
+	// Hidden is the "two face-down piles" split (Phyrexian Portal,
+	// #5458): both piles stay face down and nothing is revealed. The
+	// caller must have made the splitter the only knower. See
+	// game.PileSplitPrompt.Hidden.
+	Hidden bool
 }
 
 func (p PileSplit) Apply(ctx *Context) error {
@@ -224,6 +230,7 @@ func (p PileSplit) Apply(ctx *Context) error {
 		PickQuestion:  p.PickQuestion,
 		Cards:         p.Cards,
 		FaceDown:      p.FaceDown,
+		Hidden:        p.Hidden,
 		ThenTail:      p.ThenTail,
 	})
 	return nil

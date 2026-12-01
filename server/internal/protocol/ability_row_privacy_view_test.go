@@ -75,12 +75,15 @@ var activatedRowScopes = map[string]rowScope{
 	// the shortfall it greys the row with is too.
 	"MillCost":     rowPublic,
 	"SorcerySpeed": rowPublic, "LoyaltyCost": rowPublic, "LoyaltyCostX": rowPublic, "DiscardSelf": rowPublic,
-	"ExileSelf": rowPublic, "ReturnSelf": rowPublic, "BottomSelf": rowPublic, "ExileGrantor": rowPublic, "TapGrantor": rowPublic, "SacrificeGrantor": rowPublic, "Exert": rowPublic, "CrewCost": rowPublic, "Saddle": rowPublic, "DemandsX": rowPublic,
+	"ExileSelf": rowPublic, "ReturnSelf": rowPublic, "BottomSelf": rowPublic, "ExileGrantor": rowPublic, "TapGrantor": rowPublic, "SacrificeGrantor": rowPublic, "Exert": rowPublic, "CrewCost": rowPublic, "Saddle": rowPublic, "TapPower": rowPublic, "DemandsX": rowPublic,
 	"MinX": rowPublic, "XSlots": rowPublic, "PhyrexianSymbols": rowPublic, "PhyrexianGranted": rowPublic,
 	"TargetMode": rowPublic, "Modes": rowPublic,
 	// ADR 0106 §1: the printed "Any player may activate this ability"
 	// and the catalog's declared purpose for it.
 	"AnyPlayer": rowPublic, "OpponentsOnly": rowPublic, "OwnerOnly": rowPublic, "GrantorOnly": rowPublic, "Activator": rowPublic, "DefendingPlayerOnly": rowPublic, "Purpose": rowPublic,
+	// #5458 (S82): the printed enchanted-controller-only flag, and X values
+	// counted off opponents' hands (a hand's size is public, CR 402.3).
+	"EnchantedControllerOnly": rowPublic, "XValues": rowPublic,
 	// #2449: the printed equip keyword (CR 702.6).
 	"Equip": rowPublic, "Reconfigure": rowPublic, "UntapSelf": rowPublic,
 	// The printed discard clause: the count in "Discard two cards"
@@ -129,9 +132,14 @@ var activatedRowScopes = map[string]rowScope{
 	"ExileCostN": rowPublic, "ExileCostLabel": rowPublic, "ExileCostZone": rowPublic,
 	// #6121: where the graveyard pick goes, a printed fact of the clause.
 	"ExileCostToLibraryBottom": rowPublic,
+	// S82 #5458: "from a single graveyard", a printed fact of the clause;
+	// every graveyard is public.
+	"ExileCostSingleGraveyard": rowPublic,
 	// #4455's any-number form (Baron Helmut Zemo): the printed flag and
 	// the printed symbol floor.
 	"ExileCostAnyNumber": rowPublic, "ExileCostSymbolColor": rowPublic, "ExileCostSymbolMin": rowPublic,
+	// #5458 (S82): the printed "with mana value X" flag.
+	"ExileCostManaValueX": rowPublic,
 	// #5193's collect evidence floor: the printed N.
 	"ExileCostManaValueMin": rowPublic,
 	// ADR 0109 §7: the printed random flag, the printed counts of the
@@ -156,7 +164,7 @@ var activatedRowScopes = map[string]rowScope{
 
 // manaRowScopes is activatedRowScopes for ManaAbilityView.
 var manaRowScopes = map[string]rowScope{
-	"Index": rowPublic, "Label": rowPublic, "TapCost": rowPublic,
+	"Index": rowPublic, "Label": rowPublic, "TapCost": rowPublic, "UntapCost": rowPublic, // #5458: the printed {Q}
 	"Ref": rowPublic, "GrantedBy": rowPublic, "BorrowedFrom": rowPublic,
 	// #6101: the printed "Choose a player" (Spectral Searchlight).
 	"ChosenPlayer": rowPublic,

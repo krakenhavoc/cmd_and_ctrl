@@ -41,7 +41,7 @@ func init() {
 				diabolicServitudeFallBack),
 			effects.On(game.EventLTB, effects.Self,
 				"Diabolic Servitude — it left the battlefield: exile the creature put onto the battlefield with it",
-				diabolicServitudeExileCreature),
+				effects.OldB883ExileTheLinkedPermanent),
 		},
 	})
 }
@@ -106,18 +106,3 @@ var diabolicServitudeExileDead = effects.CardTail("tail/diabolic-servitude-exile
 	}
 	return nil
 })
-
-// diabolicServitudeExileCreature exiles the creature this Servitude put onto
-// the battlefield, if it is still that object there.
-func diabolicServitudeExileCreature(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	self, ok := ctx.SourceRef()
-	if !ok {
-		return nil
-	}
-	linked := g.LinkedPermanentForEffect(self)
-	if linked == nil {
-		return nil
-	}
-	return effects.ExileTarget{Target: linked.InstanceID}.Apply(ctx)
-}

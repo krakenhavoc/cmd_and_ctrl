@@ -277,6 +277,29 @@ var knownUnmatchedTokens = map[string]string{
 	// creature tokens". No Camarid token card was ever printed (token cards start in
 	// 2007) and the dump has none. The template follows the oracle text.
 	"1/1 blue Camarid": "no token card was ever printed for Homarid Spawning Bed's Camarid",
+	// Boris Devilboon (Legends) creates "a 1/1 black and red Demon creature token named Minor Demon". No token card
+	// was printed for it; the template follows the oracle text.
+	"1/1 black and red Demon named Minor Demon": "no Minor Demon token card was printed for Boris Devilboon",
+	// Master of the Hunt (Legends) creates "a 1/1 green Wolf creature token named Wolves of the Hunt" with
+	// banding with others of that name. No token card was printed for it; the template follows the oracle text.
+	"1/1 green Wolf named Wolves of the Hunt with bands with other creatures named Wolves of the Hunt": "no Wolves of the Hunt token card was printed for Master of the Hunt",
+
+	// Bottle of Suleiman (Arabian Nights, S82 OLD batch 893) creates "a 5/5 colorless Djinn
+	// artifact creature token with flying". No Djinn token card of that size was ever printed
+	// (the dump's only Djinn tokens are the 2/2 blue Djinn Monk). The template follows the
+	// oracle text.
+	"5/5 colorless Djinn artifact with flying": "no 5/5 colorless Djinn token card was printed for Bottle of Suleiman",
+
+	// Firecat Blitz (Judgment, S82 seam x-sized-cost-components) creates "X 1/1 red Elemental Cat
+	// creature tokens with haste". No Elemental Cat token card was printed for it; the template
+	// follows the oracle text.
+	"1/1 red Elemental Cat with haste": "no Elemental Cat token card was printed for Firecat Blitz",
+
+	// Nuisance Engine (Mirrodin, S82 OLD gap c022) creates "a 0/1 colorless Pest
+	// artifact creature token". No token card was printed for it: the dump's Pest
+	// tokens are the 1/1 black and green ones of Strixhaven and later. The
+	// template follows the oracle text.
+	"0/1 colorless Pest artifact": "no token card was ever printed for Nuisance Engine's Pest",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

@@ -237,6 +237,10 @@ func (g *Game) LandPlayGateLocked(player uuid.UUID, card Card, fromZone ZoneKind
 		if reason, banSource, ok := g.handPlayBanLocked(player); ok {
 			return &CantPlayLandError{Reason: reason, Source: banSource}
 		}
+		// S82: Firestorm Phoenix's one locked card.
+		if reason, banSource, ok := g.handCardLockLocked(player, card); ok {
+			return &CantPlayLandError{Reason: reason, Source: banSource}
+		}
 	}
 	// #1987: "can't play lands from their graveyards" (Shaman's
 	// Trance) bans a land played out of the player's own graveyard and

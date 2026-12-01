@@ -316,6 +316,8 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// by targeting, not a layer, and its cases are in
 		// cant_have_1651_test.go here and in cards/effects.
 		ModCantHaveKeywords: true, ModWaiveHexproof: true,
+		// #5635: read by targeting; cases in shroud_waiver_test.go.
+		ModWaiveShroud: true,
 		// #5948: Shay Cormac's "lose protection and ward". Its cases are in
 		// lose_keyword_families_test.go here and in cards/effects.
 		ModRemoveKeywordPrefixes: true, ModSuppressWard: true,
@@ -372,6 +374,13 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// by no layer. Its cases are in next_draw_exile_top_test.go and
 		// cards/effects.
 		ModNextDrawExileTopPlay: true,
+		// #5641: Aladdin's Lamp's and Ring of Ma'rûf's next-draw replacement,
+		// read by no layer. Its cases are in next_draw_instead_test.go.
+		ModNextDrawInstead: true,
+		// S82: Mangara's Tome's next-draw replacement from its linked
+		// pile, read by no layer. Its cases are in draw_modified_test.go
+		// and cards/effects.
+		ModNextDrawFromLinkedPile: true,
 		// #4973: Brad Boimler's extra counter, read by no layer. Its cases
 		// are in one_more_counter_test.go and cards/effects.
 		ModOneMoreCounter: true,
@@ -461,6 +470,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// ADR 0066 amendment 2026-10-10 (#2559): the hand ban, read by
 		// both gates. Its cases are in hand_play_ban_test.go.
 		ModCantPlayFromHand: true,
+		// S82: Firestorm Phoenix's one locked hand card, read by both
+		// gates. Its cases are in hand_card_lock_test.go.
+		ModHandCardLocked: true,
 		// ADR 0066 amendment 2026-10-16 (#1987): the own-graveyard ban,
 		// read by both gates. Its cases are in graveyard_play_ban_test.go.
 		ModCantPlayFromOwnGraveyard: true,
@@ -472,6 +484,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// ability, read by both gates. Its cases are in
 		// ignore_effect_test.go.
 		ModIgnoreEffect: true,
+		// S82 (#5458): Guardian Angel's pay-{1} grant, read by the
+		// pay_to_prevent special action. Its cases are in
+		// pay_to_prevent_test.go.
+		ModPayToPrevent: true,
 		// ADR 0096 amendment (#2039): the monarch gate. Its cases are in
 		// monarch_test.go and jared_carthalion_test.go.
 		ModCantBecomeMonarch: true,
@@ -547,11 +563,32 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		ModNonbasicLandManaColorless: true,
 		// Chaos Moon (S82 OLD b834): cases in land_mana_colorless_test.go.
 		ModLandSubtypeManaColorless: true,
+		// Quarum Trench Gnomes (S82 OLD b866): cases in land_mana_white_colorless_test.go.
+		ModLandManaWhiteToColorless: true,
 		// Melira, the Living Cure: a rule gate on poison counters for one
 		// player. Its cases are in cant_get_poison_test.go.
 		ModCantGetPoisonCounters: true,
 		// #6241: cases in cant_get_counters_test.go.
 		ModPlayerCantGetCounters: true,
+		// S82: Soul Echo's counter-spending damage replacement; cases in
+		// budgeted_shields_test.go.
+		ModDamageRemovesCounters: true,
+		// S82: False Dawn's mana colour replacement and spend grant; cases
+		// in mana_color_replacement_test.go.
+		ModManaYouAddIsColor:    true,
+		ModSpendColorAsAnyColor: true,
+		// S82: Deep Water's land mana type replacement; cases in
+		// land_mana_type_replacement_test.go.
+		ModLandManaIsTypeForPlayer: true,
+		// S82: Pyramids' one-shot destruction replacement; cases in
+		// next_destroy_removes_damage_test.go.
+		ModNextDestroyRemovesDamage: true,
+		// S82: Johan's "attacking doesn't cause creatures you control to
+		// tap"; cases in attacking_doesnt_tap_test.go.
+		ModAttackingDoesntTap: true,
+		// S82 ATQ (Titania's Song): a departed source's static rows; cases
+		// in static_outlives_source_test.go.
+		ModContinueStatic: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

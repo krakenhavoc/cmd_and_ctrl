@@ -18,6 +18,7 @@
   import { specialActionItems } from "../../contextMenu.logic";
   import { NO_LEGAL_ACTIONS, type LegalActions } from "../../legalActions";
   import { L } from "../../labels";
+  import { emblemAbilityBlocked, emblemAbilityCost } from "../../emblemAbilities";
   import Card from "./Card.svelte";
 
   interface Props {
@@ -29,6 +30,12 @@
     legalGate?: LegalActions;
     // A SeatSummary's row: smaller cards, no button.
     compact?: boolean;
+    // The viewer's own seat: a face-up conspiracy's activated abilities
+    // (Sovereign's Realm, ADR 0227's 2026-11-30 amendment), activated from
+    // the command zone as an emblem's are. The server sends the rows on
+    // `zone_abilities` to the owner alone.
+    onActivateAbility?: (card: CardView, abilityIndex: number) => void;
+    hasPriority?: boolean;
   }
 
   const {
@@ -37,6 +44,8 @@
     legal = NO_LEGAL_ACTIONS,
     legalGate = NO_LEGAL_ACTIONS,
     compact = false,
+    onActivateAbility,
+    hasPriority = false,
   }: Props = $props();
 
   const cards: CardView[] = $derived(seat.conspiracies ?? []);
@@ -82,6 +91,21 @@
           >
             Reveal
           </button>
+        {/if}
+        {#if onActivateAbility && !compact}
+          {#each card.zone_abilities ?? [] as row (row.index)}
+            {@const why = emblemAbilityBlocked(row, hasPriority)}
+            <button
+              type="button"
+              class="reveal"
+              disabled={why !== ""}
+              title={why === "" ? (row.label ?? "") : `${row.label ?? ""} (${why})`}
+              aria-label={L.conspiracyAbility(card.name ?? "", emblemAbilityCost(row))}
+              onclick={() => onActivateAbility?.(card, row.index)}
+            >
+              {emblemAbilityCost(row)}
+            </button>
+          {/each}
         {/if}
       </div>
     {/each}

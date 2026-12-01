@@ -173,7 +173,7 @@ Model tiers see the same move list. The labels say who is offering what ("pay {2
 
 ## Out of scope
 
-1. **Rhystic Cave.** "Add one mana … unless any player pays {1}" is a mana ability, which can be activated in the middle of paying a cost (CR 605.3a) and resolves immediately, off the stack (CR 605.3b). Pausing it for three other players' answers would pause a cast mid-payment, which the engine doesn't do (decision 4 parks *before* payment). It stays uncatalogued, and the registry row can say so.
+1. ~~**Rhystic Cave.**~~ Brought into scope by the [amendment of 2026-11-30](#amendment-2026-11-30-s82-5458-rhystic-cave): its "Activate only as an instant" keeps it out of every payment, so its offer never pauses a cast.
 2. **Leonin Arbiter.** "Any player may pay {2} for that player to ignore this effect until end of turn" is an action a player takes whenever they could cast an instant. It isn't an offer made during a resolution. It's its own seam, closer to ADR 0106's any-player activations.
 3. **Cleansing**, deferred to a follow-up issue by [owner decision 4](#questions-for-the-owner-answered-2026-10-13).
 4. **Carrion Rats, Carrion Wurm, Worms of the Earth**: two more `PayActionKind`s (exile from your graveyard, and an "either" payment), for a later slice.
@@ -282,3 +282,17 @@ The amendment above left the callers whose `OnPaid` / `OnNobody` read the stack 
 ## Amendment 2026-10-24 (third) — the assist helper's prompt is a restore point (#4294)
 
 §4 parked the cast on the helper's `pay_amount` with the announcement held in a closure (`announce := params`), so a table waiting on a helper could be undone but not saved and restored. The prompt now carries the announcement as data (`AssistPrompt.Announce`, `game.AssistAnnounce`: the exported fields of `CastSpellParams` and, beside them, the CR 903.9 answers of the commanders' owners, the opponents' target picks and the spliced targets, which the cast keeps unexported) and the spend context the helper's funds are read in (`AssistPrompt.Spend`). Its answer is the engine's own registered number branch, `assist/help-pay-for-a-spell` (ADR 0129's amendment of the same date): the parked cast made again with the amount attached. Nothing else about §4 changes: the cap, the helper's funds check at the answer, the re-run that pays both players or neither, the departure rule (a helper who leaves answers 0, a caster who leaves withdraws the prompt) and the wire view. The spend context's `spendWish` (an ordering input only, never a payability test) is not written.
+
+## Amendment 2026-11-30 (S82, #5458): Rhystic Cave
+
+**The owner's rule for S82** is that a printed card beats an ADR limit, so Out of scope item 1 is reopened.
+
+**The card.** Rhystic Cave: "{T}: Choose a color. Add one mana of that color unless any player pays {1}. Activate only as an instant."
+
+**Why it fits after all.** The objection was CR 605.3a: a mana ability can be activated in the middle of paying a cost, and pausing for the table would pause a cast. Rhystic Cave's own "Activate only as an instant" takes that window away (CR 602.5e, CR 117.1a: only when its controller could cast an instant), and its ruling says so: "it can't be activated during the casting of a spell or when paying costs." So it is only ever activated while its controller holds priority, with nothing half-paid, which is the one place this ADR's offer may already park (decision 4).
+
+**Decision.** `ManaAbilityShape.UnlessAnyPlayerPays` (`game/rhystic_mana.go`) names the payment on the mana ability. The row declares `effects.OnlyAsAnInstant()` (#1600's instant window), so the click path, the legal-move enumerator and the view refuse it mid-payment. The activation pays its own cost ({T}), settles the colour (named with the activation, or asked with a keyed `choose_color` prompt), and makes the keyed offer (`QueueAnyPlayerPaysKeyedForEffect`, APNAP order from the active player, CR 101.4, the controller included). The "if no one does" consequence (`rhystic-mana/add-<colour>`, one key per colour) produces the mana through the one production body, so CR 106.12b's replacements apply, fires the triggered mana abilities of a source tapped for mana (CR 605.1b) and announces the ability resolved. A payer ends it with nothing added. The auto-tapper never plans such a row (`autoTapAcceptsBesidesManaCost`). Every prompt is keyed data, so a table waiting on the offer is a restore point.
+
+**What stays simplified.** Decision 1's "first payer ends the offer" applies here unchanged.
+
+**Cards.** Rhystic Cave ships `full`. Tests: `game/rhystic_mana_test.go`, `effects/tests/r/rhystic_cave_test.go`.

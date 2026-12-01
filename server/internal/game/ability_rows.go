@@ -255,6 +255,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "FirstSpellHasAssist", label: boolRow("The first spell you cast during each of your turns has assist.")},
 	{field: "AsYouCascadePutALand", label: boolRow("As you cascade, you may put a land card from among the exiled cards onto the battlefield tapped.")},
 	{field: "SplitSecondGrants", fallback: "Your spells have split second", ownLabel: true},
+	{field: "SplitSecondIfKicked", label: boolRow("If this spell was kicked, it has split second.")},
 	{field: "GrantedOptionalCosts", fallback: "Spells you cast have an additional cost", ownLabel: true},
 	{field: "GrantedTapCosts", fallback: "Spells you cast have convoke", ownLabel: true},
 	{field: "CostModifiers", fallback: "Cost-changing effect", ownLabel: true},
@@ -316,6 +317,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "OpponentsCantSearchLibraries", label: boolRow("Your opponents can't search libraries.")},
 	{field: "PlayersCantSearchLibraries", label: boolRow("Players can't search libraries.")},
 	{field: "AttackingPlayerChoosesBlocks", label: boolRow("The attacking player chooses how each creature blocks each combat.")},
+	{field: "OpponentsCantCauseSearch", label: boolRow("Spells and abilities your opponents control can't cause their controller to search their library.")},
 	{field: "DrawsFromBottom", label: boolRow("You draw cards from the bottom of your library rather than the top.")},
 	{field: "DamageCantBePrevented", label: unpreventableDamageRows},
 	{field: "CantGainLife", fallback: "Life can't be gained", ownLabel: true},
@@ -527,6 +529,8 @@ func handsRevealedRows(v reflect.Value) []string {
 		return []string{"Your opponents play with their hands revealed."}
 	case HandRevealEachPlayer:
 		return []string{"Players play with their hands revealed."}
+	case HandRevealYou:
+		return []string{"Play with your hand revealed."}
 	}
 	return nil
 }

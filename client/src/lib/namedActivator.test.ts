@@ -184,3 +184,31 @@ describe("defending-player-only rows (Capricopian)", () => {
     );
   });
 });
+
+// #5458 (S82): "Only the controller of the enchanted creature may activate
+// this ability" (Merseine). The server names that controller in `activator`.
+const merseine = (activator?: string): CardView => ({
+  instance_id: "merseine",
+  name: "Merseine",
+  owner: ALICE,
+  controller: ALICE,
+  type_line: "Enchantment — Aura",
+  activated_abilities: [row({ enchanted_controller_only: true, activator })],
+});
+
+describe("enchanted-controller-only rows (Merseine)", () => {
+  it("are open to the enchanted creature's controller alone", () => {
+    const c = merseine(BOB);
+    expect(rowOpenToViewer(c.activated_abilities![0], c, BOB)).toBe(true);
+    expect(rowOpenToViewer(c.activated_abilities![0], c, ALICE)).toBe(false);
+    expect(mayActivateAcross(c, BOB)).toBe(true);
+    expect(mayActivateAcross(c, CARA)).toBe(false);
+  });
+
+  it("are open to nobody when the Aura enchants nothing", () => {
+    const c = merseine();
+    for (const v of [ALICE, BOB, CARA]) {
+      expect(rowOpenToViewer(c.activated_abilities![0], c, v)).toBe(false);
+    }
+  });
+});

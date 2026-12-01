@@ -528,6 +528,7 @@ var cardFields = plan(
 	// of your last upkeep". Carried: a restore that dropped it would
 	// charge every echo permanent again, or never.
 	"ControlledSinceUpkeep", carried, "",
+	"UntappedAsTurnBeganSeq", carried, "",
 	"SummonedThisTurn", carried, "",
 	// #3769: the graveyard arrival record. Carried: a restore that
 	// dropped it would close Banon's permission on the cards it opens.
@@ -542,6 +543,8 @@ var cardFields = plan(
 	// #4455: carried — a restore that dropped it would leave a card Kang
 	// Prime gave suspend counting down with no upkeep trigger and no free cast.
 	"SuspendGranted", carried, "",
+	// #5458: a countdown an effect gave an exiled card (Uvilda).
+	"ExileCountdown", carried, "",
 	// #6083: carried — a restore that dropped it would leave a haunting
 	// card in exile that no longer triggers when the creature it haunts dies.
 	"HauntedID", carried, "",
@@ -680,6 +683,8 @@ var cardFields = plan(
 	// reason — the craft ability that wrote it is gone, so nothing could
 	// rebuild it, and a restored Jadeheart Attendant would gain no life.
 	"CraftedWith", carried, "",
+	"DealtDamageThisGame", carried, "",
+	"DealtDamageThisGameEpoch", carried, "",
 	// ADR 0145: a meld card's printed meld data, stamped at import and
 	// rebuildable from nothing, and a melded permanent's two cards,
 	// which are what its owner gets back when it leaves.
@@ -853,6 +858,10 @@ var playerFields = plan(
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",
+	// #6102: the notes a drafted deck brought. Carried: nothing on the
+	// board says what was noted during the draft.
+	"Draft", carried, "",
+	"CardPoolOutsideAtStart", carried, "",
 	"CommanderDamage", carried, "",
 	"LifeHistory", carried, "",
 	// The seat-turn counter "until your next turn" durations end on
@@ -867,6 +876,8 @@ var playerFields = plan(
 	// Baron). Carried: the life has moved since.
 	"LifeAsTurnBegan", carried, "",
 	"LifeAsTurnBeganSeq", carried, "",
+	"UntappedLandsAsTurnBegan", carried, "",
+	"UntappedLandsAsTurnBeganSeq", carried, "",
 	// ADR 0108 §5: the upkeep counter Card.ControlledSinceUpkeep is
 	// compared against. Carried, for TurnsBegun's reason.
 	"UpkeepsBegun", carried, "",
@@ -938,6 +949,9 @@ var playerFields = plan(
 	// ADR 0138: the player's speed (CR 702.179). Carried: a player
 	// keeps it after the permanent that started it has gone.
 	"Speed", carried, "",
+	// S82 #5458: the player's coolness (Rainbow Dash). Carried: it is a
+	// fact of the player, not of any permanent.
+	"Coolness", carried, "",
 	"LandDropsPerTurn", carried, "",
 	"ManaPool", carried, "",
 	// ADR 0066 granted cast and play permissions. Carried, not
@@ -1291,6 +1305,7 @@ var pendingChoiceFields = plan(
 	// answer "which slot" rather than "where to".
 	"RetargetTo", carried, "",
 	"RetargetNewCreature", carried, "",
+	"RetargetNewPlayer", carried, "",
 	// #764 mode_pick. Carried for the same reason ChooseCards is:
 	// the offered options ARE the prompt, and a restored game that
 	// forgot them would put a question with no answers in front of a
@@ -1376,6 +1391,9 @@ var pendingChoiceFields = plan(
 	// ADR 0099: the rule the may_cast is asked under, so a restored
 	// prompt words itself the same way.
 	"MayCastKeyword", carried, "",
+	// S82 #5458: "casts it … if able" — a restored prompt still refuses
+	// the decline while a cast exists.
+	"MustCast", carried, "",
 	// The chained-choice prompts (chained_choice.go). The labels are
 	// the card's own words for the two branches and the candidate set
 	// / bounds are what the enumerator reads to offer legal answers —
@@ -1394,6 +1412,8 @@ var pendingChoiceFields = plan(
 	"PickMatchArg", carried, "",
 	// #4291: a keyed choose_cards pick's live-zone re-check.
 	"ChooseLiveZone", carried, "",
+	// #5458: its any-owner widening (Dermotaxi's "from a graveyard").
+	"ChooseAnyOwner", carried, "",
 	// #4264: a keyed pay-unless's non-mana payment.
 	"PayActionClause", carried, "",
 	// #6189: the mana spend purpose a cumulative upkeep's prompt pays

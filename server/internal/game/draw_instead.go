@@ -172,6 +172,14 @@ func (g *Game) DrawNThenForEffect(playerID uuid.UUID, n int, then DrawThen) erro
 type drawInsteadRun struct {
 	ref    DrawInsteadRef
 	source uuid.UUID
+	// applied is the CR 614.5 history of the replaced draw, this body's
+	// own effect included, captured as the body was recorded: what a
+	// modified draw it performs inherits (draw_modified.go).
+	applied []ReplacementEffectID
+	// epoch is the CR 400.7 epoch of the object `source` names, for a
+	// body that reads a pile linked to that object (Mangara's Tome,
+	// next_draw_linked_pile.go). Zero for every other body.
+	epoch int
 }
 
 // body looks the registered body up. Nil when nothing was recorded.
@@ -188,7 +196,7 @@ func (r drawInsteadRun) body() DrawInsteadFunc {
 // does: cancel the draw and remember which body to run.
 func (g *Game) recordDrawInsteadLocked(ev *ReplacementEvent, a activeReplacement) {
 	ev.Canceled = true
-	run := drawInsteadRun{ref: a.effect.DrawInstead}
+	run := drawInsteadRun{ref: a.effect.DrawInstead, applied: g.appliedToEventLocked(ev.ID, a.id)}
 	if a.source != nil {
 		run.source = a.source.InstanceID
 	}
@@ -217,6 +225,9 @@ type pendingDraw struct {
 	player  uuid.UUID
 	count   int
 	applied []ReplacementEffectID
+	// after are the riders a modified draw carries (draw_modified.go):
+	// they run on the card this draw actually draws.
+	after []drawAfterRun
 }
 
 func (g *Game) splitExpandedDrawLocked(ev *ReplacementEvent) {
@@ -280,7 +291,11 @@ func (g *Game) runDrawInsteadLocked(ev *ReplacementEvent) error {
 	ev.drawInstead = drawInsteadRun{}
 	// Capture the frame by value: a substitute may pause, and its
 	// continuation must not mutate a frame shared with an undo clone.
-	finish := DrawDone{frame: newParkedDraw(ev)}
+	frame := newParkedDraw(ev)
+	frame.replacedApplied = append([]ReplacementEffectID(nil), run.applied...)
+	frame.replacedAfter = copyDrawAfterRuns(ev.drawAfter)
+	frame.sourceEpoch = run.epoch
+	finish := DrawDone{frame: frame}
 	if body := run.body(); body != nil {
 		return body(g, ev.DrawPlayer, run.source, finish)
 	}
@@ -299,7 +314,7 @@ func (g *Game) finishDrawTailLocked(ev *ReplacementEvent) error {
 			ID:   ReplacementEventID(g.nextReplacementEventID.Add(1)),
 			Kind: RepEventDraw, Actor: ev.Actor, DrawPlayer: p.player, DrawCount: p.count,
 			drawPending: ev.drawPending[1:], drawTail: ev.drawTail, drawThen: ev.drawThen,
-			DrawCycled: ev.DrawCycled,
+			DrawCycled: ev.DrawCycled, drawAfter: copyDrawAfterRuns(p.after),
 		}
 		if g.replacementsAppliedThisEvent == nil {
 			g.replacementsAppliedThisEvent = make(map[ReplacementEventID]map[ReplacementEffectID]bool)
@@ -342,6 +357,16 @@ func (g *Game) settleResumedDrawLocked(ev *ReplacementEvent, cancelled bool) err
 			}
 		}
 		return err
+	}
+	// S82 (draw_modified.go): a modified draw's riders run on the card it
+	// drew, before the rest of the instruction.
+	if len(ev.drawAfter) > 0 {
+		if drawn := g.DrawnThisTurn[ev.DrawPlayer]; len(drawn) > 0 {
+			frame := newParkedDraw(ev)
+			frame.riders = copyDrawAfterRuns(ev.drawAfter)
+			frame.riderCard = drawn[len(drawn)-1]
+			return g.runDrawRidersLocked(frame)
+		}
 	}
 	return g.finishDrawTailLocked(ev)
 }

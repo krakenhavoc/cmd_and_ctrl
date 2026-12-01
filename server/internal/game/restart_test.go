@@ -394,6 +394,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"IsBot": true, "BotTier": true, "BotDeck": true, "Agent": true, "AgentClient": true,
 		"TriggerOrder": true, "AutoAnswers": true,
 		"Companion": true, "Sideboard": true, "HasSideboard": true,
+		// #6102: a restart plays the same drafted deck, so its notes stay.
+		"Draft": true,
 		// ADR 0208: the sticker sheets the deck revealed are outside
 		// the game too (CR 123.2).
 		"StickerSheetPool": true,
@@ -422,6 +424,13 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"FirstSpellCast": true,
 		// #6164: the new game records its own turns' life totals.
 		"LifeAsTurnBegan": true, "LifeAsTurnBeganSeq": true,
+		// S82 OLD b900: and the untapped lands each turn began with.
+		"UntappedLandsAsTurnBegan": true, "UntappedLandsAsTurnBeganSeq": true,
+		// ADR 0227's 2026-11-30 amendment: recorded again as the new
+		// game's deal begins (noteCardPoolAtStartLocked).
+		"CardPoolOutsideAtStart": true,
+		// S82 #5458: a new game starts every player at 0% coolness.
+		"Coolness": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

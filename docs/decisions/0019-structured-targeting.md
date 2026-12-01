@@ -1487,3 +1487,48 @@ Oath of Druids: "At the beginning of each player's upkeep, that player chooses t
 Mogg Assassin: "You choose target creature an opponent controls, and that opponent chooses target creature." The second clause is an opponent's choice (the 2026-10-16 amendment), but in a multiplayer game "that opponent" is not the controller's to name: it is the controller of the first clause's pick. `TargetSpec.ChosenByFirstTargetsController`, set with `ChosenByOpponent` by `effects.OfTheFirstTargetsController`, narrows the opponents `opponentChoosersForStepLocked` offers to the controller of the permanent picked for slot 0 of the same mode. That one function serves the parked spell or activation and the trigger walk, so with one eligible opponent the engine names them and asks no "which opponent" question, and the pick goes to them alone. Legality is still judged for the controller (CR 601.2c, CR 115.1), and the chooser is recorded on the item as for any opponent's clause. `effects.Register` refuses the bit without `ChosenByOpponent` and on clause 0. The clause is catalog data re-derived on restore, so no snapshot field changed; no wire field either, and the client's walk skips the clause as it skips every opponent's-choice clause.
 
 **Card.** Mogg Assassin, `full`.
+
+## Amendment (2026-11-30, #5520): two targets that share a permanent type
+
+Role Reversal: "Exchange control of two target permanents that share a permanent type." Shifting Loyalties' pair with a different relation: the second clause relates to the first's pick by `TargetRelation{Kind: TargetSharesPermanentType}` (built with `effects.SharesAPermanentTypeWithTarget`). Both picks must be on the battlefield and have one of the six permanent types in common after the layers (CR 110.4: "There are six permanent types: artifact, battle, creature, enchantment, land, and planeswalker"), so two Kindred permanents with nothing else in common do not qualify, where `TargetSharesCardType` would accept them. It is judged where every relation is (`TargetRelationMatchesForEffect`): the offer of the second pick, the announce check (CR 601.2c) and the CR 608.2b re-check. The relation is catalog data re-derived on restore, so no snapshot or wire field changed; the client greys the second pick from the legal targets the view already ships.
+
+**Card.** Role Reversal, `full`.
+
+## Amendment (2026-11-30, #5627): "the new target must be a player"
+
+Rebound: "Change the target of target spell that targets only a player. The new target must be a player." Silver Wyvern's retarget with the destination narrowed to players instead of creatures: `RetargetOffer.NewTargetPlayer`, carried on the prompt as `PendingChoice.RetargetNewPlayer` (one additive snapshot field) so a restored game still refuses an answer naming a card. The offer drops every card from the alternatives, so a spell whose only other legal targets are objects asks nothing and its target is unchanged (CR 115.7a: "each target can be changed only to another legal target"); the new player must still be a legal target for the spell's own clause. Like `NewTargetCreature`, a free `RetargetChangeOne` with the flag is allowed over an item with several targets, asking the first slot with a player to go to. The clause "target spell that targets only a player" is a target predicate (`effects.SpellTargetsOnlyAPlayer`): at least one target, every one a player, judged at announcement and on resolution.
+
+**Card.** Rebound, `full`.
+
+## Amendment (2026-11-30, #5458): a clause that can target only one subtype
+
+> 115.1. Some spells and abilities require their controller to choose one or
+> more targets for them. The targets are object(s) and/or player(s) the spell
+> or ability will affect.
+
+Wall of Shadows (Legends, #5639) reads "can't be the target of spells that
+can target only Walls or of abilities that can target only Walls". That asks
+a question of the spell's TARGET CLAUSE, not of any characteristic of its
+source, and `TargetSpec.CardOK` is a closure that can't answer it.
+
+**Decision: the clause declares it as data.** `TargetSpec.OnlySubtype` names
+the one subtype a clause can ever target. A catalog clause sets it
+(`effects.OnlyTargets("Wall", spec)`) only when every target clause of its
+spell or ability, in the chosen mode (CR 700.2a), names that subtype: "Destroy
+target Wall." does; Glyph of Delusion's "target creature that target Wall
+blocked this turn" can target a non-Wall, so neither of its clauses does.
+Empty is the default and means "not only one subtype". The targeting walks
+(`specMatchesLocked`, `specMatchLocked`) hand the walked clause's value to the
+gate on the source (`TargetSource.CanTargetOnlySubtype`), and
+`SourceTargetingBar.OnlySubtypeClause` refuses a clause that declares it, from
+a spell or an ability, at the legal set, the CR 601.2c announce check and the
+CR 608.2b re-check alike. A walk with no clause (the game-less
+`CanBeTargetedBy`, a cost payment) is never refused by it.
+
+- **Clauses marked:** Word of Blasting, Tunnel, Blaster Mage, Dwarven
+  Demolition Team, Goblin Digging Team, Goblin Masons, Ali Baba, Glyph of
+  Doom, Glyph of Life, Chaos Charm's first mode and Fifty Feet of Rope's
+  Climb Over. A new "target Wall" card sets it the same way.
+- **Snapshot.** Additive: `SourceTargetingBar.OnlySubtypeClause` is a new
+  `omitempty` string on a characteristic's bar. `TargetSpec` is catalog data
+  and is not persisted.

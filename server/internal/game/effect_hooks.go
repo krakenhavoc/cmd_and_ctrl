@@ -307,6 +307,16 @@ type ManaAbilityShape struct {
 	Zones []ZoneKind
 
 	TapCost bool
+	// UntapCost is the untap symbol {Q} in a mana ability's cost (CR
+	// 107.6: "Untap this permanent"; #5458, S82) — Pili-Pala's "{2}, {Q}:
+	// Add one mana of any color." AbilityCost.UntapSelf's twin for the CR
+	// 605 list: the source must be tapped and able to become untapped,
+	// and a creature must be past summoning sickness (CR 302.6). Untapping
+	// is not tapping for mana, so no "tapped for mana" trigger sees it (CR
+	// 605.1b). The AUTO-TAPPER never plans it: the source would have to be
+	// tapped first. effects.Register refuses it beside {T}. Data, false
+	// for every row before it, additive.
+	UntapCost bool `json:",omitempty"`
 	// SacrificeCost sacrifices the SOURCE as part of the cost
 	// (Treasure, Lotus Petal, an Eldrazi Spawn).
 	SacrificeCost bool
@@ -582,6 +592,17 @@ type ManaAbilityShape struct {
 	// than an untapped land.
 	ExileSelf bool
 
+	// ReturnSelf returns the SOURCE permanent to its owner's hand as part of
+	// the activation cost (S82 older-set gap c005): Grinning Ignus's "{R},
+	// Return this creature to its owner's hand: Add {C}{C}{R}." The SAME
+	// clause AbilityCost.ReturnSelf carries (return_self_cost.go), with the
+	// same validator and the same payer. Battlefield only, and never beside
+	// {T}, a sacrifice-this or an exile-this (one permanent pays one
+	// component, CR 118.3). The AUTO-TAPPER never plans it: a row with
+	// neither {T} nor a sacrifice-this is not a plan entry, so returning a
+	// permanent is always the player's own activation.
+	ReturnSelf bool
+
 	// ProducedForPaid computes the produced-mana string from what
 	// the cost actually PAID, for an ability whose output the
 	// printed text derives from the payment rather than from the
@@ -815,6 +836,16 @@ type ManaAbilityShape struct {
 	// to the object it is now, for the turn.
 	SourceBecomesProducedColor bool
 
+	// UnlessAnyPlayerPays is "Add one mana of that color unless any player
+	// pays <cost>" (Rhystic Cave, S82, ADR 0150 amendment 2026-11-30,
+	// rhystic_mana.go): the cost as ParseCost reads it. The activation
+	// pays its own cost, settles the colour, and then holds: the mana is
+	// added only when every player has declined the offer. Such a row is
+	// printed with "Activate only as an instant", so it is activated only
+	// while its controller holds priority and never mid-payment; the
+	// auto-tapper never plans it. Empty for every other row.
+	UnlessAnyPlayerPays string
+
 	// AnyPlayer is the mana ability's printed "Any player may activate
 	// this ability" (CR 602.2, CR 602.1b; ADR 0106 §1 amendment
 	// 2026-10-16, #1864) — Mana Cache's "Remove a charge counter from
@@ -844,8 +875,12 @@ type ManaAbilityShape struct {
 	// ordinary pick of the printed colours; choosing anyone else pays
 	// the cost and pauses the ability on a mana_pick_for_player asked of
 	// that player, whose answer adds the mana to THEIR pool
-	// (mana_chosen_player.go). The auto-tapper never plans one. Data,
-	// not a func: nothing for the closure census to count.
+	// (mana_chosen_player.go). A PRINTED output with nothing to pick
+	// (#5458, S82: Valleymaker's "That player adds {G}{G}{G}", Victory
+	// Chimes' "A player of your choice adds {C}") asks nothing: the mana
+	// goes straight into the chosen player's pool
+	// (produceForChosenPlayerLocked). The auto-tapper never plans one.
+	// Data, not a func: nothing for the closure census to count.
 	ChosenPlayerAdds bool `json:",omitempty"`
 
 	// Rider is the post-production half of a mana ability whose

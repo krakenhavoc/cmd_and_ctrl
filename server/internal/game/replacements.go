@@ -386,6 +386,13 @@ type ReplacementEvent struct {
 	// clone could share.
 	drawInstead drawInsteadRun
 
+	// drawAfter are the riders on a MODIFIED draw (draw_modified.go):
+	// Breathstealer's Crypt's "and reveal it. If it's a creature card,
+	// ...", run on the card this draw actually draws. A draw that is
+	// itself replaced passes them on to the draw that replaced it.
+	// Registered keys plus a source card, plain data.
+	drawAfter []drawAfterRun
+
 	// keywordInstead is drawInstead's sibling for a KEYWORD ACTION
 	// replaced by an effect: Retriever Phoenix's "return this card to
 	// the battlefield" in place of a learn. Set when a replacement
@@ -979,6 +986,15 @@ type ReplacementEvent struct {
 	// (runMoveTailLocked). Unexported engine plumbing.
 	extraTurnsAfterMove []extraTurnInstruction
 
+	// handLocksAfterMove is the list of hand locks a replacement declared
+	// as part of the modified move ("return it to its owner's hand
+	// instead. Until that player's next turn, that player plays with that
+	// card revealed in their hand and can't play it", S82 Firestorm
+	// Phoenix), set only through LockHandCardAfterReplacedMoveForEffect.
+	// Each is written after the card has landed, if it landed in a hand
+	// (runMoveTailLocked). Unexported engine plumbing.
+	handLocksAfterMove []handLockInstruction
+
 	// reflexiveAfterMove is the list of CR 603.12 reflexive triggers a
 	// replacement declared as part of the modified move ("exile it
 	// instead. When you do, …", #4517), set only through
@@ -995,6 +1011,15 @@ type ReplacementEvent struct {
 	// continuation waits for them (runMoveTailLocked). Unexported engine
 	// plumbing.
 	tokensAfterMove []tokenMoveInstruction
+
+	// sacrificeAfterEntry is the list of "then sacrifices a land of
+	// their choice" a replacement declared as part of a modified
+	// battlefield ENTRY (Land Equilibrium, ADR 0170 amendment
+	// 2026-11-30), set only through
+	// SacrificeLandAfterReplacedEntryForEffect. Each is asked once the
+	// permanent has landed and been announced (runEntryHooksLocked).
+	// Unexported engine plumbing.
+	sacrificeAfterEntry []entrySacrificeInstruction
 
 	// asCommanderMove is an unexported breadcrumb set by
 	// MoveCardByIDAsCommander when the caller flagged the move as
@@ -1856,6 +1881,34 @@ type ReplacementEffect struct {
 	// counters").
 	ThenPer PreventionUnit
 
+	// BudgetCounters is a Prevention static's "prevent X of that damage,
+	// where X is the number of <kind> counters on this permanent", when X
+	// is shared by one source's damage to several recipients at once
+	// (S82, budgeted_shields.go, CR 615.10): Cover of Winter's age
+	// counters. Data, read off the permanent as the damage would be dealt.
+	// The engine stages the events of a combat damage step or a damage
+	// scope and has the static's controller divide X among one source's
+	// events that add up to more (CR 615.7's chooser). The card declares
+	// no Replace (the apply loop prevents within the budget) and its
+	// AppliesTo ANDs in StaticBudgetOpenToLocked. Empty for every other
+	// static.
+	BudgetCounters string
+
+	// BudgetSpent marks a BudgetCounters static whose budget IS its
+	// counters (S82 #5458, budgeted_shields.go shape 4): "for each 1
+	// damage that would be dealt to this creature, if it has a +1/+1
+	// counter on it, remove a +1/+1 counter from it and prevent that 1
+	// damage" (Rock Hydra). Each 1 damage the static prevents removes one
+	// counter of the kind from the static's own permanent, so the budget
+	// is shared by every source's damage of one damage instance, not set
+	// per source; when that damage adds up to more than the counters, the
+	// permanent's controller divides them through the divide_shield prompt
+	// (CR 615.7's chooser). The apply loop removes the counters
+	// (runReplaceLocked); the card still declares no Replace. Damage that
+	// can't be prevented is dealt in full and removes no counter (CR
+	// 615.12: a shield isn't reduced by it). Requires BudgetCounters.
+	BudgetSpent bool
+
 	// PromptQuestion is the text rendered in the yes/no Optional
 	// prompt. Short — fits in a modal header. Defaults to Label
 	// when empty.
@@ -2513,6 +2566,12 @@ func (g *Game) skipOwnQuestionLocked(ev *ReplacementEvent, a activeReplacement) 
 		return
 	}
 	if !declineIsReplace(a.effect) || a.effect.Replace == nil || ev.Canceled {
+		return
+	}
+	if s := a.effect.EntryCardChoice; s != nil && s.CountIsX && g.EntryCastCountsForEffect(ev).X <= 0 {
+		// A count of X = 0 (CR 107.3m, 107.3g) names no card, so "if you
+		// can't" never applies (Frankenstein's Monster put onto the
+		// battlefield other than by resolving).
 		return
 	}
 	if err := a.effect.Replace(ev, g, a.source); err != nil {

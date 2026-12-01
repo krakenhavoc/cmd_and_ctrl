@@ -769,6 +769,8 @@ func deepenCard(out *Card) {
 	out.Provenance = out.Provenance.Clone()
 	// ADR 0137: the craft link is a slice, aliased by a value copy.
 	out.CraftedWith = cloneObjectRefs(out.CraftedWith)
+	// S82: the game-long damage record is a slice too.
+	out.DealtDamageThisGame = cloneObjectRefs(out.DealtDamageThisGame)
 	// ADR 0145: the meld print is a pointer and a melded permanent's
 	// cards are a slice of whole cards, each with its own maps.
 	out.Meld = out.Meld.clone()
@@ -802,50 +804,54 @@ func deepenCard(out *Card) {
 
 func clonePlayer(p *Player) *Player {
 	out := &Player{
-		ID:                         p.ID,
-		Name:                       p.Name,
-		Seat:                       p.Seat,
-		Life:                       p.Life,
-		Poison:                     p.Poison,
-		Energy:                     p.Energy,
-		TurnsBegun:                 p.TurnsBegun,
-		ExtraTurnsBegun:            p.ExtraTurnsBegun,
-		LifeAsTurnBegan:            p.LifeAsTurnBegan,
-		LifeAsTurnBeganSeq:         p.LifeAsTurnBeganSeq,
-		UpkeepsBegun:               p.UpkeepsBegun,
-		EndStepTurn:                p.EndStepTurn,
-		LastTurnAttacks:            append([]AttackRecord(nil), p.LastTurnAttacks...),
-		CombatAttacks:              append([]AttackRecord(nil), p.CombatAttacks...),
-		LastCombatAttacks:          append([]AttackRecord(nil), p.LastCombatAttacks...),
-		LastTurnCastOrPut:          p.LastTurnCastOrPut,
-		CombatDamagedSinceLastTurn: p.CombatDamagedSinceLastTurn,
-		Eliminated:                 p.Eliminated,
-		LossCause:                  p.LossCause,
-		FinalBoard:                 cloneFinalBoard(p.FinalBoard),
-		DepartedPermanents:         cloneDepartedPermanents(p.DepartedPermanents),
-		Removed:                    p.Removed,
-		HandKept:                   p.HandKept,
-		MulliganDecided:            p.MulliganDecided,
-		mulliganBottoming:          p.mulliganBottoming,
-		TriggerOrder:               p.TriggerOrder,
-		AutoAnswers:                copyAutoAnswers(p.AutoAnswers),
-		MulligansTaken:             p.MulligansTaken,
-		DeckImported:               p.DeckImported,
-		UndosRemaining:             p.UndosRemaining,
-		DiscordID:                  p.DiscordID,
-		DiscordAvatarHash:          p.DiscordAvatarHash,
-		DisplayName:                p.DisplayName,
-		IsBot:                      p.IsBot,
-		BotTier:                    p.BotTier,
-		BotDeck:                    p.BotDeck,
-		Agent:                      p.Agent,
-		AgentClient:                p.AgentClient,
-		CitysBlessing:              p.CitysBlessing,
-		EnduringStory:              p.EnduringStory,
-		HasSideboard:               p.HasSideboard,
-		Dungeon:                    cloneDungeonState(p.Dungeon),
-		CompletedDungeons:          append([]string(nil), p.CompletedDungeons...),
-		FirstSpellCast:             p.FirstSpellCast,
+		ID:                          p.ID,
+		Name:                        p.Name,
+		Seat:                        p.Seat,
+		Life:                        p.Life,
+		Poison:                      p.Poison,
+		Energy:                      p.Energy,
+		TurnsBegun:                  p.TurnsBegun,
+		ExtraTurnsBegun:             p.ExtraTurnsBegun,
+		LifeAsTurnBegan:             p.LifeAsTurnBegan,
+		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
+		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
+		UntappedLandsAsTurnBeganSeq: p.UntappedLandsAsTurnBeganSeq,
+		UpkeepsBegun:                p.UpkeepsBegun,
+		EndStepTurn:                 p.EndStepTurn,
+		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
+		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
+		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
+		LastTurnCastOrPut:           p.LastTurnCastOrPut,
+		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
+		Eliminated:                  p.Eliminated,
+		LossCause:                   p.LossCause,
+		FinalBoard:                  cloneFinalBoard(p.FinalBoard),
+		DepartedPermanents:          cloneDepartedPermanents(p.DepartedPermanents),
+		Removed:                     p.Removed,
+		HandKept:                    p.HandKept,
+		MulliganDecided:             p.MulliganDecided,
+		mulliganBottoming:           p.mulliganBottoming,
+		TriggerOrder:                p.TriggerOrder,
+		AutoAnswers:                 copyAutoAnswers(p.AutoAnswers),
+		MulligansTaken:              p.MulligansTaken,
+		DeckImported:                p.DeckImported,
+		UndosRemaining:              p.UndosRemaining,
+		DiscordID:                   p.DiscordID,
+		DiscordAvatarHash:           p.DiscordAvatarHash,
+		DisplayName:                 p.DisplayName,
+		IsBot:                       p.IsBot,
+		BotTier:                     p.BotTier,
+		BotDeck:                     p.BotDeck,
+		Agent:                       p.Agent,
+		AgentClient:                 p.AgentClient,
+		CitysBlessing:               p.CitysBlessing,
+		EnduringStory:               p.EnduringStory,
+		HasSideboard:                p.HasSideboard,
+		Draft:                       cloneDraftRecord(p.Draft),
+		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		Dungeon:                     cloneDungeonState(p.Dungeon),
+		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
+		FirstSpellCast:              p.FirstSpellCast,
 	}
 	out.Library = cloneZone(p.Library)
 	out.Hand = cloneZone(p.Hand)
@@ -886,6 +892,7 @@ func clonePlayer(p *Player) *Player {
 	out.MaxHandSize = p.MaxHandSize
 	out.MaxHandSizeAt = p.MaxHandSizeAt
 	out.Speed = p.Speed
+	out.Coolness = p.Coolness
 	out.LandDropsPerTurn = p.LandDropsPerTurn
 	if len(p.LifeHistory) > 0 {
 		out.LifeHistory = make([]LifeChange, len(p.LifeHistory))
@@ -1177,7 +1184,14 @@ func cloneReplacementResume(f *replacementResumeFrame) *replacementResumeFrame {
 			ev.drawPending = append([]pendingDraw(nil), f.ev.drawPending...)
 			for i := range ev.drawPending {
 				ev.drawPending[i].applied = append([]ReplacementEffectID(nil), f.ev.drawPending[i].applied...)
+				ev.drawPending[i].after = copyDrawAfterRuns(f.ev.drawPending[i].after)
 			}
+		}
+		// S82 (draw_modified.go): the riders and the history a modified
+		// draw inherits, each its own slice.
+		ev.drawAfter = copyDrawAfterRuns(f.ev.drawAfter)
+		if len(f.ev.drawInstead.applied) > 0 {
+			ev.drawInstead.applied = append([]ReplacementEffectID(nil), f.ev.drawInstead.applied...)
 		}
 		if f.ev.keywordAction != nil {
 			// #976, the same reason as the token tail above: the
@@ -1228,10 +1242,20 @@ func cloneReplacementResume(f *replacementResumeFrame) *replacementResumeFrame {
 			// move, copied for the reason the life instructions are.
 			ev.extraTurnsAfterMove = append([]extraTurnInstruction(nil), f.ev.extraTurnsAfterMove...)
 		}
+		if len(f.ev.handLocksAfterMove) > 0 {
+			// S82: the hand locks a replacement declared on this move,
+			// copied for the same reason.
+			ev.handLocksAfterMove = append([]handLockInstruction(nil), f.ev.handLocksAfterMove...)
+		}
 		if len(f.ev.reflexiveAfterMove) > 0 {
 			// #4517: the reflexive triggers a replacement declared on
 			// this move, copied for the same reason.
 			ev.reflexiveAfterMove = append([]reflexiveMoveInstruction(nil), f.ev.reflexiveAfterMove...)
+		}
+		if len(f.ev.sacrificeAfterEntry) > 0 {
+			// Land Equilibrium: the sacrifices a replacement declared on
+			// this entry, copied for the same reason.
+			ev.sacrificeAfterEntry = append([]entrySacrificeInstruction(nil), f.ev.sacrificeAfterEntry...)
 		}
 		if len(f.ev.tokensAfterMove) > 0 {
 			// #4522: the token creations a replacement declared on this

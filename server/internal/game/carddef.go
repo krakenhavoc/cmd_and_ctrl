@@ -76,6 +76,16 @@ type CardDef struct {
 	// chosen at random." Read as the deal begins, once the conspiracies are in
 	// the command zone; see starting_player_conspiracy.go.
 	StartingPlayer bool
+	// Pregame is a face-up conspiracy's start-of-game rules (CR 315.5a):
+	// a starting hand size, extra opening hands, a number chosen before
+	// the deal. Nil for every other card. ADR 0227's 2026-11-30
+	// amendment; see conspiracy_pregame.go.
+	Pregame *ConspiracyPregame
+	// DraftPregameExile is "Before you shuffle your deck to start the
+	// game, you may reveal this card from your deck and exile ... you
+	// drafted that isn't in your deck" (draft_pregame.go, #6102). Nil for
+	// every other card.
+	DraftPregameExile *DraftPregameExile
 
 	// TargetMode is the client hint: the structured clause's Mode
 	// when there is one, else the legacy free-form string.
@@ -188,6 +198,10 @@ type CardDef struct {
 	// the battlefield through CatalogSplitSecondGrants; see
 	// split_second.go.
 	SplitSecondGrants []SplitSecondGrant
+	// SplitSecondIfKicked is the spell's own "If this spell was kicked, it has
+	// split second" (Molten Disaster, S82 gap c016): stamped on the stack item at
+	// the cast, once the kicker choice is known (split_second.go).
+	SplitSecondIfKicked bool
 	// GrantedOptionalCosts are a permanent's "each <kind of> spell you
 	// cast has <optional-cost keyword>" (Silverquill, the Disputant's
 	// casualty 1; granted_optional_cost.go). Read from the battlefield
@@ -591,6 +605,12 @@ type CardDef struct {
 	// CatalogAttackingPlayerChoosesBlocks, keyed by CatalogAbilityKey; see
 	// declaration_control.go.
 	AttackingPlayerChoosesBlocks bool
+	// OpponentsCantCauseSearch is this permanent's printed "Spells and
+	// abilities your opponents control can't cause their controller to
+	// search their library" (Ashiok, Dream Render). Read from the
+	// battlefield through CatalogOpponentsCantCauseSearch, keyed by
+	// CatalogAbilityKey; see search_cant_cause.go.
+	OpponentsCantCauseSearch bool
 	// DrawsFromBottom is this permanent's printed "You draw cards from
 	// the bottom of your library rather than the top" (River Song,
 	// #6089). Read from the battlefield through CatalogDrawsFromBottom,
@@ -731,6 +751,11 @@ type CardDef struct {
 	// <count>" (#2581), read at announce through XCeilingFor; see
 	// x_ceiling.go. Nil for nearly every card.
 	XCeiling *XCeiling
+
+	// DefinedX is a spell's X its text defines as one opponent's count
+	// (#5458, S82), read at announce through DefinedXFor; see
+	// defined_cost_values.go. Nil for nearly every card.
+	DefinedX *DefinedX
 
 	// XFloor is the spell's printed "X can't be 0" (Ertai's Meddling, CR
 	// 107.3a, 601.2b): the smallest X the caster may announce. Zero is no
@@ -1477,6 +1502,10 @@ func init() {
 		d := catalogDef(key)
 		return d != nil && d.AttackingPlayerChoosesBlocks
 	}
+	CatalogOpponentsCantCauseSearch = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.OpponentsCantCauseSearch
+	}
 	CatalogDrawsFromBottom = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.DrawsFromBottom
@@ -1612,6 +1641,12 @@ func init() {
 			return d.MadnessLife
 		}
 		return 0
+	}
+	CatalogDefinedX = func(key string) *DefinedX {
+		if d := catalogDef(key); d != nil {
+			return d.DefinedX
+		}
+		return nil
 	}
 	CatalogXCeiling = func(key string) *XCeiling {
 		if d := catalogDef(key); d != nil {

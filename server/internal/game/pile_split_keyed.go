@@ -42,8 +42,11 @@ func pileSplitSplitAnswered(g *Game, r CardsChosen) error {
 	if len(r.Carry) > 0 {
 		chooser = r.Carry[0]
 	}
-	faceDown := len(r.Nums) > 0 && r.Nums[0] == 1
-	return g.queuePilePickKeyedLocked(chooser, r.From, r.Source, r.Word, r.Candidates, r.Picked, faceDown, r.Tail)
+	mode := pileOpen
+	if len(r.Nums) > 0 {
+		mode = pileMode(r.Nums[0])
+	}
+	return g.queuePilePickKeyedLocked(chooser, r.From, r.Source, r.Word, r.Candidates, r.Picked, mode, r.Tail)
 }
 
 func pileSplitTakeAnswered(g *Game, r OptionPicked) error {
@@ -112,9 +115,12 @@ func (g *Game) queuePileSplitKeyedLocked(p PileSplitPrompt) {
 		report(g.runPileTailLocked(tail, cards, nil))
 		return
 	}
-	faceDown := 0
-	if p.FaceDown {
-		faceDown = 1
+	mode := pileOpen
+	switch {
+	case p.FaceDown:
+		mode = pileFaceDown
+	case p.Hidden:
+		mode = pileHidden
 	}
 	if g.QueueChoiceForEffect(PendingChoice{
 		Kind:         PendingChoiceRevealPick,
@@ -128,7 +134,7 @@ func (g *Game) queuePileSplitKeyedLocked(p PileSplitPrompt) {
 		ChooseMax:    len(cards),
 		PickThen:     pileSplitSplit.key,
 		OptionCarry:  []uuid.UUID{p.Chooser},
-		PickNums:     []int{faceDown},
+		PickNums:     []int{int(mode)},
 		PickMatchArg: p.PickQuestion,
 		pickTail:     tail,
 	}) != uuid.Nil {
@@ -136,18 +142,42 @@ func (g *Game) queuePileSplitKeyedLocked(p PileSplitPrompt) {
 	}
 	// Nobody could be asked to split: an empty first pile, as the closure
 	// form's run settles it.
-	report(g.queuePilePickKeyedLocked(p.Chooser, owner, p.Source, p.PickQuestion, cards, nil, p.FaceDown, tail))
+	report(g.queuePilePickKeyedLocked(p.Chooser, owner, p.Source, p.PickQuestion, cards, nil, mode, tail))
 }
+
+// pileMode is how a split's piles are shown, as it rides the split
+// prompt's PickNums[0] (data on disk: the values are never renumbered).
+type pileMode int
+
+const (
+	// pileOpen: both piles face up (Fact or Fiction).
+	pileOpen pileMode = 0
+	// pileFaceDown: the splitter's pile face down, the other revealed
+	// (#2147).
+	pileFaceDown pileMode = 1
+	// pileHidden: both piles face down, nothing revealed (#5458,
+	// PileSplitPrompt.Hidden).
+	pileHidden pileMode = 2
+)
 
 // queuePilePickKeyedLocked is the keyed second link: the chooser takes one
 // of the two piles. `first` is the splitter's pick (the face-down pile of a
 // face-down split, whose face-up pile is revealed here first).
 //
 // Caller must hold g.mu.
-func (g *Game) queuePilePickKeyedLocked(chooser, owner, source uuid.UUID, question string, all, first []uuid.UUID, faceDown bool, tail KeyedTail) error {
+func (g *Game) queuePilePickKeyedLocked(chooser, owner, source uuid.UUID, question string, all, first []uuid.UUID, mode pileMode, tail KeyedTail) error {
 	one, two := partitionPiles(all, first)
 	var options []ChoiceOption
-	if faceDown {
+	switch mode {
+	case pileHidden:
+		// #5458: nothing is revealed. The options carry the cards (the
+		// answer is matched against them), and the knower filter shows
+		// each seat only the faces it already knew.
+		options = []ChoiceOption{
+			{Label: hiddenPileLabel(1, one), Cards: one},
+			{Label: hiddenPileLabel(2, two), Cards: two},
+		}
+	case pileFaceDown:
 		down, up := one, two
 		g.RevealForEffect(RevealSpec{Player: owner, Source: source, Reason: "face-up pile", Cards: up})
 		one, two = up, down
@@ -155,7 +185,7 @@ func (g *Game) queuePilePickKeyedLocked(chooser, owner, source uuid.UUID, questi
 			{Label: facePileLabel("face-up", up), Cards: up},
 			{Label: facePileLabel("face-down", down), Cards: down},
 		}
-	} else {
+	default:
 		options = []ChoiceOption{
 			{Label: pileLabel(1, one), Cards: one},
 			{Label: pileLabel(2, two), Cards: two},

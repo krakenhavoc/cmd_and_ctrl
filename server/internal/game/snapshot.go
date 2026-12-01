@@ -900,6 +900,15 @@ type playerSnapshot struct {
 	// had been emptied restores as a database pool, the one transitional
 	// case, and only for a game in flight across the deploy.
 	HasSideboard bool `json:"hasSideboard,omitempty"`
+	// Draft is Player.Draft (#6102): the notes a drafted deck brought
+	// to the table. Additive within v9; absent for a deck that was not
+	// drafted.
+	Draft *DraftRecord `json:"draft,omitempty"`
+	// CardPoolOutsideAtStart is Player.CardPoolOutsideAtStart (ADR 0227's
+	// 2026-11-30 amendment, Worldknit). Additive within v9: a file
+	// without the key restores false, which is every file written before
+	// it, when no game could read it.
+	CardPoolOutsideAtStart bool `json:"cardPoolOutsideAtStart,omitempty"`
 	// CommanderDamage is keyed by commander card instance ID since
 	// S25 (#77). A snapshot written before that rekey restores with
 	// player-ID keys, which read as damage from commanders that do
@@ -924,6 +933,11 @@ type playerSnapshot struct {
 	// matches no turn, and the reader falls back to the current life.
 	LifeAsTurnBegan    int `json:"lifeAsTurnBegan,omitempty"`
 	LifeAsTurnBeganSeq int `json:"lifeAsTurnBeganSeq,omitempty"`
+	// UntappedLandsAsTurnBegan and its Seq are Player's (S82 OLD b900,
+	// Power Surge). Additive within v9: a file written before them restores
+	// with seq 0, which matches no turn, and the reader counts nothing.
+	UntappedLandsAsTurnBegan    int `json:"untappedLandsAsTurnBegan,omitempty"`
+	UntappedLandsAsTurnBeganSeq int `json:"untappedLandsAsTurnBeganSeq,omitempty"`
 	// UpkeepsBegun is Player.UpkeepsBegun (ADR 0108 §5): the upkeep
 	// counter echo's "since the beginning of your last upkeep" is
 	// measured in. Absent from every earlier file, which restores as
@@ -1025,6 +1039,10 @@ type playerSnapshot struct {
 	// Speed is the player's speed (ADR 0138, CR 702.179). Additive
 	// within v7: a file without it restores as no speed.
 	Speed int `json:"speed,omitempty"`
+	// Coolness is Player.Coolness (Rainbow Dash, S82 #5458). Additive
+	// within the version: a file without it restores as 0% cool, which
+	// is where every player starts.
+	Coolness int `json:"coolness,omitempty"`
 	// FirstSpellCast is Player.FirstSpellCast (#4973). Additive within
 	// the version: a file without it restores a player who has cast no
 	// spell yet.
@@ -1247,6 +1265,11 @@ type cardSnapshot struct {
 	// Absent from every earlier file, which restores as 0.
 	ControlledSinceUpkeep int  `json:"controlledSinceUpkeep,omitempty"`
 	SummonedThisTurn      bool `json:"summonedThisTurn"`
+	// UntappedAsTurnBeganSeq is Card.UntappedAsTurnBeganSeq (S82,
+	// Rasputin Dreamweaver): the Turn.Seq of the turn this permanent
+	// began untapped. Absent from every earlier file, which restores as
+	// 0, "did not start this turn untapped".
+	UntappedAsTurnBeganSeq int `json:"untappedAsTurnBeganSeq,omitempty"`
 	// PutInGraveyardFrom / PutInGraveyardThisTurn are Card's graveyard
 	// arrival record (#3769, Banon): carried, because a restore that
 	// dropped them would shut a graveyard permission that reads "put
@@ -1266,8 +1289,12 @@ type cardSnapshot struct {
 	// SuspendGranted is Card.SuspendGranted (#4455): an exiled card an
 	// effect gave suspend. Absent from every earlier file, which restores as
 	// "has only its printed abilities".
-	SuspendGranted           bool `json:"suspendGranted,omitempty"`
-	MarkedLethalByDeathtouch bool `json:"markedLethalByDeathtouch"`
+	SuspendGranted bool `json:"suspendGranted,omitempty"`
+	// ExileCountdown is Card.ExileCountdown (#5458): a countdown an effect
+	// gave an exiled card. Additive within the version; absent restores as
+	// "no countdown".
+	ExileCountdown           *ExileCountdownSnapshot `json:"exileCountdown,omitempty"`
+	MarkedLethalByDeathtouch bool                    `json:"markedLethalByDeathtouch"`
 	// MarkedBySource is Card.MarkedBySource (#6209): the per-source split
 	// of the marked damage, for "lethal damage dealt by a single source".
 	// Additive — a file written before it restores an empty split, which
@@ -1418,6 +1445,11 @@ type cardSnapshot struct {
 	// Attendant would gain no life. Additive within the schema; old
 	// files have no key and read as "not crafted".
 	CraftedWith []ObjectRef `json:"craftedWith,omitempty"`
+	// DealtDamageThisGame / DealtDamageThisGameEpoch are Card's game-long
+	// damage record (S82, The Fallen). Additive within the schema; an old
+	// file has no key and reads as "has dealt damage to nothing".
+	DealtDamageThisGame      []ObjectRef `json:"dealtDamageThisGame,omitempty"`
+	DealtDamageThisGameEpoch int         `json:"dealtDamageThisGameEpoch,omitempty"`
 	// Meld is the card's printed meld data and MeldedFrom a melded
 	// permanent's two cards (ADR 0145). Both carried: the print is
 	// stamped from the Scryfall record at import and nothing in the
@@ -2204,8 +2236,10 @@ type pendingChoiceSnapshot struct {
 	RetargetReason   string         `json:"retargetReason,omitempty"`
 	RetargetTo       TargetRef      `json:"retargetTo,omitempty"`
 	// RetargetNewCreature is a retarget whose new target must be a creature
-	// (Silver Wyvern); additive within the version.
+	// (Silver Wyvern), and RetargetNewPlayer one whose new target must be a
+	// player (Rebound, #5627); additive within the version.
 	RetargetNewCreature bool        `json:"retargetNewCreature,omitempty"`
+	RetargetNewPlayer   bool        `json:"retargetNewPlayer,omitempty"`
 	ModeOptionIndex     []int       `json:"modeOptionIndex,omitempty"`
 	ModeOptionLabel     []string    `json:"modeOptionLabel,omitempty"`
 	ModeMin             int         `json:"modeMin,omitempty"`
@@ -2242,6 +2276,9 @@ type pendingChoiceSnapshot struct {
 	// ChooseLiveZone is PendingChoice's (#4291): the zone a keyed
 	// choose_cards pick's candidates are re-checked against.
 	ChooseLiveZone ZoneKind `json:"chooseLiveZone,omitempty"`
+	// #5458: PendingChoice's ChooseAnyOwner, the any-graveyard widening of
+	// that re-check. Additive within the version.
+	ChooseAnyOwner bool `json:"chooseAnyOwner,omitempty"`
 	// #3516: the source object a PickExile pick links its exiled card to
 	// (CR 607.2a). A pointer so a prompt that links nothing writes
 	// nothing; additive within the version.
@@ -2271,6 +2308,7 @@ type pendingChoiceSnapshot struct {
 	SearchMin            int         `json:"searchMin,omitempty"`
 	MayCastCard          uuid.UUID   `json:"mayCastCard,omitempty"`
 	MayCastKeyword       string      `json:"mayCastKeyword,omitempty"`
+	MustCast             bool        `json:"mustCast,omitempty"`
 	AcceptLabel          string      `json:"acceptLabel,omitempty"`
 	LifeCost             int         `json:"lifeCost,omitempty"`
 	PoisonCost           int         `json:"poisonCost,omitempty"`
@@ -3372,11 +3410,13 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		TurnOvers:                  c.TurnOvers,
 		ControlledSinceUpkeep:      c.ControlledSinceUpkeep,
 		SummonedThisTurn:           c.SummonedThisTurn,
+		UntappedAsTurnBeganSeq:     c.UntappedAsTurnBeganSeq,
 		PutInGraveyardFrom:         c.PutInGraveyardFrom,
 		PutInGraveyardThisTurn:     c.PutInGraveyardThisTurn,
 		Surveilled:                 c.Surveilled,
 		Milled:                     c.Milled,
 		SuspendGranted:             c.SuspendGranted,
+		ExileCountdown:             exileCountdownToSnapshot(c.ExileCountdown),
 		HauntedID:                  uuidPtrOrNil(c.HauntedID),
 		HauntedEpoch:               c.HauntedEpoch,
 		HauntingEpoch:              c.HauntingEpoch,
@@ -3393,6 +3433,8 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		NamedTribe:                 c.NamedTribe,
 		Provenance:                 c.Provenance.Clone(),
 		CraftedWith:                cloneObjectRefs(c.CraftedWith),
+		DealtDamageThisGame:        cloneObjectRefs(c.DealtDamageThisGame),
+		DealtDamageThisGameEpoch:   c.DealtDamageThisGameEpoch,
 		Meld:                       c.Meld.clone(),
 		MeldSplitFrom:              objectRefPtr(c.MeldSplitFrom),
 		ChosenColor:                c.ChosenColor,
@@ -3489,70 +3531,75 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 
 func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 	out := playerSnapshot{
-		ID:                         p.ID,
-		Name:                       p.Name,
-		Seat:                       p.Seat,
-		StartingDeckSize:           p.StartingDeckSize,
-		Life:                       p.Life,
-		Poison:                     p.Poison,
-		Energy:                     p.Energy,
-		Library:                    snapshotZone(p.Library, cen),
-		Hand:                       snapshotZone(p.Hand, cen),
-		Graveyard:                  snapshotZone(p.Graveyard, cen),
-		Command:                    snapshotZone(p.Command, cen),
-		Emblems:                    snapshotZone(p.Emblems, cen),
-		Companion:                  snapshotCompanionZone(p.Companion, cen),
-		Sideboard:                  snapshotCompanionZone(p.Sideboard, cen),
-		AttractionDeck:             snapshotCompanionZone(p.AttractionDeck, cen),
-		Junkyard:                   snapshotCompanionZone(p.Junkyard, cen),
-		StickerSheetPool:           cloneStickerSheets(p.StickerSheetPool),
-		StickerSheets:              cloneStickerSheets(p.StickerSheets),
-		HasSideboard:               p.HasSideboard,
-		CommanderDamage:            copyIntMap(p.CommanderDamage),
-		TurnsBegun:                 p.TurnsBegun,
-		ExtraTurnsBegun:            p.ExtraTurnsBegun,
-		LifeAsTurnBegan:            p.LifeAsTurnBegan,
-		LifeAsTurnBeganSeq:         p.LifeAsTurnBeganSeq,
-		UpkeepsBegun:               p.UpkeepsBegun,
-		EndStepTurn:                p.EndStepTurn,
-		LastTurnAttacks:            append([]AttackRecord(nil), p.LastTurnAttacks...),
-		CombatAttacks:              append([]AttackRecord(nil), p.CombatAttacks...),
-		LastCombatAttacks:          append([]AttackRecord(nil), p.LastCombatAttacks...),
-		LastTurnCastOrPut:          p.LastTurnCastOrPut,
-		CombatDamagedSinceLastTurn: p.CombatDamagedSinceLastTurn,
-		Eliminated:                 p.Eliminated,
-		LossCause:                  string(p.LossCause),
-		FinalBoard:                 cloneFinalBoard(p.FinalBoard),
-		DepartedPermanents:         snapshotDepartedPermanents(p.DepartedPermanents, cen),
-		Removed:                    p.Removed,
-		HandKept:                   p.HandKept,
-		MulliganDecided:            p.MulliganDecided,
-		MulliganBottoming:          p.mulliganBottoming,
-		TriggerOrderAlwaysAsk:      p.TriggerOrder == TriggerOrderAlways,
-		TriggerOrder:               string(p.TriggerOrder),
-		AutoAnswers:                copyAutoAnswers(p.AutoAnswers),
-		MulligansTaken:             p.MulligansTaken,
-		DeckImported:               p.DeckImported,
-		UndosRemaining:             p.UndosRemaining,
-		DiscordID:                  p.DiscordID,
-		DiscordAvatarHash:          p.DiscordAvatarHash,
-		DisplayName:                p.DisplayName,
-		IsBot:                      p.IsBot,
-		BotTier:                    p.BotTier,
-		BotDeck:                    p.BotDeck,
-		Agent:                      p.Agent,
-		AgentClient:                p.AgentClient,
-		CitysBlessing:              p.CitysBlessing,
-		EnduringStory:              p.EnduringStory,
-		Dungeon:                    cloneDungeonState(p.Dungeon),
-		CompletedDungeons:          append([]string(nil), p.CompletedDungeons...),
-		AttemptedEmptyDraw:         p.AttemptedEmptyDraw,
-		CommanderCasts:             copyIntMap(p.CommanderCasts),
-		Counters:                   copyStringIntMap(p.Counters),
-		MaxHandSize:                p.MaxHandSize,
-		MaxHandSizeAt:              p.MaxHandSizeAt,
-		Speed:                      p.Speed,
-		LandDropsPerTurn:           p.LandDropsPerTurn,
+		ID:                          p.ID,
+		Name:                        p.Name,
+		Seat:                        p.Seat,
+		StartingDeckSize:            p.StartingDeckSize,
+		Life:                        p.Life,
+		Poison:                      p.Poison,
+		Energy:                      p.Energy,
+		Library:                     snapshotZone(p.Library, cen),
+		Hand:                        snapshotZone(p.Hand, cen),
+		Graveyard:                   snapshotZone(p.Graveyard, cen),
+		Command:                     snapshotZone(p.Command, cen),
+		Emblems:                     snapshotZone(p.Emblems, cen),
+		Companion:                   snapshotCompanionZone(p.Companion, cen),
+		Sideboard:                   snapshotCompanionZone(p.Sideboard, cen),
+		AttractionDeck:              snapshotCompanionZone(p.AttractionDeck, cen),
+		Junkyard:                    snapshotCompanionZone(p.Junkyard, cen),
+		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
+		StickerSheets:               cloneStickerSheets(p.StickerSheets),
+		HasSideboard:                p.HasSideboard,
+		Draft:                       cloneDraftRecord(p.Draft),
+		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		CommanderDamage:             copyIntMap(p.CommanderDamage),
+		TurnsBegun:                  p.TurnsBegun,
+		ExtraTurnsBegun:             p.ExtraTurnsBegun,
+		LifeAsTurnBegan:             p.LifeAsTurnBegan,
+		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
+		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
+		UntappedLandsAsTurnBeganSeq: p.UntappedLandsAsTurnBeganSeq,
+		UpkeepsBegun:                p.UpkeepsBegun,
+		EndStepTurn:                 p.EndStepTurn,
+		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
+		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
+		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
+		LastTurnCastOrPut:           p.LastTurnCastOrPut,
+		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
+		Eliminated:                  p.Eliminated,
+		LossCause:                   string(p.LossCause),
+		FinalBoard:                  cloneFinalBoard(p.FinalBoard),
+		DepartedPermanents:          snapshotDepartedPermanents(p.DepartedPermanents, cen),
+		Removed:                     p.Removed,
+		HandKept:                    p.HandKept,
+		MulliganDecided:             p.MulliganDecided,
+		MulliganBottoming:           p.mulliganBottoming,
+		TriggerOrderAlwaysAsk:       p.TriggerOrder == TriggerOrderAlways,
+		TriggerOrder:                string(p.TriggerOrder),
+		AutoAnswers:                 copyAutoAnswers(p.AutoAnswers),
+		MulligansTaken:              p.MulligansTaken,
+		DeckImported:                p.DeckImported,
+		UndosRemaining:              p.UndosRemaining,
+		DiscordID:                   p.DiscordID,
+		DiscordAvatarHash:           p.DiscordAvatarHash,
+		DisplayName:                 p.DisplayName,
+		IsBot:                       p.IsBot,
+		BotTier:                     p.BotTier,
+		BotDeck:                     p.BotDeck,
+		Agent:                       p.Agent,
+		AgentClient:                 p.AgentClient,
+		CitysBlessing:               p.CitysBlessing,
+		EnduringStory:               p.EnduringStory,
+		Dungeon:                     cloneDungeonState(p.Dungeon),
+		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
+		AttemptedEmptyDraw:          p.AttemptedEmptyDraw,
+		CommanderCasts:              copyIntMap(p.CommanderCasts),
+		Counters:                    copyStringIntMap(p.Counters),
+		MaxHandSize:                 p.MaxHandSize,
+		MaxHandSizeAt:               p.MaxHandSizeAt,
+		Speed:                       p.Speed,
+		Coolness:                    p.Coolness,
+		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
 	if p.FirstSpellCast.ID != uuid.Nil {
 		first := p.FirstSpellCast
@@ -3856,6 +3903,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		RetargetNext:          append([]TargetRef(nil), c.RetargetNext...),
 		RetargetTo:            c.RetargetTo,
 		RetargetNewCreature:   c.RetargetNewCreature,
+		RetargetNewPlayer:     c.RetargetNewPlayer,
 		ModeOptionIndex:       copyInts(c.ModeOptionIndex),
 		ModeOptionLabel:       copyStrings(c.ModeOptionLabel),
 		ModeMin:               c.ModeMin,
@@ -3876,6 +3924,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		PickThen:              c.PickThen,
 		PickMatchArg:          c.PickMatchArg,
 		ChooseLiveZone:        c.ChooseLiveZone,
+		ChooseAnyOwner:        c.ChooseAnyOwner,
 		PickMeasures:          copyInts(c.PickMeasures),
 		PickSlots:             copyInts(c.PickSlots),
 		PickExiledWith:        pickExiledWithSnapshot(c.PickExiledWith),
@@ -3899,6 +3948,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,
 		MayCastKeyword:        c.MayCastKeyword,
+		MustCast:              c.MustCast,
 		AcceptLabel:           c.AcceptLabel,
 		DeclineLabel:          c.DeclineLabel,
 		LifeCost:              c.LifeCost,
@@ -4586,11 +4636,13 @@ func restoreCard(c *cardSnapshot) Card {
 		TurnOvers:                  c.TurnOvers,
 		ControlledSinceUpkeep:      c.ControlledSinceUpkeep,
 		SummonedThisTurn:           c.SummonedThisTurn,
+		UntappedAsTurnBeganSeq:     c.UntappedAsTurnBeganSeq,
 		PutInGraveyardFrom:         c.PutInGraveyardFrom,
 		PutInGraveyardThisTurn:     c.PutInGraveyardThisTurn,
 		Surveilled:                 c.Surveilled,
 		Milled:                     c.Milled,
 		SuspendGranted:             c.SuspendGranted,
+		ExileCountdown:             exileCountdownFromSnapshot(c.ExileCountdown),
 		HauntedID:                  uuidOrNil(c.HauntedID),
 		HauntedEpoch:               c.HauntedEpoch,
 		HauntingEpoch:              c.HauntingEpoch,
@@ -4607,6 +4659,8 @@ func restoreCard(c *cardSnapshot) Card {
 		NamedTribe:                 c.NamedTribe,
 		Provenance:                 c.Provenance.Clone(),
 		CraftedWith:                cloneObjectRefs(c.CraftedWith),
+		DealtDamageThisGame:        cloneObjectRefs(c.DealtDamageThisGame),
+		DealtDamageThisGameEpoch:   c.DealtDamageThisGameEpoch,
 		Meld:                       c.Meld.clone(),
 		MeldSplitFrom:              objectRefValue(c.MeldSplitFrom),
 		ChosenColor:                c.ChosenColor,
@@ -4736,67 +4790,72 @@ func restoreCard(c *cardSnapshot) Card {
 
 func restorePlayer(p *playerSnapshot) *Player {
 	out := &Player{
-		ID:                         p.ID,
-		Name:                       p.Name,
-		Seat:                       p.Seat,
-		StartingDeckSize:           p.StartingDeckSize,
-		Life:                       p.Life,
-		Poison:                     p.Poison,
-		Energy:                     p.Energy,
-		Library:                    restoreZone(p.Library, ZoneLibrary),
-		Hand:                       restoreZone(p.Hand, ZoneHand),
-		Graveyard:                  restoreZone(p.Graveyard, ZoneGraveyard),
-		Command:                    restoreZone(p.Command, ZoneCommand),
-		Emblems:                    restoreZone(p.Emblems, ZoneCommand),
-		Companion:                  restoreCompanionZone(p.Companion),
-		Sideboard:                  restoreCompanionZone(p.Sideboard),
-		AttractionDeck:             restoreCommandPile(p.AttractionDeck),
-		Junkyard:                   restoreCommandPile(p.Junkyard),
-		StickerSheetPool:           cloneStickerSheets(p.StickerSheetPool),
-		StickerSheets:              cloneStickerSheets(p.StickerSheets),
-		HasSideboard:               p.HasSideboard || p.Sideboard != nil,
-		TurnsBegun:                 p.TurnsBegun,
-		ExtraTurnsBegun:            p.ExtraTurnsBegun,
-		LifeAsTurnBegan:            p.LifeAsTurnBegan,
-		LifeAsTurnBeganSeq:         p.LifeAsTurnBeganSeq,
-		UpkeepsBegun:               p.UpkeepsBegun,
-		EndStepTurn:                p.EndStepTurn,
-		LastTurnAttacks:            append([]AttackRecord(nil), p.LastTurnAttacks...),
-		CombatAttacks:              append([]AttackRecord(nil), p.CombatAttacks...),
-		LastCombatAttacks:          append([]AttackRecord(nil), p.LastCombatAttacks...),
-		LastTurnCastOrPut:          p.LastTurnCastOrPut,
-		CombatDamagedSinceLastTurn: p.CombatDamagedSinceLastTurn,
-		Eliminated:                 p.Eliminated,
-		LossCause:                  LossCause(p.LossCause),
-		FinalBoard:                 cloneFinalBoard(p.FinalBoard),
-		DepartedPermanents:         restoreDepartedPermanents(p.DepartedPermanents),
-		Removed:                    p.Removed,
-		HandKept:                   p.HandKept,
-		MulliganDecided:            p.MulliganDecided,
-		mulliganBottoming:          p.MulliganBottoming,
-		TriggerOrder:               restoredTriggerOrder(p.TriggerOrder, p.TriggerOrderAlwaysAsk),
-		AutoAnswers:                copyAutoAnswers(p.AutoAnswers),
-		MulligansTaken:             p.MulligansTaken,
-		DeckImported:               p.DeckImported,
-		UndosRemaining:             p.UndosRemaining,
-		DiscordID:                  p.DiscordID,
-		DiscordAvatarHash:          p.DiscordAvatarHash,
-		DisplayName:                p.DisplayName,
-		IsBot:                      p.IsBot,
-		BotTier:                    p.BotTier,
-		BotDeck:                    p.BotDeck,
-		Agent:                      p.Agent,
-		AgentClient:                p.AgentClient,
-		CitysBlessing:              p.CitysBlessing,
-		EnduringStory:              p.EnduringStory,
-		Dungeon:                    cloneDungeonState(p.Dungeon),
-		CompletedDungeons:          append([]string(nil), p.CompletedDungeons...),
-		AttemptedEmptyDraw:         p.AttemptedEmptyDraw,
-		Counters:                   copyStringIntMap(p.Counters),
-		MaxHandSize:                p.MaxHandSize,
-		MaxHandSizeAt:              p.MaxHandSizeAt,
-		Speed:                      p.Speed,
-		LandDropsPerTurn:           p.LandDropsPerTurn,
+		ID:                          p.ID,
+		Name:                        p.Name,
+		Seat:                        p.Seat,
+		StartingDeckSize:            p.StartingDeckSize,
+		Life:                        p.Life,
+		Poison:                      p.Poison,
+		Energy:                      p.Energy,
+		Library:                     restoreZone(p.Library, ZoneLibrary),
+		Hand:                        restoreZone(p.Hand, ZoneHand),
+		Graveyard:                   restoreZone(p.Graveyard, ZoneGraveyard),
+		Command:                     restoreZone(p.Command, ZoneCommand),
+		Emblems:                     restoreZone(p.Emblems, ZoneCommand),
+		Companion:                   restoreCompanionZone(p.Companion),
+		Sideboard:                   restoreCompanionZone(p.Sideboard),
+		AttractionDeck:              restoreCommandPile(p.AttractionDeck),
+		Junkyard:                    restoreCommandPile(p.Junkyard),
+		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
+		StickerSheets:               cloneStickerSheets(p.StickerSheets),
+		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
+		Draft:                       cloneDraftRecord(p.Draft),
+		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		TurnsBegun:                  p.TurnsBegun,
+		ExtraTurnsBegun:             p.ExtraTurnsBegun,
+		LifeAsTurnBegan:             p.LifeAsTurnBegan,
+		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
+		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
+		UntappedLandsAsTurnBeganSeq: p.UntappedLandsAsTurnBeganSeq,
+		UpkeepsBegun:                p.UpkeepsBegun,
+		EndStepTurn:                 p.EndStepTurn,
+		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
+		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
+		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
+		LastTurnCastOrPut:           p.LastTurnCastOrPut,
+		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
+		Eliminated:                  p.Eliminated,
+		LossCause:                   LossCause(p.LossCause),
+		FinalBoard:                  cloneFinalBoard(p.FinalBoard),
+		DepartedPermanents:          restoreDepartedPermanents(p.DepartedPermanents),
+		Removed:                     p.Removed,
+		HandKept:                    p.HandKept,
+		MulliganDecided:             p.MulliganDecided,
+		mulliganBottoming:           p.MulliganBottoming,
+		TriggerOrder:                restoredTriggerOrder(p.TriggerOrder, p.TriggerOrderAlwaysAsk),
+		AutoAnswers:                 copyAutoAnswers(p.AutoAnswers),
+		MulligansTaken:              p.MulligansTaken,
+		DeckImported:                p.DeckImported,
+		UndosRemaining:              p.UndosRemaining,
+		DiscordID:                   p.DiscordID,
+		DiscordAvatarHash:           p.DiscordAvatarHash,
+		DisplayName:                 p.DisplayName,
+		IsBot:                       p.IsBot,
+		BotTier:                     p.BotTier,
+		BotDeck:                     p.BotDeck,
+		Agent:                       p.Agent,
+		AgentClient:                 p.AgentClient,
+		CitysBlessing:               p.CitysBlessing,
+		EnduringStory:               p.EnduringStory,
+		Dungeon:                     cloneDungeonState(p.Dungeon),
+		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
+		AttemptedEmptyDraw:          p.AttemptedEmptyDraw,
+		Counters:                    copyStringIntMap(p.Counters),
+		MaxHandSize:                 p.MaxHandSize,
+		MaxHandSizeAt:               p.MaxHandSizeAt,
+		Speed:                       p.Speed,
+		Coolness:                    p.Coolness,
+		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
 	// ADR 0018's eighth amendment (#3016): additive, absent restores empty.
 	out.TriggerOrderMemory = copyTriggerOrderMemory(p.TriggerOrderMemory)
@@ -5046,6 +5105,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		RetargetNext:          append([]TargetRef(nil), c.RetargetNext...),
 		RetargetTo:            c.RetargetTo,
 		RetargetNewCreature:   c.RetargetNewCreature,
+		RetargetNewPlayer:     c.RetargetNewPlayer,
 		ModeOptionIndex:       copyInts(c.ModeOptionIndex),
 		ModeOptionLabel:       copyStrings(c.ModeOptionLabel),
 		ModeMin:               c.ModeMin,
@@ -5066,6 +5126,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		PickThen:              c.PickThen,
 		PickMatchArg:          c.PickMatchArg,
 		ChooseLiveZone:        c.ChooseLiveZone,
+		ChooseAnyOwner:        c.ChooseAnyOwner,
 		PickMeasures:          copyInts(c.PickMeasures),
 		PickSlots:             copyInts(c.PickSlots),
 		PickExiledWith:        pickExiledWithRestored(c.PickExiledWith),
@@ -5089,6 +5150,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,
 		MayCastKeyword:        c.MayCastKeyword,
+		MustCast:              c.MustCast,
 		AcceptLabel:           c.AcceptLabel,
 		DeclineLabel:          c.DeclineLabel,
 		LifeCost:              c.LifeCost,

@@ -112,6 +112,14 @@ type Player struct {
 	// action and the inherent once-per-turn trigger.
 	Speed int
 
+	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
+	// #5458: "you get 20% cooler", "If you're at least 100% cool ... reset
+	// your coolness"; "You start at 0% coolness"). Not a counter (CR
+	// 122.1 names counters as markers; this is not one), so nothing that
+	// moves, doubles or removes counters touches it. Written only by
+	// coolness.go.
+	Coolness int
+
 	// Private zones.
 	Library   *Zone
 	Hand      *Zone
@@ -201,6 +209,21 @@ type Player struct {
 	// collection into the container does not make one.
 	HasSideboard bool
 
+	// CardPoolOutsideAtStart is Worldknit's question asked as the game
+	// began (ADR 0227's 2026-11-30 amendment): some card of the deck the
+	// player submitted, which is their card pool on a C2 table, started
+	// the game somewhere other than their library or the command zone (a
+	// sideboard card that is not a conspiracy, a companion, an Attraction
+	// or a sticker sheet). Set as the deal begins
+	// (noteCardPoolAtStartLocked) and never again.
+	CardPoolOutsideAtStart bool
+
+	// Draft is what this player brings from the draft their deck was
+	// drafted in (CR 905.2b, draft_record.go): their draft seat and the
+	// values they noted. Nil for a deck that was not drafted, which
+	// noted nothing. Set by SetDraftRecord before the game starts.
+	Draft *DraftRecord
+
 	// CommanderDamage maps commander INSTANCE ID → total damage that
 	// one commander has dealt to this player across the game
 	// (CR 903.10a). See the note above the struct.
@@ -256,6 +279,15 @@ type Player struct {
 	// (a game restored from a file written before the field).
 	LifeAsTurnBegan    int
 	LifeAsTurnBeganSeq int
+
+	// UntappedLandsAsTurnBegan is how many untapped lands this player
+	// controlled as the current turn began, before the untap step (S82 OLD
+	// b900, Power Surge's "the number of untapped lands they controlled at
+	// the beginning of this turn"), and UntappedLandsAsTurnBeganSeq the
+	// Turn.Seq it was taken on. Stamped with LifeAsTurnBegan; read through
+	// UntappedLandsAsTurnBeganForEffect.
+	UntappedLandsAsTurnBegan    int
+	UntappedLandsAsTurnBeganSeq int
 
 	// UpkeepsBegun counts the upkeep steps this player has begun
 	// (ADR 0108 §5, #1888). It goes up by one as the step begins,

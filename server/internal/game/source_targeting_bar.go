@@ -45,15 +45,18 @@ package game
 // already aimed at Lurker fizzles if the creature's combat record no
 // longer lifts the bar.
 //
-// # What is deliberately not here
+// # A bar that reads the clause, not the source
 //
 // Wall of Shadows' "can't be the target of spells that can target only
 // Walls or of abilities that can target only Walls" reads the SPELL'S
-// TARGET SPEC rather than any characteristic of it, and nothing in the
-// engine can answer "could this spell only ever have targeted a Wall":
-// a clause's predicate is a closure. It needs a declared flag on the
-// target clause itself, which is an owner decision about the targeting
-// vocabulary rather than a line here.
+// TARGET CLAUSE rather than any characteristic of its source (#5639). A
+// clause's predicate is a closure, which can't answer "could this only
+// ever have targeted a Wall", so the clause DECLARES it as data
+// (TargetSpec.OnlySubtype, set by every catalog "target Wall" clause
+// whose spell or ability targets nothing else) and the targeting walk
+// hands it to this gate on the source (TargetSource.CanTargetOnlySubtype).
+// OnlySubtypeClause is the bar that reads it. An undeclared clause is not
+// "only Walls": "Destroy target creature" may be aimed at Wall of Shadows.
 
 // SourceTargetingBar is one "can't be the target of <spells or abilities
 // with a quality>" static, as the permanent's characteristic carries it.
@@ -86,6 +89,14 @@ type SourceTargetingBar struct {
 	// and stays lifted for the rest of the turn — including after combat,
 	// when the creature is no longer attacking anything.
 	UnlessAttackedOrBlockedThisTurn bool `json:",omitempty"`
+
+	// OnlySubtypeClause, when set, narrows the bar to a spell or ability
+	// whose target clause can target only this subtype (Wall of Shadows'
+	// "spells that can target only Walls or ... abilities that can target
+	// only Walls", #5639): the clause's declared TargetSpec.OnlySubtype,
+	// read through TargetSource.CanTargetOnlySubtype. Quality still
+	// applies on top (ProtectionQualityEverything for Wall of Shadows).
+	OnlySubtypeClause string `json:",omitempty"`
 }
 
 // barsSource reports whether this bar refuses `src`: the source is the
@@ -104,6 +115,9 @@ func (b SourceTargetingBar) barsSource(src TargetSource) bool {
 			return false
 		}
 	} else if !b.Abilities {
+		return false
+	}
+	if b.OnlySubtypeClause != "" && !src.CanTargetOnlySubtype(b.OnlySubtypeClause) {
 		return false
 	}
 	return b.Quality.Matches(src.Characteristics())

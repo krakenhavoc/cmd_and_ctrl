@@ -479,6 +479,14 @@
   // Phylactery Lich's artifact, Sin's any number of countered permanents.
   // The card's suggested pick is pre-selected.
   const isEntryChoose = $derived(active?.kind === "entry_choose_permanents");
+  // ADR 0170 amendment 2026-11-30 — the same entry pause over cards in
+  // exile: Ulamog's Despoiler's "you may put two cards your opponents own
+  // from exile into their owners' graveyards". None, or exactly two.
+  const isEntryExileToGraveyard = $derived(active?.kind === "entry_exile_to_graveyard");
+  // ADR 0170 amendment 2026-12-01 — the same entry pause over the chooser's
+  // own graveyard: Frankenstein's Monster's "exile X creature cards from
+  // your graveyard". Not a "may": exactly X (floor = ceiling).
+  const isEntryExileFromGraveyard = $derived(active?.kind === "entry_exile_from_graveyard");
 
   // #1214 — the three resolution-time picks (CR 608.2). Same
   // {choice_id, card_ids} payload and the same choose_min / choose_max
@@ -541,6 +549,8 @@
       isEntryDiscard ||
       isEntrySacrifice ||
       isEntryChoose ||
+      isEntryExileToGraveyard ||
+      isEntryExileFromGraveyard ||
       isRevealPick ||
       isPermanentPick ||
       isChooseSource ||
@@ -567,7 +577,11 @@
           ? (active?.choose_min ?? 0)
           : (active?.count ?? 0),
   );
-  const canSubmit = $derived(selectionLegal(selected.size, pickMin, pickMax));
+  const canSubmit = $derived(
+    selectionLegal(selected.size, pickMin, pickMax) &&
+      // "You may put two": a partial answer is refused by the server.
+      (!isEntryExileToGraveyard || selected.size === 0 || selected.size === pickMax),
+  );
 
   // #2880: the grid's permanents are picked on the board too. While the
   // sheet is up and some of its options are permanents on the
@@ -1260,6 +1274,11 @@
   // the {option_index} answer of option_pick. Answered inline in the
   // dock when the labels are short; this is its sheet.
   const isEntryAttackTarget = $derived(active?.kind === "entry_attack_target");
+  // ADR 0170 amendment 2026-12-01 entry_counter_kind — the counter one card
+  // exiled by Frankenstein's Monster buys, asked once per card. The option
+  // buttons and the {option_index} answer of option_pick; `count` is how
+  // many are left, this one included.
+  const isEntryCounterKind = $derived(active?.kind === "entry_counter_kind");
   const entryControllerHint = $derived(
     active?.control_purpose === "tribute"
       ? "The opponent you choose decides whether to pay its tribute."
@@ -1476,8 +1495,13 @@
   const isPutInLibrary = $derived(active?.kind === "put_in_library");
   const placement = $derived(isPutInLibrary ? (active?.placement ?? "top") : null);
 
+  // #5458: "then reorder your graveyard as you choose" (Fossil Find).
+  // The same reorder-only dialog over the chooser's graveyard, which is
+  // public: the topmost card listed first is the top of the pile.
+  const isGraveyardOrder = $derived(active?.kind === "graveyard_order");
+
   const isReorderOnly = $derived(
-    active?.kind === "look_at_top" || (isPutInLibrary && placement === "top"),
+    active?.kind === "look_at_top" || isGraveyardOrder || (isPutInLibrary && placement === "top"),
   );
 
   // Everything goes under the library: the top lane is hidden and the
@@ -2001,25 +2025,31 @@
           c.reason ||
           (isPutInLibrary
             ? "Put them in your library"
-            : isSurveil
-              ? "Surveil"
-              : isReorderOnly
-                ? "Look at the top"
-                : "Scry"),
+            : isGraveyardOrder
+              ? "Reorder your graveyard"
+              : isSurveil
+                ? "Surveil"
+                : isReorderOnly
+                  ? "Look at the top"
+                  : "Scry"),
         src: isPutInLibrary
           ? "CR 401.4"
-          : isReorderOnly
-            ? undefined
-            : isSurveil
-              ? "CR 701.25"
-              : "CR 701.22",
+          : isGraveyardOrder
+            ? "CR 404.2"
+            : isReorderOnly
+              ? undefined
+              : isSurveil
+                ? "CR 701.25"
+                : "CR 701.22",
         count: isBottomOnly
           ? `${scryBottom.length} on the bottom`
-          : isReorderOnly
-            ? `${scryTop.length} ${isPutInLibrary ? "on top" : "back on top"}`
-            : `${scryTop.length}${topCount > 0 ? ` of ${topCount}` : ""} ${
-                topDepth > 1 ? topLaneLabel.toLowerCase() : "on top"
-              } · ${scryBottom.length} ${isSurveil ? "in the graveyard" : "on the bottom"}`,
+          : isGraveyardOrder
+            ? `${scryTop.length} in your graveyard`
+            : isReorderOnly
+              ? `${scryTop.length} ${isPutInLibrary ? "on top" : "back on top"}`
+              : `${scryTop.length}${topCount > 0 ? ` of ${topCount}` : ""} ${
+                  topDepth > 1 ? topLaneLabel.toLowerCase() : "on top"
+                } · ${scryBottom.length} ${isSurveil ? "in the graveyard" : "on the bottom"}`,
         width: 720,
         primary: confirmAction("Done", submitScry, {
           disabled: !canSubmitLookAtTop,
@@ -2095,6 +2125,15 @@
       return {
         label: c.reason || "Choose what it attacks",
         src: "enters attacking · CR 508.4",
+        width: 560,
+        primary: null,
+        secondary: [],
+      };
+    }
+    if (isEntryCounterKind) {
+      return {
+        label: c.reason || "Choose a counter",
+        src: "as it enters · CR 614",
         width: 560,
         primary: null,
         secondary: [],
@@ -2259,24 +2298,41 @@
                   ? [c.reason || "Sacrifice so it enters", "sacrifice · CR 614"]
                   : isEntryChoose
                     ? [c.reason || "Choose permanents as it enters", "as it enters · CR 614"]
-                    : isManifestPick
-                      ? [c.reason || "Choose cards to manifest", "manifest · CR 701.40"]
-                      : isChooseCards
-                        ? [c.reason || "Choose cards", "choose"]
-                        : isRevealPick
-                          ? [c.reason || "Choose from the revealed cards", "reveal · CR 701.20"]
-                          : isPermanentPick
-                            ? [c.reason || "Choose permanents", "choose · CR 608.2"]
-                            : isChooseSource
-                              ? [c.reason || "Choose a source of damage", "source · CR 609.7a"]
-                              : isRingBearer
-                                ? [c.reason || "choose your Ring-bearer", "the Ring · CR 701.54"]
-                                : isProliferate
-                                  ? [c.reason || "Proliferate", "proliferate · CR 701.34"]
-                                  : [
-                                      `${c.reason || "Choose"} — pick ${c.count} card${s(c.count)}`,
-                                      isExilePick ? "exile" : isSelfSource ? "discard" : "reveal",
-                                    ];
+                    : isEntryExileToGraveyard
+                      ? [
+                          c.reason || "Put cards from exile into graveyards?",
+                          "as it enters · CR 614",
+                        ]
+                      : isEntryExileFromGraveyard
+                        ? [
+                            c.reason || "Exile cards from your graveyard so it enters",
+                            "as it enters · CR 614",
+                          ]
+                        : isManifestPick
+                          ? [c.reason || "Choose cards to manifest", "manifest · CR 701.40"]
+                          : isChooseCards
+                            ? [c.reason || "Choose cards", "choose"]
+                            : isRevealPick
+                              ? [c.reason || "Choose from the revealed cards", "reveal · CR 701.20"]
+                              : isPermanentPick
+                                ? [c.reason || "Choose permanents", "choose · CR 608.2"]
+                                : isChooseSource
+                                  ? [c.reason || "Choose a source of damage", "source · CR 609.7a"]
+                                  : isRingBearer
+                                    ? [
+                                        c.reason || "choose your Ring-bearer",
+                                        "the Ring · CR 701.54",
+                                      ]
+                                    : isProliferate
+                                      ? [c.reason || "Proliferate", "proliferate · CR 701.34"]
+                                      : [
+                                          `${c.reason || "Choose"} — pick ${c.count} card${s(c.count)}`,
+                                          isExilePick
+                                            ? "exile"
+                                            : isSelfSource
+                                              ? "discard"
+                                              : "reveal",
+                                        ];
     // #3664: an "each player sacrifices" edict is a choose_cards tagged
     // "sacrifice"; its confirm keeps the verb the old sacrifice_choice had.
     const verb =
@@ -2320,19 +2376,25 @@
                         ? none
                           ? "Choose nothing"
                           : "Choose"
-                        : isChooseSource
-                          ? "Choose this source"
-                          : isProliferate
-                            ? none
-                              ? "Proliferate nothing"
-                              : "Proliferate"
-                            : isManifestPick
-                              ? "Manifest"
-                              : isChooseCards || isRevealPick || isPermanentPick || isRingBearer
-                                ? "Choose"
-                                : isRevealedVariant && none && pickMin === 0
-                                  ? "Choose nothing"
-                                  : "Confirm";
+                        : isEntryExileToGraveyard
+                          ? none
+                            ? "Leave them in exile"
+                            : "Put into graveyards"
+                          : isEntryExileFromGraveyard
+                            ? "Exile"
+                            : isChooseSource
+                              ? "Choose this source"
+                              : isProliferate
+                                ? none
+                                  ? "Proliferate nothing"
+                                  : "Proliferate"
+                                : isManifestPick
+                                  ? "Manifest"
+                                  : isChooseCards || isRevealPick || isPermanentPick || isRingBearer
+                                    ? "Choose"
+                                    : isRevealedVariant && none && pickMin === 0
+                                      ? "Choose nothing"
+                                      : "Confirm";
     const clearable =
       (isSearch && !searchZonesPending) ||
       isCopyTarget ||
@@ -2591,6 +2653,8 @@
         {#if isBottomOnly}
           Put them on the bottom of the library in any order — the last one listed is the very
           bottom card.
+        {:else if isGraveyardOrder}
+          Put your graveyard in any order — the first one listed is its top card.
         {:else if isReorderOnly && topDepth > 1}
           Put them in any order, the first {topLaneLabel.toLowerCase()}.
         {:else if isReorderOnly}
@@ -2613,7 +2677,11 @@
             ? "into your graveyard"
             : "on the bottom"}.
         {/if}
-        {isPutInLibrary ? "Nobody else learns the order." : "Only you can see them."}
+        {isGraveyardOrder
+          ? "Everyone can see your graveyard."
+          : isPutInLibrary
+            ? "Nobody else learns the order."
+            : "Only you can see them."}
       </p>
       {#if !isBottomOnly}
         <div class="scry-lane">
@@ -2838,6 +2906,21 @@
           <li>
             <button type="button" class="pick-option" onclick={() => answerOptionPick(i)}>
               <span class="pick-label">{opt.label}</span>
+            </button>
+          </li>
+        {/each}
+      </ul>
+    {:else if isEntryCounterKind}
+      <p class="prompt-hint">
+        It hasn't entered yet: choose the counter one exiled card buys{(active?.count ?? 1) > 1
+          ? ` (${active?.count} left to choose)`
+          : ""}.
+      </p>
+      <ul class="pick-options">
+        {#each pickOptions as opt, i (i)}
+          <li>
+            <button type="button" class="pick-option" onclick={() => answerOptionPick(i)}>
+              <span class="pick-label">{opt.label} counter</span>
             </button>
           </li>
         {/each}
@@ -3412,6 +3495,13 @@
               ? "the permanents you pick (any number, or none)"
               : `the permanents you pick (${pickMin} to ${pickMax})`} happens before it arrives. The card
           says what that is above.
+        {:else if isEntryExileToGraveyard}
+          {enteringCardName(active.source)} is entering the battlefield. Pick exactly {pickMax} of these
+          exiled cards to put into their owners' graveyards and it gets what the card says above, or pick
+          none and it enters as it is.
+        {:else if isEntryExileFromGraveyard}
+          {enteringCardName(active.source)} is entering the battlefield. Pick exactly {pickMax} of these
+          cards in your graveyard to exile, and it gets what the card says above for each one.
         {:else if isChooseCards}
           {#if pickMin === pickMax}
             Pick {pickMax} of these.

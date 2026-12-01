@@ -82,6 +82,12 @@ type ObjectDamageRecord struct {
 	SourceSpell    bool     `json:"sourceSpell,omitempty"`
 	SourceSubtypes []string `json:"sourceSubtypes,omitempty"`
 	SourceAllTypes bool     `json:"sourceAllTypes,omitempty"`
+	// SourceName is the source's name as it dealt the damage (layered, so a
+	// copy has the copied name), for "damage dealt to this creature this
+	// turn by other sources named Blazing Effigy" (S82 OLD b868). Additive:
+	// a record restored from before the field existed has no name, so it
+	// counts for nothing, weaker and never stronger.
+	SourceName string `json:"sourceName,omitempty"`
 }
 
 // recordDamagedObjectLocked notes the damage event `ev`, dealt to a
@@ -117,6 +123,10 @@ func (g *Game) recordDamagedObjectLocked(ev Event) {
 	if lki := g.damageSourceLKILocked(ev.Source); lki != nil {
 		rec.SourceSubtypes = append([]string(nil), lki.Subtypes...)
 		rec.SourceAllTypes = lki.AllCreatureTypes
+		rec.SourceName = lki.Name
+	}
+	if rec.SourceName == "" {
+		rec.SourceName = src.Name
 	}
 	g.TurnTally.DamagedObjects = append(g.TurnTally.DamagedObjects, rec)
 }

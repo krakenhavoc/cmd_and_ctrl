@@ -44,8 +44,9 @@ func keyedFrameSample() *ReplacementEvent {
 	return &ReplacementEvent{
 		ID: 41, Kind: RepEventMove, Canceled: true, Actor: id("actor"), Source: id("source"), mustSettleNow: true,
 		DrawPlayer: id("drawer"), DrawCount: 2, DrawCycled: id("cycled"),
-		drawPending:    []pendingDraw{{player: id("p"), count: 3, applied: []ReplacementEffectID{7, 9}}},
-		drawInstead:    drawInsteadRun{ref: DrawInsteadRef{key: "di"}, source: id("di-src")},
+		drawPending:    []pendingDraw{{player: id("p"), count: 3, applied: []ReplacementEffectID{7, 9}, after: []drawAfterRun{{ref: DrawAfterRef{key: "pa"}, source: id("pa-src")}}}},
+		drawInstead:    drawInsteadRun{ref: DrawInsteadRef{key: "di"}, source: id("di-src"), applied: []ReplacementEffectID{4}, epoch: 2},
+		drawAfter:      []drawAfterRun{{ref: DrawAfterRef{key: "da"}, source: id("da-src")}},
 		drawTail:       4,
 		drawThen:       DrawThen{Ref: DrawThenRef{key: "dt"}, Player: id("dt-p"), Source: id("dt-s"), N: 5},
 		keywordInstead: keywordInsteadRun{ref: KeywordInsteadRef{key: "ki"}, source: id("ki-src")},
@@ -169,6 +170,9 @@ func keyedFrameSample() *ReplacementEvent {
 			run: &millUntilRun{Player: id("mrp"), Dest: ZoneGraveyard, Until: "mru", Then: &keyedTailSnapshot{Key: "mrt"}}},
 		lifeAfterMove:       []lifeInstruction{{Source: id("ls"), Player: id("lp"), Delta: -2}},
 		extraTurnsAfterMove: []extraTurnInstruction{{Source: id("xs"), Player: id("xp")}},
+		// S82: a hand lock a replacement declared on the move.
+		handLocksAfterMove:  []handLockInstruction{{Source: id("hls"), Label: "Firestorm Phoenix"}},
+		sacrificeAfterEntry: []entrySacrificeInstruction{{Source: id("ss"), Player: id("sp")}},
 		// #4517: a reflexive trigger a replacement declared on the move.
 		reflexiveAfterMove: []reflexiveMoveInstruction{{
 			Source: id("rs"), SourceObject: ObjectRef{ID: id("rs"), Epoch: 2}, Controller: id("rc"),

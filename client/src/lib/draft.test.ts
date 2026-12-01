@@ -7,6 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
   buildMinuteChoices,
+  takeWith,
   canConfirm,
   cardAccessibleName,
   clockText,
@@ -636,5 +637,30 @@ describe("newPickNames / autoPickToast", () => {
       "Time ran out. Took Mindwhisker and Dire Downdraft for you.",
     );
     expect(autoPickToast([])).toBe("");
+  });
+});
+
+describe("takeWith (#6102)", () => {
+  const base = {
+    id: "d",
+    name: "x",
+    set: "s",
+    mode: "pick_one",
+    seats: 2,
+    state: "picking",
+    seq: 1,
+    you: 0,
+    players: [],
+    take: 1,
+    pack: [{ id: "c1" }, { id: "c2" }, { id: "c3" }],
+    actions: [
+      { card: "l", name: "Cogwork Librarian", text: "", extra: 1 },
+      { card: "a", name: "Agent of Acquisitions", text: "", whole_pack: true },
+    ],
+  } as unknown as DraftView;
+  it("adds a card for each extra and takes the whole pack for the Agent", () => {
+    expect(takeWith(base, [])).toBe(1);
+    expect(takeWith(base, ["l"])).toBe(2);
+    expect(takeWith(base, ["a"])).toBe(3);
   });
 });

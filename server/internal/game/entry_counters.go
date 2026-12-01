@@ -171,6 +171,14 @@ type CastCounts struct {
 	// of them. Nil for a spell that recorded none and for every entry that was
 	// not a resolving spell. Read-only.
 	CastValues map[string]int
+
+	// DiscardedManaValue is the total mana value of the cards the spell's
+	// costs discarded (PaidCost.Discarded), each read where it is now
+	// (#5615): Dralnu's Pet's "it enters with flying and with X +1/+1
+	// counters on it, where X is the discarded card's mana value". Zero for
+	// a spell that discarded nothing and for every entry that was not a
+	// resolving spell.
+	DiscardedManaValue int
 }
 
 // KickedWith is CR 702.33f's "if it was kicked with its [cost]
@@ -285,6 +293,13 @@ func (g *Game) castCountsLocked(card Card, item *StackItem) CastCounts {
 	cast := castCountsFor(card, item)
 	if item != nil {
 		cast.Delved = g.DelvedCardsForEffect(item.Paid.Delved)
+		// #5615: the discarded cards, found by instance ID wherever they
+		// went (PaidCost.Discarded).
+		for _, id := range item.Paid.Discarded {
+			if c := g.findCardByIDLocked(id); c != nil {
+				cast.DiscardedManaValue += c.ManaValue()
+			}
+		}
 	}
 	return cast
 }
@@ -458,6 +473,10 @@ func (g *Game) applyCastEntryCountersLocked(ev *ReplacementEvent, card Card, ite
 	// #1852: "that creature enters with an additional +1/+1 counter"
 	// from a spent next-spell promise (Savage Summoning).
 	g.promisedEntryCountersLocked(ev, item)
+	// #5574: "that creature enters with that many additional +1/+1
+	// counters on it" from a granted optional cost paid as the spell was
+	// cast (Chorus of the Conclave).
+	g.grantedEntryCountersLocked(ev, item)
 	// ADR 0109 §11 decision 2 and owner decision 1: sunburst is a
 	// keyword, counted on the permanent the entry look-ahead says this
 	// would be, so a granted instance counts like a printed one, each

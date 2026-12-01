@@ -1825,6 +1825,12 @@ func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a Man
 	// Spirit Guide cast as a creature is a 2/2 Ape with no
 	// abilities, which is the paper card. Its own picker is
 	// autoManaExileAbilityFor.
+	// S82: a mana ability that waits on an "unless any player pays"
+	// offer (Rhystic Cave) is never planned: it is activated only as an
+	// instant, never mid-payment (rhystic_mana.go).
+	if a.UnlessAnyPlayerPays != "" {
+		return false
+	}
 	if !ManaAbilityFunctionsFromZone(a, ZoneBattlefield) {
 		return false
 	}
@@ -1946,6 +1952,11 @@ func (g *Game) autoTapAcceptsBesidesManaCost(asker uuid.UUID, source Card, a Man
 	if a.ChosenPlayerAdds {
 		return false
 	}
+	// #5458 (S82): {Q} (Pili-Pala) untaps its source, which would have to
+	// be tapped first: never a source the planner pays with.
+	if a.UntapCost {
+		return false
+	}
 	// #6085: "Reveal any number of …" (Rosheen, Roaring Prophet) asks
 	// which cards to show, and keeping them hidden is the player's call.
 	if a.RevealCards != nil {
@@ -2063,7 +2074,7 @@ func autoTapFreeOncePerTurn(a ManaAbilityShape) bool {
 	if a.SacrificeOther != nil || !a.TapOthers.Empty() || a.LifeCost > 0 || a.EnergyCost > 0 || a.ExertCost || a.ManaCost != "" {
 		return false
 	}
-	if a.RemoveCounters != nil || a.AddCounter != nil || a.DiscardCards != nil || a.ExileCards != nil || a.RevealCards != nil || a.ExileSelf {
+	if a.RemoveCounters != nil || a.AddCounter != nil || a.DiscardCards != nil || a.ExileCards != nil || a.RevealCards != nil || a.ExileSelf || a.ReturnSelf {
 		return false
 	}
 	if !a.ExilePermanents.Empty() || a.Branched() {

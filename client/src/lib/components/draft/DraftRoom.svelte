@@ -35,6 +35,7 @@
     startDraft,
     storedDraftIDs,
     takeOf,
+    takeWith,
     timerAnnouncement,
     viewAnnouncement,
     waitingLine,
@@ -120,6 +121,24 @@
   );
 
   let pendingPick = $state<string | null>(null);
+  // The face-up cards ticked to use on this pick (CR 905.2c, #6102).
+  let uses = $state<string[]>([]);
+  const colorWords: Record<string, string> = {
+    W: "White",
+    U: "Blue",
+    B: "Black",
+    R: "Red",
+    G: "Green",
+  };
+  const colorWord = (c: string): string => colorWords[c] ?? c;
+  // The card chosen for Deal Broker's trade (#6102).
+  let tradeCard = $state("");
+  // Spire Phantasm's guess, and the targets of the looks (#6102).
+  let guess = $state("");
+  let lookSeat = $state<Record<string, number>>({});
+  let lookPack = $state<Record<string, string>>({});
+  // Lore Seeker's added pack, ticked (#6102).
+  let addPack = $state(false);
   let pickError = $state("");
   // A deck on its way to the server, and the server's sentence for one
   // it refused (#5440).
@@ -193,6 +212,11 @@
   });
 
   const take = $derived(view ? takeOf(view) : 0);
+  // With the face-up cards ticked (#6102): more cards, or the whole pack.
+  const pickTake = $derived(view ? takeWith(view, uses) : 0);
+  const wholePack = $derived(
+    (view?.actions ?? []).some((a) => a.whole_pack && uses.includes(a.card)),
+  );
   // The pack, the picks, the build and the pool fill a large screen,
   // gutters kept (#5921); the lobby's form and the notices stay at the
   // site's 1200px column.
@@ -232,6 +256,9 @@
     if (!samePack) {
       pendingPick = null;
       pickError = "";
+      uses = [];
+      addPack = false;
+      guess = "";
     }
     // A deck that landed, or a build that ended, is no longer on its way.
     if (pendingDeck !== null && (next.phase !== "building" || next.build?.submitted)) {
@@ -329,9 +356,15 @@
     if (said) announce = said;
   });
 
-  function pick(cards: string[]): void {
+  function pick(cards: string[], random = false): void {
     pickError = "";
-    const sent = sock?.pick(cards) ?? null;
+    const usable = new Set((view?.actions ?? []).map((a) => a.card));
+    const sent =
+      sock?.pick(
+        cards,
+        uses.filter((u) => usable.has(u)),
+        { add_pack: addPack && !!view?.add_pack, random, guess: view?.guess ? guess : "" },
+      ) ?? null;
     if (!sent) {
       pickError = "Not connected. Pick again once the connection is back.";
       return;
@@ -684,10 +717,141 @@
                     </p>
                   {/if}
 
-                  {#if view.pack && view.pack.length > 0 && take > 0}
+                  {#if view.guess && view.pack && take > 0}
+                    <label class="action guess">
+                      <span>{L.draftGuess}:</span>
+                      <select bind:value={guess}>
+                        <option value="">(the rarest card left)</option>
+                        {#each view.pack as c (c.id)}
+                          <option value={c.id}>{c.name}</option>
+                        {/each}
+                      </select>
+                    </label>
+                  {/if}
+                  {#each view.look_actions ?? [] as a (a.card)}
+                    <section class="card prompt" data-testid="draft-look">
+                      <p class="help"><strong>{a.name}</strong>: {a.text}</p>
+                      {#if a.name === "Whispergear Sneak"}
+                        <select bind:value={lookPack[a.card]}>
+                          {#each view.pack_targets ?? [] as pt (pt.id)}
+                            <option value={pt.id}>{pt.label}</option>
+                          {/each}
+                        </select>
+                      {:else}
+                        <select bind:value={lookSeat[a.card]}>
+                          {#each view.players as p (p.seat)}
+                            <option value={p.seat}>{p.name}</option>
+                          {/each}
+                        </select>
+                      {/if}
+                      <button
+                        type="button"
+                        class="btn"
+                        disabled={!live}
+                        onclick={() =>
+                          sock?.look(
+                            a.card,
+                            a.name === "Whispergear Sneak"
+                              ? { pack: lookPack[a.card] ?? view?.pack_targets?.[0]?.id }
+                              : { seat: lookSeat[a.card] ?? 0 },
+                          )}>{L.draftLook}</button
+                      >
+                    </section>
+                  {/each}
+                  {#if view.seen?.length}
+                    <section class="card prompt" data-testid="draft-seen">
+                      <h3>{L.draftSeen}</h3>
+                      <ul class="help">
+                        {#each view.seen as s, i (i)}
+                          <li>
+                            {s.why}: {#if s.card}{s.card.name}{:else}{(s.cards ?? [])
+                                .map((c) => c.name)
+                                .join(", ")}{/if}
+                          </li>
+                        {/each}
+                      </ul>
+                    </section>
+                  {/if}
+                  {#each view.prompts ?? [] as pr (pr.id)}
+                    <section class="card prompt" data-testid="draft-color-prompt">
+                      <h3>{L.draftColorPrompt}</h3>
+                      <p class="help">
+                        For {pr.card}, drafted by {view.players.find((p) => p.seat === pr.for)
+                          ?.name ?? `seat ${pr.for + 1}`}{#if pr.chosen?.length}; chosen so far: {pr.chosen.join(
+                            " ",
+                          )}{/if}.
+                      </p>
+                      <div class="colors">
+                        {#each pr.options as col (col)}
+                          <button
+                            type="button"
+                            class="btn"
+                            disabled={!live}
+                            onclick={() => sock?.chooseColor(pr.id, col)}>{colorWord(col)}</button
+                          >
+                        {/each}
+                      </div>
+                    </section>
+                  {/each}
+                  {#if view.looking?.length}
+                    <section class="card looking" data-testid="draft-looking">
+                      <h3>{L.draftLooking}</h3>
+                      <p class="help">{view.looking.map((c) => c.name).join(", ")}</p>
+                    </section>
+                  {/if}
+                  {#if view.add_pack && (take > 0 || view.random)}
+                    <label class="action addpack">
+                      <input type="checkbox" bind:checked={addPack} />
+                      <span>{L.draftAddPack}</span>
+                    </label>
+                  {/if}
+                  {#if view.random && (view.take ?? 0) > 0}
+                    <div class="card random" data-testid="draft-random">
+                      <p class="help">
+                        You must draft at random from a pack of {view.pack_size ?? 0} cards.
+                      </p>
+                      <button
+                        type="button"
+                        class="btn primary"
+                        disabled={pendingPick !== null || !live}
+                        onclick={() => pick([], true)}>{L.draftRandomPick}</button
+                      >
+                      {@render timer()}
+                    </div>
+                  {/if}
+                  {#if view.pack && view.pack.length > 0 && take > 0 && view.actions?.length}
+                    <fieldset class="card actions" data-testid="draft-actions">
+                      <legend>{L.draftPickActions}</legend>
+                      {#each view.actions as a (a.card)}
+                        <label class="action">
+                          <input
+                            type="checkbox"
+                            checked={uses.includes(a.card)}
+                            onchange={(e) =>
+                              (uses = e.currentTarget.checked
+                                ? [...uses, a.card]
+                                : uses.filter((u) => u !== a.card))}
+                          />
+                          <span><strong>{a.name}</strong>: {a.text}</span>
+                        </label>
+                      {/each}
+                    </fieldset>
+                  {/if}
+                  {#if wholePack && view.pack && take > 0}
+                    <button
+                      type="button"
+                      class="btn primary wholepack"
+                      disabled={pendingPick !== null || !live}
+                      onclick={() => pick((view?.pack ?? []).map((c) => c.id))}
+                      >{L.draftWholePack}</button
+                    >
+                  {/if}
+                  {#if view.random && (view.take ?? 0) > 0}
+                    <!-- The pick is the random button above. -->
+                  {:else if view.pack && view.pack.length > 0 && take > 0}
                     <DraftPack
                       pack={view.pack}
-                      {take}
+                      take={pickTake}
                       busy={pendingPick !== null || !live}
                       blocked={!live
                         ? "Reconnecting…"
@@ -733,6 +897,55 @@
                 </section>
               </div>
             {:else if building}
+              {#if view.trade}
+                {@const tr = view.trade}
+                <section class="card prompt" data-testid="draft-trade">
+                  <h3>{L.draftTrade}</h3>
+                  <p class="help">
+                    {view.players.find((p) => p.seat === tr.broker)?.name ?? "A seat"}
+                    {tr.stage === "reveal"
+                      ? "may reveal a card of their pool."
+                      : tr.stage === "offers"
+                        ? `revealed ${tr.revealed?.name ?? "a card"}; each other player may offer one card for it.`
+                        : "is choosing an offer."}
+                  </p>
+                  {#each tr.offers ?? [] as o (o.seat)}
+                    <p class="help">
+                      {view.players.find((p) => p.seat === o.seat)?.name}: {o.card.name}
+                      {#if tr.act && tr.stage === "accept"}
+                        <button
+                          type="button"
+                          class="btn"
+                          onclick={() => sock?.trade(tr.id, { seat: o.seat })}
+                          >{L.draftTradeAccept}</button
+                        >
+                      {/if}
+                    </p>
+                  {/each}
+                  {#if tr.act && tr.stage !== "accept"}
+                    <select bind:value={tradeCard}>
+                      {#each view.pool ?? [] as c (c.id)}
+                        <option value={c.id}>{c.name}</option>
+                      {/each}
+                    </select>
+                    <button
+                      type="button"
+                      class="btn"
+                      disabled={!tradeCard}
+                      onclick={() => sock?.trade(tr.id, { card: tradeCard })}
+                      >{tr.stage === "reveal" ? L.draftTradeReveal : L.draftTradeOffer}</button
+                    >
+                  {/if}
+                  {#if tr.act}
+                    <button
+                      type="button"
+                      class="btn"
+                      onclick={() => sock?.trade(tr.id, { decline: true })}
+                      >{L.draftTradeDecline}</button
+                    >
+                  {/if}
+                </section>
+              {/if}
               <DraftBuild
                 {view}
                 {live}
@@ -1142,5 +1355,37 @@
   .timer.urgent .t-word {
     font-weight: 700;
     color: var(--fg);
+  }
+  .actions {
+    margin: 0 0 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+  }
+  .actions legend {
+    padding: 0 4px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+  }
+  .looking,
+  .random {
+    margin: 0 0 12px;
+  }
+  .prompt {
+    margin: 0 0 12px;
+  }
+  .colors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .wholepack {
+    margin: 0 0 12px;
+  }
+  .action {
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+    font-size: 0.8125rem;
+    line-height: 1.5;
   }
 </style>

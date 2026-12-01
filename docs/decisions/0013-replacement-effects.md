@@ -5660,3 +5660,89 @@ Several replacements in one window are still applied in gather order (§5ab). Co
 ADR 0150's Rhystic Cave stays out: its question is "unless any player pays {1}", asked of other players. That is not a choice the tapping player can make as part of the tap.
 
 Tests (`internal/cards/effects/tests/m/mana_color_of_choice_test.go`): with the Pulse shape, the auto-tapper pays {G} with a Swamp, a hand tap asks for a colour and makes the one picked, a colour named up front needs no pick, and another player's Swamp still makes {B}. With Harvest Mage's record, a Swamp named red makes one {R}.
+
+## Amendment 2026-11-30 — a draw replacement whose body draws, and a one-shot draw from a linked pile (S82, #5458)
+
+Three cards replace a draw with something that includes a draw, or with a card from a pile. None of the shapes above could
+say them, and every one is additive.
+
+- **A body that draws: the modified event.** Breathstealer's Crypt: "If a player would draw a card, instead they draw a
+  card and reveal it. If it's a creature card, that player discards it unless they pay 3 life." Enduring Renewal: "If you
+  would draw a card, reveal the top card of your library instead. If it's a creature card, put it into your graveyard.
+  Otherwise, draw a card." The draw in the body is the modified event (CR 614.6). CR 614.5 gives the replacement that made
+  it no second opportunity, but every other draw replacement may still apply to it: a second Crypt, a dredge, Enduring
+  Renewal. So the body can call neither the raw draw (it would skip them) nor an ordinary draw (it would apply itself
+  forever). `DrawDone.DrawModified` (`game/draw_modified.go`) performs the draw as an amount replacement's descendant is
+  performed (`pendingDraw`): one individual draw for the same player in its own CR 614 window, inheriting the CR 614.5
+  history of the replaced draw, this body's own effect included (`drawInsteadRun.applied`, captured as the body is
+  recorded). The rest of the instruction follows it (CR 121.6b).
+- **A rider on the card the modified draw drew.** "... and reveal it. If it's a creature card, ..." is about the card the
+  modified draw actually drew. `RegisterDrawAfter` registers a rider; `DrawModified` hands it to the descendant draw
+  (`pendingDraw.after`, `ReplacementEvent.drawAfter`), and once that draw has drawn a card the riders run with it, in
+  order, before the tail, each with a `done` that holds the later riders and the tail (`parkedDraw.riders`). A modified
+  draw that is itself replaced draws nothing of its own, and its riders pass on to the draw that replaced it, innermost
+  first: two Crypts reveal the card twice and ask twice, which is what applying the second to the first's modified event
+  means. A draw from an empty library runs no rider.
+- **A one-shot draw from a linked pile.** Mangara's Tome: "{2}: The next time you would draw a card this turn, instead put
+  the top card of the exiled pile into its owner's hand." It is Urabrask's record (`next_draw_exile_top.go`) with another
+  body: the scoped kind `nextDrawFromLinkedPile` names the drawer and, in `Objects[0]`, the object whose pile it reads.
+  The pile is the cards in exile linked to that object (CR 406.6, 607.2a), in their exile order, top last; nothing
+  reorders exile, so that order is the pile's, and it is in every snapshot. `ShuffleExiledWithForEffect` randomizes it in
+  place (CR 701.24a) from the game's keyed shuffle stream. The body moves the top card to its owner's hand, which is not
+  a draw; an empty pile replaces the draw with nothing. The pile object's epoch rides the recorded body
+  (`drawInsteadRun.epoch`, `DrawDone.SourceEpoch`), so a Tome that left and returned has no pile (CR 400.7).
+- **"Play with your hand revealed"** (Enduring Renewal) is ADR 0199's derived reveal with one more scope,
+  `game.HandRevealYou`: the controller's own hand. Appended to the enum, so the existing values keep their numbers.
+- **Snapshot.** Additive: `drawAfter` on a paused replacement event, `after` on a pending draw, `applied` and `epoch` on a
+  recorded draw-instead body, and `drawer`, `replacedApplied`, `replacedAfter`, `riders`, `riderCard` and `sourceEpoch`
+  on a parked draw frame, all omitempty and recorded in `v9.txt`. Riders are registered keys (`drawafter <key>` in the
+  effect-key ledger). No func reachable from `Game`.
+- **Tests.** `game/draw_modified_test.go` (one draw with the rider, another replacement still applying to the modified
+  draw, a rider holding the rest of a draw across a snapshot, the pile's one-shot and its stale-epoch refusal, the pile
+  shuffle), and each card's tests (two Crypts ask twice; "draw two" waits on the first card's question).
+- **Cards.** Breathstealer's Crypt, Enduring Renewal and Mangara's Tome (Full).
+
+## Amendment 2026-11-30 (S82, #5458): a mana colour replacement over every spell and ability you control
+
+**The card.** False Dawn: "Until end of turn, spells and abilities you control that would add colored mana instead add that much white mana. Until end of turn, you may spend white mana as though it were mana of any color."
+
+**The rules.** CR 614.1a ("instead") makes the first sentence a replacement, and CR 106.12b names its event: a spell or ability producing mana. CR 106.1b: colourless is not a colour. CR 609.4b: "as though it were mana of any color" changes how the player may pay, not the cost or the mana.
+
+**The gap.** Hall of Gemstone's `landManaIsColor` reaches only lands tapped for mana, and "spend as though any color" was a permanent's printed static only (`CardDef.AnyColorSpend`).
+
+**Decision.** Two `ScopedEffect` kinds, plain data, until end of turn (`game/mana_color_replacement.go`):
+
+1. `manaYouAddIsColor` (a replacement, `Player`, `Colors[0]`) applies to every `RepEventProduceMana` whose producing spell or ability that player controls: the source permanent's controller, the source spell's controller, or else the player the mana is for. It rewrites every coloured mana to `Colors[0]` with Hall of Gemstone's rewrite. Every production reaches `produceManaLocked`, so lands, creatures, spells ("Add {B}{B}{B}") and triggered mana abilities are all covered, and the auto-tap planner's preview walks the same window.
+2. `spendColorAsAnyColor` (a rules gate, `Player`, `Colors[0]`) is folded into `spendGrantLocked` beside the printed statics as a one-colour grant (`From`), so it reaches every payment and affordability probe and leaves the shown price alone.
+
+**Snapshot impact.** Two new mod kinds; a binary from before refuses a file naming them (the safe direction). No new fields.
+
+**Cards.** False Dawn ships `full`. Tests: `game/mana_color_replacement_test.go`, `effects/tests/ex/false_dawn_test.go`.
+
+## Amendment 2026-11-30 (S82, #5458): a land mana type replacement for one player, colourless included
+
+**The card.** Deep Water: "{U}: Until end of turn, if you tap a land you control for mana, it produces {U} instead of any other type."
+
+**The rules.** CR 614.1a ("instead") makes it a replacement, and CR 106.12b names its event: a land's mana ability with {T} in its cost (CR 106.12) producing mana. CR 106.1b: "There are six types of mana: white, blue, black, red, green, and colorless." The card says "type", so colourless mana is replaced as well.
+
+**The gap.** Hall of Gemstone's `landManaIsColor` reaches every player's lands and leaves colourless alone; False Dawn's `manaYouAddIsColor` is per player but reaches every spell and ability and also leaves colourless alone.
+
+**Decision.** One `ScopedEffect` kind, plain data, until end of turn (`game/land_mana_type_replacement.go`): `landManaIsTypeForPlayer` (a replacement, `Player`, `Colors[0]`) applies to a `RepEventProduceMana` with `ManaFromTap` whose source is a land that player controls as it is tapped, and rewrites every mana of the production, of any type, to `Colors[0]`, one for one. Registration checks it with False Dawn's player-and-colour rule. The auto-tap planner's preview walks the same window (`priceProducedSlotsLocked`), so a Wastes under Deep Water is booked as {U}.
+
+**Snapshot impact.** One new mod kind; a binary from before refuses a file naming it (the safe direction). No new fields.
+
+**Cards.** Deep Water ships `full`. Tests: `game/land_mana_type_replacement_test.go`, `effects/tests/cr/deep_water_test.go`.
+
+## Amendment 2026-12-01 (S82, #5631): a shield with a counter rider is its own built-in
+
+**The card.** Matopi Golem: "{1}: Regenerate this creature. When it regenerates this way, put a -1/-1 counter on it."
+
+**The rules.** CR 701.19a: "If the effect of a resolving spell or ability regenerates a permanent, it creates a replacement effect that protects the permanent the next time it would be destroyed this turn." Each shield is its own replacement effect, and CR 616.1 gives the affected object's controller the choice when two or more apply ("chooses one to apply"; CR 616.1e: "Any of the applicable replacement and/or prevention effects may be chosen"). "Regenerates this way" is true only when this ability's shield is the one applied.
+
+**The gap.** §5p made every shield one built-in, a count on the permanent, so two shields never prompted. Skeleton Scavengers' seam (`RegenerateWithCounterRiderForEffect`) added `Card.RegenerationCounterShields` and spent a rider shield first whenever one was up. For the Scavengers' +1/+1 counter that was the order its controller wants; for the Golem's -1/-1 counter it was not, and the Golem shipped with the caveat "If it also has a regeneration shield from another source, it still gets the -1/-1 counter when it regenerates."
+
+**Decision.** The shields are split in two built-ins by what they carry. `regenerationShieldReplacement` applies while the permanent has a shield without a counter rider (`RegenerationShields - RegenerationCounterShields > 0`) and spends one with no rider (Debt of Loyalty's gain-control rider and Soldevi Sentry's drawer still ride these). The new `regenerationCounterShieldReplacement` applies while it has a counter-rider shield and spends one, announcing `EventRegenerated` with Amount 1. A permanent with one kind of shield has one applicable effect and asks nothing, as before; with both kinds up, the ordinary CR 616 prompt asks its controller which shield the destruction uses. "It can't be regenerated" (CR 701.19c) gates both through the shared `regenerationShieldTargetLocked`, and neither shield is spent. `spendRegenerationRiderLocked` (Debt of Loyalty) now counts only the plain shields left.
+
+**Snapshot impact.** None: no new field or kind. The counts were already written, and built-ins are registered by `NewGame`, not serialised. A table waiting on the shield choice is a restore point, as every CR 616 prompt with a shield is.
+
+**Cards.** Matopi Golem ships `full`. Skeleton Scavengers' controller is now asked when another source's shield is up beside its own, as CR 616.1 says. Tests: `game/regeneration_counter_shield_test.go`, and the Golem's two-shield tests in `effects/tests/s82m/s82_old_b785_cards_test.go`.

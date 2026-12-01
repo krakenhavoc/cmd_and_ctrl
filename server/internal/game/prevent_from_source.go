@@ -181,7 +181,11 @@ type DamageShield struct {
 // Caller must hold g.mu (write) — every caller is a resolving effect.
 func (g *Game) PreventDamageFromSourceThisTurnForEffect(s DamageShield) bool {
 	filtered := !s.Filter.IsZero()
-	if s.Amount < 0 || (s.Amount > 0 && s.Source.ID == uuid.Nil && len(s.Queries) == 0 && !filtered) {
+	// S82: a charge with no source is still this kind when it protects a
+	// player AND their permanents (Divine Deflection, budgeted_shields.go);
+	// one protected player or object alone is ModPreventDamage.
+	yours := s.ProtectPlayer != uuid.Nil && len(s.ProtectTypes) != 0
+	if s.Amount < 0 || (s.Amount > 0 && s.Source.ID == uuid.Nil && len(s.Queries) == 0 && !filtered && !yours) {
 		return false
 	}
 	if filtered && (s.Source.ID != uuid.Nil || s.AndDealtBy || sourceFilterProblem(s.Filter) != "") {
@@ -286,16 +290,17 @@ func fromSourceModProblem(m Mod) string {
 	if len(m.SourceFilter) == 1 && len(m.Objects) != 0 {
 		return "a preventFromSource shield names one source and a source filter"
 	}
-	if m.Amount > 0 && len(m.Objects) == 0 && len(m.Queries) == 0 && len(m.SourceFilter) == 0 {
-		return "a charged preventFromSource shield names neither a source nor a property (that shield is preventDamage)"
+	if m.Amount > 0 && len(m.Objects) == 0 && len(m.Queries) == 0 && len(m.SourceFilter) == 0 &&
+		(m.Player == uuid.Nil || len(m.Types) == 0) {
+		return "a charged preventFromSource shield names neither a source, a property nor a player and their permanents (that shield is preventDamage)"
 	}
 	for _, q := range m.Queries {
 		if q.Enchanted {
 			return "a preventFromSource recheck cannot ask whether a source is enchanted"
 		}
 	}
-	if m.SpentBatch != 0 || m.SpentInstance != 0 || m.Half {
-		return "a preventFromSource shield carries a next-time field (spentBatch, spentInstance or half)"
+	if m.SpentBatch != 0 || m.SpentInstance != 0 || m.Half || m.AllBut != 0 {
+		return "a preventFromSource shield carries a next-time field (spentBatch, spentInstance, half or allBut)"
 	}
 	if m.AndDealtBy && (len(m.Objects) != 0 || len(m.Queries) != 0 || len(m.SourceFilter) != 0 || m.Player != uuid.Nil || len(m.Types) != 0 || m.Amount != 0) {
 		return "a to-and-by preventFromSource shield names a source, a property, a player or a charge; its pinned objects are both"
@@ -336,6 +341,9 @@ func (g *Game) fromSourceMeetsLocked(e ScopedEffect, m Mod, ev *ReplacementEvent
 		// 608.2h).
 		v, ok := g.damageSourceViewLocked(ev)
 		if !ok || (len(m.Queries) > 0 && !queriesMatchView(m.Queries, v)) || !sourceFilterMatches(e, m.SourceFilter[0], v) {
+			return false
+		}
+		if m.SourceFilter[0].CausedByTargeting && !g.resolvingTargetsLocked(ev.DamageTarget) {
 			return false
 		}
 	} else if len(m.Queries) > 0 && !queriesMatchCharacteristic(m.Queries, ev.SourceLKI) {

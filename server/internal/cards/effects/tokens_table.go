@@ -110,6 +110,8 @@ var TokenTable = map[string]game.Card{
 	"0/3 blue Crab":                                                 {Name: "Crab", TypeLine: "Token Creature — Crab", Power: 0, Toughness: 3, Colors: []string{"U"}},
 	"0/4 colorless Wall artifact with defender":                     {Name: "Wall", TypeLine: "Token Artifact Creature — Wall", Power: 0, Toughness: 4, Keywords: []string{"defender"}},
 	"0/1 colorless Prism artifact":                                  {Name: "Prism", TypeLine: "Token Artifact Creature — Prism", Power: 0, Toughness: 1}, // Diamond Kaleidoscope
+	"1/1 colorless Pentavite artifact with flying":                  {Name: "Pentavite", TypeLine: "Token Artifact Creature — Pentavite", Power: 1, Toughness: 1, Keywords: []string{"flying"}},
+	"0/1 colorless Pest artifact":                                   {Name: "Pest", TypeLine: "Token Artifact Creature — Pest", Power: 0, Toughness: 1}, // Nuisance Engine
 	"1/1 colorless Robot artifact with flying":                      {Name: "Robot", TypeLine: "Token Artifact Creature — Robot", Power: 1, Toughness: 1, Keywords: []string{"flying"}},
 	"3/3 red Ape Villain with haste":                                {Name: "Ape Villain", TypeLine: "Token Creature — Ape Villain", Power: 3, Toughness: 3, Colors: []string{"R"}, Keywords: []string{"haste"}},
 	"0/4 colorless Wall with defender":                              {Name: "Wall", TypeLine: "Token Creature — Wall", Power: 0, Toughness: 4, Keywords: []string{"defender"}},
@@ -163,6 +165,7 @@ var TokenTable = map[string]game.Card{
 	"1/1 white Human":                                               {Name: "Human", TypeLine: "Token Creature — Human", Power: 1, Toughness: 1, Colors: []string{"W"}},
 	"1/1 colorless Insect artifact with flying":                     {Name: "Insect", TypeLine: "Token Artifact Creature — Insect", Power: 1, Toughness: 1, Keywords: []string{"flying"}},
 	"1/1 colorless Hornet Insect artifact with flying and haste":    {Name: "Hornet", TypeLine: "Token Artifact Creature — Insect", Power: 1, Toughness: 1, Keywords: []string{"flying", "haste"}}, // Hornet Cannon (#5627)
+	"1/1 colorless Wasp Insect artifact with flying":                {Name: "Wasp", TypeLine: "Token Artifact Creature — Insect", Power: 1, Toughness: 1, Keywords: []string{"flying"}},            // The Hive (S82 OLD b899)
 	"1/1 colorless Myr artifact":                                    {Name: "Myr", TypeLine: "Token Artifact Creature — Myr", Power: 1, Toughness: 1},
 	"1/1 colorless Sliver":                                          {Name: "Sliver", TypeLine: "Token Creature — Sliver", Power: 1, Toughness: 1},
 	"1/1 green Spike":                                               {Name: "Spike", TypeLine: "Token Creature — Spike", Power: 1, Toughness: 1, Colors: []string{"G"}}, // Spike Breeder (#5627)
@@ -208,6 +211,7 @@ var TokenTable = map[string]game.Card{
 	"1/1 red Warrior":                                                  {Name: "Warrior", TypeLine: "Token Creature — Warrior", Power: 1, Toughness: 1, Colors: []string{"R"}},
 	"1/1 red Survivor":                                                 {Name: "Survivor", TypeLine: "Token Creature — Survivor", Power: 1, Toughness: 1, Colors: []string{"R"}}, // Varchild, Betrayer of Kjeldor
 	"1/1 red and white Soldier with haste":                             {Name: "Soldier", TypeLine: "Token Creature — Soldier", Power: 1, Toughness: 1, Colors: []string{"R", "W"}, Keywords: []string{"haste"}},
+	"1/1 white and blue Bird with flying":                              {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 1, Toughness: 1, Colors: []string{"W", "U"}, Keywords: []string{"flying"}}, // S82 gap c001: Dovescape
 	"1/1 blue Bird with flying":                                        {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 1, Toughness: 1, Colors: []string{"U"}, Keywords: []string{"flying"}},
 	"1/1 white Cat Bird with flying":                                   {Name: "Cat Bird", TypeLine: "Token Creature — Cat Bird", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"flying"}},
 	"1/1 white Bird with flying":                                       {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"flying"}},
@@ -293,6 +297,7 @@ var TokenTable = map[string]game.Card{
 	"2/2 black Zombie with haste named Tombspawn":                      {Name: "Tombspawn", TypeLine: "Token Creature — Zombie", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"haste"}},
 	"2/2 black Bird with flying":                                       {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"flying"}},
 	"2/2 blue Bird with flying":                                        {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 2, Toughness: 2, Colors: []string{"U"}, Keywords: []string{"flying"}},
+	"2/2 green and blue Drake with flying":                             {Name: "Drake", TypeLine: "Token Creature — Drake", Power: 2, Toughness: 2, Colors: []string{"G", "U"}, Keywords: []string{"flying"}},
 	"2/2 blue Drake with flying":                                       {Name: "Drake", TypeLine: "Token Creature — Drake", Power: 2, Toughness: 2, Colors: []string{"U"}, Keywords: []string{"flying"}},
 	"2/2 colorless Assembly-Worker artifact":                           {Name: "Assembly-Worker", TypeLine: "Token Artifact Creature — Assembly-Worker", Power: 2, Toughness: 2},
 	"2/2 green Monkey":                                                 {Name: "Monkey", TypeLine: "Token Creature — Monkey", Power: 2, Toughness: 2, Colors: []string{"G"}},
@@ -840,4 +845,23 @@ var TokenTable = map[string]game.Card{
 	// S82 OLD batch 813 (#5633): Jungle Patrol's Wood and Basalt Golem's Wall.
 	"0/1 green Wall with defender named Wood":   {Name: "Wood", TypeLine: "Token Creature — Wall", Power: 0, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"defender"}},
 	"0/2 colorless Wall artifact with defender": {Name: "Wall", TypeLine: "Token Artifact Creature — Wall", Power: 0, Toughness: 2, Keywords: []string{"defender"}},
+
+	// S82 OLD batch 865 (#5639): Boris Devilboon's Minor Demon. No token card was printed for
+	// it (see knownUnmatchedTokens); the template follows the oracle text.
+	"1/1 black and red Demon named Minor Demon": {Name: "Minor Demon", TypeLine: "Token Creature — Demon", Power: 1, Toughness: 1, Colors: []string{"B", "R"}},
+
+	// S82 OLD batch 866 (#5639): Master of the Hunt's Wolves of the Hunt.
+	"1/1 green Wolf named Wolves of the Hunt with bands with other creatures named Wolves of the Hunt": {Name: "Wolves of the Hunt", TypeLine: "Token Creature — Wolf", Power: 1, Toughness: 1, Colors: []string{"G"}, Keywords: []string{game.BandsWithOtherNamed("Wolves of the Hunt")}},
+
+	// S82 OLD batch 893 (#5641): Bottle of Suleiman's Djinn. No token card was printed for it
+	// (see knownUnmatchedTokens); the template follows the oracle text.
+	"5/5 colorless Djinn artifact with flying": {Name: "Djinn", TypeLine: "Token Artifact Creature — Djinn", Power: 5, Toughness: 5, Keywords: []string{"flying"}},
+
+	// S82 seam x-sized-cost-components (#5458): Firecat Blitz's Elemental Cats.
+	// No token card was printed for it (see knownUnmatchedTokens); the
+	// template follows the oracle text.
+	"1/1 red Elemental Cat with haste": {Name: "Elemental Cat", TypeLine: "Token Creature — Elemental Cat", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"haste"}},
+
+	// S82 seam multi-player-slot-choices (#5458): Grenzo's Rebuttal's Ogre (the CNS token).
+	"4/4 red Ogre": {Name: "Ogre", TypeLine: "Token Creature — Ogre", Power: 4, Toughness: 4, Colors: []string{"R"}},
 }

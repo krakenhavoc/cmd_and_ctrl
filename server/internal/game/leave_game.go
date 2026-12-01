@@ -713,6 +713,14 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	// leaves the game with them (CR 800.4a); the frame rides
 	// replacementResume like its three siblings'.
 	PendingChoiceEntryChoosePermanents: {},
+	// The ADR 0170 amendment 2026-11-30's exile pick takes the same row:
+	// the entering permanent is the departed player's own.
+	PendingChoiceEntryExileToGraveyard: {},
+	// The ADR 0170 amendment 2026-12-01's graveyard exile and its
+	// per-card counter question take the same row: the entering
+	// permanent is the departed player's own.
+	PendingChoiceEntryExileFromGraveyard: {},
+	PendingChoiceEntryCounterKind:        {},
 	// aura_host (CR 303.4f, #3158) is entry_controller's row for its
 	// reason: the chooser is the would-be controller of the entering
 	// Aura, normally their own card, which leaves the game with them
@@ -797,6 +805,11 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	PendingChoiceScry:            {},
 	PendingChoiceSurveil:         {},
 	PendingChoiceLookAtTop:       {},
+
+	// #5458: the graveyard being ordered is the departed player's own,
+	// and leaves the game with them (CR 800.4a).
+	PendingChoiceGraveyardOrder: {},
+
 	// ADR 0088. Most printed choosers own the pile, and CR 800.4a
 	// takes it out of the game with them; the cards stay where the
 	// effect left them. #1298 added three whose chooser does NOT own

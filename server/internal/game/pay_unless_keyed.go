@@ -154,6 +154,13 @@ type PayUnlessAnswer struct {
 	// that is not mana. Not carried on the prompt: it exists only once
 	// the payment has been made.
 	ManaSpent []ManaToken
+	// Sacrificed are the permanents a sacrifice payment gave, handed to
+	// the pay branch (#5634), each as the object it was on the
+	// battlefield: PermanentForEffect reads it as it last existed there
+	// (CR 608.2h). "If you sacrifice a snow Forest this way" (Gargantuan
+	// Gorilla). Empty for a decline and for any other payment; like
+	// ManaSpent it exists only once the payment has been made.
+	Sacrificed []ObjectRef
 }
 
 // PayUnlessFunc is a registered branch. It runs with g.mu held, may
@@ -448,6 +455,12 @@ func (g *Game) QueuePayUnlessKeyedForEffect(
 // through this, so a prompt is answered, auto-answered and dropped from
 // its data alone (#4361: no prompt holds a frame).
 func payUnlessFrameOf(c *PendingChoice) *payUnlessFrame {
+	return payUnlessFrameOfPaid(c, nil)
+}
+
+// payUnlessFrameOfPaid is payUnlessFrameOf for a payment that has been
+// made, whose pay branch is handed the permanents it sacrificed (#5634).
+func payUnlessFrameOfPaid(c *PendingChoice, sacrificed []ObjectRef) *payUnlessFrame {
 	if c == nil {
 		return nil
 	}
@@ -479,6 +492,10 @@ func payUnlessFrameOf(c *PendingChoice) *payUnlessFrame {
 		Number:  c.PickNumber,
 	}
 	cause := carriedCauseOfChoice(c)
+	// The decline never gave anything: only the pay branch is handed the
+	// sacrifices.
+	rPaid := r
+	rPaid.Sacrificed = cloneObjectRefs(sacrificed)
 	// A branch the key does not have stays nil, so the engine's own "this
 	// branch does nothing" reading holds (a may-pay's decline, a plain
 	// pay-unless's payment). A key this binary lacks keeps the decline,
@@ -488,10 +505,10 @@ func payUnlessFrameOf(c *PendingChoice) *payUnlessFrame {
 		f.onDecline = keyedPayUnlessBranch(c.PickThen, r, false, cause)
 	}
 	if known && e.pay != nil {
-		f.onPay = keyedPayUnlessBranch(c.PickThen, r, true, cause)
+		f.onPay = keyedPayUnlessBranch(c.PickThen, rPaid, true, cause)
 		// #6188: the same branch handed what a mana payment spent.
 		f.onPaySpent = func(spent []ManaToken) func(g *Game) error {
-			rs := r
+			rs := rPaid
 			rs.ManaSpent = append([]ManaToken(nil), spent...)
 			return keyedPayUnlessBranch(c.PickThen, rs, true, cause)
 		}

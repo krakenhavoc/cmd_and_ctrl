@@ -235,7 +235,7 @@ func countLimitsAllow(limits []attackLimitSource, current, assign map[uuid.UUID]
 	if len(limits) == 0 {
 		return true
 	}
-	after := make(map[uuid.UUID]uuid.UUID, len(assign)+1)
+	after := make(map[uuid.UUID]uuid.UUID, len(assign))
 	for a, t := range assign {
 		after[a] = t
 	}
@@ -327,7 +327,7 @@ func (g *Game) attackAloneCheckpointLocked() error {
 			return nil
 		}
 		g.removeFromCombatLocked(c)
-		if !HasKeyword(c, "vigilance") {
+		if g.attackTapsLocked(c) {
 			c.Tapped = false
 		}
 	}

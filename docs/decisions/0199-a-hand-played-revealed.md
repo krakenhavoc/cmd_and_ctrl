@@ -52,3 +52,35 @@ A borrowed ability's lender in a revealed hand is named to every seat (`LenderKn
 
 - "Look at target player's hand" is a one-time private look and keeps its existing path.
 - Field of Dreams' "Players play with the top card of their libraries revealed" is about libraries; it stays on #1997.
+
+## Amendment 2026-11-30 — "Play with your hand revealed" (S82, #5458)
+
+Enduring Renewal's "Play with your hand revealed" is the controller's own hand, which neither scope above says. A third
+scope, `game.HandRevealYou`, is appended to `HandRevealScope` (the existing values keep their numbers) and read where the
+other two are (`HandRevealedLocked`): the hand of the permanent's controller, nobody else's, derived per frame. See ADR
+0013's 2026-11-30 amendment for the rest of the card.
+
+## Amendment 2026-11-30 — One card revealed in a hand and unplayable (S82, #5458)
+
+Firestorm Phoenix: "If this creature would die, return it to its owner's hand instead. Until that player's next turn,
+that player plays with that card revealed in their hand and can't play it." Neither the whole-hand reveal above nor ADR
+0066's "can't play cards from your hand" says this: it is ONE card, and the two halves end together.
+
+- **One record, two readers.** A rules-gate `ScopedEffect` of a new kind, `handCardLocked` (`game/hand_card_lock.go`,
+  `Game.LockHandCardForEffect`), scope `ScopeGame`, naming the hand's owner in `Player` and the card in `Objects[0]` as
+  the object it is in that hand (instance ID and `ObjectEpoch`). `CastGateLocked` refuses a cast of it from the hand and
+  `LandPlayGateLocked` a land play of it (CR 305.1, CR 116.2a), so the cast path, the bot enumerator and the view's
+  `cant_cast` see it; the view (`protocol.stampHandCardsRevealed`) marks it known to every seat (CR 701.20a) while the
+  record is live, as decision 3 does for a whole hand, so the owner's copy carries `known_by_seats` and nothing new
+  reaches the wire. The client already renders an opponent's known hand card face up.
+- **Duration and identity.** The duration is CR 611.2a's stated one, `UntilYourNextTurn` for the hand's owner, asked on
+  every read. The record names the object: once the card leaves the hand it is a new object (CR 400.7), so the record
+  says nothing even if the card comes back, and nothing has to be swept when it moves.
+- **Declared on the move, written after it.** The card has no hand epoch until it is in the hand, and a later replacement
+  may still send it elsewhere. So the Phoenix's replacement declares the lock on the move event
+  (`LockHandCardAfterReplacedMoveForEffect`), as ADR 0188 declares Ugin's Nexus' extra turn, and the move's tail
+  (`runMoveTailLocked`) writes it only if the card landed in a hand (CR 614.6: otherwise the instruction is impossible
+  and ignored). The declared list is carried by a paused keyed move (`handLocksAfterMove`) and cloned with the undo
+  snapshot.
+- **Snapshot.** Additive within v9: the new mod kind (an older binary refuses a restore point naming it) and the keyed
+  move's `handLocksAfterMove`.

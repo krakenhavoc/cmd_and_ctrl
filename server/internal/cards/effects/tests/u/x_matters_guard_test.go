@@ -55,6 +55,7 @@ import (
 // that happens whatever X is.
 var xMattersAllowlist = map[string]string{
 	"lantern_flare.go Lantern Flare":                              "X exists only in the cleave cost: hard-cast it has no X (the creatures you control) and must stay on the list, which a declared XMatters floor of 1 would hide from the bot",
+	"guardian_angel.go Guardian Angel":                            "a fixed rider whatever X is: at X=0 it still grants the pay-{1} shields on its target until end of turn",
 	"kellan_the_kid.go Kellan, the Kid":                           "no X cost of its own: its trigger reads the triggering spell's XValue for that spell's mana value (CR 202.3e), not an X Kellan announced",
 	"long_rest.go Long Rest":                                      "X is the target count (CountFromX on its graveyard targets), which the scan cannot see; at X=0 it targets nothing and only exiles itself",
 	"meteor_swarm.go Meteor Swarm":                                "X is the target count (CountFromX on its divided targets), which the scan cannot see; at X=0 it has no target to divide the 8 damage among",
@@ -110,6 +111,9 @@ var xMattersAllowlist = map[string]string{
 
 	"gridlock.go Gridlock": "X is the target count (CountFromX on S82OldB411XTargetNonlandPermanents' targets), which the scan cannot see; at X=0 it targets nothing and taps nothing",
 	"ice_cave.go Ice Cave": "no X cost of its own: its trigger reads the triggering spell's XValue to price that spell's mana cost (CR 107.3b), not an X Ice Cave announced",
+
+	// S82 OLD gap batch c020, roll-up 64 (#5578).
+	"swell_of_courage.go Swell of Courage": "X exists only in the reinforce cost of its hand ability (S82OldB37ReinforceX): the spell itself has no X, and +2/+2 to your creatures happens whatever X is",
 }
 
 // xMattersFinding is one disagreement between a Spec's source and its

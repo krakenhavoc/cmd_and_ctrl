@@ -40,6 +40,8 @@ func Register(spec Spec) {
 	registerStickerSheet(spec)
 	// #6150: a target count set by the kicks.
 	checkCountFromKicks(spec)
+	checkVariableTargetCounts(spec)
+	checkDiscardCostForms(spec)
 	if spec.Modes != nil {
 		if spec.Targets != nil {
 			panic(fmt.Sprintf("effects.Register: %q declares both Targets and Modes — put the target clause on the mode", spec.Name))
@@ -234,11 +236,11 @@ func Register(spec Spec) {
 		}
 		CheckAltCostBehold(spec.Name, ac)
 		// The sacrifice component is the additional cost's clause and
-		// is held to the same shape, minus the two variable forms: no
-		// printed alternative cost sacrifices "X" or "any number", and
-		// a fixed count is what the announce path, the picker and the
-		// enumerator all read off it.
-		CheckSacrificeClause(spec.Name, fmt.Sprintf("alternative cost %q", ac.Key), ac.Sacrifice, false, false, false)
+		// is held to the same shape, minus "any number": no printed
+		// alternative cost sacrifices any number. "Sacrifice X" is
+		// Firecat Blitz's flashback (#5458, S82, FlashbackSacrificeX),
+		// held to one announced X by checkAltCostExileX.
+		CheckSacrificeClause(spec.Name, fmt.Sprintf("alternative cost %q", ac.Key), ac.Sacrifice, false, true, false)
 		RefuseSacrificeDifferent(spec.Name, fmt.Sprintf("alternative cost %q", ac.Key), ac.Sacrifice)
 		checkAltCostSetRule(spec.Name, ac)
 		checkAltCostReturnCount(spec.Name, ac)
@@ -355,6 +357,7 @@ func Register(spec Spec) {
 	checkCollectEvidenceFromTargets(spec)
 	// ADR 0100 §2: the either/or cost's shapes.
 	CheckEitherCost(spec)
+	checkDefinedCostValues(spec)
 	// ADR 0129 §5: energy in an additional cost, and replicate's pair.
 	checkReplicate(spec)
 	// #3999: an optional "you may waterbend {N}".
@@ -680,6 +683,13 @@ func Register(spec Spec) {
 		if ma.Cost.Exert && (ma.Cost.Sacrifice || ma.Cost.ExileSelf) {
 			panic(fmt.Sprintf("effects.Register: %q mana ability %d exerts its source AND moves it — not modelled (ADR 0130 §4)", spec.Name, i))
 		}
+		// One permanent pays one component (CR 118.3): returning the source
+		// beside a cost that taps, sacrifices, exiles or exerts it is not
+		// modelled, and it needs the battlefield.
+		if ma.Cost.ReturnSelf && (ma.Cost.Tap || ma.Cost.Sacrifice || ma.Cost.ExileSelf || ma.Cost.Exert || ma.Cost.Untap ||
+			(len(ma.Zones) > 0 && !slices.Equal(ma.Zones, []game.ZoneKind{game.ZoneBattlefield}))) {
+			panic(fmt.Sprintf("effects.Register: %q mana ability %d returns its source to hand beside another component on it, or off the battlefield — not modelled", spec.Name, i))
+		}
 		// ADR 0129 §5: zero is "no energy component".
 		if ma.Cost.Energy < 0 {
 			panic(fmt.Sprintf("effects.Register: %q mana ability %d declares a negative energy cost %d", spec.Name, i, ma.Cost.Energy))
@@ -797,6 +807,7 @@ func Register(spec Spec) {
 		// #1297: the exile-N-cards component, held to the rules its
 		// mana owner is held to (checkExileCardsClause).
 		checkExileCardsClause(spec.Name, fmt.Sprintf("ability %d", i), ab.Cost.ExileCards)
+		checkExileManaValueX(spec.Name, fmt.Sprintf("ability %d", i), ab.Cost)
 		if ab.Cost.ManaFromExiledCard && (ab.Cost.ExileCards == nil || ab.Cost.ExileCards.N != 1 || ab.Cost.ExileCards.AnyNumber ||
 			ab.Cost.ExileCards.CountFromX || ab.Cost.ExileCards.CountOpponents || ab.Cost.ExileCards.Processes() || ab.Cost.ExileCards.ExilesSpell()) {
 			// #6270: "and pay its mana cost" reads the ONE card exiled.
@@ -995,6 +1006,11 @@ func Register(spec Spec) {
 				spec.Name, i))
 		}
 		checkExileCardsClause(spec.Name, fmt.Sprintf("mana ability %d", i), ma.Cost.ExileCards)
+		// #5458 (S82): {Q} untaps a source that {T} would tap, and a
+		// source off the battlefield has neither.
+		if ma.Cost.Untap && (ma.Cost.Tap || len(ma.Zones) > 0) {
+			panic(fmt.Sprintf("effects.Register: %q mana ability %d pairs {Q} with {T} or works off the battlefield (CR 107.6)", spec.Name, i))
+		}
 		checkExilePermanentsClause(spec.Name, fmt.Sprintf("mana ability %d", i), ma.Cost.ExilePermanents)
 		checkManaForage(spec.Name, i, ma)
 		// ADR 0137: craft materials are a CR 602 ability's cost; no mana
@@ -1064,6 +1080,9 @@ func Register(spec Spec) {
 	CheckStaticGrants(spec.Name, "static", spec.Static)
 	// ADR 0067 amendment 2026-10-23: a static that reads an ability.
 	CheckAbilityReaders(spec.Name, "static", spec.Static)
+	// S82 (Titania's Song): a row that reuses an earlier row's set, and
+	// a static that outlives its source (static_outlives_source.go).
+	CheckOutlivingAndSameSetRows(spec.Name, "static", spec.Static)
 	if spec.Emblem != nil {
 		CheckStaticGrants(spec.Name, "emblem static", spec.Emblem.Static)
 		CheckAbilityReaders(spec.Name, "emblem static", spec.Emblem.Static)
@@ -1181,6 +1200,7 @@ func shapeOfManaAbility(ma ManaAbility) game.ManaAbilityShape {
 		RemoveCounters: ma.Cost.RemoveCounters,
 		AddCounter:     ma.Cost.AddCounter,
 		ExileSelf:      ma.Cost.ExileSelf,
+		ReturnSelf:     ma.Cost.ReturnSelf,
 	}
 }
 
@@ -1335,6 +1355,11 @@ func CheckIgnorableEffect(spec Spec) {
 	// #6247: "Players can't search libraries" is the ignorable effect
 	// itself (Leonin Arbiter); searchCantLocked asks the ignore record.
 	marked = marked || spec.PlayersCantSearchLibraries
+	// S82: an Aura's restriction static its creature's controller may
+	// ignore (Volrath's Curse, Lost in Thought).
+	for _, s := range spec.Static {
+		marked = marked || s.Ignorable
+	}
 	ig := spec.IgnorableEffect
 	if ig == nil {
 		// Mindlock Orb's "Players can't search libraries" has no ignore to
@@ -1351,6 +1376,9 @@ func CheckIgnorableEffect(spec Spec) {
 		if _, err := game.ParseCost(ig.ManaCost); err != nil {
 			panic(fmt.Sprintf("effects.Register: %q declares an IgnorableEffect with an unparseable ManaCost %q: %v", spec.Name, ig.ManaCost, err))
 		}
+	}
+	if ig.ExileFromGraveyard < 0 || (ig.ExileFromGraveyard > 0 && ig.ManaCost != "") {
+		panic(fmt.Sprintf("effects.Register: %q declares an IgnorableEffect with a bad exile price (%d, mana %q)", spec.Name, ig.ExileFromGraveyard, ig.ManaCost))
 	}
 	if !marked {
 		panic(fmt.Sprintf("effects.Register: %q declares an IgnorableEffect but no restriction is Ignorable, so ignoring it would switch nothing off", spec.Name))
@@ -2130,7 +2158,7 @@ func CheckFlatClauses(name string, spec *game.TargetSpec) {
 				panic(fmt.Sprintf("effects.Register: %q target clause %d must relate at most one pick", name, i))
 			}
 			switch r.Kind {
-			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater:
+			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetSharesNoCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType, game.TargetSharesPermanentType:
 			case game.TargetInTargetPlayersGraveyard:
 				checkPlayersGraveyardRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
 			case game.TargetControlledByOpponentOfPlayer:
@@ -3004,11 +3032,23 @@ func checkExileCardsClause(name, where string, ec *game.ExileCost) {
 	if ec == nil {
 		return
 	}
+	if ec.ManaValueX && !strings.HasPrefix(where, "ability ") {
+		// #5458 (S82): "with mana value X" is a CR 602 ability's clause.
+		panic(fmt.Sprintf("effects.Register: %q %s exiles a card with mana value X — a CR 602 ability's cost only (#5458)", name, where))
+	}
 	if ec.ToLibraryBottom && (!strings.HasPrefix(where, "ability ") || ec.Zone() != game.ZoneGraveyard || ec.N <= 0 || ec.AnyNumber ||
 		ec.CountFromX || ec.CountOpponents || ec.CountIsX || ec.TopOnly || ec.LinkToSource || ec.SymbolTotal != nil || ec.ManaValueAtLeast != 0) {
 		// #6121: "Put N cards from your graveyard on the bottom of your
 		// library" is a CR 602 ability's printed count from the graveyard.
 		panic(fmt.Sprintf("effects.Register: %q %s puts cards on the bottom of a library — a CR 602 ability's printed count from the graveyard only (#6121)",
+			name, where))
+	}
+	if ec.SingleGraveyard && (!strings.HasPrefix(where, "ability ") || ec.Zone() != game.ZoneGraveyard || ec.N <= 0 || ec.AnyNumber ||
+		ec.CountFromX || ec.CountOpponents || ec.CountIsX || ec.TopOnly || ec.ToLibraryBottom || ec.LinkToSource ||
+		ec.SymbolTotal != nil || ec.ManaValueAtLeast != 0 || ec.ManaValueFromTargets) {
+		// S82 #5458: "Exile N <kind> cards from a single graveyard" (Night
+		// Soil) is a CR 602 ability's printed count from the graveyards.
+		panic(fmt.Sprintf("effects.Register: %q %s exiles from a single graveyard — a CR 602 ability's printed count from the graveyards only (#5458)",
 			name, where))
 	}
 	if ec.TopOnly && (ec.Zone() != game.ZoneGraveyard || ec.N <= 0 || ec.AnyNumber || ec.CountFromX || ec.CountOpponents || ec.CountIsX || ec.Processes()) {

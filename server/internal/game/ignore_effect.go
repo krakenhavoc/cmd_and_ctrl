@@ -67,6 +67,13 @@ type IgnorableEffect struct {
 	// the same helper, the special-action spend context), and the action
 	// is offered only to a player who could pay it.
 	ManaCost string
+	// ExileFromGraveyard is the price as "exile N cards from their
+	// graveyard" (S82, Lost in Thought's three): N cards of the player's
+	// choice from their own graveyard, named on the wire (exile_ids) and
+	// paid as every other exile cost is (payExileCardsCostLocked). Zero
+	// keeps the sacrifice (or ManaCost). The action is offered only to a
+	// player with N cards there.
+	ExileFromGraveyard int
 	// Applies reports whether the ability bears on `player` right now.
 	// An ability that does not bear on a player has nothing for them to
 	// ignore, so nothing is offered. Read-only, under g.mu.
@@ -97,6 +104,18 @@ type IgnoreEffectOffer struct {
 	// ManaCost is IgnorableEffect.ManaCost: the ignore is paid in mana and
 	// names no sacrifice (#6247).
 	ManaCost string
+	// ExileCount and ExileCandidates are an "exile N cards from your
+	// graveyard" price (IgnorableEffect.ExileFromGraveyard): how many, and
+	// the graveyard cards the player may choose among. Zero and nil for
+	// every other price.
+	ExileCount      int
+	ExileCandidates []uuid.UUID
+}
+
+// ignoreExileCost is the exile component an ExileFromGraveyard price pays
+// with: N cards from the player's own graveyard, any card.
+func ignoreExileCost(n int) *ExileCost {
+	return &ExileCost{N: n, From: ZoneGraveyard, Label: "cards from your graveyard"}
 }
 
 // ignorableEffectOf is the declaration the permanent carries right now:
@@ -145,6 +164,21 @@ func (g *Game) effectIgnoredLocked(player uuid.UUID, src *Card) bool {
 	return false
 }
 
+// EffectIgnoredForEffect is effectIgnoredLocked for a catalog static
+// (S82): an Aura's "enchanted creature can't attack or block" that its
+// creature's controller may ignore (Volrath's Curse, Lost in Thought)
+// reads it in its AppliesTo, so the restriction is off for the turn the
+// ignore lasts. Registering or sweeping the record moves the layer
+// version, so the next read recomputes.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) EffectIgnoredForEffect(player uuid.UUID, src *Card) bool {
+	if src == nil {
+		return false
+	}
+	return g.effectIgnoredLocked(player, src)
+}
+
 // ignoreEffectCandidatesLocked are the permanents `player` may sacrifice
 // to pay for an ignore, in payment order.
 //
@@ -176,6 +210,21 @@ func (g *Game) ignoreEffectOfferLocked(player uuid.UUID, src *Card) *IgnoreEffec
 	}
 	if g.effectIgnoredLocked(player, src) {
 		return nil
+	}
+	if ig.ExileFromGraveyard > 0 {
+		// S82: "exile three cards from their graveyard" (Lost in Thought).
+		cost := ignoreExileCost(ig.ExileFromGraveyard)
+		cands := g.ExileCostOptionsForEffect(player, src.InstanceID, cost)
+		if len(cands) < ig.ExileFromGraveyard {
+			return nil
+		}
+		return &IgnoreEffectOffer{
+			Source:          src.InstanceID,
+			SourceName:      src.Name,
+			Label:           ig.Label,
+			ExileCount:      ig.ExileFromGraveyard,
+			ExileCandidates: cands,
+		}
 	}
 	if ig.ManaCost != "" {
 		// #6247: paid in mana. Whether the player can pay is the
@@ -252,18 +301,38 @@ func (g *Game) performIgnoreEffectLocked(p *Player, sourceID uuid.UUID, params S
 	if offer == nil {
 		return ErrSpecialActionNotOffered
 	}
-	if offer.ManaCost != "" {
+	var exiled []uuid.UUID
+	switch {
+	case offer.ExileCount > 0:
+		// S82: an exile price names its cards and no sacrifice.
+		if params.SacrificeID != uuid.Nil {
+			return ErrInvalidParam
+		}
+		ids, err := g.validateExileCardsCostLocked(p.ID, sourceID, ignoreExileCost(offer.ExileCount), params.ExileIDs, nil)
+		if err != nil {
+			return err
+		}
+		exiled = ids
+	case len(params.ExileIDs) > 0:
+		return ErrInvalidParam
+	case offer.ManaCost != "":
 		// #6247: a mana cost names no sacrifice.
 		if params.SacrificeID != uuid.Nil {
 			return ErrInvalidParam
 		}
-	} else if params.SacrificeID == uuid.Nil || !slices.Contains(offer.Candidates, params.SacrificeID) {
+	case params.SacrificeID == uuid.Nil || !slices.Contains(offer.Candidates, params.SacrificeID):
 		return ErrInvalidParam
 	}
 	epoch := src.ObjectEpoch
 	// Its own CR 116.2 event, as every special action is (#1341).
 	g.beginEventBatchLocked()
-	if offer.ManaCost != "" {
+	if offer.ExileCount > 0 {
+		// The cost: the named cards leave the graveyard for exile (CR 406),
+		// settled now, as every exile cost is.
+		if err := g.payExileCardsCostLocked(p.ID, sourceID, exiled, nil); err != nil {
+			return err
+		}
+	} else if offer.ManaCost != "" {
 		// The cost in mana (Leonin Arbiter's {2}), through the helper
 		// every special action's mana goes through: auto-tap, strict
 		// and the EventManaSpent breadcrumb as for a foretell, and the

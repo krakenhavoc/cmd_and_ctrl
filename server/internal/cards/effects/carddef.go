@@ -78,6 +78,9 @@ func ActivatedShapes(in []ActivatedAbility) []game.ActivatedAbilityShape {
 			MayQuestion:         a.May.question(),
 			Effect:              a.Effect,
 		}
+		// #5458 (S82): Merseine's "Only the controller of the enchanted
+		// creature may activate this ability".
+		out[i].EnchantedControllerOnly = a.EnchantedControllerOnly
 	}
 	return out
 }
@@ -95,9 +98,11 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 		out[i] = game.ManaAbilityShape{
 			Zones:                     a.Zones,
 			ExileSelf:                 a.Cost.ExileSelf,
+			ReturnSelf:                a.Cost.ReturnSelf,
 			TapCost:                   a.Cost.Tap,
 			SacrificeCost:             a.Cost.Sacrifice,
 			SacrificeOther:            a.Cost.SacrificeOther,
+			UntapCost:                 a.Cost.Untap,
 			Answers:                   a.Answers,
 			TapOthers:                 a.Cost.TapOthers,
 			LifeCost:                  a.Cost.Life,
@@ -137,6 +142,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 			SpendRiders:               a.SpendRiders,
 		}
 		out[i].SourceBecomesProducedColor = a.SourceBecomesProducedColor
+		out[i].UnlessAnyPlayerPays = a.UnlessAnyPlayerPays
 	}
 	return out
 }
@@ -231,6 +237,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		FirstSpellHasAssist:                 spec.FirstSpellHasAssist,
 		AsYouCascadePutALand:                spec.AsYouCascadePutALand,
 		SplitSecondGrants:                   spec.SplitSecondGrants,
+		SplitSecondIfKicked:                 spec.SplitSecondIfKicked,
 		GrantedOptionalCosts:                spec.GrantedOptionalCosts,
 		GrantedTapCosts:                     spec.GrantedTapCosts,
 		CostModifiers:                       spec.CostModifiers,
@@ -295,6 +302,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		OpponentsCantSearchLibraries:        spec.OpponentsCantSearchLibraries,
 		PlayersCantSearchLibraries:          spec.PlayersCantSearchLibraries,
 		AttackingPlayerChoosesBlocks:        spec.AttackingPlayerChoosesBlocks,
+		OpponentsCantCauseSearch:            spec.OpponentsCantCauseSearch,
 		DrawsFromBottom:                     spec.DrawsFromBottom,
 		DamageCantBePrevented:               spec.DamageCantBePrevented,
 		CantGainLife:                        spec.CantGainLife,
@@ -321,6 +329,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		LoyaltyCostAdd:                      spec.LoyaltyCostAdd,
 		CommanderTaxInLife:                  spec.CommanderTaxInLife,
 		XCeiling:                            spec.XCeiling,
+		DefinedX:                            spec.DefinedX,
 		XFloor:                              spec.XFloor,
 		CastPermissions:                     standingCastPermissions(spec.CastPermissions),
 		GatedCastPermissions:                gatedStandingCastPermissions(spec.GatedCastPermissions),
@@ -359,7 +368,9 @@ func BuildDef(spec Spec) *game.CardDef {
 		d.BattleDefense = spec.Battle.Defense
 	}
 	d.HiddenAgenda = spec.HiddenAgenda
+	d.DraftPregameExile = spec.DraftPregameExile
 	d.StartingPlayer = spec.StartingPlayer
+	d.Pregame = spec.Pregame
 	// #659 / CR 702.62b: suspend's two triggered abilities are the
 	// KEYWORD's, not the card's. Grown here from the declaration so
 	// three card files cannot spell them three ways and the fourth

@@ -550,7 +550,7 @@ func (g *Game) settleOrphanedHandoffLocked() {
 	}
 	for _, c := range g.stagedAttackersLocked() {
 		g.removeFromCombatLocked(c)
-		if !HasKeyword(c, "vigilance") {
+		if g.attackTapsLocked(c) {
 			c.Tapped = false
 		}
 	}
@@ -591,7 +591,7 @@ func (g *Game) declineChosenAttackersLocked(cards []*Card) {
 		g.removeFromCombatLocked(c)
 		// Declaring it tapped it (CR 508.1f); the declaration that
 		// tapped it is being made again.
-		if !HasKeyword(c, "vigilance") {
+		if g.attackTapsLocked(c) {
 			c.Tapped = false
 		}
 	}

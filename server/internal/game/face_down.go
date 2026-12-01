@@ -322,6 +322,15 @@ type FaceDownCast struct {
 	// comparable.
 	AsTurnedFaceUp *AsTurnedFaceUpCounters
 
+	// AsTurnedFaceUpChoice is the card's own printed "As this creature
+	// enters or is turned face up, it becomes your choice of ..." (Aquamorph
+	// Entity, S82 gap c014): the same anchor-word question its AsEnters hook
+	// asks, put again as the permanent turns face up, on every route up. The
+	// answer lands on Card.ChosenOption exactly as the entry's does. Nil for
+	// every card that prints no such clause. A pointer, so FaceDownCast stays
+	// comparable; catalog data, never state, so a snapshot is unchanged.
+	AsTurnedFaceUpChoice *AsTurnedFaceUpChoice
+
 	// FaceUpCostLess is "this cost is reduced by {1} for each ..." printed
 	// on the morph or disguise cost itself (Fugitive Codebreaker's "Disguise
 	// {5}{R}. This cost is reduced by {1} for each instant and sorcery card in
@@ -342,6 +351,19 @@ type FaceDownCast struct {
 	// nothing moves (CR 701.20b). FaceUpCost is "" beside it, so no mana
 	// is asked for unless a cost modifier adds some. face_up_reveal.go.
 	FaceUpReveal string
+
+	// FaceUpSacrificeAnotherCreature is a morph cost that is a sacrifice:
+	// "Morph—Sacrifice another creature" (Gift of Doom, S82). Paying it is
+	// sacrificing a creature its controller controls other than the
+	// face-down permanent (CR 702.37e, 701.21a); FaceUpCost is "" beside
+	// it. face_up_sacrifice_attach.go.
+	FaceUpSacrificeAnotherCreature bool
+
+	// AsTurnedFaceUpMayAttach is the card's own "As this Aura is turned
+	// face up, you may attach it to a creature" (Gift of Doom, S82): a CR
+	// 708.11 choice made while it is turned face up, on every route up.
+	// face_up_sacrifice_attach.go.
+	AsTurnedFaceUpMayAttach bool
 }
 
 // FaceUpCostReduction is the payload of FaceDownCast.FaceUpCostLess.
@@ -352,6 +374,14 @@ type FaceUpCostReduction struct {
 	// permanent face up ("your graveyard"). A catalog row, never a field of
 	// Game (the closure ratchet).
 	Count func(g *Game, controller uuid.UUID) int
+}
+
+// AsTurnedFaceUpChoice is the question FaceDownCast.AsTurnedFaceUpChoice
+// puts as the permanent turns face up: the prompt's header and the card's own
+// words in printed order (QueueChooseOptionAsEntersForEffect).
+type AsTurnedFaceUpChoice struct {
+	Question string
+	Words    []string
 }
 
 // AsTurnedFaceUpCounters is "put N +1/+1 counters on it" as a
@@ -506,9 +536,14 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 		Route:         keywordRoute(alt.FaceDown.Kind),
 		Label:         turnFaceUpLabel(alt.FaceDown.FaceUpCost),
 		RevealColor:   alt.FaceDown.FaceUpReveal,
+
+		SacrificeAnotherCreature: alt.FaceDown.FaceUpSacrificeAnotherCreature,
 	}
 	if sa.RevealColor != "" {
 		sa.Label = turnFaceUpRevealLabel(sa.RevealColor)
+	}
+	if sa.SacrificeAnotherCreature {
+		sa.Label = turnFaceUpSacrificeLabel
 	}
 	return sa
 }
@@ -710,7 +745,7 @@ func (g *Game) turnFaceUpLocked(p *Player, cardID uuid.UUID, sa SpecialAction) e
 	// Source: it turns ITSELF face up and nothing else is involved. It
 	// also carries the X chosen as the action was taken (CR 107.3d,
 	// CR 702.168e, #5249).
-	return g.finishTurnFaceUpLocked(idx, p.ID, cardID, cardID, sa.FaceUpCounter, sa.X)
+	return g.finishTurnFaceUpLocked(idx, p.ID, cardID, cardID, sa.FaceUpCounter, sa.X, sa.AttachTo, false)
 }
 
 // CanTurnFaceUpForEffect reports whether an instruction to turn this
@@ -792,7 +827,7 @@ func (g *Game) TurnFaceUpForEffect(source, actor, id uuid.UUID) bool {
 	// error is the AsTurnedFaceUp placement's, on a permanent it has
 	// just found on the battlefield, so it cannot happen either.
 	// No X either: an effect pays no cost, so there is no X to choose.
-	return g.finishTurnFaceUpLocked(idx, actor, source, id, false, 0) == nil
+	return g.finishTurnFaceUpLocked(idx, actor, source, id, false, 0, uuid.Nil, true) == nil
 }
 
 // finishTurnFaceUpLocked is the one writer of "this permanent is now
@@ -826,7 +861,14 @@ func (g *Game) TurnFaceUpForEffect(source, actor, id uuid.UUID) bool {
 // trigger CR 708.8 exists for.
 //
 // Caller must hold g.mu (write).
-func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, counter bool, x int) error {
+//
+// S82 (Gift of Doom, face_up_sacrifice_attach.go): `attach` is the
+// creature the special action named for "As this Aura is turned face up,
+// you may attach it to a creature" (uuid.Nil for none), and `fromEffect`
+// asks the controller instead when an effect turned it up and so named
+// nothing. The attach is made before EventTurnedFaceUp, as CR 708.11
+// orders it.
+func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, counter bool, x int, attach uuid.UUID, fromEffect bool) error {
 	c := &g.Battlefield.Cards[idx]
 	c.ClearFaceDown()
 	// ADR 0103: a Room turned face up is a Room on the battlefield
@@ -866,6 +908,9 @@ func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, 
 	if err := g.asTurnedFaceUpCountersLocked(cardID); err != nil {
 		return err
 	}
+	g.asTurnedFaceUpChoiceLocked(cardID)
+	// S82, CR 708.11: Gift of Doom's "you may attach it to a creature".
+	g.attachAsTurnedFaceUpLocked(cardID, attach, fromEffect)
 	g.EmitEvent(Event{
 		Kind:   EventTurnedFaceUp,
 		Actor:  actor,
@@ -914,6 +959,27 @@ func (g *Game) asTurnedFaceUpCountersLocked(cardID uuid.UUID) error {
 	}
 	_, err := g.AddCounterByMustSettleNowForEffect(up.Controller, cardID, "+1/+1", n)
 	return err
+}
+
+// asTurnedFaceUpChoiceLocked puts the card's "as this creature is turned face
+// up, it becomes your choice of ..." question (FaceDownCast.AsTurnedFaceUpChoice),
+// if it declares one, to the permanent's controller. It is the entry hook's
+// question asked again (CR 614.12, CR 708.11): the table waits on the answer
+// before the next priority, as it does for the entry.
+//
+// Caller must hold g.mu (write).
+func (g *Game) asTurnedFaceUpChoiceLocked(cardID uuid.UUID) {
+	idx := findCardOnBattlefield(g, cardID)
+	if idx < 0 {
+		return
+	}
+	up := g.Battlefield.Cards[idx]
+	alt := FaceDownCastFor(CatalogKey(up))
+	if alt == nil || alt.FaceDown == nil || alt.FaceDown.AsTurnedFaceUpChoice == nil {
+		return
+	}
+	ch := alt.FaceDown.AsTurnedFaceUpChoice
+	g.QueueChooseOptionAsEntersForEffect(up.Controller, cardID, ch.Question, ch.Words)
 }
 
 // CanTurnFaceDown reports whether an instruction to turn this

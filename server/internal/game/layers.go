@@ -196,11 +196,45 @@ type StaticAbility struct {
 	// beside RemovesAbilities. See Characteristic.ManaAbilitiesKept.
 	KeepsManaAbilities bool
 
+	// Ignorable marks a restriction static whose effect a player may
+	// ignore until end of turn (CR 116.2d, S82): an Aura's "enchanted
+	// creature can't attack or block" with a price its creature's
+	// controller may pay (Volrath's Curse, Lost in Thought). Its AppliesTo
+	// asks Game.EffectIgnoredForEffect itself; the flag is what
+	// effects.Register reads to accept the card's IgnorableEffect.
+	Ignorable bool
+
 	// ContinuesAfterRemoval declares this static the later-layer half
 	// of a continuous effect that starts in an earlier layer, so
 	// CR 613.6 keeps it applying after its source has been silenced.
 	// See ContinuousEffect.ContinuesAfterRemoval; ADR 0067 §2.
 	ContinuesAfterRemoval bool
+
+	// SameSetAs names, by Label, an EARLIER-layer row of the same static
+	// ability: this row applies to exactly the objects that row applied
+	// to in this layer pass, and its own AppliesTo is not asked (CR
+	// 613.6: "If an effect starts to apply in one layer and/or sublayer,
+	// it will continue to be applied to the same set of objects in each
+	// other applicable layer and/or sublayer"). It is for an effect whose
+	// first part changes what its set's own test reads: Titania's Song's
+	// "each noncreature artifact ... becomes an artifact creature" is no
+	// longer "noncreature" by the time its layer-6 and layer-7b parts
+	// apply, and an artifact that was already a creature when the effect
+	// began in layer 4 is not in the set at all. See
+	// static_outlives_source.go. The named row must be in an earlier
+	// bucket and share the source and the timestamp.
+	SameSetAs string
+
+	// OutlivesSourceUntilEndOfTurn declares the row part of a static
+	// ability whose effect continues until end of turn after its source
+	// leaves the battlefield: Titania's Song's "If this enchantment leaves
+	// the battlefield, this effect continues until end of turn." As the
+	// source leaves, the engine records the rows (a ScopedEffect with
+	// ScopeContinuedStatic, static_outlives_source.go) and keeps applying
+	// them, with their own AppliesTo read live (CR 611.3a), at the
+	// source's timestamp, until the cleanup step. Every row of the one
+	// ability declares it.
+	OutlivesSourceUntilEndOfTurn bool
 
 	// ReadsAbilities declares a layer-6 static whose AppliesTo (or
 	// Apply) reads the abilities of the objects it looks at — Sephara,
@@ -578,6 +612,11 @@ type staticContinuousEffect struct {
 	// battlefield — layer cache pointer and all — and that stale
 	// cache would otherwise silence the effect forever.
 	live bool
+
+	// sameSet is this pass's CR 613.6 record (static_outlives_source.go),
+	// set by bindSameSetRows on a row that declares SameSetAs and on the
+	// row it names; nil everywhere else.
+	sameSet *sameSetRows
 }
 
 func (e staticContinuousEffect) Layer() (Layer, SubLayer) {
@@ -587,6 +626,10 @@ func (e staticContinuousEffect) Layer() (Layer, SubLayer) {
 func (e staticContinuousEffect) Timestamp() int64 { return e.timestamp }
 
 func (e staticContinuousEffect) AppliesTo(target *Card, g *Game) bool {
+	if e.ability.SameSetAs != "" {
+		// CR 613.6: the set the named earlier row began with.
+		return e.inSameSet(target)
+	}
 	if e.ability.AppliesTo == nil {
 		return false
 	}
@@ -887,6 +930,10 @@ func (g *Game) applyOneEffectLocked(eff ContinuousEffect, bucketIndex int, st *l
 	// effect, not per object.
 	effLayer, _ := eff.Layer()
 	typeChange := effLayer == Layer4Type
+	// CR 613.6: the objects this row applies to, for a later row of the
+	// same effect that declares SameSetAs (static_outlives_source.go).
+	// Nil for every other effect.
+	sameSet := sameSetRecorder(eff)
 	// The fast path, and it is the board almost every recompute runs
 	// on: nothing in play can remove an ability, so CR 613.6 has
 	// nothing to say, no source can be silenced, and the whole of the
@@ -908,6 +955,9 @@ func (g *Game) applyOneEffectLocked(eff ContinuousEffect, bucketIndex int, st *l
 			}
 			if definesPT {
 				target.effective.PTDefined = true
+			}
+			if sameSet != nil {
+				sameSet[target.InstanceID] = struct{}{}
 			}
 			if grants != nil {
 				st.noteGrants(target, grants, grantor, eff.Timestamp())
@@ -972,6 +1022,9 @@ func (g *Game) applyOneEffectLocked(eff ContinuousEffect, bucketIndex int, st *l
 			st.noteGrants(target, grants, grantor, eff.Timestamp())
 		} else if len(target.effective.GrantedAbilities) > nGrants {
 			st.noteAppendedGrants(target, nGrants, eff.Timestamp())
+		}
+		if sameSet != nil {
+			sameSet[target.InstanceID] = struct{}{}
 		}
 		st.recordApplied(src, target, bucketIndex)
 	}
@@ -1197,6 +1250,10 @@ func (g *Game) recomputeLayersLocked() {
 	// is undone before the next pass cannot revive it. Holds are not
 	// layer inputs, so this does not touch the layer version.
 	g.sweepUntapHoldsLocked()
+	// S82 #5458: a delayed trigger owed "for as long as" a condition
+	// holds (Giant Oyster's draw-step counter) ends with it, for the
+	// untap holds' reason.
+	g.sweepEndedForAsLongAsDelayedTriggersLocked()
 	// CR 702.95e (#5675): a pair ends when either creature changes
 	// controller, stops being a creature or leaves the battlefield, and
 	// all three are settled only now. Swept here for the untap holds'
@@ -1300,6 +1357,9 @@ func (g *Game) layerPassWithLocked(extra []ContinuousEffect) {
 	if len(extra) > 0 {
 		effects = append(effects[:len(effects):len(effects)], extra...)
 	}
+	// CR 613.6: a row that reuses an earlier row's set is wired to it
+	// for this pass (static_outlives_source.go).
+	effects = bindSameSetRows(effects)
 	st := newLayerPassState(effects)
 	for i, b := range layerOrder {
 		g.applyLayerLocked(effects, b.Layer, b.SubLayer, b.has7Sub, i, st)
