@@ -5450,6 +5450,7 @@ tail memory-jar/exile-hand-step
 tail memory-jar/schedule-return
 tail memory-vessel/ban-hands
 tail mercy-killing/elf-warriors
+tail metamorphose/after-tuck
 tail mgb/bull-elephant-after-return
 tail mgb/ovinomancer-after-return
 tail mill-then-take/cache-grab
@@ -5620,6 +5621,8 @@ tail portent/ask-shuffle
 tail possibility-storm/walk
 tail postmortem-lunge/haste-and-exile
 tail power-pack/after-exile
+tail predict/milled
+tail predict/named
 tail primal-amulet/ask
 tail primal-amulet/transform
 tail prishes-wanderings/searched
