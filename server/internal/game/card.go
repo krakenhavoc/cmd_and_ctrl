@@ -1229,6 +1229,20 @@ type Card struct {
 	// (PermanentInfo.CraftedWith). Not a copiable value (CR 707.2).
 	CraftedWith []ObjectRef
 
+	// DealtDamageThisGame is the players and permanents this OBJECT has
+	// dealt damage to this game (S82, The Fallen's "each opponent and
+	// planeswalker it has dealt damage to this game"): a player as
+	// ObjectRef{ID: player}, a permanent as the object it was as the
+	// damage was dealt (CR 400.7), each once. DealtDamageThisGameEpoch is
+	// the ObjectEpoch of the object that dealt it: a write from a later
+	// object starts the list afresh, and a read for another object finds
+	// nothing, so the list is never cleared on a zone change and the
+	// object's last-known record still answers after it has left (CR
+	// 608.2h). recordDealtDamageThisGameLocked writes it beside the turn
+	// tally; DealtDamageThisGameForEffect reads it.
+	DealtDamageThisGame      []ObjectRef
+	DealtDamageThisGameEpoch int
+
 	// FaceDownKind is WHY this object is face down (ADR 0069). Empty
 	// exactly when FaceDown is false; the two are written only by
 	// SetFaceDown / ClearFaceDown, so "face down with no rule

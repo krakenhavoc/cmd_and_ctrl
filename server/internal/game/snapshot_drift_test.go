@@ -683,6 +683,8 @@ var cardFields = plan(
 	// reason — the craft ability that wrote it is gone, so nothing could
 	// rebuild it, and a restored Jadeheart Attendant would gain no life.
 	"CraftedWith", carried, "",
+	"DealtDamageThisGame", carried, "",
+	"DealtDamageThisGameEpoch", carried, "",
 	// ADR 0145: a meld card's printed meld data, stamped at import and
 	// rebuildable from nothing, and a melded permanent's two cards,
 	// which are what its owner gets back when it leaves.

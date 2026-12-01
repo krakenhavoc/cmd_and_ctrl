@@ -1445,6 +1445,11 @@ type cardSnapshot struct {
 	// Attendant would gain no life. Additive within the schema; old
 	// files have no key and read as "not crafted".
 	CraftedWith []ObjectRef `json:"craftedWith,omitempty"`
+	// DealtDamageThisGame / DealtDamageThisGameEpoch are Card's game-long
+	// damage record (S82, The Fallen). Additive within the schema; an old
+	// file has no key and reads as "has dealt damage to nothing".
+	DealtDamageThisGame      []ObjectRef `json:"dealtDamageThisGame,omitempty"`
+	DealtDamageThisGameEpoch int         `json:"dealtDamageThisGameEpoch,omitempty"`
 	// Meld is the card's printed meld data and MeldedFrom a melded
 	// permanent's two cards (ADR 0145). Both carried: the print is
 	// stamped from the Scryfall record at import and nothing in the
@@ -3428,6 +3433,8 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		NamedTribe:                 c.NamedTribe,
 		Provenance:                 c.Provenance.Clone(),
 		CraftedWith:                cloneObjectRefs(c.CraftedWith),
+		DealtDamageThisGame:        cloneObjectRefs(c.DealtDamageThisGame),
+		DealtDamageThisGameEpoch:   c.DealtDamageThisGameEpoch,
 		Meld:                       c.Meld.clone(),
 		MeldSplitFrom:              objectRefPtr(c.MeldSplitFrom),
 		ChosenColor:                c.ChosenColor,
@@ -4652,6 +4659,8 @@ func restoreCard(c *cardSnapshot) Card {
 		NamedTribe:                 c.NamedTribe,
 		Provenance:                 c.Provenance.Clone(),
 		CraftedWith:                cloneObjectRefs(c.CraftedWith),
+		DealtDamageThisGame:        cloneObjectRefs(c.DealtDamageThisGame),
+		DealtDamageThisGameEpoch:   c.DealtDamageThisGameEpoch,
 		Meld:                       c.Meld.clone(),
 		MeldSplitFrom:              objectRefValue(c.MeldSplitFrom),
 		ChosenColor:                c.ChosenColor,

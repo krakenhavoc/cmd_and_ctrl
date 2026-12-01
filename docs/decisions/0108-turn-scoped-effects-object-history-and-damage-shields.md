@@ -815,3 +815,33 @@ Barbed Wire needed nothing new: a `DamageShield` with the artifact as its pinned
 **Snapshot impact.** None: the field is catalog data, and the division rows are the existing ones.
 
 **Cards.** Rock Hydra ships `full`. Tests: `game/budgeted_shields_spent_test.go` and `effects/tests/r/rock_hydra_test.go`.
+
+## Amendment (2026-11-30, S82 #5458): what an object has dealt damage to this game
+
+The Fallen (The Dark, #5638) was skipped for "each opponent and planeswalker
+it has dealt damage to this game": every damage record the engine kept
+(`TurnTally.DamagedPlayers`, `DamagedObjects`) is cleared at the turn
+boundary.
+
+**Decision.** Group H's per-object history gains a game-long record on the
+dealing card: `Card.DealtDamageThisGame []ObjectRef` (a player by ID, a
+permanent as the object it was as it was dealt the damage) and
+`Card.DealtDamageThisGameEpoch`, the `ObjectEpoch` of the object the list
+belongs to. `recordDealtDamageThisGameLocked` (game/dealt_damage_this_game.go)
+writes it from the tally listener beside the per-turn records, once per
+recipient. It is never cleared on a zone change: a write from a later object
+starts the list afresh and a read naming another object finds nothing, so a
+new object has dealt damage to nothing (CR 400.7) while the departed object's
+ref still reads its own record (CR 608.2h).
+`Game.DealtDamageThisGameForEffect(ref)` answers with the players still in
+the game and the planeswalkers still on the battlefield as the same object;
+`effects.DamageEachOpponentAndPlaneswalkerItHasDamaged` deals one damage
+instance to the opponents and planeswalkers among them.
+
+**Snapshot impact.** Additive: two card fields, `dealtDamageThisGame` and
+`dealtDamageThisGameEpoch`; an older file reads as "has dealt damage to
+nothing". Shape re-recorded.
+
+**Cards.** The Fallen ships `full`. Tests:
+`game/dealt_damage_this_game_test.go` and
+`effects/tests/t/the_fallen_test.go`.

@@ -6002,6 +6002,19 @@ Triggered: []game.TriggeredAbility{
 - `Register` refuses `OnlyOnce` on a row with no `Key` or on a state trigger.
   "Triggers only once each turn" is still `TriggersOnlyOnceEachTurn(t)`.
 
+### "Each opponent and planeswalker it has dealt damage to this game" (ADR 0108 amendment 2026-11-30, #5458)
+
+The per-turn damage records (`TurnTally.DamagedPlayers`, `DamagedObjects`)
+forget at the turn boundary. For "this game", read
+`g.DealtDamageThisGameForEffect(ref)` with the source's `ObjectRef`
+(`ctx.SourceRef()` for the ability's own source): the players it has dealt
+damage to and the planeswalkers it has dealt damage to that are still on the
+battlefield as the same object. The record lives on the dealing card
+(`Card.DealtDamageThisGame`), belongs to one object (CR 400.7) and outlives
+it (CR 608.2h). The Fallen's body is
+`effects.DamageEachOpponentAndPlaneswalkerItHasDamaged(ctx, 1)`, one damage
+instance to the opponents and planeswalkers among them.
+
 ### A word recorded per player: "each player chooses war or peace", "previously dealt damage by it" (#6097)
 
 `Card.Notes` (`game/notes.go`) is a list of words for one object. A word that
