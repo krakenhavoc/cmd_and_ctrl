@@ -2967,6 +2967,21 @@ export interface PayToCancelView {
   at: string;
 }
 
+// PayToPreventView is Guardian Angel's "until end of turn, you may pay {1}
+// any time you could cast an instant. If you do, prevent the next 1 damage
+// that would be dealt to that permanent or player this turn" (S82, #5458):
+// a button on the seat's own panel that sends `special_action { kind:
+// "pay_to_prevent", card_id: target, strict: true, auto_tap: true }`.
+// `target` is the permanent's or the player's ID, `amount` the damage one
+// payment prevents.
+export interface PayToPreventView {
+  target: string;
+  target_name: string;
+  cost: string;
+  amount: number;
+  source_name?: string;
+}
+
 // PlayerManaAbilityView is a mana ability a PLAYER has, bound to no card
 // (#4885): Channel's "until end of turn, any time you could activate a
 // mana ability, you may pay 1 life. If you do, add {C}." The owner sends
@@ -3295,6 +3310,11 @@ export interface PlayerView {
   // `special_action { kind: "pay_to_cancel", card_id: id, strict: true,
   // auto_tap: true }`; live while the seat's legal_moves carry that move.
   pay_to_cancel?: PayToCancelView[];
+  // S82 (#5458): Guardian Angel's pay-{1} shields this seat may buy until
+  // end of turn. Its own frame only. Each row is a button that sends
+  // `special_action { kind: "pay_to_prevent", card_id: target, strict:
+  // true, auto_tap: true }`; live while the seat's legal_moves carry it.
+  pay_to_prevent?: PayToPreventView[];
   // ADR 0199 (#3953, CR 701.20a): why this seat plays with its hand
   // revealed right now ("Telepathy", "Stromgald Spy"). While it is set the
   // hand's cards reach every seat face up, cards drawn later included.

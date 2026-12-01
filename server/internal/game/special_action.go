@@ -493,6 +493,13 @@ func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind S
 		// is neither), and nothing here asks them.
 		return g.SorcerySpeedOpenLocked(playerID)
 
+	case SpecialActionPayToPrevent:
+		// S82 (#5458), CR 116.2e's shape: "any time you could cast an
+		// instant" (Guardian Angel) — with priority, on any turn, with
+		// anything on the stack, but not under split second, where no
+		// instant can be cast (CR 702.61a). See pay_to_prevent.go.
+		return !g.SplitSecondActive && g.holdsPriorityLocked(playerID)
+
 	case SpecialActionPayToCancel:
 		// #6220: "before that step" — any time they have priority while
 		// the trigger waits, on any turn, with anything on the stack.
@@ -592,6 +599,11 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	// delayed trigger, named by its ID, not on a card.
 	if kind == SpecialActionPayToCancel {
 		return g.performPayToCancelLocked(p, cardID, params)
+	}
+	// S82 (#5458): Guardian Angel's payment is made on its recipient, a
+	// permanent or a player, named by its ID.
+	if kind == SpecialActionPayToPrevent {
+		return g.performPayToPreventLocked(p, cardID, params)
 	}
 	// CR 901.9 (ADR 0216 §4): the planar die is taken on no card.
 	if kind == SpecialActionPlanarDie {

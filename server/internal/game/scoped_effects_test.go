@@ -484,6 +484,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// ability, read by both gates. Its cases are in
 		// ignore_effect_test.go.
 		ModIgnoreEffect: true,
+		// S82 (#5458): Guardian Angel's pay-{1} grant, read by the
+		// pay_to_prevent special action. Its cases are in
+		// pay_to_prevent_test.go.
+		ModPayToPrevent: true,
 		// ADR 0096 amendment (#2039): the monarch gate. Its cases are in
 		// monarch_test.go and jared_carthalion_test.go.
 		ModCantBecomeMonarch: true,

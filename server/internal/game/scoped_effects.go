@@ -439,6 +439,16 @@ const (
 	// older binary refuses the file instead of locking the player out
 	// again. Reads Player.
 	ModIgnoreEffect ModKind = "ignoreEffect"
+	// ModPayToPrevent is "until end of turn, you may pay {1} any time you
+	// could cast an instant. If you do, prevent the next 1 damage that
+	// would be dealt to that permanent or player this turn" (S82, #5458,
+	// Guardian Angel; pay_to_prevent.go). The record's Controller may
+	// pay; the recipient is its one pinned affected object, or Player on
+	// a ScopeGame record. Amount is the damage one payment prevents and
+	// Text its cost. Read only by the pay_to_prevent special action. A
+	// ScopedEffect for ModCantPlayLands' reason: an older binary refuses
+	// the file instead of dropping the grant. Reads Player, Amount, Text.
+	ModPayToPrevent ModKind = "payToPrevent"
 	// ModCantBecomeMonarch is "<player> can't become the monarch this
 	// turn" (ADR 0096 amendment 2026-10-08, #2039; CR 725): Jared
 	// Carthalion's "You can't become the monarch this turn". Scope
@@ -1430,6 +1440,8 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0109 §4 amendment 2026-10-23 (#1986): an ignored static
 	// ability, read by both gates.
 	ModIgnoreEffect: {reader: readerRule},
+	// S82 (#5458): Guardian Angel's pay-{1} grant (pay_to_prevent.go).
+	ModPayToPrevent: {reader: readerRule},
 	// ADR 0096 amendment (#2039): the monarch gate.
 	ModCantBecomeMonarch: {reader: readerRule},
 	// ADR 0032 amendment (#3515): the turn-limited legend-rule exemption.

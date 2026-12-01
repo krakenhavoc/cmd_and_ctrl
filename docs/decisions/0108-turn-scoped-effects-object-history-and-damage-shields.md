@@ -845,3 +845,17 @@ nothing". Shape re-recorded.
 **Cards.** The Fallen ships `full`. Tests:
 `game/dealt_damage_this_game_test.go` and
 `effects/tests/t/the_fallen_test.go`.
+
+## Amendment 2026-11-30 (S82, #5458): a shield you may buy any time you could cast an instant (Guardian Angel)
+
+**Guardian Angel:** "Prevent the next X damage that would be dealt to any target this turn. Until end of turn, you may pay {1} any time you could cast an instant. If you do, prevent the next 1 damage that would be dealt to that permanent or player this turn."
+
+The first sentence is the existing charged shield (CR 615.7). The second is a repeatable payment from a resolved instant: not an activated ability of any object (the card is in a graveyard by then) and not a delayed trigger. Its closest rule is CR 116.2e (Circling Vultures' "any time you could cast an instant" is a special action), so it is one: no stack (CR 116.1), and the payer receives priority afterward (CR 116.3).
+
+- **The grant** is a ScopedEffect of a new mod kind, `payToPrevent` (`ModPayToPrevent`, a rule-reader kind), until end of turn: the record's `Controller` is the player who may pay; a permanent recipient is its one pinned affected object with the duration pinned to it, so the grant ends when that object leaves the battlefield (CR 400.7); a player recipient is a `ScopeGame` record with `Mod.Player`. `Mod.Amount` is the damage one payment prevents and `Mod.Text` its cost. Written by `Game.GrantPayToPreventThisTurnForEffect`. Additive within v9 (a new kind string), and an older binary refuses the file rather than dropping the grant.
+- **The payment** is the special action `pay_to_prevent`, `card_id` the recipient's ID. Timing is the `discard` row's: with priority, on any turn, with anything on the stack, but not under split second (CR 702.61a: no instant can be cast then). The cost is paid with the zero spend context, as `pay_to_cancel`'s is.
+- **One shield per source and recipient.** Each payment would be a separate prevention effect, and two of them on one recipient would have its controller order them (CR 616.1) at every damage event, though every order prevents the same damage (each is a plain "prevent the next N", no follow-up, no source filter). So a payment adds its amount to the charge of a live plain shield that the same source object already put on that recipient this turn (the spell's own X shield or an earlier payment's), and registers a new 1-point shield only when none is left. The outcome is the same; the question is not asked.
+- **Wire and client.** `PlayerView.pay_to_prevent` (the seat's own frame only, as `pay_to_cancel`) lists each recipient with its name, cost and amount; the enumerator offers one `special_action` move per recipient the seat can pay for; the panel shows one button per row (`L.payToPrevent`).
+- **Bot.** The heuristic never takes it on its own (it cannot see the damage coming, and a flat positive price would spend every land on shields).
+
+Guardian Angel ships Full on it. Tests: `game/pay_to_prevent_test.go`, `legal/pay_to_prevent_test.go`, `protocol/pay_to_prevent_view_test.go`, `client/src/lib/payToPrevent.test.ts` and `effects/tests/g/guardian_angel_test.go`.
