@@ -1242,6 +1242,11 @@ func cloneReplacementResume(f *replacementResumeFrame) *replacementResumeFrame {
 			// move, copied for the reason the life instructions are.
 			ev.extraTurnsAfterMove = append([]extraTurnInstruction(nil), f.ev.extraTurnsAfterMove...)
 		}
+		if len(f.ev.handLocksAfterMove) > 0 {
+			// S82: the hand locks a replacement declared on this move,
+			// copied for the same reason.
+			ev.handLocksAfterMove = append([]handLockInstruction(nil), f.ev.handLocksAfterMove...)
+		}
 		if len(f.ev.reflexiveAfterMove) > 0 {
 			// #4517: the reflexive triggers a replacement declared on
 			// this move, copied for the same reason.

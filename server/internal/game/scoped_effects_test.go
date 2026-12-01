@@ -470,6 +470,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// ADR 0066 amendment 2026-10-10 (#2559): the hand ban, read by
 		// both gates. Its cases are in hand_play_ban_test.go.
 		ModCantPlayFromHand: true,
+		// S82: Firestorm Phoenix's one locked hand card, read by both
+		// gates. Its cases are in hand_card_lock_test.go.
+		ModHandCardLocked: true,
 		// ADR 0066 amendment 2026-10-16 (#1987): the own-graveyard ban,
 		// read by both gates. Its cases are in graveyard_play_ban_test.go.
 		ModCantPlayFromOwnGraveyard: true,

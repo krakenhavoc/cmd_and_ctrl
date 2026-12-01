@@ -4233,6 +4233,15 @@ var items = []Item{
 		Examples:    []string{"Johan"},
 		EngineNotes: "**Shipped** (S82, #5458, [ADR 0014](decisions/0014-combat-keywords.md)'s amendment of 2026-11-30, `game/attacking_doesnt_tap.go`): every attack-tap decision (one or bulk declaration, and the three declaration undos) reads `attackTapsLocked`, which is vigilance or a live `ModAttackingDoesntTap` record for the creature's controller whose named permanent is still that object and untapped. The record lasts this combat (`AttackingDoesntTapThisCombatForEffect`) and grants no keyword.",
 	},
+	{
+		Slug: "revealed-unplayable-hand-card", Name: "One card revealed in a hand and unplayable until its owner's next turn", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A card put into a hand that its owner plays with revealed and can't play until their next turn, such as Firestorm Phoenix.",
+		Rules:       []string{"614.1a", "701.20a", "611.2a", "400.7"},
+		Issue:       5458,
+		ADR:         "0199-a-hand-played-revealed.md",
+		Examples:    []string{"Firestorm Phoenix"},
+		EngineNotes: "**Shipped** (S82, #5458, [ADR 0199](decisions/0199-a-hand-played-revealed.md)'s amendment of 2026-11-30, `game/hand_card_lock.go`): `ModHandCardLocked` names the card as the object it is in the hand, read by the cast gate, the land-play gate and the view (known to every seat); `LockHandCardAfterReplacedMoveForEffect` declares it on a replaced move and the move's tail writes it once the card is in a hand (CR 614.6).",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR

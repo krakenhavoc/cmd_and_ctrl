@@ -6827,6 +6827,7 @@ func ViewOfGame(g *game.Game) GameView {
 		}
 		stampLibraryTop(g, view.Seats)
 		stampHandRevealed(view.Seats)
+		stampHandCardsRevealed(g, view.Seats)
 		stampFaceDownLooks(g, &view.Battlefield)
 		stampDiscardByOpponent(g, view.Seats)
 		stampActivatedAbilities(g, &view.Battlefield)
@@ -14728,6 +14729,48 @@ func stampHandRevealed(seats []PlayerView) {
 		}
 		for ci := range seat.Hand.Cards {
 			c := &seat.Hand.Cards[ci]
+			if c.knowers == nil {
+				c.knowers = make(map[string]bool, len(seats))
+			}
+			for _, other := range seats {
+				if other.ID != "" {
+					c.knowers[other.ID] = true
+				}
+			}
+		}
+	}
+}
+
+// stampHandCardsRevealed makes each ONE card a player plays with
+// revealed in their hand (Firestorm Phoenix, S82; CR 701.20a,
+// game/hand_card_lock.go) known to every seat, as stampHandRevealed does
+// for a whole hand and for its reasons: the set is read off the live
+// records, so the card is hidden again the moment the record ends or
+// the card leaves the hand. The owner's own copy of the card already
+// says why it can't be played (`cant_cast`), and its `known_by_seats`
+// says who sees it.
+//
+// Runs under the read lock ViewOfGame already holds.
+func stampHandCardsRevealed(g *game.Game, seats []PlayerView) {
+	for si := range seats {
+		seat := &seats[si]
+		if len(seat.Hand.Cards) == 0 {
+			continue
+		}
+		owner, err := uuid.Parse(seat.ID)
+		if err != nil {
+			continue
+		}
+		revealed := g.RevealedHandCardsLocked(owner)
+		if len(revealed) == 0 {
+			continue
+		}
+		for ci := range seat.Hand.Cards {
+			c := &seat.Hand.Cards[ci]
+			id, err := uuid.Parse(c.InstanceID)
+			if err != nil || !slices.Contains(revealed, id) {
+				continue
+			}
 			if c.knowers == nil {
 				c.knowers = make(map[string]bool, len(seats))
 			}

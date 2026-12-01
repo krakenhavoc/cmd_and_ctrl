@@ -11542,6 +11542,10 @@ frozenEntries[].event.faceDownListed.subtypes[]	string
 frozenEntries[].event.faceDownListed.toughness	number:int
 frozenEntries[].event.faceDownListed.types	array
 frozenEntries[].event.faceDownListed.types[]	string
+frozenEntries[].event.handLocksAfterMove	array
+frozenEntries[].event.handLocksAfterMove[]	object
+frozenEntries[].event.handLocksAfterMove[].label	string
+frozenEntries[].event.handLocksAfterMove[].source	custom(uuid.UUID)
 frozenEntries[].event.id	number:uint64
 frozenEntries[].event.isCombatDamage	bool
 frozenEntries[].event.keywordAction	string
@@ -36733,6 +36737,10 @@ movesAwaitingTokens[].faceDownListed.subtypes[]	string
 movesAwaitingTokens[].faceDownListed.toughness	number:int
 movesAwaitingTokens[].faceDownListed.types	array
 movesAwaitingTokens[].faceDownListed.types[]	string
+movesAwaitingTokens[].handLocksAfterMove	array
+movesAwaitingTokens[].handLocksAfterMove[]	object
+movesAwaitingTokens[].handLocksAfterMove[].label	string
+movesAwaitingTokens[].handLocksAfterMove[].source	custom(uuid.UUID)
 movesAwaitingTokens[].id	number:uint64
 movesAwaitingTokens[].isCombatDamage	bool
 movesAwaitingTokens[].keywordAction	string
@@ -69601,6 +69609,10 @@ pendingChoices[].replacementResume.event.faceDownListed.subtypes[]	string
 pendingChoices[].replacementResume.event.faceDownListed.toughness	number:int
 pendingChoices[].replacementResume.event.faceDownListed.types	array
 pendingChoices[].replacementResume.event.faceDownListed.types[]	string
+pendingChoices[].replacementResume.event.handLocksAfterMove	array
+pendingChoices[].replacementResume.event.handLocksAfterMove[]	object
+pendingChoices[].replacementResume.event.handLocksAfterMove[].label	string
+pendingChoices[].replacementResume.event.handLocksAfterMove[].source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.id	number:uint64
 pendingChoices[].replacementResume.event.isCombatDamage	bool
 pendingChoices[].replacementResume.event.keywordAction	string
