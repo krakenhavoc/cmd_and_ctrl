@@ -203,7 +203,7 @@ func replacementModProblem(m Mod) string {
 	case ModLandManaIsColor:
 		// #1997: Hall of Gemstone's chosen colour.
 		return landManaColorProblem(m)
-	case ModManaYouAddIsColor, ModSpendColorAsAnyColor:
+	case ModManaYouAddIsColor, ModSpendColorAsAnyColor, ModLandManaIsTypeForPlayer:
 		// S82: False Dawn (mana_color_replacement.go); the spend grant is
 		// a rules gate, checked here with its sibling.
 		return playerColorModProblem(m)
@@ -284,7 +284,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		// #6160: Mystic Reflection's one-shot entry copy.
 		return watchZoneMove
 	case ModLandManaIsColor, ModLandManaOfChosenColor, ModNonbasicLandManaColorless, ModLandSubtypeManaColorless, ModManaYouAddIsColor,
-		ModLandManaWhiteToColorless:
+		ModLandManaWhiteToColorless, ModLandManaIsTypeForPlayer:
 		return watchManaAdded
 	}
 	return nil
@@ -900,6 +900,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return landManaOfChosenColorAppliesLocked(g, m, ev)
 	case ModManaYouAddIsColor:
 		return manaYouAddIsColorAppliesLocked(g, m, ev)
+	case ModLandManaIsTypeForPlayer:
+		return landManaIsTypeForPlayerAppliesLocked(g, m, ev)
 	case ModNonbasicLandManaColorless:
 		return nonbasicLandManaColorlessAppliesLocked(g, m, ev)
 	case ModLandSubtypeManaColorless:
@@ -1036,6 +1038,9 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// #1997: every coloured mana becomes the chosen colour; S82's
 		// False Dawn the same for every spell and ability you control.
 		applyLandManaColorLocked(m, ev)
+	case ModLandManaIsTypeForPlayer:
+		// S82: Deep Water, every type, colourless included (CR 106.1b).
+		applyLandManaIsTypeLocked(m, ev)
 	case ModLandManaOfChosenColor:
 		// #6210: one mana of the colour chosen at the tap.
 		ev.ManaColors = []string{ManaOfChosenColor}
