@@ -570,6 +570,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// in mana_color_replacement_test.go.
 		ModManaYouAddIsColor:    true,
 		ModSpendColorAsAnyColor: true,
+		// S82 ATQ (Titania's Song): a departed source's static rows; cases
+		// in static_outlives_source_test.go.
+		ModContinueStatic: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

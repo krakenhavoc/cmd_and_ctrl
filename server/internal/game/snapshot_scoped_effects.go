@@ -405,6 +405,11 @@ func unknownScopedEffectRecordKeys(records []ScopedEffect) []string {
 			if m.Kind == ModGrantAbilities {
 				unknown = append(unknown, unknownGrantBundles(m.Grants)...)
 			}
+			// S82: a continued static's catalog key is a key like a
+			// grant bundle's (static_outlives_source.go).
+			if problem := unknownContinuedStatic(m); problem != "" {
+				unknown = append(unknown, problem)
+			}
 			// ADR 0155 Decision 9: a lent row is a catalog row, and one
 			// this binary does not have would be an ability that
 			// silently does nothing.
@@ -593,6 +598,11 @@ func unknownScopedEffectRecordKeys(records []ScopedEffect) []string {
 		// #6237: a query-filtered record's filter rides its mods, and a
 		// record with the scope and no query is a newer shape.
 		if problem := matchingScopeProblem(e.Scope, e.Mods); problem != "" {
+			unknown = append(unknown, problem)
+		}
+		// S82: a continued static names one catalog key, under its own
+		// scope (static_outlives_source.go).
+		if problem := continueStaticModProblem(e.Scope, e.Mods); problem != "" {
 			unknown = append(unknown, problem)
 		}
 		if !KnownAffectedScope(e.Scope) {

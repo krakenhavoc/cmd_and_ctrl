@@ -1073,6 +1073,9 @@ func Register(spec Spec) {
 	CheckStaticGrants(spec.Name, "static", spec.Static)
 	// ADR 0067 amendment 2026-10-23: a static that reads an ability.
 	CheckAbilityReaders(spec.Name, "static", spec.Static)
+	// S82 (Titania's Song): a row that reuses an earlier row's set, and
+	// a static that outlives its source (static_outlives_source.go).
+	CheckOutlivingAndSameSetRows(spec.Name, "static", spec.Static)
 	if spec.Emblem != nil {
 		CheckStaticGrants(spec.Name, "emblem static", spec.Emblem.Static)
 		CheckAbilityReaders(spec.Name, "emblem static", spec.Emblem.Static)
