@@ -46,6 +46,17 @@ func SharesACreatureTypeWithTarget(spec *game.TargetSpec, slot int) *game.Target
 	return spec
 }
 
+// SharesNoCreatureTypeWithTarget is "that share no creature types", where slot
+// names the earlier target creature (Rivals' Duel's "two target creatures that
+// share no creature types"): the complement of SharesACreatureTypeWithTarget,
+// judged as the spell is cast (CR 601.2c) and again as it resolves (CR 608.2b)
+// on creature types after the layers; an earlier target that has left by then
+// answers with the creature types it last had (CR 608.2h).
+func SharesNoCreatureTypeWithTarget(spec *game.TargetSpec, slot int) *game.TargetSpec {
+	spec.Relation = &game.TargetRelation{Slot: slot, Kind: game.TargetSharesNoCreatureType}
+	return spec
+}
+
 // SharesACreatureTypeWithTargetCard is SharesACreatureTypeWithTarget for two
 // cards in a graveyard (Unbury's "two target creature cards that share a
 // creature type"): the earlier pick is read wherever its card is now, so

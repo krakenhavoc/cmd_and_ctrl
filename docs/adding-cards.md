@@ -102,6 +102,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Unless they put a -1/-1 counter on a creature they control" (#5746)](#unless-they-put-a--1-1-counter-on-a-creature-they-control-5746)
   - ["If you sacrifice a snow Forest this way": what a sacrifice payment gave (#5634)](#if-you-sacrifice-a-snow-forest-this-way-what-a-sacrifice-payment-gave-5634)
   - ["Two target permanents that share a permanent type" (#5520)](#two-target-permanents-that-share-a-permanent-type-5520)
+  - ["Two target creatures that share no creature types" (#5569)](#two-target-creatures-that-share-no-creature-types-5569)
   - ["The new target must be a player" (#5627)](#the-new-target-must-be-a-player-5627)
   - ["As though it didn't have shroud" for one player (#5635)](#as-though-it-didnt-have-shroud-for-one-player-5635)
   - [Trample over planeswalkers (#5501, CR 702.19c)](#trample-over-planeswalkers-5501-cr-70219c)
@@ -6567,6 +6568,28 @@ Targets: effects.Clauses(
 does not count. The relation is judged at announcement (CR 601.2c) and again
 on resolution (CR 608.2b), so a pick that has stopped sharing a type with the
 other is illegal by then. Role Reversal is the example.
+
+### "Two target creatures that share no creature types" (#5569)
+
+The complement of `SharesACreatureTypeWithTarget` (Secret Tunnel's "share a
+creature type") is `SharesNoCreatureTypeWithTarget`, which is
+`game.TargetSharesNoCreatureType`. Rivals' Duel's pair is two clauses, the
+second related to the first's pick and `Distinct`:
+
+```go
+Targets: effects.Clauses(
+	effects.TargetCreature("target creature"),
+	effects.Distinct(effects.SharesNoCreatureTypeWithTarget(
+		effects.TargetCreature("another target creature that shares no creature types with it"), 0)),
+),
+```
+
+It is the exact negation of the other relation on creature types after the
+layers, so a changeling shares a type with every creature that has one, and a
+creature with no creature type shares none. It is judged at announcement
+(CR 601.2c) and again on resolution (CR 608.2b); an earlier target that has
+left answers with the creature types it last had (CR 608.2h). Nothing is
+persisted: the relation is catalog data, re-derived on restore.
 
 ### "The new target must be a player" (#5627)
 
