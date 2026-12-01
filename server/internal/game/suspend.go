@@ -101,6 +101,11 @@ const SuspendFreeCastLabel = "Suspend — cast it without paying its mana cost"
 // Caller must hold g.mu (write).
 func (g *Game) suspendLocked(p *Player, cardID uuid.UUID, sa SpecialAction) error {
 	n := sa.Counters
+	if sa.CountersFromX {
+		// #5537: "Suspend X": X time counters, X chosen and paid as the
+		// action was taken (CR 107.3d); the floor of 1 was checked then.
+		n = sa.X
+	}
 	if n <= 0 {
 		// effects.Register refuses this at boot; a hand-built
 		// declaration that slipped through exiles nothing rather than
@@ -385,6 +390,11 @@ func (g *Game) grantHasteForCastLocked(player, cardID uuid.UUID) {
 // once so the wire, the menu row and the log cannot disagree.
 func SuspendLabel(n int, cost string) string {
 	return "Suspend " + strconv.Itoa(n) + "—" + cost
+}
+
+// SuspendXLabel is SuspendLabel for "Suspend X—{X}{3}{U}" (#5537).
+func SuspendXLabel(cost string) string {
+	return "Suspend X—" + cost
 }
 
 // grantedSuspendZones adds exile to the zones an upkeep or a counter

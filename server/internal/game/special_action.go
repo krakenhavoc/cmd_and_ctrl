@@ -140,8 +140,16 @@ type SpecialAction struct {
 	CastCost string
 
 	// Counters is how many time counters suspend exiles the card with
-	// — the N of "Suspend N—cost" (CR 702.62a). Zero for foretell.
+	// — the N of "Suspend N—cost" (CR 702.62a). Zero for foretell, and
+	// zero for a suspend whose N is X (CountersFromX).
 	Counters int
+
+	// CountersFromX is "Suspend X—{X}{3}{U}. X can't be 0." (Aeon
+	// Chronicler, #5537): the number of time counters is the X chosen as
+	// the action is taken (CR 107.3d), paid in the cost's {X} and at least
+	// one. Set only on a suspend offer, by effects.SuspendX; Counters is
+	// zero then.
+	CountersFromX bool
 
 	// FaceUpCounter is megamorph's "turn it face up, then put a +1/+1
 	// counter on it" (CR 702.37b) — the one thing turning a
@@ -584,8 +592,9 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 		return ErrInvalidParam
 	}
 	// #5249, CR 107.3d: an X is bounded before anything reads it
-	// (x_bound.go), and only turn_face_up's cost can carry one.
-	if !announcedXInRange(params.XValue) || (params.XValue != 0 && kind != SpecialActionTurnFaceUp) {
+	// (x_bound.go), and only turn_face_up's and a suspend X's cost can
+	// carry one (#5537).
+	if !announcedXInRange(params.XValue) || (params.XValue != 0 && kind != SpecialActionTurnFaceUp && kind != SpecialActionSuspend) {
 		return ErrInvalidParam
 	}
 	// CR 116.2d (#1986): ignoring a static ability's effect is taken on a
@@ -653,6 +662,10 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	// rather than ignored, as an activation's is (activated.go): the
 	// client is confused about which action it is taking.
 	if params.XValue != 0 && !SpecialActionDemandsX(*sa) {
+		return ErrInvalidParam
+	}
+	// #5537: "X can't be 0" on a suspend X is a floor under the X chosen.
+	if SpecialActionDemandsX(*sa) && params.XValue < SpecialActionXFloor(*sa) {
 		return ErrInvalidParam
 	}
 	// #6249, CR 702.37e: a morph cost of "reveal a <colour> card in

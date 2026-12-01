@@ -180,6 +180,9 @@ type choiceParams struct {
 	Bottom   []string    `json:"bottom"`
 	TopOrder []string    `json:"top_order"`
 	Call     string      `json:"call"`
+	// LifeFrom answers a redistribute_life (#5537): the player whose life
+	// total each of the prompt's players receives.
+	LifeFrom []string `json:"life_from"`
 	// OptionIndex answers an option_pick or an entry_controller
 	// prompt (ADR 0102): the offset into the prompt's pick_options.
 	OptionIndex *int `json:"option_index"`

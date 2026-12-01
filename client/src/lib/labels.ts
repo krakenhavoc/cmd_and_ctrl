@@ -1085,6 +1085,13 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}Board.svelte`],
     doc: "the X picker's confirm verb for a turn-face-up cost with an {X} (Aurelia's Vindicator's disguise {X}{3}{W}, #5249); the button reads Turn face up with X = <n>",
   }),
+  xPickerSuspend: label({
+    name: "Suspend",
+    kind: "text",
+    role: "button",
+    owners: [`${BOARD}Board.svelte`],
+    doc: "the X picker's confirm verb for a suspend X cost (Aeon Chronicler's Suspend X—{X}{3}{U}, #5537); the button reads Suspend with X = <n>",
+  }),
   xPickerManaCeiling: dynamicLabel({
     stem: "You can pay for X up to ",
     match: "prefix",

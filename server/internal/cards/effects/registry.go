@@ -732,7 +732,11 @@ func Register(spec Spec) {
 					spec.Name, i, sa.CastCost, err))
 			}
 		}
-		if sa.Kind == game.SpecialActionSuspend && sa.Counters <= 0 {
+		if sa.CountersFromX && (sa.Kind != game.SpecialActionSuspend || sa.Counters != 0 || !game.SpecialActionDemandsX(sa)) {
+			panic(fmt.Sprintf("effects.Register: %q special action %d takes its time counters from an X, but is not a suspend whose cost has an {X} (#5537)",
+				spec.Name, i))
+		}
+		if sa.Kind == game.SpecialActionSuspend && sa.Counters <= 0 && !sa.CountersFromX {
 			panic(fmt.Sprintf("effects.Register: %q suspends with %d time counters — suspend N is at least one (CR 702.62a)",
 				spec.Name, sa.Counters))
 		}

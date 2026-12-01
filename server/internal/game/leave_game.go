@@ -810,6 +810,11 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	// and leaves the game with them (CR 800.4a).
 	PendingChoiceGraveyardOrder: {},
 
+	// #5537: the redistribution is the caster's choice, and the spell is
+	// theirs (CR 800.4a): with them gone nobody redistributes, and every
+	// player keeps their own life total.
+	PendingChoiceRedistributeLife: {},
+
 	// ADR 0088. Most printed choosers own the pile, and CR 800.4a
 	// takes it out of the game with them; the cards stay where the
 	// effect left them. #1298 added three whose chooser does NOT own
