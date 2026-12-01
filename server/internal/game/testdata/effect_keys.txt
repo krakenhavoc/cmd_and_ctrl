@@ -2074,6 +2074,7 @@ choose choose-cards/the-wedding-of-river-song-opponent
 choose choose-cards/the-wedding-of-river-song-you
 choose choose-cards/the-world-spell-take
 choose choose-cards/the-wrath-of-khan-exile-from-hand
+choose choose-cards/thieves-auction-pick
 choose choose-cards/thieving-sprite-discard
 choose choose-cards/thieving-sprite-reveal
 choose choose-cards/this-is-how-it-ends-shuffle
@@ -6096,6 +6097,8 @@ tail tail/tablet-of-the-guilds-second-color
 tail tail/tayam-after-mill
 tail tail/the-great-aurora-shuffled
 tail tail/the-moment-then-sacrifice
+tail tail/thieves-auction-entered
+tail tail/thieves-auction-exiled
 tail tail/thought-hemorrhage-exiled
 tail tail/time-reaper-gain-life
 tail tail/uchuulon-copy
