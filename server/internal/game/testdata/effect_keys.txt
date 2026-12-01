@@ -5149,6 +5149,7 @@ tail fabled-passage/untap-that-land
 tail faerie-artisans/exile-other-tokens
 tail faerie-impostor/after-bounce
 tail fang-rokus-companion/spirit
+tail fated-return/entered
 tail fecund-greenshell/land-declined-into-hand
 tail feldon-of-the-third-path/haste-and-sacrifice-copy
 tail felhide-spiritbinder/haste-and-exile-copy
