@@ -61,6 +61,7 @@ func checkDefinedCostValues(spec Spec) {
 		if c.DefinedX != nil && (c.XSlots() == 0 || c.FloorX() > 0 || c.ManaValueOfExiledWith || c.ManaPerCounter != "") {
 			panic(fmt.Sprintf("effects.Register: %q ability %d defines X as an opponent's count without an {X} of its own to announce (#5458)", spec.Name, i))
 		}
+		checkDefinedXFromBoard(spec.Name, i, ab)
 		if c.ManaFromAttachedHost && (c.Mana != "" || c.ManaValueOfExiledWith || c.ManaPerCounter != "" || c.ManaFromExiledCard) {
 			panic(fmt.Sprintf("effects.Register: %q ability %d pays its host's mana cost beside another mana component (#5458)", spec.Name, i))
 		}

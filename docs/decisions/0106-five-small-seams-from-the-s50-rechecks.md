@@ -682,3 +682,30 @@ on catalog shapes; `x_values` and `enchanted_controller_only` on the view). No c
 
 **Cards.** Bargaining Table, Spoils of War, Merseine and Chromatic Armor (Full). Tests:
 `game/defined_cost_values_test.go` and the four cards' tests.
+
+## Amendment 2026-11-30 — {X} defined by counters times N and by the targeted spell (#5458, S82)
+
+Two more printed costs whose X the text defines (CR 107.3c), built on the per-counter component above
+(S82 seam `defined-x-from-board`).
+
+### Decision 4 — N mana per counter
+
+Voodoo Doll's "{X}{X}, {T}: … X is the number of pin counters on this artifact" is `AbilityCost.ManaPerCounter` with
+`ManaPerCounterTimes: 2`: two generic mana per counter of that kind on the source as the activation is announced. Zero
+keeps the old one per counter. Effects builder: `XXIsTheNumberOfCountersOnThis(kind)`.
+
+### Decision 5 — N times the targeted spell's mana value
+
+Reflecting Mirror's "{X}, {T}: Change the target of target spell with a single target … X is twice the mana value of
+that spell" is `AbilityCost.ManaFromTargetSpellManaValue: 2`. CR 602.2b runs CR 601.2c (targets) before 601.2f (the
+total cost), so the one pricer (`AbilityManaCostAtXForEffect`) reads the mana value of the first announced target that
+is a spell on the stack, its announced X counted (CR 202.3e), and charges that many times it; before a target is
+chosen it prices {0}. `AbilityPriceReadsTargetsForEffect` answers true for it, so the legal-move enumerator prices each
+target on its own and the view stamps `target_charged_mana_costs` per legal target (the #1296 path). It is the whole
+mana component of an ability that targets: `effects.Register` refuses it beside another mana component or without a
+target clause. Effects builder: `XIsTimesTheTargetSpellsManaValue(n)`.
+
+**Snapshot and wire impact.** Two new optional `AbilityCost` fields; no wire field. No closure: all data.
+
+**Cards.** Voodoo Doll and Reflecting Mirror (Full). Tests: `game/defined_x_from_board_test.go`,
+`legal/defined_x_from_board_test.go` and the two cards' tests.
