@@ -812,6 +812,7 @@ choose any-player-each/cleansing-destroy
 choose any-player-each/killing-wave-sacrifice
 choose avatar-b30/azula-experience-after-discard
 choose avatar-b30/jet-rebel-leader-put-attacking
+choose chains-of-mephistopheles/discarded
 choose choose-cards/abandon-attachments-draw
 choose choose-cards/abdel-adrian-exile
 choose choose-cards/academy-researchers-aura
@@ -2785,6 +2786,7 @@ drawinstead abundance
 drawinstead archmage-ascension-search
 drawinstead asmodeus-the-archfiend
 drawinstead breathstealers-crypt
+drawinstead chains-of-mephistopheles
 drawinstead dredge-1
 drawinstead dredge-2
 drawinstead dredge-3
@@ -3001,6 +3003,8 @@ option option-pick/athreos-god-of-passage-pay-or-return
 option option-pick/atraxas-skitterfang-keyword
 option option-pick/attach-source-to-player
 option option-pick/aven-courier-counter
+option option-pick/backdraft-player
+option option-pick/backdraft-spell
 option option-pick/baleful-mastery-opponent-draws
 option option-pick/ballroom-brawlers-keyword
 option option-pick/beckoning-will-o-wisp-opponent
@@ -4681,6 +4685,7 @@ tail cease/gain-and-draw
 tail cemetery-desecrator/exiled
 tail cemetery-tampering/offer-the-exiled-card
 tail chainer-dementia-master/black-nightmares
+tail chains-of-mephistopheles/milled
 tail chandra-dressed-to-kill/cast-if-red
 tail chandra-dressed-to-kill/ultimate
 tail chandra-flamecaller/exile-the-elementals
