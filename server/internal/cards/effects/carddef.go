@@ -237,6 +237,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		FirstSpellHasAssist:                 spec.FirstSpellHasAssist,
 		AsYouCascadePutALand:                spec.AsYouCascadePutALand,
 		SplitSecondGrants:                   spec.SplitSecondGrants,
+		SplitSecondIfKicked:                 spec.SplitSecondIfKicked,
 		GrantedOptionalCosts:                spec.GrantedOptionalCosts,
 		GrantedTapCosts:                     spec.GrantedTapCosts,
 		CostModifiers:                       spec.CostModifiers,

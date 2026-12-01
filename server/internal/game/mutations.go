@@ -2422,7 +2422,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// recomputeSplitSecondLocked can never disagree about where the
 	// fact came from. Read off the announce copy, which carries the
 	// chosen face and, for a face-down cast, has no text at all.
-	splitSecond := castHasSplitSecond(&card, faceDown, params.SplitSecond)
+	splitSecond := castHasSplitSecond(&card, faceDown, params.SplitSecond) ||
+		castHasSplitSecondIfKicked(&card, faceDown, params.OptionalCosts)
 	g.StackMeta[cardID] = &StackItem{
 		ID:           cardID,
 		Kind:         StackItemSpell,
