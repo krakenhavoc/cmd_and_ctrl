@@ -2659,6 +2659,7 @@ confirm confirm/s82-old-b843-shyft
 confirm confirm/s82-old-b851-game-of-chaos-again
 confirm confirm/s82-old-b854-necrite-sacrifice
 confirm confirm/s82-old-b855-mindstab-thrull-sacrifice
+confirm confirm/s82-old-c019-trade-secrets-repeat
 confirm confirm/s82-rpr-b25-goblin-razerunners-damage
 confirm confirm/s82-seam-johan-cant-attack
 confirm confirm/sail-into-the-west-embark
@@ -2982,6 +2983,7 @@ number number/s82-old-b705-scrying-glass
 number number/s82-old-b822-clockwork-put-counters
 number number/s82-old-b888-tetravus-make-tokens
 number number/s82-old-b905-clockwork-beast-put-counters
+number number/s82-old-c019-trade-secrets-draw
 number number/sacrifice-a-random-pile-each
 number number/slippery-bogbonder-move-counters
 number number/store-the-life-paid-as-it-enters
@@ -3723,6 +3725,7 @@ payunless pay-unless/olivia-mobilized-for-war-discarded
 payunless pay-unless/oloro-draw-and-drain
 payunless pay-unless/order-of-the-golden-cricket-flying
 payunless pay-unless/oreplate-pangolin-counter
+payunless pay-unless/oros-the-avenger-damage
 payunless pay-unless/overencumbered-no-attack
 payunless pay-unless/pact-lose-the-game
 payunless pay-unless/papercraft-decoy-draw
@@ -3911,6 +3914,7 @@ payunless pay-unless/vision-of-love-draw-two
 payunless pay-unless/vivis-persistence-return
 payunless pay-unless/voltaic-brawler-pump
 payunless pay-unless/voracious-tome-skimmer-draw
+payunless pay-unless/vorosh-the-hunter-counters
 payunless pay-unless/vraska-the-silencer-return-as-treasure
 payunless pay-unless/wand-of-ith-discard
 payunless pay-unless/wandering-archaic-may-copy
@@ -3955,6 +3959,7 @@ pick revealed-pick/s82-old-b662-lobotomy-search
 pick revealed-pick/s82-old-b779-agonizing-memories-put
 pick revealed-pick/s82-old-b798-painful-memories-top
 pick revealed-pick/salt-vampire-draw
+pick revealed-pick/shimian-specter-search
 pick revealed-pick/solve-for-disappointment-empower-jace
 pick revealed-pick/soul-search-spirit
 pick revealed-pick/specters-shriek-exile-from-hand
