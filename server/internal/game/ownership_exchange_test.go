@@ -116,3 +116,81 @@ func TestOwnershipExchangeOfOneOwnersCards(t *testing.T) {
 		t.Error("the cards are not both in my graveyard")
 	}
 }
+
+// --- ADR 0229's 2026-11-30 amendment: a card in a hand (Tempest Efreet) ---
+
+func handExchangeTable(t *testing.T) (*Game, *Player, *Player, uuid.UUID, uuid.UUID) {
+	t.Helper()
+	g := newActiveGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	theirs := NewCard("Their Card", opp.ID)
+	theirs.TypeLine = "Sorcery"
+	opp.Hand.PushTop(theirs)
+	efreet := NewCard("Efreet", me.ID)
+	efreet.TypeLine = "Creature — Efreet"
+	putInGraveyard(t, g, me, efreet)
+	return g, me, opp, theirs.InstanceID, efreet.InstanceID
+}
+
+func handExchange(g *Game, actor, revealed, other uuid.UUID) (ok bool, err error) {
+	g.WithWriteLock(func() {
+		ok, err = g.ExchangeOwnershipAndPutForEffect(actor,
+			OwnershipExchangeLeg{Card: revealed, From: ZoneHand, To: ZoneHand},
+			OwnershipExchangeLeg{Card: other, To: ZoneGraveyard})
+	})
+	return ok, err
+}
+
+func ownerOf(z *Zone, id uuid.UUID) uuid.UUID {
+	for _, c := range z.Cards {
+		if c.InstanceID == id {
+			return c.Owner
+		}
+	}
+	return uuid.Nil
+}
+
+// CR 407.3 / CR 400.3: the card in a hand swaps owners with the other card,
+// goes to its new owner's hand, and the other card to its new owner's
+// graveyard.
+func TestOwnershipExchangeOfAHandCardPutsItIntoItsNewOwnersHand(t *testing.T) {
+	g, me, opp, card, efreet := handExchangeTable(t)
+	ok, err := handExchange(g, me.ID, card, efreet)
+	if err != nil || !ok {
+		t.Fatalf("exchange: %v %v", ok, err)
+	}
+	if !me.Hand.Contains(card) || opp.Hand.Contains(card) || ownerOf(me.Hand, card) != me.ID {
+		t.Error("the hand card is not mine and in my hand")
+	}
+	if !opp.Graveyard.Contains(efreet) || me.Graveyard.Contains(efreet) || ownerOf(opp.Graveyard, efreet) != opp.ID {
+		t.Error("the other card is not theirs and in their graveyard")
+	}
+}
+
+// CR 701.12a: with the other card gone the exchange does not happen, and the
+// hand card, already in its owner's hand, stays there.
+func TestOwnershipExchangeOfAHandCardNeedsTheOtherCard(t *testing.T) {
+	g, me, opp, card, _ := handExchangeTable(t)
+	ok, err := handExchange(g, me.ID, card, uuid.New())
+	if err != nil || ok {
+		t.Fatalf("exchange with a missing card: %v %v", ok, err)
+	}
+	if !opp.Hand.Contains(card) || ownerOf(opp.Hand, card) != opp.ID {
+		t.Error("the hand card moved or changed owner")
+	}
+}
+
+// A first card that is no longer in a hand moves nothing.
+func TestOwnershipExchangeOfACardThatLeftTheHandDoesNothing(t *testing.T) {
+	g, me, opp, card, efreet := handExchangeTable(t)
+	if err := g.MoveCardByID(ZoneRef{Kind: ZoneHand, Owner: opp.ID}, ZoneRef{Kind: ZoneGraveyard, Owner: opp.ID}, card); err != nil {
+		t.Fatal(err)
+	}
+	ok, err := handExchange(g, me.ID, card, efreet)
+	if err != nil || ok {
+		t.Fatalf("exchange: %v %v", ok, err)
+	}
+	if ownerOf(opp.Graveyard, card) != opp.ID || ownerOf(me.Graveyard, efreet) != me.ID {
+		t.Error("something changed owner")
+	}
+}

@@ -4242,6 +4242,15 @@ var items = []Item{
 		Examples:    []string{"Firestorm Phoenix"},
 		EngineNotes: "**Shipped** (S82, #5458, [ADR 0199](decisions/0199-a-hand-played-revealed.md)'s amendment of 2026-11-30, `game/hand_card_lock.go`): `ModHandCardLocked` names the card as the object it is in the hand, read by the cast gate, the land-play gate and the view (known to every seat); `LockHandCardAfterReplacedMoveForEffect` declares it on a replaced move and the move's tail writes it once the card is in a hand (CR 614.6).",
 	},
+	{
+		Slug: "ownership-exchange", Name: "Exchanging ownership of two cards", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "An ante card's exchange of ownership between two cards, each then put into its new owner's graveyard or hand, such as Timmerian Fiends and Tempest Efreet.",
+		Rules:       []string{"407.3", "701.12a", "400.3"},
+		Issue:       5458,
+		ADR:         "0229-exchanging-ownership-of-two-cards.md",
+		Examples:    []string{"Timmerian Fiends", "Tempest Efreet"},
+		EngineNotes: "**Shipped** (S82, #5458, [ADR 0229](decisions/0229-exchanging-ownership-of-two-cards.md) and its 2026-11-30 amendment, `game/ownership_exchange.go`): `ExchangeOwnershipAndPutForEffect` swaps `Card.Owner` when both cards are where the legs say (CR 701.12a) and puts each into its new owner's graveyard or hand (CR 400.3); Timmerian Fiends' artifact leaves the battlefield, Tempest Efreet's revealed card leaves a hand.",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR

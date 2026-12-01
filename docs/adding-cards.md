@@ -17200,6 +17200,14 @@ needs a seam the engine lacks, the usual rule applies: leave the card out.
   `g.ExchangeOwnershipAndPutIntoGraveyardsForEffect(actor, artifact, other)`: the
   two cards swap `Card.Owner` (CR 407.3, CR 701.12a: only when both are in the game)
   and each goes to its new owner's graveyard. Ownership changes nowhere else.
+- **"Exchange ownership of the revealed card and …"** (Tempest Efreet, ADR 0229's
+  2026-11-30 amendment): the general call is
+  `g.ExchangeOwnershipAndPutForEffect(actor, first, second)` with one
+  `game.OwnershipExchangeLeg{Card, From, To}` per card: the zone the card must be
+  in (the first leg always names one, the second may leave it zero for
+  "anywhere") and `game.ZoneHand` or `game.ZoneGraveyard` for where it is put,
+  always its new owner's (CR 400.3). Tempest Efreet's revealed card is
+  `{From: ZoneHand, To: ZoneHand}` and the Efreet `{To: ZoneGraveyard}`.
 
 ### One object per slot: "an artifact, a creature, and a land" (ADR 0230, #5458)
 
