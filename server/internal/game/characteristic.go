@@ -818,7 +818,7 @@ func mergePrintedKeywords(catalog, imported []string) []string {
 	catalogCounts := countKeywords(catalog)
 	importedCounts := countKeywords(imported)
 
-	out := make([]string, 0, len(catalog)+len(imported))
+	out := make([]string, 0, len(catalog))
 	seen := map[string]bool{}
 	add := func(kw string) {
 		if seen[kw] {

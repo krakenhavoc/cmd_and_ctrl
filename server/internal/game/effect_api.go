@@ -3089,7 +3089,7 @@ func (g *Game) executeSearchTakeLocked(spec SearchLibrarySpec, p *Player, ids []
 	// searcher's picks, in one take. One that left the graveyard while
 	// the prompt was open is not there to find.
 	if len(spec.graveyardFinds) > 0 {
-		taken := make([]uuid.UUID, 0, len(spec.graveyardFinds)+len(ids))
+		taken := make([]uuid.UUID, 0, len(spec.graveyardFinds))
 		for _, id := range spec.graveyardFinds {
 			if p.Graveyard.Contains(id) {
 				taken = append(taken, id)

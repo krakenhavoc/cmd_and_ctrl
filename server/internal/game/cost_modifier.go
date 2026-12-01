@@ -1823,7 +1823,7 @@ func increaseBy(cost ParsedCost, n int, unit *ParsedCost) ParsedCost {
 	out := cost
 	out.Generic += n * unit.Generic
 	if len(unit.Required) > 0 {
-		req := make([]ColorRequirement, 0, len(cost.Required)+n*len(unit.Required))
+		req := make([]ColorRequirement, 0, len(cost.Required))
 		req = append(req, cost.Required...)
 		for i := 0; i < n; i++ {
 			req = append(req, unit.Required...)
