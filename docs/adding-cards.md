@@ -3617,6 +3617,21 @@ g.CantBeRegeneratedIfDealtDamageByForEffect(src, ref, true, label)
 g.ExileIfDealtDamageByWouldDieThisTurnForEffect(src, ref, uuid.Nil, false, label)
 ```
 
+**"The player who controlled that creature the last time it became blocked
+by that Wall"** (Glyph of Reincarnation, #5639). Every block this turn is
+a record, `TurnTally.CombatBlocks` (#6193), and each record also stamps
+who controlled the attacker as it became blocked
+(`CombatBlockRecord.AttackerController`, CR 509.1a, 509.1h). Read it
+with `LastBlockControllerForEffect(blocker, attacker)`, two
+`game.ObjectRef`s (CR 400.7), from the creature's pre-move copy once it
+has died (CR 608.2h): the latest matching block wins, and `false` (no
+such block, or a record restored from before the stamp) means fall back
+to the creature's last-known controller.
+
+```go
+who, ok := ctx.Game.LastBlockControllerForEffect(wallRef, game.ObjectRef{ID: s.InstanceID, Epoch: s.ObjectEpoch})
+```
+
 **"Can't be destroyed by lethal damage unless lethal damage dealt by a
 single source is marked on it"** (Ogre Enforcer, #6209). CR 704.5g is a
 SUM, so this clause reads what the sum cannot say — who marked the

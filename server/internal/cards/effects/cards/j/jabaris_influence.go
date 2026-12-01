@@ -1,8 +1,6 @@
 package cardsj
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -24,17 +22,11 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:     "8930b1ce-80ac-48b6-a368-ccff9fd01d38",
-		Name:         "Jabari's Influence",
-		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
-		CastCondition: func(g *game.Game, _ uuid.UUID, _ game.Card) bool {
-			switch g.Turn.Step {
-			case game.StepPostcombatMain, game.StepEnd:
-				return true
-			}
-			return false
-		},
+		OracleID:           "8930b1ce-80ac-48b6-a368-ccff9fd01d38",
+		Name:               "Jabari's Influence",
+		Completeness:       effects.CompletenessFull,
+		Purpose:            game.Purpose{Answers: game.AnswerRemove},
+		CastCondition:      effects.CastOnlyAfterCombat,
 		CastConditionLabel: "Cast this spell only after combat.",
 		Targets: effects.TargetCreature("target nonartifact, nonblack creature that attacked you this turn",
 			effects.Not(effects.Artifact()), effects.NonBlack(), effects.OldB804AttackedYouThisTurn()),

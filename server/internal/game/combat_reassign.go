@@ -44,15 +44,28 @@ import (
 // already blocked does not become blocked again (#830).
 
 // CombatBlockRecord is one block made this turn: the blocking object, the
-// attacking object, and the combat phase (Turn.PhaseID) it was made in.
+// attacking object, the combat phase (Turn.PhaseID) it was made in, and the
+// player who controlled the attacker as the block was made.
 type CombatBlockRecord struct {
 	Blocker  ObjectRef `json:"blocker"`
 	Attacker ObjectRef `json:"attacker"`
 	PhaseID  int       `json:"phaseId,omitempty"`
+
+	// AttackerController is who controlled the attacking creature when it
+	// became blocked by this blocker (CR 509.1a: the defending player
+	// chooses a creature "that's attacking that player"; CR 509.1h: it
+	// "becomes a blocked creature"). Stamped as the block is made, so a
+	// creature whose control changed afterwards, or that has since died
+	// (CR 608.2h), still names the player Glyph of Reincarnation's "the
+	// player who controlled that creature the last time it became blocked
+	// by that Wall" reads (#5639). Additive: a record from an older
+	// snapshot reads uuid.Nil, and a reader falls back to the creature's
+	// last-known controller.
+	AttackerController uuid.UUID `json:"attackerController,omitempty"`
 }
 
 // noteCombatBlockLocked records that `blocker` blocks `attacker` in this
-// combat. A fresh slice, never an append into shared capacity, for the
+// combat, with the attacker's controller at that moment (#5639). A fresh slice, never an append into shared capacity, for the
 // undo clone's sake (#1238). Caller must hold g.mu in write mode.
 func (g *Game) noteCombatBlockLocked(blocker, attacker uuid.UUID) {
 	if blocker == uuid.Nil || attacker == uuid.Nil {
@@ -62,6 +75,9 @@ func (g *Game) noteCombatBlockLocked(blocker, attacker uuid.UUID) {
 		Blocker:  ObjectRef{ID: blocker, Epoch: g.objectEpochLocked(blocker)},
 		Attacker: ObjectRef{ID: attacker, Epoch: g.objectEpochLocked(attacker)},
 		PhaseID:  g.Turn.PhaseID,
+	}
+	if a := findBattlefieldCard(g, attacker); a != nil {
+		rec.AttackerController = a.Controller
 	}
 	if slices.Contains(g.TurnTally.CombatBlocks, rec) {
 		return
@@ -342,4 +358,23 @@ func (g *Game) SwitchBlockedAttackersForEffect(x, y uuid.UUID) bool {
 		g.EmitEvent(Event{Kind: EventBlock, Actor: m.actor, Source: m.blocker, CardID: m.blocker, Target: m.to, Amount: n})
 	}
 	return true
+}
+
+// LastBlockControllerForEffect is "the player who controlled <attacker> the
+// last time it became blocked by <blocker>" (Glyph of Reincarnation, #5639):
+// the AttackerController of the latest block this turn that names both
+// objects (CR 400.7: an object that changed zones blocked nothing and was
+// blocked by nothing). False when no such block was made, or when the only
+// matching record predates the stamp (an older snapshot), so the caller
+// falls back to the creature's last-known controller (CR 608.2h).
+//
+// Caller must hold g.mu.
+func (g *Game) LastBlockControllerForEffect(blocker, attacker ObjectRef) (uuid.UUID, bool) {
+	for i := len(g.TurnTally.CombatBlocks) - 1; i >= 0; i-- {
+		r := g.TurnTally.CombatBlocks[i]
+		if r.Blocker == blocker && r.Attacker == attacker {
+			return r.AttackerController, r.AttackerController != uuid.Nil
+		}
+	}
+	return uuid.Nil, false
 }
