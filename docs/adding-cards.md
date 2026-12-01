@@ -48,6 +48,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Prevent all but 1 of that damage" from an unblocked creature of your choice (ADR 0108 amendment 2026-11-30, #5642)](#prevent-all-but-1-of-that-damage-from-an-unblocked-creature-of-your-choice-adr-0108-amendment-2026-11-30-5642)
   - ["You may pay {1} any time you could cast an instant. If you do, prevent the next 1 damage" (ADR 0108 amendment 2026-11-30, #5458)](#you-may-pay-1-any-time-you-could-cast-an-instant-if-you-do-prevent-the-next-1-damage-adr-0108-amendment-2026-11-30-5458)
   - ["You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)](#you-may-repeat-this-process-and-for-each-1-life-you-lost--unless-s82-5458)
+  - ["Starting with you, each player chooses one of the exiled cards … Repeat" (S82 #5607)](#starting-with-you-each-player-chooses-one-of-the-exiled-cards--repeat-s82-5607)
   - ["Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)](#players-cant-pay-life-or-sacrifice-creatures-to-cast-spells-or-activate-abilities-the-third-restriction-set-s82-5458)
   - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
   - ["If it attacked or blocked since your last upkeep" (S82 #5458)](#if-it-attacked-or-blocked-since-your-last-upkeep-s82-5458)
@@ -2788,6 +2789,22 @@ table waiting on any of them is a restore point:
   in hand, and with an empty hand the sacrifice happens unasked.
   `OtherThanSource` is "other than this enchantment". Register a card's
   keys once with `RegisterSacrificeUnlessDiscard(r, slug)`.
+
+### "Starting with you, each player chooses one of the exiled cards … Repeat" (S82 #5607)
+
+A walk round the table over a shared pool needs no engine change: it is
+Eureka's keyed loop over exiled cards. Thieves' Auction
+(`cards/th/thieves_auction.go`) exiles with `ExileCardsKeyedForEffect`, whose
+tail is told the cards that reached exile (CR 400.7), and asks the first living
+player of `SeatsFromController` (the caster first, CR 101.4) to pick one with a
+`ChooseCardsPrompt` (`Min`/`Max` 1, `LiveZone: game.ZoneExile`, exile being a
+shared zone). Two ID lists ride every prompt and tail (`PackIDLists`): the
+order the walk goes on in, rotated so the next chooser is first, and the cards
+still to be chosen. The pick enters with `ReturnFromExileToBattlefieldKeyedForEffect`
+(tapped, under the chooser's control), and its tail asks the next player, so a
+pick whose entry asks a question (a Clone) is answered before the walk moves on.
+A player who has left the game is skipped (`ApnapPlayers`), and the walk ends
+when the pool is empty. Every step is a restore point.
 
 ### "Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)
 
