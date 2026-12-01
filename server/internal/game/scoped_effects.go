@@ -809,7 +809,7 @@ func KnownAffectedScope(s AffectedScope) bool {
 		ScopeCreatures, ScopeDealtDamageBy, ScopeCreaturesThatArentLands,
 		ScopeCreaturesOddManaValue, ScopeCreaturesEvenManaValue,
 		ScopeCreaturesPowerThreeOrLess, ScopeCreaturesExceptObjects, ScopeYourCreaturesExceptObjects,
-		ScopeCreaturesMatching, ScopeOpponentsCreaturesMatching:
+		ScopeCreaturesMatching, ScopeOpponentsCreaturesMatching, ScopeContinuedStatic:
 		return true
 	}
 	return false
@@ -1567,6 +1567,10 @@ var modKinds = map[ModKind]modKindSpec{
 	// S82 OLD b385: "this turn, creatures can't block unless their controller
 	// pays {X} for each" (War Cadence), block_tax_this_turn.go.
 	ModBlockTaxThisTurn: {reader: readerRule},
+	// S82 ATQ: Titania's Song's "If this enchantment leaves the
+	// battlefield, this effect continues until end of turn"
+	// (static_outlives_source.go).
+	ModContinueStatic: {reader: readerContinuedStatic},
 }
 
 // KnownModKind reports whether this binary can interpret k.
@@ -2228,6 +2232,11 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 	if problem := matchingScopeProblem(scope, mods); problem != "" {
 		panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 	}
+	// S82: a continued static names one catalog key, under its own scope
+	// (static_outlives_source.go).
+	if problem := continueStaticModProblem(scope, mods); problem != "" {
+		panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+	}
 	// ADR 0109 Shared machinery 2: a duration restore would refuse is a
 	// programming error at registration, caught by the first test.
 	if problem := d.Problem(); problem != "" {
@@ -2463,6 +2472,12 @@ func adaptScopedEffects(records []ScopedEffect) []ContinuousEffect {
 			applies = scopePredicate(e.Scope, e.Controller)
 		}
 		for _, m := range e.Mods {
+			if m.Kind == ModContinueStatic {
+				// A departed source's static, row by row
+				// (static_outlives_source.go).
+				out = append(out, continuedStaticEffects(e, m)...)
+				continue
+			}
 			spec, ok := modKinds[m.Kind]
 			if !ok || spec.reader != readerLayer {
 				// Unknown: unreachable, since registration and restore

@@ -27,6 +27,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
+  - [A static whose effect outlives its source, and one set across layers (ADR 0067 amendment 2026-12-01, #5640)](#a-static-whose-effect-outlives-its-source-and-one-set-across-layers-adr-0067-amendment-2026-12-01-5640)
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
   - [Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)](#two-repeatable-optional-costs-and-a-target-per-payment-adr-0073-amendment-2026-11-30-5634)
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
@@ -182,6 +183,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
+  - [Cards left out by owner decision (ADR 0226, #6103)](#cards-left-out-by-owner-decision-adr-0226-6103)
   - [Conspiracy cards and hidden agenda (#6102, ADR 0227, CR 315)](#conspiracy-cards-and-hidden-agenda-6102-adr-0227-cr-315)
   - [Conspiracies that change the start of the game (ADR 0227 amendment 2026-11-30, CR 315.5a)](#conspiracies-that-change-the-start-of-the-game-adr-0227-amendment-2026-11-30-cr-3155a)
   - [One object per slot: "an artifact, a creature, and a land" (ADR 0230, #5458)](#one-object-per-slot-an-artifact-a-creature-and-a-land-adr-0230-5458)
@@ -1522,6 +1524,48 @@ X separately:
 The flashback forms need `XMatters: true` and `CastableZones:
 []game.ZoneKind{game.ZoneGraveyard}`, and the spell reads `ctx.X()`. The
 exile form's effect reads the card with `ctx.Exiled()`.
+
+### A static whose effect outlives its source, and one set across layers (ADR 0067 amendment 2026-12-01, #5640)
+
+"If this enchantment leaves the battlefield, this effect continues until end of
+turn" (Titania's Song) is `OutlivesSourceUntilEndOfTurn: true` on **every** row
+of that static ability. As the permanent leaves the battlefield the engine keeps
+those rows applying until the cleanup step, at the permanent's timestamp, each
+with its own `AppliesTo` read live: an object that arrives later is covered, as
+it was while the source was there (CR 611.3a; owner decision 2026-11-30). Write
+nothing else for it: no leaves trigger, no `ScopedEffectFor`. The engine starts
+nothing if the source had lost all its abilities or was face down as it left.
+`effects.Register` refuses the flag beside a declared zone, a spell clause, a
+zone grant, an off-battlefield clause, a designation gate or a counter
+threshold. The seam is `game/static_outlives_source.go`.
+
+"Each noncreature artifact loses all abilities and becomes an artifact creature
+with power and toughness each equal to its mana value" is one effect in three
+layers, and its later parts apply to the objects its first part began with
+(CR 613.6), even though "noncreature" is no longer true of them. Give the layer-4
+row a `Label` and the `AppliesTo`, and give each later row
+`SameSetAs: <that label>` and **no** `AppliesTo`:
+
+```go
+const typeRow = "Each noncreature artifact becomes an artifact creature."
+Static: []game.StaticAbility{
+	{Label: typeRow, Layer: game.Layer4Type, AppliesTo: noncreatureArtifact, Apply: addCreatureType},
+	{Label: "Each such artifact loses all abilities.", Layer: game.Layer6Ability,
+		RemovesAbilities: true, ContinuesAfterRemoval: true, SameSetAs: typeRow, Apply: nothing},
+	{Label: "Each such artifact has power and toughness each equal to its mana value.",
+		Layer: game.Layer7PT, SubLayer: game.SubLayer7B_Set, ContinuesAfterRemoval: true,
+		SameSetAs: typeRow, Apply: sizeByManaValue},
+},
+```
+
+An artifact that an earlier effect, or a dependency (CR 613.8), had already made
+a creature is then not in the set in any layer. The older idiom, a later row
+whose `AppliesTo` reads the printed type line (`PrintedIsCreature`, March of the
+Machines), gets that case wrong; prefer `SameSetAs` for new cards.
+`effects.Register` refuses a `SameSetAs` that names no row of the list, a row in
+the same or a later layer, a row that itself declares `SameSetAs`, a row that
+declares `AppliesTo` too, or a pair that disagrees on
+`OutlivesSourceUntilEndOfTurn`.
 
 ### Alternative costs for every spell you cast (ADR 0118, #2163)
 
@@ -17266,6 +17310,25 @@ needs a seam the engine lacks, the usual rule applies: leave the card out.
   "anywhere") and `game.ZoneHand` or `game.ZoneGraveyard` for where it is put,
   always its new owner's (CR 400.3). Tempest Efreet's revealed card is
   `{From: ZoneHand, To: ZoneHand}` and the Efreet `{To: ZoneGraveyard}`.
+
+### Cards left out by owner decision (ADR 0226, #6103)
+
+Unlike the ante cards above, these cards are **not** built, and a
+set-coverage batch neither builds them nor asks again. List each under
+`## Skipped` with this section as the reason.
+
+| Card | Set | Oracle id | Why | Decided |
+|---|---|---|---|---|
+| Chaos Orb | LEA | `edb455f4-8dc9-4b7c-b25c-cb51b7dfbb41` | Dexterity card: what a flipped card touches has no digital meaning, so no version is Full ([ADR 0226](decisions/0226-subgames-and-dexterity-cards.md), question 1 (a)) | 2026-11-30 |
+| Falling Star | LEG | `f5ca7b13-8003-4361-b827-7095c89f2750` | Dexterity card, as Chaos Orb (ADR 0226, question 1 (a)) | 2026-11-30 |
+| Shahrazad | ARN | `fc04f621-338b-4d4c-bf57-5e5a00d990f0` | A Magic subgame (CR 729) touches every part of the table; the design stays in ADR 0226 as the reference (question 2 (a)) | 2026-11-30 |
+| Fluttershy | SLD | `df6c25c9-da2b-44f5-97bc-3eef4d795ff9` | My Little Pony card: reads a card's art or a physical object (a tail, a smile in the art, a toy, staring down); owner decision (a) on S82 pass 1's `physical-card-properties` | S82 pass 1 |
+| Pinkie Pie | SLD | `818f7024-bdce-4cf2-af64-00ae7864defb` | My Little Pony card, as Fluttershy | S82 pass 1 |
+| Applejack | SLD | `c81f22a3-b93a-4ea4-b2ae-557c12e07288` | My Little Pony card, as Fluttershy | S82 pass 1 |
+
+Neither the catalog nor the coverage tooling keeps a list of excluded oracle
+ids, so this table is the record. A revisit is a new owner decision, recorded as
+an amendment to ADR 0226 (or, for the pony cards, a new one).
 
 ### One object per slot: "an artifact, a creature, and a land" (ADR 0230, #5458)
 

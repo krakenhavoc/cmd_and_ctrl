@@ -47,6 +47,10 @@ func (g *Game) battlefieldExitLocked(cardID uuid.UUID) exitLKI {
 	// blocked record and before MoveCard clears the attack and block.
 	lki := g.exitLKILocked(cardID)
 	g.snapshotLKILocked(cardID)
+	// S82 (Titania's Song): a static whose effect continues until end
+	// of turn once its source has left is registered now, while the
+	// source is still here to read (static_outlives_source.go).
+	g.continueOutlivingStaticsLocked(cardID)
 	// #1379: the same reading, kept past the harvest for an ability
 	// that resolves later and asks about this object (CR 608.2h).
 	g.rememberDepartingPermanentLocked(cardID)

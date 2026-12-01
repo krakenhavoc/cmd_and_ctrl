@@ -586,6 +586,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82: Johan's "attacking doesn't cause creatures you control to
 		// tap"; cases in attacking_doesnt_tap_test.go.
 		ModAttackingDoesntTap: true,
+		// S82 ATQ (Titania's Song): a departed source's static rows; cases
+		// in static_outlives_source_test.go.
+		ModContinueStatic: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {
