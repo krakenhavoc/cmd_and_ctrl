@@ -839,6 +839,14 @@ type Spec struct {
 	// with InstantAndSorcerySpellsYouControlHaveSplitSecond.
 	SplitSecondGrants []game.SplitSecondGrant
 
+	// SplitSecondIfKicked is the spell's own "If this spell was kicked, it has
+	// split second" (CR 702.61, CR 702.33; Molten Disaster): the spell has
+	// split second from the moment it is on the stack if any kicker was paid
+	// for it, an unkicked cast has none. Read once at the cast, with the
+	// optional costs the caster chose, so the opponents' responses are refused
+	// from the first instant (no cast trigger, which they could answer).
+	SplitSecondIfKicked bool
+
 	// GrantedOptionalCosts are a permanent's "<spells> you cast have
 	// <optional cost>" (#3245): Silverquill, the Disputant's casualty 1.
 	// Build each with SpellsYouCastHave (casualty.go). Read from the

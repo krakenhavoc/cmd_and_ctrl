@@ -198,6 +198,10 @@ type CardDef struct {
 	// the battlefield through CatalogSplitSecondGrants; see
 	// split_second.go.
 	SplitSecondGrants []SplitSecondGrant
+	// SplitSecondIfKicked is the spell's own "If this spell was kicked, it has
+	// split second" (Molten Disaster, S82 gap c016): stamped on the stack item at
+	// the cast, once the kicker choice is known (split_second.go).
+	SplitSecondIfKicked bool
 	// GrantedOptionalCosts are a permanent's "each <kind of> spell you
 	// cast has <optional-cost keyword>" (Silverquill, the Disputant's
 	// casualty 1; granted_optional_cost.go). Read from the battlefield
