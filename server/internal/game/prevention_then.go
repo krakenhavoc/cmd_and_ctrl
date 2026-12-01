@@ -113,7 +113,12 @@ func (g *Game) runReplaceLocked(ev *ReplacementEvent, a activeReplacement) {
 		// is the engine's, since it spends a division share; the card
 		// declares none.
 		if a.source != nil {
-			g.preventWithinBudgetLocked(a.source, ev, a.source.Counters[a.effect.BudgetCounters])
+			n := g.preventWithinBudgetLocked(a.source, ev, a.source.Counters[a.effect.BudgetCounters])
+			if a.effect.BudgetSpent && n > 0 {
+				// Shape 4 (Rock Hydra): each 1 damage prevented removes
+				// one of the counters the budget was read from.
+				_ = g.applyCounterLocked(a.source.InstanceID, a.effect.BudgetCounters, -n)
+			}
 		}
 	} else if err := a.effect.Replace(ev, g, a.source); err != nil {
 		g.EmitEvent(Event{Kind: EventEffectError, ErrorMsg: err.Error()})

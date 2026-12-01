@@ -5718,3 +5718,17 @@ say them, and every one is additive.
 **Snapshot impact.** Two new mod kinds; a binary from before refuses a file naming them (the safe direction). No new fields.
 
 **Cards.** False Dawn ships `full`. Tests: `game/mana_color_replacement_test.go`, `effects/tests/ex/false_dawn_test.go`.
+
+## Amendment 2026-11-30 (S82, #5458): a land mana type replacement for one player, colourless included
+
+**The card.** Deep Water: "{U}: Until end of turn, if you tap a land you control for mana, it produces {U} instead of any other type."
+
+**The rules.** CR 614.1a ("instead") makes it a replacement, and CR 106.12b names its event: a land's mana ability with {T} in its cost (CR 106.12) producing mana. CR 106.1b: "There are six types of mana: white, blue, black, red, green, and colorless." The card says "type", so colourless mana is replaced as well.
+
+**The gap.** Hall of Gemstone's `landManaIsColor` reaches every player's lands and leaves colourless alone; False Dawn's `manaYouAddIsColor` is per player but reaches every spell and ability and also leaves colourless alone.
+
+**Decision.** One `ScopedEffect` kind, plain data, until end of turn (`game/land_mana_type_replacement.go`): `landManaIsTypeForPlayer` (a replacement, `Player`, `Colors[0]`) applies to a `RepEventProduceMana` with `ManaFromTap` whose source is a land that player controls as it is tapped, and rewrites every mana of the production, of any type, to `Colors[0]`, one for one. Registration checks it with False Dawn's player-and-colour rule. The auto-tap planner's preview walks the same window (`priceProducedSlotsLocked`), so a Wastes under Deep Water is booked as {U}.
+
+**Snapshot impact.** One new mod kind; a binary from before refuses a file naming it (the safe direction). No new fields.
+
+**Cards.** Deep Water ships `full`. Tests: `game/land_mana_type_replacement_test.go`, `effects/tests/cr/deep_water_test.go`.

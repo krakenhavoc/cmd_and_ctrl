@@ -92,6 +92,7 @@
   import ConspiracySlot from "./ConspiracySlot.svelte";
   import IgnoreEffects from "./IgnoreEffects.svelte";
   import PayToCancel from "./PayToCancel.svelte";
+  import PayToPrevent from "./PayToPrevent.svelte";
   import PlayerManaAbilities from "./PlayerManaAbilities.svelte";
   import type { CastSourceZone } from "../../targeting";
   import PlayerIdentity from "./PlayerIdentity.svelte";
@@ -1356,6 +1357,9 @@
         <!-- #6220: "… unless they pay {N} before that step" (Nafs Asp).
              Renders nothing unless a payment waits on you. -->
         <PayToCancel seatID={seat.id} rows={seat.pay_to_cancel} {view} {sendAction} />
+        <!-- S82 (#5458): Guardian Angel's "pay {1}: prevent the next 1
+             damage". Renders nothing unless you hold such a payment. -->
+        <PayToPrevent seatID={seat.id} rows={seat.pay_to_prevent} {view} {sendAction} />
         <!-- #4885: the mana abilities you have as a player (Channel's
              "pay 1 life: add {C}" until end of turn). Renders nothing
              unless you have one. -->

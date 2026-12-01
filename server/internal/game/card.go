@@ -641,6 +641,17 @@ type Card struct {
 	// Meaningful on the battlefield only; every entry overwrites it.
 	ControlledSinceUpkeep int
 
+	// UntappedAsTurnBeganSeq is the Turn.Seq of the turn this permanent
+	// was on the battlefield and untapped as it began, before that turn's
+	// untap step (S82, Rasputin Dreamweaver's "if Rasputin started the
+	// turn untapped"). stampUntappedAsTurnBeganLocked writes it with
+	// Power Surge's land count. Zero, or any other turn's number, is
+	// "did not start this turn untapped": a permanent that was tapped,
+	// or was not on the battlefield, as the turn began. Cleared when the
+	// permanent leaves (CR 400.7), so a permanent that returns this turn
+	// is a new object that did not start the turn at all.
+	UntappedAsTurnBeganSeq int
+
 	// SummonedThisTurn and MarkedLethalByDeathtouch live in the bool
 	// block at the end of Card, for alignment.
 
@@ -1217,6 +1228,20 @@ type Card struct {
 	// reset; carried by clone, the snapshot and the CR 608.2h record
 	// (PermanentInfo.CraftedWith). Not a copiable value (CR 707.2).
 	CraftedWith []ObjectRef
+
+	// DealtDamageThisGame is the players and permanents this OBJECT has
+	// dealt damage to this game (S82, The Fallen's "each opponent and
+	// planeswalker it has dealt damage to this game"): a player as
+	// ObjectRef{ID: player}, a permanent as the object it was as the
+	// damage was dealt (CR 400.7), each once. DealtDamageThisGameEpoch is
+	// the ObjectEpoch of the object that dealt it: a write from a later
+	// object starts the list afresh, and a read for another object finds
+	// nothing, so the list is never cleared on a zone change and the
+	// object's last-known record still answers after it has left (CR
+	// 608.2h). recordDealtDamageThisGameLocked writes it beside the turn
+	// tally; DealtDamageThisGameForEffect reads it.
+	DealtDamageThisGame      []ObjectRef
+	DealtDamageThisGameEpoch int
 
 	// FaceDownKind is WHY this object is face down (ADR 0069). Empty
 	// exactly when FaceDown is false; the two are written only by

@@ -3387,6 +3387,15 @@ type PlayerView struct {
 	// as ignorable_effects is. Empty for almost every seat.
 	PayToCancel []PayToCancelView `json:"pay_to_cancel,omitempty"`
 
+	// PayToPrevent are the "you may pay {1} any time you could cast an
+	// instant. If you do, prevent the next 1 damage ..." payments this
+	// player may make until end of turn (S82, #5458, Guardian Angel): each
+	// a button on the seat's own panel that sends `special_action {kind:
+	// "pay_to_prevent", card_id: target, strict: true, auto_tap: true}`.
+	// The seat's own (and its controller's), as pay_to_cancel is. Empty
+	// for almost every seat.
+	PayToPrevent []PayToPreventView `json:"pay_to_prevent,omitempty"`
+
 	// HandRevealed names why this player plays with their hand revealed
 	// right now ("Telepathy", "Stromgald Spy"), or is empty (ADR 0199,
 	// #3953). Public: the cards themselves reach every seat through the
@@ -6827,6 +6836,7 @@ func ViewOfGame(g *game.Game) GameView {
 		}
 		stampLibraryTop(g, view.Seats)
 		stampHandRevealed(view.Seats)
+		stampHandCardsRevealed(g, view.Seats)
 		stampFaceDownLooks(g, &view.Battlefield)
 		stampDiscardByOpponent(g, view.Seats)
 		stampActivatedAbilities(g, &view.Battlefield)
@@ -11739,8 +11749,11 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// chapter, option N being chapter N+1. And entry_attack_target
 		// (CR 508.4): one option per defender, a player's with Player
 		// set and a planeswalker's or battle's with its card inlined.
+		// entry_counter_kind (ADR 0170 amendment 2026-12-01) too: one
+		// option per counter kind, labelled with the counter's name.
 		if (c.Kind == game.PendingChoiceOptionPick || c.Kind == game.PendingChoiceEntryController ||
-			c.Kind == game.PendingChoiceEntryReadAhead || c.Kind == game.PendingChoiceEntryAttackTarget) && len(c.PickOptions) > 0 {
+			c.Kind == game.PendingChoiceEntryReadAhead || c.Kind == game.PendingChoiceEntryAttackTarget ||
+			c.Kind == game.PendingChoiceEntryCounterKind) && len(c.PickOptions) > 0 {
 			v.PickOptions = make([]PickOptionView, 0, len(c.PickOptions))
 			for _, opt := range c.PickOptions {
 				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Dungeon: opt.Dungeon, Room: opt.Room}
@@ -12377,6 +12390,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		CantPlayFromHand:    g.HandPlayBanFor(p.ID),
 		IgnorableEffects:    viewOfIgnorableEffects(g, p.ID),
 		PayToCancel:         viewOfPayToCancel(g, p.ID),
+		PayToPrevent:        viewOfPayToPrevent(g, p.ID),
 		HandRevealed:        g.HandRevealedLocked(p.ID),
 		CantLose:            lossCauseStrings(g.CantLoseCausesForEffect(p)),
 		CantWin:             g.CantWinForEffect(p),
@@ -12800,6 +12814,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		if viewerID != "" && p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
 			out.IgnorableEffects = nil
 			out.PayToCancel = nil
+			out.PayToPrevent = nil
 		}
 		// #5868: an emblem's ability rows are its owner's (or the
 		// controller's of the owner's whole turn), for the reason a
@@ -14728,6 +14743,48 @@ func stampHandRevealed(seats []PlayerView) {
 		}
 		for ci := range seat.Hand.Cards {
 			c := &seat.Hand.Cards[ci]
+			if c.knowers == nil {
+				c.knowers = make(map[string]bool, len(seats))
+			}
+			for _, other := range seats {
+				if other.ID != "" {
+					c.knowers[other.ID] = true
+				}
+			}
+		}
+	}
+}
+
+// stampHandCardsRevealed makes each ONE card a player plays with
+// revealed in their hand (Firestorm Phoenix, S82; CR 701.20a,
+// game/hand_card_lock.go) known to every seat, as stampHandRevealed does
+// for a whole hand and for its reasons: the set is read off the live
+// records, so the card is hidden again the moment the record ends or
+// the card leaves the hand. The owner's own copy of the card already
+// says why it can't be played (`cant_cast`), and its `known_by_seats`
+// says who sees it.
+//
+// Runs under the read lock ViewOfGame already holds.
+func stampHandCardsRevealed(g *game.Game, seats []PlayerView) {
+	for si := range seats {
+		seat := &seats[si]
+		if len(seat.Hand.Cards) == 0 {
+			continue
+		}
+		owner, err := uuid.Parse(seat.ID)
+		if err != nil {
+			continue
+		}
+		revealed := g.RevealedHandCardsLocked(owner)
+		if len(revealed) == 0 {
+			continue
+		}
+		for ci := range seat.Hand.Cards {
+			c := &seat.Hand.Cards[ci]
+			id, err := uuid.Parse(c.InstanceID)
+			if err != nil || !slices.Contains(revealed, id) {
+				continue
+			}
 			if c.knowers == nil {
 				c.knowers = make(map[string]bool, len(seats))
 			}

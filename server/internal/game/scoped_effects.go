@@ -439,6 +439,16 @@ const (
 	// older binary refuses the file instead of locking the player out
 	// again. Reads Player.
 	ModIgnoreEffect ModKind = "ignoreEffect"
+	// ModPayToPrevent is "until end of turn, you may pay {1} any time you
+	// could cast an instant. If you do, prevent the next 1 damage that
+	// would be dealt to that permanent or player this turn" (S82, #5458,
+	// Guardian Angel; pay_to_prevent.go). The record's Controller may
+	// pay; the recipient is its one pinned affected object, or Player on
+	// a ScopeGame record. Amount is the damage one payment prevents and
+	// Text its cost. Read only by the pay_to_prevent special action. A
+	// ScopedEffect for ModCantPlayLands' reason: an older binary refuses
+	// the file instead of dropping the grant. Reads Player, Amount, Text.
+	ModPayToPrevent ModKind = "payToPrevent"
 	// ModCantBecomeMonarch is "<player> can't become the monarch this
 	// turn" (ADR 0096 amendment 2026-10-08, #2039; CR 725): Jared
 	// Carthalion's "You can't become the monarch this turn". Scope
@@ -974,6 +984,13 @@ type Mod struct {
 	// refused on every other kind. ModPreventFromSource (ADR 0108 §7)
 	// reads Objects, SourceZone and Queries too, with the same meaning.
 	Half bool `json:"half,omitempty"`
+	// AllBut is ModPreventNextFromSource's and
+	// ModPreventNextCombatFromSource's "prevent all but N of that damage"
+	// (Forcefield, S82 #5642; CR 615.8): N is dealt and the rest of the
+	// event's damage is prevented. Zero is the whole event. A shield that
+	// would prevent nothing (damage N or less) is not applied, and so is
+	// not used up (CR 609.7b). Refused beside Half and on every other kind.
+	AllBut int `json:"allBut,omitempty"`
 	// AndDealtBy is ModPreventFromSource's "dealt to and dealt by" (ADR
 	// 0108 Delivery PR 7, #1904): the record's pinned objects are both
 	// what the shield protects and the sources whose damage it prevents.
@@ -1325,6 +1342,12 @@ var modKinds = map[ModKind]modKindSpec{
 	// (mana_color_replacement.go).
 	ModManaYouAddIsColor:    {reader: readerReplacement},
 	ModSpendColorAsAnyColor: {reader: readerRule},
+	// S82: Deep Water's "if you tap a land you control for mana, it
+	// produces {U} instead of any other type" (land_mana_type_replacement.go).
+	ModLandManaIsTypeForPlayer: {reader: readerReplacement},
+	// S82: Johan's "attacking doesn't cause creatures you control to tap
+	// this combat" (attacking_doesnt_tap.go).
+	ModAttackingDoesntTap: {reader: readerRule},
 	// Pale Moon: nonbasic lands tapped for mana make colourless mana.
 	ModNonbasicLandManaColorless: {reader: readerReplacement},
 	// Chaos Moon: lands of one type tapped for mana make colourless mana.
@@ -1346,6 +1369,10 @@ var modKinds = map[ModKind]modKindSpec{
 	// #6160: Mystic Reflection's "the next time one or more creatures or
 	// planeswalkers enter this turn, they enter as copies".
 	ModNextEntersAsCopies: {reader: readerReplacement},
+	// S82: Pyramids' "the next time target land would be destroyed this
+	// turn, remove all damage marked on it instead"
+	// (next_destroy_removes_damage.go).
+	ModNextDestroyRemovesDamage: {reader: readerReplacement},
 	// #6147: Due Respect's and Nahiri's Lithoforming's "<permanents>
 	// enter tapped this turn" (scoped_permanents_enter_tapped.go).
 	ModPermanentsEnterTapped: {reader: readerReplacement},
@@ -1402,6 +1429,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0066 amendment 2026-10-10 (#2559): the hand ban, read by
 	// both the cast gate and the land-play gate.
 	ModCantPlayFromHand: {reader: readerRule},
+	// S82: Firestorm Phoenix's one revealed, unplayable hand card, read
+	// by both gates and the view (hand_card_lock.go).
+	ModHandCardLocked: {reader: readerRule},
 	// ADR 0066 amendment 2026-10-16 (#1987): the own-graveyard ban,
 	// read by both gates.
 	ModCantPlayFromOwnGraveyard: {reader: readerRule},
@@ -1410,6 +1440,8 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0109 §4 amendment 2026-10-23 (#1986): an ignored static
 	// ability, read by both gates.
 	ModIgnoreEffect: {reader: readerRule},
+	// S82 (#5458): Guardian Angel's pay-{1} grant (pay_to_prevent.go).
+	ModPayToPrevent: {reader: readerRule},
 	// ADR 0096 amendment (#2039): the monarch gate.
 	ModCantBecomeMonarch: {reader: readerRule},
 	// ADR 0032 amendment (#3515): the turn-limited legend-rule exemption.
@@ -1810,8 +1842,12 @@ func blockRequirementModProblem(m Mod) string {
 			m.Kind != ModAttackPermanentIfAble && m.Kind != ModCantBeBlockedByObject && m.Kind != ModCantBeBlockedExceptBy &&
 			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap &&
 			m.Kind != ModNextDrawFromLinkedPile &&
+			// S82: Firestorm Phoenix's record names the hand card it locks.
+			m.Kind != ModHandCardLocked &&
 			// S82: Soul Echo's record names the permanent whose counters it spends.
-			m.Kind != ModDamageRemovesCounters {
+			m.Kind != ModDamageRemovesCounters &&
+			// S82: Johan's record names the permanent that must be untapped.
+			m.Kind != ModAttackingDoesntTap {
 			return fmt.Sprintf("mod %q names objects, which only a blocksAttacker requirement reads", m.Kind)
 		}
 		return ""
@@ -2103,6 +2139,9 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := defenderControlsModProblem(m); problem != "" {
+			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+		}
+		if problem := handCardLockModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := landTypesModProblem(m); problem != "" {

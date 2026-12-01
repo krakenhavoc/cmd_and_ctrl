@@ -2518,6 +2518,8 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 			return
 		}
 		g.recordDamageSourceLocked(ev)
+		// S82: the game-long record on the dealing object (The Fallen).
+		g.recordDealtDamageThisGameLocked(ev)
 		if g.playerByIDLocked(ev.Target) == nil {
 			// #1946: damage to a permanent, for "creatures dealt damage
 			// by this creature this turn".

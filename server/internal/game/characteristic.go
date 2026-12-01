@@ -398,6 +398,17 @@ type Characteristic struct {
 	// proliferate choice asks cantHaveCountersLocked (cant_have_counters.go).
 	CantHaveCounters bool `json:",omitempty"`
 
+	// CounterCapKind / CounterCap are "this permanent can't have more than
+	// N <kind> counters on it" (S82, Rasputin Dreamweaver's seven dream
+	// counters). The ability is the permanent's own, written by an ordinary
+	// layer-6 static on itself (effects.CounterCap), so a permanent that
+	// loses its abilities loses the cap. It does not stop a counter being
+	// put on: CR 122.4 / 704.5r remove all but N of that kind as a
+	// state-based action (capCountersLocked). CounterCap is meaningful only
+	// with a CounterCapKind; an empty kind is no cap.
+	CounterCapKind string `json:",omitempty"`
+	CounterCap     int    `json:",omitempty"`
+
 	// ColorlessDamageSourceColors is a world rule the permanent carries
 	// on itself (#6230): "Black and/or red permanents and spells are
 	// colorless sources of damage" (Ghostly Flame) is "BR". A permanent

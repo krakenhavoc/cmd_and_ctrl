@@ -180,3 +180,50 @@ func TestReassignmentOnlyAfterBlockersAreDeclared(t *testing.T) {
 		t.Error("an effect made a creature block during declare attackers")
 	}
 }
+
+// TestBlockRecordStampsTheAttackersController — #5639, CR 509.1a / 509.1h:
+// each block record names who controlled the attacker as it became blocked,
+// so "the player who controlled that creature the last time it became
+// blocked by that Wall" survives a later change of control (CR 608.2h) and
+// a restore; a later block of the same pair under the new controller is the
+// last one.
+func TestBlockRecordStampsTheAttackersController(t *testing.T) {
+	g := newActiveGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	bear := pushCombatant(t, g, me, "Bear", 2, 2)
+	wall := pushCombatant(t, g, opp, "Wall", 0, 5)
+	other := pushCombatant(t, g, opp, "Other Wall", 0, 5)
+	reassignSetup(t, g, []uuid.UUID{bear}, wall, bear)
+	var wallRef, bearRef, otherRef ObjectRef
+	g.WithWriteLock(func() {
+		wallRef = ObjectRef{ID: wall, Epoch: g.objectEpochLocked(wall)}
+		bearRef = ObjectRef{ID: bear, Epoch: g.objectEpochLocked(bear)}
+		otherRef = ObjectRef{ID: other, Epoch: g.objectEpochLocked(other)}
+		// Control changes after the block (Jabari's Influence, say).
+		findBattlefieldCard(g, bear).Controller = opp.ID
+	})
+	read := func(g *Game, blocker ObjectRef) (uuid.UUID, bool) {
+		var who uuid.UUID
+		var ok bool
+		g.WithWriteLock(func() { who, ok = g.LastBlockControllerForEffect(blocker, bearRef) })
+		return who, ok
+	}
+	if who, ok := read(g, wallRef); !ok || who != me.ID {
+		t.Fatalf("controller at the block = %v (ok %v), want the attacking player", who, ok)
+	}
+	if _, ok := read(g, otherRef); ok {
+		t.Error("a Wall that never blocked the Bear reported a controller")
+	}
+	if _, ok := read(g, ObjectRef{ID: wall, Epoch: wallRef.Epoch + 1}); ok {
+		t.Error("a new object of the Wall (CR 400.7) reported a controller")
+	}
+	_, restored := roundTrip(t, g)
+	if who, ok := read(restored, wallRef); !ok || who != me.ID {
+		t.Errorf("after a restore the controller = %v (ok %v), want the attacking player", who, ok)
+	}
+	// The same pair blocks again under the new controller: that is the last time.
+	g.WithWriteLock(func() { g.noteCombatBlockLocked(wall, bear) })
+	if who, ok := read(g, wallRef); !ok || who != opp.ID {
+		t.Errorf("after a later block the controller = %v (ok %v), want the new controller", who, ok)
+	}
+}

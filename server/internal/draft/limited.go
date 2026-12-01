@@ -211,6 +211,9 @@ func (d *Draft) beginBuilding(now time.Time) {
 			d.autoBuild(i)
 		}
 	}
+	// "Immediately after the draft": Deal Broker's trades
+	// (conspiracy_trade.go).
+	d.startTrades()
 	d.seq++
 	d.afterBuild()
 }
@@ -378,6 +381,8 @@ func (d *Draft) afterBuild() {
 			return
 		}
 	}
+	// The build is over: a trade still open is declined.
+	d.closeTrades()
 	d.play.phase = PhaseRounds
 	d.play.buildDeadline = time.Time{}
 	d.seq++

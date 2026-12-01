@@ -24,7 +24,7 @@ func init() {
 		Name:         "Chaos Charm",
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseOne(
-			effects.ModeWithPurpose(effects.Mode("Destroy target Wall.", effects.TargetPermanent("target Wall", effects.HasSubtype("Wall"))),
+			effects.ModeWithPurpose(effects.Mode("Destroy target Wall.", effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.HasSubtype("Wall")))),
 				game.Purpose{Answers: game.AnswerRemove}),
 			effects.ModeWithPurpose(effects.Mode("Chaos Charm deals 1 damage to target creature.", effects.TargetCreature("target creature")),
 				effects.ForTargets(effects.DamageToTarget(0, 1))),

@@ -534,6 +534,10 @@ func unknownScopedEffectRecordKeys(records []ScopedEffect) []string {
 			if problem := returnAtNextUntapModProblem(m); problem != "" {
 				unknown = append(unknown, problem)
 			}
+			// S82: a hand-card lock naming no card or no player.
+			if problem := handCardLockModProblem(m); problem != "" {
+				unknown = append(unknown, problem)
+			}
 			// #6226: a this-turn skip naming no player, turn or part.
 			if problem := skipThisTurnModProblem(m); problem != "" {
 				unknown = append(unknown, problem)

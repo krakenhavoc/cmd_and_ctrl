@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "a3b3e02f-c75d-4cd6-8c57-d85ce00975fb",
 		Name:         "Glyph of Doom",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target Wall creature", effects.OfSubtype("Wall")),
+		Targets:      effects.OnlyTargets("Wall", effects.TargetCreature("target Wall creature", effects.OfSubtype("Wall"))),
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDestroy, Partial: true}},
 		OnResolve: effects.ResolveSteps(effects.Instruction(func(ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

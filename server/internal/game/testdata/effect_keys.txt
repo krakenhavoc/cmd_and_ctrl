@@ -812,6 +812,7 @@ choose any-player-each/cleansing-destroy
 choose any-player-each/killing-wave-sacrifice
 choose avatar-b30/azula-experience-after-discard
 choose avatar-b30/jet-rebel-leader-put-attacking
+choose chains-of-mephistopheles/discarded
 choose choose-cards/abandon-attachments-draw
 choose choose-cards/abdel-adrian-exile
 choose choose-cards/academy-researchers-aura
@@ -1936,6 +1937,7 @@ choose choose-cards/s82-old-b905-cyclopean-tomb-land
 choose choose-cards/s82-old-b905-demonic-hordes-land
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
+choose choose-cards/s82-seam-glyph-of-reincarnation
 choose choose-cards/s82-snc-turf-war-take
 choose choose-cards/s82-vow-b15-jacob-hauken-exile
 choose choose-cards/s82-vow-b15-runo-reveal
@@ -2651,6 +2653,7 @@ confirm confirm/s82-old-b851-game-of-chaos-again
 confirm confirm/s82-old-b854-necrite-sacrifice
 confirm confirm/s82-old-b855-mindstab-thrull-sacrifice
 confirm confirm/s82-rpr-b25-goblin-razerunners-damage
+confirm confirm/s82-seam-johan-cant-attack
 confirm confirm/sail-into-the-west-embark
 confirm confirm/sanctuary-wall-stun
 confirm confirm/sanguine-spy-pay-life-draw
@@ -2793,6 +2796,7 @@ drawinstead abundance
 drawinstead archmage-ascension-search
 drawinstead asmodeus-the-archfiend
 drawinstead breathstealers-crypt
+drawinstead chains-of-mephistopheles
 drawinstead dredge-1
 drawinstead dredge-2
 drawinstead dredge-3
@@ -3009,6 +3013,8 @@ option option-pick/athreos-god-of-passage-pay-or-return
 option option-pick/atraxas-skitterfang-keyword
 option option-pick/attach-source-to-player
 option option-pick/aven-courier-counter
+option option-pick/backdraft-player
+option option-pick/backdraft-spell
 option option-pick/baleful-mastery-opponent-draws
 option option-pick/ballroom-brawlers-keyword
 option option-pick/beckoning-will-o-wisp-opponent
@@ -3854,6 +3860,7 @@ payunless pay-unless/symmetry-matrix-draw
 payunless pay-unless/t-45-power-armor-untap-and-counter
 payunless pay-unless/tainted-adversary-times
 payunless pay-unless/taj-nar-swordsmith-paid
+payunless pay-unless/tempest-efreet-exchange
 payunless pay-unless/teneb-the-harvester-reanimate
 payunless pay-unless/terra-herald-of-hope-return
 payunless pay-unless/terror-of-towashi-return
@@ -4689,6 +4696,7 @@ tail cease/gain-and-draw
 tail cemetery-desecrator/exiled
 tail cemetery-tampering/offer-the-exiled-card
 tail chainer-dementia-master/black-nightmares
+tail chains-of-mephistopheles/milled
 tail chandra-dressed-to-kill/cast-if-red
 tail chandra-dressed-to-kill/ultimate
 tail chandra-flamecaller/exile-the-elementals
@@ -5418,6 +5426,7 @@ tail mass/s82-old-b672-calming-verse-then
 tail mass/s82-old-b842-stench-of-evil
 tail mass/s82-old-b863-martyrs-cry-draws
 tail mass/s82-old-b876-hellfire-damage
+tail mass/s82-seam-glyph-of-reincarnation
 tail mass/seeds-of-innocence-life
 tail mass/settle-the-wreckage-fetch-basics
 tail mass/shai-hulud-search

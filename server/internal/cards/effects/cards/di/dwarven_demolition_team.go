@@ -21,7 +21,7 @@ func init() {
 			Label:   "{T}: Destroy target Wall.",
 			Purpose: game.Purpose{Answers: game.AnswerRemove},
 			Cost:    effects.TapCost(),
-			Targets: effects.TargetPermanent("target Wall", effects.Subtype("Wall")),
+			Targets: effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.Subtype("Wall"))),
 			Effect:  effects.DestroyFirstLegalTarget,
 		}},
 	})

@@ -158,6 +158,10 @@ func cloneSourceShield(s *SourceShield) *SourceShield {
 		n := *s.Next
 		n.Queries = clonePermanentQueries(n.Queries)
 		n.ProtectTypes = copyStrings(n.ProtectTypes)
+		if n.SourceFilter != nil {
+			f := n.SourceFilter.clone()
+			n.SourceFilter = &f
+		}
 		out.Next = &n
 	}
 	if s.Prevent != nil {

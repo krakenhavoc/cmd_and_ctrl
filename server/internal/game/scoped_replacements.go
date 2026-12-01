@@ -203,7 +203,11 @@ func replacementModProblem(m Mod) string {
 	case ModLandManaIsColor:
 		// #1997: Hall of Gemstone's chosen colour.
 		return landManaColorProblem(m)
-	case ModManaYouAddIsColor, ModSpendColorAsAnyColor:
+	case ModAttackingDoesntTap:
+		// S82: Johan (attacking_doesnt_tap.go), a rules gate checked here
+		// as False Dawn's spend grant is.
+		return attackingDoesntTapModProblem(m)
+	case ModManaYouAddIsColor, ModSpendColorAsAnyColor, ModLandManaIsTypeForPlayer:
 		// S82: False Dawn (mana_color_replacement.go); the spend grant is
 		// a rules gate, checked here with its sibling.
 		return playerColorModProblem(m)
@@ -283,8 +287,11 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 	case ModNextEntersAsCopies:
 		// #6160: Mystic Reflection's one-shot entry copy.
 		return watchZoneMove
+	case ModNextDestroyRemovesDamage:
+		// S82: Pyramids' one-shot destruction replacement.
+		return watchZoneMove
 	case ModLandManaIsColor, ModLandManaOfChosenColor, ModNonbasicLandManaColorless, ModLandSubtypeManaColorless, ModManaYouAddIsColor,
-		ModLandManaWhiteToColorless:
+		ModLandManaWhiteToColorless, ModLandManaIsTypeForPlayer:
 		return watchManaAdded
 	}
 	return nil
@@ -900,6 +907,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return landManaOfChosenColorAppliesLocked(g, m, ev)
 	case ModManaYouAddIsColor:
 		return manaYouAddIsColorAppliesLocked(g, m, ev)
+	case ModLandManaIsTypeForPlayer:
+		return landManaIsTypeForPlayerAppliesLocked(g, m, ev)
 	case ModNonbasicLandManaColorless:
 		return nonbasicLandManaColorlessAppliesLocked(g, m, ev)
 	case ModLandSubtypeManaColorless:
@@ -908,6 +917,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return landManaWhiteToColorlessAppliesLocked(g, e, ev)
 	case ModExileIfWouldDie:
 		return exileIfWouldDieAppliesLocked(g, e, m, ev)
+	case ModNextDestroyRemovesDamage:
+		return nextDestroyRemovesDamageAppliesLocked(g, e, ev)
 	case ModPreventNextFromSource, ModPreventNextCombatFromSource:
 		return g.nextFromSourceAppliesLocked(e, m, ev)
 	case ModPreventFromSource:
@@ -1009,6 +1020,10 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// #6160: "they enter as copies of the chosen creature" (CR 707.2,
 		// 614.1c), landed by the entry path before any event.
 		g.applyNextEntersAsCopiesLocked(e, mod, m, ev)
+	case ModNextDestroyRemovesDamage:
+		// S82: Pyramids' "remove all damage marked on it instead" (CR
+		// 614.1a, 120.6).
+		g.applyNextDestroyRemovesDamageLocked(e, mod, ev)
 	case ModGainNoLife:
 		// "That player gains no life instead": CR 614.10's null
 		// replacement. No EventChangeLife, so "whenever you gain life"
@@ -1036,6 +1051,9 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// #1997: every coloured mana becomes the chosen colour; S82's
 		// False Dawn the same for every spell and ability you control.
 		applyLandManaColorLocked(m, ev)
+	case ModLandManaIsTypeForPlayer:
+		// S82: Deep Water, every type, colourless included (CR 106.1b).
+		applyLandManaIsTypeLocked(m, ev)
 	case ModLandManaOfChosenColor:
 		// #6210: one mana of the colour chosen at the tap.
 		ev.ManaColors = []string{ManaOfChosenColor}

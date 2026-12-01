@@ -325,8 +325,8 @@ func replacementResumeKeyFor(kind ReplacementEventKind) string {
 // the prompt's own written fields: ResolveOptionalReplacement,
 // ResolveReplacementOrder, ResolveEntryRiot, ResolveCopyTarget,
 // ResolveEntryController, ResolveEntryCardChoice, ResolveAuraHost,
-// ResolveEntryReadAhead, ResolveEntryPayLife and
-// ResolveEntryAttackTarget.
+// ResolveEntryReadAhead, ResolveEntryPayLife, ResolveEntryAttackTarget
+// and ResolveEntryCounterKind.
 func keyedReplacementPromptKind(k PendingChoiceKind) bool {
 	switch k {
 	case PendingChoiceOptionalReplacement, PendingChoiceReplacementOrder, PendingChoiceEntryRiot,
@@ -334,7 +334,9 @@ func keyedReplacementPromptKind(k PendingChoiceKind) bool {
 		PendingChoiceCopyTarget, PendingChoiceEntryController, PendingChoiceAuraHost,
 		PendingChoiceEntryReadAhead, PendingChoiceEntryPayLife,
 		// Kira Nerys, Firebrand: CR 508.4's defender (entry_attack.go).
-		PendingChoiceEntryAttackTarget:
+		PendingChoiceEntryAttackTarget,
+		// Frankenstein's Monster: the per-card counter (entry_counter_kind.go).
+		PendingChoiceEntryCounterKind:
 		return true
 	}
 	return isEntryCardChoiceKind(k)
@@ -346,7 +348,10 @@ func keyedReplacementPromptKind(k PendingChoiceKind) bool {
 // apply-loop itself, once nothing is left to apply, so its frame holds
 // the event alone.
 func keyedPromptNeedsApplicable(k PendingChoiceKind) bool {
-	return k != PendingChoiceAuraHost
+	// entry_counter_kind is asked after its effect has applied (CR
+	// 614.5), so a restored binary could not gather it; its resolver
+	// reads the event and its own options only.
+	return k != PendingChoiceAuraHost && k != PendingChoiceEntryCounterKind
 }
 
 // entryCardChoiceZone is the zone an entry card choice's prompt kind
@@ -357,6 +362,9 @@ func entryCardChoiceZone(k PendingChoiceKind) ZoneKind {
 	}
 	if k == PendingChoiceEntryExileToGraveyard {
 		return ZoneExile
+	}
+	if k == PendingChoiceEntryExileFromGraveyard {
+		return ZoneGraveyard
 	}
 	return ZoneHand
 }
@@ -537,8 +545,10 @@ var replacementEventFields = map[string]replacementEventField{
 	"zoneRoute":                 repFieldCarried, // its data half; see replacementFrameKeyable
 	"lifeAfterMove":             repFieldCarried,
 	"extraTurnsAfterMove":       repFieldCarried,
+	"handLocksAfterMove":        repFieldCarried,
 	"reflexiveAfterMove":        repFieldCarried,
 	"tokensAfterMove":           repFieldCarried,
+	"sacrificeAfterEntry":       repFieldCarried,
 	"asCommanderMove":           repFieldCarried,
 	"commanderAnswer":           repFieldCarried,
 
@@ -893,6 +903,12 @@ type replacementEventSnapshot struct {
 	ReflexiveAfterMove []moveReflexiveSnapshot `json:"reflexiveAfterMove,omitempty"`
 	// #4522: token creations a replacement declared on the move.
 	TokensAfterMove []moveTokensSnapshot `json:"tokensAfterMove,omitempty"`
+	// S82: hand locks a replacement declared on the move (Firestorm
+	// Phoenix).
+	HandLocksAfterMove []moveHandLockSnapshot `json:"handLocksAfterMove,omitempty"`
+	// Land Equilibrium (ADR 0170 amendment 2026-11-30): sacrifices a
+	// replacement declared on a battlefield entry.
+	SacrificeAfterEntry []moveTurnSnapshot `json:"sacrificeAfterEntry,omitempty"`
 
 	// #4253 slice 2: a keyword action's tail (its data half), a counter
 	// placement and a life change.
@@ -1225,6 +1241,12 @@ type moveTurnSnapshot struct {
 	Player uuid.UUID  `json:"player"`
 }
 
+// moveHandLockSnapshot is a handLockInstruction (S82, hand_card_lock.go).
+type moveHandLockSnapshot struct {
+	Source *uuid.UUID `json:"source,omitempty"`
+	Label  string     `json:"label,omitempty"`
+}
+
 // moveReflexiveSnapshot is a reflexiveMoveInstruction (#4517, ADR 0178
 // amendment of 2026-10-29). Body is a ReflexiveBody key, checked at
 // restore.
@@ -1502,8 +1524,14 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 	for _, x := range ev.extraTurnsAfterMove {
 		out.ExtraTurnsAfterMove = append(out.ExtraTurnsAfterMove, moveTurnSnapshot{Source: uuidPtrOrNil(x.Source), Player: x.Player})
 	}
+	for _, x := range ev.handLocksAfterMove {
+		out.HandLocksAfterMove = append(out.HandLocksAfterMove, moveHandLockSnapshot{Source: uuidPtrOrNil(x.Source), Label: x.Label})
+	}
 	for _, r := range ev.reflexiveAfterMove {
 		out.ReflexiveAfterMove = append(out.ReflexiveAfterMove, snapshotMoveReflexive(r))
+	}
+	for _, x := range ev.sacrificeAfterEntry {
+		out.SacrificeAfterEntry = append(out.SacrificeAfterEntry, moveTurnSnapshot{Source: uuidPtrOrNil(x.Source), Player: x.Player})
 	}
 	for _, t := range ev.tokensAfterMove {
 		out.TokensAfterMove = append(out.TokensAfterMove, moveTokensSnapshot{
@@ -1686,8 +1714,14 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 	for _, x := range s.ExtraTurnsAfterMove {
 		ev.extraTurnsAfterMove = append(ev.extraTurnsAfterMove, extraTurnInstruction{Source: uuidOrNil(x.Source), Player: x.Player})
 	}
+	for _, x := range s.HandLocksAfterMove {
+		ev.handLocksAfterMove = append(ev.handLocksAfterMove, handLockInstruction{Source: uuidOrNil(x.Source), Label: x.Label})
+	}
 	for _, r := range s.ReflexiveAfterMove {
 		ev.reflexiveAfterMove = append(ev.reflexiveAfterMove, restoreMoveReflexive(r))
+	}
+	for _, x := range s.SacrificeAfterEntry {
+		ev.sacrificeAfterEntry = append(ev.sacrificeAfterEntry, entrySacrificeInstruction{Source: uuidOrNil(x.Source), Player: x.Player})
 	}
 	for _, t := range s.TokensAfterMove {
 		ev.tokensAfterMove = append(ev.tokensAfterMove, tokenMoveInstruction{

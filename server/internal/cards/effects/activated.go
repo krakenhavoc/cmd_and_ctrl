@@ -532,6 +532,16 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		if c.ManaPerCounter != "" {
 			out.ManaPerCounter = c.ManaPerCounter
 		}
+		// Voodoo Doll: and "{X}{X}" over that count; dropped, it would
+		// charge half.
+		if c.ManaPerCounterTimes != 0 {
+			out.ManaPerCounterTimes = c.ManaPerCounterTimes
+		}
+		// Reflecting Mirror: and "X is twice the mana value of that
+		// spell"; dropped, the retarget would be free.
+		if c.ManaFromTargetSpellManaValue != 0 {
+			out.ManaFromTargetSpellManaValue = c.ManaFromTargetSpellManaValue
+		}
 		// #5458 (S82): and "X is the number of cards in an opponent's hand"
 		// (Bargaining Table) — dropped, X would be free to announce.
 		if c.DefinedX != nil {

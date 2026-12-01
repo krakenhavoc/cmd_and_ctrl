@@ -43,6 +43,9 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
   - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
+  - ["The next time it would be destroyed this turn, remove all damage from it instead" (ADR 0108 amendment 2026-11-30, #5641)](#the-next-time-it-would-be-destroyed-this-turn-remove-all-damage-from-it-instead-adr-0108-amendment-2026-11-30-5641)
+  - ["Prevent all but 1 of that damage" from an unblocked creature of your choice (ADR 0108 amendment 2026-11-30, #5642)](#prevent-all-but-1-of-that-damage-from-an-unblocked-creature-of-your-choice-adr-0108-amendment-2026-11-30-5642)
+  - ["You may pay {1} any time you could cast an instant. If you do, prevent the next 1 damage" (ADR 0108 amendment 2026-11-30, #5458)](#you-may-pay-1-any-time-you-could-cast-an-instant-if-you-do-prevent-the-next-1-damage-adr-0108-amendment-2026-11-30-5458)
   - ["You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)](#you-may-repeat-this-process-and-for-each-1-life-you-lost--unless-s82-5458)
   - ["Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)](#players-cant-pay-life-or-sacrifice-creatures-to-cast-spells-or-activate-abilities-the-third-restriction-set-s82-5458)
   - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
@@ -57,9 +60,12 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)](#as-an-additional-cost-to-cast-this-spell-choose-a-creature-type-adr-0021-amendment-2026-11-30-5458)
   - ["It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)](#it-gains-a-countdown-in-exile-adr-0219-amendment-2026-11-30-5458)
   - ["You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)](#you-may-put-two-cards-your-opponents-own-from-exile-into-their-owners-graveyards-as-this-enters-adr-0170-amendment-2026-11-30-5458)
+  - ["Exile X creature cards from your graveyard" as this enters, with a counter per card (ADR 0170 amendment 2026-12-01, #5458)](#exile-x-creature-cards-from-your-graveyard-as-this-enters-with-a-counter-per-card-adr-0170-amendment-2026-12-01-5458)
+  - ["Instead puts that land onto the battlefield then sacrifices a land" (ADR 0170 amendment 2026-11-30, #5458)](#instead-puts-that-land-onto-the-battlefield-then-sacrifices-a-land-adr-0170-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
+  - ["Attacking doesn't cause creatures you control to tap" (ADR 0014 amendment 2026-11-30, #5458)](#attacking-doesnt-cause-creatures-you-control-to-tap-adr-0014-amendment-2026-11-30-5458)
   - [Adding a "can't" card (S24+)](#adding-a-cant-card-s24)
   - ["Players can't play lands" (ADR 0109 §4, #1895)](#players-cant-play-lands-adr-0109-4-1895)
   - ["Each player may play the cards they exiled" and "can't play cards from your hand" (ADR 0066, #2559)](#each-player-may-play-the-cards-they-exiled-and-cant-play-cards-from-your-hand-adr-0066-2559)
@@ -71,9 +77,11 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["If a spell or ability you control would counter a spell, instead …" (ADR 0113 amendment 2026-10-19, #4056)](#if-a-spell-or-ability-you-control-would-counter-a-spell-instead--adr-0113-amendment-2026-10-19-4056)
   - ["Produces mana of a color of your choice instead" (ADR 0013 amendment 2026-11-25, #6210)](#produces-mana-of-a-color-of-your-choice-instead-adr-0013-amendment-2026-11-25-6210)
   - ["Spells and abilities you control that would add colored mana instead add white" (ADR 0013 amendment 2026-11-30, #5458)](#spells-and-abilities-you-control-that-would-add-colored-mana-instead-add-white-adr-0013-amendment-2026-11-30-5458)
+  - ["If you tap a land you control for mana, it produces {U} instead of any other type" (ADR 0013 amendment 2026-11-30, second part, #5458)](#if-you-tap-a-land-you-control-for-mana-it-produces-u-instead-of-any-other-type-adr-0013-amendment-2026-11-30-second-part-5458)
   - ["As long as this is on the stack" (ADR 0048 amendment 2026-11-25, #6222)](#as-long-as-this-is-on-the-stack-adr-0048-amendment-2026-11-25-6222)
   - ["Counter target spell if it would destroy a land you control" (ADR 0228, #6225)](#counter-target-spell-if-it-would-destroy-a-land-you-control-adr-0228-6225)
   - ["Play with their hands revealed" (ADR 0199, #3953)](#play-with-their-hands-revealed-adr-0199-3953)
+  - ["That player plays with that card revealed in their hand and can't play it" (ADR 0199 amendment 2026-11-30, #5458)](#that-player-plays-with-that-card-revealed-in-their-hand-and-cant-play-it-adr-0199-amendment-2026-11-30-5458)
   - [Six small shapes from the world enchantments (ADR 0109 amendment 2026-10-23, #1997)](#six-small-shapes-from-the-world-enchantments-adr-0109-amendment-2026-10-23-1997)
   - [Who put it, "that player's choice", and two chosen names (ADR 0109 amendment 2026-10-23, second part, #1997)](#who-put-it-that-players-choice-and-two-chosen-names-adr-0109-amendment-2026-10-23-second-part-1997)
   - ["Can't draw more than one card each turn" (#3927, CR 121.2b)](#cant-draw-more-than-one-card-each-turn-3927-cr-1212b)
@@ -85,6 +93,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Can be attached only to a legendary creature" (#5846)](#can-be-attached-only-to-a-legendary-creature-5846)
   - [Unattaching an Equipment as a cost (ADR 0020 amendment 2026-11-02, #4799)](#unattaching-an-equipment-as-a-cost-adr-0020-amendment-2026-11-02-4799)
   - [Tapping the grantor, and an ability a card is given until end of turn (#4465, #4464)](#tapping-the-grantor-and-an-ability-a-card-is-given-until-end-of-turn-4465-4464)
+  - ["Can't have more than N counters" and "if this started the turn untapped" (ADR 0008 amendment 2026-11-30, #5458)](#cant-have-more-than-n-counters-and-if-this-started-the-turn-untapped-adr-0008-amendment-2026-11-30-5458)
   - ["Can't have counters put on it" (#4692, CR 101.2)](#cant-have-counters-put-on-it-4692-cr-1012)
   - [Blight as an effect (#4683, CR 701.68)](#blight-as-an-effect-4683-cr-70168)
   - [Blight as an activated ability's cost (ADR 0020 amendment 2026-11-03, #4684)](#blight-as-an-activated-abilitys-cost-adr-0020-amendment-2026-11-03-4684)
@@ -2697,11 +2706,20 @@ Sylex's bit in two ways, and the engine reads both:
 | "{X}, {T}: … X is the number of cards in an opponent's hand" | `Cost: Plus(ManaCost("{X}"), TapCost(), XIsTheNumberOfCardsInAnOpponentsHand())` |
 | "X is the number of artifact and/or creature cards in an opponent's graveyard as you cast this spell" | `DefinedX: XIsAnOpponentsGraveyardCount("artifact and/or creature cards", "Artifact", "Creature")`, with `XMatters: true` |
 | "{X}: … X is the number of <kind> counters on this" | `Cost: PayOnePerCounterOnThis("<kind>")` |
+| "{X}{X}, {T}: … X is the number of <kind> counters on this" | `Cost: Plus(XXIsTheNumberOfCountersOnThis("<kind>"), TapCost())` |
+| "{X}, {T}: … target spell … X is twice the mana value of that spell" | `Cost: Plus(XIsTimesTheTargetSpellsManaValue(2), TapCost())`, with the spell as the ability's target |
 | "Pay enchanted creature's mana cost: …" | `Cost: PayEnchantedCreaturesManaCost()` |
 | "Only the controller of the enchanted creature may activate this ability" | `EnchantedControllerOnly: true` on the `ActivatedAbility` |
 
 An opponent's count is announced as X: the engine refuses any X that is
 not one opponent's count, and the client offers only those values.
+
+A count of counters or a targeted spell's mana value is not announced:
+the pricer writes it in (`ManaPerCounterTimes`,
+`ManaFromTargetSpellManaValue`; ADR 0106 amendment 2026-11-30, second
+part). The targeted spell's price is read after the targets are chosen
+(CR 602.2b through 601.2c and 601.2f), so the enumerator and the view
+price each target on its own.
 
 ### "You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)
 
@@ -3566,10 +3584,25 @@ Lurker's condition reads the turn's combat records — `TurnTally.Attacks`
 for the attack half and the per-pair block record
 (`TurnTally.CombatBlocks`, #6193) for the block half — so the bar stays
 lifted once combat is over, which is what "attacked or blocked this
-turn" says. A clause that reads the SPELL'S TARGET SPEC rather than a
-characteristic of it — Wall of Shadows' "spells that can target only Walls" — is not
-expressible: a clause's predicate is a closure, so that needs a declared
-flag on the target clause itself.
+turn" says.
+
+**"Can't be the target of spells or abilities that can target only Walls"**
+(Wall of Shadows, #5639, [ADR 0019](decisions/0019-structured-targeting.md)
+amendment 2026-11-30). This bar reads the spell's TARGET CLAUSE, not a
+characteristic of its source, and a clause's predicate is a closure, so the
+clause declares it as data: `TargetSpec.OnlySubtype`. Wrap a clause in
+`OnlyTargets` when every target clause of its spell or ability (of the chosen
+mode) names the subtype, and never otherwise:
+
+```go
+Targets: OnlyTargets("Wall", TargetPermanent("target Wall", HasSubtype("Wall"))) // Word of Blasting
+Static:  []game.StaticAbility{CantBeTargetedByOnlySubtype("Wall", text)}        // Wall of Shadows
+```
+
+Glyph of Delusion's "target creature that target Wall blocked this turn" can
+target a non-Wall, so neither of its clauses is wrapped. A new card with a
+"target Wall" clause and nothing else to target wraps it, or Wall of Shadows
+can be targeted by it.
 
 **"Creatures dealt damage by this creature this turn"** (#1946, ADR 0108
 amendment of 2026-10-15). The turn keeps a record of which permanent
@@ -3586,6 +3619,21 @@ AbilityGrant{DealtDamageCantBeRegenerated: DealtDamageByThisCantBeRegenerated(te
 // counts only the damage dealt after it resolves:
 g.CantBeRegeneratedIfDealtDamageByForEffect(src, ref, true, label)
 g.ExileIfDealtDamageByWouldDieThisTurnForEffect(src, ref, uuid.Nil, false, label)
+```
+
+**"The player who controlled that creature the last time it became blocked
+by that Wall"** (Glyph of Reincarnation, #5639). Every block this turn is
+a record, `TurnTally.CombatBlocks` (#6193), and each record also stamps
+who controlled the attacker as it became blocked
+(`CombatBlockRecord.AttackerController`, CR 509.1a, 509.1h). Read it
+with `LastBlockControllerForEffect(blocker, attacker)`, two
+`game.ObjectRef`s (CR 400.7), from the creature's pre-move copy once it
+has died (CR 608.2h): the latest matching block wins, and `false` (no
+such block, or a record restored from before the stamp) means fall back
+to the creature's last-known controller.
+
+```go
+who, ok := ctx.Game.LastBlockControllerForEffect(wallRef, game.ObjectRef{ID: s.InstanceID, Epoch: s.ObjectEpoch})
 ```
 
 **"Can't be destroyed by lethal damage unless lethal damage dealt by a
@@ -3724,7 +3772,7 @@ for cards (Immortal Coil).
 
 #### Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)
 
-Three shapes, in `server/internal/game/budgeted_shields.go`:
+Three shapes, in `server/internal/game/budgeted_shields.go` (a fourth below):
 
 ```go
 // "Prevent the next X damage that would be dealt to you and/or permanents you
@@ -3750,6 +3798,84 @@ is more than the counters), the protected player divides it through the
 `divide_shield` prompt (CR 615.7). "Prevent the next N damage that would be dealt
 by this" (Barbed Wire) is a `DamageShield` with the permanent as `Source` and an
 `Amount`, which already existed.
+
+A fourth shape (ADR 0108's second amendment of 2026-11-30): "For each 1 damage that
+would be dealt to this creature, if it has a +1/+1 counter on it, remove a +1/+1
+counter from it and prevent that 1 damage" (Rock Hydra) is a Prevention static whose
+budget is spent from its own counters, one budget for every source:
+
+```go
+Replacements: []game.ReplacementEffect{
+    effects.PreventEachDamageToThisSpendingCounters(game.CounterPlusOne, label, rowLabel),
+},
+```
+
+It sets `BudgetCounters` and `BudgetSpent`; the apply loop prevents and removes the
+counters. Damage that can't be prevented removes none (CR 615.12).
+
+#### "The next time it would be destroyed this turn, remove all damage from it instead" (ADR 0108 amendment 2026-11-30, #5641)
+
+Pyramids' second mode is a one-shot destruction replacement that is not a
+regeneration: `game.ModNextDestroyRemovesDamage`
+(`server/internal/game/next_destroy_removes_damage.go`), pinned to the permanent
+until cleanup and dropped by the first destruction it replaces. It cancels the
+destruction and removes the marked damage (CR 120.6) and nothing else: the
+permanent is not tapped or removed from combat, no `EventRegenerated` fires, and
+"can't be regenerated" (CR 701.19c) does not stop it. A sacrifice, a
+zero-toughness death or an exile never meets it.
+
+```go
+// "The next time target land would be destroyed this turn, remove all damage
+// marked on it instead" as a mode's or an ability's whole body:
+effects.NextDestroyRemovesDamageOnTheTarget("Pyramids")(ctx.Game, item)
+
+// or, from an engine-side caller holding the write lock:
+g.NextDestroyRemovesDamageThisTurnForEffect(ctx.Source(), permanentID, label)
+```
+
+Beside a regeneration shield on the same permanent, its controller picks which
+applies (CR 616.1), as for any two replacements.
+
+#### "Prevent all but 1 of that damage" from an unblocked creature of your choice (ADR 0108 amendment 2026-11-30, #5642)
+
+The next-damage shield (`effects.PreventNextDamageFromSource`, CR 615.8) has two
+more fields beside `Half`:
+
+```go
+// Forcefield: "The next time an unblocked creature of your choice would deal
+// combat damage to you this turn, prevent all but 1 of that damage."
+shield := effects.PreventNextDamageFromChosenSource(effects.ShieldYou, game.PermanentQuery{Types: []string{"creature"}})
+shield.CombatOnly = true
+shield.UnblockedCreature = true // offer only unblocked attackers; recheck as damage is dealt
+shield.AllBut = 1               // N is dealt, the rest prevented
+```
+
+- `AllBut` is `Mod.AllBut`: the event is reduced to N. Damage of N or less
+  would prevent nothing, so the shield is not applied and not used up
+  (CR 609.7b), as `Half`'s 1-damage case. It is refused beside `Half` and on
+  every other kind.
+- `UnblockedCreature` sets `ChooseSourcePrompt.Unblocked` (only the unblocked
+  attacking creatures are offered, CR 509.1h; with none, no shield is made) and
+  puts a `{Combat: unblocked}` source filter on the record, rechecked as the
+  damage would be dealt (CR 615.9). A next-damage shield accepts a source
+  filter that asks a combat status and nothing else; the other filter fields
+  stay `ModPreventFromSource`'s.
+
+#### "You may pay {1} any time you could cast an instant. If you do, prevent the next 1 damage" (ADR 0108 amendment 2026-11-30, #5458)
+
+Guardian Angel's second sentence is a grant, not an ability of any object:
+after the X shield, the spell calls
+
+```go
+ctx.Game.GrantPayToPreventThisTurnForEffect(ctx.Source(), item.Controller, target, 1, "{1}", label)
+```
+
+which writes a `payToPrevent` record until end of turn (pinned to the
+permanent, or naming the player). The payer takes the `pay_to_prevent`
+special action (CR 116.2e's "any time you could cast an instant") from a
+button on their own panel, any number of times; each payment adds the
+grant's amount to the charge of that spell's shield on the recipient
+(`game/pay_to_prevent.go`). Example: `cards/gr/guardian_angel.go`.
 
 #### "Instead exile it and you gain 2 life" (ADR 0178, #2950)
 
@@ -4229,6 +4355,38 @@ than two candidates nothing is asked. The named cards go to their owners'
 graveyards as one move; `Then` runs only when every one of them got there
 (Rest in Peace means "you didn't"), and puts the counters on the ENTRY with
 `ev.AddCounterAtETB`. Example: `cards/u/ulamogs_despoiler.go`.
+
+### "Exile X creature cards from your graveyard" as this enters, with a counter per card (ADR 0170 amendment 2026-12-01, #5458)
+
+Frankenstein's Monster is `effects.AsEntersExileXFromYourGraveyard(name,
+"creature cards", matches, "+2/+0", game.CounterPlusOne, "+0/+2")`
+(`effects/entry_exile_x_from_graveyard.go`): an `EntryCardChoice` with
+`Action: game.EntryCardExileFromGraveyard`, `CountIsX: true` and
+`CounterPerCard`, behind `entersOnlyIf`'s graveyard-instead `Replace`. The
+prompt (`entry_exile_from_graveyard`) offers the matching cards in the
+chooser's own graveyard with floor and ceiling X (CR 107.3m); with fewer than
+X it is never asked and the permanent goes to its owner's graveyard. X is 0
+off the stack (CR 107.3g): nothing is asked or exiled. After the exile, one
+`entry_counter_kind` question per card that really reached exile adds the
+chosen counter to the entry, so the counters are on the permanent as it
+arrives (CR 614.12, 122.1a). The counter names must be P/T counters (the
+constructor panics otherwise). A fixed count is `Min`/`Max` without
+`CountIsX`. Example: `cards/fl/frankensteins_monster.go`.
+
+### "Instead puts that land onto the battlefield then sacrifices a land" (ADR 0170 amendment 2026-11-30, #5458)
+
+Land Equilibrium's replacement watches `EventZoneMove` onto the
+battlefield. Its `Replace` leaves the entry as it is and calls
+`g.SacrificeLandAfterReplacedEntryForEffect(ev, src.InstanceID, player)`,
+which DECLARES the second half of the modified event (CR 614.6) on the
+entry; it never queues a prompt itself, because the window is still open.
+The engine asks that player for a land as soon as the permanent has landed
+and been announced (`runEntryHooksLocked`), as an ordinary table-blocking
+sacrifice prompt: no trigger, no priority in between, and the entering land
+is one of the choices. A later replacement that sends the land elsewhere
+leaves the sacrifice standing. The declaration rides a paused entry and is
+snapshotted (`sacrificeAfterEntry`). Example: `cards/kr/land_equilibrium.go`;
+engine tests: `game/move_entry_sacrifice_test.go`.
 
 ### Epic (#6141, CR 702.50)
 
@@ -4805,6 +4963,20 @@ does not target — a DECLARATION, not an omission).
 
 Player protection (Teferi's Protection, Leyline of Sanctity) is out
 of scope: `game.Player` carries no ability slice.
+
+### "Attacking doesn't cause creatures you control to tap" (ADR 0014 amendment 2026-11-30, #5458)
+
+Vigilance's effect for every creature a player controls, without the keyword
+(CR 508.1f, 702.20b), for the rest of the combat phase in progress:
+
+```go
+// Johan: "attacking doesn't cause creatures you control to tap this combat if Johan is untapped".
+g.AttackingDoesntTapThisCombatForEffect(source, controller, johanID /* or uuid.Nil: no condition */, label)
+```
+
+It registers `game.ModAttackingDoesntTap` (`game/attacking_doesnt_tap.go`); every attack-tap
+decision reads it through `attackTapsLocked`. It never grants vigilance. Outside a combat
+phase it registers nothing.
 
 ### Adding a "can't" card (S24+)
 
@@ -5613,6 +5785,16 @@ resolves (`game/mana_color_replacement.go`):
   static that does this for as long as a permanent is out stays
   `CardDef.AnyColorSpend` with `From`.
 
+### "If you tap a land you control for mana, it produces {U} instead of any other type" (ADR 0013 amendment 2026-11-30, second part, #5458)
+
+Deep Water. A turn-long record written as the ability resolves
+(`game/land_mana_type_replacement.go`):
+`ctx.Game.LandsYouTapProduceTypeThisTurnForEffect(source, you, "U", label)`.
+It reaches only lands that player controls tapped for mana (CR 106.12),
+and it says "type", so colourless is replaced too (CR 106.1b): a Wastes
+makes {U}. The amount is kept, and the auto-tap planner already prices
+the new type. For "color" (colourless left alone) use Hall of Gemstone's
+or False Dawn's record above.
 ### "As long as this is on the stack" (ADR 0048 amendment 2026-11-25, #6222)
 
 A spell's ability that functions while the spell is on the stack (CR
@@ -5663,6 +5845,21 @@ label, source, d)` with a duration from `durations.go` (Stromgald Spy uses
 false). Never stamp `KnownBy` on the hand's cards for these: the view
 derives the reveal per frame (`game.HandRevealedLocked`), so cards drawn
 later are shown and the hand is hidden again when the effect ends.
+
+### "That player plays with that card revealed in their hand and can't play it" (ADR 0199 amendment 2026-11-30, #5458)
+
+ONE card in a hand, revealed to every player and unplayable by its owner
+until that player's next turn (Firestorm Phoenix). Call
+`g.LockHandCardForEffect(source, card, label)` while the card is in the
+hand: one `handCardLocked` record that the cast gate, the land-play gate
+and the view all read (`game/hand_card_lock.go`). It names the card as
+the object it is now, so it ends early if the card leaves the hand
+(CR 400.7). From a replacement that puts the card into a hand ("return it
+to its owner's hand instead. Until that player's next turn, …"), never
+write it inside `Replace`: declare it with
+`g.LockHandCardAfterReplacedMoveForEffect(ev, source, label)`, and the
+move writes it once the card has landed in a hand, and not at all if a
+later replacement sent it elsewhere (CR 614.6).
 
 ### Six small shapes from the world enchantments (ADR 0109 amendment 2026-10-23, #1997)
 
@@ -5902,6 +6099,19 @@ Triggered: []game.TriggeredAbility{
 - `Register` refuses `OnlyOnce` on a row with no `Key` or on a state trigger.
   "Triggers only once each turn" is still `TriggersOnlyOnceEachTurn(t)`.
 
+### "Each opponent and planeswalker it has dealt damage to this game" (ADR 0108 amendment 2026-11-30, #5458)
+
+The per-turn damage records (`TurnTally.DamagedPlayers`, `DamagedObjects`)
+forget at the turn boundary. For "this game", read
+`g.DealtDamageThisGameForEffect(ref)` with the source's `ObjectRef`
+(`ctx.SourceRef()` for the ability's own source): the players it has dealt
+damage to and the planeswalkers it has dealt damage to that are still on the
+battlefield as the same object. The record lives on the dealing card
+(`Card.DealtDamageThisGame`), belongs to one object (CR 400.7) and outlives
+it (CR 608.2h). The Fallen's body is
+`effects.DamageEachOpponentAndPlaneswalkerItHasDamaged(ctx, 1)`, one damage
+instance to the opponents and planeswalkers among them.
+
 ### A word recorded per player: "each player chooses war or peace", "previously dealt damage by it" (#6097)
 
 `Card.Notes` (`game/notes.go`) is a list of words for one object. A word that
@@ -6085,6 +6295,24 @@ the same idea for a mana VALUE: `ItsManaValue()` (`AbilityCost.ManaValueFromSour
 builder writes `{N}`, generic mana equal to the mana value of the card that has the row (CR 202.3; an `{X}` in its cost
 is 0 off the stack, CR 202.3e). Use it only in an `AbilityGrant` bundle given to cards, with a standing zone grant
 (`GrantAbilitiesInZone`) or a resolved one.
+
+### "Can't have more than N counters" and "if this started the turn untapped" (ADR 0008 amendment 2026-11-30, #5458)
+
+Rasputin Dreamweaver's "Rasputin can't have more than seven dream counters on
+it" is `Static: []game.StaticAbility{effects.CounterCap("dream", 7, label)}`,
+a layer-6 static on itself that writes `Characteristic.CounterCapKind` /
+`CounterCap`. It is not a placement bar: the counter goes on, and the
+state-based action removes all but N of that kind (CR 122.4, 704.5r;
+`capCountersLocked` in `game/counter_cap.go`).
+
+"At the beginning of your upkeep, if <this> started the turn untapped" reads
+`game.StartedTurnUntappedForEffect(id)`, the per-permanent stamp taken as the
+turn begins, before the untap step (`Card.UntappedAsTurnBeganSeq`, written by
+the same pass as Power Surge's land count). A permanent that left and
+returned is a new object that did not start the turn (CR 400.7). Write the
+intervening "if" (CR 603.4) in both places: the trigger's `AppliesTo`, and
+`effects.InterveningIf(effects.SourceStartedTheTurnUntapped, …)` for the
+recheck on resolution.
 
 ### "Can't have counters put on it" (#4692, CR 101.2)
 
@@ -17008,9 +17236,16 @@ rule. With it, each piece of ante text reads like this:
   contingent part never happens. Build only what can happen: Jeweled Bird is a
   tap ability that does nothing.
 - **"Target card in the ante".** Nothing is ever in the ante, so the spell has no
-  legal target and can't be cast (CR 601.2c, 601.2e). Build Darkpact only if a
-  target constructor can say "a card in the ante" honestly, so the engine refuses
-  the cast; otherwise leave it out and note that on its set's issue.
+  legal target and can't be cast (CR 601.2c, 601.2e). Declare the clause with
+  `effects.TargetCardInTheAnte()` (`effects/ante_target.go`): a clause over
+  `game.ZoneAnte`, the zone CR 400.1 names ("Some older cards also use the ante
+  zone"), which no game here has. `zonesOfKindLocked` returns no zone for it, so the
+  legal set is empty, the enumerator offers no cast and an announce naming any card
+  is refused with `ErrIllegalTarget`. Nothing moves a card to `ZoneAnte` and no
+  snapshot carries it. Darkpact is built this way (S82 seam `ante-target-card`): its
+  resolution body is never reached, and is a no-op because its only target could
+  not exist (CR 608.2b). A test shows the refused cast with the mana to pay and a
+  card in every public zone, and the empty move list.
 
 Inert ante text is how the card plays here, not a simplification, so a card whose
 other text is exact is `CompletenessFull` with no `Caveats`. Say in its header
@@ -17023,6 +17258,14 @@ needs a seam the engine lacks, the usual rule applies: leave the card out.
   `g.ExchangeOwnershipAndPutIntoGraveyardsForEffect(actor, artifact, other)`: the
   two cards swap `Card.Owner` (CR 407.3, CR 701.12a: only when both are in the game)
   and each goes to its new owner's graveyard. Ownership changes nowhere else.
+- **"Exchange ownership of the revealed card and …"** (Tempest Efreet, ADR 0229's
+  2026-11-30 amendment): the general call is
+  `g.ExchangeOwnershipAndPutForEffect(actor, first, second)` with one
+  `game.OwnershipExchangeLeg{Card, From, To}` per card: the zone the card must be
+  in (the first leg always names one, the second may leave it zero for
+  "anywhere") and `game.ZoneHand` or `game.ZoneGraveyard` for where it is put,
+  always its new owner's (CR 400.3). Tempest Efreet's revealed card is
+  `{From: ZoneHand, To: ZoneHand}` and the Efreet `{To: ZoneGraveyard}`.
 
 ### One object per slot: "an artifact, a creature, and a land" (ADR 0230, #5458)
 

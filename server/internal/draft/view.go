@@ -104,7 +104,11 @@ type View struct {
 	LookActions []ActionView `json:"look_actions,omitempty"`
 	PackTargets []PackTarget `json:"pack_targets,omitempty"`
 	Guess       bool         `json:"guess,omitempty"`
-	Queued      int          `json:"queued,omitempty"`
+	// Trade is Deal Broker's open trade, during the build (#6102): the
+	// revealed card is public, an offer is shown to the drafter and to
+	// the seat that made it. Answered with a draft_trade frame.
+	Trade  *TradeView `json:"trade,omitempty"`
+	Queued int        `json:"queued,omitempty"`
 
 	// Reveals is every card a seat revealed as it drafted it, with what
 	// it noted (CR 905.2b, #6102), oldest first. Every seat sees the
@@ -277,6 +281,7 @@ func (d *Draft) ViewFor(seatID uuid.UUID, now time.Time, connected func(uuid.UUI
 	v.Reveals = d.Reveals()
 	v.Prompts = d.promptsFor(you)
 	v.Seen = d.SeenBy(you)
+	v.Trade = d.tradeViewFor(you)
 	if d.state == StatePicking {
 		v.LookActions = d.lookActionsOf(me)
 		for _, a := range v.LookActions {

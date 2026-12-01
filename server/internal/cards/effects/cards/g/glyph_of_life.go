@@ -25,7 +25,7 @@ func init() {
 		OracleID:     "ec450179-35e0-4d72-b42f-b507cbce03ad",
 		Name:         "Glyph of Life",
 		Completeness: effects.CompletenessFull,
-		Targets:      effects.TargetCreature("target Wall creature", effects.HasSubtype("Wall")),
+		Targets:      effects.OnlyTargets("Wall", effects.TargetCreature("target Wall creature", effects.HasSubtype("Wall"))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {

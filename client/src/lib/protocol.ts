@@ -28,6 +28,7 @@ export type Kind =
   // #6102: a colour choice on the draft socket (Regicide, Paliano).
   | "draft_choice"
   | "draft_action"
+  | "draft_trade"
   | "draft_deck";
 
 export const ErrorCode = {
@@ -1987,6 +1988,21 @@ export interface PendingChoiceView {
     // card_ids before the permanent is on the battlefield. A "may" with
     // only two answers: none, or exactly choose_max.
     | "entry_exile_to_graveyard"
+    // ADR 0170 amendment 2026-12-01: "as this creature enters, exile X
+    // creature cards from your graveyard. If you can't, put this creature
+    // into its owner's graveyard instead" (Frankenstein's Monster). Cards
+    // in the chooser's own graveyard (public), answered with card_ids
+    // before the permanent is on the battlefield. Not a "may": choose_min
+    // == choose_max == X; with fewer candidates the server never asks.
+    | "entry_exile_from_graveyard"
+    // The same amendment's per-card question that follows it: "for each
+    // creature card exiled this way, this creature enters with a +2/+0,
+    // +1/+1, or +0/+2 counter on it". The counter kinds ride pick_options
+    // (each label is the counter's name, "+2/+0"); count is how many cards
+    // are still to answer for, this one included. The answer is
+    // {option_index: N}, and the question is asked again until count
+    // reaches zero. source is the entering permanent.
+    | "entry_counter_kind"
     // #1214 CR 608.2 / CR 701.20: an opponent picks from a set you
     // revealed — "target opponent chooses two of those cards" (Gifts
     // Ungiven), and the first leg of a Fact or Fiction pile split.
@@ -2952,6 +2968,21 @@ export interface PayToCancelView {
   at: string;
 }
 
+// PayToPreventView is Guardian Angel's "until end of turn, you may pay {1}
+// any time you could cast an instant. If you do, prevent the next 1 damage
+// that would be dealt to that permanent or player this turn" (S82, #5458):
+// a button on the seat's own panel that sends `special_action { kind:
+// "pay_to_prevent", card_id: target, strict: true, auto_tap: true }`.
+// `target` is the permanent's or the player's ID, `amount` the damage one
+// payment prevents.
+export interface PayToPreventView {
+  target: string;
+  target_name: string;
+  cost: string;
+  amount: number;
+  source_name?: string;
+}
+
 // PlayerManaAbilityView is a mana ability a PLAYER has, bound to no card
 // (#4885): Channel's "until end of turn, any time you could activate a
 // mana ability, you may pay 1 life. If you do, add {C}." The owner sends
@@ -3280,6 +3311,11 @@ export interface PlayerView {
   // `special_action { kind: "pay_to_cancel", card_id: id, strict: true,
   // auto_tap: true }`; live while the seat's legal_moves carry that move.
   pay_to_cancel?: PayToCancelView[];
+  // S82 (#5458): Guardian Angel's pay-{1} shields this seat may buy until
+  // end of turn. Its own frame only. Each row is a button that sends
+  // `special_action { kind: "pay_to_prevent", card_id: target, strict:
+  // true, auto_tap: true }`; live while the seat's legal_moves carry it.
+  pay_to_prevent?: PayToPreventView[];
   // ADR 0199 (#3953, CR 701.20a): why this seat plays with its hand
   // revealed right now ("Telepathy", "Stromgald Spy"). While it is set the
   // hand's cards reach every seat face up, cards drawn later included.

@@ -152,6 +152,17 @@ Arcane Savant, Caller of the Untamed and Volatile Chimera exile drafted cards be
 - **Asked as the deal begins, beside the hidden agenda names.** A card declares it with `Spec.DraftPregameExile` (`CardDef.DraftPregameExile`). For each such card in a drafted player's library, the deal asks a choose_cards question over the sideboard cards that fit (none or one; for the Chimera none or three or more, a registered set rule), and waits for every answer before any library is shuffled, the way it waits for an agenda name (CR 905.4's "before decks are shuffled"). The answer reveals the card and moves the picked cards from the sideboard to exile, recorded on the player's draft record as exiled "with cards named" that card (`DraftRecord.Exiled`, snapshot additive). Each game of a match asks again (`PregameAsked` is the game's).
 - **In a game,** the Savant's enters trigger copies one such card still in exile (chosen when several) and offers a free cast of the copy during the resolution (CR 707.12, 608.2g); the Caller's {X} ability makes a token copy of one whose mana value is X, chosen as the ability resolves (*call*: X is defined by the card, CR 107.3c, so an X no such card has makes nothing, rather than choosing the card as the ability is activated); the Chimera picks one at random and becomes an indefinite copy that grants itself the ability back (CR 707.9a). Aether Searcher's search is Agency Outfitter's shape ("search your library as well as your hand?", then none or one card with a noted name), its free cast offered during the resolution, the library search's shuffle after it.
 
+### 12. Deal Broker's trade
+
+"Immediately after the draft, you may reveal a card in your card pool. Each other player may offer you one card in their card pool in exchange. You may accept any one offer." (`server/internal/draft/conspiracy_trade.go`)
+
+- **One trade per Deal Broker drafted, in seat order, at the start of the build**, the first moment after the draft (CR 905.1d: the pool is the cards drafted "after the draft and all actions that may be taken during or after the draft"). Three stages: the drafter reveals a pool card or declines; every other seat offers one pool card or none; the drafter accepts one offer or none, and the two cards change pools.
+- **Beside the build, not before it.** A seat may submit a deck while a trade is open; a deck that played a card a trade takes away must be built again (a bot's is rebuilt at once). A trade still open when the build ends is declined, so a slow trade never holds up the rounds.
+- **The revealed card is public; an offer is shown to the drafter and to the seat that made it.**
+- **Bots** never reveal (they would have to judge offers), and offer the pool card they rate lowest, never a basic land.
+
+With §12 every card of the group is built; the roadmap seam row is implemented.
+
 ## Consequences
 
 - Conspiracy cards with hidden agenda or plain face-up text can now ship `Full` with no caveat, one file each, as long as their own abilities are expressible.

@@ -6296,6 +6296,15 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 		fired = true
 	}
 
+	// 704.5r (S82) — a permanent with an ability that says it can't have
+	// more than N counters of a kind loses all but N of them. Beside the
+	// 704.5q cancel and for the same CR 704.3 reason: it runs after the
+	// doomed set is swept, and removing counters of a capped kind never
+	// dooms anything this check has not already looked at.
+	if g.capCountersLocked() {
+		fired = true
+	}
+
 	// 704.5s (S27) — a Saga at or past its final chapter, with no
 	// chapter ability of its own still on the stack, is SACRIFICED by
 	// its controller. Separate from the `doomed` loop above because
@@ -11078,7 +11087,7 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			// one keyword whose job is specifically to skip this
 			// tap — without it, the creature is tapped as a cost of
 			// attacking.
-			if !HasKeyword(card, "vigilance") {
+			if g.attackTapsLocked(card) {
 				card.Tapped = true
 			}
 			// A card declared as attacker can't simultaneously be a
@@ -11369,7 +11378,7 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		}
 		// CR 508.1f: declaring an attacker taps it unless it has
 		// vigilance (CR 702.20).
-		if !HasKeyword(card, "vigilance") {
+		if g.attackTapsLocked(card) {
 			card.Tapped = true
 		}
 		// Attacking and blocking are mutually exclusive per card.

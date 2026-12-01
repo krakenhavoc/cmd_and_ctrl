@@ -769,6 +769,8 @@ func deepenCard(out *Card) {
 	out.Provenance = out.Provenance.Clone()
 	// ADR 0137: the craft link is a slice, aliased by a value copy.
 	out.CraftedWith = cloneObjectRefs(out.CraftedWith)
+	// S82: the game-long damage record is a slice too.
+	out.DealtDamageThisGame = cloneObjectRefs(out.DealtDamageThisGame)
 	// ADR 0145: the meld print is a pointer and a melded permanent's
 	// cards are a slice of whole cards, each with its own maps.
 	out.Meld = out.Meld.clone()
@@ -1240,10 +1242,20 @@ func cloneReplacementResume(f *replacementResumeFrame) *replacementResumeFrame {
 			// move, copied for the reason the life instructions are.
 			ev.extraTurnsAfterMove = append([]extraTurnInstruction(nil), f.ev.extraTurnsAfterMove...)
 		}
+		if len(f.ev.handLocksAfterMove) > 0 {
+			// S82: the hand locks a replacement declared on this move,
+			// copied for the same reason.
+			ev.handLocksAfterMove = append([]handLockInstruction(nil), f.ev.handLocksAfterMove...)
+		}
 		if len(f.ev.reflexiveAfterMove) > 0 {
 			// #4517: the reflexive triggers a replacement declared on
 			// this move, copied for the same reason.
 			ev.reflexiveAfterMove = append([]reflexiveMoveInstruction(nil), f.ev.reflexiveAfterMove...)
+		}
+		if len(f.ev.sacrificeAfterEntry) > 0 {
+			// Land Equilibrium: the sacrifices a replacement declared on
+			// this entry, copied for the same reason.
+			ev.sacrificeAfterEntry = append([]entrySacrificeInstruction(nil), f.ev.sacrificeAfterEntry...)
 		}
 		if len(f.ev.tokensAfterMove) > 0 {
 			// #4522: the token creations a replacement declared on this

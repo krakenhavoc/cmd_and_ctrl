@@ -488,6 +488,16 @@ func (f *draftFeed) Handle(frame protocol.Frame) *protocol.ErrorPayload {
 	if frame.Kind == protocol.KindDraftDeck {
 		return f.handleDeck(frame)
 	}
+	if frame.Kind == protocol.KindDraftTrade {
+		var body protocol.DraftTradePayload
+		if err := json.Unmarshal(frame.Payload, &body); err != nil {
+			return &protocol.ErrorPayload{Code: protocol.CodeBadRequest, Message: "draft_trade payload is not valid"}
+		}
+		if err := f.room.Trade(f.seat, draft.TradeAnswer{Trade: body.Trade, Card: body.Card, Seat: body.Seat, Decline: body.Decline}); err != nil {
+			return &protocol.ErrorPayload{Code: protocol.CodeDraftDeckRefused, Message: "That can't be done in the trade now."}
+		}
+		return nil
+	}
 	if frame.Kind == protocol.KindDraftAction {
 		var body protocol.DraftActionPayload
 		if err := json.Unmarshal(frame.Payload, &body); err != nil {

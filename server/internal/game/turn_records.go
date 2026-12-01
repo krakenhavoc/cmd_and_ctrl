@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -181,4 +182,37 @@ func (g *Game) TappedToPaySourceThisTurnForEffect(source ObjectRef) []ObjectRef 
 		out = append(out, r.Tapped)
 	}
 	return out
+}
+
+// SorceriesCastThisTurnForEffect is the sorcery spells `playerID` cast this
+// turn, in cast order (CR 601.2i), each once: Backdraft's "a player who cast
+// one or more sorcery spells this turn". Only casts count (a copy was never
+// cast, CR 707.10). A spell is a sorcery if the card is one as it is read now,
+// wherever it has gone. Caller must hold g.mu.
+func (g *Game) SorceriesCastThisTurnForEffect(playerID uuid.UUID) []uuid.UUID {
+	var out []uuid.UUID
+	for _, r := range g.TurnTally.SpellColors {
+		if r.Player != playerID || slices.Contains(out, r.Spell) {
+			continue
+		}
+		if c, ok := g.LookupCardForEffect(r.Spell); ok && c.IsSorcery() {
+			out = append(out, r.Spell)
+		}
+	}
+	return out
+}
+
+// NoncombatDamageDealtBySourceThisTurnForEffect is the total noncombat damage
+// the object `source` (a spell's card ID) dealt this turn to any player or
+// permanent, as the damage record kept it (CR 608.2h): damage that was
+// prevented or replaced away was never dealt and is not in it. Caller must
+// hold g.mu.
+func (g *Game) NoncombatDamageDealtBySourceThisTurnForEffect(source uuid.UUID) int {
+	n := 0
+	for _, r := range g.TurnTally.NoncombatDamage {
+		if r.Source == source {
+			n += r.Amount
+		}
+	}
+	return n
 }

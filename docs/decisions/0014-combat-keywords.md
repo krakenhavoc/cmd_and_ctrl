@@ -477,3 +477,19 @@ Thrasta, Tempest's Roar. CR 702.19c: "If that creature is attacking a planeswalk
 - **A planeswalker removed from combat** (CR 702.19e): all of the creature's damage that would go to it goes to the defending player instead (read from the attack's recorded defender), once the blockers have lethal damage or with none. It does not make the creature attack that player. Plain trample keeps CR 506.4c: nothing.
 
 **Card.** Thrasta, Tempest's Roar, `full`.
+
+## Amendment (2026-11-30, S82 #5458): attacking without tapping, without vigilance
+
+**The card.** Johan (Legends, #5639): "At the beginning of combat on your turn, you may have Johan gain 'Johan can't attack' until end of combat. If you do, attacking doesn't cause creatures you control to tap this combat if Johan is untapped." Its batch skipped it because the engine knew the attack tap's exception only as the vigilance keyword, and granting vigilance would be stronger than printed: an effect that reads the keyword would see it.
+
+**The rules.** CR 508.1f: "The active player taps the chosen creatures. Tapping a creature when it's declared as an attacker isn't a cost; attacking simply causes creatures to become tapped." CR 702.20b: "Attacking doesn't cause creatures with vigilance to tap."
+
+**Decision.**
+
+- **One predicate.** Every attack-tap decision (declaring an attacker one at a time or in bulk, and the three places a declaration is undone: the attack-alone pass, a declined attack cost, an orphaned handoff) reads `attackTapsLocked`: tap unless the creature has vigilance or a live `ModAttackingDoesntTap` record covers it. An undo untaps exactly what the same predicate says was tapped.
+- **`ModAttackingDoesntTap`** (`game/attacking_doesnt_tap.go`) is a rules gate (`readerRule`) on a `ScopeGame` record lasting this combat (`UntilEndOfCombatDuration`, CR 511.3), registered with `AttackingDoesntTapThisCombatForEffect(source, player, whileUntapped, label)`. `Player` is whose creatures it covers; `Objects`, when set, is the one permanent (pinned by epoch, CR 400.7) that must be untapped as the attackers are declared. Registration and restore refuse a record with no player or more than one permanent. Outside a combat phase nothing is registered (CR 611.2b).
+- **No keyword.** The record grants nothing: `HasKeyword(c, "vigilance")` stays false, so cards that count or reward vigilance are unaffected. The bot's combat heuristics still read only the keyword; they are not changed.
+
+**Snapshot impact.** Additive: one new mod kind value on an existing field set. No shape change.
+
+**Card.** Johan ships `full`. Tests: `game/attacking_doesnt_tap_test.go`, `effects/tests/i/johan_test.go`.

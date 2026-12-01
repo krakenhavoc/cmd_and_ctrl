@@ -20,7 +20,7 @@ func init() {
 		Name:         "Tunnel",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
-		Targets:      effects.TargetCreature("target Wall", effects.HasSubtype("Wall")),
+		Targets:      effects.OnlyTargets("Wall", effects.TargetCreature("target Wall", effects.HasSubtype("Wall"))),
 		OnResolve:    effects.DestroyTheTargetPermanentNoRegen,
 	})
 }

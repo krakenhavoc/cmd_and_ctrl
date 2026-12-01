@@ -23,7 +23,7 @@ func init() {
 		Name:         "Word of Blasting",
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
-		Targets:      effects.TargetPermanent("target Wall", effects.HasSubtype("Wall")),
+		Targets:      effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.HasSubtype("Wall"))),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

@@ -1362,7 +1362,15 @@ func (g *Game) AbilityManaCostAtXForEffect(activator uuid.UUID, source Card, zon
 	// Skeleton Scavengers: "pay {1} for each +1/+1 counter on this creature"
 	// is a number by now, read off the source as it is announced.
 	if ab.Cost.ManaPerCounter != "" && ab.Cost.Mana == "" {
-		ab.Cost.Mana = "{" + strconv.Itoa(source.Counters[ab.Cost.ManaPerCounter]) + "}"
+		// Voodoo Doll's "{X}{X}" over the pin count is two per counter.
+		times := max(ab.Cost.ManaPerCounterTimes, 1)
+		ab.Cost.Mana = "{" + strconv.Itoa(times*source.Counters[ab.Cost.ManaPerCounter]) + "}"
+	}
+	// #5458 (S82): "X is twice the mana value of that spell" (Reflecting
+	// Mirror) is read off the targeted spell (CR 602.2b, 601.2c before
+	// 601.2f); {0} before a target is chosen.
+	if ab.Cost.ManaFromTargetSpellManaValue > 0 && ab.Cost.Mana == "" {
+		ab.Cost.Mana = "{" + strconv.Itoa(ab.Cost.ManaFromTargetSpellManaValue*g.targetSpellManaValueLocked(targets)) + "}"
 	}
 	base, err := ParseCost(ab.Cost.Mana)
 	if err != nil {
@@ -1465,6 +1473,9 @@ func (g *Game) AbilityPriceReadsTargetsForEffect(ab ActivatedAbilityShape) bool 
 	// #5382: a cost with no mana component is priced only by an
 	// increase (costIncreaseApplicableLocked), so for one only an
 	// increase that reads targets can make the price read them.
+	if ab.Cost.ManaFromTargetSpellManaValue > 0 {
+		return true
+	}
 	noMana := ab.Cost.Mana == ""
 	reads := func(m CostModifier) bool {
 		return m.ReadsTargets && (!noMana || m.Kind == CostIncrease)

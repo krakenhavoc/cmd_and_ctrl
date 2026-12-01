@@ -327,7 +327,7 @@ func (g *Game) attackAloneCheckpointLocked() error {
 			return nil
 		}
 		g.removeFromCombatLocked(c)
-		if !HasKeyword(c, "vigilance") {
+		if g.attackTapsLocked(c) {
 			c.Tapped = false
 		}
 	}

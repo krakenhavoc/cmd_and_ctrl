@@ -470,6 +470,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// ADR 0066 amendment 2026-10-10 (#2559): the hand ban, read by
 		// both gates. Its cases are in hand_play_ban_test.go.
 		ModCantPlayFromHand: true,
+		// S82: Firestorm Phoenix's one locked hand card, read by both
+		// gates. Its cases are in hand_card_lock_test.go.
+		ModHandCardLocked: true,
 		// ADR 0066 amendment 2026-10-16 (#1987): the own-graveyard ban,
 		// read by both gates. Its cases are in graveyard_play_ban_test.go.
 		ModCantPlayFromOwnGraveyard: true,
@@ -481,6 +484,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// ability, read by both gates. Its cases are in
 		// ignore_effect_test.go.
 		ModIgnoreEffect: true,
+		// S82 (#5458): Guardian Angel's pay-{1} grant, read by the
+		// pay_to_prevent special action. Its cases are in
+		// pay_to_prevent_test.go.
+		ModPayToPrevent: true,
 		// ADR 0096 amendment (#2039): the monarch gate. Its cases are in
 		// monarch_test.go and jared_carthalion_test.go.
 		ModCantBecomeMonarch: true,
@@ -570,6 +577,15 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// in mana_color_replacement_test.go.
 		ModManaYouAddIsColor:    true,
 		ModSpendColorAsAnyColor: true,
+		// S82: Deep Water's land mana type replacement; cases in
+		// land_mana_type_replacement_test.go.
+		ModLandManaIsTypeForPlayer: true,
+		// S82: Pyramids' one-shot destruction replacement; cases in
+		// next_destroy_removes_damage_test.go.
+		ModNextDestroyRemovesDamage: true,
+		// S82: Johan's "attacking doesn't cause creatures you control to
+		// tap"; cases in attacking_doesnt_tap_test.go.
+		ModAttackingDoesntTap: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

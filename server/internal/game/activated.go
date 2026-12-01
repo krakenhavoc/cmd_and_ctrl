@@ -213,6 +213,27 @@ type AbilityCost struct {
 	// auto-tap preview all charge it. Empty is no such component.
 	ManaPerCounter string
 
+	// ManaPerCounterTimes is how many generic mana each ManaPerCounter
+	// counter charges, for a cost that prints more than one {X} over the
+	// one count (#5458, S82 defined-x-from-board): Voodoo Doll's "{X}{X},
+	// {T}: … X is the number of pin counters on this artifact" is two per
+	// pin counter (CR 107.3c: X is defined by the text, and each {X} is
+	// that number). Zero is one per counter, every earlier card.
+	ManaPerCounterTimes int `json:",omitempty"`
+
+	// ManaFromTargetSpellManaValue is "{X} … X is N times the mana value
+	// of that spell" over the spell the ability targets (#5458, S82
+	// defined-x-from-board; Reflecting Mirror's "X is twice the mana value
+	// of that spell"): the mana component is generic mana equal to this
+	// many times the mana value of the first announced target that is a
+	// spell on the stack, its announced X counted (CR 202.3e). CR 602.2b
+	// runs CR 601.2c (targets) before 601.2f (the total cost), so the one
+	// pricer (AbilityManaCostAtXForEffect) reads it off the targets the
+	// activation names, and AbilityPriceReadsTargetsForEffect answers true
+	// so the enumerator and the view price each target on its own. Before
+	// a target is chosen it prices {0}. Zero is no such component.
+	ManaFromTargetSpellManaValue int `json:",omitempty"`
+
 	// DefinedX is an {X} the text defines as a count in one opponent's
 	// zone, the opponent the activator's to choose (#5458, S82;
 	// defined_cost_values.go): Bargaining Table's "X is the number of

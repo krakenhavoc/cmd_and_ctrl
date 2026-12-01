@@ -20,7 +20,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{R}: Tap target Wall.",
 			Cost:    effects.ManaCost("{R}"),
-			Targets: effects.TargetPermanent("target Wall", effects.HasSubtype("Wall")),
+			Targets: effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.HasSubtype("Wall"))),
 			Effect:  effects.TapTheFirstLegalTarget,
 		}},
 	})
