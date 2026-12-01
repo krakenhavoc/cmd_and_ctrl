@@ -42,7 +42,7 @@ func (s Cmdr2S18TappedTreasuresForDamage) footprints() ([]game.FootprintStep, bo
 // cmdr2S18OpponentCastsNoncreature is "an opponent casts a noncreature
 // spell".
 func Cmdr2S18OpponentCastsNoncreature(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-	return ByAnOpponent(ev, source, lki, g) && aPlayerCastsANoncreatureSpell(ev, source, lki, g)
+	return ByAnOpponent(ev, source, lki, g) && APlayerCastsANoncreatureSpell(ev, source, lki, g)
 }
 
 // cmdr2S18KillerServiceOffer is Killer Service's end-step body: "you may pay
