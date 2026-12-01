@@ -208,9 +208,8 @@ func TestC005NissasRenewalFetchesThreeBasicsTappedAndGainsSeven(t *testing.T) {
 
 func TestC005NovijenCountersEveryCreatureThatEnteredThisTurn(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	me, opp := g.Seats[0], g.Seats[1]
 	effectstest.AdvanceToMain(t, g)
-	me, opp = g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
 	nov := effectstest.B12Push(g, me.ID, "Novijen, Heart of Progress", "Land", c005Novijen, 0, 0)
 	old := effectstest.B12Creature(g, me.ID, "Old", "Creature — Bear", 2, 2)
 	fresh := effectstest.TrekB31Enter(t, g, me, game.Card{Name: "Fresh", TypeLine: "Creature — Bear", Power: 2, Toughness: 2})

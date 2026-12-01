@@ -68,9 +68,8 @@ func TestC006OblationShufflesThePermanentInAndItsOwnerDrawsTwo(t *testing.T) {
 
 func TestC006ParadisePlumeMakesTheChosenColourAndGainsLifeOnAnyPlayersSpell(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
-	me, opp := g.Seats[0], g.Seats[1]
 	effectstest.AdvanceToMain(t, g)
-	me, opp = g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
 	plume := uuid.New()
 	me.Hand.PushTop(game.Card{InstanceID: plume, Name: "Paradise Plume", TypeLine: "Artifact", OracleID: c006Plume, Owner: me.ID, Controller: me.ID})
 	g.WithWriteLock(func() { effectstest.FillPool(me, 4) })
