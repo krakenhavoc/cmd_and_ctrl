@@ -22,7 +22,7 @@ func init() {
 		Completeness:    CompletenessFull,
 		PrintedKeywords: []string{"reach", "vigilance"},
 		Triggered: []game.TriggeredAbility{
-			On(game.EventCast, aPlayerCastsANoncreatureSpell,
+			On(game.EventCast, APlayerCastsANoncreatureSpell,
 				"Medusa, Inhuman Queen — a +1/+1 counter on Medusa", Do(CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})
@@ -30,7 +30,7 @@ func init() {
 
 // aPlayerCastsANoncreatureSpell is "a player casts a noncreature spell":
 // any caster, the spell not a creature.
-func aPlayerCastsANoncreatureSpell(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+func APlayerCastsANoncreatureSpell(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 	if ev.Kind != game.EventCast {
 		return false
 	}

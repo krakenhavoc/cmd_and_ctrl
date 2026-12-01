@@ -1506,10 +1506,12 @@ var characteristicModKinds = map[ModKind]bool{
 // player with protection or a lock, which is a player static or a
 // rules-bearing slot and makes the board opaque already.
 var knownBuiltinReplacementLabels = map[string]bool{
-	commanderZoneReplacement.Label:            true,
-	regenerationShieldReplacement.Label:       true,
-	protectionPreventsDamageReplacement.Label: true,
-	lifeTotalCantChangeReplacement.Label:      true,
+	commanderZoneReplacement.Label:      true,
+	regenerationShieldReplacement.Label: true,
+	// #5631: the counter-rider shield, for the plain shield's reason.
+	regenerationCounterShieldReplacement.Label: true,
+	protectionPreventsDamageReplacement.Label:  true,
+	lifeTotalCantChangeReplacement.Label:       true,
 	// CR 717.6 moves a card with the Astrotorium back to the command
 	// zone, never into a graveyard, hand or library a step could read.
 	astrotoriumJunkyardReplacement.Label: true,

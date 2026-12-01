@@ -322,6 +322,15 @@ type FaceDownCast struct {
 	// comparable.
 	AsTurnedFaceUp *AsTurnedFaceUpCounters
 
+	// AsTurnedFaceUpChoice is the card's own printed "As this creature
+	// enters or is turned face up, it becomes your choice of ..." (Aquamorph
+	// Entity, S82 gap c014): the same anchor-word question its AsEnters hook
+	// asks, put again as the permanent turns face up, on every route up. The
+	// answer lands on Card.ChosenOption exactly as the entry's does. Nil for
+	// every card that prints no such clause. A pointer, so FaceDownCast stays
+	// comparable; catalog data, never state, so a snapshot is unchanged.
+	AsTurnedFaceUpChoice *AsTurnedFaceUpChoice
+
 	// FaceUpCostLess is "this cost is reduced by {1} for each ..." printed
 	// on the morph or disguise cost itself (Fugitive Codebreaker's "Disguise
 	// {5}{R}. This cost is reduced by {1} for each instant and sorcery card in
@@ -365,6 +374,14 @@ type FaceUpCostReduction struct {
 	// permanent face up ("your graveyard"). A catalog row, never a field of
 	// Game (the closure ratchet).
 	Count func(g *Game, controller uuid.UUID) int
+}
+
+// AsTurnedFaceUpChoice is the question FaceDownCast.AsTurnedFaceUpChoice
+// puts as the permanent turns face up: the prompt's header and the card's own
+// words in printed order (QueueChooseOptionAsEntersForEffect).
+type AsTurnedFaceUpChoice struct {
+	Question string
+	Words    []string
 }
 
 // AsTurnedFaceUpCounters is "put N +1/+1 counters on it" as a
@@ -891,6 +908,7 @@ func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, 
 	if err := g.asTurnedFaceUpCountersLocked(cardID); err != nil {
 		return err
 	}
+	g.asTurnedFaceUpChoiceLocked(cardID)
 	// S82, CR 708.11: Gift of Doom's "you may attach it to a creature".
 	g.attachAsTurnedFaceUpLocked(cardID, attach, fromEffect)
 	g.EmitEvent(Event{
@@ -941,6 +959,27 @@ func (g *Game) asTurnedFaceUpCountersLocked(cardID uuid.UUID) error {
 	}
 	_, err := g.AddCounterByMustSettleNowForEffect(up.Controller, cardID, "+1/+1", n)
 	return err
+}
+
+// asTurnedFaceUpChoiceLocked puts the card's "as this creature is turned face
+// up, it becomes your choice of ..." question (FaceDownCast.AsTurnedFaceUpChoice),
+// if it declares one, to the permanent's controller. It is the entry hook's
+// question asked again (CR 614.12, CR 708.11): the table waits on the answer
+// before the next priority, as it does for the entry.
+//
+// Caller must hold g.mu (write).
+func (g *Game) asTurnedFaceUpChoiceLocked(cardID uuid.UUID) {
+	idx := findCardOnBattlefield(g, cardID)
+	if idx < 0 {
+		return
+	}
+	up := g.Battlefield.Cards[idx]
+	alt := FaceDownCastFor(CatalogKey(up))
+	if alt == nil || alt.FaceDown == nil || alt.FaceDown.AsTurnedFaceUpChoice == nil {
+		return
+	}
+	ch := alt.FaceDown.AsTurnedFaceUpChoice
+	g.QueueChooseOptionAsEntersForEffect(up.Controller, cardID, ch.Question, ch.Words)
 }
 
 // CanTurnFaceDown reports whether an instruction to turn this

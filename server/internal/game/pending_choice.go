@@ -5844,7 +5844,13 @@ func (g *Game) ResolveScry(choiceID, chooserID uuid.UUID, bottom, topOrder []uui
 	if choice.Chooser != chooserID {
 		return ErrNotTheChooser
 	}
-	p := g.playerByIDLocked(chooserID)
+	// The library looked at is the prompt's FromPlayer: the chooser's own
+	// for a scry, an opponent's for a fateseal (CR 701.29a).
+	owner := choice.FromPlayer
+	if owner == uuid.Nil {
+		owner = chooserID
+	}
+	p := g.playerByIDLocked(owner)
 	if p == nil {
 		return ErrPlayerNotFound
 	}
@@ -5873,18 +5879,22 @@ func (g *Game) ResolveScry(choiceID, chooserID uuid.UUID, bottom, topOrder []uui
 	for i := len(topOrder) - 1; i >= 0; i-- {
 		p.Library.PushTop(pulled[topOrder[i]])
 	}
-	g.EmitEvent(Event{
-		Kind:   EventScry,
-		Actor:  chooserID,
-		Source: choice.Source,
-		Amount: len(bottom),
-		// The size of the scry, not the size of the motion: the cards
-		// the prompt was asking about, which is what the CR 614
-		// keyword-action window settled on clamped to the library
-		// (see Event.LookedAt). Both numbers are on the event because
-		// the log says both.
-		LookedAt: len(choice.ScryCards),
-	})
+	// A fateseal (the library is an opponent's) is not a scry (CR 701.29),
+	// so "whenever you scry" does not see it.
+	if owner == chooserID {
+		g.EmitEvent(Event{
+			Kind:   EventScry,
+			Actor:  chooserID,
+			Source: choice.Source,
+			Amount: len(bottom),
+			// The size of the scry, not the size of the motion: the cards
+			// the prompt was asking about, which is what the CR 614
+			// keyword-action window settled on clamped to the library
+			// (see Event.LookedAt). Both numbers are on the event because
+			// the log says both.
+			LookedAt: len(choice.ScryCards),
+		})
+	}
 	// The rest of the effect, now that the library is in the order the
 	// player chose. Preordain's draw happens here, which is what makes
 	// "then" mean what it says.

@@ -48,6 +48,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Prevent all but 1 of that damage" from an unblocked creature of your choice (ADR 0108 amendment 2026-11-30, #5642)](#prevent-all-but-1-of-that-damage-from-an-unblocked-creature-of-your-choice-adr-0108-amendment-2026-11-30-5642)
   - ["You may pay {1} any time you could cast an instant. If you do, prevent the next 1 damage" (ADR 0108 amendment 2026-11-30, #5458)](#you-may-pay-1-any-time-you-could-cast-an-instant-if-you-do-prevent-the-next-1-damage-adr-0108-amendment-2026-11-30-5458)
   - ["You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)](#you-may-repeat-this-process-and-for-each-1-life-you-lost--unless-s82-5458)
+  - ["Starting with you, each player chooses one of the exiled cards … Repeat" (S82 #5607)](#starting-with-you-each-player-chooses-one-of-the-exiled-cards--repeat-s82-5607)
   - ["Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)](#players-cant-pay-life-or-sacrifice-creatures-to-cast-spells-or-activate-abilities-the-third-restriction-set-s82-5458)
   - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
   - ["If it attacked or blocked since your last upkeep" (S82 #5458)](#if-it-attacked-or-blocked-since-your-last-upkeep-s82-5458)
@@ -101,6 +102,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Unless they put a -1/-1 counter on a creature they control" (#5746)](#unless-they-put-a--1-1-counter-on-a-creature-they-control-5746)
   - ["If you sacrifice a snow Forest this way": what a sacrifice payment gave (#5634)](#if-you-sacrifice-a-snow-forest-this-way-what-a-sacrifice-payment-gave-5634)
   - ["Two target permanents that share a permanent type" (#5520)](#two-target-permanents-that-share-a-permanent-type-5520)
+  - ["Two target creatures that share no creature types" (#5569)](#two-target-creatures-that-share-no-creature-types-5569)
   - ["The new target must be a player" (#5627)](#the-new-target-must-be-a-player-5627)
   - ["As though it didn't have shroud" for one player (#5635)](#as-though-it-didnt-have-shroud-for-one-player-5635)
   - [Trample over planeswalkers (#5501, CR 702.19c)](#trample-over-planeswalkers-5501-cr-70219c)
@@ -2789,6 +2791,22 @@ table waiting on any of them is a restore point:
   `OtherThanSource` is "other than this enchantment". Register a card's
   keys once with `RegisterSacrificeUnlessDiscard(r, slug)`.
 
+### "Starting with you, each player chooses one of the exiled cards … Repeat" (S82 #5607)
+
+A walk round the table over a shared pool needs no engine change: it is
+Eureka's keyed loop over exiled cards. Thieves' Auction
+(`cards/th/thieves_auction.go`) exiles with `ExileCardsKeyedForEffect`, whose
+tail is told the cards that reached exile (CR 400.7), and asks the first living
+player of `SeatsFromController` (the caster first, CR 101.4) to pick one with a
+`ChooseCardsPrompt` (`Min`/`Max` 1, `LiveZone: game.ZoneExile`, exile being a
+shared zone). Two ID lists ride every prompt and tail (`PackIDLists`): the
+order the walk goes on in, rotated so the next chooser is first, and the cards
+still to be chosen. The pick enters with `ReturnFromExileToBattlefieldKeyedForEffect`
+(tapped, under the chooser's control), and its tail asks the next player, so a
+pick whose entry asks a question (a Clone) is answered before the walk moves on.
+A player who has left the game is skipped (`ApnapPlayers`), and the walk ends
+when the pool is empty. Every step is a restore point.
+
 ### "Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)
 
 Angel of Jubilation's static is Yasharn's rule with the sacrifice half
@@ -3411,6 +3429,13 @@ would draw a card this turn, instead put the top card of the exiled pile into it
 `g.NextDrawFromLinkedPileForEffect(source, player, pileObject, label)`; shuffle a linked pile with
 `g.ShuffleExiledWithForEffect`.
 
+**"They reveal it instead. Then any other player may pay 2 life" (S82, #5607):** Zur's Weirding
+(`cards/x/zurs_weirding.go`) parks the draw (`done.Park(g)`) and puts its ID, then the revealed card, on the
+`Carry` of a keyed any-player offer (`QueueAnyPlayerPaysKeyedForEffect`, ADR 0150) whose `Controller` is the
+drawer and `Opponents: true`, which is "any other player". The "if a player does" consequence puts the card into
+its owner's graveyard and then runs the parked draw's rest (`DrawDoneByID(id).Run`); "otherwise" is
+`DrawDoneByID(id).DrawModified(g, game.DrawAfterRef{}, source)`.
+
 **"Except the first one you draw in each of your draw steps"** reads the
 completed-draw tally `Game.DrawnThisStep`, reset at every step boundary.
 `FirstDrawInOwnDrawStepForEffect` is the replacement-side reader; a draw
@@ -3527,7 +3552,14 @@ DESTROY `RepEventMove` and, when it applies, cancels the move, taps
 the permanent, removes all damage from it, takes it out of combat and
 spends one shield (CR 701.19a). Two shields never prompt — a built-in
 is registered once per game, so two of them are one applicable
-effect. (A shielded COMMANDER used to prompt because CR 903.9 applied
+effect. The exception is a shield an ability made with "when it
+regenerates this way, put a counter on it" (`RegenerateThisWithRider`,
+`Game.RegenerateWithCounterRiderForEffect`: Skeleton Scavengers, Matopi
+Golem): it is a second built-in, `regenerationCounterShieldReplacement`,
+so beside a plain shield the permanent's controller picks which one a
+destruction uses (CR 616.1), and only that ability's own shield fires its
+`WhenThisRegeneratesThisWay` trigger (ADR 0013 amendment 2026-12-01,
+#5631). (A shielded COMMANDER used to prompt because CR 903.9 applied
 to the same event; since ADR 0115 a destroyed commander is not
 replaced, so the shield alone applies and no order is asked.)
 
@@ -6536,6 +6568,28 @@ Targets: effects.Clauses(
 does not count. The relation is judged at announcement (CR 601.2c) and again
 on resolution (CR 608.2b), so a pick that has stopped sharing a type with the
 other is illegal by then. Role Reversal is the example.
+
+### "Two target creatures that share no creature types" (#5569)
+
+The complement of `SharesACreatureTypeWithTarget` (Secret Tunnel's "share a
+creature type") is `SharesNoCreatureTypeWithTarget`, which is
+`game.TargetSharesNoCreatureType`. Rivals' Duel's pair is two clauses, the
+second related to the first's pick and `Distinct`:
+
+```go
+Targets: effects.Clauses(
+	effects.TargetCreature("target creature"),
+	effects.Distinct(effects.SharesNoCreatureTypeWithTarget(
+		effects.TargetCreature("another target creature that shares no creature types with it"), 0)),
+),
+```
+
+It is the exact negation of the other relation on creature types after the
+layers, so a changeling shares a type with every creature that has one, and a
+creature with no creature type shares none. It is judged at announcement
+(CR 601.2c) and again on resolution (CR 608.2b); an earlier target that has
+left answers with the creature types it last had (CR 608.2h). Nothing is
+persisted: the relation is catalog data, re-derived on restore.
 
 ### "The new target must be a player" (#5627)
 

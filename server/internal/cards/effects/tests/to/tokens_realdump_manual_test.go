@@ -294,6 +294,12 @@ var knownUnmatchedTokens = map[string]string{
 	// creature tokens with haste". No Elemental Cat token card was printed for it; the template
 	// follows the oracle text.
 	"1/1 red Elemental Cat with haste": "no Elemental Cat token card was printed for Firecat Blitz",
+
+	// Nuisance Engine (Mirrodin, S82 OLD gap c022) creates "a 0/1 colorless Pest
+	// artifact creature token". No token card was printed for it: the dump's Pest
+	// tokens are the 1/1 black and green ones of Strixhaven and later. The
+	// template follows the oracle text.
+	"0/1 colorless Pest artifact": "no token card was ever printed for Nuisance Engine's Pest",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

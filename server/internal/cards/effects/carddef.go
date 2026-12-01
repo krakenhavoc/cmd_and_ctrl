@@ -98,6 +98,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 		out[i] = game.ManaAbilityShape{
 			Zones:                     a.Zones,
 			ExileSelf:                 a.Cost.ExileSelf,
+			ReturnSelf:                a.Cost.ReturnSelf,
 			TapCost:                   a.Cost.Tap,
 			SacrificeCost:             a.Cost.Sacrifice,
 			SacrificeOther:            a.Cost.SacrificeOther,

@@ -314,6 +314,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	PrintedOldB356LandMine,
 	PrintedOldB356Treefolk,
 
+	// Triskelavus's Triskelavite (S82 OLD gap batch c019, #5574).
+	PrintedC019Triskelavite,
+
 	// #1945: the Role tokens.
 	printedMonsterRoleToken,
 	printedCursedRoleToken,

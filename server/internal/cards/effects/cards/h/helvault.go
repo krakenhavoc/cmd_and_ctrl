@@ -1,8 +1,6 @@
 package cardsh
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -47,25 +45,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
 				return ev.NewZone == game.ZoneGraveyard && effects.Self(ev, source, ch, g)
-			}, "Helvault — return all cards exiled with it to the battlefield under their owners' control", gapB07HelvaultReturn),
+			}, "Helvault — return all cards exiled with it to the battlefield under their owners' control", effects.ReturnAllCardsExiledWithToTheBattlefield),
 		},
 	})
-}
-
-// gapB07HelvaultReturn returns every card exiled with the Helvault as it last
-// existed, all at once, to the battlefield under their owners' control.
-func gapB07HelvaultReturn(g *game.Game, item *game.StackItem) error {
-	ctx := effects.NewContext(g, item)
-	ref, ok := ctx.SourceRef()
-	if !ok {
-		return nil
-	}
-	var ids []uuid.UUID
-	for _, c := range g.ExiledWithForEffect(game.PermissionCardRef(ref)) {
-		ids = append(ids, c.InstanceID)
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	return effects.ReturnFromExileTogether{Targets: ids}.Apply(ctx)
 }

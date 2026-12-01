@@ -110,6 +110,8 @@ var TokenTable = map[string]game.Card{
 	"0/3 blue Crab":                                                 {Name: "Crab", TypeLine: "Token Creature — Crab", Power: 0, Toughness: 3, Colors: []string{"U"}},
 	"0/4 colorless Wall artifact with defender":                     {Name: "Wall", TypeLine: "Token Artifact Creature — Wall", Power: 0, Toughness: 4, Keywords: []string{"defender"}},
 	"0/1 colorless Prism artifact":                                  {Name: "Prism", TypeLine: "Token Artifact Creature — Prism", Power: 0, Toughness: 1}, // Diamond Kaleidoscope
+	"1/1 colorless Pentavite artifact with flying":                  {Name: "Pentavite", TypeLine: "Token Artifact Creature — Pentavite", Power: 1, Toughness: 1, Keywords: []string{"flying"}},
+	"0/1 colorless Pest artifact":                                   {Name: "Pest", TypeLine: "Token Artifact Creature — Pest", Power: 0, Toughness: 1}, // Nuisance Engine
 	"1/1 colorless Robot artifact with flying":                      {Name: "Robot", TypeLine: "Token Artifact Creature — Robot", Power: 1, Toughness: 1, Keywords: []string{"flying"}},
 	"3/3 red Ape Villain with haste":                                {Name: "Ape Villain", TypeLine: "Token Creature — Ape Villain", Power: 3, Toughness: 3, Colors: []string{"R"}, Keywords: []string{"haste"}},
 	"0/4 colorless Wall with defender":                              {Name: "Wall", TypeLine: "Token Creature — Wall", Power: 0, Toughness: 4, Keywords: []string{"defender"}},
@@ -209,6 +211,7 @@ var TokenTable = map[string]game.Card{
 	"1/1 red Warrior":                                                  {Name: "Warrior", TypeLine: "Token Creature — Warrior", Power: 1, Toughness: 1, Colors: []string{"R"}},
 	"1/1 red Survivor":                                                 {Name: "Survivor", TypeLine: "Token Creature — Survivor", Power: 1, Toughness: 1, Colors: []string{"R"}}, // Varchild, Betrayer of Kjeldor
 	"1/1 red and white Soldier with haste":                             {Name: "Soldier", TypeLine: "Token Creature — Soldier", Power: 1, Toughness: 1, Colors: []string{"R", "W"}, Keywords: []string{"haste"}},
+	"1/1 white and blue Bird with flying":                              {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 1, Toughness: 1, Colors: []string{"W", "U"}, Keywords: []string{"flying"}}, // S82 gap c001: Dovescape
 	"1/1 blue Bird with flying":                                        {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 1, Toughness: 1, Colors: []string{"U"}, Keywords: []string{"flying"}},
 	"1/1 white Cat Bird with flying":                                   {Name: "Cat Bird", TypeLine: "Token Creature — Cat Bird", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"flying"}},
 	"1/1 white Bird with flying":                                       {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"flying"}},

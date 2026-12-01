@@ -45,6 +45,7 @@ anyplayer any-player/tuck-this-on-top-of-library
 anyplayer any-player/vexing-devil-sacrifice
 anyplayer any-player/wild-might-extra
 anyplayer any-player/worms-of-the-earth-destroy
+anyplayer any-player/zurs-weirding
 anyplayer rhystic-mana/add-black
 anyplayer rhystic-mana/add-blue
 anyplayer rhystic-mana/add-green
@@ -1630,6 +1631,7 @@ choose choose-cards/old-b816-discard-one-of-them
 choose choose-cards/old-b831-crown-of-the-ages-attach
 choose choose-cards/old-b883-recall-return
 choose choose-cards/old-b891-aladdins-lamp-keep
+choose choose-cards/old-c007-nightshade-assassin-reveal
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -1662,6 +1664,7 @@ choose choose-cards/populate
 choose choose-cards/port-of-karfell-return
 choose choose-cards/portent-of-calamity-card-type
 choose choose-cards/precursor-golem-copy-order
+choose choose-cards/preeminent-captain-put
 choose choose-cards/press-the-enemy-cast
 choose choose-cards/priest-of-the-wakening-sun-reveal
 choose choose-cards/professor-onyx-discard-or-lose
@@ -1736,6 +1739,7 @@ choose choose-cards/ring-bearer
 choose choose-cards/rinoa-angel-wing-return
 choose choose-cards/rip-spawn-hunter-different-powers
 choose choose-cards/ripples-of-potential-phase-out
+choose choose-cards/riptide-survivor-discarded
 choose choose-cards/rishkars-expertise-cast
 choose choose-cards/riverwheel-sweep-play
 choose choose-cards/roads-go-ever-ever-on-put-in-hand
@@ -1935,6 +1939,7 @@ choose choose-cards/s82-old-b888-tetravus-exile-tokens
 choose choose-cards/s82-old-b895-kudzu-attach
 choose choose-cards/s82-old-b905-cyclopean-tomb-land
 choose choose-cards/s82-old-b905-demonic-hordes-land
+choose choose-cards/s82-old-c022-phosphorescent-feast-reveal
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -2074,6 +2079,7 @@ choose choose-cards/the-wedding-of-river-song-opponent
 choose choose-cards/the-wedding-of-river-song-you
 choose choose-cards/the-world-spell-take
 choose choose-cards/the-wrath-of-khan-exile-from-hand
+choose choose-cards/thieves-auction-pick
 choose choose-cards/thieving-sprite-discard
 choose choose-cards/thieving-sprite-reveal
 choose choose-cards/this-is-how-it-ends-shuffle
@@ -2227,6 +2233,7 @@ coinflip coin-flip/chaotic-strike
 coinflip coin-flip/creepy-doll-destroy
 coinflip coin-flip/crooked-scales
 coinflip coin-flip/fighting-chance-shields
+coinflip coin-flip/frenetic-sliver
 coinflip coin-flip/goblin-kaboomist
 coinflip coin-flip/goblin-lyre
 coinflip coin-flip/goblin-psychopath
@@ -2652,6 +2659,7 @@ confirm confirm/s82-old-b843-shyft
 confirm confirm/s82-old-b851-game-of-chaos-again
 confirm confirm/s82-old-b854-necrite-sacrifice
 confirm confirm/s82-old-b855-mindstab-thrull-sacrifice
+confirm confirm/s82-old-c019-trade-secrets-repeat
 confirm confirm/s82-rpr-b25-goblin-razerunners-damage
 confirm confirm/s82-seam-johan-cant-attack
 confirm confirm/sail-into-the-west-embark
@@ -2663,6 +2671,7 @@ confirm confirm/search-for-azcanta-transform
 confirm confirm/search-named-library-or-graveyard
 confirm confirm/selfcraft-mechan-sacrifice
 confirm confirm/sephiroth-cell-counter
+confirm confirm/shaper-parasite-pump
 confirm confirm/shard-of-broken-glass-mill-two
 confirm confirm/shessra-pay-life-draw
 confirm confirm/shirei-return
@@ -2774,6 +2783,9 @@ confirm may/deceiver-of-form-bottom
 confirm may/deceiver-of-form-copies
 confirm may/gempalm-incinerator-damage
 confirm may/jecht-reluctant-guardian-transform
+confirm may/old-c002-fateseal-bottom
+confirm may/old-c002-kinship-play-land
+confirm may/old-c002-kinship-reveal
 confirm may/radha-heir-to-keld-add-mana
 confirm may/shakedown-heavy-draw
 confirm may/soulbright-flamekin-add-mana
@@ -2821,6 +2833,7 @@ drawinstead sages-of-the-anima
 drawinstead scion-of-halaster
 drawinstead underrealm-lich
 drawinstead unpredictable-cyclone
+drawinstead zurs-weirding
 drawthen aetherflux-conduit-after-draw
 drawthen alpharael-discard-two-unless-artifact
 drawthen aminatou-the-fateshifter-put-back
@@ -2970,6 +2983,7 @@ number number/s82-old-b705-scrying-glass
 number number/s82-old-b822-clockwork-put-counters
 number number/s82-old-b888-tetravus-make-tokens
 number number/s82-old-b905-clockwork-beast-put-counters
+number number/s82-old-c019-trade-secrets-draw
 number number/sacrifice-a-random-pile-each
 number number/slippery-bogbonder-move-counters
 number number/store-the-life-paid-as-it-enters
@@ -3190,6 +3204,7 @@ option option-pick/old-b586-blood-clock
 option option-pick/old-b606-loxodon-peacekeeper
 option option-pick/old-b827-chain-stasis-tap-or-untap
 option option-pick/old-b882-two-swamps-or-this
+option option-pick/old-c002-fateseal
 option option-pick/olivia-crimson-bride-attack
 option option-pick/opponent-mode-chooser
 option option-pick/opponent-takes-control-choose-opponent
@@ -3208,6 +3223,7 @@ option option-pick/plargg-and-nassari-opponent
 option option-pick/polygraph-orb-punisher
 option option-pick/polymorphous-rush-model
 option option-pick/practiced-offense-keyword
+option option-pick/preeminent-captain-attacks
 option option-pick/primeval-force-three-forests-or-this
 option option-pick/prince-of-thralls-pay-or-take
 option option-pick/protection-racket-answer
@@ -3284,6 +3300,7 @@ option option-pick/s82-old-b871-rohgahh-gives-them-away
 option option-pick/s82-old-b872-gabriel-angelfire-ability
 option option-pick/s82-old-b887-urzas-avenger-keyword
 option option-pick/s82-old-b905-demonic-hordes-opponent
+option option-pick/s82-old-c021-spin-into-myth-fateseal
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
@@ -3708,6 +3725,7 @@ payunless pay-unless/olivia-mobilized-for-war-discarded
 payunless pay-unless/oloro-draw-and-drain
 payunless pay-unless/order-of-the-golden-cricket-flying
 payunless pay-unless/oreplate-pangolin-counter
+payunless pay-unless/oros-the-avenger-damage
 payunless pay-unless/overencumbered-no-attack
 payunless pay-unless/pact-lose-the-game
 payunless pay-unless/papercraft-decoy-draw
@@ -3817,6 +3835,7 @@ payunless pay-unless/s82-old-b886-urzas-chalice-gain-life
 payunless pay-unless/s82-old-b887-transmute-artifact-choice
 payunless pay-unless/s82-old-b905-demonic-hordes-else
 payunless pay-unless/s82-old-b906-soul-net-gain-life
+payunless pay-unless/s82-old-c021-sludge-strider-drain
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/s82-seam-gargantuan-gorilla
@@ -3895,6 +3914,7 @@ payunless pay-unless/vision-of-love-draw-two
 payunless pay-unless/vivis-persistence-return
 payunless pay-unless/voltaic-brawler-pump
 payunless pay-unless/voracious-tome-skimmer-draw
+payunless pay-unless/vorosh-the-hunter-counters
 payunless pay-unless/vraska-the-silencer-return-as-treasure
 payunless pay-unless/wand-of-ith-discard
 payunless pay-unless/wandering-archaic-may-copy
@@ -3939,6 +3959,7 @@ pick revealed-pick/s82-old-b662-lobotomy-search
 pick revealed-pick/s82-old-b779-agonizing-memories-put
 pick revealed-pick/s82-old-b798-painful-memories-top
 pick revealed-pick/salt-vampire-draw
+pick revealed-pick/shimian-specter-search
 pick revealed-pick/solve-for-disappointment-empower-jace
 pick revealed-pick/soul-search-spirit
 pick revealed-pick/specters-shriek-exile-from-hand
@@ -4054,6 +4075,8 @@ run prompt-run/cornered-crook-sacrifice
 run prompt-run/covetous-elegy-keep
 run prompt-run/creeping-dread-compare
 run prompt-run/cruel-grimnarch-gain
+run prompt-run/cultural-exchange-first
+run prompt-run/cultural-exchange-second
 run prompt-run/curfew-return-a-creature
 run prompt-run/cycle-of-renewal-fetch
 run prompt-run/dahar-master-sacrifice
@@ -4303,6 +4326,7 @@ run prompt-run/s82-old-b798-natural-balance-keep
 run prompt-run/s82-old-b857-mind-bomb
 run prompt-run/s82-old-b857-psychic-allergy-two-islands
 run prompt-run/s82-old-b887-transmute-artifact
+run prompt-run/s82-old-c011-ichorid-exile
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
@@ -5620,6 +5644,7 @@ tail portent/ask-shuffle
 tail possibility-storm/walk
 tail postmortem-lunge/haste-and-exile
 tail power-pack/after-exile
+tail preeminent-captain/entered
 tail primal-amulet/ask
 tail primal-amulet/transform
 tail prishes-wanderings/searched
@@ -6096,6 +6121,8 @@ tail tail/tablet-of-the-guilds-second-color
 tail tail/tayam-after-mill
 tail tail/the-great-aurora-shuffled
 tail tail/the-moment-then-sacrifice
+tail tail/thieves-auction-entered
+tail tail/thieves-auction-exiled
 tail tail/thought-hemorrhage-exiled
 tail tail/time-reaper-gain-life
 tail tail/uchuulon-copy
@@ -6346,6 +6373,7 @@ tail then/jaces-mindseeker-cast
 tail then/jeskai-infiltrator-exiled
 tail then/jinx-delayed-draw
 tail then/kaito-dancing-shadow-bounced
+tail then/karona-false-god-type-chosen
 tail then/kaya-intangible-slayer-copy
 tail then/kaya-spirits-justice-exile-from-a-graveyard
 tail then/keldon-flamesage-bottom-then-cast
@@ -6430,6 +6458,10 @@ tail then/old-b814-lat-nams-legacy-tucked
 tail then/old-b827-broken-visage-create-spirit
 tail then/old-b827-broken-visage-sacrifice-spirit
 tail then/old-b833-snowwalk-type-chosen
+tail then/old-c006-day-of-the-dragons-make-dragons
+tail then/old-c006-day-of-the-dragons-return
+tail then/old-c006-oblation-shuffle-then-draw
+tail then/old-c007-rise-from-the-grave-black-zombie
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
@@ -6450,6 +6482,7 @@ tail then/photon-mighty-marvel-color-chosen
 tail then/plague-boiler-destroy
 tail then/planetary-annihilation-damage
 tail then/play-with-fire-scry
+tail then/player-protection-from-chosen-color-until-eot
 tail then/pollen-lullaby-clashed
 tail then/polygraph-orb-punisher-sacrificed
 tail then/precognitive-perception-draw
@@ -6554,6 +6587,8 @@ tail then/s82-old-b870-cocoon-hatches
 tail then/s82-old-b870-dream-coat-becomes-colors
 tail then/s82-old-b870-infinite-authority-destroyed
 tail then/s82-old-b895-kudzu-offer
+tail then/s82-old-c011-ichorid-return
+tail then/s82-old-c022-helldozer-untap
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
@@ -6815,6 +6850,7 @@ tail zethi/kick-counters
 tail zimones-experiment/creatures-then-rest
 tail zombie-apocalypse/destroy-humans
 tail zukos-exile/after-exile
+tail zurs-weirding/card-to-graveyard
 tapcost waterbend
 vote secret/call-to-the-void
 vote secret/goblin-game

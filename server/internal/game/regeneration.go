@@ -150,7 +150,11 @@ func (g *Game) RegenerateForEffect(cardID uuid.UUID) error {
 // that carries Skeleton Scavengers' rider: "Regenerate this creature. When
 // it regenerates this way, put a +1/+1 counter on it." The shield is an
 // ordinary one (CR 701.19a), and Card.RegenerationCounterShields counts the
-// ones whose use is announced with EventRegenerated Amount 1.
+// ones whose use is announced with EventRegenerated Amount 1. Those shields
+// are their own built-in replacement (regenerationCounterShieldReplacement,
+// #5631), so beside a shield from another source the permanent's controller
+// chooses which one a destruction uses (CR 616.1): Matopi Golem's -1/-1
+// counter comes only from its own shield.
 //
 // Caller must hold g.mu (write).
 func (g *Game) RegenerateWithCounterRiderForEffect(cardID uuid.UUID) error {
@@ -214,12 +218,43 @@ func (g *Game) RegenerationShieldsOn(cardID uuid.UUID) int {
 //	shields > 0           there is a shield to spend.
 //
 // Caller must hold g.mu.
+//
+// Since #5631 it counts only the shields that carry no counter rider
+// (Card.RegenerationCounterShields): those are the second built-in's,
+// regenerationCounterShieldAppliesLocked below, so a permanent with both
+// kinds up has two applicable replacements and its controller picks which
+// shield is used (CR 616.1).
 func (g *Game) regenerationShieldAppliesLocked(ev *ReplacementEvent) bool {
+	c := g.regenerationShieldTargetLocked(ev)
+	return c != nil && c.RegenerationShields-c.RegenerationCounterShields > 0
+}
+
+// regenerationCounterShieldAppliesLocked is the counter-rider built-in's
+// AppliesTo (#5631): the permanent carries a shield that an ability made
+// with "when it regenerates this way, put a counter on it" (Skeleton
+// Scavengers, Matopi Golem), and the destruction may be regenerated.
+//
+// Caller must hold g.mu.
+func (g *Game) regenerationCounterShieldAppliesLocked(ev *ReplacementEvent) bool {
+	c := g.regenerationShieldTargetLocked(ev)
+	return c != nil && c.RegenerationCounterShields > 0 && c.RegenerationShields > 0
+}
+
+// regenerationShieldTargetLocked is the half both shield built-ins share:
+// the permanent a destruction is about, when a shield may replace it (the
+// event is a destruction, CR 701.19a, and nothing says it can't be
+// regenerated, CR 701.19c). Nil otherwise.
+//
+// Caller must hold g.mu.
+func (g *Game) regenerationShieldTargetLocked(ev *ReplacementEvent) *Card {
 	if ev == nil || ev.Kind != RepEventMove || !ev.Destruction {
-		return false
+		return nil
 	}
 	c := findBattlefieldCard(g, ev.CardID)
-	return c != nil && c.RegenerationShields > 0 && !g.regenerationRefusedLocked(ev, c)
+	if c == nil || g.regenerationRefusedLocked(ev, c) {
+		return nil
+	}
+	return c
 }
 
 // regenerationRefusedLocked is THE regeneration gate (ADR 0108 §2,
@@ -354,6 +389,12 @@ func (g *Game) RegenerateInsteadForEffect(ev *ReplacementEvent) {
 // the pipeline cannot spend the same shield twice.
 //
 // Caller must hold g.mu.
+//
+// This is the shield WITHOUT a counter rider (#5631). One that carries
+// the rider is spent by applyRegenerationCounterShieldLocked, the other
+// built-in's Replace, only when its controller has picked it (CR 616.1),
+// so "when it regenerates this way" fires only for that ability's own
+// shield.
 func (g *Game) applyRegenerationShieldLocked(ev *ReplacementEvent) {
 	if ev == nil {
 		return
@@ -363,22 +404,40 @@ func (g *Game) applyRegenerationShieldLocked(ev *ReplacementEvent) {
 		return
 	}
 	c := &g.Battlefield.Cards[idx]
-	if c.RegenerationShields <= 0 {
+	if c.RegenerationShields-c.RegenerationCounterShields <= 0 {
 		return
 	}
 	c.RegenerationShields--
 	g.spendRegenerationRiderLocked(c)
-	rider := 0
-	if c.RegenerationCounterShields > 0 {
-		c.RegenerationCounterShields--
-		rider = 1
-	}
 	var drawer uuid.UUID
 	if len(c.RegenerationDrawers) > 0 {
 		drawer = c.RegenerationDrawers[0]
 		c.RegenerationDrawers = c.RegenerationDrawers[1:]
 	}
-	g.regenerateLocked(ev, c, rider, drawer)
+	g.regenerateLocked(ev, c, 0, drawer)
+}
+
+// applyRegenerationCounterShieldLocked is the counter-rider built-in's
+// Replace (#5631): spend one shield an ability made with "when it
+// regenerates this way, put a counter on it" and regenerate, announcing it
+// with EventRegenerated Amount 1, which that ability's trigger reads.
+//
+// Caller must hold g.mu (write).
+func (g *Game) applyRegenerationCounterShieldLocked(ev *ReplacementEvent) {
+	if ev == nil {
+		return
+	}
+	idx := findCardOnBattlefield(g, ev.CardID)
+	if idx < 0 {
+		return
+	}
+	c := &g.Battlefield.Cards[idx]
+	if c.RegenerationCounterShields <= 0 || c.RegenerationShields <= 0 {
+		return
+	}
+	c.RegenerationShields--
+	c.RegenerationCounterShields--
+	g.regenerateLocked(ev, c, 1, uuid.Nil)
 }
 
 // regenerateLocked is what regenerating DOES (CR 701.19a/b), shield or
