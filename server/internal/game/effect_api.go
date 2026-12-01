@@ -3767,6 +3767,24 @@ func (g *Game) LookAtTopKeyedForEffect(playerID, source uuid.UUID, n int, after 
 	return g.lookAtTopWithTailLocked(PendingChoiceLookAtTop, playerID, source, n, after)
 }
 
+// FatesealKeyedForEffect is fateseal N (CR 701.29a): `chooser` looks at the
+// top N cards of `opponent`'s library, then puts any number of them on the
+// bottom of that library and the rest back on top, in any order. It is
+// Scry's prompt over another player's library: only the chooser becomes a
+// knower of the cards (a look, not a reveal), and the answer is applied to
+// the library the prompt names. Fateseal is not a scry (CR 701.29), so it
+// opens no keyword-action window and emits no EventScry: "whenever you
+// scry" does not see it. `after` is a registered tail run once the cards are
+// back, and also when there was nothing to look at.
+//
+// Returns how many cards the chooser is looking at, zero for an empty
+// library or one that is gone.
+//
+// Caller must hold g.mu.
+func (g *Game) FatesealKeyedForEffect(chooser, opponent, source uuid.UUID, n int, after KeyedTail) int {
+	return g.lookAtTopOfLibraryLocked(PendingChoiceScry, chooser, opponent, source, n, after)
+}
+
 // lookAtTopWithTailLocked queues the "look at the top N cards of your
 // library, then put them somewhere" prompt that scry and surveil
 // share. It marks the chooser — and ONLY the chooser — a knower of
@@ -3788,7 +3806,22 @@ func (g *Game) LookAtTopKeyedForEffect(playerID, source uuid.UUID, n int, after 
 // The continuation is a registered tail (#4253 slice 3) the prompt
 // carries as data (PendingChoice.scryThen).
 func (g *Game) lookAtTopWithTailLocked(kind PendingChoiceKind, playerID, source uuid.UUID, n int, keyed KeyedTail) int {
+	return g.lookAtTopOfLibraryLocked(kind, playerID, playerID, source, n, keyed)
+}
+
+// lookAtTopOfLibraryLocked is lookAtTopWithTailLocked over the library of
+// `owner`, who is the chooser for scry, surveil and look-at-top and an
+// opponent for fateseal (CR 701.29a). The prompt's FromPlayer names the
+// library, so the answer is applied to it (ResolveScry).
+//
+// Caller must hold g.mu.
+func (g *Game) lookAtTopOfLibraryLocked(kind PendingChoiceKind, playerID, owner, source uuid.UUID, n int, keyed KeyedTail) int {
 	reason := lookAtTopReasonFor(kind)
+	reasonFor := reason
+	if owner != playerID {
+		// Fateseal (CR 701.29a): the banner says whose library it is.
+		reasonFor = func(n int) string { return "Fateseal " + strconv.Itoa(n) }
+	}
 	runAfter := func() {
 		g.runScryAfterLocked(playerID, source, keyed, 0)
 	}
@@ -3796,7 +3829,7 @@ func (g *Game) lookAtTopWithTailLocked(kind PendingChoiceKind, playerID, source 
 		runAfter()
 		return 0
 	}
-	p := g.playerByIDLocked(playerID)
+	p := g.playerByIDLocked(owner)
 	if p == nil || p.Library == nil {
 		runAfter()
 		return 0
@@ -3820,10 +3853,10 @@ func (g *Game) lookAtTopWithTailLocked(kind PendingChoiceKind, playerID, source 
 	g.QueueChoiceForEffect(PendingChoice{
 		Kind:       kind,
 		Chooser:    playerID,
-		FromPlayer: playerID,
+		FromPlayer: owner,
 		Count:      len(ids),
 		Source:     source,
-		Reason:     reason(len(ids)),
+		Reason:     reasonFor(len(ids)),
 		ScryCards:  ids,
 		scryThen:   keyed,
 	})
