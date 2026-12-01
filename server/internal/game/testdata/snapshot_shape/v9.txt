@@ -6591,6 +6591,7 @@ frozenEntries[].event.damageTail.sourceLki.TargetingBars	array
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[]	object
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Abilities	bool
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Label	string
+frozenEntries[].event.damageTail.sourceLki.TargetingBars[].OnlySubtypeClause	string
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Quality	object
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Quality.Kind	number:uint8
@@ -17376,6 +17377,7 @@ frozenEntries[].event.sourceLki.TargetingBars	array
 frozenEntries[].event.sourceLki.TargetingBars[]	object
 frozenEntries[].event.sourceLki.TargetingBars[].Abilities	bool
 frozenEntries[].event.sourceLki.TargetingBars[].Label	string
+frozenEntries[].event.sourceLki.TargetingBars[].OnlySubtypeClause	string
 frozenEntries[].event.sourceLki.TargetingBars[].Quality	object
 frozenEntries[].event.sourceLki.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 frozenEntries[].event.sourceLki.TargetingBars[].Quality.Kind	number:uint8
@@ -25570,6 +25572,7 @@ heldCombatDamage.answers[].frame.SourceLKI.TargetingBars	array
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[]	object
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Abilities	bool
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Label	string
+heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].OnlySubtypeClause	string
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Quality	object
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Quality.Kind	number:uint8
@@ -25959,6 +25962,7 @@ lastKnownBattlefield{}.TargetingBars	array
 lastKnownBattlefield{}.TargetingBars[]	object
 lastKnownBattlefield{}.TargetingBars[].Abilities	bool
 lastKnownBattlefield{}.TargetingBars[].Label	string
+lastKnownBattlefield{}.TargetingBars[].OnlySubtypeClause	string
 lastKnownBattlefield{}.TargetingBars[].Quality	object
 lastKnownBattlefield{}.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 lastKnownBattlefield{}.TargetingBars[].Quality.Kind	number:uint8
@@ -26352,6 +26356,7 @@ lastKnownPermanents{}[].characteristic.TargetingBars	array
 lastKnownPermanents{}[].characteristic.TargetingBars[]	object
 lastKnownPermanents{}[].characteristic.TargetingBars[].Abilities	bool
 lastKnownPermanents{}[].characteristic.TargetingBars[].Label	string
+lastKnownPermanents{}[].characteristic.TargetingBars[].OnlySubtypeClause	string
 lastKnownPermanents{}[].characteristic.TargetingBars[].Quality	object
 lastKnownPermanents{}[].characteristic.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 lastKnownPermanents{}[].characteristic.TargetingBars[].Quality.Kind	number:uint8
@@ -31777,6 +31782,7 @@ movesAwaitingTokens[].damageTail.sourceLki.TargetingBars	array
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[]	object
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Abilities	bool
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Label	string
+movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].OnlySubtypeClause	string
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Quality	object
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Quality.Kind	number:uint8
@@ -42562,6 +42568,7 @@ movesAwaitingTokens[].sourceLki.TargetingBars	array
 movesAwaitingTokens[].sourceLki.TargetingBars[]	object
 movesAwaitingTokens[].sourceLki.TargetingBars[].Abilities	bool
 movesAwaitingTokens[].sourceLki.TargetingBars[].Label	string
+movesAwaitingTokens[].sourceLki.TargetingBars[].OnlySubtypeClause	string
 movesAwaitingTokens[].sourceLki.TargetingBars[].Quality	object
 movesAwaitingTokens[].sourceLki.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki.TargetingBars[].Quality.Kind	number:uint8
@@ -55825,6 +55832,7 @@ pendingChoices[].damageAssignment.SourceLKI.TargetingBars	array
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[]	object
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Abilities	bool
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Label	string
+pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Quality	object
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Quality.Kind	number:uint8
@@ -57040,6 +57048,7 @@ pendingChoices[].divideShield.staged[].lki.TargetingBars	array
 pendingChoices[].divideShield.staged[].lki.TargetingBars[]	object
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Abilities	bool
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Label	string
+pendingChoices[].divideShield.staged[].lki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Quality	object
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Quality.Kind	number:uint8
@@ -57417,6 +57426,7 @@ pendingChoices[].divideShield.staged[].sourceLki.TargetingBars	array
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[]	object
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Abilities	bool
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Label	string
+pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Quality	object
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Quality.Kind	number:uint8
@@ -64640,6 +64650,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars	arra
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[]	object
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Abilities	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Label	string
+pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Quality	object
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Quality.Kind	number:uint8
@@ -75425,6 +75436,7 @@ pendingChoices[].replacementResume.event.sourceLki.TargetingBars	array
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[]	object
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Abilities	bool
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Label	string
+pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Quality	object
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Quality.Kind	number:uint8
@@ -85612,6 +85624,7 @@ pendingChoices[].targetWalk.frame.lki.TargetingBars	array
 pendingChoices[].targetWalk.frame.lki.TargetingBars[]	object
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Abilities	bool
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Label	string
+pendingChoices[].targetWalk.frame.lki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Quality	object
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Quality.Kind	number:uint8
@@ -86709,6 +86722,7 @@ pendingChoices[].triggerFrame.lki.TargetingBars	array
 pendingChoices[].triggerFrame.lki.TargetingBars[]	object
 pendingChoices[].triggerFrame.lki.TargetingBars[].Abilities	bool
 pendingChoices[].triggerFrame.lki.TargetingBars[].Label	string
+pendingChoices[].triggerFrame.lki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].triggerFrame.lki.TargetingBars[].Quality	object
 pendingChoices[].triggerFrame.lki.TargetingBars[].Quality.Holder	custom(uuid.UUID)
 pendingChoices[].triggerFrame.lki.TargetingBars[].Quality.Kind	number:uint8

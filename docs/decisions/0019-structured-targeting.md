@@ -1499,3 +1499,36 @@ Role Reversal: "Exchange control of two target permanents that share a permanent
 Rebound: "Change the target of target spell that targets only a player. The new target must be a player." Silver Wyvern's retarget with the destination narrowed to players instead of creatures: `RetargetOffer.NewTargetPlayer`, carried on the prompt as `PendingChoice.RetargetNewPlayer` (one additive snapshot field) so a restored game still refuses an answer naming a card. The offer drops every card from the alternatives, so a spell whose only other legal targets are objects asks nothing and its target is unchanged (CR 115.7a: "each target can be changed only to another legal target"); the new player must still be a legal target for the spell's own clause. Like `NewTargetCreature`, a free `RetargetChangeOne` with the flag is allowed over an item with several targets, asking the first slot with a player to go to. The clause "target spell that targets only a player" is a target predicate (`effects.SpellTargetsOnlyAPlayer`): at least one target, every one a player, judged at announcement and on resolution.
 
 **Card.** Rebound, `full`.
+
+## Amendment (2026-11-30, #5458): a clause that can target only one subtype
+
+> 115.1. Some spells and abilities require their controller to choose one or
+> more targets for them. The targets are object(s) and/or player(s) the spell
+> or ability will affect.
+
+Wall of Shadows (Legends, #5639) reads "can't be the target of spells that
+can target only Walls or of abilities that can target only Walls". That asks
+a question of the spell's TARGET CLAUSE, not of any characteristic of its
+source, and `TargetSpec.CardOK` is a closure that can't answer it.
+
+**Decision: the clause declares it as data.** `TargetSpec.OnlySubtype` names
+the one subtype a clause can ever target. A catalog clause sets it
+(`effects.OnlyTargets("Wall", spec)`) only when every target clause of its
+spell or ability, in the chosen mode (CR 700.2a), names that subtype: "Destroy
+target Wall." does; Glyph of Delusion's "target creature that target Wall
+blocked this turn" can target a non-Wall, so neither of its clauses does.
+Empty is the default and means "not only one subtype". The targeting walks
+(`specMatchesLocked`, `specMatchLocked`) hand the walked clause's value to the
+gate on the source (`TargetSource.CanTargetOnlySubtype`), and
+`SourceTargetingBar.OnlySubtypeClause` refuses a clause that declares it, from
+a spell or an ability, at the legal set, the CR 601.2c announce check and the
+CR 608.2b re-check alike. A walk with no clause (the game-less
+`CanBeTargetedBy`, a cost payment) is never refused by it.
+
+- **Clauses marked:** Word of Blasting, Tunnel, Blaster Mage, Dwarven
+  Demolition Team, Goblin Digging Team, Goblin Masons, Ali Baba, Glyph of
+  Doom, Glyph of Life, Chaos Charm's first mode and Fifty Feet of Rope's
+  Climb Over. A new "target Wall" card sets it the same way.
+- **Snapshot.** Additive: `SourceTargetingBar.OnlySubtypeClause` is a new
+  `omitempty` string on a characteristic's bar. `TargetSpec` is catalog data
+  and is not persisted.

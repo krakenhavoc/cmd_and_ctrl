@@ -288,3 +288,76 @@ func TestBarWithNoHalfNamedIsInert(t *testing.T) {
 		}
 	})
 }
+
+// wallOnlyClause is a "target Wall" clause; declared says whether it declares
+// that it can target only Walls (TargetSpec.OnlySubtype, #5639).
+func wallOnlyClause(declared bool) *TargetSpec {
+	spec := &TargetSpec{
+		Mode: "permanent", Label: "target Wall",
+		Zones: []ZoneKind{ZoneBattlefield},
+		Min:   1, Max: 1,
+	}
+	if declared {
+		spec.OnlySubtype = "Wall"
+	}
+	return spec
+}
+
+// TestBarOnClausesThatCanTargetOnlyASubtype — Wall of Shadows (#5639, CR
+// 115.1): a spell or ability whose clause declares it can target only Walls is
+// refused, at the legal set and at the announce / resolution check (CR 601.2c,
+// 608.2b); an undeclared clause, a clause declaring another subtype and a
+// walk with no clause (the exported, game-less check) are not.
+func TestBarOnClausesThatCanTargetOnlyASubtype(t *testing.T) {
+	g := newActiveGame(t)
+	me := g.Seats[0].ID
+	card := barredCreature(t, g, g.Seats[1].ID, SourceTargetingBar{
+		Label:             "Wall of Shadows can't be the target of spells or abilities that can target only Walls",
+		Quality:           ProtectionQuality{Kind: ProtectionQualityEverything, Printed: "everything"},
+		Spells:            true,
+		Abilities:         true,
+		OnlySubtypeClause: "Wall",
+	})
+	ref := TargetRef{Kind: TargetCard, ID: card.InstanceID}
+	contains := func(lt LegalTargets) bool {
+		for _, id := range lt.Cards {
+			if id == card.InstanceID {
+				return true
+			}
+		}
+		return false
+	}
+	g.WithWriteLock(func() {
+		live, ok := g.battlefieldCardLocked(card.InstanceID)
+		if !ok {
+			t.Fatal("the barred creature left")
+		}
+		live.effective = card.effective
+		for _, src := range []TargetSource{whiteInstant(me), artifactAbility(me)} {
+			if g.targetLegalLocked(src, wallOnlyClause(true), ref) {
+				t.Errorf("spell=%v: a clause that can target only Walls targeted it", src.IsSpell())
+			}
+			if contains(g.legalTargetsLocked(src, wallOnlyClause(true))) {
+				t.Errorf("spell=%v: the legal set offered it to a Wall-only clause", src.IsSpell())
+			}
+			if !g.targetLegalLocked(src, wallOnlyClause(false), ref) {
+				t.Errorf("spell=%v: an undeclared clause was refused", src.IsSpell())
+			}
+			if !contains(g.legalTargetsLocked(src, wallOnlyClause(false))) {
+				t.Errorf("spell=%v: the legal set left it out of an undeclared clause", src.IsSpell())
+			}
+			goblins := wallOnlyClause(false)
+			goblins.OnlySubtype = "Goblin"
+			if !g.targetLegalLocked(src, goblins, ref) {
+				t.Errorf("spell=%v: a Goblin-only clause was refused by a bar on Wall-only clauses", src.IsSpell())
+			}
+		}
+		// Not targeting (a cost payment): the bar is a targeting bar only.
+		if !g.specMatchLocked(whiteInstant(me), wallOnlyClause(true), ref, false) {
+			t.Error("a non-targeting walk was refused")
+		}
+	})
+	if !CanBeTargetedBy(&card, ZoneBattlefield, whiteInstant(me)) {
+		t.Error("a walk with no clause was refused")
+	}
+}
