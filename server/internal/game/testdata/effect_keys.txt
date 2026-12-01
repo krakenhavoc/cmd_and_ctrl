@@ -6468,6 +6468,7 @@ tail then/photon-mighty-marvel-color-chosen
 tail then/plague-boiler-destroy
 tail then/planetary-annihilation-damage
 tail then/play-with-fire-scry
+tail then/player-protection-from-chosen-color-until-eot
 tail then/pollen-lullaby-clashed
 tail then/polygraph-orb-punisher-sacrificed
 tail then/precognitive-perception-draw
