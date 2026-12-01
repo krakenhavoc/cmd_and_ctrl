@@ -576,6 +576,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82: Pyramids' one-shot destruction replacement; cases in
 		// next_destroy_removes_damage_test.go.
 		ModNextDestroyRemovesDamage: true,
+		// S82: Johan's "attacking doesn't cause creatures you control to
+		// tap"; cases in attacking_doesnt_tap_test.go.
+		ModAttackingDoesntTap: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

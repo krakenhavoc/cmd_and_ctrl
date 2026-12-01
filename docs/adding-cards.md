@@ -62,6 +62,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
+  - ["Attacking doesn't cause creatures you control to tap" (ADR 0014 amendment 2026-11-30, #5458)](#attacking-doesnt-cause-creatures-you-control-to-tap-adr-0014-amendment-2026-11-30-5458)
   - [Adding a "can't" card (S24+)](#adding-a-cant-card-s24)
   - ["Players can't play lands" (ADR 0109 §4, #1895)](#players-cant-play-lands-adr-0109-4-1895)
   - ["Each player may play the cards they exiled" and "can't play cards from your hand" (ADR 0066, #2559)](#each-player-may-play-the-cards-they-exiled-and-cant-play-cards-from-your-hand-adr-0066-2559)
@@ -4879,6 +4880,20 @@ does not target — a DECLARATION, not an omission).
 
 Player protection (Teferi's Protection, Leyline of Sanctity) is out
 of scope: `game.Player` carries no ability slice.
+
+### "Attacking doesn't cause creatures you control to tap" (ADR 0014 amendment 2026-11-30, #5458)
+
+Vigilance's effect for every creature a player controls, without the keyword
+(CR 508.1f, 702.20b), for the rest of the combat phase in progress:
+
+```go
+// Johan: "attacking doesn't cause creatures you control to tap this combat if Johan is untapped".
+g.AttackingDoesntTapThisCombatForEffect(source, controller, johanID /* or uuid.Nil: no condition */, label)
+```
+
+It registers `game.ModAttackingDoesntTap` (`game/attacking_doesnt_tap.go`); every attack-tap
+decision reads it through `attackTapsLocked`. It never grants vigilance. Outside a combat
+phase it registers nothing.
 
 ### Adding a "can't" card (S24+)
 

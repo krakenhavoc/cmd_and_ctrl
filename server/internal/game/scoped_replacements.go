@@ -203,6 +203,10 @@ func replacementModProblem(m Mod) string {
 	case ModLandManaIsColor:
 		// #1997: Hall of Gemstone's chosen colour.
 		return landManaColorProblem(m)
+	case ModAttackingDoesntTap:
+		// S82: Johan (attacking_doesnt_tap.go), a rules gate checked here
+		// as False Dawn's spend grant is.
+		return attackingDoesntTapModProblem(m)
 	case ModManaYouAddIsColor, ModSpendColorAsAnyColor, ModLandManaIsTypeForPlayer:
 		// S82: False Dawn (mana_color_replacement.go); the spend grant is
 		// a rules gate, checked here with its sibling.

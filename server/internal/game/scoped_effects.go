@@ -1335,6 +1335,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// S82: Deep Water's "if you tap a land you control for mana, it
 	// produces {U} instead of any other type" (land_mana_type_replacement.go).
 	ModLandManaIsTypeForPlayer: {reader: readerReplacement},
+	// S82: Johan's "attacking doesn't cause creatures you control to tap
+	// this combat" (attacking_doesnt_tap.go).
+	ModAttackingDoesntTap: {reader: readerRule},
 	// Pale Moon: nonbasic lands tapped for mana make colourless mana.
 	ModNonbasicLandManaColorless: {reader: readerReplacement},
 	// Chaos Moon: lands of one type tapped for mana make colourless mana.
@@ -1825,7 +1828,9 @@ func blockRequirementModProblem(m Mod) string {
 			m.Kind != ModAddRestrictions && m.Kind != ModNextEntersAsCopies && m.Kind != ModReturnAtNextUntap &&
 			m.Kind != ModNextDrawFromLinkedPile &&
 			// S82: Soul Echo's record names the permanent whose counters it spends.
-			m.Kind != ModDamageRemovesCounters {
+			m.Kind != ModDamageRemovesCounters &&
+			// S82: Johan's record names the permanent that must be untapped.
+			m.Kind != ModAttackingDoesntTap {
 			return fmt.Sprintf("mod %q names objects, which only a blocksAttacker requirement reads", m.Kind)
 		}
 		return ""

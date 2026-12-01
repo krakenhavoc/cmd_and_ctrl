@@ -11078,7 +11078,7 @@ func (g *Game) DeclareAttackerDeclWith(one AttackDeclaration, params DeclareAtta
 			// one keyword whose job is specifically to skip this
 			// tap — without it, the creature is tapped as a cost of
 			// attacking.
-			if !HasKeyword(card, "vigilance") {
+			if g.attackTapsLocked(card) {
 				card.Tapped = true
 			}
 			// A card declared as attacker can't simultaneously be a
@@ -11369,7 +11369,7 @@ func (g *Game) DeclareAttackersWith(decls []AttackDeclaration, params DeclareAtt
 		}
 		// CR 508.1f: declaring an attacker taps it unless it has
 		// vigilance (CR 702.20).
-		if !HasKeyword(card, "vigilance") {
+		if g.attackTapsLocked(card) {
 			card.Tapped = true
 		}
 		// Attacking and blocking are mutually exclusive per card.

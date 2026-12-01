@@ -4224,6 +4224,15 @@ var items = []Item{
 		Examples:    []string{"Forcefield"},
 		EngineNotes: "**Shipped** (S82 second pass, #5642, [ADR 0108](decisions/0108-turn-scoped-effects-object-history-and-damage-shields.md)'s amendment of 2026-11-30, `game/prevent_next_from_source.go`): `Mod.AllBut` on the next-damage shield kinds reduces the event to N and prevents the rest; N damage or less prevents nothing, so the shield is not used up (CR 609.7b). A next-damage shield accepts a combat-status `SourceFilter` (`{Combat: unblocked}`), rechecked as the damage would be dealt (CR 615.9), and `ChooseSourcePrompt.Unblocked` offers only the unblocked attacking creatures (CR 509.1h). Card side: `effects.PreventNextDamageFromSource.AllBut` and `.UnblockedCreature`.",
 	},
+	{
+		Slug: "attack-without-tapping", Name: "Attacking doesn't cause your creatures to tap", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "For the rest of a combat, attacking doesn't cause the creatures a player controls to tap, without giving them vigilance, while a named permanent stays untapped, such as Johan.",
+		Rules:       []string{"508.1f", "702.20b"},
+		Issue:       5458,
+		ADR:         "0014-combat-keywords.md",
+		Examples:    []string{"Johan"},
+		EngineNotes: "**Shipped** (S82, #5458, [ADR 0014](decisions/0014-combat-keywords.md)'s amendment of 2026-11-30, `game/attacking_doesnt_tap.go`): every attack-tap decision (one or bulk declaration, and the three declaration undos) reads `attackTapsLocked`, which is vigilance or a live `ModAttackingDoesntTap` record for the creature's controller whose named permanent is still that object and untapped. The record lasts this combat (`AttackingDoesntTapThisCombatForEffect`) and grants no keyword.",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR
