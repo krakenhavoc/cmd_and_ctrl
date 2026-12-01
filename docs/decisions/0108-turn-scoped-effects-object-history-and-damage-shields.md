@@ -770,3 +770,15 @@ Barbed Wire needed nothing new: a `DamageShield` with the artifact as its pinned
 **Snapshot impact.** Additive: `ShieldDivision.Static` and `StaticEpoch`, the same two fields on the divide prompt and its queued needs, and the new mod kind. Shape re-recorded.
 
 **Cards.** Divine Deflection, Cover of Winter, Barbed Wire and Soul Echo ship `full`. Tests: `game/budgeted_shields_test.go` and `effects/tests/s82m/s82_seam_budgeted_shields_test.go`.
+
+## Amendment 2026-11-30 (S82, #5641): a one-shot destruction replacement that only removes damage
+
+**The card.** Pyramids (Arabian Nights): "{2}: Choose one — • Destroy target Aura attached to a land. • The next time target land would be destroyed this turn, remove all damage marked on it instead."
+
+**The rules.** CR 614.1a: "Effects that use the word 'instead' are replacement effects." CR 701.8a: "To destroy a permanent, move it from the battlefield to its owner's graveyard." CR 120.6: damage marked on a permanent "is removed when it regenerates … and during the cleanup step". CR 614.8 defines regeneration as "instead remove all damage marked on it and its controller taps it. If it's an attacking or blocking creature, remove it from combat."
+
+**Decision.** A new `ScopedEffect` replacement kind, `nextDestroyRemovesDamage` (`game.ModNextDestroyRemovesDamage`, reader `replacement`, reads nothing), in `game/next_destroy_removes_damage.go`. It has the §1/§2 shape: pinned to the permanent with `PinnedTo` an until-end-of-turn duration (CR 400.7, 514.2), registered by `Game.NextDestroyRemovesDamageThisTurnForEffect`. It applies to a `RepEventMove` with `Destruction` set from the battlefield, so a sacrifice, a state-based "put into" and every other exit never meet it; its `Replace` drops the record first (copy on write, so an undo rewinds it), cancels the move and removes the marked damage through `clearBattlefieldDamage`, the clearing the cleanup step and regeneration share. It is deliberately not a regeneration shield: it does not tap the permanent or remove it from combat, it emits no `EventRegenerated`, and `regenerationRefusedLocked` does not gate it, so "can't be regenerated" (CR 701.19c) does not stop it. Beside a regeneration shield on the same permanent, the CR 616.1 gather offers both to the permanent's controller. No new closure route: the replacement is data on the registry.
+
+**Snapshot impact.** Additive: one new mod kind value; no field changed. The shape is unchanged.
+
+**Cards.** Pyramids ships `full`. Tests: `game/next_destroy_removes_damage_test.go` and `effects/tests/p/pyramids_test.go`.

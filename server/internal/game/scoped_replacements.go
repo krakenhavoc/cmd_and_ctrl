@@ -283,6 +283,9 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 	case ModNextEntersAsCopies:
 		// #6160: Mystic Reflection's one-shot entry copy.
 		return watchZoneMove
+	case ModNextDestroyRemovesDamage:
+		// S82: Pyramids' one-shot destruction replacement.
+		return watchZoneMove
 	case ModLandManaIsColor, ModLandManaOfChosenColor, ModNonbasicLandManaColorless, ModLandSubtypeManaColorless, ModManaYouAddIsColor,
 		ModLandManaWhiteToColorless:
 		return watchManaAdded
@@ -908,6 +911,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return landManaWhiteToColorlessAppliesLocked(g, e, ev)
 	case ModExileIfWouldDie:
 		return exileIfWouldDieAppliesLocked(g, e, m, ev)
+	case ModNextDestroyRemovesDamage:
+		return nextDestroyRemovesDamageAppliesLocked(g, e, ev)
 	case ModPreventNextFromSource, ModPreventNextCombatFromSource:
 		return g.nextFromSourceAppliesLocked(e, m, ev)
 	case ModPreventFromSource:
@@ -1009,6 +1014,10 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// #6160: "they enter as copies of the chosen creature" (CR 707.2,
 		// 614.1c), landed by the entry path before any event.
 		g.applyNextEntersAsCopiesLocked(e, mod, m, ev)
+	case ModNextDestroyRemovesDamage:
+		// S82: Pyramids' "remove all damage marked on it instead" (CR
+		// 614.1a, 120.6).
+		g.applyNextDestroyRemovesDamageLocked(e, mod, ev)
 	case ModGainNoLife:
 		// "That player gains no life instead": CR 614.10's null
 		// replacement. No EventChangeLife, so "whenever you gain life"

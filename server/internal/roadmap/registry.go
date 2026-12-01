@@ -4197,6 +4197,15 @@ var items = []Item{
 		Examples:    []string{"False Dawn"},
 		EngineNotes: "**Shipped** (S82, #5458, [ADR 0013](decisions/0013-replacement-effects.md)'s amendment of 2026-11-30, `game/mana_color_replacement.go`): `ModManaYouAddIsColor` rewrites every coloured mana of a production whose spell or ability the player controls (CR 106.12b), not only a land's; `ModSpendColorAsAnyColor` is a turn-long one-colour spend grant folded into `spendGrantLocked` (CR 609.4b).",
 	},
+	{
+		Slug: "next-destroy-removes-damage", Name: "The next time a permanent would be destroyed this turn, remove its damage instead", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A one-shot replacement that saves a permanent from its next destruction this turn by removing the damage marked on it, without regenerating it, such as Pyramids'.",
+		Rules:       []string{"614.1a", "701.8a", "120.6", "614.8"},
+		Issue:       5641,
+		ADR:         "0108-turn-scoped-effects-object-history-and-damage-shields.md",
+		Examples:    []string{"Pyramids"},
+		EngineNotes: "**Shipped** (S82 second pass, #5641, [ADR 0108](decisions/0108-turn-scoped-effects-object-history-and-damage-shields.md)'s amendment of 2026-11-30, `game/next_destroy_removes_damage.go`): a `ScopedEffect` replacement kind, `nextDestroyRemovesDamage` (`game.ModNextDestroyRemovesDamage`), pinned to the permanent until cleanup by `Game.NextDestroyRemovesDamageThisTurnForEffect` and dropped by the first destruction it replaces. It cancels the destruction and removes the marked damage (CR 120.6) only: no tap, no removal from combat, no `EventRegenerated`, and \"can't be regenerated\" does not stop it (CR 614.8, 701.19c). Card side: `effects.NextDestroyRemovesDamageOnTheTarget`.",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR

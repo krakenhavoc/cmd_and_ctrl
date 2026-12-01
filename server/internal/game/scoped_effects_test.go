@@ -570,6 +570,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// in mana_color_replacement_test.go.
 		ModManaYouAddIsColor:    true,
 		ModSpendColorAsAnyColor: true,
+		// S82: Pyramids' one-shot destruction replacement; cases in
+		// next_destroy_removes_damage_test.go.
+		ModNextDestroyRemovesDamage: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {
