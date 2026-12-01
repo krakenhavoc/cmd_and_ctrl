@@ -2074,7 +2074,7 @@ func autoTapFreeOncePerTurn(a ManaAbilityShape) bool {
 	if a.SacrificeOther != nil || !a.TapOthers.Empty() || a.LifeCost > 0 || a.EnergyCost > 0 || a.ExertCost || a.ManaCost != "" {
 		return false
 	}
-	if a.RemoveCounters != nil || a.AddCounter != nil || a.DiscardCards != nil || a.ExileCards != nil || a.RevealCards != nil || a.ExileSelf {
+	if a.RemoveCounters != nil || a.AddCounter != nil || a.DiscardCards != nil || a.ExileCards != nil || a.RevealCards != nil || a.ExileSelf || a.ReturnSelf {
 		return false
 	}
 	if !a.ExilePermanents.Empty() || a.Branched() {

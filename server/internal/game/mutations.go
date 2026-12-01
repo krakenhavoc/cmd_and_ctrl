@@ -8899,6 +8899,13 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	if err := g.validateManaExileSelfCostLocked(srcZone, ab); err != nil {
 		return err
 	}
+	// S82 older-set gap c005: the return-this component (Grinning Ignus),
+	// validated by the SAME function the CR 602 path uses; the source may
+	// not also pay a sacrifice or an exile-a-permanent component.
+	if err := validateReturnSelfCostLocked(cardID, srcZone, AbilityCost{ReturnSelf: ab.ReturnSelf, SacrificeSelf: ab.SacrificeCost, ExileSelf: ab.ExileSelf},
+		sacrifices, params.ExilePermanentIDs); err != nil {
+		return err
+	}
 	// #1600: the exile-a-permanent component (Food Chain), validated by
 	// the SAME function the CR 602 path uses, against the sacrifices
 	// (the source among them when the cost sacrifices it) — one
@@ -9025,7 +9032,7 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 	// question, and the answer activates it again. See
 	// cost_commander_choice.go.
 	moving := append(append(append([]uuid.UUID(nil), sacrifices...), discards...), exiles...)
-	if ab.ExileSelf {
+	if ab.ExileSelf || ab.ReturnSelf {
 		moving = append(moving, cardID)
 	}
 	// #1600: a commander exiled to Food Chain is offered the command
@@ -9360,6 +9367,17 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 		// triggers, so drain them on the way out with the mana
 		// already in the pool — the posture the sacrifice and the
 		// discard above each take.
+		needStateChecks = true
+	}
+	// S82 older-set gap c005: the return-this component, paid the way the
+	// exile-this one above is and for the same reason: it moves the SOURCE,
+	// through the one battlefield exit with MustSettleNow (CR 605.3a leaves
+	// no window to pause in), after every other component.
+	if ab.ReturnSelf {
+		if err := g.payReturnSelfCostLocked(playerID, cardID, AbilityCost{ReturnSelf: true}, params.commanderAnswers); err != nil {
+			return err
+		}
+		card = nil
 		needStateChecks = true
 	}
 	defer func() {

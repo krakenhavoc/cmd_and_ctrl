@@ -683,6 +683,13 @@ func Register(spec Spec) {
 		if ma.Cost.Exert && (ma.Cost.Sacrifice || ma.Cost.ExileSelf) {
 			panic(fmt.Sprintf("effects.Register: %q mana ability %d exerts its source AND moves it — not modelled (ADR 0130 §4)", spec.Name, i))
 		}
+		// One permanent pays one component (CR 118.3): returning the source
+		// beside a cost that taps, sacrifices, exiles or exerts it is not
+		// modelled, and it needs the battlefield.
+		if ma.Cost.ReturnSelf && (ma.Cost.Tap || ma.Cost.Sacrifice || ma.Cost.ExileSelf || ma.Cost.Exert || ma.Cost.Untap ||
+			(len(ma.Zones) > 0 && !slices.Equal(ma.Zones, []game.ZoneKind{game.ZoneBattlefield}))) {
+			panic(fmt.Sprintf("effects.Register: %q mana ability %d returns its source to hand beside another component on it, or off the battlefield — not modelled", spec.Name, i))
+		}
 		// ADR 0129 §5: zero is "no energy component".
 		if ma.Cost.Energy < 0 {
 			panic(fmt.Sprintf("effects.Register: %q mana ability %d declares a negative energy cost %d", spec.Name, i, ma.Cost.Energy))
@@ -1193,6 +1200,7 @@ func shapeOfManaAbility(ma ManaAbility) game.ManaAbilityShape {
 		RemoveCounters: ma.Cost.RemoveCounters,
 		AddCounter:     ma.Cost.AddCounter,
 		ExileSelf:      ma.Cost.ExileSelf,
+		ReturnSelf:     ma.Cost.ReturnSelf,
 	}
 }
 
