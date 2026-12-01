@@ -1929,6 +1929,7 @@ choose choose-cards/s82-old-b905-cyclopean-tomb-land
 choose choose-cards/s82-old-b905-demonic-hordes-land
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
+choose choose-cards/s82-seam-glyph-of-reincarnation
 choose choose-cards/s82-snc-turf-war-take
 choose choose-cards/s82-vow-b15-jacob-hauken-exile
 choose choose-cards/s82-vow-b15-runo-reveal
@@ -5408,6 +5409,7 @@ tail mass/s82-old-b672-calming-verse-then
 tail mass/s82-old-b842-stench-of-evil
 tail mass/s82-old-b863-martyrs-cry-draws
 tail mass/s82-old-b876-hellfire-damage
+tail mass/s82-seam-glyph-of-reincarnation
 tail mass/seeds-of-innocence-life
 tail mass/settle-the-wreckage-fetch-basics
 tail mass/shai-hulud-search
