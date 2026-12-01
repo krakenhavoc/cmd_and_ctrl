@@ -100,7 +100,9 @@
         : null,
   );
   const secondary = $derived(
-    casts.length > 0 && canDecline ? [{ id: "decline", label: declineLabel, onPress: sendDecline }] : [],
+    casts.length > 0 && canDecline
+      ? [{ id: "decline", label: declineLabel, onPress: sendDecline }]
+      : [],
   );
   // What the heading and the hint call the card on offer: its name, or
   // the keyword's word for several.
