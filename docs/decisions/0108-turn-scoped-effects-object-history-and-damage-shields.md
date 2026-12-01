@@ -798,3 +798,20 @@ Barbed Wire needed nothing new: a `DamageShield` with the artifact as its pinned
 **Snapshot impact.** Additive: `allBut` on a mod, and `AllBut` and `SourceFilter` on a choose-source prompt's queued next-damage shield. A binary from before this amendment refuses a record carrying `allBut` (an unknown mod key) or a next-damage shield with a source filter (`nextFromSourceModProblem`), the safe direction. Shape re-recorded.
 
 **Cards.** Forcefield ships `full`: `effects.PreventNextDamageFromSource` gains `AllBut` and `UnblockedCreature`. Tests: `game/prevent_next_all_but_test.go` and `effects/tests/ex/forcefield_test.go`.
+
+## Amendment 2026-11-30 (S82, #5458): a prevention static spent from its own counters
+
+**The card.** Rock Hydra (Limited Edition Alpha, #5642): "For each 1 damage that would be dealt to this creature, if it has a +1/+1 counter on it, remove a +1/+1 counter from it and prevent that 1 damage." Its batch skipped it because a Prevention static's `Replace` may only change the event (§8 decision 3), and a `Then` runs once at the end of the instance, not once per point.
+
+**The rules.** CR 615.1a: "Effects that use the word 'prevent' are prevention effects." CR 615.7: when damage would be dealt to the shielded permanent "by two or more applicable sources at the same time, the player or the controller of the permanent chooses which damage the shield prevents." CR 615.12: unpreventable damage still has prevention effects applied, "but any additional effects they have will take place. Existing damage prevention shields won't be reduced by damage that can't be prevented."
+
+**Decision.** A fourth shape in `game/budgeted_shields.go`:
+
+1. **`ReplacementEffect.BudgetSpent`** beside `BudgetCounters`: the budget is the counters of that kind on the static's own permanent, read live, and each 1 damage the static prevents removes one of them. The apply loop does both (`runReplaceLocked` removes what `preventWithinBudgetLocked` prevented), so the row still declares no `Replace` and `TestPreventionStaticsOnlyPrevent` holds. Data, no new closure route.
+2. **One budget for every source.** Unlike Cover of Winter's per-source X (decision 2 of the amendment above), the counters are shared by all the damage of one damage instance the static meets. When it adds up to more than the counters, the permanent's controller divides them through `divide_shield` (CR 615.7's chooser), on the existing `ShieldDivision.Static` rows (one row per source and recipient). When the counters cover it, nothing is written or asked: they are read live as each event lands, so a doubler the controller applies first is met by the counters, not by a cap.
+3. **Unpreventable damage removes no counter.** The counters are the shield's charge, and CR 615.12 says a shield is not reduced by damage that can't be prevented; the settle step applies the static without running it, as for every prevention effect. Removing a counter is the way the damage is prevented, not an additional effect after it (the Phantoms' "Remove a +1/+1 counter" is a separate sentence and still happens, §8).
+4. **Register's check.** `BudgetSpent` without a Prevention `BudgetCounters` is refused (`replacementThenProblem`).
+
+**Snapshot impact.** None: the field is catalog data, and the division rows are the existing ones.
+
+**Cards.** Rock Hydra ships `full`. Tests: `game/budgeted_shields_spent_test.go` and `effects/tests/r/rock_hydra_test.go`.

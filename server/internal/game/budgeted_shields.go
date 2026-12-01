@@ -24,7 +24,7 @@ import (
 //     damage event at any given time."
 //   - CR 614.1a: an effect that uses "instead" is a replacement effect.
 //
-// THREE SHAPES.
+// FOUR SHAPES.
 //
 //  1. A charged shield over "you and/or permanents you control" from any
 //     source (Divine Deflection). That is ModPreventFromSource with an
@@ -59,6 +59,24 @@ import (
 //     not a prevention effect, so damage that can't be prevented is still
 //     replaced. Once the counters are gone, the rest of the damage is dealt
 //     normally.
+//
+//  4. A prevention STATIC whose budget is spent from its own counters
+//     (ReplacementEffect.BudgetSpent beside BudgetCounters): "For each 1
+//     damage that would be dealt to this creature, if it has a +1/+1
+//     counter on it, remove a +1/+1 counter from it and prevent that 1
+//     damage" (Rock Hydra). Shape 2's budget read off the permanent, but
+//     each 1 damage prevented removes one of those counters (the apply
+//     loop does it, runReplaceLocked), so one budget serves every source:
+//     the events of one damage instance that the static meets are one
+//     group, and when they add up to more than the counters the
+//     permanent's controller divides them (CR 615.7: "the player or the
+//     controller of the permanent chooses which damage the shield
+//     prevents"). When they fit, nothing is written: the counters are
+//     read live as each event lands. It is a prevention effect (CR
+//     615.1a), so damage that can't be prevented is dealt in full and,
+//     like a shield, removes no counter (CR 615.12: "Existing damage
+//     prevention shields won't be reduced by damage that can't be
+//     prevented").
 
 // ModDamageRemovesCounters is "for each 1 damage that would be dealt to
 // <Player>, remove a <Text> counter from <Objects[0]> instead" (Soul Echo).
@@ -325,6 +343,15 @@ func (g *Game) budgetedStaticNeedsLocked(evs []*ReplacementEvent, inst DamageIns
 		if budget <= 0 {
 			continue
 		}
+		// A per-source budget (shape 2) is grouped by damage source; a
+		// spent budget (shape 4) is one group, every source sharing the
+		// counters.
+		groupOf := func(ev *ReplacementEvent) uuid.UUID {
+			if b.effect.BudgetSpent {
+				return uuid.Nil
+			}
+			return ev.DamageSource
+		}
 		var sources []uuid.UUID
 		bySource := map[uuid.UUID][]DivideShieldEntry{}
 		for _, ev := range evs {
@@ -332,15 +359,18 @@ func (g *Game) budgetedStaticNeedsLocked(evs []*ReplacementEvent, inst DamageIns
 				g.staticDivisionDecidedLocked(b.card, ev.DamageSource, inst) || !g.budgetedStaticMeetsLocked(b, ev) {
 				continue
 			}
-			entries := bySource[ev.DamageSource]
-			if k := slices.IndexFunc(entries, func(x DivideShieldEntry) bool { return x.Target == ev.DamageTarget }); k >= 0 {
+			key := groupOf(ev)
+			entries := bySource[key]
+			if k := slices.IndexFunc(entries, func(x DivideShieldEntry) bool {
+				return x.Source == ev.DamageSource && x.Target == ev.DamageTarget
+			}); k >= 0 {
 				entries[k].Amount += ev.DamageAmount
 				continue
 			}
 			if len(entries) == 0 {
-				sources = append(sources, ev.DamageSource)
+				sources = append(sources, key)
 			}
-			bySource[ev.DamageSource] = append(entries, g.divideShieldEntryLocked(ev))
+			bySource[key] = append(entries, g.divideShieldEntryLocked(ev))
 		}
 		for _, src := range sources {
 			entries := bySource[src]
@@ -355,6 +385,11 @@ func (g *Game) budgetedStaticNeedsLocked(evs []*ReplacementEvent, inst DamageIns
 				mod: -1, inst: inst, static: b.card.InstanceID, staticEpoch: b.card.ObjectEpoch,
 				chooser: b.card.Controller, source: b.card.InstanceID, label: b.card.Name,
 				verb: "prevention", charge: budget, entries: entries,
+			}
+			if total <= budget && b.effect.BudgetSpent {
+				// Shape 4: the counters cover it all, and are read live
+				// as each event lands; nothing to choose or to cap.
+				continue
 			}
 			if total <= budget {
 				p := &DivideShieldPrompt{Charge: total, Entries: entries, seq: 0, mod: -1, inst: inst,
