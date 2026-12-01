@@ -50,6 +50,16 @@ const (
 	// (CR 608.2h, the Secret Tunnel ruling), so the creature still here is
 	// still a legal target as long as it shares one of them.
 	TargetSharesCreatureType TargetRelationKind = "shares_creature_type"
+	// TargetSharesNoCreatureType is "that share no creature types", where the
+	// other is the earlier target permanent (Rivals' Duel's "two target
+	// creatures that share no creature types"): the exact complement of
+	// TargetSharesCreatureType on the creature types both have after the layers,
+	// so a changeling shares a type with every creature that has one and two
+	// creatures with no creature type at all share none. An anchor that has left
+	// the battlefield answers with the creature types it had as it last existed
+	// (CR 608.2h). Judged as the spell is cast (CR 601.2c) and again as it
+	// resolves (CR 608.2b).
+	TargetSharesNoCreatureType TargetRelationKind = "shares_no_creature_type"
 	// TargetCardSharesCreatureType is TargetSharesCreatureType for two
 	// CARDS in a graveyard (Unbury's "two target creature cards that share
 	// a creature type"). The anchor is read wherever its card is now, so a
@@ -232,19 +242,20 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 		}
 		a := g.findCardByIDLocked(anchor.ID)
 		return a != nil && SharesCreatureType(a, c)
-	case TargetSharesCreatureType:
+	case TargetSharesCreatureType, TargetSharesNoCreatureType:
 		if anchor.Kind != TargetCard || z.Kind != ZoneBattlefield {
 			return false
 		}
+		want := r.Kind == TargetSharesCreatureType
 		if a := findBattlefieldCard(g, anchor.ID); a != nil {
-			return SharesCreatureType(a, c)
+			return SharesCreatureType(a, c) == want
 		}
 		info, ok := g.LastKnownPermanentForEffect(anchor.ID)
 		if !ok {
 			return false
 		}
 		last := info.Characteristic
-		return SharesCreatureType(&Card{effective: &last}, c)
+		return SharesCreatureType(&Card{effective: &last}, c) == want
 	}
 	return false
 }
