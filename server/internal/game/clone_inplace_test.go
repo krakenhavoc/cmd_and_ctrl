@@ -70,6 +70,7 @@ func legacyCloneCard(c Card) Card {
 	out.Goads = cloneGoads(c.Goads)
 	out.Provenance = c.Provenance.Clone()
 	out.CraftedWith = cloneObjectRefs(c.CraftedWith)
+	out.DealtDamageThisGame = cloneObjectRefs(c.DealtDamageThisGame)
 	out.Meld = c.Meld.clone()
 	if len(c.MeldedFrom) > 0 {
 		out.MeldedFrom = make([]Card, len(c.MeldedFrom))
