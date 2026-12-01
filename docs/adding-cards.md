@@ -183,6 +183,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
+  - [Cards left out by owner decision (ADR 0226, #6103)](#cards-left-out-by-owner-decision-adr-0226-6103)
   - [Conspiracy cards and hidden agenda (#6102, ADR 0227, CR 315)](#conspiracy-cards-and-hidden-agenda-6102-adr-0227-cr-315)
   - [Conspiracies that change the start of the game (ADR 0227 amendment 2026-11-30, CR 315.5a)](#conspiracies-that-change-the-start-of-the-game-adr-0227-amendment-2026-11-30-cr-3155a)
   - [One object per slot: "an artifact, a creature, and a land" (ADR 0230, #5458)](#one-object-per-slot-an-artifact-a-creature-and-a-land-adr-0230-5458)
@@ -17309,6 +17310,25 @@ needs a seam the engine lacks, the usual rule applies: leave the card out.
   "anywhere") and `game.ZoneHand` or `game.ZoneGraveyard` for where it is put,
   always its new owner's (CR 400.3). Tempest Efreet's revealed card is
   `{From: ZoneHand, To: ZoneHand}` and the Efreet `{To: ZoneGraveyard}`.
+
+### Cards left out by owner decision (ADR 0226, #6103)
+
+Unlike the ante cards above, these cards are **not** built, and a
+set-coverage batch neither builds them nor asks again. List each under
+`## Skipped` with this section as the reason.
+
+| Card | Set | Oracle id | Why | Decided |
+|---|---|---|---|---|
+| Chaos Orb | LEA | `edb455f4-8dc9-4b7c-b25c-cb51b7dfbb41` | Dexterity card: what a flipped card touches has no digital meaning, so no version is Full ([ADR 0226](decisions/0226-subgames-and-dexterity-cards.md), question 1 (a)) | 2026-11-30 |
+| Falling Star | LEG | `f5ca7b13-8003-4361-b827-7095c89f2750` | Dexterity card, as Chaos Orb (ADR 0226, question 1 (a)) | 2026-11-30 |
+| Shahrazad | ARN | `fc04f621-338b-4d4c-bf57-5e5a00d990f0` | A Magic subgame (CR 729) touches every part of the table; the design stays in ADR 0226 as the reference (question 2 (a)) | 2026-11-30 |
+| Fluttershy | SLD | `df6c25c9-da2b-44f5-97bc-3eef4d795ff9` | My Little Pony card: reads a card's art or a physical object (a tail, a smile in the art, a toy, staring down); owner decision (a) on S82 pass 1's `physical-card-properties` | S82 pass 1 |
+| Pinkie Pie | SLD | `818f7024-bdce-4cf2-af64-00ae7864defb` | My Little Pony card, as Fluttershy | S82 pass 1 |
+| Applejack | SLD | `c81f22a3-b93a-4ea4-b2ae-557c12e07288` | My Little Pony card, as Fluttershy | S82 pass 1 |
+
+Neither the catalog nor the coverage tooling keeps a list of excluded oracle
+ids, so this table is the record. A revisit is a new owner decision, recorded as
+an amendment to ADR 0226 (or, for the pony cards, a new one).
 
 ### One object per slot: "an artifact, a creature, and a land" (ADR 0230, #5458)
 
