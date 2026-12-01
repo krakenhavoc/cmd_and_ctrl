@@ -33,3 +33,27 @@ The card's rulings could not be read: this session's network refused api.scryfal
 - Timmerian Fiends ships `Full`.
 - `Card.Owner`'s comment no longer says ownership never changes. A reader that cached an owner at the deal (none today) would have to read it again.
 - No snapshot field, no on-disk key, no closure-census line.
+
+## Amendment 2026-11-30 — A card in a hand (Tempest Efreet, S82 #5458)
+
+Tempest Efreet (Legends): "{T}, Sacrifice this creature: Target opponent may pay 10 life. If that player doesn't, they
+reveal a card at random from their hand. Exchange ownership of the revealed card and Tempest Efreet. Put the revealed card
+into your hand and Tempest Efreet from anywhere into that player's graveyard. This change in ownership is permanent."
+
+Its ability is not an ante instruction: "may pay 10 life" is a real choice, asked of the target opponent as Wand of
+Ith's life pay-unless is (CR 119.4: a player below 10 life can't pay). Only its first line ("Remove this card from your
+deck …") is ante text, and it stays inert (#5724).
+
+- **One entry point, two legs.** Decision 2's function becomes the general
+  `Game.ExchangeOwnershipAndPutForEffect(actor, first, second OwnershipExchangeLeg)`: each leg names a card, the zone it
+  must be in (the first leg always names one; the second may say "anywhere") and the zone it is put into, a graveyard
+  or a hand. Nothing happens unless the first card is in its zone; the exchange happens only when the second card is
+  there too (CR 701.12a); then the first card, and only after an exchange the second, goes to its owner's zone of that
+  kind (CR 400.3). A card already in its owner's zone of that kind stays where it is. Timmerian Fiends'
+  `ExchangeOwnershipAndPutIntoGraveyardsForEffect` is now that call with the artifact on the battlefield and two
+  graveyards, unchanged in what it does.
+- **Tempest Efreet** is the first leg in the opponent's hand bound for a hand, and the Efreet anywhere bound for a
+  graveyard: the revealed card becomes yours and goes to your hand, the Efreet becomes theirs and goes to their
+  graveyard. An empty hand reveals nothing and nothing is exchanged.
+- Still no snapshot field, no on-disk key beyond the card's pay-unless branch (`pay-unless/tempest-efreet-exchange`), and
+  no closure-census line.

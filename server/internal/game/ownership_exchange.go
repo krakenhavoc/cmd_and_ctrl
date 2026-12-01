@@ -24,51 +24,91 @@ import "github.com/google/uuid"
 // exchange always happens. Ownership is plain Card data, so a snapshot, an
 // undo and a clone carry the new owner as they carried the old one.
 
-// ExchangeOwnershipAndPutIntoGraveyardsForEffect is Timmerian Fiends'
-// "exchange ownership of that artifact and Timmerian Fiends. Put the artifact
-// card into your graveyard and Timmerian Fiends from anywhere into that
-// player's graveyard."
+// OwnershipExchangeLeg is one of the two cards an ownership exchange names
+// (ADR 0229 and its 2026-11-30 amendment): where it must be for the exchange
+// to start, and the zone it is then put into, which is always its OWNER's
+// zone of that kind (CR 400.3), so after the exchange the other player's.
+type OwnershipExchangeLeg struct {
+	// Card is the card's instance ID.
+	Card uuid.UUID
+	// From is the zone the card must be in for anything to happen. The
+	// zero value is "anywhere a card can be found", which is only ever
+	// allowed on the second leg.
+	From ZoneKind
+	// To is the zone the card is put into: ZoneGraveyard or ZoneHand.
+	To ZoneKind
+}
+
+// ExchangeOwnershipAndPutForEffect exchanges ownership of two cards and puts
+// each into its new owner's zone, the shape every ante card that changes an
+// owner prints (CR 407.3): Timmerian Fiends' "exchange ownership of that
+// artifact and Timmerian Fiends. Put the artifact card into your graveyard and
+// Timmerian Fiends from anywhere into that player's graveyard", and Tempest
+// Efreet's "exchange ownership of the revealed card and Tempest Efreet. Put the
+// revealed card into your hand and Tempest Efreet from anywhere into that
+// player's graveyard".
 //
-// The exchange (CR 701.12a) happens only when both cards are in the game:
-// the artifact on the battlefield and the other card anywhere a card can be
-// found. Each then has the other's owner (two cards with one owner exchange
-// nothing). Then the artifact goes from the battlefield to its owner's
-// graveyard, and the other card from wherever it is to its owner's
-// graveyard (CR 400.3: a card goes only to its owner's graveyard, which after
-// the exchange is the graveyard the card names). An artifact no longer on the
-// battlefield is not moved, and neither is anything else. It reports whether
-// the exchange happened.
+// Nothing happens unless the first card is in its From zone. The exchange
+// (CR 701.12a) then happens only when the second card is in the game too
+// (anywhere a card can be found, or its From zone when it names one); two
+// cards with one owner exchange nothing. Then the first card is put into its
+// owner's To zone, and, only if the exchange happened, the second card into
+// its owner's To zone. A card already in that zone stays where it is (a
+// revealed card whose exchange did not happen is already in its owner's hand).
+// It reports whether the exchange happened.
 //
 // Caller must hold g.mu (write).
-func (g *Game) ExchangeOwnershipAndPutIntoGraveyardsForEffect(actor, artifact, other uuid.UUID) (bool, error) {
-	a := findBattlefieldCard(g, artifact)
-	if a == nil {
+func (g *Game) ExchangeOwnershipAndPutForEffect(actor uuid.UUID, first, second OwnershipExchangeLeg) (bool, error) {
+	a, aZone := g.findCardAndZoneLocked(first.Card)
+	if a == nil || first.From == "" || aZone != first.From {
 		return false, nil
 	}
-	b, bZone := g.findCardAndZoneLocked(other)
+	b, bZone := g.findCardAndZoneLocked(second.Card)
 	exchanged := false
-	if b != nil && bZone != "" {
+	if b != nil && bZone != "" && (second.From == "" || bZone == second.From) {
 		if a.Owner != b.Owner {
 			a.Owner, b.Owner = b.Owner, a.Owner
 			g.layerVersion.Add(1)
 		}
 		exchanged = true
 	}
-	if _, err := g.routeCardToZoneLocked(zoneRoute{CardID: artifact, Dst: ZoneGraveyard, Actor: actor}); err != nil {
+	if err := g.putIntoOwnersZoneLocked(actor, first.Card, first.To); err != nil {
 		return exchanged, err
 	}
 	if !exchanged {
 		return false, nil
 	}
-	c, kind := g.findCardAndZoneLocked(other)
+	return true, g.putIntoOwnersZoneLocked(actor, second.Card, second.To)
+}
+
+// putIntoOwnersZoneLocked puts a card into its owner's zone of kind `to`,
+// unless it is already there or has left the game.
+//
+// Caller must hold g.mu (write).
+func (g *Game) putIntoOwnersZoneLocked(actor, card uuid.UUID, to ZoneKind) error {
+	c, kind := g.findCardAndZoneLocked(card)
 	if c == nil {
-		return true, nil
+		return nil
 	}
-	if kind == ZoneGraveyard {
-		if z := g.findCardZoneLocked(other); z != nil && z.Owner == c.Owner {
-			return true, nil
+	if kind == to {
+		if z := g.findCardZoneLocked(card); z != nil && z.Owner == c.Owner {
+			return nil
 		}
 	}
-	_, err := g.routeCardToZoneLocked(zoneRoute{CardID: other, Dst: ZoneGraveyard, Actor: actor})
-	return true, err
+	_, err := g.routeCardToZoneLocked(zoneRoute{CardID: card, Dst: to, Actor: actor})
+	return err
+}
+
+// ExchangeOwnershipAndPutIntoGraveyardsForEffect is Timmerian Fiends'
+// "exchange ownership of that artifact and Timmerian Fiends. Put the artifact
+// card into your graveyard and Timmerian Fiends from anywhere into that
+// player's graveyard": ExchangeOwnershipAndPutForEffect with the artifact on
+// the battlefield and both cards bound for graveyards. An artifact no longer
+// on the battlefield is not moved, and neither is anything else.
+//
+// Caller must hold g.mu (write).
+func (g *Game) ExchangeOwnershipAndPutIntoGraveyardsForEffect(actor, artifact, other uuid.UUID) (bool, error) {
+	return g.ExchangeOwnershipAndPutForEffect(actor,
+		OwnershipExchangeLeg{Card: artifact, From: ZoneBattlefield, To: ZoneGraveyard},
+		OwnershipExchangeLeg{Card: other, To: ZoneGraveyard})
 }

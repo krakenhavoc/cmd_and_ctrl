@@ -4197,6 +4197,15 @@ var items = []Item{
 		Examples:    []string{"False Dawn"},
 		EngineNotes: "**Shipped** (S82, #5458, [ADR 0013](decisions/0013-replacement-effects.md)'s amendment of 2026-11-30, `game/mana_color_replacement.go`): `ModManaYouAddIsColor` rewrites every coloured mana of a production whose spell or ability the player controls (CR 106.12b), not only a land's; `ModSpendColorAsAnyColor` is a turn-long one-colour spend grant folded into `spendGrantLocked` (CR 609.4b).",
 	},
+	{
+		Slug: "ownership-exchange", Name: "Exchanging ownership of two cards", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "An ante card's exchange of ownership between two cards, each then put into its new owner's graveyard or hand, such as Timmerian Fiends and Tempest Efreet.",
+		Rules:       []string{"407.3", "701.12a", "400.3"},
+		Issue:       5458,
+		ADR:         "0229-exchanging-ownership-of-two-cards.md",
+		Examples:    []string{"Timmerian Fiends", "Tempest Efreet"},
+		EngineNotes: "**Shipped** (S82, #5458, [ADR 0229](decisions/0229-exchanging-ownership-of-two-cards.md) and its 2026-11-30 amendment, `game/ownership_exchange.go`): `ExchangeOwnershipAndPutForEffect` swaps `Card.Owner` when both cards are where the legs say (CR 701.12a) and puts each into its new owner's graveyard or hand (CR 400.3); Timmerian Fiends' artifact leaves the battlefield, Tempest Efreet's revealed card leaves a hand.",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR
