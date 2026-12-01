@@ -1,6 +1,6 @@
 # ADR 0226 — Subgames (Shahrazad) and dexterity cards (Chaos Orb, Falling Star)
 
-**Status:** Proposed · 2026-11-24 · S82 — Card coverage: sets outside Standard, newest first. Nothing is built. Two owner questions are open, under [Questions for the owner](#questions-for-the-owner).
+**Status:** Accepted · 2026-11-30 (proposed 2026-11-24) · S82 — Card coverage: sets outside Standard, newest first. Owner decision 2026-11-30: answer (a) to both questions, so Chaos Orb, Falling Star and Shahrazad are left out of the catalog for good and nothing is built. See [Decision](#decision). The design text below is kept as the reference should the owner revisit either question.
 **Issue:** [#6103](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6103). The S82 OLD batches that wait on it are LEG b864 (Falling Star), ARN b890 (Shahrazad) and LEA b894 (Chaos Orb) in `plan/s82-batches.json` on `work/s82-batches`.
 **Numbering:** checked with the AGENTS.md §4 sweep on 2026-11-24: `git fetch --all --prune`, then `docs/decisions/` listed on every remote head (539 branches, `origin/develop` and `origin/main` among them). The highest number on any of them is 0225. This ADR takes **0226**.
 **Builds on:** [ADR 0201](0201-restarting-the-game.md) (the one place the engine already replaces a whole game in place), [ADR 0222](0222-formats-beyond-commander-standard-1v1-and-booster-draft.md) §8 (cube, the only format that can reach these cards).
@@ -59,12 +59,26 @@ That is cross-cutting engine, protocol, client, stats and bot work: `tier:3-desi
 
 Neither card has a rules meaning off a physical table: what a flipped card "touches" or "lands on" is a fact about cardboard on a surface, and the Comprehensive Rules give no digital equivalent. No ADR or owner decision covers them (the nearest, the 2026-11-16 ante decision in `docs/adding-cards.md`, is about a zone C2 does not have, not a physical act). Any digital version is an invented ruling, so it cannot be Full: a player-chosen set of permanents is stronger than printed, which `docs/adding-cards.md` calls the wrong direction, and a random pick is a different card. Since only Full cards reach a cube, a caveated version would be reachable by nobody.
 
+## Decision
+
+**Owner decision, 2026-11-30** (#6103, both questions answered (a)):
+
+1. **Dexterity cards (Chaos Orb, Falling Star): left out for good.** No digital version is Full, both are banned in Commander, and only Full cards reach a cube. Neither a chosen nor a random stand-in is built.
+2. **Subgames (Shahrazad): left out for good.** The subgame seam is not scheduled. The design under *What the engine has* and *Analysis* stays here as the reference if the owner ever revisits it; a revisit is a new owner decision recorded as an amendment to this ADR.
+
+The decision is recorded in `docs/adding-cards.md` beside the ante decision, so set-coverage batches stop asking. The S82 OLD batches LEG b864, ARN b890 and LEA b894 close as excluded.
+
 ## Proposal
+
+The proposal as written on 2026-11-24, kept for reference. The owner accepted it as written.
+
 
 1. **Chaos Orb and Falling Star:** left out of the catalog for good, recorded in `docs/adding-cards.md` next to the ante decision, so set-coverage batches stop asking. (Owner question 1.)
 2. **Shahrazad:** not built now. If the owner wants it, it is its own `tier:3-design` epic built on the three steps under *What the engine has*, with the continuation as data, a nested optional snapshot field (additive in v9), and the stats, protocol, client and bot work listed above. Until then, it is listed as excluded for the same reason. (Owner question 2.)
 
 ## Questions for the owner
+
+Answered 2026-11-30: (a) to both (see [Decision](#decision)). Kept as asked.
 
 1. **Dexterity cards (Chaos Orb, Falling Star).** Which?
    - **(a) Leave them out for good** (recommended). They are banned in Commander and reachable only through a cube, which needs Full cards, and no digital version is Full.
@@ -77,5 +91,6 @@ Neither card has a rules meaning off a physical table: what a flipped card "touc
 
 ## Consequences
 
-- The three S82 batches (LEG b864, ARN b890, LEA b894) stay blocked on #6103 until the owner answers. With answer (a) to both, they close as excluded and #6103 closes with no engine change.
+- The three S82 batches (LEG b864, ARN b890, LEA b894) close as excluded: the owner answered (a) to both on 2026-11-30, so #6103 needs no engine change.
+- C2 has no list of deliberately excluded oracle ids in the catalog or coverage tooling; the record is the `docs/adding-cards.md` section and this ADR.
 - No code, schema or fixture changes in this ADR.
