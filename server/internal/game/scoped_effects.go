@@ -1325,6 +1325,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// (mana_color_replacement.go).
 	ModManaYouAddIsColor:    {reader: readerReplacement},
 	ModSpendColorAsAnyColor: {reader: readerRule},
+	// S82: Deep Water's "if you tap a land you control for mana, it
+	// produces {U} instead of any other type" (land_mana_type_replacement.go).
+	ModLandManaIsTypeForPlayer: {reader: readerReplacement},
 	// Pale Moon: nonbasic lands tapped for mana make colourless mana.
 	ModNonbasicLandManaColorless: {reader: readerReplacement},
 	// Chaos Moon: lands of one type tapped for mana make colourless mana.

@@ -570,6 +570,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// in mana_color_replacement_test.go.
 		ModManaYouAddIsColor:    true,
 		ModSpendColorAsAnyColor: true,
+		// S82: Deep Water's land mana type replacement; cases in
+		// land_mana_type_replacement_test.go.
+		ModLandManaIsTypeForPlayer: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

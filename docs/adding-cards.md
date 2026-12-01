@@ -71,6 +71,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["If a spell or ability you control would counter a spell, instead …" (ADR 0113 amendment 2026-10-19, #4056)](#if-a-spell-or-ability-you-control-would-counter-a-spell-instead--adr-0113-amendment-2026-10-19-4056)
   - ["Produces mana of a color of your choice instead" (ADR 0013 amendment 2026-11-25, #6210)](#produces-mana-of-a-color-of-your-choice-instead-adr-0013-amendment-2026-11-25-6210)
   - ["Spells and abilities you control that would add colored mana instead add white" (ADR 0013 amendment 2026-11-30, #5458)](#spells-and-abilities-you-control-that-would-add-colored-mana-instead-add-white-adr-0013-amendment-2026-11-30-5458)
+  - ["If you tap a land you control for mana, it produces {U} instead of any other type" (ADR 0013 amendment 2026-11-30, second part, #5458)](#if-you-tap-a-land-you-control-for-mana-it-produces-u-instead-of-any-other-type-adr-0013-amendment-2026-11-30-second-part-5458)
   - ["As long as this is on the stack" (ADR 0048 amendment 2026-11-25, #6222)](#as-long-as-this-is-on-the-stack-adr-0048-amendment-2026-11-25-6222)
   - ["Counter target spell if it would destroy a land you control" (ADR 0228, #6225)](#counter-target-spell-if-it-would-destroy-a-land-you-control-adr-0228-6225)
   - ["Play with their hands revealed" (ADR 0199, #3953)](#play-with-their-hands-revealed-adr-0199-3953)
@@ -5613,6 +5614,16 @@ resolves (`game/mana_color_replacement.go`):
   static that does this for as long as a permanent is out stays
   `CardDef.AnyColorSpend` with `From`.
 
+### "If you tap a land you control for mana, it produces {U} instead of any other type" (ADR 0013 amendment 2026-11-30, second part, #5458)
+
+Deep Water. A turn-long record written as the ability resolves
+(`game/land_mana_type_replacement.go`):
+`ctx.Game.LandsYouTapProduceTypeThisTurnForEffect(source, you, "U", label)`.
+It reaches only lands that player controls tapped for mana (CR 106.12),
+and it says "type", so colourless is replaced too (CR 106.1b): a Wastes
+makes {U}. The amount is kept, and the auto-tap planner already prices
+the new type. For "color" (colourless left alone) use Hall of Gemstone's
+or False Dawn's record above.
 ### "As long as this is on the stack" (ADR 0048 amendment 2026-11-25, #6222)
 
 A spell's ability that functions while the spell is on the stack (CR
