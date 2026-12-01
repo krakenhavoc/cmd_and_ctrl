@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "a6d5d164-a06a-4383-b9d2-a7a33400631d",
 		Name:         "Silverglade Elemental",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Lands: 1},
+		Purpose:      game.Purpose{Lands: 1, LandsUntapped: 1},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Silverglade Elemental — you may search your library for a Forest card, put it onto the battlefield, then shuffle",
 				func(g *game.Game, item *game.StackItem) error {
