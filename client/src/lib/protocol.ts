@@ -28,6 +28,7 @@ export type Kind =
   // #6102: a colour choice on the draft socket (Regicide, Paliano).
   | "draft_choice"
   | "draft_action"
+  | "draft_trade"
   | "draft_deck";
 
 export const ErrorCode = {

@@ -401,6 +401,20 @@ func (r *Room) PickUsing(seat uuid.UUID, ids, uses []string) error {
 	return r.PickWith(seat, PickOptions{Cards: ids, Use: uses})
 }
 
+// Trade answers Deal Broker's open trade (Draft.Trade, #6102).
+func (r *Room) Trade(seat uuid.UUID, a TradeAnswer) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.closed {
+		return ErrBadTrade
+	}
+	if err := r.d.Trade(seat, a, r.clock()); err != nil {
+		return err
+	}
+	r.changedLocked()
+	return nil
+}
+
 // Look turns a face-up card face down to look (Draft.Look, #6102).
 func (r *Room) Look(seat uuid.UUID, a LookAction) error {
 	r.mu.Lock()

@@ -412,6 +412,11 @@ registered, or when this file is stale.
 | `draftGuess` | `Spire Phantasm's guess` | combobox | text | `lib/components/draft/DraftRoom.svelte` | the guess sent with a pick that drafts Spire Phantasm (#6102): one of the other cards of the pack |
 | `draftLook` | `Turn face down and look` | button | text | `lib/components/draft/DraftRoom.svelte` | Illusionary Informant's and Whispergear Sneak's look (#6102): sends draft_action with the seat or pack chosen beside it |
 | `draftSeen` | `What you have seen` | heading | text | `lib/components/draft/DraftRoom.svelte` | the cards and packs the viewer looked at with Cogwork Spy, Illusionary Informant or Whispergear Sneak (#6102); its own |
+| `draftTrade` | `Deal Broker's trade` | heading | text | `lib/components/draft/DraftRoom.svelte` | Deal Broker's trade at the start of the build (#6102): the drafter reveals a card, each other seat may offer one, the drafter may accept one; sends draft_trade |
+| `draftTradeReveal` | `Reveal for trade` | button | text | `lib/components/draft/DraftRoom.svelte` | Deal Broker's drafter reveals the chosen pool card (#6102) |
+| `draftTradeOffer` | `Offer in trade` | button | text | `lib/components/draft/DraftRoom.svelte` | another seat offers the chosen pool card for Deal Broker's revealed card (#6102) |
+| `draftTradeAccept` | `Accept this trade` | button | text | `lib/components/draft/DraftRoom.svelte` | Deal Broker's drafter accepts that seat's offer (#6102) |
+| `draftTradeDecline` | `Pass on the trade` | button | text | `lib/components/draft/DraftRoom.svelte` | declines this stage of Deal Broker's trade: no reveal, no offer, or no offer accepted (#6102) |
 | `draftWaiting` | `Waiting for the others` | heading | text | `lib/components/draft/DraftRoom.svelte` | the pick screen after the viewer has picked, above the names of the seats still picking |
 | `draftYourPicks` | `Your picks` | heading | text | `lib/components/draft/DraftRoom.svelte` | the pick screen's list of the viewer's own picks so far, grouped by colour and mana value |
 | `draftYourPool` | `Your pool` | heading | text | `lib/components/draft/DraftRoom.svelte` | a finished draft's card pool, grouped by colour and mana value |
