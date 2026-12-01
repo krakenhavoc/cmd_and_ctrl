@@ -81,6 +81,11 @@ type CardDef struct {
 	// the deal. Nil for every other card. ADR 0227's 2026-11-30
 	// amendment; see conspiracy_pregame.go.
 	Pregame *ConspiracyPregame
+	// DraftPregameExile is "Before you shuffle your deck to start the
+	// game, you may reveal this card from your deck and exile ... you
+	// drafted that isn't in your deck" (draft_pregame.go, #6102). Nil for
+	// every other card.
+	DraftPregameExile *DraftPregameExile
 
 	// TargetMode is the client hint: the structured clause's Mode
 	// when there is one, else the legacy free-form string.

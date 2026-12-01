@@ -821,6 +821,9 @@ choose choose-cards/adventure-awaits-take
 choose choose-cards/aegis-sculptor-exile-two
 choose choose-cards/aerith-rescue-mission-stun
 choose choose-cards/aesir-escape-valhalla-exile
+choose choose-cards/aether-searcher-done
+choose choose-cards/aether-searcher-search
+choose choose-cards/aether-searcher-shuffle
 choose choose-cards/aetherplasm-put
 choose choose-cards/aetherworks-marvel-cast
 choose choose-cards/agency-outfitter-search
@@ -839,6 +842,7 @@ choose choose-cards/anzrags-rampage-creature
 choose choose-cards/aphemia-the-cacophony-exile
 choose choose-cards/arcane-artisan-exile
 choose choose-cards/arcane-endeavor-cast
+choose choose-cards/arcane-savant-copy
 choose choose-cards/archon-of-cruelty-payout
 choose choose-cards/ardenn-intrepid-archaeologist-attach
 choose choose-cards/argentum-masticore-discard
@@ -911,6 +915,7 @@ choose choose-cards/burning-wish-take
 choose choose-cards/buster-sword-cast
 choose choose-cards/calamity-galloping-inferno-copy
 choose choose-cards/call-the-spirit-dragons-pick
+choose choose-cards/caller-of-the-untamed-copy
 choose choose-cards/caparocti-sunborn-tap-two
 choose choose-cards/capricious-hellraiser-copy
 choose choose-cards/captain-james-t-kirk-draw
@@ -1070,6 +1075,8 @@ choose choose-cards/domri-rade-take
 choose choose-cards/doomfall-exile
 choose choose-cards/doomsday-search
 choose choose-cards/dormant-volcano-return-an-untapped-mountain
+choose choose-cards/draft-pregame-exile
+choose choose-cards/draft-pregame-exile-three
 choose choose-cards/drake-familiar-return
 choose choose-cards/drana-the-last-bloodchief-return
 choose choose-cards/draw-instead-graveyard-return
@@ -2385,6 +2392,7 @@ confirm confirm/aberrant-mind-sorcerer-top
 confirm confirm/absorb-identity-copy
 confirm confirm/academic-dispute-reach
 confirm confirm/ad-nauseam-repeat
+confirm confirm/aether-searcher-library
 confirm confirm/agency-outfitter-library
 confirm confirm/ajanis-chosen-attach
 confirm confirm/ajanis-last-stand-sacrifice
@@ -5074,6 +5082,7 @@ tail evelyn-the-covetous/collect
 tail evelyn-the-covetous/exile-step
 tail ever-after/black-zombies-then-library
 tail evolving-door/cast
+tail exile-face-down/exiler-may-look
 tail exile-from-hand-and-plot/plot
 tail exile-pile/praesidium-protectiva-back-on-top
 tail exile-then-token-copy/anikthea-hand-of-erebos
@@ -5360,6 +5369,7 @@ tail make-your-own-luck/plot-then-rest
 tail makeshift-mannequin/grant-while-counter
 tail malcolm/draw-after-counter
 tail manaform-hellkite/exile-the-token
+tail mandatory-free-cast/exiled-top
 tail mangaras-tome/shuffle-pile
 tail manifest-dread/again
 tail manifest-dread/attach-source

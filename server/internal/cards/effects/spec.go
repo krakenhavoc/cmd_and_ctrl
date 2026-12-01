@@ -2229,6 +2229,14 @@ type Spec struct {
 	// Zero for every other card. #6102, ADR 0227.
 	HiddenAgenda int
 
+	// DraftPregameExile is "Before you shuffle your deck to start the
+	// game, you may reveal this card from your deck and exile ... you
+	// drafted that isn't in your deck" (Arcane Savant, Caller of the
+	// Untamed, Volatile Chimera; #6102): what may be exiled. The engine
+	// asks a drafted player as the deal begins (game/draft_pregame.go);
+	// read the cards back with game.DraftExiledWith.
+	DraftPregameExile *game.DraftPregameExile
+
 	// StartingPlayer is a face-up conspiracy's "You are the starting player.
 	// If multiple players would be the starting player, one of those players
 	// is chosen at random." (Power Play, #5557): its owner takes the first

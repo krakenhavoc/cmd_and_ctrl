@@ -455,7 +455,11 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	// dealIfAgendasChosenLocked comes back here with the same seat.
 	// Worldknit's question is asked before anything leaves the sideboard.
 	g.noteCardPoolAtStartLocked()
-	if g.placeConspiraciesLocked() || g.dealWaitsLocked() {
+	// #6102: a drafted deck's "before you shuffle your deck" exiles are
+	// asked at the same time, and the deal waits for them too.
+	placed := g.placeConspiraciesLocked()
+	asked := g.placeDraftExilesLocked()
+	if placed || asked || g.dealWaitsLocked() {
 		seat := startingSeat
 		g.PendingDealSeat = &seat
 		return

@@ -401,6 +401,20 @@ func (r *Room) PickUsing(seat uuid.UUID, ids, uses []string) error {
 	return r.PickWith(seat, PickOptions{Cards: ids, Use: uses})
 }
 
+// Look turns a face-up card face down to look (Draft.Look, #6102).
+func (r *Room) Look(seat uuid.UUID, a LookAction) error {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.closed {
+		return ErrBadLook
+	}
+	if err := r.d.Look(seat, a, r.clock()); err != nil {
+		return err
+	}
+	r.changedLocked()
+	return nil
+}
+
 // ChooseColor answers a colour prompt (Draft.ChooseColor, #6102).
 func (r *Room) ChooseColor(seat uuid.UUID, prompt int, color string) error {
 	r.mu.Lock()

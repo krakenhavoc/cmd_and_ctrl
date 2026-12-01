@@ -1,6 +1,7 @@
 package game
 
 import (
+	"errors"
 	"log/slog"
 	"slices"
 
@@ -125,6 +126,8 @@ type resolutionCastOffer struct {
 	// Zero for none.
 	Then  ChooseCardsThen
 	Carry []uuid.UUID
+	// Must is "casts it … if able" (ResolutionCastOffer.Must).
+	Must bool
 }
 
 // queueResolutionCastOfferLocked raises the prompt for o, or answers
@@ -148,6 +151,7 @@ func (g *Game) queueResolutionCastOfferLocked(o resolutionCastOffer) uuid.UUID {
 		DeclineLabel:   o.DeclineLabel,
 		PickThen:       o.Then.Key(),
 		OptionCarry:    slices.Clone(o.Carry),
+		MustCast:       o.Must,
 	})
 }
 
@@ -180,6 +184,15 @@ type ResolutionCastOffer struct {
 	// that were cast as its Picked and Carry as its Carry.
 	Then  ChooseCardsThen
 	Carry []uuid.UUID
+	// Must is "the player casts it without paying its mana cost if able"
+	// (Omen Machine, Wild Evocation; S82 #5458): the cast is an
+	// instruction, not an option (CR 608.2g: "If an effect specifically
+	// instructs … a player to cast a spell during resolution, they do so"),
+	// so the empty answer is refused while a legal cast of a candidate
+	// exists (ErrResolutionCastRequired). "If able": with none (no legal
+	// target, a prohibition, an unpayable additional cost; CR 118.8c's
+	// hidden-zone cost is never required) the decline is the only answer.
+	Must bool
 }
 
 // Keywords a ResolutionCastOffer can name (#4250). The client words each
@@ -244,6 +257,7 @@ func (g *Game) OfferResolutionCastForEffect(o ResolutionCastOffer) bool {
 		DeclineLabel: o.DeclineLabel,
 		Then:         o.Then,
 		Carry:        o.Carry,
+		Must:         o.Must,
 	})
 	if queued == uuid.Nil {
 		g.runResolutionCastThenLocked(o.Then.Key(), o.Chooser, o.Source, o.Carry)
@@ -536,6 +550,10 @@ func (g *Game) resolveResolutionCastLocked(idx int, c *PendingChoice, picks []uu
 	if len(picks) != 0 {
 		return ErrInvalidParam
 	}
+	if c.MustCast && g.resolutionCastAbleLocked(c) {
+		// "If able" (S82 #5458): a legal cast exists, so it must be made.
+		return ErrResolutionCastRequired
+	}
 	g.dequeueChoiceLocked(idx)
 	g.finishResolutionCastLocked(c, c.DiscardOptions)
 	g.runStateChecksLocked()
@@ -606,4 +624,45 @@ func (g *Game) withdrawCardCopyOffersLocked(holder uuid.UUID, ids []uuid.UUID, b
 			g.lapseCastPermissionCollectingLocked(holder, perm, bottom)
 		}
 	}
+}
+
+// ErrResolutionCastRequired refuses "cast none of them" on a MustCast
+// resolution_cast prompt while one of its candidates can be cast: "the
+// player casts it without paying its mana cost if able" (S82 #5458).
+var ErrResolutionCastRequired = errors.New("game: the card can be cast, so it must be")
+
+// resolutionCastProbe answers whether chooser has a legal cast of card
+// through its resolution_cast prompt right now. internal/legal registers it
+// at init (SetResolutionCastProbe), so the engine refuses the decline of a
+// MustCast prompt exactly when the enumerator offers a cast (#544), the
+// shape Word of Command's forced play takes (SetControlledPlayProbe). Nil in
+// a binary without internal/legal (this package's own tests): the decline
+// is then accepted, never wedging a prompt nobody can answer.
+var resolutionCastProbe func(g *Game, chooser, card uuid.UUID) bool
+
+// SetResolutionCastProbe registers the probe. internal/legal calls it from
+// init. The probe runs with g.mu held.
+func SetResolutionCastProbe(f func(g *Game, chooser, card uuid.UUID) bool) {
+	resolutionCastProbe = f
+}
+
+// resolutionCastAbleLocked reports whether some candidate of the prompt can
+// be cast now (the probe), so a MustCast prompt's decline is refused.
+// Caller must hold g.mu.
+func (g *Game) resolutionCastAbleLocked(c *PendingChoice) bool {
+	if resolutionCastProbe == nil {
+		return false
+	}
+	for _, id := range c.DiscardOptions {
+		if resolutionCastProbe(g, c.Chooser, id) {
+			return true
+		}
+	}
+	return false
+}
+
+// ResolutionCastAbleForEffect is resolutionCastAbleLocked for the view and
+// the enumerator. Caller must hold g.mu.
+func (g *Game) ResolutionCastAbleForEffect(c *PendingChoice) bool {
+	return g.resolutionCastAbleLocked(c)
 }

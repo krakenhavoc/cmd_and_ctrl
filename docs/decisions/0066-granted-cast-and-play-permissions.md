@@ -5215,3 +5215,27 @@ One piece is new; the other two cards were already expressible and ship on what 
 - **Tests.** `game/library_top_permission_test.go` (the reveal and free play, covered and not restarted, a shuffle, the
   refusals, a snapshot round trip), and each card's test.
 - **Cards.** Lara Croft, Tomb Raider; Hedonist's Trove; Temporal Aperture (Full).
+
+## Amendment — 2026-11-30 (S82, #5458): a resolution cast the player must make if able
+
+Omen Machine and Wild Evocation: "If it's a land card, the player puts it onto the battlefield. Otherwise, the player
+casts it without paying its mana cost if able." Every `resolution_cast` prompt before this was a "may", whose empty answer
+("cast no more of them") is always legal. Here the cast is an instruction: CR 608.2g, "If an effect specifically
+instructs … a player to cast a spell during resolution, they do so by following the steps in rules 601.2a–i".
+
+- **`ResolutionCastOffer.Must`**, carried to the prompt as `PendingChoice.MustCast` (additive in the snapshot,
+  `mustCast`; on the wire `must_cast`). The empty answer is refused with `ErrResolutionCastRequired` while a candidate
+  can be cast.
+- **"If able" is the enumerator's answer.** The engine asks a probe that `internal/legal` registers at init
+  (`game.SetResolutionCastProbe`), true when `resolutionCastCasts` offers a cast of the card: the same walk that lists the
+  prompt's cast moves, so the decline is refused exactly when a cast is offered (#544), the shape Word of Command's forced
+  play takes (ADR 0166 §4, `SetControlledPlayProbe`). With no cast (no legal target, a cast prohibition, an additional
+  cost that can't be paid; CR 118.8c's hidden-zone cost is never required) the decline is the only answer and the card
+  stays where it is. A binary without `internal/legal` has no probe and accepts the decline, so no prompt can wedge.
+- **The enumerator** omits the decline move of a `MustCast` prompt that offers a cast; the client's sheet shows no
+  decline button then, and words the heading "you cast … if able".
+- **Timing.** The permission is `TimingFlash`, as for every cast made as part of a resolution (CR 608.2g): a creature card
+  revealed in an upkeep or exiled in a draw step is cast then.
+- **Card side.** `effects.LandOntoBattlefieldOrMustCastFree` (a land onto the battlefield under that player, anything else
+  the mandatory free cast from exile or from the hand) and the tail `mandatory-free-cast/exiled-top` for Omen Machine's
+  exile of the top card. "Players can't draw cards" is the existing draw limit at zero (CR 121.2b).

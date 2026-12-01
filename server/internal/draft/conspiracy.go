@@ -70,6 +70,9 @@ type draftText struct {
 	// another color, then the player to your left chooses a third
 	// color." (conspiracy_colors.go)
 	colors bool
+	// look is text that looks at what others draft or hold
+	// (conspiracy_look.go).
+	look lookAbility
 }
 
 // pickAbility is a face-up card's "As you draft a card, you may ..."
@@ -176,6 +179,10 @@ func init() {
 		"bb6bda0d-ddb8-47fa-be07-bbcd73a52830": {name: "Canal Dredger", faceUp: true, dredger: true},
 		"db8e3c05-12d6-41f6-8cc7-e64c863fca58": {name: "Regicide", reveal: true, colors: true},
 		"cf682012-de36-4ab4-ad94-c3c0fd7bce3f": {name: "Paliano, the High City", reveal: true, colors: true},
+		"adfd33cb-086c-48f4-b443-ba971ff43684": {name: "Cogwork Spy", reveal: true, look: lookNextFromPack},
+		"d5fc017a-7517-4737-ad5b-cc45f1e139ea": {name: "Spire Phantasm", reveal: true, look: guessNextFromPack},
+		"5e8c6894-c9ad-4a50-af13-c2d95395c71e": {name: "Illusionary Informant", faceUp: true, look: lookNextBySeat},
+		"e40daee2-f9e6-489f-b3dd-274e5a6b8604": {name: "Whispergear Sneak", faceUp: true, look: lookAtPack},
 	} {
 		draftTexts[uuid.MustParse(id)] = t
 	}
@@ -276,6 +283,7 @@ func (d *Draft) drafted(seat int, s *Seat, c Card) {
 	if t.colors {
 		d.startColorChain(seat, t.name)
 	}
+	d.lookOnDraft(s, t)
 }
 
 // reveal shows a card to every seat and keeps what it noted.

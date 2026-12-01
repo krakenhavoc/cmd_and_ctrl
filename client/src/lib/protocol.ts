@@ -27,6 +27,7 @@ export type Kind =
   | "draft_pick"
   // #6102: a colour choice on the draft socket (Regicide, Paliano).
   | "draft_choice"
+  | "draft_action"
   | "draft_deck";
 
 export const ErrorCode = {
@@ -2421,6 +2422,10 @@ export interface PendingChoiceView {
   // instance id of the exiled card it offers. A may_cast also carries
   // accept_label / decline_label when the server named its branches.
   may_cast_keyword?: string;
+  // S82 #5458: a resolution_cast whose cast is an instruction, "the player
+  // casts it without paying its mana cost if able" (Omen Machine, Wild
+  // Evocation). While a cast is among the legal moves there is no decline.
+  must_cast?: boolean;
   may_cast_card?: string;
   // ADR 0115 decision 2: populated for kind "commander_return" — the
   // owner could cast or play the commander from the graveyard or exile

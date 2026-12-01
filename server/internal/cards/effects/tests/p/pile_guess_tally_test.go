@@ -190,6 +190,9 @@ var pgReviewed = map[string]string{
 	"a2310312-6e1e-4e34-a351-9aef499a810f": "Raging River — notes its left and right piles (OldB905RagingRiverDivide)",
 	// S82 (#5458).
 	"f515c691-07be-47ea-8bc0-46221eab8b46": "Mangara's Tome — notes its face-down pile",
+	// #6102: the guess is made during the draft (internal/draft), not in a
+	// game, so there is nothing for the game's tally to count.
+	"d5fc017a-7517-4737-ad5b-cc45f1e139ea": "Spire Phantasm — guesses during the draft, not the game",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is
