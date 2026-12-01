@@ -1935,6 +1935,7 @@ choose choose-cards/s82-old-b888-tetravus-exile-tokens
 choose choose-cards/s82-old-b895-kudzu-attach
 choose choose-cards/s82-old-b905-cyclopean-tomb-land
 choose choose-cards/s82-old-b905-demonic-hordes-land
+choose choose-cards/s82-old-c024-thieves-auction-pick
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -2821,6 +2822,7 @@ drawinstead sages-of-the-anima
 drawinstead scion-of-halaster
 drawinstead underrealm-lich
 drawinstead unpredictable-cyclone
+drawinstead zurs-weirding
 drawthen aetherflux-conduit-after-draw
 drawthen alpharael-discard-two-unless-artifact
 drawthen aminatou-the-fateshifter-put-back
@@ -3817,6 +3819,7 @@ payunless pay-unless/s82-old-b886-urzas-chalice-gain-life
 payunless pay-unless/s82-old-b887-transmute-artifact-choice
 payunless pay-unless/s82-old-b905-demonic-hordes-else
 payunless pay-unless/s82-old-b906-soul-net-gain-life
+payunless pay-unless/s82-old-c024-zurs-weirding
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/s82-seam-gargantuan-gorilla
@@ -6554,6 +6557,8 @@ tail then/s82-old-b870-cocoon-hatches
 tail then/s82-old-b870-dream-coat-becomes-colors
 tail then/s82-old-b870-infinite-authority-destroyed
 tail then/s82-old-b895-kudzu-offer
+tail then/s82-old-c024-thieves-auction-exiled
+tail then/s82-old-c024-thieves-auction-next
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
@@ -6815,6 +6820,7 @@ tail zethi/kick-counters
 tail zimones-experiment/creatures-then-rest
 tail zombie-apocalypse/destroy-humans
 tail zukos-exile/after-exile
+tail zurs-weirding/binned
 tapcost waterbend
 vote secret/call-to-the-void
 vote secret/goblin-game
