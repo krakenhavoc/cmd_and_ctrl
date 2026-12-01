@@ -1736,6 +1736,7 @@ choose choose-cards/ring-bearer
 choose choose-cards/rinoa-angel-wing-return
 choose choose-cards/rip-spawn-hunter-different-powers
 choose choose-cards/ripples-of-potential-phase-out
+choose choose-cards/riptide-survivor-discarded
 choose choose-cards/rishkars-expertise-cast
 choose choose-cards/riverwheel-sweep-play
 choose choose-cards/roads-go-ever-ever-on-put-in-hand
@@ -2663,6 +2664,7 @@ confirm confirm/search-for-azcanta-transform
 confirm confirm/search-named-library-or-graveyard
 confirm confirm/selfcraft-mechan-sacrifice
 confirm confirm/sephiroth-cell-counter
+confirm confirm/shaper-parasite-pump
 confirm confirm/shard-of-broken-glass-mill-two
 confirm confirm/shessra-pay-life-draw
 confirm confirm/shirei-return
