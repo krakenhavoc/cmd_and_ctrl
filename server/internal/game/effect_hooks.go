@@ -592,6 +592,17 @@ type ManaAbilityShape struct {
 	// than an untapped land.
 	ExileSelf bool
 
+	// ReturnSelf returns the SOURCE permanent to its owner's hand as part of
+	// the activation cost (S82 older-set gap c005): Grinning Ignus's "{R},
+	// Return this creature to its owner's hand: Add {C}{C}{R}." The SAME
+	// clause AbilityCost.ReturnSelf carries (return_self_cost.go), with the
+	// same validator and the same payer. Battlefield only, and never beside
+	// {T}, a sacrifice-this or an exile-this (one permanent pays one
+	// component, CR 118.3). The AUTO-TAPPER never plans it: a row with
+	// neither {T} nor a sacrifice-this is not a plan entry, so returning a
+	// permanent is always the player's own activation.
+	ReturnSelf bool
+
 	// ProducedForPaid computes the produced-mana string from what
 	// the cost actually PAID, for an ability whose output the
 	// printed text derives from the payment rather than from the

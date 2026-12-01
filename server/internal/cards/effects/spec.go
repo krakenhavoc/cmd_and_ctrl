@@ -3144,6 +3144,13 @@ type ManaAbilityCost struct {
 	// requires it on one that does (there would be no cost at all,
 	// and a free repeatable mana source is not a card).
 	ExileSelf bool
+
+	// ReturnSelf is "Return this creature to its owner's hand" as a mana
+	// ability's cost (Grinning Ignus, S82 older-set gap c005):
+	// game.ManaAbilityShape.ReturnSelf. Battlefield only, and never beside
+	// Tap, Sacrifice, ExileSelf or Exert (one permanent pays one component,
+	// CR 118.3).
+	ReturnSelf bool
 }
 
 // ZeroUUID is an alias for uuid.Nil. Mostly used in tests to
