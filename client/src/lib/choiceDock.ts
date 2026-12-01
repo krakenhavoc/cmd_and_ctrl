@@ -114,6 +114,7 @@ export function isInlineChoice(c: PendingChoiceView | null | undefined): boolean
     case "entry_controller":
     case "entry_read_ahead":
     case "entry_attack_target":
+    case "entry_counter_kind":
       return shortOptions(c);
     default:
       return false;
@@ -408,6 +409,17 @@ function copyFor(c: PendingChoiceView, ctx: ChoiceDockContext): Copy {
         tag: "read ahead",
         hint: "It hasn't entered yet: it enters with that many lore counters, and the chapters before it never happen.",
       };
+    case "entry_counter_kind": {
+      const left = c.count ?? 1;
+      return {
+        title: reason || "Choose a counter",
+        tag: "counter",
+        hint:
+          left > 1
+            ? `It hasn't entered yet: choose the counter one exiled card buys (${left} left to choose).`
+            : "It hasn't entered yet: choose the counter the last exiled card buys.",
+      };
+    }
     case "entry_attack_target":
       return {
         title: reason || "Choose what it attacks",
@@ -586,6 +598,7 @@ function answersFor(
     case "entry_controller":
     case "entry_read_ahead":
     case "entry_attack_target":
+    case "entry_counter_kind":
       // No bar: a click on an option is the answer.
       return {
         primary: null,

@@ -114,7 +114,17 @@ const PendingChoiceEntryChoosePermanents PendingChoiceKind = "entry_choose_perma
 // by every player (CR 400.1), so it is not redacted.
 const PendingChoiceEntryExileToGraveyard PendingChoiceKind = "entry_exile_to_graveyard"
 
-// isEntryCardChoiceKind reports the five kinds whose continuation is
+// PendingChoiceEntryExileFromGraveyard is "as this creature enters,
+// exile X creature cards from your graveyard. If you can't, put this
+// creature into its owner's graveyard instead" (Frankenstein's Monster,
+// ADR 0170 amendment 2026-12-01). Not a "may": its floor and ceiling are
+// both X, and with fewer than X candidates the offer applies Replace
+// without asking, as a sacrifice's does. Its candidates are cards in the
+// chooser's own graveyard, a public zone (CR 404.2), so it is not
+// redacted.
+const PendingChoiceEntryExileFromGraveyard PendingChoiceKind = "entry_exile_from_graveyard"
+
+// isEntryCardChoiceKind reports the six kinds whose continuation is
 // a paused CR 614 ENTRY. The stale-candidate prune and the chained
 // resolver both leave them alone: dropping one would strand the entry
 // it is pausing, and none of them can need the prune (see
@@ -122,7 +132,7 @@ const PendingChoiceEntryExileToGraveyard PendingChoiceKind = "entry_exile_to_gra
 func isEntryCardChoiceKind(kind PendingChoiceKind) bool {
 	switch kind {
 	case PendingChoiceEntryRevealFromHand, PendingChoiceEntryDiscardFromHand, PendingChoiceEntrySacrifice,
-		PendingChoiceEntryChoosePermanents, PendingChoiceEntryExileToGraveyard:
+		PendingChoiceEntryChoosePermanents, PendingChoiceEntryExileToGraveyard, PendingChoiceEntryExileFromGraveyard:
 		return true
 	}
 	return false
@@ -155,6 +165,13 @@ const (
 	// "if you do" is decided by the cards that really reached a
 	// graveyard, as a discard's is.
 	EntryCardExileToGraveyard EntryCardAction = "exile_to_graveyard"
+	// EntryCardExileFromGraveyard exiles cards from the chooser's own
+	// graveyard (CR 701.13a; ADR 0170 amendment 2026-12-01, Frankenstein's
+	// Monster), as one simultaneous move. Not a "may": Min == Max, and a
+	// shortfall is decided by the offer before any prompt exists, as a
+	// sacrifice's is. The cards that really reached exile are "exiled
+	// this way": one a replacement sent elsewhere is not.
+	EntryCardExileFromGraveyard EntryCardAction = "exile_from_graveyard"
 )
 
 // EntryCardChoice is the declaration on ReplacementEffect: "as this
@@ -294,6 +311,25 @@ type EntryCardChoice struct {
 	// enumerator's AlwaysLegal answer.
 	AllOrNone bool
 
+	// CountIsX makes the clause's count the X of the spell the permanent
+	// was as it resolved ("exile X creature cards from your graveyard"):
+	// Min and Max are both that X (CR 107.3m: an entry replacement that
+	// refers to X uses the spell's X). An entry that was not a resolving
+	// spell has X = 0 (CR 107.3g), and a count of zero asks nothing and
+	// applies neither branch: exiling no cards is always possible. Only
+	// meaningful for EntryCardExileFromGraveyard.
+	CountIsX bool
+
+	// CounterPerCard is "for each card <acted on> this way, this permanent
+	// enters with a <one of these> counter on it" (Frankenstein's Monster's
+	// "+2/+0, +1/+1, or +0/+2 counter"): after the action, the chooser picks
+	// one of these counter kinds once per card that really moved, each
+	// answer its own entry_counter_kind prompt, and the entry waits on the
+	// whole chain (CR 614.1c, 614.12). Each name must be a P/T counter
+	// (ParsePTCounter). Data, not a closure. Only meaningful for
+	// EntryCardExileFromGraveyard.
+	CounterPerCard []string
+
 	// DevourTally is a creature type whose devoured creatures are counted
 	// apart from the rest (Voracious Dragon's "the number of Goblins it
 	// devoured"): each creature sacrificed to the devour that has the type
@@ -311,6 +347,9 @@ func (s *EntryCardChoice) zone() ZoneKind {
 	if s.Action == EntryCardExileToGraveyard {
 		return ZoneExile
 	}
+	if s.Action == EntryCardExileFromGraveyard {
+		return ZoneGraveyard
+	}
 	return ZoneHand
 }
 
@@ -325,6 +364,8 @@ func (s *EntryCardChoice) kind() PendingChoiceKind {
 		return PendingChoiceEntryChoosePermanents
 	case EntryCardExileToGraveyard:
 		return PendingChoiceEntryExileToGraveyard
+	case EntryCardExileFromGraveyard:
+		return PendingChoiceEntryExileFromGraveyard
 	}
 	return PendingChoiceEntryRevealFromHand
 }
@@ -350,7 +391,7 @@ func (s *EntryCardChoice) bounds(candidates int) (lo, hi int) {
 	if (s.Action == EntryCardSacrifice || s.Action == EntryCardChoose) && s.AnyNumber {
 		return lo, candidates
 	}
-	if s.Action == EntryCardSacrifice {
+	if s.Action == EntryCardSacrifice || s.Action == EntryCardExileFromGraveyard {
 		// Not a "may": the count is fixed, and a shortfall is decided
 		// by the offer before any prompt exists.
 		return lo, hi
@@ -387,6 +428,18 @@ func (s *EntryCardChoice) bounds(candidates int) (lo, hi int) {
 // Caller must hold g.mu.
 func (g *Game) offerEntryCardChoiceLocked(ev *ReplacementEvent, chosen activeReplacement) bool {
 	spec := chosen.effect.EntryCardChoice
+	if spec != nil && spec.CountIsX {
+		x := g.EntryCastCountsForEffect(ev).X
+		if x <= 0 {
+			// CR 107.3m, 107.3g: X is 0, so the clause names no card.
+			// Exiling none is always possible: neither branch applies.
+			g.markReplacementAppliedLocked(ev, chosen.id)
+			return false
+		}
+		fixed := *spec
+		fixed.Min, fixed.Max = x, x
+		spec = &fixed
+	}
 	chooser := g.entryChoicePlayerLocked(ev, chosen)
 	if spec != nil && ev.entryResumable && !g.chooserGoneLocked(chooser) {
 		candidates := g.entryChoiceCandidatesLocked(ev, spec, chooser)
@@ -397,7 +450,7 @@ func (g *Game) offerEntryCardChoiceLocked(ev *ReplacementEvent, chosen activeRep
 			candidates = nil
 		}
 		if len(candidates) > 0 && len(candidates) >= lo {
-			if g.queueEntryCardChoicePromptLocked(ev, chosen, chooser, candidates) {
+			if g.queueEntryCardChoicePromptLocked(ev, chosen, spec, chooser, candidates) {
 				return true
 			}
 		}
@@ -462,6 +515,11 @@ func (g *Game) entryChoiceCandidatesLocked(ev *ReplacementEvent, spec *EntryCard
 				}
 			}
 		}
+	} else if spec.zone() == ZoneGraveyard {
+		// "From your graveyard": the chooser's own pile only.
+		if p := g.playerByIDLocked(chooser); p != nil && p.Graveyard != nil {
+			pool = p.Graveyard.Cards
+		}
 	} else if p := g.playerByIDLocked(chooser); p != nil && p.Hand != nil {
 		pool = p.Hand.Cards
 	}
@@ -488,10 +546,10 @@ func (g *Game) entryChoiceCandidatesLocked(ev *ReplacementEvent, spec *EntryCard
 func (g *Game) queueEntryCardChoicePromptLocked(
 	ev *ReplacementEvent,
 	chosen activeReplacement,
+	spec *EntryCardChoice,
 	chooser uuid.UUID,
 	candidates []uuid.UUID,
 ) bool {
-	spec := chosen.effect.EntryCardChoice
 	lo, hi := spec.bounds(len(candidates))
 	question := spec.Question
 	if question == "" {
@@ -684,6 +742,13 @@ func (g *Game) ResolveEntryCardChoice(choiceID, chooserID uuid.UUID, picks []uui
 		// keep a card in exile, and then "if you do" fails.
 		g.freezeEntryChoiceLocked(ev, chosen)
 		return g.PutCardsIntoGraveyardKeyedForEffect(append([]uuid.UUID(nil), picks...), entryChoiceActedTail(ev, picks))
+	case spec != nil && spec.Action == EntryCardExileFromGraveyard:
+		// ADR 0170 amendment 2026-12-01: one simultaneous move from the
+		// chooser's graveyard to exile (CR 701.13a). A card a replacement
+		// sends elsewhere is not "exiled this way"; a commander does reach
+		// exile (CR 903.9a's return is a later state-based action).
+		g.freezeEntryChoiceLocked(ev, chosen)
+		return g.ExileCardsKeyedForEffect(append([]uuid.UUID(nil), picks...), entryChoiceActedTail(ev, picks))
 	case spec != nil && spec.Action == EntryCardChoose && spec.Bounce:
 		g.freezeEntryChoiceLocked(ev, chosen)
 		return g.BounceCardsToHandKeyedForEffect(append([]uuid.UUID(nil), picks...), entryChoiceActedTail(ev, picks))
@@ -880,15 +945,21 @@ func (g *Game) thawEntryChoiceLocked(frozen *replacementResumeFrame) (*Replaceme
 func (g *Game) resumeEntryAfterActionLocked(frozen *replacementResumeFrame, done bool, moved []uuid.UUID) error {
 	ev, chosen := g.thawEntryChoiceLocked(frozen)
 	spec := chosen.effect.EntryCardChoice
-	if spec != nil && spec.AnyNumber {
+	if spec != nil && (spec.AnyNumber || spec.Action == EntryCardExileFromGraveyard) {
 		// "Any number of": nothing to fail at, and no "if you don't"
-		// branch. What really left is the count.
+		// branch. What really left is the count. An exile from the
+		// graveyard is the same once it is asked: "if you can't" was
+		// settled by the offer (fewer than X candidates), and "for each
+		// card exiled this way" counts what really reached exile.
 		done = true
 	}
 	if !done {
 		g.runEntryChoiceDeclineLocked(ev, chosen)
 	} else if spec != nil {
 		g.runEntryThenLocked(spec, ev, moved)
+		if len(spec.CounterPerCard) > 0 && len(moved) > 0 && g.offerEntryCounterKindLocked(ev, chosen, spec.CounterPerCard, len(moved)) {
+			return nil
+		}
 	}
 	return g.continueEntryAfterChoiceLocked(ev)
 }

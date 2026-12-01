@@ -329,6 +329,12 @@ var choiceGateDecisions = map[PendingChoiceKind]bool{
 	// graveyards" (Ulamog's Despoiler). The entry is suspended on the
 	// answer.
 	PendingChoiceEntryExileToGraveyard: true,
+	// ADR 0170 amendment 2026-12-01: "as this creature enters, exile X
+	// creature cards from your graveyard" and the per-card counter
+	// question that follows it (Frankenstein's Monster). The entry is
+	// suspended on each answer.
+	PendingChoiceEntryExileFromGraveyard: true,
+	PendingChoiceEntryCounterKind:        true,
 	// ADR 0115 decision 3, CR 704.3. The CR 903.9a question is a
 	// state-based action, and CR 704.3 performs every state-based
 	// action before any player gets priority, so the table waits.

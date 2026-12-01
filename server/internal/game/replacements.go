@@ -2535,6 +2535,12 @@ func (g *Game) skipOwnQuestionLocked(ev *ReplacementEvent, a activeReplacement) 
 	if !declineIsReplace(a.effect) || a.effect.Replace == nil || ev.Canceled {
 		return
 	}
+	if s := a.effect.EntryCardChoice; s != nil && s.CountIsX && g.EntryCastCountsForEffect(ev).X <= 0 {
+		// A count of X = 0 (CR 107.3m, 107.3g) names no card, so "if you
+		// can't" never applies (Frankenstein's Monster put onto the
+		// battlefield other than by resolving).
+		return
+	}
 	if err := a.effect.Replace(ev, g, a.source); err != nil {
 		g.EmitEvent(Event{Kind: EventEffectError, ErrorMsg: err.Error()})
 	}

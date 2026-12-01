@@ -325,8 +325,8 @@ func replacementResumeKeyFor(kind ReplacementEventKind) string {
 // the prompt's own written fields: ResolveOptionalReplacement,
 // ResolveReplacementOrder, ResolveEntryRiot, ResolveCopyTarget,
 // ResolveEntryController, ResolveEntryCardChoice, ResolveAuraHost,
-// ResolveEntryReadAhead, ResolveEntryPayLife and
-// ResolveEntryAttackTarget.
+// ResolveEntryReadAhead, ResolveEntryPayLife, ResolveEntryAttackTarget
+// and ResolveEntryCounterKind.
 func keyedReplacementPromptKind(k PendingChoiceKind) bool {
 	switch k {
 	case PendingChoiceOptionalReplacement, PendingChoiceReplacementOrder, PendingChoiceEntryRiot,
@@ -334,7 +334,9 @@ func keyedReplacementPromptKind(k PendingChoiceKind) bool {
 		PendingChoiceCopyTarget, PendingChoiceEntryController, PendingChoiceAuraHost,
 		PendingChoiceEntryReadAhead, PendingChoiceEntryPayLife,
 		// Kira Nerys, Firebrand: CR 508.4's defender (entry_attack.go).
-		PendingChoiceEntryAttackTarget:
+		PendingChoiceEntryAttackTarget,
+		// Frankenstein's Monster: the per-card counter (entry_counter_kind.go).
+		PendingChoiceEntryCounterKind:
 		return true
 	}
 	return isEntryCardChoiceKind(k)
@@ -346,7 +348,10 @@ func keyedReplacementPromptKind(k PendingChoiceKind) bool {
 // apply-loop itself, once nothing is left to apply, so its frame holds
 // the event alone.
 func keyedPromptNeedsApplicable(k PendingChoiceKind) bool {
-	return k != PendingChoiceAuraHost
+	// entry_counter_kind is asked after its effect has applied (CR
+	// 614.5), so a restored binary could not gather it; its resolver
+	// reads the event and its own options only.
+	return k != PendingChoiceAuraHost && k != PendingChoiceEntryCounterKind
 }
 
 // entryCardChoiceZone is the zone an entry card choice's prompt kind
@@ -357,6 +362,9 @@ func entryCardChoiceZone(k PendingChoiceKind) ZoneKind {
 	}
 	if k == PendingChoiceEntryExileToGraveyard {
 		return ZoneExile
+	}
+	if k == PendingChoiceEntryExileFromGraveyard {
+		return ZoneGraveyard
 	}
 	return ZoneHand
 }

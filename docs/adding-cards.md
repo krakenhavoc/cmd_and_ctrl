@@ -57,6 +57,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)](#as-an-additional-cost-to-cast-this-spell-choose-a-creature-type-adr-0021-amendment-2026-11-30-5458)
   - ["It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)](#it-gains-a-countdown-in-exile-adr-0219-amendment-2026-11-30-5458)
   - ["You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)](#you-may-put-two-cards-your-opponents-own-from-exile-into-their-owners-graveyards-as-this-enters-adr-0170-amendment-2026-11-30-5458)
+  - ["Exile X creature cards from your graveyard" as this enters, with a counter per card (ADR 0170 amendment 2026-12-01, #5458)](#exile-x-creature-cards-from-your-graveyard-as-this-enters-with-a-counter-per-card-adr-0170-amendment-2026-12-01-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
@@ -4229,6 +4230,23 @@ than two candidates nothing is asked. The named cards go to their owners'
 graveyards as one move; `Then` runs only when every one of them got there
 (Rest in Peace means "you didn't"), and puts the counters on the ENTRY with
 `ev.AddCounterAtETB`. Example: `cards/u/ulamogs_despoiler.go`.
+
+### "Exile X creature cards from your graveyard" as this enters, with a counter per card (ADR 0170 amendment 2026-12-01, #5458)
+
+Frankenstein's Monster is `effects.AsEntersExileXFromYourGraveyard(name,
+"creature cards", matches, "+2/+0", game.CounterPlusOne, "+0/+2")`
+(`effects/entry_exile_x_from_graveyard.go`): an `EntryCardChoice` with
+`Action: game.EntryCardExileFromGraveyard`, `CountIsX: true` and
+`CounterPerCard`, behind `entersOnlyIf`'s graveyard-instead `Replace`. The
+prompt (`entry_exile_from_graveyard`) offers the matching cards in the
+chooser's own graveyard with floor and ceiling X (CR 107.3m); with fewer than
+X it is never asked and the permanent goes to its owner's graveyard. X is 0
+off the stack (CR 107.3g): nothing is asked or exiled. After the exile, one
+`entry_counter_kind` question per card that really reached exile adds the
+chosen counter to the entry, so the counters are on the permanent as it
+arrives (CR 614.12, 122.1a). The counter names must be P/T counters (the
+constructor panics otherwise). A fixed count is `Min`/`Max` without
+`CountIsX`. Example: `cards/fl/frankensteins_monster.go`.
 
 ### Epic (#6141, CR 702.50)
 

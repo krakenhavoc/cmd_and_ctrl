@@ -1060,7 +1060,7 @@ func (e *enumerator) choiceMoves() bool {
 			game.PendingChoiceTheirPermanents, game.PendingChoiceOwnPermanents,
 			game.PendingChoiceChooseSource, game.PendingChoiceRingBearer,
 			game.PendingChoiceProliferate, game.PendingChoiceEntryChoosePermanents,
-			game.PendingChoiceEntryExileToGraveyard:
+			game.PendingChoiceEntryExileToGraveyard, game.PendingChoiceEntryExileFromGraveyard:
 			// "Choose N of these cards." The bounds ride on the
 			// choice, and a prompt may also carry a set-level
 			// Validate hook ("discard two unless you discard a
@@ -1151,6 +1151,11 @@ func (e *enumerator) choiceMoves() bool {
 				// None or exactly two: the partial set is refused by
 				// ChooseCardsPickLegalLocked, so it is never offered.
 				verb = ": put into graveyards"
+			case game.PendingChoiceEntryExileFromGraveyard:
+				// ADR 0170 amendment 2026-12-01: Frankenstein's Monster.
+				// Floor and ceiling X: the offer only asks when X
+				// candidates exist, as a sacrifice's does.
+				verb = ": exile"
 			case game.PendingChoiceTheirPermanents:
 				// The label says WHOSE board is on offer, because a
 				// run of these is one prompt per player and four
@@ -1264,6 +1269,24 @@ func (e *enumerator) choiceMoves() bool {
 				if label == "" {
 					label = "defender " + strconv.Itoa(i+1)
 				}
+				if i == 0 {
+					e.addAlwaysLegalChoice(c, reason+": "+label, p)
+					continue
+				}
+				e.addChoice(c, reason+": "+label, p)
+			}
+
+		case game.PendingChoiceEntryCounterKind:
+			// ADR 0170 amendment 2026-12-01: the counter one exiled card
+			// buys (Frankenstein's Monster). One answer per counter kind;
+			// ResolveEntryCounterKind accepts every one, and the first,
+			// the kind an entry that cannot ask takes, is the always-legal
+			// answer.
+			for i, opt := range c.PickOptions {
+				p := base()
+				idx := i
+				p.OptionIndex = &idx
+				label := "a " + opt.Label + " counter"
 				if i == 0 {
 					e.addAlwaysLegalChoice(c, reason+": "+label, p)
 					continue

@@ -1986,6 +1986,21 @@ export interface PendingChoiceView {
     // card_ids before the permanent is on the battlefield. A "may" with
     // only two answers: none, or exactly choose_max.
     | "entry_exile_to_graveyard"
+    // ADR 0170 amendment 2026-12-01: "as this creature enters, exile X
+    // creature cards from your graveyard. If you can't, put this creature
+    // into its owner's graveyard instead" (Frankenstein's Monster). Cards
+    // in the chooser's own graveyard (public), answered with card_ids
+    // before the permanent is on the battlefield. Not a "may": choose_min
+    // == choose_max == X; with fewer candidates the server never asks.
+    | "entry_exile_from_graveyard"
+    // The same amendment's per-card question that follows it: "for each
+    // creature card exiled this way, this creature enters with a +2/+0,
+    // +1/+1, or +0/+2 counter on it". The counter kinds ride pick_options
+    // (each label is the counter's name, "+2/+0"); count is how many cards
+    // are still to answer for, this one included. The answer is
+    // {option_index: N}, and the question is asked again until count
+    // reaches zero. source is the entering permanent.
+    | "entry_counter_kind"
     // #1214 CR 608.2 / CR 701.20: an opponent picks from a set you
     // revealed — "target opponent chooses two of those cards" (Gifts
     // Ungiven), and the first leg of a Fact or Fiction pile split.
