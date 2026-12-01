@@ -303,7 +303,7 @@ func TestC008HuntingWildsFetchesTwoForestsAndKickedMakesThemHasteCreatures(t *te
 func TestC008DragonBreathGivesHasteFirebreathesAndReturnsForAnyBigCreature(t *testing.T) {
 	g := effectstest.NewCatalogGame(t)
 	effectstest.AdvanceToMain(t, g)
-	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	me := g.Seats[g.Turn.ActiveSeat]
 	bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
 	aura := effectstest.AuraCast(t, g, "Dragon Breath", c008Dragon, bear)
 	effectstest.PassPriorityAroundTable(t, g)
@@ -320,7 +320,7 @@ func TestC008DragonBreathGivesHasteFirebreathesAndReturnsForAnyBigCreature(t *te
 	// In the graveyard: a big creature entering under ANY player's control brings it back.
 	g = effectstest.NewCatalogGame(t)
 	effectstest.AdvanceToMain(t, g)
-	me, opp = g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
 	dragon := uuid.New()
 	me.Graveyard.PushTop(game.Card{InstanceID: dragon, Name: "Dragon Breath", TypeLine: effectstest.AuraTypeLine, OracleID: c008Dragon, Owner: me.ID, Controller: me.ID})
 	small := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Five Drop", TypeLine: "Creature — Giant",
