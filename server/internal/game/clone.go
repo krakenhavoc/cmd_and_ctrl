@@ -1252,6 +1252,11 @@ func cloneReplacementResume(f *replacementResumeFrame) *replacementResumeFrame {
 			// this move, copied for the same reason.
 			ev.reflexiveAfterMove = append([]reflexiveMoveInstruction(nil), f.ev.reflexiveAfterMove...)
 		}
+		if len(f.ev.sacrificeAfterEntry) > 0 {
+			// Land Equilibrium: the sacrifices a replacement declared on
+			// this entry, copied for the same reason.
+			ev.sacrificeAfterEntry = append([]entrySacrificeInstruction(nil), f.ev.sacrificeAfterEntry...)
+		}
 		if len(f.ev.tokensAfterMove) > 0 {
 			// #4522: the token creations a replacement declared on this
 			// move, copied for the same reason.

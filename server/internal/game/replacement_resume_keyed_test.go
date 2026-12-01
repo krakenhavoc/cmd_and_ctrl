@@ -171,7 +171,8 @@ func keyedFrameSample() *ReplacementEvent {
 		lifeAfterMove:       []lifeInstruction{{Source: id("ls"), Player: id("lp"), Delta: -2}},
 		extraTurnsAfterMove: []extraTurnInstruction{{Source: id("xs"), Player: id("xp")}},
 		// S82: a hand lock a replacement declared on the move.
-		handLocksAfterMove: []handLockInstruction{{Source: id("hls"), Label: "Firestorm Phoenix"}},
+		handLocksAfterMove:  []handLockInstruction{{Source: id("hls"), Label: "Firestorm Phoenix"}},
+		sacrificeAfterEntry: []entrySacrificeInstruction{{Source: id("ss"), Player: id("sp")}},
 		// #4517: a reflexive trigger a replacement declared on the move.
 		reflexiveAfterMove: []reflexiveMoveInstruction{{
 			Source: id("rs"), SourceObject: ObjectRef{ID: id("rs"), Epoch: 2}, Controller: id("rc"),

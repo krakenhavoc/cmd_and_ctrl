@@ -60,6 +60,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)](#it-gains-a-countdown-in-exile-adr-0219-amendment-2026-11-30-5458)
   - ["You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)](#you-may-put-two-cards-your-opponents-own-from-exile-into-their-owners-graveyards-as-this-enters-adr-0170-amendment-2026-11-30-5458)
   - ["Exile X creature cards from your graveyard" as this enters, with a counter per card (ADR 0170 amendment 2026-12-01, #5458)](#exile-x-creature-cards-from-your-graveyard-as-this-enters-with-a-counter-per-card-adr-0170-amendment-2026-12-01-5458)
+  - ["Instead puts that land onto the battlefield then sacrifices a land" (ADR 0170 amendment 2026-11-30, #5458)](#instead-puts-that-land-onto-the-battlefield-then-sacrifices-a-land-adr-0170-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
@@ -4354,6 +4355,21 @@ chosen counter to the entry, so the counters are on the permanent as it
 arrives (CR 614.12, 122.1a). The counter names must be P/T counters (the
 constructor panics otherwise). A fixed count is `Min`/`Max` without
 `CountIsX`. Example: `cards/fl/frankensteins_monster.go`.
+
+### "Instead puts that land onto the battlefield then sacrifices a land" (ADR 0170 amendment 2026-11-30, #5458)
+
+Land Equilibrium's replacement watches `EventZoneMove` onto the
+battlefield. Its `Replace` leaves the entry as it is and calls
+`g.SacrificeLandAfterReplacedEntryForEffect(ev, src.InstanceID, player)`,
+which DECLARES the second half of the modified event (CR 614.6) on the
+entry; it never queues a prompt itself, because the window is still open.
+The engine asks that player for a land as soon as the permanent has landed
+and been announced (`runEntryHooksLocked`), as an ordinary table-blocking
+sacrifice prompt: no trigger, no priority in between, and the entering land
+is one of the choices. A later replacement that sends the land elsewhere
+leaves the sacrifice standing. The declaration rides a paused entry and is
+snapshotted (`sacrificeAfterEntry`). Example: `cards/kr/land_equilibrium.go`;
+engine tests: `game/move_entry_sacrifice_test.go`.
 
 ### Epic (#6141, CR 702.50)
 

@@ -1012,6 +1012,15 @@ type ReplacementEvent struct {
 	// plumbing.
 	tokensAfterMove []tokenMoveInstruction
 
+	// sacrificeAfterEntry is the list of "then sacrifices a land of
+	// their choice" a replacement declared as part of a modified
+	// battlefield ENTRY (Land Equilibrium, ADR 0170 amendment
+	// 2026-11-30), set only through
+	// SacrificeLandAfterReplacedEntryForEffect. Each is asked once the
+	// permanent has landed and been announced (runEntryHooksLocked).
+	// Unexported engine plumbing.
+	sacrificeAfterEntry []entrySacrificeInstruction
+
 	// asCommanderMove is an unexported breadcrumb set by
 	// MoveCardByIDAsCommander when the caller flagged the move as
 	// a commander-initiated one. It is NOT a gate on the CR 903.9

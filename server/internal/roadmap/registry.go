@@ -3930,6 +3930,17 @@ var items = []Item{
 		EngineNotes: "**Shipped** (S82, ADR 0082's 2026-11-30 amendment): `FaceDownCast.FaceUpSacrificeAnotherCreature` (offer `SpecialAction.SacrificeAnotherCreature`, payload `sacrifice_id`, view `sacrifice_options`) and `FaceDownCast.AsTurnedFaceUpMayAttach` (payload `attach_id`, view `attach_options`, attached before `EventTurnedFaceUp`; an effect's turn-up asks).",
 	},
 	{
+		// S82 (#5458): Land Equilibrium.
+		Slug: "entry-replaced-then-sacrifice", Name: "A land that enters and then makes its player sacrifice a land", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "An effect that lets an opponent put a land onto the battlefield only if they then sacrifice a land of their choice, with no chance to respond in between, such as Land Equilibrium's.",
+		Rules:       []string{"614.1a", "614.6", "701.21a"},
+		Issue:       5458,
+		ADR:         "0170-choosing-other-permanents-as-a-permanent-enters.md",
+		Printed:     `(?i)\binstead puts that land onto the battlefield then sacrifices a land of their choice\b`,
+		Examples:    []string{"Land Equilibrium"},
+		EngineNotes: "**Shipped** (S82, ADR 0170's 2026-11-30 amendment for Land Equilibrium): `Game.SacrificeLandAfterReplacedEntryForEffect` declares, from a replacement's Replace, a \"then sacrifices a land of their choice\" on the battlefield entry it modifies (`ReplacementEvent.sacrificeAfterEntry`, snapshot `sacrificeAfterEntry`, additive in v9). The finisher asks it once the land has landed and been announced (`runEntryHooksLocked`, and the redirect branch of `executeEntryToBattlefieldLocked`), as an ordinary table-blocking sacrifice prompt that offers the entering land too.",
+	},
+	{
 		Slug: "choose-a-background", Name: "Choose a Background and the other partner pairings", Kind: KindSeam, Status: StatusImplemented,
 		Summary:  "A commander with Choose a Background and a Background enchantment as your two commanders, whose \"commander creatures you own have\" abilities work, and the same pairing for partner, partner—Friends forever and the other partner—[text] abilities, and Doctor's companion.",
 		Rules:    []string{"702.124h", "702.124i", "702.124k", "702.124m"},

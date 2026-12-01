@@ -548,6 +548,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"handLocksAfterMove":        repFieldCarried,
 	"reflexiveAfterMove":        repFieldCarried,
 	"tokensAfterMove":           repFieldCarried,
+	"sacrificeAfterEntry":       repFieldCarried,
 	"asCommanderMove":           repFieldCarried,
 	"commanderAnswer":           repFieldCarried,
 
@@ -905,6 +906,9 @@ type replacementEventSnapshot struct {
 	// S82: hand locks a replacement declared on the move (Firestorm
 	// Phoenix).
 	HandLocksAfterMove []moveHandLockSnapshot `json:"handLocksAfterMove,omitempty"`
+	// Land Equilibrium (ADR 0170 amendment 2026-11-30): sacrifices a
+	// replacement declared on a battlefield entry.
+	SacrificeAfterEntry []moveTurnSnapshot `json:"sacrificeAfterEntry,omitempty"`
 
 	// #4253 slice 2: a keyword action's tail (its data half), a counter
 	// placement and a life change.
@@ -1526,6 +1530,9 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 	for _, r := range ev.reflexiveAfterMove {
 		out.ReflexiveAfterMove = append(out.ReflexiveAfterMove, snapshotMoveReflexive(r))
 	}
+	for _, x := range ev.sacrificeAfterEntry {
+		out.SacrificeAfterEntry = append(out.SacrificeAfterEntry, moveTurnSnapshot{Source: uuidPtrOrNil(x.Source), Player: x.Player})
+	}
 	for _, t := range ev.tokensAfterMove {
 		out.TokensAfterMove = append(out.TokensAfterMove, moveTokensSnapshot{
 			Source: uuidPtrOrNil(t.Source), Controller: t.Controller, Groups: snapshotTokenGroups(t.Groups, cen),
@@ -1712,6 +1719,9 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 	}
 	for _, r := range s.ReflexiveAfterMove {
 		ev.reflexiveAfterMove = append(ev.reflexiveAfterMove, restoreMoveReflexive(r))
+	}
+	for _, x := range s.SacrificeAfterEntry {
+		ev.sacrificeAfterEntry = append(ev.sacrificeAfterEntry, entrySacrificeInstruction{Source: uuidOrNil(x.Source), Player: x.Player})
 	}
 	for _, t := range s.TokensAfterMove {
 		ev.tokensAfterMove = append(ev.tokensAfterMove, tokenMoveInstruction{
