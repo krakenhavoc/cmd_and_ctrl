@@ -44,6 +44,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
   - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
   - ["The next time it would be destroyed this turn, remove all damage from it instead" (ADR 0108 amendment 2026-11-30, #5641)](#the-next-time-it-would-be-destroyed-this-turn-remove-all-damage-from-it-instead-adr-0108-amendment-2026-11-30-5641)
+  - ["Prevent all but 1 of that damage" from an unblocked creature of your choice (ADR 0108 amendment 2026-11-30, #5642)](#prevent-all-but-1-of-that-damage-from-an-unblocked-creature-of-your-choice-adr-0108-amendment-2026-11-30-5642)
   - ["You may repeat this process" and "for each 1 life you lost ... unless" (S82 #5458)](#you-may-repeat-this-process-and-for-each-1-life-you-lost--unless-s82-5458)
   - ["Players can't pay life or sacrifice creatures to cast spells or activate abilities": the third restriction set (S82 #5458)](#players-cant-pay-life-or-sacrifice-creatures-to-cast-spells-or-activate-abilities-the-third-restriction-set-s82-5458)
   - ["Then reorder your graveyard as you choose" (ADR 0088 amendment 2026-11-30, #5458)](#then-reorder-your-graveyard-as-you-choose-adr-0088-amendment-2026-11-30-5458)
@@ -3784,6 +3785,31 @@ g.NextDestroyRemovesDamageThisTurnForEffect(ctx.Source(), permanentID, label)
 
 Beside a regeneration shield on the same permanent, its controller picks which
 applies (CR 616.1), as for any two replacements.
+
+#### "Prevent all but 1 of that damage" from an unblocked creature of your choice (ADR 0108 amendment 2026-11-30, #5642)
+
+The next-damage shield (`effects.PreventNextDamageFromSource`, CR 615.8) has two
+more fields beside `Half`:
+
+```go
+// Forcefield: "The next time an unblocked creature of your choice would deal
+// combat damage to you this turn, prevent all but 1 of that damage."
+shield := effects.PreventNextDamageFromChosenSource(effects.ShieldYou, game.PermanentQuery{Types: []string{"creature"}})
+shield.CombatOnly = true
+shield.UnblockedCreature = true // offer only unblocked attackers; recheck as damage is dealt
+shield.AllBut = 1               // N is dealt, the rest prevented
+```
+
+- `AllBut` is `Mod.AllBut`: the event is reduced to N. Damage of N or less
+  would prevent nothing, so the shield is not applied and not used up
+  (CR 609.7b), as `Half`'s 1-damage case. It is refused beside `Half` and on
+  every other kind.
+- `UnblockedCreature` sets `ChooseSourcePrompt.Unblocked` (only the unblocked
+  attacking creatures are offered, CR 509.1h; with none, no shield is made) and
+  puts a `{Combat: unblocked}` source filter on the record, rechecked as the
+  damage would be dealt (CR 615.9). A next-damage shield accepts a source
+  filter that asks a combat status and nothing else; the other filter fields
+  stay `ModPreventFromSource`'s.
 
 #### "Instead exile it and you gain 2 life" (ADR 0178, #2950)
 

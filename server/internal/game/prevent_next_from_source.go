@@ -72,9 +72,10 @@ import (
 
 // ModPreventNextFromSource is "the next time <source> would deal damage
 // [to <protected>] this turn, prevent that damage" (CR 615.8). Reads
-// Objects, SourceZone, Queries, Player, Types, Then, Half, SpentBatch
-// and SpentInstance. Half (ADR 0108 §7 decision 4, Dark Sphere) prevents
-// half of each event's damage, rounded down, rather than all of it. Scope
+// Objects, SourceZone, Queries, Player, Types, Then, Half, AllBut,
+// SourceFilter, SpentBatch and SpentInstance. Half (ADR 0108 §7 decision 4,
+// Dark Sphere) prevents half of each event's damage, rounded down, rather
+// than all of it; AllBut (Forcefield) all but N of it. Scope
 // ScopeGame for a protected player or none; pinned (ScopeNone) to the
 // protected permanent.
 const ModPreventNextFromSource ModKind = "preventNextFromSource"
@@ -140,6 +141,14 @@ type NextDamageShield struct {
 	// Half is "prevent half that damage, rounded down" (Dark Sphere,
 	// ADR 0108 §7 decision 4; CR 107.1a).
 	Half bool
+	// AllBut is "prevent all but N of that damage" (Forcefield, S82
+	// #5642): Mod.AllBut. Zero prevents the whole event.
+	AllBut int `json:",omitempty"`
+	// SourceFilter is the CR 615.9 recheck a PermanentQuery cannot say,
+	// read as the damage would be dealt (shield_source_filter.go): a
+	// combat status only. Forcefield's "an unblocked creature of your
+	// choice" is {Combat: unblocked}. Nil asks nothing.
+	SourceFilter *DamageSourceFilter `json:",omitempty"`
 	// CombatOnly is "the next time <source> would deal COMBAT damage"
 	// (Impulsive Maneuvers' losing flip, ADR 0108 §3): non-combat damage
 	// from the source neither meets the shield nor spends it. It writes
@@ -181,6 +190,16 @@ func (g *Game) PreventNextDamageFromSourceForEffect(s NextDamageShield) bool {
 		Types:      copyStrings(s.ProtectTypes),
 		Then:       s.Then.key,
 		Half:       s.Half,
+		AllBut:     s.AllBut,
+	}
+	if s.AllBut < 0 || (s.AllBut > 0 && s.Half) {
+		return false
+	}
+	if s.SourceFilter != nil {
+		if !combatStatusOnlyFilter(*s.SourceFilter) {
+			return false
+		}
+		m.SourceFilter = []DamageSourceFilter{s.SourceFilter.clone()}
 	}
 	if s.CombatOnly {
 		m.Kind = ModPreventNextCombatFromSource
@@ -215,6 +234,15 @@ func (g *Game) PreventNextDamageFromSourceForEffect(s NextDamageShield) bool {
 			g.PinnedTo(d, s.ProtectPermanent), label, timeNowUnixNano())
 	}
 	return g.RegisterScopedRuleEffectForEffect(s.EffectSource, ScopeGame, s.Controller, []Mod{m}, d, label)
+}
+
+// combatStatusOnlyFilter reports whether f asks only a known combat status
+// ("attacking", "unblocked") — the one source filter a next-damage shield
+// reads (S82 #5642).
+func combatStatusOnlyFilter(f DamageSourceFilter) bool {
+	rest := f
+	rest.Combat = SourceCombatAny
+	return f.Combat != SourceCombatAny && f.Combat.Known() && rest.IsZero()
 }
 
 // DamageSourceRefLocked pins the object `id` names right now as a damage
@@ -287,7 +315,7 @@ func nextFromSourceModProblem(m Mod) string {
 		if m.Kind == ModRedirectDamage {
 			sourced, queries, filtered = false, false, false
 		}
-		if sourced || queries || m.Half || m.AndDealtBy || filtered {
+		if sourced || queries || m.Half || m.AllBut != 0 || m.AndDealtBy || filtered {
 			return fmt.Sprintf("mod %q carries a damage-source field only preventNextFromSource reads", m.Kind)
 		}
 		return ""
@@ -295,8 +323,20 @@ func nextFromSourceModProblem(m Mod) string {
 	if m.AndDealtBy {
 		return fmt.Sprintf("a %s shield carries andDealtBy, which only preventFromSource reads", m.Kind)
 	}
-	if len(m.SourceFilter) != 0 {
-		return fmt.Sprintf("a %s shield carries a source filter, which only preventFromSource reads", m.Kind)
+	if len(m.SourceFilter) > 1 {
+		return fmt.Sprintf("a %s shield carries %d source filters; at most one", m.Kind, len(m.SourceFilter))
+	}
+	if len(m.SourceFilter) == 1 && !combatStatusOnlyFilter(m.SourceFilter[0]) {
+		// S82 (#5642): the one filter a next-damage shield reads is a
+		// combat status, Forcefield's "an unblocked creature of your
+		// choice", rechecked as the damage would be dealt (CR 615.9).
+		return fmt.Sprintf("a %s shield carries a source filter other than a combat status, which only preventFromSource reads", m.Kind)
+	}
+	if m.AllBut < 0 {
+		return fmt.Sprintf("a %s shield prevents all but %d damage", m.Kind, m.AllBut)
+	}
+	if m.AllBut > 0 && m.Half {
+		return fmt.Sprintf("a %s shield is both half and all but %d", m.Kind, m.AllBut)
 	}
 	if m.CombatOnly {
 		// The combat-only shield is its own kind, so that an older
@@ -346,6 +386,11 @@ func (g *Game) nextFromSourceAppliesLocked(e ScopedEffect, m Mod, ev *Replacemen
 	if m.Half && ev.DamageAmount/2 == 0 {
 		return false
 	}
+	// S82 (#5642): "all but N" of N damage or less prevents nothing, so
+	// the shield is not applied and not used up (CR 609.7b).
+	if m.AllBut > 0 && ev.DamageAmount <= m.AllBut {
+		return false
+	}
 	if len(m.Objects) == 1 && !g.damageFromChosenSourceLocked(m, ev.DamageSource) {
 		return false
 	}
@@ -355,6 +400,14 @@ func (g *Game) nextFromSourceAppliesLocked(e ScopedEffect, m Mod, ev *Replacemen
 	// recheck does not apply, and so is not used up.
 	if len(m.Queries) > 0 && !queriesMatchCharacteristic(m.Queries, ev.SourceLKI) {
 		return false
+	}
+	// S82 (#5642): the properties a query cannot say ("unblocked"), read
+	// the same way (CR 615.9).
+	if len(m.SourceFilter) == 1 {
+		v, ok := g.damageSourceViewLocked(ev)
+		if !ok || !sourceFilterMatches(e, m.SourceFilter[0], v) {
+			return false
+		}
 	}
 	return g.nextFromSourceProtectsLocked(e, m, ev.DamageTarget)
 }
@@ -433,12 +486,18 @@ func (g *Game) nextFromSourceProtectsLocked(e ScopedEffect, m Mod, target uuid.U
 func (g *Game) applyNextFromSourceLocked(e ScopedEffect, mod int, m Mod, ev *ReplacementEvent) {
 	damage := ev.DamageAmount
 	prevented := ev.DamageAmount
-	if m.Half {
+	switch {
+	case m.Half:
 		// Dark Sphere (ADR 0108 §7 decision 4): "prevent half that
 		// damage, rounded down" (CR 107.1a). Still spent by its instance.
 		prevented = ev.DamageAmount / 2
 		ev.DamageAmount -= prevented
-	} else {
+	case m.AllBut > 0:
+		// Forcefield (S82 #5642): "prevent all but 1 of that damage".
+		// AppliesTo has made sure there is more than AllBut to prevent.
+		prevented = ev.DamageAmount - m.AllBut
+		ev.DamageAmount = m.AllBut
+	default:
 		ev.Cancel()
 	}
 	if m.SpentBatch == 0 && m.SpentInstance == 0 {
@@ -969,6 +1028,11 @@ type ChooseSourcePrompt struct {
 	// for a card that has no controller — one in the command zone, a
 	// graveyard or exile — its owner (CR 108.4a). uuid.Nil is anyone's.
 	Controller uuid.UUID
+	// Unblocked narrows the candidates to the unblocked attacking
+	// creatures on the battlefield (CR 509.1h): Forcefield's "an
+	// unblocked creature of your choice" (S82 #5642). Read as the prompt
+	// is queued; the candidates ride the prompt, so it is not kept.
+	Unblocked bool
 	// Then is the registered continuation (RegisterChooseSourceThen),
 	// handed the chosen source, or the zero ref when nothing could be
 	// chosen (no legal source, or a chooser who has left), with Carry,
@@ -1003,6 +1067,12 @@ func (g *Game) ChooseDamageSourceThenForEffect(p ChooseSourcePrompt) (bool, erro
 		return false, fmt.Errorf("%w: a choose_source needs a continuation or a shield", ErrInvalidParam)
 	}
 	cands := g.damageSourceCandidatesLocked(p.Queries, p.Controller)
+	if p.Unblocked {
+		cands = slices.DeleteFunc(cands, func(id uuid.UUID) bool {
+			c := findBattlefieldCard(g, id)
+			return c == nil || !c.IsCreature() || !g.UnblockedAttackerForEffect(id)
+		})
+	}
 	if who := g.playerByIDLocked(p.Chooser); who == nil || who.Eliminated || len(cands) == 0 {
 		effectRegistryMu.RLock()
 		fn := chooseSourceFns[key]

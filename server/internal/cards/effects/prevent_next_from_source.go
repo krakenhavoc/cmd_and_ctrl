@@ -148,6 +148,14 @@ type PreventNextDamageFromSource struct {
 	// ThisCombat is "this combat": the shield ends with the combat phase
 	// it is made in (Ria Ivor), not the turn.
 	ThisCombat bool
+	// AllBut is Forcefield's "prevent all but N of that damage" (S82
+	// #5642): N is dealt, the rest of the instance's damage prevented.
+	AllBut int
+	// UnblockedCreature is "an unblocked creature of your choice"
+	// (Forcefield, CR 509.1h): with Choose, only the unblocked attacking
+	// creatures are offered, and the shield rechecks that the source is
+	// still one as the damage would be dealt (CR 615.9).
+	UnblockedCreature bool
 
 	// Question is the source prompt's header; Label the shield's. Both
 	// default to the card's name.
@@ -196,11 +204,15 @@ func (p PreventNextDamageFromSource) Apply(ctx *Context) error {
 		Queries:      p.Queries,
 		Then:         p.Then,
 		Half:         p.Half,
+		AllBut:       p.AllBut,
 		CombatOnly:   p.CombatOnly,
 		Label:        label,
 
 		ToPlayersOnly: p.ToPlayersOnly,
 		ThisCombat:    p.ThisCombat,
+	}
+	if p.UnblockedCreature {
+		shield.SourceFilter = &game.DamageSourceFilter{Combat: game.SourceCombatUnblocked}
 	}
 	if !p.protect(ctx, &shield) {
 		return nil
@@ -210,7 +222,8 @@ func (p PreventNextDamageFromSource) Apply(ctx *Context) error {
 
 // pick is the shield's "which source" half.
 func (p PreventNextDamageFromSource) pick() shieldSourcePick {
-	return shieldSourcePick{Choose: p.Choose, FromThis: p.FromThis, From: p.From, Queries: p.Queries, Question: p.Question}
+	return shieldSourcePick{Choose: p.Choose, FromThis: p.FromThis, From: p.From, Queries: p.Queries, Question: p.Question,
+		Unblocked: p.UnblockedCreature}
 }
 
 // shieldSourcePick is the "which source" half every shield against a
@@ -223,6 +236,8 @@ type shieldSourcePick struct {
 	From     uuid.UUID
 	Queries  []game.PermanentQuery
 	Question string
+	// Unblocked offers only the unblocked attacking creatures (Forcefield).
+	Unblocked bool
 }
 
 // resolve pins the source and completes `shield` with it — at once, or
@@ -252,11 +267,12 @@ func (s shieldSourcePick) Resolve(ctx *Context, shield game.SourceShield) error 
 			question = ShieldSourceName(ctx) + " — choose a source of damage"
 		}
 		_, err := g.ChooseDamageSourceThenForEffect(game.ChooseSourcePrompt{
-			Chooser:  ctx.Controller(),
-			Source:   ctx.Source(),
-			Question: question,
-			Queries:  s.Queries,
-			Shield:   &shield,
+			Chooser:   ctx.Controller(),
+			Source:    ctx.Source(),
+			Question:  question,
+			Queries:   s.Queries,
+			Unblocked: s.Unblocked,
+			Shield:    &shield,
 		})
 		return err
 	}

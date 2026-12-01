@@ -293,6 +293,8 @@ func redirectDamageModProblem(m Mod) string {
 		return "a redirectDamage effect that is not \"the next time\" is marked spent"
 	case m.Half:
 		return "a redirectDamage effect carries half, which only preventNextFromSource reads"
+	case m.AllBut != 0:
+		return "a redirectDamage effect carries allBut, which only preventNextFromSource reads"
 	case !m.Recipients.Known():
 		return fmt.Sprintf("damage recipients %q", m.Recipients)
 	case m.Recipients != DamageRecipientsAny && (m.Player != uuid.Nil || len(m.Types) > 0 ||

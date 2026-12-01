@@ -974,6 +974,13 @@ type Mod struct {
 	// refused on every other kind. ModPreventFromSource (ADR 0108 §7)
 	// reads Objects, SourceZone and Queries too, with the same meaning.
 	Half bool `json:"half,omitempty"`
+	// AllBut is ModPreventNextFromSource's and
+	// ModPreventNextCombatFromSource's "prevent all but N of that damage"
+	// (Forcefield, S82 #5642; CR 615.8): N is dealt and the rest of the
+	// event's damage is prevented. Zero is the whole event. A shield that
+	// would prevent nothing (damage N or less) is not applied, and so is
+	// not used up (CR 609.7b). Refused beside Half and on every other kind.
+	AllBut int `json:"allBut,omitempty"`
 	// AndDealtBy is ModPreventFromSource's "dealt to and dealt by" (ADR
 	// 0108 Delivery PR 7, #1904): the record's pinned objects are both
 	// what the shield protects and the sources whose damage it prevents.
