@@ -24,7 +24,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(
 				effects.WhenThisDies("Goblin Masons — destroy target Wall", effects.DestroyFirstLegalTarget),
-				effects.TargetPermanent("target Wall", effects.OfCreatureType("Wall")),
+				effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.OfCreatureType("Wall"))),
 			),
 		},
 	})

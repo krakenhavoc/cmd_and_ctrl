@@ -3566,10 +3566,25 @@ Lurker's condition reads the turn's combat records — `TurnTally.Attacks`
 for the attack half and the per-pair block record
 (`TurnTally.CombatBlocks`, #6193) for the block half — so the bar stays
 lifted once combat is over, which is what "attacked or blocked this
-turn" says. A clause that reads the SPELL'S TARGET SPEC rather than a
-characteristic of it — Wall of Shadows' "spells that can target only Walls" — is not
-expressible: a clause's predicate is a closure, so that needs a declared
-flag on the target clause itself.
+turn" says.
+
+**"Can't be the target of spells or abilities that can target only Walls"**
+(Wall of Shadows, #5639, [ADR 0019](decisions/0019-structured-targeting.md)
+amendment 2026-11-30). This bar reads the spell's TARGET CLAUSE, not a
+characteristic of its source, and a clause's predicate is a closure, so the
+clause declares it as data: `TargetSpec.OnlySubtype`. Wrap a clause in
+`OnlyTargets` when every target clause of its spell or ability (of the chosen
+mode) names the subtype, and never otherwise:
+
+```go
+Targets: OnlyTargets("Wall", TargetPermanent("target Wall", HasSubtype("Wall"))) // Word of Blasting
+Static:  []game.StaticAbility{CantBeTargetedByOnlySubtype("Wall", text)}        // Wall of Shadows
+```
+
+Glyph of Delusion's "target creature that target Wall blocked this turn" can
+target a non-Wall, so neither of its clauses is wrapped. A new card with a
+"target Wall" clause and nothing else to target wraps it, or Wall of Shadows
+can be targeted by it.
 
 **"Creatures dealt damage by this creature this turn"** (#1946, ADR 0108
 amendment of 2026-10-15). The turn keeps a record of which permanent

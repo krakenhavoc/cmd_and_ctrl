@@ -21,7 +21,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{T}, Sacrifice this creature: Destroy target Wall.",
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
-			Targets: effects.TargetPermanent("target Wall", effects.HasSubtype("Wall")),
+			Targets: effects.OnlyTargets("Wall", effects.TargetPermanent("target Wall", effects.HasSubtype("Wall"))),
 			Effect:  effects.DestroyFirstLegalTarget,
 		}},
 	})
