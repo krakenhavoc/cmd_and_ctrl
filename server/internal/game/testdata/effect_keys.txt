@@ -3297,6 +3297,7 @@ option option-pick/s82-old-b871-rohgahh-gives-them-away
 option option-pick/s82-old-b872-gabriel-angelfire-ability
 option option-pick/s82-old-b887-urzas-avenger-keyword
 option option-pick/s82-old-b905-demonic-hordes-opponent
+option option-pick/s82-old-c021-spin-into-myth-fateseal
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
@@ -3830,6 +3831,7 @@ payunless pay-unless/s82-old-b886-urzas-chalice-gain-life
 payunless pay-unless/s82-old-b887-transmute-artifact-choice
 payunless pay-unless/s82-old-b905-demonic-hordes-else
 payunless pay-unless/s82-old-b906-soul-net-gain-life
+payunless pay-unless/s82-old-c021-sludge-strider-drain
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/s82-seam-gargantuan-gorilla
