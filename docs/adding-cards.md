@@ -16983,9 +16983,16 @@ rule. With it, each piece of ante text reads like this:
   contingent part never happens. Build only what can happen: Jeweled Bird is a
   tap ability that does nothing.
 - **"Target card in the ante".** Nothing is ever in the ante, so the spell has no
-  legal target and can't be cast (CR 601.2c, 601.2e). Build Darkpact only if a
-  target constructor can say "a card in the ante" honestly, so the engine refuses
-  the cast; otherwise leave it out and note that on its set's issue.
+  legal target and can't be cast (CR 601.2c, 601.2e). Declare the clause with
+  `effects.TargetCardInTheAnte()` (`effects/ante_target.go`): a clause over
+  `game.ZoneAnte`, the zone CR 400.1 names ("Some older cards also use the ante
+  zone"), which no game here has. `zonesOfKindLocked` returns no zone for it, so the
+  legal set is empty, the enumerator offers no cast and an announce naming any card
+  is refused with `ErrIllegalTarget`. Nothing moves a card to `ZoneAnte` and no
+  snapshot carries it. Darkpact is built this way (S82 seam `ante-target-card`): its
+  resolution body is never reached, and is a no-op because its only target could
+  not exist (CR 608.2b). A test shows the refused cast with the mana to pay and a
+  card in every public zone, and the empty move list.
 
 Inert ante text is how the card plays here, not a simplification, so a card whose
 other text is exact is `CompletenessFull` with no `Caveats`. Say in its header

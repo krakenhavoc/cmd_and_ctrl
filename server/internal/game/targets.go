@@ -2108,6 +2108,12 @@ func (g *Game) zonesOfKindLocked(kind ZoneKind) []*Zone {
 			}
 		}
 		return out
+	case ZoneAnte:
+		// "Target card in the ante" (Darkpact): no game here plays for
+		// ante (owner decision #5724, CR 407.1), so there is no ante zone
+		// and the clause has no candidate. A spell that requires one is
+		// never cast (CR 601.2c, 601.2e).
+		return nil
 	}
 	return nil
 }
