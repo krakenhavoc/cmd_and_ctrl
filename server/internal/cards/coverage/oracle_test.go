@@ -72,6 +72,11 @@ var knownOracleMismatches = map[string]string{
 	"Granite Shard | cost not printed | {r}, {t}":   "one choice of cost written as two rows; this is the {R} row",
 	"Heartwood Shard | cost not printed | {3}, {t}": "one choice of cost written as two rows; this is the {3} row",
 	"Heartwood Shard | cost not printed | {g}, {t}": "one choice of cost written as two rows; this is the {G} row",
+
+	// Skeleton Shard is the same shape, "{3}, {T} or {B}, {T}" (S82 OLD gap
+	// c022, #5606).
+	"Skeleton Shard | cost not printed | {3}, {t}": "one choice of cost written as two rows; this is the {3} row",
+	"Skeleton Shard | cost not printed | {b}, {t}": "one choice of cost written as two rows; this is the {B} row",
 }
 
 func loadOracleFixture(t *testing.T) map[string]OracleCard {
