@@ -1631,6 +1631,7 @@ choose choose-cards/old-b816-discard-one-of-them
 choose choose-cards/old-b831-crown-of-the-ages-attach
 choose choose-cards/old-b883-recall-return
 choose choose-cards/old-b891-aladdins-lamp-keep
+choose choose-cards/old-c007-nightshade-assassin-reveal
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -6446,6 +6447,7 @@ tail then/old-b833-snowwalk-type-chosen
 tail then/old-c006-day-of-the-dragons-make-dragons
 tail then/old-c006-day-of-the-dragons-return
 tail then/old-c006-oblation-shuffle-then-draw
+tail then/old-c007-rise-from-the-grave-black-zombie
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
