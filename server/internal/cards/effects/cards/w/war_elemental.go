@@ -43,12 +43,7 @@ func init() {
 					return false
 				}
 				return g.PlayerByIDForEffect(ev.Target) != nil
-			}, name+" — put that many +1/+1 counters on it", func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil {
-					return nil
-				}
-				return effects.CounterOnThis{Kind: "+1/+1", N: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
-			}),
+			}, name+" — put that many +1/+1 counters on it", effects.PutThatManyCountersOnThisFromTheEvent),
 		},
 	})
 }
