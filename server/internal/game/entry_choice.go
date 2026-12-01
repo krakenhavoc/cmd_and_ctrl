@@ -326,7 +326,11 @@ func (g *Game) executeEntryToBattlefieldLocked(ev *ReplacementEvent) (entered uu
 		// and whatever a later replacement did to that (CR 616.2). It
 		// never enters (CR 614.6), so nothing entered, and the tail is
 		// told so.
-		return uuid.Nil, g.moveRedirectedEntryLocked(ev)
+		err := g.moveRedirectedEntryLocked(ev)
+		// CR 614.6: a later replacement that sent the land elsewhere
+		// leaves the declared sacrifice (Land Equilibrium) standing.
+		g.queueSacrificesAfterEntryLocked(ev)
+		return uuid.Nil, err
 	}
 	if g.findCardZoneLocked(ev.CardID) == g.Battlefield {
 		// Something already resolved the entry; don't double-push.
@@ -805,4 +809,9 @@ func (g *Game) runEntryHooksLocked(l entryLanding) {
 		// couldn't have been is sacrificed at the next cleanup step.
 		g.scheduleOwnFlashCleanupSacrificeLocked(l.entered, l.ev.stackItem)
 	}
+	// ADR 0170 amendment 2026-11-30 (Land Equilibrium): "puts that land
+	// onto the battlefield then sacrifices a land of their choice", the
+	// second half of the modified entry (CR 614.6), asked now that the
+	// land has landed and been announced.
+	g.queueSacrificesAfterEntryLocked(l.ev)
 }

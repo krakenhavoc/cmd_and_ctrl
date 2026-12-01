@@ -85,3 +85,18 @@ The choice is CR 614.1c / 614.12's, so it belongs in the paused entry, not after
 - `AllOrNone` is "you may put TWO": the answer is none or exactly `Max`. The prompt's floor stays 0, so the decline is still the enumerator's always-legal answer, and a partial set is refused by the one acceptance check (`checkChooseCardsPicksLocked`, so `ChooseCardsPickLegalLocked` never offers it). With fewer than `Max` candidates nothing is asked.
 - One new prompt kind, `entry_exile_to_graveyard`, joins its four siblings in every table: entry kinds, card-set picks, the table gate (it blocks: the entry waits on it), leave-game (dropped, as its siblings), the action router, the enumerator, the bot (it does it when it can) and the client's card-set grid, which enables its confirm only for none or exactly `choose_max`. Its candidates are cards in exile, public unless face down, so it is not redacted beyond the per-card knower filter every `options` list passes.
 - No snapshot change: the kind is a string and the declaration is regathered on restore like its siblings'.
+
+## Amendment 2026-11-30: an entry followed by a sacrifice (#5458, Land Equilibrium)
+
+**Land Equilibrium:** "If an opponent who controls at least as many lands as you do would put a land onto the battlefield, that player instead puts that land onto the battlefield then sacrifices a land of their choice."
+
+CR 614.1a makes it a replacement effect, and CR 614.6 makes the entry-then-sacrifice the event that happens instead. A trigger would be weaker than printed: it uses the stack, so a player could respond between the entry and the sacrifice, and the land's own abilities could be used in between. The replacement seam had no way to run an action after an entry it modified.
+
+- `Game.SacrificeLandAfterReplacedEntryForEffect(ev, source, player)` declares, from a `Replace` callback, "then `player` sacrifices a land of their choice" on the battlefield entry being modified (`ReplacementEvent.sacrificeAfterEntry`). It is the entry-side sibling of ADR 0188's `TakeExtraTurnAfterReplacedMoveForEffect`: `Replace` must not queue a prompt while the window is open, and the entry may still pause or be redirected.
+- The entry's finisher asks it once the permanent has landed and been announced (`runEntryHooksLocked`, which every entry door runs: a single entry, a simultaneous batch and a routed entry). The question is an ordinary `sacrifice` prompt (CR 701.21a), which blocks the table, so no player gets priority and no trigger is put on the stack until it is answered. The land just put onto the battlefield is one of the choices. A player with no land to sacrifice is not asked (CR 614.6: an impossible instruction is ignored).
+- A later replacement that redirects the entry (CR 616.2) leaves the declared sacrifice standing, and the redirect branch of `executeEntryToBattlefieldLocked` asks it too.
+- The declaration is plain data (a source and a player), carried by a paused entry's resume frame, cloned for undo, and snapshotted as `sacrificeAfterEntry` (additive within v9).
+- What "put a land onto the battlefield" covers: playing a land (CR 305.1, "the player simply puts the land onto the battlefield"), an effect putting a land card onto the battlefield, and creating a land token (CR 701.7a, "put the specified number of tokens ... onto the battlefield"). "That player" is the player the land would enter under (`ev.Actor`). The land count is read as the event would happen, before the land arrives, on both sides.
+- Ordering inside a resolving effect: the prompt is asked as the entry finishes, and anything the same effect does afterwards that asks nothing (a search's shuffle) happens before the answer. No card's outcome depends on that order.
+
+Land Equilibrium ships Full on it.

@@ -16959,6 +16959,10 @@ frozenEntries[].event.reflexiveAfterMove[].sourceObject	object
 frozenEntries[].event.reflexiveAfterMove[].sourceObject.epoch	number:int
 frozenEntries[].event.reflexiveAfterMove[].sourceObject.id	custom(uuid.UUID)
 frozenEntries[].event.reflexiveAfterMove[].zone	string
+frozenEntries[].event.sacrificeAfterEntry	array
+frozenEntries[].event.sacrificeAfterEntry[]	object
+frozenEntries[].event.sacrificeAfterEntry[].player	custom(uuid.UUID)
+frozenEntries[].event.sacrificeAfterEntry[].source	custom(uuid.UUID)
 frozenEntries[].event.shuffleDestinationLibrary	bool
 frozenEntries[].event.source	custom(uuid.UUID)
 frozenEntries[].event.sourceLki	object
@@ -42039,6 +42043,10 @@ movesAwaitingTokens[].reflexiveAfterMove[].sourceObject	object
 movesAwaitingTokens[].reflexiveAfterMove[].sourceObject.epoch	number:int
 movesAwaitingTokens[].reflexiveAfterMove[].sourceObject.id	custom(uuid.UUID)
 movesAwaitingTokens[].reflexiveAfterMove[].zone	string
+movesAwaitingTokens[].sacrificeAfterEntry	array
+movesAwaitingTokens[].sacrificeAfterEntry[]	object
+movesAwaitingTokens[].sacrificeAfterEntry[].player	custom(uuid.UUID)
+movesAwaitingTokens[].sacrificeAfterEntry[].source	custom(uuid.UUID)
 movesAwaitingTokens[].shuffleDestinationLibrary	bool
 movesAwaitingTokens[].source	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki	object
@@ -74782,6 +74790,10 @@ pendingChoices[].replacementResume.event.reflexiveAfterMove[].sourceObject	objec
 pendingChoices[].replacementResume.event.reflexiveAfterMove[].sourceObject.epoch	number:int
 pendingChoices[].replacementResume.event.reflexiveAfterMove[].sourceObject.id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.reflexiveAfterMove[].zone	string
+pendingChoices[].replacementResume.event.sacrificeAfterEntry	array
+pendingChoices[].replacementResume.event.sacrificeAfterEntry[]	object
+pendingChoices[].replacementResume.event.sacrificeAfterEntry[].player	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.sacrificeAfterEntry[].source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.shuffleDestinationLibrary	bool
 pendingChoices[].replacementResume.event.source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki	object
