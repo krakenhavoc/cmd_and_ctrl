@@ -1046,6 +1046,33 @@ decline) and exactly `choose_max` cards; a partial set is refused. The
 candidates are in the shared exile zone, so the prompt is not redacted
 beyond the per-card knower filter.
 
+### `entry_exile_from_graveyard` — exile exactly X cards from your graveyard as a permanent enters ([ADR 0170](decisions/0170-choosing-other-permanents-as-a-permanent-enters.md) amendment 2026-12-01, #5458, CR 614.1c / 614.12)
+
+`pending_choices` may carry `kind: "entry_exile_from_graveyard"`. It is
+asked while a permanent is entering and before it is on the battlefield:
+"As this creature enters, exile X creature cards from your graveyard. If
+you can't, put this creature into its owner's graveyard instead"
+(Frankenstein's Monster). The entry waits on it, so it blocks the table.
+`source` is the entering card and `reason` is the card's sentence.
+
+It carries and is answered like `choose_cards`: `options[]` are the cards
+in the chooser's own graveyard the clause admits, and `choose_min` ==
+`choose_max` == X. It is not a "may": only exactly X cards are accepted.
+With fewer than X candidates the server never asks (the permanent goes to
+its owner's graveyard). A graveyard is public, so every seat sees it.
+
+### `entry_counter_kind` — the counter one card buys as a permanent enters ([ADR 0170](decisions/0170-choosing-other-permanents-as-a-permanent-enters.md) amendment 2026-12-01, #5458, CR 614.12 / 122.1a)
+
+`pending_choices` may carry `kind: "entry_counter_kind"`, asked after an
+`entry_exile_from_graveyard` answer, once per card exiled: "for each
+creature card exiled this way, this creature enters with a +2/+0, +1/+1,
+or +0/+2 counter on it". `pick_options[]` are the counter kinds, each
+`label` the counter's name (`"+2/+0"`); `count` is how many cards are still
+to answer for, this one included. Answer with
+`resolve_choice { choice_id, option_index }`; the question is asked again
+with `count` one lower until it reaches zero, and then the permanent
+enters with every chosen counter. It blocks the table.
+
 ### `graveyard_order` — reorder your graveyard as you choose ([ADR 0088](decisions/0088-ordered-library-placement.md) amendment 2026-11-30, #5458, CR 404.2)
 
 `pending_choices` may carry `kind: "graveyard_order"`: "then reorder your

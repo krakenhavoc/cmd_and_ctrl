@@ -2491,6 +2491,12 @@ func dispatch(g *game.Game, a Action) error {
 		if kind, ok := g.PendingChoiceKindFor(choiceID); ok && kind == game.PendingChoiceEntryAttackTarget {
 			return g.ResolveEntryAttackTarget(choiceID, a.Player, p.OptionIndex)
 		}
+		// ADR 0170 amendment 2026-12-01: the counter one card exiled by
+		// Frankenstein's Monster buys. The same {option_index} payload;
+		// the option names the counter.
+		if kind, ok := g.PendingChoiceKindFor(choiceID); ok && kind == game.PendingChoiceEntryCounterKind {
+			return g.ResolveEntryCounterKind(choiceID, a.Player, p.OptionIndex)
+		}
 		// #764, CR 603.3c: the mode of a modal triggered ability,
 		// chosen as the ability is put on the stack. Routed by kind
 		// for the same reason the two above are.
@@ -2872,15 +2878,17 @@ func dispatch(g *game.Game, a Action) error {
 				// of the count guards like the two above it.
 				return g.ResolveEntryRevealFromHand(choiceID, a.Player, ids)
 			case game.PendingChoiceEntryDiscardFromHand, game.PendingChoiceEntrySacrifice,
-				game.PendingChoiceEntryChoosePermanents, game.PendingChoiceEntryExileToGraveyard:
+				game.PendingChoiceEntryChoosePermanents, game.PendingChoiceEntryExileToGraveyard,
+				game.PendingChoiceEntryExileFromGraveyard:
 				// ADR 0098: "you may discard a land card instead"
 				// (Mox Diamond, floor zero — the empty list is the
 				// decline that puts it into its owner's graveyard) and
 				// "sacrifice a Forest instead" (floor N). The same
 				// payload and resolver as the reveal above. ADR 0170's
 				// entry_choose_permanents (Phylactery Lich, Sin) too, and
-				// its amendment's entry_exile_to_graveyard (Ulamog's
-				// Despoiler).
+				// its amendments' entry_exile_to_graveyard (Ulamog's
+				// Despoiler) and entry_exile_from_graveyard
+				// (Frankenstein's Monster, floor and ceiling X).
 				return g.ResolveEntryCardChoice(choiceID, a.Player, ids)
 			case game.PendingChoiceRevealPick:
 				// #1214, CR 608.2 / CR 701.20: "an opponent chooses

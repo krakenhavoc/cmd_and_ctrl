@@ -716,6 +716,11 @@ var choiceDepartureDecisions = map[PendingChoiceKind]choiceDepartureRule{
 	// The ADR 0170 amendment 2026-11-30's exile pick takes the same row:
 	// the entering permanent is the departed player's own.
 	PendingChoiceEntryExileToGraveyard: {},
+	// The ADR 0170 amendment 2026-12-01's graveyard exile and its
+	// per-card counter question take the same row: the entering
+	// permanent is the departed player's own.
+	PendingChoiceEntryExileFromGraveyard: {},
+	PendingChoiceEntryCounterKind:        {},
 	// aura_host (CR 303.4f, #3158) is entry_controller's row for its
 	// reason: the chooser is the would-be controller of the entering
 	// Aura, normally their own card, which leaves the game with them

@@ -139,7 +139,8 @@ func isCardSetPickKind(kind PendingChoiceKind) bool {
 	switch kind {
 	case PendingChoiceChooseCards, PendingChoiceUntapChoice, PendingChoiceEntryRevealFromHand,
 		PendingChoiceEntryDiscardFromHand, PendingChoiceEntrySacrifice, PendingChoiceEntryChoosePermanents, PendingChoiceChooseSource,
-		PendingChoiceRingBearer, PendingChoiceProliferate, PendingChoiceEntryExileToGraveyard:
+		PendingChoiceRingBearer, PendingChoiceProliferate, PendingChoiceEntryExileToGraveyard,
+		PendingChoiceEntryExileFromGraveyard:
 		return true
 	}
 	return isResolutionPickKind(kind)

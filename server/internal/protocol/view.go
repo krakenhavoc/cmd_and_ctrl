@@ -11740,8 +11740,11 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// chapter, option N being chapter N+1. And entry_attack_target
 		// (CR 508.4): one option per defender, a player's with Player
 		// set and a planeswalker's or battle's with its card inlined.
+		// entry_counter_kind (ADR 0170 amendment 2026-12-01) too: one
+		// option per counter kind, labelled with the counter's name.
 		if (c.Kind == game.PendingChoiceOptionPick || c.Kind == game.PendingChoiceEntryController ||
-			c.Kind == game.PendingChoiceEntryReadAhead || c.Kind == game.PendingChoiceEntryAttackTarget) && len(c.PickOptions) > 0 {
+			c.Kind == game.PendingChoiceEntryReadAhead || c.Kind == game.PendingChoiceEntryAttackTarget ||
+			c.Kind == game.PendingChoiceEntryCounterKind) && len(c.PickOptions) > 0 {
 			v.PickOptions = make([]PickOptionView, 0, len(c.PickOptions))
 			for _, opt := range c.PickOptions {
 				out := PickOptionView{Label: opt.Label, LifeCost: opt.LifeCost, ManaCost: opt.ManaCost, Harm: opt.Harm, Dungeon: opt.Dungeon, Room: opt.Room}
