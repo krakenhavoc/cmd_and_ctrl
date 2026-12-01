@@ -85,6 +85,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Can be attached only to a legendary creature" (#5846)](#can-be-attached-only-to-a-legendary-creature-5846)
   - [Unattaching an Equipment as a cost (ADR 0020 amendment 2026-11-02, #4799)](#unattaching-an-equipment-as-a-cost-adr-0020-amendment-2026-11-02-4799)
   - [Tapping the grantor, and an ability a card is given until end of turn (#4465, #4464)](#tapping-the-grantor-and-an-ability-a-card-is-given-until-end-of-turn-4465-4464)
+  - ["Can't have more than N counters" and "if this started the turn untapped" (ADR 0008 amendment 2026-11-30, #5458)](#cant-have-more-than-n-counters-and-if-this-started-the-turn-untapped-adr-0008-amendment-2026-11-30-5458)
   - ["Can't have counters put on it" (#4692, CR 101.2)](#cant-have-counters-put-on-it-4692-cr-1012)
   - [Blight as an effect (#4683, CR 701.68)](#blight-as-an-effect-4683-cr-70168)
   - [Blight as an activated ability's cost (ADR 0020 amendment 2026-11-03, #4684)](#blight-as-an-activated-abilitys-cost-adr-0020-amendment-2026-11-03-4684)
@@ -6085,6 +6086,24 @@ the same idea for a mana VALUE: `ItsManaValue()` (`AbilityCost.ManaValueFromSour
 builder writes `{N}`, generic mana equal to the mana value of the card that has the row (CR 202.3; an `{X}` in its cost
 is 0 off the stack, CR 202.3e). Use it only in an `AbilityGrant` bundle given to cards, with a standing zone grant
 (`GrantAbilitiesInZone`) or a resolved one.
+
+### "Can't have more than N counters" and "if this started the turn untapped" (ADR 0008 amendment 2026-11-30, #5458)
+
+Rasputin Dreamweaver's "Rasputin can't have more than seven dream counters on
+it" is `Static: []game.StaticAbility{effects.CounterCap("dream", 7, label)}`,
+a layer-6 static on itself that writes `Characteristic.CounterCapKind` /
+`CounterCap`. It is not a placement bar: the counter goes on, and the
+state-based action removes all but N of that kind (CR 122.4, 704.5r;
+`capCountersLocked` in `game/counter_cap.go`).
+
+"At the beginning of your upkeep, if <this> started the turn untapped" reads
+`game.StartedTurnUntappedForEffect(id)`, the per-permanent stamp taken as the
+turn begins, before the untap step (`Card.UntappedAsTurnBeganSeq`, written by
+the same pass as Power Surge's land count). A permanent that left and
+returned is a new object that did not start the turn (CR 400.7). Write the
+intervening "if" (CR 603.4) in both places: the trigger's `AppliesTo`, and
+`effects.InterveningIf(effects.SourceStartedTheTurnUntapped, …)` for the
+recheck on resolution.
 
 ### "Can't have counters put on it" (#4692, CR 101.2)
 

@@ -528,6 +528,7 @@ var cardFields = plan(
 	// of your last upkeep". Carried: a restore that dropped it would
 	// charge every echo permanent again, or never.
 	"ControlledSinceUpkeep", carried, "",
+	"UntappedAsTurnBeganSeq", carried, "",
 	"SummonedThisTurn", carried, "",
 	// #3769: the graveyard arrival record. Carried: a restore that
 	// dropped it would close Banon's permission on the cards it opens.

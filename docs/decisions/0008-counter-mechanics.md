@@ -192,3 +192,35 @@ Hydra is the one that would).
 **Cards.** Contagion, Wall of Roots (the first printed mana ability
 whose cost adds a counter), Dwarven Armorer, Armor Thrull and Lightning
 Serpent, all `full`.
+
+## Amendment (2026-11-30, S82 #5458): the counter cap (CR 704.5r) and "started the turn untapped"
+
+Rasputin Dreamweaver (Legends, #5639) was skipped for two clauses: "Rasputin
+can't have more than seven dream counters on it" and "if Rasputin started the
+turn untapped". Neither existed.
+
+1. **A sixth counter SBA, CR 704.5r.** "If a permanent with an ability that
+   says it can't have more than N counters of a certain kind on it has more
+   than N counters of that kind on it, all but N of those counters are
+   removed from it" (CR 122.4 says the same). The ability is data on the
+   effective characteristic, `Characteristic.CounterCapKind` /
+   `CounterCap`, written by an ordinary layer-6 static of the permanent on
+   itself (`effects.CounterCap(kind, n, label)`), so a permanent that loses
+   its abilities loses the cap. `capCountersLocked` (game/counter_cap.go)
+   runs in the SBA loop right after the CR 704.5q cancel, for the same
+   CR 704.3 reason, and removes the excess through `applyCounterLocked`.
+   It is not a placement bar: a counter put on past N is put on (and
+   triggers what watches for it), then comes off at the next check.
+2. **A per-permanent turn-start stamp.** `Card.UntappedAsTurnBeganSeq` is
+   the `Turn.Seq` of the turn the permanent was on the battlefield and
+   untapped as it began. Power Surge's turn-start pass
+   (`stampUntappedLandsAsTurnBeganLocked`, before the untap step, CR 502.3)
+   writes it for every untapped permanent; a phased-out permanent is not on
+   the battlefield and is not stamped (CR 702.26b). It is cleared on a
+   battlefield exit (CR 400.7), so a permanent that returns mid-turn did not
+   start the turn. `Game.StartedTurnUntappedForEffect` reads it;
+   `effects.SourceStartedTheTurnUntapped` is the intervening-if condition.
+   Snapshot: one additive card field, `untappedAsTurnBeganSeq`, zero in an
+   older file ("did not start this turn untapped").
+
+**Cards.** Rasputin Dreamweaver, `full`.

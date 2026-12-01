@@ -594,6 +594,8 @@ func sameCharacteristic(a, b Characteristic) bool {
 		a.ThirdRestrictions == b.ThirdRestrictions &&
 		a.ManaAbilityLifeTax == b.ManaAbilityLifeTax &&
 		a.CantHaveCounters == b.CantHaveCounters &&
+		a.CounterCapKind == b.CounterCapKind &&
+		a.CounterCap == b.CounterCap &&
 		a.CantHavePlusOneCounters == b.CantHavePlusOneCounters &&
 		a.CantBeBeamedUp == b.CantBeBeamedUp &&
 		a.FlagbearerTargetRule == b.FlagbearerTargetRule &&

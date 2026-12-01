@@ -544,6 +544,7 @@ battlefield.cards[].tributePaid	bool
 battlefield.cards[].turnOvers	number:int
 battlefield.cards[].typeLine	string
 battlefield.cards[].unlocked	number:uint8
+battlefield.cards[].untappedAsTurnBeganSeq	number:int
 battlefield.cards[].variableToughness	bool
 battlefield.cards[].warpText	number:uint8
 battlefield.kind	string
@@ -1124,6 +1125,7 @@ delayedTriggers[].copiesSpell.card.tributePaid	bool
 delayedTriggers[].copiesSpell.card.turnOvers	number:int
 delayedTriggers[].copiesSpell.card.typeLine	string
 delayedTriggers[].copiesSpell.card.unlocked	number:uint8
+delayedTriggers[].copiesSpell.card.untappedAsTurnBeganSeq	number:int
 delayedTriggers[].copiesSpell.card.variableToughness	bool
 delayedTriggers[].copiesSpell.card.warpText	number:uint8
 delayedTriggers[].copiesSpell.item	object
@@ -2113,6 +2115,7 @@ enteringTokens[].tributePaid	bool
 enteringTokens[].turnOvers	number:int
 enteringTokens[].typeLine	string
 enteringTokens[].unlocked	number:uint8
+enteringTokens[].untappedAsTurnBeganSeq	number:int
 enteringTokens[].variableToughness	bool
 enteringTokens[].warpText	number:uint8
 eventBatch	number:uint64
@@ -2751,6 +2754,7 @@ exile.cards[].tributePaid	bool
 exile.cards[].turnOvers	number:int
 exile.cards[].typeLine	string
 exile.cards[].unlocked	number:uint8
+exile.cards[].untappedAsTurnBeganSeq	number:int
 exile.cards[].variableToughness	bool
 exile.cards[].warpText	number:uint8
 exile.kind	string
@@ -6511,6 +6515,8 @@ frozenEntries[].event.damageTail.sourceLki.CostPower[].Multiplier	number:int
 frozenEntries[].event.damageTail.sourceLki.CostPower[].UseToughness	bool
 frozenEntries[].event.damageTail.sourceLki.CostPower[].UseToughnessIfGreater	bool
 frozenEntries[].event.damageTail.sourceLki.CostPower[].Uses	number:uint8
+frozenEntries[].event.damageTail.sourceLki.CounterCap	number:int
+frozenEntries[].event.damageTail.sourceLki.CounterCapKind	string
 frozenEntries[].event.damageTail.sourceLki.DamageAsPositivePower	bool
 frozenEntries[].event.damageTail.sourceLki.DamageByToughness	bool
 frozenEntries[].event.damageTail.sourceLki.DamageByToughnessAlways	bool
@@ -12013,6 +12019,7 @@ frozenEntries[].event.keywordActionTail.armyToken.tributePaid	bool
 frozenEntries[].event.keywordActionTail.armyToken.turnOvers	number:int
 frozenEntries[].event.keywordActionTail.armyToken.typeLine	string
 frozenEntries[].event.keywordActionTail.armyToken.unlocked	number:uint8
+frozenEntries[].event.keywordActionTail.armyToken.untappedAsTurnBeganSeq	number:int
 frozenEntries[].event.keywordActionTail.armyToken.variableToughness	bool
 frozenEntries[].event.keywordActionTail.armyToken.warpText	number:uint8
 frozenEntries[].event.keywordActionTail.ask	bool
@@ -14877,6 +14884,7 @@ frozenEntries[].event.millTail.run.planned[].tributePaid	bool
 frozenEntries[].event.millTail.run.planned[].turnOvers	number:int
 frozenEntries[].event.millTail.run.planned[].typeLine	string
 frozenEntries[].event.millTail.run.planned[].unlocked	number:uint8
+frozenEntries[].event.millTail.run.planned[].untappedAsTurnBeganSeq	number:int
 frozenEntries[].event.millTail.run.planned[].variableToughness	bool
 frozenEntries[].event.millTail.run.planned[].warpText	number:uint8
 frozenEntries[].event.millTail.run.player	custom(uuid.UUID)
@@ -15387,6 +15395,7 @@ frozenEntries[].event.millTail.run.seen[].tributePaid	bool
 frozenEntries[].event.millTail.run.seen[].turnOvers	number:int
 frozenEntries[].event.millTail.run.seen[].typeLine	string
 frozenEntries[].event.millTail.run.seen[].unlocked	number:uint8
+frozenEntries[].event.millTail.run.seen[].untappedAsTurnBeganSeq	number:int
 frozenEntries[].event.millTail.run.seen[].variableToughness	bool
 frozenEntries[].event.millTail.run.seen[].warpText	number:uint8
 frozenEntries[].event.millTail.run.then	object
@@ -17265,6 +17274,8 @@ frozenEntries[].event.sourceLki.CostPower[].Multiplier	number:int
 frozenEntries[].event.sourceLki.CostPower[].UseToughness	bool
 frozenEntries[].event.sourceLki.CostPower[].UseToughnessIfGreater	bool
 frozenEntries[].event.sourceLki.CostPower[].Uses	number:uint8
+frozenEntries[].event.sourceLki.CounterCap	number:int
+frozenEntries[].event.sourceLki.CounterCapKind	string
 frozenEntries[].event.sourceLki.DamageAsPositivePower	bool
 frozenEntries[].event.sourceLki.DamageByToughness	bool
 frozenEntries[].event.sourceLki.DamageByToughnessAlways	bool
@@ -18253,6 +18264,7 @@ frozenEntries[].event.tokenGroups[].template.tributePaid	bool
 frozenEntries[].event.tokenGroups[].template.turnOvers	number:int
 frozenEntries[].event.tokenGroups[].template.typeLine	string
 frozenEntries[].event.tokenGroups[].template.unlocked	number:uint8
+frozenEntries[].event.tokenGroups[].template.untappedAsTurnBeganSeq	number:int
 frozenEntries[].event.tokenGroups[].template.variableToughness	bool
 frozenEntries[].event.tokenGroups[].template.warpText	number:uint8
 frozenEntries[].event.tokenTail	object
@@ -19553,6 +19565,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.tributePaid	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.turnOvers	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.typeLine	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.unlocked	number:uint8
+frozenEntries[].event.tokensAfterMove[].groups[].template.untappedAsTurnBeganSeq	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.variableToughness	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.warpText	number:uint8
 frozenEntries[].event.tokensAfterMove[].source	custom(uuid.UUID)
@@ -20077,6 +20090,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tributePaid	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].turnOvers	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].typeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].unlocked	number:uint8
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].untappedAsTurnBeganSeq	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].variableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].warpText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.player	custom(uuid.UUID)
@@ -20587,6 +20601,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tributePaid	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].turnOvers	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].typeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].unlocked	number:uint8
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].untappedAsTurnBeganSeq	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].variableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].warpText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.then	object
@@ -25087,6 +25102,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].tributePaid	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].turnOvers	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].typeLine	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].unlocked	number:uint8
+frozenEntries[].event.zoneRoute.simultaneousExit[].untappedAsTurnBeganSeq	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].variableToughness	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].warpText	number:uint8
 frozenEntries[].event.zoneRoute.source	custom(uuid.UUID)
@@ -25419,6 +25435,8 @@ heldCombatDamage.answers[].frame.SourceLKI.CostPower[].Multiplier	number:int
 heldCombatDamage.answers[].frame.SourceLKI.CostPower[].UseToughness	bool
 heldCombatDamage.answers[].frame.SourceLKI.CostPower[].UseToughnessIfGreater	bool
 heldCombatDamage.answers[].frame.SourceLKI.CostPower[].Uses	number:uint8
+heldCombatDamage.answers[].frame.SourceLKI.CounterCap	number:int
+heldCombatDamage.answers[].frame.SourceLKI.CounterCapKind	string
 heldCombatDamage.answers[].frame.SourceLKI.DamageAsPositivePower	bool
 heldCombatDamage.answers[].frame.SourceLKI.DamageByToughness	bool
 heldCombatDamage.answers[].frame.SourceLKI.DamageByToughnessAlways	bool
@@ -25806,6 +25824,8 @@ lastKnownBattlefield{}.CostPower[].Multiplier	number:int
 lastKnownBattlefield{}.CostPower[].UseToughness	bool
 lastKnownBattlefield{}.CostPower[].UseToughnessIfGreater	bool
 lastKnownBattlefield{}.CostPower[].Uses	number:uint8
+lastKnownBattlefield{}.CounterCap	number:int
+lastKnownBattlefield{}.CounterCapKind	string
 lastKnownBattlefield{}.DamageAsPositivePower	bool
 lastKnownBattlefield{}.DamageByToughness	bool
 lastKnownBattlefield{}.DamageByToughnessAlways	bool
@@ -26197,6 +26217,8 @@ lastKnownPermanents{}[].characteristic.CostPower[].Multiplier	number:int
 lastKnownPermanents{}[].characteristic.CostPower[].UseToughness	bool
 lastKnownPermanents{}[].characteristic.CostPower[].UseToughnessIfGreater	bool
 lastKnownPermanents{}[].characteristic.CostPower[].Uses	number:uint8
+lastKnownPermanents{}[].characteristic.CounterCap	number:int
+lastKnownPermanents{}[].characteristic.CounterCapKind	string
 lastKnownPermanents{}[].characteristic.DamageAsPositivePower	bool
 lastKnownPermanents{}[].characteristic.DamageByToughness	bool
 lastKnownPermanents{}[].characteristic.DamageByToughnessAlways	bool
@@ -26856,6 +26878,7 @@ lastKnownStack[].card.tributePaid	bool
 lastKnownStack[].card.turnOvers	number:int
 lastKnownStack[].card.typeLine	string
 lastKnownStack[].card.unlocked	number:uint8
+lastKnownStack[].card.untappedAsTurnBeganSeq	number:int
 lastKnownStack[].card.variableToughness	bool
 lastKnownStack[].card.warpText	number:uint8
 lastKnownStack[].item	object
@@ -27893,6 +27916,7 @@ match.decks[].fixed[].tributePaid	bool
 match.decks[].fixed[].turnOvers	number:int
 match.decks[].fixed[].typeLine	string
 match.decks[].fixed[].unlocked	number:uint8
+match.decks[].fixed[].untappedAsTurnBeganSeq	number:int
 match.decks[].fixed[].variableToughness	bool
 match.decks[].fixed[].warpText	number:uint8
 match.decks[].main	array
@@ -28401,6 +28425,7 @@ match.decks[].main[].tributePaid	bool
 match.decks[].main[].turnOvers	number:int
 match.decks[].main[].typeLine	string
 match.decks[].main[].unlocked	number:uint8
+match.decks[].main[].untappedAsTurnBeganSeq	number:int
 match.decks[].main[].variableToughness	bool
 match.decks[].main[].warpText	number:uint8
 match.decks[].player	custom(uuid.UUID)
@@ -28912,6 +28937,7 @@ match.decks[].side[].tributePaid	bool
 match.decks[].side[].turnOvers	number:int
 match.decks[].side[].typeLine	string
 match.decks[].side[].unlocked	number:uint8
+match.decks[].side[].untappedAsTurnBeganSeq	number:int
 match.decks[].side[].variableToughness	bool
 match.decks[].side[].warpText	number:uint8
 match.games	array
@@ -31591,6 +31617,8 @@ movesAwaitingTokens[].damageTail.sourceLki.CostPower[].Multiplier	number:int
 movesAwaitingTokens[].damageTail.sourceLki.CostPower[].UseToughness	bool
 movesAwaitingTokens[].damageTail.sourceLki.CostPower[].UseToughnessIfGreater	bool
 movesAwaitingTokens[].damageTail.sourceLki.CostPower[].Uses	number:uint8
+movesAwaitingTokens[].damageTail.sourceLki.CounterCap	number:int
+movesAwaitingTokens[].damageTail.sourceLki.CounterCapKind	string
 movesAwaitingTokens[].damageTail.sourceLki.DamageAsPositivePower	bool
 movesAwaitingTokens[].damageTail.sourceLki.DamageByToughness	bool
 movesAwaitingTokens[].damageTail.sourceLki.DamageByToughnessAlways	bool
@@ -37093,6 +37121,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.tributePaid	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.turnOvers	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.typeLine	string
 movesAwaitingTokens[].keywordActionTail.armyToken.unlocked	number:uint8
+movesAwaitingTokens[].keywordActionTail.armyToken.untappedAsTurnBeganSeq	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.variableToughness	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.warpText	number:uint8
 movesAwaitingTokens[].keywordActionTail.ask	bool
@@ -39957,6 +39986,7 @@ movesAwaitingTokens[].millTail.run.planned[].tributePaid	bool
 movesAwaitingTokens[].millTail.run.planned[].turnOvers	number:int
 movesAwaitingTokens[].millTail.run.planned[].typeLine	string
 movesAwaitingTokens[].millTail.run.planned[].unlocked	number:uint8
+movesAwaitingTokens[].millTail.run.planned[].untappedAsTurnBeganSeq	number:int
 movesAwaitingTokens[].millTail.run.planned[].variableToughness	bool
 movesAwaitingTokens[].millTail.run.planned[].warpText	number:uint8
 movesAwaitingTokens[].millTail.run.player	custom(uuid.UUID)
@@ -40467,6 +40497,7 @@ movesAwaitingTokens[].millTail.run.seen[].tributePaid	bool
 movesAwaitingTokens[].millTail.run.seen[].turnOvers	number:int
 movesAwaitingTokens[].millTail.run.seen[].typeLine	string
 movesAwaitingTokens[].millTail.run.seen[].unlocked	number:uint8
+movesAwaitingTokens[].millTail.run.seen[].untappedAsTurnBeganSeq	number:int
 movesAwaitingTokens[].millTail.run.seen[].variableToughness	bool
 movesAwaitingTokens[].millTail.run.seen[].warpText	number:uint8
 movesAwaitingTokens[].millTail.run.then	object
@@ -42345,6 +42376,8 @@ movesAwaitingTokens[].sourceLki.CostPower[].Multiplier	number:int
 movesAwaitingTokens[].sourceLki.CostPower[].UseToughness	bool
 movesAwaitingTokens[].sourceLki.CostPower[].UseToughnessIfGreater	bool
 movesAwaitingTokens[].sourceLki.CostPower[].Uses	number:uint8
+movesAwaitingTokens[].sourceLki.CounterCap	number:int
+movesAwaitingTokens[].sourceLki.CounterCapKind	string
 movesAwaitingTokens[].sourceLki.DamageAsPositivePower	bool
 movesAwaitingTokens[].sourceLki.DamageByToughness	bool
 movesAwaitingTokens[].sourceLki.DamageByToughnessAlways	bool
@@ -43333,6 +43366,7 @@ movesAwaitingTokens[].tokenGroups[].template.tributePaid	bool
 movesAwaitingTokens[].tokenGroups[].template.turnOvers	number:int
 movesAwaitingTokens[].tokenGroups[].template.typeLine	string
 movesAwaitingTokens[].tokenGroups[].template.unlocked	number:uint8
+movesAwaitingTokens[].tokenGroups[].template.untappedAsTurnBeganSeq	number:int
 movesAwaitingTokens[].tokenGroups[].template.variableToughness	bool
 movesAwaitingTokens[].tokenGroups[].template.warpText	number:uint8
 movesAwaitingTokens[].tokenTail	object
@@ -44633,6 +44667,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.tributePaid	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.turnOvers	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.typeLine	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.unlocked	number:uint8
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.untappedAsTurnBeganSeq	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.variableToughness	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.warpText	number:uint8
 movesAwaitingTokens[].tokensAfterMove[].source	custom(uuid.UUID)
@@ -45157,6 +45192,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tributePaid	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].turnOvers	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].typeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].unlocked	number:uint8
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].untappedAsTurnBeganSeq	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].variableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].warpText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.player	custom(uuid.UUID)
@@ -45667,6 +45703,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tributePaid	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].turnOvers	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].typeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].unlocked	number:uint8
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].untappedAsTurnBeganSeq	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].variableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].warpText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then	object
@@ -50167,6 +50204,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].tributePaid	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].turnOvers	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].typeLine	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].unlocked	number:uint8
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].untappedAsTurnBeganSeq	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].variableToughness	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].warpText	number:uint8
 movesAwaitingTokens[].zoneRoute.source	custom(uuid.UUID)
@@ -52372,6 +52410,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.tributePaid	bool
 pendingChoices[].attackSplit.settled.chosen[].template.turnOvers	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.typeLine	string
 pendingChoices[].attackSplit.settled.chosen[].template.unlocked	number:uint8
+pendingChoices[].attackSplit.settled.chosen[].template.untappedAsTurnBeganSeq	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.variableToughness	bool
 pendingChoices[].attackSplit.settled.chosen[].template.warpText	number:uint8
 pendingChoices[].attackSplit.settled.groups	array
@@ -52902,6 +52941,7 @@ pendingChoices[].attackSplit.settled.groups[].template.tributePaid	bool
 pendingChoices[].attackSplit.settled.groups[].template.turnOvers	number:int
 pendingChoices[].attackSplit.settled.groups[].template.typeLine	string
 pendingChoices[].attackSplit.settled.groups[].template.unlocked	number:uint8
+pendingChoices[].attackSplit.settled.groups[].template.untappedAsTurnBeganSeq	number:int
 pendingChoices[].attackSplit.settled.groups[].template.variableToughness	bool
 pendingChoices[].attackSplit.settled.groups[].template.warpText	number:uint8
 pendingChoices[].attackSplit.settled.index	number:int
@@ -54182,6 +54222,7 @@ pendingChoices[].attackSplit.template.tributePaid	bool
 pendingChoices[].attackSplit.template.turnOvers	number:int
 pendingChoices[].attackSplit.template.typeLine	string
 pendingChoices[].attackSplit.template.unlocked	number:uint8
+pendingChoices[].attackSplit.template.untappedAsTurnBeganSeq	number:int
 pendingChoices[].attackSplit.template.variableToughness	bool
 pendingChoices[].attackSplit.template.warpText	number:uint8
 pendingChoices[].autoAnswerCard	string
@@ -55138,6 +55179,7 @@ pendingChoices[].copyWalk.src.tributePaid	bool
 pendingChoices[].copyWalk.src.turnOvers	number:int
 pendingChoices[].copyWalk.src.typeLine	string
 pendingChoices[].copyWalk.src.unlocked	number:uint8
+pendingChoices[].copyWalk.src.untappedAsTurnBeganSeq	number:int
 pendingChoices[].copyWalk.src.variableToughness	bool
 pendingChoices[].copyWalk.src.warpText	number:uint8
 pendingChoices[].copyWalk.step	number:int
@@ -55535,6 +55577,8 @@ pendingChoices[].damageAssignment.SourceLKI.CostPower[].Multiplier	number:int
 pendingChoices[].damageAssignment.SourceLKI.CostPower[].UseToughness	bool
 pendingChoices[].damageAssignment.SourceLKI.CostPower[].UseToughnessIfGreater	bool
 pendingChoices[].damageAssignment.SourceLKI.CostPower[].Uses	number:uint8
+pendingChoices[].damageAssignment.SourceLKI.CounterCap	number:int
+pendingChoices[].damageAssignment.SourceLKI.CounterCapKind	string
 pendingChoices[].damageAssignment.SourceLKI.DamageAsPositivePower	bool
 pendingChoices[].damageAssignment.SourceLKI.DamageByToughness	bool
 pendingChoices[].damageAssignment.SourceLKI.DamageByToughnessAlways	bool
@@ -56747,6 +56791,8 @@ pendingChoices[].divideShield.staged[].lki.CostPower[].Multiplier	number:int
 pendingChoices[].divideShield.staged[].lki.CostPower[].UseToughness	bool
 pendingChoices[].divideShield.staged[].lki.CostPower[].UseToughnessIfGreater	bool
 pendingChoices[].divideShield.staged[].lki.CostPower[].Uses	number:uint8
+pendingChoices[].divideShield.staged[].lki.CounterCap	number:int
+pendingChoices[].divideShield.staged[].lki.CounterCapKind	string
 pendingChoices[].divideShield.staged[].lki.DamageAsPositivePower	bool
 pendingChoices[].divideShield.staged[].lki.DamageByToughness	bool
 pendingChoices[].divideShield.staged[].lki.DamageByToughnessAlways	bool
@@ -57122,6 +57168,8 @@ pendingChoices[].divideShield.staged[].sourceLki.CostPower[].Multiplier	number:i
 pendingChoices[].divideShield.staged[].sourceLki.CostPower[].UseToughness	bool
 pendingChoices[].divideShield.staged[].sourceLki.CostPower[].UseToughnessIfGreater	bool
 pendingChoices[].divideShield.staged[].sourceLki.CostPower[].Uses	number:uint8
+pendingChoices[].divideShield.staged[].sourceLki.CounterCap	number:int
+pendingChoices[].divideShield.staged[].sourceLki.CounterCapKind	string
 pendingChoices[].divideShield.staged[].sourceLki.DamageAsPositivePower	bool
 pendingChoices[].divideShield.staged[].sourceLki.DamageByToughness	bool
 pendingChoices[].divideShield.staged[].sourceLki.DamageByToughnessAlways	bool
@@ -64334,6 +64382,8 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.CostPower[].Multip
 pendingChoices[].replacementResume.event.damageTail.sourceLki.CostPower[].UseToughness	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.CostPower[].UseToughnessIfGreater	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.CostPower[].Uses	number:uint8
+pendingChoices[].replacementResume.event.damageTail.sourceLki.CounterCap	number:int
+pendingChoices[].replacementResume.event.damageTail.sourceLki.CounterCapKind	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.DamageAsPositivePower	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.DamageByToughness	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.DamageByToughnessAlways	bool
@@ -69836,6 +69886,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tributePaid
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.turnOvers	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.typeLine	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.unlocked	number:uint8
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.untappedAsTurnBeganSeq	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.variableToughness	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.warpText	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.ask	bool
@@ -72700,6 +72751,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].tributePaid	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].turnOvers	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].typeLine	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].unlocked	number:uint8
+pendingChoices[].replacementResume.event.millTail.run.planned[].untappedAsTurnBeganSeq	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].variableToughness	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].warpText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.player	custom(uuid.UUID)
@@ -73210,6 +73262,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].tributePaid	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].turnOvers	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].typeLine	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].unlocked	number:uint8
+pendingChoices[].replacementResume.event.millTail.run.seen[].untappedAsTurnBeganSeq	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].variableToughness	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].warpText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.then	object
@@ -75088,6 +75141,8 @@ pendingChoices[].replacementResume.event.sourceLki.CostPower[].Multiplier	number
 pendingChoices[].replacementResume.event.sourceLki.CostPower[].UseToughness	bool
 pendingChoices[].replacementResume.event.sourceLki.CostPower[].UseToughnessIfGreater	bool
 pendingChoices[].replacementResume.event.sourceLki.CostPower[].Uses	number:uint8
+pendingChoices[].replacementResume.event.sourceLki.CounterCap	number:int
+pendingChoices[].replacementResume.event.sourceLki.CounterCapKind	string
 pendingChoices[].replacementResume.event.sourceLki.DamageAsPositivePower	bool
 pendingChoices[].replacementResume.event.sourceLki.DamageByToughness	bool
 pendingChoices[].replacementResume.event.sourceLki.DamageByToughnessAlways	bool
@@ -76076,6 +76131,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.tributePaid	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.turnOvers	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.typeLine	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.unlocked	number:uint8
+pendingChoices[].replacementResume.event.tokenGroups[].template.untappedAsTurnBeganSeq	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.variableToughness	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.warpText	number:uint8
 pendingChoices[].replacementResume.event.tokenTail	object
@@ -77376,6 +77432,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tri
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.turnOvers	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.typeLine	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.unlocked	number:uint8
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.untappedAsTurnBeganSeq	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.variableToughness	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.warpText	number:uint8
 pendingChoices[].replacementResume.event.tokensAfterMove[].source	custom(uuid.UUID)
@@ -77900,6 +77957,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].trib
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].turnOvers	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].typeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].unlocked	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].untappedAsTurnBeganSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].variableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].warpText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.player	custom(uuid.UUID)
@@ -78410,6 +78468,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tribute
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].turnOvers	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].typeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].unlocked	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].untappedAsTurnBeganSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].variableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].warpText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then	object
@@ -82910,6 +82969,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tributePai
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].turnOvers	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].typeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].unlocked	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].untappedAsTurnBeganSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].variableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].warpText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.source	custom(uuid.UUID)
@@ -85189,6 +85249,8 @@ pendingChoices[].targetWalk.frame.lki.CostPower[].Multiplier	number:int
 pendingChoices[].targetWalk.frame.lki.CostPower[].UseToughness	bool
 pendingChoices[].targetWalk.frame.lki.CostPower[].UseToughnessIfGreater	bool
 pendingChoices[].targetWalk.frame.lki.CostPower[].Uses	number:uint8
+pendingChoices[].targetWalk.frame.lki.CounterCap	number:int
+pendingChoices[].targetWalk.frame.lki.CounterCapKind	string
 pendingChoices[].targetWalk.frame.lki.DamageAsPositivePower	bool
 pendingChoices[].targetWalk.frame.lki.DamageByToughness	bool
 pendingChoices[].targetWalk.frame.lki.DamageByToughnessAlways	bool
@@ -85797,6 +85859,7 @@ pendingChoices[].targetWalk.frame.source.tributePaid	bool
 pendingChoices[].targetWalk.frame.source.turnOvers	number:int
 pendingChoices[].targetWalk.frame.source.typeLine	string
 pendingChoices[].targetWalk.frame.source.unlocked	number:uint8
+pendingChoices[].targetWalk.frame.source.untappedAsTurnBeganSeq	number:int
 pendingChoices[].targetWalk.frame.source.variableToughness	bool
 pendingChoices[].targetWalk.frame.source.warpText	number:uint8
 pendingChoices[].targetWalk.frame.trigger	object
@@ -86278,6 +86341,8 @@ pendingChoices[].triggerFrame.lki.CostPower[].Multiplier	number:int
 pendingChoices[].triggerFrame.lki.CostPower[].UseToughness	bool
 pendingChoices[].triggerFrame.lki.CostPower[].UseToughnessIfGreater	bool
 pendingChoices[].triggerFrame.lki.CostPower[].Uses	number:uint8
+pendingChoices[].triggerFrame.lki.CounterCap	number:int
+pendingChoices[].triggerFrame.lki.CounterCapKind	string
 pendingChoices[].triggerFrame.lki.DamageAsPositivePower	bool
 pendingChoices[].triggerFrame.lki.DamageByToughness	bool
 pendingChoices[].triggerFrame.lki.DamageByToughnessAlways	bool
@@ -86886,6 +86951,7 @@ pendingChoices[].triggerFrame.source.tributePaid	bool
 pendingChoices[].triggerFrame.source.turnOvers	number:int
 pendingChoices[].triggerFrame.source.typeLine	string
 pendingChoices[].triggerFrame.source.unlocked	number:uint8
+pendingChoices[].triggerFrame.source.untappedAsTurnBeganSeq	number:int
 pendingChoices[].triggerFrame.source.variableToughness	bool
 pendingChoices[].triggerFrame.source.warpText	number:uint8
 pendingChoices[].triggerFrame.trigger	object
@@ -88263,6 +88329,7 @@ phasedOut.cards[].tributePaid	bool
 phasedOut.cards[].turnOvers	number:int
 phasedOut.cards[].typeLine	string
 phasedOut.cards[].unlocked	number:uint8
+phasedOut.cards[].untappedAsTurnBeganSeq	number:int
 phasedOut.cards[].variableToughness	bool
 phasedOut.cards[].warpText	number:uint8
 phasedOut.kind	string
@@ -88778,6 +88845,7 @@ planechase.deck.cards[].tributePaid	bool
 planechase.deck.cards[].turnOvers	number:int
 planechase.deck.cards[].typeLine	string
 planechase.deck.cards[].unlocked	number:uint8
+planechase.deck.cards[].untappedAsTurnBeganSeq	number:int
 planechase.deck.cards[].variableToughness	bool
 planechase.deck.cards[].warpText	number:uint8
 planechase.deck.kind	string
@@ -89291,6 +89359,7 @@ planechase.faceUp.cards[].tributePaid	bool
 planechase.faceUp.cards[].turnOvers	number:int
 planechase.faceUp.cards[].typeLine	string
 planechase.faceUp.cards[].unlocked	number:uint8
+planechase.faceUp.cards[].untappedAsTurnBeganSeq	number:int
 planechase.faceUp.cards[].variableToughness	bool
 planechase.faceUp.cards[].warpText	number:uint8
 planechase.faceUp.kind	string
@@ -90066,6 +90135,7 @@ resolving.card.tributePaid	bool
 resolving.card.turnOvers	number:int
 resolving.card.typeLine	string
 resolving.card.unlocked	number:uint8
+resolving.card.untappedAsTurnBeganSeq	number:int
 resolving.card.variableToughness	bool
 resolving.card.warpText	number:uint8
 resolving.item	object
@@ -91296,6 +91366,7 @@ seats[].attractionDeck.cards[].tributePaid	bool
 seats[].attractionDeck.cards[].turnOvers	number:int
 seats[].attractionDeck.cards[].typeLine	string
 seats[].attractionDeck.cards[].unlocked	number:uint8
+seats[].attractionDeck.cards[].untappedAsTurnBeganSeq	number:int
 seats[].attractionDeck.cards[].variableToughness	bool
 seats[].attractionDeck.cards[].warpText	number:uint8
 seats[].attractionDeck.kind	string
@@ -92004,6 +92075,7 @@ seats[].command.cards[].tributePaid	bool
 seats[].command.cards[].turnOvers	number:int
 seats[].command.cards[].typeLine	string
 seats[].command.cards[].unlocked	number:uint8
+seats[].command.cards[].untappedAsTurnBeganSeq	number:int
 seats[].command.cards[].variableToughness	bool
 seats[].command.cards[].warpText	number:uint8
 seats[].command.kind	string
@@ -92519,6 +92591,7 @@ seats[].companion.cards[].tributePaid	bool
 seats[].companion.cards[].turnOvers	number:int
 seats[].companion.cards[].typeLine	string
 seats[].companion.cards[].unlocked	number:uint8
+seats[].companion.cards[].untappedAsTurnBeganSeq	number:int
 seats[].companion.cards[].variableToughness	bool
 seats[].companion.cards[].warpText	number:uint8
 seats[].companion.kind	string
@@ -93036,6 +93109,7 @@ seats[].departedPermanents[].source.tributePaid	bool
 seats[].departedPermanents[].source.turnOvers	number:int
 seats[].departedPermanents[].source.typeLine	string
 seats[].departedPermanents[].source.unlocked	number:uint8
+seats[].departedPermanents[].source.untappedAsTurnBeganSeq	number:int
 seats[].departedPermanents[].source.variableToughness	bool
 seats[].departedPermanents[].source.warpText	number:uint8
 seats[].departedPermanents[].types	array
@@ -93569,6 +93643,7 @@ seats[].emblems.cards[].tributePaid	bool
 seats[].emblems.cards[].turnOvers	number:int
 seats[].emblems.cards[].typeLine	string
 seats[].emblems.cards[].unlocked	number:uint8
+seats[].emblems.cards[].untappedAsTurnBeganSeq	number:int
 seats[].emblems.cards[].variableToughness	bool
 seats[].emblems.cards[].warpText	number:uint8
 seats[].emblems.kind	string
@@ -94180,6 +94255,7 @@ seats[].graveyard.cards[].tributePaid	bool
 seats[].graveyard.cards[].turnOvers	number:int
 seats[].graveyard.cards[].typeLine	string
 seats[].graveyard.cards[].unlocked	number:uint8
+seats[].graveyard.cards[].untappedAsTurnBeganSeq	number:int
 seats[].graveyard.cards[].variableToughness	bool
 seats[].graveyard.cards[].warpText	number:uint8
 seats[].graveyard.kind	string
@@ -94691,6 +94767,7 @@ seats[].hand.cards[].tributePaid	bool
 seats[].hand.cards[].turnOvers	number:int
 seats[].hand.cards[].typeLine	string
 seats[].hand.cards[].unlocked	number:uint8
+seats[].hand.cards[].untappedAsTurnBeganSeq	number:int
 seats[].hand.cards[].variableToughness	bool
 seats[].hand.cards[].warpText	number:uint8
 seats[].hand.kind	string
@@ -95207,6 +95284,7 @@ seats[].junkyard.cards[].tributePaid	bool
 seats[].junkyard.cards[].turnOvers	number:int
 seats[].junkyard.cards[].typeLine	string
 seats[].junkyard.cards[].unlocked	number:uint8
+seats[].junkyard.cards[].untappedAsTurnBeganSeq	number:int
 seats[].junkyard.cards[].variableToughness	bool
 seats[].junkyard.cards[].warpText	number:uint8
 seats[].junkyard.kind	string
@@ -95744,6 +95822,7 @@ seats[].library.cards[].tributePaid	bool
 seats[].library.cards[].turnOvers	number:int
 seats[].library.cards[].typeLine	string
 seats[].library.cards[].unlocked	number:uint8
+seats[].library.cards[].untappedAsTurnBeganSeq	number:int
 seats[].library.cards[].variableToughness	bool
 seats[].library.cards[].warpText	number:uint8
 seats[].library.kind	string
@@ -96299,6 +96378,7 @@ seats[].sideboard.cards[].tributePaid	bool
 seats[].sideboard.cards[].turnOvers	number:int
 seats[].sideboard.cards[].typeLine	string
 seats[].sideboard.cards[].unlocked	number:uint8
+seats[].sideboard.cards[].untappedAsTurnBeganSeq	number:int
 seats[].sideboard.cards[].variableToughness	bool
 seats[].sideboard.cards[].warpText	number:uint8
 seats[].sideboard.kind	string
@@ -97245,6 +97325,7 @@ stack.cards[].tributePaid	bool
 stack.cards[].turnOvers	number:int
 stack.cards[].typeLine	string
 stack.cards[].unlocked	number:uint8
+stack.cards[].untappedAsTurnBeganSeq	number:int
 stack.cards[].variableToughness	bool
 stack.cards[].warpText	number:uint8
 stack.kind	string

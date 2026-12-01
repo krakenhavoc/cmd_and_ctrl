@@ -641,6 +641,17 @@ type Card struct {
 	// Meaningful on the battlefield only; every entry overwrites it.
 	ControlledSinceUpkeep int
 
+	// UntappedAsTurnBeganSeq is the Turn.Seq of the turn this permanent
+	// was on the battlefield and untapped as it began, before that turn's
+	// untap step (S82, Rasputin Dreamweaver's "if Rasputin started the
+	// turn untapped"). stampUntappedAsTurnBeganLocked writes it with
+	// Power Surge's land count. Zero, or any other turn's number, is
+	// "did not start this turn untapped": a permanent that was tapped,
+	// or was not on the battlefield, as the turn began. Cleared when the
+	// permanent leaves (CR 400.7), so a permanent that returns this turn
+	// is a new object that did not start the turn at all.
+	UntappedAsTurnBeganSeq int
+
 	// SummonedThisTurn and MarkedLethalByDeathtouch live in the bool
 	// block at the end of Card, for alignment.
 
