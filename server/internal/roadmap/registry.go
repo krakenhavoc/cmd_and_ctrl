@@ -4197,6 +4197,15 @@ var items = []Item{
 		Examples:    []string{"False Dawn"},
 		EngineNotes: "**Shipped** (S82, #5458, [ADR 0013](decisions/0013-replacement-effects.md)'s amendment of 2026-11-30, `game/mana_color_replacement.go`): `ModManaYouAddIsColor` rewrites every coloured mana of a production whose spell or ability the player controls (CR 106.12b), not only a land's; `ModSpendColorAsAnyColor` is a turn-long one-colour spend grant folded into `spendGrantLocked` (CR 609.4b).",
 	},
+	{
+		Slug: "attack-without-tapping", Name: "Attacking doesn't cause your creatures to tap", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "For the rest of a combat, attacking doesn't cause the creatures a player controls to tap, without giving them vigilance, while a named permanent stays untapped, such as Johan.",
+		Rules:       []string{"508.1f", "702.20b"},
+		Issue:       5458,
+		ADR:         "0014-combat-keywords.md",
+		Examples:    []string{"Johan"},
+		EngineNotes: "**Shipped** (S82, #5458, [ADR 0014](decisions/0014-combat-keywords.md)'s amendment of 2026-11-30, `game/attacking_doesnt_tap.go`): every attack-tap decision (one or bulk declaration, and the three declaration undos) reads `attackTapsLocked`, which is vigilance or a live `ModAttackingDoesntTap` record for the creature's controller whose named permanent is still that object and untapped. The record lasts this combat (`AttackingDoesntTapThisCombatForEffect`) and grants no keyword.",
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR

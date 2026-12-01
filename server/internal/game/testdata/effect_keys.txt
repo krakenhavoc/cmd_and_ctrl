@@ -2643,6 +2643,7 @@ confirm confirm/s82-old-b851-game-of-chaos-again
 confirm confirm/s82-old-b854-necrite-sacrifice
 confirm confirm/s82-old-b855-mindstab-thrull-sacrifice
 confirm confirm/s82-rpr-b25-goblin-razerunners-damage
+confirm confirm/s82-seam-johan-cant-attack
 confirm confirm/sail-into-the-west-embark
 confirm confirm/sanctuary-wall-stun
 confirm confirm/sanguine-spy-pay-life-draw

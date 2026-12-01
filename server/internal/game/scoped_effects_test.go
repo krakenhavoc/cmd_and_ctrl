@@ -570,6 +570,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// in mana_color_replacement_test.go.
 		ModManaYouAddIsColor:    true,
 		ModSpendColorAsAnyColor: true,
+		// S82: Johan's "attacking doesn't cause creatures you control to
+		// tap"; cases in attacking_doesnt_tap_test.go.
+		ModAttackingDoesntTap: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {
