@@ -1125,6 +1125,13 @@ type TargetSpec struct {
 	// effects.DealtCombatDamageBySource.
 	DealtCombatDamageBySource bool
 
+	// DealtDamageBySource is the any-damage sibling of
+	// DealtCombatDamageBySource: "target player dealt damage by this
+	// creature this turn" (Wicked Akuba), combat or not. Judged in the same
+	// place (damaged_by_source.go) for the same reasons; a walk with no
+	// source object admits nobody. Build it with effects.DealtDamageBySource.
+	DealtDamageBySource bool
+
 	// chooser is the opponent who chooses this clause, once bound
 	// (bindStepChoosers). Unexported and never set on a catalog spec,
 	// only on the value copies AnnouncedClauses hands out, like xBound.
