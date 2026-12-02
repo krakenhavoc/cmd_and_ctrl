@@ -35,6 +35,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["You may exile a creature card from your graveyard" as a linked casting cost (#6092)](#you-may-exile-a-creature-card-from-your-graveyard-as-a-linked-casting-cost-6092)
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
+  - ["Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)](#remove-all-aim-counters-from-hankyu-a-counter-cost-paid-from-the-grantor-s82-5603)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
   - [Abilities any player may activate (ADR 0106, #1793)](#abilities-any-player-may-activate-adr-0106-1793)
@@ -69,9 +70,11 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)](#you-may-put-two-cards-your-opponents-own-from-exile-into-their-owners-graveyards-as-this-enters-adr-0170-amendment-2026-11-30-5458)
   - ["Exile X creature cards from your graveyard" as this enters, with a counter per card (ADR 0170 amendment 2026-12-01, #5458)](#exile-x-creature-cards-from-your-graveyard-as-this-enters-with-a-counter-per-card-adr-0170-amendment-2026-12-01-5458)
   - ["Instead puts that land onto the battlefield then sacrifices a land" (ADR 0170 amendment 2026-11-30, #5458)](#instead-puts-that-land-onto-the-battlefield-then-sacrifices-a-land-adr-0170-amendment-2026-11-30-5458)
+  - ["Whenever a Rogue you control attacks and isn't blocked" (S82 #5592)](#whenever-a-rogue-you-control-attacks-and-isnt-blocked-s82-5592)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - ["Any time you could mulligan": Serum Powder (#6126, ADR 0168 amendment 2026-12-02)](#any-time-you-could-mulligan-serum-powder-6126-adr-0168-amendment-2026-12-02)
+  - [A granted "can't attack or block unless its controller pays" (S82 #5609)](#a-granted-cant-attack-or-block-unless-its-controller-pays-s82-5609)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
   - ["Attacking doesn't cause creatures you control to tap" (ADR 0014 amendment 2026-11-30, #5458)](#attacking-doesnt-cause-creatures-you-control-to-tap-adr-0014-amendment-2026-11-30-5458)
   - ["Tapped creatures you control can block as though they were untapped" (S82 #5603)](#tapped-creatures-you-control-can-block-as-though-they-were-untapped-s82-5603)
@@ -1814,6 +1817,16 @@ GRANTOR's emblem: declare the `Emblem` on the grantor's Spec and write
 activate a loyalty ability of enchanted planeswalker" is
 `WheneverYouActivateALoyaltyAbilityOfEnchanted`. See `teferis_talent.go`
 and `enchanted_planeswalker.go`.
+
+### "Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)
+
+A granted row whose cost removes every counter of a kind from the permanent that
+grants it uses `effects.RemoveAllCountersFromGrantor(kind)`
+(`game.CounterRemovalCost.Grantor`, beside `All`). `game.CounterCostHolder` names the
+permanent the counters come off, the row's `AbilityOrigin.GrantedBy`, for the
+activation, the option walk, the protocol view and the legal moves alike, and the
+number removed is `ctx.CountersRemoved()`. Put counters on the grantor with
+`ctx.Grantor()`. Example: `cards/h/hankyu.go`.
 
 ### "Has all activated abilities of …" (ADR 0155, #1557)
 
@@ -3853,6 +3866,25 @@ PreventNextDamage{Target: you, Amount: x, Then: dealThatMuchToTheChosenTargetBod
 PreventAllCombatDamageThisTurn{Player: you, Then: …}                            // Inkshield
 ```
 
+**"If damage would be dealt to X, <do something> instead"** (S82, Dralnu,
+Lich Lord; Nefarious Lich) is not a prevention effect, so it is not
+`PreventDamageDealtTo`: declare `ReplaceDamageDealtTo(PreventionStatic{To:
+…, Then: body, Label: …})` (`effects/damage_instead.go`). The damage is never
+dealt, "damage can't be prevented" does not stop it, nothing is announced
+as prevented, and `Then` (the replacing event) is owed with the whole amount
+once per recipient per damage instance, through the same queue
+(`game.ReplacementEffect.ThenInstead`). The body reads "that many" from its
+params' `Amount`.
+
+**"The next time damage would be dealt to target creature this turn, <do
+something> instead"** (S82, Kill-Suit Cultist) is the scoped kind
+`nextDamageInstead`, written with `g.NextDamageInsteadThisTurnForEffect(source,
+controller, target, body, label)` (`game/next_damage_instead.go`): one damage
+instance to that permanent is not dealt, and `body` (a `game.DelayedBody`)
+is owed with the amount; `FollowUpRecipient` reads "that creature". It is a
+replacement, not a prevention effect, so unpreventable damage is replaced
+too.
+
 A body is handed two amounts, and the card's words pick one. "The damage
 prevented this way" is the params' `Amount`, zero under CR 615.12
 (Phyrexian Hydra puts on no -1/-1 counter). "That damage" / "that many"
@@ -4527,6 +4559,19 @@ leaves the sacrifice standing. The declaration rides a paused entry and is
 snapshotted (`sacrificeAfterEntry`). Example: `cards/kr/land_equilibrium.go`;
 engine tests: `game/move_entry_sacrifice_test.go`.
 
+### "Whenever a Rogue you control attacks and isn't blocked" (S82 #5592)
+
+A static trigger about OTHER creatures attacking unblocked watches
+`game.EventAttacksUnblocked`: one per creature a defending player's completed block
+declaration left unblocked (CR 509.3g), emitted right after that player's
+`EventBlockersDeclared`, with the creature as `CardID`, and only while a battlefield
+permanent watches the kind (as `EventTriggerPlaced` is), so other tables' event logs and
+the snapshot corpus are unchanged. Filter the creature in the
+`When` and act on `item.Trigger.Event.CardID` (check `ctx.TriggeringPermanent()` has not
+left). A creature put onto the battlefield attacking after the declaration never gets
+one. A creature's own "whenever this creature attacks and isn't blocked" keeps
+`effects.WhenAttacksAndIsNotBlockedEffect`. Example: `cards/st/stinkdrinker_bandit.go`.
+
 ### Epic (#6141, CR 702.50)
 
 Wrap the spell's `OnResolve` in `effects.Epic`. It applies both epic
@@ -4744,6 +4789,18 @@ outside split second; nothing goes on the stack and they keep priority.
 The discard's cause is `game.DiscardCauseSpecialAction`, so discard
 triggers and madness see it and "if an effect causes you to discard" does
 not. The bot never takes it on its own.
+
+### A granted "can't attack or block unless its controller pays" (S82 #5609)
+
+An `effects.AbilityGrant` may carry `AttackTaxes` and `BlockTaxes`. They merge into the
+recipient's composite key like a granted attack limit, so the pricers
+(`attackTaxesOf`, `blockTaxesOf`) read them off the recipient, and they end with the
+grant. Write the tax about the recipient itself: an attack tax `OnAttacker` with
+`AppliesTo: effects.SelfAttacker`, a block tax with `AppliesTo: game.BlockedBySelf`.
+Give the bundle for a duration with `effects.GrantAbilitiesFor`. A creature type in the
+granted text is the granting card's word (CR 612.2) and is frozen once granted (CR 612.3):
+register one bundle per type and grant the one `ctx.TextSubtype` names. Example:
+`cards/w/whipgrass_entangler.go`.
 
 ### Adding a combat-keyword card (S18+)
 
@@ -9025,7 +9082,9 @@ host on `attach_id`; the view lists `sacrifice_options` and
 S82 adds "Morph—Discard a card" (`MorphDiscard()`, Gathan Raiders; payload
 `discard_id`, view `discard_options`) and "Morph—Return two Islands you
 control to their owner's hand" (`MorphReturn("Island", 2)`, Fathom Seer;
-payload `return_ids`, view `return_options` and `return_count`). Vesuvan
+payload `return_ids`, view `return_options` and `return_count`); "Morph—Discard
+a Zombie card" is `MorphDiscardSubtype("Zombie")` (Putrid Raptor), the
+same discard with `discard_options` narrowed to that subtype. Vesuvan
 Shapeshifter's "As this creature enters or is turned face up, you may choose
 another creature ... until this creature is turned face down, it becomes a
 copy" is two halves: `EntersAsCopyOfUntilTurnedFaceDown` for the entry and

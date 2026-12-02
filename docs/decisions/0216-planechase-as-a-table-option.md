@@ -353,3 +353,17 @@ top two cards of the planar deck (the communal one, CR 901.15c) and answers a ke
 (`planechase/order-top-two`, so a table waiting on it is a restore point): the chosen card goes to the bottom, the
 other stays on top, and the planeswalk goes on to it. Each source applies once (CR 614.5), in turn. With fewer than two
 cards in the planar deck there is nothing to order and the planeswalk is not paused.
+
+## Amendment 2026-12-02 (S82 #5473): a plane's per-player choice, and planeswalking invalidates the layers
+
+Two Streams Facility's statics read "each player who last chose green anchor" and "players who last chose
+red waterfall". The choice is a record on the face-up planar card, `Card.PlanarChoices` (a map from player
+ID to the word; additive in the snapshot), written by `Game.SetPlanarChoiceForEffect` as each player answers
+and cleared by `planeswalkAwayFromLocked` with the rest of the object (CR 901.7a). A layer static reads it
+with `game.PlanarChoiceOf(source, player)`; the extra land drop is `ConditionalLandPlays.PlanarChoice`, which
+`EffectiveLandDropsLocked` reads from the face-up planar cards (`planarChoiceLandPlaysLocked`). The record is
+not on the wire: the choices are made at the table and logged as the questions are answered.
+
+Planeswalking now bumps the layer version (`EventPlaneswalkFrom`, `EventPlaneswalkTo` in the layer
+listener). A face-up plane's statics join the layer pass (§6), and before this a plane planeswalked away from
+kept applying until something unrelated invalidated the cache.

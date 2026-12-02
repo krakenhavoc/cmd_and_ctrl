@@ -293,6 +293,9 @@ func Register(spec Spec) {
 		if (ac.FaceDown.FaceUpDiscard || ac.FaceDown.FaceUpReturn != nil) && ac.FaceDown.FaceUpCost != "" {
 			panic(fmt.Sprintf("effects.Register: %q offers %q with a discard or return morph cost and mana beside it", spec.Name, ac.Key))
 		}
+		if ac.FaceDown.FaceUpDiscardSubtype != "" && !ac.FaceDown.FaceUpDiscard {
+			panic(fmt.Sprintf("effects.Register: %q offers %q with a discard subtype and no discard morph cost", spec.Name, ac.Key))
+		}
 		if r := ac.FaceDown.FaceUpReturn; r != nil && (r.Subtype == "" || r.Count < 1) {
 			panic(fmt.Sprintf("effects.Register: %q offers %q with a return morph cost that names no subtype or count", spec.Name, ac.Key))
 		}
@@ -1485,6 +1488,9 @@ func checkCounterCost(card, where string, rc *game.CounterRemovalCost, ac *game.
 		}
 		if len(rc.Kinds) > 0 && (rc.Counter != "" || len(rc.Kinds) < 2) {
 			panic(fmt.Sprintf("effects.Register: %q %s lists Kinds beside a printed kind or with fewer than two kinds — build it with RemoveCountersOfKindsFrom", card, where))
+		}
+		if rc.Grantor && !rc.All {
+			panic(fmt.Sprintf("effects.Register: %q %s marks a counter removal Grantor without All — build it with RemoveAllCountersFromGrantor", card, where))
 		}
 		if rc.All && (!rc.Variable || rc.Counter == "" || rc.From != nil || rc.Among || rc.OnePermanent || rc.N != 0) {
 			panic(fmt.Sprintf("effects.Register: %q %s marks a counter removal All outside the self form with a printed kind and no floor — build it with RemoveAllCountersFromThis", card, where))

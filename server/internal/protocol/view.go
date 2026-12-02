@@ -9492,6 +9492,13 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			// sacrifice picker reads, so the hand picker can hold
 			// confirm until the picks fill them all.
 			opts.EachOf = costSetGroupsView(g, paySpec, game.ZoneHand, opts.Cards)
+			// #5458 (S82): "Discard X cards" (Conflagrate's flashback) —
+			// any number of the options, none included, and the number
+			// picked is the cast's x_value, as for "exile X cards".
+			if ac.CardCountFromX() {
+				opts.CountFromX = true
+				opts.Min, opts.Max = 0, len(opts.Cards)
+			}
 			v.PayOptions = opts
 			v.Discards = true
 		} else if paySpec := ac.ReturnToHand; paySpec != nil {
@@ -15253,7 +15260,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 			v.TapPower = true
 			v.CrewOptions, v.CrewPower = crewOptions(g, caster, c.InstanceID, 0)
 		}
-		v.CounterCostView = counterCostView(g, caster, c.InstanceID, a.Cost.RemoveCounters, a.Cost.AddCounter)
+		v.CounterCostView = counterCostView(g, caster, game.CounterCostHolder(c.InstanceID, a.Cost.RemoveCounters, origins.At(i)), a.Cost.RemoveCounters, a.Cost.AddCounter)
 		if a.Cost.DemandsX() {
 			v.DemandsX = true
 			v.MinX = a.Cost.FloorX()

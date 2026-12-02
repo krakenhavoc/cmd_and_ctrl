@@ -1161,6 +1161,17 @@ type Card struct {
 	// TurnTally.ModesChosen instead, where the turn boundary flushes it.
 	ModesChosen map[string][]int
 
+	// PlanarChoices is what each player last chose for this face-up
+	// planar card, keyed by the player's ID string: Two Streams
+	// Facility's "each player chooses green anchor or red waterfall",
+	// read by its statics ("each player who last chose green anchor",
+	// S82 #5473). Per object: a planar card turned face down is a new
+	// object (CR 901.7a) and planeswalkAwayFromLocked clears it, as
+	// MoveCard clears it for any other zone change. Not a copiable
+	// value. Carried by the snapshot and deep-copied by clone. Written
+	// by SetPlanarChoiceForEffect; read with PlanarChoiceOf.
+	PlanarChoices map[string]string
+
 	// SaddledBy is the creatures tapped to pay for the saddle ability
 	// that made this Mount saddled this turn (CR 702.171c, "creatures
 	// that saddled it this turn"), each as the object it was. A Mount

@@ -210,6 +210,7 @@ body dovin-grand-arbiter/loyalty-counter
 body dr-leonard-mccoy/return-at-next-end-step
 body dr-leonard-mccoy/when-it-dies-this-turn
 body dragonhawk-fates-tempest/damage-per-exiled
+body dralnu-lich-lord/sacrifice-that-many
 body draw/controller-one
 body draw/one-card
 body draw/s82-old-b205-azra-oddsmaker-two
@@ -383,6 +384,7 @@ body jaya-fiery-negotiator/damage
 body kardurs-vicious-return/damage
 body kelsien-the-plague/experience-counter
 body kharn-the-betrayer/opponent-gains-control
+body kill-suit-cultist/destroy-instead
 body killmonger-scourge-of-wakanda/destroy
 body kishla-trawlers/return-to-hand
 body kitt-kanto/boost-and-goad
@@ -442,6 +444,7 @@ body monarch/draw
 body msc-m5/origin-of-thor-counter
 body narset-of-the-ancient-way/damage
 body necropotence/deliver-exiled
+body nefarious-lich/exile-that-many
 body nemata-primeval-warden/saproling
 body neo-go-shintai/ancient-wars-damage
 body neo-go-shintai/boundless-vigor-counters
@@ -740,6 +743,7 @@ body the-ancient-one/mill
 body the-balrog-of-moria/exile
 body the-bloodsky-massacre/draw-and-lose-life
 body the-deck-of-many-things/owner-loses
+body the-doctors-childhood-barn/those-permanents-phase-in
 body the-falcon-airship-restored/return
 body the-fire-nation-drill/destroy
 body the-fugitive-doctor/flashback
@@ -1597,6 +1601,7 @@ choose choose-cards/nautiloid-ship-return
 choose choose-cards/necrobloom-dredge-pick
 choose choose-cards/necromantic-selection-pick
 choose choose-cards/neera-wild-mage-cast
+choose choose-cards/nefarious-lich-exile
 choose choose-cards/neo-discover-the-impossible-exile
 choose choose-cards/neo-distribute-counters-among-players-permanents
 choose choose-cards/neo-invoke-calamity-exile
@@ -2015,6 +2020,7 @@ choose choose-cards/s82-old-d072-muse-vessel-play
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
+choose choose-cards/s82-seam5-c-revealed-card-to-library-bottom
 choose choose-cards/s82-snc-turf-war-take
 choose choose-cards/s82-vow-b15-jacob-hauken-exile
 choose choose-cards/s82-vow-b15-runo-reveal
@@ -2239,6 +2245,7 @@ choose choose-cards/winter-cynical-opportunist-put
 choose choose-cards/winter-soldier-icy-assassin-attach
 choose choose-cards/witherbloom-command-land-to-hand
 choose choose-cards/wolf-of-devils-breach-damage
+choose choose-cards/words-of-war-permanent
 choose choose-cards/worldpurge-kept
 choose choose-cards/worlds-within-worlds-pick
 choose choose-cards/worldsouls-rage-lands
@@ -2476,6 +2483,7 @@ condition s82-old-b843/krovikan-vampire-lost
 condition s82-old-d043/false-cure-a-player-gains-life
 condition stolen-uniform/lost-control-of-the-equipment
 condition tap/a-creature-becomes-tapped
+condition the-doctors-childhood-barn/a-player-planeswalks
 condition the-pandorica/untapped-or-left
 condition untap-or-ltb/giant-oyster
 condition until/returned-under-your-control
@@ -3040,6 +3048,7 @@ nextdraw old-d055/words-of-waste
 nextdraw old-d055/words-of-wilding
 nextdraw old-d055/words-of-wind
 nextdraw old-d055/words-of-worship
+nextdraw words-of-war/damage-instead
 number assist/help-pay-for-a-spell
 number esper-terra/lore-counters
 number number/aether-refinery-create-an-aetherborn
@@ -3491,6 +3500,7 @@ option option-pick/turnabout-type-and-direction
 option option-pick/turtles-forever-opponent
 option option-pick/turtles-forever-zones
 option option-pick/twins-of-discord-parity
+option option-pick/two-streams-facility
 option option-pick/ultra-magnus-tactician-attacks
 option option-pick/unlock-a-locked-door-of-a-room-you-control
 option option-pick/urborg-loses
@@ -3520,6 +3530,8 @@ option option-pick/winota-joiner-of-forces-attack
 option option-pick/winters-chill-pay
 option option-pick/wishclaw-talisman-hand-it-over
 option option-pick/withercrown-sacrifice-or-lose-life
+option option-pick/words-of-war-kind
+option option-pick/words-of-war-player
 option option-pick/zara-renegade-recruiter-attack
 option option-pick/zevlor-chosen
 option option-pick/zimones-hypothesis-parity
@@ -4606,6 +4618,7 @@ run run/the-horus-heresy-destroy
 run shire-shirriff/exile
 run soulbond/pair
 run the-city-on-the-edge-of-forever/gain-five
+run the-dining-car/then-investigate
 run wanderwine-prophets/extra-turn
 searchrule engine/search-name-slots
 searchrule search/aangs-journey-basic-land-and-shrine
@@ -6123,6 +6136,7 @@ tail sacrificed-one/prompt-run/yuma-proud-protector-sacrifice
 tail sacrificed-one/prompt-run/ziatora-the-incinerator-sacrifice
 tail sacrificed-one/shire-shirriff/exile
 tail sacrificed-one/the-city-on-the-edge-of-forever/gain-five
+tail sacrificed-one/the-dining-car/then-investigate
 tail sacrificed-one/wanderwine-prophets/extra-turn
 tail sages-of-the-anima/done
 tail sages-of-the-anima/taken
@@ -7087,6 +7101,7 @@ tail winota/entered-indestructible
 tail winter-soldier-icy-assassin/attach
 tail wishclaw-talisman/hand-it-over
 tail wondrous-crucible/copy-and-cast
+tail words-of-war/draw-resumes
 tail worlds-within-worlds/return
 tail wrenn-and-realmbreaker/after-mill
 tail wwk/dead-reckoning-tucked

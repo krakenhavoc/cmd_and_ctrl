@@ -19,6 +19,15 @@ func MorphDiscard() game.AlternativeCost {
 	return ac
 }
 
+// MorphDiscardSubtype is "Morph—Discard a <subtype> card" (Putrid Raptor's
+// Zombie card, CR 702.37a/e): MorphDiscard narrowed to a card with that
+// subtype (game.FaceDownCast.FaceUpDiscardSubtype).
+func MorphDiscardSubtype(subtype string) game.AlternativeCost {
+	ac := MorphDiscard()
+	ac.FaceDown.FaceUpDiscardSubtype = subtype
+	return ac
+}
+
 // MorphReturn is "Morph—Return <n> <subtype>s you control to their owner's
 // hand" (Fathom Seer's two Islands, CR 702.37a/e): morph whose morph cost is
 // returning that many permanents with that land subtype

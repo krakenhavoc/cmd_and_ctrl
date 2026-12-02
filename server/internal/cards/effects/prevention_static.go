@@ -287,7 +287,9 @@ func preventThatDamage(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) er
 func replacementThenProblem(r game.ReplacementEffect) string {
 	hasThen := r.Then.Key() != ""
 	switch {
-	case hasThen && !r.Prevention:
+	case r.ThenInstead && (r.Prevention || !hasThen):
+		return "declares ThenInstead with Prevention or without Then: the replacing event is the Then, and it prevents nothing"
+	case hasThen && !r.Prevention && !r.ThenInstead:
 		return "declares Then without Prevention: an additional effect belongs to a prevention effect (CR 615.5)"
 	case hasThen && !r.ThenPer.Valid():
 		return fmt.Sprintf("declares Then with no unit (ThenPer %q): \"damage would be dealt to X\" is per recipient, \"a source would deal damage to X\" per source", r.ThenPer)

@@ -1399,6 +1399,9 @@ var modKinds = map[ModKind]modKindSpec{
 	ModAddDamage: {reader: readerReplacement},
 	// S82: damage set to N this turn (set_damage.go, Equal Treatment).
 	ModSetDamage: {reader: readerReplacement},
+	// S82: the next damage to a permanent replaced by a body this turn
+	// (next_damage_instead.go, Kill-Suit Cultist).
+	ModNextDamageInstead: {reader: readerReplacement},
 	// ADR 0108 §9 (#1905): damage dealt to something else instead.
 	ModRedirectDamage: {reader: readerReplacement},
 	// #4307 (ADR 0208, 2026-10-26): a die added to the next roll, and a
@@ -1515,6 +1518,9 @@ var modKinds = map[ModKind]modKindSpec{
 	ModSpellsCostLessForPlayer:       {reader: readerRule},
 	ModExiledSpellsCostLessForPlayer: {reader: readerRule},
 	ModNamedSpellsCostLess:           {reader: readerRule},
+	// S82 #5473: The Dining Car's timed reduction of artifact tokens'
+	// activated abilities (scoped_cost_reduction.go).
+	ModArtifactTokenAbilitiesCostLess: {reader: readerRule},
 	// #1593: layer 1, applied to the printed baseline before the pass.
 	ModBecomeCopy: {reader: readerCopy, layer: Layer1Copy},
 	// #2562: The Irencrag's "become a legendary Equipment artifact named

@@ -468,6 +468,12 @@ func unknownScopedEffectRecordKeys(records []ScopedEffect) []string {
 			if problem := multiplyDamageModProblem(m); problem != "" {
 				unknown = append(unknown, problem)
 			}
+			// S82: Kill-Suit Cultist's one-shot replacement names its body.
+			if m.Kind == ModNextDamageInstead {
+				if problem := nextDamageInsteadModProblem(m); problem != "" {
+					unknown = append(unknown, problem)
+				}
+			}
 			// #1879: a granted attack restriction that asks for nothing.
 			if problem := defenderControlsModProblem(m); problem != "" {
 				unknown = append(unknown, problem)

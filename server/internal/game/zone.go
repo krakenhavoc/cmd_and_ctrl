@@ -363,6 +363,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		// zone the Needle is in.
 		c.ChosenName = ""
 		c.ChosenSecondName = ""
+		c.PlanarChoices = nil
 		// #1572 / CR 614.12: and so does the chosen OPTION. A Siege
 		// that is bounced and recast chooses its anchor word again,
 		// and one in a graveyard has neither ability.

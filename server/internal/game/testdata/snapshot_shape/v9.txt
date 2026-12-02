@@ -389,6 +389,8 @@ battlefield.cards[].phaseInBarredWhileTapped	bool
 battlefield.cards[].phaseInLockedBy	custom(uuid.UUID)
 battlefield.cards[].phasedOutBy	custom(uuid.UUID)
 battlefield.cards[].phasedOutIndirect	bool
+battlefield.cards[].planarChoices	map:string
+battlefield.cards[].planarChoices{}	string
 battlefield.cards[].playerNotes	array
 battlefield.cards[].playerNotes[]	object
 battlefield.cards[].playerNotes[].note	string
@@ -978,6 +980,8 @@ delayedTriggers[].copiesSpell.card.phaseInBarredWhileTapped	bool
 delayedTriggers[].copiesSpell.card.phaseInLockedBy	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.phasedOutBy	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.phasedOutIndirect	bool
+delayedTriggers[].copiesSpell.card.planarChoices	map:string
+delayedTriggers[].copiesSpell.card.planarChoices{}	string
 delayedTriggers[].copiesSpell.card.playerNotes	array
 delayedTriggers[].copiesSpell.card.playerNotes[]	object
 delayedTriggers[].copiesSpell.card.playerNotes[].note	string
@@ -1979,6 +1983,8 @@ enteringTokens[].phaseInBarredWhileTapped	bool
 enteringTokens[].phaseInLockedBy	custom(uuid.UUID)
 enteringTokens[].phasedOutBy	custom(uuid.UUID)
 enteringTokens[].phasedOutIndirect	bool
+enteringTokens[].planarChoices	map:string
+enteringTokens[].planarChoices{}	string
 enteringTokens[].playerNotes	array
 enteringTokens[].playerNotes[]	object
 enteringTokens[].playerNotes[].note	string
@@ -2626,6 +2632,8 @@ exile.cards[].phaseInBarredWhileTapped	bool
 exile.cards[].phaseInLockedBy	custom(uuid.UUID)
 exile.cards[].phasedOutBy	custom(uuid.UUID)
 exile.cards[].phasedOutIndirect	bool
+exile.cards[].planarChoices	map:string
+exile.cards[].planarChoices{}	string
 exile.cards[].playerNotes	array
 exile.cards[].playerNotes[]	object
 exile.cards[].playerNotes[].note	string
@@ -11947,6 +11955,8 @@ frozenEntries[].event.keywordActionTail.armyToken.phaseInBarredWhileTapped	bool
 frozenEntries[].event.keywordActionTail.armyToken.phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.phasedOutIndirect	bool
+frozenEntries[].event.keywordActionTail.armyToken.planarChoices	map:string
+frozenEntries[].event.keywordActionTail.armyToken.planarChoices{}	string
 frozenEntries[].event.keywordActionTail.armyToken.playerNotes	array
 frozenEntries[].event.keywordActionTail.armyToken.playerNotes[]	object
 frozenEntries[].event.keywordActionTail.armyToken.playerNotes[].note	string
@@ -14832,6 +14842,8 @@ frozenEntries[].event.millTail.run.planned[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.millTail.run.planned[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].phasedOutIndirect	bool
+frozenEntries[].event.millTail.run.planned[].planarChoices	map:string
+frozenEntries[].event.millTail.run.planned[].planarChoices{}	string
 frozenEntries[].event.millTail.run.planned[].playerNotes	array
 frozenEntries[].event.millTail.run.planned[].playerNotes[]	object
 frozenEntries[].event.millTail.run.planned[].playerNotes[].note	string
@@ -15351,6 +15363,8 @@ frozenEntries[].event.millTail.run.seen[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.millTail.run.seen[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].phasedOutIndirect	bool
+frozenEntries[].event.millTail.run.seen[].planarChoices	map:string
+frozenEntries[].event.millTail.run.seen[].planarChoices{}	string
 frozenEntries[].event.millTail.run.seen[].playerNotes	array
 frozenEntries[].event.millTail.run.seen[].playerNotes[]	object
 frozenEntries[].event.millTail.run.seen[].playerNotes[].note	string
@@ -18245,6 +18259,8 @@ frozenEntries[].event.tokenGroups[].template.phaseInBarredWhileTapped	bool
 frozenEntries[].event.tokenGroups[].template.phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.phasedOutIndirect	bool
+frozenEntries[].event.tokenGroups[].template.planarChoices	map:string
+frozenEntries[].event.tokenGroups[].template.planarChoices{}	string
 frozenEntries[].event.tokenGroups[].template.playerNotes	array
 frozenEntries[].event.tokenGroups[].template.playerNotes[]	object
 frozenEntries[].event.tokenGroups[].template.playerNotes[].note	string
@@ -19558,6 +19574,8 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInBarredWhileTapp
 frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.phasedOutIndirect	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.planarChoices	map:string
+frozenEntries[].event.tokensAfterMove[].groups[].template.planarChoices{}	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.playerNotes	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.playerNotes[]	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.playerNotes[].note	string
@@ -20091,6 +20109,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileTappe
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phasedOutIndirect	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].planarChoices	map:string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].planarChoices{}	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].playerNotes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].playerNotes[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].playerNotes[].note	string
@@ -20610,6 +20630,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileTapped	b
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phasedOutIndirect	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].planarChoices	map:string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].planarChoices{}	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].playerNotes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].playerNotes[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].playerNotes[].note	string
@@ -25140,6 +25162,8 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].phasedOutIndirect	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].planarChoices	map:string
+frozenEntries[].event.zoneRoute.simultaneousExit[].planarChoices{}	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].playerNotes	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].playerNotes[]	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].playerNotes[].note	string
@@ -26932,6 +26956,8 @@ lastKnownStack[].card.phaseInBarredWhileTapped	bool
 lastKnownStack[].card.phaseInLockedBy	custom(uuid.UUID)
 lastKnownStack[].card.phasedOutBy	custom(uuid.UUID)
 lastKnownStack[].card.phasedOutIndirect	bool
+lastKnownStack[].card.planarChoices	map:string
+lastKnownStack[].card.planarChoices{}	string
 lastKnownStack[].card.playerNotes	array
 lastKnownStack[].card.playerNotes[]	object
 lastKnownStack[].card.playerNotes[].note	string
@@ -27981,6 +28007,8 @@ match.decks[].fixed[].phaseInBarredWhileTapped	bool
 match.decks[].fixed[].phaseInLockedBy	custom(uuid.UUID)
 match.decks[].fixed[].phasedOutBy	custom(uuid.UUID)
 match.decks[].fixed[].phasedOutIndirect	bool
+match.decks[].fixed[].planarChoices	map:string
+match.decks[].fixed[].planarChoices{}	string
 match.decks[].fixed[].playerNotes	array
 match.decks[].fixed[].playerNotes[]	object
 match.decks[].fixed[].playerNotes[].note	string
@@ -28498,6 +28526,8 @@ match.decks[].main[].phaseInBarredWhileTapped	bool
 match.decks[].main[].phaseInLockedBy	custom(uuid.UUID)
 match.decks[].main[].phasedOutBy	custom(uuid.UUID)
 match.decks[].main[].phasedOutIndirect	bool
+match.decks[].main[].planarChoices	map:string
+match.decks[].main[].planarChoices{}	string
 match.decks[].main[].playerNotes	array
 match.decks[].main[].playerNotes[]	object
 match.decks[].main[].playerNotes[].note	string
@@ -29018,6 +29048,8 @@ match.decks[].side[].phaseInBarredWhileTapped	bool
 match.decks[].side[].phaseInLockedBy	custom(uuid.UUID)
 match.decks[].side[].phasedOutBy	custom(uuid.UUID)
 match.decks[].side[].phasedOutIndirect	bool
+match.decks[].side[].planarChoices	map:string
+match.decks[].side[].planarChoices{}	string
 match.decks[].side[].playerNotes	array
 match.decks[].side[].playerNotes[]	object
 match.decks[].side[].playerNotes[].note	string
@@ -37253,6 +37285,8 @@ movesAwaitingTokens[].keywordActionTail.armyToken.phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.phasedOutIndirect	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.planarChoices	map:string
+movesAwaitingTokens[].keywordActionTail.armyToken.planarChoices{}	string
 movesAwaitingTokens[].keywordActionTail.armyToken.playerNotes	array
 movesAwaitingTokens[].keywordActionTail.armyToken.playerNotes[]	object
 movesAwaitingTokens[].keywordActionTail.armyToken.playerNotes[].note	string
@@ -40138,6 +40172,8 @@ movesAwaitingTokens[].millTail.run.planned[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].millTail.run.planned[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].phasedOutIndirect	bool
+movesAwaitingTokens[].millTail.run.planned[].planarChoices	map:string
+movesAwaitingTokens[].millTail.run.planned[].planarChoices{}	string
 movesAwaitingTokens[].millTail.run.planned[].playerNotes	array
 movesAwaitingTokens[].millTail.run.planned[].playerNotes[]	object
 movesAwaitingTokens[].millTail.run.planned[].playerNotes[].note	string
@@ -40657,6 +40693,8 @@ movesAwaitingTokens[].millTail.run.seen[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].millTail.run.seen[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].phasedOutIndirect	bool
+movesAwaitingTokens[].millTail.run.seen[].planarChoices	map:string
+movesAwaitingTokens[].millTail.run.seen[].planarChoices{}	string
 movesAwaitingTokens[].millTail.run.seen[].playerNotes	array
 movesAwaitingTokens[].millTail.run.seen[].playerNotes[]	object
 movesAwaitingTokens[].millTail.run.seen[].playerNotes[].note	string
@@ -43551,6 +43589,8 @@ movesAwaitingTokens[].tokenGroups[].template.phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].tokenGroups[].template.phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.phasedOutIndirect	bool
+movesAwaitingTokens[].tokenGroups[].template.planarChoices	map:string
+movesAwaitingTokens[].tokenGroups[].template.planarChoices{}	string
 movesAwaitingTokens[].tokenGroups[].template.playerNotes	array
 movesAwaitingTokens[].tokenGroups[].template.playerNotes[]	object
 movesAwaitingTokens[].tokenGroups[].template.playerNotes[].note	string
@@ -44864,6 +44904,8 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInBarredWhileTapp
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phasedOutIndirect	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.planarChoices	map:string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.planarChoices{}	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.playerNotes	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.playerNotes[]	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.playerNotes[].note	string
@@ -45397,6 +45439,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileTappe
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phasedOutIndirect	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].planarChoices	map:string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].planarChoices{}	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].playerNotes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].playerNotes[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].playerNotes[].note	string
@@ -45916,6 +45960,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileTapped	b
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phasedOutIndirect	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].planarChoices	map:string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].planarChoices{}	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].playerNotes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].playerNotes[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].playerNotes[].note	string
@@ -50446,6 +50492,8 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phasedOutIndirect	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].planarChoices	map:string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].planarChoices{}	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].playerNotes	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].playerNotes[]	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].playerNotes[].note	string
@@ -52669,6 +52717,8 @@ pendingChoices[].attackSplit.settled.chosen[].template.phaseInBarredWhileTapped	
 pendingChoices[].attackSplit.settled.chosen[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.phasedOutIndirect	bool
+pendingChoices[].attackSplit.settled.chosen[].template.planarChoices	map:string
+pendingChoices[].attackSplit.settled.chosen[].template.planarChoices{}	string
 pendingChoices[].attackSplit.settled.chosen[].template.playerNotes	array
 pendingChoices[].attackSplit.settled.chosen[].template.playerNotes[]	object
 pendingChoices[].attackSplit.settled.chosen[].template.playerNotes[].note	string
@@ -53208,6 +53258,8 @@ pendingChoices[].attackSplit.settled.groups[].template.phaseInBarredWhileTapped	
 pendingChoices[].attackSplit.settled.groups[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.phasedOutIndirect	bool
+pendingChoices[].attackSplit.settled.groups[].template.planarChoices	map:string
+pendingChoices[].attackSplit.settled.groups[].template.planarChoices{}	string
 pendingChoices[].attackSplit.settled.groups[].template.playerNotes	array
 pendingChoices[].attackSplit.settled.groups[].template.playerNotes[]	object
 pendingChoices[].attackSplit.settled.groups[].template.playerNotes[].note	string
@@ -54501,6 +54553,8 @@ pendingChoices[].attackSplit.template.phaseInBarredWhileTapped	bool
 pendingChoices[].attackSplit.template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.phasedOutIndirect	bool
+pendingChoices[].attackSplit.template.planarChoices	map:string
+pendingChoices[].attackSplit.template.planarChoices{}	string
 pendingChoices[].attackSplit.template.playerNotes	array
 pendingChoices[].attackSplit.template.playerNotes[]	object
 pendingChoices[].attackSplit.template.playerNotes[].note	string
@@ -55469,6 +55523,8 @@ pendingChoices[].copyWalk.src.phaseInBarredWhileTapped	bool
 pendingChoices[].copyWalk.src.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.phasedOutIndirect	bool
+pendingChoices[].copyWalk.src.planarChoices	map:string
+pendingChoices[].copyWalk.src.planarChoices{}	string
 pendingChoices[].copyWalk.src.playerNotes	array
 pendingChoices[].copyWalk.src.playerNotes[]	object
 pendingChoices[].copyWalk.src.playerNotes[].note	string
@@ -70261,6 +70317,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInBarr
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phasedOutIndirect	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.planarChoices	map:string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.planarChoices{}	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.playerNotes	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.playerNotes[]	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.playerNotes[].note	string
@@ -73146,6 +73204,8 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInBarredWhi
 pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].phasedOutIndirect	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].planarChoices	map:string
+pendingChoices[].replacementResume.event.millTail.run.planned[].planarChoices{}	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].playerNotes	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].playerNotes[]	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].playerNotes[].note	string
@@ -73665,6 +73725,8 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInBarredWhileT
 pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].phasedOutIndirect	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].planarChoices	map:string
+pendingChoices[].replacementResume.event.millTail.run.seen[].planarChoices{}	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].playerNotes	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].playerNotes[]	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].playerNotes[].note	string
@@ -76559,6 +76621,8 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInBarredWhi
 pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.phasedOutIndirect	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.planarChoices	map:string
+pendingChoices[].replacementResume.event.tokenGroups[].template.planarChoices{}	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.playerNotes	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.playerNotes[]	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.playerNotes[].note	string
@@ -77872,6 +77936,8 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pha
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phasedOutIndirect	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.planarChoices	map:string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.planarChoices{}	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.playerNotes	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.playerNotes[]	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.playerNotes[].note	string
@@ -78405,6 +78471,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phas
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phasedOutIndirect	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].planarChoices	map:string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].planarChoices{}	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].playerNotes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].playerNotes[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].playerNotes[].note	string
@@ -78924,6 +78992,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseIn
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phasedOutIndirect	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].planarChoices	map:string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].planarChoices{}	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].playerNotes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].playerNotes[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].playerNotes[].note	string
@@ -83454,6 +83524,8 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInBar
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phasedOutIndirect	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].planarChoices	map:string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].planarChoices{}	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].playerNotes	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].playerNotes[]	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].playerNotes[].note	string
@@ -86406,6 +86478,8 @@ pendingChoices[].targetWalk.frame.source.phaseInBarredWhileTapped	bool
 pendingChoices[].targetWalk.frame.source.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.phasedOutIndirect	bool
+pendingChoices[].targetWalk.frame.source.planarChoices	map:string
+pendingChoices[].targetWalk.frame.source.planarChoices{}	string
 pendingChoices[].targetWalk.frame.source.playerNotes	array
 pendingChoices[].targetWalk.frame.source.playerNotes[]	object
 pendingChoices[].targetWalk.frame.source.playerNotes[].note	string
@@ -87508,6 +87582,8 @@ pendingChoices[].triggerFrame.source.phaseInBarredWhileTapped	bool
 pendingChoices[].triggerFrame.source.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.phasedOutIndirect	bool
+pendingChoices[].triggerFrame.source.planarChoices	map:string
+pendingChoices[].triggerFrame.source.planarChoices{}	string
 pendingChoices[].triggerFrame.source.playerNotes	array
 pendingChoices[].triggerFrame.source.playerNotes[]	object
 pendingChoices[].triggerFrame.source.playerNotes[].note	string
@@ -88898,6 +88974,8 @@ phasedOut.cards[].phaseInBarredWhileTapped	bool
 phasedOut.cards[].phaseInLockedBy	custom(uuid.UUID)
 phasedOut.cards[].phasedOutBy	custom(uuid.UUID)
 phasedOut.cards[].phasedOutIndirect	bool
+phasedOut.cards[].planarChoices	map:string
+phasedOut.cards[].planarChoices{}	string
 phasedOut.cards[].playerNotes	array
 phasedOut.cards[].playerNotes[]	object
 phasedOut.cards[].playerNotes[].note	string
@@ -89422,6 +89500,8 @@ planechase.deck.cards[].phaseInBarredWhileTapped	bool
 planechase.deck.cards[].phaseInLockedBy	custom(uuid.UUID)
 planechase.deck.cards[].phasedOutBy	custom(uuid.UUID)
 planechase.deck.cards[].phasedOutIndirect	bool
+planechase.deck.cards[].planarChoices	map:string
+planechase.deck.cards[].planarChoices{}	string
 planechase.deck.cards[].playerNotes	array
 planechase.deck.cards[].playerNotes[]	object
 planechase.deck.cards[].playerNotes[].note	string
@@ -89944,6 +90024,8 @@ planechase.faceUp.cards[].phaseInBarredWhileTapped	bool
 planechase.faceUp.cards[].phaseInLockedBy	custom(uuid.UUID)
 planechase.faceUp.cards[].phasedOutBy	custom(uuid.UUID)
 planechase.faceUp.cards[].phasedOutIndirect	bool
+planechase.faceUp.cards[].planarChoices	map:string
+planechase.faceUp.cards[].planarChoices{}	string
 planechase.faceUp.cards[].playerNotes	array
 planechase.faceUp.cards[].playerNotes[]	object
 planechase.faceUp.cards[].playerNotes[].note	string
@@ -90728,6 +90810,8 @@ resolving.card.phaseInBarredWhileTapped	bool
 resolving.card.phaseInLockedBy	custom(uuid.UUID)
 resolving.card.phasedOutBy	custom(uuid.UUID)
 resolving.card.phasedOutIndirect	bool
+resolving.card.planarChoices	map:string
+resolving.card.planarChoices{}	string
 resolving.card.playerNotes	array
 resolving.card.playerNotes[]	object
 resolving.card.playerNotes[].note	string
@@ -91971,6 +92055,8 @@ seats[].attractionDeck.cards[].phaseInBarredWhileTapped	bool
 seats[].attractionDeck.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].attractionDeck.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].attractionDeck.cards[].phasedOutIndirect	bool
+seats[].attractionDeck.cards[].planarChoices	map:string
+seats[].attractionDeck.cards[].planarChoices{}	string
 seats[].attractionDeck.cards[].playerNotes	array
 seats[].attractionDeck.cards[].playerNotes[]	object
 seats[].attractionDeck.cards[].playerNotes[].note	string
@@ -92689,6 +92775,8 @@ seats[].command.cards[].phaseInBarredWhileTapped	bool
 seats[].command.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].command.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].command.cards[].phasedOutIndirect	bool
+seats[].command.cards[].planarChoices	map:string
+seats[].command.cards[].planarChoices{}	string
 seats[].command.cards[].playerNotes	array
 seats[].command.cards[].playerNotes[]	object
 seats[].command.cards[].playerNotes[].note	string
@@ -93213,6 +93301,8 @@ seats[].companion.cards[].phaseInBarredWhileTapped	bool
 seats[].companion.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].companion.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].companion.cards[].phasedOutIndirect	bool
+seats[].companion.cards[].planarChoices	map:string
+seats[].companion.cards[].planarChoices{}	string
 seats[].companion.cards[].playerNotes	array
 seats[].companion.cards[].playerNotes[]	object
 seats[].companion.cards[].playerNotes[].note	string
@@ -93739,6 +93829,8 @@ seats[].departedPermanents[].source.phaseInBarredWhileTapped	bool
 seats[].departedPermanents[].source.phaseInLockedBy	custom(uuid.UUID)
 seats[].departedPermanents[].source.phasedOutBy	custom(uuid.UUID)
 seats[].departedPermanents[].source.phasedOutIndirect	bool
+seats[].departedPermanents[].source.planarChoices	map:string
+seats[].departedPermanents[].source.planarChoices{}	string
 seats[].departedPermanents[].source.playerNotes	array
 seats[].departedPermanents[].source.playerNotes[]	object
 seats[].departedPermanents[].source.playerNotes[].note	string
@@ -94286,6 +94378,8 @@ seats[].emblems.cards[].phaseInBarredWhileTapped	bool
 seats[].emblems.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].emblems.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].emblems.cards[].phasedOutIndirect	bool
+seats[].emblems.cards[].planarChoices	map:string
+seats[].emblems.cards[].planarChoices{}	string
 seats[].emblems.cards[].playerNotes	array
 seats[].emblems.cards[].playerNotes[]	object
 seats[].emblems.cards[].playerNotes[].note	string
@@ -94906,6 +95000,8 @@ seats[].graveyard.cards[].phaseInBarredWhileTapped	bool
 seats[].graveyard.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].graveyard.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].graveyard.cards[].phasedOutIndirect	bool
+seats[].graveyard.cards[].planarChoices	map:string
+seats[].graveyard.cards[].planarChoices{}	string
 seats[].graveyard.cards[].playerNotes	array
 seats[].graveyard.cards[].playerNotes[]	object
 seats[].graveyard.cards[].playerNotes[].note	string
@@ -95426,6 +95522,8 @@ seats[].hand.cards[].phaseInBarredWhileTapped	bool
 seats[].hand.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].hand.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].hand.cards[].phasedOutIndirect	bool
+seats[].hand.cards[].planarChoices	map:string
+seats[].hand.cards[].planarChoices{}	string
 seats[].hand.cards[].playerNotes	array
 seats[].hand.cards[].playerNotes[]	object
 seats[].hand.cards[].playerNotes[].note	string
@@ -95951,6 +96049,8 @@ seats[].junkyard.cards[].phaseInBarredWhileTapped	bool
 seats[].junkyard.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].junkyard.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].junkyard.cards[].phasedOutIndirect	bool
+seats[].junkyard.cards[].planarChoices	map:string
+seats[].junkyard.cards[].planarChoices{}	string
 seats[].junkyard.cards[].playerNotes	array
 seats[].junkyard.cards[].playerNotes[]	object
 seats[].junkyard.cards[].playerNotes[].note	string
@@ -96497,6 +96597,8 @@ seats[].library.cards[].phaseInBarredWhileTapped	bool
 seats[].library.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].library.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].library.cards[].phasedOutIndirect	bool
+seats[].library.cards[].planarChoices	map:string
+seats[].library.cards[].planarChoices{}	string
 seats[].library.cards[].playerNotes	array
 seats[].library.cards[].playerNotes[]	object
 seats[].library.cards[].playerNotes[].note	string
@@ -97061,6 +97163,8 @@ seats[].sideboard.cards[].phaseInBarredWhileTapped	bool
 seats[].sideboard.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].sideboard.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].sideboard.cards[].phasedOutIndirect	bool
+seats[].sideboard.cards[].planarChoices	map:string
+seats[].sideboard.cards[].planarChoices{}	string
 seats[].sideboard.cards[].playerNotes	array
 seats[].sideboard.cards[].playerNotes[]	object
 seats[].sideboard.cards[].playerNotes[].note	string
@@ -98020,6 +98124,8 @@ stack.cards[].phaseInBarredWhileTapped	bool
 stack.cards[].phaseInLockedBy	custom(uuid.UUID)
 stack.cards[].phasedOutBy	custom(uuid.UUID)
 stack.cards[].phasedOutIndirect	bool
+stack.cards[].planarChoices	map:string
+stack.cards[].planarChoices{}	string
 stack.cards[].playerNotes	array
 stack.cards[].playerNotes[]	object
 stack.cards[].playerNotes[].note	string

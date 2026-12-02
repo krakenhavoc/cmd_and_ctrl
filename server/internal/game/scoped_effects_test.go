@@ -334,6 +334,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82 batch 206: Cheering Fanatic's named reduction; cases in
 		// scoped_cost_reduction_test.go and cards/effects.
 		ModNamedSpellsCostLess: true,
+		// S82 #5473: The Dining Car's activation reduction; cases in
+		// cards/effects (planes_seam5_d_dining_car_test.go).
+		ModArtifactTokenAbilitiesCostLess: true,
 		// #3860: read by targeting, like the waiver. Its cases are in
 		// targeting_bar_test.go.
 		ModCantBeTargetedByOpponents: true,
@@ -464,6 +467,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82: Equal Treatment's setting. Its cases are in
 		// set_damage_test.go.
 		ModSetDamage: true,
+		// S82: Kill-Suit Cultist's one-shot replacement. Its cases are in
+		// next_damage_instead_test.go.
+		ModNextDamageInstead: true,
 		// ADR 0108 §9: the redirection is a replacement. Its cases are in
 		// redirect_damage_test.go.
 		ModRedirectDamage: true,
