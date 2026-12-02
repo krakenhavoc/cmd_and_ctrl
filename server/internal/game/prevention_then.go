@@ -137,7 +137,11 @@ func (g *Game) runReplaceLocked(ev *ReplacementEvent, a activeReplacement) {
 	}
 	// CR 615.13 (#2047, damage_prevented.go): an application that
 	// prevented some of the damage is what "whenever damage is
-	// prevented" triggers on.
+	// prevented" triggers on. A damage replacement whose replacing event
+	// is its Then (ThenInstead, S82) prevented nothing.
+	if !a.effect.Prevention {
+		return
+	}
 	g.announcePreventionLocked(ev, a, target, prevented, before)
 }
 
@@ -177,7 +181,7 @@ func preventionMeasuredLocked(ev *ReplacementEvent, a activeReplacement) bool {
 // in it: the case whose Replace the apply loop measures.
 func (g *Game) preventionStaticLocked(ev *ReplacementEvent, a activeReplacement) bool {
 	return ev != nil && ev.Kind == RepEventDamage && !ev.Canceled &&
-		a.effect.Prevention && a.effect.Then.key != "" && g.followUpObjectLocked(ev, a) != nil
+		(a.effect.Prevention || a.effect.ThenInstead) && a.effect.Then.key != "" && g.followUpObjectLocked(ev, a) != nil
 }
 
 // builtinFollowUpSlot is the Slot a built-in's follow-up is keyed on

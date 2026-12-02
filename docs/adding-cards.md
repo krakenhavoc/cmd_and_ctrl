@@ -3853,6 +3853,16 @@ PreventNextDamage{Target: you, Amount: x, Then: dealThatMuchToTheChosenTargetBod
 PreventAllCombatDamageThisTurn{Player: you, Then: …}                            // Inkshield
 ```
 
+**"If damage would be dealt to X, <do something> instead"** (S82, Dralnu,
+Lich Lord; Nefarious Lich) is not a prevention effect, so it is not
+`PreventDamageDealtTo`: declare `ReplaceDamageDealtTo(PreventionStatic{To:
+…, Then: body, Label: …})` (`effects/damage_instead.go`). The damage is never
+dealt, "damage can't be prevented" does not stop it, nothing is announced
+as prevented, and `Then` (the replacing event) is owed with the whole amount
+once per recipient per damage instance, through the same queue
+(`game.ReplacementEffect.ThenInstead`). The body reads "that many" from its
+params' `Amount`.
+
 A body is handed two amounts, and the card's words pick one. "The damage
 prevented this way" is the params' `Amount`, zero under CR 615.12
 (Phyrexian Hydra puts on no -1/-1 counter). "That damage" / "that many"

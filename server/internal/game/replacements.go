@@ -1886,6 +1886,18 @@ type ReplacementEffect struct {
 	// counters").
 	ThenPer PreventionUnit
 
+	// ThenInstead is a damage replacement whose replacing event is Then
+	// (S82): "If damage would be dealt to Dralnu, sacrifice that many
+	// permanents instead", Nefarious Lich's "If damage would be dealt to
+	// you, exile that many cards from your graveyard instead". It is NOT a
+	// prevention effect (CR 615.1a): "damage can't be prevented" leaves it
+	// alone and it is never announced as prevented damage (CR 615.13).
+	// Its Replace cancels the event, and Then is owed with the whole
+	// amount the event carried, through the queue a prevention static's
+	// follow-up uses, once per ThenPer unit as the damage instance ends.
+	// It requires Then and refuses Prevention (effects.Register).
+	ThenInstead bool
+
 	// BudgetCounters is a Prevention static's "prevent X of that damage,
 	// where X is the number of <kind> counters on this permanent", when X
 	// is shared by one source's damage to several recipients at once

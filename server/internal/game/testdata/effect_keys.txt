@@ -210,6 +210,7 @@ body dovin-grand-arbiter/loyalty-counter
 body dr-leonard-mccoy/return-at-next-end-step
 body dr-leonard-mccoy/when-it-dies-this-turn
 body dragonhawk-fates-tempest/damage-per-exiled
+body dralnu-lich-lord/sacrifice-that-many
 body draw/controller-one
 body draw/one-card
 body draw/s82-old-b205-azra-oddsmaker-two
@@ -442,6 +443,7 @@ body monarch/draw
 body msc-m5/origin-of-thor-counter
 body narset-of-the-ancient-way/damage
 body necropotence/deliver-exiled
+body nefarious-lich/exile-that-many
 body nemata-primeval-warden/saproling
 body neo-go-shintai/ancient-wars-damage
 body neo-go-shintai/boundless-vigor-counters
@@ -1597,6 +1599,7 @@ choose choose-cards/nautiloid-ship-return
 choose choose-cards/necrobloom-dredge-pick
 choose choose-cards/necromantic-selection-pick
 choose choose-cards/neera-wild-mage-cast
+choose choose-cards/nefarious-lich-exile
 choose choose-cards/neo-discover-the-impossible-exile
 choose choose-cards/neo-distribute-counters-among-players-permanents
 choose choose-cards/neo-invoke-calamity-exile
