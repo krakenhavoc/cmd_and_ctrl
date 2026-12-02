@@ -487,6 +487,7 @@ body old-b883/hazezon-sand-warriors
 body old-b891/nafs-asp-lose-life
 body old-d021/shifty-doppelganger-sacrifice
 body old-d022/spiritualize-gain-that-much
+body old-d057/graceful-reprieve-return
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -6395,6 +6396,7 @@ tail then/fandaniel-telophoroi-ascian-next-opponent
 tail then/fateful-tempest-past-then-present
 tail then/feral-encounter-bottom-then-permission
 tail then/fight-or-flight-chosen-pile
+tail then/fire-juggler-clashed
 tail then/firemind-s-foresight-second
 tail then/firemind-s-foresight-third
 tail then/fistful-of-force-clashed
