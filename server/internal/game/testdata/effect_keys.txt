@@ -6891,6 +6891,7 @@ tail wheel-of-potential/exiled-hand
 tail whiskervale-forerunner/after-put
 tail white-suns-twilight/destroy-all-other-creatures
 tail widespread-brutality/sweep
+tail wild-mongrel/color-chosen
 tail wildfire-devils/copy-exiled
 tail wilfred-mott/rest-to-bottom
 tail will-of-the-sultai/after-mill
