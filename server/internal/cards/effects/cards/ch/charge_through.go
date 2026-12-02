@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "7e24b4da-9728-43a0-8af4-f513a3e1104b",
 		Name:         "Charge Through",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "trample")), game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

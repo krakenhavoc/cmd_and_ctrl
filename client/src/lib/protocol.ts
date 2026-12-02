@@ -287,6 +287,9 @@ export type ActionType =
   | "mark_damage"
   | "move_card"
   | "mulligan"
+  // #6126: Serum Powder's clause, the mulligan window's third answer.
+  // Params `{card_id}`; offered as a legal_moves entry of the same type.
+  | "mulligan_exile_hand"
   | "pass_priority"
   | "pass_turn"
   | "end_turn"
@@ -1823,6 +1826,12 @@ export interface PendingChoiceView {
     // public (CR 404.2): options are the pile topmost first, answered
     // with {top_order} naming every card exactly once, top-first.
     | "graveyard_order"
+    // #5537: "redistribute any number of players' life totals" (Reverse
+    // the Sands). `choose_players` is every player in seat order and
+    // `choose_suggested` the engine's recommended answer in the answer's
+    // shape. Answered with {life_from}: life_from[i] is the player whose
+    // life total choose_players[i] receives, each player named once.
+    | "redistribute_life"
     // #996 / ADR 0088: "put these cards on top of / on the bottom of
     // the library in any order" (Brainstorm's put-back, "the rest on
     // the bottom in any order", Aetherspouts' "top or bottom"). The
@@ -2184,6 +2193,12 @@ export interface PendingChoiceView {
   // picker filters it and also offers a free-text box, because CR
   // 201.2 lets a player name a card nobody at the table is holding.
   name_options?: string[];
+  // #6097: on a "choose_card_name" prompt, true when the answer must be
+  // the name of a creature card (Psychic Paper). The server checks it
+  // against the card database and refuses any other name; name_options
+  // then holds only creature card names, and the picker searches the
+  // rest (api.searchCreatureNames). Absent on every other prompt.
+  creature_card_name?: boolean;
   // ADR 0198: populated for kind "outside_collection" — the cards the
   // prompt suggests from the card database, each with an empty
   // instance_id (no card exists until one is taken). Sent to the chooser
@@ -2431,8 +2446,9 @@ export interface PendingChoiceView {
   accept_label?: string;
   decline_label?: string;
   // ADR 0099 §7: populated for kind "may_cast". The rule the offer is
-  // asked under ("play_or_hand", or absent for an offer that is only its
-  // card's text; every keyword cast asks a "resolution_cast", which
+  // asked under ("play_or_hand", "play_or_exile" for Djinn of Wishes,
+  // #6091, or absent for an offer that is only its card's text; every
+  // keyword cast asks a "resolution_cast", which
   // carries the keyword and labels: cascade and discover since #4243, the
   // rest since #4250) and the
   // instance id of the exiled card it offers. A may_cast also carries
@@ -3782,6 +3798,22 @@ export interface OptionalCostView {
   // `exile_ids`; the server refuses a set whose total falls short.
   collect_evidence?: number;
   evidence_options?: LegalTargetsView;
+  // #6084: a squad offer that exiles graveyard cards (Ruthless Radrat's
+  // "Squad—Exile four cards from your graveyard"). `exile_cost_n` is what
+  // ONE payment exiles and `exile_cost_options` your graveyard cards that
+  // could pay it; paying the offer k times names k × `exile_cost_n` of them
+  // on cast_spell's `exile_ids`. `max_times` is capped at what the options
+  // cover, and fewer options than `exile_cost_n` means it cannot be taken
+  // now. A squad offer that discards ("Squad—{1}, Discard a card") reads
+  // `discard_cards` the same way: k payments discard k times that many on
+  // `discard_ids`, and `max_times` is capped at what your hand covers.
+  // #6092: the same three fields carry a once-only offer keyed
+  // "exile-from-graveyard" (Redemptor Dreadnought's "you may exile a
+  // creature card from your graveyard"): `max_times` is 1, and taking it
+  // names exactly `exile_cost_n` of the options on `exile_ids`.
+  exile_cost_n?: number;
+  exile_cost_label?: string;
+  exile_cost_options?: string[];
   // #3999: a "you may waterbend {N}" offer's picker. Taken, it is the
   // cast's tap cost: the board opens the tap picker from it and sends
   // the picks as `tap_ids` (lib/targeting.ts tapCostFor).
@@ -3869,6 +3901,14 @@ export interface AlternativeCostView {
   // are graveyard cards, any number of them, enough once their total mana
   // value reaches this N. The picks ride `alt_cost_ids`.
   collect_evidence?: number;
+  // #6084: "Exile any number of other cards from your graveyard with N or
+  // more card types among them" (Nethergoyf's escape): `pay_options` are
+  // graveyard cards, any number of them, enough once the distinct card
+  // types among them number this N or more. The picks ride `alt_cost_ids`.
+  card_types_at_least?: number;
+  // #6084: each `pay_options` card's card types as the engine counts them
+  // for `card_types_at_least`, keyed by instance ID.
+  pay_card_types?: Record<string, string[]>;
   // ADR 0135 §1: the cost's card-shaped half when it TAPS permanents —
   // Orim's Cure's "tap an untapped creature you control", Battle
   // Screech's three white creatures. The untapped permanents you
@@ -4165,6 +4205,10 @@ export interface SpecialActionView {
   // auto-tap together. Absent beside demands_x when not even X = 0 is
   // payable.
   x_max?: number;
+  // #5537: the smallest X the row accepts, when it is above 0 — 1 for a
+  // suspend X's "X can't be 0" (Aeon Chronicler). The X picker holds X at
+  // or above it. Absent on every other row.
+  x_min?: number;
   // #6249 (CR 702.37e): a "turn_face_up" row whose morph cost is
   // "reveal a <colour> card in your hand" (Temur Charger). The viewer's
   // hand cards that may be revealed to pay it; the client asks which one
@@ -4181,6 +4225,21 @@ export interface SpecialActionView {
   // the client asks (none allowed) and sends the pick as `attach_id`. The
   // creature a sacrifice cost gives up is not a legal pick.
   attach_options?: string[];
+  // S82 (Gathan Raiders): a turn_face_up row whose morph cost is "Discard a
+  // card" (CR 702.37e) lists the viewer's hand cards that pay it; the client
+  // asks which and sends it as `discard_id`.
+  discard_options?: string[];
+  // S82 (Fathom Seer): a turn_face_up row whose morph cost is "Return two
+  // Islands you control to their owner's hand" lists the permanents that may
+  // be returned and how many (`return_count`); the client asks which and
+  // sends them as `return_ids`.
+  return_options?: string[];
+  return_count?: number;
+  // S82 (Vesuvan Shapeshifter): "As this creature ... is turned face up, you
+  // may choose another creature on the battlefield" (CR 708.11) lists the
+  // creatures it could become a copy of; the client asks (none allowed) and
+  // sends the pick as `copy_id`.
+  copy_options?: string[];
 }
 
 // RoomDoorsView is a Room's two CR 709.5c designations (ADR 0103):

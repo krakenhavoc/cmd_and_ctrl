@@ -427,6 +427,21 @@ func (g *Game) completeBlockDeclarationLocked(seat uuid.UUID) bool {
 		Actor:  seat,
 		Amount: blockers,
 	})
+	// S82 (#5592): then one EventAttacksUnblocked per creature attacking
+	// this defender that the declaration left unblocked (CR 509.3g) —
+	// only while some permanent watches the kind, as EventTriggerPlaced
+	// is, so a table with no such ability keeps the event log it had.
+	var unblocked []uuid.UUID
+	watched := g.battlefieldWatchesLocked(EventAttacksUnblocked)
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if watched && c.AttackingTarget != uuid.Nil && g.defendingPlayerForAttackerLocked(c) == seat && g.UnblockedAttackerForEffect(c.InstanceID) {
+			unblocked = append(unblocked, c.InstanceID)
+		}
+	}
+	for _, id := range unblocked {
+		g.EmitEvent(Event{Kind: EventAttacksUnblocked, Actor: seat, Source: id, CardID: id, Target: id})
+	}
 	g.noteBlockDeclarationClosedIfCompleteLocked()
 	return true
 }

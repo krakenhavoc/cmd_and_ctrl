@@ -114,6 +114,10 @@ var xMattersAllowlist = map[string]string{
 
 	// S82 OLD gap batch c020, roll-up 64 (#5578).
 	"swell_of_courage.go Swell of Courage": "X exists only in the reinforce cost of its hand ability (S82OldB37ReinforceX): the spell itself has no X, and +2/+2 to your creatures happens whatever X is",
+	// S82 gap batch d003.
+	"flaming_gambit.go Flaming Gambit": "reads the announced X through S82OldD003FlamingGambit (a core helper the scan does not follow); at X=0 it deals nothing, so it declares XMatters",
+	// S82 GAP5 seams, group A.
+	"liquid_fire.go Liquid Fire": "X is the number chosen as an additional cost, 0 through 5, and every choice does something: at X=0 the creature is dealt nothing and its controller all 5",
 }
 
 // xMattersFinding is one disagreement between a Spec's source and its

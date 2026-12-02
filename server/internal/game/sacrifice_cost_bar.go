@@ -90,7 +90,8 @@ func (g *Game) sacrificeCostBarredLocked(c *Card) bool {
 	if c == nil {
 		return false
 	}
-	if g.permanentCantBeSacrificedLocked(c) {
+	// #6099: the static form only; a cost is never a trigger's doing.
+	if g.permanentCantBeSacrificedStaticLocked(c) {
 		return true
 	}
 	if !c.IsLand() && g.cantPayLifeOrSacrificeNonlandLocked() {

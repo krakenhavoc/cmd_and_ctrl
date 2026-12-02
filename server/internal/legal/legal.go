@@ -108,6 +108,10 @@ const (
 	// roll (it changes nothing in the game).
 	TypeRollOpening          = "roll_opening"
 	TypeChooseStartingPlayer = "choose_starting_player"
+
+	// TypeMulliganExileHand is Serum Powder's third answer in the
+	// mulligan window (#6126): exile the hand, draw that many cards.
+	TypeMulliganExileHand = "mulligan_exile_hand"
 )
 
 // Move is one fully-specified thing a seat may do right now. Type
@@ -266,6 +270,10 @@ const (
 	// validates a free one as it does a person's — trimmed, non-empty,
 	// at most 200 characters.
 	ValueCardName = "card_name"
+	// ValueCreatureCardName: the move's params.card_name may be the name
+	// of any creature card (#6097, CR 201.4b-d). The server checks a free
+	// one against the card database and refuses any other name.
+	ValueCreatureCardName = "creature_card_name"
 	// ValueX: the move's params.x_value may be any whole number from
 	// Min to Max. Every value in the range is payable with the move's
 	// other params unchanged; the enumerator offers Max.
@@ -274,7 +282,7 @@ const (
 
 // MoveValue is the open set a move's answer may come from. Only two
 // answers are open sets by the rules and too wide to list point by
-// point: a card name, and X. A move carries one only when every value
+// point: a card name (any, or a creature card's), and X. A move carries one only when every value
 // in the set is an answer the server accepts with the rest of the
 // move's params as they are, so a client that substitutes a value
 // sends a move this package stands behind.

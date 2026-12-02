@@ -2,6 +2,7 @@ package cardsto
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Tread Upon — Instant {1}{G} (Dragons of Tarkir, #5551):
@@ -18,7 +19,7 @@ func init() {
 		Name:         "Tread Upon",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(2, 2, "trample", "Tread Upon"),
 	})
 }

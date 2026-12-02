@@ -454,7 +454,8 @@ func (g *Game) resolutionCastChoiceForCardLocked(chooser, card uuid.UUID) int {
 //   - a cast the engine refuses (whatever castSpellLocked returns: a
 //     cost that can't be paid, an illegal target).
 //
-// Under MayCastKeywordPlayOrFreeOrHand (#4697) a land face in params.Face
+// Under MayCastKeywordPlayOrFreeOrHand (#4697), or its exile form
+// MayCastKeywordPlayOrFreeOrExile (#6091), a land face in params.Face
 // is played rather than cast (playLandForResolutionChoiceLocked).
 //
 // Caller must NOT hold g.mu.

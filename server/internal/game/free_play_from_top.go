@@ -61,6 +61,35 @@ import (
 // no cast to open.
 const MayCastKeywordPlayOrHand = "play_or_hand"
 
+// The "if you don't, exile it" keywords (Djinn of Wishes, #6091): each is
+// its "put that card into your hand" keyword's offer with the card that is
+// not played or cast exiled instead, so the client words the decline as an
+// exile. FreePlayFromTop.DeclineToExile picks them. On-disk values, never
+// renamed.
+const (
+	// MayCastKeywordFreeOrExile is free_or_hand's spell offer.
+	MayCastKeywordFreeOrExile = "free_or_exile"
+	// MayCastKeywordPlayOrExile is play_or_hand's land offer.
+	MayCastKeywordPlayOrExile = "play_or_exile"
+	// MayCastKeywordPlayOrFreeOrExile is play_or_free_or_hand's
+	// combined offer.
+	MayCastKeywordPlayOrFreeOrExile = "play_or_free_or_exile"
+)
+
+// IsFreePlayLandKeyword reports whether a may_cast asked under keyword is
+// the land offer, whose accept plays the land at once (play_or_hand,
+// play_or_exile).
+func IsFreePlayLandKeyword(keyword string) bool {
+	return keyword == MayCastKeywordPlayOrHand || keyword == MayCastKeywordPlayOrExile
+}
+
+// IsCombinedFreePlayKeyword reports whether a resolution_cast asked under
+// keyword is the combined offer, which also takes a land play of each land
+// face (play_or_free_or_hand, play_or_free_or_exile).
+func IsCombinedFreePlayKeyword(keyword string) bool {
+	return keyword == MayCastKeywordPlayOrFreeOrHand || keyword == MayCastKeywordPlayOrFreeOrExile
+}
+
 // FreePlayFromTop is the offer: whose library, what the clause allows,
 // and whether the look is a reveal.
 type FreePlayFromTop struct {
@@ -83,7 +112,10 @@ type FreePlayFromTop struct {
 	// DeclineToExile is "if you don't, exile it" in place of "put that
 	// card into your hand" (Djinn of Wishes, #5526): the card that is
 	// not played or cast, or that cannot be, is exiled from the library.
-	// Everything else about the offer is the same.
+	// Its prompts ask under the exile keywords (MayCastKeywordFreeOrExile,
+	// MayCastKeywordPlayOrExile, MayCastKeywordPlayOrFreeOrExile; #6091)
+	// so the client words the decline as an exile. Everything else about
+	// the offer is the same.
 	DeclineToExile bool
 }
 
@@ -147,7 +179,7 @@ func (g *Game) OfferFreePlayFromTopOrHandForEffect(o FreePlayFromTop) error {
 	if !g.grantFreeCastFromTopLocked(o, id) {
 		return g.putLibraryCardIntoHandLocked(o, id)
 	}
-	g.queueFreeCastFromTopOfferLocked(o, id, MayCastKeywordFreeOrHand, "Cast it free")
+	g.queueFreeCastFromTopOfferLocked(o, id, o.keyword(MayCastKeywordFreeOrHand, MayCastKeywordFreeOrExile), "Cast it free")
 	return nil
 }
 
@@ -188,7 +220,7 @@ func (g *Game) offerFreePlayOrCastLocked(o FreePlayFromTop, id uuid.UUID) error 
 	if !g.grantFreeCastFromTopLocked(o, id) {
 		return g.putLibraryCardIntoHandLocked(o, id)
 	}
-	if g.queueFreeCastFromTopOfferLocked(o, id, MayCastKeywordPlayOrFreeOrHand, "Play or cast it") == uuid.Nil {
+	if g.queueFreeCastFromTopOfferLocked(o, id, o.keyword(MayCastKeywordPlayOrFreeOrHand, MayCastKeywordPlayOrFreeOrExile), "Play or cast it") == uuid.Nil {
 		// Not reached (the caller checked): no prompt to hold the land
 		// play, so the offer is withdrawn, which sends the card to the
 		// hand.
@@ -227,6 +259,15 @@ func (o FreePlayFromTop) landThen(toHand, toExile MayCastThen) MayCastThen {
 	return toHand
 }
 
+// keyword picks the prompt's keyword: the hand form, or the exile form
+// for DeclineToExile.
+func (o FreePlayFromTop) keyword(toHand, toExile string) string {
+	if o.DeclineToExile {
+		return toExile
+	}
+	return toHand
+}
+
 // declineLabel words the decline of every offer of this shape.
 func (o FreePlayFromTop) declineLabel() string {
 	if o.DeclineToExile {
@@ -249,7 +290,7 @@ func (o FreePlayFromTop) declineLabel() string {
 // Caller must hold g.mu (write).
 func (g *Game) playLandForResolutionChoiceLocked(choiceID, caster, cardID uuid.UUID, face int) (bool, error) {
 	i := g.choiceIndexLocked(choiceID)
-	if i < 0 || g.PendingChoices[i].MayCastKeyword != MayCastKeywordPlayOrFreeOrHand {
+	if i < 0 || !IsCombinedFreePlayKeyword(g.PendingChoices[i].MayCastKeyword) {
 		return false, nil
 	}
 	card, _, ok := g.ResolutionCastCandidateLocked(caster, cardID)
@@ -269,8 +310,8 @@ func (g *Game) playLandForResolutionChoiceLocked(choiceID, caster, cardID uuid.U
 		return true, err
 	}
 	if !played {
-		// "If you don't, put that card into your hand": withdrawing the
-		// offer lapses its permission to the hand.
+		// "If you don't, put that card into your hand" (or "exile
+		// it"): withdrawing the offer lapses its permission there.
 		if j := g.choiceIndexLocked(choiceID); j >= 0 {
 			g.dequeueChoiceLocked(j)
 		}
@@ -364,7 +405,7 @@ func (g *Game) offerFreePlayLandLocked(o FreePlayFromTop, id uuid.UUID, name str
 		Source:       o.Source,
 		Card:         id,
 		Question:     o.SourceName + " — play " + name + "?",
-		Keyword:      MayCastKeywordPlayOrHand,
+		Keyword:      o.keyword(MayCastKeywordPlayOrHand, MayCastKeywordPlayOrExile),
 		AcceptLabel:  "Play it",
 		DeclineLabel: o.declineLabel(),
 		Private:      !o.Reveal,

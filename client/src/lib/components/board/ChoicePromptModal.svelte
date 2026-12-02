@@ -128,7 +128,12 @@
     payAmountStart,
   } from "../../payEnergy";
   import { L } from "../../labels";
-  import { searchOutsideCards, type DevCardResult } from "../../api";
+  import { searchCreatureNames, searchOutsideCards, type DevCardResult } from "../../api";
+  import {
+    CREATURE_NAME_MIN_QUERY,
+    creatureNameAnswer,
+    creatureNameRows,
+  } from "../../creatureCardName";
   import {
     COLLECTION_MIN_QUERY,
     canTakeCollection,
@@ -893,7 +898,16 @@
   const isCardNamePick = $derived(active?.kind === "choose_card_name");
   const nameOptions = $derived<string[]>(active?.name_options ?? []);
   let nameFilter = $state("");
+  // #6097: a prompt that asks for a creature card name (Psychic Paper)
+  // HAS a vocabulary — the server refuses anything that is not a creature
+  // card's name — so it is the other way round from the plain prompt:
+  // typing searches the card database (debounced, like the outside-the-
+  // game search) and the answer is always a listed name
+  // (creatureCardName.ts), never raw text.
+  const isCreatureNamePick = $derived(isCardNamePick && active?.creature_card_name === true);
+  let creatureNameResults = $state<string[]>([]);
   const filteredNames = $derived.by(() => {
+    if (isCreatureNamePick) return creatureNameRows(nameOptions, creatureNameResults, nameFilter);
     const q = nameFilter.trim().toLowerCase();
     if (!q) return nameOptions;
     const starts = nameOptions.filter((n) => n.toLowerCase().startsWith(q));
@@ -901,6 +915,34 @@
       (n) => !n.toLowerCase().startsWith(q) && n.toLowerCase().includes(q),
     );
     return [...starts, ...contains];
+  });
+  // What Enter and the dock's button send for the typed text: the text
+  // itself on a plain prompt, the listed name it spells on a creature one.
+  const typedCardName = $derived(
+    isCreatureNamePick ? (creatureNameAnswer(nameFilter, filteredNames) ?? "") : nameFilter.trim(),
+  );
+  let creatureNameTimer: ReturnType<typeof setTimeout> | null = null;
+  let creatureNameInflight: AbortController | null = null;
+  $effect(() => {
+    const q = nameFilter.trim();
+    const choiceID = isCreatureNamePick ? (active?.id ?? "") : "";
+    if (creatureNameTimer) clearTimeout(creatureNameTimer);
+    if (!choiceID || q.length < CREATURE_NAME_MIN_QUERY) {
+      creatureNameResults = [];
+      return;
+    }
+    const gameID = snap.id;
+    creatureNameTimer = setTimeout(() => {
+      creatureNameInflight?.abort();
+      const ctrl = new AbortController();
+      creatureNameInflight = ctrl;
+      searchCreatureNames(gameID, choiceID, q, ctrl.signal).then((names) => {
+        if (!ctrl.signal.aborted) creatureNameResults = names;
+      });
+    }, 200);
+    return () => {
+      if (creatureNameTimer) clearTimeout(creatureNameTimer);
+    };
   });
 
   function pickCardName(name: string): void {
@@ -913,7 +955,7 @@
   function onNameFilterKey(e: KeyboardEvent): void {
     if (e.key !== "Enter") return;
     e.preventDefault();
-    pickCardName(nameFilter);
+    pickCardName(typedCardName);
   }
 
   // ADR 0198 outside_collection branch — "a card you own from outside
@@ -1500,6 +1542,44 @@
   // public: the topmost card listed first is the top of the pile.
   const isGraveyardOrder = $derived(active?.kind === "graveyard_order");
 
+  // #5537: "redistribute any number of players' life totals" (Reverse the
+  // Sands). One row per player in seat order; each picks whose life total
+  // that player gets. The picks always stay a permutation: giving a row a
+  // total another row holds hands that row this one's old pick, so the
+  // answer can never name a total twice. It starts with everyone keeping
+  // their own, which is the same as choosing nobody.
+  const isRedistributeLife = $derived(active?.kind === "redistribute_life");
+  const redistPlayers = $derived(isRedistributeLife ? (active?.choose_players ?? []) : []);
+  let redistFrom = $state<string[]>([]);
+  let redistFor: string | null = null;
+  $effect(() => {
+    const id = isRedistributeLife ? (active?.id ?? null) : null;
+    if (id !== redistFor) {
+      redistFor = id;
+      redistFrom = [...redistPlayers];
+    }
+  });
+  function redistSeat(id: string): { name: string; life: number } {
+    const seat = snap.seats.find((s) => s.id === id);
+    return { name: seat?.name ?? "a player", life: seat?.life ?? 0 };
+  }
+  function redistPick(row: number, from: string): void {
+    const next = [...redistFrom];
+    const other = next.indexOf(from);
+    if (other < 0 || other === row) return;
+    next[other] = next[row];
+    next[row] = from;
+    redistFrom = next;
+  }
+  function redistSuggest(): void {
+    const s = active?.choose_suggested ?? [];
+    if (s.length === redistPlayers.length) redistFrom = [...s];
+  }
+  function submitRedistribute(): void {
+    if (redistFrom.length !== redistPlayers.length) return;
+    answer({ life_from: redistFrom });
+  }
+
   const isReorderOnly = $derived(
     active?.kind === "look_at_top" || isGraveyardOrder || (isPutInLibrary && placement === "top"),
   );
@@ -2019,6 +2099,20 @@
     const c = active;
     if (!c || inline) return null;
     const s = (n: number | undefined) => (n === 1 ? "" : "s");
+    if (isRedistributeLife) {
+      const changed = redistFrom.filter((id, i) => id !== redistPlayers[i]).length;
+      return {
+        label: c.reason || "Redistribute life totals",
+        src: "CR 119.5",
+        count: changed === 0 ? "nobody changes" : `${changed} player${s(changed)} change`,
+        width: 560,
+        primary: confirmAction("Done", submitRedistribute),
+        secondary:
+          (c.choose_suggested ?? []).length === redistPlayers.length
+            ? [{ id: "suggest", label: "Take the highest total", onPress: redistSuggest }]
+            : [],
+      };
+    }
     if (isLookAtTop) {
       return {
         label:
@@ -2092,12 +2186,12 @@
       };
     }
     if (isCardNamePick) {
-      const typed = nameFilter.trim();
+      const typed = typedCardName;
       return {
         label: c.reason || "Choose a card name",
         src: "as this enters · CR 614.12",
         width: 560,
-        primary: confirmAction(`Name “${typed || "…"}”`, () => pickCardName(nameFilter), {
+        primary: confirmAction(`Name “${typed || "…"}”`, () => pickCardName(typed), {
           disabled: typed === "",
         }),
         secondary: [],
@@ -2648,7 +2742,31 @@
       ? { tag: "Not accepted", text: rejection.message, actions: [], tone: "danger" }
       : null}
   >
-    {#if isLookAtTop}
+    {#if isRedistributeLife}
+      <p class="prompt-hint">
+        Give each player one of the table's life totals. A player who keeps their own total is not
+        chosen.
+      </p>
+      <ol class="scry-list">
+        {#each redistPlayers as id, i (id)}
+          {@const who = redistSeat(id)}
+          <li>
+            <span class="scry-name">{who.name} ({who.life})</span>
+            <select
+              aria-label={`Life total for ${who.name}`}
+              value={redistFrom[i]}
+              onchange={(e) => redistPick(i, (e.currentTarget as HTMLSelectElement).value)}
+            >
+              {#each redistPlayers as src (src)}
+                {@const from = redistSeat(src)}
+                <option value={src}>{from.life}{src === id ? " (own)" : ` (${from.name}'s)`}</option
+                >
+              {/each}
+            </select>
+          </li>
+        {/each}
+      </ol>
+    {:else if isLookAtTop}
       <p class="prompt-hint">
         {#if isBottomOnly}
           Put them on the bottom of the library in any order — the last one listed is the very
@@ -2843,6 +2961,31 @@
           <p class="prompt-hint">
             {collectionQuery.trim().length >= COLLECTION_MIN_QUERY
               ? `No card that fits matches “${collectionQuery.trim()}”.`
+              : "Type at least two letters to search."}
+          </p>
+        {/each}
+      </div>
+    {:else if isCreatureNamePick}
+      <p class="prompt-hint">
+        Choose a creature card's name. The suggestions are the creature cards everyone can currently
+        see; type to search every creature card.
+      </p>
+      <input
+        class="type-filter"
+        type="text"
+        data-sheet-focus
+        placeholder="Search creature cards…"
+        aria-label="Search creature card names"
+        bind:value={nameFilter}
+        onkeydown={onNameFilterKey}
+      />
+      <div class="type-list">
+        {#each filteredNames as n (n)}
+          <button type="button" class="type-pick" onclick={() => pickCardName(n)}>{n}</button>
+        {:else}
+          <p class="prompt-hint">
+            {nameFilter.trim().length >= CREATURE_NAME_MIN_QUERY
+              ? `No creature card matches “${nameFilter.trim()}”.`
               : "Type at least two letters to search."}
           </p>
         {/each}

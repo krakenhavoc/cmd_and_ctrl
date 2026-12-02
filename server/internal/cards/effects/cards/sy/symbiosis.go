@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "787b494b-731b-4e99-8e46-157bc86f6eea",
 		Name:         "Symbiosis",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("two target creatures").WithCount(2, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

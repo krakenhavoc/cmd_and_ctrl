@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "67f6e949-14d9-4253-9d18-4004cac2f900",
 		Name:            "Prey's Vengeance",
-		Purpose:         effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		Targets:         effects.TargetCreature("target creature"),

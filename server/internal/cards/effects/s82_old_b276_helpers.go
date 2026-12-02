@@ -16,7 +16,7 @@ func S82OldB276NamedInGraveyard(g *game.Game, player uuid.UUID, name string) int
 	}
 	n := 0
 	for _, c := range p.Graveyard.Cards {
-		if c.Name == name {
+		if c.Name == name || GraveyardCountsAsNamed(c, name) {
 			n++
 		}
 	}

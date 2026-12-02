@@ -1297,7 +1297,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		}
 		otherX := !g.tapCostForCastParamsLocked(playerID, card, params).Empty()
 		if ac, aerr := ChosenAdditionalCost(AdditionalCostFor(CatalogKey(card)), params.CostBranch); aerr == nil && ac != nil {
-			otherX = otherX || ac.PayLifeX || ac.BlightX || ac.DiscardX || (ac.ExileCards != nil && ac.ExileCards.CountFromX) ||
+			otherX = otherX || ac.PayLifeX || ac.BlightX || ac.DiscardX || (ac.ExileCards != nil && ac.ExileCards.CountFromX) || ac.ChoosesNumber ||
 				ReturnToHandCountFromX(ac.ReturnToHand)
 		}
 		if err := validateOptionalCostX(optionalCosts, params.OptionalCosts, params.XValue, paidHasX, otherX); err != nil {
@@ -2204,7 +2204,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// without the cards the rest of the payment spends. They follow the
 	// named discards everywhere below (the CR 903.9 question, the payment
 	// and the record); the payload's own list is kept for a re-run.
-	engineDiscards, err := g.engineCastDiscardsLocked(playerID, cardID, costPlan,
+	engineDiscards, err := g.engineCastDiscardsLocked(playerID, cardID, costPlan, params.XValue,
 		append(append(append([]uuid.UUID(nil), params.DiscardIDs...), params.AltCostIDs...), params.ExileFromHandIDs...), params.engineDiscards)
 	if err != nil {
 		slog.Warn("cast_spell rejected: the random or whole-hand discard can't be paid",
@@ -7247,6 +7247,16 @@ func (g *Game) finishBattlefieldLeaveLocked(ev *ReplacementEvent, owner *Player)
 		if cause.Kind == MoveCauseEffect {
 			mark.controller = cause.Controller
 		}
+		// #6099, CR 614.6: a replacement turned a triggered ability's
+		// destruction of a protected creature token into an exile (Rest
+		// in Peace). The modified event is still the trigger's doing and
+		// can't happen (CR 101.2), so the impossible instruction is
+		// ignored and the token stays. A state-based action is nobody's
+		// trigger.
+		if ev.NewZone == ZoneExile && ev.LeaveCause != LeaveCauseSBA &&
+			g.triggerProtectsTokenFromLocked(cause, findBattlefieldCard(g, ev.CardID)) {
+			return g.runMoveTailLocked(ev)
+		}
 	}
 	moveErr := g.executeBattlefieldLeaveLocked(ev.CardID, ev.NewZone, ev.NewZoneOwner, owner, ev.ShuffleDestinationLibrary, ev.PutOnLibraryBottom, exileLink{ref: ev.ExiledWith, ability: ev.exiledWithAbility()}, exileCounterStamp{kind: ev.ExileCounter, n: ev.ExileCounterCount}, mark)
 	if moveErr == nil {
@@ -11673,6 +11683,9 @@ func (c *Card) combatDamagePower() int {
 		if raw := c.PowerForComparison(); raw < 0 {
 			p = -raw
 		}
+	}
+	if c.effective != nil && c.effective.DamageByManaValue {
+		return c.ManaValue()
 	}
 	if c.effective != nil && c.effective.DamageByToughnessAlways {
 		return c.CurrentToughness()

@@ -43,6 +43,16 @@ type specialActionParams struct {
 	// AttachID is the creature a turn_face_up attaches the Aura to as it
 	// turns face up (S82, Gift of Doom, CR 708.11).
 	AttachID string `json:"attach_id,omitempty"`
+	// DiscardID is the hand card a discard morph cost discards (S82,
+	// Gathan Raiders, CR 702.37e): the first that can pay it.
+	DiscardID string `json:"discard_id,omitempty"`
+	// ReturnIDs are the permanents a return morph cost returns (S82,
+	// Fathom Seer, CR 702.37e): the first that can pay it.
+	ReturnIDs []string `json:"return_ids,omitempty"`
+	// CopyID is the creature Vesuvan Shapeshifter becomes a copy of as it
+	// turns face up (S82, CR 708.11): the one with the greatest power,
+	// since a Shapeshifter that copies nothing is a 0/0.
+	CopyID string `json:"copy_id,omitempty"`
 }
 
 // specialActionMoves enumerates the CR 116.2 special actions the seat
@@ -162,12 +172,15 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 			if err != nil {
 				continue
 			}
-			best, ok := e.affordableXFrom(cost, game.SpecialActionSpendContextFor(sa, card), 0)
+			// #5537: a suspend X's "X can't be 0" is the search's floor,
+			// so a seat that can pay only X=0 is offered nothing.
+			floor := game.SpecialActionXFloor(sa)
+			best, ok := e.affordableXFrom(cost, game.SpecialActionSpendContextFor(sa, card), floor)
 			if !ok {
 				continue
 			}
 			if game.SpecialActionDemandsX(sa) {
-				x, xv = best, openX(0, best)
+				x, xv = best, openX(floor, best)
 			}
 		}
 		label := sa.Label
@@ -212,6 +225,27 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 		if opts := g.FaceUpSacrificeOptionsForEffect(e.seat, card.InstanceID, sa); len(opts) > 0 {
 			sacrificed = opts[0]
 			params.SacrificeID = sacrificed.String()
+		}
+		// S82: a discard or return morph cost names the first cards that
+		// can pay it (the offer is made only while they exist), and
+		// Vesuvan Shapeshifter's "you may choose another creature" the
+		// strongest creature it could copy.
+		if opts := g.FaceUpDiscardOptionsForEffect(e.seat, sa); len(opts) > 0 {
+			params.DiscardID = opts[0].String()
+		}
+		if opts := g.FaceUpReturnOptionsForEffect(e.seat, card.InstanceID, sa); sa.ReturnCount > 0 && len(opts) >= sa.ReturnCount {
+			for _, id := range opts[:sa.ReturnCount] {
+				params.ReturnIDs = append(params.ReturnIDs, id.String())
+			}
+		}
+		if sa.Kind == game.SpecialActionTurnFaceUp {
+			best := -1 << 30
+			for _, id := range g.FaceUpCopyOptionsForEffect(card.InstanceID) {
+				if h, ok := g.LookupCardForEffect(id); ok && game.EffectiveOf(&h).Power > best {
+					best = game.EffectiveOf(&h).Power
+					params.CopyID = id.String()
+				}
+			}
 		}
 		if sa.Kind == game.SpecialActionTurnFaceUp {
 			for _, id := range g.FaceUpAttachOptionsForEffect(card.InstanceID, sacrificed) {

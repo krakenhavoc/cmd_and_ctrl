@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "7b58920e-3e90-44ed-a0e9-4cb1b7359a5b",
 		Name:            "Artful Maneuver",
-		Purpose:         effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		Targets:         effects.TargetCreature("target creature"),

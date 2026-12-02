@@ -82,14 +82,14 @@ func (s SeparateIntoPiles) Apply(ctx *Context) error {
 	}
 	// #6175: a spell that groups permanents into piles notes itself once.
 	NotePileOrGuess(ctx)
-	players := playersInTurnOrderFrom(ctx.Game, ctx.Controller())
+	players := PlayersInTurnOrderFrom(ctx.Game, ctx.Controller())
 	return pilesStep(ctx, []string{s.Then.then.Key()}, players, nil,
 		[]int{len(players), 0, 0, s.Piles}, nil)
 }
 
 // playersInTurnOrderFrom is every player still in the game, `from` first
 // and then in turn order (CR 101.4).
-func playersInTurnOrderFrom(g *game.Game, from uuid.UUID) []uuid.UUID {
+func PlayersInTurnOrderFrom(g *game.Game, from uuid.UUID) []uuid.UUID {
 	at := -1
 	for i, p := range g.Seats {
 		if p != nil && p.ID == from {

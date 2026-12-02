@@ -78,7 +78,7 @@ var altairExiled = effects.CardTail("altair-ibn-la-ahad/after-exile", func(ctx *
 	return altairCopies(ctx)
 })
 
-const altairMemoryCounter = "memory"
+const altairMemoryCounter = game.CounterMemory
 
 // altairCopies creates a tapped and attacking copy of each creature card the
 // controller owns in exile with a memory counter on it.

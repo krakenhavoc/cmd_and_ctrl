@@ -29,17 +29,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer(
 				"Okiba-Gang Shinobi — that player discards two cards",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil {
-						return nil
-					}
-					g.QueueDiscardChoiceForEffect(game.DiscardPrompt{
-						Player: item.Trigger.Event.Target,
-						Source: item.SourceCardID,
-						N:      2,
-					})
-					return nil
-				}),
+				effects.TheDamagedPlayerDiscards(2)),
 		},
 	})
 }

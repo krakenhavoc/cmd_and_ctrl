@@ -110,6 +110,7 @@ var reviewedNotAWipe = map[string]string{
 	"Ill-Timed Explosion":   "damages each creature only if its controller discards two cards, for the greatest mana value among them: no fixed amount a sweep can declare, and none at all when declined",
 	"Abyssal Harvester":     "exiles only the Nightmare tokens its controller controls, not a board",
 	"Hex Magic":             "exiles the cards in its caster's own hand, not a board",
+	"Serum Powder":          "exiles the cards in its owner's own hand during the mulligan and redraws, not a board",
 	"Retract":               "returns only its caster's own artifacts to hand, not a board",
 	"Armageddon":            "destroys lands, which no sweep class holds alone",
 	"Sunder":                "returns lands, which no sweep class holds alone",
@@ -522,6 +523,47 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch c020 (#5579).
 	"Haunting Echoes": "exiles the cards in a graveyard, not permanents, and searches one library for their names",
+
+	// S82 OLD gap batch d013 (#5613).
+	"Epicenter": "makes one player sacrifice a land, or at threshold every player sacrifice only their lands, which no sweep class names alone (Armageddon declares none)",
+
+	// S82 OLD gap batch d034 (#5609).
+	"Infernal Caretaker": "returns the Zombie cards in graveyards to their owners' hands, no permanents",
+
+	// S82 gap batch d003 (#5612).
+	"Hypnox": "exiles one opponent's hand, not every player's cards: the cards come back when it leaves",
+
+	// S82 OLD gap batch d035 (#5609).
+	"Planar Guide": "exiles every creature and returns them at the next end step: a flicker of the whole board, nothing leaves play for good",
+
+	// S82 OLD gap batch d069 (#5605).
+	"Wirefly Hive": "destroys only the Wirefly tokens it made (and any other permanent that happens to be named Wirefly), not a board",
+	// S82 older-set gap batch d057 (own group).
+	"Fire Juggler": "deals 4 damage only to the creatures blocking it when its clash is won, a handful of blockers in one combat, not a board",
+	// S82 OLD gap batch d081 (#5595).
+	"Boom // Bust": "Bust destroys only lands, which no sweep class names alone (Armageddon declares none)",
+
+	// S82 gap batch d064 (#5605).
+	"Echoing Decay": "-2/-2 to its target and the creatures sharing the target's name: a name-bound shrink, not a board",
+	// S82 OLD gap batch d071 (#5598).
+	"Ignorant Bliss": "exiles only the cards in its caster's own hand and returns them at the end step, not permanents",
+
+	// S82 OLD gap batch d103 (#5473).
+	"Pompeii":                       "damage equal to its eruption counters, only when chaos ensues: no fixed amount or X for a sweep to declare",
+	"Prime Minister's Cabinet Room": "exiles only the creatures with the most votes, one per voter: removal, not a wipe",
+
+	// S82 OLD gap batch d105 (#5473).
+	"The Drum, Mining Facility": "its chaos ability ends the turn, which exiles the spells and abilities on the stack, not permanents: nothing leaves the board",
+
+	// S82 OLD gap batch d113 (#5603).
+	"Moonring Mirror": "exiles the cards in its controller's own hand (and the top of the library) face down, not a board",
+	// S82 OLD gap batch d112 (#5603).
+	"Kusari-Gama": "deals the damage its equipped creature dealt to a blocking creature to each other creature the defending player controls: an amount no sweep can declare, and only after a block",
+	// S82 OLD gap batch d114 (#5603).
+	"Myojin of Infinite Rage": "destroys lands, which no sweep class holds alone",
+
+	// S82 OLD gap batch d116 (#5603).
+	"Part the Veil": "returns only its caster's own creatures to hand, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

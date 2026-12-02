@@ -300,6 +300,36 @@ var knownUnmatchedTokens = map[string]string{
 	// tokens are the 1/1 black and green ones of Strixhaven and later. The
 	// template follows the oracle text.
 	"0/1 colorless Pest artifact": "no token card was ever printed for Nuisance Engine's Pest",
+
+	// Wirefly Hive (Darksteel, S82 OLD gap d069) creates "a 2/2 colorless Insect
+	// artifact creature token with flying named Wirefly". The 2004 card never had
+	// a token card. The template follows the oracle text.
+	"2/2 colorless Insect artifact with flying named Wirefly": "no token card was ever printed for Wirefly Hive's Wirefly",
+	// Baru, Fist of Krosa (Future Sight) creates "an X/X green Wurm creature token, where X is the
+	// number of lands you control". No */* Wurm token card was printed; the template is 0/0 and the
+	// card sets X/X as it creates the token.
+	"0/0 green Wurm": "no */* Wurm token card was printed; Baru, Fist of Krosa sets X/X as it creates it",
+	// Wand of the Elements (Darksteel, S82 OLD gap batch d068, #5605) creates "a 2/2 blue
+	// Elemental creature token with flying" and "a 3/3 red Elemental creature token". It
+	// predates token cards and the dump has no Elemental token of either size and colour.
+	// The templates follow the oracle text.
+	"2/2 blue Elemental with flying": "no token card was ever printed for Wand of the Elements' blue Elemental",
+	"3/3 red Elemental":              "no token card was ever printed for Wand of the Elements' red Elemental",
+	// Helm of Kaldra (Fifth Dawn) creates "Kaldra, a legendary 4/4 colorless
+	// Avatar creature token". No token card was ever printed for it; the
+	// template follows the oracle text (S82 gap batch d079).
+	"4/4 colorless Legendary Avatar named Kaldra": "no token card was ever printed for Helm of Kaldra's Kaldra",
+
+	// Summoning Station (Fifth Dawn, S82 gap batch d080) creates "a 2/2 colorless
+	// Pincher creature token". No token card was ever printed for it (token
+	// cards start in 2007); the template follows the oracle text.
+	"2/2 colorless Pincher": "no token card was ever printed for Summoning Station's Pincher",
+
+	// Tatsumasa, the Dragon's Fang (Champions of Kamigawa, S82 gap batch d119)
+	// creates "a 5/5 blue Dragon Spirit creature token with flying". The only
+	// Dragon Spirit token cards in the dump are a red 5/5 and a red and green
+	// 5/4; no blue one was printed. The template follows the oracle text.
+	"5/5 blue Dragon Spirit with flying": "no blue Dragon Spirit token card was printed for Tatsumasa's Dragon Spirit",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

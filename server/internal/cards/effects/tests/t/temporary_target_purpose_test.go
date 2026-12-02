@@ -106,6 +106,9 @@ var untilEndOfTurnExempt = map[string]string{
 	// The same: the target is a creature card in a graveyard, and it gains encore
 	// until end of turn (S82 OLD batch 083).
 	"Araumi of the Dead Tide": "the target is a graveyard card, not a permanent",
+	// The same: the target is an instant or sorcery card in your graveyard,
+	// and it gains flashback until end of turn (S82, GAP5 group A).
+	"Dralnu, Lich Lord": "the target is a graveyard card, not a permanent",
 	// The target is the opponent given an emblem; the "until end of turn" is
 	// the emblem's, about the creatures that attack them.
 	"Garruk, Apex Predator": "the target is an opponent given an emblem",
@@ -116,6 +119,10 @@ var untilEndOfTurnExempt = map[string]string{
 	// removing swampwalk, first strike or a landwalk is a harm to the target.
 	"Urborg":     "removes an ability from its target; the check reads 'loses' as a benefit",
 	"Hammerheim": "removes an ability from its target; the check reads 'loses' as a benefit",
+
+	// Torment (S82 gap batch d001): takes protection from black from its target
+	// until end of turn; the same reading of "loses".
+	"Cephalid Snitch": "removes an ability from its target; the check reads 'loses' as a benefit",
 
 	// Secret Lair Drop partner commanders (S82 OLD batch 14): the target is a
 	// player dealt damage; the "until end of turn" is the source's own
@@ -290,6 +297,9 @@ var untilEndOfTurnSpellExempt = map[string]string{
 	// (Ravnica: City of Guilds; the white-mana rider grants the creature a
 	// lifegain trigger): Word of Seizing's change of control.
 	"Flash Conscription": "a change of control, not a change to the target",
+	// "Untap target creature and gain control of it until end of turn"
+	// (Onslaught): Word of Seizing's change of control on a creature.
+	"Threaten": "a change of control, not a change to the target",
 	// "At the beginning of the next end step, destroy that creature if it
 	// attacked this turn": the trample and power are a benefit, the
 	// destruction a harm that lasts.
@@ -334,6 +344,17 @@ var untilEndOfTurnSpellExempt = map[string]string{
 	// "+2/-1 until end of turn" (S82 OLD batch 789): the power a benefit and
 	// the toughness a harm.
 	"Funeral Charm": "partly a benefit and partly a harm",
+
+	// "Untap target creature with power less than the number of cards in
+	// your graveyard and gain control of it until end of turn" (Torment, S82
+	// OLD gap batch d007): Word of Seizing's change of control; the haste is
+	// the thief's.
+	"Temporary Insanity": "a change of control, not a change to the target",
+
+	// "Untap target nonlegendary creature and gain control of it until end of
+	// turn. That creature gains haste until end of turn" (Champions of
+	// Kamigawa, S82 OLD d106): Threaten's change of control.
+	"Blind with Anger": "a change of control, not a change to the target",
 }
 
 var targetWord = regexp.MustCompile(`(?i)\btarget\b`)

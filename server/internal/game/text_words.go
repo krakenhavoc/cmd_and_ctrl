@@ -681,10 +681,55 @@ const (
 
 // --- materialising -------------------------------------------------
 
-// textWordsFor composes the changeText records on `c` in timestamp
-// order (ties keep registration order), and nil when none applies.
-func textWordsFor(c *Card, onStack bool, records []*ScopedEffect) *TextWords {
-	var mine []*ScopedEffect
+// SwirlTheMistsOracleID is Swirl the Mists, the one card whose text change
+// is a static that reaches every object: "All instances of color words in
+// the text of spells and permanents are changed to the chosen color word."
+const SwirlTheMistsOracleID = "eed742c3-006f-475c-aa62-41f971d328cb"
+
+// globalTextChange is one permanent's static text change over every spell and
+// permanent: its timestamp (CR 613.7) and the five colour changes.
+type globalTextChange struct {
+	timestamp int64
+	changes   []TextWordChange
+}
+
+// swirlTextChangesLocked reads each Swirl the Mists on the battlefield that
+// has had its colour chosen: every colour word other than the chosen one
+// becomes the chosen word, at the permanent's own timestamp.
+func (g *Game) swirlTextChangesLocked() []globalTextChange {
+	var out []globalTextChange
+	if g.Battlefield == nil {
+		return nil
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.OracleID != SwirlTheMistsOracleID || c.ChosenColor == "" {
+			continue
+		}
+		to, ok := canonicalTextWord(TextWordColor, c.ChosenColor)
+		if !ok {
+			continue
+		}
+		gc := globalTextChange{timestamp: c.layerTimestamp()}
+		for _, from := range []string{"W", "U", "B", "R", "G"} {
+			if from != to {
+				gc.changes = append(gc.changes, TextWordChange{Kind: TextWordColor, From: from, To: to})
+			}
+		}
+		out = append(out, gc)
+	}
+	return out
+}
+
+// textWordsFor composes the changeText records on `c`, and the static
+// changes of every Swirl the Mists, in timestamp order (ties keep
+// registration order, a static after a record), and nil when none applies.
+func textWordsFor(c *Card, onStack bool, records []*ScopedEffect, globals []globalTextChange) *TextWords {
+	type step struct {
+		ts      int64
+		changes []TextWordChange
+	}
+	var steps []step
 	for _, e := range records {
 		if onStack {
 			if !pinsStackObject(e.Affected, c.InstanceID, c.ObjectEpoch) {
@@ -693,18 +738,25 @@ func textWordsFor(c *Card, onStack bool, records []*ScopedEffect) *TextWords {
 		} else if !affectsObject(e.Affected, c) {
 			continue
 		}
-		mine = append(mine, e)
-	}
-	if len(mine) == 0 {
-		return nil
-	}
-	sort.SliceStable(mine, func(i, j int) bool { return mine[i].Timestamp < mine[j].Timestamp })
-	var w *TextWords
-	for _, e := range mine {
+		var chs []TextWordChange
 		for _, m := range e.Mods {
 			if m.Kind == ModChangeText && len(m.Words) == 1 {
-				w = w.with(m.Words[0])
+				chs = append(chs, m.Words[0])
 			}
+		}
+		steps = append(steps, step{e.Timestamp, chs})
+	}
+	for _, gc := range globals {
+		steps = append(steps, step{gc.timestamp, gc.changes})
+	}
+	if len(steps) == 0 {
+		return nil
+	}
+	sort.SliceStable(steps, func(i, j int) bool { return steps[i].ts < steps[j].ts })
+	var w *TextWords
+	for _, st := range steps {
+		for _, ch := range st.changes {
+			w = w.with(ch)
 		}
 	}
 	if w == nil || len(w.words) == 0 {
@@ -725,16 +777,17 @@ func (g *Game) materialiseTextWordsLocked() {
 			records = append(records, &g.ScopedEffects[i])
 		}
 	}
+	globals := g.swirlTextChangesLocked()
 	settle := func(z *Zone, onStack bool) {
 		if z == nil {
 			return
 		}
 		for i := range z.Cards {
 			c := &z.Cards[i]
-			if len(records) == 0 && c.TextWords == nil {
+			if len(records) == 0 && len(globals) == 0 && c.TextWords == nil {
 				continue
 			}
-			want := textWordsFor(c, onStack, records)
+			want := textWordsFor(c, onStack, records, globals)
 			if c.TextWords.equal(want) {
 				continue
 			}

@@ -135,6 +135,7 @@ func (g *Game) applyNextEntersAsCopiesLocked(e ScopedEffect, mod int, m Mod, ev 
 		ev.EntersAsCopyOf = &values
 		ev.copySourceID = chosen.ID
 		ev.copyUntilEndOfTurn = false
+		ev.copyUntilTurnedFaceDown = false
 	}
 	if m.SpentBatch != 0 {
 		return

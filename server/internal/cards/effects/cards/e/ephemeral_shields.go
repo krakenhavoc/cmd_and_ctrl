@@ -24,7 +24,7 @@ func init() {
 		Name:         "Ephemeral Shields",
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "indestructible")), game.AnswerSurvive),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

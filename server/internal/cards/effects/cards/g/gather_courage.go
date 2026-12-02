@@ -2,6 +2,7 @@ package cardsg
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Gather Courage — Instant {G} (Ravnica: City of Guilds, #5600):
@@ -22,7 +23,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		OnResolve:    effects.BoostTheTargetUntilEOT(2, 2, "Gather Courage — +2/+2"),
 	})
 }

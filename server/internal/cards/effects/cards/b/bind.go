@@ -27,14 +27,6 @@ func init() {
 		Targets: effects.AbilityOnStack("target activated ability", func(_ *game.Game, _ uuid.UUID, item *game.StackItem) bool {
 			return item.Kind == game.StackItemActivated
 		}),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if _, ok := ctx.ClauseTarget(0); !ok {
-				return nil
-			}
-			if err := effects.CounterTheTargetSpell(item, ctx); err != nil {
-				return err
-			}
-			return effects.DrawCards{N: 1}.Apply(ctx)
-		},
+		OnResolve: effects.OldD119CounterActivatedAbilityThenDraw,
 	})
 }

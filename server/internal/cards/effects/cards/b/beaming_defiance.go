@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f88eeb04-4b8e-4c76-a8c6-90887b94d518",
 		Name:         "Beaming Defiance",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "hexproof")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "hexproof")), game.AnswerProtect|game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

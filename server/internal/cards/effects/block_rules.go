@@ -368,6 +368,10 @@ type CantBeBlockedThisTurnExceptBy struct {
 	// Colors is an any-of of WUBRG letters: a creature blocker of one of these
 	// colors is allowed ("except by black creatures", Dread Charge).
 	Colors []string
+	// Types is an any-of of lower-case card types: a creature blocker with one
+	// of them is allowed ("except by artifact creatures and/or red creatures",
+	// Firefright Mage).
+	Types []string
 	// Text is the allowed set as the card prints it — "creatures with
 	// haste", "Spirits" — read by the refusal sentence.
 	Text string
@@ -378,12 +382,13 @@ type CantBeBlockedThisTurnExceptBy struct {
 // Apply registers the record. Caller is inside the resolution frame
 // (holds g.mu write).
 func (r CantBeBlockedThisTurnExceptBy) Apply(ctx *Context) error {
-	if len(r.Keywords) == 0 && len(r.Subtypes) == 0 && len(r.Supertypes) == 0 && len(r.Colors) == 0 {
+	if len(r.Keywords) == 0 && len(r.Subtypes) == 0 && len(r.Supertypes) == 0 && len(r.Colors) == 0 && len(r.Types) == 0 {
 		return nil
 	}
 	mod := game.CantBeBlockedExceptByMod(r.Keywords, r.Subtypes, r.Text)
 	mod.Supertypes = append([]string(nil), r.Supertypes...)
 	mod.Colors = append([]string(nil), r.Colors...)
+	mod.Types = append([]string(nil), r.Types...)
 	return ScopedEffectFor{
 		Target:   r.Target,
 		Mods:     []game.Mod{mod},
@@ -498,4 +503,22 @@ func CanBlockAsThoughItHadReach(queries ...game.PermanentQuery) game.BlockRule {
 // blocks creatures without shadow as it always could, and does not gain shadow.
 func CanBlockShadowAsThoughItHadShadow() game.BlockRule {
 	return game.BlockRule{ShadowAgainstShadow: true}
+}
+
+// EnchantedCreatureCanBlockIgnoringLandwalk — "Enchanted creature can block
+// creatures with landwalk abilities as though they didn't have those
+// abilities" (Street Savvy; CR 702.14c). The waiver is about the creature the
+// Aura is attached to and only when it blocks: it keeps blocking every other
+// attacker as it always could, and the attackers keep their landwalk, so they
+// are still unblockable by anyone else the evasion binds.
+func EnchantedCreatureCanBlockIgnoringLandwalk() game.BlockRule {
+	return game.BlockRule{HostIgnoresLandwalk: true}
+}
+
+// EnchantedCanBlockShadowAsThoughItDidntHaveShadow — "Enchanted creature can
+// block creatures with shadow as though they didn't have shadow" (Aether Web;
+// CR 702.28b). Printed on an Aura, it waives the shadow restriction for the
+// creature the Aura is attached to; that creature does not gain shadow.
+func EnchantedCanBlockShadowAsThoughItDidntHaveShadow() game.BlockRule {
+	return game.BlockRule{ShadowForHost: true}
 }

@@ -135,6 +135,11 @@ type specialActionParams struct {
 	// XValue is the X a turn-face-up move pays for an {X} in its cost
 	// (#5249): the enumerator's largest affordable X, which the bot keeps.
 	XValue int `json:"x_value"`
+	// DiscardID and ReturnIDs pay a turn-face-up whose morph cost is a
+	// discard (Gathan Raiders) or a return (Fathom Seer), S82: the cards
+	// the enumerator named, priced as a cast's discard and return costs.
+	DiscardID string   `json:"discard_id"`
+	ReturnIDs []string `json:"return_ids"`
 }
 
 type attackParams struct {
@@ -180,6 +185,9 @@ type choiceParams struct {
 	Bottom   []string    `json:"bottom"`
 	TopOrder []string    `json:"top_order"`
 	Call     string      `json:"call"`
+	// LifeFrom answers a redistribute_life (#5537): the player whose life
+	// total each of the prompt's players receives.
+	LifeFrom []string `json:"life_from"`
 	// OptionIndex answers an option_pick or an entry_controller
 	// prompt (ADR 0102): the offset into the prompt's pick_options.
 	OptionIndex *int `json:"option_index"`

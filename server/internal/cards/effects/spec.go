@@ -305,6 +305,12 @@ type Spec struct {
 	// S17 majority). Added in S18 sub-PR 2.
 	PrintedKeywords []string
 
+	// PrintedColorless is the printed characteristic-defining ability
+	// "<this> is colorless." (Ghostfire, CR 604.3): the card is colourless
+	// in every zone whatever its mana cost, as a devoid card is
+	// (game/devoid.go). Not a keyword, so it shows no badge.
+	PrintedColorless bool
+
 	// Triggered is the list of CR 603 triggered abilities the card
 	// declares for the S19 auto-fire dispatcher. Each entry watches a
 	// set of EventKinds, predicates whether a specific event triggers
@@ -1706,6 +1712,17 @@ type Spec struct {
 	// never ask it.
 	OpponentEffectProtections []game.OpponentEffectProtection
 
+	// TriggerTokenProtections declares a printed "Triggered abilities you
+	// control can't cause you to sacrifice or exile creature tokens you
+	// control." static (#6099):
+	//
+	//	TriggerTokenProtections: TriggersCantSacrificeOrExileYourCreatureTokens(), // The Master, Multiplied
+	//
+	// Read from the battlefield whenever a triggered ability its controller
+	// controls would make them sacrifice or exile a creature token, through
+	// game.CatalogTriggerTokenProtections. Costs never ask it.
+	TriggerTokenProtections []game.TriggerTokenProtection
+
 	// GameEndGates declares a printed static "you can't lose the
 	// game" / "your opponents can't win the game" (CR 104.3 —
 	// Platinum Angel, Herald of Eternal Dawn, Abyssal Persecutor).
@@ -1899,6 +1916,14 @@ type Spec struct {
 	// combined with the other conditions.
 	AdditionalLandPlaysAtLevel int
 
+	// AdditionalLandPlaysForPlanarChoice makes AdditionalLandPlays count
+	// for each player whose last choice recorded on this face-up planar
+	// card is this word (game.ConditionalLandPlays.PlanarChoice): Two
+	// Streams Facility's "each player who last chose green anchor may
+	// play an additional land during each of their turns" (S82 #5473).
+	// Not combined with the other conditions.
+	AdditionalLandPlaysForPlanarChoice string
+
 	// CastPermissions declares the STANDING cast and play permissions
 	// this permanent grants its controller while it is on the
 	// battlefield (ADR 0066) — "each nonland card in your graveyard
@@ -2001,6 +2026,15 @@ type Spec struct {
 	// colour is revealed or asked for when the mulligan window closes,
 	// and the card is that colour in every zone (game/commander_color.go).
 	ChoosesCommanderColor bool
+
+	// MulliganExileHand declares Serum Powder's "Any time you could
+	// mulligan and this card is in your hand, you may exile all the
+	// cards from your hand, then draw that many cards. (You can do this
+	// in addition to taking mulligans.)" The engine offers the seat
+	// deciding on its opening hand a third answer beside keep and
+	// mulligan while a card declaring it is in that hand
+	// (game/mulligan_exile_hand.go, #6126).
+	MulliganExileHand bool
 
 	// LibraryTopVisible declares the printed clause that makes this
 	// permanent's controller's top library card visible (CR 401.5) —

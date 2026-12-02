@@ -37,6 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "531f78d5-5004-4b02-99c7-b390cb342fd9",
 		Name:         "Make a Stand",
+		Purpose:      game.Purpose{Answers: game.AnswerSurvive | game.AnswerPump}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			yours := effects.And(effects.Creature(), effects.YouControl())

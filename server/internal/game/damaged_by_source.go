@@ -22,12 +22,15 @@ import "github.com/google/uuid"
 //
 // Caller must hold g.mu.
 func (s *TargetSpec) playerDamagedBySourceAdmits(g *Game, src TargetSource, p *Player) bool {
-	if !s.DealtCombatDamageBySource {
+	if !s.DealtCombatDamageBySource && !s.DealtDamageBySource {
 		return true
 	}
 	ref, ok := src.ObjectRef()
 	if !ok || ref.ID == uuid.Nil || p == nil {
 		return false
+	}
+	if s.DealtDamageBySource {
+		return g.ObjectRefDealtDamageToPlayerThisTurn(ObjectRef(ref), p.ID)
 	}
 	return g.ObjectRefDealtCombatDamageToPlayerThisTurn(ObjectRef(ref), p.ID)
 }

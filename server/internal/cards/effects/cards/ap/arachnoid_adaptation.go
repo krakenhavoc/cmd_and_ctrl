@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "042cc9d9-ad13-401f-b2f5-c2f1558d7e44",
 		Name:         "Arachnoid Adaptation",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "reach")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "reach")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

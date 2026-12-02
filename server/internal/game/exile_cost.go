@@ -350,6 +350,19 @@ type ExileCost struct {
 	// no closure route to Game. Zero is no mana-value floor.
 	ManaValueAtLeast int
 
+	// CardTypesAtLeast is the third floor an AnyNumber clause may read:
+	// "with four or more card types among them" (Nethergoyf's escape,
+	// #6084). The chosen cards must hold at least this many distinct card
+	// types (CR 205.2a) among them, a card of two types counting each
+	// (DistinctCardTypeCount). Each card's types are the ones it has in
+	// the graveyard: its printed type line, a modal double-faced card's
+	// front face (CR 712.8a). Plain data, so the floor adds no closure
+	// route to Game. An alternative cost's graveyard exile only
+	// (AlternativeCost.ExileAnyFromGraveyard); effects.Register refuses it
+	// on every other clause. Zero is no card-type floor, every clause
+	// before it, additive.
+	CardTypesAtLeast int `json:",omitempty"`
+
 	// ManaValueFromTargets is collect evidence X as a spell's additional
 	// cost, "where X is the total mana value of the permanents this spell
 	// targets" (Urgent Necropsy, #5240): an AnyNumber graveyard clause
@@ -462,16 +475,49 @@ func TotalManaValue(cards []Card) int {
 }
 
 // FloorMet reports whether `cards` reach an AnyNumber clause's floors:
-// its mana-symbol total (ManaSymbolTotal) and its total mana value
-// (ManaValueAtLeast, collect evidence). The ONE test the validator, the
-// payable check, the bot's pick and an effect's collect evidence prompt
+// its mana-symbol total (ManaSymbolTotal), its total mana value
+// (ManaValueAtLeast, collect evidence) and its card types among them
+// (CardTypesAtLeast, #6084). The ONE test the validator, the payable
+// check, the bot's pick and an effect's collect evidence prompt
 // (effects.CollectEvidence) read, so they cannot disagree (#544). A nil
-// clause, or one with neither floor, is met by anything.
+// clause, or one with no floor, is met by anything.
 func (e *ExileCost) FloorMet(cards []Card) bool {
 	if e == nil {
 		return true
 	}
+	if e.CardTypesAtLeast > 0 && DistinctCardTypeCount(cards) < e.CardTypesAtLeast {
+		return false
+	}
 	return len(cards) >= e.MinCards && e.SymbolTotal.Met(cards) && TotalManaValue(cards) >= e.ManaValueAtLeast
+}
+
+// CardTypesOf is the card types (CR 205.2a) `c` has as it sits in a hand
+// or a graveyard: its printed characteristics, the front face of a modal
+// double-faced card (CR 712.8a). The types "card types among them" reads,
+// and what the view ships beside a card-type floor so the client counts
+// what the engine counts.
+func CardTypesOf(c Card) []string {
+	return append([]string(nil), printedShared(&c).Types...)
+}
+
+// DistinctCardTypeCount is the number of distinct card types among
+// `cards` (CardTypesOf): "four or more card types among them" (#6084). A
+// card of two types counts both; two cards of one type count it once.
+func DistinctCardTypeCount(cards []Card) int {
+	seen := map[string]bool{}
+	for _, c := range cards {
+		for _, t := range CardTypesOf(c) {
+			seen[t] = true
+		}
+	}
+	return len(seen)
+}
+
+// onlyCardTypeFloor reports whether the clause's one floor is its card
+// types: no symbol total, mana value or card count beside it. The bot's
+// pick may then skip a card that adds no new type. Nil-safe.
+func (e *ExileCost) onlyCardTypeFloor() bool {
+	return e != nil && e.CardTypesAtLeast > 0 && e.SymbolTotal == nil && e.ManaValueAtLeast == 0 && e.MinCards == 0
 }
 
 // ManaSymbolTotal is "<N> or more <colour> mana symbols among their mana
@@ -780,19 +826,41 @@ func (g *Game) findInGraveyardsLocked(id uuid.UUID) (*Card, *Zone) {
 // the order given, until an AnyNumber clause's floor is reached, and reports
 // whether it was. The bot's payment for a clause that has no printed count.
 // CALLER MUST ALREADY HOLD g.mu (read or write).
+//
+// #6084: a clause whose one floor is its card types ("with four or more
+// card types among them") takes only a card that adds a type the pick
+// does not have yet, then drops any card the rest can do without, the
+// costliest (latest in `ordered`) first, so the payment is a minimal one:
+// no card in it could be kept back and the cost still be paid.
 func (g *Game) ExileCostCheapestSufficientForEffect(playerID uuid.UUID, cost *ExileCost, ordered []uuid.UUID) ([]uuid.UUID, bool) {
 	var out []uuid.UUID
 	var cards []Card
+	typesOnly := cost.onlyCardTypeFloor()
 	for _, id := range ordered {
 		if cost.FloorMet(cards) {
 			break
 		}
 		for _, c := range g.exileCostCardsLocked(playerID, cost, []uuid.UUID{id}) {
+			if typesOnly && DistinctCardTypeCount(append(cards[:len(cards):len(cards)], c)) == DistinctCardTypeCount(cards) {
+				continue
+			}
 			out = append(out, id)
 			cards = append(cards, c)
 		}
 	}
-	return out, cost.FloorMet(cards)
+	if !cost.FloorMet(cards) {
+		return out, false
+	}
+	if typesOnly {
+		for i := len(cards) - 1; i >= 0; i-- {
+			rest := append(append([]Card(nil), cards[:i]...), cards[i+1:]...)
+			if cost.FloorMet(rest) {
+				cards = rest
+				out = append(append([]uuid.UUID(nil), out[:i]...), out[i+1:]...)
+			}
+		}
+	}
+	return out, true
 }
 
 // validateExileCardsCostLocked checks an ExileCards component without

@@ -130,6 +130,21 @@ export function exileCostManaValueTotal(cards: CardView[], ids: string[]): numbe
     .reduce((sum, c) => sum + manaValueOf(c.mana_cost ?? ""), 0);
 }
 
+// #6084: "with four or more card types among them" (Nethergoyf's escape):
+// the distinct card types among the picked cards, each card's types as the
+// server lists them (`pay_card_types`, the engine's own count), so a card
+// of two types counts both and two cards of one type count it once.
+export function cardTypesAmong(
+  types: Record<string, string[]> | undefined,
+  ids: readonly string[],
+): number {
+  const seen = new Set<string>();
+  for (const id of ids) {
+    for (const t of types?.[id] ?? []) seen.add(t);
+  }
+  return seen.size;
+}
+
 // S82 #5458: "from a single graveyard" — whether `id` may join the picks
 // already made: the first pick names the graveyard (its card's owner), and
 // every later pick must be a card that owner owns.

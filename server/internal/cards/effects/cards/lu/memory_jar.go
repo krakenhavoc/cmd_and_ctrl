@@ -1,8 +1,6 @@
 package cardslu
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -52,92 +50,9 @@ func init() {
 			// 0142). No Draws amount: the seven go back at the end step.
 			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.TapCost(), effects.SacrificeThis()),
-			Effect: effects.Do(
-				effects.Instruction(func(ctx *effects.Context) error {
-					return effects.EachPlayerInTurn(ctx.Game, ctx.ItemTail(memoryJarExileStep), effects.ApnapPlayers(ctx.Game), nil,
-						ctx.ItemTail(memoryJarScheduleReturn), memoryJarExileAct)
-				}),
-				effects.Instruction(func(ctx *effects.Context) error {
-					for _, id := range effects.ApnapPlayers(ctx.Game) {
-						if err := (effects.DrawCards{Player: id, N: 7}).Apply(ctx); err != nil {
-							return err
-						}
-					}
-					return nil
-				}),
-			),
+			Effect:  effects.MemoryJarHandSwap(),
 		}},
 	})
 }
 
 const MemoryJarOracle = "eb9c9a34-88a8-4afe-a053-806f6b29834f"
-
-// memoryJarExileStep is one step of the each-player exile chain. An on-disk
-// key: never renamed, never reused.
-var memoryJarExileStep = effects.RegisterEachPlayerStep("memory-jar/exile-hand-step", memoryJarExileAct)
-
-// memoryJarExileAct exiles one player's whole hand face down.
-func memoryJarExileAct(ctx *effects.Context, player uuid.UUID, _ int, step game.KeyedTail) error {
-	return ctx.Game.ExileHandFaceDownKeyedForEffect(player, step)
-}
-
-// memoryJarScheduleReturn runs once every hand is exiled, told every card
-// exiled this way: it schedules the end-step discard and return over
-// exactly those objects. An on-disk key: never renamed, never reused.
-var memoryJarScheduleReturn = effects.CardTail("memory-jar/schedule-return", func(ctx *effects.Context, o game.TailOutcome) error {
-	var objs []game.ObjectRef
-	for _, id := range o.IDs {
-		if z := ctx.Game.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneExile {
-			objs = append(objs, game.ObjectRef{ID: id, Epoch: ctx.Game.ObjectEpochForEffect(id)})
-		}
-	}
-	return effects.ScheduleDelayedTrigger{
-		At:     game.StepEnd,
-		Label:  "Memory Jar — each player discards their hand and returns to their hand each card they exiled this way",
-		Body:   memoryJarReturnBody,
-		Params: game.EffectParams{Objects: objs},
-	}.Apply(ctx)
-})
-
-// memoryJarReturnBody is the delayed trigger: discard every hand, then
-// return the cards still exiled. An on-disk key: never renamed, never
-// reused.
-var memoryJarReturnBody = game.DelayedBody("memory-jar/discard-and-return", func(g *game.Game, item *game.StackItem, _ game.EffectParams) error {
-	return memoryJarDiscardThenReturn.Run(effects.NewContext(g, item))
-})
-
-// memoryJarDiscardThenReturn is the delayed trigger's two instructions in
-// the order written (CR 608.2c): the return waits for a prompt a discard
-// asked (madness, a CR 616 order). Each step reads the trigger's own item,
-// so a table restored between them still returns the cards. An on-disk key.
-var memoryJarDiscardThenReturn = effects.RegisterThenSteps("then-steps/memory-jar-discard-and-return",
-	effects.Instruction(func(ctx *effects.Context) error {
-		for _, id := range effects.ApnapPlayers(ctx.Game) {
-			p := ctx.Game.PlayerByIDForEffect(id)
-			if p == nil || p.Hand.Size() == 0 {
-				continue
-			}
-			hand := make([]uuid.UUID, len(p.Hand.Cards))
-			for i, c := range p.Hand.Cards {
-				hand[i] = c.InstanceID
-			}
-			if err := ctx.Game.DiscardCardsKeyedForEffect(id, hand, ctx.Source(), game.KeyedTail{}); err != nil {
-				return err
-			}
-		}
-		return nil
-	}),
-	effects.Instruction(func(ctx *effects.Context) error {
-		var back []uuid.UUID
-		for _, ref := range ctx.Item.Params.Objects {
-			z := ctx.Game.FindCardZoneForEffect(ref.ID)
-			if z != nil && z.Kind == game.ZoneExile && ctx.Game.ObjectEpochForEffect(ref.ID) == ref.Epoch {
-				back = append(back, ref.ID)
-			}
-		}
-		if len(back) > 0 {
-			ctx.Game.BounceCardsToHandForEffect(back)
-		}
-		return nil
-	}),
-)

@@ -120,6 +120,7 @@ registered, or when this file is stale.
 | `opensFlashNeededNow` | `needed to cast it now` | generic | text | `lib/components/board/AlternativeCostModal.svelte` | #5363: under an optional cost in the cost picker that the chosen cost can be cast with right now only if it is paid (CR 601.3c); the picker ticks it |
 | `mulligan` | `keep or mulligan your hand` | dialog | aria | `routes/Game.svelte` | the opening hand sheet; the tutorial's play-land and cast-creature steps detour here while it waits |
 | `keepHand` | `Keep hand` | button | text | `routes/Game.svelte` | the opening hand sheet's primary |
+| `mulliganExileHand` | `Exile hand and redraw` | button | text | `routes/Game.svelte` | #6126: the opening hand sheet's Serum Powder button, shown only while the server offers the move; exiles the hand and draws as many, not a mulligan |
 | `openingHandDecisions` | `opening hand decisions` | generic | aria | `routes/Game.svelte` | the strip's roll call while hands are kept or mulliganed |
 | `discard` | `Discard <N> card(s)` (starts with `Discard `) | dialog | aria | `lib/components/board/DiscardPromptModal.svelte` | the discard request (cleanup or an effect) |
 | `crewCountsAs` | `counts as <N>` (starts with `counts as `) | generic | text | `lib/components/board/CrewCostModal.svelte` | ADR 0186 Decision 6 (#3550): the crew or saddle picker's note on a creature that counts for something other than its power on this cost |
@@ -136,6 +137,7 @@ registered, or when this file is stale.
 | `paperPayment` | `What did you pay for <card>?` (starts with `What did you pay for `) | dialog | aria | `lib/components/board/PaperPaymentModal.svelte` | the paper payment picker (#3855): what a waived payment something reads paid outside the pool |
 | `paperSlotOnX` | `on X` | generic | text | `lib/components/board/PaperPaymentModal.svelte` | the paper payment picker's tag on a slot of the cost's {X} part, the mana a spend-only-on-X clause restricts (#3941) |
 | `xPickerTurnFaceUp` | `Turn face up` | button | text | `lib/components/board/Board.svelte` | the X picker's confirm verb for a turn-face-up cost with an {X} (Aurelia's Vindicator's disguise {X}{3}{W}, #5249); the button reads Turn face up with X = <n> |
+| `xPickerSuspend` | `Suspend` | button | text | `lib/components/board/Board.svelte` | the X picker's confirm verb for a suspend X cost (Aeon Chronicler's Suspend X—{X}{3}{U}, #5537); the button reads Suspend with X = <n> |
 | `xPickerManaCeiling` | `You can pay for X up to <n> right now.` (starts with `You can pay for X up to `) | paragraph | text | `lib/components/board/XCostModal.svelte` | the X picker's ceiling for a special action's {X} (#5249, CR 107.3d): the largest X the server says the viewer can pay from the pool and auto-tap |
 | `castFree` | `Cast without paying its mana cost` | button | text | `lib/components/board/PaperPaymentModal.svelte` | the paper payment picker's other answer: an effect on paper let you cast it free (#3855) |
 | `cast` | `Cast` | button | text | `lib/targetingDock.ts` | Cast anyway's confirm: cast it, the pool paying what it can and the rest paid on paper |

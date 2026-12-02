@@ -36,6 +36,14 @@ import (
 // "You" is the card's owner while it is in exile, which the zone harvest
 // hands the triggers as the source's controller (trigger_zones.go).
 //
+// Alaundo the Seer (#5490) is the second card, and uses the same marker with
+// three more bits: his grant is only the last-counter ability (NoUpkeep: the
+// counters come off by his own ability and by anything else, never by an
+// upkeep trigger the card does not print), the cast is without paying its
+// mana cost (Free), and "if you cast a creature spell this way, it gains
+// haste until end of turn" (HasteUntilEndOfTurn, the permission's own
+// Gains riders, cast_gains.go).
+//
 // The two differ from suspend's in what they ask: the upkeep trigger
 // needs no counter to trigger ("if this card is exiled", not "if it is
 // suspended"), and the cast is not free: it is a cast "you may" make
@@ -50,6 +58,15 @@ type ExileCountdown struct {
 	Counter string
 	// CostLess is the cast's "It costs {N} less to cast this way".
 	CostLess int
+	// NoUpkeep leaves out the upkeep ability: the grant is the
+	// last-counter ability alone (Alaundo the Seer).
+	NoUpkeep bool
+	// Free is "you may cast it without paying its mana cost" in place of
+	// CostLess.
+	Free bool
+	// HasteUntilEndOfTurn is "If you cast a creature spell this way, it
+	// gains haste until end of turn."
+	HasteUntilEndOfTurn bool
 }
 
 // Active reports whether the card has a countdown.
@@ -59,20 +76,27 @@ func (e ExileCountdown) Active() bool { return e.Counter != "" }
 type ExileCountdownSnapshot struct {
 	Counter  string `json:"counter"`
 	CostLess int    `json:"costLess,omitempty"`
+	// NoUpkeep, Free and HasteUntilEndOfTurn are additive within the
+	// snapshot version: absent on every older point, which reads as false.
+	NoUpkeep            bool `json:"noUpkeep,omitempty"`
+	Free                bool `json:"free,omitempty"`
+	HasteUntilEndOfTurn bool `json:"hasteUntilEndOfTurn,omitempty"`
 }
 
 func exileCountdownToSnapshot(e ExileCountdown) *ExileCountdownSnapshot {
 	if !e.Active() {
 		return nil
 	}
-	return &ExileCountdownSnapshot{Counter: e.Counter, CostLess: e.CostLess}
+	return &ExileCountdownSnapshot{Counter: e.Counter, CostLess: e.CostLess,
+		NoUpkeep: e.NoUpkeep, Free: e.Free, HasteUntilEndOfTurn: e.HasteUntilEndOfTurn}
 }
 
 func exileCountdownFromSnapshot(s *ExileCountdownSnapshot) ExileCountdown {
 	if s == nil || s.Counter == "" {
 		return ExileCountdown{}
 	}
-	return ExileCountdown{Counter: s.Counter, CostLess: max(s.CostLess, 0)}
+	return ExileCountdown{Counter: s.Counter, CostLess: max(s.CostLess, 0),
+		NoUpkeep: s.NoUpkeep, Free: s.Free, HasteUntilEndOfTurn: s.HasteUntilEndOfTurn}
 }
 
 // GrantExileCountdownForEffect gives the exiled card `cardID` the two
@@ -82,14 +106,24 @@ func exileCountdownFromSnapshot(s *ExileCountdownSnapshot) ExileCountdown {
 //
 // Caller must hold g.mu (write).
 func (g *Game) GrantExileCountdownForEffect(cardID uuid.UUID, counter string, costLess int) bool {
-	if counter == "" {
+	return g.GrantExileCountdownWithForEffect(cardID, ExileCountdown{Counter: counter, CostLess: costLess})
+}
+
+// GrantExileCountdownWithForEffect is GrantExileCountdownForEffect for a
+// countdown with the optional parts set (Alaundo the Seer's last-counter
+// ability alone, cast free, with haste until end of turn).
+//
+// Caller must hold g.mu (write).
+func (g *Game) GrantExileCountdownWithForEffect(cardID uuid.UUID, e ExileCountdown) bool {
+	if e.Counter == "" {
 		return false
 	}
 	c := exiledCardByIDLocked(g, cardID)
 	if c == nil {
 		return false
 	}
-	c.ExileCountdown = ExileCountdown{Counter: counter, CostLess: max(costLess, 0)}
+	e.CostLess = max(e.CostLess, 0)
+	c.ExileCountdown = e
 	return true
 }
 
@@ -100,6 +134,13 @@ func ExileCountdownUpkeepLabel(counter string) string {
 
 // ExileCountdownCastLabel is the second granted ability's text.
 func ExileCountdownCastLabel(e ExileCountdown) string {
+	if e.Free {
+		s := "When the last " + e.Counter + " counter is removed from this card, if it's exiled, you may cast it without paying its mana cost."
+		if e.HasteUntilEndOfTurn {
+			s += " If you cast a creature spell this way, it gains haste until end of turn."
+		}
+		return s
+	}
 	s := "When the last " + e.Counter + " counter is removed from this card, if it's exiled, you may cast it."
 	if e.CostLess > 0 {
 		s += " It costs {" + strconv.Itoa(e.CostLess) + "} less to cast this way."
@@ -124,32 +165,33 @@ func exileCountdownTriggers(e ExileCountdown) []TriggeredAbility {
 	counter := e.Counter
 	upkeep := ExileCountdownUpkeepLabel(counter)
 	cast := ExileCountdownCastLabel(e)
-	return []TriggeredAbility{
-		{
-			Zones:   []ZoneKind{ZoneExile},
-			Watches: []EventKind{EventBeginUpkeep},
-			Key:     upkeep,
-			AppliesTo: func(ev Event, source *Card, _ Characteristic, _ *Game) bool {
-				return ev.Actor == source.Controller && source.ExileCountdown.Counter == counter
-			},
-			Build: func(_ Event, source *Card, _ Characteristic, _ *Game) *StackItem {
-				return NewKeyedTriggeredItem(source, upkeep, exileCountdownTickBody, EffectParams{})
-			},
+	upkeepRow := []TriggeredAbility{{
+		Zones:   []ZoneKind{ZoneExile},
+		Watches: []EventKind{EventBeginUpkeep},
+		Key:     upkeep,
+		AppliesTo: func(ev Event, source *Card, _ Characteristic, _ *Game) bool {
+			return ev.Actor == source.Controller && source.ExileCountdown.Counter == counter
 		},
-		{
-			Zones:   []ZoneKind{ZoneExile},
-			Watches: []EventKind{EventCounterPlaced},
-			Key:     cast,
-			AppliesTo: func(ev Event, source *Card, _ Characteristic, _ *Game) bool {
-				// A post-change count of zero is "the last one was removed"
-				// (suspend.go's SuspendLastCounterTrigger says why).
-				return ev.Target == source.InstanceID && ev.Label == counter && ev.Amount == 0
-			},
-			Build: func(_ Event, source *Card, _ Characteristic, _ *Game) *StackItem {
-				return NewKeyedTriggeredItem(source, cast, exileCountdownCastBody, EffectParams{})
-			},
+		Build: func(_ Event, source *Card, _ Characteristic, _ *Game) *StackItem {
+			return NewKeyedTriggeredItem(source, upkeep, exileCountdownTickBody, EffectParams{})
 		},
+	}}
+	if e.NoUpkeep {
+		upkeepRow = nil
 	}
+	return append(upkeepRow, TriggeredAbility{
+		Zones:   []ZoneKind{ZoneExile},
+		Watches: []EventKind{EventCounterPlaced},
+		Key:     cast,
+		AppliesTo: func(ev Event, source *Card, _ Characteristic, _ *Game) bool {
+			// A post-change count of zero is "the last one was removed"
+			// (suspend.go's SuspendLastCounterTrigger says why).
+			return ev.Target == source.InstanceID && ev.Label == counter && ev.Amount == 0
+		},
+		Build: func(_ Event, source *Card, _ Characteristic, _ *Game) *StackItem {
+			return NewKeyedTriggeredItem(source, cast, exileCountdownCastBody, EffectParams{})
+		},
+	})
 }
 
 // exileCountdownTickBody and exileCountdownCastBody are the two bodies'
@@ -185,7 +227,7 @@ func exileCountdownCast(g *Game, item *StackItem) error {
 	if c == nil || !c.ExileCountdown.Active() || !g.playerInGameLocked(item.Controller) {
 		return nil
 	}
-	g.GrantCastPermissionToCardsForEffect(CastPermission{
+	perm := CastPermission{
 		Player:   item.Controller,
 		Zone:     ZoneExile,
 		CostLess: c.ExileCountdown.CostLess,
@@ -195,8 +237,8 @@ func exileCountdownCast(g *Game, item *StackItem) error {
 		CastOnly: true,
 		Duration: g.UntilEndOfTurnDuration(),
 		Label:    ExileCountdownCastLabel(c.ExileCountdown),
-	}, []Card{*c})
-	g.queueResolutionCastOfferLocked(resolutionCastOffer{
+	}
+	offer := resolutionCastOffer{
 		Chooser:      item.Controller,
 		Source:       c.InstanceID,
 		Reason:       ExileCountdownCastReason,
@@ -204,6 +246,23 @@ func exileCountdownCast(g *Game, item *StackItem) error {
 		Keyword:      MayCastKeywordPaidCast,
 		AcceptLabel:  "Cast it",
 		DeclineLabel: "Leave it in exile",
-	})
+	}
+	if c.ExileCountdown.Free {
+		// "Without paying its mana cost" (CR 118.9, {0} as suspend's is,
+		// which also locks X at 0, CR 107.3b).
+		perm.Cost = "{0}"
+		perm.CostLess = 0
+		offer.Reason = "Cast it free"
+		offer.Keyword = MayCastKeywordFreeCast
+		offer.AcceptLabel = "Cast it free"
+	}
+	if c.ExileCountdown.HasteUntilEndOfTurn {
+		// "If you cast a creature spell this way, it gains haste until end
+		// of turn": cast_gains.go gives it to a creature spell only.
+		perm.GainsKeywords = []string{"haste"}
+		perm.GainsUntilEndOfTurn = true
+	}
+	g.GrantCastPermissionToCardsForEffect(perm, []Card{*c})
+	g.queueResolutionCastOfferLocked(offer)
 	return nil
 }

@@ -305,6 +305,36 @@ func Escape(cost string, n int) game.AlternativeCost {
 	}
 }
 
+// EscapeWithCardTypes is "Escape—{cost}, Exile any number of other cards
+// from your graveyard with N or more card types among them" (Nethergoyf,
+// #6084; CR 702.138a). Escape's sibling with no printed count: the caster
+// names any number of their graveyard cards on alt_cost_ids, and the
+// distinct card types among them must reach N (game.ExileCost
+// CardTypesAtLeast, judged by the one FloorMet the validator, the payable
+// check, the view and the bot read). "Other" is the cast path's, as for
+// Escape: the spell is on the stack before the cost is paid (CR 601.2a).
+//
+// The card file opens the zone as for Escape:
+//
+//	CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
+//	AlternativeCosts: []game.AlternativeCost{EscapeWithCardTypes("{2}{B}", 4)},
+func EscapeWithCardTypes(cost string, n int) game.AlternativeCost {
+	clause := "Exile any number of other cards from your graveyard with " + NumberWord(n) + " or more card types among them"
+	return game.AlternativeCost{
+		Key:      "escape",
+		Label:    "Escape—" + cost + ", " + clause,
+		ManaCost: cost,
+		FromZone: game.ZoneGraveyard,
+		ExileAnyFromGraveyard: &game.ExileCost{
+			AnyNumber:        true,
+			Label:            "any number of other cards from your graveyard with " + NumberWord(n) + " or more card types among them",
+			From:             game.ZoneGraveyard,
+			CardTypesAtLeast: n,
+		},
+		PayLabel: "other cards from your graveyard with " + NumberWord(n) + " or more card types among them",
+	}
+}
+
 // Retrace is "Retrace (You may cast this card from your graveyard by
 // discarding a land card in addition to paying its other costs.)" —
 // CR 702.81, #2528.

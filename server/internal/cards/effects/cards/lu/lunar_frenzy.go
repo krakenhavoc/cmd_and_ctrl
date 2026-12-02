@@ -21,7 +21,7 @@ func init() {
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
-		Purpose:      effects.ForTargets(effects.PowerXUntilEOT(0, "first strike", "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.PowerXUntilEOT(0, "first strike", "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)
 			if !ok || !effects.OnBattlefield(ctx.Game, t.ID) {

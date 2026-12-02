@@ -58,8 +58,9 @@ import "github.com/google/uuid"
 
 // BlockRule is one printed block restriction with a parameter, as the
 // engine reads it. Exactly one of Pair, Count, Limit, NotAlone, the
-// landwalk waiver (IgnoreLandwalk / IgnoreAllLandwalk), the reach
-// waiver (ReachAgainst) and the shadow waiver (ShadowAgainstShadow) is set; a rule with none of them is inert.
+// landwalk waiver (IgnoreLandwalk / IgnoreAllLandwalk / HostIgnoresLandwalk), the reach
+// waiver (ReachAgainst), the shadow waiver (ShadowAgainstShadow, ShadowForHost) and the
+// tapped-blocker permission (TappedCanBlock) is set; a rule with none of them is inert.
 //
 // The `source` argument is the permanent the rule was read from, so a
 // threshold that compares against its own source (Champion of
@@ -146,6 +147,15 @@ type BlockRule struct {
 	IgnoreLandwalk    []string
 	IgnoreAllLandwalk bool
 
+	// HostIgnoresLandwalk is "Enchanted creature can block creatures with
+	// landwalk abilities as though they didn't have those abilities"
+	// (Street Savvy, S82 gap batch d075; CR 702.14c): the waiver binds only
+	// the creature the rule's SOURCE is attached to, and only when it
+	// blocks, unlike IgnoreAllLandwalk, which binds every attacker for every
+	// blocker. Read by blockerIgnoresLandwalkLocked on the pair check, off
+	// the Aura's own catalog rules and its current host. Plain data.
+	HostIgnoresLandwalk bool `json:",omitempty"`
+
 	// ReachAgainst waives the CR 702.9b flying restriction for this
 	// rule's OWN SOURCE when it blocks an attacker matching any of these
 	// queries: "This creature can block Dragons as though it had reach"
@@ -175,6 +185,25 @@ type BlockRule struct {
 	// counts creatures with shadow does not see it, and every other evasion
 	// still refuses the block. Plain data.
 	ShadowAgainstShadow bool `json:",omitempty"`
+
+	// ShadowForHost is ShadowAgainstShadow printed on an Aura: "Enchanted
+	// creature can block creatures with shadow as though they didn't have
+	// shadow" (Aether Web). It is read off the Aura's own catalog entry and
+	// applies to the creature the Aura is attached to when that creature
+	// blocks an attacker that has shadow. The host does not gain shadow, and
+	// every other evasion still refuses the block. Plain data.
+	ShadowForHost bool `json:",omitempty"`
+
+	// TappedCanBlock is "Tapped creatures you control can block as though
+	// they were untapped" (Masako the Humorless): a tapped creature whose
+	// controller also controls this rule's source is eligible to block
+	// (CR 509.1a names untapped creatures), read by blockerEligibleLocked
+	// wherever the engine asks which creatures may block. Read off the
+	// battlefield walk like the Pair rules, keyed by CatalogAbilityKey, so
+	// a source that has lost its abilities grants nothing. It waives the
+	// untapped requirement and nothing else; the creature stays tapped.
+	// Plain data.
+	TappedCanBlock bool `json:",omitempty"`
 
 	// Reason is the BlockReason a refused pair reports. Empty defaults
 	// to BlockReasonCantBeBlockedBy, which is the commonest shape.
@@ -506,13 +535,28 @@ func (g *Game) blockerShadowAgainstLocked(blocker *Card) bool {
 	if blocker == nil || CatalogBlockRules == nil {
 		return false
 	}
-	key := catalogAbilityKeyOf(blocker)
-	if key == "" {
-		return false
+	if key := catalogAbilityKeyOf(blocker); key != "" {
+		for _, r := range CatalogBlockRules(key) {
+			if r.ShadowAgainstShadow {
+				return true
+			}
+		}
 	}
-	for _, r := range CatalogBlockRules(key) {
-		if r.ShadowAgainstShadow {
-			return true
+	// An Aura attached to the blocker may print the same waiver for its host
+	// (BlockRule.ShadowForHost, Aether Web).
+	for _, id := range g.AttachmentsOf(blocker.InstanceID) {
+		aura := findBattlefieldCard(g, id)
+		if aura == nil {
+			continue
+		}
+		akey := catalogAbilityKeyOf(aura)
+		if akey == "" {
+			continue
+		}
+		for _, r := range CatalogBlockRules(akey) {
+			if r.ShadowForHost {
+				return true
+			}
 		}
 	}
 	return false

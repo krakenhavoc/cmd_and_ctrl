@@ -524,6 +524,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"EntersAsCopyOf":            repFieldCarried,
 	"copySourceID":              repFieldCarried,
 	"copyUntilEndOfTurn":        repFieldCarried,
+	"copyUntilTurnedFaceDown":   repFieldCarried,
 	"auraHost":                  repFieldCarried,
 	"auraHostFixed":             repFieldCarried,
 	"auraHostSettled":           repFieldCarried,
@@ -872,6 +873,7 @@ type replacementEventSnapshot struct {
 	EntersAsCopyOf            *PrintedValues      `json:"entersAsCopyOf,omitempty"`
 	CopySource                *uuid.UUID          `json:"copySource,omitempty"`
 	CopyUntilEndOfTurn        bool                `json:"copyUntilEndOfTurn,omitempty"`
+	CopyUntilTurnedFaceDown   bool                `json:"copyUntilTurnedFaceDown,omitempty"`
 	AuraHost                  *TargetRef          `json:"auraHost,omitempty"`
 	AuraHostFixed             bool                `json:"auraHostFixed,omitempty"`
 	AuraHostSettled           bool                `json:"auraHostSettled,omitempty"`
@@ -986,6 +988,7 @@ type exchangeEntrySnapshot struct {
 	Prepared           bool             `json:"prepared,omitempty"`
 	Haste              bool             `json:"haste,omitempty"`
 	CopyUntilEndOfTurn bool             `json:"copyUntilEndOfTurn,omitempty"`
+	CopyUntilFaceDown  bool             `json:"copyUntilTurnedFaceDown,omitempty"`
 	Devoured           int              `json:"devoured,omitempty"`
 	DevouredTally      int              `json:"devouredTally,omitempty"`
 	Counters           map[string]int   `json:"counters,omitempty"`
@@ -1003,7 +1006,7 @@ func snapshotExchangeEntry(e *settledExchangeEntry) *exchangeEntrySnapshot {
 		CardID: e.CardID, Actor: uuidPtrOrNil(e.Actor), NewZoneOwner: uuidPtrOrNil(e.NewZoneOwner),
 		Attacking: uuidPtrOrNil(e.Attacking), CopySource: uuidPtrOrNil(e.CopySource),
 		OldZone: e.OldZone, NewZone: e.NewZone, Tapped: e.Tapped, Prepared: e.Prepared, Haste: e.Haste,
-		CopyUntilEndOfTurn: e.CopyUntilEndOfTurn, Devoured: e.Devoured, DevouredTally: e.DevouredTally, Counters: copyStringIntMap(e.Counters),
+		CopyUntilEndOfTurn: e.CopyUntilEndOfTurn, CopyUntilFaceDown: e.CopyUntilFaceDown, Devoured: e.Devoured, DevouredTally: e.DevouredTally, Counters: copyStringIntMap(e.Counters),
 		Copy: copyPrintedValues(e.Copy), Unlocked: e.Unlocked, FaceDown: e.FaceDown, Listed: copyFaceDownListing(e.Listed),
 	}
 }
@@ -1016,7 +1019,7 @@ func restoreExchangeEntry(s *exchangeEntrySnapshot) *settledExchangeEntry {
 		CardID: s.CardID, Actor: uuidOrNil(s.Actor), NewZoneOwner: uuidOrNil(s.NewZoneOwner),
 		Attacking: uuidOrNil(s.Attacking), CopySource: uuidOrNil(s.CopySource),
 		OldZone: s.OldZone, NewZone: s.NewZone, Tapped: s.Tapped, Prepared: s.Prepared, Haste: s.Haste,
-		CopyUntilEndOfTurn: s.CopyUntilEndOfTurn, Devoured: s.Devoured, DevouredTally: s.DevouredTally, Counters: copyStringIntMap(s.Counters),
+		CopyUntilEndOfTurn: s.CopyUntilEndOfTurn, CopyUntilFaceDown: s.CopyUntilFaceDown, Devoured: s.Devoured, DevouredTally: s.DevouredTally, Counters: copyStringIntMap(s.Counters),
 		Copy: copyPrintedValues(s.Copy), Unlocked: s.Unlocked, FaceDown: s.FaceDown, Listed: copyFaceDownListing(s.Listed),
 	}
 }
@@ -1393,6 +1396,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		EntersAsCopyOf:            copyPrintedValues(ev.EntersAsCopyOf),
 		CopySource:                uuidPtrOrNil(ev.copySourceID),
 		CopyUntilEndOfTurn:        ev.copyUntilEndOfTurn,
+		CopyUntilTurnedFaceDown:   ev.copyUntilTurnedFaceDown,
 		AuraHostFixed:             ev.auraHostFixed,
 		AuraHostSettled:           ev.auraHostSettled,
 		AuraHostCreaturesOnly:     ev.auraHostCreaturesOnly,
@@ -1590,6 +1594,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		EntersAsCopyOf:            copyPrintedValues(s.EntersAsCopyOf),
 		copySourceID:              uuidOrNil(s.CopySource),
 		copyUntilEndOfTurn:        s.CopyUntilEndOfTurn,
+		copyUntilTurnedFaceDown:   s.CopyUntilTurnedFaceDown,
 		auraHostFixed:             s.AuraHostFixed,
 		auraHostSettled:           s.AuraHostSettled,
 		auraHostCreaturesOnly:     s.AuraHostCreaturesOnly,

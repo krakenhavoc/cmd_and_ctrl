@@ -2,6 +2,7 @@ package cardskr
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Lightshield Parry — Instant {W} (Aetherdrift, #4464):
@@ -18,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "ecef9e3d-dce8-405f-bba3-14732444258f",
 		Name:         "Lightshield Parry",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BoostTheTargetUntilEOT(2, 2, "Lightshield Parry — +2/+2"),

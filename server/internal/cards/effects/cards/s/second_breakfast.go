@@ -24,7 +24,7 @@ func init() {
 		Name:         "Second Breakfast",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
-		Purpose:      game.Purpose{Tokens: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 1))},
+		Purpose:      effects.WithAnswers(game.Purpose{Tokens: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 1))}, game.AnswerPump),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				for _, t := range ctx.LegalTargets() {

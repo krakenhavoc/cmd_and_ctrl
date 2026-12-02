@@ -8,6 +8,23 @@ import "github.com/google/uuid"
 // Alhammarret, High Arbiter's "the name of a nonland card revealed this way"
 // is, comes back through an option pick and lands here.
 
+// ForgetChosenNameAndTribeForEffect clears the card name and the creature
+// type chosen for the permanent `sourceID` on the battlefield, and wakes
+// the layer cache for the statics that read them. Psychic Paper (#6097):
+// a new attachment chooses both again, and until the answers arrive the
+// creature it now equips must not wear the name the last creature was
+// given. Reports false when the permanent has left. Caller must hold g.mu.
+func (g *Game) ForgetChosenNameAndTribeForEffect(sourceID uuid.UUID) bool {
+	i := findCardOnBattlefield(g, sourceID)
+	if i < 0 {
+		return false
+	}
+	g.Battlefield.Cards[i].ChosenName = ""
+	g.Battlefield.Cards[i].NamedTribe = ""
+	g.layerVersion.Add(1)
+	return true
+}
+
 // SetChosenNameForEffect stores `name` as the card name chosen for the
 // permanent `sourceID` on the battlefield, as the free-text answer does, and
 // wakes the layer cache for a static that reads it. A permanent that has left

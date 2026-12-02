@@ -20,7 +20,7 @@ func init() {
 		Name:         "Double Cleave",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "double strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "double strike")), game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.GrantEachLegalTargetUntilEOT(ctx, "double strike", "Double Cleave — double strike until end of turn")
 		},

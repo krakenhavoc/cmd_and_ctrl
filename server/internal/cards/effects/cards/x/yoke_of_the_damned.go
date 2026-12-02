@@ -28,13 +28,7 @@ func init() {
 			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
 				_, ok := effects.DiedCreature(ev, g)
 				return ok
-			}, "Yoke of the Damned — destroy enchanted creature", func(g *game.Game, item *game.StackItem) error {
-				host := effects.AttachedHostFor(g, item.SourceCardID)
-				if host == nil {
-					return nil
-				}
-				return effects.DestroyTarget{Target: host.InstanceID}.Apply(effects.NewContext(g, item))
-			}),
+			}, "Yoke of the Damned — destroy enchanted creature", effects.DestroyEnchantedPermanent),
 		},
 	})
 }

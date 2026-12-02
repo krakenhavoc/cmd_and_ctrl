@@ -35,7 +35,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a95a0b13-d50f-41cf-8668-de60d445e7b0",
 		Name:         "Ancestors' Aid",
-		Purpose:      game.Purpose{Tokens: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "first strike"))},
+		Purpose:      effects.WithAnswers(game.Purpose{Tokens: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "first strike"))}, game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

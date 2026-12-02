@@ -654,10 +654,19 @@ func (g *Game) routeLegNothingToDoLocked(r zoneRoute, id uuid.UUID) bool {
 	if r.ViaBattlefieldLeave {
 		// #3275: a sacrifice leg whose permanent can't be sacrificed has
 		// nothing to do either (CR 101.2).
-		if r.Sacrifice && g.cantBeSacrificedLocked(id) {
+		// #6099: a cost's leg reads the static form only.
+		if r.Sacrifice && r.MustSettleNow && g.permanentCantBeSacrificedStaticLocked(findBattlefieldCard(g, id)) {
+			return true
+		}
+		if r.Sacrifice && !r.MustSettleNow && g.cantBeSacrificedLocked(id) {
 			return true
 		}
 		return findCardOnBattlefield(g, id) < 0
+	}
+	// #6099: a triggered ability's exile can't take a creature token its
+	// controller protects (The Master, Multiplied).
+	if g.routeExileBarredLocked(r, id) {
+		return true
 	}
 	src := g.findCardZoneLocked(id)
 	if src == nil {

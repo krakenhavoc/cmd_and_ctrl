@@ -147,6 +147,7 @@ var pgReviewed = map[string]string{
 	"f25af42d-f1bf-4bd3-aded-ecadafdbf6e6": "Do or Die — PileSplit",
 	"2274c7ae-5a40-4fd4-a4ac-6f56b23034e4": "Jace, Architect of Thought — PileSplit",
 	"eedb1527-548a-435a-a3e1-8ad7d9d6d8a9": "Intrude on the Mind — PileSplit",
+	"10674c2f-7920-4505-b8d5-e96f3da1cda3": "Truth or Tale — PileSplit",
 	"0aa556a6-66aa-42f1-ba41-0001e10c20a4": "Steam Augury — PileSplit",
 	"591edddc-3736-44cf-9719-117c24ff3980": "Make an Example — PileSplit",
 	"7ee394a2-84de-42e8-834e-6c1030be0aef": "Sphinx of Clear Skies — PileSplit",
@@ -190,6 +191,7 @@ var pgReviewed = map[string]string{
 	"a2310312-6e1e-4e34-a351-9aef499a810f": "Raging River — notes its left and right piles (OldB905RagingRiverDivide)",
 	// S82 (#5458).
 	"f515c691-07be-47ea-8bc0-46221eab8b46": "Mangara's Tome — notes its face-down pile",
+	"2daee7cb-6736-4aa6-9921-0371c1abe69f": "Parallel Thoughts — notes its face-down pile as it exiles the search",
 	// #6102: the guess is made during the draft (internal/draft), not in a
 	// game, so there is nothing for the game's tally to count.
 	"d5fc017a-7517-4737-ad5b-cc45f1e139ea": "Spire Phantasm — guesses during the draft, not the game",

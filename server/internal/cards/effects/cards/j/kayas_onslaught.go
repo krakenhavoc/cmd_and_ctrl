@@ -22,7 +22,7 @@ func init() {
 		OracleID:       "230811bf-52e7-451e-96ec-9d57c864ac5d",
 		Name:           "Kaya's Onslaught",
 		Completeness:   effects.CompletenessFull,
-		Purpose:        effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "double strike")),
+		Purpose:        effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "double strike")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:        effects.TargetCreature("target creature"),
 		SpecialActions: []game.SpecialAction{effects.Foretell("{W}")},
 		OnResolve: effects.ResolveSteps(

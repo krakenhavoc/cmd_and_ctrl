@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "afa9cf24-cd02-41f5-9141-f6ff6f27d528",
 		Name:         "Wings of the Cosmos",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3, "flying")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3, "flying")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

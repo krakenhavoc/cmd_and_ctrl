@@ -45,6 +45,7 @@ func init() {
 		OracleID:     EncouragingAviatorOracleID + "#1",
 		Name:         "Jump",
 		Completeness: effects.CompletenessFull,
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "flying")), game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

@@ -34,7 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b0206b34-68b4-4b1f-ae79-6e2d0432ad4b",
 		Name:         "Titan's Strength",
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1)), game.Purpose{Scry: 1}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1)), game.Purpose{Scry: 1}), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

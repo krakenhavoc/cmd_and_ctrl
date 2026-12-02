@@ -148,6 +148,9 @@ func replacementModProblem(m Mod) string {
 	case ModDamageRemovesCounters:
 		// S82: Soul Echo (budgeted_shields.go).
 		return damageRemovesCountersModProblem(m)
+	case ModNextDamageInstead:
+		// S82: Kill-Suit Cultist (next_damage_instead.go).
+		return nextDamageInsteadModProblem(m)
 	case ModExileInsteadOfGraveyard:
 		if m.Then == "" || !KnownEffectBody(m.Then) {
 			return fmt.Sprintf("exileInsteadOfGraveyard names delayed-trigger body %q, which is not registered", m.Then)
@@ -174,6 +177,11 @@ func replacementModProblem(m Mod) string {
 		}
 		if !KnownNextDrawBody(m.Then) {
 			return fmt.Sprintf("nextDrawInstead names body %q, which is not registered", m.Then)
+		}
+	case ModDrawsGoToController:
+		// #5612: Plagiarize names the player whose draws are skipped.
+		if m.Player == uuid.Nil {
+			return "a drawsGoToController replacement names no player"
 		}
 	case ModNextDrawFromLinkedPile:
 		// S82: Mangara's Tome names the drawer and the pile's object.
@@ -258,7 +266,7 @@ var (
 func scopedReplacementWatches(kind ModKind) []EventKind {
 	switch kind {
 	case ModPreventCombatDamage, ModPreventDamage, ModPreventNextFromSource, ModPreventNextCombatFromSource, ModMultiplyDamage,
-		ModPreventFromSource, ModRedirectDamage, ModAddDamage, ModDamageRemovesCounters:
+		ModPreventFromSource, ModRedirectDamage, ModAddDamage, ModDamageRemovesCounters, ModSetDamage, ModNextDamageInstead:
 		return watchDamage
 	case ModExileInsteadOfLeaving, ModExileInsteadOfGraveyard, ModExileIfWouldDie, ModExileUncastCreatures,
 		ModExileUncastCreaturesAndTokens:
@@ -267,7 +275,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchLife
 	case ModRollExtraDieIgnoreOne:
 		return watchRollDie
-	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile:
+	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
 		return watchDraw
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		return watchCounterPlaced
@@ -651,6 +659,13 @@ func (g *Game) gatherScopedReplacementsLocked(ev *ReplacementEvent, applied map[
 				// multiplier or a prevention shield it still is.
 				a.identity = replacementIdentity{card: "scoped:" + string(m.Kind)}
 			}
+			if m.Kind == ModSetDamage {
+				// S82: two settings to the same N (two Equal Treatments)
+				// commute — the second changes nothing — so no order is
+				// asked between them; beside an adder, a multiplier or a
+				// prevention shield it still is.
+				a.identity = replacementIdentity{card: fmt.Sprintf("scoped:%s:%d", m.Kind, m.Amount)}
+			}
 			if m.Kind == ModMultiplyDamage {
 				// Two multipliers on one event (two Insults, an Insult and
 				// an Isengard) commute — ×2×3 is ×3×2 — so CR 616 has one
@@ -744,7 +759,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 				// #4307: the roller orders dice replacements (CR 616.1).
 				ModRollExtraDieIgnoreOne,
 				// #5875: and the drawer draw replacements.
-				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile:
+				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
 				// CR 616.1 gives the ordering choice to the AFFECTED
 				// player — whoever is being dealt the damage — so a
 				// prevention shield or a redirection reports no
@@ -893,6 +908,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return nextDrawInsteadAppliesLocked(m, ev)
 	case ModNextDrawFromLinkedPile:
 		return nextDrawFromPileAppliesLocked(m, ev)
+	case ModDrawsGoToController:
+		return drawsGoToControllerAppliesLocked(m, ev)
 	case ModOneMoreCounter:
 		return oneMoreCounterAppliesLocked(g, m, ev)
 	case ModOneMorePlusOneCounter:
@@ -927,6 +944,10 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return g.multiplyDamageAppliesLocked(e, m, ev)
 	case ModAddDamage:
 		return g.addDamageAppliesLocked(e, m, ev)
+	case ModSetDamage:
+		return g.setDamageAppliesLocked(e, m, ev)
+	case ModNextDamageInstead:
+		return nextDamageInsteadAppliesLocked(g, e, m, ev)
 	case ModRedirectDamage:
 		return g.redirectDamageAppliesLocked(e, m, ev)
 	case ModDamageRemovesCounters:
@@ -969,6 +990,10 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		g.applyMultiplyDamageLocked(e, mod, m, ev)
 	case ModAddDamage:
 		applyAddDamageLocked(m, ev)
+	case ModSetDamage:
+		applySetDamageLocked(m, ev)
+	case ModNextDamageInstead:
+		g.applyNextDamageInsteadLocked(e, mod, m, ev)
 	case ModRedirectDamage:
 		g.applyRedirectDamageLocked(e, mod, m, ev)
 	case ModDamageRemovesCounters:
@@ -1037,6 +1062,10 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		g.applyNextDrawInsteadLocked(e, ev)
 	case ModNextDrawFromLinkedPile:
 		g.applyNextDrawFromPileLocked(e, m, ev)
+	case ModDrawsGoToController:
+		// "That player skips that draw and you draw a card": the draw is
+		// the record's controller's.
+		ev.DrawPlayer = e.Controller
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		// "That many plus one": one window per kind, so one more each.
 		ev.CounterDelta++

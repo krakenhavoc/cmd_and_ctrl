@@ -69,6 +69,12 @@ func TokenKeys() []string {
 }
 
 var TokenTable = map[string]game.Card{
+	// Fifth Dawn, Summoning Station (S82 older sets, gap batch d080).
+	"2/2 colorless Pincher": {Name: "Pincher", TypeLine: "Token Creature — Pincher", Power: 2, Toughness: 2},
+	// Darksteel, Wirefly Hive (S82 OLD gap d069).
+	"2/2 colorless Insect artifact with flying named Wirefly": {Name: "Wirefly", TypeLine: "Token Artifact Creature — Insect", Power: 2, Toughness: 2, Keywords: []string{"flying"}},
+	// Fifth Dawn, Helm of Kaldra (S82 older sets, gap batch d079).
+	"4/4 colorless Legendary Avatar named Kaldra": {Name: "Kaldra", TypeLine: "Token Legendary Creature — Avatar", Power: 4, Toughness: 4},
 	// Magic Origins, Nissa, Sage Animist (S82 older sets, batch 322).
 	"4/4 green Legendary Elemental named Ashaya, the Awoken World": {Name: "Ashaya, the Awoken World", TypeLine: "Token Legendary Creature — Elemental", Power: 4, Toughness: 4, Colors: []string{"G"}},
 	// Warhammer 40,000 Commander Tyranids (#5948, S82 GAP batch 192).
@@ -109,7 +115,8 @@ var TokenTable = map[string]game.Card{
 	"0/1 white Goat":                                                {Name: "Goat", TypeLine: "Token Creature — Goat", Power: 0, Toughness: 1, Colors: []string{"W"}},
 	"0/3 blue Crab":                                                 {Name: "Crab", TypeLine: "Token Creature — Crab", Power: 0, Toughness: 3, Colors: []string{"U"}},
 	"0/4 colorless Wall artifact with defender":                     {Name: "Wall", TypeLine: "Token Artifact Creature — Wall", Power: 0, Toughness: 4, Keywords: []string{"defender"}},
-	"0/1 colorless Prism artifact":                                  {Name: "Prism", TypeLine: "Token Artifact Creature — Prism", Power: 0, Toughness: 1}, // Diamond Kaleidoscope
+	"1/1 colorless Sliver artifact Metallic Sliver":                 {Name: "Metallic Sliver", TypeLine: "Token Artifact Creature — Sliver", Power: 1, Toughness: 1}, // Sliversmith
+	"0/1 colorless Prism artifact":                                  {Name: "Prism", TypeLine: "Token Artifact Creature — Prism", Power: 0, Toughness: 1},            // Diamond Kaleidoscope
 	"1/1 colorless Pentavite artifact with flying":                  {Name: "Pentavite", TypeLine: "Token Artifact Creature — Pentavite", Power: 1, Toughness: 1, Keywords: []string{"flying"}},
 	"0/1 colorless Pest artifact":                                   {Name: "Pest", TypeLine: "Token Artifact Creature — Pest", Power: 0, Toughness: 1}, // Nuisance Engine
 	"1/1 colorless Robot artifact with flying":                      {Name: "Robot", TypeLine: "Token Artifact Creature — Robot", Power: 1, Toughness: 1, Keywords: []string{"flying"}},
@@ -128,6 +135,7 @@ var TokenTable = map[string]game.Card{
 	"1/1 black Insect":                                              {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"B"}},
 	"1/1 black Rat":                                                 {Name: "Rat", TypeLine: "Token Creature — Rat", Power: 1, Toughness: 1, Colors: []string{"B"}},
 	"1/1 black Rat Rogue":                                           {Name: "Rat Rogue", TypeLine: "Token Creature — Rat Rogue", Power: 1, Toughness: 1, Colors: []string{"B"}},
+	"2/2 black Human Rogue":                                         {Name: "Human Rogue", TypeLine: "Token Creature — Human Rogue", Power: 2, Toughness: 2, Colors: []string{"B"}},
 	"1/1 white Human Rogue":                                         {Name: "Human Rogue", TypeLine: "Token Creature — Human Rogue", Power: 1, Toughness: 1, Colors: []string{"W"}},
 	"1/1 black Rat with lifelink":                                   {Name: "Rat", TypeLine: "Token Creature — Rat", Power: 1, Toughness: 1, Colors: []string{"B"}, Keywords: []string{"lifelink"}},
 	"1/1 black Snail":                                               {Name: "Snail", TypeLine: "Token Creature — Snail", Power: 1, Toughness: 1, Colors: []string{"B"}},
@@ -191,6 +199,7 @@ var TokenTable = map[string]game.Card{
 	"5/4 green Snake":                                               {Name: "Snake", TypeLine: "Token Creature — Snake", Power: 5, Toughness: 4, Colors: []string{"G"}},
 	"1/1 green Frog":                                                {Name: "Frog", TypeLine: "Token Creature — Frog", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Insect":                                              {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"G"}},
+	"6/1 green Insect with shroud":                                  {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 6, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"shroud"}}, // Deadly Grub (S82 gap d081)
 	"1/1 green Butterfly Insect with flying":                        {Name: "Butterfly", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"flying"}},
 	"1/1 green Phyrexian Insect with infect":                        {Name: "Phyrexian Insect", TypeLine: "Token Creature — Phyrexian Insect", Power: 1, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"infect"}},
 	"1/1 green Insect with flying and deathtouch":                   {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"flying", "deathtouch"}},
@@ -392,6 +401,7 @@ var TokenTable = map[string]game.Card{
 	"0/1 green Dinosaur Egg":                                           {Name: "Dinosaur Egg", TypeLine: "Token Creature — Dinosaur Egg", Power: 0, Toughness: 1, Colors: []string{"G"}},
 	"3/3 green Dinosaur":                                               {Name: "Dinosaur", TypeLine: "Token Creature — Dinosaur", Power: 3, Toughness: 3, Colors: []string{"G"}},
 	"3/3 green Elephant":                                               {Name: "Elephant", TypeLine: "Token Creature — Elephant", Power: 3, Toughness: 3, Colors: []string{"G"}},
+	"2/5 green Treefolk Shaman":                                        {Name: "Treefolk Shaman", TypeLine: "Token Creature — Treefolk Shaman", Power: 2, Toughness: 5, Colors: []string{"G"}},
 	"3/4 green Treefolk with reach":                                    {Name: "Treefolk", TypeLine: "Token Creature — Treefolk", Power: 3, Toughness: 4, Colors: []string{"G"}, Keywords: []string{"reach"}},
 	"3/3 red Ogre":                                                     {Name: "Ogre", TypeLine: "Token Creature — Ogre", Power: 3, Toughness: 3, Colors: []string{"R"}},
 	"4/3 black Ogre Warrior":                                           {Name: "Ogre Warrior", TypeLine: "Token Creature — Ogre Warrior", Power: 4, Toughness: 3, Colors: []string{"B"}},
@@ -443,6 +453,7 @@ var TokenTable = map[string]game.Card{
 	"4/2 green Plant Warrior with reach":                               {Name: "Plant Warrior", TypeLine: "Token Creature — Plant Warrior", Power: 4, Toughness: 2, Colors: []string{"G"}, Keywords: []string{"reach"}},
 	"1/1 red and green and white Sand Warrior":                         {Name: "Sand Warrior", TypeLine: "Token Creature — Sand Warrior", Power: 1, Toughness: 1, Colors: []string{"R", "G", "W"}},
 	"5/3 green Elemental":                                              {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 5, Toughness: 3, Colors: []string{"G"}},
+	"5/5 blue Dragon Spirit with flying":                               {Name: "Dragon Spirit", TypeLine: "Token Creature — Dragon Spirit", Power: 5, Toughness: 5, Colors: []string{"U"}, Keywords: []string{"flying"}}, // Tatsumasa, the Dragon's Fang (CHK)
 	"5/5 red Dragon Spirit with flying":                                {Name: "Dragon Spirit", TypeLine: "Token Creature — Dragon Spirit", Power: 5, Toughness: 5, Colors: []string{"R"}, Keywords: []string{"flying"}},
 	"5/5 white Horse":                                                  {Name: "Horse", TypeLine: "Token Creature — Horse", Power: 5, Toughness: 5, Colors: []string{"W"}},
 	"5/5 green Elephant":                                               {Name: "Elephant", TypeLine: "Token Creature — Elephant", Power: 5, Toughness: 5, Colors: []string{"G"}},
@@ -864,4 +875,14 @@ var TokenTable = map[string]game.Card{
 
 	// S82 seam multi-player-slot-choices (#5458): Grenzo's Rebuttal's Ogre (the CNS token).
 	"4/4 red Ogre": {Name: "Ogre", TypeLine: "Token Creature — Ogre", Power: 4, Toughness: 4, Colors: []string{"R"}},
+
+	// S82 OLD gap batch d086 (#5594): Baru, Fist of Krosa's X/X green Wurm (a 0/0 placeholder, set
+	// to the number of lands its controller has as it is created; see knownUnmatchedTokens).
+	"0/0 green Wurm": {Name: "Wurm", TypeLine: "Token Creature — Wurm", Colors: []string{"G"}, PrintedPTKnown: true},
+	// S82 OLD gap batch d068 (#5605): Wand of the Elements' Elementals. No token card was
+	// printed for it (see knownUnmatchedTokens); the templates follow the oracle text.
+	"2/2 blue Elemental with flying": {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 2, Toughness: 2, Colors: []string{"U"}, Keywords: []string{"flying"}},
+	"3/3 red Elemental":              {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 3, Toughness: 3, Colors: []string{"R"}},
+	// S82 OLD gap batch d084 (#5595): Riftmarked Knight's Knight.
+	"2/2 black Knight with flanking, protection from white, and haste": {Name: "Knight", TypeLine: "Token Creature — Knight", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"flanking", "protection from white", "haste"}},
 }

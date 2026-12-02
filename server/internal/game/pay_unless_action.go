@@ -330,7 +330,7 @@ func (g *Game) payActionCanPayLocked(chooser uuid.UUID, a *PayAction) bool {
 	case a.Kind == PayActionGraveyardToLibraryBottom:
 		// #6121: only whole groups count — a graveyard of three pays one
 		// "two cards from a single graveyard", not one and a half.
-		return graveyardGroupsAvailableLocked(g, a) >= a.Count
+		return graveyardGroupsAvailableLocked(g, chooser, a) >= a.Count
 	}
 	return len(g.payActionOptionsLocked(chooser, a)) >= a.Count
 }
@@ -347,11 +347,11 @@ func graveyardGroupSize(a *PayAction) int {
 // graveyardGroupsAvailableLocked is how many picks of `a` the graveyards
 // can supply in whole groups (#6121): each graveyard's size rounded down
 // to a multiple of the group size, summed. Caller must hold g.mu.
-func graveyardGroupsAvailableLocked(g *Game, a *PayAction) int {
+func graveyardGroupsAvailableLocked(g *Game, chooser uuid.UUID, a *PayAction) int {
 	size := graveyardGroupSize(a)
 	n := 0
 	for _, p := range g.Seats {
-		if p == nil || p.Eliminated || p.Graveyard == nil {
+		if p == nil || p.Eliminated || p.Graveyard == nil || (a.OwnOnly && p.ID != chooser) {
 			continue
 		}
 		n += p.Graveyard.Size() / size * size
@@ -457,6 +457,11 @@ type PayAction struct {
 	// graveyard" of Jötun Grunt. Unused by every other kind. Additive
 	// (#522).
 	GroupSize int `json:",omitempty"`
+	// OwnOnly narrows a PayActionGraveyardToLibraryBottom to the payer's
+	// own graveyard (S82 #5612): Anurid Scavenger's "put a card from your
+	// graveyard on the bottom of your library". The options are that
+	// graveyard's cards alone. Unused by every other kind. Additive (#522).
+	OwnOnly bool `json:",omitempty"`
 }
 
 // payActionOpponentLocked reports whether `other` is an opponent of
@@ -525,6 +530,9 @@ func PayActionPhrase(a PayAction) string {
 	case PayActionExileFromGraveyard:
 		return "exile " + n + " cards from your graveyard"
 	case PayActionGraveyardToLibraryBottom:
+		if a.OwnOnly {
+			return "put " + n + " cards from your graveyard on the bottom of your library"
+		}
 		return "put " + n + " cards from graveyards on the bottom of their owners' libraries"
 	case PayActionCounterOnOpponentCreature:
 		if a.Count == 1 {
@@ -671,6 +679,12 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 			if (a.Except != nil && c.InstanceID == *a.Except) || (a.Nonland && c.IsLand()) {
 				continue
 			}
+			// #6099: "unless you sacrifice" offered by a triggered
+			// ability can't take a creature token The Master, Multiplied
+			// protects (as Sigarda's ruling reads an offered sacrifice).
+			if g.triggerProtectsTokenLocked(c) {
+				continue
+			}
 			out = append(out, c.InstanceID)
 		}
 		out = g.SacrificePaymentOrderForEffect(out, uuid.Nil)
@@ -728,7 +742,7 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 		// #6121: every graveyard of a player still in the game, in seat
 		// order and then zone order. "A single graveyard" is any one.
 		for _, p := range g.Seats {
-			if p == nil || p.Eliminated || p.Graveyard == nil {
+			if p == nil || p.Eliminated || p.Graveyard == nil || (a.OwnOnly && p.ID != chooser) {
 				continue
 			}
 			for _, c := range p.Graveyard.Cards {

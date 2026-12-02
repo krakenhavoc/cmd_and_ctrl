@@ -93,6 +93,13 @@ type ConditionalLandPlays struct {
 	// "{2}{G}: Level 2 — You may play an additional land on each of your
 	// turns". Another is empty with it.
 	AtLevel int
+	// PlanarChoice, when set, makes Plays count for each player whose
+	// last choice recorded on this face-up planar card is this word
+	// (Card.PlanarChoices): Two Streams Facility's "each player who last
+	// chose green anchor may play an additional land during each of their
+	// turns" (S82 #5473). Read from the face-up planar cards only.
+	// Another is empty with it.
+	PlanarChoice string
 }
 
 // CatalogConditionalLandPlays returns a battlefield permanent's
@@ -158,6 +165,7 @@ func (g *Game) EffectiveLandDropsLocked(p *Player) int {
 			}
 		}
 	}
+	n += g.planarChoiceLandPlaysLocked(p.ID)
 	n += g.ExtraLandDropsThisTurn[p.ID]
 	if n < 0 {
 		return 0
@@ -246,4 +254,28 @@ func (g *Game) GrantAdditionalLandPlayForEffect(playerID uuid.UUID, n int) {
 		g.ExtraLandDropsThisTurn = make(map[uuid.UUID]int)
 	}
 	g.ExtraLandDropsThisTurn[playerID] += n
+}
+
+// planarChoiceLandPlaysLocked is the extra land plays face-up planar cards
+// give `player` for the choice they last made (ConditionalLandPlays'
+// PlanarChoice, CR 901.7: a face-up plane's static functions from the
+// command zone and affects every player, CR 901.13).
+//
+// Caller must hold g.mu.
+func (g *Game) planarChoiceLandPlaysLocked(player uuid.UUID) int {
+	if g.PlanarFaceUp == nil || CatalogConditionalLandPlays == nil {
+		return 0
+	}
+	n := 0
+	for i := range g.PlanarFaceUp.Cards {
+		c := &g.PlanarFaceUp.Cards[i]
+		key := catalogKeyOf(c)
+		if key == "" {
+			continue
+		}
+		if cp := CatalogConditionalLandPlays(key); cp.PlanarChoice != "" && PlanarChoiceOf(c, player) == cp.PlanarChoice {
+			n += cp.Plays
+		}
+	}
+	return n
 }

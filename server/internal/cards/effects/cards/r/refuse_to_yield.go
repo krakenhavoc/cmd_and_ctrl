@@ -15,7 +15,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d05aeada-2a9f-464d-8a66-b6e90f43bae3",
 		Name:         "Refuse to Yield",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 7)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 7)), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

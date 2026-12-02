@@ -591,6 +591,13 @@ type PendingChoiceView struct {
 	// viewer the prompt reaches and a convenience list is not worth
 	// a hidden-information leak.
 	NameOptions []string `json:"name_options,omitempty"`
+	// CreatureCardName marks a "choose_card_name" prompt whose answer
+	// must be the name of a creature card (#6097, Psychic Paper, CR
+	// 201.4b-d). The server checks it against the card database and
+	// refuses any other name; NameOptions then holds only creature card
+	// names, and the chooser may search the rest through
+	// GET /games/{id}/creature-names. Absent on every other prompt.
+	CreatureCardName bool `json:"creature_card_name,omitempty"`
 
 	// CollectionOptions populates the ADR 0198 "outside_collection" kind:
 	// the cards the prompt suggests from the card database, each with
@@ -904,6 +911,11 @@ type PendingChoiceView struct {
 	// ChooseSuggested is the engine's beneficial pick — instance IDs and
 	// player IDs — which the client pre-selects. A default, never a
 	// rule: any subset is a legal answer.
+	//
+	// #5537's "redistribute_life" (Reverse the Sands) reuses both:
+	// ChoosePlayers is every player in the game in seat order, and
+	// ChooseSuggested is the engine's recommended answer in the answer's
+	// own shape, life_from (the player whose total each of them gets).
 	ChoosePlayers   []string `json:"choose_players,omitempty"`
 	ChooseSuggested []string `json:"choose_suggested,omitempty"`
 
@@ -2122,6 +2134,23 @@ type OptionalCostView struct {
 	CollectEvidence int               `json:"collect_evidence,omitempty"`
 	EvidenceOptions *LegalTargetsView `json:"evidence_options,omitempty"`
 
+	// ExileCostN / ExileCostLabel / ExileCostOptions are a squad cost
+	// that exiles cards from the graveyard (#6084, Ruthless Radrat's
+	// "Squad—Exile four cards from your graveyard"): AdditionalCostView's
+	// three fields of the same names, off the same engine walk. N is what
+	// ONE payment exiles; paying the offer k times names k×N of the
+	// options on cast_spell's `exile_ids`. max_times is capped at the
+	// payments the options cover, and fewer options than N means the
+	// offer cannot be taken right now (CR 118.3).
+	//
+	// A squad cost that discards (Thrill-Kill Disciple's "Squad—{1},
+	// Discard a card") carries discard_cards, again per payment: k
+	// payments name k×discard_cards hand cards on `discard_ids`, and
+	// max_times is capped at what the viewer's hand covers.
+	ExileCostN       int      `json:"exile_cost_n,omitempty"`
+	ExileCostLabel   string   `json:"exile_cost_label,omitempty"`
+	ExileCostOptions []string `json:"exile_cost_options,omitempty"`
+
 	// TapCost is the waterbend clause of a "you may waterbend {N}" offer
 	// (CR 701.67, #3999): the TapCostView a hand card's own waterbend
 	// ships, sized at the offer's {N}. Taking the offer makes it the
@@ -2281,6 +2310,24 @@ type AlternativeCostView struct {
 	// The wire name the optional collect evidence offer carries. Absent
 	// for every other offer. Public with the rest of the printed offer.
 	CollectEvidence int `json:"collect_evidence,omitempty"`
+
+	// CardTypesAtLeast is the floor of an offer whose price exiles "any
+	// number of other cards from your graveyard with N or more card types
+	// among them" (#6084, Nethergoyf's escape; CR 702.138a). `pay_options`
+	// are the caster's graveyard cards, the spell excluded, min 1 and max
+	// all of them; the picks ride `alt_cost_ids` and are enough once the
+	// distinct card types among them number N or more, each card's types
+	// as `pay_card_types` lists them. The engine refuses a set that falls
+	// short. Absent for every other offer. Public with the rest of the
+	// printed offer.
+	CardTypesAtLeast int `json:"card_types_at_least,omitempty"`
+
+	// PayCardTypes is each `pay_options` card's card types (CR 205.2a) as
+	// the engine counts them for `card_types_at_least`: its printed types
+	// in the graveyard, a modal double-faced card's front face (CR
+	// 712.8a). Keyed by instance ID. Absent unless `card_types_at_least`
+	// is set. Per viewer, like `pay_options`.
+	PayCardTypes map[string][]string `json:"pay_card_types,omitempty"`
 
 	// TapOptions is the cost's card-shaped half when that half TAPS
 	// permanents (ADR 0135 §1, #2030): Orim's Cure's "tap an untapped
@@ -5154,6 +5201,11 @@ type SpecialActionView struct {
 	// offers the same X. A pointer, because 0 is a real ceiling ("only
 	// X = 0 is payable"); nil beside DemandsX means not even X = 0 is.
 	XMax *int `json:"x_max,omitempty"`
+	// XMin is the smallest X the row accepts, when it is above 0: 1 for
+	// a suspend X's "X can't be 0" (Aeon Chronicler, #5537,
+	// game.SpecialActionXFloor). The client's X picker holds X at or
+	// above it. Absent on every other row.
+	XMin int `json:"x_min,omitempty"`
 	// RevealOptions marks a turn_face_up row whose morph cost is
 	// "reveal a <colour> card in your hand" (#6249, CR 702.37e): the
 	// instance IDs of the viewer's hand cards that may be revealed to pay
@@ -5174,6 +5226,25 @@ type SpecialActionView struct {
 	// legal pick. Absent on every other row, and empty when nothing could
 	// be enchanted (the Aura is then turned up unattached).
 	AttachOptions []string `json:"attach_options,omitempty"`
+	// DiscardOptions marks a turn_face_up row whose morph cost is "discard
+	// a card" (S82, Gathan Raiders, CR 702.37e): the viewer's hand cards.
+	// The client asks which one and sends it as `discard_id`. The row is
+	// offered only while this is non-empty.
+	DiscardOptions []string `json:"discard_options,omitempty"`
+	// ReturnOptions marks a turn_face_up row whose morph cost is "return
+	// <N> <subtype>s you control to their owner's hand" (S82, Fathom Seer,
+	// CR 702.37e): the permanents that may be returned, ReturnCount of
+	// them. The client asks which and sends them as `return_ids`. The row
+	// is offered only while there are enough.
+	ReturnOptions []string `json:"return_options,omitempty"`
+	ReturnCount   int      `json:"return_count,omitempty"`
+	// CopyOptions marks a turn_face_up row whose card says "As this
+	// creature ... is turned face up, you may choose another creature on
+	// the battlefield. If you do, ... it becomes a copy of that creature"
+	// (S82, Vesuvan Shapeshifter, CR 708.11): the creatures it could copy.
+	// The client asks, "none" allowed, and sends the pick as `copy_id`.
+	// Absent on every other row.
+	CopyOptions []string `json:"copy_options,omitempty"`
 }
 
 // RoomDoorsView is a Room's unlocked designations (CR 709.5c, ADR
@@ -7690,6 +7761,8 @@ func publicAlternativeCosts(offers []AlternativeCostView) []AlternativeCostView 
 		o.LegalTargets = nil
 		o.Clauses = nil
 		o.PayOptions = nil
+		// #6084: each pay option's card types, the same seat's list.
+		o.PayCardTypes = nil
 		// #1727: "the creatures YOU control", one seat's answer.
 		o.SacrificeOptions = nil
 		// ADR 0135 §1: "untapped creatures YOU control", likewise.
@@ -8258,6 +8331,7 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		stampEscalate(g, caster, castID, out.Modes, ms)
 	}
 	ac := game.AdditionalCostFor(key)
+	xMaxRandomDiscard, hasXMaxRandomDiscard := 0, false
 	if haveLive {
 		// #6205: with every sacrifice the board imposes on this cast
 		// (Drought) folded in, so the picker asks for the Swamps.
@@ -8266,6 +8340,14 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	if !ac.Empty() {
 		castUUID, _ := uuid.Parse(c.InstanceID)
 		out.AdditionalCost = viewOfAdditionalCost(g, caster, castUUID, ac)
+		if ac.DiscardX && ac.DiscardAtRandom {
+			// S82: "discard X cards at random" (Devastating Dreams) asks
+			// for X with nothing to pick, so the X picker's ceiling is the
+			// card's own x_max: the hand the engine draws from, the
+			// number CastSpell refuses above (CR 118.3).
+			xMaxRandomDiscard = g.DiscardXCeilingForEffect(caster, castUUID, ac)
+			hasXMaxRandomDiscard = true
+		}
 		// ADR 0100 §2: an either/or cost ships each branch in the same
 		// shape, stamped with whether the viewer could pay it — the
 		// predicate CastSpell and the enumerator ask, so a branch shown
@@ -8321,6 +8403,9 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		if c, gated := g.CastGateXCeilingForEffect(caster, live, kind); gated && (!ok || c < ceiling) {
 			ceiling, ok = c, true
 		}
+	}
+	if hasXMaxRandomDiscard && (!ok || xMaxRandomDiscard < ceiling) {
+		ceiling, ok = xMaxRandomDiscard, true
 	}
 	if ok {
 		out.XMax = &ceiling
@@ -9370,6 +9455,18 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			cards := cardIDStrings(g.AltCostCandidatesLocked(caster, castID, &ac))
 			v.PayOptions = &LegalTargetsView{Min: 1, Max: len(cards), Cards: cards}
 			v.CollectEvidence = ac.CollectEvidence.ManaValueAtLeast
+		} else if ec := ac.ExileAnyFromGraveyard; ec != nil {
+			// #6084: Nethergoyf's "Exile any number of other cards from
+			// your graveyard with four or more card types among them" —
+			// the same walk, the spell excluded (CR 601.2a), with the
+			// floor and each option's card types as the engine reads them
+			// (game.CardTypesOf), so the client counts what FloorMet will.
+			castID, _ := uuid.Parse(self)
+			ids := g.AltCostCandidatesLocked(caster, castID, &ac)
+			cards := cardIDStrings(ids)
+			v.PayOptions = &LegalTargetsView{Min: 1, Max: len(cards), Cards: cards}
+			v.CardTypesAtLeast = ec.CardTypesAtLeast
+			v.PayCardTypes = altCostPayCardTypes(g, caster, ids)
 		} else if paySpec := ac.ExileFromHand; paySpec != nil {
 			cands := g.SpecCandidatesForEffect(caster, paySpec)
 			opts := viewOfLegalTargets(cands, paySpec)
@@ -9395,6 +9492,13 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			// sacrifice picker reads, so the hand picker can hold
 			// confirm until the picks fill them all.
 			opts.EachOf = costSetGroupsView(g, paySpec, game.ZoneHand, opts.Cards)
+			// #5458 (S82): "Discard X cards" (Conflagrate's flashback) —
+			// any number of the options, none included, and the number
+			// picked is the cast's x_value, as for "exile X cards".
+			if ac.CardCountFromX() {
+				opts.CountFromX = true
+				opts.Min, opts.Max = 0, len(opts.Cards)
+			}
 			v.PayOptions = opts
 			v.Discards = true
 		} else if paySpec := ac.ReturnToHand; paySpec != nil {
@@ -9494,12 +9598,16 @@ func printedCostAmong(offers []*game.AlternativeCost) bool {
 func viewOfAdditionalCost(g *game.Game, caster, castID uuid.UUID, ac *game.AdditionalCost) *AdditionalCostView {
 	out := &AdditionalCostView{
 		DiscardCards: ac.DiscardCount(0),
-		DemandsX:     ac.PayLifeX || ac.BlightX || ac.DiscardX || (ac.ExileCards != nil && ac.ExileCards.CountFromX),
+		DemandsX:     ac.PayLifeX || ac.BlightX || ac.DiscardX || (ac.ExileCards != nil && ac.ExileCards.CountFromX) || ac.ChoosesNumber,
 		Label:        ac.Label,
 		ManaCost:     ac.ManaCost,
 		PayLife:      ac.PayLife,
 	}
-	if ac.DiscardX {
+	if ac.DiscardX && ac.DiscardAtRandom {
+		// S82: "discard X cards at random" (Devastating Dreams) — X is
+		// asked (demands_x) but nothing is picked, so discard_x stays
+		// off; the card's x_max carries the hand's ceiling.
+	} else if ac.DiscardX {
 		// #6145: the same hand walk the validator reads
 		// (DiscardXCeilingForEffect).
 		out.DiscardX = true
@@ -9755,6 +9863,26 @@ func viewOfOptionalCosts(g *game.Game, caster, castID uuid.UUID, src game.Target
 				opts := g.ExileCostOptionsForEffect(caster, castID, ec)
 				v.EvidenceOptions.Max = len(opts)
 				v.EvidenceOptions.Cards = cardIDStrings(opts)
+			}
+		}
+		// #6084: a squad cost that exiles graveyard cards — the walk the
+		// validator reads, and each payment exiles N of them, so the
+		// stepper stops at what they cover (CR 118.3), as a replicate's
+		// taps do.
+		if ec := oc.ExileCards; ec != nil && !ec.IsCollectEvidence() && ec.N > 0 {
+			opts := g.ExileCostOptionsForEffect(caster, castID, ec)
+			v.ExileCostN = ec.N
+			v.ExileCostLabel = ec.Label
+			v.ExileCostOptions = cardIDStrings(opts)
+			if affordable := len(opts) / ec.N; affordable < v.MaxTimes {
+				v.MaxTimes = max(affordable, 1)
+			}
+		}
+		// #6084: a repeatable cost that discards (Thrill-Kill Disciple's
+		// squad) is paid only as many times as the hand covers.
+		if n := oc.DiscardCount(0); n > 0 && v.MaxTimes > 1 && !oc.DiscardAtRandom {
+			if affordable := len(g.AdditionalDiscardOptionsForEffect(caster, castID, &costs[i])) / n; affordable < v.MaxTimes {
+				v.MaxTimes = max(affordable, 1)
 			}
 		}
 		// #3999: "you may waterbend {N}" — the picker the offer opens.
@@ -10531,6 +10659,7 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		// engine would let the viewer pay (CR 107.3d).
 		if game.SpecialActionDemandsX(sa) {
 			view.DemandsX = true
+			view.XMin = game.SpecialActionXFloor(sa)
 			if x, ok := g.SpecialActionXCeilingForEffect(owner, card, sa); ok {
 				view.XMax = &x
 			}
@@ -10548,6 +10677,23 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		if sa.Kind == game.SpecialActionTurnFaceUp {
 			for _, id := range g.FaceUpAttachOptionsForEffect(card.InstanceID, uuid.Nil) {
 				view.AttachOptions = append(view.AttachOptions, id.String())
+			}
+		}
+		// S82: Gathan Raiders' discard and Fathom Seer's return morph
+		// costs list what pays them, and Vesuvan Shapeshifter's "you may
+		// choose another creature" what it could copy.
+		for _, id := range g.FaceUpDiscardOptionsForEffect(owner, sa) {
+			view.DiscardOptions = append(view.DiscardOptions, id.String())
+		}
+		if sa.ReturnCount > 0 {
+			view.ReturnCount = sa.ReturnCount
+			for _, id := range g.FaceUpReturnOptionsForEffect(owner, card.InstanceID, sa) {
+				view.ReturnOptions = append(view.ReturnOptions, id.String())
+			}
+		}
+		if sa.Kind == game.SpecialActionTurnFaceUp {
+			for _, id := range g.FaceUpCopyOptionsForEffect(card.InstanceID) {
+				view.CopyOptions = append(view.CopyOptions, id.String())
 			}
 		}
 		out = append(out, view)
@@ -11725,7 +11871,11 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// ADR 0187 §2: a per-object any-player offer's choose_cards leg
 		// carries the chooser's suggested set the same way (public
 		// permanents, no seats).
+		// #5537's redistribute_life carries the players in seat order and
+		// the engine's suggested life_from the same way; life totals are
+		// public (the seats' own views carry them).
 		if c.Kind == game.PendingChoiceProliferate || c.Kind == game.PendingChoiceEntryChoosePermanents ||
+			c.Kind == game.PendingChoiceRedistributeLife ||
 			(c.Kind == game.PendingChoiceChooseCards && c.AnyPlayerOffer != nil) {
 			for _, id := range c.ChoosePlayers {
 				v.ChoosePlayers = append(v.ChoosePlayers, id.String())
@@ -11896,11 +12046,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		if c.Kind == game.PendingChoiceCardName {
 			v.NameOptions = g.PublicCardNamesLocked()
 			// #1997: a prompt that refuses a basic land card's name
-			// (Null Chamber) does not suggest one.
-			if c.NotBasicLandName {
+			// (Null Chamber) does not suggest one. #6097: one that asks
+			// for a creature card name (Psychic Paper) suggests only
+			// those, and says so, so the picker can search the card
+			// database for the rest (GET /games/{id}/creature-names).
+			v.CreatureCardName = c.CreatureCardName
+			if c.NotBasicLandName || c.CreatureCardName {
 				kept := v.NameOptions[:0]
 				for _, n := range v.NameOptions {
-					if !game.IsBasicLandCardName(n) {
+					if game.CardNameChoiceAccepts(c, n) {
 						kept = append(kept, n)
 					}
 				}
@@ -15106,7 +15260,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 			v.TapPower = true
 			v.CrewOptions, v.CrewPower = crewOptions(g, caster, c.InstanceID, 0)
 		}
-		v.CounterCostView = counterCostView(g, caster, c.InstanceID, a.Cost.RemoveCounters, a.Cost.AddCounter)
+		v.CounterCostView = counterCostView(g, caster, game.CounterCostHolder(c.InstanceID, a.Cost.RemoveCounters, origins.At(i)), a.Cost.RemoveCounters, a.Cost.AddCounter)
 		if a.Cost.DemandsX() {
 			v.DemandsX = true
 			v.MinX = a.Cost.FloorX()
@@ -16501,6 +16655,31 @@ func viewOfDraftNotes(r *game.DraftRecord) []DraftNoteView {
 			v.Values = append([]string(nil), n.Values...)
 		}
 		out = append(out, v)
+	}
+	return out
+}
+
+// altCostPayCardTypes is each candidate's card types as the engine counts
+// them for an alternative cost's card-type floor (#6084,
+// game.CardTypesOf), keyed by instance ID, out of the caster's graveyard.
+// Nil when there is nothing to list. Caller must hold g.mu.
+func altCostPayCardTypes(g *game.Game, caster uuid.UUID, ids []uuid.UUID) map[string][]string {
+	if len(ids) == 0 {
+		return nil
+	}
+	p := g.PlayerByIDForEffect(caster)
+	if p == nil || p.Graveyard == nil {
+		return nil
+	}
+	want := make(map[uuid.UUID]bool, len(ids))
+	for _, id := range ids {
+		want[id] = true
+	}
+	out := make(map[string][]string, len(ids))
+	for _, c := range p.Graveyard.Cards {
+		if want[c.InstanceID] {
+			out[c.InstanceID.String()] = game.CardTypesOf(c)
+		}
 	}
 	return out
 }

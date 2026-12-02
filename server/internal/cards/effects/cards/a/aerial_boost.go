@@ -16,7 +16,7 @@ func init() {
 		Name:         "Aerial Boost",
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "flying")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "flying")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, id := range effects.LegalTargetCardIDs(ctx) {

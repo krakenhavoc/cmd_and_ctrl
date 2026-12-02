@@ -637,6 +637,9 @@ var cardFields = plan(
 	// because CR 201.2 lets a player name any card name at all.
 	"ChosenName", carried, "",
 	"ChosenSecondName", carried, "",
+	// S82 #5473: each player's last choice for a face-up planar card
+	// (Two Streams Facility). A player's choice, so nothing can rebuild it.
+	"PlanarChoices", carried, "",
 	// #1572, CR 614.12: the named option (a Siege's anchor word)
 	// chosen as the permanent entered. A player's choice, so nothing
 	// can rebuild it — and it decides which printed ability exists.
@@ -1358,6 +1361,8 @@ var pendingChoiceFields = plan(
 	// #1997: Null Chamber's second card name and its basic-land bar.
 	"SecondName", carried, "",
 	"NotBasicLandName", carried, "",
+	// #6097: Psychic Paper's "a creature card name".
+	"CreatureCardName", carried, "",
 	"ScryCards", carried, "",
 	"LibraryPlacement", carried, "",
 	"LibraryTopCount", carried, "",
@@ -1447,6 +1452,7 @@ var pendingChoiceFields = plan(
 	"OptionCarry", carried, "",
 	"PayCauseController", carried, "",
 	"PayCauseItem", carried, "",
+	"PayCauseTriggered", carried, "",
 	// ADR 0146: a ballot's vote so far. Carried because it is the
 	// vote: a restored ballot that forgot it would be an option pick
 	// whose answer counts for nothing.

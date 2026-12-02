@@ -673,6 +673,12 @@ type CardDef struct {
 	// sacrifice" statics (#2178). Read from the battlefield through
 	// CatalogOpponentEffectProtections; see cant_cause_discard_sacrifice.go.
 	OpponentEffectProtections []OpponentEffectProtection
+	// TriggerTokenProtections are this permanent's printed "triggered
+	// abilities you control can't cause you to sacrifice or exile
+	// creature tokens you control" statics (#6099). Read from the
+	// battlefield through CatalogTriggerTokenProtections; see
+	// trigger_token_protection.go.
+	TriggerTokenProtections []TriggerTokenProtection
 	// GameEndGates are this permanent's printed "you can't lose the
 	// game" / "your opponents can't win the game" statics (CR 104.3),
 	// scoped relative to its CONTROLLER. Read from the battlefield
@@ -858,6 +864,13 @@ type CardDef struct {
 	// commander_color.go.
 	ChoosesCommanderColor bool
 
+	// MulliganExileHand is Serum Powder's "Any time you could mulligan
+	// and this card is in your hand, you may exile all the cards from
+	// your hand, then draw that many cards." Read through
+	// CatalogMulliganExileHand while the mulligan window is open; see
+	// mulligan_exile_hand.go (#6126).
+	MulliganExileHand bool
+
 	// LibraryTopVisible is how far this permanent makes its
 	// controller's top library card visible (CR 401.5) — "you may look
 	// at the top card of your library any time" is LibraryTopOwner,
@@ -914,6 +927,12 @@ type CardDef struct {
 	// CatalogDiscardByOpponent; see discard_by_opponent.go.
 	DiscardByOpponent        DiscardByOpponentKind
 	DiscardByOpponentForHand DiscardByOpponentKind
+
+	// PrintedColorless is a printed "<this> is colorless." (Ghostfire): a
+	// characteristic-defining ability (CR 604.3) read where devoid is, in
+	// the colour baseline (devoid.go printsColorlessCDA, printed_cache.go).
+	// False for every other card.
+	PrintedColorless bool
 }
 
 // CatalogLookup is the one production hook: the catalog's definition
@@ -1576,6 +1595,12 @@ func init() {
 		}
 		return nil
 	}
+	CatalogTriggerTokenProtections = func(key string) []TriggerTokenProtection {
+		if d := catalogDef(key); d != nil {
+			return d.TriggerTokenProtections
+		}
+		return nil
+	}
 	CatalogGameEndGates = func(key string) []GameEndGate {
 		if d := catalogDef(key); d != nil {
 			return d.GameEndGates
@@ -1693,6 +1718,12 @@ func init() {
 	CatalogChoosesCommanderColor = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.ChoosesCommanderColor
+		}
+		return false
+	}
+	CatalogMulliganExileHand = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.MulliganExileHand
 		}
 		return false
 	}

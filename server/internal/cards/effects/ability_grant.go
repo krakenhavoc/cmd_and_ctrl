@@ -104,6 +104,17 @@ type AbilityGrant struct {
 	// limit is gone the pass its grant is.
 	AttackLimits []game.AttackLimit
 
+	// AttackTaxes and BlockTaxes are a granted CR 508.1h / 509.1d tax on
+	// the recipient's own attacks and blocks: Whipgrass Entangler's
+	// "target creature gains 'This creature can't attack or block unless
+	// its controller pays {1} for each Cleric on the battlefield'" (S82
+	// #5609). Not layer effects: the pricers read taxes live under the
+	// recipient's composite key, so the tax's Source is the recipient
+	// (build it OnAttacker, with AppliesTo naming the source as the
+	// attacker or blocker) and it is gone the pass its grant is.
+	AttackTaxes []game.AttackTax
+	BlockTaxes  []game.BlockTax
+
 	// DealtDamageCantBeRegenerated is a granted "Creatures dealt damage by
 	// this creature this turn can't be regenerated this turn." — the
 	// ability Bone Shaman gains (#1946). Not a layer effect either: the
@@ -237,6 +248,8 @@ func BuildGrantDef(gr AbilityGrant) *game.CardDef {
 
 		LegendRuleExemptions: gr.LegendRuleExempt,
 		AttackLimits:         gr.AttackLimits,
+		AttackTaxes:          gr.AttackTaxes,
+		BlockTaxes:           gr.BlockTaxes,
 
 		DealtDamageCantBeRegenerated: gr.DealtDamageCantBeRegenerated,
 
@@ -348,6 +361,7 @@ func CheckGrants(name string, grants []AbilityGrant) {
 			panic("effects.Register: " + name + " declares an ability grant with no Key — the recipient has no name to carry")
 		}
 		if len(gr.Triggered) == 0 && len(gr.Static) == 0 && len(gr.Activated) == 0 && len(gr.Mana) == 0 && len(gr.LegendRuleExempt) == 0 && len(gr.AttackLimits) == 0 &&
+			len(gr.AttackTaxes) == 0 && len(gr.BlockTaxes) == 0 &&
 			len(gr.DealtDamageCantBeRegenerated) == 0 && len(gr.GameEndGates) == 0 && len(gr.TriggerDoublers) == 0 &&
 			gr.AdditionalLandPlays == 0 && len(gr.CastPermissions) == 0 && len(gr.CostModifiers) == 0 && len(gr.Replacements) == 0 && len(gr.UntapCounterRemovals) == 0 && len(gr.UntapStepRestrictions) == 0 && gr.LibraryTopVisible == game.LibraryTopHidden {
 			panic("effects.Register: " + name + " declares the ability grant " + gr.Key + " with no abilities — a grant gives an ability or nothing")
@@ -494,6 +508,7 @@ func checkZoneGrantBundle(name string, gr AbilityGrant, where func(kind string, 
 		panic(fmt.Sprintf("effects.Register: %q ability grant %s is given to cards in %s — %s", name, gr.Key, gr.Zone, why))
 	}
 	if len(gr.Triggered) > 0 || len(gr.Static) > 0 || len(gr.Mana) > 0 || len(gr.LegendRuleExempt) > 0 || len(gr.AttackLimits) > 0 ||
+		len(gr.AttackTaxes) > 0 || len(gr.BlockTaxes) > 0 ||
 		len(gr.DealtDamageCantBeRegenerated) > 0 || len(gr.GameEndGates) > 0 || len(gr.TriggerDoublers) > 0 {
 		panic(fmt.Sprintf("effects.Register: %q ability grant %s is given to cards in %s but declares more than activated abilities — only an activated ability is modelled on a card off the battlefield", name, gr.Key, gr.Zone))
 	}

@@ -11,6 +11,7 @@ type settledExchangeEntry struct {
 	OldZone, NewZone                                   ZoneKind
 	Tapped, Prepared, Haste, HasteTillEOT, TributePaid bool
 	CopyUntilEndOfTurn                                 bool
+	CopyUntilFaceDown                                  bool
 	Devoured                                           int
 	DevouredTally                                      int
 	Counters                                           map[string]int
@@ -25,7 +26,7 @@ func settledExchangeEntryOf(ev *ReplacementEvent) *settledExchangeEntry {
 		OldZone: ev.OldZone, NewZone: ev.NewZone, Tapped: ev.EntersTapped,
 		Prepared: ev.EntersPrepared, Haste: ev.EntersWithHaste, HasteTillEOT: ev.EntersWithHasteTillEOT, Devoured: ev.EntersDevoured, DevouredTally: ev.EntersDevouredTally,
 		TributePaid: ev.EntersTributePaid, Counters: ev.EntersWithCounters, Copy: ev.EntersAsCopyOf, CopySource: ev.copySourceID,
-		CopyUntilEndOfTurn: ev.copyUntilEndOfTurn, Unlocked: ev.EntersUnlocked,
+		CopyUntilEndOfTurn: ev.copyUntilEndOfTurn, CopyUntilFaceDown: ev.copyUntilTurnedFaceDown, Unlocked: ev.EntersUnlocked,
 		Attacking: ev.EntersAttacking, FaceDown: ev.FaceDown, Listed: ev.FaceDownListed}
 }
 
@@ -34,7 +35,7 @@ func (s *settledExchangeEntry) event() *ReplacementEvent {
 		NewZoneOwner: s.NewZoneOwner, OldZone: s.OldZone, NewZone: s.NewZone,
 		EntersTapped: s.Tapped, EntersPrepared: s.Prepared, EntersWithHaste: s.Haste, EntersWithHasteTillEOT: s.HasteTillEOT,
 		EntersDevoured: s.Devoured, EntersDevouredTally: s.DevouredTally, EntersTributePaid: s.TributePaid, EntersWithCounters: s.Counters,
-		EntersAsCopyOf: s.Copy, copySourceID: s.CopySource, copyUntilEndOfTurn: s.CopyUntilEndOfTurn,
+		EntersAsCopyOf: s.Copy, copySourceID: s.CopySource, copyUntilEndOfTurn: s.CopyUntilEndOfTurn, copyUntilTurnedFaceDown: s.CopyUntilFaceDown,
 		EntersUnlocked: s.Unlocked, EntersAttacking: s.Attacking, FaceDown: s.FaceDown, FaceDownListed: s.Listed}
 }
 

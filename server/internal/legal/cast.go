@@ -1046,6 +1046,16 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 		// the same X, so the smaller of the two bounds it.
 		xLifeCeiling = ex
 	}
+	if addCost != nil && addCost.ChoosesNumber {
+		// S82: "choose a number between 0 and N" (Liquid Fire) — the
+		// number is the X, and the card's printed ceiling is N. It is
+		// the whole bound: choosing costs nothing.
+		if c := e.printedXCeiling(game.CatalogKey(card), offer, noXCeiling); c != noXCeiling {
+			xLifeCeiling = c
+		} else {
+			xLifeCeiling = 0
+		}
+	}
 	// #2581: and a printed "X can't be greater than <count>" bounds
 	// the same announcement without pricing it (x.go). Only where the
 	// cost this cast pays has an {X} to announce: a free cast's X is
@@ -1179,7 +1189,7 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	discards, sacrifice, discardLand, ok := costPaymentDemands(addCost, optional, chosen)
 	// #5626: a random discard draws from the hand the named discards
 	// leave (CR 118.3); a hand too short is no cast.
-	if !e.g.RandomCastDiscardsPayableForEffect(e.seat, card.InstanceID, addCost, optional, chosen, discards) {
+	if !e.g.RandomCastDiscardsPayableForEffect(e.seat, card.InstanceID, addCost, optional, chosen, discards, 0) {
 		return
 	}
 	// #6145: a "discard X cards" clause beside a fixed discard (an
@@ -1223,13 +1233,16 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	// whose card is bound to X (Shining Shoal); nil for every other offer.
 	// #5679: or the one X an offer that removes X counters announces.
 	var altXs []int
-	if offer.CollectsEvidence() {
+	if ec := offer.AnyNumberGraveyardExile(); ec != nil {
 		// Conspiracy Unraveler's "collect evidence 10 rather than pay the
 		// mana cost": the cheapest fuel first until the floor is reached,
 		// the one payment the ability cost's collect evidence enumerates
 		// (exileCardsPayment). Unreachable short, since
 		// CastOffersForLocked drops an offer the graveyard can't pay.
-		pay, ok := e.exileCardsPayment(offer.CollectEvidence, card.InstanceID, nil)
+		// #6084: Nethergoyf's "four or more card types among them" is the
+		// same walk, kept to a minimal set of the cheapest cards that each
+		// add a type (ExileCostCheapestSufficientForEffect).
+		pay, ok := e.exileCardsPayment(ec, card.InstanceID, nil)
 		if !ok || len(pay) == 0 {
 			return
 		}
@@ -1819,7 +1832,7 @@ modeLoop:
 					// (#1948), which number exactly the announced X.
 					var xv *MoveValue
 					exileX := addCost != nil && ((addCost.ExileCards != nil && addCost.ExileCards.CountFromX) || addCost.DiscardX)
-					if (modeCost.XSlots > 0 || (addCost != nil && (addCost.PayLifeX || addCost.BlightX))) &&
+					if (modeCost.XSlots > 0 || (addCost != nil && (addCost.PayLifeX || addCost.BlightX || addCost.ChoosesNumber))) &&
 						len(xSteps) == 0 && !xBound && !varSac && dist == nil && len(payDelve) == 0 && !exileX {
 						xv = openX(xFloor, payX)
 					}

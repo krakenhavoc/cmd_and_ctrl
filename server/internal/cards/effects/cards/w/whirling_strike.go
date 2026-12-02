@@ -15,7 +15,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "6b37b0ef-7e89-447f-a189-b3ea7b42143f",
 		Name:         "Whirling Strike",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "first strike", "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "first strike", "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

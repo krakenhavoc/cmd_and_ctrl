@@ -56,7 +56,7 @@ func init() {
 func dalekIntensiveCareCandidates(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
 	var ids []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == of && c.IsCreature() && !c.HasSubtypeWord("Dalek") {
+		if c.Controller == of && c.IsCreature() && !c.HasSubtypeWord("Dalek") && !g.TriggerCantExileForEffect(c.InstanceID) {
 			ids = append(ids, c.InstanceID)
 		}
 	}

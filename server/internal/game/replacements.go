@@ -790,6 +790,11 @@ type ReplacementEvent struct {
 	// it as a duration copy once the permanent has its entry stamp.
 	copyUntilEndOfTurn bool
 
+	// copyUntilTurnedFaceDown is copyUntilEndOfTurn for a copy that lasts
+	// "until this creature is turned face down" (S82, Vesuvan
+	// Shapeshifter). Never set beside copyUntilEndOfTurn.
+	copyUntilTurnedFaceDown bool
+
 	// auraHost is what an Aura entering other than by resolving as an
 	// Aura spell enters attached to (CR 303.4f, #3158, aura_host.go):
 	// the object or player its controller chose in the window, or the
@@ -1880,6 +1885,18 @@ type ReplacementEffect struct {
 	// deals damage to you at once … put that many incarnation
 	// counters").
 	ThenPer PreventionUnit
+
+	// ThenInstead is a damage replacement whose replacing event is Then
+	// (S82): "If damage would be dealt to Dralnu, sacrifice that many
+	// permanents instead", Nefarious Lich's "If damage would be dealt to
+	// you, exile that many cards from your graveyard instead". It is NOT a
+	// prevention effect (CR 615.1a): "damage can't be prevented" leaves it
+	// alone and it is never announced as prevented damage (CR 615.13).
+	// Its Replace cancels the event, and Then is owed with the whole
+	// amount the event carried, through the queue a prevention static's
+	// follow-up uses, once per ThenPer unit as the damage instance ends.
+	// It requires Then and refuses Prevention (effects.Register).
+	ThenInstead bool
 
 	// BudgetCounters is a Prevention static's "prevent X of that damage,
 	// where X is the number of <kind> counters on this permanent", when X

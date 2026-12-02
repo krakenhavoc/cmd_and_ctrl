@@ -17,7 +17,7 @@ func init() {
 		Name:         "Howl from Beyond",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      effects.ForTargets(effects.PowerXUntilEOT(0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.PowerXUntilEOT(0)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {

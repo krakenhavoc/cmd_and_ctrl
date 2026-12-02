@@ -2,6 +2,10 @@ package effects
 
 import (
 	"fmt"
+	"regexp"
+	"strconv"
+
+	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -124,4 +128,57 @@ func LevelBands(bands ...LevelBand) []game.StaticAbility {
 		}
 	}
 	return out
+}
+
+// levelSymbolPrefix is the "Level N1-N2: " or "Level N3+: " LevelBands
+// puts before the Label of each of a band's statics.
+var levelSymbolPrefix = regexp.MustCompile(`^Level (\d+)(?:-\d+|\+): `)
+
+// LevelBandSelfGrants returns the bundle keys a leveler grants itself in
+// its level bands: a band's "{T}: …" written, as docs/adding-cards.md
+// recommends, as an AbilityGrant the card grants to itself behind the
+// band's level check (Brimstone Mage). A printed band ability is one of
+// the card's own, so the coverage checks that read a Spec's activated and
+// mana abilities count these bundles too (#6032).
+//
+// It reads statics as LevelBands builds them: a layer 6 GrantAbilities
+// static whose Label carries the band's level symbol, and whose AppliesTo
+// holds for the source itself at the band's lowest level and not for
+// another permanent. A band static that grants to others (Joraga
+// Treespeaker's "Elves you control have …") is not a self-grant and is
+// left out.
+func LevelBandSelfGrants(statics []game.StaticAbility) []string {
+	var keys []string
+	for _, s := range statics {
+		if s.Layer != game.Layer6Ability || len(s.GrantAbilities) == 0 || s.AppliesTo == nil {
+			continue
+		}
+		m := levelSymbolPrefix.FindStringSubmatch(s.Label)
+		if m == nil {
+			continue
+		}
+		from, err := strconv.Atoi(m[1])
+		if err != nil {
+			continue
+		}
+		if appliesOnlyToItself(s.AppliesTo, from) {
+			keys = append(keys, s.GrantAbilities...)
+		}
+	}
+	return keys
+}
+
+// appliesOnlyToItself probes a band static's AppliesTo with no game: true
+// when it holds for a source with `level` level counters and not for
+// another permanent with as many. A predicate that needs the game (a
+// tribe, a controller) panics or says no, and is not a self-grant.
+func appliesOnlyToItself(appliesTo func(target *game.Card, g *game.Game, source *game.Card) bool, level int) (ok bool) {
+	defer func() {
+		if recover() != nil {
+			ok = false
+		}
+	}()
+	self := &game.Card{InstanceID: uuid.New(), Counters: map[string]int{game.CounterLevel: level}}
+	other := &game.Card{InstanceID: uuid.New(), Counters: map[string]int{game.CounterLevel: level}}
+	return appliesTo(self, nil, self) && !appliesTo(other, nil, self)
 }

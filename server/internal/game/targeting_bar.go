@@ -61,6 +61,17 @@ func (g *Game) scopedTargetingBarLocked(card *Card, by uuid.UUID) bool {
 		if e.Controller == by || !scopedEffectHasMod(e, ModCantBeTargetedByOpponents) {
 			continue
 		}
+		if e.Scope != ScopeNone {
+			// A live-rule record ("creatures you control can't be the
+			// targets of spells or abilities your opponents control this
+			// turn", Veilstone Amulet): it changes no characteristic, so
+			// CR 611.2c leaves its set open and a creature that arrives
+			// later is covered too.
+			if scopePredicate(e.Scope, e.Controller)(card, g, nil) {
+				return true
+			}
+			continue
+		}
 		if affectedPredicate(e.Affected)(card, g, nil) {
 			return true
 		}

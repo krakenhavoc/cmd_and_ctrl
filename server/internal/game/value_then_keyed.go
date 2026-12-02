@@ -50,6 +50,7 @@ func (g *Game) keyValueThenLocked(c *PendingChoice, then KeyedTail) {
 	c.nameThen = copyKeyedTail(then)
 	cause := g.resolutionCauseLocked()
 	c.PayCauseController, c.PayCauseItem = cause.Controller, cause.Item
+	c.PayCauseTriggered = cause.Triggered
 }
 
 // valueTailFrameOf is the continuation behind a keyed colour or creature-type

@@ -23,8 +23,8 @@ func init() {
 		OracleID:     "6bbdf771-75d5-4910-bd16-6232e254f7f6",
 		Name:         "Rally Maneuver",
 		Completeness: effects.CompletenessFull,
-		Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "first strike"),
-			effects.BenefitUntilEOT(1, 0, 2, "lifelink")),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "first strike"),
+			effects.BenefitUntilEOT(1, 0, 2, "lifelink")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature"),
 			effects.Distinct(effects.TargetCreature("up to one other target creature").WithCount(0, 1)),

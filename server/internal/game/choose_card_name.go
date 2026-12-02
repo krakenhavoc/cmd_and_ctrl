@@ -103,6 +103,10 @@ type CardNamePrompt struct {
 	// NotBasicLandName is "a card name other than a basic land card
 	// name" (CR 201.4a).
 	NotBasicLandName bool
+	// CreatureCardName is "a creature card name" (#6097): the answer must
+	// be a creature card's name in the card database
+	// (CanonicalCreatureCardName), stored in its spelling.
+	CreatureCardName bool
 }
 
 // QueueCardNamePromptForEffect queues a CardNamePrompt and returns the
@@ -120,6 +124,7 @@ func (g *Game) QueueCardNamePromptForEffect(p CardNamePrompt) uuid.UUID {
 		Reason:           p.Reason,
 		SecondName:       p.SecondName,
 		NotBasicLandName: p.NotBasicLandName,
+		CreatureCardName: p.CreatureCardName,
 	})
 }
 
@@ -193,7 +198,9 @@ func (g *Game) QueueCardNameChoiceKeyedNotBasicForEffect(chooser, source uuid.UU
 //
 // The name is trimmed and length-checked and NOT validated against
 // any vocabulary — see the note at the top of this file on why there
-// is none to validate against.
+// is none to validate against — except on a prompt that asks for a
+// creature card name (#6097, creature_card_name.go), which the card
+// database checks.
 //
 // The permanent is located live rather than trusted from the queue:
 // the prompt is asynchronous and the permanent can have left in the
@@ -234,6 +241,16 @@ func (g *Game) ResolveCardNameChoice(choiceID, chooserID uuid.UUID, name string)
 		// CR 201.4a: not a name this prompt may be answered with. The
 		// prompt stays open for another answer, and the refusal says why.
 		return fmt.Errorf("%w: a basic land card's name can't be chosen", ErrInvalidParam)
+	}
+	if choice.CreatureCardName {
+		// #6097: "a creature card name" (CR 201.4b-d), checked against
+		// the card database and stored in its spelling. A name no
+		// creature card has is refused and the prompt stays open.
+		canonical, ok := CanonicalCreatureCardName(chosen)
+		if !ok {
+			return fmt.Errorf("%w: %q is not the name of a creature card", ErrInvalidParam, chosen)
+		}
+		chosen = canonical
 	}
 	g.dequeueChoiceLocked(idx)
 

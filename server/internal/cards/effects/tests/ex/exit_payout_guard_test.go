@@ -209,6 +209,11 @@ var exitPayoutAllowlist = map[string]string{
 		"indestructible or regenerated snow land still pays the rider. The supertype is read before " +
 		"the destroy because that is the last moment the land is guaranteed findable (CR 608.2h), " +
 		"Tainted Treats's gate over a land.",
+	"s82_old_d068_helpers.go:85": "Unforge's `if host == uuid.Nil` is not a gate on the destruction: \"if that " +
+		"Equipment was attached to a creature, Unforge deals 2 damage to that creature\" asks whether the " +
+		"Equipment WAS attached as the spell resolved, a fact read before the destruction on purpose (it " +
+		"unattaches the Equipment), and the damage is dealt whether or not the Equipment was really " +
+		"destroyed (an indestructible Equipment still counts).",
 }
 
 // exitVerb names one pausable exit and the continuation form a card

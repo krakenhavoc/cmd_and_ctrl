@@ -31,15 +31,40 @@ import "github.com/google/uuid"
 // additional-cost slot, which neither replaces.
 
 // planExileCards is the exile-N-cards component the announced plan
-// demands, or nil. effects.Register allows it only on the mandatory
-// slot, so there is at most one.
+// demands, or nil. effects.Register allows one clause per cast: the
+// mandatory slot's, an optional collect evidence, or a squad cost's
+// (#6084, Ruthless Radrat's "Squad—Exile four cards from your
+// graveyard"). A squad cost may be paid any number of times, and each
+// payment exiles its own N, so the plan's clause is the one clause with
+// N summed over the payments, as planTapOthers sums a replicate's taps.
+// The cards ride one exile_ids list either way.
 func planExileCards(plan []costPayment) *ExileCost {
+	var found *ExileCost
+	count := 0
 	for _, pay := range plan {
-		if pay.cost.ExileCards != nil {
-			return pay.cost.ExileCards
+		ec := pay.cost.ExileCards
+		if ec == nil {
+			continue
 		}
+		if found == nil {
+			found = ec
+		}
+		count += ec.N
 	}
-	return nil
+	if found == nil || count == found.N {
+		return found
+	}
+	sum := *found
+	sum.N = count
+	return &sum
+}
+
+// CastExileCardsCost is the graveyard exile clause one announcement pays
+// (planExileCards over its plan): nil when it pays none, the summed
+// clause for a squad cost paid more than once (#6084). The bot enumerator
+// reads it, so its payment names exactly the count CastSpell checks.
+func CastExileCardsCost(mandatory *AdditionalCost, optional []AdditionalCost, chosen []int) *ExileCost {
+	return planExileCards(castCostPayments(mandatory, optional, chosen))
 }
 
 // validateCastExileCardsLocked checks the cards named to pay the plan's

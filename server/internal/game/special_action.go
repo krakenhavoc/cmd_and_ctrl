@@ -140,8 +140,16 @@ type SpecialAction struct {
 	CastCost string
 
 	// Counters is how many time counters suspend exiles the card with
-	// — the N of "Suspend N—cost" (CR 702.62a). Zero for foretell.
+	// — the N of "Suspend N—cost" (CR 702.62a). Zero for foretell, and
+	// zero for a suspend whose N is X (CountersFromX).
 	Counters int
+
+	// CountersFromX is "Suspend X—{X}{3}{U}. X can't be 0." (Aeon
+	// Chronicler, #5537): the number of time counters is the X chosen as
+	// the action is taken (CR 107.3d), paid in the cost's {X} and at least
+	// one. Set only on a suspend offer, by effects.SuspendX; Counters is
+	// zero then.
+	CountersFromX bool
 
 	// FaceUpCounter is megamorph's "turn it face up, then put a +1/+1
 	// counter on it" (CR 702.37b) — the one thing turning a
@@ -199,6 +207,35 @@ type SpecialAction struct {
 	// FaceDownCast.FaceUpSacrificeAnotherCreature). The creature is named
 	// on SpecialActionParams.SacrificeID.
 	SacrificeAnotherCreature bool
+
+	// DiscardCost is a turn_face_up offer whose cost is "discard a card"
+	// (S82, Gathan Raiders, FaceDownCast.FaceUpDiscard). The card is named
+	// on SpecialActionParams.DiscardID.
+	DiscardCost bool
+
+	// DiscardSubtype narrows DiscardCost to a card with that subtype:
+	// "discard a Zombie card" (S82, Putrid Raptor,
+	// FaceDownCast.FaceUpDiscardSubtype). Empty is any card.
+	DiscardSubtype string
+
+	// ReturnSubtype and ReturnCount are a turn_face_up offer whose cost is
+	// "return <ReturnCount> <ReturnSubtype>s you control to their owner's
+	// hand" (S82, Fathom Seer, FaceDownCast.FaceUpReturn). ReturnCount 0
+	// on every other offer. The permanents are named on
+	// SpecialActionParams.ReturnIDs.
+	ReturnSubtype string
+	ReturnCount   int
+
+	// CopyOf is the creature named, as the action was taken, for Vesuvan
+	// Shapeshifter's "As this creature ... is turned face up, you may
+	// choose another creature" (SpecialActionParams.CopyID). Set on the
+	// TAKEN action only, never on an offer.
+	CopyOf uuid.UUID
+
+	// PayLife is a turn_face_up offer whose cost is "pay N life" (S82, Zombie
+	// Cutthroat, FaceDownCast.FaceUpPayLife): N, or zero. Nothing is named on
+	// the payload.
+	PayLife int
 
 	// AttachTo is the creature named, as the action was taken, for "As
 	// this Aura is turned face up, you may attach it to a creature"
@@ -391,6 +428,23 @@ type SpecialActionParams struct {
 	// attach it" (the clause is a "may"). Refused for a card that prints
 	// no such clause and for every other kind.
 	AttachID uuid.UUID
+
+	// DiscardID is the card in the actor's hand a turn_face_up whose cost
+	// is "discard a card" discards (S82, Gathan Raiders, CR 702.37e).
+	// Required for that offer, refused on every other.
+	DiscardID uuid.UUID
+
+	// ReturnIDs are the permanents a turn_face_up whose cost is "return
+	// two Islands you control to their owner's hand" returns (S82, Fathom
+	// Seer, CR 702.37e). Required for that offer, exactly its count, and
+	// refused on every other.
+	ReturnIDs []uuid.UUID
+
+	// CopyID is the creature a turn_face_up makes the permanent a copy of
+	// as it is turned face up (S82, Vesuvan Shapeshifter, CR 708.11):
+	// uuid.Nil is "choose none" (the clause is a "may"). Refused for a
+	// card that prints no such clause and for every other kind.
+	CopyID uuid.UUID
 }
 
 // SpecialActionTimingOKLocked is the per-kind timing table, and the
@@ -584,8 +638,9 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 		return ErrInvalidParam
 	}
 	// #5249, CR 107.3d: an X is bounded before anything reads it
-	// (x_bound.go), and only turn_face_up's cost can carry one.
-	if !announcedXInRange(params.XValue) || (params.XValue != 0 && kind != SpecialActionTurnFaceUp) {
+	// (x_bound.go), and only turn_face_up's and a suspend X's cost can
+	// carry one (#5537).
+	if !announcedXInRange(params.XValue) || (params.XValue != 0 && kind != SpecialActionTurnFaceUp && kind != SpecialActionSuspend) {
 		return ErrInvalidParam
 	}
 	// CR 116.2d (#1986): ignoring a static ability's effect is taken on a
@@ -619,6 +674,10 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	}
 	// #6249: a reveal is named only for turn_face_up.
 	if params.RevealID != uuid.Nil && kind != SpecialActionTurnFaceUp {
+		return ErrInvalidParam
+	}
+	// S82: so are a discard, returned permanents and a copy choice.
+	if (params.DiscardID != uuid.Nil || len(params.ReturnIDs) > 0 || params.CopyID != uuid.Nil) && kind != SpecialActionTurnFaceUp {
 		return ErrInvalidParam
 	}
 	// WHERE the card is, is the kind's business (specialActionZone).
@@ -655,6 +714,10 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if params.XValue != 0 && !SpecialActionDemandsX(*sa) {
 		return ErrInvalidParam
 	}
+	// #5537: "X can't be 0" on a suspend X is a floor under the X chosen.
+	if SpecialActionDemandsX(*sa) && params.XValue < SpecialActionXFloor(*sa) {
+		return ErrInvalidParam
+	}
 	// #6249, CR 702.37e: a morph cost of "reveal a <colour> card in
 	// your hand" is paid with the card the actor names, and only with a
 	// matching card in their hand; a reveal named for an offer whose
@@ -673,9 +736,28 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 			return err
 		}
 	}
+	// S82: Gathan Raiders' "Morph—Discard a card", Fathom Seer's
+	// "Morph—Return two Islands you control to their owner's hand" and
+	// Vesuvan Shapeshifter's "you may choose another creature", all
+	// checked before anything is paid.
+	if err := g.checkFaceUpDiscardLocked(p, *sa, params.DiscardID); err != nil {
+		return err
+	}
+	if err := g.checkFaceUpReturnLocked(p, cardID, *sa, params.ReturnIDs); err != nil {
+		return err
+	}
+	if kind == SpecialActionTurnFaceUp {
+		if err := g.checkFaceUpCopyLocked(cardID, params.CopyID); err != nil {
+			return err
+		}
+	}
+	if !g.faceUpPayLifePayableLocked(p.ID, *sa) {
+		return ErrInvalidParam
+	}
 	taken := *sa
 	taken.X = params.XValue
 	taken.AttachTo = params.AttachID
+	taken.CopyOf = params.CopyID
 	// The performer is looked up BEFORE the cost is paid, so a kind
 	// the engine declares but cannot yet carry out refuses for free
 	// rather than charging for nothing. That is not hypothetical
@@ -737,6 +819,15 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	// (CR 702.37e: pay that cost, then turn the permanent face up).
 	g.payFaceUpRevealLocked(p, cardID, taken, params.RevealID)
 	if err := g.payFaceUpSacrificeLocked(taken, params.SacrificeID); err != nil {
+		return err
+	}
+	if err := g.payFaceUpDiscardLocked(p, cardID, taken, params.DiscardID); err != nil {
+		return err
+	}
+	if err := g.payFaceUpReturnLocked(p, cardID, taken, params.ReturnIDs); err != nil {
+		return err
+	}
+	if err := g.payFaceUpLifeLocked(p, cardID, taken); err != nil {
 		return err
 	}
 	if err := perform(g, p, cardID, taken); err != nil {

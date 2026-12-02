@@ -1582,6 +1582,25 @@ today's windows. Fog stays undeclared, as the undeclared cast that
 undeclared instant-speed cards to 518 and 1,990 (the
 2026-11-20 dump). The remaining batches are `tier:1-mechanical`.
 
+Slice 6's second batch declares 195 pump and combat-trick instants whose
+printed text is nothing but +N/+N (or +X/+X, or a +1/+1 counter) on a
+target or on creatures you control, a combat keyword, "untap it", or
+indestructible or hexproof, plus riders that answer nothing (draw, scry,
+life, a Clue, Food or Treasure): Giant Growth, Inspired Charge, Mighty Leap,
+Make a Stand, Tyvar's Stand among them. Each declares the union of what it
+gives (sweep ruling 4): `pump`, `combat_grant` for a keyword or an untap
+(sweep ruling 14), `survive` for indestructible and `protect` for hexproof.
+Left for later batches: a pump with a condition, a mode or a kicker, one
+that also shrinks, fights or deals damage, and a targeted trade that can
+kill an opponent's creature (Lash of Malice, Spatial Contortion), as in
+slice 7. `TestPumpInstantsDeclare` pins every card. Measured on the
+2026-12-01 oracle dump, whose catalog has grown since the first batch: 1,115
+declared and 3,153 undeclared instant-speed cards (2,564 instants, 589 flash
+cards) before, 1,310 and 2,958 (2,369 and 589) after. By kind, `pump` went
+from 103 to 275, `combat_grant` from 46 to 156, `survive` from 55 to 70 and
+`protect` from 58 to 62. The bot reads a cast's declaration only when it is
+`value` (the value-only rule), so its play is unchanged.
+
 ### Back-out
 
 Reading the verdict is the whole change for a player and for the seat. Drop

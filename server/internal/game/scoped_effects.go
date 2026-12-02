@@ -550,7 +550,8 @@ const (
 	// turn except by <keyword-or-subtype>" (Gingerbrute's activated
 	// ability, Departed Deckhand's granted evasion). Reads Keywords and
 	// Subtypes, each an any-of — a blocker matching either is allowed —
-	// and Text, the allowed set as the card prints it, which the
+	// and Types (lower-case card types, "artifact creatures", Firefright
+	// Mage, #5595), also an any-of, and Text, the allowed set as the card prints it, which the
 	// refusal sentence reads. The pinned attacker(s).
 	ModCantBeBlockedExceptBy ModKind = "cantBeBlockedExceptBy"
 	// ModLimitBlockersPerDefender is "each opponent can't block with
@@ -1396,6 +1397,11 @@ var modKinds = map[ModKind]modKindSpec{
 	ModMultiplyDamage: {reader: readerReplacement},
 	// #4468: damage increased by N this turn (add_damage.go).
 	ModAddDamage: {reader: readerReplacement},
+	// S82: damage set to N this turn (set_damage.go, Equal Treatment).
+	ModSetDamage: {reader: readerReplacement},
+	// S82: the next damage to a permanent replaced by a body this turn
+	// (next_damage_instead.go, Kill-Suit Cultist).
+	ModNextDamageInstead: {reader: readerReplacement},
 	// ADR 0108 §9 (#1905): damage dealt to something else instead.
 	ModRedirectDamage: {reader: readerReplacement},
 	// #4307 (ADR 0208, 2026-10-26): a die added to the next roll, and a
@@ -1407,6 +1413,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModNextDrawInstead: {reader: readerReplacement},
 	// S82: Mangara's Tome's next draw replaced from its linked pile.
 	ModNextDrawFromLinkedPile: {reader: readerReplacement},
+	// #5612: Plagiarize's draws this turn go to its controller.
+	ModDrawsGoToController: {reader: readerReplacement},
 	// #4973: Brad Boimler's one more counter of each kind this turn.
 	ModOneMoreCounter: {reader: readerReplacement},
 	// #5235: Prairie Dog's one more +1/+1 counter this turn.
@@ -1510,6 +1518,9 @@ var modKinds = map[ModKind]modKindSpec{
 	ModSpellsCostLessForPlayer:       {reader: readerRule},
 	ModExiledSpellsCostLessForPlayer: {reader: readerRule},
 	ModNamedSpellsCostLess:           {reader: readerRule},
+	// S82 #5473: The Dining Car's timed reduction of artifact tokens'
+	// activated abilities (scoped_cost_reduction.go).
+	ModArtifactTokenAbilitiesCostLess: {reader: readerRule},
 	// #1593: layer 1, applied to the printed baseline before the pass.
 	ModBecomeCopy: {reader: readerCopy, layer: Layer1Copy},
 	// #2562: The Irencrag's "become a legendary Equipment artifact named
@@ -2590,7 +2601,12 @@ func scopePredicate(scope AffectedScope, controller uuid.UUID) func(*Card, *Game
 // foldRuleScopedRestrictionsLocked rather than in its layer bucket: a
 // restriction whose affected set is a live rule (#1650).
 func foldedAfterLayers(scope AffectedScope, kind ModKind) bool {
-	return scope != ScopeNone && kind == ModAddRestrictions
+	if scope == ScopeNone {
+		return false
+	}
+	// Walking Desecration (scope_matching.go): an attack requirement over a
+	// query-filtered set reads the finished creature types too.
+	return kind == ModAddRestrictions || (kind == ModAddAttackRequirement && scopeMatchesQueries(scope))
 }
 
 // foldRuleScopedRestrictionsLocked applies every live-rule restriction
@@ -2628,13 +2644,19 @@ func (g *Game) foldRuleScopedRestrictionsLocked() {
 		}
 		var bits Restriction
 		var extra ExtraRestriction
+		var reqs []AttackRequirement
 		for _, m := range e.Mods {
-			if foldedAfterLayers(e.Scope, m.Kind) {
-				bits |= m.Restrictions
-				extra |= m.ExtraRestrictions
+			if !foldedAfterLayers(e.Scope, m.Kind) {
+				continue
 			}
+			if m.Kind == ModAddAttackRequirement {
+				reqs = append(reqs, AttackRequirement{OtherThan: m.Player, Source: e.Source.ID, SourceName: e.SourceName})
+				continue
+			}
+			bits |= m.Restrictions
+			extra |= m.ExtraRestrictions
 		}
-		if bits == 0 && extra == 0 {
+		if bits == 0 && extra == 0 && len(reqs) == 0 {
 			continue
 		}
 		applies := scopePredicate(e.Scope, e.Controller)
@@ -2658,6 +2680,11 @@ func (g *Game) foldRuleScopedRestrictionsLocked() {
 			}
 			target.effective.Restrictions |= bits
 			target.effective.ExtraRestrictions |= extra
+			if len(reqs) > 0 {
+				// A fresh slice: the effective view may share its backing
+				// array with another view.
+				target.effective.AttackRequirements = append(append([]AttackRequirement(nil), target.effective.AttackRequirements...), reqs...)
+			}
 		}
 	}
 }

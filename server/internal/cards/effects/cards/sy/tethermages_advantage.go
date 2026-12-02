@@ -16,7 +16,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b4f89885-eeb9-46c7-9820-9758b624ca24",
 		Name:         "Tethermage's Advantage",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "reach")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "reach")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

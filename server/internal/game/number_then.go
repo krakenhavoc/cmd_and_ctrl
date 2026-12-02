@@ -202,6 +202,7 @@ func (b NumberBranch) apply(c *PendingChoice, cause MoveCause) {
 	// #4279: the cause is taken while the asking resolution is open. The
 	// answer may come after a restore, when nothing is resolving.
 	c.PayCauseController, c.PayCauseItem = cause.Controller, cause.Item
+	c.PayCauseTriggered = cause.Triggered
 }
 
 // numberFrameOf is the continuation behind a keyed number prompt, built

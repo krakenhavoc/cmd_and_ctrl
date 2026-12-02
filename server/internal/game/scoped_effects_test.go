@@ -334,6 +334,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82 batch 206: Cheering Fanatic's named reduction; cases in
 		// scoped_cost_reduction_test.go and cards/effects.
 		ModNamedSpellsCostLess: true,
+		// S82 #5473: The Dining Car's activation reduction; cases in
+		// cards/effects (planes_seam5_d_dining_car_test.go).
+		ModArtifactTokenAbilitiesCostLess: true,
 		// #3860: read by targeting, like the waiver. Its cases are in
 		// targeting_bar_test.go.
 		ModCantBeTargetedByOpponents: true,
@@ -377,6 +380,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// #5641: Aladdin's Lamp's and Ring of Ma'rûf's next-draw replacement,
 		// read by no layer. Its cases are in next_draw_instead_test.go.
 		ModNextDrawInstead: true,
+		// #5612: Plagiarize's draws-go-to-its-controller replacement, read
+		// by no layer. Its cases are in scoped_draws_to_controller_test.go.
+		ModDrawsGoToController: true,
 		// S82: Mangara's Tome's next-draw replacement from its linked
 		// pile, read by no layer. Its cases are in draw_modified_test.go
 		// and cards/effects.
@@ -458,6 +464,12 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// #4468: the additive sibling. Its cases are in
 		// add_damage_test.go.
 		ModAddDamage: true,
+		// S82: Equal Treatment's setting. Its cases are in
+		// set_damage_test.go.
+		ModSetDamage: true,
+		// S82: Kill-Suit Cultist's one-shot replacement. Its cases are in
+		// next_damage_instead_test.go.
+		ModNextDamageInstead: true,
 		// ADR 0108 §9: the redirection is a replacement. Its cases are in
 		// redirect_damage_test.go.
 		ModRedirectDamage: true,

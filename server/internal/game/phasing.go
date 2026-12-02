@@ -590,7 +590,9 @@ func (g *Game) sweepPhaseInLocksLocked() bool {
 // phaseInBarredLocked reports whether a phased-out permanent is under a
 // "can't phase in for as long as you control ~" effect that still
 // holds: the source is on the battlefield as the object the effect
-// named (CR 400.7) and under the named player's control. A source that
+// named (CR 400.7) and under the named player's control, or the source
+// is a face-up planar card as that object ("for as long as ~ remains
+// face up"). A source that
 // has itself phased out is not on the battlefield slice, so the
 // duration can no longer see it and ends (CR 702.26f).
 //
@@ -611,7 +613,16 @@ func (g *Game) phaseInBarredLocked(c *Card) bool {
 		return false
 	}
 	src, ok := g.battlefieldCardLocked(c.PhaseInBarredBy)
-	if !ok || src.ObjectEpoch != c.PhaseInBarredEpoch {
+	if !ok {
+		// "for as long as <this plane> remains face up" (The Doctor's
+		// Childhood Barn): the source is a face-up planar card as the
+		// object the effect named. Turned face down it is a new object
+		// (CR 901.7a), so the bar ends. A planar card is never on the
+		// battlefield, so the two sources cannot be confused.
+		up, faceUp := g.faceUpPlanarCardLocked(c.PhaseInBarredBy)
+		return faceUp && up.ObjectEpoch == c.PhaseInBarredEpoch
+	}
+	if src.ObjectEpoch != c.PhaseInBarredEpoch {
 		return false
 	}
 	if c.PhaseInBarredWhileTapped {
@@ -781,6 +792,48 @@ func (g *Game) CantPhaseInWhileTappedForEffect(source uuid.UUID, ids ...uuid.UUI
 			}
 		}
 	}
+}
+
+// CantPhaseInWhilePlaneFaceUpForEffect is "They can't phase in for as
+// long as ~ remains face up" (The Doctor's Childhood Barn, S82 #5473),
+// said of permanents that have just phased out: the PhaseInBarredBy bar
+// with a face-up planar card as its source, holding while that card is
+// face up as the same object (planeswalked away from, it is a new
+// object, CR 901.7a). The duration never starts when `plane` is not face
+// up as this is called (CR 611.2b). An id that is not phased out is
+// skipped. When it ends nothing phases in on the spot: the permanent is
+// back on the ordinary clock (CR 502.1), which is why the card also
+// prints the trigger that phases it in (PhaseInForEffect).
+//
+// Caller must hold g.mu.
+func (g *Game) CantPhaseInWhilePlaneFaceUpForEffect(plane uuid.UUID, ids ...uuid.UUID) {
+	up, ok := g.faceUpPlanarCardLocked(plane)
+	if !ok || g.PhasedOut == nil {
+		return
+	}
+	for i := range g.PhasedOut.Cards {
+		c := &g.PhasedOut.Cards[i]
+		for _, id := range ids {
+			if c.InstanceID == id {
+				c.PhaseInBarredBy, c.PhaseInBarredEpoch, c.PhaseInBarredFor = plane, up.ObjectEpoch, uuid.Nil
+				c.PhaseInBarredWhileTapped = false
+			}
+		}
+	}
+}
+
+// faceUpPlanarCardLocked is the face-up planar card with this instance
+// ID, or ok false. Caller must hold g.mu.
+func (g *Game) faceUpPlanarCardLocked(id uuid.UUID) (*Card, bool) {
+	if g.PlanarFaceUp == nil || id == uuid.Nil {
+		return nil, false
+	}
+	for i := range g.PlanarFaceUp.Cards {
+		if g.PlanarFaceUp.Cards[i].InstanceID == id {
+			return &g.PlanarFaceUp.Cards[i], true
+		}
+	}
+	return nil, false
 }
 
 // PhaseInForEffect is "that permanent phases in" as an instruction (The

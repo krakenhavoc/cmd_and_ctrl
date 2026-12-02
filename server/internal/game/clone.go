@@ -744,6 +744,8 @@ func deepenCard(out *Card) {
 	// ADR 0097: the "hasn't been chosen" memory is a map of slices,
 	// and a value copy would share both levels with the live card.
 	out.ModesChosen = copyModesChosen(out.ModesChosen)
+	// S82 #5473: each player's planar choice is a map too.
+	out.PlanarChoices = copyPlanarChoices(out.PlanarChoices)
 	// ADR 0101: the keyword counters' timestamps ride an undo with the
 	// counters they order.
 	out.CounterStampedAt = copyStringInt64Map(out.CounterStampedAt)

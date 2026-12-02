@@ -415,6 +415,23 @@ type AlternativeCost struct {
 	// effects.Register refuses it beside another one.
 	CollectEvidence *ExileCost
 
+	// ExileAnyFromGraveyard is escape's graveyard exile when it prints no
+	// count but a floor on the cards named (#6084): Nethergoyf's "Escape—
+	// {2}{B}, Exile any number of other cards from your graveyard with
+	// four or more card types among them" (CR 702.138a). An AnyNumber
+	// graveyard ExileCost with a CardTypesAtLeast floor: the caster names
+	// any number of their own graveyard cards on CastSpellParams.AltCostIDs,
+	// validated by the exile-cards validator (validateExileCardsCostLocked),
+	// whose FloorMet refuses a set short of the floor (CR 601.2h), and a
+	// graveyard whose cards hold too few types between them can't claim the
+	// offer (CR 118.3). The spell being cast is on the stack (CR 601.2a),
+	// which is what "other" means. Paid as escape's fixed count is (the
+	// same exile route and CR 607.2q link), not as collect evidence: no
+	// EventCollectEvidence. A card component like the eight above, so
+	// effects.Register refuses it beside another one. Build it with
+	// effects.EscapeWithCardTypes. Nil for every offer before it, additive.
+	ExileAnyFromGraveyard *ExileCost
+
 	// RemoveCounters is "by removing N counters from among creatures you
 	// control in addition to paying its other costs" (#5390, CR 601.2b,
 	// 601.2h): Quilled Greatwurm's graveyard cast. It is the activated
@@ -790,6 +807,12 @@ func (a *AlternativeCost) cardComponent() (*TargetSpec, ZoneKind, int) {
 		}
 		return a.ExileFromHand, ZoneHand, n
 	case a.DiscardFromHand != nil:
+		// #5458 (S82): "Discard X cards" (Conflagrate's flashback) has no
+		// printed count; it is the announced X, as for the graveyard
+		// exile below.
+		if a.DiscardFromHand.CountFromX {
+			return a.DiscardFromHand, ZoneHand, 0
+		}
 		n := a.DiscardFromHand.Min
 		if n < 1 {
 			n = 1
@@ -877,9 +900,12 @@ func (a *AlternativeCost) PaymentDefinesX() bool {
 //
 // #5458 (S82): so is "Sacrifice X <permanents>" (Firecat Blitz's
 // "Flashback—{R}{R}, Sacrifice X Mountains"): the number of permanents
-// named is the X, and X = 0 sacrifices nothing.
+// named is the X, and X = 0 sacrifices nothing. And so is "Discard X
+// cards" (Conflagrate's "Flashback—{R}{R}, Discard X cards"): the number
+// of hand cards named is the X, and X = 0 discards nothing.
 func (a *AlternativeCost) CardCountFromX() bool {
-	return a != nil && ((a.ExileFromGraveyard != nil && a.ExileFromGraveyard.CountFromX) || SacrificeCountFromX(a.Sacrifice))
+	return a != nil && ((a.ExileFromGraveyard != nil && a.ExileFromGraveyard.CountFromX) || SacrificeCountFromX(a.Sacrifice) ||
+		(a.DiscardFromHand != nil && a.DiscardFromHand.CountFromX))
 }
 
 // AltCostXCeilingForEffect is the largest X an offer whose card count is
@@ -910,6 +936,22 @@ func (a *AlternativeCost) CountersDefineX() bool {
 // evidence N (CollectEvidence). Nil-safe.
 func (a *AlternativeCost) CollectsEvidence() bool {
 	return a != nil && a.CollectEvidence != nil
+}
+
+// AnyNumberGraveyardExile is the offer's graveyard exile when it names
+// any number of cards up to a floor rather than a printed count: collect
+// evidence N (CollectEvidence) or a floor such as Nethergoyf's card types
+// (ExileAnyFromGraveyard, #6084). The one clause the payable check, the
+// candidate walk, the validator, the view and the bot read for either.
+// Nil for any other offer, and nil-safe.
+func (a *AlternativeCost) AnyNumberGraveyardExile() *ExileCost {
+	switch {
+	case a == nil:
+		return nil
+	case a.CollectEvidence != nil:
+		return a.CollectEvidence
+	}
+	return a.ExileAnyFromGraveyard
 }
 
 // Clears reports whether paying this cost deletes the spell's target
@@ -1095,7 +1137,7 @@ func castCounterPayment(params CastSpellParams) CounterCostPayment {
 // must name a card for. Nil-safe.
 func (a *AlternativeCost) PaysCards() bool {
 	spec, _, _ := a.cardComponent()
-	return spec != nil || a.Beholds() || a.CollectsEvidence()
+	return spec != nil || a.Beholds() || a.AnyNumberGraveyardExile() != nil
 }
 
 // CardPaymentCount is how many cards the caster must name in
@@ -1239,9 +1281,10 @@ func (g *Game) AlternativeCostPayableLocked(playerID, castID uuid.UUID, alt *Alt
 		return len(g.RevealCostOptionsForEffect(playerID, castID, rc)) >= n
 	}
 	// CR 701.59b: collect evidence N — the caster's graveyard, the spell
-	// itself excluded, reaches the floor.
-	if alt.CollectsEvidence() {
-		return g.ExileCostPayableForEffect(playerID, castID, alt.CollectEvidence)
+	// itself excluded, reaches the floor. #6084: so does Nethergoyf's
+	// "four or more card types among them" (CR 118.3).
+	if ec := alt.AnyNumberGraveyardExile(); ec != nil {
+		return g.ExileCostPayableForEffect(playerID, castID, ec)
 	}
 	spec, zone, want := alt.cardComponent()
 	if spec == nil {
@@ -1412,9 +1455,10 @@ func (g *Game) validateAlternativeCostPaymentLocked(playerID, castID uuid.UUID, 
 	}
 	// CR 701.59a: collect evidence N — any number of distinct cards from
 	// the caster's own graveyard, the spell excluded, reaching the floor;
-	// the validator every collect evidence cost reads.
-	if alt.CollectsEvidence() {
-		_, err := g.validateExileCardsCostLocked(playerID, castID, alt.CollectEvidence, ids, nil)
+	// the validator every collect evidence cost reads. #6084: Nethergoyf's
+	// card-type floor is judged by the same FloorMet there.
+	if ec := alt.AnyNumberGraveyardExile(); ec != nil {
+		_, err := g.validateExileCardsCostLocked(playerID, castID, ec, ids, nil)
 		return err
 	}
 	spec, zone, want := alt.cardComponent()
@@ -1571,9 +1615,10 @@ func (g *Game) AltCostCandidatesLocked(playerID, castID uuid.UUID, alt *Alternat
 		return g.RevealCostOptionsForEffect(playerID, castID, rc)
 	}
 	// Collect evidence N: every card in the caster's graveyard but the
-	// spell, the walk every collect evidence cost reads.
-	if alt.CollectsEvidence() {
-		return g.ExileCostOptionsForEffect(playerID, castID, alt.CollectEvidence)
+	// spell, the walk every collect evidence cost reads (and #6084's
+	// card-type floor).
+	if ec := alt.AnyNumberGraveyardExile(); ec != nil {
+		return g.ExileCostOptionsForEffect(playerID, castID, ec)
 	}
 	spec, kind, _ := alt.cardComponent()
 	if spec == nil {
@@ -1743,7 +1788,10 @@ func (g *Game) payAlternativeCostLocked(playerID, castID uuid.UUID, alt *Alterna
 			}
 		}
 		g.noteCollectEvidenceLocked(playerID, castID, ids)
-	case alt.ExileFromGraveyard != nil:
+	case alt.ExileFromGraveyard != nil, alt.ExileAnyFromGraveyard != nil:
+		// #6084: Nethergoyf's "any number of other cards … with four or
+		// more card types among them" is escape's exile too, paid alike.
+		//
 		// Escape's exiles are a cost, so they happen with the spell
 		// already on the stack — which is what makes an escaped Uro
 		// visible to anything watching the graveyard shrink, and

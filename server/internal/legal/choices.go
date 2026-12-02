@@ -48,6 +48,9 @@ type choiceParams struct {
 	Distribution map[string]int `json:"distribution,omitempty"`
 	Bottom       []string       `json:"bottom"`
 	TopOrder     []string       `json:"top_order"`
+	// LifeFrom answers a redistribute_life (#5537): life_from[i] is the
+	// player whose life total the prompt's i-th player receives.
+	LifeFrom []string `json:"life_from,omitempty"`
 	// Graveyard is the surveil answer's bin leg. No omitempty, for
 	// the same reason Bottom/TopOrder have none: "keep all on top"
 	// is the empty slice, and omitempty would erase it into absent,
@@ -1401,6 +1404,42 @@ func (e *enumerator) choiceMoves() bool {
 				}
 			}
 
+		case game.PendingChoiceRedistributeLife:
+			// #5537: "redistribute any number of players' life totals".
+			// The answer space is permutations of the players, so offer
+			// the ones that matter: nobody's total changes (always
+			// accepted, so it comes first), the engine's suggestion, and
+			// the chooser trading totals with each other player. Each is
+			// offered only when CR 119.7 / 119.8 allow it, as the
+			// resolver checks.
+			players := c.ChoosePlayers
+			p := base()
+			p.LifeFrom = idStrings(players)
+			e.addAlwaysLegalChoice(c, reason+": every player keeps their own life total", p)
+			offered := map[string]bool{strings.Join(p.LifeFrom, ","): true}
+			offer := func(from []uuid.UUID, label string) {
+				key := strings.Join(idStrings(from), ",")
+				if offered[key] || !g.RedistributeLifeAllowedForEffect(players, from) {
+					return
+				}
+				offered[key] = true
+				p := base()
+				p.LifeFrom = idStrings(from)
+				e.addChoice(c, label, p)
+			}
+			if len(c.ChooseSuggested) == len(players) {
+				offer(c.ChooseSuggested, reason+": the suggested redistribution")
+			}
+			me := slices.Index(players, c.Chooser)
+			for j, other := range players {
+				if me < 0 || j == me {
+					continue
+				}
+				from := append([]uuid.UUID(nil), players...)
+				from[me], from[j] = players[j], players[me]
+				offer(from, reason+": trade life totals with "+playerName(g, other))
+			}
+
 		case game.PendingChoiceGraveyardOrder:
 			// #5458: "reorder your graveyard as you choose". The answer
 			// space is permutations of the pile, so offer look_at_top's
@@ -1539,7 +1578,7 @@ func (e *enumerator) choiceMoves() bool {
 			// nothing.
 			// #3801: a looked-at land is played, not cast.
 			verb := "cast"
-			if c.MayCastKeyword == game.MayCastKeywordPlayOrHand {
+			if game.IsFreePlayLandKeyword(c.MayCastKeyword) {
 				verb = "play"
 			}
 			accept := true
@@ -1603,6 +1642,15 @@ func (e *enumerator) choiceMoves() bool {
 			// (trimmed, non-empty, at most 200 characters) — so a
 			// client that wants a name the list does not suggest may
 			// send it in this move's params.
+			//
+			// #6097: a prompt that asks for a creature card name
+			// (Psychic Paper) offers creature card names, each one the
+			// card database accepts, and its `value` is the narrower
+			// set ValueCreatureCardName.
+			valueKind := ValueCardName
+			if c.CreatureCardName {
+				valueKind = ValueCreatureCardName
+			}
 			for _, n := range e.cardNameAnswers(c) {
 				p := base()
 				p.CardName = n
@@ -1614,7 +1662,7 @@ func (e *enumerator) choiceMoves() bool {
 					Source:      c.Source,
 					Params:      mustJSON(p),
 					AlwaysLegal: true,
-					Value:       &MoveValue{Kind: ValueCardName},
+					Value:       &MoveValue{Kind: valueKind},
 				})
 			}
 
@@ -2954,6 +3002,9 @@ const cardNameFallback = "Pithing Needle"
 // — a name in a hand is hidden, and a name in a graveyard has no
 // ability anybody can activate.
 func (e *enumerator) cardNameAnswers(c *game.PendingChoice) []string {
+	if c != nil && c.CreatureCardName {
+		return e.creatureCardNameAnswers(c)
+	}
 	chooser := e.seat
 	if c != nil && c.Chooser != uuid.Nil {
 		chooser = c.Chooser
@@ -2994,6 +3045,55 @@ func (e *enumerator) cardNameAnswers(c *game.PendingChoice) []string {
 	}
 	if len(names) == 0 {
 		return []string{cardNameFallback}
+	}
+	return names
+}
+
+// creatureCardNameFallback answers a "choose a creature card name"
+// prompt on a board with no creature card to name: a creature card
+// every card database has.
+const creatureCardNameFallback = "Grizzly Bears"
+
+// creatureCardNameAnswers is cardNameAnswers for a prompt that asks for a
+// creature card name (#6097, Psychic Paper): the names of the creature
+// cards on the battlefield, the chooser's own first (the name Psychic
+// Paper gives is most often one the table already reads as harmless),
+// then alphabetically, each one the prompt accepts
+// (game.CardNameChoiceAccepts). PUBLIC zones only, like the general list.
+func (e *enumerator) creatureCardNameAnswers(c *game.PendingChoice) []string {
+	chooser := e.seat
+	if c.Chooser != uuid.Nil {
+		chooser = c.Chooser
+	}
+	own := map[string]bool{}
+	seen := map[string]bool{}
+	var names []string
+	for i := range e.g.Battlefield.Cards {
+		card := &e.g.Battlefield.Cards[i]
+		if card.FaceDown || card.Name == "" || card.IsToken() || !card.IsCreature() {
+			continue
+		}
+		if card.Controller == chooser {
+			own[card.Name] = true
+		}
+		if seen[card.Name] || !game.CardNameChoiceAccepts(c, card.Name) {
+			continue
+		}
+		seen[card.Name] = true
+		names = append(names, card.Name)
+	}
+	sort.Slice(names, func(i, j int) bool {
+		if own[names[i]] != own[names[j]] {
+			return own[names[i]]
+		}
+		return names[i] < names[j]
+	})
+	if limit := e.capOr(cardNameAnswersCap); len(names) > limit {
+		e.noteCut(CapCardNames, len(names)-limit, false)
+		names = names[:limit]
+	}
+	if len(names) == 0 {
+		return []string{creatureCardNameFallback}
 	}
 	return names
 }

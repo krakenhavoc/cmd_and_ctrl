@@ -55,6 +55,9 @@ func yannikChoose(g *game.Game, item *game.StackItem) error {
 		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
 			ids := effects.PermanentsControlledByMatching(g, of,
 				effects.And(effects.Creature(), effects.NotSelf(src)))
+			// #6099: a creature token The Master, Multiplied protects
+			// from this trigger is not a legal choice.
+			ids = effects.ExileableByTrigger(g, ids)
 			if len(ids) == 0 {
 				return nil, 0, 0
 			}

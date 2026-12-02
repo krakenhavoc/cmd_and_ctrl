@@ -142,7 +142,34 @@ func (g *Game) zoneGrantSourcesLocked() []zoneGrantSource {
 			}
 		}
 	}
+	out = g.appendPlanarZoneGrantSourcesLocked(out)
 	sort.SliceStable(out, func(i, j int) bool { return out[i].ts < out[j].ts })
+	return out
+}
+
+// appendPlanarZoneGrantSourcesLocked adds the zone-granting statics of
+// every face-up planar card (CR 901.7: its static abilities function
+// from the command zone), timestamped as the card was turned face up,
+// so a plane's "each creature card in your graveyard has scavenge" (The
+// Cave of Skulls, S82 #5473) reaches the planar controller's cards. A
+// table without Planechase has no face-up zone and adds nothing.
+//
+// Caller must hold g.mu (write).
+func (g *Game) appendPlanarZoneGrantSourcesLocked(out []zoneGrantSource) []zoneGrantSource {
+	if g.PlanarFaceUp == nil {
+		return out
+	}
+	for i := range g.PlanarFaceUp.Cards {
+		src := &g.PlanarFaceUp.Cards[i]
+		if !declaresZoneGrant(catalogKeyOf(src)) {
+			continue
+		}
+		for _, ab := range staticAbilitiesOf(src) {
+			if ab.GrantZone != "" && ab.AppliesTo != nil && len(ab.GrantAbilities) > 0 {
+				out = append(out, zoneGrantSource{ability: ab, source: src, ts: src.EnteredBattlefieldAt})
+			}
+		}
+	}
 	return out
 }
 
@@ -197,12 +224,26 @@ func (g *Game) grantInPileLocked(z *Zone, kind ZoneKind, sources []zoneGrantSour
 }
 
 // zoneGrantStaticIsLiveLocked reports whether any permanent on the
-// battlefield declares a zone grant into `zone`. The gate on the bump in
+// battlefield, or any face-up planar card, declares a zone grant into
+// `zone`. The gate on the bump in
 // layerVersionBump for a card entering that zone.
 //
 // Caller must hold g.mu.
 func zoneGrantStaticIsLiveLocked(g *Game, zone ZoneKind) bool {
-	return staticOnBattlefieldLocked(g, func(ab StaticAbility) bool { return ab.GrantZone == zone })
+	if staticOnBattlefieldLocked(g, func(ab StaticAbility) bool { return ab.GrantZone == zone }) {
+		return true
+	}
+	// A face-up plane's zone grant is live too (CR 901.7).
+	if g.PlanarFaceUp != nil && CatalogStaticAbilities != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			for _, ab := range staticAbilitiesOf(&g.PlanarFaceUp.Cards[i]) {
+				if ab.GrantZone == zone {
+					return true
+				}
+			}
+		}
+	}
+	return false
 }
 
 // abilityGrantsOf is the grants an object's ability rows are built

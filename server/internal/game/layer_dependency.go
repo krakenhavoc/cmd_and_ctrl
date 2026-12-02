@@ -603,6 +603,7 @@ func sameCharacteristic(a, b Characteristic) bool {
 		a.BlocksAnyNumber == b.BlocksAnyNumber &&
 		a.DamageByToughness == b.DamageByToughness &&
 		a.DamageByToughnessAlways == b.DamageByToughnessAlways &&
+		a.DamageByManaValue == b.DamageByManaValue &&
 		a.DamageAsPositivePower == b.DamageAsPositivePower &&
 		a.AssignsAsThoughUnblocked == b.AssignsAsThoughUnblocked &&
 		a.MustAssignAsThoughUnblocked == b.MustAssignAsThoughUnblocked &&

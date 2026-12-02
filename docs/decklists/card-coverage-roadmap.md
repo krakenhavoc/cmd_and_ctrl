@@ -156,13 +156,13 @@ registry disagree.
 
 | Measured | Count |
 |---|---:|
-| Registry keys (`len(effects.All())`) | **32402** |
-| — whole cards (bare `oracle_id`) | **31589** |
-| — back faces (`<oracle_id>#1`) | 813 |
-| Declared `full` | 32402 |
+| Registry keys (`len(effects.All())`) | **33589** |
+| — whole cards (bare `oracle_id`) | **32767** |
+| — back faces (`<oracle_id>#1`) | 822 |
+| Declared `full` | 33589 |
 | Declared `caveats` | 0 |
 | Declared `unreviewed` | 0 |
-| Planes and phenomena in the card database with a catalog row | 14 of 196 |
+| Planes and phenomena in the card database with a catalog row | 35 of 196 |
 
 A back face is usually half a card: the modal-DFC land cycle registers
 only its sixty land backs, and those cards are still gap cards on their

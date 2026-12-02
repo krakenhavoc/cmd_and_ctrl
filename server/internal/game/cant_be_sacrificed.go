@@ -53,8 +53,21 @@ var ErrCantBeSacrificed = fmt.Errorf("%w: that permanent can't be sacrificed", E
 // (the static form), or a live ModCantBeSacrificed record covers this
 // object (the duration form). False for nil. Reads only.
 //
+// #6099: it also covers a creature token that the triggered ability now
+// resolving can't make its controller sacrifice (The Master, Multiplied;
+// trigger_token_protection.go). A COST reads
+// permanentCantBeSacrificedStaticLocked instead: a cost is its own
+// ability's or spell's, never the trigger's.
+//
 // Caller must hold g.mu.
 func (g *Game) permanentCantBeSacrificedLocked(c *Card) bool {
+	return g.permanentCantBeSacrificedStaticLocked(c) || g.triggerProtectsTokenLocked(c)
+}
+
+// permanentCantBeSacrificedStaticLocked is permanentCantBeSacrificedLocked
+// without the cause-dependent bar (#6099): only what the permanent is and
+// the rules that name it. The cost paths read it. Caller must hold g.mu.
+func (g *Game) permanentCantBeSacrificedStaticLocked(c *Card) bool {
 	if c == nil {
 		return false
 	}

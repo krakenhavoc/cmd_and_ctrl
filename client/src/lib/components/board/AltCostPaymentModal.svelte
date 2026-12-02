@@ -42,10 +42,16 @@
   // "collect evidence 10 rather than pay the mana cost") is worded
   // "Exile": any number of graveyard cards, ready once their total mana
   // value reaches the N, with the running total shown.
+  //
+  // #6084: a card-type floor (`card_types_at_least`, Nethergoyf's "Exile
+  // any number of other cards from your graveyard with four or more card
+  // types among them") is the same any-number pick, ready once the card
+  // types among the picks (`pay_card_types`, the server's count) reach the
+  // N, with the running count and each card's types shown.
   import type { AlternativeCostView, CardView } from "../../protocol";
   import { altCostPayCount, altCostPayCountIsX } from "../../targeting";
   import { canFillEachOf, fillsEachOf } from "../../sacrificeCost";
-  import { exileCostManaValueTotal } from "../../exileCost";
+  import { cardTypesAmong, exileCostManaValueTotal } from "../../exileCost";
   import { cancelAction, confirmAction } from "../../dock";
   import DockSheet from "./DockSheet.svelte";
 
@@ -68,8 +74,11 @@
   // included; the number picked is the spell's X.
   const countIsX = $derived(altCostPayCountIsX(offer ?? undefined));
   const evidence = $derived(offer?.collect_evidence ?? 0);
+  const typesFloor = $derived(offer?.card_types_at_least ?? 0);
+  // Any number of cards up to a floor, rather than a printed count.
+  const anyNumber = $derived(evidence > 0 || typesFloor > 0);
   const verb = $derived(
-    offer?.behold ? "Behold" : offer?.discards ? "Discard" : evidence > 0 ? "Exile" : "Pay",
+    offer?.behold ? "Behold" : offer?.discards ? "Discard" : anyNumber ? "Exile" : "Pay",
   );
   const purpose = $derived(offer?.behold ? " to behold" : offer?.discards ? " to discard" : "");
   const eachOf = $derived(offer?.pay_options?.each_of);
@@ -84,12 +93,32 @@
         )
       : 0,
   );
+  const typesChosen = $derived(typesFloor > 0 ? cardTypesAmong(offer?.pay_card_types, chosen) : 0);
+  const typesAvailable = $derived(
+    typesFloor > 0
+      ? cardTypesAmong(
+          offer?.pay_card_types,
+          options.map((c) => c.instance_id),
+        )
+      : 0,
+  );
   const ready = $derived(
     countIsX
       ? true
       : evidence > 0
         ? chosen.length > 0 && evidenceTotal >= evidence
-        : chosen.length === need && fillsEachOf(chosen, eachOf),
+        : typesFloor > 0
+          ? chosen.length > 0 && typesChosen >= typesFloor
+          : chosen.length === need && fillsEachOf(chosen, eachOf),
+  );
+  const shortfall = $derived(
+    countIsX
+      ? false
+      : evidence > 0
+        ? optionsTotal < evidence
+        : typesFloor > 0
+          ? typesAvailable < typesFloor
+          : options.length < need || !canFillEachOf(eachOf),
   );
 
   // Reset when a different cast opens the prompt.
@@ -106,7 +135,7 @@
   // second card replaces the first rather than erroring, which is
   // what every single-card cost did before S29.
   function toggle(instanceID: string): void {
-    if (evidence > 0 || countIsX) {
+    if (anyNumber || countIsX) {
       chosen = chosen.includes(instanceID)
         ? chosen.filter((id) => id !== instanceID)
         : [...chosen, instanceID];
@@ -148,6 +177,8 @@
         <span class="tally">X = {chosen.length}</span>
       {:else if evidence > 0}
         <span class="tally">mana value {evidenceTotal} of {evidence}</span>
+      {:else if typesFloor > 0}
+        <span class="tally">card types {typesChosen} of {typesFloor}</span>
       {:else if need > 1}
         <span class="tally">{chosen.length} of {need}</span>
       {/if}
@@ -160,7 +191,7 @@
         One card for each part: {eachOf.map((g) => g.label).join(", ")}.
       </p>
     {/if}
-    {#if countIsX ? false : evidence > 0 ? optionsTotal < evidence : options.length < need || !canFillEachOf(eachOf)}
+    {#if shortfall}
       <p class="prompt-hint error">You have nothing that can pay this cost.</p>
     {:else}
       <ul class="prompt-options">
@@ -175,6 +206,9 @@
             >
               <span class="prompt-radio" aria-hidden="true"></span>
               <span class="name">{c.name}</span>
+              {#if typesFloor > 0 && offer.pay_card_types?.[c.instance_id]?.length}
+                <span class="note types">{offer.pay_card_types[c.instance_id].join(" ")}</span>
+              {/if}
               {#if c.mana_cost}
                 <span class="note cost"><ManaCost cost={c.mana_cost} size={14} /></span>
               {/if}
@@ -192,6 +226,9 @@
   }
   .cost {
     font-family: var(--font-mono);
+  }
+  .types {
+    opacity: 0.8;
   }
   .tally {
     font-family: var(--font-mono);

@@ -201,6 +201,11 @@ func (g *Game) MultiplyDamageForEffect(d DamageMultiplier) bool {
 // kind's parameters, and the refusal of its own fields on every other
 // kind (a newer binary's shape). "" when the mod is sound.
 func multiplyDamageModProblem(m Mod) string {
+	if m.Kind == ModSetDamage {
+		// S82: Equal Treatment's setting reads Sources and Recipients
+		// with the multiplier's meaning, and checks them itself.
+		return setDamageModProblem(m)
+	}
 	if m.NoncombatOnly && m.Kind != ModAddDamage {
 		return fmt.Sprintf("mod %q carries a field only addDamage reads", m.Kind)
 	}
@@ -389,7 +394,7 @@ func spentNextTimeMod(m Mod, batch uint64) bool {
 	}
 	// #6160: a spent "the next time … enter" copy is done too.
 	return isNextFromSourceKind(m.Kind) || ((m.Kind == ModMultiplyDamage || m.Kind == ModRedirectDamage) && m.Next) ||
-		m.Kind == ModNextEntersAsCopies
+		m.Kind == ModNextEntersAsCopies || m.Kind == ModNextDamageInstead
 }
 
 // DamageMultiplierLines is the game banner's line for each live
@@ -404,7 +409,7 @@ func (g *Game) DamageMultiplierLines() []string {
 		for _, m := range e.Mods {
 			// #4468: an addition ("plus X") is the same kind of
 			// banner fact, so it rides the same line list.
-			if m.Kind != ModMultiplyDamage && m.Kind != ModAddDamage {
+			if m.Kind != ModMultiplyDamage && m.Kind != ModAddDamage && m.Kind != ModSetDamage {
 				continue
 			}
 			out = append(out, g.damageMultiplierLineLocked(e, m))
@@ -433,6 +438,10 @@ func (g *Game) damageMultiplierLineLocked(e *ScopedEffect, m Mod) string {
 	if m.Kind == ModAddDamage {
 		// "Alice's sources deal 2 more noncombat damage this turn".
 		factor = fmt.Sprintf("%d more", m.Amount)
+	}
+	if m.Kind == ModSetDamage {
+		// S82: "Sources deal exactly 2 damage this turn".
+		factor = fmt.Sprintf("exactly %d", m.Amount)
 	}
 	you := g.playerNameLocked(e.Controller)
 	var b strings.Builder

@@ -1553,6 +1553,18 @@ func (p *Policy) valueOfTurnFaceUp(st *state, m legal.Move, sp specialActionPara
 			pumpNote = note
 		}
 	}
+	// S82: a morph cost paid with a card from hand or permanents returned
+	// to hand costs what those are worth, as a cast's costs do.
+	if sp.DiscardID != "" {
+		if p.cfg.DiscardCostByCard {
+			v -= p.discardCost(st, sp.DiscardID, sp.CardID, []string{sp.DiscardID})
+		} else {
+			v -= st.w.Hand
+		}
+	}
+	for _, id := range sp.ReturnIDs {
+		v -= st.selfReturnCost(st.bf[id])
+	}
 	if sp.Route == "morph" && strings.Contains(m.Label, "megamorph") {
 		return v * 1.1, "turn face up (megamorph, +1/+1 counter)"
 	}

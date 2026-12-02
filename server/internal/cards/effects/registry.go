@@ -231,7 +231,7 @@ func Register(spec Spec) {
 		// payments; Demon of Death's Gate's "pay 6 life and sacrifice
 		// three black creatures" is life plus ONE.
 		if n := AltCostCardComponents(ac); n > 1 {
-			panic(fmt.Sprintf("effects.Register: %q offers %q with %d card-shaped payments — an alternative cost carries at most one of ExileFromHand, ReturnToHand, ExileFromGraveyard, Sacrifice, DiscardFromHand, TapOthers and Behold",
+			panic(fmt.Sprintf("effects.Register: %q offers %q with %d card-shaped payments — an alternative cost carries at most one of ExileFromHand, ReturnToHand, ExileFromGraveyard, Sacrifice, DiscardFromHand, TapOthers, Behold, CollectEvidence and ExileAnyFromGraveyard",
 				spec.Name, ac.Key, n))
 		}
 		CheckAltCostBehold(spec.Name, ac)
@@ -247,6 +247,7 @@ func Register(spec Spec) {
 		CheckAltCostXBound(spec, ac)
 		checkAltCostExileX(spec, ac)
 		checkAltCostTapOthers(spec.Name, ac)
+		checkAltCostExileAnyNumber(spec.Name, ac)
 		checkAltCostRemoveCounters(spec.Name, ac)
 		checkEmerge(spec.Name, ac)
 		checkHarmonize(spec.Name, ac)
@@ -286,6 +287,22 @@ func Register(spec Spec) {
 				panic(fmt.Sprintf("effects.Register: %q offers %q with a face-up reveal %q: want one colour letter and no mana beside it",
 					spec.Name, ac.Key, r))
 			}
+		}
+		// S82: a discard or return morph cost is the whole cost, and a
+		// return names a subtype and a count of at least one.
+		if (ac.FaceDown.FaceUpDiscard || ac.FaceDown.FaceUpReturn != nil) && ac.FaceDown.FaceUpCost != "" {
+			panic(fmt.Sprintf("effects.Register: %q offers %q with a discard or return morph cost and mana beside it", spec.Name, ac.Key))
+		}
+		if ac.FaceDown.FaceUpDiscardSubtype != "" && !ac.FaceDown.FaceUpDiscard {
+			panic(fmt.Sprintf("effects.Register: %q offers %q with a discard subtype and no discard morph cost", spec.Name, ac.Key))
+		}
+		if r := ac.FaceDown.FaceUpReturn; r != nil && (r.Subtype == "" || r.Count < 1) {
+			panic(fmt.Sprintf("effects.Register: %q offers %q with a return morph cost that names no subtype or count", spec.Name, ac.Key))
+		}
+		// S82: a life morph cost is a positive amount and the whole cost.
+		if n := ac.FaceDown.FaceUpPayLife; n < 0 || (n > 0 && ac.FaceDown.FaceUpCost != "") {
+			panic(fmt.Sprintf("effects.Register: %q offers %q with a face-up life payment %d: want a positive amount and no mana beside it",
+				spec.Name, ac.Key, n))
 		}
 		// A face-down cast has no targets, no modes and no
 		// additional costs, because the object it produces has no
@@ -366,6 +383,11 @@ func Register(spec Spec) {
 	CheckOptionalBehold(spec)
 	// #5193: an optional "you may collect evidence N".
 	checkOptionalCollectEvidence(spec)
+	// #6084: a squad cost that discards or exiles graveyard cards.
+	checkSquadCardCost(spec)
+	// #6092: an optional linked "you may exile a creature card from your
+	// graveyard".
+	checkOptionalGraveyardExile(spec)
 	// #5657: offering's reduction by the sacrificed permanent's mana cost.
 	checkOffering(spec)
 	if spec.AdditionalCost != nil && spec.AdditionalCost.Optional {
@@ -448,9 +470,18 @@ func Register(spec Spec) {
 		// the exception — its N payments are N names on teamwork_ids, one
 		// list the cast path sums (game.planTapOthers), so nothing else
 		// card-shaped may ride beside it.
+		// #6084: a squad cost that discards or exiles graveyard cards is
+		// the other: its N payments are N times the clause's cards on the
+		// one discard_ids or exile_ids list, which the cast path walks per
+		// payment (validateAdditionalCostLocked) or sums
+		// (game.planExileCards). checkSquadCardCost holds its shape.
 		tapless := oc
 		if oc.Key == game.ReplicateKey {
 			tapless.TapOthers = nil
+		}
+		if oc.Key == SquadKey {
+			tapless.DiscardCards = 0
+			tapless.ExileCards = nil
 		}
 		if oc.MaxPayments() > 1 && tapless.CardsDemanded() {
 			panic(fmt.Sprintf("effects.Register: %q optional cost %q repeats and demands cards or permanents — only a mana-only cost may repeat", spec.Name, oc.Key))
@@ -732,7 +763,11 @@ func Register(spec Spec) {
 					spec.Name, i, sa.CastCost, err))
 			}
 		}
-		if sa.Kind == game.SpecialActionSuspend && sa.Counters <= 0 {
+		if sa.CountersFromX && (sa.Kind != game.SpecialActionSuspend || sa.Counters != 0 || !game.SpecialActionDemandsX(sa)) {
+			panic(fmt.Sprintf("effects.Register: %q special action %d takes its time counters from an X, but is not a suspend whose cost has an {X} (#5537)",
+				spec.Name, i))
+		}
+		if sa.Kind == game.SpecialActionSuspend && sa.Counters <= 0 && !sa.CountersFromX {
 			panic(fmt.Sprintf("effects.Register: %q suspends with %d time counters — suspend N is at least one (CR 702.62a)",
 				spec.Name, sa.Counters))
 		}
@@ -1454,6 +1489,9 @@ func checkCounterCost(card, where string, rc *game.CounterRemovalCost, ac *game.
 		if len(rc.Kinds) > 0 && (rc.Counter != "" || len(rc.Kinds) < 2) {
 			panic(fmt.Sprintf("effects.Register: %q %s lists Kinds beside a printed kind or with fewer than two kinds — build it with RemoveCountersOfKindsFrom", card, where))
 		}
+		if rc.Grantor && !rc.All {
+			panic(fmt.Sprintf("effects.Register: %q %s marks a counter removal Grantor without All — build it with RemoveAllCountersFromGrantor", card, where))
+		}
 		if rc.All && (!rc.Variable || rc.Counter == "" || rc.From != nil || rc.Among || rc.OnePermanent || rc.N != 0) {
 			panic(fmt.Sprintf("effects.Register: %q %s marks a counter removal All outside the self form with a printed kind and no floor — build it with RemoveAllCountersFromThis", card, where))
 		}
@@ -1963,7 +2001,32 @@ func AltCostCardComponents(ac game.AlternativeCost) int {
 	if ac.Behold != nil {
 		n++
 	}
+	// So do collect evidence's and #6084's any-number graveyard exiles.
+	if ac.CollectEvidence != nil {
+		n++
+	}
+	if ac.ExileAnyFromGraveyard != nil {
+		n++
+	}
 	return n
+}
+
+// checkAltCostExileAnyNumber holds an alternative cost's any-number
+// graveyard exile (#6084, EscapeWithCardTypes) to the shape the cast path,
+// the view and the client's picker read: AnyNumber out of the graveyard,
+// with a card-type floor of at least two and no other count, floor or
+// predicate. A clause with no floor would be free.
+func checkAltCostExileAnyNumber(card string, ac game.AlternativeCost) {
+	ec := ac.ExileAnyFromGraveyard
+	if ec == nil {
+		return
+	}
+	if !ec.AnyNumber || ec.Zone() != game.ZoneGraveyard || ec.CardTypesAtLeast < 2 || ec.N != 0 || ec.Match != nil ||
+		ec.SymbolTotal != nil || ec.ManaValueAtLeast != 0 || ec.MinCards != 0 || ec.CountFromX || ec.CountOpponents ||
+		ec.CountIsX || ec.TopOnly || ec.SingleGraveyard || ec.ManaValueX || ec.ManaValueFromTargets || ec.ToLibraryBottom ||
+		ec.LinkToSource || ec.ExiledWithSource {
+		panic(fmt.Sprintf("effects.Register: %q offers %q with a malformed any-number graveyard exile — build it with EscapeWithCardTypes (#6084)", card, ac.Key))
+	}
 }
 
 // checkAltCostBehold holds an alternative cost's behold (#4689) to the
@@ -3031,6 +3094,12 @@ func checkLibraryCosts(name string, i int, cost game.AbilityCost) {
 func checkExileCardsClause(name, where string, ec *game.ExileCost) {
 	if ec == nil {
 		return
+	}
+	if ec.CardTypesAtLeast != 0 {
+		// #6084: "with N or more card types among them" is an alternative
+		// cost's graveyard exile only (EscapeWithCardTypes); no other
+		// owner's view ships the floor.
+		panic(fmt.Sprintf("effects.Register: %q %s names a card-type floor — an alternative cost's graveyard exile only (#6084)", name, where))
 	}
 	if ec.ManaValueX && !strings.HasPrefix(where, "ability ") {
 		// #5458 (S82): "with mana value X" is a CR 602 ability's clause.

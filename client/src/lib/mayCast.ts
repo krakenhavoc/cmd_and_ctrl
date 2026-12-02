@@ -23,6 +23,11 @@
 // their card's text (hideaway, Malcolm); mayCastCopy words those. A top
 // card that is both a land to play and a spell to cast, or two lands (a
 // pathway), is a resolution_cast under `play_or_free_or_hand` (#4697).
+//
+// #6091: Djinn of Wishes' "you may play that card without paying its mana
+// cost. If you don't, exile it." is the same three offers with the declined
+// card exiled instead, under `play_or_exile`, `free_or_exile` and
+// `play_or_free_or_exile`.
 
 export interface MayCastCopy {
   source: string;
@@ -48,6 +53,15 @@ export function mayCastCopy(
         hint: "Play it from the top of your library now, or put it into your hand.",
         accept: "Play it",
         decline: "Put it into your hand",
+      };
+      break;
+    case "play_or_exile":
+      // #6091: the same land play, declined to exile (Djinn of Wishes).
+      copy = {
+        source: "play · CR 608.2g",
+        hint: "Play it from the top of your library now, or it is exiled.",
+        accept: "Play it",
+        decline: "Exile it",
       };
       break;
     default:
@@ -137,6 +151,9 @@ export function keywordCastWords(
       };
     case "free_or_hand":
       return { src: "CR 608.2g", how: FREE, ifNot: "it goes into your hand" };
+    case "free_or_exile":
+      // #6091: Djinn of Wishes' "If you don't, exile it."
+      return { src: "CR 608.2g", how: FREE, ifNot: "it is exiled" };
     case "play_or_free_or_hand":
       // #4697: Ziatora's Envoy's "you may play a land or cast a spell ...
       // from the top of your library" over a card with more than one
@@ -148,6 +165,14 @@ export function keywordCastWords(
         verb: "play or cast",
         how: "from the top of your library",
         ifNot: "it goes into your hand",
+      };
+    case "play_or_free_or_exile":
+      // #6091: the same, declined to exile (Djinn of Wishes).
+      return {
+        src: "CR 608.2g",
+        verb: "play or cast",
+        how: "from the top of your library",
+        ifNot: "it is exiled",
       };
     case "paid_or_else":
       // #3510: "you may cast that card. If you don't, ..." (Chandra, Torch

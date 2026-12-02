@@ -714,8 +714,21 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 			return ProtectionQuality{Kind: ProtectionQualitySubtype, Value: ct, Printed: printed}, true
 		}
 	}
+	// "Arcane" is a spell type (CR 205.3k), not a creature type, and the
+	// one such word a printed protection names (Kitsune Riftwalker:
+	// "protection from Spirits and from Arcane"): a source with the
+	// subtype, which an Arcane spell on the stack has. It has no plural
+	// and no changeling reading, so the subtype comparison of
+	// ProtectionQualitySubtype is the whole of it.
+	if strings.EqualFold(printed, protectionArcane) {
+		return ProtectionQuality{Kind: ProtectionQualitySubtype, Value: "Arcane", Printed: printed}, true
+	}
 	return ProtectionQuality{}, false
 }
+
+// protectionArcane is the spell subtype a printed "protection from Arcane"
+// names (Kitsune Riftwalker).
+const protectionArcane = "arcane"
 
 // protectionPermanentsWith and protectionCountersOnThem frame the
 // counter quality, "permanents with <kind> counters on them" (#6149).

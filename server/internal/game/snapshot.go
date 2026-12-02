@@ -1360,6 +1360,11 @@ type cardSnapshot struct {
 	// names (#1997). Carried for ChosenName's reason. Old snapshots have
 	// no key and read "no second name". Additive within v9.
 	ChosenSecondName string `json:"chosenSecondName,omitempty"`
+	// PlanarChoices is each player's last choice for a face-up planar
+	// card (Two Streams Facility, S82 #5473), keyed by player ID. A
+	// player's choice, so nothing can rebuild it. Old snapshots have no
+	// key and read "nobody has chosen". Additive within v9.
+	PlanarChoices map[string]string `json:"planarChoices,omitempty"`
 	// ChosenOption is the CR 614.12 "as this enters, choose <A> or
 	// <B>" answer (#1572) — a Siege's anchor word. Carried for
 	// ChosenPlayer's reason: it is the whole of what decides which of
@@ -2289,8 +2294,10 @@ type pendingChoiceSnapshot struct {
 	ExcludedTypes  []string           `json:"excludedTypes,omitempty"`
 	// #1997: Null Chamber's second name and its "other than a basic
 	// land card name". Additive within v9.
-	SecondName       bool        `json:"secondName,omitempty"`
-	NotBasicLandName bool        `json:"notBasicLandName,omitempty"`
+	SecondName       bool `json:"secondName,omitempty"`
+	NotBasicLandName bool `json:"notBasicLandName,omitempty"`
+	// #6097: Psychic Paper's "a creature card name". Additive within v9.
+	CreatureCardName bool        `json:"creatureCardName,omitempty"`
 	ScryCards        []uuid.UUID `json:"scryCards,omitempty"`
 	// ADR 0088: which lanes a put_in_library answer may use.
 	LibraryPlacement LibraryPlacement `json:"libraryPlacement,omitempty"`
@@ -2411,6 +2418,8 @@ type pendingChoiceSnapshot struct {
 	// resolving item's controller and ID). Additive within v7.
 	PayCauseController uuid.UUID `json:"payCauseController,omitempty"`
 	PayCauseItem       uuid.UUID `json:"payCauseItem,omitempty"`
+	// #6099: whether that cause is a triggered ability. Additive.
+	PayCauseTriggered bool `json:"payCauseTriggered,omitempty"`
 	// ADR 0146: a ballot's vote so far (CR 701.38). Its continuation
 	// key is checked like pickThen's.
 	CouncilVote *CouncilVote `json:"councilVote,omitempty"`
@@ -3442,6 +3451,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		ChosenSecondPlayer:         c.ChosenSecondPlayer,
 		ChosenName:                 c.ChosenName,
 		ChosenSecondName:           c.ChosenSecondName,
+		PlanarChoices:              copyPlanarChoices(c.PlanarChoices),
 		ChosenOption:               c.ChosenOption,
 		SecretChoice:               c.SecretChoice,
 		SecretChoiceBy:             c.SecretChoiceBy,
@@ -3934,6 +3944,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		ExcludedTypes:         copyStrings(c.ExcludedTypes),
 		SecondName:            c.SecondName,
 		NotBasicLandName:      c.NotBasicLandName,
+		CreatureCardName:      c.CreatureCardName,
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
@@ -3984,6 +3995,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		OptionCarry:           copyUUIDs(c.OptionCarry),
 		PayCauseController:    c.PayCauseController,
 		PayCauseItem:          c.PayCauseItem,
+		PayCauseTriggered:     c.PayCauseTriggered,
 		CouncilVote:           cloneCouncilVote(c.CouncilVote),
 		TurnSkipOrder:         cloneTurnSkipOrder(c.TurnSkipOrder),
 		AnyPlayerOffer:        cloneAnyPlayerOffer(c.AnyPlayerOffer),
@@ -4668,6 +4680,7 @@ func restoreCard(c *cardSnapshot) Card {
 		ChosenSecondPlayer:         c.ChosenSecondPlayer,
 		ChosenName:                 c.ChosenName,
 		ChosenSecondName:           c.ChosenSecondName,
+		PlanarChoices:              copyPlanarChoices(c.PlanarChoices),
 		ChosenOption:               c.ChosenOption,
 		SecretChoice:               c.SecretChoice,
 		SecretChoiceBy:             c.SecretChoiceBy,
@@ -5136,6 +5149,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		ExcludedTypes:         copyStrings(c.ExcludedTypes),
 		SecondName:            c.SecondName,
 		NotBasicLandName:      c.NotBasicLandName,
+		CreatureCardName:      c.CreatureCardName,
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
@@ -5186,6 +5200,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		OptionCarry:           copyUUIDs(c.OptionCarry),
 		PayCauseController:    c.PayCauseController,
 		PayCauseItem:          c.PayCauseItem,
+		PayCauseTriggered:     c.PayCauseTriggered,
 		CouncilVote:           cloneCouncilVote(c.CouncilVote),
 		TurnSkipOrder:         cloneTurnSkipOrder(c.TurnSkipOrder),
 		AnyPlayerOffer:        cloneAnyPlayerOffer(c.AnyPlayerOffer),

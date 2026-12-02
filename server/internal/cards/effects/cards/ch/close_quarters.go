@@ -22,17 +22,8 @@ func init() {
 		Name:         "Close Quarters",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.On(game.EventBecomesBlocked, closeQuartersYourCreatureBlocked,
+			effects.Targeting(effects.On(game.EventBecomesBlocked, effects.YourCreatureBecameBlocked,
 				"Close Quarters — 1 damage to any target", effects.SourceDealsDamageToEachLegalTarget(1)), effects.TargetAny()),
 		},
 	})
-}
-
-// closeQuartersYourCreatureBlocked is "a creature you control becomes blocked".
-func closeQuartersYourCreatureBlocked(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventBecomesBlocked {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(ev.Target)
-	return ok && c.IsCreature() && c.Controller == source.Controller
 }
