@@ -71,6 +71,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - ["Any time you could mulligan": Serum Powder (#6126, ADR 0168 amendment 2026-12-02)](#any-time-you-could-mulligan-serum-powder-6126-adr-0168-amendment-2026-12-02)
+  - [A granted "can't attack or block unless its controller pays" (S82 #5609)](#a-granted-cant-attack-or-block-unless-its-controller-pays-s82-5609)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
   - ["Attacking doesn't cause creatures you control to tap" (ADR 0014 amendment 2026-11-30, #5458)](#attacking-doesnt-cause-creatures-you-control-to-tap-adr-0014-amendment-2026-11-30-5458)
   - [Adding a "can't" card (S24+)](#adding-a-cant-card-s24)
@@ -4714,6 +4715,18 @@ outside split second; nothing goes on the stack and they keep priority.
 The discard's cause is `game.DiscardCauseSpecialAction`, so discard
 triggers and madness see it and "if an effect causes you to discard" does
 not. The bot never takes it on its own.
+
+### A granted "can't attack or block unless its controller pays" (S82 #5609)
+
+An `effects.AbilityGrant` may carry `AttackTaxes` and `BlockTaxes`. They merge into the
+recipient's composite key like a granted attack limit, so the pricers
+(`attackTaxesOf`, `blockTaxesOf`) read them off the recipient, and they end with the
+grant. Write the tax about the recipient itself: an attack tax `OnAttacker` with
+`AppliesTo: effects.SelfAttacker`, a block tax with `AppliesTo: game.BlockedBySelf`.
+Give the bundle for a duration with `effects.GrantAbilitiesFor`. A creature type in the
+granted text is the granting card's word (CR 612.2) and is frozen once granted (CR 612.3):
+register one bundle per type and grant the one `ctx.TextSubtype` names. Example:
+`cards/w/whipgrass_entangler.go`.
 
 ### Adding a combat-keyword card (S18+)
 
