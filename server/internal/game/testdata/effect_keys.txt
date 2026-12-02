@@ -2132,6 +2132,7 @@ choose choose-cards/transpose-after-discard
 choose choose-cards/tresserhorns-lord-returned-sacrifice
 choose choose-cards/trial-of-agony-chosen
 choose choose-cards/truga-cliffcharger-search
+choose choose-cards/truth-or-tale-pick
 choose choose-cards/trystan-penitent-culler-exile
 choose choose-cards/turtles-forever-outside
 choose choose-cards/turtles-forever-take
@@ -2787,6 +2788,7 @@ confirm confirm/valiant-endeavor-result
 confirm confirm/vaultguard-trooper-discard-hand
 confirm confirm/verazol-the-split-current-copy
 confirm confirm/vhati-il-dal-base-pt
+confirm confirm/voidmage-husher-return
 confirm confirm/vrondiss-dragon-spirit
 confirm confirm/vrondiss-self-damage
 confirm confirm/wandering-archaic-copy
@@ -3411,6 +3413,7 @@ option option-pick/toymakers-trap-guesser
 option option-pick/tresserhorns-lord-returned-choice
 option option-pick/triarch-stalker-opponent
 option option-pick/trigger-opponent-chooser
+option option-pick/truth-or-tale-chooser
 option option-pick/turnabout-type-and-direction
 option option-pick/turtles-forever-opponent
 option option-pick/turtles-forever-zones
@@ -6781,6 +6784,7 @@ tail then/treva-the-renewer-life
 tail then/tribal-forcemage-type-chosen
 tail then/tribal-unity-type-chosen
 tail then/trickery-charm-type-chosen
+tail then/truth-or-tale-take
 tail then/tsabos-decree-destroy
 tail then/tsabos-decree-type-chosen
 tail then/tuktuk-scrapper-destroyed

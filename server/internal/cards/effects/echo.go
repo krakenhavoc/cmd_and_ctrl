@@ -221,7 +221,12 @@ func EchoPaying(label string, price func(ctx *Context) UpkeepPayment) game.Trigg
 				return nil
 			}
 			ctx := NewContext(g, item)
-			cost, action := price(ctx).Prompt()
+			payment := price(ctx)
+			if EchoCostWaived(g, item.Controller) {
+				// Thick-Skinned Goblin (#5596): "You may pay {0} rather than pay the echo cost".
+				payment = UpkeepPayment{Mana: "{0}"}
+			}
+			cost, action := payment.Prompt()
 			return UpkeepPayUnless{
 				Chooser:  item.Controller,
 				Cost:     cost,
