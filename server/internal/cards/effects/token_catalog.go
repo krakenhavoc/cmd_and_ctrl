@@ -668,6 +668,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedOldD091SparkElementalToken,
 	// S82 OLD gap batch d088: Llanowar Mentor's Llanowar Elves (#5594).
 	printedOldD088LlanowarElvesToken,
+	// S82 gap7 batch f037: Celestine Cave Witch's Curse (#6479).
+	printedF037CurseToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init

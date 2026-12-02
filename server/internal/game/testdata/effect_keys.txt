@@ -119,6 +119,7 @@ body catalog/activated
 body catalog/triggered
 body cavalier-of-night/destroy
 body caveat-h2/vizkopa-guildmage-drain
+body celestine-cave-witch/curse
 body cemetery-desecrator/modes
 body chancellor-of-the-annex/first-spell-counter
 body chancellor-of-the-dross/first-upkeep-drain
@@ -4242,6 +4243,7 @@ run prompt-run/canoptek-wraith-land
 run prompt-run/capital-punishment-discards
 run prompt-run/cataclysmic-gearhulk-keep
 run prompt-run/cavalier-of-night-sacrifice
+run prompt-run/celestine-cave-witch-sacrifice
 run prompt-run/chaos-defiler-destroy
 run prompt-run/chitterspitter-acorn
 run prompt-run/choking-miasma-counter
@@ -6042,6 +6044,7 @@ tail sacrificed-one/prompt-run/brawl-bash-ogre-sacrifice
 tail sacrificed-one/prompt-run/bristlebud-farmer-sacrifice
 tail sacrificed-one/prompt-run/caesar-legions-emperor-sacrifice
 tail sacrificed-one/prompt-run/cavalier-of-night-sacrifice
+tail sacrificed-one/prompt-run/celestine-cave-witch-sacrifice
 tail sacrificed-one/prompt-run/chitterspitter-acorn
 tail sacrificed-one/prompt-run/cmdr2-b09-foul-rebirth-token
 tail sacrificed-one/prompt-run/cmdr2-b09-promise-of-aclazotz-populate
