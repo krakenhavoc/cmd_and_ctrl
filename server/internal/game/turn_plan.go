@@ -316,6 +316,13 @@ const (
 	// and nothing when the Nth has already begun and ended: the World at
 	// War ruling, "no additional phases are created".
 	AnchorNthMainPhase
+	// AnchorNthCombatPhase is "after the first combat phase this turn"
+	// (Swinging Ship): PhaseAnchor.N names which combat phase of the
+	// turn, counting every combat phase that occurs, added ones included
+	// (counted as CR 505.1b counts main phases). Like AnchorNthMainPhase it is the phase in progress
+	// when that is the Nth, a phase still to come when the Nth has not
+	// begun, and nothing when the Nth has already begun and ended.
+	AnchorNthCombatPhase
 )
 
 // PhaseAnchor says where AddPhasesForEffect splices.
@@ -346,7 +353,7 @@ func (g *Game) AddPhasesForEffect(source uuid.UUID, anchor PhaseAnchor, kinds ..
 		return nil
 	}
 	switch anchor.Kind {
-	case AnchorThisPhase, AnchorNthMainPhase:
+	case AnchorThisPhase, AnchorNthMainPhase, AnchorNthCombatPhase:
 	case AnchorThisMainPhase:
 		if PhaseKindOf(g.Turn.Phase) != PhaseKindMain {
 			return nil
@@ -361,8 +368,15 @@ func (g *Game) AddPhasesForEffect(source uuid.UUID, anchor PhaseAnchor, kinds ..
 	}
 	g.ensureTurnPlanLocked()
 	anchorID := g.Turn.PhaseID
-	if anchor.Kind == AnchorNthMainPhase {
-		id, ok := g.nthMainPhaseIDLocked(anchor.N)
+	switch anchor.Kind {
+	case AnchorNthMainPhase:
+		id, ok := g.nthPhaseIDLocked(PhaseKindMain, anchor.N)
+		if !ok {
+			return nil
+		}
+		anchorID = id
+	case AnchorNthCombatPhase:
+		id, ok := g.nthPhaseIDLocked(PhaseKindCombat, anchor.N)
 		if !ok {
 			return nil
 		}
@@ -402,31 +416,32 @@ func (g *Game) AddPhasesForEffect(source uuid.UUID, anchor PhaseAnchor, kinds ..
 	return ids
 }
 
-// nthMainPhaseIDLocked is the phase id of the turn's nth main phase
+// nthPhaseIDLocked is the phase id of the turn's nth phase of a kind
 // (CR 505.1b: "first main phase", "second main phase" count the main
-// phases that occur in the current turn, added ones included), and
-// false when there is none to add after: n < 1, the nth already began
-// and ended, or the plan has fewer than n.
+// phases that occur in the current turn, added ones included; "the first
+// combat phase" counts the same way), and false when there is none to add
+// after: n < 1, the nth already began and ended, or the plan has fewer
+// than n.
 //
-// It walks the PLAN rather than the template, which is why a main
-// phase another effect added counts (ADR 0188 alternative E).
+// It walks the PLAN rather than the template, which is why a phase
+// another effect added counts (ADR 0188 alternative E).
 //
 // Caller must hold g.mu in write mode (the plan is rebuilt if stale).
-func (g *Game) nthMainPhaseIDLocked(n int) (int, bool) {
+func (g *Game) nthPhaseIDLocked(kind PhaseKind, n int) (int, bool) {
 	if n < 1 {
 		return 0, false
 	}
 	g.ensureTurnPlanLocked()
 	t := &g.TurnTally
-	begun := t.PhasesBegun[PhaseKindMain]
+	begun := t.PhasesBegun[kind]
 	started := g.Turn.PhaseID != 0 && t.PhaseStarted == g.Turn.PhaseID
-	if started && PhaseKindOf(g.Turn.Phase) == PhaseKindMain && begun == n {
+	if started && PhaseKindOf(g.Turn.Phase) == kind && begun == n {
 		return g.Turn.PhaseID, true
 	}
 	count := begun
 	seen := map[int]bool{}
 	for _, ps := range g.TurnPlan {
-		if PhaseKindOf(PhaseOf(ps.Step)) != PhaseKindMain || seen[ps.PhaseID] {
+		if PhaseKindOf(PhaseOf(ps.Step)) != kind || seen[ps.PhaseID] {
 			continue
 		}
 		seen[ps.PhaseID] = true
