@@ -499,3 +499,13 @@ func CanBlockAsThoughItHadReach(queries ...game.PermanentQuery) game.BlockRule {
 func CanBlockShadowAsThoughItHadShadow() game.BlockRule {
 	return game.BlockRule{ShadowAgainstShadow: true}
 }
+
+// EnchantedCreatureCanBlockIgnoringLandwalk — "Enchanted creature can block
+// creatures with landwalk abilities as though they didn't have those
+// abilities" (Street Savvy; CR 702.14c). The waiver is about the creature the
+// Aura is attached to and only when it blocks: it keeps blocking every other
+// attacker as it always could, and the attackers keep their landwalk, so they
+// are still unblockable by anyone else the evasion binds.
+func EnchantedCreatureCanBlockIgnoringLandwalk() game.BlockRule {
+	return game.BlockRule{HostIgnoresLandwalk: true}
+}

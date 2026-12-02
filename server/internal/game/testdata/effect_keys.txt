@@ -3650,6 +3650,7 @@ payunless pay-unless/gap-b213-sivriss-return
 payunless pay-unless/gap-b53-conduit-goblin-pump-haste
 payunless pay-unless/gap-b54-volatile-stormdrake-sacrifice
 payunless pay-unless/gap-b55-voltstorm-angel
+payunless pay-unless/gap5-d075-squealing-devil-pump
 payunless pay-unless/genesis-return-creature-card
 payunless pay-unless/giants-amulet-giant-and-attach
 payunless pay-unless/glint-sleeve-siphoner-draw-and-lose

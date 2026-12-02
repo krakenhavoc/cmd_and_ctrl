@@ -25,17 +25,7 @@ func init() {
 		OracleID:     "c38efbe5-7ace-41fa-b874-72e3702a833c",
 		Name:         "Stone-Tongue Basilisk",
 		Completeness: effects.CompletenessFull,
-		Triggered: []game.TriggeredAbility{{
-			Watches:   []game.EventKind{game.EventDealDamage},
-			AppliesTo: effects.ThisDealtCombatDamageToACreature,
-			Key:       label,
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-				item := game.NewTriggeredItem(source, label)
-				item.Params.Object = effects.DamagedCreatureRef(g, ev.Target)
-				return item
-			},
-			Effect: effects.ScheduleDestroyRecordedObjectAtEndOfCombat(label),
-		}},
+		Triggered:    []game.TriggeredAbility{effects.DestroyTheCombatDamagedCreatureAtEndOfCombat(label)},
 		Static: []game.StaticAbility{
 			effects.Labelled(effects.BlockRequirementWhere(game.BlockRequirementLure,
 				func(target *game.Card, g *game.Game, source *game.Card) bool {
