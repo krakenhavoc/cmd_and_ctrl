@@ -547,6 +547,8 @@ var reviewedNotAWipe = map[string]string{
 	"Echoing Decay": "-2/-2 to its target and the creatures sharing the target's name: a name-bound shrink, not a board",
 	// S82 OLD gap batch d071 (#5598).
 	"Ignorant Bliss": "exiles only the cards in its caster's own hand and returns them at the end step, not permanents",
+
+	// S82 OLD gap batch d103 (#5473).
 	"Pompeii":                       "damage equal to its eruption counters, only when chaos ensues: no fixed amount or X for a sweep to declare",
 	"Prime Minister's Cabinet Room": "exiles only the creatures with the most votes, one per voter: removal, not a wipe",
 
