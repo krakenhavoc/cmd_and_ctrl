@@ -178,6 +178,13 @@ func (g *Game) AttachForEffect(attachmentID uuid.UUID, host TargetRef) error {
 	// on the battlefield", and it keeps the attach-then-state-based-action
 	// path. The test is the one CR 704.5m/n asks of the finished
 	// attachment, run against the host it would have.
+	// CR 701.3b: "This creature can't be equipped" (Goblin Brawler). An
+	// Equipment can't become attached to such a permanent, moving or
+	// entering; it stays where it is, or stays unattached.
+	if moved && host.Kind == TargetCard && isEquipmentAttachment(c) && g.hostCantBeEquippedLocked(findBattlefieldCard(g, host.ID)) {
+		g.emitAttachSkippedLocked(attachmentID, host, "that permanent can't be equipped")
+		return nil
+	}
 	// #6203, CR 303.4j: an Aura can't become attached to a permanent that
 	// can't be enchanted (by it), whether it is moving or just entering;
 	// one entering stays unattached and the state-based check buries it.
@@ -566,6 +573,11 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 			if HasProtection(host) && ProtectedFromAttachment(host, c) {
 				return false
 			}
+			// CR 704.5n: an Equipment attached to a permanent that
+			// can't be equipped is illegal and becomes unattached.
+			if isEquipmentAttachment(c) && g.hostCantBeEquippedLocked(host) {
+				return false
+			}
 			// #6203, CR 303.4c: "can't be enchanted" (by other Auras).
 			if g.auraBarredFromHostLocked(c, host, false) {
 				return false
@@ -938,4 +950,12 @@ func (g *Game) equipmentAttachOnlyAdmitsLocked(c *Card, host TargetRef) bool {
 	src := SourceChooser(c.Controller)
 	src.text = c.TextWords
 	return g.specMatchLocked(src, d.AttachOnlyTo, host, false)
+}
+
+// hostCantBeEquippedLocked reports whether `host` carries "can't be
+// equipped" (Goblin Brawler). False for no host.
+//
+// Caller must hold g.mu with fresh layers.
+func (g *Game) hostCantBeEquippedLocked(host *Card) bool {
+	return host != nil && ThirdRestrictionsOn(host).Has(CantBeEquipped)
 }
