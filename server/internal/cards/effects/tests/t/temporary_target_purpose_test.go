@@ -117,6 +117,10 @@ var untilEndOfTurnExempt = map[string]string{
 	"Urborg":     "removes an ability from its target; the check reads 'loses' as a benefit",
 	"Hammerheim": "removes an ability from its target; the check reads 'loses' as a benefit",
 
+	// Torment (S82 gap batch d001): takes protection from black from its target
+	// until end of turn; the same reading of "loses".
+	"Cephalid Snitch": "removes an ability from its target; the check reads 'loses' as a benefit",
+
 	// Secret Lair Drop partner commanders (S82 OLD batch 14): the target is a
 	// player dealt damage; the "until end of turn" is the source's own
 	// indestructible, not a change to the target.
