@@ -24,17 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.OnAny([]game.EventKind{game.EventAttack, game.EventBlock}, effects.ThisAttacksOrBlocks, label,
-				func(g *game.Game, item *game.StackItem) error {
-					if !effects.OnBattlefield(g, item.SourceCardID) || effects.SourceIsNewObject(g, item) {
-						return nil
-					}
-					return effects.ScheduleDelayedTrigger{
-						At:     game.StepEndCombat,
-						Label:  label,
-						Body:   effects.ReturnObjectToHandBody,
-						Params: game.EffectParams{Object: game.ObjectRef{ID: item.SourceCardID, Epoch: g.ObjectEpochForEffect(item.SourceCardID)}},
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.OldD067ReturnToHandAtEndOfCombat(label)),
 		},
 	})
 }
