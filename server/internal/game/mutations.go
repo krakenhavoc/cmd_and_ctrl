@@ -2936,6 +2936,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 				if mv > tally.MaxManaValue {
 					tally.MaxManaValue = mv
 				}
+				// S82 #6479: each spell's own value, for coststorm.
+				g.TurnTally.SpellManaValues = append(g.TurnTally.SpellManaValues,
+					CastManaValueRecord{Player: playerID, Spell: cardID, ManaValue: mv})
 			}
 			break
 		}

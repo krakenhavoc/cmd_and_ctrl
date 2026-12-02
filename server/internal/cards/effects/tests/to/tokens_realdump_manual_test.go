@@ -330,6 +330,11 @@ var knownUnmatchedTokens = map[string]string{
 	// Dragon Spirit token cards in the dump are a red 5/5 and a red and green
 	// 5/4; no blue one was printed. The template follows the oracle text.
 	"5/5 blue Dragon Spirit with flying": "no blue Dragon Spirit token card was printed for Tatsumasa's Dragon Spirit",
+
+	// Friarball (Mystery Booster 2 playtest, S82 #6479) creates "a 2/2 white
+	// Monk creature token". The only Monk token cards in the dump are 1/1s
+	// with prowess; the template follows the oracle text.
+	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
