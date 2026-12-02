@@ -3065,7 +3065,8 @@ func (g *Game) standingCastPermissionsLocked(p *Player) []CastPermission {
 	// The sources are the battlefield, then the face-up planar cards
 	// (CR 901.7: a face-up plane's abilities function from the command
 	// zone, and its controller is the planar controller, CR 901.6; The
-	// Matrix of Time).
+	// Matrix of Time, and Stormcage Containment Facility's "each creature
+	// card in your graveyard has escape", which an opponent is not given).
 	sources := make([]*Card, 0, len(g.Battlefield.Cards))
 	for i := range g.Battlefield.Cards {
 		sources = append(sources, &g.Battlefield.Cards[i])
@@ -3133,32 +3134,6 @@ func (g *Game) standingCastPermissionsLocked(p *Player) []CastPermission {
 	if CatalogCastPermissions != nil && p.Emblems != nil {
 		for i := range p.Emblems.Cards {
 			c := &p.Emblems.Cards[i]
-			key := catalogAbilityKeyOf(c)
-			if key == "" {
-				continue
-			}
-			for _, perm := range CatalogCastPermissions(key) {
-				if stamped, ok := stampStandingPermissionLocked(perm, p, c); ok {
-					g.fillDerivedPerTypeUsedLocked(&stamped, p.ID, c)
-					g.fillDerivedLiveLocked(&stamped, p.ID)
-					g.fillDerivedSourceLiveLocked(&stamped, c)
-					out = append(out, stamped)
-				}
-			}
-		}
-	}
-	// CR 901.7: the abilities of a face-up plane function in the command
-	// zone, and its controller is the planar controller (CR 901.6), so a
-	// plane's standing permission is its controller's own (Stormcage
-	// Containment Facility's "each creature card in your graveyard has
-	// escape"). Ungated only: no plane prints a designation condition.
-	if CatalogCastPermissions != nil && g.Planechase != nil {
-		up := g.planarFaceUpLocked()
-		for i := range up.Cards {
-			c := &up.Cards[i]
-			if c.Controller != p.ID {
-				continue
-			}
 			key := catalogAbilityKeyOf(c)
 			if key == "" {
 				continue
