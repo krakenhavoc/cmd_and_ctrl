@@ -1706,6 +1706,17 @@ type Spec struct {
 	// never ask it.
 	OpponentEffectProtections []game.OpponentEffectProtection
 
+	// TriggerTokenProtections declares a printed "Triggered abilities you
+	// control can't cause you to sacrifice or exile creature tokens you
+	// control." static (#6099):
+	//
+	//	TriggerTokenProtections: TriggersCantSacrificeOrExileYourCreatureTokens(), // The Master, Multiplied
+	//
+	// Read from the battlefield whenever a triggered ability its controller
+	// controls would make them sacrifice or exile a creature token, through
+	// game.CatalogTriggerTokenProtections. Costs never ask it.
+	TriggerTokenProtections []game.TriggerTokenProtection
+
 	// GameEndGates declares a printed static "you can't lose the
 	// game" / "your opponents can't win the game" (CR 104.3 —
 	// Platinum Angel, Herald of Eternal Dawn, Abyssal Persecutor).

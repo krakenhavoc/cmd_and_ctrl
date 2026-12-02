@@ -53,7 +53,7 @@ func (c *GapB138ExileACreatureOrSacrifice) enters(g *game.Game, item *game.Stack
 	ctx := NewContext(g, item)
 	var candidates []uuid.UUID
 	for _, p := range g.BattlefieldCardsForEffect() {
-		if p.Controller == ctx.Controller() && p.InstanceID != item.SourceCardID && p.IsCreature() {
+		if p.Controller == ctx.Controller() && p.InstanceID != item.SourceCardID && p.IsCreature() && !g.TriggerCantExileForEffect(p.InstanceID) {
 			candidates = append(candidates, p.InstanceID)
 		}
 	}

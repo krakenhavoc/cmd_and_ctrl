@@ -51,6 +51,13 @@ const (
 	// it off, and CR 704.5j applies. Appended last so no existing value
 	// moves.
 	LegendRuleExemptNamedPair
+	// LegendRuleExemptYourCreatureTokens is "The "legend rule" doesn't
+	// apply to creature tokens you control" (The Master, Multiplied,
+	// #6099): only the controller's permanents that are tokens AND
+	// creatures right now. A legendary card they control, a noncreature
+	// token, and anything an opponent controls still answer to CR 704.5j.
+	// Appended last so no existing value moves.
+	LegendRuleExemptYourCreatureTokens
 )
 
 // LegendRuleExemption is one printed legend-rule exemption. Catalog data.
@@ -80,6 +87,9 @@ type legendRuleExempt struct {
 	// tokenControllers are the controllers whose TOKENS are covered
 	// (LegendRuleExemptYourTokens).
 	tokenControllers map[uuid.UUID]bool
+	// creatureTokenControllers are the controllers whose CREATURE TOKENS
+	// are covered (LegendRuleExemptYourCreatureTokens).
+	creatureTokenControllers map[uuid.UUID]bool
 	// pairNames are the names of exactly-two pairs the exemption covers
 	// (LegendRuleExemptNamedPair).
 	pairNames map[string]bool
@@ -93,7 +103,8 @@ func (e legendRuleExempt) covers(controller uuid.UUID) bool {
 // outright, or it is a creature and the controller's creatures are.
 func (e legendRuleExempt) coversPermanent(c *Card) bool {
 	if e.covers(c.Controller) || (e.creatureControllers[c.Controller] && c.IsCreature()) ||
-		(e.tokenControllers[c.Controller] && c.IsToken()) {
+		(e.tokenControllers[c.Controller] && c.IsToken()) ||
+		(e.creatureTokenControllers[c.Controller] && c.IsToken() && c.IsCreature()) {
 		return true
 	}
 	if len(e.pairNames) > 0 {
@@ -164,6 +175,11 @@ func (g *Game) legendRuleExemptControllersLocked() legendRuleExempt {
 					out.tokenControllers = map[uuid.UUID]bool{}
 				}
 				out.tokenControllers[src.Controller] = true
+			case LegendRuleExemptYourCreatureTokens:
+				if out.creatureTokenControllers == nil {
+					out.creatureTokenControllers = map[uuid.UUID]bool{}
+				}
+				out.creatureTokenControllers[src.Controller] = true
 			case LegendRuleExemptNamedPair:
 				name := src.Effective().Name
 				if name == "" {

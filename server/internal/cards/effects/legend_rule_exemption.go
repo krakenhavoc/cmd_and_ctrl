@@ -56,3 +56,13 @@ func LegendRuleDoesntApplyToYourTokens() []game.LegendRuleExemption {
 		Whose: game.LegendRuleExemptYourTokens,
 	}}
 }
+
+// LegendRuleDoesntApplyToYourCreatureTokens is "The "legend rule" doesn't
+// apply to creature tokens you control." (The Master, Multiplied, #6099):
+// only the controller's permanents that are tokens and creatures right now.
+func LegendRuleDoesntApplyToYourCreatureTokens() []game.LegendRuleExemption {
+	return []game.LegendRuleExemption{{
+		Label: "The \"legend rule\" doesn't apply to creature tokens you control.",
+		Whose: game.LegendRuleExemptYourCreatureTokens,
+	}}
+}

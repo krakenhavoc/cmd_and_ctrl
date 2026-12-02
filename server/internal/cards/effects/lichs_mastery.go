@@ -115,7 +115,7 @@ var lichsMasteryExilePick = game.RegisterChooseCardsThen("choose-cards/lichs-mas
 // lichsMasteryPool is every permanent `you` control, then every card in
 // their hand, then every card in their graveyard.
 func lichsMasteryPool(g *game.Game, you uuid.UUID) []uuid.UUID {
-	pool := PermanentsControlledBy(g, you)
+	pool := ExileableByTrigger(g, PermanentsControlledBy(g, you))
 	p := g.PlayerByIDForEffect(you)
 	if p == nil {
 		return pool
@@ -143,7 +143,7 @@ func lichsMasteryStillEligible(g *game.Game, you, id uuid.UUID) bool {
 	switch z.Kind {
 	case game.ZoneBattlefield:
 		c, ok := g.LookupCardForEffect(id)
-		return ok && c.Controller == you
+		return ok && c.Controller == you && !g.TriggerCantExileForEffect(id)
 	case game.ZoneHand, game.ZoneGraveyard:
 		return z.Owner == you
 	}

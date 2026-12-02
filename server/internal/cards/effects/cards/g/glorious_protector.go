@@ -51,7 +51,7 @@ func init() {
 			effects.WhenThisEnters(label, func(g *game.Game, item *game.StackItem) error {
 				var candidates []uuid.UUID
 				for _, c := range g.BattlefieldCardsForEffect() {
-					if c.IsCreature() && c.Controller == item.Controller && !c.HasSubtypeWord("Angel") {
+					if c.IsCreature() && c.Controller == item.Controller && !c.HasSubtypeWord("Angel") && !g.TriggerCantExileForEffect(c.InstanceID) {
 						candidates = append(candidates, c.InstanceID)
 					}
 				}

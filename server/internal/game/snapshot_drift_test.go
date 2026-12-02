@@ -1449,6 +1449,7 @@ var pendingChoiceFields = plan(
 	"OptionCarry", carried, "",
 	"PayCauseController", carried, "",
 	"PayCauseItem", carried, "",
+	"PayCauseTriggered", carried, "",
 	// ADR 0146: a ballot's vote so far. Carried because it is the
 	// vote: a restored ballot that forgot it would be an option pick
 	// whose answer counts for nothing.

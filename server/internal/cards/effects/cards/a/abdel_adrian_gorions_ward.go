@@ -42,7 +42,7 @@ func init() {
 func abdelAdrianEnters(g *game.Game, item *game.StackItem) error {
 	var mine []uuid.UUID
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == item.Controller && !c.IsLand() && c.InstanceID != item.SourceCardID {
+		if c.Controller == item.Controller && !c.IsLand() && c.InstanceID != item.SourceCardID && !g.TriggerCantExileForEffect(c.InstanceID) {
 			mine = append(mine, c.InstanceID)
 		}
 	}

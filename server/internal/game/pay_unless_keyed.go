@@ -424,6 +424,7 @@ func (g *Game) QueuePayUnlessPromptKeyedForEffect(p PayUnlessKeyedPrompt) error 
 
 		PayCauseController: cause.Controller,
 		PayCauseItem:       cause.Item,
+		PayCauseTriggered:  cause.Triggered,
 	})
 	return nil
 }

@@ -631,6 +631,13 @@ func (g *Game) routeCardToZoneLocked(r zoneRoute) (paused bool, err error) {
 		// the resume rather than reading the slot again later.
 		r.Cause = g.resolutionCauseLocked()
 	}
+	if src.Kind == ZoneBattlefield && g.routeExileBarredLocked(r, r.CardID) {
+		// #6099, CR 101.2: a triggered ability can't make its controller
+		// exile a creature token The Master, Multiplied protects. Nothing
+		// moves and no window opens; the caller's continuation still runs,
+		// as for any move that is not one.
+		return false, nil
+	}
 	if r.ExiledWith.ID != uuid.Nil && r.ExiledWithAbility == (AbilityRef{}) {
 		// #2651: the linked ability, captured here for the same reason.
 		r.ExiledWithAbility = g.linkedExileAbilityLocked(r.ExiledWith)
@@ -815,6 +822,14 @@ func (g *Game) executeZoneRouteLocked(ev *ReplacementEvent) (err error) {
 	dstZone, dstOwnerID, err := g.routeDestinationLocked(ev.CardID, ev.NewZone, ev.NewZoneOwner)
 	if err != nil {
 		return err
+	}
+	if src.Kind == ZoneBattlefield && ev.NewZone == ZoneExile && g.routeExileBarredLocked(r, ev.CardID) {
+		// #6099, CR 614.6: a replacement turned a triggered ability's
+		// move of a protected creature token into an exile (Rest in Peace
+		// on "put it into its owner's graveyard"). The modified event is
+		// the trigger's and can't happen (CR 101.2): the impossible
+		// instruction is ignored, and the token stays.
+		return nil
 	}
 	if dstZone == src {
 		// The redirected destination is the zone the card is already

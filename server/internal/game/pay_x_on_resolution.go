@@ -225,6 +225,7 @@ func (g *Game) QueueMayPayXForEffect(p MayPayX) error {
 
 		PayCauseController: cause.Controller,
 		PayCauseItem:       cause.Item,
+		PayCauseTriggered:  cause.Triggered,
 	})
 	if id == uuid.Nil {
 		return g.mayPayXAfterNumberLocked(clause, p.Then.key, p.Chooser, p.Source, p.Carry, p.Asked, 0)

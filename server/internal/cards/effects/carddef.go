@@ -315,6 +315,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		ZeroLoyaltyExemptions:               spec.ZeroLoyaltyExemptions,
 		DamageLastLoyalty:                   spec.DamageLastLoyalty,
 		OpponentEffectProtections:           spec.OpponentEffectProtections,
+		TriggerTokenProtections:             spec.TriggerTokenProtections,
 		GameEndGates:                        spec.GameEndGates,
 		GameActionReplacements:              spec.GameActionReplacements,
 		CoinFlipRules:                       spec.CoinFlipRules,

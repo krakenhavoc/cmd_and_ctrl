@@ -679,6 +679,12 @@ func (g *Game) payActionOptionsLocked(chooser uuid.UUID, a *PayAction) []uuid.UU
 			if (a.Except != nil && c.InstanceID == *a.Except) || (a.Nonland && c.IsLand()) {
 				continue
 			}
+			// #6099: "unless you sacrifice" offered by a triggered
+			// ability can't take a creature token The Master, Multiplied
+			// protects (as Sigarda's ruling reads an offered sacrifice).
+			if g.triggerProtectsTokenLocked(c) {
+				continue
+			}
 			out = append(out, c.InstanceID)
 		}
 		out = g.SacrificePaymentOrderForEffect(out, uuid.Nil)

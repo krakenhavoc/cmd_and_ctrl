@@ -673,6 +673,12 @@ type CardDef struct {
 	// sacrifice" statics (#2178). Read from the battlefield through
 	// CatalogOpponentEffectProtections; see cant_cause_discard_sacrifice.go.
 	OpponentEffectProtections []OpponentEffectProtection
+	// TriggerTokenProtections are this permanent's printed "triggered
+	// abilities you control can't cause you to sacrifice or exile
+	// creature tokens you control" statics (#6099). Read from the
+	// battlefield through CatalogTriggerTokenProtections; see
+	// trigger_token_protection.go.
+	TriggerTokenProtections []TriggerTokenProtection
 	// GameEndGates are this permanent's printed "you can't lose the
 	// game" / "your opponents can't win the game" statics (CR 104.3),
 	// scoped relative to its CONTROLLER. Read from the battlefield
@@ -1580,6 +1586,12 @@ func init() {
 	CatalogOpponentEffectProtections = func(key string) []OpponentEffectProtection {
 		if d := catalogDef(key); d != nil {
 			return d.OpponentEffectProtections
+		}
+		return nil
+	}
+	CatalogTriggerTokenProtections = func(key string) []TriggerTokenProtection {
+		if d := catalogDef(key); d != nil {
+			return d.TriggerTokenProtections
 		}
 		return nil
 	}

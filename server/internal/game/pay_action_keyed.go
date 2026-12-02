@@ -39,7 +39,9 @@ type payUnlessPaid struct {
 	Guards          uuid.UUID       `json:"guards"`
 	CauseController uuid.UUID       `json:"causeController"`
 	CauseItem       uuid.UUID       `json:"causeItem"`
-	AutoAnswerKey   string          `json:"autoAnswerKey,omitempty"`
+	// CauseTriggered is PendingChoice.PayCauseTriggered (#6099).
+	CauseTriggered bool   `json:"causeTriggered,omitempty"`
+	AutoAnswerKey  string `json:"autoAnswerKey,omitempty"`
 	// Sacrificed are the permanents a sacrifice payment gave, each named
 	// as the object it was on the battlefield (#5634): the "yes" branch
 	// reads them through PermanentForEffect, so it sees each one as it
@@ -60,7 +62,7 @@ func payUnlessPaidTailOf(c *PendingChoice) KeyedTail {
 		paid: &payUnlessPaid{
 			Cost: c.PayCost, Action: copyPayAction(c.PayActionClause), Offer: cloneAnyPlayerOffer(c.AnyPlayerOffer),
 			Objects: cloneObjectRefs(c.OptionObjects), Guards: c.GuardsStackItem,
-			CauseController: c.PayCauseController, CauseItem: c.PayCauseItem,
+			CauseController: c.PayCauseController, CauseItem: c.PayCauseItem, CauseTriggered: c.PayCauseTriggered,
 			AutoAnswerKey: c.AutoAnswerKey,
 		},
 	}
@@ -75,7 +77,7 @@ func paidChoice(t KeyedTail) *PendingChoice {
 		AnyPlayerOffer: cloneAnyPlayerOffer(p.Offer),
 		OptionCarry:    copyUUIDs(t.Carry), OptionObjects: cloneObjectRefs(p.Objects), GuardsStackItem: p.Guards,
 		Asked: copyAskedItem(t.Asked), PickNumber: t.N,
-		PayCauseController: p.CauseController, PayCauseItem: p.CauseItem,
+		PayCauseController: p.CauseController, PayCauseItem: p.CauseItem, PayCauseTriggered: p.CauseTriggered,
 		AutoAnswerKey: p.AutoAnswerKey,
 	}
 }

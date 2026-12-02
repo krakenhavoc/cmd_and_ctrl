@@ -76,7 +76,14 @@ func (g *Game) sacrificeWithAnswerLocked(cardID uuid.UUID, answer commanderZoneA
 	// nothing is announced. An error, not nil, so a caller that reads
 	// "nil means it went" (the Saga rule's "something happened") does
 	// not loop on it.
-	if g.cantBeSacrificedLocked(cardID) {
+	// #6099: a cost reads the static form only, since it is its own
+	// ability's or spell's; an effect's sacrifice also asks whether the
+	// triggered ability resolving can make its controller sacrifice it.
+	barred := g.cantBeSacrificedLocked(cardID)
+	if mustSettleNow {
+		barred = g.permanentCantBeSacrificedStaticLocked(findBattlefieldCard(g, cardID))
+	}
+	if barred {
 		return ErrCantBeSacrificed
 	}
 	r := sacrificeRoute(uuid.Nil)
