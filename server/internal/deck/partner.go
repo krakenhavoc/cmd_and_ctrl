@@ -62,6 +62,7 @@ type partnerAbility struct {
 // (Frodo, Adventurous Hobbit). The em dash is U+2014.
 const (
 	partnerWithPrefix    = "Partner with "
+	partnerWithItself    = "itself"
 	partnerTextPrefix    = "Partner—"
 	partnerKeyword       = "Partner"
 	chooseABackgroundKW  = "Choose a Background"
@@ -159,6 +160,14 @@ func cardNames(c cards.Card) []string {
 // names `other`.
 func partnersWith(c cards.Card, other cards.Card) bool {
 	for _, named := range partnerWithNames(c) {
+		// "Partner with itself" (Mothers Yamazaki) names the card's own name:
+		// another card with that name is its partner.
+		if strings.EqualFold(named, partnerWithItself) {
+			if slices.ContainsFunc(cardNames(c), func(n string) bool { return slices.Contains(cardNames(other), n) }) {
+				return true
+			}
+			continue
+		}
 		if slices.Contains(cardNames(other), named) {
 			return true
 		}

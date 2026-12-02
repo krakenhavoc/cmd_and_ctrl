@@ -6567,6 +6567,7 @@ frozenEntries[].event.damageTail.sourceLki.CostPower[].Uses	number:uint8
 frozenEntries[].event.damageTail.sourceLki.CounterCap	number:int
 frozenEntries[].event.damageTail.sourceLki.CounterCapKind	string
 frozenEntries[].event.damageTail.sourceLki.DamageAsPositivePower	bool
+frozenEntries[].event.damageTail.sourceLki.DamageByManaValue	bool
 frozenEntries[].event.damageTail.sourceLki.DamageByToughness	bool
 frozenEntries[].event.damageTail.sourceLki.DamageByToughnessAlways	bool
 frozenEntries[].event.damageTail.sourceLki.DefenderWaivers	array
@@ -17392,6 +17393,7 @@ frozenEntries[].event.sourceLki.CostPower[].Uses	number:uint8
 frozenEntries[].event.sourceLki.CounterCap	number:int
 frozenEntries[].event.sourceLki.CounterCapKind	string
 frozenEntries[].event.sourceLki.DamageAsPositivePower	bool
+frozenEntries[].event.sourceLki.DamageByManaValue	bool
 frozenEntries[].event.sourceLki.DamageByToughness	bool
 frozenEntries[].event.sourceLki.DamageByToughnessAlways	bool
 frozenEntries[].event.sourceLki.DefenderWaivers	array
@@ -25616,6 +25618,7 @@ heldCombatDamage.answers[].frame.SourceLKI.CostPower[].Uses	number:uint8
 heldCombatDamage.answers[].frame.SourceLKI.CounterCap	number:int
 heldCombatDamage.answers[].frame.SourceLKI.CounterCapKind	string
 heldCombatDamage.answers[].frame.SourceLKI.DamageAsPositivePower	bool
+heldCombatDamage.answers[].frame.SourceLKI.DamageByManaValue	bool
 heldCombatDamage.answers[].frame.SourceLKI.DamageByToughness	bool
 heldCombatDamage.answers[].frame.SourceLKI.DamageByToughnessAlways	bool
 heldCombatDamage.answers[].frame.SourceLKI.DefenderWaivers	array
@@ -26006,6 +26009,7 @@ lastKnownBattlefield{}.CostPower[].Uses	number:uint8
 lastKnownBattlefield{}.CounterCap	number:int
 lastKnownBattlefield{}.CounterCapKind	string
 lastKnownBattlefield{}.DamageAsPositivePower	bool
+lastKnownBattlefield{}.DamageByManaValue	bool
 lastKnownBattlefield{}.DamageByToughness	bool
 lastKnownBattlefield{}.DamageByToughnessAlways	bool
 lastKnownBattlefield{}.DefenderWaivers	array
@@ -26400,6 +26404,7 @@ lastKnownPermanents{}[].characteristic.CostPower[].Uses	number:uint8
 lastKnownPermanents{}[].characteristic.CounterCap	number:int
 lastKnownPermanents{}[].characteristic.CounterCapKind	string
 lastKnownPermanents{}[].characteristic.DamageAsPositivePower	bool
+lastKnownPermanents{}[].characteristic.DamageByManaValue	bool
 lastKnownPermanents{}[].characteristic.DamageByToughness	bool
 lastKnownPermanents{}[].characteristic.DamageByToughnessAlways	bool
 lastKnownPermanents{}[].characteristic.DefenderWaivers	array
@@ -31847,6 +31852,7 @@ movesAwaitingTokens[].damageTail.sourceLki.CostPower[].Uses	number:uint8
 movesAwaitingTokens[].damageTail.sourceLki.CounterCap	number:int
 movesAwaitingTokens[].damageTail.sourceLki.CounterCapKind	string
 movesAwaitingTokens[].damageTail.sourceLki.DamageAsPositivePower	bool
+movesAwaitingTokens[].damageTail.sourceLki.DamageByManaValue	bool
 movesAwaitingTokens[].damageTail.sourceLki.DamageByToughness	bool
 movesAwaitingTokens[].damageTail.sourceLki.DamageByToughnessAlways	bool
 movesAwaitingTokens[].damageTail.sourceLki.DefenderWaivers	array
@@ -42672,6 +42678,7 @@ movesAwaitingTokens[].sourceLki.CostPower[].Uses	number:uint8
 movesAwaitingTokens[].sourceLki.CounterCap	number:int
 movesAwaitingTokens[].sourceLki.CounterCapKind	string
 movesAwaitingTokens[].sourceLki.DamageAsPositivePower	bool
+movesAwaitingTokens[].sourceLki.DamageByManaValue	bool
 movesAwaitingTokens[].sourceLki.DamageByToughness	bool
 movesAwaitingTokens[].sourceLki.DamageByToughnessAlways	bool
 movesAwaitingTokens[].sourceLki.DefenderWaivers	array
@@ -55984,6 +55991,7 @@ pendingChoices[].damageAssignment.SourceLKI.CostPower[].Uses	number:uint8
 pendingChoices[].damageAssignment.SourceLKI.CounterCap	number:int
 pendingChoices[].damageAssignment.SourceLKI.CounterCapKind	string
 pendingChoices[].damageAssignment.SourceLKI.DamageAsPositivePower	bool
+pendingChoices[].damageAssignment.SourceLKI.DamageByManaValue	bool
 pendingChoices[].damageAssignment.SourceLKI.DamageByToughness	bool
 pendingChoices[].damageAssignment.SourceLKI.DamageByToughnessAlways	bool
 pendingChoices[].damageAssignment.SourceLKI.DefenderWaivers	array
@@ -57202,6 +57210,7 @@ pendingChoices[].divideShield.staged[].lki.CostPower[].Uses	number:uint8
 pendingChoices[].divideShield.staged[].lki.CounterCap	number:int
 pendingChoices[].divideShield.staged[].lki.CounterCapKind	string
 pendingChoices[].divideShield.staged[].lki.DamageAsPositivePower	bool
+pendingChoices[].divideShield.staged[].lki.DamageByManaValue	bool
 pendingChoices[].divideShield.staged[].lki.DamageByToughness	bool
 pendingChoices[].divideShield.staged[].lki.DamageByToughnessAlways	bool
 pendingChoices[].divideShield.staged[].lki.DefenderWaivers	array
@@ -57580,6 +57589,7 @@ pendingChoices[].divideShield.staged[].sourceLki.CostPower[].Uses	number:uint8
 pendingChoices[].divideShield.staged[].sourceLki.CounterCap	number:int
 pendingChoices[].divideShield.staged[].sourceLki.CounterCapKind	string
 pendingChoices[].divideShield.staged[].sourceLki.DamageAsPositivePower	bool
+pendingChoices[].divideShield.staged[].sourceLki.DamageByManaValue	bool
 pendingChoices[].divideShield.staged[].sourceLki.DamageByToughness	bool
 pendingChoices[].divideShield.staged[].sourceLki.DamageByToughnessAlways	bool
 pendingChoices[].divideShield.staged[].sourceLki.DefenderWaivers	array
@@ -64823,6 +64833,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.CostPower[].Uses	n
 pendingChoices[].replacementResume.event.damageTail.sourceLki.CounterCap	number:int
 pendingChoices[].replacementResume.event.damageTail.sourceLki.CounterCapKind	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.DamageAsPositivePower	bool
+pendingChoices[].replacementResume.event.damageTail.sourceLki.DamageByManaValue	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.DamageByToughness	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.DamageByToughnessAlways	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.DefenderWaivers	array
@@ -75648,6 +75659,7 @@ pendingChoices[].replacementResume.event.sourceLki.CostPower[].Uses	number:uint8
 pendingChoices[].replacementResume.event.sourceLki.CounterCap	number:int
 pendingChoices[].replacementResume.event.sourceLki.CounterCapKind	string
 pendingChoices[].replacementResume.event.sourceLki.DamageAsPositivePower	bool
+pendingChoices[].replacementResume.event.sourceLki.DamageByManaValue	bool
 pendingChoices[].replacementResume.event.sourceLki.DamageByToughness	bool
 pendingChoices[].replacementResume.event.sourceLki.DamageByToughnessAlways	bool
 pendingChoices[].replacementResume.event.sourceLki.DefenderWaivers	array
@@ -85869,6 +85881,7 @@ pendingChoices[].targetWalk.frame.lki.CostPower[].Uses	number:uint8
 pendingChoices[].targetWalk.frame.lki.CounterCap	number:int
 pendingChoices[].targetWalk.frame.lki.CounterCapKind	string
 pendingChoices[].targetWalk.frame.lki.DamageAsPositivePower	bool
+pendingChoices[].targetWalk.frame.lki.DamageByManaValue	bool
 pendingChoices[].targetWalk.frame.lki.DamageByToughness	bool
 pendingChoices[].targetWalk.frame.lki.DamageByToughnessAlways	bool
 pendingChoices[].targetWalk.frame.lki.DefenderWaivers	array
@@ -86970,6 +86983,7 @@ pendingChoices[].triggerFrame.lki.CostPower[].Uses	number:uint8
 pendingChoices[].triggerFrame.lki.CounterCap	number:int
 pendingChoices[].triggerFrame.lki.CounterCapKind	string
 pendingChoices[].triggerFrame.lki.DamageAsPositivePower	bool
+pendingChoices[].triggerFrame.lki.DamageByManaValue	bool
 pendingChoices[].triggerFrame.lki.DamageByToughness	bool
 pendingChoices[].triggerFrame.lki.DamageByToughnessAlways	bool
 pendingChoices[].triggerFrame.lki.DefenderWaivers	array

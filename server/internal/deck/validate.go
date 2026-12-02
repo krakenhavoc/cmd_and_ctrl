@@ -619,6 +619,11 @@ type copyLimit struct {
 // "A deck can have up to nine cards named ~."
 var deckCopyRule = regexp.MustCompile(`(?i)a deck can have (any number of|up to ([a-z0-9-]+)) cards? named`)
 
+// deckTwoOfThisRule matches "A Commander deck can include two of this card",
+// the reminder text of "Partner with itself" (Mothers Yamazaki): the deck may
+// have two of the card, and CR 702.124 lets them be its two commanders.
+var deckTwoOfThisRule = regexp.MustCompile(`(?i)a commander deck can include two of this card`)
+
 var numberWords = map[string]int{
 	"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "seven": 7,
 	"eight": 8, "nine": 9, "ten": 10, "eleven": 11, "twelve": 12,
@@ -636,6 +641,9 @@ func deckCopyLimit(c cards.Card) copyLimit {
 		texts = append(texts, f.OracleText)
 	}
 	for _, t := range texts {
+		if deckTwoOfThisRule.MatchString(t) && lim.max < 2 {
+			lim.max = 2
+		}
 		m := deckCopyRule.FindStringSubmatch(t)
 		if m == nil {
 			continue
