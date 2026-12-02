@@ -2243,6 +2243,7 @@ choose choose-cards/winter-cynical-opportunist-put
 choose choose-cards/winter-soldier-icy-assassin-attach
 choose choose-cards/witherbloom-command-land-to-hand
 choose choose-cards/wolf-of-devils-breach-damage
+choose choose-cards/words-of-war-permanent
 choose choose-cards/worldpurge-kept
 choose choose-cards/worlds-within-worlds-pick
 choose choose-cards/worldsouls-rage-lands
@@ -3044,6 +3045,7 @@ nextdraw old-d055/words-of-waste
 nextdraw old-d055/words-of-wilding
 nextdraw old-d055/words-of-wind
 nextdraw old-d055/words-of-worship
+nextdraw words-of-war/damage-instead
 number assist/help-pay-for-a-spell
 number esper-terra/lore-counters
 number number/aether-refinery-create-an-aetherborn
@@ -3524,6 +3526,8 @@ option option-pick/winota-joiner-of-forces-attack
 option option-pick/winters-chill-pay
 option option-pick/wishclaw-talisman-hand-it-over
 option option-pick/withercrown-sacrifice-or-lose-life
+option option-pick/words-of-war-kind
+option option-pick/words-of-war-player
 option option-pick/zara-renegade-recruiter-attack
 option option-pick/zevlor-chosen
 option option-pick/zimones-hypothesis-parity
@@ -7091,6 +7095,7 @@ tail winota/entered-indestructible
 tail winter-soldier-icy-assassin/attach
 tail wishclaw-talisman/hand-it-over
 tail wondrous-crucible/copy-and-cast
+tail words-of-war/draw-resumes
 tail worlds-within-worlds/return
 tail wrenn-and-realmbreaker/after-mill
 tail wwk/dead-reckoning-tucked
