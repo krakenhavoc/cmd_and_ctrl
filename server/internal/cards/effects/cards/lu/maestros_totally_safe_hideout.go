@@ -62,27 +62,27 @@ func hideoutLandCasualty(card *game.Card, ctx *effects.Context) error {
 	return nil
 }
 
-// hideoutSacrificed is the answer: the chosen creature is sacrificed and,
-// if it was, a token copy of the land is created under the land's
-// controller. An on-disk key: never renamed, never reused.
+// hideoutSacrificed is the answer: the chosen creature is sacrificed,
+// and the tail is told whether it really was. An on-disk key: never
+// renamed, never reused.
 var hideoutSacrificed = game.RegisterChooseCardsThen("choose-cards/s82-seam6-h-maestros-hideout-land-casualty", func(g *game.Game, r game.CardsChosen) error {
 	if len(r.Picked) == 0 {
 		return nil
 	}
-	id := r.Picked[0]
-	c, ok := g.LookupCardForEffect(id)
-	if !ok || !effects.OnBattlefield(g, id) || !c.IsCreature() || c.CurrentPower() < 2 {
+	return g.SacrificeAllKeyedForEffect(r.Source, r.Picked[:1], game.KeyedTail{Ref: hideoutCopied, Player: r.Chooser, Source: r.Source})
+})
+
+// hideoutCopied is "If you do, create a token that's a copy of this land":
+// only for a creature that was really sacrificed, a token copy of the land
+// (its copiable values, or its last-known ones once it has left) for the
+// player who chose. An on-disk key: never renamed, never reused.
+var hideoutCopied = effects.CardTail("maestros-hideout/sacrificed", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 {
 		return nil
 	}
-	if err := g.SacrificePermanentForEffect(id); err != nil {
-		return err
-	}
-	if effects.OnBattlefield(g, id) {
-		return nil
-	}
-	tmpl, ok := effects.TokenCopyTemplate(g, r.Source)
+	tmpl, ok := effects.TokenCopyTemplate(ctx.Game, o.Tail.Source)
 	if !ok {
 		return nil
 	}
-	return g.CreateTokenForEffect(r.Chooser, effects.CopiedToken(tmpl), 1)
+	return ctx.Game.CreateTokenForEffect(o.Tail.Player, effects.CopiedToken(tmpl), 1)
 })
