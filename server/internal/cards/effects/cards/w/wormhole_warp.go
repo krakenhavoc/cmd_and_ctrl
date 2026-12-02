@@ -41,29 +41,41 @@ func init() {
 			if !ok {
 				return nil
 			}
-			player := c.Controller
-			if err := ctx.Game.ExileCardForEffect(t.ID); err != nil {
-				return err
-			}
-			hit := ctx.Game.RevealOutsideAtRandomUntilForEffect(player, ctx.Source(),
-				"Wormhole Warp — reveal cards from the sideboard at random until a nonland card",
-				func(c game.Card) bool { return !c.IsLand() })
-			if hit == uuid.Nil {
-				return nil
-			}
-			if !ctx.Game.FreeCastFromOutsideForEffect(player, ctx.Source(), hit, "Wormhole Warp") {
-				return nil
-			}
-			ctx.Game.OfferResolutionCastForEffect(game.ResolutionCastOffer{
-				Chooser:      player,
-				Source:       ctx.Source(),
-				Reason:       "Wormhole Warp",
-				Cards:        []uuid.UUID{hit},
-				Keyword:      game.MayCastKeywordFreeCast,
-				AcceptLabel:  "Cast it free",
-				DeclineLabel: "Leave it outside the game",
-			})
-			return nil
+			// The rest follows the exile once it has settled (a CR 903.9
+			// commander question may pause it), whether or not the
+			// creature was exiled: nothing printed is conditional on it.
+			then := ctx.ItemTail(wormholeWarpReveal)
+			then.Carry = []uuid.UUID{c.Controller}
+			return effects.ExileTarget{Target: t.ID, ThenTail: then}.Apply(ctx)
 		},
 	})
 }
+
+// wormholeWarpReveal is "That player reveals cards from their sideboard at
+// random until they reveal a nonland card. They may cast that card without
+// paying its mana cost." An on-disk key: never renamed, never reused.
+var wormholeWarpReveal = effects.CardTail("wormhole-warp/reveal", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.Tail.Carry) == 0 {
+		return nil
+	}
+	player := o.Tail.Carry[0]
+	hit := ctx.Game.RevealOutsideAtRandomUntilForEffect(player, ctx.Source(),
+		"Wormhole Warp — reveal cards from the sideboard at random until a nonland card",
+		func(c game.Card) bool { return !c.IsLand() })
+	if hit == uuid.Nil {
+		return nil
+	}
+	if !ctx.Game.FreeCastFromOutsideForEffect(player, ctx.Source(), hit, "Wormhole Warp") {
+		return nil
+	}
+	ctx.Game.OfferResolutionCastForEffect(game.ResolutionCastOffer{
+		Chooser:      player,
+		Source:       ctx.Source(),
+		Reason:       "Wormhole Warp",
+		Cards:        []uuid.UUID{hit},
+		Keyword:      game.MayCastKeywordFreeCast,
+		AcceptLabel:  "Cast it free",
+		DeclineLabel: "Leave it outside the game",
+	})
+	return nil
+})
