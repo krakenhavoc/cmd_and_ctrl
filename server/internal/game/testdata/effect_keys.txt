@@ -2974,6 +2974,10 @@ milluntil until/strago-and-relm-hit
 milluntil until/total-mana-value
 nextdraw old-b891/aladdins-lamp
 nextdraw old-b891/ring-of-maruf
+nextdraw old-d055/words-of-waste
+nextdraw old-d055/words-of-wilding
+nextdraw old-d055/words-of-wind
+nextdraw old-d055/words-of-worship
 number assist/help-pay-for-a-spell
 number esper-terra/lore-counters
 number number/aether-refinery-create-an-aetherborn
@@ -4312,6 +4316,8 @@ run prompt-run/old-b679-stronghold-gambit
 run prompt-run/old-b882-two-swamps
 run prompt-run/old-b898-false-orders-block
 run prompt-run/old-d046-kamahls-summons
+run prompt-run/old-d055-words-of-waste
+run prompt-run/old-d055-words-of-wind-return
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
 run prompt-run/opponent-takes-control-picked
