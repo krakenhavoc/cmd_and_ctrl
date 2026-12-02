@@ -3782,6 +3782,7 @@ payunless pay-unless/karn-living-legacy-look
 payunless pay-unless/kate-stewart-pump
 payunless pay-unless/kavaron-harrier-robot
 payunless pay-unless/kazuul-ogre
+payunless pay-unless/kilnspire-district-damage
 payunless pay-unless/kinzu-of-the-bleak-coven-exile
 payunless pay-unless/koya-death-from-above-return
 payunless pay-unless/krenko-baron-of-tin-street-goblin
@@ -4390,6 +4391,7 @@ run prompt-run/kor-cause-of-vengeance-sacrifice
 run prompt-run/kozilek-the-broken-reality-draw
 run prompt-run/kroxa-titan-of-deaths-hunger-life
 run prompt-run/kylox-sacrifice
+run prompt-run/lair-of-the-ashen-idol-sacrificed
 run prompt-run/larval-scoutlander-search
 run prompt-run/last-ditch-effort-sacrifice
 run prompt-run/lich-knights-conquest-sacrifice

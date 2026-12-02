@@ -781,6 +781,27 @@ func (g *Game) activeUntapStepPermissionsLocked(activePlayer uuid.UUID) []boundU
 			}
 		}
 	}
+	// CR 901.7: a face-up plane's static abilities function from the command
+	// zone, so Horizon Boughs' "All permanents untap during each player's untap
+	// step" adds its permanents like any source's.
+	if g.Planechase != nil && g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			src := &g.PlanarFaceUp.Cards[i]
+			oracle := catalogAbilityKeyOf(src)
+			if oracle == "" {
+				continue
+			}
+			for _, perm := range CatalogUntapStepPermissions(oracle) {
+				if perm.AppliesTo == nil || perm.Untaps == nil {
+					continue
+				}
+				if !perm.AppliesTo(g, src, activePlayer) {
+					continue
+				}
+				out = append(out, boundUntapPermission{permission: perm, source: src})
+			}
+		}
+	}
 	return out
 }
 
