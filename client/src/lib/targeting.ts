@@ -1643,6 +1643,8 @@ export function optionalCostPayOptions(offer: OptionalCostView): string[] | unde
   if (offer.evidence_options) return offer.evidence_options.cards ?? [];
   // #6084: a squad offer that exiles graveyard cards — fewer than one
   // payment's worth is an offer that cannot be taken now (CR 118.3).
+  // #6092: a once-only "you may exile a creature card from your
+  // graveyard" offer (Redemptor Dreadnought) reads the same fields.
   if ((offer.exile_cost_n ?? 0) > 0) {
     const cards = offer.exile_cost_options ?? [];
     return cards.length < (offer.exile_cost_n ?? 0) ? [] : cards;
@@ -2097,6 +2099,9 @@ export function castExileCardsCost(
   // #6084: a ticked squad offer that exiles graveyard cards (Ruthless
   // Radrat's "Squad—Exile four cards from your graveyard") exiles its N
   // again for each payment: one fixed pick of N times the payments.
+  // #6092: a once-only offer that exiles graveyard cards (Redemptor
+  // Dreadnought's "you may exile a creature card from your graveyard")
+  // is the same pick, paid once.
   const claimed = choices?.optionalCosts ?? [];
   for (const index of claimed) {
     const offer = optionalCostsOf(card)[index];
