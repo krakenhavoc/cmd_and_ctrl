@@ -3106,6 +3106,7 @@ option option-pick/court-of-ambition-answer-6
 option option-pick/craig-boone-damage
 option option-pick/creeping-renaissance-type
 option option-pick/curse-of-the-pierced-heart-recipient
+option option-pick/custody-battle-sacrifice-a-land-or-give-control
 option option-pick/dack-fayden-helping-hand-opponent
 option option-pick/dark-tutor-placed
 option option-pick/dathon-his-heart-open-counter-kind
