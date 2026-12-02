@@ -1643,6 +1643,9 @@ choose choose-cards/old-b883-recall-return
 choose choose-cards/old-b891-aladdins-lamp-keep
 choose choose-cards/old-c007-nightshade-assassin-reveal
 choose choose-cards/old-d006-retraced-image-reveal
+choose choose-cards/old-d010-aura-graft-attach
+choose choose-cards/old-d010-bury-picked
+choose choose-cards/old-d010-bury-picked-reorder
 choose choose-cards/old-d020-rites-of-refusal
 choose choose-cards/old-d020-rites-of-spring
 choose choose-cards/old-d020-sacred-rites
@@ -3749,6 +3752,7 @@ payunless pay-unless/old-b881-upkeep-destroy
 payunless pay-unless/old-b897-power-leak-damage
 payunless pay-unless/old-b900-force-of-nature-damage
 payunless pay-unless/old-d006-reborn-hero-return
+payunless pay-unless/old-d010-blazing-salvo-3
 payunless pay-unless/old-d017-sacrifice-it
 payunless pay-unless/old-d018-pedantic-learning-draw
 payunless pay-unless/old-d020-sacrifice-it
