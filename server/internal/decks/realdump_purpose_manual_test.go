@@ -540,6 +540,8 @@ var reviewedNotAWipe = map[string]string{
 	"Wirefly Hive": "destroys only the Wirefly tokens it made (and any other permanent that happens to be named Wirefly), not a board",
 	// S82 older-set gap batch d057 (own group).
 	"Fire Juggler": "deals 4 damage only to the creatures blocking it when its clash is won, a handful of blockers in one combat, not a board",
+	// S82 OLD gap batch d081 (#5595).
+	"Boom // Bust": "Bust destroys only lands, which no sweep class names alone (Armageddon declares none)",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
