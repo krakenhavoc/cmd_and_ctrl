@@ -179,3 +179,29 @@ func EquipAbilitiesAtInstantSpeed(label string, onlyDuringYourTurn bool) game.Ac
 func SourceEnteredThisTurn(g *game.Game, source game.Card) bool {
 	return g != nil && g.EnteredThisTurn(source.InstanceID)
 }
+
+// SorceryWordsIgnored is Terry Pin, Turboturtle: "You may ignore the
+// words 'Activate only as a sorcery' while activating abilities."
+//
+// It covers every activated ability whose window is CR 602.5d's printed
+// clause, ActivationAbility.SorcerySpeed, which keyword abilities that
+// expand to those words carry as well (equip, level up, unearth, outlast,
+// scavenge, ...: CR 702.6a, 702.87a, 702.84a). It does not cover a
+// loyalty ability: CR 606.3 is a rule, not words on the card, and
+// ActivationAbility.Loyalty stays at the sorcery window. "You" is the
+// source's controller and the activator both, so an opponent's abilities
+// keep their window. A mana ability that prints the words (Grinning
+// Ignus) is held to them by an activation Condition, which asks
+// game.SorceryWordsIgnoredForEffect; IgnoresSorceryWords is what it
+// reads. Ignoring the words is always allowed and never costs anything,
+// so "you may" is the window opening and no prompt is asked.
+func SorceryWordsIgnored(label string) game.ActivationTiming {
+	return game.ActivationTiming{
+		Label:               label,
+		Timing:              game.TimingFlash,
+		IgnoresSorceryWords: true,
+		Covers: func(q game.ActivationQuery) bool {
+			return q.Ability.SorcerySpeed && !q.Ability.Loyalty && q.Controller == q.Source.Controller
+		},
+	}
+}
