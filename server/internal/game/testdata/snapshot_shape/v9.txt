@@ -121349,6 +121349,7 @@ turnTally.players{}.tappedLandForMana	bool
 turnTally.players{}.tokensAttacked	number:int
 turnTally.players{}.tokensCreated	number:int
 turnTally.players{}.waterbends	number:int
+turnTally.players{}.wayBehind	bool
 turnTally.plusOneCountersPut	map:string
 turnTally.plusOneCountersPut{}	number:int
 turnTally.prevEnteredCreatures	array
