@@ -1632,6 +1632,9 @@ choose choose-cards/old-b831-crown-of-the-ages-attach
 choose choose-cards/old-b883-recall-return
 choose choose-cards/old-b891-aladdins-lamp-keep
 choose choose-cards/old-c007-nightshade-assassin-reveal
+choose choose-cards/old-d010-aura-graft-attach
+choose choose-cards/old-d010-bury-picked
+choose choose-cards/old-d010-bury-picked-reorder
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -3722,6 +3725,7 @@ payunless pay-unless/old-b847-talisman-untap
 payunless pay-unless/old-b881-upkeep-destroy
 payunless pay-unless/old-b897-power-leak-damage
 payunless pay-unless/old-b900-force-of-nature-damage
+payunless pay-unless/old-d010-blazing-salvo-3
 payunless pay-unless/olivia-mobilized-for-war-discarded
 payunless pay-unless/oloro-draw-and-drain
 payunless pay-unless/order-of-the-golden-cricket-flying
