@@ -1489,6 +1489,9 @@ func checkCounterCost(card, where string, rc *game.CounterRemovalCost, ac *game.
 		if len(rc.Kinds) > 0 && (rc.Counter != "" || len(rc.Kinds) < 2) {
 			panic(fmt.Sprintf("effects.Register: %q %s lists Kinds beside a printed kind or with fewer than two kinds — build it with RemoveCountersOfKindsFrom", card, where))
 		}
+		if rc.Grantor && !rc.All {
+			panic(fmt.Sprintf("effects.Register: %q %s marks a counter removal Grantor without All — build it with RemoveAllCountersFromGrantor", card, where))
+		}
 		if rc.All && (!rc.Variable || rc.Counter == "" || rc.From != nil || rc.Among || rc.OnePermanent || rc.N != 0) {
 			panic(fmt.Sprintf("effects.Register: %q %s marks a counter removal All outside the self form with a printed kind and no floor — build it with RemoveAllCountersFromThis", card, where))
 		}
