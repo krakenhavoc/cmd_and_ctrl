@@ -1916,6 +1916,14 @@ type Spec struct {
 	// combined with the other conditions.
 	AdditionalLandPlaysAtLevel int
 
+	// AdditionalLandPlaysForPlanarChoice makes AdditionalLandPlays count
+	// for each player whose last choice recorded on this face-up planar
+	// card is this word (game.ConditionalLandPlays.PlanarChoice): Two
+	// Streams Facility's "each player who last chose green anchor may
+	// play an additional land during each of their turns" (S82 #5473).
+	// Not combined with the other conditions.
+	AdditionalLandPlaysForPlanarChoice string
+
 	// CastPermissions declares the STANDING cast and play permissions
 	// this permanent grants its controller while it is on the
 	// battlefield (ADR 0066) — "each nonland card in your graveyard

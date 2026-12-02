@@ -3500,6 +3500,7 @@ option option-pick/turnabout-type-and-direction
 option option-pick/turtles-forever-opponent
 option option-pick/turtles-forever-zones
 option option-pick/twins-of-discord-parity
+option option-pick/two-streams-facility
 option option-pick/ultra-magnus-tactician-attacks
 option option-pick/unlock-a-locked-door-of-a-room-you-control
 option option-pick/urborg-loses

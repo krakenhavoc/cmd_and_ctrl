@@ -637,6 +637,9 @@ var cardFields = plan(
 	// because CR 201.2 lets a player name any card name at all.
 	"ChosenName", carried, "",
 	"ChosenSecondName", carried, "",
+	// S82 #5473: each player's last choice for a face-up planar card
+	// (Two Streams Facility). A player's choice, so nothing can rebuild it.
+	"PlanarChoices", carried, "",
 	// #1572, CR 614.12: the named option (a Siege's anchor word)
 	// chosen as the permanent entered. A player's choice, so nothing
 	// can rebuild it — and it decides which printed ability exists.

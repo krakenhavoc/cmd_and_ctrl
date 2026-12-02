@@ -255,6 +255,12 @@ func (layerVersionBump) OnEvent(g *Game, ev Event) {
 	case EventTokenCreated:
 		g.layerVersion.Add(1)
 		stampBattlefieldEntryLocked(g, ev.CardID)
+	case EventPlaneswalkFrom, EventPlaneswalkTo:
+		// ADR 0216 §6, CR 901.7: a face-up plane's statics join the layer
+		// pass (planarContinuousEffectsLocked), so the plane turned face
+		// down stops applying and the one turned face up starts, with
+		// nothing on the battlefield moving to say so (S82 #5473).
+		g.layerVersion.Add(1)
 	case EventDayNightChanged:
 		// ADR 0132: "as long as it's night" is a layer input the board
 		// does not move to announce, exactly as the monarchy is. The

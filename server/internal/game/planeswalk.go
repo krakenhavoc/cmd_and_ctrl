@@ -210,6 +210,7 @@ func (g *Game) planeswalkAwayFromLocked(player, cardID uuid.UUID) {
 	// CR 901.7a: turned face down, it is a new object.
 	c.ClearKnown()
 	c.Counters = nil
+	c.PlanarChoices = nil
 	c.ObjectEpoch++
 	c.EnteredBattlefieldAt = 0
 	g.planarDeckForLocked(c.Owner).PushBottom(c)
