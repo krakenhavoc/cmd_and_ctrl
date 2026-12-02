@@ -9492,6 +9492,13 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			// sacrifice picker reads, so the hand picker can hold
 			// confirm until the picks fill them all.
 			opts.EachOf = costSetGroupsView(g, paySpec, game.ZoneHand, opts.Cards)
+			// #5458 (S82): "Discard X cards" (Conflagrate's flashback) —
+			// any number of the options, none included, and the number
+			// picked is the cast's x_value, as for "exile X cards".
+			if ac.CardCountFromX() {
+				opts.CountFromX = true
+				opts.Min, opts.Max = 0, len(opts.Cards)
+			}
 			v.PayOptions = opts
 			v.Discards = true
 		} else if paySpec := ac.ReturnToHand; paySpec != nil {
