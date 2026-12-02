@@ -252,6 +252,10 @@ func (c *Card) SetFace(i int) {
 	if c.NoAbilitiesText != PrintedUnknown {
 		c.NoAbilitiesText = PrintedFactOf(NoAbilitiesInText(f.OracleText))
 	}
+	// S82 GAP6: and for "any abilities other than keywords".
+	if c.KeywordsOnlyText != PrintedUnknown {
+		c.KeywordsOnlyText = PrintedFactOf(KeywordsOnlyInText(f.OracleText))
+	}
 	// #5688: and for "card with warp" (HasWarp).
 	if c.WarpText != PrintedUnknown {
 		c.WarpText = PrintedFactOf(WarpInText(f.OracleText))

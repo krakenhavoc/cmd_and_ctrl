@@ -1229,14 +1229,17 @@ type cardSnapshot struct {
 	ArtifactTextRef PrintedFact `json:"artifactTextRef,omitempty"`
 	// NoAbilitiesText is Card.NoAbilitiesText (#4464). Additive; absent
 	// means PrintedUnknown, which is what every older file says.
-	NoAbilitiesText PrintedFact         `json:"noAbilitiesText,omitempty"`
-	Owner           uuid.UUID           `json:"owner"`
-	Controller      uuid.UUID           `json:"controller"`
-	Tapped          bool                `json:"tapped"`
-	NextUntapSkips  []untapSkipSnapshot `json:"nextUntapSkips,omitempty"`
-	BattleX         float64             `json:"battleX"`
-	BattleY         float64             `json:"battleY"`
-	Counters        map[string]int      `json:"counters,omitempty"`
+	NoAbilitiesText PrintedFact `json:"noAbilitiesText,omitempty"`
+	// KeywordsOnlyText is Card.KeywordsOnlyText (S82 GAP6). Additive;
+	// absent means PrintedUnknown, which is what every older file says.
+	KeywordsOnlyText PrintedFact         `json:"keywordsOnlyText,omitempty"`
+	Owner            uuid.UUID           `json:"owner"`
+	Controller       uuid.UUID           `json:"controller"`
+	Tapped           bool                `json:"tapped"`
+	NextUntapSkips   []untapSkipSnapshot `json:"nextUntapSkips,omitempty"`
+	BattleX          float64             `json:"battleX"`
+	BattleY          float64             `json:"battleY"`
+	Counters         map[string]int      `json:"counters,omitempty"`
 	// Flipped is Card.Flipped (ADR 0151, CR 110.5): the flipped status.
 	// Additive within v8; absent means unflipped, which is true of every
 	// file written before flip cards could flip.
@@ -3499,6 +3502,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PrintsTapAbility:           c.PrintsTapAbility,
 		ManaAbilityText:            c.ManaAbilityText,
 		NoAbilitiesText:            c.NoAbilitiesText,
+		KeywordsOnlyText:           c.KeywordsOnlyText,
 		WarpText:                   c.WarpText,
 		FlashbackText:              c.FlashbackText,
 		ArtifactTextRef:            c.ArtifactTextRef,
@@ -4757,6 +4761,7 @@ func restoreCard(c *cardSnapshot) Card {
 		PrintsTapAbility:           c.PrintsTapAbility,
 		ManaAbilityText:            c.ManaAbilityText,
 		NoAbilitiesText:            c.NoAbilitiesText,
+		KeywordsOnlyText:           c.KeywordsOnlyText,
 		WarpText:                   c.WarpText,
 		FlashbackText:              c.FlashbackText,
 		ArtifactTextRef:            c.ArtifactTextRef,
