@@ -213,6 +213,11 @@ type SpecialAction struct {
 	// on SpecialActionParams.DiscardID.
 	DiscardCost bool
 
+	// DiscardSubtype narrows DiscardCost to a card with that subtype:
+	// "discard a Zombie card" (S82, Putrid Raptor,
+	// FaceDownCast.FaceUpDiscardSubtype). Empty is any card.
+	DiscardSubtype string
+
 	// ReturnSubtype and ReturnCount are a turn_face_up offer whose cost is
 	// "return <ReturnCount> <ReturnSubtype>s you control to their owner's
 	// hand" (S82, Fathom Seer, FaceDownCast.FaceUpReturn). ReturnCount 0

@@ -8970,7 +8970,9 @@ host on `attach_id`; the view lists `sacrifice_options` and
 S82 adds "Morph—Discard a card" (`MorphDiscard()`, Gathan Raiders; payload
 `discard_id`, view `discard_options`) and "Morph—Return two Islands you
 control to their owner's hand" (`MorphReturn("Island", 2)`, Fathom Seer;
-payload `return_ids`, view `return_options` and `return_count`). Vesuvan
+payload `return_ids`, view `return_options` and `return_count`); "Morph—Discard
+a Zombie card" is `MorphDiscardSubtype("Zombie")` (Putrid Raptor), the
+same discard with `discard_options` narrowed to that subtype. Vesuvan
 Shapeshifter's "As this creature enters or is turned face up, you may choose
 another creature ... until this creature is turned face down, it becomes a
 copy" is two halves: `EntersAsCopyOfUntilTurnedFaceDown` for the entry and
