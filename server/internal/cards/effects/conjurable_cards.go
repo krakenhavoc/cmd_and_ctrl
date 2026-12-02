@@ -134,6 +134,49 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Destroy target artifact or enchantment."
 	},
 	{
+		"id": "40451f7a-692a-422d-99d3-d93a4d9315e0",
+		"oracle_id": "0501af1f-c67c-4cb1-aced-4be426c83316",
+		"name": "Ebon Praetor",
+		"layout": "normal",
+		"type_line": "Creature — Avatar Praetor",
+		"mana_cost": "{4}{B}{B}",
+		"cmc": 6.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"First strike",
+			"Trample"
+		],
+		"oracle_text": "First strike, trample\nAt the beginning of your upkeep, put a -2/-2 counter on this creature.\nSacrifice a creature: Remove a -2/-2 counter from this creature. If the sacrificed creature was a Thrull, put a +1/+0 counter on this creature. Activate only during your upkeep and only once each turn.",
+		"power": "5",
+		"toughness": "5"
+	},
+	{
+		"id": "e034a0ae-23ff-4435-8f4f-d3f7d988a49f",
+		"oracle_id": "5ade11c0-41dd-4b6a-9f5b-c5903a3a0d7f",
+		"name": "Elesh Norn, Mother of Machines",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Phyrexian Praetor",
+		"mana_cost": "{4}{W}",
+		"cmc": 5.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance\nIf a permanent entering causes a triggered ability of a permanent you control to trigger, that ability triggers an additional time.\nPermanents entering don't cause abilities of permanents your opponents control to trigger.",
+		"power": "4",
+		"toughness": "7"
+	},
+	{
 		"id": "597a8a8f-84ff-4041-9c99-938454a47951",
 		"oracle_id": "ba5a7ac0-b625-42e9-af05-2680a01a95ed",
 		"name": "Fblthp, the Lost",
@@ -150,6 +193,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "When Fblthp enters, draw a card. If it entered from your library or was cast from your library, draw two cards instead.\nWhen Fblthp becomes the target of a spell, shuffle Fblthp into its owner's library.",
 		"power": "1",
 		"toughness": "1"
+	},
+	{
+		"id": "8c395a69-b60d-4510-b04b-86b59ed2b158",
+		"oracle_id": "f5daadc1-98ff-480a-82bb-fe7bfaa7b60e",
+		"name": "Jin-Gitaxias, Progress Tyrant",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Phyrexian Praetor",
+		"mana_cost": "{5}{U}{U}",
+		"cmc": 7.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "Whenever you cast an artifact, instant, or sorcery spell, copy that spell. You may choose new targets for the copy. This ability triggers only once each turn. (A copy of a permanent spell becomes a token.)\nWhenever an opponent casts an artifact, instant, or sorcery spell, counter that spell. This ability triggers only once each turn.",
+		"power": "5",
+		"toughness": "5"
 	},
 	{
 		"id": "bd7a7363-03ba-466e-9d61-2dc5ecdcc630",
@@ -304,6 +365,27 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Return target card from your graveyard to your hand."
 	},
 	{
+		"id": "c68629ff-72b3-40a2-b578-cddb6ddb4ccf",
+		"oracle_id": "34f34409-326d-4994-a0ea-1a69aa278f03",
+		"name": "Sheoldred, the Apocalypse",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Phyrexian Praetor",
+		"mana_cost": "{2}{B}{B}",
+		"cmc": 4.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Deathtouch"
+		],
+		"oracle_text": "Deathtouch\nWhenever you draw a card, you gain 2 life.\nWhenever an opponent draws a card, they lose 2 life.",
+		"power": "4",
+		"toughness": "5"
+	},
+	{
 		"id": "760d746c-fe1b-4a75-8c71-4fe9966ec9ea",
 		"oracle_id": "711eea87-0fa3-46e0-a42b-fa5a86455f04",
 		"name": "Shivan Dragon",
@@ -430,5 +512,48 @@ const conjurableRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "Each player shuffles their hand and graveyard into their library, then draws seven cards. (Then put Timetwister into its owner's graveyard.)"
+	},
+	{
+		"id": "ad0e4dae-1be7-430c-81a3-d1f9137a81e0",
+		"oracle_id": "3fe61a65-b1c0-4d15-b379-e4ce22c96941",
+		"name": "Urabrask, Heretic Praetor",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Phyrexian Praetor",
+		"mana_cost": "{3}{R}{R}",
+		"cmc": 5.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Haste"
+		],
+		"oracle_text": "Haste\nAt the beginning of your upkeep, exile the top card of your library. You may play it this turn.\nAt the beginning of each opponent's upkeep, the next time they would draw a card this turn, instead they exile the top card of their library. They may play it this turn.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "b7412d90-b864-4a9c-9f8b-a28e86b9a03d",
+		"oracle_id": "5a3fdf5a-bff8-4896-b288-3f43f9a72d9b",
+		"name": "Vorinclex, Monstrous Raider",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Phyrexian Praetor",
+		"mana_cost": "{4}{G}{G}",
+		"cmc": 6.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Haste",
+			"Trample"
+		],
+		"oracle_text": "Trample, haste\nIf you would put one or more counters on a permanent or player, put twice that many of each of those kinds of counters on that permanent or player instead.\nIf an opponent would put one or more counters on a permanent or player, they put half that many of each of those kinds of counters on that permanent or player instead, rounded down.",
+		"power": "6",
+		"toughness": "6"
 	}
 ]`
