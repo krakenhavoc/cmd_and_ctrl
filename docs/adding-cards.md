@@ -99,6 +99,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Unattaching an Equipment as a cost (ADR 0020 amendment 2026-11-02, #4799)](#unattaching-an-equipment-as-a-cost-adr-0020-amendment-2026-11-02-4799)
   - [Tapping the grantor, and an ability a card is given until end of turn (#4465, #4464)](#tapping-the-grantor-and-an-ability-a-card-is-given-until-end-of-turn-4465-4464)
   - ["Can't have more than N counters" and "if this started the turn untapped" (ADR 0008 amendment 2026-11-30, #5458)](#cant-have-more-than-n-counters-and-if-this-started-the-turn-untapped-adr-0008-amendment-2026-11-30-5458)
+  - ["Triggered abilities you control can't cause you to sacrifice or exile" (#6099, CR 101.2)](#triggered-abilities-you-control-cant-cause-you-to-sacrifice-or-exile-6099-cr-1012)
   - ["Can't have counters put on it" (#4692, CR 101.2)](#cant-have-counters-put-on-it-4692-cr-1012)
   - [Blight as an effect (#4683, CR 701.68)](#blight-as-an-effect-4683-cr-70168)
   - [Blight as an activated ability's cost (ADR 0020 amendment 2026-11-03, #4684)](#blight-as-an-activated-abilitys-cost-adr-0020-amendment-2026-11-03-4684)
@@ -6440,6 +6441,31 @@ returned is a new object that did not start the turn (CR 400.7). Write the
 intervening "if" (CR 603.4) in both places: the trigger's `AppliesTo`, and
 `effects.InterveningIf(effects.SourceStartedTheTurnUntapped, …)` for the
 recheck on resolution.
+
+### "Triggered abilities you control can't cause you to sacrifice or exile" (#6099, CR 101.2)
+
+The Master, Multiplied's "Triggered abilities you control can't cause you to
+sacrifice or exile creature tokens you control" is
+`TriggerTokenProtections: TriggersCantSacrificeOrExileYourCreatureTokens()`,
+read live off the battlefield (`game/trigger_token_protection.go`). Its
+"The legend rule doesn't apply to creature tokens you control" is
+`LegendRuleExemptions: LegendRuleDoesntApplyToYourCreatureTokens()`.
+
+The cause is the stack item whose resolution is open, or the cause a keyed
+prompt carries after it closed: `MoveCause.Triggered` (kept on
+`PendingChoice.PayCauseTriggered`) says whether that item is a triggered
+ability, delayed and reflexive triggers included. A creature token is barred
+only when that trigger's controller controls it and the protection.
+
+- **Sacrifice.** `permanentCantBeSacrificedLocked` includes the bar, so every
+  choice, `CantBeSacrificedForEffect` picker, sacrifice-all sweep and "sacrifice
+  it" honours it as it honours "can't be sacrificed". The pay-unless options
+  leave the token out too (the Sigarda ruling: an offered sacrifice can't be
+  taken). A cost is not the trigger's: the cost bar and a `mustSettleNow`
+  sacrifice read `permanentCantBeSacrificedStaticLocked`.
+- **Exile.** `routeCardToZoneLocked` refuses the battlefield-to-exile move
+  before its replacement window opens, and a batch steps over the leg. A route
+  that names a cost cause is never barred.
 
 ### "Can't have counters put on it" (#4692, CR 101.2)
 

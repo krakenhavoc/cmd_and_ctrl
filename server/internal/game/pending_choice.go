@@ -1290,6 +1290,10 @@ type PendingChoice struct {
 	// confirm, option pick or choose-cards, a discard or a sacrifice)
 	// runs under it, so a chain of follow-ups keeps the first cause.
 	PayCauseController, PayCauseItem uuid.UUID
+	// PayCauseTriggered says that cause is a triggered ability (#6099,
+	// MoveCause.Triggered), so The Master, Multiplied's bar still reads
+	// it when the answer comes after the resolution closed.
+	PayCauseTriggered bool
 
 	// CouncilVote makes an option pick a BALLOT (CR 701.38, ADR 0146,
 	// council_vote.go): the vote so far, which the answer is cast into
@@ -1844,6 +1848,7 @@ func (g *Game) QueueChoiceForEffect(choice PendingChoice) uuid.UUID {
 	// still names the spell or ability that asked.
 	if choice.PayCauseController == uuid.Nil && g.carriedCause != nil && g.carriedCause.Controller != uuid.Nil {
 		choice.PayCauseController, choice.PayCauseItem = g.carriedCause.Controller, g.carriedCause.Item
+		choice.PayCauseTriggered = g.carriedCause.Triggered
 	}
 	// #1289: a prompt a resolution asks is part of that resolution.
 	choice.midResolution = g.resolutionOpen && choiceBelongsToResolution(&choice)
@@ -4827,11 +4832,20 @@ func (g *Game) resolvePayUnless(choiceID, chooserID uuid.UUID, apply bool, tapID
 		// 0150 §3: so do life (CR 119.4, 119.8), damage and nothing.
 		payable = g.payActionPayableLocked(chooserID, pays)
 	} else if apply && pays != nil {
-		if len(cardIDs) > 0 || g.payActionCanPayLocked(chooserID, pays) {
-			if err := g.validatePayActionLocked(chooserID, pays, cardIDs); err != nil {
-				return err
+		// #6099: the options are judged under the cause the prompt was
+		// queued with, so a triggered ability's "unless you sacrifice"
+		// answered after its resolution closed still can't take a token
+		// The Master, Multiplied protects.
+		if err := g.withCarriedCauseLocked(carriedCauseOfChoice(choice), func() error {
+			if len(cardIDs) > 0 || g.payActionCanPayLocked(chooserID, pays) {
+				if err := g.validatePayActionLocked(chooserID, pays, cardIDs); err != nil {
+					return err
+				}
+				payable = true
 			}
-			payable = true
+			return nil
+		}); err != nil {
+			return err
 		}
 	}
 	var branch *PayAction

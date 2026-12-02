@@ -102,6 +102,14 @@ type MoveCause struct {
 	// zero). Equal to the spell's card ID for a
 	// spell, a minted ID for an ability — see StackItem.ID.
 	Item uuid.UUID
+
+	// Triggered says the effect's item is a triggered ability (#6099):
+	// "triggered abilities you control can't cause you to sacrifice or
+	// exile creature tokens you control" (The Master, Multiplied) asks
+	// what KIND of item it is, after its resolution has closed too
+	// (a keyed prompt carries it as PendingChoice.PayCauseTriggered).
+	// Never stamped on an event.
+	Triggered bool
 }
 
 // spellCostCause is the cause of a move that pays a cost of the spell
@@ -127,7 +135,7 @@ func (g *Game) resolutionCauseLocked() MoveCause {
 		return MoveCause{}
 	}
 	it := g.resolving.item
-	return MoveCause{Kind: MoveCauseEffect, Controller: it.Controller, Item: it.ID}
+	return MoveCause{Kind: MoveCauseEffect, Controller: it.Controller, Item: it.ID, Triggered: it.Kind == StackItemTriggered}
 }
 
 // carriedCause is a cause a caller hands the engine for one call, with
@@ -160,7 +168,7 @@ func carriedCauseOfChoice(c *PendingChoice) carriedCause {
 		return carriedCause{}
 	}
 	return carriedCause{
-		MoveCause: MoveCause{Kind: MoveCauseEffect, Controller: c.PayCauseController, Item: c.PayCauseItem},
+		MoveCause: MoveCause{Kind: MoveCauseEffect, Controller: c.PayCauseController, Item: c.PayCauseItem, Triggered: c.PayCauseTriggered},
 		Source:    c.Source,
 	}
 }

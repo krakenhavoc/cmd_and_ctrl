@@ -22,3 +22,12 @@ func CantBeMadeToDiscardOrSacrifice() []game.OpponentEffectProtection {
 		Sacrifice: true,
 	}}
 }
+
+// TriggersCantSacrificeOrExileYourCreatureTokens is "Triggered abilities
+// you control can't cause you to sacrifice or exile creature tokens you
+// control." (The Master, Multiplied, #6099).
+func TriggersCantSacrificeOrExileYourCreatureTokens() []game.TriggerTokenProtection {
+	return []game.TriggerTokenProtection{{
+		Label: "Triggered abilities you control can't cause you to sacrifice or exile creature tokens you control.",
+	}}
+}

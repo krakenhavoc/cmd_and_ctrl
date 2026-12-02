@@ -2413,6 +2413,8 @@ type pendingChoiceSnapshot struct {
 	// resolving item's controller and ID). Additive within v7.
 	PayCauseController uuid.UUID `json:"payCauseController,omitempty"`
 	PayCauseItem       uuid.UUID `json:"payCauseItem,omitempty"`
+	// #6099: whether that cause is a triggered ability. Additive.
+	PayCauseTriggered bool `json:"payCauseTriggered,omitempty"`
 	// ADR 0146: a ballot's vote so far (CR 701.38). Its continuation
 	// key is checked like pickThen's.
 	CouncilVote *CouncilVote `json:"councilVote,omitempty"`
@@ -3987,6 +3989,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		OptionCarry:           copyUUIDs(c.OptionCarry),
 		PayCauseController:    c.PayCauseController,
 		PayCauseItem:          c.PayCauseItem,
+		PayCauseTriggered:     c.PayCauseTriggered,
 		CouncilVote:           cloneCouncilVote(c.CouncilVote),
 		TurnSkipOrder:         cloneTurnSkipOrder(c.TurnSkipOrder),
 		AnyPlayerOffer:        cloneAnyPlayerOffer(c.AnyPlayerOffer),
@@ -5190,6 +5193,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		OptionCarry:           copyUUIDs(c.OptionCarry),
 		PayCauseController:    c.PayCauseController,
 		PayCauseItem:          c.PayCauseItem,
+		PayCauseTriggered:     c.PayCauseTriggered,
 		CouncilVote:           cloneCouncilVote(c.CouncilVote),
 		TurnSkipOrder:         cloneTurnSkipOrder(c.TurnSkipOrder),
 		AnyPlayerOffer:        cloneAnyPlayerOffer(c.AnyPlayerOffer),

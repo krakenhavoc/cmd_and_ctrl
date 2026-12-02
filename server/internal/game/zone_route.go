@@ -631,6 +631,13 @@ func (g *Game) routeCardToZoneLocked(r zoneRoute) (paused bool, err error) {
 		// the resume rather than reading the slot again later.
 		r.Cause = g.resolutionCauseLocked()
 	}
+	if src.Kind == ZoneBattlefield && g.routeExileBarredLocked(r, r.CardID) {
+		// #6099, CR 101.2: a triggered ability can't make its controller
+		// exile a creature token The Master, Multiplied protects. Nothing
+		// moves and no window opens; the caller's continuation still runs,
+		// as for any move that is not one.
+		return false, nil
+	}
 	if r.ExiledWith.ID != uuid.Nil && r.ExiledWithAbility == (AbilityRef{}) {
 		// #2651: the linked ability, captured here for the same reason.
 		r.ExiledWithAbility = g.linkedExileAbilityLocked(r.ExiledWith)
