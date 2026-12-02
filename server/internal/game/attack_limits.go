@@ -243,8 +243,19 @@ func (g *Game) activeAttackLimitsLocked() []attackLimitSource {
 		return nil
 	}
 	var out []attackLimitSource
+	// The battlefield, then the face-up planar cards, whose statics function
+	// from the command zone (CR 901.7): Astral Arena's "No more than one
+	// creature can attack each combat".
+	sources := make([]*Card, 0, len(g.Battlefield.Cards))
 	for i := range g.Battlefield.Cards {
-		src := &g.Battlefield.Cards[i]
+		sources = append(sources, &g.Battlefield.Cards[i])
+	}
+	if g.Planechase != nil && g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			sources = append(sources, &g.PlanarFaceUp.Cards[i])
+		}
+	}
+	for _, src := range sources {
 		key := catalogAbilityKeyOf(src)
 		if key == "" {
 			continue

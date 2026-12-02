@@ -203,6 +203,27 @@ func (g *Game) GrantCantAttackPlayerThisTurnForEffect(attacker, protected uuid.U
 		g.UntilEndOfTurnDuration(), label, source)
 }
 
+// GrantCreaturesCantAttackYouUntilPlaneswalkForEffect is "creatures can't
+// attack you until a player planeswalks" (Agyrem's chaos ability): every
+// other player's creatures stop attacking `protected` until the face-up
+// planar card `plane` is planeswalked away from (CR 901.11; a planeswalk
+// always leaves the one face-up plane). It starts nothing, and reports
+// false, when the plane is no longer face up (CR 611.2b). The *ForEffect
+// surface: caller must hold g.mu (write).
+func (g *Game) GrantCreaturesCantAttackYouUntilPlaneswalkForEffect(protected, plane uuid.UUID, label string) bool {
+	d, ok := g.UntilPlaneswalkAwayDuration(plane)
+	if !ok {
+		return false
+	}
+	for _, p := range g.Seats {
+		if p == nil || p.ID == protected || p.Eliminated {
+			continue
+		}
+		g.grantCantAttackLocked(p.ID, protected, CantAttackScope{PlayerOnly: true}, g.turnsBegunForLocked(p.ID), d, label, plane)
+	}
+	return true
+}
+
 // grantCantAttackLocked is both writers' one body. Caller must hold
 // g.mu (write).
 func (g *Game) grantCantAttackLocked(attacker, protected uuid.UUID, scope CantAttackScope, from int, d Duration, label string, source uuid.UUID) {
