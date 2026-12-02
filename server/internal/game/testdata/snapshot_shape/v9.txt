@@ -179,6 +179,9 @@ battlefield.cards[].exertOnAttack	bool
 battlefield.cards[].exileCountdown	object
 battlefield.cards[].exileCountdown.costLess	number:int
 battlefield.cards[].exileCountdown.counter	string
+battlefield.cards[].exileCountdown.free	bool
+battlefield.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+battlefield.cards[].exileCountdown.noUpkeep	bool
 battlefield.cards[].exileGrants	array
 battlefield.cards[].exileGrants[]	object
 battlefield.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -765,6 +768,9 @@ delayedTriggers[].copiesSpell.card.exertOnAttack	bool
 delayedTriggers[].copiesSpell.card.exileCountdown	object
 delayedTriggers[].copiesSpell.card.exileCountdown.costLess	number:int
 delayedTriggers[].copiesSpell.card.exileCountdown.counter	string
+delayedTriggers[].copiesSpell.card.exileCountdown.free	bool
+delayedTriggers[].copiesSpell.card.exileCountdown.hasteUntilEndOfTurn	bool
+delayedTriggers[].copiesSpell.card.exileCountdown.noUpkeep	bool
 delayedTriggers[].copiesSpell.card.exileGrants	array
 delayedTriggers[].copiesSpell.card.exileGrants[]	object
 delayedTriggers[].copiesSpell.card.exileGrants[].activator	custom(uuid.UUID)
@@ -1762,6 +1768,9 @@ enteringTokens[].exertOnAttack	bool
 enteringTokens[].exileCountdown	object
 enteringTokens[].exileCountdown.costLess	number:int
 enteringTokens[].exileCountdown.counter	string
+enteringTokens[].exileCountdown.free	bool
+enteringTokens[].exileCountdown.hasteUntilEndOfTurn	bool
+enteringTokens[].exileCountdown.noUpkeep	bool
 enteringTokens[].exileGrants	array
 enteringTokens[].exileGrants[]	object
 enteringTokens[].exileGrants[].activator	custom(uuid.UUID)
@@ -2406,6 +2415,9 @@ exile.cards[].exertOnAttack	bool
 exile.cards[].exileCountdown	object
 exile.cards[].exileCountdown.costLess	number:int
 exile.cards[].exileCountdown.counter	string
+exile.cards[].exileCountdown.free	bool
+exile.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+exile.cards[].exileCountdown.noUpkeep	bool
 exile.cards[].exileGrants	array
 exile.cards[].exileGrants[]	object
 exile.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -11713,6 +11725,9 @@ frozenEntries[].event.keywordActionTail.armyToken.exertOnAttack	bool
 frozenEntries[].event.keywordActionTail.armyToken.exileCountdown	object
 frozenEntries[].event.keywordActionTail.armyToken.exileCountdown.costLess	number:int
 frozenEntries[].event.keywordActionTail.armyToken.exileCountdown.counter	string
+frozenEntries[].event.keywordActionTail.armyToken.exileCountdown.free	bool
+frozenEntries[].event.keywordActionTail.armyToken.exileCountdown.hasteUntilEndOfTurn	bool
+frozenEntries[].event.keywordActionTail.armyToken.exileCountdown.noUpkeep	bool
 frozenEntries[].event.keywordActionTail.armyToken.exileGrants	array
 frozenEntries[].event.keywordActionTail.armyToken.exileGrants[]	object
 frozenEntries[].event.keywordActionTail.armyToken.exileGrants[].activator	custom(uuid.UUID)
@@ -14592,6 +14607,9 @@ frozenEntries[].event.millTail.run.planned[].exertOnAttack	bool
 frozenEntries[].event.millTail.run.planned[].exileCountdown	object
 frozenEntries[].event.millTail.run.planned[].exileCountdown.costLess	number:int
 frozenEntries[].event.millTail.run.planned[].exileCountdown.counter	string
+frozenEntries[].event.millTail.run.planned[].exileCountdown.free	bool
+frozenEntries[].event.millTail.run.planned[].exileCountdown.hasteUntilEndOfTurn	bool
+frozenEntries[].event.millTail.run.planned[].exileCountdown.noUpkeep	bool
 frozenEntries[].event.millTail.run.planned[].exileGrants	array
 frozenEntries[].event.millTail.run.planned[].exileGrants[]	object
 frozenEntries[].event.millTail.run.planned[].exileGrants[].activator	custom(uuid.UUID)
@@ -15108,6 +15126,9 @@ frozenEntries[].event.millTail.run.seen[].exertOnAttack	bool
 frozenEntries[].event.millTail.run.seen[].exileCountdown	object
 frozenEntries[].event.millTail.run.seen[].exileCountdown.costLess	number:int
 frozenEntries[].event.millTail.run.seen[].exileCountdown.counter	string
+frozenEntries[].event.millTail.run.seen[].exileCountdown.free	bool
+frozenEntries[].event.millTail.run.seen[].exileCountdown.hasteUntilEndOfTurn	bool
+frozenEntries[].event.millTail.run.seen[].exileCountdown.noUpkeep	bool
 frozenEntries[].event.millTail.run.seen[].exileGrants	array
 frozenEntries[].event.millTail.run.seen[].exileGrants[]	object
 frozenEntries[].event.millTail.run.seen[].exileGrants[].activator	custom(uuid.UUID)
@@ -17995,6 +18016,9 @@ frozenEntries[].event.tokenGroups[].template.exertOnAttack	bool
 frozenEntries[].event.tokenGroups[].template.exileCountdown	object
 frozenEntries[].event.tokenGroups[].template.exileCountdown.costLess	number:int
 frozenEntries[].event.tokenGroups[].template.exileCountdown.counter	string
+frozenEntries[].event.tokenGroups[].template.exileCountdown.free	bool
+frozenEntries[].event.tokenGroups[].template.exileCountdown.hasteUntilEndOfTurn	bool
+frozenEntries[].event.tokenGroups[].template.exileCountdown.noUpkeep	bool
 frozenEntries[].event.tokenGroups[].template.exileGrants	array
 frozenEntries[].event.tokenGroups[].template.exileGrants[]	object
 frozenEntries[].event.tokenGroups[].template.exileGrants[].activator	custom(uuid.UUID)
@@ -19304,6 +19328,9 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.exertOnAttack	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.exileCountdown	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.exileCountdown.costLess	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.exileCountdown.counter	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.exileCountdown.free	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.exileCountdown.hasteUntilEndOfTurn	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.exileCountdown.noUpkeep	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.exileGrants	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.exileGrants[]	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.exileGrants[].activator	custom(uuid.UUID)
@@ -19834,6 +19861,9 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].exertOnAttack	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].exileCountdown	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].exileCountdown.costLess	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].exileCountdown.counter	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].exileCountdown.free	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].exileCountdown.hasteUntilEndOfTurn	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].exileCountdown.noUpkeep	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].exileGrants	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].exileGrants[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].exileGrants[].activator	custom(uuid.UUID)
@@ -20350,6 +20380,9 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].exertOnAttack	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].exileCountdown	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].exileCountdown.costLess	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].exileCountdown.counter	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].exileCountdown.free	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].exileCountdown.hasteUntilEndOfTurn	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].exileCountdown.noUpkeep	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].exileGrants	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].exileGrants[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].exileGrants[].activator	custom(uuid.UUID)
@@ -24872,6 +24905,9 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].exertOnAttack	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].exileCountdown	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].exileCountdown.costLess	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].exileCountdown.counter	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].exileCountdown.free	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].exileCountdown.hasteUntilEndOfTurn	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].exileCountdown.noUpkeep	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].exileGrants	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].exileGrants[]	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].exileGrants[].activator	custom(uuid.UUID)
@@ -26657,6 +26693,9 @@ lastKnownStack[].card.exertOnAttack	bool
 lastKnownStack[].card.exileCountdown	object
 lastKnownStack[].card.exileCountdown.costLess	number:int
 lastKnownStack[].card.exileCountdown.counter	string
+lastKnownStack[].card.exileCountdown.free	bool
+lastKnownStack[].card.exileCountdown.hasteUntilEndOfTurn	bool
+lastKnownStack[].card.exileCountdown.noUpkeep	bool
 lastKnownStack[].card.exileGrants	array
 lastKnownStack[].card.exileGrants[]	object
 lastKnownStack[].card.exileGrants[].activator	custom(uuid.UUID)
@@ -27702,6 +27741,9 @@ match.decks[].fixed[].exertOnAttack	bool
 match.decks[].fixed[].exileCountdown	object
 match.decks[].fixed[].exileCountdown.costLess	number:int
 match.decks[].fixed[].exileCountdown.counter	string
+match.decks[].fixed[].exileCountdown.free	bool
+match.decks[].fixed[].exileCountdown.hasteUntilEndOfTurn	bool
+match.decks[].fixed[].exileCountdown.noUpkeep	bool
 match.decks[].fixed[].exileGrants	array
 match.decks[].fixed[].exileGrants[]	object
 match.decks[].fixed[].exileGrants[].activator	custom(uuid.UUID)
@@ -28216,6 +28258,9 @@ match.decks[].main[].exertOnAttack	bool
 match.decks[].main[].exileCountdown	object
 match.decks[].main[].exileCountdown.costLess	number:int
 match.decks[].main[].exileCountdown.counter	string
+match.decks[].main[].exileCountdown.free	bool
+match.decks[].main[].exileCountdown.hasteUntilEndOfTurn	bool
+match.decks[].main[].exileCountdown.noUpkeep	bool
 match.decks[].main[].exileGrants	array
 match.decks[].main[].exileGrants[]	object
 match.decks[].main[].exileGrants[].activator	custom(uuid.UUID)
@@ -28733,6 +28778,9 @@ match.decks[].side[].exertOnAttack	bool
 match.decks[].side[].exileCountdown	object
 match.decks[].side[].exileCountdown.costLess	number:int
 match.decks[].side[].exileCountdown.counter	string
+match.decks[].side[].exileCountdown.free	bool
+match.decks[].side[].exileCountdown.hasteUntilEndOfTurn	bool
+match.decks[].side[].exileCountdown.noUpkeep	bool
 match.decks[].side[].exileGrants	array
 match.decks[].side[].exileGrants[]	object
 match.decks[].side[].exileGrants[].activator	custom(uuid.UUID)
@@ -36955,6 +37003,9 @@ movesAwaitingTokens[].keywordActionTail.armyToken.exertOnAttack	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.exileCountdown	object
 movesAwaitingTokens[].keywordActionTail.armyToken.exileCountdown.costLess	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.exileCountdown.counter	string
+movesAwaitingTokens[].keywordActionTail.armyToken.exileCountdown.free	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.exileCountdown.hasteUntilEndOfTurn	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.exileCountdown.noUpkeep	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.exileGrants	array
 movesAwaitingTokens[].keywordActionTail.armyToken.exileGrants[]	object
 movesAwaitingTokens[].keywordActionTail.armyToken.exileGrants[].activator	custom(uuid.UUID)
@@ -39834,6 +39885,9 @@ movesAwaitingTokens[].millTail.run.planned[].exertOnAttack	bool
 movesAwaitingTokens[].millTail.run.planned[].exileCountdown	object
 movesAwaitingTokens[].millTail.run.planned[].exileCountdown.costLess	number:int
 movesAwaitingTokens[].millTail.run.planned[].exileCountdown.counter	string
+movesAwaitingTokens[].millTail.run.planned[].exileCountdown.free	bool
+movesAwaitingTokens[].millTail.run.planned[].exileCountdown.hasteUntilEndOfTurn	bool
+movesAwaitingTokens[].millTail.run.planned[].exileCountdown.noUpkeep	bool
 movesAwaitingTokens[].millTail.run.planned[].exileGrants	array
 movesAwaitingTokens[].millTail.run.planned[].exileGrants[]	object
 movesAwaitingTokens[].millTail.run.planned[].exileGrants[].activator	custom(uuid.UUID)
@@ -40350,6 +40404,9 @@ movesAwaitingTokens[].millTail.run.seen[].exertOnAttack	bool
 movesAwaitingTokens[].millTail.run.seen[].exileCountdown	object
 movesAwaitingTokens[].millTail.run.seen[].exileCountdown.costLess	number:int
 movesAwaitingTokens[].millTail.run.seen[].exileCountdown.counter	string
+movesAwaitingTokens[].millTail.run.seen[].exileCountdown.free	bool
+movesAwaitingTokens[].millTail.run.seen[].exileCountdown.hasteUntilEndOfTurn	bool
+movesAwaitingTokens[].millTail.run.seen[].exileCountdown.noUpkeep	bool
 movesAwaitingTokens[].millTail.run.seen[].exileGrants	array
 movesAwaitingTokens[].millTail.run.seen[].exileGrants[]	object
 movesAwaitingTokens[].millTail.run.seen[].exileGrants[].activator	custom(uuid.UUID)
@@ -43237,6 +43294,9 @@ movesAwaitingTokens[].tokenGroups[].template.exertOnAttack	bool
 movesAwaitingTokens[].tokenGroups[].template.exileCountdown	object
 movesAwaitingTokens[].tokenGroups[].template.exileCountdown.costLess	number:int
 movesAwaitingTokens[].tokenGroups[].template.exileCountdown.counter	string
+movesAwaitingTokens[].tokenGroups[].template.exileCountdown.free	bool
+movesAwaitingTokens[].tokenGroups[].template.exileCountdown.hasteUntilEndOfTurn	bool
+movesAwaitingTokens[].tokenGroups[].template.exileCountdown.noUpkeep	bool
 movesAwaitingTokens[].tokenGroups[].template.exileGrants	array
 movesAwaitingTokens[].tokenGroups[].template.exileGrants[]	object
 movesAwaitingTokens[].tokenGroups[].template.exileGrants[].activator	custom(uuid.UUID)
@@ -44546,6 +44606,9 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.exertOnAttack	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.exileCountdown	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.exileCountdown.costLess	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.exileCountdown.counter	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.exileCountdown.free	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.exileCountdown.hasteUntilEndOfTurn	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.exileCountdown.noUpkeep	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.exileGrants	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.exileGrants[]	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.exileGrants[].activator	custom(uuid.UUID)
@@ -45076,6 +45139,9 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].exertOnAttack	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].exileCountdown	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].exileCountdown.costLess	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].exileCountdown.counter	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].exileCountdown.free	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].exileCountdown.hasteUntilEndOfTurn	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].exileCountdown.noUpkeep	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].exileGrants	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].exileGrants[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].exileGrants[].activator	custom(uuid.UUID)
@@ -45592,6 +45658,9 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].exertOnAttack	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].exileCountdown	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].exileCountdown.costLess	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].exileCountdown.counter	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].exileCountdown.free	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].exileCountdown.hasteUntilEndOfTurn	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].exileCountdown.noUpkeep	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].exileGrants	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].exileGrants[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].exileGrants[].activator	custom(uuid.UUID)
@@ -50114,6 +50183,9 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].exertOnAttack	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].exileCountdown	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].exileCountdown.costLess	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].exileCountdown.counter	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].exileCountdown.free	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].exileCountdown.hasteUntilEndOfTurn	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].exileCountdown.noUpkeep	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].exileGrants	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].exileGrants[]	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].exileGrants[].activator	custom(uuid.UUID)
@@ -52331,6 +52403,9 @@ pendingChoices[].attackSplit.settled.chosen[].template.exertOnAttack	bool
 pendingChoices[].attackSplit.settled.chosen[].template.exileCountdown	object
 pendingChoices[].attackSplit.settled.chosen[].template.exileCountdown.costLess	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.exileCountdown.counter	string
+pendingChoices[].attackSplit.settled.chosen[].template.exileCountdown.free	bool
+pendingChoices[].attackSplit.settled.chosen[].template.exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].attackSplit.settled.chosen[].template.exileCountdown.noUpkeep	bool
 pendingChoices[].attackSplit.settled.chosen[].template.exileGrants	array
 pendingChoices[].attackSplit.settled.chosen[].template.exileGrants[]	object
 pendingChoices[].attackSplit.settled.chosen[].template.exileGrants[].activator	custom(uuid.UUID)
@@ -52867,6 +52942,9 @@ pendingChoices[].attackSplit.settled.groups[].template.exertOnAttack	bool
 pendingChoices[].attackSplit.settled.groups[].template.exileCountdown	object
 pendingChoices[].attackSplit.settled.groups[].template.exileCountdown.costLess	number:int
 pendingChoices[].attackSplit.settled.groups[].template.exileCountdown.counter	string
+pendingChoices[].attackSplit.settled.groups[].template.exileCountdown.free	bool
+pendingChoices[].attackSplit.settled.groups[].template.exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].attackSplit.settled.groups[].template.exileCountdown.noUpkeep	bool
 pendingChoices[].attackSplit.settled.groups[].template.exileGrants	array
 pendingChoices[].attackSplit.settled.groups[].template.exileGrants[]	object
 pendingChoices[].attackSplit.settled.groups[].template.exileGrants[].activator	custom(uuid.UUID)
@@ -54156,6 +54234,9 @@ pendingChoices[].attackSplit.template.exertOnAttack	bool
 pendingChoices[].attackSplit.template.exileCountdown	object
 pendingChoices[].attackSplit.template.exileCountdown.costLess	number:int
 pendingChoices[].attackSplit.template.exileCountdown.counter	string
+pendingChoices[].attackSplit.template.exileCountdown.free	bool
+pendingChoices[].attackSplit.template.exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].attackSplit.template.exileCountdown.noUpkeep	bool
 pendingChoices[].attackSplit.template.exileGrants	array
 pendingChoices[].attackSplit.template.exileGrants[]	object
 pendingChoices[].attackSplit.template.exileGrants[].activator	custom(uuid.UUID)
@@ -55120,6 +55201,9 @@ pendingChoices[].copyWalk.src.exertOnAttack	bool
 pendingChoices[].copyWalk.src.exileCountdown	object
 pendingChoices[].copyWalk.src.exileCountdown.costLess	number:int
 pendingChoices[].copyWalk.src.exileCountdown.counter	string
+pendingChoices[].copyWalk.src.exileCountdown.free	bool
+pendingChoices[].copyWalk.src.exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].copyWalk.src.exileCountdown.noUpkeep	bool
 pendingChoices[].copyWalk.src.exileGrants	array
 pendingChoices[].copyWalk.src.exileGrants[]	object
 pendingChoices[].copyWalk.src.exileGrants[].activator	custom(uuid.UUID)
@@ -69890,6 +69974,9 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.exertOnAtta
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.exileCountdown	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.exileCountdown.costLess	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.exileCountdown.counter	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.exileCountdown.free	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.exileCountdown.noUpkeep	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.exileGrants	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.exileGrants[]	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.exileGrants[].activator	custom(uuid.UUID)
@@ -72769,6 +72856,9 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].exertOnAttack	bo
 pendingChoices[].replacementResume.event.millTail.run.planned[].exileCountdown	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].exileCountdown.costLess	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].exileCountdown.counter	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].exileCountdown.free	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].exileCountdown.noUpkeep	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].exileGrants	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].exileGrants[]	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].exileGrants[].activator	custom(uuid.UUID)
@@ -73285,6 +73375,9 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].exertOnAttack	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].exileCountdown	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].exileCountdown.costLess	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].exileCountdown.counter	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].exileCountdown.free	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].exileCountdown.noUpkeep	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].exileGrants	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].exileGrants[]	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].exileGrants[].activator	custom(uuid.UUID)
@@ -76172,6 +76265,9 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.exertOnAttack	bo
 pendingChoices[].replacementResume.event.tokenGroups[].template.exileCountdown	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.exileCountdown.costLess	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.exileCountdown.counter	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.exileCountdown.free	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.exileCountdown.noUpkeep	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.exileGrants	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.exileGrants[]	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.exileGrants[].activator	custom(uuid.UUID)
@@ -77481,6 +77577,9 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.exe
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.exileCountdown	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.exileCountdown.costLess	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.exileCountdown.counter	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.exileCountdown.free	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.exileCountdown.noUpkeep	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.exileGrants	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.exileGrants[]	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.exileGrants[].activator	custom(uuid.UUID)
@@ -78011,6 +78110,9 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].exer
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].exileCountdown	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].exileCountdown.costLess	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].exileCountdown.counter	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].exileCountdown.free	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].exileCountdown.noUpkeep	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].exileGrants	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].exileGrants[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].exileGrants[].activator	custom(uuid.UUID)
@@ -78527,6 +78629,9 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].exertOn
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].exileCountdown	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].exileCountdown.costLess	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].exileCountdown.counter	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].exileCountdown.free	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].exileCountdown.noUpkeep	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].exileGrants	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].exileGrants[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].exileGrants[].activator	custom(uuid.UUID)
@@ -83049,6 +83154,9 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].exertOnAtt
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].exileCountdown	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].exileCountdown.costLess	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].exileCountdown.counter	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].exileCountdown.free	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].exileCountdown.noUpkeep	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].exileGrants	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].exileGrants[]	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].exileGrants[].activator	custom(uuid.UUID)
@@ -85995,6 +86103,9 @@ pendingChoices[].targetWalk.frame.source.exertOnAttack	bool
 pendingChoices[].targetWalk.frame.source.exileCountdown	object
 pendingChoices[].targetWalk.frame.source.exileCountdown.costLess	number:int
 pendingChoices[].targetWalk.frame.source.exileCountdown.counter	string
+pendingChoices[].targetWalk.frame.source.exileCountdown.free	bool
+pendingChoices[].targetWalk.frame.source.exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].targetWalk.frame.source.exileCountdown.noUpkeep	bool
 pendingChoices[].targetWalk.frame.source.exileGrants	array
 pendingChoices[].targetWalk.frame.source.exileGrants[]	object
 pendingChoices[].targetWalk.frame.source.exileGrants[].activator	custom(uuid.UUID)
@@ -87093,6 +87204,9 @@ pendingChoices[].triggerFrame.source.exertOnAttack	bool
 pendingChoices[].triggerFrame.source.exileCountdown	object
 pendingChoices[].triggerFrame.source.exileCountdown.costLess	number:int
 pendingChoices[].triggerFrame.source.exileCountdown.counter	string
+pendingChoices[].triggerFrame.source.exileCountdown.free	bool
+pendingChoices[].triggerFrame.source.exileCountdown.hasteUntilEndOfTurn	bool
+pendingChoices[].triggerFrame.source.exileCountdown.noUpkeep	bool
 pendingChoices[].triggerFrame.source.exileGrants	array
 pendingChoices[].triggerFrame.source.exileGrants[]	object
 pendingChoices[].triggerFrame.source.exileGrants[].activator	custom(uuid.UUID)
@@ -88479,6 +88593,9 @@ phasedOut.cards[].exertOnAttack	bool
 phasedOut.cards[].exileCountdown	object
 phasedOut.cards[].exileCountdown.costLess	number:int
 phasedOut.cards[].exileCountdown.counter	string
+phasedOut.cards[].exileCountdown.free	bool
+phasedOut.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+phasedOut.cards[].exileCountdown.noUpkeep	bool
 phasedOut.cards[].exileGrants	array
 phasedOut.cards[].exileGrants[]	object
 phasedOut.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -89000,6 +89117,9 @@ planechase.deck.cards[].exertOnAttack	bool
 planechase.deck.cards[].exileCountdown	object
 planechase.deck.cards[].exileCountdown.costLess	number:int
 planechase.deck.cards[].exileCountdown.counter	string
+planechase.deck.cards[].exileCountdown.free	bool
+planechase.deck.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+planechase.deck.cards[].exileCountdown.noUpkeep	bool
 planechase.deck.cards[].exileGrants	array
 planechase.deck.cards[].exileGrants[]	object
 planechase.deck.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -89519,6 +89639,9 @@ planechase.faceUp.cards[].exertOnAttack	bool
 planechase.faceUp.cards[].exileCountdown	object
 planechase.faceUp.cards[].exileCountdown.costLess	number:int
 planechase.faceUp.cards[].exileCountdown.counter	string
+planechase.faceUp.cards[].exileCountdown.free	bool
+planechase.faceUp.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+planechase.faceUp.cards[].exileCountdown.noUpkeep	bool
 planechase.faceUp.cards[].exileGrants	array
 planechase.faceUp.cards[].exileGrants[]	object
 planechase.faceUp.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -90300,6 +90423,9 @@ resolving.card.exertOnAttack	bool
 resolving.card.exileCountdown	object
 resolving.card.exileCountdown.costLess	number:int
 resolving.card.exileCountdown.counter	string
+resolving.card.exileCountdown.free	bool
+resolving.card.exileCountdown.hasteUntilEndOfTurn	bool
+resolving.card.exileCountdown.noUpkeep	bool
 resolving.card.exileGrants	array
 resolving.card.exileGrants[]	object
 resolving.card.exileGrants[].activator	custom(uuid.UUID)
@@ -91539,6 +91665,9 @@ seats[].attractionDeck.cards[].exertOnAttack	bool
 seats[].attractionDeck.cards[].exileCountdown	object
 seats[].attractionDeck.cards[].exileCountdown.costLess	number:int
 seats[].attractionDeck.cards[].exileCountdown.counter	string
+seats[].attractionDeck.cards[].exileCountdown.free	bool
+seats[].attractionDeck.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+seats[].attractionDeck.cards[].exileCountdown.noUpkeep	bool
 seats[].attractionDeck.cards[].exileGrants	array
 seats[].attractionDeck.cards[].exileGrants[]	object
 seats[].attractionDeck.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -92253,6 +92382,9 @@ seats[].command.cards[].exertOnAttack	bool
 seats[].command.cards[].exileCountdown	object
 seats[].command.cards[].exileCountdown.costLess	number:int
 seats[].command.cards[].exileCountdown.counter	string
+seats[].command.cards[].exileCountdown.free	bool
+seats[].command.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+seats[].command.cards[].exileCountdown.noUpkeep	bool
 seats[].command.cards[].exileGrants	array
 seats[].command.cards[].exileGrants[]	object
 seats[].command.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -92774,6 +92906,9 @@ seats[].companion.cards[].exertOnAttack	bool
 seats[].companion.cards[].exileCountdown	object
 seats[].companion.cards[].exileCountdown.costLess	number:int
 seats[].companion.cards[].exileCountdown.counter	string
+seats[].companion.cards[].exileCountdown.free	bool
+seats[].companion.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+seats[].companion.cards[].exileCountdown.noUpkeep	bool
 seats[].companion.cards[].exileGrants	array
 seats[].companion.cards[].exileGrants[]	object
 seats[].companion.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -93297,6 +93432,9 @@ seats[].departedPermanents[].source.exertOnAttack	bool
 seats[].departedPermanents[].source.exileCountdown	object
 seats[].departedPermanents[].source.exileCountdown.costLess	number:int
 seats[].departedPermanents[].source.exileCountdown.counter	string
+seats[].departedPermanents[].source.exileCountdown.free	bool
+seats[].departedPermanents[].source.exileCountdown.hasteUntilEndOfTurn	bool
+seats[].departedPermanents[].source.exileCountdown.noUpkeep	bool
 seats[].departedPermanents[].source.exileGrants	array
 seats[].departedPermanents[].source.exileGrants[]	object
 seats[].departedPermanents[].source.exileGrants[].activator	custom(uuid.UUID)
@@ -93841,6 +93979,9 @@ seats[].emblems.cards[].exertOnAttack	bool
 seats[].emblems.cards[].exileCountdown	object
 seats[].emblems.cards[].exileCountdown.costLess	number:int
 seats[].emblems.cards[].exileCountdown.counter	string
+seats[].emblems.cards[].exileCountdown.free	bool
+seats[].emblems.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+seats[].emblems.cards[].exileCountdown.noUpkeep	bool
 seats[].emblems.cards[].exileGrants	array
 seats[].emblems.cards[].exileGrants[]	object
 seats[].emblems.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -94458,6 +94599,9 @@ seats[].graveyard.cards[].exertOnAttack	bool
 seats[].graveyard.cards[].exileCountdown	object
 seats[].graveyard.cards[].exileCountdown.costLess	number:int
 seats[].graveyard.cards[].exileCountdown.counter	string
+seats[].graveyard.cards[].exileCountdown.free	bool
+seats[].graveyard.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+seats[].graveyard.cards[].exileCountdown.noUpkeep	bool
 seats[].graveyard.cards[].exileGrants	array
 seats[].graveyard.cards[].exileGrants[]	object
 seats[].graveyard.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -94975,6 +95119,9 @@ seats[].hand.cards[].exertOnAttack	bool
 seats[].hand.cards[].exileCountdown	object
 seats[].hand.cards[].exileCountdown.costLess	number:int
 seats[].hand.cards[].exileCountdown.counter	string
+seats[].hand.cards[].exileCountdown.free	bool
+seats[].hand.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+seats[].hand.cards[].exileCountdown.noUpkeep	bool
 seats[].hand.cards[].exileGrants	array
 seats[].hand.cards[].exileGrants[]	object
 seats[].hand.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -95497,6 +95644,9 @@ seats[].junkyard.cards[].exertOnAttack	bool
 seats[].junkyard.cards[].exileCountdown	object
 seats[].junkyard.cards[].exileCountdown.costLess	number:int
 seats[].junkyard.cards[].exileCountdown.counter	string
+seats[].junkyard.cards[].exileCountdown.free	bool
+seats[].junkyard.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+seats[].junkyard.cards[].exileCountdown.noUpkeep	bool
 seats[].junkyard.cards[].exileGrants	array
 seats[].junkyard.cards[].exileGrants[]	object
 seats[].junkyard.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -96040,6 +96190,9 @@ seats[].library.cards[].exertOnAttack	bool
 seats[].library.cards[].exileCountdown	object
 seats[].library.cards[].exileCountdown.costLess	number:int
 seats[].library.cards[].exileCountdown.counter	string
+seats[].library.cards[].exileCountdown.free	bool
+seats[].library.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+seats[].library.cards[].exileCountdown.noUpkeep	bool
 seats[].library.cards[].exileGrants	array
 seats[].library.cards[].exileGrants[]	object
 seats[].library.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -96601,6 +96754,9 @@ seats[].sideboard.cards[].exertOnAttack	bool
 seats[].sideboard.cards[].exileCountdown	object
 seats[].sideboard.cards[].exileCountdown.costLess	number:int
 seats[].sideboard.cards[].exileCountdown.counter	string
+seats[].sideboard.cards[].exileCountdown.free	bool
+seats[].sideboard.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+seats[].sideboard.cards[].exileCountdown.noUpkeep	bool
 seats[].sideboard.cards[].exileGrants	array
 seats[].sideboard.cards[].exileGrants[]	object
 seats[].sideboard.cards[].exileGrants[].activator	custom(uuid.UUID)
@@ -97553,6 +97709,9 @@ stack.cards[].exertOnAttack	bool
 stack.cards[].exileCountdown	object
 stack.cards[].exileCountdown.costLess	number:int
 stack.cards[].exileCountdown.counter	string
+stack.cards[].exileCountdown.free	bool
+stack.cards[].exileCountdown.hasteUntilEndOfTurn	bool
+stack.cards[].exileCountdown.noUpkeep	bool
 stack.cards[].exileGrants	array
 stack.cards[].exileGrants[]	object
 stack.cards[].exileGrants[].activator	custom(uuid.UUID)
