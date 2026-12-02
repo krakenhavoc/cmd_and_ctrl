@@ -719,6 +719,7 @@ body stitched-assistant/scry-draw
 body stolen-uniform/unattach-the-equipment
 body storm-kings-thunder/copy-x-times
 body storm/the-spell-just-cast
+body storybook-ride/bottom-remaining
 body strax-sontaran-nurse/fight
 body subira-tulzidi-caravanner/draw
 body summon-kujata/fire-damage
@@ -2025,6 +2026,8 @@ choose choose-cards/s82-old-d063-dismantle-artifact
 choose choose-cards/s82-old-d071-hellhole-rats-damage
 choose choose-cards/s82-old-d072-muse-vessel-exile
 choose choose-cards/s82-old-d072-muse-vessel-play
+choose choose-cards/s82-old-f018-tunnel-of-love-mine
+choose choose-cards/s82-old-f018-tunnel-of-love-theirs
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -2772,6 +2775,7 @@ confirm confirm/s82-old-b854-necrite-sacrifice
 confirm confirm/s82-old-b855-mindstab-thrull-sacrifice
 confirm confirm/s82-old-c019-trade-secrets-repeat
 confirm confirm/s82-old-d072-kindle-the-carnage-repeat
+confirm confirm/s82-old-f018-tunnel-of-love-exile
 confirm confirm/s82-rpr-b25-goblin-razerunners-damage
 confirm confirm/s82-seam-johan-cant-attack
 confirm confirm/sail-into-the-west-embark
@@ -3440,6 +3444,7 @@ option option-pick/s82-old-b905-demonic-hordes-opponent
 option option-pick/s82-old-c021-spin-into-myth-fateseal
 option option-pick/s82-old-d049-risky-move-opponent
 option option-pick/s82-old-d063-dismantle-kind
+option option-pick/s82-old-f018-tunnel-of-love-opponent
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/s82-seam5-b-callous-oppressor-opponent
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
@@ -6334,6 +6339,8 @@ tail tail/s82-old-b627-morality-shift-library-moved
 tail tail/s82-old-b628-funeral-pyre-spirit
 tail tail/s82-old-b783-ask-shuffle
 tail tail/s82-old-b863-safe-haven-return
+tail tail/s82-old-f018-storybook-ride-exiled
+tail tail/s82-old-f018-tunnel-of-love-exiled
 tail tail/scion-of-the-ur-dragon-found
 tail tail/seal-of-the-guildpact-first-color
 tail tail/seal-of-the-guildpact-second-color
