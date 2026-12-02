@@ -6422,7 +6422,9 @@ tail then/hadanas-climb-transform
 tail then/hall-of-gemstone-color-chosen
 tail then/harmonized-crescendo-type-chosen
 tail then/harsh-mercy-type-chosen
+tail then/haunted-cadaver-discard-three
 tail then/haunting-voyage-type-chosen
+tail then/head-games-search
 tail then/heart-shaped-herb-return-and-monarch
 tail then/heaven-sent-cast-permission
 tail then/heroes-hangout-choose
@@ -6540,6 +6542,7 @@ tail then/old-d022-steam-vines-offer
 tail then/old-d035-self-becomes-type
 tail then/old-d035-self-gains-type
 tail then/old-d035-your-creatures-become-type
+tail then/old-d045-type-other-than-wall-chosen
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
