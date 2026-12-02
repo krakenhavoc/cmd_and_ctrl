@@ -1823,6 +1823,12 @@ export interface PendingChoiceView {
     // public (CR 404.2): options are the pile topmost first, answered
     // with {top_order} naming every card exactly once, top-first.
     | "graveyard_order"
+    // #5537: "redistribute any number of players' life totals" (Reverse
+    // the Sands). `choose_players` is every player in seat order and
+    // `choose_suggested` the engine's recommended answer in the answer's
+    // shape. Answered with {life_from}: life_from[i] is the player whose
+    // life total choose_players[i] receives, each player named once.
+    | "redistribute_life"
     // #996 / ADR 0088: "put these cards on top of / on the bottom of
     // the library in any order" (Brainstorm's put-back, "the rest on
     // the bottom in any order", Aetherspouts' "top or bottom"). The
@@ -4165,6 +4171,10 @@ export interface SpecialActionView {
   // auto-tap together. Absent beside demands_x when not even X = 0 is
   // payable.
   x_max?: number;
+  // #5537: the smallest X the row accepts, when it is above 0 — 1 for a
+  // suspend X's "X can't be 0" (Aeon Chronicler). The X picker holds X at
+  // or above it. Absent on every other row.
+  x_min?: number;
   // #6249 (CR 702.37e): a "turn_face_up" row whose morph cost is
   // "reveal a <colour> card in your hand" (Temur Charger). The viewer's
   // hand cards that may be revealed to pay it; the client asks which one
@@ -4181,6 +4191,21 @@ export interface SpecialActionView {
   // the client asks (none allowed) and sends the pick as `attach_id`. The
   // creature a sacrifice cost gives up is not a legal pick.
   attach_options?: string[];
+  // S82 (Gathan Raiders): a turn_face_up row whose morph cost is "Discard a
+  // card" (CR 702.37e) lists the viewer's hand cards that pay it; the client
+  // asks which and sends it as `discard_id`.
+  discard_options?: string[];
+  // S82 (Fathom Seer): a turn_face_up row whose morph cost is "Return two
+  // Islands you control to their owner's hand" lists the permanents that may
+  // be returned and how many (`return_count`); the client asks which and
+  // sends them as `return_ids`.
+  return_options?: string[];
+  return_count?: number;
+  // S82 (Vesuvan Shapeshifter): "As this creature ... is turned face up, you
+  // may choose another creature on the battlefield" (CR 708.11) lists the
+  // creatures it could become a copy of; the client asks (none allowed) and
+  // sends the pick as `copy_id`.
+  copy_options?: string[];
 }
 
 // RoomDoorsView is a Room's two CR 709.5c designations (ADR 0103):

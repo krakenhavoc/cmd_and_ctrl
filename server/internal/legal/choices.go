@@ -48,6 +48,9 @@ type choiceParams struct {
 	Distribution map[string]int `json:"distribution,omitempty"`
 	Bottom       []string       `json:"bottom"`
 	TopOrder     []string       `json:"top_order"`
+	// LifeFrom answers a redistribute_life (#5537): life_from[i] is the
+	// player whose life total the prompt's i-th player receives.
+	LifeFrom []string `json:"life_from,omitempty"`
 	// Graveyard is the surveil answer's bin leg. No omitempty, for
 	// the same reason Bottom/TopOrder have none: "keep all on top"
 	// is the empty slice, and omitempty would erase it into absent,
@@ -1399,6 +1402,42 @@ func (e *enumerator) choiceMoves() bool {
 					}
 					e.addChoice(c, reason+": "+cardName(g, id)+" to graveyard", p)
 				}
+			}
+
+		case game.PendingChoiceRedistributeLife:
+			// #5537: "redistribute any number of players' life totals".
+			// The answer space is permutations of the players, so offer
+			// the ones that matter: nobody's total changes (always
+			// accepted, so it comes first), the engine's suggestion, and
+			// the chooser trading totals with each other player. Each is
+			// offered only when CR 119.7 / 119.8 allow it, as the
+			// resolver checks.
+			players := c.ChoosePlayers
+			p := base()
+			p.LifeFrom = idStrings(players)
+			e.addAlwaysLegalChoice(c, reason+": every player keeps their own life total", p)
+			offered := map[string]bool{strings.Join(p.LifeFrom, ","): true}
+			offer := func(from []uuid.UUID, label string) {
+				key := strings.Join(idStrings(from), ",")
+				if offered[key] || !g.RedistributeLifeAllowedForEffect(players, from) {
+					return
+				}
+				offered[key] = true
+				p := base()
+				p.LifeFrom = idStrings(from)
+				e.addChoice(c, label, p)
+			}
+			if len(c.ChooseSuggested) == len(players) {
+				offer(c.ChooseSuggested, reason+": the suggested redistribution")
+			}
+			me := slices.Index(players, c.Chooser)
+			for j, other := range players {
+				if me < 0 || j == me {
+					continue
+				}
+				from := append([]uuid.UUID(nil), players...)
+				from[me], from[j] = players[j], players[me]
+				offer(from, reason+": trade life totals with "+playerName(g, other))
 			}
 
 		case game.PendingChoiceGraveyardOrder:

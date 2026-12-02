@@ -790,6 +790,11 @@ type ReplacementEvent struct {
 	// it as a duration copy once the permanent has its entry stamp.
 	copyUntilEndOfTurn bool
 
+	// copyUntilTurnedFaceDown is copyUntilEndOfTurn for a copy that lasts
+	// "until this creature is turned face down" (S82, Vesuvan
+	// Shapeshifter). Never set beside copyUntilEndOfTurn.
+	copyUntilTurnedFaceDown bool
+
 	// auraHost is what an Aura entering other than by resolving as an
 	// Aura spell enters attached to (CR 303.4f, #3158, aura_host.go):
 	// the object or player its controller chose in the window, or the

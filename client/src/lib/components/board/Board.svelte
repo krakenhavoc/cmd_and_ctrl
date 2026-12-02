@@ -308,6 +308,16 @@
     withAttach,
     withSacrifice,
   } from "../../specialActionSacrificeAttach";
+  import {
+    handCards,
+    specialActionNeedsCopy,
+    specialActionNeedsDiscard,
+    specialActionNeedsReturn,
+    type SpecialActionCostRow,
+    withCopy,
+    withDiscard,
+    withReturn,
+  } from "../../specialActionMorphCosts";
   import TapCostModal from "./TapCostModal.svelte";
   import DelveCostModal from "./DelveCostModal.svelte";
   import { delveOptionIDs, hasDelveChoice } from "../../delve";
@@ -452,9 +462,67 @@
         morphSpecialPrompt = { ...needsAttach, params, player, stage: "attach" };
         return;
       }
+      // S82: Gathan Raiders' "Morph—Discard a card" names the card, Fathom
+      // Seer's "Morph—Return two Islands" names the Islands (CR 702.37e),
+      // and Vesuvan Shapeshifter's "you may choose another creature" names
+      // the creature it copies or none (CR 708.11).
+      const needsDiscard = specialActionNeedsDiscard(view, params);
+      if (needsDiscard) {
+        morphCostPrompt = { ...needsDiscard, params, player, stage: "discard" };
+        return;
+      }
+      const needsReturn = specialActionNeedsReturn(view, params);
+      if (needsReturn) {
+        morphCostPrompt = { ...needsReturn, params, player, stage: "return" };
+        return;
+      }
+      const needsCopy = specialActionNeedsCopy(view, params);
+      if (needsCopy) {
+        morphCostPrompt = { ...needsCopy, params, player, stage: "copy" };
+        return;
+      }
     }
     sendAction(type, params, player);
   };
+
+  // S82: a turn face up waiting on its discard, its returned Islands, or the
+  // creature it becomes a copy of.
+  let morphCostPrompt = $state<
+    | (SpecialActionCostRow & {
+        params: ActionPayload["params"];
+        player?: string;
+        stage: "discard" | "return" | "copy";
+      })
+    | null
+  >(null);
+  const morphCostOptions = $derived(
+    morphCostPrompt?.stage === "return"
+      ? pickCards(view, morphCostPrompt.row.return_options ?? [])
+      : morphCostPrompt?.stage === "copy"
+        ? pickCards(view, morphCostPrompt.row.copy_options ?? [])
+        : [],
+  );
+  const morphDiscardOptions = $derived(
+    morphCostPrompt?.stage === "discard"
+      ? handCards(view, viewerID, morphCostPrompt.row.discard_options ?? [])
+      : [],
+  );
+  function confirmMorphCost(ids: string[]): void {
+    const p = morphCostPrompt;
+    morphCostPrompt = null;
+    if (!p || disabled) return;
+    if (p.stage === "discard") {
+      if (ids.length !== 1) return;
+      guardedSendAction("special_action", withDiscard(p.params, ids[0]), p.player);
+      return;
+    }
+    if (p.stage === "return") {
+      if (ids.length !== (p.row.return_count ?? 0)) return;
+      guardedSendAction("special_action", withReturn(p.params, ids), p.player);
+      return;
+    }
+    guardedSendAction("special_action", withCopy(p.params, ids[0] ?? null), p.player);
+  }
 
   // S82: Gift of Doom's turn face up, waiting on its sacrifice, then on
   // where it is attached.
@@ -5608,8 +5676,9 @@
     suggestedMax={xSpecialPrompt?.row.x_max ?? 0}
     costLabel={xSpecialPrompt?.row.cost}
     maxX={xSpecialPrompt?.row.x_max ?? 0}
+    minX={xSpecialPrompt?.row.x_min ?? 0}
     maxXUnit="mana"
-    confirmVerb={L.xPickerTurnFaceUp}
+    confirmVerb={xSpecialPrompt?.row.kind === "suspend" ? L.xPickerSuspend : L.xPickerTurnFaceUp}
     onConfirm={confirmSpecialX}
     onCancel={() => (xSpecialPrompt = null)}
   />
@@ -5626,6 +5695,31 @@
     verb={morphSpecialPrompt?.stage === "attach" ? "Attach" : "Sacrifice"}
     onConfirm={confirmSpecialMorph}
     onCancel={() => (morphSpecialPrompt = null)}
+  />
+  <!-- S82: Fathom Seer's returned Islands (CR 702.37e) and Vesuvan
+       Shapeshifter's "you may choose another creature" (CR 708.11). -->
+  <SacrificeCostModal
+    source={morphCostPrompt && morphCostPrompt.stage !== "discard" ? morphCostPrompt.card : null}
+    label={morphCostPrompt?.stage === "copy"
+      ? "a creature to become a copy of"
+      : "Islands you control"}
+    options={morphCostOptions}
+    count={morphCostPrompt?.stage === "return" ? (morphCostPrompt.row.return_count ?? 1) : 1}
+    min={morphCostPrompt?.stage === "copy" ? 0 : undefined}
+    verb={morphCostPrompt?.stage === "copy" ? "Copy" : "Return"}
+    onConfirm={confirmMorphCost}
+    onCancel={() => (morphCostPrompt = null)}
+  />
+  <!-- S82: and Gathan Raiders' discard, the one-card hand picker. -->
+  <DiscardCostModal
+    card={morphCostPrompt?.stage === "discard" ? morphCostPrompt.card : null}
+    options={morphDiscardOptions}
+    need={1}
+    label={morphCostPrompt?.row.label}
+    verb="Discard"
+    note="morph cost · CR 702.37e"
+    onConfirm={confirmMorphCost}
+    onCancel={() => (morphCostPrompt = null)}
   />
   <!-- #6249: and for a morph cost that is a reveal (CR 702.37e), the
        one card picker the reveal costs use, asking for one card. -->

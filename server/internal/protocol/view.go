@@ -904,6 +904,11 @@ type PendingChoiceView struct {
 	// ChooseSuggested is the engine's beneficial pick — instance IDs and
 	// player IDs — which the client pre-selects. A default, never a
 	// rule: any subset is a legal answer.
+	//
+	// #5537's "redistribute_life" (Reverse the Sands) reuses both:
+	// ChoosePlayers is every player in the game in seat order, and
+	// ChooseSuggested is the engine's recommended answer in the answer's
+	// own shape, life_from (the player whose total each of them gets).
 	ChoosePlayers   []string `json:"choose_players,omitempty"`
 	ChooseSuggested []string `json:"choose_suggested,omitempty"`
 
@@ -5154,6 +5159,11 @@ type SpecialActionView struct {
 	// offers the same X. A pointer, because 0 is a real ceiling ("only
 	// X = 0 is payable"); nil beside DemandsX means not even X = 0 is.
 	XMax *int `json:"x_max,omitempty"`
+	// XMin is the smallest X the row accepts, when it is above 0: 1 for
+	// a suspend X's "X can't be 0" (Aeon Chronicler, #5537,
+	// game.SpecialActionXFloor). The client's X picker holds X at or
+	// above it. Absent on every other row.
+	XMin int `json:"x_min,omitempty"`
 	// RevealOptions marks a turn_face_up row whose morph cost is
 	// "reveal a <colour> card in your hand" (#6249, CR 702.37e): the
 	// instance IDs of the viewer's hand cards that may be revealed to pay
@@ -5174,6 +5184,25 @@ type SpecialActionView struct {
 	// legal pick. Absent on every other row, and empty when nothing could
 	// be enchanted (the Aura is then turned up unattached).
 	AttachOptions []string `json:"attach_options,omitempty"`
+	// DiscardOptions marks a turn_face_up row whose morph cost is "discard
+	// a card" (S82, Gathan Raiders, CR 702.37e): the viewer's hand cards.
+	// The client asks which one and sends it as `discard_id`. The row is
+	// offered only while this is non-empty.
+	DiscardOptions []string `json:"discard_options,omitempty"`
+	// ReturnOptions marks a turn_face_up row whose morph cost is "return
+	// <N> <subtype>s you control to their owner's hand" (S82, Fathom Seer,
+	// CR 702.37e): the permanents that may be returned, ReturnCount of
+	// them. The client asks which and sends them as `return_ids`. The row
+	// is offered only while there are enough.
+	ReturnOptions []string `json:"return_options,omitempty"`
+	ReturnCount   int      `json:"return_count,omitempty"`
+	// CopyOptions marks a turn_face_up row whose card says "As this
+	// creature ... is turned face up, you may choose another creature on
+	// the battlefield. If you do, ... it becomes a copy of that creature"
+	// (S82, Vesuvan Shapeshifter, CR 708.11): the creatures it could copy.
+	// The client asks, "none" allowed, and sends the pick as `copy_id`.
+	// Absent on every other row.
+	CopyOptions []string `json:"copy_options,omitempty"`
 }
 
 // RoomDoorsView is a Room's unlocked designations (CR 709.5c, ADR
@@ -10531,6 +10560,7 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		// engine would let the viewer pay (CR 107.3d).
 		if game.SpecialActionDemandsX(sa) {
 			view.DemandsX = true
+			view.XMin = game.SpecialActionXFloor(sa)
 			if x, ok := g.SpecialActionXCeilingForEffect(owner, card, sa); ok {
 				view.XMax = &x
 			}
@@ -10548,6 +10578,23 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		if sa.Kind == game.SpecialActionTurnFaceUp {
 			for _, id := range g.FaceUpAttachOptionsForEffect(card.InstanceID, uuid.Nil) {
 				view.AttachOptions = append(view.AttachOptions, id.String())
+			}
+		}
+		// S82: Gathan Raiders' discard and Fathom Seer's return morph
+		// costs list what pays them, and Vesuvan Shapeshifter's "you may
+		// choose another creature" what it could copy.
+		for _, id := range g.FaceUpDiscardOptionsForEffect(owner, sa) {
+			view.DiscardOptions = append(view.DiscardOptions, id.String())
+		}
+		if sa.ReturnCount > 0 {
+			view.ReturnCount = sa.ReturnCount
+			for _, id := range g.FaceUpReturnOptionsForEffect(owner, card.InstanceID, sa) {
+				view.ReturnOptions = append(view.ReturnOptions, id.String())
+			}
+		}
+		if sa.Kind == game.SpecialActionTurnFaceUp {
+			for _, id := range g.FaceUpCopyOptionsForEffect(card.InstanceID) {
+				view.CopyOptions = append(view.CopyOptions, id.String())
 			}
 		}
 		out = append(out, view)
@@ -11725,7 +11772,11 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		// ADR 0187 §2: a per-object any-player offer's choose_cards leg
 		// carries the chooser's suggested set the same way (public
 		// permanents, no seats).
+		// #5537's redistribute_life carries the players in seat order and
+		// the engine's suggested life_from the same way; life totals are
+		// public (the seats' own views carry them).
 		if c.Kind == game.PendingChoiceProliferate || c.Kind == game.PendingChoiceEntryChoosePermanents ||
+			c.Kind == game.PendingChoiceRedistributeLife ||
 			(c.Kind == game.PendingChoiceChooseCards && c.AnyPlayerOffer != nil) {
 			for _, id := range c.ChoosePlayers {
 				v.ChoosePlayers = append(v.ChoosePlayers, id.String())

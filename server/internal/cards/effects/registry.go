@@ -287,6 +287,14 @@ func Register(spec Spec) {
 					spec.Name, ac.Key, r))
 			}
 		}
+		// S82: a discard or return morph cost is the whole cost, and a
+		// return names a subtype and a count of at least one.
+		if (ac.FaceDown.FaceUpDiscard || ac.FaceDown.FaceUpReturn != nil) && ac.FaceDown.FaceUpCost != "" {
+			panic(fmt.Sprintf("effects.Register: %q offers %q with a discard or return morph cost and mana beside it", spec.Name, ac.Key))
+		}
+		if r := ac.FaceDown.FaceUpReturn; r != nil && (r.Subtype == "" || r.Count < 1) {
+			panic(fmt.Sprintf("effects.Register: %q offers %q with a return morph cost that names no subtype or count", spec.Name, ac.Key))
+		}
 		// A face-down cast has no targets, no modes and no
 		// additional costs, because the object it produces has no
 		// text (CR 708.2a) — CastSpell stamps the state before every
@@ -732,7 +740,11 @@ func Register(spec Spec) {
 					spec.Name, i, sa.CastCost, err))
 			}
 		}
-		if sa.Kind == game.SpecialActionSuspend && sa.Counters <= 0 {
+		if sa.CountersFromX && (sa.Kind != game.SpecialActionSuspend || sa.Counters != 0 || !game.SpecialActionDemandsX(sa)) {
+			panic(fmt.Sprintf("effects.Register: %q special action %d takes its time counters from an X, but is not a suspend whose cost has an {X} (#5537)",
+				spec.Name, i))
+		}
+		if sa.Kind == game.SpecialActionSuspend && sa.Counters <= 0 && !sa.CountersFromX {
 			panic(fmt.Sprintf("effects.Register: %q suspends with %d time counters — suspend N is at least one (CR 702.62a)",
 				spec.Name, sa.Counters))
 		}

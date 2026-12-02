@@ -99,6 +99,34 @@ describe("a special action's {X}", () => {
     expect(specialActionNeedsX(view, withX(rowParams(vindicator), 1))).toBeNull();
   });
 
+  it("finds a suspend X row on a card in hand, with its floor (#5537)", () => {
+    const chronicler = {
+      instance_id: "ac-1",
+      name: "Aeon Chronicler",
+      owner: "me",
+      controller: "me",
+      special_actions: [
+        {
+          kind: "suspend",
+          label: "Suspend X—{X}{3}{U}",
+          cost: "{X}{3}{U}",
+          available: true,
+          demands_x: true,
+          x_min: 1,
+          x_max: 3,
+        },
+      ],
+    } as unknown as CardView;
+    const handView = {
+      battlefield: { cards: [] },
+      seats: [{ id: "me", hand: { cards: [chronicler] } }],
+    } as unknown as GameView;
+    const found = specialActionNeedsX(handView, { card_id: "ac-1", kind: "suspend" });
+    expect(found?.card.instance_id).toBe("ac-1");
+    expect(found?.row.x_min).toBe(1);
+    expect(found?.row.x_max).toBe(3);
+  });
+
   it("sends the chosen X with the rest of the payload", () => {
     expect(withX(rowParams(vindicator), 2)).toEqual({
       card_id: "av-1",
