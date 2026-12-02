@@ -1669,13 +1669,13 @@ choose choose-cards/old-d023-traveling-plague-return
 choose choose-cards/old-d058-lightning-crafter-champion
 choose choose-cards/old-d059-noggin-whack-discard
 choose choose-cards/old-d059-noggin-whack-reveal
+choose choose-cards/old-d060-reins-of-the-vinesteed
 choose choose-cards/old-d066-panoptic-mirror-imprint
 choose choose-cards/old-d066-pulse-of-the-dross-discard
 choose choose-cards/old-d066-pulse-of-the-dross-reveal
+choose choose-cards/old-d067-scrounge-picked
 choose choose-cards/old-d070-each-player-reanimates-small
 choose choose-cards/old-d086-aura-swap
-choose choose-cards/old-d060-reins-of-the-vinesteed
-choose choose-cards/old-d067-scrounge-picked
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -3245,8 +3245,8 @@ option option-pick/intrude-on-the-mind-chooser
 option option-pick/invasion-of-arcavios-zones
 option option-pick/itazura-lingering-wick-opponent
 option option-pick/jeweled-spirit-protection
-option option-pick/jodahs-avenger-keyword
 option option-pick/jhoiras-timebug-time-counter
+option option-pick/jodahs-avenger-keyword
 option option-pick/kaya-ghost-assassin-exile
 option option-pick/kharn-the-betrayer-opponent
 option option-pick/khorvaths-fury-friend-or-foe
