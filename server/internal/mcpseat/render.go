@@ -689,6 +689,8 @@ func moveLine(i int, m legal.Move, v *protocol.GameView, me string, nw nameWrapp
 		switch m.Value.Kind {
 		case legal.ValueCardName:
 			notes = append(notes, "open: pass value = any card name (CR 201.2)")
+		case legal.ValueCreatureCardName:
+			notes = append(notes, "open: pass value = the name of any creature card")
 		case legal.ValueX:
 			lo, hi := "0", "?"
 			if m.Value.Min != nil {

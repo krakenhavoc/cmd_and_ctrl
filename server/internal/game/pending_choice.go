@@ -915,6 +915,14 @@ type PendingChoice struct {
 	// enumerator and the wire's name_options leave them out.
 	NotBasicLandName bool
 
+	// CreatureCardName marks a PendingChoiceCardName whose answer must be
+	// the name of a creature card (#6097, Psychic Paper's "choose a
+	// creature card name", CR 201.4b-d), checked against the card
+	// database (CreatureCardNames) and stored in its spelling. The
+	// resolver refuses any other name, and the wire's name_options leave
+	// those out. False on every other prompt.
+	CreatureCardName bool
+
 	// ScryCards is the set of cards a PendingChoiceScry's chooser is
 	// looking at, in top-to-bottom library order (so the first entry
 	// is the card that would be drawn next if nothing moves).

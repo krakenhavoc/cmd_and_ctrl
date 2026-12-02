@@ -2190,6 +2190,12 @@ export interface PendingChoiceView {
   // picker filters it and also offers a free-text box, because CR
   // 201.2 lets a player name a card nobody at the table is holding.
   name_options?: string[];
+  // #6097: on a "choose_card_name" prompt, true when the answer must be
+  // the name of a creature card (Psychic Paper). The server checks it
+  // against the card database and refuses any other name; name_options
+  // then holds only creature card names, and the picker searches the
+  // rest (api.searchCreatureNames). Absent on every other prompt.
+  creature_card_name?: boolean;
   // ADR 0198: populated for kind "outside_collection" — the cards the
   // prompt suggests from the card database, each with an empty
   // instance_id (no card exists until one is taken). Sent to the chooser

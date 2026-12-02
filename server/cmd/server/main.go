@@ -612,6 +612,9 @@ func main() {
 		// #6257: Spy Kit's "all names of nonlegendary creature cards"
 		// asks the same database which names those are.
 		game.NonlegendaryCreatureCardName = col.IsNonlegendaryCreatureCardName
+		// #6097: Psychic Paper's "choose a creature card name" is checked
+		// against, and searched in, the same database.
+		game.CreatureCardNames = col
 		// Discord, Lord of Disharmony's random nonland card name is chosen
 		// from every nonland card the catalog implements (ADR 0099's
 		// 2026-11-30 amendment).

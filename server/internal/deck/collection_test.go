@@ -1,6 +1,7 @@
 package deck
 
 import (
+	"slices"
 	"strings"
 	"testing"
 
@@ -204,5 +205,53 @@ func TestNonlegendaryCreatureCardNames(t *testing.T) {
 		if got := col.IsNonlegendaryCreatureCardName(name); got != want {
 			t.Errorf("IsNonlegendaryCreatureCardName(%q) = %v, want %v", name, got, want)
 		}
+	}
+}
+
+// TestCreatureCardNames is the database half of Psychic Paper's "choose a
+// creature card name" (#6097): any creature card's name is one, legendary
+// or not, in its printed spelling; a noncreature's, a token's and a
+// noncreature face's are not (CR 201.4b-d); and the search offers only
+// creature names, each face judged by its own type line.
+func TestCreatureCardNames(t *testing.T) {
+	idx := cards.NewIndex()
+	idx.Put(collectionIndexCard("Grizzly Bears", "Creature — Bear", "normal", true))
+	idx.Put(collectionIndexCard("Krenko, Mob Boss", "Legendary Creature — Goblin Warrior", "normal", true))
+	idx.Put(collectionIndexCard("Lightning Bolt", "Instant", "normal", true))
+	idx.Put(collectionIndexCard("Lightning Token", "Token Creature — Elemental", "token", true))
+	idx.Put(collectionIndexCard("Bear Umbra", "Enchantment — Aura", "normal", true))
+	adventure := collectionIndexCard("Bonecrusher Giant // Stomp", "Creature — Giant // Instant — Adventure", "adventure", true)
+	adventure.CardFaces = []cards.CardFace{
+		{Name: "Bonecrusher Giant", TypeLine: "Creature — Giant"},
+		{Name: "Stomp", TypeLine: "Instant — Adventure"},
+	}
+	idx.Put(adventure)
+	col := NewCollection(idx)
+	for name, want := range map[string]string{
+		"Grizzly Bears":              "Grizzly Bears",
+		"  grizzly BEARS ":           "Grizzly Bears",
+		"Krenko, Mob Boss":           "Krenko, Mob Boss",
+		"bonecrusher giant":          "Bonecrusher Giant",
+		"Stomp":                      "",
+		"Bonecrusher Giant // Stomp": "",
+		"Lightning Bolt":             "",
+		"Lightning Token":            "",
+		"Not A Card":                 "",
+		"":                           "",
+	} {
+		got, ok := col.CreatureCardName(name)
+		if ok != (want != "") || got != want {
+			t.Errorf("CreatureCardName(%q) = %q, %v; want %q", name, got, ok, want)
+		}
+	}
+	if got := col.SearchCreatureCardNames("bear", 10); len(got) != 1 || got[0] != "Grizzly Bears" {
+		t.Errorf(`SearchCreatureCardNames("bear") = %v, want [Grizzly Bears] (no Aura, no token)`, got)
+	}
+	if got := col.SearchCreatureCardNames("o", 10); slices.Contains(got, "Stomp") || !slices.Contains(got, "Bonecrusher Giant") {
+		t.Errorf(`SearchCreatureCardNames("o") = %v, want Bonecrusher Giant and never its Stomp`, got)
+	}
+	var nilCol *Collection
+	if _, ok := nilCol.CreatureCardName("Grizzly Bears"); ok {
+		t.Error("a nil collection knows a creature card name")
 	}
 }

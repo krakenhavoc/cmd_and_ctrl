@@ -1642,6 +1642,15 @@ func (e *enumerator) choiceMoves() bool {
 			// (trimmed, non-empty, at most 200 characters) — so a
 			// client that wants a name the list does not suggest may
 			// send it in this move's params.
+			//
+			// #6097: a prompt that asks for a creature card name
+			// (Psychic Paper) offers creature card names, each one the
+			// card database accepts, and its `value` is the narrower
+			// set ValueCreatureCardName.
+			valueKind := ValueCardName
+			if c.CreatureCardName {
+				valueKind = ValueCreatureCardName
+			}
 			for _, n := range e.cardNameAnswers(c) {
 				p := base()
 				p.CardName = n
@@ -1653,7 +1662,7 @@ func (e *enumerator) choiceMoves() bool {
 					Source:      c.Source,
 					Params:      mustJSON(p),
 					AlwaysLegal: true,
-					Value:       &MoveValue{Kind: ValueCardName},
+					Value:       &MoveValue{Kind: valueKind},
 				})
 			}
 
@@ -2993,6 +3002,9 @@ const cardNameFallback = "Pithing Needle"
 // — a name in a hand is hidden, and a name in a graveyard has no
 // ability anybody can activate.
 func (e *enumerator) cardNameAnswers(c *game.PendingChoice) []string {
+	if c != nil && c.CreatureCardName {
+		return e.creatureCardNameAnswers(c)
+	}
 	chooser := e.seat
 	if c != nil && c.Chooser != uuid.Nil {
 		chooser = c.Chooser
@@ -3033,6 +3045,55 @@ func (e *enumerator) cardNameAnswers(c *game.PendingChoice) []string {
 	}
 	if len(names) == 0 {
 		return []string{cardNameFallback}
+	}
+	return names
+}
+
+// creatureCardNameFallback answers a "choose a creature card name"
+// prompt on a board with no creature card to name: a creature card
+// every card database has.
+const creatureCardNameFallback = "Grizzly Bears"
+
+// creatureCardNameAnswers is cardNameAnswers for a prompt that asks for a
+// creature card name (#6097, Psychic Paper): the names of the creature
+// cards on the battlefield, the chooser's own first (the name Psychic
+// Paper gives is most often one the table already reads as harmless),
+// then alphabetically, each one the prompt accepts
+// (game.CardNameChoiceAccepts). PUBLIC zones only, like the general list.
+func (e *enumerator) creatureCardNameAnswers(c *game.PendingChoice) []string {
+	chooser := e.seat
+	if c.Chooser != uuid.Nil {
+		chooser = c.Chooser
+	}
+	own := map[string]bool{}
+	seen := map[string]bool{}
+	var names []string
+	for i := range e.g.Battlefield.Cards {
+		card := &e.g.Battlefield.Cards[i]
+		if card.FaceDown || card.Name == "" || card.IsToken() || !card.IsCreature() {
+			continue
+		}
+		if card.Controller == chooser {
+			own[card.Name] = true
+		}
+		if seen[card.Name] || !game.CardNameChoiceAccepts(c, card.Name) {
+			continue
+		}
+		seen[card.Name] = true
+		names = append(names, card.Name)
+	}
+	sort.Slice(names, func(i, j int) bool {
+		if own[names[i]] != own[names[j]] {
+			return own[names[i]]
+		}
+		return names[i] < names[j]
+	})
+	if limit := e.capOr(cardNameAnswersCap); len(names) > limit {
+		e.noteCut(CapCardNames, len(names)-limit, false)
+		names = names[:limit]
+	}
+	if len(names) == 0 {
+		return []string{creatureCardNameFallback}
 	}
 	return names
 }
