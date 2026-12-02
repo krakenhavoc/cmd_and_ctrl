@@ -8,20 +8,6 @@ import (
 // Minotaur sorceries of the Theros boss deck.
 
 var (
-	// S82OldE005AnySubtypeAttacks is "whenever a [type] attacks this turn",
-	// whoever controls it: an attack event whose attacker has the creature type
-	// in the params' Name (the card's word read through its text, CR 612.2) as
-	// it attacks. Fires once for each such creature (CR 603.2c). An on-disk
-	// key: never renamed, never reused.
-	S82OldE005AnySubtypeAttacks = game.DelayedCondition("attack/any-subtype-attacks-this-turn",
-		func(ev game.Event, _ *game.DelayedTrigger, g *game.Game, p game.EffectParams) bool {
-			if ev.Kind != game.EventAttack || p.Name == "" {
-				return false
-			}
-			c, ok := g.LookupCardForEffect(ev.CardID)
-			return ok && c.IsCreature() && c.HasSubtype(p.Name)
-		})
-
 	// S82OldE005AttackerFirstStrikeMustBeBlocked gives the attacker first strike
 	// until end of turn and makes it "must be blocked this turn if able"
 	// (Descend on the Prey).

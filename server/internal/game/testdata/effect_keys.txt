@@ -2388,7 +2388,6 @@ condition attack/a-creature-you-control-attacks-alone
 condition attack/a-sea-creature-attacks-summon-leviathan
 condition attack/an-assassin-you-control-attacks
 condition attack/any-attacker-has-subtype
-condition attack/any-subtype-attacks-this-turn
 condition attack/attacks-an-opponent-of-the-controller
 condition attack/attacks-you-or-a-planeswalker-you-control
 condition attack/each-assassin-you-control

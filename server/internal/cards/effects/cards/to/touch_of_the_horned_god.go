@@ -25,7 +25,7 @@ func init() {
 			return effects.DelayedOnEvent{
 				Label:      "Touch of the Horned God — the attacking Minotaur gains deathtouch",
 				On:         []game.EventKind{game.EventAttack},
-				Condition:  effects.S82OldE005AnySubtypeAttacks,
+				Condition:  effects.S82OldE004AnyAttackerHasSubtype,
 				CondParams: game.EffectParams{Name: ctx.TextSubtype("Minotaur")},
 				Body:       effects.S82OldE005AttackerDeathtouch,
 				Repeats:    true,

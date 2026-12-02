@@ -27,7 +27,7 @@ func init() {
 			return effects.DelayedOnEvent{
 				Label:      "Descend on the Prey — the attacking Minotaur gains first strike and must be blocked if able",
 				On:         []game.EventKind{game.EventAttack},
-				Condition:  effects.S82OldE005AnySubtypeAttacks,
+				Condition:  effects.S82OldE004AnyAttackerHasSubtype,
 				CondParams: game.EffectParams{Name: ctx.TextSubtype("Minotaur")},
 				Body:       effects.S82OldE005AttackerFirstStrikeMustBeBlocked,
 				Repeats:    true,
