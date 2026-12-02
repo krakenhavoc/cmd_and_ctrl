@@ -35,6 +35,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["You may exile a creature card from your graveyard" as a linked casting cost (#6092)](#you-may-exile-a-creature-card-from-your-graveyard-as-a-linked-casting-cost-6092)
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
+  - [A granted block rule: daunt (S82 #6479)](#a-granted-block-rule-daunt-s82-6479)
   - ["Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)](#remove-all-aim-counters-from-hankyu-a-counter-cost-paid-from-the-grantor-s82-5603)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
@@ -1817,6 +1818,16 @@ GRANTOR's emblem: declare the `Emblem` on the grantor's Spec and write
 activate a loyalty ability of enchanted planeswalker" is
 `WheneverYouActivateALoyaltyAbilityOfEnchanted`. See `teferis_talent.go`
 and `enchanted_planeswalker.go`.
+
+### A granted block rule: daunt (S82 #6479)
+
+`AbilityGrant.BlockRules` carries a CR 509.1b pair rule in a layer-6 bundle.
+The block check reads it off the recipient's composite key, so the rule's
+source is the recipient: scope it `effects.OnSelf()`, and it ends with the
+grant or when the recipient loses its abilities. Hish of the Snake Cult's
+"Snakes you control have daunt" is
+`CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")`
+in a bundle given by `TribalAbilityGrant`.
 
 ### "Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)
 
