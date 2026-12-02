@@ -872,4 +872,8 @@ var TokenTable = map[string]game.Card{
 	// S82 OLD gap batch d086 (#5594): Baru, Fist of Krosa's X/X green Wurm (a 0/0 placeholder, set
 	// to the number of lands its controller has as it is created; see knownUnmatchedTokens).
 	"0/0 green Wurm": {Name: "Wurm", TypeLine: "Token Creature — Wurm", Colors: []string{"G"}, PrintedPTKnown: true},
+	// S82 OLD gap batch d068 (#5605): Wand of the Elements' Elementals. No token card was
+	// printed for it (see knownUnmatchedTokens); the templates follow the oracle text.
+	"2/2 blue Elemental with flying": {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 2, Toughness: 2, Colors: []string{"U"}, Keywords: []string{"flying"}},
+	"3/3 red Elemental":              {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 3, Toughness: 3, Colors: []string{"R"}},
 }

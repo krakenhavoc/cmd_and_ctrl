@@ -309,6 +309,12 @@ var knownUnmatchedTokens = map[string]string{
 	// number of lands you control". No */* Wurm token card was printed; the template is 0/0 and the
 	// card sets X/X as it creates the token.
 	"0/0 green Wurm": "no */* Wurm token card was printed; Baru, Fist of Krosa sets X/X as it creates it",
+	// Wand of the Elements (Darksteel, S82 OLD gap batch d068, #5605) creates "a 2/2 blue
+	// Elemental creature token with flying" and "a 3/3 red Elemental creature token". It
+	// predates token cards and the dump has no Elemental token of either size and colour.
+	// The templates follow the oracle text.
+	"2/2 blue Elemental with flying": "no token card was ever printed for Wand of the Elements' blue Elemental",
+	"3/3 red Elemental":              "no token card was ever printed for Wand of the Elements' red Elemental",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
