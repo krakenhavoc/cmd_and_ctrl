@@ -436,6 +436,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// Synapse Necromage's Fungus: can't block (The Lost Caverns of
 	// Ixalan, #4470).
 	printedFungusCantBlockToken,
+	// Shy Town's Warrior: haste, Cowards can't block Warriors (Unknown Event, S82 gap7 f013, #6479).
+	printedShyTownWarriorToken,
 	// Hold the Perimeter's Goblin: can't block (Conspiracy: Take the Crown, S82 OLD b267, #5540).
 	printedS82OldB267GoblinToken,
 	// Streets of New Capenna's Fish: 1/1 blue, can't be blocked (S82 SNC b07, #5491).
