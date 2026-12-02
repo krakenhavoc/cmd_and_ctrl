@@ -340,6 +340,11 @@ var knownUnmatchedTokens = map[string]string{
 	// Monk creature token". The only Monk token cards in the dump are 1/1s
 	// with prowess; the template follows the oracle text.
 	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
+	// Chatterstorm and Awaken the Woods (Unknown Event, S82 gap7 f054) creates
+	// "a 1/1 green Forest Dryad Squirrel land creature token". The Forest
+	// Dryad token cards in the dump have no Squirrel type; the template
+	// follows the oracle text.
+	"1/1 green Forest Dryad Squirrel": "no Forest Dryad Squirrel token card was printed for Chatterstorm and Awaken the Woods",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
