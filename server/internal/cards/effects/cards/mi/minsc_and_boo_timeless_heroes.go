@@ -37,7 +37,7 @@ func init() {
 		StartingLoyalty: 3,
 		Purpose:         game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep}, minscAndBooCreatesBoo,
+			effects.Optional(effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep}, effects.ThisEntersOrYourUpkeep,
 				"Minsc & Boo — you may create Boo, a legendary 1/1 red Hamster creature token with trample and haste",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard(effects.AfrB15BooToken), N: 1})),
 				"Create Boo, a legendary 1/1 red Hamster creature token with trample and haste?"),
@@ -66,15 +66,6 @@ func init() {
 			},
 		},
 	})
-}
-
-// minscAndBooCreatesBoo is the trigger's condition: this entered, or it is the
-// controller's upkeep.
-func minscAndBooCreatesBoo(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
-	if ev.Kind == game.EventETB {
-		return effects.Self(ev, source, c, g)
-	}
-	return effects.ByYou(ev, source, c, g)
 }
 
 // minscAndBooSacrificed raises the reflexive trigger once the creature has

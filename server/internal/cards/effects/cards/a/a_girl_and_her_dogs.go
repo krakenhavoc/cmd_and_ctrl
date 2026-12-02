@@ -31,7 +31,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		Triggered: []game.TriggeredAbility{
-			effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep}, aGirlAndHerDogsMakesADog,
+			effects.OnAny([]game.EventKind{game.EventETB, game.EventBeginUpkeep}, effects.ThisEntersOrYourUpkeep,
 				"A Girl and Her Dogs — create a 1/1 white legendary Dog creature token and name it",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
@@ -51,15 +51,6 @@ func init() {
 				}),
 		},
 	})
-}
-
-// aGirlAndHerDogsMakesADog is "when this enters and at the beginning of
-// your upkeep".
-func aGirlAndHerDogsMakesADog(ev game.Event, source *game.Card, c game.Characteristic, g *game.Game) bool {
-	if ev.Kind == game.EventETB {
-		return effects.Self(ev, source, c, g)
-	}
-	return effects.ByYou(ev, source, c, g)
 }
 
 // aGirlAndHerDogsNamed creates the Dog with the chosen name. An on-disk
