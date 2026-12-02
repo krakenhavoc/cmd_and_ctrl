@@ -63,11 +63,12 @@ func init() {
 				Label: "Nagas and Serpents you control are Snakes.",
 				Layer: game.Layer4Type,
 				AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-					return target.Controller == source.Controller && (target.HasSubtype("Naga") || target.HasSubtype("Serpent"))
+					return target.Controller == source.Controller &&
+						(target.HasSubtype(source.TextSubtype("Naga")) || target.HasSubtype(source.TextSubtype("Serpent")))
 				},
-				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-					if !effects.HasFold(c.Subtypes, "Snake") {
-						c.Subtypes = append(c.Subtypes, "Snake")
+				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
+					if snake := source.TextSubtype("Snake"); !effects.HasFold(c.Subtypes, snake) {
+						c.Subtypes = append(c.Subtypes, snake)
 					}
 				},
 			},
