@@ -547,6 +547,9 @@ var reviewedNotAWipe = map[string]string{
 	"Echoing Decay": "-2/-2 to its target and the creatures sharing the target's name: a name-bound shrink, not a board",
 	// S82 OLD gap batch d071 (#5598).
 	"Ignorant Bliss": "exiles only the cards in its caster's own hand and returns them at the end step, not permanents",
+
+	// S82 OLD gap batch d116 (#5603).
+	"Part the Veil": "returns only its caster's own creatures to hand, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
