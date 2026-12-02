@@ -529,6 +529,15 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d034 (#5609).
 	"Infernal Caretaker": "returns the Zombie cards in graveyards to their owners' hands, no permanents",
+
+	// S82 gap batch d003 (#5612).
+	"Hypnox": "exiles one opponent's hand, not every player's cards: the cards come back when it leaves",
+
+	// S82 OLD gap batch d035 (#5609).
+	"Planar Guide": "exiles every creature and returns them at the next end step: a flicker of the whole board, nothing leaves play for good",
+
+	// S82 OLD gap batch d069 (#5605).
+	"Wirefly Hive": "destroys only the Wirefly tokens it made (and any other permanent that happens to be named Wirefly), not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

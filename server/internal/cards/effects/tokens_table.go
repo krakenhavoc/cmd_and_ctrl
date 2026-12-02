@@ -69,6 +69,8 @@ func TokenKeys() []string {
 }
 
 var TokenTable = map[string]game.Card{
+	// Darksteel, Wirefly Hive (S82 OLD gap d069).
+	"2/2 colorless Insect artifact with flying named Wirefly": {Name: "Wirefly", TypeLine: "Token Artifact Creature — Insect", Power: 2, Toughness: 2, Keywords: []string{"flying"}},
 	// Magic Origins, Nissa, Sage Animist (S82 older sets, batch 322).
 	"4/4 green Legendary Elemental named Ashaya, the Awoken World": {Name: "Ashaya, the Awoken World", TypeLine: "Token Legendary Creature — Elemental", Power: 4, Toughness: 4, Colors: []string{"G"}},
 	// Warhammer 40,000 Commander Tyranids (#5948, S82 GAP batch 192).

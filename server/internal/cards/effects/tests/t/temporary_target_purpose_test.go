@@ -294,6 +294,9 @@ var untilEndOfTurnSpellExempt = map[string]string{
 	// (Ravnica: City of Guilds; the white-mana rider grants the creature a
 	// lifegain trigger): Word of Seizing's change of control.
 	"Flash Conscription": "a change of control, not a change to the target",
+	// "Untap target creature and gain control of it until end of turn"
+	// (Onslaught): Word of Seizing's change of control on a creature.
+	"Threaten": "a change of control, not a change to the target",
 	// "At the beginning of the next end step, destroy that creature if it
 	// attacked this turn": the trample and power are a benefit, the
 	// destruction a harm that lasts.
@@ -338,6 +341,12 @@ var untilEndOfTurnSpellExempt = map[string]string{
 	// "+2/-1 until end of turn" (S82 OLD batch 789): the power a benefit and
 	// the toughness a harm.
 	"Funeral Charm": "partly a benefit and partly a harm",
+
+	// "Untap target creature with power less than the number of cards in
+	// your graveyard and gain control of it until end of turn" (Torment, S82
+	// OLD gap batch d007): Word of Seizing's change of control; the haste is
+	// the thief's.
+	"Temporary Insanity": "a change of control, not a change to the target",
 }
 
 var targetWord = regexp.MustCompile(`(?i)\btarget\b`)

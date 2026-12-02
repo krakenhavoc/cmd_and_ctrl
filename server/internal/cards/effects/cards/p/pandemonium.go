@@ -30,19 +30,10 @@ func init() {
 		Name:         pandemoniumName,
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{effects.Targeting(
-			effects.On(game.EventETB, pandemoniumACreatureEntered, pandemoniumName+" — that creature's controller may have it deal damage equal to its power to any target of their choice", pandemoniumAsk),
+			effects.On(game.EventETB, effects.S82OldD041ACreatureEntered, pandemoniumName+" — that creature's controller may have it deal damage equal to its power to any target of their choice", pandemoniumAsk),
 			effects.OfThatPlayersChoice(effects.TargetAny()),
 		)},
 	})
-}
-
-// pandemoniumACreatureEntered is "a creature enters", under anyone's control.
-func pandemoniumACreatureEntered(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventETB || ev.CardID == uuid.Nil {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature()
 }
 
 // pandemoniumAsk asks the entering creature's controller whether to have it deal
