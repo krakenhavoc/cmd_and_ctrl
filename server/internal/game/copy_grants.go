@@ -244,6 +244,16 @@ func mergeCatalogParts(parts []*CardDef) *CardDef {
 		if len(g.AttackLimits) > 0 {
 			merged.AttackLimits = append(append([]AttackLimit(nil), merged.AttackLimits...), g.AttackLimits...)
 		}
+		// S82 #5609: a layer-6 grant may carry an attack or block tax on
+		// the recipient (Whipgrass Entangler). Read live off the composite
+		// key by the pricers (attackTaxesOf, blockTaxesOf), so the tax's
+		// source is the recipient and it ends with the grant.
+		if len(g.AttackTaxes) > 0 {
+			merged.AttackTaxes = append(append([]AttackTax(nil), merged.AttackTaxes...), g.AttackTaxes...)
+		}
+		if len(g.BlockTaxes) > 0 {
+			merged.BlockTaxes = append(append([]BlockTax(nil), merged.BlockTaxes...), g.BlockTaxes...)
+		}
 		// #1946: a layer-6 grant may carry "creatures dealt damage by
 		// this creature this turn can't be regenerated" (Bone Shaman).
 		// Read live off the composite key, so "this creature" is the
