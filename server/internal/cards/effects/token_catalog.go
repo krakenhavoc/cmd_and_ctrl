@@ -666,6 +666,12 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedOldD091SparkElementalToken,
 	// S82 OLD gap batch d088: Llanowar Mentor's Llanowar Elves (#5594).
 	printedOldD088LlanowarElvesToken,
+
+	// GAP7 seam S7-01 (#6479): Omenpath Instability's Entropy and
+	// Omenpath, colorless enchantments whose sacrifice makes chaos ensue
+	// or planeswalks (s82_gap7_f102_helpers.go).
+	printedEntropyToken,
+	printedOmenpathToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init

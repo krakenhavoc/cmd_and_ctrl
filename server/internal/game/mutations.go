@@ -6373,6 +6373,12 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	if g.dungeonCompletionSBALocked() {
 		fired = true
 	}
+	// CR 704.6f (312.7, ADR 0216 slice 5): a face-up phenomenon with no
+	// ability of it still to leave the stack makes the planar
+	// controller planeswalk. See phenomena.go.
+	if g.phenomenonPlaneswalkSBALocked() {
+		fired = true
+	}
 	// ADR 0091, CR 702.75a: the controller of a hideaway permanent may
 	// look at the card it hid. Not a state-based action and never
 	// "fired" — it keeps a knower set current as control moves.

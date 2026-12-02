@@ -273,7 +273,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchZoneMove
 	case ModGainNoLife:
 		return watchLife
-	case ModRollExtraDieIgnoreOne:
+	case ModRollExtraDieIgnoreOne, ModEachRollExtraDieIgnoreOne:
 		return watchRollDie
 	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
 		return watchDraw
@@ -757,7 +757,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 			case ModPreventCombatDamage, ModPreventDamage, ModPreventNextFromSource, ModPreventNextCombatFromSource,
 				ModPreventFromSource, ModRedirectDamage, ModDamageRemovesCounters,
 				// #4307: the roller orders dice replacements (CR 616.1).
-				ModRollExtraDieIgnoreOne,
+				ModRollExtraDieIgnoreOne, ModEachRollExtraDieIgnoreOne,
 				// #5875: and the drawer draw replacements.
 				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
 				// CR 616.1 gives the ordering choice to the AFFECTED
@@ -902,6 +902,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return ev.Kind == RepEventLife && ev.LifeDelta > 0 && ev.LifePlayer == m.Player
 	case ModRollExtraDieIgnoreOne:
 		return rollExtraDieAppliesLocked(m, ev)
+	case ModEachRollExtraDieIgnoreOne:
+		return ev.Kind == RepEventRollDice && ev.RollCount > 0
 	case ModNextDrawExileTopPlay:
 		return nextDrawExileTopAppliesLocked(m, ev)
 	case ModNextDrawInstead:
@@ -1056,6 +1058,8 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		ev.Cancel()
 	case ModRollExtraDieIgnoreOne:
 		g.applyRollExtraDieLocked(e, ev)
+	case ModEachRollExtraDieIgnoreOne:
+		applyEachRollExtraDie(e, ev)
 	case ModNextDrawExileTopPlay:
 		g.applyNextDrawExileTopLocked(e, ev)
 	case ModNextDrawInstead:

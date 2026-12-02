@@ -294,7 +294,7 @@ func (g *Game) finishDiceRollLocked(r DiceRoll, rolls []int) error {
 		ev := Event{Kind: EventRollDie, Actor: r.Player, Source: r.Source, Amount: result, Modifier: r.Modifier, Sides: r.Sides, BatchSeq: batch}
 		if r.Planar {
 			// CR 901.9d: the planar die has no numerical result.
-			ev.Amount, ev.Modifier, ev.PlanarFace = 0, 0, planarFaceOf(result)
+			ev.Amount, ev.Modifier, ev.PlanarFace = 0, 0, g.planarFaceShownLocked(result)
 		}
 		g.EmitEvent(ev)
 	}

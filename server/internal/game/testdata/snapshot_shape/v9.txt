@@ -89147,6 +89147,7 @@ phasedOut.owner	custom(uuid.UUID)
 pilesOrGuessesThisTurn	array
 pilesOrGuessesThisTurn[]	custom(uuid.UUID)
 planechase	object
+planechase.blankIsChaos	bool
 planechase.controller	custom(uuid.UUID)
 planechase.deck	object
 planechase.deck.cards	array
