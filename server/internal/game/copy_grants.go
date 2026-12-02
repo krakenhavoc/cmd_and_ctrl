@@ -244,6 +244,13 @@ func mergeCatalogParts(parts []*CardDef) *CardDef {
 		if len(g.AttackLimits) > 0 {
 			merged.AttackLimits = append(append([]AttackLimit(nil), merged.AttackLimits...), g.AttackLimits...)
 		}
+		// S82 #6479: a layer-6 grant may carry a CR 509.1b pair rule
+		// (Hish of the Snake Cult's granted daunt). Read live off the
+		// composite key by forEachBlockRuleLocked, so the rule's source
+		// is the recipient and it ends with the grant.
+		if len(g.BlockRules) > 0 {
+			merged.BlockRules = append(append([]BlockRule(nil), merged.BlockRules...), g.BlockRules...)
+		}
 		// S82 #5609: a layer-6 grant may carry an attack or block tax on
 		// the recipient (Whipgrass Entangler). Read live off the composite
 		// key by the pricers (attackTaxesOf, blockTaxesOf), so the tax's
