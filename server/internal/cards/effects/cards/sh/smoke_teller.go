@@ -1,10 +1,6 @@
 package cardssh
 
-import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
-)
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 
 // Smoke Teller — Creature — Human Shaman {1}{G}, 2/2 (Khans of Tarkir):
 //
@@ -26,15 +22,7 @@ func init() {
 			Label:   "{1}{U}: Look at target face-down creature.",
 			Cost:    effects.ManaCost("{1}{U}"),
 			Targets: effects.TargetCreature("target face-down creature", effects.FaceDown()),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				for _, t := range ctx.LegalTargets() {
-					if t.Kind == game.TargetCard {
-						g.LookAtFaceDownCreatureForEffect(ctx.Controller(), t.ID)
-					}
-				}
-				return nil
-			},
+			Effect:  effects.OldD039LookAtTargetFaceDownCreature,
 		}},
 	})
 }
