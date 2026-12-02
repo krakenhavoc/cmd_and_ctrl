@@ -542,6 +542,9 @@ var reviewedNotAWipe = map[string]string{
 	"Fire Juggler": "deals 4 damage only to the creatures blocking it when its clash is won, a handful of blockers in one combat, not a board",
 	// S82 OLD gap batch d081 (#5595).
 	"Boom // Bust": "Bust destroys only lands, which no sweep class names alone (Armageddon declares none)",
+
+	// S82 OLD gap batch d112 (#5603).
+	"Kusari-Gama": "deals the damage its equipped creature dealt to a blocking creature to each other creature the defending player controls: an amount no sweep can declare, and only after a block",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
