@@ -1959,6 +1959,7 @@ choose choose-cards/s82-old-b895-kudzu-attach
 choose choose-cards/s82-old-b905-cyclopean-tomb-land
 choose choose-cards/s82-old-b905-demonic-hordes-land
 choose choose-cards/s82-old-c022-phosphorescent-feast-reveal
+choose choose-cards/s82-old-d063-dismantle-artifact
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -3327,6 +3328,7 @@ option option-pick/s82-old-b872-gabriel-angelfire-ability
 option option-pick/s82-old-b887-urzas-avenger-keyword
 option option-pick/s82-old-b905-demonic-hordes-opponent
 option option-pick/s82-old-c021-spin-into-myth-fateseal
+option option-pick/s82-old-d063-dismantle-kind
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
