@@ -172,6 +172,7 @@ body decayed/sacrifice
 body decayed/schedule
 body delayed/biolume-egg-return-transformed
 body delayed/daretti-scrap-savant-return
+body delayed/dimensional-breach-return
 body delayed/old-b443-return-this-card-transformed
 body delayed/old-b846-seraph-return
 body delayed/s82-old-b905-cyclopean-tomb-upkeep
@@ -1062,6 +1063,7 @@ choose choose-cards/devastating-mastery-bounce
 choose choose-cards/devourer-of-destiny-keep-one
 choose choose-cards/devout-invocation-tap
 choose choose-cards/dihada-binder-of-wills-take
+choose choose-cards/dimensional-breach-pick
 choose choose-cards/dimir-machinations-exile
 choose choose-cards/dinosaur-headdress-copy
 choose choose-cards/discard-draw-and-add-red-kept
@@ -6122,6 +6124,7 @@ tail tail/deadly-cover-up-exiled
 tail tail/devastating-mastery-wipe
 tail tail/diabolic-servitude-exile-dead
 tail tail/dig-deep-counters
+tail tail/dimensional-breach-exiled
 tail tail/eagles-are-coming-birds
 tail tail/epiphany-at-the-drownyard-rest
 tail tail/exploding-borders-damage

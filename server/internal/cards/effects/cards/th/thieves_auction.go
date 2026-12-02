@@ -70,24 +70,12 @@ var thievesAuctionPick game.ChooseCardsThen
 // has finished.
 var thievesAuctionEntered game.TailRef
 
-// thievesAuctionPool is the cards of the pool still in exile: one that has
-// left exile since (CR 400.7) can no longer be chosen.
-func thievesAuctionPool(g *game.Game, pool []uuid.UUID) []uuid.UUID {
-	var out []uuid.UUID
-	for _, id := range pool {
-		if z := g.FindCardZoneForEffect(id); z != nil && z.Kind == game.ZoneExile {
-			out = append(out, id)
-		}
-	}
-	return out
-}
-
 // thievesAuctionAsk asks the first living player of `order` to choose one
 // card of `pool`; the rest of the order, then that player, is the order the
 // walk goes on in. An empty pool ends the spell.
 func thievesAuctionAsk(ctx *effects.Context, order, pool []uuid.UUID) error {
 	g := ctx.Game
-	pool = thievesAuctionPool(g, pool)
+	pool = effects.CardsStillInExile(g, pool)
 	if len(pool) == 0 {
 		return nil
 	}
