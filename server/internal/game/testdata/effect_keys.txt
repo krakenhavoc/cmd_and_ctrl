@@ -3017,6 +3017,7 @@ number number/suppression-ray-stun-counters
 number number/temporary-truce-draw-up-to-two
 number number/territorial-aetherkite-damage-each-other-creature
 number number/truce-draw-up-to-two
+number number/vault-112-shuffle-exile-play-one-free
 number number/volcano-hellion-damage-to-you-and-target
 number number/wheel-of-potential-paid
 number number/wrath-of-the-skies-destroy-up-to-that-value
@@ -6845,6 +6846,7 @@ tail valkyries-call/angel
 tail vanille-cheerful-lcie/after-mill
 tail vanish-into-memory/entered
 tail vault-101/entered
+tail vault-112/grant-one-free-cast
 tail vengeance-mission/loss
 tail verdant-mastery/after-opponent
 tail verdant-mastery/found
