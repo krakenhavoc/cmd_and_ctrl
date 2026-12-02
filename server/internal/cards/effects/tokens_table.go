@@ -69,6 +69,8 @@ func TokenKeys() []string {
 }
 
 var TokenTable = map[string]game.Card{
+	// Fifth Dawn, Summoning Station (S82 older sets, gap batch d080).
+	"2/2 colorless Pincher": {Name: "Pincher", TypeLine: "Token Creature — Pincher", Power: 2, Toughness: 2},
 	// Darksteel, Wirefly Hive (S82 OLD gap d069).
 	"2/2 colorless Insect artifact with flying named Wirefly": {Name: "Wirefly", TypeLine: "Token Artifact Creature — Insect", Power: 2, Toughness: 2, Keywords: []string{"flying"}},
 	// Fifth Dawn, Helm of Kaldra (S82 older sets, gap batch d079).

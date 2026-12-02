@@ -319,6 +319,11 @@ var knownUnmatchedTokens = map[string]string{
 	// Avatar creature token". No token card was ever printed for it; the
 	// template follows the oracle text (S82 gap batch d079).
 	"4/4 colorless Legendary Avatar named Kaldra": "no token card was ever printed for Helm of Kaldra's Kaldra",
+
+	// Summoning Station (Fifth Dawn, S82 gap batch d080) creates "a 2/2 colorless
+	// Pincher creature token". No token card was ever printed for it (token
+	// cards start in 2007); the template follows the oracle text.
+	"2/2 colorless Pincher": "no token card was ever printed for Summoning Station's Pincher",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
