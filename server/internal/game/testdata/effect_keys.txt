@@ -1673,6 +1673,7 @@ choose choose-cards/old-d066-pulse-of-the-dross-discard
 choose choose-cards/old-d066-pulse-of-the-dross-reveal
 choose choose-cards/old-d070-each-player-reanimates-small
 choose choose-cards/old-d086-aura-swap
+choose choose-cards/old-d060-reins-of-the-vinesteed
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -5782,6 +5783,7 @@ tail put-from-library/guild-feud-opponent
 tail put-from-library/guild-feud-you
 tail put-from-library/hei-bai-forest-guardian-shuffle
 tail put-from-library/lantern-of-revealing-after-put
+tail put-from-library/old-d060-recross-the-paths-rest
 tail put-from-library/rest-into-graveyard
 tail put-from-library/rest-into-hand
 tail put-from-library/rest-on-bottom-in-any-order
@@ -6604,6 +6606,8 @@ tail then/old-d045-type-other-than-wall-chosen
 tail then/old-d046-kaboom-next-target
 tail then/old-d047-becomes-the-chosen-type
 tail then/old-d048-peer-pressure-type-chosen
+tail then/old-d060-clash-won-return-spell
+tail then/old-d060-recross-the-paths-ordered
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
@@ -6649,6 +6653,7 @@ tail then/radiant-lotus-color-chosen
 tail then/raise-the-palisade-type-chosen
 tail then/reality-scramble-reveal
 tail then/reckless-endeavor-treasures
+tail then/redeem-the-lost-color-chosen
 tail then/reflections-of-littjara-type-chosen
 tail then/remorseless-punishment-sacrificed
 tail then/reviving-vapors-in-hand
@@ -6658,6 +6663,7 @@ tail then/ripples-of-potential-proliferated
 tail then/risky-research-draw-two-lose-two
 tail then/rith-the-awakener-saprolings
 tail then/rivers-grasp-black-half
+tail then/roar-of-the-crowd-type-chosen
 tail then/roiling-waters-draw
 tail then/root-greevil-color-chosen
 tail then/rotisserie-elemental-exile

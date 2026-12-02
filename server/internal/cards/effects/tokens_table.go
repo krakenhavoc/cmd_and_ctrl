@@ -395,6 +395,7 @@ var TokenTable = map[string]game.Card{
 	"0/1 green Dinosaur Egg":                                           {Name: "Dinosaur Egg", TypeLine: "Token Creature — Dinosaur Egg", Power: 0, Toughness: 1, Colors: []string{"G"}},
 	"3/3 green Dinosaur":                                               {Name: "Dinosaur", TypeLine: "Token Creature — Dinosaur", Power: 3, Toughness: 3, Colors: []string{"G"}},
 	"3/3 green Elephant":                                               {Name: "Elephant", TypeLine: "Token Creature — Elephant", Power: 3, Toughness: 3, Colors: []string{"G"}},
+	"2/5 green Treefolk Shaman":                                        {Name: "Treefolk Shaman", TypeLine: "Token Creature — Treefolk Shaman", Power: 2, Toughness: 5, Colors: []string{"G"}},
 	"3/4 green Treefolk with reach":                                    {Name: "Treefolk", TypeLine: "Token Creature — Treefolk", Power: 3, Toughness: 4, Colors: []string{"G"}, Keywords: []string{"reach"}},
 	"3/3 red Ogre":                                                     {Name: "Ogre", TypeLine: "Token Creature — Ogre", Power: 3, Toughness: 3, Colors: []string{"R"}},
 	"4/3 black Ogre Warrior":                                           {Name: "Ogre Warrior", TypeLine: "Token Creature — Ogre Warrior", Power: 4, Toughness: 3, Colors: []string{"B"}},
