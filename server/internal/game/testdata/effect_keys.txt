@@ -1981,6 +1981,10 @@ choose choose-cards/s82-old-d061-sensation-gorger-kinship
 choose choose-cards/s82-old-d061-squeaking-pie-grubfellows-kinship
 choose choose-cards/s82-old-d061-supreme-exemplar-champion
 choose choose-cards/s82-old-d061-unstoppable-ash-champion
+choose choose-cards/s82-old-d062-wandering-graybeard-kinship
+choose choose-cards/s82-old-d062-waterspout-weavers-kinship
+choose choose-cards/s82-old-d062-winnower-patrol-kinship
+choose choose-cards/s82-old-d062-wolf-skull-shaman-kinship
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -4411,6 +4415,7 @@ run prompt-run/s82-old-b887-transmute-artifact
 run prompt-run/s82-old-c011-ichorid-exile
 run prompt-run/s82-old-d049-risky-move-creature
 run prompt-run/s82-old-d052-strongarm-tactics-lose-life
+run prompt-run/s82-old-d062-warren-weirding-sacrificed
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
