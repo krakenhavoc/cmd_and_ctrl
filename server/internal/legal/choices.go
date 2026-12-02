@@ -1578,7 +1578,7 @@ func (e *enumerator) choiceMoves() bool {
 			// nothing.
 			// #3801: a looked-at land is played, not cast.
 			verb := "cast"
-			if c.MayCastKeyword == game.MayCastKeywordPlayOrHand {
+			if game.IsFreePlayLandKeyword(c.MayCastKeyword) {
 				verb = "play"
 			}
 			accept := true

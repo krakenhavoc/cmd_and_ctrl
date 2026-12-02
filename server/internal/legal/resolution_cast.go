@@ -64,12 +64,13 @@ func resolutionCastCasts(g *game.Game, chooser, card uuid.UUID, opts Options) []
 }
 
 // resolutionLandPlays is the land plays a combined free-play offer
-// (#4697, game.MayCastKeywordPlayOrFreeOrHand) takes besides its casts:
+// (#4697, game.IsCombinedFreePlayKeyword: play_or_free_or_hand, or
+// play_or_free_or_exile for Djinn of Wishes, #6091) takes besides its casts:
 // one per face of the card that can be played as a land now (CR 305.2b,
 // 712.12), each a cast_spell of that face from where the card is. None
 // for any other prompt. Caller must hold g.mu.
 func resolutionLandPlays(g *game.Game, c *game.PendingChoice, card uuid.UUID) []Move {
-	if c.MayCastKeyword != game.MayCastKeywordPlayOrFreeOrHand {
+	if !game.IsCombinedFreePlayKeyword(c.MayCastKeyword) {
 		return nil
 	}
 	cc, zone, ok := g.ResolutionCastCandidateLocked(c.Chooser, card)

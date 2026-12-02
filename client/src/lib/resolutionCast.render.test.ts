@@ -357,13 +357,16 @@ describe("ResolutionCastSheet — play a land or cast a spell from the top (#469
     label: "Ziatora's Envoy: don't cast",
   } as LegalMoveView;
 
-  function mountTown(moves: LegalMoveView[]): { sent: Sent[] } {
-    const sent: Sent[] = [];
-    const snap = snapWith(moves, "me", {
+  function mountTown(
+    moves: LegalMoveView[],
+    offer: CascadeOffer = {
       keyword: "play_or_free_or_hand",
       reason: "Ziatora's Envoy",
       decline: "Put it into your hand",
-    });
+    },
+  ): { sent: Sent[] } {
+    const sent: Sent[] = [];
+    const snap = snapWith(moves, "me", offer);
     (snap.pending_choices![0] as { options: CardView[] }).options = [town];
     render(
       ChoiceDockHarness as never,
@@ -408,6 +411,40 @@ describe("ResolutionCastSheet — play a land or cast a spell from the top (#469
     mountTown([envoyMove("land", "Play Fixture Town", 0), envoyDecline]);
     const primary = barPrimary();
     expect(primary && nameOf(primary)).toBe("Play Fixture Town");
+  });
+
+  // #6091: Djinn of Wishes' "If you don't, exile it." is the same sheet
+  // under play_or_free_or_exile, and says the card is exiled, not kept.
+  it("says a declined card is exiled under play_or_free_or_exile", () => {
+    mountTown(
+      [
+        envoyMove("land", "Play Fixture Town", 0),
+        envoyMove("cast", "Cast Fixture Overture", 1),
+        envoyDecline,
+      ],
+      { keyword: "play_or_free_or_exile", reason: "Djinn of Wishes", decline: "Exile it" },
+    );
+    const sheet = document.querySelector('[role="dialog"][aria-label^="Djinn of Wishes"]');
+    expect(nameOf(sheet!)).toBe(
+      "Djinn of Wishes: you may play or cast Fixture Town from the top of your library",
+    );
+    expect(document.body.textContent).toContain("If you don't, it is exiled.");
+    expect(document.body.textContent).not.toContain("into your hand");
+    const buttons = [...document.querySelectorAll("button")].map((b) => nameOf(b));
+    expect(buttons).toContain("Exile it");
+  });
+
+  it("says a declined spell is exiled under free_or_exile", () => {
+    mountTown([envoyMove("cast", "Cast Fixture Overture", 1), envoyDecline], {
+      keyword: "free_or_exile",
+      reason: "Djinn of Wishes",
+      decline: "Exile it",
+    });
+    const sheet = document.querySelector('[role="dialog"][aria-label^="Djinn of Wishes"]');
+    expect(nameOf(sheet!)).toBe(
+      "Djinn of Wishes: you may cast Fixture Town without paying its mana cost",
+    );
+    expect(document.body.textContent).toContain("If you don't, it is exiled.");
   });
 });
 

@@ -21,7 +21,10 @@ import (
 // free cast from the library during the resolution (CR 608.2g), whatever its
 // mana value. It differs from the Envoy only in the decline: DeclineToExile
 // sends the card that is not played, or cannot be (a land with no land drop,
-// or on another player's turn), to exile instead of the hand.
+// or on another player's turn), to exile instead of the hand, and asks
+// under the exile forms of the Envoy's keywords (play_or_exile,
+// free_or_exile, play_or_free_or_exile; #6091), which the client words as
+// "it is exiled".
 //
 // No simplification.
 func init() {

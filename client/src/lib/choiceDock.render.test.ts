@@ -318,6 +318,20 @@ describe("the yes/no family, inline in the dock", () => {
       no: "Put it into your hand",
     },
     {
+      kind: "may_cast",
+      over: {
+        // #6091: Djinn of Wishes' land play, declined to exile.
+        reason: "Djinn of Wishes — play Forest?",
+        may_cast_keyword: "play_or_exile",
+        may_cast_card: "forest",
+        accept_label: "Play it",
+        decline_label: "Exile it",
+      },
+      name: "Djinn of Wishes — play Forest?",
+      yes: "Play it",
+      no: "Exile it",
+    },
+    {
       kind: "entry_pay_life",
       over: { reason: "Hallowed Fountain — pay 2 life?", pay_cost: "2 life" },
       name: "Hallowed Fountain — pay 2 life?",
