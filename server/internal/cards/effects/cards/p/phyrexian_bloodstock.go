@@ -22,14 +22,7 @@ func init() {
 		Name:         "Phyrexian Bloodstock",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Targeting(effects.WhenThisLeaves("Phyrexian Bloodstock — destroy target white creature. It can't be regenerated", func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				id, ok := effects.B16FirstLegalTargetCard(ctx)
-				if !ok {
-					return nil
-				}
-				return effects.DestroyTarget{Target: id, CantBeRegenerated: true}.Apply(ctx)
-			}), effects.TargetCreature("target white creature", effects.OfColor("W"))),
+			effects.Targeting(effects.WhenThisLeaves("Phyrexian Bloodstock — destroy target white creature. It can't be regenerated", effects.DestroyFirstLegalTargetNoRegen), effects.TargetCreature("target white creature", effects.OfColor("W"))),
 		},
 	})
 }
