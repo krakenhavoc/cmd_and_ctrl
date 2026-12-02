@@ -69,6 +69,8 @@ func TokenKeys() []string {
 }
 
 var TokenTable = map[string]game.Card{
+	// Fifth Dawn, Helm of Kaldra (S82 older sets, gap batch d079).
+	"4/4 colorless Legendary Avatar named Kaldra": {Name: "Kaldra", TypeLine: "Token Legendary Creature — Avatar", Power: 4, Toughness: 4},
 	// Magic Origins, Nissa, Sage Animist (S82 older sets, batch 322).
 	"4/4 green Legendary Elemental named Ashaya, the Awoken World": {Name: "Ashaya, the Awoken World", TypeLine: "Token Legendary Creature — Elemental", Power: 4, Toughness: 4, Colors: []string{"G"}},
 	// Warhammer 40,000 Commander Tyranids (#5948, S82 GAP batch 192).

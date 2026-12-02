@@ -283,6 +283,15 @@ const (
 	// (sacrifice_cost_bar.go). Absent from any wire list: it is no badge
 	// on the permanent that carries it.
 	PlayersCantPayLifeOrSacrificeCreaturesToCastOrActivate ThirdRestriction = 1 << iota
+
+	// CantBeEquipped is "This creature can't be equipped." (Goblin Brawler,
+	// S82 older sets). The permanent that carries it on itself
+	// can't have an Equipment attached: an equip ability that targets it
+	// does nothing (CR 701.3b), an Equipment that would be attached to it
+	// by any effect is not (AttachForEffect), and one already attached is
+	// illegal and becomes unattached (CR 704.5n, attachmentLegalLocked).
+	// Absent from any wire list: it is no badge on the permanent.
+	CantBeEquipped
 )
 
 // Has reports whether every bit in `want` is set.

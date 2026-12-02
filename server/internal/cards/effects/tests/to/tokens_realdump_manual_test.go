@@ -300,6 +300,11 @@ var knownUnmatchedTokens = map[string]string{
 	// tokens are the 1/1 black and green ones of Strixhaven and later. The
 	// template follows the oracle text.
 	"0/1 colorless Pest artifact": "no token card was ever printed for Nuisance Engine's Pest",
+
+	// Helm of Kaldra (Fifth Dawn) creates "Kaldra, a legendary 4/4 colorless
+	// Avatar creature token". No token card was ever printed for it; the
+	// template follows the oracle text (S82 gap batch d079).
+	"4/4 colorless Legendary Avatar named Kaldra": "no token card was ever printed for Helm of Kaldra's Kaldra",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
