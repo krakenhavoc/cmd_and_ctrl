@@ -458,6 +458,41 @@ unless said otherwise.
   no art tags. (a) Leave out; (b) source Scryfall Tagger's illustration tags (an external data set C2 does not
   use today).
 
+## Owner answers (2026-12-02, Ian)
+
+Recorded by the coordinator from the owner's answers. Workers read this section as the decision for each
+question; a batch whose question is answered "build" is no longer `needs_owner`.
+
+- **Q0 — where they may be played: (b).** Un, acorn, playtest, Alchemy and other non-Commander-legal cards
+  are legal only at a table with a new lobby option, "Casual: any card" (off by default). This is a new seam,
+  **S7-32 Casual table option**: `TableSettings.Casual` (`omitempty`, locked at Start like Planechase), the
+  deck checker refusing a non-Commander-legal card at a table without it (with a clear message), and the
+  bot and lobby honouring it. Building the cards does not wait on S7-32; only their legality does.
+- **Q1 — playtest and Secret Lair planes: (a).** They join the communal planar deck like any plane (S7-02 builds).
+- **Q2 — random card pool: (a).** The C2 catalog (S7-17 builds).
+- **Q3 — spellbooks: (a).** Names only, transcribed from Wizards' published Alchemy spellbook lists; every
+  card's data still from Scryfall; each name must be a catalog card (S7-18 builds).
+- **Q4 — Archenemy: build (draft ADR 0231).** (a) yes; (b) yes, a team member's only opponent is the
+  archenemy (a table-level team map); (c) the archenemy starts at 60 life in a four-seat game; (d) Supervillain
+  Rumble in a later slice; (e) the census ceiling may rise by what the ADR needs (+1 or +2), noted in the PR.
+- **Q5 — Vanguard: build (draft ADR 0232).** (a) yes; (b) the life modifier is added to Commander's 40;
+  (c) the MTGO avatars are in the pool; (d) a deck list naming a vanguard is a later option.
+- **Q6 — Rank cards: (a).** Built on the Vanguard shape, dealt at random (after S7-20).
+- **Q7 — Commander-rule variants: (a).** Each as the card says; the deck checker accepts what the card permits.
+- **Q8 — fractions: (b).** Left out. π and ∞ left out.
+- **Q9 — dexterity: (a).** Left out for good (as ADR 0226).
+- **Q10 — body, voice, appearance: (a).** Left out (the owner did not choose chat or honour buttons).
+- **Q11 — wall-clock time: (a).** The server clock, paused while the table is paused or a seat disconnected.
+- **Q12 — people and agreement: (b).** "Every player agrees" ones as a table vote prompt; outside-person,
+  judge and event ones left out.
+- **Q13 — physical objects: (a).** Left out.
+- **Q14 — other games and the match: (a).** Read C2's own game history (`gamestats`) for games won or lost;
+  match ones left out.
+- **Q15 — illustration contents: (b).** Source Scryfall Tagger illustration tags as a checked-in data file
+  (tags only, refreshed with the Scryfall refresh); a card whose tag set is missing stays out.
+
+A card left out by these answers is recorded as skipped with the question number, not built.
+
 ## Worker rules for f-batches
 
 As `s82/GAP6.md` (and through it `s82/BRIEF.md`), with these names:
