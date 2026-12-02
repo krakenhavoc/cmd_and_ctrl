@@ -671,6 +671,7 @@ func CheckEitherCost(spec Spec) {
 		panic(fmt.Sprintf("effects.Register: %q narrows a discard to land or creature cards but discards nothing (DiscardLandCost)", spec.Name))
 	}
 	checkDiscardX(spec)
+	checkChooseNumber(spec)
 	for _, oc := range spec.OptionalCosts {
 		// #5615: "Kicker—{2}{B}, Discard a creature card" (Dralnu's Pet)
 		// is the one narrowed discard an optional cost prints: one

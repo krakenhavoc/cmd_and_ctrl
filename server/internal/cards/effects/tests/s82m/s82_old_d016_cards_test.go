@@ -22,7 +22,6 @@ const (
 	oldD016Apothecary = "067b54e4-18f3-48e3-b824-3aba7fcf2408"
 	oldD016MindBurst  = "efc32c4a-ad84-400d-b79f-5861a3e4fa2f"
 	oldD016MineLayer  = "7cf29c48-ba07-4af3-b846-7f81046f4059"
-	oldD016LiquidFire = "867d603d-3aa4-4160-9112-a18f795f3d53"
 )
 
 func TestOldD016CardsAreRegisteredFull(t *testing.T) {
@@ -35,10 +34,6 @@ func TestOldD016CardsAreRegisteredFull(t *testing.T) {
 		if !ok || spec.Name != name || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
 			t.Errorf("%s: %+v", name, spec)
 		}
-	}
-	// Liquid Fire is skipped: it needs a cast-time chosen number the client cannot ask for.
-	if _, ok := effects.Lookup(oldD016LiquidFire); ok {
-		t.Error("Liquid Fire is registered, but its batch skipped it")
 	}
 }
 

@@ -4421,6 +4421,15 @@ printed (`CopyUntilYourNextTurn`): the values are read as the copy begins and
 kept, so the card leaving exile later changes nothing. Example:
 `cards/th/the_animus.go`.
 
+### "As an additional cost to cast this spell, choose a number between 0 and N" (S82)
+
+Declare `AdditionalCost: ChooseNumberCost(n)` and `XCeiling: XCeilingNumber(n)`
+(Liquid Fire, `effects/choose_number_cost.go`). The number is the announced X
+(`CastSpellParams.XValue`, CR 601.2b), read back with `ctx.X()`: the cost view
+sets `demands_x`, so the client's X picker opens, and the card's `x_max` stops it
+at N. Choosing pays nothing. Register refuses it without the ceiling, outside the
+mandatory slot, or beside another cost paid with X.
+
 ### "As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)
 
 Declare `ChoosesCreatureTypeAsCast: true`. The caster names the type on
