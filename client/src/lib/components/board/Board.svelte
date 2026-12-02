@@ -495,6 +495,10 @@
       })
     | null
   >(null);
+  // #5594: the cards an activation's counter cost can name — the
+  // battlefield, and the exile zone for Rift Elemental's "or suspended
+  // card you own" — so the picker names an option by its card.
+  const counterCostBoard = $derived([...view.battlefield.cards, ...(view.exile?.cards ?? [])]);
   const morphCostOptions = $derived(
     morphCostPrompt?.stage === "return"
       ? pickCards(view, morphCostPrompt.row.return_options ?? [])
@@ -5207,7 +5211,7 @@
   <CounterCostModal
     card={counterPrompt?.card ?? manaCounterPrompt?.card ?? null}
     ability={counterPrompt?.ability ?? manaCounterPrompt?.ability ?? null}
-    board={view.battlefield.cards}
+    board={counterCostBoard}
     onConfirm={confirmCounterCost}
     onCancel={() => {
       if (manaCounterPrompt) resetManaCostPayment();

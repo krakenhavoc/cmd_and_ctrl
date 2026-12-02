@@ -59,7 +59,8 @@
     // The ability's source, for the heading; null closes the modal.
     card: CardView | null;
     ability: CounterCostAbility | null;
-    // The battlefield, to name the options.
+    // The battlefield (and, for a suspended card that pays, the exile
+    // zone, #5594), to name the options.
     board: CardView[];
     onConfirm: (choices: CounterChoice[]) => void;
     onCancel: () => void;
