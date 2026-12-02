@@ -3196,6 +3196,7 @@ option option-pick/intrude-on-the-mind-chooser
 option option-pick/invasion-of-arcavios-zones
 option option-pick/itazura-lingering-wick-opponent
 option option-pick/jeweled-spirit-protection
+option option-pick/jhoiras-timebug-time-counter
 option option-pick/kaya-ghost-assassin-exile
 option option-pick/kharn-the-betrayer-opponent
 option option-pick/khorvaths-fury-friend-or-foe
@@ -3694,6 +3695,7 @@ payunless pay-unless/lichs-relic-destroy-per-opponent
 payunless pay-unless/lightning-rift-damage
 payunless pay-unless/lightning-runner-untap-and-extra-combat
 payunless pay-unless/lilianas-devotee-zombie
+payunless pay-unless/limdul-return-as-zombie
 payunless pay-unless/lorthos-tap-and-freeze
 payunless pay-unless/magmatic-sprinter-oil
 payunless pay-unless/magnetic-mountain-untap
@@ -4769,6 +4771,7 @@ tail card-name/s82-old-b426-slaughter-games
 tail card-name/s82-old-b581-tunnel-vision
 tail card-name/s82-old-b757-cursed-scroll
 tail card-name/s82-old-b865-nebuchadnezzar
+tail card-name/s82-old-d097-magus-of-the-scroll
 tail card-name/wood-sage-reveal
 tail card/break-the-spell-draw
 tail card/cosmic-horror-damage
@@ -5453,6 +5456,7 @@ tail liliana-deaths-majesty/black-zombies
 tail liliana-heretical-healer/zombie
 tail liliana-untouched-by-death/after-mill
 tail lilianas-indignation/loss
+tail limdul/zombie
 tail living-death/return-exiled
 tail living-death/sacrifice-creatures
 tail livio-oathsworn-sentinel/aegis-counter
