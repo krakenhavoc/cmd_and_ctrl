@@ -148,6 +148,9 @@ func replacementModProblem(m Mod) string {
 	case ModDamageRemovesCounters:
 		// S82: Soul Echo (budgeted_shields.go).
 		return damageRemovesCountersModProblem(m)
+	case ModNextDamageInstead:
+		// S82: Kill-Suit Cultist (next_damage_instead.go).
+		return nextDamageInsteadModProblem(m)
 	case ModExileInsteadOfGraveyard:
 		if m.Then == "" || !KnownEffectBody(m.Then) {
 			return fmt.Sprintf("exileInsteadOfGraveyard names delayed-trigger body %q, which is not registered", m.Then)
@@ -263,7 +266,7 @@ var (
 func scopedReplacementWatches(kind ModKind) []EventKind {
 	switch kind {
 	case ModPreventCombatDamage, ModPreventDamage, ModPreventNextFromSource, ModPreventNextCombatFromSource, ModMultiplyDamage,
-		ModPreventFromSource, ModRedirectDamage, ModAddDamage, ModDamageRemovesCounters, ModSetDamage:
+		ModPreventFromSource, ModRedirectDamage, ModAddDamage, ModDamageRemovesCounters, ModSetDamage, ModNextDamageInstead:
 		return watchDamage
 	case ModExileInsteadOfLeaving, ModExileInsteadOfGraveyard, ModExileIfWouldDie, ModExileUncastCreatures,
 		ModExileUncastCreaturesAndTokens:
@@ -943,6 +946,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return g.addDamageAppliesLocked(e, m, ev)
 	case ModSetDamage:
 		return g.setDamageAppliesLocked(e, m, ev)
+	case ModNextDamageInstead:
+		return nextDamageInsteadAppliesLocked(g, e, m, ev)
 	case ModRedirectDamage:
 		return g.redirectDamageAppliesLocked(e, m, ev)
 	case ModDamageRemovesCounters:
@@ -987,6 +992,8 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		applyAddDamageLocked(m, ev)
 	case ModSetDamage:
 		applySetDamageLocked(m, ev)
+	case ModNextDamageInstead:
+		g.applyNextDamageInsteadLocked(e, mod, m, ev)
 	case ModRedirectDamage:
 		g.applyRedirectDamageLocked(e, mod, m, ev)
 	case ModDamageRemovesCounters:

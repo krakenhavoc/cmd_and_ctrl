@@ -1399,6 +1399,9 @@ var modKinds = map[ModKind]modKindSpec{
 	ModAddDamage: {reader: readerReplacement},
 	// S82: damage set to N this turn (set_damage.go, Equal Treatment).
 	ModSetDamage: {reader: readerReplacement},
+	// S82: the next damage to a permanent replaced by a body this turn
+	// (next_damage_instead.go, Kill-Suit Cultist).
+	ModNextDamageInstead: {reader: readerReplacement},
 	// ADR 0108 §9 (#1905): damage dealt to something else instead.
 	ModRedirectDamage: {reader: readerReplacement},
 	// #4307 (ADR 0208, 2026-10-26): a die added to the next roll, and a

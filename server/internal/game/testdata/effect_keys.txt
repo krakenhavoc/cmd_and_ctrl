@@ -384,6 +384,7 @@ body jaya-fiery-negotiator/damage
 body kardurs-vicious-return/damage
 body kelsien-the-plague/experience-counter
 body kharn-the-betrayer/opponent-gains-control
+body kill-suit-cultist/destroy-instead
 body killmonger-scourge-of-wakanda/destroy
 body kishla-trawlers/return-to-hand
 body kitt-kanto/boost-and-goad
