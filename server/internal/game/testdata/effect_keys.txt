@@ -4061,6 +4061,7 @@ pick revealed-pick/specters-shriek-exile-from-hand
 pick revealed-pick/talaras-bane-gain-toughness
 pick revealed-pick/tourachs-canticle-discard-at-random
 pick revealed-pick/traumatic-revelation-incubate
+pick revealed-pick/treacherous-urge-put
 pick revealed-pick/vendilion-clique-tuck
 pick revealed-pick/word-of-command-play
 pick revealed-pick/zero-incorporeal-sensate-exile
@@ -6899,6 +6900,7 @@ tail toph-hardheaded-teacher/lesson-counter
 tail tormented-hero/gain-life-lost
 tail town-greeter/after-mill
 tail transwarp-hub/after-mill
+tail treacherous-urge/entered
 tail treasure-map/check-landmarks
 tail treasure-map/landmark
 tail treasure-map/transform
