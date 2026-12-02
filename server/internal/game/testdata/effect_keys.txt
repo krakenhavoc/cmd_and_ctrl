@@ -856,6 +856,7 @@ choose choose-cards/aphemia-the-cacophony-exile
 choose choose-cards/arcane-artisan-exile
 choose choose-cards/arcane-endeavor-cast
 choose choose-cards/arcane-savant-copy
+choose choose-cards/arcanum-things-swap
 choose choose-cards/archon-of-cruelty-payout
 choose choose-cards/ardenn-intrepid-archaeologist-attach
 choose choose-cards/argentum-masticore-discard
@@ -6211,6 +6212,7 @@ tail tail/angrath-minotaur-pirate-damage
 tail tail/anzrags-rampage-after-sweep
 tail tail/anzrags-rampage-entered
 tail tail/anzrags-rampage-exiled
+tail tail/arcanum-things-enter
 tail tail/avenger-en-dal-gains-toughness
 tail tail/blood-for-bones-after-first
 tail tail/boreas-charger-put
