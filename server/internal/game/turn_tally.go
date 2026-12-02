@@ -894,6 +894,12 @@ type AttackRecord struct {
 	Controller uuid.UUID `json:"controller,omitempty"`
 	Subtypes   []string  `json:"subtypes,omitempty"`
 	AllTypes   bool      `json:"allTypes,omitempty"`
+	// Enchantment and FaceDown are two more facts about the attacker as
+	// it was declared (S82 GAP6, Creepy Crawler's "afraid of you": an
+	// enchantment or face-down creature you control attacked them). Read
+	// through AfraidOf. Additive within the snapshot schema.
+	Enchantment bool `json:"enchantment,omitempty"`
+	FaceDown    bool `json:"faceDown,omitempty"`
 }
 
 // DeclaredAsAttackerThisCombat reports whether the OBJECT `c` is now
@@ -2693,6 +2699,8 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 				rec.Controller = ev.Actor
 				rec.AllTypes = HasAllCreatureTypes(c)
 				rec.Subtypes = append([]string(nil), c.Effective().Subtypes...)
+				rec.Enchantment = c.IsEnchantment()
+				rec.FaceDown = c.FaceDownIsPermanent()
 			}
 			// #2719: who controlled an attacked planeswalker, frozen
 			// now, for a question asked later in the turn.
