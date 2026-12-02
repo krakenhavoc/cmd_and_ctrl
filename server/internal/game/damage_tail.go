@@ -416,7 +416,13 @@ func (g *Game) effectDamageTailLocked(kind damageTailKind, sourceID uuid.UUID, o
 		// a spell, so obj skips this.
 		if obj == nil {
 			if card, item, ok := g.stackSpellLocked(sourceID); ok && item != nil {
-				t.adoptSourceTraits(damageSourceTraitsOfCard(&card), item.Controller)
+				tr := damageSourceTraitsOfCard(&card)
+				// CR 702.47a: a spliced card's abilities are the spell's, so a
+				// spliced lifelink is the spell's lifelink (CR 702.15d).
+				for _, sp := range item.Spliced {
+					tr.lifelink = tr.lifelink || sp.Lifelink
+				}
+				t.adoptSourceTraits(tr, item.Controller)
 			}
 		}
 		return t

@@ -1351,6 +1351,7 @@ delayedTriggers[].copiesSpell.item.spliced	array
 delayedTriggers[].copiesSpell.item.spliced[]	object
 delayedTriggers[].copiesSpell.item.spliced[].cardId	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.spliced[].key	string
+delayedTriggers[].copiesSpell.item.spliced[].lifelink	bool
 delayedTriggers[].copiesSpell.item.spliced[].name	string
 delayedTriggers[].copiesSpell.item.spliced[].targets	array
 delayedTriggers[].copiesSpell.item.spliced[].targets[]	object
@@ -17645,6 +17646,7 @@ frozenEntries[].event.stackItem.spliced	array
 frozenEntries[].event.stackItem.spliced[]	object
 frozenEntries[].event.stackItem.spliced[].cardId	custom(uuid.UUID)
 frozenEntries[].event.stackItem.spliced[].key	string
+frozenEntries[].event.stackItem.spliced[].lifelink	bool
 frozenEntries[].event.stackItem.spliced[].name	string
 frozenEntries[].event.stackItem.spliced[].targets	array
 frozenEntries[].event.stackItem.spliced[].targets[]	object
@@ -27243,6 +27245,7 @@ lastKnownStack[].item.spliced	array
 lastKnownStack[].item.spliced[]	object
 lastKnownStack[].item.spliced[].cardId	custom(uuid.UUID)
 lastKnownStack[].item.spliced[].key	string
+lastKnownStack[].item.spliced[].lifelink	bool
 lastKnownStack[].item.spliced[].name	string
 lastKnownStack[].item.spliced[].targets	array
 lastKnownStack[].item.spliced[].targets[]	object
@@ -42887,6 +42890,7 @@ movesAwaitingTokens[].stackItem.spliced	array
 movesAwaitingTokens[].stackItem.spliced[]	object
 movesAwaitingTokens[].stackItem.spliced[].cardId	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.spliced[].key	string
+movesAwaitingTokens[].stackItem.spliced[].lifelink	bool
 movesAwaitingTokens[].stackItem.spliced[].name	string
 movesAwaitingTokens[].stackItem.spliced[].targets	array
 movesAwaitingTokens[].stackItem.spliced[].targets[]	object
@@ -50777,6 +50781,7 @@ pausedModeWalk.item.spliced	array
 pausedModeWalk.item.spliced[]	object
 pausedModeWalk.item.spliced[].cardId	custom(uuid.UUID)
 pausedModeWalk.item.spliced[].key	string
+pausedModeWalk.item.spliced[].lifelink	bool
 pausedModeWalk.item.spliced[].name	string
 pausedModeWalk.item.spliced[].targets	array
 pausedModeWalk.item.spliced[].targets[]	object
@@ -51179,6 +51184,7 @@ pausedResolutionTail.item.spliced	array
 pausedResolutionTail.item.spliced[]	object
 pausedResolutionTail.item.spliced[].cardId	custom(uuid.UUID)
 pausedResolutionTail.item.spliced[].key	string
+pausedResolutionTail.item.spliced[].lifelink	bool
 pausedResolutionTail.item.spliced[].name	string
 pausedResolutionTail.item.spliced[].targets	array
 pausedResolutionTail.item.spliced[].targets[]	object
@@ -51575,6 +51581,7 @@ pausedStepWalk.item.spliced	array
 pausedStepWalk.item.spliced[]	object
 pausedStepWalk.item.spliced[].cardId	custom(uuid.UUID)
 pausedStepWalk.item.spliced[].key	string
+pausedStepWalk.item.spliced[].lifelink	bool
 pausedStepWalk.item.spliced[].name	string
 pausedStepWalk.item.spliced[].targets	array
 pausedStepWalk.item.spliced[].targets[]	object
@@ -54782,6 +54789,7 @@ pendingChoices[].copyWalk.item.spliced	array
 pendingChoices[].copyWalk.item.spliced[]	object
 pendingChoices[].copyWalk.item.spliced[].cardId	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.spliced[].key	string
+pendingChoices[].copyWalk.item.spliced[].lifelink	bool
 pendingChoices[].copyWalk.item.spliced[].name	string
 pendingChoices[].copyWalk.item.spliced[].targets	array
 pendingChoices[].copyWalk.item.spliced[].targets[]	object
@@ -75822,6 +75830,7 @@ pendingChoices[].replacementResume.event.stackItem.spliced	array
 pendingChoices[].replacementResume.event.stackItem.spliced[]	object
 pendingChoices[].replacementResume.event.stackItem.spliced[].cardId	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.spliced[].key	string
+pendingChoices[].replacementResume.event.stackItem.spliced[].lifelink	bool
 pendingChoices[].replacementResume.event.stackItem.spliced[].name	string
 pendingChoices[].replacementResume.event.stackItem.spliced[].targets	array
 pendingChoices[].replacementResume.event.stackItem.spliced[].targets[]	object
@@ -87847,6 +87856,7 @@ pendingTriggers[].spliced	array
 pendingTriggers[].spliced[]	object
 pendingTriggers[].spliced[].cardId	custom(uuid.UUID)
 pendingTriggers[].spliced[].key	string
+pendingTriggers[].spliced[].lifelink	bool
 pendingTriggers[].spliced[].name	string
 pendingTriggers[].spliced[].targets	array
 pendingTriggers[].spliced[].targets[]	object
@@ -90886,6 +90896,7 @@ resolving.item.spliced	array
 resolving.item.spliced[]	object
 resolving.item.spliced[].cardId	custom(uuid.UUID)
 resolving.item.spliced[].key	string
+resolving.item.spliced[].lifelink	bool
 resolving.item.spliced[].name	string
 resolving.item.spliced[].targets	array
 resolving.item.spliced[].targets[]	object
@@ -98142,6 +98153,7 @@ stackMeta[].spliced	array
 stackMeta[].spliced[]	object
 stackMeta[].spliced[].cardId	custom(uuid.UUID)
 stackMeta[].spliced[].key	string
+stackMeta[].spliced[].lifelink	bool
 stackMeta[].spliced[].name	string
 stackMeta[].spliced[].targets	array
 stackMeta[].spliced[].targets[]	object
