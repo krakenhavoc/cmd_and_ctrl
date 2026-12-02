@@ -39,6 +39,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Coststorm (S82 #6479)](#coststorm-s82-6479)
   - [A granted block rule: daunt (S82 #6479)](#a-granted-block-rule-daunt-s82-6479)
   - ["Target card in a graveyard becomes …" until end of turn (S82 #6479)](#target-card-in-a-graveyard-becomes--until-end-of-turn-s82-6479)
+  - [Tantrum: trample for a blocker (S82 #6479)](#tantrum-trample-for-a-blocker-s82-6479)
   - ["Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)](#remove-all-aim-counters-from-hankyu-a-counter-cost-paid-from-the-grantor-s82-5603)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
@@ -1863,6 +1864,14 @@ set. The zone layer step applies it in layers 4, 5 and 7b with the statics that
 reach graveyards, so every type, colour and P/T reader sees it; it names the
 card as the object it is (ID and epoch), so it ends when the card leaves the
 graveyard, and it ends at cleanup.
+
+### Tantrum: trample for a blocker (S82 #6479)
+
+`game.KeywordTantrum` (Toddler's Rage) is CR 702.19's trample applied to a
+blocking creature's damage (`game/tantrum.go`): lethal damage to each creature
+it blocks, the rest to the attacking player, and all of it to that player when
+every creature it blocked has left combat. Grant it like any keyword
+(`GrantToAttached(game.KeywordTantrum)`).
 
 ### "Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)
 

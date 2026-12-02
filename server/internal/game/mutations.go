@@ -12020,6 +12020,12 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 			if blkPower <= 0 {
 				continue
 			}
+			// S82 #6479: tantrum is trample for a blocker (tantrum.go).
+			if split, over, player, ok := g.tantrumSplitLocked(blk, []uuid.UUID{atkID}, blkPower, assignedTo); ok {
+				mark(atkID, blkID, split[atkID])
+				markAttackTarget(player, blkID, over)
+				continue
+			}
 			mark(atkID, blkID, blkPower)
 		}
 	}
@@ -12036,12 +12042,39 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 		}
 		if live := g.liveBlockedAttackersLocked(blk); len(live) >= 2 {
 			p := power[blkID]
+			// S82 #6479: a tantrum blocker that can assign lethal
+			// damage to every creature it blocks sends the rest to the
+			// attacking player (tantrum.go).
+			if split, over, player, ok := g.tantrumSplitLocked(blk, live, p, assignedTo); ok {
+				for _, a := range live {
+					mark(a, blkID, split[a])
+				}
+				markAttackTarget(player, blkID, over)
+				continue
+			}
 			prompts = append(prompts, func() {
 				g.queueBlockerDamageDivisionLocked(blk, live, p, step)
 			})
 		} else if len(live) == 1 {
+			if split, over, player, ok := g.tantrumSplitLocked(blk, live, power[blkID], assignedTo); ok {
+				mark(live[0], blkID, split[live[0]])
+				markAttackTarget(player, blkID, over)
+				continue
+			}
 			mark(live[0], blkID, power[blkID])
 		}
+	}
+
+	// S82 #6479, the CR 702.19d analogue: a blocker with tantrum that
+	// blocked but blocks no live attacker now assigns all its combat
+	// damage to the attacking player.
+	for i := range g.Battlefield.Cards {
+		blk := &g.Battlefield.Cards[i]
+		if blk.BlockingTarget == uuid.Nil || power[blk.InstanceID] <= 0 || !HasKeyword(blk, KeywordTantrum) ||
+			!g.participatesInStepLocked(blk, firstStrike) || len(g.liveBlockedAttackersLocked(blk)) > 0 {
+			continue
+		}
+		markAttackTarget(g.activePlayerIDLocked(), blk.InstanceID, power[blk.InstanceID])
 	}
 
 	if len(prompts) == 0 {

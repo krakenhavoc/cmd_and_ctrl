@@ -64,6 +64,7 @@ var canonicalKeywords = map[string]bool{
 	// go to its controller. Its consumer is the combat damage pass
 	// (trample_over_planeswalkers.go).
 	KeywordTrampleOverPlaneswalkers: true,
+	KeywordTantrum:                  true,
 	"vigilance":                     true,
 	"menace":                        true,
 	"defender":                      true,
