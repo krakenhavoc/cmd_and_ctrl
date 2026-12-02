@@ -1,8 +1,6 @@
 package cardspr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -28,49 +26,13 @@ import (
 //
 // No simplifications.
 func init() {
-	t := effects.On(game.EventDealDamage, questingBeastHitAnOpponent,
-		"Questing Beast — that much damage to target planeswalker that player controls", questingBeastRedirect)
-	t.TargetsFrom = questingBeastPlaneswalkerClause
 	effects.Register(effects.Spec{
 		OracleID:              "b685757b-521e-4353-a233-97052359723d",
 		Name:                  "Questing Beast",
 		Completeness:          effects.CompletenessFull,
-		PrintedKeywords:       []string{"vigilance", "deathtouch", "haste"},
-		BlockRules:            []game.BlockRule{effects.CantBeBlockedBy(effects.OnSelf(), effects.PowerLE(2), "creatures with power 2 or less")},
+		PrintedKeywords:       effects.QuestingBeastKeywords,
+		BlockRules:            []game.BlockRule{effects.QuestingBeastBlockRule()},
 		DamageCantBePrevented: effects.CombatDamageByYourCreaturesCantBePrevented(),
-		Triggered:             []game.TriggeredAbility{t},
+		Triggered:             []game.TriggeredAbility{effects.QuestingBeastTrigger()},
 	})
-}
-
-func questingBeastHitAnOpponent(ev game.Event, source *game.Card, lki game.Characteristic, g *game.Game) bool {
-	return effects.ThisDealtCombatDamageToAPlayer(ev, source, lki, g) && ev.Target != source.Controller
-}
-
-// questingBeastPlaneswalkerClause reads only the trigger's event, so a
-// restore rebuilds the same clause.
-func questingBeastPlaneswalkerClause(tc game.TriggerContext, _ *game.Card, _ *game.Game) *game.TargetSpec {
-	player := tc.Event.Target
-	if player == uuid.Nil {
-		return nil
-	}
-	return &game.TargetSpec{
-		Mode: "permanent", Label: "target planeswalker that player controls",
-		Zones: []game.ZoneKind{game.ZoneBattlefield},
-		CardOK: func(_ *game.Game, _ uuid.UUID, c game.Card, _ game.ZoneKind) bool {
-			return c.IsPlaneswalker() && c.Controller == player
-		},
-		Min: 1, Max: 1,
-	}
-}
-
-func questingBeastRedirect(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	ctx := effects.NewContext(g, item)
-	targets := ctx.LegalTargets()
-	if len(targets) == 0 {
-		return nil
-	}
-	return effects.DealDamage{Source: item.SourceCardID, Target: targets[0].ID, Amount: item.Trigger.Event.Amount}.Apply(ctx)
 }

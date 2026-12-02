@@ -36,15 +36,19 @@ import (
 // Scryfall and every decklist print them ("Fire // Ice").
 const splitNameSeparator = " // "
 
-// IsSplitCard reports whether c is a two-halved split card the split
-// rules apply to. A CR 722.3c prepare copy is excluded: its
+// IsSplitCard reports whether c is a split card the split rules apply
+// to. CR 709.1 gives a split card two faces; a Mystery Booster 2 playtest
+// card, There // They're // Their (S82 #5465), prints three, and the
+// rules are read over all of them: the player chooses one half to cast
+// (CR 709.3), and in every other zone the card has all of its halves'
+// characteristics combined (CR 709.4). Rooms and fuse stay two-halved. A CR 722.3c prepare copy is excluded: its
 // characteristics are the prepare spell's alone (ADR 0090), and its
 // layout is `prepare` anyway.
 func IsSplitCard(c Card) bool { return isSplitCard(&c) }
 
 // isSplitCard is IsSplitCard without the copy.
 func isSplitCard(c *Card) bool {
-	return c.Layout == LayoutSplit && len(c.Faces) == 2 && !c.PrepareCopy
+	return c.Layout == LayoutSplit && len(c.Faces) >= 2 && !c.PrepareCopy
 }
 
 // HasSharedTypeLine is CR 709.5's test: a split PERMANENT card whose
@@ -63,7 +67,7 @@ func HasSharedTypeLineOf(c *Card) bool { return hasSharedTypeLine(c) }
 // hasSharedTypeLine is HasSharedTypeLine without the copy, for
 // catalogKeyOf.
 func hasSharedTypeLine(c *Card) bool {
-	if !isSplitCard(c) || c.faceDownPermanent() {
+	if !isSplitCard(c) || len(c.Faces) != 2 || c.faceDownPermanent() {
 		return false
 	}
 	if c.Faces[0].TypeLine != c.Faces[1].TypeLine {
@@ -131,8 +135,15 @@ func (c *Card) materialiseSplitWhole() {
 	if !IsSplitCard(*c) {
 		return
 	}
-	c.materialiseHalves(true, true)
-	c.TypeLine = combinedTypeLine(c.Faces[0].TypeLine, c.Faces[1].TypeLine)
+	on := make([]bool, len(c.Faces))
+	for i := range on {
+		on[i] = true
+	}
+	c.materialiseFaces(on)
+	c.TypeLine = c.Faces[0].TypeLine
+	for _, f := range c.Faces[1:] {
+		c.TypeLine = combinedTypeLine(c.TypeLine, f.TypeLine)
+	}
 }
 
 // materialiseHalves writes the named halves' names, costs and colours
@@ -141,10 +152,17 @@ func (c *Card) materialiseSplitWhole() {
 // line is the caller's, because what it is depends on why the caller
 // is asking.
 func (c *Card) materialiseHalves(left, right bool) {
+	c.materialiseFaces([]bool{left, right})
+}
+
+// materialiseFaces is materialiseHalves over any number of halves (a
+// three-halved split card's whole, materialiseSplitWhole): on[i] says
+// whether half i is present.
+func (c *Card) materialiseFaces(on []bool) {
 	var names []string
 	cost := ""
 	var colors []string
-	for i, on := range []bool{left, right} {
+	for i, on := range on {
 		if !on {
 			continue
 		}

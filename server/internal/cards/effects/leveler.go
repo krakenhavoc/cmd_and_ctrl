@@ -69,6 +69,11 @@ type LevelBand struct {
 	From, To int
 	// Power and Toughness are the band's power/toughness box.
 	Power, Toughness int
+	// NoPowerToughness is a band with no power/toughness box: a leveler
+	// that is not a creature (Under-Construction Skyscraper, a land). No
+	// layer 7b static is built for it, so the band never sets a size that
+	// an animated land would then wear.
+	NoPowerToughness bool
 	// Keywords are the band's keyword abilities, lower case.
 	Keywords []string
 	// Statics are the band's other static abilities, written as they
@@ -104,15 +109,17 @@ func LevelBands(bands ...LevelBand) []game.StaticAbility {
 		self := func(target *game.Card, g *game.Game, source *game.Card) bool {
 			return SelfOnly(target, g, source) && inBand(source)
 		}
-		out = append(out, game.StaticAbility{
-			Label:     fmt.Sprintf("%s: this creature has base power and toughness %d/%d.", b.Symbol(), b.Power, b.Toughness),
-			Layer:     game.Layer7PT,
-			SubLayer:  game.SubLayer7B_Set,
-			AppliesTo: self,
-			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				c.Power, c.Toughness = b.Power, b.Toughness
-			},
-		})
+		if !b.NoPowerToughness {
+			out = append(out, game.StaticAbility{
+				Label:     fmt.Sprintf("%s: this creature has base power and toughness %d/%d.", b.Symbol(), b.Power, b.Toughness),
+				Layer:     game.Layer7PT,
+				SubLayer:  game.SubLayer7B_Set,
+				AppliesTo: self,
+				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
+					c.Power, c.Toughness = b.Power, b.Toughness
+				},
+			})
+		}
 		for _, kw := range b.Keywords {
 			out = append(out, Labelled(KeywordGrant(self, kw), fmt.Sprintf("%s: this creature has %s.", b.Symbol(), kw)))
 		}

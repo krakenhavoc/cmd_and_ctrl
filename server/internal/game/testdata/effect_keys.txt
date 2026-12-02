@@ -419,6 +419,7 @@ body mana-rider/dispatch-targeted
 body marchesa-the-black-rose/return
 body massacre-girl/sweep
 body matt-murdock-justice-seeker/counter
+body meandered-towershell/return
 body meandering-towershell/return
 body meanders-guide/return
 body mechtitan-core/return-exiled
@@ -861,6 +862,8 @@ choose choose-cards/aggressive-sabotage-burn
 choose choose-cards/ainok-wayfarer-land-or-counter
 choose choose-cards/aisha-of-sparks-and-smoke-cast
 choose choose-cards/alaundo-the-seer-exile
+choose choose-cards/alberix-the-trade-planet-discarded
+choose choose-cards/alberix-the-trade-planet-resources
 choose choose-cards/all-good-things-exile-from-hand
 choose choose-cards/allure-of-the-unknown-exile
 choose choose-cards/alpharael-discard-two-unless-artifact
@@ -2029,6 +2032,7 @@ choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
 choose choose-cards/s82-seam5-c-revealed-card-to-library-bottom
+choose choose-cards/s82-seam6-h-maestros-hideout-land-casualty
 choose choose-cards/s82-snc-turf-war-take
 choose choose-cards/s82-vow-b15-jacob-hauken-exile
 choose choose-cards/s82-vow-b15-runo-reveal
@@ -3038,6 +3042,7 @@ maycast may-cast/free-play-back-land-or-hand
 maycast may-cast/free-play-land-or-exile
 maycast may-cast/free-play-land-or-hand
 maycast may-cast/hideaway-play-land
+maycast may-cast/madness-land-play
 maycast may-cast/malcolm-free-cast
 maycast may-cast/s82-old-b518-brilliant-ultimatum-play-land
 milluntil until/creature-card-or-count
@@ -3178,6 +3183,7 @@ option option-pick/bucolic-ranch-top-card
 option option-pick/cabaretti-ascendancy-top-card
 option option-pick/catastrophe-lands-or-creatures
 option option-pick/celestial-toymaker-pile
+option option-pick/champion-of-the-hareish-buddy-list
 option option-pick/change-text-word-replace
 option option-pick/change-text-word-with
 option option-pick/choose-a-door
@@ -3308,6 +3314,7 @@ option option-pick/manifold-mouse-keyword
 option option-pick/master-of-ceremonies-answer
 option option-pick/master-of-winds-base-pt
 option option-pick/me-the-immortal-counter
+option option-pick/meandered-towershell-attacks
 option option-pick/meandering-towershell-attacks
 option option-pick/memories-returning-opponent
 option option-pick/mercurial-transformation-shape
@@ -4980,6 +4987,7 @@ tail counter/guinan-ancient-advisor-next
 tail counter/put-on-each-next
 tail courier-of-comestibles/food-unless-found
 tail crabomination/cast-from-exiled
+tail creature-type/champion-of-the-hareish-buddy-list
 tail creature-type/long-list-of-the-ents-note
 tail creature-type/volos-journal-note
 tail crypt-incursion/gain-3-per-exiled
@@ -5596,6 +5604,7 @@ tail lucy-maclean/draw-if-an-opponent-created
 tail lukka-coppercoat-outcast/reveal-greater-creature
 tail lulu-loyal-hollyphant/untap
 tail macabre-mockery/pump-haste-sacrifice
+tail maestros-hideout/sacrificed
 tail make-your-own-luck/plot-then-rest
 tail makeshift-mannequin/grant-while-counter
 tail malcolm/draw-after-counter
@@ -5666,6 +5675,8 @@ tail mass/worlds-within-worlds-exiled
 tail mass/zero-point-ballad-return
 tail massimo-the-magician/exiled
 tail mazes-end/win-the-game
+tail meandered-towershell/attach
+tail meandered-towershell/exiled
 tail meandering-towershell/exiled
 tail mechanical-mobster/connive
 tail mechanized-production/check-win
@@ -7117,6 +7128,7 @@ tail wishclaw-talisman/hand-it-over
 tail wondrous-crucible/copy-and-cast
 tail words-of-war/draw-resumes
 tail worlds-within-worlds/return
+tail wormhole-warp/reveal
 tail wrenn-and-realmbreaker/after-mill
 tail wwk/dead-reckoning-tucked
 tail wwk/scrib-nibblers-exiled-a-land-card

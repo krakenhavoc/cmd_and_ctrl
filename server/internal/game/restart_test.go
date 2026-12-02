@@ -431,6 +431,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"CardPoolOutsideAtStart": true,
 		// S82 #5458: a new game starts every player at 0% coolness.
 		"Coolness": true,
+		// #5465: a new game starts every buddy list empty.
+		"BuddyList": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

@@ -251,6 +251,12 @@ func mergeCatalogParts(parts []*CardDef) *CardDef {
 		if len(g.BlockRules) > 0 {
 			merged.BlockRules = append(append([]BlockRule(nil), merged.BlockRules...), g.BlockRules...)
 		}
+		// S82 #5465: or a "damage can't be prevented" static of the
+		// recipient's own (a Questing Role's, from Questing Beast), read
+		// the same way, so "you" is the recipient's controller.
+		if len(g.DamageCantBePrevented) > 0 {
+			merged.DamageCantBePrevented = append(append([]UnpreventableDamageStatic(nil), merged.DamageCantBePrevented...), g.DamageCantBePrevented...)
+		}
 		// S82 #5609: a layer-6 grant may carry an attack or block tax on
 		// the recipient (Whipgrass Entangler). Read live off the composite
 		// key by the pricers (attackTaxesOf, blockTaxesOf), so the tax's

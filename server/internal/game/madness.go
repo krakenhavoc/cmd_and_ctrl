@@ -235,6 +235,9 @@ func (g *Game) offerMadnessCastLocked(owner, cardID uuid.UUID, cost string) erro
 		return g.madnessToGraveyardLocked(cardID)
 	}
 	name := c.Name
+	if c.IsLand() {
+		return g.offerMadnessLandPlayLocked(owner, cardID, name, cost)
+	}
 	priced := cost
 	if life := MadnessLifeFor(CatalogKey(*c)); life > 0 {
 		priced = fmt.Sprintf("%s and %d life", cost, life)
@@ -255,6 +258,52 @@ func (g *Game) offerMadnessCastLocked(owner, cardID uuid.UUID, cost string) erro
 	}
 	return nil
 }
+
+// offerMadnessLandPlayLocked is the trigger's resolution for a land
+// card with madness (Madlands, a Mystery Booster 2 playtest card, #5465):
+// "When you do, play it for its madness cost or put it into your
+// graveyard. (You can play a land only during your turn and only if you
+// have an available land play remaining.)"
+//
+// A land is played, never cast (CR 305.1), so the "may" is the land play
+// an effect instructs during a resolution (PlayLandDuringResolutionForEffect,
+// hideaway's): a land play that spends the turn's land drop and needs no
+// special-action window, ignored when it is not the owner's turn or no
+// land drop is left (CR 305.2b, 305.3). Then the card goes to the
+// graveyard without a question, as it does on a decline or a play the
+// rules end up ignoring. The madness cost is paid as the land is played;
+// the one printed land with madness costs {0}, and a land whose madness
+// cost would ask for something is not offered the play (the weaker
+// reading), since a land play has no step that pays a cost.
+//
+// Caller must hold g.mu (write).
+func (g *Game) offerMadnessLandPlayLocked(owner, cardID uuid.UUID, name, cost string) error {
+	if (cost != "{0}" && cost != "") || !g.CanPlayLandDuringResolutionForEffect(owner, cardID) {
+		return g.madnessToGraveyardLocked(cardID)
+	}
+	return g.QueueMayCastKeyedForEffect(MayCastPrompt{
+		Chooser:      owner,
+		Source:       cardID,
+		Card:         cardID,
+		Question:     "Madness — play " + name + " for its madness cost?",
+		Keyword:      MayCastKeywordPlayOrHand,
+		AcceptLabel:  "Play it",
+		DeclineLabel: "Put it into your graveyard",
+	}, madnessLandPlayed, nil)
+}
+
+// madnessLandPlayed is the land offer's answer: play it on an accept, and
+// put it into its owner's graveyard on a decline or a play the rules
+// ignore. An on-disk key: never renamed, never reused.
+var madnessLandPlayed = RegisterMayCastThen("may-cast/madness-land-play", func(g *Game, r MayCastAnswer) error {
+	if r.Accepted {
+		played, err := g.PlayLandDuringResolutionForEffect(r.Chooser, r.Card)
+		if err != nil || played {
+			return err
+		}
+	}
+	return g.madnessToGraveyardLocked(r.Card)
+})
 
 // grantMadnessCastLocked stamps the cast on the one exiled object the
 // trigger was about.

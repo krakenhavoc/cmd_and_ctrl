@@ -72,8 +72,12 @@ func (g *Game) CopyNamedCardAndOfferCastForEffect(offer CardCopyOffer, name stri
 }
 
 // outsideCardCopyCandidateLocked is ResolutionCastCandidateLocked's answer
-// for a card in `chooser`'s own outside container: only a copy of a card
-// (CR 707.13), which nothing but a resolution's own offer puts there.
+// for a card in `chooser`'s own outside container: a copy of a card
+// (CR 707.13), which nothing but a resolution's own offer puts there, or a
+// card the resolution revealed there and offers to cast (Wormhole Warp's
+// "They may cast that card without paying its mana cost", S82 #5465). The
+// caller still requires a ScopeCards permission naming the card, which only
+// such an offer stamps.
 //
 // Caller must hold g.mu.
 func (g *Game) outsideCardCopyCandidateLocked(chooser, id uuid.UUID) (Card, bool) {
@@ -82,7 +86,7 @@ func (g *Game) outsideCardCopyCandidateLocked(chooser, id uuid.UUID) (Card, bool
 		return Card{}, false
 	}
 	for _, c := range p.Sideboard.Cards {
-		if c.InstanceID == id && c.CardCopy {
+		if c.InstanceID == id {
 			return c, true
 		}
 	}

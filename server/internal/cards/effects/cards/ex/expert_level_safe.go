@@ -81,7 +81,7 @@ var expertLevelSafeChosen = effects.VoteResultThen("vote/expert-level-safe", fun
 	}
 	g := ctx.Game
 	if r.Ballots[0].Option != r.Ballots[1].Option {
-		return s82GapB60ExileTopFaceDownFrom(g, r.Source, r.Controller, 1)
+		return effects.ExileTopFaceDownLinkedFrom(g, r.Source, r.Controller, 1)
 	}
 	epoch := 0
 	if len(r.Carry) > 0 {
@@ -108,24 +108,7 @@ var expertLevelSafeChosen = effects.VoteResultThen("vote/expert-level-safe", fun
 // s82GapB60ExileTopFaceDown is "exile the top N cards of your library face
 // down", linked to the resolving item's source.
 func s82GapB60ExileTopFaceDown(ctx *effects.Context, n int) error {
-	return s82GapB60ExileTopFaceDownFrom(ctx.Game, ctx.Source(), ctx.Controller(), n)
-}
-
-// s82GapB60ExileTopFaceDownFrom exiles the top n cards of `player`'s
-// library one at a time, face down and linked to `source` (Asmodeus the
-// Archfiend's exile). A library with fewer cards gives up what it has.
-func s82GapB60ExileTopFaceDownFrom(g *game.Game, source, player uuid.UUID, n int) error {
-	for i := 0; i < n; i++ {
-		p := g.PlayerByIDForEffect(player)
-		if p == nil || p.Library == nil || len(p.Library.Cards) == 0 {
-			return nil
-		}
-		top := p.Library.Cards[len(p.Library.Cards)-1].InstanceID
-		if _, err := g.ExileFaceDownLinkedForEffect(source, player, top); err != nil {
-			return err
-		}
-	}
-	return nil
+	return effects.ExileTopFaceDownLinkedFrom(ctx.Game, ctx.Source(), ctx.Controller(), n)
 }
 
 // s82GapB60EncodeEpoch carries a permanent's object epoch through a vote's

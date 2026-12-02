@@ -15119,10 +15119,12 @@ them:
   creature is the trigger's source and its controller controls it, not
   the Role's. Don't write the trigger on the Role itself.
 
-The Questing Role ("has all the abilities of Questing Beast") does not
-exist yet: a grant bundle has no slot for Questing Beast's block
-restriction or its damage-prevention rule. Questing Cosplayer waits on
-it (#1945).
+The Questing Role ("has all the abilities of Questing Beast", Questing
+Cosplayer) grants Questing Beast's keywords and its other abilities as
+one bundle (`QuestingBeastAbilities`). A grant bundle may carry a block
+rule (`AbilityGrant.BlockRules`) and a damage-can't-be-prevented static
+(`AbilityGrant.DamageCantBePrevented`); both are the recipient's own, so
+"this creature" and "you" are the enchanted creature and its controller.
 
 ### The initiative and dungeons (ADR 0203, #4096)
 

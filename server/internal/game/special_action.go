@@ -163,6 +163,11 @@ type SpecialAction struct {
 	// decision 4).
 	FaceUpCounter bool
 
+	// FaceUpMinusCounter is negamorph's "and put a -1/-1 counter on it"
+	// (FaceDownCast.FaceUpMinusCounter), riding the offer as
+	// FaceUpCounter does.
+	FaceUpMinusCounter bool
+
 	// Door is the door an `unlock` offer unlocks (ADR 0103). DoorNone
 	// for every other kind.
 	Door DoorSide
