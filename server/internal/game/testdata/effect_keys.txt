@@ -6688,6 +6688,7 @@ tail then/transforming-flourish-cast
 tail then/trench-gorger-searched
 tail then/trenzalore-clocktower-shuffle-draw
 tail then/treva-the-renewer-life
+tail then/tribal-forcemage-type-chosen
 tail then/tribal-unity-type-chosen
 tail then/tsabos-decree-destroy
 tail then/tsabos-decree-type-chosen
