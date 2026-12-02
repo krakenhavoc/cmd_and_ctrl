@@ -687,6 +687,7 @@ var cardFields = plan(
 	// creature types, Day of the Moon's names). Player choices nothing
 	// can re-derive.
 	"Notes", carried, "",
+	"Hosted", carried, "",
 	// #6097: the words recorded for a player by this permanent (Archangel
 	// of Strife's war or peace). Player choices nothing can re-derive.
 	"PlayerNotes", carried, "",

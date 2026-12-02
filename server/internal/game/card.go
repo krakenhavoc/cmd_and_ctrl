@@ -1160,6 +1160,17 @@ type Card struct {
 	// read with Game.NotesForEffect (notes.go).
 	Notes []string
 
+	// Hosted are the creatures this Realm hosts (S82 GAP6, Immersturm
+	// Battlefield's "Host target creature at this Realm. A Realm can host
+	// any number of creatures."), in the order hosted. OBJECTS, not cards:
+	// a hosted creature that leaves the battlefield and returns is a new
+	// object nobody hosted (CR 400.7). Notes' lifecycle: per INSTANCE,
+	// carried by the snapshot and by clone, cleared when this permanent
+	// leaves the battlefield, and NOT a copiable value (CR 707.2). Always
+	// replaced, never appended in place. Written by HostForEffect and read
+	// with Hosts (hosted.go).
+	Hosted []ObjectRef
+
 	// PlayerNotes are words this object's abilities have recorded for a
 	// PLAYER (#6097): Archangel of Strife's "each player chooses war or
 	// peace" (a choice per player, read by its statics), Diseased Vermin's
