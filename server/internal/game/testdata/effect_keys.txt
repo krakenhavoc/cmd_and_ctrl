@@ -3770,6 +3770,7 @@ payunless pay-unless/old-d020-sacrifice-it
 payunless pay-unless/old-d023-unifying-theory-draw
 payunless pay-unless/old-d012-decaying-soil-return
 payunless pay-unless/old-d012-delaying-shield
+payunless pay-unless/old-d036-skirk-drill-sergeant
 payunless pay-unless/olivia-mobilized-for-war-discarded
 payunless pay-unless/oloro-draw-and-drain
 payunless pay-unless/order-of-the-golden-cricket-flying
