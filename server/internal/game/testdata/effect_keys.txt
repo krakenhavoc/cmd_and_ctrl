@@ -2037,6 +2037,7 @@ choose choose-cards/s82-old-d063-dismantle-artifact
 choose choose-cards/s82-old-d071-hellhole-rats-damage
 choose choose-cards/s82-old-d072-muse-vessel-exile
 choose choose-cards/s82-old-d072-muse-vessel-play
+choose choose-cards/s82-old-f017-push-your-luck-bear
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -2789,6 +2790,7 @@ confirm confirm/s82-old-b854-necrite-sacrifice
 confirm confirm/s82-old-b855-mindstab-thrull-sacrifice
 confirm confirm/s82-old-c019-trade-secrets-repeat
 confirm confirm/s82-old-d072-kindle-the-carnage-repeat
+confirm confirm/s82-old-f017-push-your-luck-again
 confirm confirm/s82-rpr-b25-goblin-razerunners-damage
 confirm confirm/s82-seam-johan-cant-attack
 confirm confirm/sail-into-the-west-embark
@@ -5186,6 +5188,7 @@ tail dice/myrkuls-edict-rolled
 tail dice/netherese-puzzle-ward-scry
 tail dice/nothic-table
 tail dice/overwhelming-encounter-rolled
+tail dice/pick-a-beeble-visit
 tail dice/power-of-persuasion-rolled
 tail dice/reckless-endeavor-rolled
 tail dice/recruitment-drive-table
