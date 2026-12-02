@@ -654,6 +654,9 @@ body s82-old-b876/glyph-of-doom-destroy
 body s82-old-d003/false-memories-exile-seven
 body s82-old-d043/false-cure-lose-twice
 body s82-old-d071/ignorant-bliss-return
+body s82-old-e005/attacker-deathtouch
+body s82-old-e005/attacker-first-strike-must-be-blocked
+body s82-old-e005/intervention-damage-each-creature
 body sacrifice/listed-cards
 body sacrifice/listed-objects-you-control
 body sacrifice/old-b834-the-object
@@ -2379,6 +2382,7 @@ condition attack/a-creature-you-control-attacks
 condition attack/a-creature-you-control-attacks-alone
 condition attack/a-sea-creature-attacks-summon-leviathan
 condition attack/an-assassin-you-control-attacks
+condition attack/any-subtype-attacks-this-turn
 condition attack/attacks-an-opponent-of-the-controller
 condition attack/attacks-you-or-a-planeswalker-you-control
 condition attack/each-assassin-you-control
