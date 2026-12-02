@@ -5024,6 +5024,7 @@ tail dice/ancient-gold-dragon-tokens
 tail dice/ancient-silver-dragon-draw
 tail dice/arcane-endeavor-rolled
 tail dice/arcane-investigator-table
+tail dice/attempted-murder-rolled
 tail dice/bag-of-devouring-rolled
 tail dice/bag-of-tricks-reveal
 tail dice/berserkers-frenzy-result
