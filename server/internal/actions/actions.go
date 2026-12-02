@@ -2438,6 +2438,11 @@ func dispatch(g *game.Game, a Action) error {
 			// how much energy the chooser pays. Routed by the choice's
 			// KIND, for Iterations' reason — paying nothing is zero.
 			Amount int `json:"amount"`
+			// LifeFrom answers a PendingChoiceRedistributeLife (#5537,
+			// Reverse the Sands): life_from[i] is the player whose life
+			// total the prompt's i-th player (choose_players) receives.
+			// Routed by the choice's KIND.
+			LifeFrom []string `json:"life_from"`
 		}
 		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
 			return err
@@ -2445,6 +2450,13 @@ func dispatch(g *game.Game, a Action) error {
 		choiceID, err := uuid.Parse(p.ChoiceID)
 		if err != nil {
 			return fmt.Errorf("resolve_choice choice_id: %w", err)
+		}
+		if kind, ok := g.PendingChoiceKindFor(choiceID); ok && kind == game.PendingChoiceRedistributeLife {
+			from, err := parseUUIDs(p.LifeFrom, "life_from")
+			if err != nil {
+				return err
+			}
+			return g.ResolveRedistributeLife(choiceID, a.Player, from)
 		}
 		if kind, ok := g.PendingChoiceKindFor(choiceID); ok && kind == game.PendingChoiceCoinCall {
 			return g.ResolveCoinCall(choiceID, a.Player, p.Call)

@@ -256,6 +256,11 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		}
 		return v, "shield against the likeliest source"
 
+	case choiceRedistributeLife:
+		// #5537: the engine's suggested redistribution
+		// (redistribute_life.go).
+		return redistributeLifeValue(ch, cp.LifeFrom), "take the highest life total"
+
 	case choiceProliferate:
 		// #2525: the engine's suggested pick (proliferate.go).
 		return proliferateValue(ch, cp.CardIDs), "proliferate what helps us and hurts them"

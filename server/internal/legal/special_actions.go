@@ -172,12 +172,15 @@ func (e *enumerator) specialActionMovesForCard(card game.Card, zone game.ZoneKin
 			if err != nil {
 				continue
 			}
-			best, ok := e.affordableXFrom(cost, game.SpecialActionSpendContextFor(sa, card), 0)
+			// #5537: a suspend X's "X can't be 0" is the search's floor,
+			// so a seat that can pay only X=0 is offered nothing.
+			floor := game.SpecialActionXFloor(sa)
+			best, ok := e.affordableXFrom(cost, game.SpecialActionSpendContextFor(sa, card), floor)
 			if !ok {
 				continue
 			}
 			if game.SpecialActionDemandsX(sa) {
-				x, xv = best, openX(0, best)
+				x, xv = best, openX(floor, best)
 			}
 		}
 		label := sa.Label

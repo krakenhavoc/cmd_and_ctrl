@@ -1078,7 +1078,9 @@ action had no way to carry one: not its payload, not the legal-move list, not th
 with, so it multiplies into the generic demand and a strict payment refuses an X the seat cannot pay
 before anything is spent. Only `turn_face_up` takes one (`SpecialActionDemandsX`): suspend's
 "Suspend X—{X}…" also sets the number of time counters, which its performer does not read, so an
-`{X}` there stays at 0.
+`{X}` there stays at 0. (Amended 2026-12-01, #5537: a suspend declared with
+`SpecialAction.CountersFromX` now takes one too, at least 1, and its performer reads it as the
+number of time counters; docs/engine-seams.md, "Suspend X".)
 
 **F2. The X rides the event.** `PerformSpecialAction` stamps the chosen X on the copy of the offer it
 hands the performer (`SpecialAction.X`, zero on every offer), and `finishTurnFaceUpLocked` puts it on

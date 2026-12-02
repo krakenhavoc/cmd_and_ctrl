@@ -1500,6 +1500,44 @@
   // public: the topmost card listed first is the top of the pile.
   const isGraveyardOrder = $derived(active?.kind === "graveyard_order");
 
+  // #5537: "redistribute any number of players' life totals" (Reverse the
+  // Sands). One row per player in seat order; each picks whose life total
+  // that player gets. The picks always stay a permutation: giving a row a
+  // total another row holds hands that row this one's old pick, so the
+  // answer can never name a total twice. It starts with everyone keeping
+  // their own, which is the same as choosing nobody.
+  const isRedistributeLife = $derived(active?.kind === "redistribute_life");
+  const redistPlayers = $derived(isRedistributeLife ? (active?.choose_players ?? []) : []);
+  let redistFrom = $state<string[]>([]);
+  let redistFor: string | null = null;
+  $effect(() => {
+    const id = isRedistributeLife ? (active?.id ?? null) : null;
+    if (id !== redistFor) {
+      redistFor = id;
+      redistFrom = [...redistPlayers];
+    }
+  });
+  function redistSeat(id: string): { name: string; life: number } {
+    const seat = snap.seats.find((s) => s.id === id);
+    return { name: seat?.name ?? "a player", life: seat?.life ?? 0 };
+  }
+  function redistPick(row: number, from: string): void {
+    const next = [...redistFrom];
+    const other = next.indexOf(from);
+    if (other < 0 || other === row) return;
+    next[other] = next[row];
+    next[row] = from;
+    redistFrom = next;
+  }
+  function redistSuggest(): void {
+    const s = active?.choose_suggested ?? [];
+    if (s.length === redistPlayers.length) redistFrom = [...s];
+  }
+  function submitRedistribute(): void {
+    if (redistFrom.length !== redistPlayers.length) return;
+    answer({ life_from: redistFrom });
+  }
+
   const isReorderOnly = $derived(
     active?.kind === "look_at_top" || isGraveyardOrder || (isPutInLibrary && placement === "top"),
   );
@@ -2019,6 +2057,20 @@
     const c = active;
     if (!c || inline) return null;
     const s = (n: number | undefined) => (n === 1 ? "" : "s");
+    if (isRedistributeLife) {
+      const changed = redistFrom.filter((id, i) => id !== redistPlayers[i]).length;
+      return {
+        label: c.reason || "Redistribute life totals",
+        src: "CR 119.5",
+        count: changed === 0 ? "nobody changes" : `${changed} player${s(changed)} change`,
+        width: 560,
+        primary: confirmAction("Done", submitRedistribute),
+        secondary:
+          (c.choose_suggested ?? []).length === redistPlayers.length
+            ? [{ id: "suggest", label: "Take the highest total", onPress: redistSuggest }]
+            : [],
+      };
+    }
     if (isLookAtTop) {
       return {
         label:
@@ -2648,7 +2700,31 @@
       ? { tag: "Not accepted", text: rejection.message, actions: [], tone: "danger" }
       : null}
   >
-    {#if isLookAtTop}
+    {#if isRedistributeLife}
+      <p class="prompt-hint">
+        Give each player one of the table's life totals. A player who keeps their own total is not
+        chosen.
+      </p>
+      <ol class="scry-list">
+        {#each redistPlayers as id, i (id)}
+          {@const who = redistSeat(id)}
+          <li>
+            <span class="scry-name">{who.name} ({who.life})</span>
+            <select
+              aria-label={`Life total for ${who.name}`}
+              value={redistFrom[i]}
+              onchange={(e) => redistPick(i, (e.currentTarget as HTMLSelectElement).value)}
+            >
+              {#each redistPlayers as src (src)}
+                {@const from = redistSeat(src)}
+                <option value={src}>{from.life}{src === id ? " (own)" : ` (${from.name}'s)`}</option
+                >
+              {/each}
+            </select>
+          </li>
+        {/each}
+      </ol>
+    {:else if isLookAtTop}
       <p class="prompt-hint">
         {#if isBottomOnly}
           Put them on the bottom of the library in any order — the last one listed is the very

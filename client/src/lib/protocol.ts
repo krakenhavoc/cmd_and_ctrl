@@ -1823,6 +1823,12 @@ export interface PendingChoiceView {
     // public (CR 404.2): options are the pile topmost first, answered
     // with {top_order} naming every card exactly once, top-first.
     | "graveyard_order"
+    // #5537: "redistribute any number of players' life totals" (Reverse
+    // the Sands). `choose_players` is every player in seat order and
+    // `choose_suggested` the engine's recommended answer in the answer's
+    // shape. Answered with {life_from}: life_from[i] is the player whose
+    // life total choose_players[i] receives, each player named once.
+    | "redistribute_life"
     // #996 / ADR 0088: "put these cards on top of / on the bottom of
     // the library in any order" (Brainstorm's put-back, "the rest on
     // the bottom in any order", Aetherspouts' "top or bottom"). The
@@ -4165,6 +4171,10 @@ export interface SpecialActionView {
   // auto-tap together. Absent beside demands_x when not even X = 0 is
   // payable.
   x_max?: number;
+  // #5537: the smallest X the row accepts, when it is above 0 — 1 for a
+  // suspend X's "X can't be 0" (Aeon Chronicler). The X picker holds X at
+  // or above it. Absent on every other row.
+  x_min?: number;
   // #6249 (CR 702.37e): a "turn_face_up" row whose morph cost is
   // "reveal a <colour> card in your hand" (Temur Charger). The viewer's
   // hand cards that may be revealed to pay it; the client asks which one

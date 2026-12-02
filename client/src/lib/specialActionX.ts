@@ -7,7 +7,8 @@
  * `x_max`, the largest X the viewer can pay right now. A row like that is
  * not sent straight from the menu. The Board asks for X first, with the X
  * picker every {X} spell and ability uses, and then sends the payload
- * with `x_value`.
+ * with `x_value`. A suspend X row ("Suspend X—{X}{3}{U}", #5537) is the
+ * same, from a hand card, with `x_min` as the picker's floor.
  */
 
 import type { CardView, GameView, SpecialActionView } from "./protocol";
@@ -28,7 +29,11 @@ export function specialActionNeedsX(view: GameView, params: unknown): SpecialAct
   if (!params || typeof params !== "object") return null;
   const p = params as Record<string, unknown>;
   if (p.x_value !== undefined || typeof p.card_id !== "string") return null;
-  const card = (view.battlefield?.cards ?? []).find((c) => c.instance_id === p.card_id);
+  // A turn-face-up row is on a battlefield card; a suspend X row (#5537,
+  // Aeon Chronicler) is on a card in its owner's hand.
+  const card =
+    (view.battlefield?.cards ?? []).find((c) => c.instance_id === p.card_id) ??
+    view.seats.flatMap((s) => s.hand.cards).find((c) => c.instance_id === p.card_id);
   const row = card?.special_actions?.find(
     (sa) =>
       sa.kind === p.kind &&

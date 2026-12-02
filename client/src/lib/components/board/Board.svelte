@@ -5676,8 +5676,9 @@
     suggestedMax={xSpecialPrompt?.row.x_max ?? 0}
     costLabel={xSpecialPrompt?.row.cost}
     maxX={xSpecialPrompt?.row.x_max ?? 0}
+    minX={xSpecialPrompt?.row.x_min ?? 0}
     maxXUnit="mana"
-    confirmVerb={L.xPickerTurnFaceUp}
+    confirmVerb={xSpecialPrompt?.row.kind === "suspend" ? L.xPickerSuspend : L.xPickerTurnFaceUp}
     onConfirm={confirmSpecialX}
     onCancel={() => (xSpecialPrompt = null)}
   />

@@ -38,3 +38,18 @@ func Suspend(n int, cost string) game.SpecialAction {
 		Label:    game.SuspendLabel(n, cost),
 	}
 }
+
+// SuspendX is "Suspend X—<cost>. X can't be 0." (Aeon Chronicler, #5537,
+// CR 702.62a): `cost` has an {X}, the X is chosen as the special action is
+// taken (CR 107.3d), paid in that {X}, and the card is exiled with that many
+// time counters. X is at least 1 (game.SpecialActionXFloor).
+//
+//	SpecialActions: []game.SpecialAction{SuspendX("{X}{3}{U}")},   // Aeon Chronicler
+func SuspendX(cost string) game.SpecialAction {
+	return game.SpecialAction{
+		Kind:          game.SpecialActionSuspend,
+		Cost:          cost,
+		CountersFromX: true,
+		Label:         game.SuspendXLabel(cost),
+	}
+}

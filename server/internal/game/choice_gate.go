@@ -195,6 +195,10 @@ var choiceGateDecisions = map[PendingChoiceKind]bool{
 	// look_at_top.
 	PendingChoiceGraveyardOrder: true,
 
+	// #5537: "redistribute any number of players' life totals" (Reverse
+	// the Sands) is asked while the spell resolves; the table waits.
+	PendingChoiceRedistributeLife: true,
+
 	// ADR 0088: the ordered placement. The effect that asked is
 	// paused mid-resolution with the pile still where it was, and the
 	// rest of the card (Brainstorm's nothing, Ponder-likes' draw)
