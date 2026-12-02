@@ -216,10 +216,12 @@ type Card struct {
 	// Rarity, Booster and PromoTypes are Scryfall's rarity ("common",
 	// "uncommon", "rare", "mythic", "special", "bonus"), its booster flag
 	// (this printing is found in the set's boosters) and its promo_types
-	// list ("boosterfun", "prerelease", ...). Printing data read by one
-	// package, internal/draftpacks, which builds a booster pack for a
-	// set (ADR 0222 §4, #5437). Nothing in the rules reads them. All
-	// omitted on the wire when empty.
+	// list ("boosterfun", "prerelease", ...). Printing data read by
+	// internal/draftpacks, which builds a booster pack for a set (ADR
+	// 0222 §4, #5437), and Rarity by one companion condition, Lutri,
+	// Pauper Otter's expansion-symbol colours (internal/deck, S82
+	// #6479). Nothing in the game rules reads them. All omitted on the
+	// wire when empty.
 	Rarity     string   `json:"rarity,omitempty"`
 	Booster    bool     `json:"booster,omitempty"`
 	PromoTypes []string `json:"promo_types,omitempty"`
