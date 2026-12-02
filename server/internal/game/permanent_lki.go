@@ -210,6 +210,13 @@ type PermanentInfo struct {
 	// resolves after the Observatory has gone (CR 608.2h, #2709).
 	ChosenOption string `json:"chosenOption,omitempty"`
 
+	// ChosenName is the card name chosen for it as it entered
+	// (Card.ChosenName, CR 614.12), as it last existed: Declaration of
+	// Naught's "counter target spell with the chosen name" still names it
+	// when the ability resolves after the enchantment has gone (CR
+	// 608.2h). Empty when none was chosen.
+	ChosenName string `json:"chosenName,omitempty"`
+
 	// ChosenPlayer is the player stored on it (Card.ChosenPlayer), as it
 	// last existed: Laquatus's Champion's leaves trigger still names "that
 	// player" its enters trigger chose (CR 608.2h, S82 #5612). uuid.Nil when
@@ -350,6 +357,7 @@ func permanentInfoOf(c *Card) PermanentInfo {
 		CraftedWith:     cloneObjectRefs(c.CraftedWith),
 		ChosenColor:     c.ChosenColor,
 		ChosenOption:    c.ChosenOption,
+		ChosenName:      c.ChosenName,
 		ChosenPlayer:    c.ChosenPlayer,
 		SecretChoice:    c.SecretChoice,
 		NamedTribe:      c.NamedTribe,

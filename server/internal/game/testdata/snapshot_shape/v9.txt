@@ -26468,6 +26468,7 @@ lastKnownPermanents{}[].characteristic.Toughness	number:int
 lastKnownPermanents{}[].characteristic.Types	array
 lastKnownPermanents{}[].characteristic.Types[]	string
 lastKnownPermanents{}[].chosenColor	string
+lastKnownPermanents{}[].chosenName	string
 lastKnownPermanents{}[].chosenNumber	number:int
 lastKnownPermanents{}[].chosenOption	string
 lastKnownPermanents{}[].chosenPlayer	custom(uuid.UUID)
