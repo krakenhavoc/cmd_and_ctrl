@@ -556,6 +556,11 @@ type PermissionFilter struct {
 	// face the card shows. Additive, and both write nothing when unset.
 	PowerCapped bool `json:"powerCapped,omitempty"`
 	PowerAtMost int  `json:"powerAtMost,omitempty"`
+
+	// FamiliarOnly narrows the filter to familiars (IsFamiliar): Chea,
+	// Friend to Maybe Too Many's "Familiar spells you cast have flash"
+	// (S82 #5465).
+	FamiliarOnly bool `json:"familiarOnly,omitempty"`
 }
 
 // Matches reports whether a card in the zone qualifies under this
@@ -682,6 +687,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.PowerAtLeastCapped && !powerAtLeast(&c, f.PowerAtLeast) {
+		return false
+	}
+	if f.FamiliarOnly && !IsFamiliar(&c) {
 		return false
 	}
 	if f.PowerCapped && !powerAtMost(&c, f.PowerAtMost) {
