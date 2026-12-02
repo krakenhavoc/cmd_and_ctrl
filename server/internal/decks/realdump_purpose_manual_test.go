@@ -549,6 +549,9 @@ var reviewedNotAWipe = map[string]string{
 	"Ignorant Bliss": "exiles only the cards in its caster's own hand and returns them at the end step, not permanents",
 	"Pompeii":                       "damage equal to its eruption counters, only when chaos ensues: no fixed amount or X for a sweep to declare",
 	"Prime Minister's Cabinet Room": "exiles only the creatures with the most votes, one per voter: removal, not a wipe",
+
+	// S82 OLD gap batch d105 (#5473).
+	"The Drum, Mining Facility": "its chaos ability ends the turn, which exiles the spells and abilities on the stack, not permanents: nothing leaves the board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
