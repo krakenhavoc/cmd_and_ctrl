@@ -115,6 +115,46 @@ func (g *Game) increaseSpeedLocked(player uuid.UUID) {
 	g.setSpeedLocked(player, cur+1)
 }
 
+// StartEnginesForEffect is "start your engines!" as the instruction an effect
+// gives a player (CR 702.179a): a player with no speed gets speed 1, and a
+// player who has speed is untouched (CR 702.179b). It reports whether the
+// player's speed was set. A player who has left the game starts nothing.
+//
+// Caller must hold g.mu in write mode (an effect's resolution does).
+func (g *Game) StartEnginesForEffect(player uuid.UUID) bool {
+	p := g.playerByIDLocked(player)
+	if p == nil || p.Eliminated || p.Speed > 0 {
+		return false
+	}
+	g.setSpeedLocked(player, 1)
+	return true
+}
+
+// HighestSpeedPlayersForEffect is every player still in the game whose speed
+// is the highest among players, in seat order — "each player with the highest
+// speed among players" (Ghirapur Grand Prix). Nobody is named when no player
+// has any speed.
+//
+// Caller must hold g.mu.
+func (g *Game) HighestSpeedPlayersForEffect() []uuid.UUID {
+	best := 0
+	for _, p := range g.Seats {
+		if p != nil && !p.Eliminated && p.Speed > best {
+			best = p.Speed
+		}
+	}
+	if best == 0 {
+		return nil
+	}
+	var out []uuid.UUID
+	for _, p := range g.Seats {
+		if p != nil && !p.Eliminated && p.Speed == best {
+			out = append(out, p.ID)
+		}
+	}
+	return out
+}
+
 // startYourEnginesSBALocked is CR 702.179a / 704.5aa: each player still in the
 // game who has no speed and controls a permanent with start your
 // engines! gets speed 1. Reports whether it gave anyone speed.
