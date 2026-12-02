@@ -1211,6 +1211,11 @@ type cardSnapshot struct {
 	// visit, and a junkyard-bound one goes to its graveyard.
 	AstrotoriumBack  bool  `json:"astrotoriumBack,omitempty"`
 	AttractionLights []int `json:"attractionLights,omitempty"`
+	// Printed is Card.Printed (S82 seam S7-10): the printing's own facts
+	// (set, rarity, artist, border, watermark, ...). Additive within v9;
+	// absent means none, which every card in an older file and every
+	// token is. An older binary drops it and loses nothing it read.
+	Printed *PrintedFacts `json:"printed,omitempty"`
 	// Stickers is Card.Stickers (ADR 0208 §3): the stickers on the
 	// object, plain data. Additive within v9; absent means none, which
 	// every card in an older file has. An older binary drops them and
@@ -3399,6 +3404,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
+		Printed:                    c.Printed.Clone(),
 		Stickers:                   append([]PlacedSticker(nil), c.Stickers...),
 		CommanderReturnDue:         c.CommanderReturnDue,
 		AttackingTarget:            c.AttackingTarget,
@@ -4630,6 +4636,7 @@ func restoreCard(c *cardSnapshot) Card {
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
+		Printed:                    c.Printed.Clone(),
 		Stickers:                   append([]PlacedSticker(nil), c.Stickers...),
 		CommanderReturnDue:         c.CommanderReturnDue,
 		AttackingTarget:            c.AttackingTarget,

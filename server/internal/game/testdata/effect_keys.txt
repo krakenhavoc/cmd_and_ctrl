@@ -2233,6 +2233,7 @@ choose choose-cards/vohar-vodalian-desecrator-discarded
 choose choose-cards/vow-to-erebor-attach
 choose choose-cards/wake-to-slaughter-settle
 choose choose-cards/wall-of-mourning-pick
+choose choose-cards/war-of-the-spark-pick
 choose choose-cards/ward-discard-enchantment-instant-sorcery
 choose choose-cards/ward-sacrifice-a-creature
 choose choose-cards/ward-sacrifice-a-food
@@ -4611,6 +4612,7 @@ run prompt-run/vivien-on-the-hunt-sacrificed
 run prompt-run/vonas-hunger-sacrifice
 run prompt-run/voracious-fell-beast-food
 run prompt-run/vraska-golgari-queen-sacrifice
+run prompt-run/war-of-the-spark-sacrifice
 run prompt-run/way-of-the-deathbringer-beast
 run prompt-run/wedding-security-counter-draw
 run prompt-run/west-wind-avatar-gain-3
