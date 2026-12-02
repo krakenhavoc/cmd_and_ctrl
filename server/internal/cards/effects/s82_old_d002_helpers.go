@@ -26,51 +26,6 @@ func S82OldD002VandalUpkeep(g *game.Game, item *game.StackItem) error {
 	return MillCards{N: c.Counters["shred"]}.Apply(ctx)
 }
 
-// S82OldD002FirecatFlips is Crazed Firecat's "flip a coin until you lose a flip.
-// Put a +1/+1 counter on this creature for each flip you won": one called flip
-// at a time, each won flip asking the next, and the first lost flip ending the
-// chain and putting the counters on the Firecat (if it is still the permanent
-// the trigger came from).
-func S82OldD002FirecatFlips(question string) Effect {
-	return func(g *game.Game, item *game.StackItem) error {
-		if item.Controller == uuid.Nil {
-			return nil
-		}
-		s82OldD002FirecatFlip(g, item.Controller, item.SourceCardID, question, 0, game.NewAskedItem(item))
-		return nil
-	}
-}
-
-func s82OldD002FirecatFlip(g *game.Game, flipper, source uuid.UUID, question string, wins int, asked *game.AskedItem) {
-	g.FlipCoinForEffect(game.CoinFlipSpec{
-		Flipper:  flipper,
-		Source:   source,
-		Question: question,
-		Wins:     wins,
-		ThenKey:  s82OldD002FirecatFlipped,
-		Words:    []string{question},
-		Asked:    asked,
-	})
-}
-
-// s82OldD002FirecatFlipped is the settled call: a won flip asks the next, the
-// first lost one puts the counters on. An on-disk key, registered in init
-// because its body queues itself.
-var s82OldD002FirecatFlipped game.CoinFlipThen
-
-func init() {
-	s82OldD002FirecatFlipped = CoinFlipThen("coin-flip/s82-old-d002-crazed-firecat", func(ctx *Context, r game.CoinFlipped) error {
-		if WonFirstFlip(r) {
-			s82OldD002FirecatFlip(ctx.Game, r.Flipper, r.Source, CarriedWord(r.Words, 0), r.Wins+1, game.NewAskedItem(r.Asked))
-			return nil
-		}
-		if r.Wins == 0 || ctx.Item == nil || !SourceIsStillThisPermanent(ctx.Game, ctx.Item) {
-			return nil
-		}
-		return AddCounter{Target: ctx.Source(), Kind: game.CounterPlusOne, N: r.Wins}.Apply(ctx)
-	})
-}
-
 // S82OldD002CleansingMeditation is "Destroy all enchantments. Threshold — If
 // there are seven or more cards in your graveyard, instead destroy all
 // enchantments, then return all cards in your graveyard destroyed this way to
