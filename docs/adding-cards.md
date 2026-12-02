@@ -36,6 +36,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [An Emblem card cast as a spell (S82 #6479)](#an-emblem-card-cast-as-a-spell-s82-6479)
+  - [Contraptions: assemble and crank (S82 #6479, seam S7-08)](#contraptions-assemble-and-crank-s82-6479-seam-s7-08)
   - [Coststorm (S82 #6479)](#coststorm-s82-6479)
   - [A granted block rule: daunt (S82 #6479)](#a-granted-block-rule-daunt-s82-6479)
   - ["Target card in a graveyard becomes …" until end of turn (S82 #6479)](#target-card-in-a-graveyard-becomes--until-end-of-turn-s82-6479)
@@ -1837,6 +1838,25 @@ resolves, put it into the command zone." Declare the emblem's abilities in
 `game.PutResolvingSpellIntoCommandZoneAsEmblemForEffect(ctx.Source())`: the
 card moves itself off the stack into its owner's command zone, filed under its
 emblem key. A copy makes no emblem (CR 707.10a).
+
+### Contraptions: assemble and crank (S82 #6479, seam S7-08)
+
+The engine runs the Contraption deck, the sprockets, the crank and the
+scrapheap (`game/contraptions.go`, ADR 0207's 2026-12-02 amendment). A card
+says only what it prints, with `cards/effects/contraptions.go`:
+
+- "Assemble X Contraptions" is `effects.Assemble{X: true}`; "assemble a
+  Contraption" `Assemble{N: 1}`; "for each Contraption you control"
+  `Assemble{PerContraption: true}`. When the card's own creature is the one
+  assembling ("this creature assembles"), set `ByThis: true`, so a Rigger's
+  assemble is doubled by each Steamflogger Boss its controller controls.
+- A Contraption's "Whenever you crank this Contraption, …" is
+  `effects.WheneverYouCrankThis(name, effect)`, wrapped in
+  `effects.Targeting` when it targets.
+- Tests drive the real flow: give the seat a `ContraptionDeck`, answer the
+  sprocket `option_pick`, and for a crank put the Contraption on sprocket 1
+  and walk to the precombat main phase, then answer the `choose_cards` pick
+  (`tests/cm/contraption_cards_test.go`).
 
 ### Coststorm (S82 #6479)
 

@@ -1,6 +1,8 @@
 package cardsa
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -23,9 +25,10 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Activated: []effects.ActivatedAbility{{
-			Label:  "{3}{W}, Sacrifice another artifact: This creature assembles a Contraption.",
-			Cost:   effects.Plus(effects.ManaCost("{3}{W}"), effects.SacrificeAnotherN(1, "another artifact", effects.Artifact())),
-			Effect: effects.Do(effects.Assemble{N: 1, ByThis: true}),
+			Label:   "{3}{W}, Sacrifice another artifact: This creature assembles a Contraption.",
+			Cost:    effects.Plus(effects.ManaCost("{3}{W}"), effects.SacrificeAnotherN(1, "another artifact", effects.Artifact())),
+			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Effect:  effects.Do(effects.Assemble{N: 1, ByThis: true}),
 		}},
 	})
 }

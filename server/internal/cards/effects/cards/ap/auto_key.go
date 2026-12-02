@@ -28,9 +28,10 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: autoKeyLifeGrant,
 			Activated: []effects.ActivatedAbility{{
-				Label:  "{T}: You gain 3 life.",
-				Cost:   game.AbilityCost{Tap: true},
-				Effect: effects.Do(effects.GainLife{Amount: 3}),
+				Label:   "{T}: You gain 3 life.",
+				Cost:    game.AbilityCost{Tap: true},
+				Purpose: game.Purpose{LifeGain: 3, Answers: game.AnswerValue},
+				Effect:  effects.Do(effects.GainLife{Amount: 3}),
 			}},
 			Text: "{T}: You gain 3 life.",
 		}},
