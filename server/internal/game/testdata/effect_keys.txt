@@ -6514,6 +6514,7 @@ tail then/old-c006-oblation-shuffle-then-draw
 tail then/old-c007-rise-from-the-grave-black-zombie
 tail then/old-c008-hunting-wilds-kicked
 tail then/old-d022-steam-vines-offer
+tail then/old-d048-peer-pressure-type-chosen
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
