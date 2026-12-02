@@ -297,6 +297,13 @@ type FaceDownCast struct {
 	// the clause that does not ride the cost.
 	FaceUpCounter bool
 
+	// FaceUpMinusCounter is negamorph's "Turn it face up any time for
+	// its negamorph cost and put a -1/-1 counter on it" (Flavor
+	// Disaster, a Mystery Booster 2 playtest card, #5465): megamorph's
+	// counter with the other sign. It rides the cost as FaceUpCounter
+	// does, so an effect that turns the permanent up puts none.
+	FaceUpMinusCounter bool
+
 	// AsTurnedFaceUp is the card's own printed "As this creature is
 	// turned face up, put N +1/+1 counters on it" — Bubble Smuggler's
 	// four, Crowd-Control Warden's X (#5237). Nil for every card that
@@ -581,12 +588,13 @@ func keywordRoute(kind FaceDownKind) TurnFaceUpRoute {
 // makes, stamped with its route.
 func keywordOffer(alt *AlternativeCost) SpecialAction {
 	sa := SpecialAction{
-		Kind:          SpecialActionTurnFaceUp,
-		Cost:          alt.FaceDown.FaceUpCost,
-		FaceUpCounter: alt.FaceDown.FaceUpCounter,
-		Route:         keywordRoute(alt.FaceDown.Kind),
-		Label:         turnFaceUpLabel(alt.FaceDown.FaceUpCost),
-		RevealColor:   alt.FaceDown.FaceUpReveal,
+		Kind:               SpecialActionTurnFaceUp,
+		Cost:               alt.FaceDown.FaceUpCost,
+		FaceUpCounter:      alt.FaceDown.FaceUpCounter,
+		FaceUpMinusCounter: alt.FaceDown.FaceUpMinusCounter,
+		Route:              keywordRoute(alt.FaceDown.Kind),
+		Label:              turnFaceUpLabel(alt.FaceDown.FaceUpCost),
+		RevealColor:        alt.FaceDown.FaceUpReveal,
 
 		SacrificeAnotherCreature: alt.FaceDown.FaceUpSacrificeAnotherCreature,
 		PayLife:                  alt.FaceDown.FaceUpPayLife,
@@ -777,7 +785,23 @@ func turnFaceUpRouteLabel(sa SpecialAction) string {
 	if sa.FaceUpCounter {
 		return base + " (megamorph, +1/+1 counter)"
 	}
+	if sa.FaceUpMinusCounter {
+		return base + " (negamorph, -1/-1 counter)"
+	}
 	return base + " (morph)"
+}
+
+// faceUpCounterKind is the counter the offer's cost puts on the
+// permanent as it is turned face up: megamorph's +1/+1, negamorph's
+// -1/-1, or "" for none.
+func (sa SpecialAction) faceUpCounterKind() string {
+	switch {
+	case sa.FaceUpCounter:
+		return "+1/+1"
+	case sa.FaceUpMinusCounter:
+		return "-1/-1"
+	}
+	return ""
 }
 
 // turnFaceUpLabel is the menu row and the log line. The COST is in it
@@ -815,7 +839,7 @@ func (g *Game) turnFaceUpLocked(p *Player, cardID uuid.UUID, sa SpecialAction) e
 	// Source: it turns ITSELF face up and nothing else is involved. It
 	// also carries the X chosen as the action was taken (CR 107.3d,
 	// CR 702.168e, #5249).
-	return g.finishTurnFaceUpLocked(idx, p.ID, cardID, cardID, sa.FaceUpCounter, sa.X, sa.AttachTo, sa.CopyOf, false)
+	return g.finishTurnFaceUpLocked(idx, p.ID, cardID, cardID, sa.faceUpCounterKind(), sa.X, sa.AttachTo, sa.CopyOf, false)
 }
 
 // CanTurnFaceUpForEffect reports whether an instruction to turn this
@@ -897,7 +921,7 @@ func (g *Game) TurnFaceUpForEffect(source, actor, id uuid.UUID) bool {
 	// error is the AsTurnedFaceUp placement's, on a permanent it has
 	// just found on the battlefield, so it cannot happen either.
 	// No X either: an effect pays no cost, so there is no X to choose.
-	return g.finishTurnFaceUpLocked(idx, actor, source, id, false, 0, uuid.Nil, uuid.Nil, true) == nil
+	return g.finishTurnFaceUpLocked(idx, actor, source, id, "", 0, uuid.Nil, uuid.Nil, true) == nil
 }
 
 // finishTurnFaceUpLocked is the one writer of "this permanent is now
@@ -945,7 +969,7 @@ func (g *Game) TurnFaceUpForEffect(source, actor, id uuid.UUID) bool {
 // before EventTurnedFaceUp (CR 708.11). When an effect turned it up and a
 // creature could be chosen, the controller is asked and the event waits
 // on the answer.
-func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, counter bool, x int, attach, copyOf uuid.UUID, fromEffect bool) error {
+func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, counter string, x int, attach, copyOf uuid.UUID, fromEffect bool) error {
 	c := &g.Battlefield.Cards[idx]
 	c.ClearFaceDown()
 	// ADR 0103: a Room turned face up is a Room on the battlefield
@@ -971,11 +995,12 @@ func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, 
 	// so every seat becomes a knower — the mirror of the face-down
 	// landing, which REPLACED the marking rather than adding to it.
 	g.markCardKnownInZoneLocked(g.Battlefield, cardID)
-	if counter {
+	if counter != "" {
 		// CR 702.37b: megamorph turns it face up AND puts a +1/+1
 		// counter on it — before the event, so a "when this is turned
-		// face up" trigger already sees it.
-		if err := g.applyCounterByLocked(cardID, "+1/+1", 1, actor, cardID); err != nil {
+		// face up" trigger already sees it. Negamorph's -1/-1 counter
+		// goes on the same way.
+		if err := g.applyCounterByLocked(cardID, counter, 1, actor, cardID); err != nil {
 			return err
 		}
 	}
