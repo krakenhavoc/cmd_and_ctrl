@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // oracle_test.go — #1276's gate. See oracle.go for what it checks and
@@ -28,19 +29,6 @@ var knownOracleMismatches = map[string]string{
 	// cost line. The ability is real and gated on the linked kicker.
 	"Anavolver | cost not printed | pay 3 life":  "granted ability printed inside quotes in an enters-with clause",
 	"Degavolver | cost not printed | pay 3 life": "granted ability printed inside quotes in an enters-with clause",
-
-	// A Rise of the Eldrazi leveler's band prints an activated ability
-	// beside its power/toughness box. It is a bundle the leveler grants
-	// itself behind the band's level check (leveler.go, CR 711.2a/b), so
-	// it is a Grants row and not one of the Spec's own Activated rows,
-	// which are all this check reads (#5581).
-	"Brimstone Mage | printed ability not registered | {t}":          "a level band's ability, granted to itself behind the band's level check",
-	"Enclave Cryptologist | printed ability not registered | {t}":    "a level band's ability, granted to itself behind the band's level check",
-	"Echo Mage | printed ability not registered | {u}{u}, {t}":       "a level band's ability, granted to itself behind the band's level check",
-	"Guul Draz Assassin | printed ability not registered | {b}, {t}": "a level band's ability, granted to itself behind the band's level check",
-	"Kazandu Tuskcaller | printed ability not registered | {t}":      "a level band's ability, granted to itself behind the band's level check",
-	"Kargan Dragonlord | printed ability not registered | {r}":       "a level band's ability, granted to itself behind the band's level check",
-	"Null Champion | printed ability not registered | {b}":           "a level band's ability, granted to itself behind the band's level check",
 
 	// Heart of Kiran prints the alternative crew as prose — "You may
 	// remove a loyalty counter from a planeswalker you control rather
@@ -194,6 +182,81 @@ func TestOracleCheckCatchesTheWanderingEmperor(t *testing.T) {
 	}
 	if f := CheckAbilitiesAgainstOracle([]effects.Spec{fixed}, fx).Findings; len(f) != 0 {
 		t.Fatalf("the registered Emperor should be clean, got %+v", f)
+	}
+}
+
+// TestOracleCheckReadsLevelBandSelfGrants: a leveler's band ability is a
+// bundle the card grants itself (effects.LevelBandSelfGrants), and the
+// check compares it with the printed band line as it would one of the
+// Spec's own Activated rows — so a correct leveler is clean with no pin,
+// and one whose band ability is not the printed one still fails (#6032).
+func TestOracleCheckReadsLevelBandSelfGrants(t *testing.T) {
+	const id = "81dcb85e-d61f-430b-9540-5a3bb1378d5a"
+	fx := map[string]OracleCard{id: {Name: "Brimstone Mage", Text: "Level up {3}{R} ({3}{R}: Put a level counter on this. Level up only as a sorcery.)\n" +
+		"LEVEL 1-2\n2/3\n{T}: This creature deals 1 damage to any target.\nLEVEL 3+\n2/4\n{T}: This creature deals 3 damage to any target."}}
+	leveler := func(one, three string, selfGrant bool) effects.Spec {
+		grant := func(key string) game.StaticAbility {
+			return effects.Labelled(effects.GrantAbilities(effects.SelfOnly, key), "This creature has an ability.")
+		}
+		var low, high []game.StaticAbility
+		if selfGrant {
+			low, high = []game.StaticAbility{grant("test/one")}, []game.StaticAbility{grant("test/three")}
+		}
+		return effects.Spec{
+			OracleID: id,
+			Name:     "Brimstone Mage",
+			Grants: []effects.AbilityGrant{
+				{Key: "test/one", Activated: []effects.ActivatedAbility{{Label: one}}},
+				{Key: "test/three", Activated: []effects.ActivatedAbility{{Label: three}}},
+			},
+			Activated: []effects.ActivatedAbility{effects.LevelUpKeyword("{3}{R}")},
+			Static: effects.LevelBands(
+				effects.LevelBand{From: 1, To: 2, Power: 2, Toughness: 3, Statics: low},
+				effects.LevelBand{From: 3, Power: 2, Toughness: 4, Statics: high},
+			),
+		}
+	}
+	kinds := func(s effects.Spec) string {
+		var ks []string
+		for _, f := range CheckAbilitiesAgainstOracle([]effects.Spec{s}, fx).Findings {
+			ks = append(ks, string(f.Kind))
+		}
+		return strings.Join(ks, ", ")
+	}
+	const (
+		ping1 = "{T}: This creature deals 1 damage to any target."
+		ping3 = "{T}: This creature deals 3 damage to any target."
+	)
+
+	r := CheckAbilitiesAgainstOracle([]effects.Spec{leveler(ping1, ping3, true)}, fx)
+	if len(r.Findings) != 0 {
+		t.Fatalf("a leveler whose band abilities are the printed ones should be clean, got %+v", r.Findings)
+	}
+	if r.Abilities != 3 || r.EffectsCompared != 2 {
+		t.Fatalf("want the level up and both band abilities compared, got %d abilities, %d effects", r.Abilities, r.EffectsCompared)
+	}
+
+	// A band ability whose effect is not the printed one.
+	if got := kinds(leveler(ping1, "{T}: Draw a card.", true)); got != string(OracleEffectMismatch) {
+		t.Fatalf("a band ability with the wrong effect: want one %q, got %q", OracleEffectMismatch, got)
+	}
+	// A band ability at a cost the card does not print.
+	if got := kinds(leveler(ping1, "{R}, {T}: This creature deals 3 damage to any target.", true)); got != string(OracleCostNotPrinted) {
+		t.Fatalf("a band ability at an unprinted cost: want one %q, got %q", OracleCostNotPrinted, got)
+	}
+	// Bundles the card never grants itself are not its abilities: the
+	// printed band lines are missing.
+	if got := kinds(leveler(ping1, ping3, false)); got != string(OracleAbilityMissing)+", "+string(OracleAbilityMissing) {
+		t.Fatalf("band abilities that are never granted: want two %q, got %q", OracleAbilityMissing, got)
+	}
+
+	// And the registered card is clean.
+	mage, ok := effects.Lookup(id)
+	if !ok {
+		t.Fatal("Brimstone Mage is not registered")
+	}
+	if f := CheckAbilitiesAgainstOracle([]effects.Spec{mage}, fx).Findings; len(f) != 0 {
+		t.Fatalf("the registered Brimstone Mage should be clean, got %+v", f)
 	}
 }
 

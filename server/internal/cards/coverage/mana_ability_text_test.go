@@ -23,11 +23,6 @@ var knownManaAbilityDisagreements = map[string]string{
 	// line, which the fixture does not carry, and its reminder text is
 	// not the bare "({T}: Add {G}.)" intrinsicTypeLine recognises.
 	"Dryad Arbor": "a basic land type's intrinsic ability; the fixture has no type line",
-	// Joraga Treespeaker's LEVEL 1-4 "{T}: Add {G}{G}." is a bundle it
-	// grants itself behind the band's level check (leveler.go, CR 711.2a),
-	// and its LEVEL 5+ grants the same bundle to every Elf you control, so
-	// the mana ability is a Grants row and not a ManaAbilities row (#5581).
-	"Joraga Treespeaker": "a level band's mana ability, granted to itself behind the band's level check",
 	// Ice Cauldron's "{T}, Remove a charge counter from this artifact: Add
 	// this artifact's last noted type and amount of mana." adds mana and has
 	// no target, so it is a mana ability (CR 605.1a); the classifier does not
@@ -61,6 +56,19 @@ func intrinsicTypeLine(text string) string {
 		subtypes = append(subtypes, types[sym[1]])
 	}
 	return "Land — " + strings.Join(subtypes, " ")
+}
+
+// levelBandManaAbility: a leveler grants itself a mana ability in one of
+// its level bands (Joraga Treespeaker's LEVEL 1-4 "{T}: Add {G}{G}."),
+// a printed line of the card's own that it registers as a bundle behind
+// the band's level check rather than a ManaAbilities row (#6032).
+func levelBandManaAbility(spec effects.Spec) bool {
+	for _, g := range LevelBandGrants(spec) {
+		if len(g.Mana) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // TestManaAbilityTextAgreesWithTheCatalog checks the printed-text
@@ -101,7 +109,8 @@ func TestManaAbilityTextAgreesWithTheCatalog(t *testing.T) {
 		// ability a basic land type gives a land (CR 305.6), which the
 		// engine derives from the subtypes rather than the catalog.
 		typeLine := intrinsicTypeLine(text)
-		catalog := len(spec.ManaAbilities) > 0 || len(spec.ManaTriggers) > 0 || typeLine != ""
+		catalog := len(spec.ManaAbilities) > 0 || len(spec.ManaTriggers) > 0 || typeLine != "" ||
+			levelBandManaAbility(spec)
 		printed := game.ManaAbilityInText(typeLine, text)
 		checked++
 		if printed {
@@ -133,4 +142,48 @@ func TestManaAbilityTextAgreesWithTheCatalog(t *testing.T) {
 		t.Fatalf("the check compared almost nothing: %d faces, %d with a mana ability", checked, yes)
 	}
 	t.Logf("%d catalogued faces, %d with a printed mana ability, %d pinned", checked, yes, len(knownManaAbilityDisagreements))
+}
+
+// TestLevelBandManaAbilityIsTheCardsOwn: a band's self-granted mana
+// bundle counts as the leveler's mana ability, and nothing else in a
+// band does. A mana bundle granted only to other permanents, or a
+// self-granted bundle with no mana ability in it, leaves the catalog
+// declaring none, so a leveler whose printed band mana ability is
+// registered as something else still disagrees with its text (#6032).
+func TestLevelBandManaAbilityIsTheCardsOwn(t *testing.T) {
+	mana := effects.TapForManaGrant("test/gg", "{G}{G}", "Add {G}{G}", "{T}: Add {G}{G}.")
+	draw := effects.AbilityGrant{Key: "test/draw", Activated: []effects.ActivatedAbility{{Label: "{T}: Draw a card."}}}
+	elves := effects.TribalAbilityGrant(effects.TribeFilter{Tribes: []string{"Elf"}, YoursOnly: true}, "test/gg")
+	elves.Label = `Elves you control have "{T}: Add {G}{G}."`
+	selfGrant := func(key string) game.StaticAbility {
+		return effects.Labelled(effects.GrantAbilities(effects.SelfOnly, key), "This creature has an ability.")
+	}
+	band := func(key string) effects.LevelBand {
+		return effects.LevelBand{From: 1, To: 4, Power: 1, Toughness: 2, Statics: []game.StaticAbility{selfGrant(key)}}
+	}
+	for _, c := range []struct {
+		name string
+		spec effects.Spec
+		want bool
+	}{
+		{"self-granted mana bundle", effects.Spec{Grants: []effects.AbilityGrant{mana}, Static: effects.LevelBands(band("test/gg"))}, true},
+		{"self-granted bundle without mana", effects.Spec{Grants: []effects.AbilityGrant{draw}, Static: effects.LevelBands(band("test/draw"))}, false},
+		{"mana bundle granted only to Elves", effects.Spec{Grants: []effects.AbilityGrant{mana}, Static: effects.LevelBands(
+			effects.LevelBand{From: 5, Power: 1, Toughness: 4, Statics: []game.StaticAbility{elves}})}, false},
+		{"mana bundle granted to itself outside a level band", effects.Spec{Grants: []effects.AbilityGrant{mana}, Static: []game.StaticAbility{selfGrant("test/gg")}}, false},
+	} {
+		if got := levelBandManaAbility(c.spec); got != c.want {
+			t.Errorf("%s: levelBandManaAbility = %v, want %v", c.name, got, c.want)
+		}
+	}
+
+	// Joraga Treespeaker, as registered, grants its LEVEL 1-4 mana
+	// ability to itself.
+	tree, ok := effects.Lookup("a011aefe-5853-4435-b686-179e931ba897")
+	if !ok {
+		t.Fatal("Joraga Treespeaker is not registered")
+	}
+	if !levelBandManaAbility(tree) {
+		t.Fatal("Joraga Treespeaker's band mana ability is not counted as its own")
+	}
 }
