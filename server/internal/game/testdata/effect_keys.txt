@@ -7128,6 +7128,7 @@ tail wishclaw-talisman/hand-it-over
 tail wondrous-crucible/copy-and-cast
 tail words-of-war/draw-resumes
 tail worlds-within-worlds/return
+tail wormhole-warp/reveal
 tail wrenn-and-realmbreaker/after-mill
 tail wwk/dead-reckoning-tucked
 tail wwk/scrib-nibblers-exiled-a-land-card

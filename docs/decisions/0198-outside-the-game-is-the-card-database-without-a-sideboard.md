@@ -223,3 +223,11 @@ Decision 2's continuation rode a library search's `searchResumeFrame` (its `Pred
 ## Amendment 2026-11-04 (#4870, ADR 0216 slice 1): the planar rows have a second reader
 
 ADR 0216's amendment of §2 is carried out. `notInACollection` and `collectible` are unchanged, so `Search`, `Named` and `Suggest` still never hand a player a plane or a phenomenon. `deck.Collection.PlanarCards(kinds)` is a separate reader of the same index that keeps exactly those rows: a `Playable()` printing whose Scryfall layout is `planar` and whose type line is a plane's (`Plane —`) or, when asked for, a phenomenon's, one per oracle ID, in oracle-ID order. `main.go` installs the one collection as both `game.OutsideCollection` and `game.PlanarCards`. `TestPlanarCardsAreThePlanesTheCollectionExcludes` (`internal/deck`) holds both halves.
+
+## Amendment 2026-12-02 (S82, #5465): "their sideboard" at random
+
+**The card.** Wormhole Warp (a Mystery Booster 2 playtest card): "Exile target creature an opponent controls. That player reveals cards from their sideboard at random until they reveal a nonland card. They may cast that card without paying its mana cost."
+
+**Decision.** A card that says "sideboard" reads the same pool as one that says "outside the game": ADR 0191 made the sideboard that pool, and this ADR made the database the pool of a deck without one. `game.RevealOutsideAtRandomUntilForEffect` reveals from it. With a seated sideboard, its cards are revealed to the table one at a time in an order drawn from the pick stream until one matches, and they stay outside the game. With the database, the first matching card is a random card of the catalog's nonland pool (`ChooseRandomCatalogNonlandNameForEffect`), minted into the player's container as a pick is and revealed; the lands a collection would turn over first are not shown. The free cast is the outside-the-game free cast (`FreeCastFromOutsideForEffect`) offered to that player during the resolution through the resolution_cast prompt (CR 608.2g): `ResolutionCastCandidateLocked` now accepts any card in the chooser's container that a resolution's ScopeCards permission names, not only a copy (CR 707.13).
+
+**Cards.** Wormhole Warp ships `full`. Tests: `effects/tests/u/wormhole_warp_test.go`.
