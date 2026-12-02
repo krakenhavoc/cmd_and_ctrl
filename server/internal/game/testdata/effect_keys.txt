@@ -489,6 +489,7 @@ body old-b891/nafs-asp-lose-life
 body old-d021/shifty-doppelganger-sacrifice
 body old-d022/spiritualize-gain-that-much
 body old-d057/graceful-reprieve-return
+body old-d099/saffi-return
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -2018,6 +2019,7 @@ choose choose-cards/seasons-past-different-mana-values
 choose choose-cards/seed-of-hope-permanent
 choose choose-cards/selective-adaptation-battlefield
 choose choose-cards/selective-adaptation-keyword
+choose choose-cards/sengir-nosferatu-bat-return
 choose choose-cards/sensational-spider-man-remove-stun
 choose choose-cards/separate-into-piles
 choose choose-cards/sequestered-stash
@@ -2411,6 +2413,7 @@ condition dies/nontoken-creature-you-control-this-turn
 condition dies/reckless-blaze-that-creature-under-your-control
 condition dies/s82-old-b321-dealt-damage-by
 condition dies/that-creature
+condition dies/that-creature-into-your-graveyard
 condition dies/that-creature-under-your-control
 condition dies/that-creature-with-an-egg-counter
 condition dies/that-creature-you-control-your-commander
@@ -3935,6 +3938,7 @@ payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/s82-seam-gargantuan-gorilla
 payunless pay-unless/saheeli-radiant-creator-copy
+payunless pay-unless/sangrophage-tap
 payunless pay-unless/satya-sacrifice-token
 payunless pay-unless/savai-thundermane-damage
 payunless pay-unless/scavengers-talent-return
