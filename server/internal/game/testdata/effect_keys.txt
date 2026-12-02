@@ -702,6 +702,7 @@ body silumgar-butcher/minus-three
 body silumgar-sorcerer/counter
 body skyfisher-spider/destroy
 body slave-of-bolas/sacrifice
+body slight-malfunction/damage
 body slumbering-walker/return-from-graveyard
 body smoke-bomb/unblockable
 body snaremaster-sprite/tap-and-stun
@@ -5231,9 +5232,12 @@ tail dice/s82-old-f020-mr-monopoly-loyalty
 tail dice/s82-old-f020-spark-fiend-enters
 tail dice/s82-old-f020-spark-fiend-upkeep
 tail dice/scion-of-stygia-table
+tail dice/six-sided-die-table
+tail dice/slight-malfunction-rolled
 tail dice/song-of-inspiration-result
 tail dice/spiked-pit-trap-table
 tail dice/strategy-schmategy
+tail dice/strength-testing-hammer-rolled
 tail dice/swarming-goblins-tokens
 tail dice/sword-of-dungeons-and-dragons
 tail dice/sword-of-hours-double
@@ -5246,6 +5250,7 @@ tail dice/treasure-chest-rolled
 tail dice/underdark-rift-rolled
 tail dice/urzas-science-fair-project
 tail dice/valiant-endeavor-rolled
+tail dice/vegetation-abomination-life
 tail dice/velukan-dragon-plus-result-minus-one
 tail dice/wand-of-wonder-table
 tail dice/wild-endeavor-rolled
