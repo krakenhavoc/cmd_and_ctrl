@@ -336,6 +336,10 @@ var knownUnmatchedTokens = map[string]string{
 	// with annihilator 2". No Atlantakul token card is in the dump; the
 	// template follows the oracle text.
 	"20/20 colorless Legendary Eldrazi named Atlantakul with annihilator 2": "no token card was ever printed for Spaghetti Junction's Atlantakul",
+	// Friarball (Mystery Booster 2 playtest, S82 #6479) creates "a 2/2 white
+	// Monk creature token". The only Monk token cards in the dump are 1/1s
+	// with prowess; the template follows the oracle text.
+	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

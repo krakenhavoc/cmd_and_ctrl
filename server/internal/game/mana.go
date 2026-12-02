@@ -809,6 +809,9 @@ func formatRequirement(req ColorRequirement) string {
 	if req.Snow {
 		return "S"
 	}
+	if req.Legendary {
+		return "L"
+	}
 	if len(req.Options) == 0 {
 		return "?"
 	}

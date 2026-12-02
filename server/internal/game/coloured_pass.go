@@ -61,7 +61,7 @@ type reqRun struct {
 // ColorRequirement.
 func sameRequirement(a, b ColorRequirement) bool {
 	return a.Phyrexian == b.Phyrexian && a.NumericAlt == b.NumericAlt &&
-		a.HasNumericAlt == b.HasNumericAlt && a.Snow == b.Snow &&
+		a.HasNumericAlt == b.HasNumericAlt && a.Snow == b.Snow && a.Legendary == b.Legendary &&
 		a.AnyMana == b.AnyMana && a.LifeGranted == b.LifeGranted &&
 		a.SnowAny == b.SnowAny && slices.Equal(a.Options, b.Options)
 }
@@ -238,10 +238,11 @@ type ownerSeg struct {
 type colourRun struct {
 	pool  int    // index into the pool
 	color string // the run's mana
-	// snow is whether the run's mana came from a snow source
-	// (ManaSourceSnow), which is what pays an {S} (#5986, CR 107.4h).
-	snow bool
-	free int // mana the pass may book: N less what was already used
+	// kinds are the source kinds of the run's mana that pay a slot by
+	// its source: ManaSourceSnow pays an {S} (#5986, CR 107.4h) and
+	// ManaSourceLegendary an {L} (S82 #6479).
+	kinds ManaSourceKinds
+	free  int // mana the pass may book: N less what was already used
 	// booked is how many of the run's first mana are booked, and
 	// owners which requirement run each belongs to, in order.
 	booked int
@@ -368,7 +369,7 @@ func colouredPassX(pool ManaPool, used []int, order []int, reqs []reqRun, favor 
 	s := colourSolver{reqs: reqs, runs: make([]colourRun, 0, len(order)), favor: favor}
 	for _, i := range order {
 		if free := pool[i].N() - used[i]; free > 0 {
-			s.runs = append(s.runs, colourRun{pool: i, color: pool[i].Color, snow: pool[i].SourceKinds.Has(ManaSourceSnow), free: free})
+			s.runs = append(s.runs, colourRun{pool: i, color: pool[i].Color, kinds: pool[i].SourceKinds & (ManaSourceSnow | ManaSourceLegendary), free: free})
 		}
 	}
 	for ri, rr := range reqs {
@@ -417,7 +418,7 @@ func (s *colourSolver) walk(ri, m int) int {
 					break
 				}
 				c := &s.runs[k]
-				if !req.PaidBy(c.color, c.snow) || containsFold(s.favor, c.color) != favoured {
+				if !req.PaidBy(c.color, c.kinds) || containsFold(s.favor, c.color) != favoured {
 					continue
 				}
 				if t := min(m, c.free-c.booked); t > 0 {
@@ -433,7 +434,7 @@ func (s *colourSolver) walk(ri, m int) int {
 			break
 		}
 		c := &s.runs[k]
-		if !req.PaidBy(c.color, c.snow) {
+		if !req.PaidBy(c.color, c.kinds) {
 			continue
 		}
 		if t := min(m, c.free-c.booked); t > 0 {
@@ -514,7 +515,7 @@ func (s *colourSolver) augment(r int) (int, int, bool) {
 	req := s.reqs[r].req
 	for k := range s.runs {
 		c := &s.runs[k]
-		if !req.PaidBy(c.color, c.snow) {
+		if !req.PaidBy(c.color, c.kinds) {
 			continue
 		}
 		for c.visited < c.free {

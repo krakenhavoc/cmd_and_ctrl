@@ -91,6 +91,15 @@ var items = []Item{
 		Printed:  printedKeyword("trample"),
 	},
 	{
+		Slug: "tantrum", Name: "Tantrum", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A blocking creature with tantrum deals the damage the creatures it blocks don't need to the attacking player: trample, for blocking (a Mystery Booster 2 playtest keyword).",
+		Rules:    []string{"702.19"},
+		Keywords: []string{"tantrum"},
+		Probe:    anyOf(hasKeyword("tantrum"), grantsKeywordToAttached("tantrum")),
+		Printed:  printedWords("has tantrum"),
+		Examples: []string{"Toddler's Rage"},
+	},
+	{
 		Slug: "vigilance", Name: "Vigilance", Kind: KindKeyword, Status: StatusImplemented,
 		Summary:  "Attacking doesn't cause a creature with vigilance to tap.",
 		Rules:    []string{"702.20"},

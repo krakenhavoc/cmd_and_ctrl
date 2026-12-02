@@ -35,6 +35,11 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["You may exile a creature card from your graveyard" as a linked casting cost (#6092)](#you-may-exile-a-creature-card-from-your-graveyard-as-a-linked-casting-cost-6092)
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
+  - [An Emblem card cast as a spell (S82 #6479)](#an-emblem-card-cast-as-a-spell-s82-6479)
+  - [Coststorm (S82 #6479)](#coststorm-s82-6479)
+  - [A granted block rule: daunt (S82 #6479)](#a-granted-block-rule-daunt-s82-6479)
+  - ["Target card in a graveyard becomes …" until end of turn (S82 #6479)](#target-card-in-a-graveyard-becomes--until-end-of-turn-s82-6479)
+  - [Tantrum: trample for a blocker (S82 #6479)](#tantrum-trample-for-a-blocker-s82-6479)
   - ["Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)](#remove-all-aim-counters-from-hankyu-a-counter-cost-paid-from-the-grantor-s82-5603)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
@@ -44,6 +49,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Declaring what an ability answers (ADR 0142)](#declaring-what-an-ability-answers-adr-0142)
   - [Paying energy (ADR 0129, #1995)](#paying-energy-adr-0129-1995)
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
+  - [Paying {L}: mana from a legendary source (S82 #6479)](#paying-l-mana-from-a-legendary-source-s82-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
@@ -1823,6 +1829,50 @@ activate a loyalty ability of enchanted planeswalker" is
 `WheneverYouActivateALoyaltyAbilityOfEnchanted`. See `teferis_talent.go`
 and `enchanted_planeswalker.go`.
 
+### An Emblem card cast as a spell (S82 #6479)
+
+Essence of Ajani is an Emblem-layout card with a mana cost: "As this spell
+resolves, put it into the command zone." Declare the emblem's abilities in
+`Spec.Emblem` as for a planeswalker's emblem, and have `OnResolve` call
+`game.PutResolvingSpellIntoCommandZoneAsEmblemForEffect(ctx.Source())`: the
+card moves itself off the stack into its owner's command zone, filed under its
+emblem key. A copy makes no emblem (CR 707.10a).
+
+### Coststorm (S82 #6479)
+
+`effects.Coststorm()` (Friarball) is storm's cast trigger with another count:
+`game.CoststormCountForEffect`, the different mana values among the other
+spells the caster cast this turn (`TurnTally.SpellManaValues`, each spell's
+value as it became cast) and the lands they played (value 0).
+
+### A granted block rule: daunt (S82 #6479)
+
+`AbilityGrant.BlockRules` carries a CR 509.1b pair rule in a layer-6 bundle.
+The block check reads it off the recipient's composite key, so the rule's
+source is the recipient: scope it `effects.OnSelf()`, and it ends with the
+grant or when the recipient loses its abilities. Hish of the Snake Cult's
+"Snakes you control have daunt" is
+`CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")`
+in a bundle given by `TribalAbilityGrant`.
+
+### "Target card in a graveyard becomes …" until end of turn (S82 #6479)
+
+`game.GraveyardCardBecomesForEffect(source, card, GraveyardBecomesRecord{…})`
+(Microscope) records a one-shot type-changing effect on a graveyard card as
+plain data on the turn's tally: types, subtypes and colours added, base P/T
+set. The zone layer step applies it in layers 4, 5 and 7b with the statics that
+reach graveyards, so every type, colour and P/T reader sees it; it names the
+card as the object it is (ID and epoch), so it ends when the card leaves the
+graveyard, and it ends at cleanup.
+
+### Tantrum: trample for a blocker (S82 #6479)
+
+`game.KeywordTantrum` (Toddler's Rage) is CR 702.19's trample applied to a
+blocking creature's damage (`game/tantrum.go`): lethal damage to each creature
+it blocks, the rest to the attacking player, and all of it to that player when
+every creature it blocked has left combat. Grant it like any keyword
+(`GrantToAttached(game.KeywordTantrum)`).
+
 ### "Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)
 
 A granted row whose cost removes every counter of a kind from the permanent that
@@ -2663,6 +2713,19 @@ amount of {S} spent", Berg Strider's "if {S} was spent") are a separate
 question, read off the payment the way "if mana from a Treasure was spent"
 is: `ManaSpent.CountFrom(game.ManaSourceSnow)`. No catalog card reads it
 yet. A card whose only snow text is an `{S}` in a cost needs no caveat.
+
+### Paying {L}: mana from a legendary source (S82 #6479)
+
+`{L}` (Keeper of the Crown: "{L} can be paid with one mana from a legendary
+source") is the snow slot's twin. `ParseCost` makes it a `ColorRequirement`
+with `Legendary` set (Options `{"C"}`, never read for it); the mint records
+`ManaSourceLegendary` from the producing permanent's legendary supertype; and
+`ColorRequirement.PaidBy(color, kinds)` pays it with that mana and nothing
+else, in the pool solver, the auto-tapper (`tapSource.Legendary`), the pool
+top-up and a paper payment. Every reader that leaves an `{S}` alone (a
+reduction, a spend-as-any-colour grant, convoke) asks `SourceOnly()` and
+leaves an `{L}` alone too. The client draws it as a grey "L" pip read as
+"legendary".
 
 ### The turn's pile and guess tally (#6175, CR 700.3)
 

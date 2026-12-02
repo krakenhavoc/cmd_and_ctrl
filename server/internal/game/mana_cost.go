@@ -179,6 +179,11 @@ type ColorRequirement struct {
 	// mana of any type from a snow source pays it (CR 107.4h). See the
 	// type doc above and PaidBy.
 	Snow bool
+	// Legendary marks a requirement parsed from {L} (Keeper of the Crown,
+	// S82 #6479): one mana of any type from a LEGENDARY source pays it,
+	// and nothing else, as Snow is paid by a snow source. Options read
+	// {"C"} like a snow slot's; every reader asks SourceOnly first.
+	Legendary bool `json:",omitempty"`
 	// AnyMana marks a slot whose MANA half a "spend mana as though it
 	// were mana of any color / any type" grant has widened to any mana:
 	// a cast permission's (spendAsThoughAny, #1928), or a player static
@@ -232,19 +237,29 @@ func (r ColorRequirement) Admits(color string) bool {
 // else (CR 107.4h); every other slot is paid by a colour in Options,
 // whatever its source. A widened slot's any-mana half is not asked
 // here: it is paid in the generic pass (#1600).
-func (r ColorRequirement) PaidBy(color string, snow bool) bool {
+func (r ColorRequirement) PaidBy(color string, kinds ManaSourceKinds) bool {
 	if r.Snow {
-		return snow
+		return kinds.Has(ManaSourceSnow)
+	}
+	if r.Legendary {
+		// S82 #6479: {L}, one mana from a legendary source.
+		return kinds.Has(ManaSourceLegendary)
 	}
 	// #6161: a slot widened to snow mana of any colour.
-	return matchColor(color, r.Options) || (r.SnowAny && snow)
+	return matchColor(color, r.Options) || (r.SnowAny && kinds.Has(ManaSourceSnow))
 }
+
+// SourceOnly reports whether the slot is paid by the SOURCE of the mana
+// rather than its colour: {S} (a snow source) or {L} (a legendary
+// source). Such a slot is never reduced, widened or paid by a creature
+// (convoke) — every reader that skips an {S} skips an {L} too.
+func (r ColorRequirement) SourceOnly() bool { return r.Snow || r.Legendary }
 
 // sameAdmitted reports whether two slots are paid by exactly the same
 // mana (PaidBy): the same printed colours and the same snow bit. A {C}
 // and an {S} share their Options and are not the same slot.
 func sameAdmitted(a, b ColorRequirement) bool {
-	return a.Snow == b.Snow && a.SnowAny == b.SnowAny && slices.Equal(a.Options, b.Options)
+	return a.Snow == b.Snow && a.Legendary == b.Legendary && a.SnowAny == b.SnowAny && slices.Equal(a.Options, b.Options)
 }
 
 // width is how many kinds of mana can pay the slot — the "fewest
@@ -286,6 +301,9 @@ func (r ColorRequirement) ManaValue() int {
 func (r ColorRequirement) String() string {
 	if r.Snow {
 		return "S"
+	}
+	if r.Legendary {
+		return "L"
 	}
 	if r.HasNumericAlt {
 		return strconv.Itoa(r.NumericAlt) + "/" + firstOption(r.Options)
@@ -455,6 +473,10 @@ func absorbToken(token string, out *ParsedCost) error {
 		case 'S':
 			out.HasSnow = true
 			out.Required = append(out.Required, ColorRequirement{Options: []string{"C"}, Snow: true})
+			return nil
+		case 'L':
+			// S82 #6479: {L}, one mana from a legendary source.
+			out.Required = append(out.Required, ColorRequirement{Options: []string{"C"}, Legendary: true})
 			return nil
 		}
 	}

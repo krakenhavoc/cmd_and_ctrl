@@ -250,3 +250,18 @@ func anyOf(ps ...func(effects.Spec) bool) func(effects.Spec) bool {
 		return false
 	}
 }
+
+// grantsKeywordToAttached matches a card whose static gives the creature
+// it is attached to the keyword (effects.GrantToAttached, whose label
+// names it): Toddler's Rage's "enchanted creature ... has tantrum".
+func grantsKeywordToAttached(kw string) func(effects.Spec) bool {
+	want := "Attached creature has " + kw
+	return func(s effects.Spec) bool {
+		for _, st := range s.Static {
+			if strings.HasPrefix(st.Label, want) {
+				return true
+			}
+		}
+		return false
+	}
+}
