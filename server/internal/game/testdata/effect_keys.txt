@@ -1681,6 +1681,7 @@ choose choose-cards/old-d070-each-player-reanimates-small
 choose choose-cards/old-d086-aura-swap
 choose choose-cards/old-d088-linessa
 choose choose-cards/old-d096-hypergenesis-pick
+choose choose-cards/old-d118-sift-through-sands
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -2949,6 +2950,7 @@ drawthen discard:Depth Defiler — discard a card
 drawthen discard:Temmet, Naktamun's Will — discard a card
 drawthen discard:The Royal Scions — draw a card, then discard a card
 drawthen discard:Whirlwind Technique — discard a card
+drawthen draw-then/old-d118-sift-through-sands
 drawthen draw-then/quintorius-history-chaser-mill
 drawthen draw-then/scion-of-halaster-rest
 drawthen dungeon/mad-wizards-lair
