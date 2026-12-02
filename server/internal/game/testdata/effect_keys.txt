@@ -1288,6 +1288,7 @@ choose choose-cards/kiora-sovereign-of-the-deep-cast
 choose choose-cards/kitt-kanto-tap-two
 choose choose-cards/klaw-sonic-subjugator-discard
 choose choose-cards/klaw-sonic-subjugator-reveal
+choose choose-cards/knowledge-exploitation-shuffle
 choose choose-cards/kroxa-and-kunoros-exile-five
 choose choose-cards/lady-octopus-cast
 choose choose-cards/lamplight-phoenix-collect-evidence
@@ -1662,6 +1663,7 @@ choose choose-cards/old-d020-rites-of-spring
 choose choose-cards/old-d020-sacred-rites
 choose choose-cards/old-d022-steam-vines-attach
 choose choose-cards/old-d023-traveling-plague-return
+choose choose-cards/old-d058-lightning-crafter-champion
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -2829,6 +2831,8 @@ confirm may/jecht-reluctant-guardian-transform
 confirm may/old-c002-fateseal-bottom
 confirm may/old-c002-kinship-play-land
 confirm may/old-c002-kinship-reveal
+confirm may/old-d058-ink-dissolver-reveal
+confirm may/old-d058-kithkin-zephyrnaut-reveal
 confirm may/radha-heir-to-keld-add-mana
 confirm may/shakedown-heavy-draw
 confirm may/soulbright-flamekin-add-mana
@@ -6475,6 +6479,7 @@ tail then/kindred-dominance-type-chosen
 tail then/kindred-judgment-type-chosen
 tail then/kindred-summons-type-chosen
 tail then/king-solomons-frogs-exiled-one
+tail then/knowledge-exploitation-found
 tail then/kogla-and-yidaro-shuffle-draw
 tail then/laezels-acrobatics-exiled
 tail then/laezels-acrobatics-returned
@@ -6493,6 +6498,7 @@ tail then/locke-treasure-hunter-mug-step
 tail then/loss-shuffle-all-draw-seven
 tail then/lost-legacy-named
 tail then/lumbering-battlement-exiled-one
+tail then/luminescent-rain-type-chosen
 tail then/make-an-example-chosen-pile
 tail then/manabond-discard-hand
 tail then/manhole-missile-draw-if-tucked
