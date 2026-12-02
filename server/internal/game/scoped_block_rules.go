@@ -65,8 +65,13 @@ func blockRuleModProblem(m Mod) string {
 		if m.Text == "" {
 			return "a cantBeBlockedExceptBy rule needs Text, the printed allowed set"
 		}
-		if len(m.Keywords) == 0 && len(m.Subtypes) == 0 && len(m.Objects) == 0 && len(m.Supertypes) == 0 && len(m.Colors) == 0 {
-			return "a cantBeBlockedExceptBy rule needs at least one keyword, subtype, supertype, color or object"
+		if len(m.Keywords) == 0 && len(m.Subtypes) == 0 && len(m.Objects) == 0 && len(m.Supertypes) == 0 && len(m.Colors) == 0 && len(m.Types) == 0 {
+			return "a cantBeBlockedExceptBy rule needs at least one keyword, subtype, supertype, card type, color or object"
+		}
+		for _, t := range m.Types {
+			if t == "" || t != strings.ToLower(t) {
+				return "a cantBeBlockedExceptBy rule's card types must be lower-case words (\"artifact\")"
+			}
 		}
 		for _, c := range m.Colors {
 			if len(c) != 1 || !strings.Contains("WUBRG", c) {
@@ -297,6 +302,25 @@ func blockRuleFromScopedMod(e ScopedEffect, m Mod) BlockRule {
 				}
 				for _, st := range supers {
 					if c.HasSupertype(st) {
+						return true
+					}
+				}
+				return false
+			}
+		}
+		if len(m.Types) > 0 {
+			// Firefright Mage's "except by artifact creatures": a creature
+			// blocker that has one of the card types is allowed too, read live.
+			byOther, types := byTrait, copyStrings(m.Types)
+			byTrait = func(c *Card) bool {
+				if byOther(c) {
+					return true
+				}
+				if c == nil || !c.IsCreature() {
+					return false
+				}
+				for _, t := range types {
+					if hasCardType(c, t) {
 						return true
 					}
 				}

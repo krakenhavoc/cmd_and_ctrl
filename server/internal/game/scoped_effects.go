@@ -550,7 +550,8 @@ const (
 	// turn except by <keyword-or-subtype>" (Gingerbrute's activated
 	// ability, Departed Deckhand's granted evasion). Reads Keywords and
 	// Subtypes, each an any-of — a blocker matching either is allowed —
-	// and Text, the allowed set as the card prints it, which the
+	// and Types (lower-case card types, "artifact creatures", Firefright
+	// Mage, #5595), also an any-of, and Text, the allowed set as the card prints it, which the
 	// refusal sentence reads. The pinned attacker(s).
 	ModCantBeBlockedExceptBy ModKind = "cantBeBlockedExceptBy"
 	// ModLimitBlockersPerDefender is "each opponent can't block with

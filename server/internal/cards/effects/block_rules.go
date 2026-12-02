@@ -368,6 +368,10 @@ type CantBeBlockedThisTurnExceptBy struct {
 	// Colors is an any-of of WUBRG letters: a creature blocker of one of these
 	// colors is allowed ("except by black creatures", Dread Charge).
 	Colors []string
+	// Types is an any-of of lower-case card types: a creature blocker with one
+	// of them is allowed ("except by artifact creatures and/or red creatures",
+	// Firefright Mage).
+	Types []string
 	// Text is the allowed set as the card prints it — "creatures with
 	// haste", "Spirits" — read by the refusal sentence.
 	Text string
@@ -378,12 +382,13 @@ type CantBeBlockedThisTurnExceptBy struct {
 // Apply registers the record. Caller is inside the resolution frame
 // (holds g.mu write).
 func (r CantBeBlockedThisTurnExceptBy) Apply(ctx *Context) error {
-	if len(r.Keywords) == 0 && len(r.Subtypes) == 0 && len(r.Supertypes) == 0 && len(r.Colors) == 0 {
+	if len(r.Keywords) == 0 && len(r.Subtypes) == 0 && len(r.Supertypes) == 0 && len(r.Colors) == 0 && len(r.Types) == 0 {
 		return nil
 	}
 	mod := game.CantBeBlockedExceptByMod(r.Keywords, r.Subtypes, r.Text)
 	mod.Supertypes = append([]string(nil), r.Supertypes...)
 	mod.Colors = append([]string(nil), r.Colors...)
+	mod.Types = append([]string(nil), r.Types...)
 	return ScopedEffectFor{
 		Target:   r.Target,
 		Mods:     []game.Mod{mod},
