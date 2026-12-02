@@ -6473,6 +6473,11 @@ func (g *Game) runStateChecksLocked() (sbaFired bool) {
 	if g.holdForOpenResolutionLocked() {
 		return false
 	}
+	// S82 GAP6: proliferatelink's proliferates come before the check for
+	// lethal damage (proliferatelink.go).
+	if g.holdForProliferateLinkLocked() {
+		return false
+	}
 	// Again now the resolution has closed: control over a forced spell
 	// lasts only while it resolves.
 	g.prunePlayerControlsLocked()
@@ -12235,6 +12240,7 @@ func attackerDamageFrame(atk *Card, blockerIDs []uuid.UUID, atkPower int, step s
 	// by the same reader the direct combat paths use.
 	res := SourceDamageResultTraits(atk)
 	frame.SourceInfect, frame.SourceWither, frame.SourceToxic = res.Infect, res.Wither, res.ToxicTotal
+	frame.SourceProliferatelink = res.Proliferatelink
 	return frame
 }
 

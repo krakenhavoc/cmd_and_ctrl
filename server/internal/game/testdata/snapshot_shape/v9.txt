@@ -7739,6 +7739,7 @@ frozenEntries[].event.damageTail.redirected[].to	custom(uuid.UUID)
 frozenEntries[].event.damageTail.released	bool
 frozenEntries[].event.damageTail.result	object
 frozenEntries[].event.damageTail.result.Infect	bool
+frozenEntries[].event.damageTail.result.Proliferatelink	bool
 frozenEntries[].event.damageTail.result.ToxicTotal	number:int
 frozenEntries[].event.damageTail.result.Wither	bool
 frozenEntries[].event.damageTail.sourceChecked	bool
@@ -30222,6 +30223,7 @@ heldCombatDamage.answers[].frame.SourceLKI.Toughness	number:int
 heldCombatDamage.answers[].frame.SourceLKI.Types	array
 heldCombatDamage.answers[].frame.SourceLKI.Types[]	string
 heldCombatDamage.answers[].frame.SourceLifelink	bool
+heldCombatDamage.answers[].frame.SourceProliferatelink	bool
 heldCombatDamage.answers[].frame.SourceToxic	number:int
 heldCombatDamage.answers[].frame.SourceWither	bool
 heldCombatDamage.answers[].frame.TrampleOverPlaneswalkers	bool
@@ -37589,6 +37591,7 @@ movesAwaitingTokens[].damageTail.redirected[].to	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.released	bool
 movesAwaitingTokens[].damageTail.result	object
 movesAwaitingTokens[].damageTail.result.Infect	bool
+movesAwaitingTokens[].damageTail.result.Proliferatelink	bool
 movesAwaitingTokens[].damageTail.result.ToxicTotal	number:int
 movesAwaitingTokens[].damageTail.result.Wither	bool
 movesAwaitingTokens[].damageTail.sourceChecked	bool
@@ -66630,6 +66633,7 @@ pendingChoices[].damageAssignment.SourceLKI.Toughness	number:int
 pendingChoices[].damageAssignment.SourceLKI.Types	array
 pendingChoices[].damageAssignment.SourceLKI.Types[]	string
 pendingChoices[].damageAssignment.SourceLifelink	bool
+pendingChoices[].damageAssignment.SourceProliferatelink	bool
 pendingChoices[].damageAssignment.SourceToxic	number:int
 pendingChoices[].damageAssignment.SourceWither	bool
 pendingChoices[].damageAssignment.TrampleOverPlaneswalkers	bool
@@ -67869,6 +67873,7 @@ pendingChoices[].divideShield.staged[].marks.CantBePrevented	bool
 pendingChoices[].divideShield.staged[].marks.CantBeRedirected	bool
 pendingChoices[].divideShield.staged[].result	object
 pendingChoices[].divideShield.staged[].result.Infect	bool
+pendingChoices[].divideShield.staged[].result.Proliferatelink	bool
 pendingChoices[].divideShield.staged[].result.ToxicTotal	number:int
 pendingChoices[].divideShield.staged[].result.Wither	bool
 pendingChoices[].divideShield.staged[].source	custom(uuid.UUID)
@@ -75204,6 +75209,7 @@ pendingChoices[].replacementResume.event.damageTail.redirected[].to	custom(uuid.
 pendingChoices[].replacementResume.event.damageTail.released	bool
 pendingChoices[].replacementResume.event.damageTail.result	object
 pendingChoices[].replacementResume.event.damageTail.result.Infect	bool
+pendingChoices[].replacementResume.event.damageTail.result.Proliferatelink	bool
 pendingChoices[].replacementResume.event.damageTail.result.ToxicTotal	number:int
 pendingChoices[].replacementResume.event.damageTail.result.Wither	bool
 pendingChoices[].replacementResume.event.damageTail.sourceChecked	bool
