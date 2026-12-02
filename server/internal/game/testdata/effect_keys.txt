@@ -1735,6 +1735,7 @@ choose choose-cards/precursor-golem-copy-order
 choose choose-cards/preeminent-captain-put
 choose choose-cards/press-the-enemy-cast
 choose choose-cards/priest-of-the-wakening-sun-reveal
+choose choose-cards/processing-plant-picked
 choose choose-cards/professor-onyx-discard-or-lose
 choose choose-cards/professor-onyx-take
 choose choose-cards/proliferate
@@ -2720,6 +2721,7 @@ confirm confirm/pias-revolution-opponent-answer
 confirm confirm/ponder-shuffle
 confirm confirm/portent-shuffle
 confirm confirm/primal-amulet-transform
+confirm confirm/processing-plant-confirm
 confirm confirm/psychic-rebuttal-copy
 confirm confirm/purestrain-genestealer-remove-counter
 confirm confirm/put-away-shuffle
@@ -6735,6 +6737,7 @@ tail then/polygraph-orb-punisher-sacrificed
 tail then/precognitive-perception-draw
 tail then/prevent-damage-from-chosen-color
 tail then/prize-pig-ribbon-check
+tail then/processing-plant-then
 tail then/profane-procession-transform
 tail then/proliferate-again
 tail then/promise-of-bunrei-spirits
