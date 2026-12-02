@@ -1250,15 +1250,25 @@ export function discardCostOf(card: CardView, choices?: CastChoices): number {
 // cards"). castSacrificeClause's rule, one component over. A random or
 // whole-hand discard asks nothing (#5626, #5631): the server names those
 // cards, and their `discard_cards` is absent.
+//
+// #6084: a repeatable offer that discards (Thrill-Kill Disciple's
+// "Squad—{1}, Discard a card") discards again for each payment, so its
+// count is `discard_cards` times the payments the cast claims (the index
+// is named once per payment), the total the server walks on discard_ids.
 export function castDiscardCost(
   card: CardView,
   choices?: CastChoices,
 ): { discard_cards?: number; discard_options?: LegalTargetsView; label?: string } | undefined {
   const mandatory = castAdditionalCost(card, choices);
   if ((mandatory?.discard_cards ?? 0) > 0) return mandatory;
-  for (const index of choices?.optionalCosts ?? []) {
+  const claimed = choices?.optionalCosts ?? [];
+  for (const index of claimed) {
     const offer = optionalCostsOf(card)[index];
-    if ((offer?.discard_cards ?? 0) > 0) return offer;
+    const per = offer?.discard_cards ?? 0;
+    if (per > 0) {
+      const times = claimed.filter((i) => i === index).length;
+      return times > 1 ? { ...offer, discard_cards: per * times } : offer;
+    }
   }
   return mandatory;
 }
@@ -1631,6 +1641,12 @@ export function optionalCostPayOptions(offer: OptionalCostView): string[] | unde
   // #5193: "you may collect evidence N" — a graveyard short of N is an
   // offer that cannot be taken now (CR 701.59b).
   if (offer.evidence_options) return offer.evidence_options.cards ?? [];
+  // #6084: a squad offer that exiles graveyard cards — fewer than one
+  // payment's worth is an offer that cannot be taken now (CR 118.3).
+  if ((offer.exile_cost_n ?? 0) > 0) {
+    const cards = offer.exile_cost_options ?? [];
+    return cards.length < (offer.exile_cost_n ?? 0) ? [] : cards;
+  }
   // #4092: a replicate cost that taps — too few to tap is an offer that
   // cannot be taken now.
   if (offer.tap_others_options) {
@@ -2075,6 +2091,26 @@ export function castExileCardsCost(
         cost: { exile_cost_options: options, exile_cost_zone: "graveyard" },
         fromX: false,
         manaValueMin: offer.collect_evidence,
+      };
+    }
+  }
+  // #6084: a ticked squad offer that exiles graveyard cards (Ruthless
+  // Radrat's "Squad—Exile four cards from your graveyard") exiles its N
+  // again for each payment: one fixed pick of N times the payments.
+  const claimed = choices?.optionalCosts ?? [];
+  for (const index of claimed) {
+    const offer = optionalCostsOf(card)[index];
+    const per = offer?.exile_cost_n ?? 0;
+    if (per > 0) {
+      const times = claimed.filter((i) => i === index).length;
+      const options = offer?.exile_cost_options ?? [];
+      const label = offer?.label ?? offer?.exile_cost_label ?? "cards";
+      return {
+        label: times > 1 ? `${label} ×${times}` : label,
+        count: per * times,
+        options,
+        cost: { exile_cost_options: options, exile_cost_zone: "graveyard" },
+        fromX: false,
       };
     }
   }

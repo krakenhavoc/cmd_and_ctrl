@@ -30,6 +30,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [A static whose effect outlives its source, and one set across layers (ADR 0067 amendment 2026-12-01, #5640)](#a-static-whose-effect-outlives-its-source-and-one-set-across-layers-adr-0067-amendment-2026-12-01-5640)
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
   - [Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)](#two-repeatable-optional-costs-and-a-target-per-payment-adr-0073-amendment-2026-11-30-5634)
+  - [Squad with a cost that is not only mana (#6084)](#squad-with-a-cost-that-is-not-only-mana-6084)
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
@@ -1600,6 +1601,10 @@ Right: Door{GrantedAlternativeCosts: []game.GrantedAlternativeCost{PayLifeForASp
 ### Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)
 
 "You may pay {1}{R} and/or {1}{G} any number of times. Destroy target artifact. For each additional {1}{R} you paid, destroy another target artifact. For each additional {1}{G} you paid, destroy another target artifact, and you gain 1 life." (Primitive Justice) is two `OptionalCosts` with keys of their own and `Repeat` (the multikicker cap, 20), and the clause `CountedByOptionalPayments(spec)`: one target plus one per payment of any optional cost (CR 601.2c), bound like `CountedByKicks`. Read each cost's payments with `ctx.OptionalCostTimes(key)`.
+
+### Squad with a cost that is not only mana (#6084)
+
+"Squad—{1}, Discard a card" is `OptionalCosts: []game.AdditionalCost{SquadDiscard("{1}", 1, 20)}` (Thrill-Kill Disciple) and "Squad—Exile four cards from your graveyard" is `SquadExileFromGraveyard(4, "four cards", 20)` (Ruthless Radrat), each beside the `Squad(name)` trigger as `SquadMana` is. Each payment pays the card-shaped half again: k payments name k discards on `discard_ids`, or k × N graveyard cards on `exile_ids` (`game.planExileCards` sums the clause). `checkSquadCardCost` (`effects/squad_card_cost.go`) refuses any other card-shaped squad cost, and a squad exile beside another graveyard exile.
 
 ### A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)
 

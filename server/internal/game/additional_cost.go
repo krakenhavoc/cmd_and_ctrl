@@ -250,7 +250,10 @@ type AdditionalCost struct {
 	// above 1 that also carries a card- or permanent-shaped
 	// component, because every printed multikicker is mana and N
 	// independent card payments per cast is a wire shape nothing asks
-	// for (ADR 0073 §4).
+	// for (ADR 0073 §4). Two exceptions, each one list the cast path
+	// sums per payment: a replicate that taps a permanent (#4092,
+	// planTapOthers) and a squad cost that discards cards or exiles a
+	// fixed number of graveyard cards (#6084, planExileCards).
 	Repeat int
 
 	// MinX is the floor on the announced X when this optional cost is
