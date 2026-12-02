@@ -2329,6 +2329,7 @@ coinflip coin-flip/old-b033-goblin-traprunner
 coinflip coin-flip/old-b832-amulet-of-quoz
 coinflip coin-flip/old-b892-mijae-djinn-attacks
 coinflip coin-flip/old-b892-ydwen-efreet-blocks
+coinflip coin-flip/old-d120-tide-of-war
 coinflip coin-flip/orcish-captain
 coinflip coin-flip/plasma-caster
 coinflip coin-flip/puppets-verdict
@@ -2932,6 +2933,7 @@ drawinstead s82-old-b600-tomorrow
 drawinstead s82-old-b602-shared-fate
 drawinstead sages-of-the-anima
 drawinstead scion-of-halaster
+drawinstead uba-mask-exile-instead
 drawinstead underrealm-lich
 drawinstead unpredictable-cyclone
 drawinstead zurs-weirding
@@ -7011,6 +7013,7 @@ tail turtle-van/double
 tail turtles-forever/library-found
 tail twinflame/exile-copies
 tail tymaret-chosen-from-death/gain-per-creature
+tail uba-mask/then-the-rest-of-the-draw
 tail ugin-eye-of-the-storms/free-cast-permission
 tail ugin-the-ineffable/spirit-made
 tail uldaros-theorix/copy-exiled
