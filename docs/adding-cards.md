@@ -115,6 +115,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["As though it didn't have shroud" for one player (#5635)](#as-though-it-didnt-have-shroud-for-one-player-5635)
   - [Trample over planeswalkers (#5501, CR 702.19c)](#trample-over-planeswalkers-5501-cr-70219c)
   - ["During target player's next turn, creatures that player controls attack you if able" (#5630)](#during-target-players-next-turn-creatures-that-player-controls-attack-you-if-able-5630)
+  - ["Creatures of the creature type of your choice attack this turn if able" (S82 #5610)](#creatures-of-the-creature-type-of-your-choice-attack-this-turn-if-able-s82-5610)
   - [Collect evidence (ADR 0020 amendment 2026-11-06, #5193, CR 701.59)](#collect-evidence-adr-0020-amendment-2026-11-06-5193-cr-70159)
   - [Cloak (#4452, CR 701.58)](#cloak-4452-cr-70158)
   - [Adding a block-rule card (S37+, #750)](#adding-a-block-rule-card-s37-750)
@@ -6764,6 +6765,16 @@ permanent: every creature that player controls, including later ones, must
 attack the resolving ability's controller if able during that player's next
 turn (CR 508.1d). An attack on that controller's planeswalker does not obey
 it. The requirement is `game.AttackPlayerIfAbleAfterTurnMod(you, g.Turn.Seq)`.
+
+### "Creatures of the creature type of your choice attack this turn if able" (S82 #5610)
+
+`g.AttackThisTurnIfAbleMatchingForEffect(source, you, queries, label)` registers a
+`ScopeCreaturesMatching` record whose mod is `ModAddAttackRequirement` carrying the
+filter (Walking Desecration: `PermanentQuery{Subtypes: []string{t}}`, with `t` from
+`effects.ChooseCreatureTypeTail`). A requirement changes no characteristic, so CR 611.2c
+does not lock its set: the record is read live, and the requirement is folded after the
+layer pass (`foldRuleScopedRestrictionsLocked`), so a creature that enters or becomes
+that type later in the turn is bound too. Every player's creatures are covered.
 
 ### Forage (#5184, CR 701.61a)
 
