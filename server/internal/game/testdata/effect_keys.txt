@@ -1959,6 +1959,10 @@ choose choose-cards/s82-old-b895-kudzu-attach
 choose choose-cards/s82-old-b905-cyclopean-tomb-land
 choose choose-cards/s82-old-b905-demonic-hordes-land
 choose choose-cards/s82-old-c022-phosphorescent-feast-reveal
+choose choose-cards/s82-old-d062-wandering-graybeard-kinship
+choose choose-cards/s82-old-d062-waterspout-weavers-kinship
+choose choose-cards/s82-old-d062-winnower-patrol-kinship
+choose choose-cards/s82-old-d062-wolf-skull-shaman-kinship
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -4364,6 +4368,7 @@ run prompt-run/s82-old-b857-mind-bomb
 run prompt-run/s82-old-b857-psychic-allergy-two-islands
 run prompt-run/s82-old-b887-transmute-artifact
 run prompt-run/s82-old-c011-ichorid-exile
+run prompt-run/s82-old-d062-warren-weirding-sacrificed
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
