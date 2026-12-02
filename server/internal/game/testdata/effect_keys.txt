@@ -39,6 +39,7 @@ anyplayer any-player/rhystic-shield-extra
 anyplayer any-player/rhystic-tutor-search
 anyplayer any-player/risk-factor-draw
 anyplayer any-player/s82-old-b858-scarwood-bandits-steal
+anyplayer any-player/s82-old-d004-longhorn-firebeast-sacrifice
 anyplayer any-player/sin-prodder-outcome
 anyplayer any-player/soul-strings-return
 anyplayer any-player/tuck-this-on-top-of-library
@@ -6646,6 +6647,7 @@ tail then/s82-old-b870-infinite-authority-destroyed
 tail then/s82-old-b895-kudzu-offer
 tail then/s82-old-c011-ichorid-return
 tail then/s82-old-c022-helldozer-untap
+tail then/s82-old-d004-insidious-dreams-order
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take

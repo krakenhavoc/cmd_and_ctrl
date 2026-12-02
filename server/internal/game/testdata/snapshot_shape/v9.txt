@@ -26406,6 +26406,7 @@ lastKnownPermanents{}[].characteristic.Types[]	string
 lastKnownPermanents{}[].chosenColor	string
 lastKnownPermanents{}[].chosenNumber	number:int
 lastKnownPermanents{}[].chosenOption	string
+lastKnownPermanents{}[].chosenPlayer	custom(uuid.UUID)
 lastKnownPermanents{}[].controller	custom(uuid.UUID)
 lastKnownPermanents{}[].copiable	object
 lastKnownPermanents{}[].copiable.ActiveFace	number:int

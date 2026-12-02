@@ -210,6 +210,12 @@ type PermanentInfo struct {
 	// resolves after the Observatory has gone (CR 608.2h, #2709).
 	ChosenOption string `json:"chosenOption,omitempty"`
 
+	// ChosenPlayer is the player stored on it (Card.ChosenPlayer), as it
+	// last existed: Laquatus's Champion's leaves trigger still names "that
+	// player" its enters trigger chose (CR 608.2h, S82 #5612). uuid.Nil when
+	// none was stored. Additive (#522).
+	ChosenPlayer uuid.UUID `json:"chosenPlayer,omitempty"`
+
 	// SecretChoice is the word its controller chose for it in secret
 	// (Card.SecretChoice), as it last existed: A Killer Among Us's
 	// reveal ability still knows the type after the enchantment has been
@@ -344,6 +350,7 @@ func permanentInfoOf(c *Card) PermanentInfo {
 		CraftedWith:     cloneObjectRefs(c.CraftedWith),
 		ChosenColor:     c.ChosenColor,
 		ChosenOption:    c.ChosenOption,
+		ChosenPlayer:    c.ChosenPlayer,
 		SecretChoice:    c.SecretChoice,
 		NamedTribe:      c.NamedTribe,
 		ChosenNumber:    c.ChosenNumber,
