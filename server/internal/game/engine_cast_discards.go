@@ -30,17 +30,19 @@ import "github.com/google/uuid"
 // another component of the cast spends. `preset` is a re-run's earlier
 // answer: it is checked again (each card still in the pool, each once,
 // the right number) rather than drawn again. ErrCantPayRandomDiscard when
-// the hand is short of a random discard's count (CR 118.3).
+// the hand is short of a random discard's count (CR 118.3). `x` is the
+// announced X, the count of "discard X cards at random" (Devastating
+// Dreams, S82).
 //
 // Caller must hold g.mu for writing (it draws from the game's RNG).
-func (g *Game) engineCastDiscardsLocked(playerID, castID uuid.UUID, plan []costPayment, taken, preset []uuid.UUID) ([]uuid.UUID, error) {
+func (g *Game) engineCastDiscardsLocked(playerID, castID uuid.UUID, plan []costPayment, x int, taken, preset []uuid.UUID) ([]uuid.UUID, error) {
 	random, hand := 0, false
 	for _, pay := range plan {
 		switch {
 		case pay.cost.DiscardHand:
 			hand = true
 		case pay.cost.DiscardAtRandom:
-			random += pay.cost.DiscardCards
+			random += randomDiscardCount(pay.cost, x)
 		}
 	}
 	if random == 0 && !hand {
@@ -80,18 +82,29 @@ func engineDiscardsSameSet(a, b []uuid.UUID) bool {
 	return true
 }
 
+// randomDiscardCount is how many cards one payment of a random-discard
+// cost draws: the printed count, or the announced X for "discard X cards
+// at random" (Devastating Dreams, S82; a negative X reads as 0).
+func randomDiscardCount(c AdditionalCost, x int) int {
+	if !c.DiscardAtRandom {
+		return 0
+	}
+	if c.DiscardX {
+		return max(x, 0)
+	}
+	return c.DiscardCards
+}
+
 // RandomCastDiscardsPayableForEffect reports whether `playerID`'s hand
 // holds enough cards, the spell `castID` and `alsoNamed` named discards
 // aside, for the random discards of one announcement's plan (the
-// mandatory cost, then each chosen optional one): CR 118.3 for the bot's
-// enumerator, so it never offers a cast the engine refuses. True for a
-// plan with no random discard. Caller holds g.mu.
-func (g *Game) RandomCastDiscardsPayableForEffect(playerID, castID uuid.UUID, mandatory *AdditionalCost, optional []AdditionalCost, chosen []int, alsoNamed int) bool {
+// mandatory cost, then each chosen optional one) at the announced X:
+// CR 118.3 for the bot's enumerator, so it never offers a cast the engine
+// refuses. True for a plan with no random discard. Caller holds g.mu.
+func (g *Game) RandomCastDiscardsPayableForEffect(playerID, castID uuid.UUID, mandatory *AdditionalCost, optional []AdditionalCost, chosen []int, alsoNamed, x int) bool {
 	random := 0
 	for _, pay := range castCostPayments(mandatory, optional, chosen) {
-		if pay.cost.DiscardAtRandom {
-			random += pay.cost.DiscardCards
-		}
+		random += randomDiscardCount(pay.cost, x)
 	}
 	return random == 0 || len(g.RandomDiscardPoolForEffect(playerID, castID, nil)) >= random+alsoNamed
 }

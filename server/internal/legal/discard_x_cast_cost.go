@@ -31,7 +31,9 @@ func (e *enumerator) discardXCeiling(castID uuid.UUID, addCost *game.AdditionalC
 // discardCardsForX is the discard a move at X names for a "discard X
 // cards" cost: the first X of the pool. Nil for every other cost.
 func discardCardsForX(paying *game.AdditionalCost, pool []uuid.UUID, x int) []uuid.UUID {
-	if paying == nil || !paying.DiscardX || x <= 0 {
+	// S82: "discard X cards at random" (Devastating Dreams) — the engine
+	// names them, the move none.
+	if paying == nil || !paying.DiscardX || paying.DiscardAtRandom || x <= 0 {
 		return nil
 	}
 	return pool[:min(x, len(pool))]
