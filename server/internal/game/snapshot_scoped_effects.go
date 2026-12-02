@@ -46,6 +46,9 @@ func (s *GameSnapshot) checkEffectKeys() error {
 		records = append(append([]ScopedEffect(nil), records...), pe.Effect)
 	}
 	unknown = append(unknown, unknownScopedEffectRecordKeys(records)...)
+	// S7-04: a card's perpetual changes are records of the same
+	// vocabulary (perpetual.go).
+	unknown = append(unknown, s.unknownPerpetualSnapshotKeys()...)
 	// ADR 0203: a venture marker on a dungeon or room this binary does
 	// not register.
 	unknown = append(unknown, unknownDungeonKeys(s.Seats)...)

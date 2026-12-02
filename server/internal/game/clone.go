@@ -674,6 +674,9 @@ func deepenCard(out *Card) {
 	if len(out.PerpetualKeywords) > 0 {
 		out.PerpetualKeywords = append([]string(nil), out.PerpetualKeywords...)
 	}
+	if len(out.Perpetual) > 0 {
+		out.Perpetual = append([]PerpetualMod(nil), out.Perpetual...)
+	}
 	if len(out.ExileGrants) > 0 {
 		out.ExileGrants = append([]GrantedAbility(nil), out.ExileGrants...)
 	}

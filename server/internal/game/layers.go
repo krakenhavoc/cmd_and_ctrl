@@ -741,6 +741,9 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// ADR 0208 / CR 123.6-123.8: stickers, each in its layer at its
 	// CR 613.7k timestamp. One more source list; see sticker.go.
 	out = append(out, g.stickerContinuousEffectsLocked()...)
+	// S7-04 (#6479): a permanent's perpetual changes, each in its layer
+	// at its own timestamp. One more source list; see perpetual.go.
+	out = append(out, g.perpetualContinuousEffectsLocked()...)
 	// CR 701.60c (#2698): a suspected permanent has menace and can't
 	// block. One more source list into the same gather; see suspect.go.
 	out = append(out, g.suspectContinuousEffectsLocked()...)

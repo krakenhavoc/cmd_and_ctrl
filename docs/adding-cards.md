@@ -6495,13 +6495,31 @@ carried by the snapshot and the last-known record (CR 608.2h).
   owns it, it enters through the ordinary entry, and `Card.Conjured` marks it.
 - **Perpetual.** "<target> perpetually gains <keyword>" is
   `PerpetuallyGainKeyword{Keyword}` (Pearl Collector). The keyword goes on the
-  card itself (`Card.PerpetualKeywords`) and follows it through every zone. A
-  perpetual change to anything but a keyword has no field yet.
+  card itself (`Card.PerpetualKeywords`) and follows it through every zone.
+  Every other perpetual change is `Card.Perpetual` (S7-04, #6479): one or more
+  `game.Mod`s of the kinds `game.PerpetualModKindAllowed` lists, recorded with
+  their timestamp by `PerpetuallyModify{Target, Mods}` (a target slot),
+  `PerpetuallyModifySelf{Mods}` (the item's own source) or
+  `PerpetuallyModifyCard(ctx, id, mods...)` (any card ID). "Gets +X/+Y" is
+  `game.ModifyPTMod`, "has base power and toughness" `game.SetBasePTMods`,
+  "loses all abilities" `game.LoseAllAbilitiesMod()`, "becomes a <type> in
+  addition" `game.AddTypesMod` / `AddSubtypesMod`, a colour `SetColorsMod` /
+  `AddColorsMod`, and "gains '<text ability>'" `game.GrantAbilitiesMod(key)` with
+  the ability registered in the card's `Spec.Grants` (ADR 0093; Sewer Plague,
+  Incessant Provocation). On the battlefield each mod is a continuous effect in
+  its own layer at its own timestamp; off it, the mods are folded onto the
+  baseline in layer order (`game/perpetual.go`). Perpetual costs ("costs {1}
+  less", incorporate) are not in the vocabulary yet.
 - **Boon.** "You get a one-time boon with '<trigger>'" is `CreateEmblem{}` on the
   ability and `Emblem: &EmblemSpec{Label: "<card> boon", Text: …, Boon: true,
   Triggered: […]}` on the Spec, with exactly one triggered ability (Tenacious
   Pup). The registry makes it trigger only once, and the boon is removed as soon
-  as it has triggered.
+  as it has triggered. A boon that reads a number the effect noted ("+X/+0, where
+  X is the noted number", Mephit's Enthusiasm) is created with
+  `g.CreateEmblemWithNumberForEffect(player, source, n)`; its trigger reads the
+  number off its source's `ChosenNumber` as it triggers.
+  `BoonCreatureSpellPerpetualPT` is the "When you cast a creature spell, it
+  perpetually gets +P/+T" boon trigger.
 
 ### A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)
 

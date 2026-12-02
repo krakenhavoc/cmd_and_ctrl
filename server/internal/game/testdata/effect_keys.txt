@@ -96,6 +96,7 @@ body bns-b52/slinza-fight
 body bns-b52/taeko-cant-be-blocked
 body boilerbilges-ripper/damage
 body bolg-of-the-north/damage
+body boon/valiant-farewell
 body borborygmos-and-fblthp/damage
 body bounce/old-b833-the-object
 body bounce/old-b884-the-object
@@ -1316,6 +1317,7 @@ choose choose-cards/kitt-kanto-tap-two
 choose choose-cards/klaw-sonic-subjugator-discard
 choose choose-cards/klaw-sonic-subjugator-reveal
 choose choose-cards/knowledge-exploitation-shuffle
+choose choose-cards/kobold-warcaller-haste
 choose choose-cards/kroxa-and-kunoros-exile-five
 choose choose-cards/lady-octopus-cast
 choose choose-cards/lamplight-phoenix-collect-evidence
