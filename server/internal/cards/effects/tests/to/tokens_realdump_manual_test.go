@@ -340,6 +340,14 @@ var knownUnmatchedTokens = map[string]string{
 	// Monk creature token". The only Monk token cards in the dump are 1/1s
 	// with prowess; the template follows the oracle text.
 	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
+	// Uktabi Kong (Unhinged, S82 gap batch f050, #6479) creates "a 1/1 green Ape
+	// creature token". The only Ape token cards in the dump are 3/3 green ones
+	// (and the red Ape Villain); the template follows the oracle text.
+	"1/1 green Ape": "no 1/1 green Ape token card was printed for Uktabi Kong's Ape",
+	// 17-Year Cicadas (Unknown Event, S82 gap batch f050, #6479) creates "ten 1/1
+	// white Insect creature tokens with flying". The only white Insect token card
+	// in the dump is 2/1; the template follows the oracle text.
+	"1/1 white Insect with flying": "no 1/1 white Insect token card was printed for 17-Year Cicadas's Insects",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
