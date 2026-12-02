@@ -3732,6 +3732,7 @@ payunless pay-unless/old-b897-power-leak-damage
 payunless pay-unless/old-b900-force-of-nature-damage
 payunless pay-unless/old-d006-reborn-hero-return
 payunless pay-unless/old-d017-sacrifice-it
+payunless pay-unless/old-d018-pedantic-learning-draw
 payunless pay-unless/olivia-mobilized-for-war-discarded
 payunless pay-unless/oloro-draw-and-drain
 payunless pay-unless/order-of-the-golden-cricket-flying
