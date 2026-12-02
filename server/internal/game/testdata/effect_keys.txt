@@ -3318,6 +3318,7 @@ option option-pick/nesting-grounds-counter-kind
 option option-pick/nick-fury-spymaster-attacks
 option option-pick/nicol-bolas-the-deceiver-punisher
 option option-pick/noctis-warp-strike-attack
+option option-pick/note-option-as-enters
 option option-pick/null-chamber-opponent
 option option-pick/oath-of-lim-dul-sacrifice-unless-discard
 option option-pick/ob-nixilis-the-adversary-answer
