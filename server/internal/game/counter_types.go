@@ -95,6 +95,13 @@ const (
 	// …") or count them (Rusting Golem). See cards/effects/fading.go
 	// (#5802).
 	CounterFade = "fade"
+	// CounterMemory is the memory counter (CR 122.1, no lettered subrule
+	// of its own; #6124). It goes on cards in exile, not permanents: The
+	// Animus and Altaïr Ibn-La'Ahad exile a creature card "with a memory
+	// counter on it" and later copy a creature card in exile that has one.
+	// No rule of its own; it stays on the card until the card leaves exile
+	// (CR 122.2). See cards/effects/exile_with_counter_on_it.go.
+	CounterMemory = "memory"
 )
 
 // Player-level counter type identifiers.
@@ -161,6 +168,7 @@ var KnownCardCounters = []string{
 	CounterFinality,
 	CounterLevel,
 	CounterFade,
+	CounterMemory,
 }
 
 // KnownPlayerCounters is the slice form of the player-level counter

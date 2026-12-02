@@ -59,6 +59,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
   - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
   - [Keywords read off exiled cards with a counter (ADR 0100 amendment 2026-11-30, #5458)](#keywords-read-off-exiled-cards-with-a-counter-adr-0100-amendment-2026-11-30-5458)
+  - ["Exile it with a memory counter on it" and "target creature card in exile with a memory counter on it" (#6124)](#exile-it-with-a-memory-counter-on-it-and-target-creature-card-in-exile-with-a-memory-counter-on-it-6124)
   - ["As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)](#as-an-additional-cost-to-cast-this-spell-choose-a-creature-type-adr-0021-amendment-2026-11-30-5458)
   - ["It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)](#it-gains-a-countdown-in-exile-adr-0219-amendment-2026-11-30-5458)
   - ["You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)](#you-may-put-two-cards-your-opponents-own-from-exile-into-their-owners-graveyards-as-this-enters-adr-0170-amendment-2026-11-30-5458)
@@ -4387,6 +4388,21 @@ Static: []game.StaticAbility{{
 The last argument copies every protection the cards have, with its quality.
 The "exile it with a counter instead of dying" half is
 `ReplacementEvent.ExileCounter`. Example: `cards/r/rayami_first_of_the_fallen.go`.
+
+### "Exile it with a memory counter on it" and "target creature card in exile with a memory counter on it" (#6124)
+
+`effects.ExileWithCounterOnIt{Target: id, Kind: game.CounterMemory}` exiles a
+card and puts the counter on it once it is in exile, from the exile's keyed
+tail: a card that went somewhere else (a commander its owner moved to the
+command zone) gets none, and the counter leaves with the card (CR 122.2).
+Name the counter from `game.KnownCardCounters`, adding the kind there if it is
+new. The target clause that reads it back is
+`effects.TargetCardInExileWithCounter(label, kind, preds…)` (any player's card;
+add `effects.Creature()` for "creature card"), judged again at resolution like
+any exile clause. Copying that card is `effects.BecomeCopy` with the duration
+printed (`CopyUntilYourNextTurn`): the values are read as the copy begins and
+kept, so the card leaving exile later changes nothing. Example:
+`cards/th/the_animus.go`.
 
 ### "As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)
 
