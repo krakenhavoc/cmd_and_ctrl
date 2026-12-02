@@ -5716,6 +5716,7 @@ tail push-pull/haste-then-sacrifice
 tail push-the-limit/sacrifice-animate-haste
 tail put-from-hand/jadzi-journey-lands
 tail put-from-hand/s82-old-b798-flash-sacrifice-unless-paid
+tail put-from-hand/s82-old-d032-dermoplasm-return
 tail put-from-library/aethermages-touch-grant-and-bottom
 tail put-from-library/aspiring-champion-shuffle-then-demon-damage
 tail put-from-library/call-to-the-kindred-bottom
@@ -6659,6 +6660,7 @@ tail then/s82-old-b895-kudzu-offer
 tail then/s82-old-c011-ichorid-return
 tail then/s82-old-c022-helldozer-untap
 tail then/s82-old-d004-insidious-dreams-order
+tail then/s82-old-d032-elvish-soultiller-type-chosen
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
