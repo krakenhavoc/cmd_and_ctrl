@@ -4,14 +4,6 @@ Ian decided on 2026-12-02 to build every remaining card. `s82/gap6.json` holds 9
 
 Same rules as below (the GAP5 rules), with these differences: batch ids are eNNN, branches `feat/s82-old-eNNN`, and the trailer is `Issue: #6479`. A boss-deck card (an "Archenemy"-like Hydra head, a Xenagos god deck card) is a real card: build it with whatever seam it needs, or, if it needs a whole game mode, skip it and say exactly what mode.
 
----
-
-# GAP5: every remaining set-issue card
-
-A full-set audit on 2026-12-01 (after roll-up 64) of every open "Card coverage" set issue, against `server/internal/cards` on origin/develop, found 1,271 real cards not yet catalogued Full. They are mostly the thirteen older sets Luke started on and then left (TOR, ODY, SCG, LGN, ONS, MOR, DST, DIS, 5DN, PLC, FUT, TSP, CHK). The rest are stragglers from newer sets (WHO with its Planechase planes, PIP, MH3, ACR, 2X2, 40K, MBC, LTC, CLB, LTR), nine PLST-only cards and 94 Mystery Booster 2 playtest cards (owner: build them). `s82/gap6.json` lists them in 140 batches (d001–d140) of up to ten cards, one set per batch, each card with its set issue. A card that was in an earlier batch and skipped there for a missing seam may come back here: build the seam if it is contained, else skip it again with the exact missing piece.
-
-Planes (layout `planar`) follow the existing Planechase seams already on develop (grep docs/adding-cards.md for planes). Playtest cards follow their printed text in all-cards.json.gz.
-
 ## Worker rules
 
 - Follow `s82/BRIEF.md` (the Full card data section and the "Older sets (set OLD)" section) exactly, except for the names below. Card data comes from `all-cards.json.gz` on this branch, by oracle_id; the split-layout rule in SPLITNOTE.md applies.
