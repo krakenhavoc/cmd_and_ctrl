@@ -338,6 +338,12 @@ var untilEndOfTurnSpellExempt = map[string]string{
 	// "+2/-1 until end of turn" (S82 OLD batch 789): the power a benefit and
 	// the toughness a harm.
 	"Funeral Charm": "partly a benefit and partly a harm",
+
+	// "Untap target creature with power less than the number of cards in
+	// your graveyard and gain control of it until end of turn" (Torment, S82
+	// OLD gap batch d007): Word of Seizing's change of control; the haste is
+	// the thief's.
+	"Temporary Insanity": "a change of control, not a change to the target",
 }
 
 var targetWord = regexp.MustCompile(`(?i)\btarget\b`)
