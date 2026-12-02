@@ -68,6 +68,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)](#you-may-put-two-cards-your-opponents-own-from-exile-into-their-owners-graveyards-as-this-enters-adr-0170-amendment-2026-11-30-5458)
   - ["Exile X creature cards from your graveyard" as this enters, with a counter per card (ADR 0170 amendment 2026-12-01, #5458)](#exile-x-creature-cards-from-your-graveyard-as-this-enters-with-a-counter-per-card-adr-0170-amendment-2026-12-01-5458)
   - ["Instead puts that land onto the battlefield then sacrifices a land" (ADR 0170 amendment 2026-11-30, #5458)](#instead-puts-that-land-onto-the-battlefield-then-sacrifices-a-land-adr-0170-amendment-2026-11-30-5458)
+  - ["Whenever a Rogue you control attacks and isn't blocked" (S82 #5592)](#whenever-a-rogue-you-control-attacks-and-isnt-blocked-s82-5592)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - ["Any time you could mulligan": Serum Powder (#6126, ADR 0168 amendment 2026-12-02)](#any-time-you-could-mulligan-serum-powder-6126-adr-0168-amendment-2026-12-02)
@@ -4496,6 +4497,19 @@ is one of the choices. A later replacement that sends the land elsewhere
 leaves the sacrifice standing. The declaration rides a paused entry and is
 snapshotted (`sacrificeAfterEntry`). Example: `cards/kr/land_equilibrium.go`;
 engine tests: `game/move_entry_sacrifice_test.go`.
+
+### "Whenever a Rogue you control attacks and isn't blocked" (S82 #5592)
+
+A static trigger about OTHER creatures attacking unblocked watches
+`game.EventAttacksUnblocked`: one per creature a defending player's completed block
+declaration left unblocked (CR 509.3g), emitted right after that player's
+`EventBlockersDeclared`, with the creature as `CardID`, and only while a battlefield
+permanent watches the kind (as `EventTriggerPlaced` is), so other tables' event logs and
+the snapshot corpus are unchanged. Filter the creature in the
+`When` and act on `item.Trigger.Event.CardID` (check `ctx.TriggeringPermanent()` has not
+left). A creature put onto the battlefield attacking after the declaration never gets
+one. A creature's own "whenever this creature attacks and isn't blocked" keeps
+`effects.WhenAttacksAndIsNotBlockedEffect`. Example: `cards/st/stinkdrinker_bandit.go`.
 
 ### Epic (#6141, CR 702.50)
 
