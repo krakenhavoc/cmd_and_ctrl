@@ -4181,6 +4181,21 @@ export interface SpecialActionView {
   // the client asks (none allowed) and sends the pick as `attach_id`. The
   // creature a sacrifice cost gives up is not a legal pick.
   attach_options?: string[];
+  // S82 (Gathan Raiders): a turn_face_up row whose morph cost is "Discard a
+  // card" (CR 702.37e) lists the viewer's hand cards that pay it; the client
+  // asks which and sends it as `discard_id`.
+  discard_options?: string[];
+  // S82 (Fathom Seer): a turn_face_up row whose morph cost is "Return two
+  // Islands you control to their owner's hand" lists the permanents that may
+  // be returned and how many (`return_count`); the client asks which and
+  // sends them as `return_ids`.
+  return_options?: string[];
+  return_count?: number;
+  // S82 (Vesuvan Shapeshifter): "As this creature ... is turned face up, you
+  // may choose another creature on the battlefield" (CR 708.11) lists the
+  // creatures it could become a copy of; the client asks (none allowed) and
+  // sends the pick as `copy_id`.
+  copy_options?: string[];
 }
 
 // RoomDoorsView is a Room's two CR 709.5c designations (ADR 0103):

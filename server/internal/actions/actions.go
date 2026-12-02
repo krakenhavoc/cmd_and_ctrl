@@ -3203,6 +3203,19 @@ func dispatch(g *game.Game, a Action) error {
 			// Aura to as it turns face up (Gift of Doom). Optional for
 			// that card, refused on every other.
 			AttachID string `json:"attach_id,omitempty"`
+			// S82, CR 702.37e: the hand card a turn_face_up whose morph
+			// cost is "discard a card" discards (Gathan Raiders).
+			// Required for that offer, refused on every other.
+			DiscardID string `json:"discard_id,omitempty"`
+			// S82, CR 702.37e: the permanents a turn_face_up whose morph
+			// cost is "return two Islands you control to their owner's
+			// hand" returns (Fathom Seer). Required for that offer,
+			// refused on every other.
+			ReturnIDs []string `json:"return_ids,omitempty"`
+			// S82, CR 708.11: the creature a turn_face_up makes Vesuvan
+			// Shapeshifter a copy of as it turns face up. Optional for
+			// that card, refused on every other.
+			CopyID string `json:"copy_id,omitempty"`
 		}
 		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
 			return err
@@ -3246,6 +3259,28 @@ func dispatch(g *game.Game, a Action) error {
 			}
 			exileIDs = append(exileIDs, id)
 		}
+		var discardID uuid.UUID
+		if p.DiscardID != "" {
+			discardID, err = uuid.Parse(p.DiscardID)
+			if err != nil {
+				return fmt.Errorf("special_action discard_id: %w", err)
+			}
+		}
+		var returnIDs []uuid.UUID
+		for i, raw := range p.ReturnIDs {
+			id, err := uuid.Parse(raw)
+			if err != nil {
+				return fmt.Errorf("special_action return_ids[%d]: %w", i, err)
+			}
+			returnIDs = append(returnIDs, id)
+		}
+		var copyID uuid.UUID
+		if p.CopyID != "" {
+			copyID, err = uuid.Parse(p.CopyID)
+			if err != nil {
+				return fmt.Errorf("special_action copy_id: %w", err)
+			}
+		}
 		route, routeOK := game.ParseTurnFaceUpRoute(p.Route)
 		if !routeOK {
 			return fmt.Errorf("special_action route: %q is not mana_cost, morph or disguise", p.Route)
@@ -3266,6 +3301,9 @@ func dispatch(g *game.Game, a Action) error {
 			RevealID:    revealID,
 			AttachID:    attachID,
 			ExileIDs:    exileIDs,
+			DiscardID:   discardID,
+			ReturnIDs:   returnIDs,
+			CopyID:      copyID,
 		})
 
 	case TypeSacrificePermanent:

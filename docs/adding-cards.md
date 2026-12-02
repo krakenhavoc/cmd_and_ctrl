@@ -8875,6 +8875,17 @@ declaration: `AsTurnedFaceUpMayAttach(MorphSacrificeAnother())` (Gift of
 Doom). The special action names the sacrifice on `sacrifice_id` and the
 host on `attach_id`; the view lists `sacrifice_options` and
 `attach_options`.
+S82 adds "Morph—Discard a card" (`MorphDiscard()`, Gathan Raiders; payload
+`discard_id`, view `discard_options`) and "Morph—Return two Islands you
+control to their owner's hand" (`MorphReturn("Island", 2)`, Fathom Seer;
+payload `return_ids`, view `return_options` and `return_count`). Vesuvan
+Shapeshifter's "As this creature enters or is turned face up, you may choose
+another creature ... until this creature is turned face down, it becomes a
+copy" is two halves: `EntersAsCopyOfUntilTurnedFaceDown` for the entry and
+`AsTurnedFaceUpMayCopy(Morph(...), grant)` for the turn-up (payload
+`copy_id`, view `copy_options`); both copies use the `UntilTurnedFaceDown`
+duration (`effects.CopyUntilTurnedFaceDown` for a BecomeCopy), which ends as
+the permanent is turned face down.
 
 **Life changes: "that much life" comes from a continuation, never from
 a read-back (#793).** A life change runs the CR 614 window (#482), so

@@ -5174,6 +5174,25 @@ type SpecialActionView struct {
 	// legal pick. Absent on every other row, and empty when nothing could
 	// be enchanted (the Aura is then turned up unattached).
 	AttachOptions []string `json:"attach_options,omitempty"`
+	// DiscardOptions marks a turn_face_up row whose morph cost is "discard
+	// a card" (S82, Gathan Raiders, CR 702.37e): the viewer's hand cards.
+	// The client asks which one and sends it as `discard_id`. The row is
+	// offered only while this is non-empty.
+	DiscardOptions []string `json:"discard_options,omitempty"`
+	// ReturnOptions marks a turn_face_up row whose morph cost is "return
+	// <N> <subtype>s you control to their owner's hand" (S82, Fathom Seer,
+	// CR 702.37e): the permanents that may be returned, ReturnCount of
+	// them. The client asks which and sends them as `return_ids`. The row
+	// is offered only while there are enough.
+	ReturnOptions []string `json:"return_options,omitempty"`
+	ReturnCount   int      `json:"return_count,omitempty"`
+	// CopyOptions marks a turn_face_up row whose card says "As this
+	// creature ... is turned face up, you may choose another creature on
+	// the battlefield. If you do, ... it becomes a copy of that creature"
+	// (S82, Vesuvan Shapeshifter, CR 708.11): the creatures it could copy.
+	// The client asks, "none" allowed, and sends the pick as `copy_id`.
+	// Absent on every other row.
+	CopyOptions []string `json:"copy_options,omitempty"`
 }
 
 // RoomDoorsView is a Room's unlocked designations (CR 709.5c, ADR
@@ -10548,6 +10567,23 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		if sa.Kind == game.SpecialActionTurnFaceUp {
 			for _, id := range g.FaceUpAttachOptionsForEffect(card.InstanceID, uuid.Nil) {
 				view.AttachOptions = append(view.AttachOptions, id.String())
+			}
+		}
+		// S82: Gathan Raiders' discard and Fathom Seer's return morph
+		// costs list what pays them, and Vesuvan Shapeshifter's "you may
+		// choose another creature" what it could copy.
+		for _, id := range g.FaceUpDiscardOptionsForEffect(owner, sa) {
+			view.DiscardOptions = append(view.DiscardOptions, id.String())
+		}
+		if sa.ReturnCount > 0 {
+			view.ReturnCount = sa.ReturnCount
+			for _, id := range g.FaceUpReturnOptionsForEffect(owner, card.InstanceID, sa) {
+				view.ReturnOptions = append(view.ReturnOptions, id.String())
+			}
+		}
+		if sa.Kind == game.SpecialActionTurnFaceUp {
+			for _, id := range g.FaceUpCopyOptionsForEffect(card.InstanceID) {
+				view.CopyOptions = append(view.CopyOptions, id.String())
 			}
 		}
 		out = append(out, view)

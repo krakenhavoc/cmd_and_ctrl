@@ -3929,6 +3929,17 @@ var items = []Item{
 		EngineNotes: "**Shipped** (S82, ADR 0082's 2026-11-30 amendment): `FaceDownCast.FaceUpSacrificeAnotherCreature` (offer `SpecialAction.SacrificeAnotherCreature`, payload `sacrifice_id`, view `sacrifice_options`) and `FaceDownCast.AsTurnedFaceUpMayAttach` (payload `attach_id`, view `attach_options`, attached before `EventTurnedFaceUp`; an effect's turn-up asks).",
 	},
 	{
+		// S82 (#5580, #5553, #5517): Gathan Raiders, Fathom Seer, Vesuvan Shapeshifter.
+		Slug: "morph-discard-return-and-copy-as-turned-up", Name: "Morph costs that discard or return Islands, and a copy made as a permanent is turned face up", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "Morph paid by discarding a card or returning Islands, and a creature that becomes a copy of another creature as it enters or is turned face up, until it is turned face down, such as Vesuvan Shapeshifter's.",
+		Rules:       []string{"702.37e", "708.11", "614.1e", "708.2b"},
+		Issue:       5517,
+		ADR:         "0082-casting-face-down-and-turning-face-up.md",
+		Printed:     `(?i)\bMorph—Discard a card\b|\bMorph—Return two Islands\b|\buntil this creature is turned face down\b`,
+		Examples:    []string{"Gathan Raiders", "Fathom Seer", "Vesuvan Shapeshifter"},
+		EngineNotes: "**Shipped** (S82, ADR 0082's 2026-12-01 amendment): `FaceDownCast.FaceUpDiscard` (payload `discard_id`, view `discard_options`), `FaceDownCast.FaceUpReturn` (payload `return_ids`, view `return_options`), and `FaceDownCast.AsTurnedFaceUpMayCopy` with the `UntilTurnedFaceDown` duration (payload `copy_id`, view `copy_options`, copied before `EventTurnedFaceUp`; an effect's turn-up asks).",
+	},
+	{
 		// S82 (#5458): Land Equilibrium.
 		Slug: "entry-replaced-then-sacrifice", Name: "A land that enters and then makes its player sacrifice a land", Kind: KindSeam, Status: StatusImplemented,
 		Summary:     "An effect that lets an opponent put a land onto the battlefield only if they then sacrifice a land of their choice, with no chance to respond in between, such as Land Equilibrium's.",

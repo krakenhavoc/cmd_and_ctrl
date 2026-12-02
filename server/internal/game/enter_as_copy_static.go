@@ -40,6 +40,7 @@ func (ev *ReplacementEvent) EnterAsCopyOfPermanentForEffect(g *Game, id uuid.UUI
 	ev.EntersAsCopyOf = &values
 	ev.copySourceID = id
 	ev.copyUntilEndOfTurn = false
+	ev.copyUntilTurnedFaceDown = false
 	return true
 }
 
