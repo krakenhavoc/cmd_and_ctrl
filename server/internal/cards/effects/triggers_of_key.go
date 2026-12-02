@@ -46,6 +46,11 @@ func derivedTriggerDef(key string) *game.CardDef {
 			text = "All abilities of " + spec.Name + ", under it."
 		}
 		d = game.MergedPartDef(Defs[lender], text)
+	} else if aug, host, ok := game.AugmentPartLender(key); ok {
+		// S7-09: an augment card combined with a host.
+		augName, hostName := registryName(aug), registryName(host)
+		d = game.AugmentPartDef(key, Defs[aug], Defs[host], augName, hostName,
+			"All abilities of "+augName+", combined with "+hostName+".")
 	} else {
 		d = game.KeywordTriggerDef(key)
 	}
@@ -69,4 +74,14 @@ func CreateTokenWithTriggeredAbilitiesOf(ctx *Context, template game.Card, lende
 		template.Keywords = append(template.Keywords, keywords...)
 	}
 	return CreateToken{Controller: ctx.Controller(), Template: template, N: 1}.Apply(ctx)
+}
+
+// registryName is the printed name of the card filed under a catalog key,
+// empty when none is.
+func registryName(key string) string {
+	oracleID, _, _ := strings.Cut(key, "#")
+	if spec, found := Registry[oracleID]; found {
+		return spec.Name
+	}
+	return ""
 }

@@ -181,6 +181,9 @@ func mergedCatalogDef(key string) *CardDef {
 		parts = append(parts, lookupPart(g))
 	}
 	d := dropRemovedRows(mergeCatalogParts(parts), parts[0], removed)
+	// S7-09: an augmented host's "When this creature enters" row is
+	// replaced by the combined ability its augment part carries.
+	d = dropAugmentedHostRows(d, grants)
 	mergedDefMemo.put(key, base, grants, parts, d)
 	return d
 }

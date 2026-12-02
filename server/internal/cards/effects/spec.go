@@ -334,6 +334,12 @@ type Spec struct {
 	// Added in S19 sub-PR 1.
 	Triggered []game.TriggeredAbility
 
+	// AugmentTrigger and AugmentText are an augment card's incomplete
+	// triggered ability (S7-09, game/augment.go): declare both with
+	// AugmentWhen. Nil and empty on every other card.
+	AugmentTrigger func(host game.TriggeredAbility, label string) game.TriggeredAbility
+	AugmentText    string
+
 	// ManaTriggers are the CR 605.1b TRIGGERED MANA abilities: a
 	// trigger that fires when a permanent is TAPPED FOR MANA, adds
 	// mana, and therefore does not use the stack at all (CR 605.4a).

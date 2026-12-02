@@ -17518,6 +17518,34 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
   census's planar line ("planes and phenomena … N of M") counts it against
   `coverage/planar_cards.txt`. Generate only your planes' oracle fixtures.
 
+### Host and augment (S7-09, #6479)
+
+Unstable's hosts and augments are on mutate's merged permanents (ADR 0223);
+the engine half is `game/augment.go`, the card half
+`cards/effects/s82_seam7_09_augment.go`. Neither is in the pinned
+Comprehensive Rules: the file header says what the engine reads from the
+cards' reminder text and the Unstable release notes.
+
+- **A host** declares its "When this creature enters, [effect]" row wrapped
+  in `HostETB(...)`. That is the only change: the row is an ordinary enters
+  trigger until an augment is combined with it. "Host" parses as a
+  supertype.
+- **An augment card** declares `Activated: []ActivatedAbility{Augment("{1}{B}")}`
+  (from the hand, reveal cost, sorcery speed, "target host"), and its
+  incomplete trigger as `AugmentTrigger` plus `AugmentText` (the printed
+  condition, comma included). Use `AugmentWhen(kinds, when)` for a plain
+  "Whenever …," or "At the beginning of …,"; `AugmentWhenYouAttackWithTwoOrMore()`
+  and `AugmentAtEachEndStepIfAnOpponentLost(n)` are the two shapes with more
+  to them. An augment has no `Triggered` rows of its own.
+- The combine writes the combined name (augment name + host name), P/T,
+  colors and types onto the host, which keeps its object, and adds one derived
+  part, `grant:augment:<augment>@<host>`: the catalog answers it with the
+  augment's abilities and the combined trigger (the augment's condition, the
+  host row's effect, targets and "may"), and the same part drops the host's
+  `HostETB` row. Nothing new to register per pair.
+- "Whenever you augment" reads `game.EventAugment`.
+
+
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 
 Four small seams came with the leftovers of batches 13 and 14.
