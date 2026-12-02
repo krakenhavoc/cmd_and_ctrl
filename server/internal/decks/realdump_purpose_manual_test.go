@@ -542,6 +542,9 @@ var reviewedNotAWipe = map[string]string{
 	"Fire Juggler": "deals 4 damage only to the creatures blocking it when its clash is won, a handful of blockers in one combat, not a board",
 	// S82 OLD gap batch d081 (#5595).
 	"Boom // Bust": "Bust destroys only lands, which no sweep class names alone (Armageddon declares none)",
+
+	// S82 OLD gap batch d114 (#5603).
+	"Myojin of Infinite Rage": "destroys lands, which no sweep class holds alone",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
