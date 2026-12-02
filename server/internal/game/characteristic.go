@@ -470,6 +470,14 @@ type Characteristic struct {
 	// once every layer has run (CR 613.11). power_floor.go.
 	AttackBlockNeedsOtherPower int `json:",omitempty"`
 
+	// AttackBlockPowerCeiling, when above zero, is "creatures with power N
+	// or greater can't attack or block" (Hedron Fields of Agadeem, S82
+	// gap7 f001, CR 508.1c, 509.1b): AttackBlockPowerFloor's mirror. A
+	// layer-6 static writes it onto every creature and foldPowerFloorLocked
+	// reads it once every layer has run (CR 613.11), because the condition
+	// is the creature's FINISHED power. The lowest ceiling wins.
+	AttackBlockPowerCeiling int `json:",omitempty"`
+
 	// PowerGatedGoads are "creatures your opponents control with power
 	// less than ~'s power are goaded" (Baeloth Barrityl, Entertainer,
 	// #6098): one entry per such static that reaches this creature,

@@ -893,4 +893,6 @@ var TokenTable = map[string]game.Card{
 	// S82 GAP6 seams (#6479): Friarball's Monk. No token card was printed for
 	// it (see knownUnmatchedTokens); the template follows the oracle text.
 	"2/2 white Monk": {Name: "Monk", TypeLine: "Token Creature — Monk", Power: 2, Toughness: 2, Colors: []string{"W"}},
+	// S82 gap7 batch f001 (#6479): Hedron Fields of Agadeem's Eldrazi.
+	"7/7 colorless Eldrazi with annihilator 1": {Name: "Eldrazi", TypeLine: "Token Creature — Eldrazi", Power: 7, Toughness: 7, Keywords: []string{"annihilator 1"}},
 }

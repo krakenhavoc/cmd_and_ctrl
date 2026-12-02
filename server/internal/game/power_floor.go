@@ -32,7 +32,9 @@ package game
 // whose finished power (layers and P/T counters, unclamped, as
 // PowerForComparison reads it) is below its AttackBlockPowerFloor, and
 // to every permanent with an AttackBlockNeedsOtherPower whose controller
-// controls no other creature with that much power (Tiger-Dillo).
+// controls no other creature with that much power (Tiger-Dillo), and to
+// every permanent whose finished power is at or above its
+// AttackBlockPowerCeiling (Hedron Fields of Agadeem).
 //
 // Caller must hold g.mu in write mode (the layer pass).
 func (g *Game) foldPowerFloorLocked() {
@@ -47,12 +49,13 @@ func (g *Game) foldPowerFloorLocked() {
 		if n := c.effective.AttackBlockNeedsOtherPower; n > 0 && !g.controlsAnotherCreatureWithPowerLocked(c, n) {
 			c.effective.Restrictions |= CantAttackOrBlock
 		}
-		if c.effective.AttackBlockPowerFloor <= 0 {
-			continue
-		}
 		// Counters are not in effective.Power: they are added at read
 		// time, as every power read does (ptWithCounters).
-		if power, _ := ptWithCounters(*c.effective, c.Counters); power < c.effective.AttackBlockPowerFloor {
+		power, _ := ptWithCounters(*c.effective, c.Counters)
+		if n := c.effective.AttackBlockPowerCeiling; n > 0 && power >= n {
+			c.effective.Restrictions |= CantAttackOrBlock
+		}
+		if c.effective.AttackBlockPowerFloor > 0 && power < c.effective.AttackBlockPowerFloor {
 			c.effective.Restrictions |= CantAttackOrBlock
 		}
 	}

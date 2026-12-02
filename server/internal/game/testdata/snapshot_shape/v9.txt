@@ -7357,6 +7357,7 @@ frozenEntries[].event.damageTail.sourceLki.AllCreatureTypes	bool
 frozenEntries[].event.damageTail.sourceLki.AllNonlegendaryCreatureNames	bool
 frozenEntries[].event.damageTail.sourceLki.AssignsAsThoughUnblocked	bool
 frozenEntries[].event.damageTail.sourceLki.AttackBlockNeedsOtherPower	number:int
+frozenEntries[].event.damageTail.sourceLki.AttackBlockPowerCeiling	number:int
 frozenEntries[].event.damageTail.sourceLki.AttackBlockPowerFloor	number:int
 frozenEntries[].event.damageTail.sourceLki.AttackHasteFor	array
 frozenEntries[].event.damageTail.sourceLki.AttackHasteFor[]	custom(uuid.UUID)
@@ -19015,6 +19016,7 @@ frozenEntries[].event.sourceLki.AllCreatureTypes	bool
 frozenEntries[].event.sourceLki.AllNonlegendaryCreatureNames	bool
 frozenEntries[].event.sourceLki.AssignsAsThoughUnblocked	bool
 frozenEntries[].event.sourceLki.AttackBlockNeedsOtherPower	number:int
+frozenEntries[].event.sourceLki.AttackBlockPowerCeiling	number:int
 frozenEntries[].event.sourceLki.AttackBlockPowerFloor	number:int
 frozenEntries[].event.sourceLki.AttackHasteFor	array
 frozenEntries[].event.sourceLki.AttackHasteFor[]	custom(uuid.UUID)
@@ -28602,6 +28604,7 @@ heldCombatDamage.answers[].frame.SourceLKI.AllCreatureTypes	bool
 heldCombatDamage.answers[].frame.SourceLKI.AllNonlegendaryCreatureNames	bool
 heldCombatDamage.answers[].frame.SourceLKI.AssignsAsThoughUnblocked	bool
 heldCombatDamage.answers[].frame.SourceLKI.AttackBlockNeedsOtherPower	number:int
+heldCombatDamage.answers[].frame.SourceLKI.AttackBlockPowerCeiling	number:int
 heldCombatDamage.answers[].frame.SourceLKI.AttackBlockPowerFloor	number:int
 heldCombatDamage.answers[].frame.SourceLKI.AttackHasteFor	array
 heldCombatDamage.answers[].frame.SourceLKI.AttackHasteFor[]	custom(uuid.UUID)
@@ -28993,6 +28996,7 @@ lastKnownBattlefield{}.AllCreatureTypes	bool
 lastKnownBattlefield{}.AllNonlegendaryCreatureNames	bool
 lastKnownBattlefield{}.AssignsAsThoughUnblocked	bool
 lastKnownBattlefield{}.AttackBlockNeedsOtherPower	number:int
+lastKnownBattlefield{}.AttackBlockPowerCeiling	number:int
 lastKnownBattlefield{}.AttackBlockPowerFloor	number:int
 lastKnownBattlefield{}.AttackHasteFor	array
 lastKnownBattlefield{}.AttackHasteFor[]	custom(uuid.UUID)
@@ -29388,6 +29392,7 @@ lastKnownPermanents{}[].characteristic.AllCreatureTypes	bool
 lastKnownPermanents{}[].characteristic.AllNonlegendaryCreatureNames	bool
 lastKnownPermanents{}[].characteristic.AssignsAsThoughUnblocked	bool
 lastKnownPermanents{}[].characteristic.AttackBlockNeedsOtherPower	number:int
+lastKnownPermanents{}[].characteristic.AttackBlockPowerCeiling	number:int
 lastKnownPermanents{}[].characteristic.AttackBlockPowerFloor	number:int
 lastKnownPermanents{}[].characteristic.AttackHasteFor	array
 lastKnownPermanents{}[].characteristic.AttackHasteFor[]	custom(uuid.UUID)
@@ -35925,6 +35930,7 @@ movesAwaitingTokens[].damageTail.sourceLki.AllCreatureTypes	bool
 movesAwaitingTokens[].damageTail.sourceLki.AllNonlegendaryCreatureNames	bool
 movesAwaitingTokens[].damageTail.sourceLki.AssignsAsThoughUnblocked	bool
 movesAwaitingTokens[].damageTail.sourceLki.AttackBlockNeedsOtherPower	number:int
+movesAwaitingTokens[].damageTail.sourceLki.AttackBlockPowerCeiling	number:int
 movesAwaitingTokens[].damageTail.sourceLki.AttackBlockPowerFloor	number:int
 movesAwaitingTokens[].damageTail.sourceLki.AttackHasteFor	array
 movesAwaitingTokens[].damageTail.sourceLki.AttackHasteFor[]	custom(uuid.UUID)
@@ -47583,6 +47589,7 @@ movesAwaitingTokens[].sourceLki.AllCreatureTypes	bool
 movesAwaitingTokens[].sourceLki.AllNonlegendaryCreatureNames	bool
 movesAwaitingTokens[].sourceLki.AssignsAsThoughUnblocked	bool
 movesAwaitingTokens[].sourceLki.AttackBlockNeedsOtherPower	number:int
+movesAwaitingTokens[].sourceLki.AttackBlockPowerCeiling	number:int
 movesAwaitingTokens[].sourceLki.AttackBlockPowerFloor	number:int
 movesAwaitingTokens[].sourceLki.AttackHasteFor	array
 movesAwaitingTokens[].sourceLki.AttackHasteFor[]	custom(uuid.UUID)
@@ -63340,6 +63347,7 @@ pendingChoices[].damageAssignment.SourceLKI.AllCreatureTypes	bool
 pendingChoices[].damageAssignment.SourceLKI.AllNonlegendaryCreatureNames	bool
 pendingChoices[].damageAssignment.SourceLKI.AssignsAsThoughUnblocked	bool
 pendingChoices[].damageAssignment.SourceLKI.AttackBlockNeedsOtherPower	number:int
+pendingChoices[].damageAssignment.SourceLKI.AttackBlockPowerCeiling	number:int
 pendingChoices[].damageAssignment.SourceLKI.AttackBlockPowerFloor	number:int
 pendingChoices[].damageAssignment.SourceLKI.AttackHasteFor	array
 pendingChoices[].damageAssignment.SourceLKI.AttackHasteFor[]	custom(uuid.UUID)
@@ -64561,6 +64569,7 @@ pendingChoices[].divideShield.staged[].lki.AllCreatureTypes	bool
 pendingChoices[].divideShield.staged[].lki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].divideShield.staged[].lki.AssignsAsThoughUnblocked	bool
 pendingChoices[].divideShield.staged[].lki.AttackBlockNeedsOtherPower	number:int
+pendingChoices[].divideShield.staged[].lki.AttackBlockPowerCeiling	number:int
 pendingChoices[].divideShield.staged[].lki.AttackBlockPowerFloor	number:int
 pendingChoices[].divideShield.staged[].lki.AttackHasteFor	array
 pendingChoices[].divideShield.staged[].lki.AttackHasteFor[]	custom(uuid.UUID)
@@ -64940,6 +64949,7 @@ pendingChoices[].divideShield.staged[].sourceLki.AllCreatureTypes	bool
 pendingChoices[].divideShield.staged[].sourceLki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].divideShield.staged[].sourceLki.AssignsAsThoughUnblocked	bool
 pendingChoices[].divideShield.staged[].sourceLki.AttackBlockNeedsOtherPower	number:int
+pendingChoices[].divideShield.staged[].sourceLki.AttackBlockPowerCeiling	number:int
 pendingChoices[].divideShield.staged[].sourceLki.AttackBlockPowerFloor	number:int
 pendingChoices[].divideShield.staged[].sourceLki.AttackHasteFor	array
 pendingChoices[].divideShield.staged[].sourceLki.AttackHasteFor[]	custom(uuid.UUID)
@@ -72200,6 +72210,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.AllCreatureTypes	b
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AssignsAsThoughUnblocked	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackBlockNeedsOtherPower	number:int
+pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackBlockPowerCeiling	number:int
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackBlockPowerFloor	number:int
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackHasteFor	array
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackHasteFor[]	custom(uuid.UUID)
@@ -83858,6 +83869,7 @@ pendingChoices[].replacementResume.event.sourceLki.AllCreatureTypes	bool
 pendingChoices[].replacementResume.event.sourceLki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].replacementResume.event.sourceLki.AssignsAsThoughUnblocked	bool
 pendingChoices[].replacementResume.event.sourceLki.AttackBlockNeedsOtherPower	number:int
+pendingChoices[].replacementResume.event.sourceLki.AttackBlockPowerCeiling	number:int
 pendingChoices[].replacementResume.event.sourceLki.AttackBlockPowerFloor	number:int
 pendingChoices[].replacementResume.event.sourceLki.AttackHasteFor	array
 pendingChoices[].replacementResume.event.sourceLki.AttackHasteFor[]	custom(uuid.UUID)
@@ -95446,6 +95458,7 @@ pendingChoices[].targetWalk.frame.lki.AllCreatureTypes	bool
 pendingChoices[].targetWalk.frame.lki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].targetWalk.frame.lki.AssignsAsThoughUnblocked	bool
 pendingChoices[].targetWalk.frame.lki.AttackBlockNeedsOtherPower	number:int
+pendingChoices[].targetWalk.frame.lki.AttackBlockPowerCeiling	number:int
 pendingChoices[].targetWalk.frame.lki.AttackBlockPowerFloor	number:int
 pendingChoices[].targetWalk.frame.lki.AttackHasteFor	array
 pendingChoices[].targetWalk.frame.lki.AttackHasteFor[]	custom(uuid.UUID)
@@ -96818,6 +96831,7 @@ pendingChoices[].triggerFrame.lki.AllCreatureTypes	bool
 pendingChoices[].triggerFrame.lki.AllNonlegendaryCreatureNames	bool
 pendingChoices[].triggerFrame.lki.AssignsAsThoughUnblocked	bool
 pendingChoices[].triggerFrame.lki.AttackBlockNeedsOtherPower	number:int
+pendingChoices[].triggerFrame.lki.AttackBlockPowerCeiling	number:int
 pendingChoices[].triggerFrame.lki.AttackBlockPowerFloor	number:int
 pendingChoices[].triggerFrame.lki.AttackHasteFor	array
 pendingChoices[].triggerFrame.lki.AttackHasteFor[]	custom(uuid.UUID)
