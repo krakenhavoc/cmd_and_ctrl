@@ -849,6 +849,7 @@ choose choose-cards/agency-outfitter-search
 choose choose-cards/aggressive-sabotage-burn
 choose choose-cards/ainok-wayfarer-land-or-counter
 choose choose-cards/aisha-of-sparks-and-smoke-cast
+choose choose-cards/alaundo-the-seer-exile
 choose choose-cards/all-good-things-exile-from-hand
 choose choose-cards/allure-of-the-unknown-exile
 choose choose-cards/alpharael-discard-two-unless-artifact

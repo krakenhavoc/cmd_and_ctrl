@@ -182,3 +182,25 @@ func TestAnExileCountdownSurvivesASnapshotRoundTrip(t *testing.T) {
 		t.Error("the restored countdown offered no cast on its last tick")
 	}
 }
+
+// Alaundo the Seer's variant (#5490): the grant is the last-counter ability
+// alone (no upkeep trigger), the cast is free, and it survives a snapshot
+// round trip with its three bits.
+func TestAnExileCountdownWithoutUpkeepDerivesOnlyTheCastTrigger(t *testing.T) {
+	full := ExileCountdown{Counter: "time", NoUpkeep: true, Free: true, HasteUntilEndOfTurn: true}
+	rows := exileCountdownTriggers(full)
+	if len(rows) != 1 || len(rows[0].Watches) != 1 || rows[0].Watches[0] != EventCounterPlaced {
+		t.Fatalf("a no-upkeep countdown derives %d triggers, want only the last-counter one", len(rows))
+	}
+	if rows := exileCountdownTriggers(ExileCountdown{Counter: "refine", CostLess: 4}); len(rows) != 2 {
+		t.Errorf("an ordinary countdown derives %d triggers, want 2", len(rows))
+	}
+	want := "When the last time counter is removed from this card, if it's exiled, you may cast it without paying its mana cost. If you cast a creature spell this way, it gains haste until end of turn."
+	if got := ExileCountdownCastLabel(full); got != want {
+		t.Errorf("label %q, want %q", got, want)
+	}
+	back := exileCountdownFromSnapshot(exileCountdownToSnapshot(full))
+	if back != full {
+		t.Errorf("snapshot round trip: %+v, want %+v", back, full)
+	}
+}
