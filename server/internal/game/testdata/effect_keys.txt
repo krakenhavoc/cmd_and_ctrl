@@ -740,6 +740,7 @@ body the-ancient-one/mill
 body the-balrog-of-moria/exile
 body the-bloodsky-massacre/draw-and-lose-life
 body the-deck-of-many-things/owner-loses
+body the-doctors-childhood-barn/those-permanents-phase-in
 body the-falcon-airship-restored/return
 body the-fire-nation-drill/destroy
 body the-fugitive-doctor/flashback
@@ -2474,6 +2475,7 @@ condition s82-old-b843/krovikan-vampire-lost
 condition s82-old-d043/false-cure-a-player-gains-life
 condition stolen-uniform/lost-control-of-the-equipment
 condition tap/a-creature-becomes-tapped
+condition the-doctors-childhood-barn/a-player-planeswalks
 condition the-pandorica/untapped-or-left
 condition untap-or-ltb/giant-oyster
 condition until/returned-under-your-control
