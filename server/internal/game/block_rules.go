@@ -59,7 +59,8 @@ import "github.com/google/uuid"
 // BlockRule is one printed block restriction with a parameter, as the
 // engine reads it. Exactly one of Pair, Count, Limit, NotAlone, the
 // landwalk waiver (IgnoreLandwalk / IgnoreAllLandwalk / HostIgnoresLandwalk), the reach
-// waiver (ReachAgainst) and the shadow waiver (ShadowAgainstShadow, ShadowForHost) is set; a rule with none of them is inert.
+// waiver (ReachAgainst), the shadow waiver (ShadowAgainstShadow, ShadowForHost) and the
+// tapped-blocker permission (TappedCanBlock) is set; a rule with none of them is inert.
 //
 // The `source` argument is the permanent the rule was read from, so a
 // threshold that compares against its own source (Champion of
@@ -192,6 +193,17 @@ type BlockRule struct {
 	// blocks an attacker that has shadow. The host does not gain shadow, and
 	// every other evasion still refuses the block. Plain data.
 	ShadowForHost bool `json:",omitempty"`
+
+	// TappedCanBlock is "Tapped creatures you control can block as though
+	// they were untapped" (Masako the Humorless): a tapped creature whose
+	// controller also controls this rule's source is eligible to block
+	// (CR 509.1a names untapped creatures), read by blockerEligibleLocked
+	// wherever the engine asks which creatures may block. Read off the
+	// battlefield walk like the Pair rules, keyed by CatalogAbilityKey, so
+	// a source that has lost its abilities grants nothing. It waives the
+	// untapped requirement and nothing else; the creature stays tapped.
+	// Plain data.
+	TappedCanBlock bool `json:",omitempty"`
 
 	// Reason is the BlockReason a refused pair reports. Empty defaults
 	// to BlockReasonCantBeBlockedBy, which is the commonest shape.

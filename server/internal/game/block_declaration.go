@@ -564,7 +564,7 @@ func (g *Game) blockOptionsLocked(seat uuid.UUID, perAttackerCap, maxTotal int) 
 		b := &g.Battlefield.Cards[i]
 		// #328: the same per-card eligibility test the wire's
 		// block_decision_seats signal uses.
-		if BlockerEligible(b, seat) {
+		if g.blockerEligibleLocked(b, seat) {
 			eligible = append(eligible, b)
 		}
 	}

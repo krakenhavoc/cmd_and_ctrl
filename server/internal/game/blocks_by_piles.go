@@ -282,7 +282,7 @@ func (g *Game) assignPilesLocked(seat, source uuid.UUID, members []uuid.UUID, si
 		var decls []BlockDeclaration
 		for _, id := range pile {
 			b := findBattlefieldCard(g, id)
-			if b == nil || b.Controller != seat || !b.IsCreature() || b.Tapped || atk == nil {
+			if b == nil || b.Controller != seat || !b.IsCreature() || (b.Tapped && !g.tappedCanBlockLocked(b)) || atk == nil {
 				continue
 			}
 			if !g.BlockPairRefusalLocked(atk, b).Legal() {
