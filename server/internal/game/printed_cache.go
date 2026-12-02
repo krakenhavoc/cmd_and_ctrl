@@ -101,6 +101,8 @@ type printedInputs struct {
 	colorCDADropped bool     // Card.ColorCDADropped: devoid is not a printed keyword here (CR 707.9d)
 	lostKeywords    []string // Card.LostKeywords: printed keywords a copy exception took (CR 707.9b)
 	perpetual       []string // Card.PerpetualKeywords: keywords the card gained perpetually (#5948)
+
+	printedColorless bool // CardDef.PrintedColorless: "<this> is colorless." (Ghostfire, devoid.go)
 }
 
 // printedInputsOf reads the inputs off a face-up card. The slices
@@ -134,6 +136,13 @@ func printedInputsOf(c *Card) printedInputs {
 	if CatalogPrintedKeywords != nil {
 		if key := catalogKeyOf(c); key != "" {
 			in.catalogKeywords = CatalogPrintedKeywords(key)
+		}
+	}
+	// CR 604.3: a printed "<this> is colorless." CDA, dropped with devoid
+	// when a copy exception set the colour (CR 707.9d).
+	if !c.ColorCDADropped {
+		if d := catalogDef(catalogKeyOf(c)); d != nil {
+			in.printedColorless = d.PrintedColorless
 		}
 	}
 	return in
@@ -195,7 +204,7 @@ func (in *printedInputs) characteristicFrom(supertypes, types, subtypes []string
 		// list as changeling below, so the import's keyword and the
 		// catalog's both count, and the entry's key (keywords,
 		// catalogKeywords) already records the input it depends on.
-		Colors:    printedColorsOf(in.colors, in.manaCost, containsKeyword(abilities, KeywordDevoid)),
+		Colors:    printedColorsOf(in.colors, in.manaCost, in.printedColorless || containsKeyword(abilities, KeywordDevoid)),
 		Name:      in.name,
 		Abilities: abilities,
 		// CR 702.73a is a characteristic-defining ability, and
@@ -223,7 +232,8 @@ func (in *printedInputs) sameAs(o *printedInputs) bool {
 		sameStrings(in.catalogKeywords, o.catalogKeywords) &&
 		in.colorCDADropped == o.colorCDADropped &&
 		sameStrings(in.lostKeywords, o.lostKeywords) &&
-		sameStrings(in.perpetual, o.perpetual)
+		sameStrings(in.perpetual, o.perpetual) &&
+		in.printedColorless == o.printedColorless
 }
 
 func sameStrings(a, b []string) bool {

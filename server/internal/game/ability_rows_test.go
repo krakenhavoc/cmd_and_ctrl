@@ -38,6 +38,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"Purpose":                    "the catalog's declared purpose for the bot (ADR 0126 §6), already the card's own purpose field",
 	"ManaAbilities":              "mana abilities: ADR 0105's drop pip and the mana menu are their surface",
 	"PrintedKeywords":            "keywords: the keyword chips",
+	"PrintedColorless":           "Ghostfire's \"is colorless\" CDA (CR 604.3), read into the colour baseline: the tile shows the colour, not a row",
 	"ManaTriggers":               "triggered MANA abilities (CR 605.1b): mana, like ManaAbilities",
 	"AdditionalCost":             "the spell's own cost",
 	"OptionalCosts":              "the spell's own optional costs",

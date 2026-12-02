@@ -150,3 +150,20 @@ func withoutKeyword(list []string, kw string) []string {
 	}
 	return out
 }
+
+// printsColorlessCDA reports whether the card's printed text makes it
+// colourless whatever its cost: devoid, or a printed "<this> is
+// colorless." (Ghostfire), the catalog's CardDef.PrintedColorless. Both
+// are characteristic-defining abilities that function in every zone
+// (CR 604.3), so the colour baseline reads them in the same place.
+// A copy exception that sets the colour drops either (CR 707.9d).
+func (c *Card) printsColorlessCDA() bool {
+	if c.printsDevoid() {
+		return true
+	}
+	if c.ColorCDADropped {
+		return false
+	}
+	d := catalogDef(catalogKeyOf(c))
+	return d != nil && d.PrintedColorless
+}
