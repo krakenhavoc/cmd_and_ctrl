@@ -1651,6 +1651,8 @@ choose choose-cards/old-d020-rites-of-spring
 choose choose-cards/old-d020-sacred-rites
 choose choose-cards/old-d022-steam-vines-attach
 choose choose-cards/old-d023-traveling-plague-return
+choose choose-cards/old-d059-noggin-whack-discard
+choose choose-cards/old-d059-noggin-whack-reveal
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -2810,6 +2812,9 @@ confirm may/jecht-reluctant-guardian-transform
 confirm may/old-c002-fateseal-bottom
 confirm may/old-c002-kinship-play-land
 confirm may/old-c002-kinship-reveal
+confirm may/old-d059-mudbutton-clanger-reveal
+confirm may/old-d059-nightshade-schemers-reveal
+confirm may/old-d059-pyroclast-consul-reveal
 confirm may/radha-heir-to-keld-add-mana
 confirm may/shakedown-heavy-draw
 confirm may/soulbright-flamekin-add-mana
@@ -6521,6 +6526,7 @@ tail then/oona-queen-of-the-fae-color-chosen
 tail then/optimus-prime-bolstered
 tail then/orcrist-type-chosen
 tail then/outbreak-type-chosen
+tail then/packs-disdain-type-chosen
 tail then/pact-of-the-serpent-type-chosen
 tail then/palanis-hatcher-dinosaur
 tail then/paradoxical-outcome-draw
@@ -6548,6 +6554,7 @@ tail then/protection-from-chosen-color-until-eot
 tail then/proteus-machine-type-chosen
 tail then/provoke-the-trolls-pump
 tail then/pucas-eye-color-chosen
+tail then/pulling-teeth-clashed
 tail then/pure-reflection-create-token
 tail then/put-found-artifacts-with-mana-value-2-or-less-onto-battlefield
 tail then/put-found-lands-onto-battlefield-tapped
