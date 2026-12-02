@@ -538,6 +538,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d069 (#5605).
 	"Wirefly Hive": "destroys only the Wirefly tokens it made (and any other permanent that happens to be named Wirefly), not a board",
+
+	// S82 OLD gap batch d105 (#5473).
+	"The Drum, Mining Facility": "its chaos ability ends the turn, which exiles the spells and abilities on the stack, not permanents: nothing leaves the board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
