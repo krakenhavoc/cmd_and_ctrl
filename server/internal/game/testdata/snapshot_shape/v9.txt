@@ -29220,12 +29220,14 @@ match.games	array
 match.games[]	object
 match.games[].cause	string
 match.games[].chooser	custom(uuid.UUID)
+match.games[].decidedMatch	bool
 match.games[].kind	string
 match.games[].startingSeat	number:int
 match.games[].turns	number:int
 match.games[].winner	custom(uuid.UUID)
 match.over	bool
 match.winner	custom(uuid.UUID)
+match.winnerTakesMatch	bool
 monarch	custom(uuid.UUID)
 movesAwaitingTokens	array
 movesAwaitingTokens[]	object
