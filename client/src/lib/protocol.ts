@@ -3788,6 +3788,18 @@ export interface OptionalCostView {
   // `exile_ids`; the server refuses a set whose total falls short.
   collect_evidence?: number;
   evidence_options?: LegalTargetsView;
+  // #6084: a squad offer that exiles graveyard cards (Ruthless Radrat's
+  // "Squad—Exile four cards from your graveyard"). `exile_cost_n` is what
+  // ONE payment exiles and `exile_cost_options` your graveyard cards that
+  // could pay it; paying the offer k times names k × `exile_cost_n` of them
+  // on cast_spell's `exile_ids`. `max_times` is capped at what the options
+  // cover, and fewer options than `exile_cost_n` means it cannot be taken
+  // now. A squad offer that discards ("Squad—{1}, Discard a card") reads
+  // `discard_cards` the same way: k payments discard k times that many on
+  // `discard_ids`, and `max_times` is capped at what your hand covers.
+  exile_cost_n?: number;
+  exile_cost_label?: string;
+  exile_cost_options?: string[];
   // #3999: a "you may waterbend {N}" offer's picker. Taken, it is the
   // cast's tap cost: the board opens the tap picker from it and sends
   // the picks as `tap_ids` (lib/targeting.ts tapCostFor).

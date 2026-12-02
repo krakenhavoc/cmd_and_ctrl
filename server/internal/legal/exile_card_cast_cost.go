@@ -59,17 +59,12 @@ func (e *enumerator) exileCardsForTargets(paying *game.AdditionalCost, pool []uu
 
 // exileCardsCostOf is the graveyard exile clause a cast's plan pays: the
 // mandatory cost's, or an announced optional cost's (collect evidence,
-// #5193). effects.Register keeps the two apart, so there is at most one.
+// #5193; a squad cost, #6084, its count summed over the payments).
+// effects.Register keeps them apart, so there is at most one. The
+// engine's own reading (game.CastExileCardsCost), so the payment built
+// here names exactly the count CastSpell checks (#544).
 func exileCardsCostOf(mandatory *game.AdditionalCost, optional []game.AdditionalCost, chosen []int) *game.ExileCost {
-	if mandatory != nil && mandatory.ExileCards != nil {
-		return mandatory.ExileCards
-	}
-	for _, i := range chosen {
-		if i >= 0 && i < len(optional) && optional[i].ExileCards != nil {
-			return optional[i].ExileCards
-		}
-	}
-	return nil
+	return game.CastExileCardsCost(mandatory, optional, chosen)
 }
 
 // exileXCeiling is the largest X an "exile X cards from your graveyard"

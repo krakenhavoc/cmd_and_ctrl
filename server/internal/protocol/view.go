@@ -2127,6 +2127,23 @@ type OptionalCostView struct {
 	CollectEvidence int               `json:"collect_evidence,omitempty"`
 	EvidenceOptions *LegalTargetsView `json:"evidence_options,omitempty"`
 
+	// ExileCostN / ExileCostLabel / ExileCostOptions are a squad cost
+	// that exiles cards from the graveyard (#6084, Ruthless Radrat's
+	// "Squad—Exile four cards from your graveyard"): AdditionalCostView's
+	// three fields of the same names, off the same engine walk. N is what
+	// ONE payment exiles; paying the offer k times names k×N of the
+	// options on cast_spell's `exile_ids`. max_times is capped at the
+	// payments the options cover, and fewer options than N means the
+	// offer cannot be taken right now (CR 118.3).
+	//
+	// A squad cost that discards (Thrill-Kill Disciple's "Squad—{1},
+	// Discard a card") carries discard_cards, again per payment: k
+	// payments name k×discard_cards hand cards on `discard_ids`, and
+	// max_times is capped at what the viewer's hand covers.
+	ExileCostN       int      `json:"exile_cost_n,omitempty"`
+	ExileCostLabel   string   `json:"exile_cost_label,omitempty"`
+	ExileCostOptions []string `json:"exile_cost_options,omitempty"`
+
 	// TapCost is the waterbend clause of a "you may waterbend {N}" offer
 	// (CR 701.67, #3999): the TapCostView a hand card's own waterbend
 	// ships, sized at the offer's {N}. Taking the offer makes it the
@@ -9784,6 +9801,26 @@ func viewOfOptionalCosts(g *game.Game, caster, castID uuid.UUID, src game.Target
 				opts := g.ExileCostOptionsForEffect(caster, castID, ec)
 				v.EvidenceOptions.Max = len(opts)
 				v.EvidenceOptions.Cards = cardIDStrings(opts)
+			}
+		}
+		// #6084: a squad cost that exiles graveyard cards — the walk the
+		// validator reads, and each payment exiles N of them, so the
+		// stepper stops at what they cover (CR 118.3), as a replicate's
+		// taps do.
+		if ec := oc.ExileCards; ec != nil && !ec.IsCollectEvidence() && ec.N > 0 {
+			opts := g.ExileCostOptionsForEffect(caster, castID, ec)
+			v.ExileCostN = ec.N
+			v.ExileCostLabel = ec.Label
+			v.ExileCostOptions = cardIDStrings(opts)
+			if affordable := len(opts) / ec.N; affordable < v.MaxTimes {
+				v.MaxTimes = max(affordable, 1)
+			}
+		}
+		// #6084: a repeatable cost that discards (Thrill-Kill Disciple's
+		// squad) is paid only as many times as the hand covers.
+		if n := oc.DiscardCount(0); n > 0 && v.MaxTimes > 1 && !oc.DiscardAtRandom {
+			if affordable := len(g.AdditionalDiscardOptionsForEffect(caster, castID, &costs[i])) / n; affordable < v.MaxTimes {
+				v.MaxTimes = max(affordable, 1)
 			}
 		}
 		// #3999: "you may waterbend {N}" — the picker the offer opens.

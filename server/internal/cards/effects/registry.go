@@ -374,6 +374,8 @@ func Register(spec Spec) {
 	CheckOptionalBehold(spec)
 	// #5193: an optional "you may collect evidence N".
 	checkOptionalCollectEvidence(spec)
+	// #6084: a squad cost that discards or exiles graveyard cards.
+	checkSquadCardCost(spec)
 	// #5657: offering's reduction by the sacrificed permanent's mana cost.
 	checkOffering(spec)
 	if spec.AdditionalCost != nil && spec.AdditionalCost.Optional {
@@ -456,9 +458,18 @@ func Register(spec Spec) {
 		// the exception — its N payments are N names on teamwork_ids, one
 		// list the cast path sums (game.planTapOthers), so nothing else
 		// card-shaped may ride beside it.
+		// #6084: a squad cost that discards or exiles graveyard cards is
+		// the other: its N payments are N times the clause's cards on the
+		// one discard_ids or exile_ids list, which the cast path walks per
+		// payment (validateAdditionalCostLocked) or sums
+		// (game.planExileCards). checkSquadCardCost holds its shape.
 		tapless := oc
 		if oc.Key == game.ReplicateKey {
 			tapless.TapOthers = nil
+		}
+		if oc.Key == SquadKey {
+			tapless.DiscardCards = 0
+			tapless.ExileCards = nil
 		}
 		if oc.MaxPayments() > 1 && tapless.CardsDemanded() {
 			panic(fmt.Sprintf("effects.Register: %q optional cost %q repeats and demands cards or permanents — only a mana-only cost may repeat", spec.Name, oc.Key))
