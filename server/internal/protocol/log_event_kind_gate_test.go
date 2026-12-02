@@ -91,6 +91,7 @@ var silentEventKinds = map[string]string{
 	// ability it triggers.
 	"EventAttractionOpened": silentAlreadyToldAsAZoneMove,
 	"EventRollToVisit":      "the LogRoll line of the d6 it rolled is the same fact, written one event earlier",
+	"EventClaimPrize":       "the visit ability's own LogTrigger line names the Attraction and its prize's actions are the lines; the event is what \"whenever you claim the prize\" watches",
 	"EventVisitAttraction":  "the visit ability's own LogTrigger line names the Attraction; the event is what that trigger watches",
 	"EventLTB":              silentAlreadyToldAsAZoneMove,
 	// EventDiscardCard left this list with #4445: since #650 a discard
