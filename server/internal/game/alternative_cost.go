@@ -807,6 +807,12 @@ func (a *AlternativeCost) cardComponent() (*TargetSpec, ZoneKind, int) {
 		}
 		return a.ExileFromHand, ZoneHand, n
 	case a.DiscardFromHand != nil:
+		// #5458 (S82): "Discard X cards" (Conflagrate's flashback) has no
+		// printed count; it is the announced X, as for the graveyard
+		// exile below.
+		if a.DiscardFromHand.CountFromX {
+			return a.DiscardFromHand, ZoneHand, 0
+		}
 		n := a.DiscardFromHand.Min
 		if n < 1 {
 			n = 1
@@ -894,9 +900,12 @@ func (a *AlternativeCost) PaymentDefinesX() bool {
 //
 // #5458 (S82): so is "Sacrifice X <permanents>" (Firecat Blitz's
 // "Flashback—{R}{R}, Sacrifice X Mountains"): the number of permanents
-// named is the X, and X = 0 sacrifices nothing.
+// named is the X, and X = 0 sacrifices nothing. And so is "Discard X
+// cards" (Conflagrate's "Flashback—{R}{R}, Discard X cards"): the number
+// of hand cards named is the X, and X = 0 discards nothing.
 func (a *AlternativeCost) CardCountFromX() bool {
-	return a != nil && ((a.ExileFromGraveyard != nil && a.ExileFromGraveyard.CountFromX) || SacrificeCountFromX(a.Sacrifice))
+	return a != nil && ((a.ExileFromGraveyard != nil && a.ExileFromGraveyard.CountFromX) || SacrificeCountFromX(a.Sacrifice) ||
+		(a.DiscardFromHand != nil && a.DiscardFromHand.CountFromX))
 }
 
 // AltCostXCeilingForEffect is the largest X an offer whose card count is

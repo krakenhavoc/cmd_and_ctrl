@@ -44,9 +44,9 @@ func FlashbackExileX(mana string) game.AlternativeCost {
 // its mana, no counter removal of X — since one X cannot pay two printed
 // costs. Every other card component counts a printed number.
 func checkAltCostExileX(spec Spec, ac game.AlternativeCost) {
-	for _, s := range []*game.TargetSpec{ac.ExileFromHand, ac.ReturnToHand, ac.DiscardFromHand} {
+	for _, s := range []*game.TargetSpec{ac.ExileFromHand, ac.ReturnToHand} {
 		if s != nil && s.CountFromX {
-			panic(fmt.Sprintf("effects.Register: %q alternative cost %q counts a component other than a graveyard exile or a sacrifice by X — only FlashbackExileX and FlashbackSacrificeX do", spec.Name, ac.Key))
+			panic(fmt.Sprintf("effects.Register: %q alternative cost %q counts a component other than a graveyard exile, a sacrifice or a discard by X — only FlashbackExileX, FlashbackSacrificeX and FlashbackDiscardX do", spec.Name, ac.Key))
 		}
 	}
 	if !ac.CardCountFromX() {
@@ -59,6 +59,11 @@ func checkAltCostExileX(spec Spec, ac game.AlternativeCost) {
 		panic(fmt.Sprintf("effects.Register: %q alternative cost %q exiles X cards AND has {X} in its mana — one announced X cannot pay both", spec.Name, ac.Key))
 	case ac.CountersDefineX():
 		panic(fmt.Sprintf("effects.Register: %q alternative cost %q exiles X cards AND removes X counters — one announced X cannot pay both", spec.Name, ac.Key))
+	case ac.DiscardFromHand != nil:
+		// #5458 (S82): the discard form is a plain clause, one count.
+		if len(ac.DiscardFromHand.EachOf) > 0 || ac.DiscardSharesColorWithSpell {
+			panic(fmt.Sprintf("effects.Register: %q alternative cost %q discards X with a set or colour rule — no printed card has one", spec.Name, ac.Key))
+		}
 	case ac.Sacrifice != nil:
 		// #5458 (S82): the sacrifice form is a plain clause, one count.
 		if len(ac.Sacrifice.EachOf) > 0 || ac.Sacrifice.ManaValueEqualsX || ac.ReducedBySacrificedManaValue {
@@ -103,5 +108,26 @@ func FlashbackSacrificeX(mana, label string, preds ...CardPredicate) game.Altern
 	spec.CountFromX = true
 	ac.Sacrifice = spec
 	ac.PayLabel = label
+	return ac
+}
+
+// FlashbackDiscardX is "Flashback—<mana>, Discard X cards" (#5458, S82,
+// CR 702.34a, CR 107.3a): Conflagrate's "Flashback—{R}{R}, Discard X
+// cards." The flashback cost is an alternative cost that includes X, so
+// the caster announces X with the cast (CR 601.2b) and names exactly X
+// cards in their hand on `alt_cost_ids`; they are discarded as the cost is
+// paid (CR 601.2h), through the discard helper's cost path, so madness and
+// "whenever you discard" see them. The spell reads that X with ctx.X().
+// X = 0 discards nothing. The card file lists ZoneGraveyard in
+// CastableZones and declares XMatters.
+//
+//	AlternativeCosts: []game.AlternativeCost{FlashbackDiscardX("{R}{R}")},
+func FlashbackDiscardX(mana string) game.AlternativeCost {
+	ac := Flashback(mana)
+	ac.Label = "Flashback—" + mana + ", Discard X cards"
+	spec := CardInYourHand("X cards").WithCount(0, 0)
+	spec.CountFromX = true
+	ac.DiscardFromHand = spec
+	ac.PayLabel = "X cards"
 	return ac
 }
