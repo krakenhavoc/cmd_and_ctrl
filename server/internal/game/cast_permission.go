@@ -1589,6 +1589,15 @@ type CastPermission struct {
 	// is every permission written before the field existed.
 	Condition *PermissionCondition `json:"condition,omitempty"`
 
+	// ExtraModes is "If you cast a modal spell this way, you may choose an
+	// additional mode" (Your Wish Is My Command, a Mystery Booster 2
+	// playtest card; S82 #5465): a spell cast through this permission may
+	// choose up to this many more modes than its count allows, never more
+	// than it has bullets unless they may repeat (CR 700.2d). Read through
+	// ModeCountQuery.ExtraModes by the cast path and the view alike. Zero
+	// for every other permission.
+	ExtraModes int `json:"extraModes,omitempty"`
+
 	// --- provenance ------------------------------------------------
 
 	// Source is the card instance whose effect granted this, and
@@ -3915,4 +3924,13 @@ func (c Card) auraEnchantsCreature() bool {
 	}
 	spec := CatalogTargetSpec(key)
 	return spec != nil && spec.Mode == "creature" && spec.Label == "enchant creature"
+}
+
+// ExtraModesOrZero is p.ExtraModes, nil-safe: the cast path's grant is
+// nil for a card cast with no permission.
+func (p *CastPermission) ExtraModesOrZero() int {
+	if p == nil {
+		return 0
+	}
+	return p.ExtraModes
 }
