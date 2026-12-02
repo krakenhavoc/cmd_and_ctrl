@@ -71,6 +71,12 @@ const (
 	// life total becomes N" (Lich's Mirror, N = 20). Life is the N.
 	ReplaceLoseGameShuffleAllDrawSevenLifeBecomes GameActionReplacementKind = "lose-game/shuffle-all-draw-seven-life-becomes"
 
+	// ReplaceLoseGameExileReturnTransformed is "If you would lose the game,
+	// instead exile [this permanent], then return it to the battlefield
+	// transformed under your control" (Liliana's Other Contract, S82 gap batch
+	// d135, #5465).
+	ReplaceLoseGameExileReturnTransformed GameActionReplacementKind = "lose-game/exile-return-transformed"
+
 	// ReplacePlaneswalkOrderTopTwo is "If you would planeswalk, instead
 	// look at the top two cards of your planar deck, put one on the bottom
 	// of your planar deck and the other on top, then planeswalk" (Susan
@@ -157,7 +163,7 @@ func (g *Game) replaceLossLocked(p *Player, cause LossCause) bool {
 	}
 	ids, rows := g.gameActionReplacementSourcesLocked(p, ReplaceLoseGameExileThisLifeBecomes)
 	if len(ids) == 0 {
-		return false
+		return g.replaceLossExileReturnTransformedLocked(p, cause)
 	}
 	source, row := ids[0], rows[0]
 	g.EmitEvent(Event{
@@ -184,6 +190,39 @@ func (g *Game) replaceLossLocked(p *Player, cause LossCause) bool {
 	}
 	return true
 }
+
+// replaceLossExileReturnTransformedLocked is "If you would lose the game,
+// instead exile this permanent, then return it to the battlefield transformed
+// under your control" (Liliana's Other Contract): the ordinary exile-and-return
+// verb (CR 712.14a), so the permanent comes back as a new object on its back
+// face and the loss never happens (CR 614.6). The back face is what then stops
+// the loss the state-based check finds again, so the replacement is not applied
+// twice. Reports whether it was replaced.
+//
+// Caller must hold g.mu (write).
+func (g *Game) replaceLossExileReturnTransformedLocked(p *Player, cause LossCause) bool {
+	ids, _ := g.gameActionReplacementSourcesLocked(p, ReplaceLoseGameExileReturnTransformed)
+	if len(ids) == 0 {
+		return false
+	}
+	source := ids[0]
+	g.EmitEvent(Event{
+		Kind:   EventGameLossReplaced,
+		Actor:  p.ID,
+		Source: source,
+		CardID: source,
+		Label:  string(cause),
+	})
+	_ = exileAndReturnTransformedForLoss(g, source, p.ID)
+	return true
+}
+
+// exileAndReturnTransformedForLoss is ExileAndReturnTransformedForEffect, held
+// in a variable set at init so the loss path does not close an initialization
+// cycle through the exile-return tail's package-level registration.
+var exileAndReturnTransformedForLoss func(g *Game, cardID, controller uuid.UUID) error
+
+func init() { exileAndReturnTransformedForLoss = (*Game).ExileAndReturnTransformedForEffect }
 
 // EventGameLossReplaced — a player who would have lost the game did not,
 // because a replacement effect applied instead (The Golden Throne). Actor
@@ -290,6 +329,8 @@ func gameActionReplacementRows(v reflect.Value) []string {
 			out = append(out, "If you would lose the game, instead exile this and your life total becomes "+strconv.Itoa(r.Life)+".")
 		case ReplaceLoseGameShuffleAllDrawSevenLifeBecomes:
 			out = append(out, "If you would lose the game, instead shuffle your hand, your graveyard, and all permanents you own into your library, then draw seven cards and your life total becomes "+strconv.Itoa(r.Life)+".")
+		case ReplaceLoseGameExileReturnTransformed:
+			out = append(out, "If you would lose the game, instead exile this, then return it to the battlefield transformed under your control.")
 		case ReplacePlaneswalkOrderTopTwo:
 			out = append(out, "If you would planeswalk, instead look at the top two cards of your planar deck, put one on the bottom and the other on top, then planeswalk.")
 		default:
