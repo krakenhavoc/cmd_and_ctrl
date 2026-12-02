@@ -897,4 +897,9 @@ var TokenTable = map[string]game.Card{
 	"7/7 colorless Eldrazi with annihilator 1": {Name: "Eldrazi", TypeLine: "Token Creature — Eldrazi", Power: 7, Toughness: 7, Keywords: []string{"annihilator 1"}},
 	// Unfinity (S82 gap7 f015, #6479): Balloon Stand's Balloon.
 	"1/1 red Balloon with flying": {Name: "Balloon", TypeLine: "Token Creature — Balloon", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
+	// Unfinity (S82 gap7 f016, #6479): Gift Shop's Balloon and Teddy Bear (printed "pink", which is no
+	// color: the token card has none). The Balloon's key differs from Balloon Stand's (batch f015) so the
+	// two batch branches never add the same map key.
+	"1/1 red Balloon creature with flying": {Name: "Balloon", TypeLine: "Token Creature — Balloon", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
+	"2/2 pink Teddy Bear":                  {Name: "Teddy Bear", TypeLine: "Token Creature — Teddy Bear", Power: 2, Toughness: 2},
 }
