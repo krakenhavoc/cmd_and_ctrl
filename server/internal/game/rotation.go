@@ -89,6 +89,12 @@ func (g *Game) sweepTurnEndLocked() {
 	// The exemption below reads the layered ability key, so catch the
 	// layers up first rather than trust a stale cache.
 	g.RecomputeLayersIfStaleLocked()
+	// S82 #6479: "until end of turn" effects on graveyard cards end
+	// (graveyard_becomes.go).
+	if len(g.TurnTally.GraveyardBecomes) > 0 {
+		g.TurnTally.GraveyardBecomes = nil
+		g.layerVersion.Add(1)
+	}
 	for i := range g.Battlefield.Cards {
 		// #2058: Ancient Adamantoise's printed "damage isn't removed
 		// from this creature during cleanup steps".

@@ -338,6 +338,10 @@ type TurnTally struct {
 	// "each different mana value among other spells and lands you've
 	// played this turn" (S82 #6479, coststorm.go). Additive.
 	SpellManaValues []CastManaValueRecord `json:"spellManaValues,omitempty"`
+	// GraveyardBecomes are the turn's one-shot type-changing effects on
+	// graveyard cards (Microscope, S82 #6479, graveyard_becomes.go). They
+	// end at cleanup (CR 514.2). Additive.
+	GraveyardBecomes []GraveyardBecomesRecord `json:"graveyardBecomes,omitempty"`
 	// TappedToPay records each permanent tapped to pay a cost of an
 	// activated ability this turn, with the ability's source (#6217,
 	// Vodalian War Machine's "destroy all Merfolk tapped this turn to pay
@@ -2425,6 +2429,15 @@ func cloneTurnTally(t TurnTally) TurnTally {
 	out.SpellNames = append([]CastNameRecord(nil), t.SpellNames...)
 	out.SpellColors = append([]CastColorRecord(nil), t.SpellColors...)
 	out.SpellManaValues = append([]CastManaValueRecord(nil), t.SpellManaValues...)
+	if len(t.GraveyardBecomes) > 0 {
+		out.GraveyardBecomes = make([]GraveyardBecomesRecord, len(t.GraveyardBecomes))
+		for i, r := range t.GraveyardBecomes {
+			r.AddTypes = append([]string(nil), r.AddTypes...)
+			r.AddSubtypes = append([]string(nil), r.AddSubtypes...)
+			r.AddColors = append([]string(nil), r.AddColors...)
+			out.GraveyardBecomes[i] = r
+		}
+	}
 	out.PrevNoncombatVictims = append([]uuid.UUID(nil), t.PrevNoncombatVictims...)
 	out.PrevLifeLosers = append([]uuid.UUID(nil), t.PrevLifeLosers...)
 	out.EnteredSubtypes = copyStringIntMap(t.EnteredSubtypes)

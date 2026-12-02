@@ -38,6 +38,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [An Emblem card cast as a spell (S82 #6479)](#an-emblem-card-cast-as-a-spell-s82-6479)
   - [Coststorm (S82 #6479)](#coststorm-s82-6479)
   - [A granted block rule: daunt (S82 #6479)](#a-granted-block-rule-daunt-s82-6479)
+  - ["Target card in a graveyard becomes …" until end of turn (S82 #6479)](#target-card-in-a-graveyard-becomes--until-end-of-turn-s82-6479)
   - ["Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)](#remove-all-aim-counters-from-hankyu-a-counter-cost-paid-from-the-grantor-s82-5603)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
@@ -1852,6 +1853,16 @@ grant or when the recipient loses its abilities. Hish of the Snake Cult's
 "Snakes you control have daunt" is
 `CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")`
 in a bundle given by `TribalAbilityGrant`.
+
+### "Target card in a graveyard becomes …" until end of turn (S82 #6479)
+
+`game.GraveyardCardBecomesForEffect(source, card, GraveyardBecomesRecord{…})`
+(Microscope) records a one-shot type-changing effect on a graveyard card as
+plain data on the turn's tally: types, subtypes and colours added, base P/T
+set. The zone layer step applies it in layers 4, 5 and 7b with the statics that
+reach graveyards, so every type, colour and P/T reader sees it; it names the
+card as the object it is (ID and epoch), so it ends when the card leaves the
+graveyard, and it ends at cleanup.
 
 ### "Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)
 

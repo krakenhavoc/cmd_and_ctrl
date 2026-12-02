@@ -200,6 +200,21 @@ func (g *Game) zoneLayerSourcesLocked() []zoneLayerSource {
 // Caller must hold g.mu (write).
 func (g *Game) zoneLayerPassLocked() {
 	sources := g.zoneLayerSourcesLocked()
+	// S82 #6479: a one-shot effect on a graveyard card (Microscope) is
+	// applied by this step too, in layer, sublayer and timestamp order
+	// with the statics (graveyard_becomes.go).
+	if extra := g.graveyardBecomesSourcesLocked(); len(extra) > 0 {
+		sources = append(sources, extra...)
+		sort.SliceStable(sources, func(i, j int) bool {
+			if sources[i].layer != sources[j].layer {
+				return sources[i].layer < sources[j].layer
+			}
+			if a, b := sources[i].eff.ability.SubLayer, sources[j].eff.ability.SubLayer; a != b {
+				return a < b
+			}
+			return sources[i].ts < sources[j].ts
+		})
+	}
 	if len(sources) == 0 {
 		if g.zoneLayersStamped {
 			g.forEachObjectOffBattlefieldLocked(func(c *Card, _ ZoneKind) { c.zoneLayered = nil })
@@ -294,6 +309,9 @@ func (g *Game) forEachObjectOffBattlefieldLocked(fn func(c *Card, zone ZoneKind)
 //
 // Caller must hold g.mu.
 func zoneLayerStaticIsLiveLocked(g *Game) bool {
+	if g.graveyardBecomesLive() {
+		return true
+	}
 	if g.Battlefield == nil {
 		return false
 	}
