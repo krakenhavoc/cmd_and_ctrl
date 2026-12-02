@@ -4349,6 +4349,8 @@ run prompt-run/expropriate-gain-control
 run prompt-run/extricator-of-sin-horror
 run prompt-run/extus-oriq-overlord-avatar
 run prompt-run/eye-of-doom-counters
+run prompt-run/f013-the-bean-copies
+run prompt-run/f013-the-command-zone-put
 run prompt-run/fall-of-the-first-civilization-keep
 run prompt-run/fall-of-the-impostor-exile
 run prompt-run/fanatic-of-the-harrowing-draw
