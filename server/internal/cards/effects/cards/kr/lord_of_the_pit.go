@@ -1,8 +1,6 @@
 package cardskr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
@@ -29,26 +27,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying", "trample"},
 		Triggered: []game.TriggeredAbility{
-			effects.AtYourUpkeep("Lord of the Pit — sacrifice a creature other than this creature; if you can't, it deals 7 damage to you",
-				func(g *game.Game, item *game.StackItem) error {
-					source := item.SourceCardID
-					return g.PlayerSacrificesThenKeyedForEffect(source, item.Controller,
-						effects.SacrificeSpec("a creature other than this creature", effects.Creature(), effects.NotSelf(source)),
-						"Lord of the Pit — sacrifice a creature other than this creature", 1,
-						lordOfThePitCouldntSacrifice, []uuid.UUID{item.Controller})
-				}),
+			effects.AtYourUpkeepSacrificeAnotherOrSevenDamage("Lord of the Pit"),
 		},
 	})
 }
-
-// lordOfThePitCouldntSacrifice is "If you can't, this creature deals 7 damage
-// to you": the run's answer says the controller sacrificed nothing, whether
-// there was no other creature to offer or none could be sacrificed. The
-// damage is dealt by the Lord as it last existed (CR 608.2h). An on-disk key:
-// never renamed, never reused.
-var lordOfThePitCouldntSacrifice = game.RegisterPromptRunThen("prompt-run/lord-of-the-pit-cant-sacrifice", func(g *game.Game, r game.RunDone) error {
-	if len(r.Carry) == 0 || r.Sacrifices().Sacrificed(r.Carry[0]) {
-		return nil
-	}
-	return effects.DealDamage{Source: r.Source, Target: r.Carry[0], Amount: 7}.Apply(effects.KeyedContext(g, r.Carry[0], r.Source))
-})

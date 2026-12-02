@@ -2,7 +2,6 @@ package cardsco
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Cursed Scroll — Artifact {1} (Tempest, S82 OLD batch 757, #5628):
@@ -29,27 +28,7 @@ func init() {
 			Purpose: effects.ForTargets(effects.DamageToTarget(0, 2)),
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 			Targets: effects.TargetAny(),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				g.QueueCardNameChoiceKeyedForEffect(ctx.Controller(), ctx.Source(),
-					"Cursed Scroll — choose a card name", ctx.ItemTail(cursedScrollNamed))
-				return nil
-			},
+			Effect:  effects.NameThenRevealForTwoDamage("Cursed Scroll"),
 		}},
 	})
 }
-
-var cursedScrollNamed = effects.CardTail("card-name/s82-old-b757-cursed-scroll", func(ctx *effects.Context, o game.TailOutcome) error {
-	id, ok := effects.OldB639RevealRandomFromHand(ctx, ctx.Controller(), "Cursed Scroll — a card at random from your hand")
-	if !ok {
-		return nil
-	}
-	c, found := ctx.Game.LookupCardForEffect(id)
-	if !found || !game.CardNameMatches(c, o.Tail.Word) {
-		return nil
-	}
-	for _, t := range ctx.LegalTargets() {
-		return effects.DealDamage{Source: ctx.Source(), Target: t.ID, Amount: 2}.Apply(ctx)
-	}
-	return nil
-})

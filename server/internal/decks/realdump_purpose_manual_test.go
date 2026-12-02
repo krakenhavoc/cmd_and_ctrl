@@ -542,6 +542,11 @@ var reviewedNotAWipe = map[string]string{
 	"Fire Juggler": "deals 4 damage only to the creatures blocking it when its clash is won, a handful of blockers in one combat, not a board",
 	// S82 OLD gap batch d081 (#5595).
 	"Boom // Bust": "Bust destroys only lands, which no sweep class names alone (Armageddon declares none)",
+
+	// S82 gap batch d064 (#5605).
+	"Echoing Decay": "-2/-2 to its target and the creatures sharing the target's name: a name-bound shrink, not a board",
+	// S82 OLD gap batch d071 (#5598).
+	"Ignorant Bliss": "exiles only the cards in its caster's own hand and returns them at the end step, not permanents",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
