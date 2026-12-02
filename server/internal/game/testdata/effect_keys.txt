@@ -4306,6 +4306,7 @@ run prompt-run/old-b637-urzas-guilt-lose-life
 run prompt-run/old-b679-stronghold-gambit
 run prompt-run/old-b882-two-swamps
 run prompt-run/old-b898-false-orders-block
+run prompt-run/old-d046-kamahls-summons
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
 run prompt-run/opponent-takes-control-picked
@@ -6543,6 +6544,7 @@ tail then/old-d035-self-becomes-type
 tail then/old-d035-self-gains-type
 tail then/old-d035-your-creatures-become-type
 tail then/old-d045-type-other-than-wall-chosen
+tail then/old-d046-kaboom-next-target
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
