@@ -2791,6 +2791,7 @@ confirm confirm/s82-rpr-b25-goblin-razerunners-damage
 confirm confirm/s82-seam-johan-cant-attack
 confirm confirm/sail-into-the-west-embark
 confirm confirm/sanctuary-wall-stun
+confirm confirm/sanctum-of-serra-life-becomes-20
 confirm confirm/sanguine-spy-pay-life-draw
 confirm confirm/sauron-the-dark-lord-wheel
 confirm confirm/savra-pay-life-edict
