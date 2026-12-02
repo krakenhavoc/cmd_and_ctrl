@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "35efb1e6-6be2-4a38-969a-199524d48e02",
 		Name:         "Fervent Strike",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike", "haste")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike", "haste")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.FirstTargetGainsUntilEndOfTurn(1, "Fervent Strike — +1/+0, first strike and haste", "first strike", "haste")(ctx.Game, item)

@@ -18,7 +18,7 @@ func init() {
 		OracleID:     "f1231def-96fb-4408-a0c9-25d6932d7ead",
 		Name:         "Fanatical Fever",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0, "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0, "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id := effects.FirstLegalBattlefieldTarget(ctx)

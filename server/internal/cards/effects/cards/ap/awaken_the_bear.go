@@ -2,6 +2,7 @@ package cardsap
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Awaken the Bear — Instant {2}{G} (Khans of Tarkir, #5554):
@@ -18,7 +19,7 @@ func init() {
 		Name:         "Awaken the Bear",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3, "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3, "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(3, 3, "trample", "Awaken the Bear"),
 	})
 }

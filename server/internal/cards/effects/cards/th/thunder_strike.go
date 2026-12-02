@@ -2,6 +2,7 @@ package cardsth
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Thunder Strike — Instant {1}{R} (Magic 2011, #5579):
@@ -19,7 +20,7 @@ func init() {
 		Name:         "Thunder Strike",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "first strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(2, 0, "first strike", "Thunder Strike"),
 	})
 }

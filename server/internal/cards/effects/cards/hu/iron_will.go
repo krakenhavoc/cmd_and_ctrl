@@ -2,6 +2,7 @@ package cardshu
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Iron Will — Instant {W} (Urza's Legacy, #5623):
@@ -18,7 +19,7 @@ func init() {
 		OracleID:     "dc0decb9-32da-47aa-a51a-0d9c623c534a",
 		Name:         "Iron Will",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 4)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BoostTheTargetUntilEOT(0, 4, "Iron Will — +0/+4"),
 		Activated:    []effects.ActivatedAbility{effects.Cycling("{2}")},

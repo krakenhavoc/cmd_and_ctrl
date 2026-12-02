@@ -34,7 +34,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e89a3ce0-6b38-4326-a7af-8575af371baa",
 		Name:         "Leap",
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "flying"))},
+		Purpose:      effects.WithAnswers(game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "flying"))}, game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

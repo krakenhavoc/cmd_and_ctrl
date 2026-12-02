@@ -24,7 +24,7 @@ func init() {
 		Name:         "Shelob's Ambush",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Tokens: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 2, "deathtouch"))},
+		Purpose:      effects.WithAnswers(game.Purpose{Tokens: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 2, "deathtouch"))}, game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				t, ok := ctx.ClauseTarget(0)

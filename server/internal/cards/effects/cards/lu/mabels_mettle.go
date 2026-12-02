@@ -27,7 +27,7 @@ func init() {
 			effects.TargetCreature("target creature"),
 			effects.Distinct(effects.TargetCreature("up to one other target creature").WithCount(0, 1)),
 		),
-		Purpose: effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2), effects.BenefitUntilEOT(1, 1, 1)),
+		Purpose: effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2), effects.BenefitUntilEOT(1, 1, 1)), game.AnswerPump),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {
 				if err := (effects.BoostUntilEOT{Target: t.ID, Power: 2, Toughness: 2, Label: "Mabel's Mettle — +2/+2"}).Apply(ctx); err != nil {

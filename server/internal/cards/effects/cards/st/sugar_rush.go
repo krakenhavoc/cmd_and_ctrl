@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "57085b8e-a85e-4d50-a7d2-9bddfdaf411c",
 		Name:         "Sugar Rush",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 3, 0)), Draws: 1},
+		Purpose:      effects.WithAnswers(game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 3, 0)), Draws: 1}, game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.BoostTheTargetUntilEOT(3, 0, "Sugar Rush — +3/+0")(item, ctx); err != nil {

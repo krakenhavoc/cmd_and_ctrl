@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "98b802f3-4785-41af-adfe-e77d0ae4648c",
 		Name:         "Vitalizing Wind",
+		Purpose:      game.Purpose{Answers: game.AnswerPump}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{Match: effects.And(effects.Creature(), effects.YouControl()), Power: 7, Toughness: 7, Label: "Vitalizing Wind — +7/+7"}.Apply(ctx)

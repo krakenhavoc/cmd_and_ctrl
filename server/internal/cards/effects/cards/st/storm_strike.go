@@ -23,7 +23,7 @@ func init() {
 		Name:         "Storm Strike",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike")), game.Purpose{Scry: 1}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike")), game.Purpose{Scry: 1}), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {
 				return effects.PumpAndGrantFirstTarget(1, 0, "Storm Strike — +1/+0 and first strike", "first strike")(ctx.Game, ctx.Item)

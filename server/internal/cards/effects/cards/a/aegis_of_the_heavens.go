@@ -2,6 +2,7 @@ package cardsa
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Aegis of the Heavens — Instant {1}{W} (Core Set 2019, #5527):
@@ -18,7 +19,7 @@ func init() {
 		Name:         "Aegis of the Heavens",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 7)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 7)), game.AnswerPump),
 		OnResolve:    effects.BoostTheTargetUntilEOT(1, 7, "Aegis of the Heavens — +1/+7"),
 	})
 }

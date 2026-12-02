@@ -22,7 +22,7 @@ func init() {
 		Name:         "Aerial Maneuver",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "flying", "first strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "flying", "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PumpAndGrantFirstTarget(1, 1, "Aerial Maneuver — +1/+1, flying and first strike", "flying", "first strike")(ctx.Game, item)
 		},

@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "be4499e6-616a-4c11-b37e-9201d2492682",
 		Name:         "Offer Immortality",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch", "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch", "indestructible")), game.AnswerSurvive|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

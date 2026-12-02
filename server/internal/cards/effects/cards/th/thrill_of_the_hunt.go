@@ -21,7 +21,7 @@ func init() {
 		Name:             "Thrill of the Hunt",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("target creature"),
-		Purpose:          effects.ForTargets(effects.BenefitUntilEOT(0, 1, 2)),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 2)), game.AnswerPump),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{W}")},
 		OnResolve:        effects.BoostTheTargetUntilEOT(1, 2, "Thrill of the Hunt — +1/+2 until end of turn"),

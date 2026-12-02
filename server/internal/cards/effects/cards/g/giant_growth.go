@@ -37,7 +37,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "5748ebf1-24e3-499d-ab7c-c2cebd462a24",
 		Name:         "Giant Growth",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

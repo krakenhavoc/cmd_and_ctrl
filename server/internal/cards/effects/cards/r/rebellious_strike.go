@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "4f3d7102-f8ce-42d4-94eb-f69b695773d1",
 		Name:         "Rebellious Strike",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 3, 0)), Draws: 1},
+		Purpose:      effects.WithAnswers(game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 3, 0)), Draws: 1}, game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.BoostTheTargetUntilEOT(3, 0, "Rebellious Strike — +3/+0")(item, ctx); err != nil {

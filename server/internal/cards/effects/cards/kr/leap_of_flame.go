@@ -26,7 +26,7 @@ func init() {
 		Name:          "Leap of Flame",
 		Completeness:  effects.CompletenessFull,
 		Targets:       effects.TargetCreature("target creature"),
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "flying", "first strike")),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "flying", "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		OptionalCosts: []game.AdditionalCost{effects.ReplicateMana("{U}{R}", 20)},
 		Triggered:     []game.TriggeredAbility{effects.Replicate()},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

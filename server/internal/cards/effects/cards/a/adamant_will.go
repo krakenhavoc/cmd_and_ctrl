@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "467e22c3-6107-40ff-afc7-5960710c970b",
 		Name:         "Adamant Will",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "indestructible")), game.AnswerSurvive|game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

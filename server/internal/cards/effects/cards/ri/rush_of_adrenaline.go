@@ -2,6 +2,7 @@ package cardsri
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Rush of Adrenaline — Instant {R} (Shadows over Innistrad, #5543):
@@ -18,7 +19,7 @@ func init() {
 		Name:         "Rush of Adrenaline",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 1, "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 1, "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(2, 1, "trample", "Rush of Adrenaline"),
 	})
 }

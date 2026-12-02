@@ -21,6 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:         "3f0a0a15-613a-4864-9309-a340dc4cf94d",
 		Name:             "Rally the Peasants",
+		Purpose:          game.Purpose{Answers: game.AnswerPump}, // #4734 slice 6
 		Completeness:     effects.CompletenessFull,
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{2}{R}")},

@@ -23,7 +23,7 @@ func init() {
 		OracleID:      "557d2af0-04c5-461d-826b-7208c4535dc2",
 		Name:          "Elvish Fury",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{4}")},
 		OnResolve:     effects.BoostTheTargetUntilEOT(2, 2, "Elvish Fury — +2/+2"),
