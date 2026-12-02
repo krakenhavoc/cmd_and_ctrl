@@ -484,6 +484,7 @@ body old-b883/hazezon-sand-warriors
 body old-b891/nafs-asp-lose-life
 body old-d021/shifty-doppelganger-sacrifice
 body old-d022/spiritualize-gain-that-much
+body old-d096/glass-asp-lose-life
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -1651,6 +1652,7 @@ choose choose-cards/old-d020-rites-of-spring
 choose choose-cards/old-d020-sacred-rites
 choose choose-cards/old-d022-steam-vines-attach
 choose choose-cards/old-d023-traveling-plague-return
+choose choose-cards/old-d096-hypergenesis-pick
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
