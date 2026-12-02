@@ -6324,6 +6324,7 @@ tail then/dance-with-calamity-exiled
 tail then/darigaaz-the-igniter-reveal
 tail then/dark-depths-marit-lage
 tail then/deadly-designs-destroy
+tail then/defensive-maneuvers-type-chosen
 tail then/demonic-bargain-search
 tail then/demonic-consultation-named
 tail then/demonic-covenant-mill
