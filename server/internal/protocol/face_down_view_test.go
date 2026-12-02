@@ -457,6 +457,9 @@ func everyFieldCastSurface(lt *LegalTargetsView) CastSurfaceView {
 			// #4689.
 			Behold:          true,
 			CollectEvidence: 10,
+			// #6084: a card-type floor and each option's types.
+			CardTypesAtLeast: 4,
+			PayCardTypes:     map[string][]string{"x": {"Artifact", "Creature"}},
 			// #5390: never all set on a real offer, but the redaction
 			// table has to see each one filled.
 			CounterCostN: 6, CounterCostKind: "+1/+1", CounterCostSelf: true, CounterCostLabel: "creatures you control",
@@ -1031,6 +1034,10 @@ var alternativeCostScopes = map[string]castSurfaceScope{
 	// #4689: whether the price beholds its cards is printed.
 	"Behold":          surfacePublicPile,
 	"CollectEvidence": surfacePublicPile,
+	// #6084: the card-type floor is printed on the card; each option's
+	// types ride beside pay_options, the caster's own graveyard list.
+	"CardTypesAtLeast": surfacePublicPile,
+	"PayCardTypes":     surfacePrivate,
 	// #5390: a counter-removal price's count, kind, clause and shape are
 	// printed; the options are "the creatures YOU control" and the
 	// ceiling is what YOU could remove.

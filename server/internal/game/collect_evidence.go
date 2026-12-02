@@ -62,7 +62,7 @@ func CollectEvidenceCost(n int, label string) *ExileCost {
 // AnyNumber graveyard clause with a total mana value floor and no other.
 // Nil-safe.
 func (e *ExileCost) IsCollectEvidence() bool {
-	return e != nil && e.AnyNumber && e.ManaValueAtLeast > 0 && e.SymbolTotal == nil &&
+	return e != nil && e.AnyNumber && e.ManaValueAtLeast > 0 && e.SymbolTotal == nil && e.CardTypesAtLeast == 0 &&
 		e.Match == nil && e.N == 0 && !e.CountFromX && e.Zone() == ZoneGraveyard
 }
 

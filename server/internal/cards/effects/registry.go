@@ -231,7 +231,7 @@ func Register(spec Spec) {
 		// payments; Demon of Death's Gate's "pay 6 life and sacrifice
 		// three black creatures" is life plus ONE.
 		if n := AltCostCardComponents(ac); n > 1 {
-			panic(fmt.Sprintf("effects.Register: %q offers %q with %d card-shaped payments — an alternative cost carries at most one of ExileFromHand, ReturnToHand, ExileFromGraveyard, Sacrifice, DiscardFromHand, TapOthers and Behold",
+			panic(fmt.Sprintf("effects.Register: %q offers %q with %d card-shaped payments — an alternative cost carries at most one of ExileFromHand, ReturnToHand, ExileFromGraveyard, Sacrifice, DiscardFromHand, TapOthers, Behold, CollectEvidence and ExileAnyFromGraveyard",
 				spec.Name, ac.Key, n))
 		}
 		CheckAltCostBehold(spec.Name, ac)
@@ -247,6 +247,7 @@ func Register(spec Spec) {
 		CheckAltCostXBound(spec, ac)
 		checkAltCostExileX(spec, ac)
 		checkAltCostTapOthers(spec.Name, ac)
+		checkAltCostExileAnyNumber(spec.Name, ac)
 		checkAltCostRemoveCounters(spec.Name, ac)
 		checkEmerge(spec.Name, ac)
 		checkHarmonize(spec.Name, ac)
@@ -1994,7 +1995,32 @@ func AltCostCardComponents(ac game.AlternativeCost) int {
 	if ac.Behold != nil {
 		n++
 	}
+	// So do collect evidence's and #6084's any-number graveyard exiles.
+	if ac.CollectEvidence != nil {
+		n++
+	}
+	if ac.ExileAnyFromGraveyard != nil {
+		n++
+	}
 	return n
+}
+
+// checkAltCostExileAnyNumber holds an alternative cost's any-number
+// graveyard exile (#6084, EscapeWithCardTypes) to the shape the cast path,
+// the view and the client's picker read: AnyNumber out of the graveyard,
+// with a card-type floor of at least two and no other count, floor or
+// predicate. A clause with no floor would be free.
+func checkAltCostExileAnyNumber(card string, ac game.AlternativeCost) {
+	ec := ac.ExileAnyFromGraveyard
+	if ec == nil {
+		return
+	}
+	if !ec.AnyNumber || ec.Zone() != game.ZoneGraveyard || ec.CardTypesAtLeast < 2 || ec.N != 0 || ec.Match != nil ||
+		ec.SymbolTotal != nil || ec.ManaValueAtLeast != 0 || ec.MinCards != 0 || ec.CountFromX || ec.CountOpponents ||
+		ec.CountIsX || ec.TopOnly || ec.SingleGraveyard || ec.ManaValueX || ec.ManaValueFromTargets || ec.ToLibraryBottom ||
+		ec.LinkToSource || ec.ExiledWithSource {
+		panic(fmt.Sprintf("effects.Register: %q offers %q with a malformed any-number graveyard exile — build it with EscapeWithCardTypes (#6084)", card, ac.Key))
+	}
 }
 
 // checkAltCostBehold holds an alternative cost's behold (#4689) to the
@@ -3062,6 +3088,12 @@ func checkLibraryCosts(name string, i int, cost game.AbilityCost) {
 func checkExileCardsClause(name, where string, ec *game.ExileCost) {
 	if ec == nil {
 		return
+	}
+	if ec.CardTypesAtLeast != 0 {
+		// #6084: "with N or more card types among them" is an alternative
+		// cost's graveyard exile only (EscapeWithCardTypes); no other
+		// owner's view ships the floor.
+		panic(fmt.Sprintf("effects.Register: %q %s names a card-type floor — an alternative cost's graveyard exile only (#6084)", name, where))
 	}
 	if ec.ManaValueX && !strings.HasPrefix(where, "ability ") {
 		// #5458 (S82): "with mana value X" is a CR 602 ability's clause.

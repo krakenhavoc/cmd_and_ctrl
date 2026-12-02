@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  cardTypesAmong,
   colorSymbolCount,
   exileCostNote,
   exileCostOptionCards,
@@ -124,5 +125,23 @@ describe("colour symbols among mana costs", () => {
     ] as CardView[];
     expect(exileCostSymbolTotal(cards, ["a", "c"], "B")).toBe(6);
     expect(exileCostSymbolTotal(cards, [], "B")).toBe(0);
+  });
+});
+
+// #6084: "with four or more card types among them" (Nethergoyf's escape).
+describe("card types among the picks", () => {
+  const types = {
+    golem: ["Artifact", "Creature"],
+    bear: ["Creature"],
+    opt: ["Instant"],
+  };
+  it("counts each distinct type once, a card of two types both", () => {
+    expect(cardTypesAmong(types, ["golem", "bear"])).toBe(2);
+    expect(cardTypesAmong(types, ["golem", "bear", "opt"])).toBe(3);
+  });
+  it("counts nothing for no picks, unknown cards or no map", () => {
+    expect(cardTypesAmong(types, [])).toBe(0);
+    expect(cardTypesAmong(types, ["nope"])).toBe(0);
+    expect(cardTypesAmong(undefined, ["golem"])).toBe(0);
   });
 });
