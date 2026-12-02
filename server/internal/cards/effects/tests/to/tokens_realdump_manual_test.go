@@ -330,6 +330,12 @@ var knownUnmatchedTokens = map[string]string{
 	// Dragon Spirit token cards in the dump are a red 5/5 and a red and green
 	// 5/4; no blue one was printed. The template follows the oracle text.
 	"5/5 blue Dragon Spirit with flying": "no blue Dragon Spirit token card was printed for Tatsumasa's Dragon Spirit",
+
+	// Spaghetti Junction (Mystery Booster 2 playtest, S82 gap batch e004)
+	// creates "Atlantakul, a legendary 20/20 colorless Eldrazi creature token
+	// with annihilator 2". No Atlantakul token card is in the dump; the
+	// template follows the oracle text.
+	"20/20 colorless Legendary Eldrazi named Atlantakul with annihilator 2": "no token card was ever printed for Spaghetti Junction's Atlantakul",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
