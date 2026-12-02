@@ -2031,6 +2031,7 @@ choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
 choose choose-cards/s82-seam5-c-revealed-card-to-library-bottom
+choose choose-cards/s82-seam6-h-maestros-hideout-land-casualty
 choose choose-cards/s82-snc-turf-war-take
 choose choose-cards/s82-vow-b15-jacob-hauken-exile
 choose choose-cards/s82-vow-b15-runo-reveal
@@ -5601,6 +5602,7 @@ tail lucy-maclean/draw-if-an-opponent-created
 tail lukka-coppercoat-outcast/reveal-greater-creature
 tail lulu-loyal-hollyphant/untap
 tail macabre-mockery/pump-haste-sacrifice
+tail maestros-hideout/sacrificed
 tail make-your-own-luck/plot-then-rest
 tail makeshift-mannequin/grant-while-counter
 tail malcolm/draw-after-counter
