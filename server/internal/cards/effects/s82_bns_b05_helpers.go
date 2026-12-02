@@ -33,6 +33,7 @@ import (
 // identities, never renamed or reused.
 type champion struct {
 	subtype  string
+	orType   string // a second creature type for "Champion a Treefolk or Warrior"
 	question string
 	label    string
 	pick     game.ChooseCardsThen
@@ -54,14 +55,18 @@ func NewChampion(cardName, subtype, pickKey string, after game.TailRef) *champio
 
 // trigger is the enters trigger, labelled with the card's text.
 func (c *champion) Trigger(cardName string) game.TriggeredAbility {
-	return WhenThisEnters(cardName+" — champion a "+c.subtype+": sacrifice it unless you exile another "+c.subtype+" you control", c.enters)
+	types := c.subtype
+	if c.orType != "" {
+		types += " or " + c.orType
+	}
+	return WhenThisEnters(cardName+" — champion a "+types+": sacrifice it unless you exile another "+types+" you control", c.enters)
 }
 
 func (c *champion) enters(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	var candidates []uuid.UUID
 	for _, p := range g.BattlefieldCardsForEffect() {
-		if p.Controller == ctx.Controller() && p.InstanceID != item.SourceCardID && p.HasSubtypeWord(c.subtype) {
+		if p.Controller == ctx.Controller() && p.InstanceID != item.SourceCardID && (p.HasSubtypeWord(c.subtype) || (c.orType != "" && p.HasSubtypeWord(c.orType))) {
 			candidates = append(candidates, p.InstanceID)
 		}
 	}

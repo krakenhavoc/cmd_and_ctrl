@@ -1941,6 +1941,10 @@ choose choose-cards/s82-old-b895-kudzu-attach
 choose choose-cards/s82-old-b905-cyclopean-tomb-land
 choose choose-cards/s82-old-b905-demonic-hordes-land
 choose choose-cards/s82-old-c022-phosphorescent-feast-reveal
+choose choose-cards/s82-old-d061-sensation-gorger-kinship
+choose choose-cards/s82-old-d061-squeaking-pie-grubfellows-kinship
+choose choose-cards/s82-old-d061-supreme-exemplar-champion
+choose choose-cards/s82-old-d061-unstoppable-ash-champion
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -6602,6 +6606,8 @@ tail then/s82-old-b870-infinite-authority-destroyed
 tail then/s82-old-b895-kudzu-offer
 tail then/s82-old-c011-ichorid-return
 tail then/s82-old-c022-helldozer-untap
+tail then/s82-old-d061-stomping-slabs-placed
+tail then/s82-old-d061-titans-revenge-clashed
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
