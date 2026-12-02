@@ -69,3 +69,15 @@ func OfTheChosenType(spec *game.TargetSpec) *game.TargetSpec {
 	spec.OfSourcesChosenType = true
 	return spec
 }
+
+// OfTheChosenColor narrows a clause to the permanents that are the color
+// chosen for its own source (game.TargetSpec.OfSourcesChosenColor): "target
+// permanent of the chosen color" (Pentarch Paladin). The source is read live,
+// or as it last existed once it has left (CR 608.2h), and a source with no
+// color chosen admits nothing. Wrap the whole clause:
+//
+//	Targets: OfTheChosenColor(TargetPermanent("target permanent of the chosen color"))
+func OfTheChosenColor(spec *game.TargetSpec) *game.TargetSpec {
+	spec.OfSourcesChosenColor = true
+	return spec
+}
