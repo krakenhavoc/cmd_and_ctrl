@@ -653,6 +653,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 
 	// Tetravus's Tetravite: flying and "This token can't be enchanted." (S82 OLD batch 888, #5640).
 	PrintedOldB888Tetravite,
+
+	// Sparkspitter's Spark Elemental (Future Sight, S82 gap batch d091, #5594).
+	printedOldD091SparkElementalToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init
