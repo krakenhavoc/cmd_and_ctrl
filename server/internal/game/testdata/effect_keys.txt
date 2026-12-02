@@ -3168,6 +3168,7 @@ option option-pick/bucolic-ranch-top-card
 option option-pick/cabaretti-ascendancy-top-card
 option option-pick/catastrophe-lands-or-creatures
 option option-pick/celestial-toymaker-pile
+option option-pick/champion-of-the-hareish-buddy-list
 option option-pick/change-text-word-replace
 option option-pick/change-text-word-with
 option option-pick/choose-a-door
@@ -4968,6 +4969,7 @@ tail counter/guinan-ancient-advisor-next
 tail counter/put-on-each-next
 tail courier-of-comestibles/food-unless-found
 tail crabomination/cast-from-exiled
+tail creature-type/champion-of-the-hareish-buddy-list
 tail creature-type/long-list-of-the-ents-note
 tail creature-type/volos-journal-note
 tail crypt-incursion/gain-3-per-exiled
