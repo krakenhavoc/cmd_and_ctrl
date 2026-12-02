@@ -2014,6 +2014,7 @@ choose choose-cards/s82-old-d072-muse-vessel-play
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
+choose choose-cards/s82-seam5-c-revealed-card-to-library-bottom
 choose choose-cards/s82-snc-turf-war-take
 choose choose-cards/s82-vow-b15-jacob-hauken-exile
 choose choose-cards/s82-vow-b15-runo-reveal
