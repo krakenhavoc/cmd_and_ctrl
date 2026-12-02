@@ -47,17 +47,10 @@ func init() {
 				Effect: simicGuildmageMoveCounter,
 			},
 			{
-				Label: "{1}{U}: Attach target Aura attached to a permanent to another permanent with the same controller.",
-				Cost:  effects.ManaCost("{1}{U}"),
-				Targets: effects.BattlefieldSpec("permanent", "target Aura attached to a permanent",
-					func(g *game.Game, _ uuid.UUID, c game.Card) bool {
-						if !c.IsAura() || c.AttachedTo.Kind != game.TargetCard {
-							return false
-						}
-						_, ok := g.LookupCardForEffect(c.AttachedTo.ID)
-						return ok && effects.OnBattlefield(g, c.AttachedTo.ID)
-					}),
-				Effect: simicGuildmageMoveAura,
+				Label:   "{1}{U}: Attach target Aura attached to a permanent to another permanent with the same controller.",
+				Cost:    effects.ManaCost("{1}{U}"),
+				Targets: effects.BattlefieldSpec("permanent", "target Aura attached to a permanent", effects.OldD010AuraAttachedToAPermanent),
+				Effect:  simicGuildmageMoveAura,
 			},
 		},
 	})

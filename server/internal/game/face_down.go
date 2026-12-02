@@ -387,6 +387,13 @@ type FaceDownCast struct {
 	// CopySelector.UntilTurnedFaceDown. Nil for every other card; a
 	// pointer, so FaceDownCast stays comparable. face_up_copy.go.
 	AsTurnedFaceUpMayCopy *AsTurnedFaceUpCopy
+
+	// FaceUpPayLife is a morph cost that is life: "Morph—Pay 5 life"
+	// (Zombie Cutthroat, S82 gap d030). Paying it is losing that much life as
+	// a cost (CR 119.4, CR 702.37e); FaceUpCost is "" beside it, and nothing
+	// is named on the payload, so the wire is unchanged. Zero for every
+	// other cost. face_up_pay_life.go.
+	FaceUpPayLife int
 }
 
 // FaceUpReturnCost is the payload of FaceDownCast.FaceUpReturn: return
@@ -577,6 +584,7 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 		RevealColor:   alt.FaceDown.FaceUpReveal,
 
 		SacrificeAnotherCreature: alt.FaceDown.FaceUpSacrificeAnotherCreature,
+		PayLife:                  alt.FaceDown.FaceUpPayLife,
 
 		DiscardCost: alt.FaceDown.FaceUpDiscard,
 	}
@@ -594,6 +602,9 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 	}
 	if sa.ReturnCount > 0 {
 		sa.Label = turnFaceUpReturnLabel(sa.ReturnSubtype, sa.ReturnCount)
+	}
+	if sa.PayLife > 0 {
+		sa.Label = turnFaceUpPayLifeLabel(sa.PayLife)
 	}
 	return sa
 }

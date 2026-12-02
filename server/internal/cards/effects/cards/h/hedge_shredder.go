@@ -34,7 +34,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Optional(effects.WheneverThisAttacks("Hedge Shredder — mill two cards", effects.Do(effects.MillCards{N: 2})), "Hedge Shredder — mill two cards?"),
-			effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, hedgeShredderLandMilled,
+			effects.OncePerBatch(effects.OnAny([]game.EventKind{game.EventMill, game.EventZoneMove}, effects.LandCardMilledFromYourLibrary,
 				"Hedge Shredder — put the land cards onto the battlefield tapped", hedgeShredderReturnLands)),
 		},
 		Activated: []effects.ActivatedAbility{{
@@ -44,16 +44,6 @@ func init() {
 			Effect:  effects.CrewEffect("Hedge Shredder"),
 		}},
 	})
-}
-
-// hedgeShredderLandMilled: a land card you own went from your library
-// to your graveyard.
-func hedgeShredderLandMilled(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.OldZone != game.ZoneLibrary || ev.NewZone != game.ZoneGraveyard {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsLand() && c.Owner == source.Controller
 }
 
 func hedgeShredderReturnLands(g *game.Game, item *game.StackItem) error {

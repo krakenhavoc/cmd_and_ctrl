@@ -1,8 +1,6 @@
 package cardsbl
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -29,12 +27,7 @@ func init() {
 			Watches:   []game.EventKind{game.EventTapCard, game.EventAttack},
 			AppliesTo: effects.EnchantedPermanentBecameTapped,
 			Key:       "Brink of Disaster — destroy the enchanted permanent",
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil || item.Trigger.Event.CardID == uuid.Nil {
-					return nil
-				}
-				return effects.DestroyTarget{Target: item.Trigger.Event.CardID}.Apply(effects.NewContext(g, item))
-			},
+			Effect:    effects.DestroyTheTappedEnchantedPermanent,
 		}},
 	})
 }

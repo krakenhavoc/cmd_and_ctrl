@@ -482,6 +482,8 @@ body old-b814/return-the-object-under-its-owners-control
 body old-b880/gain-life-equal-to-the-damage-dealt
 body old-b883/hazezon-sand-warriors
 body old-b891/nafs-asp-lose-life
+body old-d021/shifty-doppelganger-sacrifice
+body old-d022/spiritualize-gain-that-much
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -890,6 +892,8 @@ choose choose-cards/become-copy-of-exiled-with
 choose choose-cards/binding-negotiation-exiled-to-graveyard
 choose choose-cards/bitter-revelation-take
 choose choose-cards/black-suns-twilight-return
+choose choose-cards/blackmail-discard
+choose choose-cards/blackmail-reveal
 choose choose-cards/blocks-by-piles
 choose choose-cards/blood-for-bones-first
 choose choose-cards/blood-for-bones-second
@@ -915,6 +919,8 @@ choose choose-cards/bruna-light-of-alabaster-hand
 choose choose-cards/bull-elephant-return-two-forests
 choose choose-cards/burning-wish-take
 choose choose-cards/buster-sword-cast
+choose choose-cards/cabal-interrogator-discard
+choose choose-cards/cabal-interrogator-reveal
 choose choose-cards/calamity-galloping-inferno-copy
 choose choose-cards/call-the-spirit-dragons-pick
 choose choose-cards/caller-of-the-untamed-copy
@@ -1188,6 +1194,7 @@ choose choose-cards/granted-take
 choose choose-cards/grave-endeavor-pick
 choose choose-cards/grave-sifter-return
 choose choose-cards/gravelgill-scoundrel-tap
+choose choose-cards/gravestorm-exile-or-draw
 choose choose-cards/great-intelligences-plan-cast
 choose choose-cards/green-goblin-revenant-draw
 choose choose-cards/green-suns-twilight-picked
@@ -1211,6 +1218,8 @@ choose choose-cards/hew-the-entwood-choose
 choose choose-cards/hide-in-plain-sight-cloak
 choose choose-cards/hideaway-exile-face-down
 choose choose-cards/hobbit-take-milled-into-hand
+choose choose-cards/hollow-specter-discard
+choose choose-cards/hollow-specter-reveal
 choose choose-cards/hurkyl-master-wizard-card-type
 choose choose-cards/hypothesizzle-discarded
 choose choose-cards/ice-cauldron-exile
@@ -1633,6 +1642,15 @@ choose choose-cards/old-b831-crown-of-the-ages-attach
 choose choose-cards/old-b883-recall-return
 choose choose-cards/old-b891-aladdins-lamp-keep
 choose choose-cards/old-c007-nightshade-assassin-reveal
+choose choose-cards/old-d006-retraced-image-reveal
+choose choose-cards/old-d010-aura-graft-attach
+choose choose-cards/old-d010-bury-picked
+choose choose-cards/old-d010-bury-picked-reorder
+choose choose-cards/old-d020-rites-of-refusal
+choose choose-cards/old-d020-rites-of-spring
+choose choose-cards/old-d020-sacred-rites
+choose choose-cards/old-d022-steam-vines-attach
+choose choose-cards/old-d023-traveling-plague-return
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -2235,6 +2253,7 @@ coinflip coin-flip/creepy-doll-destroy
 coinflip coin-flip/crooked-scales
 coinflip coin-flip/fighting-chance-shields
 coinflip coin-flip/frenetic-sliver
+coinflip coin-flip/goblin-assassin
 coinflip coin-flip/goblin-kaboomist
 coinflip coin-flip/goblin-lyre
 coinflip coin-flip/goblin-psychopath
@@ -2270,6 +2289,7 @@ coinflip coin-flip/s82-old-b826-winter-sky
 coinflip coin-flip/s82-old-b851-game-of-chaos-flip
 coinflip coin-flip/s82-old-b852-goblin-kites
 coinflip coin-flip/s82-old-b887-goblin-artisans
+coinflip coin-flip/s82-old-d002-crazed-firecat
 coinflip coin-flip/scoria-wurm-upkeep
 coinflip coin-flip/skyclaw-thrash
 coinflip coin-flip/sorcerers-strongbox
@@ -2339,6 +2359,7 @@ condition damage/each-opponent-creature-dealt-damage
 condition damage/either-of-those-creatures-deals-combat-damage
 condition damage/gorgons-or-snakes-combat-to-player
 condition damage/old-b071-the-listed-object-dealt
+condition damage/old-d022-the-named-creature-deals-damage
 condition damage/that-creature-combat-to-opponent
 condition damage/that-creature-combat-to-player
 condition damage/the-chosen-creature-is-dealt-damage
@@ -2517,6 +2538,7 @@ confirm confirm/gogo-copy
 confirm confirm/gorbag-sacrifice
 confirm confirm/graha-tia-pay-and-create
 confirm confirm/grave-endeavor-result
+confirm confirm/gravestorm-draw
 confirm confirm/hauntwoods-shrieker-face-up
 confirm confirm/heralds-horn-take
 confirm confirm/herigast-exile-hand-draw
@@ -2544,6 +2566,7 @@ confirm confirm/kuroki-thief-of-talents
 confirm confirm/kwain-draw
 confirm confirm/laccolith-blocked-damage
 confirm confirm/laccolith-rig-damage
+confirm confirm/lava-blister-damage-or-destroy
 confirm confirm/lazav-familiar-stranger-copy
 confirm confirm/lim-duls-paladin-discard-or-sacrifice
 confirm confirm/lim-duls-vault-again
@@ -2826,6 +2849,7 @@ drawinstead hullbreacher-treasure
 drawinstead necrobloom-dredge-2
 drawinstead ormos-archive-keeper
 drawinstead out-of-the-tombs
+drawinstead parallel-thoughts-top-of-pile
 drawinstead pavel-chekov-first-posting
 drawinstead pursuit-of-knowledge/study-counter-instead
 drawinstead s82-old-b600-tomorrow
@@ -2964,6 +2988,7 @@ number number/old-b069-remove-counters
 number number/old-b081-stumpsquall-hydra-give
 number number/old-b585-pains-reward-lose-the-bid-and-draw-four
 number number/old-b586-choice-of-damnations
+number number/old-d020-rites-of-initiation
 number number/overseer-of-vault-76-split-quest-counters
 number number/pia-nalaar-create-nalaar-aetherjet
 number number/plague-of-vermin-paid
@@ -3604,6 +3629,7 @@ payunless pay-unless/hero-of-leina-tower-counters
 payunless pay-unless/heroism-prevent-combat-damage
 payunless pay-unless/hexgold-slith-first-strike
 payunless pay-unless/hired-heist-draw
+payunless pay-unless/hollow-specter-reveal
 payunless pay-unless/horn-of-plenty-draw
 payunless pay-unless/human-torch-share-damage
 payunless pay-unless/hurska-sweet-tooth-pump
@@ -3628,6 +3654,7 @@ payunless pay-unless/jedit-ojanen-mercenary-cat-warrior
 payunless pay-unless/jerren-transform
 payunless pay-unless/jolted-awake-return
 payunless pay-unless/jubilant-mascot-support
+payunless pay-unless/junk-golem-remove-counter
 payunless pay-unless/kalastria-highborn-drain
 payunless pay-unless/karn-living-legacy-look
 payunless pay-unless/kate-stewart-pump
@@ -3724,6 +3751,12 @@ payunless pay-unless/old-b847-talisman-untap
 payunless pay-unless/old-b881-upkeep-destroy
 payunless pay-unless/old-b897-power-leak-damage
 payunless pay-unless/old-b900-force-of-nature-damage
+payunless pay-unless/old-d006-reborn-hero-return
+payunless pay-unless/old-d010-blazing-salvo-3
+payunless pay-unless/old-d017-sacrifice-it
+payunless pay-unless/old-d018-pedantic-learning-draw
+payunless pay-unless/old-d020-sacrifice-it
+payunless pay-unless/old-d023-unifying-theory-draw
 payunless pay-unless/olivia-mobilized-for-war-discarded
 payunless pay-unless/oloro-draw-and-drain
 payunless pay-unless/order-of-the-golden-cricket-flying
@@ -5457,6 +5490,7 @@ tail mass/s82-old-b672-calming-verse-then
 tail mass/s82-old-b842-stench-of-evil
 tail mass/s82-old-b863-martyrs-cry-draws
 tail mass/s82-old-b876-hellfire-damage
+tail mass/s82-old-d002-cleansing-meditation-return
 tail mass/s82-seam-glyph-of-reincarnation
 tail mass/seeds-of-innocence-life
 tail mass/settle-the-wreckage-fetch-basics
@@ -5597,6 +5631,8 @@ tail old-b623/scalpelexis-repeat
 tail old-b639/planeswalkers-mischief-exiled
 tail old-b883/stangg-twin-created
 tail old-b898/natural-selection-ask-shuffle
+tail old-d021/shifty-doppelganger-entered
+tail old-d021/shifty-doppelganger-return
 tail old-hob/token-haste-and-destroy
 tail old-rutstein/after-mill
 tail olorins-searing-light/mastery-damage
@@ -6213,6 +6249,7 @@ tail then/bellowing-mauler-sacrificed
 tail then/blastoneuron-copy
 tail then/blastoneuron-haste-and-sacrifice
 tail then/bloodline-bidding-type-chosen
+tail then/bloodline-shaman-type-chosen
 tail then/bns-b52-pol-jamaar-type-chosen
 tail then/bonehoard-dracosaur-exiled
 tail then/boneyard-parley-exiled
@@ -6476,6 +6513,7 @@ tail then/old-c006-day-of-the-dragons-return
 tail then/old-c006-oblation-shuffle-then-draw
 tail then/old-c007-rise-from-the-grave-black-zombie
 tail then/old-c008-hunting-wilds-kicked
+tail then/old-d022-steam-vines-offer
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
@@ -6493,6 +6531,7 @@ tail then/perish-the-thought-shuffled
 tail then/persecute-color-chosen
 tail then/phenomenon-investigators-draw
 tail then/photon-mighty-marvel-color-chosen
+tail then/pitchstone-wall-return
 tail then/plague-boiler-destroy
 tail then/planetary-annihilation-damage
 tail then/play-with-fire-scry
@@ -6506,6 +6545,7 @@ tail then/profane-procession-transform
 tail then/proliferate-again
 tail then/promise-of-bunrei-spirits
 tail then/protection-from-chosen-color-until-eot
+tail then/proteus-machine-type-chosen
 tail then/provoke-the-trolls-pump
 tail then/pucas-eye-color-chosen
 tail then/pure-reflection-create-token
@@ -6691,6 +6731,7 @@ tail then/transforming-flourish-cast
 tail then/trench-gorger-searched
 tail then/trenzalore-clocktower-shuffle-draw
 tail then/treva-the-renewer-life
+tail then/tribal-forcemage-type-chosen
 tail then/tribal-unity-type-chosen
 tail then/tsabos-decree-destroy
 tail then/tsabos-decree-type-chosen
