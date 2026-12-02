@@ -668,7 +668,8 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		// one ActivateCatalogAbility accepts (#544).
 		counterChoices := []counterChoice{{}}
 		if rc := ab.Cost.RemoveCounters; rc != nil {
-			counterChoices = counterPaymentChoices(g.CounterCostOptionsForEffect(e.seat, source.InstanceID, rc), rc)
+			holder := game.CounterCostHolder(source.InstanceID, rc, origins.At(idx))
+			counterChoices = counterPaymentChoices(g.CounterCostOptionsForEffect(e.seat, holder, rc), rc)
 			if len(counterChoices) == 0 {
 				continue
 			}

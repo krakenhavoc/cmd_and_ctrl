@@ -188,6 +188,31 @@ type CounterRemovalCost struct {
 	// Only the self, printed-kind, Variable form with a floor of 0 beside
 	// an {X} mana symbol; effects.Register refuses it elsewhere. Additive.
 	CountIsX bool
+
+	// Grantor is "Remove all <kind> counters from <the permanent that
+	// granted this ability>" (Hankyu's "Equipped creature has '{T}, Remove
+	// all aim counters from Hankyu: …'"): the self form's one permanent is
+	// the row's grantor (AbilityOrigin.GrantedBy, ADR 0093) instead of the
+	// ability's source. CounterCostHolder names it for every reader — the
+	// activation, the option walk, the view and the legal moves — so the
+	// counters are counted and removed from the Equipment, and the number
+	// removed is the paid-cost record as for All. Only beside All, on a
+	// granted row; effects.Register refuses it elsewhere. Additive.
+	Grantor bool
+}
+
+// CounterCostHolder is the permanent a self-form counter removal is paid
+// from: the ability's source, or, for a Grantor cost, the permanent that
+// granted the row. uuid.Nil for a Grantor cost on a row nothing granted, so
+// the cost can never be paid there.
+func CounterCostHolder(sourceID uuid.UUID, rc *CounterRemovalCost, origin AbilityOrigin) uuid.UUID {
+	if rc == nil || !rc.Grantor {
+		return sourceID
+	}
+	if !origin.Granted() {
+		return uuid.Nil
+	}
+	return origin.GrantedBy
 }
 
 // CounterAddCost is a cost that PUTS a counter on the source —

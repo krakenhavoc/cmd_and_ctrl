@@ -35,6 +35,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["You may exile a creature card from your graveyard" as a linked casting cost (#6092)](#you-may-exile-a-creature-card-from-your-graveyard-as-a-linked-casting-cost-6092)
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
+  - ["Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)](#remove-all-aim-counters-from-hankyu-a-counter-cost-paid-from-the-grantor-s82-5603)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
   - [Abilities any player may activate (ADR 0106, #1793)](#abilities-any-player-may-activate-adr-0106-1793)
@@ -1811,6 +1812,16 @@ GRANTOR's emblem: declare the `Emblem` on the grantor's Spec and write
 activate a loyalty ability of enchanted planeswalker" is
 `WheneverYouActivateALoyaltyAbilityOfEnchanted`. See `teferis_talent.go`
 and `enchanted_planeswalker.go`.
+
+### "Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)
+
+A granted row whose cost removes every counter of a kind from the permanent that
+grants it uses `effects.RemoveAllCountersFromGrantor(kind)`
+(`game.CounterRemovalCost.Grantor`, beside `All`). `game.CounterCostHolder` names the
+permanent the counters come off, the row's `AbilityOrigin.GrantedBy`, for the
+activation, the option walk, the protocol view and the legal moves alike, and the
+number removed is `ctx.CountersRemoved()`. Put counters on the grantor with
+`ctx.Grantor()`. Example: `cards/h/hankyu.go`.
 
 ### "Has all activated abilities of …" (ADR 0155, #1557)
 

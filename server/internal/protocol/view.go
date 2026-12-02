@@ -15237,7 +15237,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 			v.TapPower = true
 			v.CrewOptions, v.CrewPower = crewOptions(g, caster, c.InstanceID, 0)
 		}
-		v.CounterCostView = counterCostView(g, caster, c.InstanceID, a.Cost.RemoveCounters, a.Cost.AddCounter)
+		v.CounterCostView = counterCostView(g, caster, game.CounterCostHolder(c.InstanceID, a.Cost.RemoveCounters, origins.At(i)), a.Cost.RemoveCounters, a.Cost.AddCounter)
 		if a.Cost.DemandsX() {
 			v.DemandsX = true
 			v.MinX = a.Cost.FloorX()

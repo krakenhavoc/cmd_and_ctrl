@@ -2305,7 +2305,9 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		return err
 	}
 	// #6085: "Remove X counters" beside an {X} removes the announced X.
-	counterPay, err := counterPaymentAtX(ab.Cost.RemoveCounters, cardID, CounterCostPayment{
+	// Hankyu: a Grantor cost is paid from the permanent that granted the row.
+	counterHolder := CounterCostHolder(cardID, ab.Cost.RemoveCounters, origins.At(index))
+	counterPay, err := counterPaymentAtX(ab.Cost.RemoveCounters, counterHolder, CounterCostPayment{
 		SourceIDs: params.CounterSourceIDs,
 		Counts:    params.CounterCounts,
 		Kind:      params.CounterKind,
@@ -2314,7 +2316,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err != nil {
 		return err
 	}
-	counters, err := g.validateCounterRemovalCostLocked(playerID, cardID, ab.Cost, counterPay)
+	counters, err := g.validateCounterRemovalCostLocked(playerID, counterHolder, ab.Cost, counterPay)
 	if err != nil {
 		return err
 	}
