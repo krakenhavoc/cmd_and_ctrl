@@ -6476,6 +6476,7 @@ tail then/old-c006-day-of-the-dragons-return
 tail then/old-c006-oblation-shuffle-then-draw
 tail then/old-c007-rise-from-the-grave-black-zombie
 tail then/old-c008-hunting-wilds-kicked
+tail then/old-d047-becomes-the-chosen-type
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
@@ -6870,6 +6871,7 @@ vote secret/call-to-the-void
 vote secret/goblin-game
 vote secret/gollum-scheming-guide
 vote secret/itazura-lingering-wick
+vote secret/menacing-ogre
 vote secret/toymakers-trap
 vote secret/wheel-of-misfortune
 vote vote/bite-of-the-black-rose
