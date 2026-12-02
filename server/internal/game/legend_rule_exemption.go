@@ -58,6 +58,15 @@ const (
 	// token, and anything an opponent controls still answer to CR 704.5j.
 	// Appended last so no existing value moves.
 	LegendRuleExemptYourCreatureTokens
+	// LegendRuleExemptYourNamedPair is "As long as you control exactly two
+	// permanents named <this card>, the legend rule doesn't apply to them"
+	// (Mothers Yamazaki, S82 gap batch d136): read live, the exempting
+	// permanent's own effective name; covers the controller's two permanents
+	// with that name while they control exactly two. A third of theirs (or a
+	// lone one) switches it off, and CR 704.5j applies; an opponent's
+	// permanent of the same name is not counted and is not covered. Appended
+	// last so no existing value moves.
+	LegendRuleExemptYourNamedPair
 )
 
 // LegendRuleExemption is one printed legend-rule exemption. Catalog data.
@@ -93,6 +102,10 @@ type legendRuleExempt struct {
 	// pairNames are the names of exactly-two pairs the exemption covers
 	// (LegendRuleExemptNamedPair).
 	pairNames map[string]bool
+	// controllerPairNames are, per controller, the names of the exactly-two
+	// pairs that controller controls and the exemption covers
+	// (LegendRuleExemptYourNamedPair).
+	controllerPairNames map[uuid.UUID]map[string]bool
 }
 
 func (e legendRuleExempt) covers(controller uuid.UUID) bool {
@@ -113,6 +126,15 @@ func (e legendRuleExempt) coversPermanent(c *Card) bool {
 			name = c.Name
 		}
 		if e.pairNames[name] {
+			return true
+		}
+	}
+	if names := e.controllerPairNames[c.Controller]; len(names) > 0 {
+		name := c.Effective().Name
+		if name == "" {
+			name = c.Name
+		}
+		if names[name] {
 			return true
 		}
 	}
@@ -192,6 +214,21 @@ func (g *Game) legendRuleExemptControllersLocked() legendRuleExempt {
 					out.pairNames = map[string]bool{}
 				}
 				out.pairNames[name] = true
+			case LegendRuleExemptYourNamedPair:
+				name := src.Effective().Name
+				if name == "" {
+					name = src.Name
+				}
+				if name == "" || g.controlledNameCountLocked(src.Controller, name) != 2 {
+					continue
+				}
+				if out.controllerPairNames == nil {
+					out.controllerPairNames = map[uuid.UUID]map[string]bool{}
+				}
+				if out.controllerPairNames[src.Controller] == nil {
+					out.controllerPairNames[src.Controller] = map[string]bool{}
+				}
+				out.controllerPairNames[src.Controller][name] = true
 			case LegendRuleExemptYourSubtype:
 				if s.Subtype == "" {
 					continue
@@ -244,4 +281,43 @@ func (g *Game) battlefieldNameCountLocked(name string) int {
 		}
 	}
 	return n
+}
+
+// controlledNameCountLocked counts the permanents `controller` controls whose
+// effective name is `name` (CR 201.2). Caller must hold g.mu.
+func (g *Game) controlledNameCountLocked(controller uuid.UUID, name string) int {
+	n := 0
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != controller {
+			continue
+		}
+		got := c.Effective().Name
+		if got == "" {
+			got = c.Name
+		}
+		if got == name {
+			n++
+		}
+	}
+	return n
+}
+
+// ControlsExactlyNamed reports whether `controller` controls exactly n
+// permanents named `name` right now ("as long as you control exactly two
+// permanents named Mothers Yamazaki"). Read by statics while the layers are
+// being applied, so it counts what each permanent is named by its printed
+// name and its layer 3 effects so far (PermanentHasName).
+func (g *Game) ControlsExactlyNamed(controller uuid.UUID, name string, n int) bool {
+	if g == nil || g.Battlefield == nil {
+		return false
+	}
+	count := 0
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller == controller && PermanentHasName(*c, name) {
+			count++
+		}
+	}
+	return count == n
 }

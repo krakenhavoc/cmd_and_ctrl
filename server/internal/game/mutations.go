@@ -11684,6 +11684,9 @@ func (c *Card) combatDamagePower() int {
 			p = -raw
 		}
 	}
+	if c.effective != nil && c.effective.DamageByManaValue {
+		return c.ManaValue()
+	}
 	if c.effective != nil && c.effective.DamageByToughnessAlways {
 		return c.CurrentToughness()
 	}

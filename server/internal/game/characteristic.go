@@ -565,6 +565,15 @@ type Characteristic struct {
 	// toughness even when it is the smaller number.
 	DamageByToughnessAlways bool `json:",omitempty"`
 
+	// DamageByManaValue is "assigns combat damage equal to its mana value
+	// rather than its power" (Narod, the Beige Flower, S82 gap batch d136,
+	// CR 510.1c): combatDamagePower answers with the creature's mana value
+	// (CR 202.3, zero for a token or a face-down creature) whatever its power
+	// is. A fact about HOW damage is assigned, not a number a layer computes,
+	// so it is only ever set, by a layer 6 static that says so. Additive
+	// within the schema.
+	DamageByManaValue bool `json:",omitempty"`
+
 	// DamageAsPositivePower is "if this creature's power is negative, it
 	// assigns combat damage as though its power were positive" (Loot,
 	// the Anomaly, #3505): combatDamagePower answers with the absolute
