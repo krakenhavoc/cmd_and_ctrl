@@ -3090,6 +3090,7 @@ option option-pick/comet-stellar-pup-damage-player
 option option-pick/contractual-safeguard-kind
 option option-pick/contractual-safeguard-shield
 option option-pick/copy-for-each-could-target-order
+option option-pick/cosmic-larva-two-lands-or-this
 option option-pick/court-of-ambition-answer-3
 option option-pick/court-of-ambition-answer-6
 option option-pick/craig-boone-damage
@@ -3536,6 +3537,7 @@ payunless pay-unless/decree-of-justice-soldiers
 payunless pay-unless/descendant-of-storms-endure
 payunless pay-unless/digsite-conservator-discover
 payunless pay-unless/digsite-engineer-construct
+payunless pay-unless/disruption-aura-sacrifice
 payunless pay-unless/divert-change-target
 payunless pay-unless/divert-disaster-lander
 payunless pay-unless/dont-make-a-sound-surveil
@@ -4109,6 +4111,7 @@ run prompt-run/common-black-removal-menace
 run prompt-run/consuming-vapors-gain
 run prompt-run/cornered-by-black-mages-wizard
 run prompt-run/cornered-crook-sacrifice
+run prompt-run/cosmic-larva-two-lands
 run prompt-run/covetous-elegy-keep
 run prompt-run/creeping-dread-compare
 run prompt-run/cruel-grimnarch-gain
