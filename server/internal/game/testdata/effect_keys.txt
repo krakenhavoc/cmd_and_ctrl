@@ -2054,6 +2054,7 @@ choose choose-cards/strategic-betrayal-exile
 choose choose-cards/strefan-maurer-progenitor-put
 choose choose-cards/summon-esper-valigarmanda-exile-each
 choose choose-cards/summon-kujata-fire-discard
+choose choose-cards/summoners-egg-imprint
 choose choose-cards/summoners-grimoire-put
 choose choose-cards/sunbirds-invocation-cast
 choose choose-cards/sunforger-shuffle
@@ -3795,6 +3796,7 @@ payunless pay-unless/phantasmal-sphere-sacrifice
 payunless pay-unless/phoenix-chick-return
 payunless pay-unless/phyrexian-tyranny-lose-two
 payunless pay-unless/pillar-tombs-of-aku-decline
+payunless pay-unless/possessed-portal-sacrifice-a-permanent
 payunless pay-unless/power-sink-tap-lands
 payunless pay-unless/power-taint-lose-2
 payunless pay-unless/primal-adversary-times
@@ -4013,6 +4015,7 @@ pick revealed-pick/psychic-theft-may-cast
 pick revealed-pick/reap-intellect-search
 pick revealed-pick/reckoner-shakedown-two-counters
 pick revealed-pick/revealing-eye-draw
+pick revealed-pick/reversal-of-fortune-copy-and-cast
 pick revealed-pick/s82-old-b108-kitesail-freebooter-return
 pick revealed-pick/s82-old-b369-brain-maggot-return
 pick revealed-pick/s82-old-b662-lobotomy-search

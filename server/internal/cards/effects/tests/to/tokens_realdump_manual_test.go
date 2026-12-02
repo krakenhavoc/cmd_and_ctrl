@@ -305,6 +305,11 @@ var knownUnmatchedTokens = map[string]string{
 	// artifact creature token with flying named Wirefly". The 2004 card never had
 	// a token card. The template follows the oracle text.
 	"2/2 colorless Insect artifact with flying named Wirefly": "no token card was ever printed for Wirefly Hive's Wirefly",
+
+	// Summoning Station (Fifth Dawn, S82 gap batch d080) creates "a 2/2 colorless
+	// Pincher creature token". No token card was ever printed for it (token
+	// cards start in 2007); the template follows the oracle text.
+	"2/2 colorless Pincher": "no token card was ever printed for Summoning Station's Pincher",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
