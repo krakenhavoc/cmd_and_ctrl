@@ -13,7 +13,7 @@ import (
 //	 your library. If it shares a creature type with this creature, you may
 //	 reveal it. If you do, this creature deals 2 damage to each creature."
 //
-// Kinship is OldD059Kinship; the reward is one damage instruction from the Consul
+// Kinship is OldD058Kinship; the reward is one damage instruction from the Consul
 // to every creature on the battlefield, itself included, read as the ability
 // resolves (CR 608.2). A Consul that has left deals it as it last existed (CR
 // 608.2h).
@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepCreatures, How: game.SweepDamage, Amount: 2}},
 		Triggered: []game.TriggeredAbility{
-			effects.OldD059Kinship("Pyroclast Consul", "may/old-d059-pyroclast-consul-reveal", func(ctx *effects.Context) error {
+			effects.OldD058Kinship("Pyroclast Consul", "may/old-d059-pyroclast-consul-reveal", func(ctx *effects.Context) error {
 				var ids []uuid.UUID
 				for _, c := range ctx.Game.BattlefieldCardsForEffect() {
 					if c.IsCreature() {

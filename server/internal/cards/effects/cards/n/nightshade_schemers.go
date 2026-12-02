@@ -13,7 +13,7 @@ import (
 //	 your library. If it shares a creature type with this creature, you may
 //	 reveal it. If you do, each opponent loses 2 life."
 //
-// Kinship is OldD059Kinship; the reward is the shared each-opponent life loss.
+// Kinship is OldD058Kinship; the reward is the shared each-opponent life loss.
 //
 // No simplification.
 func init() {
@@ -23,7 +23,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flying"},
 		Triggered: []game.TriggeredAbility{
-			effects.OldD059Kinship("Nightshade Schemers", "may/old-d059-nightshade-schemers-reveal", func(ctx *effects.Context) error {
+			effects.OldD058Kinship("Nightshade Schemers", "may/old-d059-nightshade-schemers-reveal", func(ctx *effects.Context) error {
 				return effects.EachOpponentLosesLife{N: 2}.Apply(ctx)
 			}),
 		},
