@@ -63,6 +63,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
   - [Keywords read off exiled cards with a counter (ADR 0100 amendment 2026-11-30, #5458)](#keywords-read-off-exiled-cards-with-a-counter-adr-0100-amendment-2026-11-30-5458)
   - ["Exile it with a memory counter on it" and "target creature card in exile with a memory counter on it" (#6124)](#exile-it-with-a-memory-counter-on-it-and-target-creature-card-in-exile-with-a-memory-counter-on-it-6124)
+  - ["Target spell with the chosen name" (S82 #5592)](#target-spell-with-the-chosen-name-s82-5592)
   - ["As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)](#as-an-additional-cost-to-cast-this-spell-choose-a-creature-type-adr-0021-amendment-2026-11-30-5458)
   - ["It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)](#it-gains-a-countdown-in-exile-adr-0219-amendment-2026-11-30-5458)
   - ["You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)](#you-may-put-two-cards-your-opponents-own-from-exile-into-their-owners-graveyards-as-this-enters-adr-0170-amendment-2026-11-30-5458)
@@ -4420,6 +4421,15 @@ any exile clause. Copying that card is `effects.BecomeCopy` with the duration
 printed (`CopyUntilYourNextTurn`): the values are read as the copy begins and
 kept, so the card leaving exile later changes nothing. Example:
 `cards/th/the_animus.go`.
+
+### "Target spell with the chosen name" (S82 #5592)
+
+Wrap the clause in `effects.WithTheChosenName` (`game.TargetSpec.OfSourcesChosenName`)
+and give the card `AsEnters: effects.ChooseCardNameAsEnters(label)`. The gate reads the
+name chosen for the clause's own source (`Card.ChosenName`), or the source's last-known
+`PermanentInfo.ChosenName` once it has left (CR 608.2h), at announcement and again at
+resolution (CR 608.2b), and matches it the way `game.SpellOrLandHasName` does. No name
+chosen admits nothing. Example: `cards/d/declaration_of_naught.go`.
 
 ### "As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)
 
