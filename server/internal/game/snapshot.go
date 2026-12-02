@@ -1403,6 +1403,9 @@ type cardSnapshot struct {
 	// nothing can re-derive them. Old snapshots have no key and read
 	// "nothing noted".
 	Notes []string `json:"notes,omitempty"`
+	// Hosted are the creatures this Realm hosts (Card.Hosted, S82 GAP6).
+	// Carried for Notes' reason. Old snapshots have no key and host none.
+	Hosted []ObjectRef `json:"hosted,omitempty"`
 	// PlayerNotes are the words this permanent's abilities recorded for
 	// players (#6097): Archangel of Strife's war or peace, Diseased
 	// Vermin's damaged players. Carried for Notes' reason. Old snapshots
@@ -3460,6 +3463,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		LinkedPermanent:            objectRefPtr(c.LinkedPermanent),
 		ChosenCard:                 objectRefPtr(c.ChosenCard),
 		Notes:                      append([]string(nil), c.Notes...),
+		Hosted:                     cloneObjectRefs(c.Hosted),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
@@ -4689,6 +4693,7 @@ func restoreCard(c *cardSnapshot) Card {
 		LinkedPermanent:            objectRefValue(c.LinkedPermanent),
 		ChosenCard:                 objectRefValue(c.ChosenCard),
 		Notes:                      append([]string(nil), c.Notes...),
+		Hosted:                     cloneObjectRefs(c.Hosted),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
