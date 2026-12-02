@@ -2,6 +2,7 @@ package cardsex
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Fanatical Strength — Instant {1}{G} (Murders at Karlov Manor, #4469):
@@ -18,7 +19,7 @@ func init() {
 		Name:         "Fanatical Strength",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3, "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3, "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(3, 3, "trample", "Fanatical Strength"),
 	})
 }

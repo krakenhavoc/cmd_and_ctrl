@@ -19,7 +19,7 @@ func init() {
 		Name:         "Seize the Initiative",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "first strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PumpAndGrantFirstTarget(1, 1, "Seize the Initiative — +1/+1 and first strike", "first strike")(ctx.Game, item)
 		},

@@ -23,7 +23,7 @@ func init() {
 		Name:         "Feral Instinct",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)), game.AnswerPump),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.BoostTheTargetUntilEOT(1, 1, "Feral Instinct — +1/+1 until end of turn")(item, ctx); err != nil {
 				return err

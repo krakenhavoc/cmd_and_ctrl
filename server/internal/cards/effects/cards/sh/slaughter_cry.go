@@ -2,6 +2,7 @@ package cardssh
 
 import (
 	"github.com/google/uuid"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
@@ -22,7 +23,7 @@ func init() {
 		Name:         "Slaughter Cry",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0, "first strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0, "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: effects.ResolveSteps(effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {
 			if err := (effects.BoostUntilEOT{Target: id, Power: 3, Label: "Slaughter Cry — +3/+0"}).Apply(ctx); err != nil {
 				return err

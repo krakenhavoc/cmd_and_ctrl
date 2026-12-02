@@ -25,7 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9880ba09-d5b8-4675-bfb4-2161d86d2d41",
 		Name:         "Brute Force",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

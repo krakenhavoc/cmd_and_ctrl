@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "2c092ed4-4dbb-41ec-9e07-e59b9676802e",
 		Name:         "Resize",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.BoostTheTargetUntilEOT(3, 3, "Resize — +3/+3 until end of turn"),
 		Triggered:    []game.TriggeredAbility{effects.S82OldB564Recover("Resize", "{1}{G}")},

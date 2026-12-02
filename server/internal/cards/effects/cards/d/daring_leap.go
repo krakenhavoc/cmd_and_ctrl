@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "10bc00f7-d501-46e3-9f23-af1ddc3f6c4c",
 		Name:         "Daring Leap",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "flying", "first strike")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "flying", "first strike")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

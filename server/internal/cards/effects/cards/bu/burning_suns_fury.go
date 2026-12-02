@@ -18,7 +18,7 @@ func init() {
 		Name:         "Burning Sun's Fury",
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "haste")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "haste")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, id := range effects.LegalTargetCardIDs(ctx) {

@@ -25,7 +25,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		TapCost:      effects.Convoke(),
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike"))},
+		Purpose:      effects.WithAnswers(game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike"))}, game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(1, 0, "first strike", "Crowd's Favor"),
 	})
 }

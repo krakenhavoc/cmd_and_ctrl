@@ -23,7 +23,7 @@ func init() {
 		Name:         "Stirring Address",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		AlternativeCosts: []game.AlternativeCost{
 			effects.Overload("{5}{W}"),
 		},

@@ -2193,6 +2193,12 @@ export interface PendingChoiceView {
   // picker filters it and also offers a free-text box, because CR
   // 201.2 lets a player name a card nobody at the table is holding.
   name_options?: string[];
+  // #6097: on a "choose_card_name" prompt, true when the answer must be
+  // the name of a creature card (Psychic Paper). The server checks it
+  // against the card database and refuses any other name; name_options
+  // then holds only creature card names, and the picker searches the
+  // rest (api.searchCreatureNames). Absent on every other prompt.
+  creature_card_name?: boolean;
   // ADR 0198: populated for kind "outside_collection" — the cards the
   // prompt suggests from the card database, each with an empty
   // instance_id (no card exists until one is taken). Sent to the chooser
@@ -3801,6 +3807,10 @@ export interface OptionalCostView {
   // now. A squad offer that discards ("Squad—{1}, Discard a card") reads
   // `discard_cards` the same way: k payments discard k times that many on
   // `discard_ids`, and `max_times` is capped at what your hand covers.
+  // #6092: the same three fields carry a once-only offer keyed
+  // "exile-from-graveyard" (Redemptor Dreadnought's "you may exile a
+  // creature card from your graveyard"): `max_times` is 1, and taking it
+  // names exactly `exile_cost_n` of the options on `exile_ids`.
   exile_cost_n?: number;
   exile_cost_label?: string;
   exile_cost_options?: string[];

@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "19963c90-e7b2-4935-adcd-d41f0faf401a",
 		Name:         "Sokka's Sword Training",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if id, ok := effects.B16FirstLegalTargetCard(ctx); ok {

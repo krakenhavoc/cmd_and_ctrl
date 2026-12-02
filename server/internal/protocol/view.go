@@ -591,6 +591,13 @@ type PendingChoiceView struct {
 	// viewer the prompt reaches and a convenience list is not worth
 	// a hidden-information leak.
 	NameOptions []string `json:"name_options,omitempty"`
+	// CreatureCardName marks a "choose_card_name" prompt whose answer
+	// must be the name of a creature card (#6097, Psychic Paper, CR
+	// 201.4b-d). The server checks it against the card database and
+	// refuses any other name; NameOptions then holds only creature card
+	// names, and the chooser may search the rest through
+	// GET /games/{id}/creature-names. Absent on every other prompt.
+	CreatureCardName bool `json:"creature_card_name,omitempty"`
 
 	// CollectionOptions populates the ADR 0198 "outside_collection" kind:
 	// the cards the prompt suggests from the card database, each with
@@ -12016,11 +12023,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 		if c.Kind == game.PendingChoiceCardName {
 			v.NameOptions = g.PublicCardNamesLocked()
 			// #1997: a prompt that refuses a basic land card's name
-			// (Null Chamber) does not suggest one.
-			if c.NotBasicLandName {
+			// (Null Chamber) does not suggest one. #6097: one that asks
+			// for a creature card name (Psychic Paper) suggests only
+			// those, and says so, so the picker can search the card
+			// database for the rest (GET /games/{id}/creature-names).
+			v.CreatureCardName = c.CreatureCardName
+			if c.NotBasicLandName || c.CreatureCardName {
 				kept := v.NameOptions[:0]
 				for _, n := range v.NameOptions {
-					if !game.IsBasicLandCardName(n) {
+					if game.CardNameChoiceAccepts(c, n) {
 						kept = append(kept, n)
 					}
 				}

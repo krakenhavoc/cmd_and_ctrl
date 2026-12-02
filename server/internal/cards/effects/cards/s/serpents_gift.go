@@ -21,7 +21,7 @@ func init() {
 		Name:         "Serpent's Gift",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch")), game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.EbTargetCreatureGainsUntilEOT("deathtouch", "Serpent's Gift — deathtouch")(ctx.Game, item)
 		},

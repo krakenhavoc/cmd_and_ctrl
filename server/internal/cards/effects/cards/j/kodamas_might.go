@@ -14,7 +14,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c027a8ef-6cdd-4c14-9d4f-b21c63312874",
 		Name:         "Kodama's Might",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Splice:       effects.SpliceOntoArcane("{G}"),
 		Targets:      effects.TargetCreature("target creature"),

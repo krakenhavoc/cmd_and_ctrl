@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "2fc07680-3ffb-4507-a1e1-b9580f5ce878",
 		Name:         "Glint",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 3, "hexproof")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 3, "hexproof")), game.AnswerProtect|game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			return effects.PumpAndGrantFirstTarget(0, 3, "Glint — +0/+3 and hexproof", "hexproof")(ctx.Game, item)

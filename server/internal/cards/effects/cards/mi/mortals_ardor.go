@@ -2,6 +2,7 @@ package cardsmi
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Mortal's Ardor — Instant {W} (Born of the Gods,
@@ -20,7 +21,7 @@ func init() {
 		OracleID:     "c3401995-4fb4-4b43-b852-5ccad6dc3154",
 		Name:         "Mortal's Ardor",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "lifelink")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "lifelink")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.SocB27TargetGetsAndGains(1, 1, "lifelink", "Mortal's Ardor"),
 	})

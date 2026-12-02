@@ -382,6 +382,9 @@ func Register(spec Spec) {
 	checkOptionalCollectEvidence(spec)
 	// #6084: a squad cost that discards or exiles graveyard cards.
 	checkSquadCardCost(spec)
+	// #6092: an optional linked "you may exile a creature card from your
+	// graveyard".
+	checkOptionalGraveyardExile(spec)
 	// #5657: offering's reduction by the sacrificed permanent's mana cost.
 	checkOffering(spec)
 	if spec.AdditionalCost != nil && spec.AdditionalCost.Optional {

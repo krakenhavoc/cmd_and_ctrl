@@ -19,7 +19,7 @@ func init() {
 		OracleID:     "6b7bbdb7-bdd5-4eb1-912e-f2f810772ac8",
 		Name:         "Lightning Blow",
 		Completeness: effects.CompletenessFull,
-		Purpose:      purpose,
+		Purpose:      effects.WithAnswers(purpose, game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.S82OldB726TargetGainsKeywordUntilEOT("Lightning Blow", "first strike")(ctx.Game, item); err != nil {

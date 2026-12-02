@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "07beecfd-1720-42a1-93f8-f06604c3c228",
 		Name:         "Lace with Moonglove",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch"))},
+		Purpose:      effects.WithAnswers(game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch"))}, game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

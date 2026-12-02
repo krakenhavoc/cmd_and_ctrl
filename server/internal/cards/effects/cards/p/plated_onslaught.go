@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1589d90d-411a-4e77-9771-51518b2b224b",
 		Name:         "Plated Onslaught",
+		Purpose:      game.Purpose{Answers: game.AnswerPump}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.AffinityFor("Affinity for artifacts", effects.Artifact()),

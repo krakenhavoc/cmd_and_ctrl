@@ -128,7 +128,12 @@
     payAmountStart,
   } from "../../payEnergy";
   import { L } from "../../labels";
-  import { searchOutsideCards, type DevCardResult } from "../../api";
+  import { searchCreatureNames, searchOutsideCards, type DevCardResult } from "../../api";
+  import {
+    CREATURE_NAME_MIN_QUERY,
+    creatureNameAnswer,
+    creatureNameRows,
+  } from "../../creatureCardName";
   import {
     COLLECTION_MIN_QUERY,
     canTakeCollection,
@@ -893,7 +898,16 @@
   const isCardNamePick = $derived(active?.kind === "choose_card_name");
   const nameOptions = $derived<string[]>(active?.name_options ?? []);
   let nameFilter = $state("");
+  // #6097: a prompt that asks for a creature card name (Psychic Paper)
+  // HAS a vocabulary — the server refuses anything that is not a creature
+  // card's name — so it is the other way round from the plain prompt:
+  // typing searches the card database (debounced, like the outside-the-
+  // game search) and the answer is always a listed name
+  // (creatureCardName.ts), never raw text.
+  const isCreatureNamePick = $derived(isCardNamePick && active?.creature_card_name === true);
+  let creatureNameResults = $state<string[]>([]);
   const filteredNames = $derived.by(() => {
+    if (isCreatureNamePick) return creatureNameRows(nameOptions, creatureNameResults, nameFilter);
     const q = nameFilter.trim().toLowerCase();
     if (!q) return nameOptions;
     const starts = nameOptions.filter((n) => n.toLowerCase().startsWith(q));
@@ -901,6 +915,34 @@
       (n) => !n.toLowerCase().startsWith(q) && n.toLowerCase().includes(q),
     );
     return [...starts, ...contains];
+  });
+  // What Enter and the dock's button send for the typed text: the text
+  // itself on a plain prompt, the listed name it spells on a creature one.
+  const typedCardName = $derived(
+    isCreatureNamePick ? (creatureNameAnswer(nameFilter, filteredNames) ?? "") : nameFilter.trim(),
+  );
+  let creatureNameTimer: ReturnType<typeof setTimeout> | null = null;
+  let creatureNameInflight: AbortController | null = null;
+  $effect(() => {
+    const q = nameFilter.trim();
+    const choiceID = isCreatureNamePick ? (active?.id ?? "") : "";
+    if (creatureNameTimer) clearTimeout(creatureNameTimer);
+    if (!choiceID || q.length < CREATURE_NAME_MIN_QUERY) {
+      creatureNameResults = [];
+      return;
+    }
+    const gameID = snap.id;
+    creatureNameTimer = setTimeout(() => {
+      creatureNameInflight?.abort();
+      const ctrl = new AbortController();
+      creatureNameInflight = ctrl;
+      searchCreatureNames(gameID, choiceID, q, ctrl.signal).then((names) => {
+        if (!ctrl.signal.aborted) creatureNameResults = names;
+      });
+    }, 200);
+    return () => {
+      if (creatureNameTimer) clearTimeout(creatureNameTimer);
+    };
   });
 
   function pickCardName(name: string): void {
@@ -913,7 +955,7 @@
   function onNameFilterKey(e: KeyboardEvent): void {
     if (e.key !== "Enter") return;
     e.preventDefault();
-    pickCardName(nameFilter);
+    pickCardName(typedCardName);
   }
 
   // ADR 0198 outside_collection branch — "a card you own from outside
@@ -2144,12 +2186,12 @@
       };
     }
     if (isCardNamePick) {
-      const typed = nameFilter.trim();
+      const typed = typedCardName;
       return {
         label: c.reason || "Choose a card name",
         src: "as this enters · CR 614.12",
         width: 560,
-        primary: confirmAction(`Name “${typed || "…"}”`, () => pickCardName(nameFilter), {
+        primary: confirmAction(`Name “${typed || "…"}”`, () => pickCardName(typed), {
           disabled: typed === "",
         }),
         secondary: [],
@@ -2919,6 +2961,31 @@
           <p class="prompt-hint">
             {collectionQuery.trim().length >= COLLECTION_MIN_QUERY
               ? `No card that fits matches “${collectionQuery.trim()}”.`
+              : "Type at least two letters to search."}
+          </p>
+        {/each}
+      </div>
+    {:else if isCreatureNamePick}
+      <p class="prompt-hint">
+        Choose a creature card's name. The suggestions are the creature cards everyone can currently
+        see; type to search every creature card.
+      </p>
+      <input
+        class="type-filter"
+        type="text"
+        data-sheet-focus
+        placeholder="Search creature cards…"
+        aria-label="Search creature card names"
+        bind:value={nameFilter}
+        onkeydown={onNameFilterKey}
+      />
+      <div class="type-list">
+        {#each filteredNames as n (n)}
+          <button type="button" class="type-pick" onclick={() => pickCardName(n)}>{n}</button>
+        {:else}
+          <p class="prompt-hint">
+            {nameFilter.trim().length >= CREATURE_NAME_MIN_QUERY
+              ? `No creature card matches “${nameFilter.trim()}”.`
               : "Type at least two letters to search."}
           </p>
         {/each}

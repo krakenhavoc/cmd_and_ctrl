@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "8af22295-0d6b-4cdc-b815-eb81ade241ec",
 		Name:         "Poison the Blade",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Targets: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch")).Targets},
+		Purpose:      effects.WithAnswers(game.Purpose{Draws: 1, Targets: effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch")).Targets}, game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

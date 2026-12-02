@@ -16,7 +16,7 @@ func init() {
 		OracleID:     "e8aa12f8-8922-41ed-8cdb-219c9e4b9e36",
 		Name:         "Martial Glory",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0), effects.BenefitUntilEOT(1, 0, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0), effects.BenefitUntilEOT(1, 0, 3)), game.AnswerPump),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature (gets +3/+0)"),
 			effects.TargetCreature("target creature (gets +0/+3)"),

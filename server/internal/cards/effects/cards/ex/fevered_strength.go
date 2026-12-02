@@ -23,7 +23,7 @@ func init() {
 		Name:         "Fevered Strength",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0)), game.AnswerPump),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.BoostTheTargetUntilEOT(2, 0, "Fevered Strength — +2/+0 until end of turn")(item, ctx); err != nil {
 				return err

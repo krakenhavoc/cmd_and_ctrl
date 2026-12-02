@@ -22,7 +22,7 @@ func init() {
 		Name:             "Wild Hunger",
 		Completeness:     effects.CompletenessFull,
 		Targets:          effects.TargetCreature("target creature"),
-		Purpose:          effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1, "trample")),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1, "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{R}")},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

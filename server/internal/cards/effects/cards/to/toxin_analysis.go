@@ -2,6 +2,7 @@ package cardsto
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Toxin Analysis — Instant {B} (Murders at Karlov Manor, #4469):
@@ -20,7 +21,7 @@ func init() {
 		OracleID:     "1f3b0b15-2c38-4aaa-b527-afbb540a6715",
 		Name:         "Toxin Analysis",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch", "lifelink")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch", "lifelink")), game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.Instruction(func(ctx *effects.Context) error {

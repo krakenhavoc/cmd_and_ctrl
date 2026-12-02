@@ -695,8 +695,11 @@ func CheckEitherCost(spec Spec) {
 		// evidence N" (checkOptionalCollectEvidence holds its shape).
 		// #6084: or a squad cost's "Exile four cards from your graveyard"
 		// (checkSquadCardCost holds its shape).
-		if oc.ExileCards != nil && oc.Key != game.CollectEvidenceKey && oc.Key != SquadKey {
-			panic(fmt.Sprintf("effects.Register: %q optional cost %q exiles cards from a graveyard — only the mandatory slot may (#3536), an optional collect evidence (OptionalCollectEvidence) or a squad cost (SquadExileFromGraveyard)", spec.Name, oc.Key))
+		// #6092: or "you may exile a creature card from your graveyard",
+		// linked to the permanent (checkOptionalGraveyardExile holds its
+		// shape).
+		if oc.ExileCards != nil && oc.Key != game.CollectEvidenceKey && oc.Key != SquadKey && oc.Key != OptionalGraveyardExileKey {
+			panic(fmt.Sprintf("effects.Register: %q optional cost %q exiles cards from a graveyard — only the mandatory slot may (#3536), an optional collect evidence (OptionalCollectEvidence), a squad cost (SquadExileFromGraveyard) or a linked optional exile (OptionalExileFromGraveyardLinked)", spec.Name, oc.Key))
 		}
 		if len(oc.Either) > 0 || oc.Forage {
 			panic(fmt.Sprintf("effects.Register: %q optional cost %q has branches — they exist only on the mandatory EitherCost (ADR 0100)", spec.Name, oc.Key))

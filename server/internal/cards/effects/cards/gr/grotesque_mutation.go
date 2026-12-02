@@ -2,6 +2,7 @@ package cardsgr
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Grotesque Mutation — Instant {1}{B} (Shadows over Innistrad, #5543):
@@ -20,7 +21,7 @@ func init() {
 		Name:         "Grotesque Mutation",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1, "lifelink")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 1, "lifelink")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(3, 1, "lifelink", "Grotesque Mutation"),
 	})
 }

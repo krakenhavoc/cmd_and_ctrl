@@ -994,8 +994,9 @@ func nameWrapperFor(v *protocol.GameView) nameWrapper {
 // legal writes for the same answers (choiceParams.CardName, and the cast /
 // activate XValue), as legal.ValueCardName and legal.ValueX document.
 var valueParamKey = map[string]string{
-	legal.ValueCardName: "card_name",
-	legal.ValueX:        "x_value",
+	legal.ValueCardName:         "card_name",
+	legal.ValueCreatureCardName: "card_name",
+	legal.ValueX:                "x_value",
 }
 
 // applyValue fills a move's open set (§6.2) from act's value, checked
@@ -1014,7 +1015,7 @@ func applyValue(m legal.Move, value any) (json.RawMessage, error) {
 	}
 	var filled any
 	switch m.Value.Kind {
-	case legal.ValueCardName:
+	case legal.ValueCardName, legal.ValueCreatureCardName:
 		name, ok := value.(string)
 		name = strings.TrimSpace(name)
 		if !ok || name == "" || utf8.RuneCountInString(name) > maxCardNameValue {

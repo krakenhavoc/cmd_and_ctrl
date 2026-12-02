@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "533d6b9f-a145-44c4-9d16-74fcd9c0ae2f",
 		Name:         "Battle-Rage Blessing",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch", "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "deathtouch", "indestructible")), game.AnswerSurvive|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			t, ok := ctx.ClauseTarget(0)

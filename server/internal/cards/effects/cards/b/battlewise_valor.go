@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "b4540f6a-bec8-4942-aebe-d3285b8a8134",
 		Name:         "Battlewise Valor",
 		Completeness: effects.CompletenessFull,
-		Purpose:      purpose,
+		Purpose:      effects.WithAnswers(purpose, game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			if t, ok := ctx.ClauseTarget(0); ok && t.Kind == game.TargetCard {

@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "5372445b-5f67-435e-a736-61c6cb4f9c6e",
 		Name:         "Vines of the Recluse",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 2, "reach")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 2, "reach")), game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.PumpAndGrantFirstTarget(1, 2, "Vines of the Recluse — +1/+2 and reach", "reach")(ctx.Game, item); err != nil {

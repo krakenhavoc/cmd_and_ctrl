@@ -31,6 +31,8 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)](#as-you-cast-this-spell-values-adr-0021-amendment-2026-10-15-3781)
   - [Two repeatable optional costs and a target per payment (ADR 0073 amendment 2026-11-30, #5634)](#two-repeatable-optional-costs-and-a-target-per-payment-adr-0073-amendment-2026-11-30-5634)
   - [Squad with a cost that is not only mana (#6084)](#squad-with-a-cost-that-is-not-only-mana-6084)
+  - [Escape with "any number of other cards … with N or more card types among them" (#6084)](#escape-with-any-number-of-other-cards--with-n-or-more-card-types-among-them-6084)
+  - ["You may exile a creature card from your graveyard" as a linked casting cost (#6092)](#you-may-exile-a-creature-card-from-your-graveyard-as-a-linked-casting-cost-6092)
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
@@ -1610,6 +1612,10 @@ Right: Door{GrantedAlternativeCosts: []game.GrantedAlternativeCost{PayLifeForASp
 ### Escape with "any number of other cards … with N or more card types among them" (#6084)
 
 "Escape—{2}{B}, Exile any number of other cards from your graveyard with four or more card types among them" (Nethergoyf) is `AlternativeCosts: []game.AlternativeCost{EscapeWithCardTypes("{2}{B}", 4)}` beside `CastableZones: []game.ZoneKind{game.ZoneGraveyard}`, as for `Escape`. It sets `game.AlternativeCost.ExileAnyFromGraveyard`, an any-number graveyard `ExileCost` whose floor is `CardTypesAtLeast` (read by the one `ExileCost.FloorMet`, so the validator, the payable check, the view's `card_types_at_least` / `pay_card_types` and the bot's minimal pick agree). `checkAltCostExileAnyNumber` refuses any other shape, and a card-type floor on any other exile clause.
+
+### "You may exile a creature card from your graveyard" as a linked casting cost (#6092)
+
+"As an additional cost to cast this spell, you may exile a creature card from your graveyard." where a later ability reads "the card exiled with it" (Redemptor Dreadnought) is `OptionalCosts: []game.AdditionalCost{OptionalExileFromGraveyardLinked(1, "a creature card", match)}` in `effects/optional_graveyard_exile.go`. It is an optional cost keyed `exile-from-graveyard` (an on-disk key) whose one component is a fixed-count graveyard exile with `LinkToSource`: taking it names exactly N cards on `exile_ids`, and the cast path links each one to the spell and then to the permanent it becomes (CR 607.2q), as Gorex's mandatory exile is. Read the cards with `g.ExiledWithForEffect` and a card's power in exile with `g.PowerAnywhereForEffect`. The view ships it with the squad exile's `exile_cost_n` / `exile_cost_options`, so the client's picker is the same. `checkOptionalGraveyardExile` refuses any other shape under the key, anything beside the exile, and a second graveyard exile in the cast's plan.
 
 ### A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)
 
@@ -6058,6 +6064,16 @@ Built for the last three world enchantments:
   `game.ChosenNamesOn(&source)`. Compare a spell or a land being played
   with `game.SpellOrLandHasName`, which asks only the face being cast or
   played.
+- **"Choose a creature card name"** whose name is written onto an object
+  (Psychic Paper, #6097): queue
+  `g.QueueCardNamePromptForEffect(game.CardNamePrompt{…, CreatureCardName: true})`.
+  The answer is checked against the card database (`game.CreatureCardNames`,
+  wired at boot from `deck.Collection`) and stored in its spelling; any other
+  name is refused and the prompt stays open, and the client searches the
+  database for the picker. A card that only MATCHES the name against real
+  cards later (Day of the Moon) does not need it. An attach-time choice is
+  `Spec.AsAttached`; Psychic Paper's statics read the Paper's `ChosenName`
+  (layer 3, CR 612.8) and `NamedTribe` (layer 4, `SetCreatureTypes`).
 
 ### "Can't draw more than one card each turn" (#3927, CR 121.2b)
 

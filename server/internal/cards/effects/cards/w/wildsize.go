@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "e1f439c7-217f-4b20-a77d-b9014c5de8c0",
 		Name:         "Wildsize",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "trample"))},
+		Purpose:      effects.WithAnswers(game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 2, 2, "trample"))}, game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.PumpAndGrantFirstTarget(2, 2, "Wildsize — +2/+2 and trample", "trample")(ctx.Game, item); err != nil {

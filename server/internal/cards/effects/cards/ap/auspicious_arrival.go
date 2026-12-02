@@ -2,6 +2,7 @@ package cardsap
 
 import (
 	"github.com/google/uuid"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
@@ -21,7 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "b25d5b06-44cf-42bc-90dd-3b238f702361",
 		Name:         "Auspicious Arrival",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

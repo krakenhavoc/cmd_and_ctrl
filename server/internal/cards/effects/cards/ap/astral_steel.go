@@ -22,7 +22,7 @@ func init() {
 		OracleID:     "ef8ac291-3789-4147-a11f-c62fd8566dbe",
 		Name:         "Astral Steel",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 2)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 2)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		Triggered:    []game.TriggeredAbility{effects.Storm()},
 		OnResolve:    effects.BoostTheTargetUntilEOT(1, 2, "Astral Steel — +1/+2 until end of turn"),
