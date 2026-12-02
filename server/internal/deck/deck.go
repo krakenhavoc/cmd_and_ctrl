@@ -1000,9 +1000,12 @@ func toGameCard(c cards.Card, isCommander bool) game.Card {
 		// #4464: whether the printed text is empty, for "a creature card
 		// with no abilities" (Fang-Druid Summoner, Rise from the Wreck).
 		NoAbilitiesText: game.PrintedFactOf(game.NoAbilitiesInText(oracleTexts(c)...)),
-		ManaCost:        c.ManaCost,
-		ProducedMana:    append([]string(nil), c.ProducedMana...),
-		Colors:          append([]string(nil), c.Colors...),
+		// S82 GAP6: whether every printed ability is a keyword, for TL;DR's
+		// "if it has any abilities other than keywords".
+		KeywordsOnlyText: game.PrintedFactOf(game.KeywordsOnlyInText(oracleTexts(c)...)),
+		ManaCost:         c.ManaCost,
+		ProducedMana:     append([]string(nil), c.ProducedMana...),
+		Colors:           append([]string(nil), c.Colors...),
 		// CR 903.4 Commander colour identity. Already parsed off
 		// the Scryfall record and already trusted by
 		// deck/validate.go; issue #276 was that it had no path onto

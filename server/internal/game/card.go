@@ -1792,6 +1792,9 @@ type Card struct {
 	// for WarpText's reason.
 	FlashbackText PrintedFact
 
+	// KeywordsOnlyText is with the bools at the end of Card, for
+	// alignment (S82 GAP6).
+
 	// ColorCDADropped records that a CR 707.9d copy exception gave
 	// this object a colour, so the copy did not take the copied
 	// object's colour-defining ability (devoid) at all. A copiable
@@ -2381,6 +2384,18 @@ type Card struct {
 	// carried by the snapshot, cleared when the permanent leaves the
 	// battlefield (CR 400.7). Not a copiable value (CR 707.2).
 	TributePaid bool
+
+	// KeywordsOnlyText records whether every ability the card's printed
+	// oracle text prints is a keyword ability (CR 702), per
+	// KeywordsOnlyInText (S82 GAP6, TL;DR's "if it has any abilities other
+	// than keywords"). Stamped by the deck importer beside NoAbilitiesText,
+	// for the same reason: game.Card carries no oracle text, and the
+	// catalog runs some keywords as triggers or replacements, so its rows
+	// cannot tell a keyword from any other ability. PrintedUnknown (the
+	// zero value) on a card that was never imported. Re-derived from the
+	// face that is up by SetFace, and a copiable value (PrintedValues).
+	// Read through HasNonKeywordAbility.
+	KeywordsOnlyText PrintedFact
 
 	// stackColored says stackColors is the spell's colour (#6088,
 	// spell_colors.go; documented beside stackColors, kept here for

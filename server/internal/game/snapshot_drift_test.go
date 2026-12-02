@@ -437,6 +437,7 @@ var cardFields = plan(
 	"PrintsTapAbility", carried, "",
 	"ManaAbilityText", carried, "",
 	"NoAbilitiesText", carried, "",
+	"KeywordsOnlyText", carried, "",
 	"WarpText", carried, "",
 	"FlashbackText", carried, "",
 	"Owner", carried, "",
