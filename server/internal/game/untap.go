@@ -174,6 +174,14 @@ type UntapStepRestriction struct {
 	// untap does not happen. Data, not a func, so it adds nothing the
 	// closure ratchet counts. Empty is the plain "doesn't untap".
 	ClearsCounter string
+
+	// AddsCounter, with AddsCounterN, turns the restriction into "if it would
+	// untap during its controller's untap step, put N <kind> counters on it
+	// instead" (Edge of Malacol, CR 614.1a): a permanent the restriction
+	// holds through that step gets the counters, and the untap does not
+	// happen. Data, not a func. Empty is the plain "doesn't untap".
+	AddsCounter  string
+	AddsCounterN int
 }
 
 // UntapSkip is one reason a permanent does not untap during an untap
@@ -595,8 +603,18 @@ func (g *Game) activeUntapStepRestrictionsLocked() []boundUntapRestriction {
 		return nil
 	}
 	var out []boundUntapRestriction
+	// The battlefield, then the face-up planar cards, whose statics function
+	// from the command zone (CR 901.7): Edge of Malacol.
+	sources := make([]*Card, 0, len(g.Battlefield.Cards))
 	for i := range g.Battlefield.Cards {
-		source := &g.Battlefield.Cards[i]
+		sources = append(sources, &g.Battlefield.Cards[i])
+	}
+	if g.Planechase != nil && g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			sources = append(sources, &g.PlanarFaceUp.Cards[i])
+		}
+	}
+	for _, source := range sources {
 		key := catalogAbilityKeyOf(source)
 		if key == "" {
 			continue
@@ -815,7 +833,18 @@ func (g *Game) untapStepSetLocked(activePlayer uuid.UUID) []uuid.UUID {
 		kind string
 	}
 	var clears []counterClear
+	type counterAdd struct {
+		id   uuid.UUID
+		kind string
+		n    int
+	}
+	var adds []counterAdd
 	defer func() {
+		for _, ad := range adds {
+			if cur := findBattlefieldCard(g, ad.id); cur != nil {
+				_ = g.applyCounterLocked(ad.id, ad.kind, ad.n)
+			}
+		}
 		// The counters come off after the set is chosen: removing one emits,
 		// and the walk holds pointers into the battlefield.
 		for _, cl := range clears {
@@ -835,6 +864,9 @@ func (g *Game) untapStepSetLocked(activePlayer uuid.UUID) []uuid.UUID {
 				for _, bound := range restrictions {
 					if k := bound.restriction.ClearsCounter; k != "" && bound.restriction.Restricts(c, g, bound.source) {
 						clears = append(clears, counterClear{c.InstanceID, k})
+					}
+					if k := bound.restriction.AddsCounter; k != "" && bound.restriction.Restricts(c, g, bound.source) {
+						adds = append(adds, counterAdd{c.InstanceID, k, max(bound.restriction.AddsCounterN, 1)})
 					}
 				}
 				continue
