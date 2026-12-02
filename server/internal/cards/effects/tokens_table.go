@@ -893,4 +893,9 @@ var TokenTable = map[string]game.Card{
 	// S82 GAP6 seams (#6479): Friarball's Monk. No token card was printed for
 	// it (see knownUnmatchedTokens); the template follows the oracle text.
 	"2/2 white Monk": {Name: "Monk", TypeLine: "Token Creature — Monk", Power: 2, Toughness: 2, Colors: []string{"W"}},
+	// Unfinity (S82 gap7 f016, #6479): Gift Shop's Balloon and Teddy Bear (printed "pink", which is no
+	// color: the token card has none). The Balloon's key differs from Balloon Stand's (batch f015) so the
+	// two batch branches never add the same map key.
+	"1/1 red Balloon creature with flying": {Name: "Balloon", TypeLine: "Token Creature — Balloon", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
+	"2/2 pink Teddy Bear":                  {Name: "Teddy Bear", TypeLine: "Token Creature — Teddy Bear", Power: 2, Toughness: 2},
 }
