@@ -36,6 +36,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [An Emblem card cast as a spell (S82 #6479)](#an-emblem-card-cast-as-a-spell-s82-6479)
+  - [Coststorm (S82 #6479)](#coststorm-s82-6479)
   - ["Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)](#remove-all-aim-counters-from-hankyu-a-counter-cost-paid-from-the-grantor-s82-5603)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
@@ -1832,6 +1833,13 @@ resolves, put it into the command zone." Declare the emblem's abilities in
 `game.PutResolvingSpellIntoCommandZoneAsEmblemForEffect(ctx.Source())`: the
 card moves itself off the stack into its owner's command zone, filed under its
 emblem key. A copy makes no emblem (CR 707.10a).
+
+### Coststorm (S82 #6479)
+
+`effects.Coststorm()` (Friarball) is storm's cast trigger with another count:
+`game.CoststormCountForEffect`, the different mana values among the other
+spells the caster cast this turn (`TurnTally.SpellManaValues`, each spell's
+value as it became cast) and the lands they played (value 0).
 
 ### "Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)
 

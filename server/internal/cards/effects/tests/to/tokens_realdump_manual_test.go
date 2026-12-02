@@ -340,6 +340,10 @@ var knownUnmatchedTokens = map[string]string{
 	// 1/1 white legendary Dog creature token and name[s] it". No such token
 	// card was printed; the template follows the oracle text.
 	"1/1 white Legendary Dog": "no token card was printed for A Girl and Her Dogs' named Dog",
+	// Friarball (Mystery Booster 2 playtest, S82 #6479) creates "a 2/2 white
+	// Monk creature token". The only Monk token cards in the dump are 1/1s
+	// with prowess; the template follows the oracle text.
+	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

@@ -98978,6 +98978,11 @@ turnTally.spellColors[]	object
 turnTally.spellColors[].colors	string
 turnTally.spellColors[].player	custom(uuid.UUID)
 turnTally.spellColors[].spell	custom(uuid.UUID)
+turnTally.spellManaValues	array
+turnTally.spellManaValues[]	object
+turnTally.spellManaValues[].manaValue	number:int
+turnTally.spellManaValues[].player	custom(uuid.UUID)
+turnTally.spellManaValues[].spell	custom(uuid.UUID)
 turnTally.spellNames	array
 turnTally.spellNames[]	object
 turnTally.spellNames[].name	string
