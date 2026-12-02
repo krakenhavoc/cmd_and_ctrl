@@ -528,6 +528,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d034 (#5609).
 	"Infernal Caretaker": "returns the Zombie cards in graveyards to their owners' hands, no permanents",
+
+	// S82 OLD gap batch d081 (#5595).
+	"Boom // Bust": "Bust destroys only lands, which no sweep class names alone (Armageddon declares none)",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
