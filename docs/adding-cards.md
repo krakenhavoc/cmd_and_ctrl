@@ -17440,6 +17440,15 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
 - **"The player to your left"** is `ControlledByThePlayerToYourLeft()`
   (`game.NearestOpponentForEffect(you, game.AttackDirectionLeft)`).
 - **Time travel** (CR 701.56a) is `Do(TimeTravel{})`.
+- **"Planeswalk to it, except don't planeswalk away from any plane"** (Norn's
+  Seedcore, S82 gap7 f002) is `g.PlaneswalkToRevealedPlaneForEffect(player)`
+  (`game/planeswalk_revealed.go`): reveal until a plane card, turn it face up
+  beside every face-up card (its "when you planeswalk to" triggers), and the
+  revealed phenomena go to the bottom in the player's order (a keyed pick).
+- **"It gains devour N"** (Jund, S82 gap7 f002) is
+  `ThatSpellGains{Keywords: []string{game.GrantedDevourToken(n)}}`: the entry
+  look-ahead turns a granted `devour N` token into devour's sacrifice choice
+  (`game/devour_keyword.go`). A printed devour stays `effects.Devour`.
 - **Tests** play the real entry on a Planechase table: `newPlaneGame(t,
   planeFixture{oracle, name, typeLine})` in `planes_harness_test.go` puts the
   plane face up at the turn-1 draw step with nothing of it triggered;

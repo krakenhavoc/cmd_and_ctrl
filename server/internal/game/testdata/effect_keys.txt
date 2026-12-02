@@ -2641,6 +2641,8 @@ confirm confirm/jocasta-return
 confirm confirm/katara-draw-discard
 confirm confirm/kaya-intangible-slayer-scry
 confirm confirm/kellan-daring-traveler-to-graveyard
+confirm confirm/ketria-battlefield-or-hand
+confirm confirm/kharasha-foothills-copy
 confirm confirm/killmonger-sacrifice
 confirm confirm/kimahri-ronso-rage-copy
 confirm confirm/kraul-harpooner-fight
@@ -3044,6 +3046,7 @@ milluntil until/creature-card-or-count
 milluntil until/four-land-cards
 milluntil until/illuna-nonland-permanent-card
 milluntil until/instant-or-sorcery-card
+milluntil until/ketria-nonland-permanent-card
 milluntil until/land-card
 milluntil until/legendary-card
 milluntil until/n-land-cards
@@ -3551,6 +3554,7 @@ option option/each-player-chooses-as-enters
 option option/untap-type-choice
 option planechase/bottom-order
 option planechase/order-top-two
+option planechase/revealed-bottom-order
 option retarget/pinned-slot
 option sticker/choose-sticker
 option sticker/name-position
@@ -4383,6 +4387,7 @@ run prompt-run/kardurs-vicious-return-sacrifice
 run prompt-run/kefka-court-mage-draw
 run prompt-run/kefka-court-mage-transform
 run prompt-run/kethek-crucible-goliath-sacrifice
+run prompt-run/kharasha-foothills-sacrifice
 run prompt-run/kill-zone-acrobat-flying
 run prompt-run/killmonger-sacrificed
 run prompt-run/kishla-trawlers-exile
@@ -5550,6 +5555,8 @@ tail kaya-geist-hunter/spirits
 tail kaya-ghost-assassin/schedule-upkeep-return
 tail kaya-intangible-slayer/ask-next
 tail kaya-orzhov-usurper/gain-2-if-creature
+tail ketria/after-exile
+tail kharasha-foothills/exile-copies-at-next-end-step
 tail kiki-jiki-mirror-breaker/sacrifice-the-token
 tail kindred-charge/haste-and-exile-copies
 tail kinscaer-sentry/entered
@@ -5584,6 +5591,7 @@ tail liliana-heretical-healer/zombie
 tail liliana-untouched-by-death/after-mill
 tail lilianas-indignation/loss
 tail limdul/zombie
+tail littjara/counters-on-chosen-type
 tail living-death/return-exiled
 tail living-death/sacrifice-creatures
 tail livio-oathsworn-sentinel/aegis-counter
@@ -5756,6 +5764,7 @@ tail now-for-wrath/vigilance-and-temptation
 tail noxious-vapors/discard-next
 tail nurturing-pixie/counter-if-returned
 tail nyla-shirshu-sleuth/lose-x-make-x-clues
+tail nyx/devotion-mana
 tail okiba-salvage/counters
 tail oko-shadowmoor-scion/after-mill
 tail oko-shadowmoor-scion/emblem-type

@@ -232,16 +232,5 @@ func (g *Game) planeswalkToTopLocked(player uuid.UUID) {
 	if err != nil {
 		return
 	}
-	viewers := make([]uuid.UUID, 0, len(g.Seats))
-	for _, p := range g.Seats {
-		if p != nil {
-			viewers = append(viewers, p.ID)
-		}
-	}
-	c.AddKnowersAll(viewers)
-	// Its static abilities' CR 613.7 timestamp, as an emblem's is.
-	c.EnteredBattlefieldAt = timeNowUnixNano()
-	g.planarFaceUpLocked().PushTop(c)
-	g.refreshSplitSecondForBoardChangeLocked()
-	g.EmitEvent(Event{Kind: EventPlaneswalkTo, Actor: player, CardID: c.InstanceID, PublicNames: map[uuid.UUID]string{c.InstanceID: c.Name}})
+	g.turnPlanarCardFaceUpLocked(player, c)
 }
