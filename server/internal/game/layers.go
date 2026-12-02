@@ -735,6 +735,9 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// is +1/+0 for the creature it is attached to, in layer 7c. One more
 	// source list into the same gather; see hone_counters.go.
 	out = append(out, g.honeCounterEffectsLocked()...)
+	// #5465: base power and base toughness counters (Two by Four), each a
+	// layer-7b set at the moment it was put on; see base_pt_counters.go.
+	out = append(out, g.basePTCounterEffectsLocked()...)
 	// ADR 0208 / CR 123.6-123.8: stickers, each in its layer at its
 	// CR 613.7k timestamp. One more source list; see sticker.go.
 	out = append(out, g.stickerContinuousEffectsLocked()...)
