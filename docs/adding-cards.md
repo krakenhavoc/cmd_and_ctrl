@@ -3841,6 +3841,15 @@ PreventNextDamage{Target: you, Amount: x, Then: dealThatMuchToTheChosenTargetBod
 PreventAllCombatDamageThisTurn{Player: you, Then: …}                            // Inkshield
 ```
 
+**"The next time damage would be dealt to target creature this turn, <do
+something> instead"** (S82, Kill-Suit Cultist) is the scoped kind
+`nextDamageInstead`, written with `g.NextDamageInsteadThisTurnForEffect(source,
+controller, target, body, label)` (`game/next_damage_instead.go`): one damage
+instance to that permanent is not dealt, and `body` (a `game.DelayedBody`)
+is owed with the amount; `FollowUpRecipient` reads "that creature". It is a
+replacement, not a prevention effect, so unpreventable damage is replaced
+too.
+
 A body is handed two amounts, and the card's words pick one. "The damage
 prevented this way" is the params' `Amount`, zero under CR 615.12
 (Phyrexian Hydra puts on no -1/-1 counter). "That damage" / "that many"

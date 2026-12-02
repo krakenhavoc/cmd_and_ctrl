@@ -389,7 +389,7 @@ func spentNextTimeMod(m Mod, batch uint64) bool {
 	}
 	// #6160: a spent "the next time … enter" copy is done too.
 	return isNextFromSourceKind(m.Kind) || ((m.Kind == ModMultiplyDamage || m.Kind == ModRedirectDamage) && m.Next) ||
-		m.Kind == ModNextEntersAsCopies
+		m.Kind == ModNextEntersAsCopies || m.Kind == ModNextDamageInstead
 }
 
 // DamageMultiplierLines is the game banner's line for each live
