@@ -282,8 +282,10 @@ func (g *Game) BlockPairRefusalLocked(attacker, blocker *Card) BlockRefusal {
 		!g.blockerReachAgainstLocked(blocker, attacker) {
 		return BlockRefusal{Reason: BlockReasonFlying, Source: attacker.InstanceID}
 	}
-	if _, land := g.landwalkBlockingLandLocked(attacker); land != nil {
-		return BlockRefusal{Reason: BlockReasonLandwalk, Source: attacker.InstanceID}
+	if !g.blockerIgnoresLandwalkLocked(blocker) {
+		if _, land := g.landwalkBlockingLandLocked(attacker); land != nil {
+			return BlockRefusal{Reason: BlockReasonLandwalk, Source: attacker.InstanceID}
+		}
 	}
 	if HasKeyword(attacker, "fear") && !blocker.IsArtifact() && !blocker.HasColor("B") {
 		return BlockRefusal{Reason: BlockReasonFear, Source: attacker.InstanceID}

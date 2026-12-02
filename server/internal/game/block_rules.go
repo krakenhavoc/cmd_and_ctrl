@@ -58,7 +58,7 @@ import "github.com/google/uuid"
 
 // BlockRule is one printed block restriction with a parameter, as the
 // engine reads it. Exactly one of Pair, Count, Limit, NotAlone, the
-// landwalk waiver (IgnoreLandwalk / IgnoreAllLandwalk), the reach
+// landwalk waiver (IgnoreLandwalk / IgnoreAllLandwalk / HostIgnoresLandwalk), the reach
 // waiver (ReachAgainst) and the shadow waiver (ShadowAgainstShadow) is set; a rule with none of them is inert.
 //
 // The `source` argument is the permanent the rule was read from, so a
@@ -145,6 +145,15 @@ type BlockRule struct {
 	// and every other evasion is untouched.
 	IgnoreLandwalk    []string
 	IgnoreAllLandwalk bool
+
+	// HostIgnoresLandwalk is "Enchanted creature can block creatures with
+	// landwalk abilities as though they didn't have those abilities"
+	// (Street Savvy, S82 gap batch d075; CR 702.14c): the waiver binds only
+	// the creature the rule's SOURCE is attached to, and only when it
+	// blocks, unlike IgnoreAllLandwalk, which binds every attacker for every
+	// blocker. Read by blockerIgnoresLandwalkLocked on the pair check, off
+	// the Aura's own catalog rules and its current host. Plain data.
+	HostIgnoresLandwalk bool `json:",omitempty"`
 
 	// ReachAgainst waives the CR 702.9b flying restriction for this
 	// rule's OWN SOURCE when it blocks an attacker matching any of these

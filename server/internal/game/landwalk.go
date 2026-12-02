@@ -322,6 +322,29 @@ func (g *Game) landwalkIgnoredLocked(token string) bool {
 	return ignored
 }
 
+// blockerIgnoresLandwalkLocked reports whether `blocker` may block creatures
+// with landwalk abilities as though they didn't have them: a block rule
+// printed by a permanent attached to it says so (Street Savvy's "Enchanted
+// creature can block creatures with landwalk abilities as though they
+// didn't have those abilities", BlockRule.HostIgnoresLandwalk). Only the
+// landwalk evasion is waived for that blocker.
+//
+// Read-only. Caller holds g.mu (read or write) with fresh layers.
+func (g *Game) blockerIgnoresLandwalkLocked(blocker *Card) bool {
+	if blocker == nil {
+		return false
+	}
+	ignored := false
+	g.forEachBlockRuleLocked(func(r BlockRule, src *Card) bool {
+		if r.HostIgnoresLandwalk && src != nil && src.AttachedTo.Kind == TargetCard && src.AttachedTo.ID == blocker.InstanceID {
+			ignored = true
+			return false
+		}
+		return true
+	})
+	return ignored
+}
+
 // IsLandwalkToken reports whether token is a landwalk keyword the
 // engine enforces ("swampwalk", "nonbasic landwalk"). The one public
 // reader of landwalkTokens, for a card that shares or copies "each

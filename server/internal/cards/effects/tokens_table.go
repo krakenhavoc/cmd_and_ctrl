@@ -193,6 +193,7 @@ var TokenTable = map[string]game.Card{
 	"5/4 green Snake":                                               {Name: "Snake", TypeLine: "Token Creature — Snake", Power: 5, Toughness: 4, Colors: []string{"G"}},
 	"1/1 green Frog":                                                {Name: "Frog", TypeLine: "Token Creature — Frog", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Insect":                                              {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"G"}},
+	"6/1 green Insect with shroud":                                  {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 6, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"shroud"}}, // Deadly Grub (S82 gap d081)
 	"1/1 green Butterfly Insect with flying":                        {Name: "Butterfly", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"flying"}},
 	"1/1 green Phyrexian Insect with infect":                        {Name: "Phyrexian Insect", TypeLine: "Token Creature — Phyrexian Insect", Power: 1, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"infect"}},
 	"1/1 green Insect with flying and deathtouch":                   {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"flying", "deathtouch"}},
@@ -866,4 +867,8 @@ var TokenTable = map[string]game.Card{
 
 	// S82 seam multi-player-slot-choices (#5458): Grenzo's Rebuttal's Ogre (the CNS token).
 	"4/4 red Ogre": {Name: "Ogre", TypeLine: "Token Creature — Ogre", Power: 4, Toughness: 4, Colors: []string{"R"}},
+
+	// S82 OLD gap batch d086 (#5594): Baru, Fist of Krosa's X/X green Wurm (a 0/0 placeholder, set
+	// to the number of lands its controller has as it is created; see knownUnmatchedTokens).
+	"0/0 green Wurm": {Name: "Wurm", TypeLine: "Token Creature — Wurm", Colors: []string{"G"}, PrintedPTKnown: true},
 }

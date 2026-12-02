@@ -162,6 +162,7 @@ body cyclops-superconductor/damage
 body dahar-master/damage
 body dain-ironfoot/attach-axe
 body dalkovan-encampment/warriors
+body damage/gap5-d073-paladin-of-prahv-gain
 body damage/old-b071-return-the-listed-object
 body damage/s82-old-b782-that-much-to-its-controller
 body damage/that-much-to-each-other-opponent
@@ -487,6 +488,7 @@ body old-b883/hazezon-sand-warriors
 body old-b891/nafs-asp-lose-life
 body old-d021/shifty-doppelganger-sacrifice
 body old-d022/spiritualize-gain-that-much
+body old-d057/graceful-reprieve-return
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -1095,6 +1097,7 @@ choose choose-cards/draft-pregame-exile-three
 choose choose-cards/drake-familiar-return
 choose choose-cards/drana-the-last-bloodchief-return
 choose choose-cards/draw-instead-graveyard-return
+choose choose-cards/drekavac-discard
 choose choose-cards/dubious-challenge-choose
 choose choose-cards/dubious-challenge-exile
 choose choose-cards/duelists-flame-exile
@@ -1287,6 +1290,7 @@ choose choose-cards/kiora-sovereign-of-the-deep-cast
 choose choose-cards/kitt-kanto-tap-two
 choose choose-cards/klaw-sonic-subjugator-discard
 choose choose-cards/klaw-sonic-subjugator-reveal
+choose choose-cards/knowledge-exploitation-shuffle
 choose choose-cards/kroxa-and-kunoros-exile-five
 choose choose-cards/lady-octopus-cast
 choose choose-cards/lamplight-phoenix-collect-evidence
@@ -1661,6 +1665,14 @@ choose choose-cards/old-d020-rites-of-spring
 choose choose-cards/old-d020-sacred-rites
 choose choose-cards/old-d022-steam-vines-attach
 choose choose-cards/old-d023-traveling-plague-return
+choose choose-cards/old-d058-lightning-crafter-champion
+choose choose-cards/old-d059-noggin-whack-discard
+choose choose-cards/old-d059-noggin-whack-reveal
+choose choose-cards/old-d066-panoptic-mirror-imprint
+choose choose-cards/old-d066-pulse-of-the-dross-discard
+choose choose-cards/old-d066-pulse-of-the-dross-reveal
+choose choose-cards/old-d070-each-player-reanimates-small
+choose choose-cards/old-d086-aura-swap
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -1972,6 +1984,14 @@ choose choose-cards/s82-old-c022-phosphorescent-feast-reveal
 choose choose-cards/s82-old-d003-false-memories-exile
 choose choose-cards/s82-old-d003-flaming-gambit
 choose choose-cards/s82-old-d043-gigapede-discarded
+choose choose-cards/s82-old-d061-sensation-gorger-kinship
+choose choose-cards/s82-old-d061-squeaking-pie-grubfellows-kinship
+choose choose-cards/s82-old-d061-supreme-exemplar-champion
+choose choose-cards/s82-old-d061-unstoppable-ash-champion
+choose choose-cards/s82-old-d062-wandering-graybeard-kinship
+choose choose-cards/s82-old-d062-waterspout-weavers-kinship
+choose choose-cards/s82-old-d062-winnower-patrol-kinship
+choose choose-cards/s82-old-d062-wolf-skull-shaman-kinship
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -2219,6 +2239,7 @@ choose choose-cards/zoological-study-take
 choose choose-cards/zurgo-and-ojutai-return
 choose choose-source/desperate-gambit
 choose choose-source/shield
+choose discard-then/old-d066-pulse-of-the-grid
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
 choose grasping-tentacles/take-pick
@@ -2828,6 +2849,11 @@ confirm may/jecht-reluctant-guardian-transform
 confirm may/old-c002-fateseal-bottom
 confirm may/old-c002-kinship-play-land
 confirm may/old-c002-kinship-reveal
+confirm may/old-d058-ink-dissolver-reveal
+confirm may/old-d058-kithkin-zephyrnaut-reveal
+confirm may/old-d059-mudbutton-clanger-reveal
+confirm may/old-d059-nightshade-schemers-reveal
+confirm may/old-d059-pyroclast-consul-reveal
 confirm may/radha-heir-to-keld-add-mana
 confirm may/shakedown-heavy-draw
 confirm may/soulbright-flamekin-add-mana
@@ -2974,6 +3000,10 @@ milluntil until/strago-and-relm-hit
 milluntil until/total-mana-value
 nextdraw old-b891/aladdins-lamp
 nextdraw old-b891/ring-of-maruf
+nextdraw old-d055/words-of-waste
+nextdraw old-d055/words-of-wilding
+nextdraw old-d055/words-of-wind
+nextdraw old-d055/words-of-worship
 number assist/help-pay-for-a-spell
 number esper-terra/lore-counters
 number number/aether-refinery-create-an-aetherborn
@@ -3035,6 +3065,7 @@ number number/suppression-ray-stun-counters
 number number/temporary-truce-draw-up-to-two
 number number/territorial-aetherkite-damage-each-other-creature
 number number/truce-draw-up-to-two
+number number/vault-112-shuffle-exile-play-one-free
 number number/volcano-hellion-damage-to-you-and-target
 number number/wheel-of-potential-paid
 number number/wrath-of-the-skies-destroy-up-to-that-value
@@ -3108,6 +3139,7 @@ option option-pick/comet-stellar-pup-damage-player
 option option-pick/contractual-safeguard-kind
 option option-pick/contractual-safeguard-shield
 option option-pick/copy-for-each-could-target-order
+option option-pick/cosmic-larva-two-lands-or-this
 option option-pick/court-of-ambition-answer-3
 option option-pick/court-of-ambition-answer-6
 option option-pick/craig-boone-damage
@@ -3556,6 +3588,7 @@ payunless pay-unless/decree-of-justice-soldiers
 payunless pay-unless/descendant-of-storms-endure
 payunless pay-unless/digsite-conservator-discover
 payunless pay-unless/digsite-engineer-construct
+payunless pay-unless/disruption-aura-sacrifice
 payunless pay-unless/divert-change-target
 payunless pay-unless/divert-disaster-lander
 payunless pay-unless/dont-make-a-sound-surveil
@@ -3621,6 +3654,7 @@ payunless pay-unless/gap-b213-sivriss-return
 payunless pay-unless/gap-b53-conduit-goblin-pump-haste
 payunless pay-unless/gap-b54-volatile-stormdrake-sacrifice
 payunless pay-unless/gap-b55-voltstorm-angel
+payunless pay-unless/gap5-d075-squealing-devil-pump
 payunless pay-unless/genesis-return-creature-card
 payunless pay-unless/giants-amulet-giant-and-attach
 payunless pay-unless/glint-sleeve-siphoner-draw-and-lose
@@ -3829,6 +3863,7 @@ payunless pay-unless/rose-room-treasurer-damage
 payunless pay-unless/rush-of-inspiration-discard
 payunless pay-unless/ruthless-sniper-counter
 payunless pay-unless/s82-gap-b154-isu-counter
+payunless pay-unless/s82-gap5-d081-circle-of-affliction-drain
 payunless pay-unless/s82-mom-b21-elenda-and-azor-draw-x
 payunless pay-unless/s82-mom-b21-elenda-and-azor-vampire-knights
 payunless pay-unless/s82-neo-sokenzan-smelter
@@ -4004,6 +4039,7 @@ pick revealed-pick/cruelclaws-heist-may-cast
 pick revealed-pick/deep-cavern-bat-return
 pick revealed-pick/dreams-of-steel-and-oil-graveyard
 pick revealed-pick/elite-spellbinder-exile
+pick revealed-pick/gap5-d074-rakdos-augermage-second-half
 pick revealed-pick/nightsnare-discard-two
 pick revealed-pick/oildeep-gearhulk-draw
 pick revealed-pick/perish-the-thought-shuffle
@@ -4026,6 +4062,7 @@ pick revealed-pick/specters-shriek-exile-from-hand
 pick revealed-pick/talaras-bane-gain-toughness
 pick revealed-pick/tourachs-canticle-discard-at-random
 pick revealed-pick/traumatic-revelation-incubate
+pick revealed-pick/treacherous-urge-put
 pick revealed-pick/vendilion-clique-tuck
 pick revealed-pick/word-of-command-play
 pick revealed-pick/zero-incorporeal-sensate-exile
@@ -4133,6 +4170,7 @@ run prompt-run/common-black-removal-menace
 run prompt-run/consuming-vapors-gain
 run prompt-run/cornered-by-black-mages-wizard
 run prompt-run/cornered-crook-sacrifice
+run prompt-run/cosmic-larva-two-lands
 run prompt-run/covetous-elegy-keep
 run prompt-run/creeping-dread-compare
 run prompt-run/cruel-grimnarch-gain
@@ -4312,6 +4350,8 @@ run prompt-run/old-b679-stronghold-gambit
 run prompt-run/old-b882-two-swamps
 run prompt-run/old-b898-false-orders-block
 run prompt-run/old-d046-kamahls-summons
+run prompt-run/old-d055-words-of-waste
+run prompt-run/old-d055-words-of-wind-return
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
 run prompt-run/opponent-takes-control-picked
@@ -4391,6 +4431,7 @@ run prompt-run/s82-old-b887-transmute-artifact
 run prompt-run/s82-old-c011-ichorid-exile
 run prompt-run/s82-old-d049-risky-move-creature
 run prompt-run/s82-old-d052-strongarm-tactics-lose-life
+run prompt-run/s82-old-d062-warren-weirding-sacrificed
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
@@ -5660,6 +5701,7 @@ tail old-b883/stangg-twin-created
 tail old-b898/natural-selection-ask-shuffle
 tail old-d021/shifty-doppelganger-entered
 tail old-d021/shifty-doppelganger-return
+tail old-d086/aura-swap-entered
 tail old-hob/token-haste-and-destroy
 tail old-rutstein/after-mill
 tail olorins-searing-light/mastery-damage
@@ -5749,6 +5791,7 @@ tail put-from-library/s82-old-b109-shuffle-the-rest
 tail put-from-library/s82-old-b112-parcelbeast-hand
 tail put-from-library/s82-old-d049-shuffle-the-rest
 tail put-from-library/songbirds-blessing-hand-or-bottom
+tail putrid-cyclops/reveal-shrink
 tail q-stacking-the-deck/gains-copy-ability
 tail quag-feast/after-mill
 tail queen-kayla-bin-kroog/after-discard
@@ -6171,6 +6214,7 @@ tail tail/old-b051-will-elementals
 tail tail/old-b070-open-the-omenpaths-first-color
 tail tail/old-b070-open-the-omenpaths-second-color
 tail tail/old-b159-ask-shuffle
+tail tail/old-d066-pulse-of-the-forge-compare
 tail tail/praetors-grasp-play-it
 tail tail/pumpkin-bombs-after-fuse
 tail tail/reenact-the-crime-copy
@@ -6326,6 +6370,7 @@ tail then/coercive-portal-carnage
 tail then/coin-of-fate-return-others
 tail then/congregation-at-dawn-order
 tail then/conjurers-ban-named
+tail then/coordinated-barrage-type-chosen
 tail then/councils-deliberation-draw
 tail then/coveted-prize-free-cast
 tail then/created-gain-keyword-until-eot
@@ -6388,6 +6433,7 @@ tail then/fandaniel-telophoroi-ascian-next-opponent
 tail then/fateful-tempest-past-then-present
 tail then/feral-encounter-bottom-then-permission
 tail then/fight-or-flight-chosen-pile
+tail then/fire-juggler-clashed
 tail then/firemind-s-foresight-second
 tail then/firemind-s-foresight-third
 tail then/fistful-of-force-clashed
@@ -6466,6 +6512,7 @@ tail then/kindred-dominance-type-chosen
 tail then/kindred-judgment-type-chosen
 tail then/kindred-summons-type-chosen
 tail then/king-solomons-frogs-exiled-one
+tail then/knowledge-exploitation-found
 tail then/kogla-and-yidaro-shuffle-draw
 tail then/laezels-acrobatics-exiled
 tail then/laezels-acrobatics-returned
@@ -6484,6 +6531,7 @@ tail then/locke-treasure-hunter-mug-step
 tail then/loss-shuffle-all-draw-seven
 tail then/lost-legacy-named
 tail then/lumbering-battlement-exiled-one
+tail then/luminescent-rain-type-chosen
 tail then/make-an-example-chosen-pile
 tail then/manabond-discard-hand
 tail then/manhole-missile-draw-if-tucked
@@ -6555,6 +6603,7 @@ tail then/old-d035-your-creatures-become-type
 tail then/old-d045-type-other-than-wall-chosen
 tail then/old-d046-kaboom-next-target
 tail then/old-d047-becomes-the-chosen-type
+tail then/old-d048-peer-pressure-type-chosen
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
@@ -6562,6 +6611,7 @@ tail then/oona-queen-of-the-fae-color-chosen
 tail then/optimus-prime-bolstered
 tail then/orcrist-type-chosen
 tail then/outbreak-type-chosen
+tail then/packs-disdain-type-chosen
 tail then/pact-of-the-serpent-type-chosen
 tail then/palanis-hatcher-dinosaur
 tail then/paradoxical-outcome-draw
@@ -6589,6 +6639,7 @@ tail then/protection-from-chosen-color-until-eot
 tail then/proteus-machine-type-chosen
 tail then/provoke-the-trolls-pump
 tail then/pucas-eye-color-chosen
+tail then/pulling-teeth-clashed
 tail then/pure-reflection-create-token
 tail then/put-found-artifacts-with-mana-value-2-or-less-onto-battlefield
 tail then/put-found-lands-onto-battlefield-tapped
@@ -6690,6 +6741,10 @@ tail then/s82-old-d049-riptide-chronologist-untap
 tail then/s82-old-d049-riptide-entrancer-steal
 tail then/s82-old-d049-riptide-shapeshifter-reveal
 tail then/s82-old-d052-standardize-type-chosen
+tail then/s82-old-d061-stomping-slabs-placed
+tail then/s82-old-d061-titans-revenge-clashed
+tail then/s82-old-d070-brain-pry-named
+tail then/s82-old-d070-bronze-bombshell-sacrificed
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
@@ -6848,6 +6903,7 @@ tail toph-hardheaded-teacher/lesson-counter
 tail tormented-hero/gain-life-lost
 tail town-greeter/after-mill
 tail transwarp-hub/after-mill
+tail treacherous-urge/entered
 tail treasure-map/check-landmarks
 tail treasure-map/landmark
 tail treasure-map/transform
@@ -6893,6 +6949,7 @@ tail valkyries-call/angel
 tail vanille-cheerful-lcie/after-mill
 tail vanish-into-memory/entered
 tail vault-101/entered
+tail vault-112/grant-one-free-cast
 tail vengeance-mission/loss
 tail verdant-mastery/after-opponent
 tail verdant-mastery/found

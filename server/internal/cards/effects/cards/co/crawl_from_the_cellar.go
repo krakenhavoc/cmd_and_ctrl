@@ -30,13 +30,7 @@ func init() {
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{3}{B}")},
 		OnResolve: effects.ResolveSteps(
-			effects.Instruction(func(ctx *effects.Context) error {
-				t, ok := ctx.ClauseTarget(0)
-				if !ok || t.Kind != game.TargetCard {
-					return nil
-				}
-				return effects.ReturnFromGraveyard{Target: t.ID, Dest: game.ZoneHand}.Apply(ctx)
-			}),
+			effects.Instruction(effects.ReturnTheFirstClausesCardToHand),
 			effects.Instruction(effects.CostOfBrillianceCounter),
 		),
 	})

@@ -48,7 +48,7 @@ func DisEidolonReturn(name string) game.TriggeredAbility {
 
 // disHellbent is hellbent's "you have no cards in hand" (CR 207.2c, an
 // ability word) about the source's controller. A hand's size is public.
-func disHellbent(g *game.Game, you uuid.UUID) bool {
+func DisHellbent(g *game.Game, you uuid.UUID) bool {
 	p := g.PlayerByIDForEffect(you)
 	return p != nil && (p.Hand == nil || len(p.Hand.Cards) == 0)
 }
@@ -63,7 +63,7 @@ func DisSelfPumpWhileHellbent(power, toughness int) game.StaticAbility {
 		Label:             "Hellbent — This creature gets " + SignedPT(power, toughness) + " as long as you have no cards in hand.",
 		Layer:             game.Layer7PT,
 		SubLayer:          game.SubLayer7C_Modify,
-		AppliesTo:         WhileYouHave(disHellbent, SelfCreature),
+		AppliesTo:         WhileYouHave(DisHellbent, SelfCreature),
 		Apply:             PumpBy(power, toughness),
 		DependsOnHandSize: true,
 	}
