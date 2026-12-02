@@ -525,6 +525,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d013 (#5613).
 	"Epicenter": "makes one player sacrifice a land, or at threshold every player sacrifice only their lands, which no sweep class names alone (Armageddon declares none)",
+
+	// S82 OLD gap batch d034 (#5609).
+	"Infernal Caretaker": "returns the Zombie cards in graveyards to their owners' hands, no permanents",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
