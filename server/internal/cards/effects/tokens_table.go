@@ -887,8 +887,6 @@ var TokenTable = map[string]game.Card{
 	"3/3 red Elemental":              {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 3, Toughness: 3, Colors: []string{"R"}},
 	// S82 OLD gap batch d084 (#5595): Riftmarked Knight's Knight.
 	"2/2 black Knight with flanking, protection from white, and haste": {Name: "Knight", TypeLine: "Token Creature — Knight", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"flanking", "protection from white", "haste"}},
-	// Unfinity (S82 gap7 f015, #6479): Gift Shop and Balloon Stand's Balloon, Gift Shop's Teddy Bear
-	// (printed "pink", which is no color: the token card has none).
+	// Unfinity (S82 gap7 f015, #6479): Balloon Stand's Balloon.
 	"1/1 red Balloon with flying": {Name: "Balloon", TypeLine: "Token Creature — Balloon", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
-	"2/2 pink Teddy Bear":         {Name: "Teddy Bear", TypeLine: "Token Creature — Teddy Bear", Power: 2, Toughness: 2},
 }
