@@ -37,6 +37,8 @@ func TestProtectionGrammarParsesTheClosedSet(t *testing.T) {
 		{"protection from Faeries", ProtectionQualitySubtype, "Faerie"},
 		{"protection from Elves", ProtectionQualitySubtype, "Elf"},
 		{"protection from Goblin", ProtectionQualitySubtype, "Goblin"},
+		// Kitsune Riftwalker: a spell type, not a creature type.
+		{"protection from Arcane", ProtectionQualitySubtype, "Arcane"},
 		{"protection from everything", ProtectionQualityEverything, ""},
 		// Sigrid, God-Favored: a creature of the type, not a noncreature God.
 		{"protection from God creatures", ProtectionQualityCreatureSubtype, "God"},

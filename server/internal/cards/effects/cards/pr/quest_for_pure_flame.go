@@ -31,13 +31,7 @@ func init() {
 		Name:         "Quest for Pure Flame",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.Optional(effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Amount <= 0 || ev.Target == source.Controller || g.PlayerByIDForEffect(ev.Target) == nil {
-					return false
-				}
-				controller, ok := effects.B34DamageSourceController(ev, g)
-				return ok && controller == source.Controller
-			}, "Quest for Pure Flame — put a quest counter", func(g *game.Game, item *game.StackItem) error {
+			effects.Optional(effects.On(game.EventDealDamage, effects.SourceYouControlDamagedAnotherPlayer, "Quest for Pure Flame — put a quest counter", func(g *game.Game, item *game.StackItem) error {
 				return effects.AddCounter{Target: item.SourceCardID, Kind: "quest", N: 1}.Apply(effects.NewContext(g, item))
 			}), "Quest for Pure Flame — put a quest counter on it?"),
 		},

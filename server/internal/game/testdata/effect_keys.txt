@@ -251,6 +251,8 @@ body exile/listed-cards
 body exile/mnemonic-betrayal-return
 body exile/s82-old-b061-fire-giants-fury
 body exile/s82-old-b673-psychic-theft-return
+body exiled-with/apple-of-eden-owner-draws
+body exiled-with/apple-of-eden-return
 body explosion-of-riches/damage
 body extra-combat/untap-all-you-control
 body extra-combat/untap-attackers-at-that-combat
@@ -724,6 +726,7 @@ body talions-messenger/counter
 body tamiyo-meets-the-story-circle/attacker-gets-minus-two
 body tamiyo-seasoned-scholar/attacker-gets-minus-one
 body tarkir/damage
+body tatsumasa/return-the-equipment
 body teferi-akosa/shuffle-into-library
 body teferi-hero/untap-two-lands
 body teo-spirited-glider/counter
@@ -859,6 +862,7 @@ choose choose-cards/aphemia-the-cacophony-exile
 choose choose-cards/arcane-artisan-exile
 choose choose-cards/arcane-endeavor-cast
 choose choose-cards/arcane-savant-copy
+choose choose-cards/arcanum-things-swap
 choose choose-cards/archon-of-cruelty-payout
 choose choose-cards/ardenn-intrepid-archaeologist-attach
 choose choose-cards/argentum-masticore-discard
@@ -1681,6 +1685,8 @@ choose choose-cards/old-d070-each-player-reanimates-small
 choose choose-cards/old-d086-aura-swap
 choose choose-cards/old-d088-linessa
 choose choose-cards/old-d096-hypergenesis-pick
+choose choose-cards/old-d118-sift-through-sands
+choose choose-cards/old-d119-struggle-for-sanity-pick
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -2441,6 +2447,7 @@ condition etb/each-creature-any-player
 condition etb/each-creature-or-enchantment-you-control
 condition etb/each-creature-you-control
 condition etb/each-nontoken-creature-an-opponent-controls
+condition exiled-with/apple-of-eden-played
 condition fra-creature-c/lyra-combat-damage-to-a-player
 condition girl-in-the-fireplace/creature-combat-damage-to-player
 condition good-king-mog/you-cast-a-noncreature-spell
@@ -2641,6 +2648,7 @@ confirm confirm/merciful-mandate-end-combat
 confirm confirm/mind-raker-confirm
 confirm confirm/mindleech-mass-look-and-cast
 confirm confirm/mirror-mockery-copy
+confirm confirm/miss-highwater-contract
 confirm confirm/mistbreath-elder-return-self
 confirm confirm/model-of-unity-scry
 confirm confirm/mog-moogle-warrior-discard
@@ -2893,6 +2901,7 @@ confirm s82-rpr-b04/aid-from-the-cowl-bottom
 confirm s82-rpr-b04/aid-from-the-cowl-put
 confirm spark-of-creativity/damage-or-play
 confirm std-b9/traveling-botanist-take-land
+confirm then/forsaken-crossroads-untap-instead
 drawafter breathstealers-crypt/reveal
 drawinstead abundance
 drawinstead archmage-ascension-search
@@ -2949,6 +2958,7 @@ drawthen discard:Depth Defiler — discard a card
 drawthen discard:Temmet, Naktamun's Will — discard a card
 drawthen discard:The Royal Scions — draw a card, then discard a card
 drawthen discard:Whirlwind Technique — discard a card
+drawthen draw-then/old-d118-sift-through-sands
 drawthen draw-then/quintorius-history-chaser-mill
 drawthen draw-then/scion-of-halaster-rest
 drawthen dungeon/mad-wizards-lair
@@ -3967,6 +3977,7 @@ payunless pay-unless/s82-old-b905-demonic-hordes-else
 payunless pay-unless/s82-old-b906-soul-net-gain-life
 payunless pay-unless/s82-old-c021-sludge-strider-drain
 payunless pay-unless/s82-old-d050-sigil-of-the-new-dawn-return
+payunless pay-unless/s82-old-d108-cut-the-tethers
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/s82-seam-gargantuan-gorilla
@@ -4855,6 +4866,7 @@ tail card-name/s82-old-b581-tunnel-vision
 tail card-name/s82-old-b757-cursed-scroll
 tail card-name/s82-old-b865-nebuchadnezzar
 tail card-name/s82-old-d097-magus-of-the-scroll
+tail card-name/s82-old-d107-cranial-extraction
 tail card-name/wood-sage-reveal
 tail card/break-the-spell-draw
 tail card/cosmic-horror-damage
@@ -5621,6 +5633,7 @@ tail mass/unexplained-absence-cloak
 tail mass/whiptongue-hydra-counters
 tail mass/worlds-within-worlds-exiled
 tail mass/zero-point-ballad-return
+tail massimo-the-magician/exiled
 tail mazes-end/win-the-game
 tail meandering-towershell/exiled
 tail mechanical-mobster/connive
@@ -6203,6 +6216,7 @@ tail study-the-classics/gain
 tail sudden-salvation/draw
 tail summoners-sending/after-exile
 tail summoners-sending/counter-if-big
+tail summons-of-saruman/milled
 tail sunder-the-gateway/choose-an-incubator-and-transform
 tail sundering-eruption/creatures-cant-block
 tail sunfire-torch/sacrificed
@@ -6227,6 +6241,7 @@ tail tail/angrath-minotaur-pirate-damage
 tail tail/anzrags-rampage-after-sweep
 tail tail/anzrags-rampage-entered
 tail tail/anzrags-rampage-exiled
+tail tail/arcanum-things-enter
 tail tail/avenger-en-dal-gains-toughness
 tail tail/blood-for-bones-after-first
 tail tail/boreas-charger-put
@@ -6268,6 +6283,7 @@ tail tail/old-b070-open-the-omenpaths-first-color
 tail tail/old-b070-open-the-omenpaths-second-color
 tail tail/old-b159-ask-shuffle
 tail tail/old-d066-pulse-of-the-forge-compare
+tail tail/old-d119-struggle-for-sanity-exiled
 tail tail/praetors-grasp-play-it
 tail tail/pumpkin-bombs-after-fuse
 tail tail/reenact-the-crime-copy
@@ -6317,6 +6333,7 @@ tail take/each-moved
 tail take/moved
 tail tashas-hideous-laughter/exile-step
 tail taster-of-wares/grant-cast-of-exiled-spell
+tail tatsumasa/the-dragon-is-created
 tail tavern-brawler/pump
 tail tawnos-solemn-survivor/mill-two
 tail tazri-stalwart-survivor/after-mill
@@ -6810,6 +6827,7 @@ tail then/s82-old-d071-govern-the-guildless-colors
 tail then/s82-old-d071-seek-gain-life
 tail then/s82-old-d072-isperia-named
 tail then/s82-old-d072-kindle-the-carnage-discarded
+tail then/s82-old-d108-feast-of-worms-sacrifice
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
