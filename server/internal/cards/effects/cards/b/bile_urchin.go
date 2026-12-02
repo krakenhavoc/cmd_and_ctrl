@@ -25,15 +25,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerSacOutlet},
 			Cost:    effects.SacrificeThis(),
 			Targets: effects.TargetPlayer("target player"),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				for _, t := range ctx.LegalTargets() {
-					if t.Kind == game.TargetPlayer {
-						return effects.GainLife{Player: t.ID, Amount: -1}.Apply(ctx)
-					}
-				}
-				return nil
-			},
+			Effect:  effects.TargetPlayerLosesOneLife,
 		}},
 	})
 }
