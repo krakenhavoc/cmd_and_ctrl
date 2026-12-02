@@ -64,6 +64,12 @@ import (
 //     COST and EFFECT checks search every face.
 //   - Abilities granted in quotes ('Equipped creature has "{T}: …"')
 //     are not lines of their own and are not checked.
+//   - A leveler's band ability ("LEVEL 4+ … {B}, {T}: …") is printed as
+//     a line of its own, and the card registers it as a bundle it
+//     grants itself behind the band's level check, not as one of its
+//     own Activated rows. Those bundles' activated abilities are
+//     checked as if they were the Spec's own (effects.
+//     LevelBandSelfGrants, #6032).
 //
 // # Where the text comes from
 //
@@ -317,7 +323,11 @@ func checkSpec(r *OracleReport, s effects.Spec, card OracleCard, face int) {
 	}
 
 	var registered []string // normalised cost keys of every label
-	for _, a := range s.Activated {
+	activated := append([]effects.ActivatedAbility(nil), s.Activated...)
+	for _, g := range LevelBandGrants(s) {
+		activated = append(activated, g.Activated...)
+	}
+	for _, a := range activated {
 		r.Abilities++
 		label := oracletext.StripReminder(a.Label)
 		cost, effect, hasColon := oracletext.SplitCost(label)
@@ -370,6 +380,22 @@ func checkSpec(r *OracleReport, s effects.Spec, card OracleCard, face int) {
 		}
 		add(OracleFinding{Kind: OracleAbilityMissing, Line: l.raw, Cost: l.keys[0]})
 	}
+}
+
+// LevelBandGrants returns the bundles a leveler Spec grants itself in
+// its level bands (effects.LevelBandSelfGrants), looked up in its own
+// Grants. A band's printed ability is the card's own, so the checks
+// over a Spec's activated and mana abilities read these as well.
+func LevelBandGrants(s effects.Spec) []effects.AbilityGrant {
+	var out []effects.AbilityGrant
+	for _, key := range effects.LevelBandSelfGrants(s.Static) {
+		for _, g := range s.Grants {
+			if g.Key == key {
+				out = append(out, g)
+			}
+		}
+	}
+	return out
 }
 
 // oracleLine is one line of printed text, reminder text removed.
