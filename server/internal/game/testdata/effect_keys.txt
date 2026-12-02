@@ -5158,6 +5158,7 @@ tail dice/scion-of-stygia-table
 tail dice/song-of-inspiration-result
 tail dice/spiked-pit-trap-table
 tail dice/swarming-goblins-tokens
+tail dice/sword-of-dungeons-and-dragons
 tail dice/sword-of-hours-double
 tail dice/sylvan-shepherd-life
 tail dice/the-deck-of-many-things-result
@@ -5165,6 +5166,7 @@ tail dice/thunderwave-rolled
 tail dice/treasure-chest-found
 tail dice/treasure-chest-rolled
 tail dice/underdark-rift-rolled
+tail dice/urzas-science-fair-project
 tail dice/valiant-endeavor-rolled
 tail dice/velukan-dragon-plus-result-minus-one
 tail dice/wand-of-wonder-table
