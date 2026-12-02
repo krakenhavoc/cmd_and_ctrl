@@ -364,8 +364,20 @@ func (g *Game) castTimingVerdictLocked(playerID uuid.UUID, card Card, zone ZoneK
 	if g.Battlefield == nil || CatalogCastTimings == nil {
 		return v
 	}
+	// The battlefield's permanents, then the face-up planar cards: a plane's
+	// static abilities function from the command zone (CR 901.7), and its
+	// controller is the planar controller (CR 901.6). Akoum's "Players may
+	// cast enchantment spells as though they had flash".
+	sources := make([]*Card, 0, len(g.Battlefield.Cards))
 	for i := range g.Battlefield.Cards {
-		src := &g.Battlefield.Cards[i]
+		sources = append(sources, &g.Battlefield.Cards[i])
+	}
+	if g.Planechase != nil && g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			sources = append(sources, &g.PlanarFaceUp.Cards[i])
+		}
+	}
+	for _, src := range sources {
 		// CatalogAbilityKey, not CatalogKey, for the reason
 		// standingCastPermissionsLocked gives: "you may cast spells
 		// as though they had flash" is a static ability, and an

@@ -322,9 +322,24 @@ func (g *Game) stateTriggersLocked() {
 	if len(keys) == 0 {
 		return
 	}
-	candidate := false
+	// The battlefield, then the face-up planar cards: a plane's abilities
+	// function from the command zone (CR 901.7), and its state trigger
+	// ("When Aretopolis has ten or more scroll counters on it, planeswalk")
+	// is asked like a permanent's.
+	sources := make([]*Card, 0, len(g.Battlefield.Cards))
 	for i := range g.Battlefield.Cards {
-		if mayHaveStateTrigger(&g.Battlefield.Cards[i], keys) {
+		sources = append(sources, &g.Battlefield.Cards[i])
+	}
+	planes := 0
+	if g.Planechase != nil && g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			sources = append(sources, &g.PlanarFaceUp.Cards[i])
+		}
+		planes = len(g.PlanarFaceUp.Cards)
+	}
+	candidate := false
+	for _, c := range sources {
+		if mayHaveStateTrigger(c, keys) {
 			candidate = true
 			break
 		}
@@ -348,13 +363,13 @@ func (g *Game) stateTriggersLocked() {
 		about uuid.UUID
 	}
 	var matches []match
-	for i := range g.Battlefield.Cards {
-		c := &g.Battlefield.Cards[i]
+	for si, c := range sources {
 		if !mayHaveStateTrigger(c, keys) {
 			continue
 		}
+		onPlane := si >= len(sources)-planes
 		for _, t := range triggersOf(c) {
-			if t.State == "" || !TriggerWatchesFromZone(t, ZoneBattlefield) {
+			if t.State == "" || (!onPlane && !TriggerWatchesFromZone(t, ZoneBattlefield)) {
 				continue
 			}
 			e, _ := stateConditionEntryFor(t.State)

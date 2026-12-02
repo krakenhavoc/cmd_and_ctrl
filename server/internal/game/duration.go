@@ -946,6 +946,32 @@ func UntilACreatureSpellIsCastDuration() Duration { return Duration{Kind: UntilA
 // Caller must hold g.mu (write).
 func (g *Game) endCreatureSpellCastDurationsLocked() {
 	matches := func(d Duration) bool { return d.Kind == UntilACreatureSpellIsCast && !d.Ended }
+	// A player-level static with this duration ("creatures can't attack you
+	// until a player planeswalks", Agyrem) ends with it. Written to a fresh
+	// slice: the backing array is shared with the undo snapshots.
+	for _, p := range g.Seats {
+		if p == nil {
+			continue
+		}
+		hit := false
+		for _, st := range p.Statics {
+			if matches(st.Duration) {
+				hit = true
+				break
+			}
+		}
+		if !hit {
+			continue
+		}
+		next := make([]PlayerStatic, len(p.Statics))
+		for i, st := range p.Statics {
+			if matches(st.Duration) {
+				st.Duration.Ended = true
+			}
+			next[i] = st
+		}
+		p.Statics = next
+	}
 	found := false
 	for _, e := range g.ScopedEffects {
 		if matches(e.Duration) {
@@ -1376,6 +1402,32 @@ func (g *Game) endPlaneswalkAwayDurationsLocked(plane uuid.UUID) {
 	matches := func(d Duration) bool {
 		return d.Kind == UntilPlaneswalkAway && !d.Ended && d.Source == plane
 	}
+	// A player-level static with this duration ("creatures can't attack you
+	// until a player planeswalks", Agyrem) ends with it. Written to a fresh
+	// slice: the backing array is shared with the undo snapshots.
+	for _, p := range g.Seats {
+		if p == nil {
+			continue
+		}
+		hit := false
+		for _, st := range p.Statics {
+			if matches(st.Duration) {
+				hit = true
+				break
+			}
+		}
+		if !hit {
+			continue
+		}
+		next := make([]PlayerStatic, len(p.Statics))
+		for i, st := range p.Statics {
+			if matches(st.Duration) {
+				st.Duration.Ended = true
+			}
+			next[i] = st
+		}
+		p.Statics = next
+	}
 	found := false
 	for _, e := range g.ScopedEffects {
 		if matches(e.Duration) {
@@ -1410,6 +1462,32 @@ func (g *Game) endPlaneswalkAwayDurationsLocked(plane uuid.UUID) {
 func (g *Game) endCardCastDurationsLocked(card Card) {
 	matches := func(d Duration) bool {
 		return d.Kind == UntilCardCast && !d.Ended && d.Source == card.InstanceID && d.SourceEpoch == card.ObjectEpoch
+	}
+	// A player-level static with this duration ("creatures can't attack you
+	// until a player planeswalks", Agyrem) ends with it. Written to a fresh
+	// slice: the backing array is shared with the undo snapshots.
+	for _, p := range g.Seats {
+		if p == nil {
+			continue
+		}
+		hit := false
+		for _, st := range p.Statics {
+			if matches(st.Duration) {
+				hit = true
+				break
+			}
+		}
+		if !hit {
+			continue
+		}
+		next := make([]PlayerStatic, len(p.Statics))
+		for i, st := range p.Statics {
+			if matches(st.Duration) {
+				st.Duration.Ended = true
+			}
+			next[i] = st
+		}
+		p.Statics = next
 	}
 	found := false
 	for _, e := range g.ScopedEffects {
