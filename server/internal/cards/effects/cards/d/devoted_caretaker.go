@@ -26,7 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{W}, {T}: Target permanent you control gains protection from instant spells and from sorcery spells until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerSurvive},
+			Purpose: game.Purpose{Answers: game.AnswerSurvive, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit})},
 			Cost:    effects.Plus(effects.ManaCost("{W}"), effects.TapCost()),
 			Targets: effects.TargetPermanent("target permanent you control", effects.YouControl()),
 			Effect: func(g *game.Game, item *game.StackItem) error {

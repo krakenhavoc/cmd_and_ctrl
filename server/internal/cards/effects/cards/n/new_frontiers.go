@@ -20,6 +20,7 @@ func init() {
 		OracleID:     "71362163-2ac3-4f8b-86b9-34fe083e2095",
 		Name:         "New Frontiers",
 		Completeness: effects.CompletenessFull,
+		XMatters:     true,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			x := ctx.X()
 			if x <= 0 {

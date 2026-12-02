@@ -42,9 +42,9 @@ var OldD023UnifyingTheoryPaid = PayUnlessBranches("pay-unless/old-d023-unifying-
 
 // OldD023AGreenNontokenCreatureDied is "a green nontoken creature dies": any
 // player's, green as it last existed on the battlefield (CR 603.10a).
-func OldD023AGreenNontokenCreatureDied(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+func OldD023AGreenNontokenCreatureDied(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 	dead, ok := DiedCreature(ev, g)
-	return ok && !IsToken(dead) && LeftAsColor(ev, dead, "G")
+	return ok && !IsToken(dead) && LeftAsColor(ev, dead, source.TextColor("G"))
 }
 
 // OldD023VerdantSuccession is the effect: the dead creature's controller (as it

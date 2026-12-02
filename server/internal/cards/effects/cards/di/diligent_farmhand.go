@@ -27,7 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{1}{G}, Sacrifice this creature: Search your library for a basic land card, put that card onto the battlefield tapped, then shuffle.",
-			Purpose: game.Purpose{Lands: 1},
+			Purpose: game.Purpose{Lands: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{1}{G}"), effects.SacrificeThis()),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.SearchLibrary{

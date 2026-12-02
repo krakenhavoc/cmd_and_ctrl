@@ -78,7 +78,7 @@ func OldD016RemoveAllMineCounters(g *game.Game, item *game.StackItem) error {
 		if !c.IsLand() || n < 1 {
 			continue
 		}
-		if err := (AddCounter{Target: c.InstanceID, Kind: OldD016MineCounter, N: -n}).Apply(ctx); err != nil {
+		if err := (AddCounter{Target: c.InstanceID, Kind: OldD016MineCounter, N: -n}).Apply(ctx.AsGroupMember()); err != nil {
 			return err
 		}
 	}

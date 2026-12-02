@@ -2,6 +2,7 @@ package cardsa
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Aboshan, Cephalid Emperor — Legendary Creature — Octopus Noble {4}{U}{U}, 3/3
@@ -29,9 +30,10 @@ func init() {
 				Effect:  effects.TapEachLegalTarget,
 			},
 			{
-				Label:  "{U}{U}{U}: Tap all creatures without flying.",
-				Cost:   effects.ManaCost("{U}{U}{U}"),
-				Effect: effects.OldD009TapAllCreaturesWithoutFlying,
+				Label:   "{U}{U}{U}: Tap all creatures without flying.",
+				Purpose: game.Purpose{Answers: game.AnswerRestrict},
+				Cost:    effects.ManaCost("{U}{U}{U}"),
+				Effect:  effects.OldD009TapAllCreaturesWithoutFlying,
 			},
 		},
 	})
