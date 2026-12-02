@@ -522,6 +522,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch c020 (#5579).
 	"Haunting Echoes": "exiles the cards in a graveyard, not permanents, and searches one library for their names",
+
+	// S82 OLD gap batch d034 (#5609).
+	"Infernal Caretaker": "returns the Zombie cards in graveyards to their owners' hands, no permanents",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
