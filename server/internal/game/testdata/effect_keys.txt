@@ -2841,6 +2841,7 @@ drawinstead hullbreacher-treasure
 drawinstead necrobloom-dredge-2
 drawinstead ormos-archive-keeper
 drawinstead out-of-the-tombs
+drawinstead parallel-thoughts-top-of-pile
 drawinstead pavel-chekov-first-posting
 drawinstead pursuit-of-knowledge/study-counter-instead
 drawinstead s82-old-b600-tomorrow
@@ -6532,6 +6533,7 @@ tail then/profane-procession-transform
 tail then/proliferate-again
 tail then/promise-of-bunrei-spirits
 tail then/protection-from-chosen-color-until-eot
+tail then/proteus-machine-type-chosen
 tail then/provoke-the-trolls-pump
 tail then/pucas-eye-color-chosen
 tail then/pure-reflection-create-token
