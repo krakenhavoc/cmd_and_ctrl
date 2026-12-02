@@ -353,6 +353,11 @@ type CardDef struct {
 	// but not from anywhere else" (Spec.CastsOnlyFromGraveyard), read by
 	// aftermathZoneRule.
 	CastsOnlyFromGraveyard bool
+	// LandPlayPaysManaCost is "You have to pay [this land's mana cost] to
+	// play this land as your land drop" (Glade of the Pump Spells,
+	// Spec.LandPlayPaysManaCost), read through CatalogLandPlayPaysManaCost
+	// by the land-play branch of CastSpell.
+	LandPlayPaysManaCost bool
 	// CantSpendManaToCast is "You can't spend mana to cast this spell"
 	// (Hogaak, Arisen Necropolis; Spec.CantSpendManaToCast), read through
 	// cantSpendManaToCastLocked: the spell can be cast only when convoke,
@@ -1365,6 +1370,12 @@ func init() {
 	CatalogCantBecomeNight = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.CantBecomeNight
+		}
+		return false
+	}
+	CatalogLandPlayPaysManaCost = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.LandPlayPaysManaCost
 		}
 		return false
 	}

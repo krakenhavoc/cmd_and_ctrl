@@ -2070,6 +2070,16 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// departures, not one. After every refusal above, so a refused
 		// play opens nothing. See event_batch.go.
 		g.beginActionEventBatchLocked()
+		// S82 GAP6: a land whose play costs its mana cost (Glade of the
+		// Pump Spells) pays it here, before it moves, exactly as a
+		// spell's cost is paid: the auto-tap plan, then the strict gate
+		// (a refusal leaves the card where it was) or the permissive
+		// paper payment.
+		if landPlayPaysManaCost(card) {
+			if err := g.payLandPlayManaCostLocked(p, card, params, cardID); err != nil {
+				return err
+			}
+		}
 		// ADR 0034: the chosen face has to exist on the card IN THE
 		// SOURCE ZONE, not just on the local copy, before the
 		// replacement pipeline runs.
