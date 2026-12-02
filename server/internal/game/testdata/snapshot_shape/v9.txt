@@ -6601,6 +6601,7 @@ frozenEntries[].event.damageTail.sourceLki.ManaAbilitiesKept	bool
 frozenEntries[].event.damageTail.sourceLki.ManaAbilityLifeTax	number:int
 frozenEntries[].event.damageTail.sourceLki.MustAssignAsThoughUnblocked	bool
 frozenEntries[].event.damageTail.sourceLki.Name	string
+frozenEntries[].event.damageTail.sourceLki.NoDeathAtZeroToughness	bool
 frozenEntries[].event.damageTail.sourceLki.PTDefined	bool
 frozenEntries[].event.damageTail.sourceLki.PTSwitched	bool
 frozenEntries[].event.damageTail.sourceLki.Power	number:int
@@ -17444,6 +17445,7 @@ frozenEntries[].event.sourceLki.ManaAbilitiesKept	bool
 frozenEntries[].event.sourceLki.ManaAbilityLifeTax	number:int
 frozenEntries[].event.sourceLki.MustAssignAsThoughUnblocked	bool
 frozenEntries[].event.sourceLki.Name	string
+frozenEntries[].event.sourceLki.NoDeathAtZeroToughness	bool
 frozenEntries[].event.sourceLki.PTDefined	bool
 frozenEntries[].event.sourceLki.PTSwitched	bool
 frozenEntries[].event.sourceLki.Power	number:int
@@ -25685,6 +25687,7 @@ heldCombatDamage.answers[].frame.SourceLKI.ManaAbilitiesKept	bool
 heldCombatDamage.answers[].frame.SourceLKI.ManaAbilityLifeTax	number:int
 heldCombatDamage.answers[].frame.SourceLKI.MustAssignAsThoughUnblocked	bool
 heldCombatDamage.answers[].frame.SourceLKI.Name	string
+heldCombatDamage.answers[].frame.SourceLKI.NoDeathAtZeroToughness	bool
 heldCombatDamage.answers[].frame.SourceLKI.PTDefined	bool
 heldCombatDamage.answers[].frame.SourceLKI.PTSwitched	bool
 heldCombatDamage.answers[].frame.SourceLKI.Power	number:int
@@ -26076,6 +26079,7 @@ lastKnownBattlefield{}.ManaAbilitiesKept	bool
 lastKnownBattlefield{}.ManaAbilityLifeTax	number:int
 lastKnownBattlefield{}.MustAssignAsThoughUnblocked	bool
 lastKnownBattlefield{}.Name	string
+lastKnownBattlefield{}.NoDeathAtZeroToughness	bool
 lastKnownBattlefield{}.PTDefined	bool
 lastKnownBattlefield{}.PTSwitched	bool
 lastKnownBattlefield{}.Power	number:int
@@ -26471,6 +26475,7 @@ lastKnownPermanents{}[].characteristic.ManaAbilitiesKept	bool
 lastKnownPermanents{}[].characteristic.ManaAbilityLifeTax	number:int
 lastKnownPermanents{}[].characteristic.MustAssignAsThoughUnblocked	bool
 lastKnownPermanents{}[].characteristic.Name	string
+lastKnownPermanents{}[].characteristic.NoDeathAtZeroToughness	bool
 lastKnownPermanents{}[].characteristic.PTDefined	bool
 lastKnownPermanents{}[].characteristic.PTSwitched	bool
 lastKnownPermanents{}[].characteristic.Power	number:int
@@ -31931,6 +31936,7 @@ movesAwaitingTokens[].damageTail.sourceLki.ManaAbilitiesKept	bool
 movesAwaitingTokens[].damageTail.sourceLki.ManaAbilityLifeTax	number:int
 movesAwaitingTokens[].damageTail.sourceLki.MustAssignAsThoughUnblocked	bool
 movesAwaitingTokens[].damageTail.sourceLki.Name	string
+movesAwaitingTokens[].damageTail.sourceLki.NoDeathAtZeroToughness	bool
 movesAwaitingTokens[].damageTail.sourceLki.PTDefined	bool
 movesAwaitingTokens[].damageTail.sourceLki.PTSwitched	bool
 movesAwaitingTokens[].damageTail.sourceLki.Power	number:int
@@ -42774,6 +42780,7 @@ movesAwaitingTokens[].sourceLki.ManaAbilitiesKept	bool
 movesAwaitingTokens[].sourceLki.ManaAbilityLifeTax	number:int
 movesAwaitingTokens[].sourceLki.MustAssignAsThoughUnblocked	bool
 movesAwaitingTokens[].sourceLki.Name	string
+movesAwaitingTokens[].sourceLki.NoDeathAtZeroToughness	bool
 movesAwaitingTokens[].sourceLki.PTDefined	bool
 movesAwaitingTokens[].sourceLki.PTSwitched	bool
 movesAwaitingTokens[].sourceLki.Power	number:int
@@ -56112,6 +56119,7 @@ pendingChoices[].damageAssignment.SourceLKI.ManaAbilitiesKept	bool
 pendingChoices[].damageAssignment.SourceLKI.ManaAbilityLifeTax	number:int
 pendingChoices[].damageAssignment.SourceLKI.MustAssignAsThoughUnblocked	bool
 pendingChoices[].damageAssignment.SourceLKI.Name	string
+pendingChoices[].damageAssignment.SourceLKI.NoDeathAtZeroToughness	bool
 pendingChoices[].damageAssignment.SourceLKI.PTDefined	bool
 pendingChoices[].damageAssignment.SourceLKI.PTSwitched	bool
 pendingChoices[].damageAssignment.SourceLKI.Power	number:int
@@ -57332,6 +57340,7 @@ pendingChoices[].divideShield.staged[].lki.ManaAbilitiesKept	bool
 pendingChoices[].divideShield.staged[].lki.ManaAbilityLifeTax	number:int
 pendingChoices[].divideShield.staged[].lki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].divideShield.staged[].lki.Name	string
+pendingChoices[].divideShield.staged[].lki.NoDeathAtZeroToughness	bool
 pendingChoices[].divideShield.staged[].lki.PTDefined	bool
 pendingChoices[].divideShield.staged[].lki.PTSwitched	bool
 pendingChoices[].divideShield.staged[].lki.Power	number:int
@@ -57711,6 +57720,7 @@ pendingChoices[].divideShield.staged[].sourceLki.ManaAbilitiesKept	bool
 pendingChoices[].divideShield.staged[].sourceLki.ManaAbilityLifeTax	number:int
 pendingChoices[].divideShield.staged[].sourceLki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].divideShield.staged[].sourceLki.Name	string
+pendingChoices[].divideShield.staged[].sourceLki.NoDeathAtZeroToughness	bool
 pendingChoices[].divideShield.staged[].sourceLki.PTDefined	bool
 pendingChoices[].divideShield.staged[].sourceLki.PTSwitched	bool
 pendingChoices[].divideShield.staged[].sourceLki.Power	number:int
@@ -64963,6 +64973,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.ManaAbilitiesKept	
 pendingChoices[].replacementResume.event.damageTail.sourceLki.ManaAbilityLifeTax	number:int
 pendingChoices[].replacementResume.event.damageTail.sourceLki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Name	string
+pendingChoices[].replacementResume.event.damageTail.sourceLki.NoDeathAtZeroToughness	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.PTDefined	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.PTSwitched	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Power	number:int
@@ -75806,6 +75817,7 @@ pendingChoices[].replacementResume.event.sourceLki.ManaAbilitiesKept	bool
 pendingChoices[].replacementResume.event.sourceLki.ManaAbilityLifeTax	number:int
 pendingChoices[].replacementResume.event.sourceLki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].replacementResume.event.sourceLki.Name	string
+pendingChoices[].replacementResume.event.sourceLki.NoDeathAtZeroToughness	bool
 pendingChoices[].replacementResume.event.sourceLki.PTDefined	bool
 pendingChoices[].replacementResume.event.sourceLki.PTSwitched	bool
 pendingChoices[].replacementResume.event.sourceLki.Power	number:int
@@ -86046,6 +86058,7 @@ pendingChoices[].targetWalk.frame.lki.ManaAbilitiesKept	bool
 pendingChoices[].targetWalk.frame.lki.ManaAbilityLifeTax	number:int
 pendingChoices[].targetWalk.frame.lki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].targetWalk.frame.lki.Name	string
+pendingChoices[].targetWalk.frame.lki.NoDeathAtZeroToughness	bool
 pendingChoices[].targetWalk.frame.lki.PTDefined	bool
 pendingChoices[].targetWalk.frame.lki.PTSwitched	bool
 pendingChoices[].targetWalk.frame.lki.Power	number:int
@@ -87150,6 +87163,7 @@ pendingChoices[].triggerFrame.lki.ManaAbilitiesKept	bool
 pendingChoices[].triggerFrame.lki.ManaAbilityLifeTax	number:int
 pendingChoices[].triggerFrame.lki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].triggerFrame.lki.Name	string
+pendingChoices[].triggerFrame.lki.NoDeathAtZeroToughness	bool
 pendingChoices[].triggerFrame.lki.PTDefined	bool
 pendingChoices[].triggerFrame.lki.PTSwitched	bool
 pendingChoices[].triggerFrame.lki.Power	number:int

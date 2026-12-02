@@ -340,6 +340,11 @@ var knownUnmatchedTokens = map[string]string{
 	// Monk creature token". The only Monk token cards in the dump are 1/1s
 	// with prowess; the template follows the oracle text.
 	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
+
+	// Chicken Egg (Unglued, S82 gap7 batch f020) makes "a 4/4 red Giant Bird
+	// creature token". No Giant Bird token card is in the dump; the
+	// template follows the oracle text.
+	"4/4 red Giant Bird": "no Giant Bird token card was printed for Chicken Egg",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

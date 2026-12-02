@@ -391,6 +391,15 @@ type Characteristic struct {
 	// leaves it where it is (CR 101.2).
 	CantBeSacrificed bool `json:",omitempty"`
 
+	// NoDeathAtZeroToughness is the last clause of "can't die" (Everlasting
+	// Lich: "doesn't go to the graveyard for having 0 toughness"): the
+	// toughness state-based action, CR 704.5f, does not apply to this
+	// creature. Written by an ordinary layer-6 static, so it goes with the
+	// permanent's abilities (CR 613.1f). Every other state-based action
+	// still applies (lethal damage destroys it unless it is indestructible).
+	// The state-based pass reads it where it reads the toughness.
+	NoDeathAtZeroToughness bool `json:",omitempty"`
+
 	// CantHaveCounters is "can't have counters put on it" (Blossombind's
 	// enchanted creature, #4692, CR 101.2). Written by an ordinary layer-6
 	// static of the restricting permanent, so this permanent losing its

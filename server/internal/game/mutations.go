@@ -6170,7 +6170,11 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 				// its owner's graveyard; it does not destroy it, so
 				// indestructible deliberately does not save it here. A
 				// 2/2 with indestructible under two -1/-1 counters dies.
-				if curT <= 0 {
+				//
+				// "Can't die" (Everlasting Lich) says this rule does not
+				// apply to the creature: it stays at toughness 0 or less,
+				// and the damage rules below still read it.
+				if curT <= 0 && !c.Effective().NoDeathAtZeroToughness {
 					doom, destruction = true, false
 				} else {
 					// S25 (#77): the two damage-driven creature SBAs
