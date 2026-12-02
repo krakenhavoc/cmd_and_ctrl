@@ -917,6 +917,8 @@ choose choose-cards/bruna-light-of-alabaster-hand
 choose choose-cards/bull-elephant-return-two-forests
 choose choose-cards/burning-wish-take
 choose choose-cards/buster-sword-cast
+choose choose-cards/cabal-interrogator-discard
+choose choose-cards/cabal-interrogator-reveal
 choose choose-cards/calamity-galloping-inferno-copy
 choose choose-cards/call-the-spirit-dragons-pick
 choose choose-cards/caller-of-the-untamed-copy
