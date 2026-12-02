@@ -99,14 +99,15 @@ type PlanarKinds int
 const (
 	// PlanarPlanes are plane cards (CR 311), type line "Plane — …".
 	PlanarPlanes PlanarKinds = 1 << iota
-	// PlanarPhenomena are phenomenon cards (CR 312). Not asked for
-	// until ADR 0216 slice 5.
+	// PlanarPhenomena are phenomenon cards (CR 312), asked for from
+	// ADR 0216 slice 5 (phenomena.go).
 	PlanarPhenomena
 )
 
 // planarKindsThisSlice is what setUpPlanechaseLocked asks the source
-// for: planes only (owner decision 3, ADR 0216).
-const planarKindsThisSlice = PlanarPlanes
+// for: planes and, from ADR 0216 slice 5, phenomena. Only the phenomena
+// the catalog gives their triggered ability join (playablePlanarTemplates).
+const planarKindsThisSlice = PlanarPlanes | PlanarPhenomena
 
 // PlanarCardSource is the card database's planar cards (ADR 0216 §2).
 // main.go installs it from deck.NewCollection(cardIdx). internal/game
@@ -177,6 +178,13 @@ type PlanechaseState struct {
 	// neither.
 	DieTurnSeq int
 	DieRolls   int
+	// BlankIsChaos is Chaotic Aether's "each blank roll of the planar
+	// die is a {CHAOS} roll until a player planeswalks away from a
+	// plane" (ADR 0216 slice 5): set by SetBlankPlanarRollsAreChaosForEffect,
+	// read where a planar roll's face is shown (planarFaceShownLocked),
+	// cleared when any player planeswalks away from a plane card (not a
+	// phenomenon).
+	BlankIsChaos bool
 }
 
 // clonePlanechase deep-copies the state. Plain data, so a value copy.
@@ -287,8 +295,11 @@ func planarTemplates(players int) ([]Card, error) {
 	if PlanarCards == nil {
 		return nil, ErrNoPlanarCards
 	}
-	templates := PlanarCards.PlanarCards(planarKindsThisSlice)
-	if err := validateCommunalPlanarDeck(templates, players); err != nil {
+	templates := playablePlanarTemplates(PlanarCards.PlanarCards(planarKindsThisSlice))
+	// The phenomena over CR 901.15a's cap are taken out after the
+	// shuffle (trimPlanarPhenomenaLocked); the check sees the deck as
+	// it will be.
+	if err := validateCommunalPlanarDeck(capPlanarTemplatesForCheck(templates, MaxCommunalPlanarPhenomena(players)), players); err != nil {
 		return nil, err
 	}
 	return templates, nil
@@ -327,6 +338,7 @@ func (g *Game) installPlanarDeckLocked(templates []Card) {
 	if len(g.PlanarDeck.Cards) > 1 {
 		g.PlanarDeck.Shuffle(g.randForLocked(rngStream{kind: rngStreamPlanarShuffle, player: uuid.Nil}))
 	}
+	g.trimPlanarPhenomenaLocked(g.playersInGameLocked())
 }
 
 // setUpPlanechaseLocked builds the communal planar deck for a table

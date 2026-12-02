@@ -3219,6 +3219,9 @@ type planechaseSnapshot struct {
 	FaceUp     *zoneSnapshot  `json:"faceUp,omitempty"`
 	DieTurnSeq int            `json:"dieTurnSeq,omitempty"`
 	DieRolls   int            `json:"dieRolls,omitempty"`
+	// BlankIsChaos is PlanechaseState.BlankIsChaos (ADR 0216 slice 5,
+	// Chaotic Aether). omitempty: additive.
+	BlankIsChaos bool `json:"blankIsChaos,omitempty"`
 }
 
 // snapshotPlanechase captures the planar state, nil for a table that
@@ -3236,6 +3239,7 @@ func snapshotPlanechase(g *Game, cen *ContinuationCensus) *planechaseSnapshot {
 		out.Controller = ps.Controller
 		out.DieTurnSeq = ps.DieTurnSeq
 		out.DieRolls = ps.DieRolls
+		out.BlankIsChaos = ps.BlankIsChaos
 	}
 	return out
 }
@@ -3249,10 +3253,11 @@ func (s *planechaseSnapshot) restoreInto(g *Game) {
 		return
 	}
 	g.Planechase = &PlanechaseState{
-		Mode:       s.Mode,
-		Controller: s.Controller,
-		DieTurnSeq: s.DieTurnSeq,
-		DieRolls:   s.DieRolls,
+		Mode:         s.Mode,
+		Controller:   s.Controller,
+		DieTurnSeq:   s.DieTurnSeq,
+		DieRolls:     s.DieRolls,
+		BlankIsChaos: s.BlankIsChaos,
 	}
 	g.PlanarDeck = restoreCommandPile(s.Deck)
 	g.PlanarFaceUp = restoreCommandPile(s.FaceUp)

@@ -1364,6 +1364,13 @@ export type LogKind =
   // 311.7). `label` is the name of the card whose effect it was. The
   // planar die's chaos face is a `roll` with `planar_face` instead.
   | "chaos_ensues"
+  // ADR 0216 slice 5: a player encountered a phenomenon (CR 312.5).
+  // Follows the `planeswalk` "to" line for the same card; `label` is the
+  // phenomenon's name and `card_id` the phenomenon.
+  | "encounter"
+  // ADR 0216 slice 5: a card of the planar deck was revealed. `label` is
+  // its name (the planar deck is on nobody's wire), `card_id` the card.
+  | "planar_reveal"
   // ADR 0172 §5: a seat revealed its companion as the game began
   // ("Alice revealed Jegantha, the Wellspring as their companion").
   // `card_id` is the companion, public from then on.

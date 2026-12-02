@@ -1407,6 +1407,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// #4307 (ADR 0208, 2026-10-26): a die added to the next roll, and a
 	// chooser for the roll to ignore.
 	ModRollExtraDieIgnoreOne: {reader: readerReplacement},
+	// ADR 0216 slice 5: Probability Flux's every roll one die more, the
+	// roller ignoring one (phenomena.go).
+	ModEachRollExtraDieIgnoreOne: {reader: readerReplacement},
 	// #5875: the next draw replaced by an impulse exile this turn.
 	ModNextDrawExileTopPlay: {reader: readerReplacement},
 	// #5641: the next draw replaced by a registered body this turn.
@@ -1456,6 +1459,10 @@ var modKinds = map[ModKind]modKindSpec{
 	ModLegendRuleDoesntApply: {reader: readerRule},
 	// ADR 0216 slice 4 (#4870): the entry gate.
 	ModCardsCantEnterFromExile: {reader: readerRule},
+	// ADR 0216 slice 5: Fixed Point in Time's "if a player would
+	// planeswalk as a result of rolling the planar die, chaos ensues
+	// instead" (phenomena.go).
+	ModPlanarDieWalkIsChaos: {reader: readerRule},
 	// ADR 0146 amendment (#2928): who casts each player's ballot.
 	ModVoteChooser: {reader: readerRule},
 	// ADR 0108 §2 (#1887): the regeneration gate.

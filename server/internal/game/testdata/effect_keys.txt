@@ -992,6 +992,7 @@ choose choose-cards/cataclysmic-gearhulk-keep-creature-planeswalker
 choose choose-cards/cataclysmic-gearhulk-keep-enchantment
 choose choose-cards/cataclysmic-gearhulk-keep-enchantment-planeswalker
 choose choose-cards/cataclysmic-gearhulk-keep-planeswalker
+choose choose-cards/caught-in-a-parallel-universe-pick
 choose choose-cards/cauldrons-gift-return
 choose choose-cards/cecily-haunted-mage-cast
 choose choose-cards/celestial-judgment-pick
@@ -1784,6 +1785,7 @@ choose choose-cards/rambling-possum-return-saddlers
 choose choose-cards/rampant-frogantua-lands
 choose choose-cards/read-the-runes-discarded
 choose choose-cards/reality-fracture-hand-card-on-bottom
+choose choose-cards/reality-shaping-pick
 choose choose-cards/reality-smasher-discard
 choose choose-cards/realmbreaker-steal-land
 choose choose-cards/realms-uncharted-settle
@@ -2377,6 +2379,7 @@ coinflip coin-flip/sorcerers-strongbox
 coinflip coin-flip/stitch-in-time
 coinflip coin-flip/tavern-swindler-gain
 coinflip coin-flip/the-gold-saucer-treasure
+coinflip coin-flip/unleash-the-flux
 coinflip coin-flip/viashino-sandswimmer
 coinflip coin-flip/volatile-rig-damaged
 coinflip coin-flip/volatile-rig-died
@@ -3274,6 +3277,7 @@ option option-pick/hand-of-vecna-creature
 option option-pick/hans-eriksson-attacks
 option option-pick/hecatomb-four-creatures-or-this
 option option-pick/hidden-strings-tap-or-untap
+option option-pick/high-and-dry-black-market-modes
 option option-pick/highway-robbery-cost
 option option-pick/hostile-negotiations-face-up
 option option-pick/hostile-negotiations-opponent
@@ -3288,6 +3292,7 @@ option option-pick/infernal-offering-second-chosen
 option option-pick/inspirit-flagship-vessel-counters
 option option-pick/intellectual-offering-draw
 option option-pick/intellectual-offering-untap
+option option-pick/interplanar-tunnel-top
 option option-pick/intrude-on-the-mind-chooser
 option option-pick/invasion-of-arcavios-zones
 option option-pick/itazura-lingering-wick-opponent
@@ -3471,6 +3476,7 @@ option option-pick/skullwinder-opponent
 option option-pick/slithermuse-opponent
 option option-pick/slumbering-walker-remove-a-counter
 option option-pick/sorcerous-spyglass-look
+option option-pick/spatial-merging-bottom-order
 option option-pick/sphinx-of-clear-skies-splitter
 option option-pick/split-the-spoils-chosen
 option option-pick/stadium-vendors-player
@@ -4188,6 +4194,7 @@ run blight/warren-torchmaster-when-you-do
 run braids-frightful-return/each-opponent-discards
 run braids-frightful-return/edict
 run dalek-intensive-care/exile
+run edict/unleash-the-flux
 run engine/explore-each-pick
 run gap-b55-birthing-ritual/sacrifice
 run gap/tragic-lesson-return-a-land-or-discard
@@ -6320,6 +6327,9 @@ tail tail/lost-legacy-exiled
 tail tail/mohiam-imperial-truthsayer-exiled
 tail tail/mordenkainen-hand-to-library
 tail tail/mordenkainen-shuffle
+tail tail/morphic-tide-bottom
+tail tail/morphic-tide-enchantments
+tail tail/morphic-tide-shuffled
 tail tail/necromentia-exiled
 tail tail/old-b051-will-elementals
 tail tail/old-b070-open-the-omenpaths-first-color

@@ -601,6 +601,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82 ATQ (Titania's Song): a departed source's static rows; cases
 		// in static_outlives_source_test.go.
 		ModContinueStatic: true,
+		// ADR 0216 slice 5 (GAP7 S7-01): Fixed Point in Time's and
+		// Probability Flux's stored rules; cases in phenomena_test.go.
+		ModPlanarDieWalkIsChaos:      true,
+		ModEachRollExtraDieIgnoreOne: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

@@ -77,6 +77,11 @@ func init() {
 // planeswalkBody is the planeswalking ability resolving: Params.Player,
 // who rolled, planeswalks.
 var planeswalkBody = DelayedBody(planeswalkBodyKey, func(g *Game, _ *StackItem, p EffectParams) error {
+	// Fixed Point in Time (ADR 0216 slice 5): chaos ensues instead.
+	if source, ok := g.planarDieWalkIsChaosLocked(); ok {
+		g.ChaosEnsuesForEffect(p.Player, source)
+		return nil
+	}
 	return g.PlaneswalkForEffect(p.Player)
 })
 
@@ -215,6 +220,11 @@ func (g *Game) planeswalkAwayFromLocked(player, cardID uuid.UUID) {
 	c.EnteredBattlefieldAt = 0
 	g.planarDeckForLocked(c.Owner).PushBottom(c)
 	g.endPlaneswalkAwayDurationsLocked(cardID)
+	// Chaotic Aether lasts "until a player planeswalks away from a
+	// plane": a phenomenon is not one (ADR 0216 slice 5).
+	if !isPhenomenonCard(&c) {
+		g.Planechase.BlankIsChaos = false
+	}
 	// A face-down plane grants nothing: a spell its static gave split
 	// second (Lake Silencio) loses it here (ADR 0216 slice 4).
 	g.refreshSplitSecondForBoardChangeLocked()
@@ -244,4 +254,9 @@ func (g *Game) planeswalkToTopLocked(player uuid.UUID) {
 	g.planarFaceUpLocked().PushTop(c)
 	g.refreshSplitSecondForBoardChangeLocked()
 	g.EmitEvent(Event{Kind: EventPlaneswalkTo, Actor: player, CardID: c.InstanceID, PublicNames: map[uuid.UUID]string{c.InstanceID: c.Name}})
+	// CR 312.5 (ADR 0216 slice 5): a phenomenon turned up is
+	// encountered. Its planeswalk away is CR 704.6f (phenomena.go).
+	if isPhenomenonCard(&c) {
+		g.encounterLocked(player, &c)
+	}
 }

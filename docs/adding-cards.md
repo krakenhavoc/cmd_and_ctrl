@@ -201,6 +201,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Stickers and ticket counters (ADR 0208, #2138)](#stickers-and-ticket-counters-adr-0208-2138)
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
+  - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -17517,6 +17518,33 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
 - **Coverage.** A plane counts in the registry keys like any card, and the
   census's planar line ("planes and phenomena … N of M") counts it against
   `coverage/planar_cards.txt`. Generate only your planes' oracle fixtures.
+
+### Phenomenon cards (ADR 0216 slice 5, #6479)
+
+A phenomenon is registered like a plane (one file, one `init()`, keyed by its
+`oracle_id`). Its one ability is `effects.WhenYouEncounterThis(label, effect)`
+(CR 312.5); a playtest card that prints "whenever you planeswalk here" uses
+`WhenYouPlaneswalkToThis`. Never write "(Then planeswalk away from this
+phenomenon.)": the engine does it as a state-based action once no ability of
+the phenomenon is left to leave the stack (CR 704.6f), and it waits while a
+question the ability asked is open, so a phenomenon that asks each player in
+turn stays face up until the last answer. A phenomenon with no catalog
+trigger never joins a communal deck.
+
+- **Effects that outlive it** are stored rules, not statics, since the
+  phenomenon goes at once: `g.SetBlankPlanarRollsAreChaosForEffect()`
+  (Chaotic Aether), `g.PlanarDieWalksAreChaosUntilYourNextTurnForEffect`
+  (Fixed Point in Time), `g.EachRollOneMoreDieUntilYourNextTurnForEffect`
+  (Probability Flux).
+- **The planar deck**: `g.RevealPlanarCardsUntilPlanesForEffect(player, n)`
+  reveals (and logs by name) from the top, `effects.RevealedPlanes` keeps the
+  planes, `g.PutPlanarCardOnTopRestBottomRandomForEffect`,
+  `g.PlaneswalkToRevealedForEffect` and `g.PutPlanarCardsOnBottomForEffect`
+  move them (Interplanar Tunnel, Spatial Merging).
+- **Tests** live beside the plane tests (`tests/p/phenomena_s7_01_test.go`):
+  `encounterPhenomenon` plays the real planeswalk to it and checks the
+  encounter ability is waiting, controlled by the planar controller;
+  `resolveEncounter` resolves it and checks the planeswalk away.
 
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 
