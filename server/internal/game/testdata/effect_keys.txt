@@ -5142,6 +5142,7 @@ tail exile-until/record-return
 tail exile/grant-permission-over-landed
 tail exile/grant-permission-then-offer
 tail exile/kefka-dancing-mad-grant
+tail exile/with-a-counter-on-it
 tail exotic-pets/fish
 tail exploratory-mission/play-nonland-then-mana
 tail explore-the-underdark/take-the-initiative
