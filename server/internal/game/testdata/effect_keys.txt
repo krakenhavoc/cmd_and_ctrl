@@ -2304,6 +2304,7 @@ coinflip coin-flip/s82-old-b852-goblin-kites
 coinflip coin-flip/s82-old-b887-goblin-artisans
 coinflip coin-flip/s82-old-d002-crazed-firecat
 coinflip coin-flip/s82-old-d049-risky-move
+coinflip coin-flip/s82-old-d051-skittish-valesk
 coinflip coin-flip/scoria-wurm-upkeep
 coinflip coin-flip/skyclaw-thrash
 coinflip coin-flip/sorcerers-strongbox
@@ -6081,6 +6082,7 @@ tail specter-of-mortality/after-exile
 tail spelunking/gain-life-for-a-cave
 tail spikeshell-harrier/reduce-speed
 tail spiritmonger/color-chosen
+tail spy-network/look-at-your-top-four
 tail ss-botany-bay/then-you
 tail stangg-echo-warrior/copies-created
 tail stangg-echo-warrior/twin-created
