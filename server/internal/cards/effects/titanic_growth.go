@@ -24,7 +24,7 @@ func init() {
 	Register(Spec{
 		OracleID:     "61e09dd9-7870-48c2-9177-d6abc3162692",
 		Name:         "Titanic Growth",
-		Purpose:      ForTargets(BenefitUntilEOT(0, 4, 4)),
+		Purpose:      WithAnswers(ForTargets(BenefitUntilEOT(0, 4, 4)), game.AnswerPump),
 		Completeness: CompletenessFull,
 		Targets:      TargetCreature("target creature"),
 		OnResolve:    PlusFourPlusFourToTheTarget("Titanic Growth"),

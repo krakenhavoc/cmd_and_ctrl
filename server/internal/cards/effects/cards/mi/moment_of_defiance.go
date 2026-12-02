@@ -17,7 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "257f81fb-b3c9-4ebe-9889-dd0ef960bba3",
 		Name:         "Moment of Defiance",
-		Purpose:      p,
+		Purpose:      effects.WithAnswers(p, game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(

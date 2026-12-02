@@ -2,6 +2,7 @@ package cardsmi
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Mortal's Resolve — Instant {1}{G} (Born of the Gods,
@@ -19,7 +20,7 @@ func init() {
 		OracleID:     "ef29f979-1a6d-47bb-83f5-4679389471da",
 		Name:         "Mortal's Resolve",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "indestructible")), game.AnswerSurvive|game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.SocB27TargetGetsAndGains(1, 1, "indestructible", "Mortal's Resolve"),
 	})

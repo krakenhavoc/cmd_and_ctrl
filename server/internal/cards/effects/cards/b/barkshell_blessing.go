@@ -21,7 +21,7 @@ func init() {
 		OracleID:      "baf3d4d9-0590-4d94-8f4e-1e726194b920",
 		Name:          "Barkshell Blessing",
 		Completeness:  effects.CompletenessFull,
-		Purpose:       effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)),
+		Purpose:       effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 2)), game.AnswerPump),
 		Targets:       effects.TargetCreature("target creature"),
 		OptionalCosts: []game.AdditionalCost{effects.Conspire()},
 		OnResolve:     effects.BoostTheTargetUntilEOT(2, 2, "Barkshell Blessing — +2/+2"),

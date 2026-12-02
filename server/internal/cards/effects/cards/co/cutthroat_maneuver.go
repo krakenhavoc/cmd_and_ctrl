@@ -21,7 +21,7 @@ func init() {
 		Name:         "Cutthroat Maneuver",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "lifelink")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "lifelink")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {

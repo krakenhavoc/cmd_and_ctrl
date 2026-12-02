@@ -2,6 +2,7 @@ package cardsu
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Uncanny Speed — {1}{R} Instant (Avacyn Restored, #5570):
@@ -17,7 +18,7 @@ func init() {
 		Name:         "Uncanny Speed",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0, "haste")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 0, "haste")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(3, 0, "haste", "Uncanny Speed"),
 	})
 }

@@ -2,6 +2,7 @@ package cardsu
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Unnatural Predation — Instant {G} (Mirrodin Besieged,
@@ -20,7 +21,7 @@ func init() {
 		Name:         "Unnatural Predation",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "trample")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1, "trample")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(1, 1, "trample", "Unnatural Predation"),
 	})
 }

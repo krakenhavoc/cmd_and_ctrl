@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "40e5b83e-5f53-4b15-8bfd-c0c0b8355a6f",
 		Name:         "Become Immense",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 6, 6)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 6, 6)), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Delve:        true,
 		Targets:      effects.TargetCreature("target creature"),

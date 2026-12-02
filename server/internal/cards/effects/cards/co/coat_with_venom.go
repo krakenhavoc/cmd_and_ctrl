@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "cbc808dd-8d50-4f42-b0f1-d4e45d0462a2",
 		Name:         "Coat with Venom",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 2, "deathtouch")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 2, "deathtouch")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "fe971240-268a-47d4-a14e-3d6352656091",
 		Name:         "Gift of Strength",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3, "reach")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3, "reach")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "e08b19ca-f9d7-4c33-b37a-a77b37aabf1b",
 		Name:         "Hamato Guardian Stance",
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3, "flying")), game.Purpose{Scry: 1}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3, "flying")), game.Purpose{Scry: 1}), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

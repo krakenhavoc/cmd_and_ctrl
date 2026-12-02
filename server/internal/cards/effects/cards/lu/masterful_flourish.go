@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1cb419cc-d8e4-4676-987f-089cebccc374",
 		Name:         "Masterful Flourish",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "indestructible")), game.AnswerSurvive|game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

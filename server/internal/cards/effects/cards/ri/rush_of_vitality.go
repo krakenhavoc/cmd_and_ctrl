@@ -20,7 +20,7 @@ func init() {
 		OracleID:     "6e460d39-0f18-4a2d-9c8d-3eaba301d285",
 		Name:         "Rush of Vitality",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "lifelink", "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "lifelink", "indestructible")), game.AnswerSurvive|game.AnswerPump|game.AnswerCombatGrant),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

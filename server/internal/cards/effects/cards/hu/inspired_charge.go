@@ -18,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d465a3d6-5830-456c-8e7a-908b464db846",
 		Name:         "Inspired Charge",
+		Purpose:      game.Purpose{Answers: game.AnswerPump}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			return effects.BoostUntilEOT{

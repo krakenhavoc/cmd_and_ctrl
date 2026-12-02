@@ -25,7 +25,7 @@ func init() {
 		Name:         "Leaping Ambush",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3, "reach")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 3, "reach")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			target := effects.FirstLegalBattlefieldTarget(ctx)
 			if target == uuid.Nil {

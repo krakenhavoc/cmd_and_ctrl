@@ -2,6 +2,7 @@ package cardssh
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Shape the Sands — Instant {G} (Dragons of Tarkir, #5551):
@@ -18,7 +19,7 @@ func init() {
 		Name:         "Shape the Sands",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 5, "reach")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 5, "reach")), game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve:    effects.SocB27TargetGetsAndGains(0, 5, "reach", "Shape the Sands"),
 	})
 }

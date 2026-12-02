@@ -19,7 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "f8c2d9c5-6fe6-4698-9972-83cdd625d94b",
 		Name:         "Defiant Strike",
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0)), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "77f53f6a-36ab-43d1-b547-4578fd724864",
 		Name:            "Virulent Swipe",
-		Purpose:         effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "deathtouch")),
+		Purpose:         effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 0, "deathtouch")), game.AnswerPump|game.AnswerCombatGrant),
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordRebound},
 		Targets:         effects.TargetCreature("target creature"),

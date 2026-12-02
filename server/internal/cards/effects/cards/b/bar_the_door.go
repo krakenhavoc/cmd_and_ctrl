@@ -2,6 +2,7 @@ package cardsb
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Bar the Door — Instant {2}{W} (Dark Ascension, #5571):
@@ -16,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "1ecd7248-ff28-4e12-b72a-0cb279ec7561",
 		Name:         "Bar the Door",
+		Purpose:      game.Purpose{Answers: game.AnswerPump}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.CreaturesYouControlGetUntilEOT(0, 4, "Bar the Door — creatures you control get +0/+4"),
 	})

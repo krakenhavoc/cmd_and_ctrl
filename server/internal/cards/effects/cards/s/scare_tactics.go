@@ -2,6 +2,7 @@ package cardss
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Scare Tactics — Instant {B} (Exodus, #5626):
@@ -18,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "d7548770-5c60-4c3f-b1d6-554ab5f931f9",
 		Name:         "Scare Tactics",
+		Purpose:      game.Purpose{Answers: game.AnswerPump}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.CreaturesYouControlGetUntilEOT(1, 0, "Scare Tactics — creatures you control get +1/+0"),
 	})

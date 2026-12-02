@@ -21,7 +21,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "9666729d-3a06-43f9-a957-d5cc4d25b974",
 		Name:         "Coming In Hot",
-		Purpose:      game.Purpose{Scry: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike"))},
+		Purpose:      effects.WithAnswers(game.Purpose{Scry: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike"))}, game.AnswerPump|game.AnswerCombatGrant),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

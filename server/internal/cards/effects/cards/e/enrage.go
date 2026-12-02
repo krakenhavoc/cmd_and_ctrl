@@ -20,7 +20,7 @@ func init() {
 		Name:         "Enrage",
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
-		Purpose:      effects.ForTargets(effects.PowerXUntilEOT(0)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.PowerXUntilEOT(0)), game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)

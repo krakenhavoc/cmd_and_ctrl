@@ -2,6 +2,7 @@ package cardsst
 
 import (
 	"github.com/google/uuid"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
@@ -22,7 +23,7 @@ func init() {
 		OracleID:     "e8fcc7ff-6274-4130-a3a5-99f545eeee30",
 		Name:         "Survive the Night",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "indestructible")), game.AnswerSurvive|game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

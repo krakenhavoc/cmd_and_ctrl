@@ -18,7 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "4247b667-a0a8-4995-97c7-622d20132f7d",
 		Name:         "Tyvar's Stand",
-		Purpose:      effects.ForTargets(effects.PumpXUntilEOT(0, "hexproof", "indestructible")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.PumpXUntilEOT(0, "hexproof", "indestructible")), game.AnswerProtect|game.AnswerSurvive|game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature you control", effects.YouControl()),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

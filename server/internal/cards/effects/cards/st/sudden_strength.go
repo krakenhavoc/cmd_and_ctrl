@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "8df51012-b334-475f-b70d-af4f2b3840a0",
 		Name:         "Sudden Strength",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 3, 3))},
+		Purpose:      effects.WithAnswers(game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 3, 3))}, game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

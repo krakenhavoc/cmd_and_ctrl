@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "43f5a93b-0f8d-48d2-ab9d-275d44cf88b5",
 		Name:         "Aggressive Urge",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 1))},
+		Purpose:      effects.WithAnswers(game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 1))}, game.AnswerPump),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: effects.ResolveSteps(
 			effects.OnTheTargetCard(func(ctx *effects.Context, id uuid.UUID) error {

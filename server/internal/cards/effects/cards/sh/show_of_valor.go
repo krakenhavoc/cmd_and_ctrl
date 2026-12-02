@@ -2,6 +2,7 @@ package cardssh
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Show of Valor — Instant {1}{W} (Magic 2013, #5568):
@@ -17,7 +18,7 @@ func init() {
 		Name:         "Show of Valor",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 2, 4)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 2, 4)), game.AnswerPump),
 		OnResolve:    effects.BoostTheTargetUntilEOT(2, 4, "Show of Valor — +2/+4 until end of turn"),
 	})
 }

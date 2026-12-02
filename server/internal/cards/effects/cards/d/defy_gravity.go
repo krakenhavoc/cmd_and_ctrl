@@ -25,7 +25,7 @@ func init() {
 		OracleID:         "5a295dc1-7f60-4581-b0f9-61e8b14339bf",
 		Name:             "Defy Gravity",
 		Completeness:     effects.CompletenessFull,
-		Purpose:          effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "flying")),
+		Purpose:          effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "flying")), game.AnswerCombatGrant),
 		Targets:          effects.TargetCreature("target creature"),
 		CastableZones:    []game.ZoneKind{game.ZoneGraveyard},
 		AlternativeCosts: []game.AlternativeCost{effects.Flashback("{U}")},

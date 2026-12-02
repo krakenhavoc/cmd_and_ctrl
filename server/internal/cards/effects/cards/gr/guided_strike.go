@@ -22,7 +22,7 @@ func init() {
 		Name:         "Guided Strike",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike"))},
+		Purpose:      effects.WithAnswers(game.Purpose{Draws: 1, Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 0, "first strike"))}, game.AnswerPump|game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.SocB27TargetGetsAndGains(1, 0, "first strike", "Guided Strike")(item, ctx); err != nil {
 				return err

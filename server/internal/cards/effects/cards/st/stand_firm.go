@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "c0406e70-8131-4e13-b1d5-4e943ad296b8",
 		Name:         "Stand Firm",
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)), game.Purpose{Scry: 2}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 1, 1)), game.Purpose{Scry: 2}), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.Dn5B2BoostTheTargetThenScry2(1, 1, "Stand Firm — +1/+1 until end of turn"),

@@ -22,7 +22,7 @@ func init() {
 		Name:         "Updraft",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "flying")),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "flying")), game.AnswerCombatGrant),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if err := effects.EbTargetCreatureGainsUntilEOT("flying", "Updraft — flying until end of turn")(ctx.Game, item); err != nil {
 				return err

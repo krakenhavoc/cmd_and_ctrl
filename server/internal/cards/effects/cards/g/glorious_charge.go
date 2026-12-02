@@ -2,6 +2,7 @@ package cardsg
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Glorious Charge — Instant {1}{W} (Magic 2010, #5585):
@@ -16,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "754d5009-7887-4293-b554-b3decddb33f7",
 		Name:         "Glorious Charge",
+		Purpose:      game.Purpose{Answers: game.AnswerPump}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		OnResolve:    effects.CreaturesYouControlGetUntilEOT(1, 1, "Glorious Charge — creatures you control get +1/+1"),
 	})

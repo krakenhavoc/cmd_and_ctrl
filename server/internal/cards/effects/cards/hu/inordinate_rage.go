@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "50402103-14ea-49b0-8e66-d2b7f7a69a41",
 		Name:         "Inordinate Rage",
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 2)), game.Purpose{Scry: 1}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 2)), game.Purpose{Scry: 1}), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {

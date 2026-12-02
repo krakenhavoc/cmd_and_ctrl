@@ -20,6 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:       "8106606c-9a1c-44b2-a9bf-3f189ce050ef",
 		Name:           "Warhorn Blast",
+		Purpose:        game.Purpose{Answers: game.AnswerPump}, // #4734 slice 6
 		Completeness:   effects.CompletenessFull,
 		SpecialActions: []game.SpecialAction{effects.Foretell("{2}{W}")},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

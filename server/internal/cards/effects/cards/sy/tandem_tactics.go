@@ -21,7 +21,7 @@ func init() {
 		OracleID:     "e42cd4da-f049-4304-a16f-911769985e6c",
 		Name:         "Tandem Tactics",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 2)), LifeGain: 2},
+		Purpose:      effects.WithAnswers(game.Purpose{Targets: game.ForTargets(effects.BenefitUntilEOT(0, 1, 2)), LifeGain: 2}, game.AnswerPump),
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {

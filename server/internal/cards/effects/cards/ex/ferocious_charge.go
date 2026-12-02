@@ -20,7 +20,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a7796af7-d41c-42a6-9033-a4d79dee84d6",
 		Name:         "Ferocious Charge",
-		Purpose:      effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)), game.Purpose{Scry: 2}),
+		Purpose:      effects.WithAnswers(effects.WithRiders(effects.ForTargets(effects.BenefitUntilEOT(0, 4, 4)), game.Purpose{Scry: 2}), game.AnswerPump),
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.Dn5B2BoostTheTargetThenScry2(4, 4, "Ferocious Charge — +4/+4 until end of turn"),

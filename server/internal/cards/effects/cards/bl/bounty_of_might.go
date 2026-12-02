@@ -32,7 +32,7 @@ func init() {
 		OracleID:     "6f067bfd-1c59-463f-99e1-61161b43b405",
 		Name:         "Bounty of Might",
 		Completeness: effects.CompletenessFull,
-		Purpose:      effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3), effects.BenefitUntilEOT(1, 3, 3), effects.BenefitUntilEOT(2, 3, 3)),
+		Purpose:      effects.WithAnswers(effects.ForTargets(effects.BenefitUntilEOT(0, 3, 3), effects.BenefitUntilEOT(1, 3, 3), effects.BenefitUntilEOT(2, 3, 3)), game.AnswerPump),
 		Targets: effects.Clauses(
 			effects.TargetCreature("target creature (first +3/+3)"),
 			effects.TargetCreature("target creature (second +3/+3)"),

@@ -2,6 +2,7 @@ package cardsb
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Battlefield Promotion — Instant {1}{W} (Jumpstart Selesnya deck
@@ -21,6 +22,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "303d74d0-84db-4694-bb1a-470cf470bc4f",
 		Name:         "Battlefield Promotion",
+		Purpose:      game.Purpose{Answers: game.AnswerPump | game.AnswerCombatGrant}, // #4734 slice 6
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve:    effects.ResolveSteps(steps...),
