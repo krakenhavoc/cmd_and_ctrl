@@ -18,6 +18,24 @@ package effects
 
 const conjurableRecordsJSON = `[
 	{
+		"id": "9f5a5d37-fbf7-4c3d-b0f2-f6bc139ef2cd",
+		"oracle_id": "1c747fe2-289e-492a-a846-aa77707e2dc3",
+		"name": "Abrupt Decay",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{B}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"B",
+			"G"
+		],
+		"color_identity": [
+			"B",
+			"G"
+		],
+		"oracle_text": "This spell can't be countered.\nDestroy target nonland permanent with mana value 3 or less."
+	},
+	{
 		"id": "5d69f9e2-9673-42bc-b2b5-d1c271212cc7",
 		"oracle_id": "550c74d4-1fcb-406a-b02a-639a760a4380",
 		"name": "Ancestral Recall",
@@ -52,6 +70,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "{T}, Sacrifice this artifact: Add three mana of any one color."
 	},
 	{
+		"id": "90ceb84e-871e-4dbc-8c84-2acc5369c5f3",
+		"oracle_id": "a6496440-dc0c-4d9b-bf37-f537b6f0187b",
+		"name": "Blightning",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{1}{B}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"B",
+			"R"
+		],
+		"color_identity": [
+			"B",
+			"R"
+		],
+		"oracle_text": "Blightning deals 3 damage to target player or planeswalker. That player or that planeswalker's controller discards two cards."
+	},
+	{
 		"id": "45b6d1f8-a470-4471-bd4f-bed31cb4d344",
 		"oracle_id": "310f141c-7f37-4729-aed6-dd9c09db448d",
 		"name": "Blood Artist",
@@ -68,6 +104,30 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Whenever this creature or another creature dies, target player loses 1 life and you gain 1 life.",
 		"power": "0",
 		"toughness": "1"
+	},
+	{
+		"id": "bb6a56ec-4b16-46d4-a1fc-4688e7a89574",
+		"oracle_id": "3f0c9466-5ab9-4205-a84f-b4b27b5a678e",
+		"name": "Bloodbraid Elf",
+		"layout": "normal",
+		"type_line": "Creature — Elf Berserker",
+		"mana_cost": "{2}{R}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G",
+			"R"
+		],
+		"color_identity": [
+			"G",
+			"R"
+		],
+		"keywords": [
+			"Haste",
+			"Cascade"
+		],
+		"oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)\nCascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)",
+		"power": "3",
+		"toughness": "2"
 	},
 	{
 		"id": "90c99876-b325-432d-ae02-cd34320801fc",
@@ -243,6 +303,23 @@ const conjurableRecordsJSON = `[
 			"R"
 		],
 		"oracle_text": "Lightning Bolt deals 3 damage to any target."
+	},
+	{
+		"id": "efbb7256-9337-4183-8bda-a419f3f2c501",
+		"oracle_id": "0ba134d8-ee7d-48ec-8dc6-57942b8e9261",
+		"name": "Liliana of the Veil",
+		"layout": "normal",
+		"type_line": "Legendary Planeswalker — Liliana",
+		"mana_cost": "{1}{B}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "+1: Each player discards a card.\n−2: Target player sacrifices a creature.\n−6: Separate all permanents target player controls into two piles. That player sacrifices all permanents in the pile of their choice.",
+		"loyalty": "3"
 	},
 	{
 		"id": "abb424b6-741e-40ef-937f-e01536cf7479",
@@ -464,6 +541,24 @@ const conjurableRecordsJSON = `[
 			"Cycling"
 		],
 		"oracle_text": "Put three -1/-1 counters on target creature with flying.\nCycling {2} ({2}, Discard this card: Draw a card.)"
+	},
+	{
+		"id": "1b09f45d-5224-4b2b-83ce-4f1de6357fd8",
+		"oracle_id": "45900b2f-f6a9-4c42-9642-008f3c1cf6dd",
+		"name": "Tarmogoyf",
+		"layout": "normal",
+		"type_line": "Creature — Lhurgoyf",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Tarmogoyf's power is equal to the number of card types among cards in all graveyards and its toughness is equal to that number plus 1.",
+		"power": "*",
+		"toughness": "1+*"
 	},
 	{
 		"id": "f8c2f285-141b-479b-aca6-ceacf60e3f6a",
