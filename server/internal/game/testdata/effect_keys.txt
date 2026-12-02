@@ -2548,6 +2548,7 @@ confirm confirm/kuroki-thief-of-talents
 confirm confirm/kwain-draw
 confirm confirm/laccolith-blocked-damage
 confirm confirm/laccolith-rig-damage
+confirm confirm/lava-blister-damage-or-destroy
 confirm confirm/lazav-familiar-stranger-copy
 confirm confirm/lim-duls-paladin-discard-or-sacrifice
 confirm confirm/lim-duls-vault-again
@@ -3632,6 +3633,7 @@ payunless pay-unless/jedit-ojanen-mercenary-cat-warrior
 payunless pay-unless/jerren-transform
 payunless pay-unless/jolted-awake-return
 payunless pay-unless/jubilant-mascot-support
+payunless pay-unless/junk-golem-remove-counter
 payunless pay-unless/kalastria-highborn-drain
 payunless pay-unless/karn-living-legacy-look
 payunless pay-unless/kate-stewart-pump
