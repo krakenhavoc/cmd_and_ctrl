@@ -371,6 +371,11 @@ type FaceDownCast struct {
 	// FaceUpCost is "" beside it. face_up_discard_return.go.
 	FaceUpDiscard bool
 
+	// FaceUpDiscardSubtype narrows FaceUpDiscard to a card with that
+	// subtype: "Morph—Discard a Zombie card" (Putrid Raptor, S82). Empty
+	// is any card.
+	FaceUpDiscardSubtype string
+
 	// FaceUpReturn is a morph cost that returns permanents: "Morph—Return
 	// two Islands you control to their owner's hand" (Fathom Seer, S82,
 	// #5553). Nil for every other cost; FaceUpCost is "" beside it. A
@@ -586,7 +591,8 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 		SacrificeAnotherCreature: alt.FaceDown.FaceUpSacrificeAnotherCreature,
 		PayLife:                  alt.FaceDown.FaceUpPayLife,
 
-		DiscardCost: alt.FaceDown.FaceUpDiscard,
+		DiscardCost:    alt.FaceDown.FaceUpDiscard,
+		DiscardSubtype: alt.FaceDown.FaceUpDiscardSubtype,
 	}
 	if r := alt.FaceDown.FaceUpReturn; r != nil {
 		sa.ReturnSubtype, sa.ReturnCount = r.Subtype, r.Count
@@ -599,6 +605,9 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 	}
 	if sa.DiscardCost {
 		sa.Label = turnFaceUpDiscardLabel
+		if sa.DiscardSubtype != "" {
+			sa.Label = turnFaceUpDiscardSubtypeLabel(sa.DiscardSubtype)
+		}
 	}
 	if sa.ReturnCount > 0 {
 		sa.Label = turnFaceUpReturnLabel(sa.ReturnSubtype, sa.ReturnCount)

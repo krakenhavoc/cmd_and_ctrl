@@ -2,6 +2,7 @@ package game
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -41,6 +42,12 @@ import (
 // turnFaceUpDiscardLabel is the menu row and the log line for a discard.
 const turnFaceUpDiscardLabel = "Turn face up — discard a card"
 
+// turnFaceUpDiscardSubtypeLabel is the menu row and the log line for a
+// narrowed discard: "Turn face up — discard a Zombie card" (Putrid Raptor).
+func turnFaceUpDiscardSubtypeLabel(subtype string) string {
+	return "Turn face up — discard " + articleFor(strings.ToLower(subtype)) + " " + subtype + " card"
+}
+
 // turnFaceUpReturnLabel is the menu row and the log line for a return:
 // "Turn face up — return two Islands you control to their owner's hand".
 func turnFaceUpReturnLabel(subtype string, n int) string {
@@ -52,7 +59,8 @@ func turnFaceUpReturnLabel(subtype string, n int) string {
 }
 
 // FaceUpDiscardOptionsForEffect is the cards in `actor`'s hand that can be
-// discarded to pay this offer, in hand order. Nil for an offer with no
+// discarded to pay this offer, in hand order: with the offer's subtype
+// when it names one ("a Zombie card", Putrid Raptor). Nil for an offer with no
 // discard cost.
 //
 // Caller must hold g.mu (read or write). Read-only.
@@ -66,6 +74,9 @@ func (g *Game) FaceUpDiscardOptionsForEffect(actor uuid.UUID, sa SpecialAction) 
 	}
 	out := make([]uuid.UUID, 0, len(p.Hand.Cards))
 	for _, c := range p.Hand.Cards {
+		if sa.DiscardSubtype != "" && !c.HasSubtype(sa.DiscardSubtype) {
+			continue
+		}
 		out = append(out, c.InstanceID)
 	}
 	if len(out) == 0 {
