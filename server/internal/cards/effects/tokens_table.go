@@ -893,4 +893,6 @@ var TokenTable = map[string]game.Card{
 	// S82 GAP6 seams (#6479): Friarball's Monk. No token card was printed for
 	// it (see knownUnmatchedTokens); the template follows the oracle text.
 	"2/2 white Monk": {Name: "Monk", TypeLine: "Token Creature — Monk", Power: 2, Toughness: 2, Colors: []string{"W"}},
+	// S82 gap7 batch f038 (#6479): Evil Boros Charm's Spirit.
+	"1/1 colorless Spirit with lifelink and haste": {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 1, Toughness: 1, Keywords: []string{"lifelink", "haste"}},
 }

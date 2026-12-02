@@ -426,6 +426,25 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "{T}: Add {U}."
 	},
 	{
+		"id": "433eed50-81af-4a59-b624-57b6f5f1bb0f",
+		"oracle_id": "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330",
+		"name": "Pacifism",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature can't attack or block."
+	},
+	{
 		"id": "ace2d2c9-6af0-4728-9265-36730df50e83",
 		"oracle_id": "e6e4a8bd-5c40-4654-8de1-0da9afed90fd",
 		"name": "Regrowth",

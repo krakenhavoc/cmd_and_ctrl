@@ -51,6 +51,9 @@ func (g *Game) flagbearerRuleBindsLocked(chooser uuid.UUID) bool {
 	return false
 }
 
+// (A Flagbearer player is a second kind of Flagbearer, see
+// isFlagbearerPlayerLocked.)
+//
 // isFlagbearerLocked reports whether `id` names a Flagbearer on the
 // battlefield (the creature type, read through the layered view).
 //
@@ -58,6 +61,24 @@ func (g *Game) flagbearerRuleBindsLocked(chooser uuid.UUID) bool {
 func (g *Game) isFlagbearerLocked(id uuid.UUID) bool {
 	c := findBattlefieldCard(g, id)
 	return c != nil && c.HasSubtype("Flagbearer")
+}
+
+// isFlagbearerPlayerLocked reports whether `player` is a Flagbearer: they
+// control a permanent whose layered view says "you are a Flagbearer" (Enroll
+// in the Coalition, whose text names no battlefield, so a player counts).
+//
+// Caller must hold g.mu with fresh layers.
+func (g *Game) isFlagbearerPlayerLocked(player uuid.UUID) bool {
+	if g.Battlefield == nil || player == uuid.Nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.effective != nil && c.effective.FlagbearerPlayer && c.Controller == player {
+			return true
+		}
+	}
+	return false
 }
 
 // checkFlagbearerTargetsLocked is the announce-time gate: nil when the
@@ -78,6 +99,9 @@ func (g *Game) checkFlagbearerTargetsLocked(src TargetSource, steps []AnnouncedC
 		if t.Kind == TargetCard && g.isFlagbearerLocked(t.ID) {
 			return nil
 		}
+		if t.Kind == TargetPlayer && g.isFlagbearerPlayerLocked(t.ID) {
+			return nil
+		}
 	}
 	for i := range steps {
 		if StepChosenByOpponent(steps[i]) || StepChosenAtRandom(steps[i]) {
@@ -86,6 +110,11 @@ func (g *Game) checkFlagbearerTargetsLocked(src TargetSource, steps []AnnouncedC
 		lt := g.legalTargetsLocked(src, &steps[i].Clause)
 		for _, id := range lt.Cards {
 			if g.isFlagbearerLocked(id) {
+				return ErrMustTargetFlagbearer
+			}
+		}
+		for _, id := range lt.Players {
+			if g.isFlagbearerPlayerLocked(id) {
 				return ErrMustTargetFlagbearer
 			}
 		}

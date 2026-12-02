@@ -266,7 +266,34 @@ const (
 	// spell, or an ability of a snow permanent. Appended last so every earlier
 	// kind keeps its value.
 	ProtectionQualitySnow
+	// ProtectionQualityEnemyColoredMulticolored is "protection from
+	// enemy-colored multicolored" (CR 702.16a, Frenemy of the Guildpact): the
+	// source is exactly two colours, and they are enemy colours, a pair that
+	// is not adjacent on the colour wheel (white-black, blue-red, black-green,
+	// red-white, green-blue; CR 105.1). A fact about the source's whole set of
+	// colours, so it is its own kind and Value is empty. Appended last so
+	// every earlier kind keeps its value.
+	ProtectionQualityEnemyColoredMulticolored
 )
+
+// ProtectionFromEnemyColoredMulticolored is the token for "protection from
+// enemy-colored multicolored" (Frenemy of the Guildpact).
+const ProtectionFromEnemyColoredMulticolored = protectionPrefix + "enemy-colored multicolored"
+
+// enemyColorPair reports whether the colours are exactly two, and enemy
+// colours: the two letters of one of the five pairs that are not neighbours on
+// the wheel W U B R G (CR 105.1).
+func enemyColorPair(colors []string) bool {
+	if len(colors) != 2 {
+		return false
+	}
+	for _, pair := range [][2]string{{"W", "B"}, {"U", "R"}, {"B", "G"}, {"R", "W"}, {"G", "U"}} {
+		if typeListHas(colors, pair[0]) && typeListHas(colors, pair[1]) {
+			return true
+		}
+	}
+	return false
+}
 
 // ProtectionFromSnow is the token for "protection from snow" (Ronom Hulk).
 const ProtectionFromSnow = protectionPrefix + "snow"
@@ -348,6 +375,8 @@ func (k ProtectionQualityKind) String() string {
 		return "colored_spells"
 	case ProtectionQualityLegendaryCreatures:
 		return "legendary_creatures"
+	case ProtectionQualityEnemyColoredMulticolored:
+		return "enemy_colored_multicolored"
 	case ProtectionQualityCreatureSubtype:
 		// Same wire kind as a creature-type quality: the badge reads Value.
 		return "subtype"
@@ -660,6 +689,8 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityNoncreaturePermanents, Printed: printed}, true
 	case "multicolored":
 		return ProtectionQuality{Kind: ProtectionQualityMulticolored, Printed: printed}, true
+	case "enemy-colored multicolored":
+		return ProtectionQuality{Kind: ProtectionQualityEnemyColoredMulticolored, Printed: printed}, true
 	case "spells that are one or more colors":
 		return ProtectionQuality{Kind: ProtectionQualityColoredSpells, Printed: printed}, true
 	case "spells":
@@ -1153,6 +1184,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return len(src.Colors) > 0
 	case ProtectionQualityMulticolored:
 		return len(src.Colors) >= 2
+	case ProtectionQualityEnemyColoredMulticolored:
+		return enemyColorPair(src.Colors)
 	case ProtectionQualityColoredSpells:
 		return src.SourceIsSpell && len(src.Colors) >= 1
 	case ProtectionQualitySpells:
