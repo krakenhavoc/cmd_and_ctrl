@@ -638,6 +638,7 @@ body s82-old-b865/giant-slug-upkeep
 body s82-old-b870/infinite-authority-counter
 body s82-old-b870/infinite-authority-destroy
 body s82-old-b876/glyph-of-doom-destroy
+body s82-old-d071/ignorant-bliss-return
 body sacrifice/listed-cards
 body sacrifice/listed-objects-you-control
 body sacrifice/old-b834-the-object
@@ -1959,6 +1960,7 @@ choose choose-cards/s82-old-b895-kudzu-attach
 choose choose-cards/s82-old-b905-cyclopean-tomb-land
 choose choose-cards/s82-old-b905-demonic-hordes-land
 choose choose-cards/s82-old-c022-phosphorescent-feast-reveal
+choose choose-cards/s82-old-d071-hellhole-rats-damage
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -3139,6 +3141,7 @@ option option-pick/fact-or-fiction-splitter
 option option-pick/fandaniel-telophoroi-ascian-sacrifice-or-lose-life
 option option-pick/faramir-prince-of-ithilien-opponent
 option option-pick/fateful-handoff-opponent
+option option-pick/fertile-imagination-card-type
 option option-pick/fervent-mastery-opponent
 option option-pick/flicker-return-under-an-opponent
 option option-pick/forbidden-ritual-punisher
@@ -4364,6 +4367,7 @@ run prompt-run/s82-old-b857-mind-bomb
 run prompt-run/s82-old-b857-psychic-allergy-two-islands
 run prompt-run/s82-old-b887-transmute-artifact
 run prompt-run/s82-old-c011-ichorid-exile
+run prompt-run/s82-old-d071-hit-damage
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
@@ -5844,6 +5848,7 @@ tail s82-old-b887/transmute-artifact-found
 tail s82-old-b888/tetravus-counters
 tail s82-old-c012/grave-peril-destroy
 tail s82-old-c012/llanowar-empath-reveal
+tail s82-old-d071/ignorant-bliss-schedule
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
@@ -6643,6 +6648,10 @@ tail then/s82-old-b870-infinite-authority-destroyed
 tail then/s82-old-b895-kudzu-offer
 tail then/s82-old-c011-ichorid-return
 tail then/s82-old-c022-helldozer-untap
+tail then/s82-old-d071-flame-kin-war-scout-sacrificed
+tail then/s82-old-d071-flash-foliage-draw
+tail then/s82-old-d071-govern-the-guildless-colors
+tail then/s82-old-d071-seek-gain-life
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take

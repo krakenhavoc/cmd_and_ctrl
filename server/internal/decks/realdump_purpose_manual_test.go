@@ -529,6 +529,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d034 (#5609).
 	"Infernal Caretaker": "returns the Zombie cards in graveyards to their owners' hands, no permanents",
+
+	// S82 OLD gap batch d071 (#5598).
+	"Ignorant Bliss": "exiles only the cards in its caster's own hand and returns them at the end step, not permanents",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
