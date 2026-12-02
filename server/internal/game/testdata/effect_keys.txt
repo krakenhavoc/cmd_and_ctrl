@@ -3959,6 +3959,7 @@ payunless pay-unless/s82-old-b905-demonic-hordes-else
 payunless pay-unless/s82-old-b906-soul-net-gain-life
 payunless pay-unless/s82-old-c021-sludge-strider-drain
 payunless pay-unless/s82-old-d050-sigil-of-the-new-dawn-return
+payunless pay-unless/s82-old-d108-cut-the-tethers
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/s82-seam-gargantuan-gorilla
@@ -4843,6 +4844,7 @@ tail card-name/s82-old-b581-tunnel-vision
 tail card-name/s82-old-b757-cursed-scroll
 tail card-name/s82-old-b865-nebuchadnezzar
 tail card-name/s82-old-d097-magus-of-the-scroll
+tail card-name/s82-old-d107-cranial-extraction
 tail card-name/wood-sage-reveal
 tail card/break-the-spell-draw
 tail card/cosmic-horror-damage
@@ -6793,6 +6795,7 @@ tail then/s82-old-d071-govern-the-guildless-colors
 tail then/s82-old-d071-seek-gain-life
 tail then/s82-old-d072-isperia-named
 tail then/s82-old-d072-kindle-the-carnage-discarded
+tail then/s82-old-d108-feast-of-worms-sacrifice
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
