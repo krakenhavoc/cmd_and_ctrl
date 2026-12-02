@@ -15,6 +15,15 @@ func MorphSacrificeAnother() game.AlternativeCost {
 	return ac
 }
 
+// MorphPayLife is "Morph—Pay N life" (Zombie Cutthroat, CR 702.37a/e, CR 119.4):
+// morph whose morph cost is paying `n` life instead of mana
+// (game.FaceDownCast.FaceUpPayLife).
+func MorphPayLife(n int) game.AlternativeCost {
+	ac := faceDownCast("morph", "Morph", game.FaceDownMorphed, "", false)
+	ac.FaceDown.FaceUpPayLife = n
+	return ac
+}
+
 // AsTurnedFaceUpMayAttach adds "As this Aura is turned face up, you may
 // attach it to a creature" (CR 708.11) to a morph declaration.
 func AsTurnedFaceUpMayAttach(ac game.AlternativeCost) game.AlternativeCost {
