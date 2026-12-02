@@ -164,6 +164,13 @@ func (g *Game) RollDiceThenForEffect(r DiceRoll) error {
 	// A static "plus one and ignore the lowest roll" (Pixie Guide) is the
 	// instruction's own ignore, one more for each that applied.
 	r.IgnoreLowest += out.rollIgnoreLowest
+	// A static "increase the result of each die you roll by N" (Squirrel-
+	// Powered Scheme) adds to the instruction's own modifier (CR 706.2). The
+	// planar die has no numerical result (CR 706.7), so it has nothing to
+	// increase.
+	if !r.Planar {
+		r.Modifier += out.rollModifier
+	}
 	return g.continueDiceRollLocked(diceRollPause{Roll: r, Pending: append([]diceShield(nil), out.rollShields...)})
 }
 
@@ -227,6 +234,20 @@ func (ev *ReplacementEvent) RollOneMoreAndIgnoreLowest() {
 	}
 	ev.RollCount++
 	ev.rollIgnoreLowest++
+}
+
+// RollIncreaseEachResult is a static "increase the result of each die you
+// roll by n" (Squirrel-Powered Scheme; CR 706.2, 614.1a) applied to a dice
+// roll's window: n joins the instruction's modifier, so every die is announced
+// with its natural result and the increase beside it, and the roll's tail is
+// told the sum. Each such replacement applies once per roll (CR 614.5), so two
+// of them increase every die by the sum of their amounts. A roll of the planar
+// die is left alone: it has no numerical result (CR 706.7).
+func (ev *ReplacementEvent) RollIncreaseEachResult(n int) {
+	if ev.Kind != RepEventRollDice || ev.RollCount <= 0 || ev.RollPlanar {
+		return
+	}
+	ev.rollModifier += n
 }
 
 // RollExtraDieNextTimeForEffect registers Squid Fire Knight's shield: the
