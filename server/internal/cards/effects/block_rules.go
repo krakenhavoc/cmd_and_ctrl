@@ -499,3 +499,11 @@ func CanBlockAsThoughItHadReach(queries ...game.PermanentQuery) game.BlockRule {
 func CanBlockShadowAsThoughItHadShadow() game.BlockRule {
 	return game.BlockRule{ShadowAgainstShadow: true}
 }
+
+// EnchantedCanBlockShadowAsThoughItDidntHaveShadow — "Enchanted creature can
+// block creatures with shadow as though they didn't have shadow" (Aether Web;
+// CR 702.28b). Printed on an Aura, it waives the shadow restriction for the
+// creature the Aura is attached to; that creature does not gain shadow.
+func EnchantedCanBlockShadowAsThoughItDidntHaveShadow() game.BlockRule {
+	return game.BlockRule{ShadowForHost: true}
+}

@@ -59,7 +59,7 @@ import "github.com/google/uuid"
 // BlockRule is one printed block restriction with a parameter, as the
 // engine reads it. Exactly one of Pair, Count, Limit, NotAlone, the
 // landwalk waiver (IgnoreLandwalk / IgnoreAllLandwalk), the reach
-// waiver (ReachAgainst) and the shadow waiver (ShadowAgainstShadow) is set; a rule with none of them is inert.
+// waiver (ReachAgainst) and the shadow waiver (ShadowAgainstShadow, ShadowForHost) is set; a rule with none of them is inert.
 //
 // The `source` argument is the permanent the rule was read from, so a
 // threshold that compares against its own source (Champion of
@@ -175,6 +175,14 @@ type BlockRule struct {
 	// counts creatures with shadow does not see it, and every other evasion
 	// still refuses the block. Plain data.
 	ShadowAgainstShadow bool `json:",omitempty"`
+
+	// ShadowForHost is ShadowAgainstShadow printed on an Aura: "Enchanted
+	// creature can block creatures with shadow as though they didn't have
+	// shadow" (Aether Web). It is read off the Aura's own catalog entry and
+	// applies to the creature the Aura is attached to when that creature
+	// blocks an attacker that has shadow. The host does not gain shadow, and
+	// every other evasion still refuses the block. Plain data.
+	ShadowForHost bool `json:",omitempty"`
 
 	// Reason is the BlockReason a refused pair reports. Empty defaults
 	// to BlockReasonCantBeBlockedBy, which is the commonest shape.
@@ -506,13 +514,28 @@ func (g *Game) blockerShadowAgainstLocked(blocker *Card) bool {
 	if blocker == nil || CatalogBlockRules == nil {
 		return false
 	}
-	key := catalogAbilityKeyOf(blocker)
-	if key == "" {
-		return false
+	if key := catalogAbilityKeyOf(blocker); key != "" {
+		for _, r := range CatalogBlockRules(key) {
+			if r.ShadowAgainstShadow {
+				return true
+			}
+		}
 	}
-	for _, r := range CatalogBlockRules(key) {
-		if r.ShadowAgainstShadow {
-			return true
+	// An Aura attached to the blocker may print the same waiver for its host
+	// (BlockRule.ShadowForHost, Aether Web).
+	for _, id := range g.AttachmentsOf(blocker.InstanceID) {
+		aura := findBattlefieldCard(g, id)
+		if aura == nil {
+			continue
+		}
+		akey := catalogAbilityKeyOf(aura)
+		if akey == "" {
+			continue
+		}
+		for _, r := range CatalogBlockRules(akey) {
+			if r.ShadowForHost {
+				return true
+			}
 		}
 	}
 	return false

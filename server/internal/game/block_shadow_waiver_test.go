@@ -109,3 +109,33 @@ func TestShadowWaiverLeavesOtherEvasion(t *testing.T) {
 		t.Fatalf("a flying shadow attacker: reason = %q, want flying", r.Reason)
 	}
 }
+
+// TestShadowWaiverForHostComesFromTheAttachedAura — Aether Web: a rule with
+// ShadowForHost on an Aura waives CR 702.28b for the creature it is attached
+// to, and for no other creature; the host does not gain shadow.
+func TestShadowWaiverForHostComesFromTheAttachedAura(t *testing.T) {
+	g, shade, _, _, wall := shadowWaiverBoard(t)
+	them := g.Seats[1].ID
+	aura := pushTypedTestCard(g, Card{
+		Name: "Test Web", TypeLine: "Enchantment — Aura", Owner: them, Controller: them,
+	})
+	stubCatalogBlockRules(t, func(key string) []BlockRule {
+		if key == blockRuleOracle {
+			return []BlockRule{{ShadowForHost: true}}
+		}
+		return nil
+	})
+	carryBlockRule(t, g, aura)
+	if r := pairRefusal(g, shade, wall); r.Reason != BlockReasonShadow {
+		t.Fatalf("unattached Aura: reason = %q, want shadow", r.Reason)
+	}
+	g.WithWriteLock(func() {
+		findBattlefieldCard(g, aura).AttachedTo = TargetRef{Kind: TargetCard, ID: wall}
+	})
+	if r := pairRefusal(g, shade, wall); !r.Legal() {
+		t.Fatalf("enchanted blocker: refused with %q, want legal", r.Reason)
+	}
+	if HasKeyword(findCard(g, wall), "shadow") {
+		t.Error("the Aura granted the shadow keyword")
+	}
+}

@@ -3757,6 +3757,7 @@ payunless pay-unless/old-d017-sacrifice-it
 payunless pay-unless/old-d018-pedantic-learning-draw
 payunless pay-unless/old-d020-sacrifice-it
 payunless pay-unless/old-d023-unifying-theory-draw
+payunless pay-unless/old-d093-upkeep-untap-this
 payunless pay-unless/olivia-mobilized-for-war-discarded
 payunless pay-unless/oloro-draw-and-drain
 payunless pay-unless/order-of-the-golden-cricket-flying
