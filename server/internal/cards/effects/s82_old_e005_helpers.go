@@ -5,7 +5,9 @@ import (
 )
 
 // s82_old_e005_helpers.go — shared shapes of S82 GAP6 batch e005 (#6479): the
-// Minotaur sorceries of the Theros boss deck.
+// Minotaur sorceries of the Theros boss deck. Their "whenever a [type]
+// attacks this turn" condition is e004's S82OldE004AnyAttackerHasSubtype
+// (s82_old_e004_helpers.go), shared since roll-up 75.
 
 var (
 	// S82OldE005AttackerFirstStrikeMustBeBlocked gives the attacker first strike
