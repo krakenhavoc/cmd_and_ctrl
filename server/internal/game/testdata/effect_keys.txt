@@ -6332,6 +6332,7 @@ tail then/coercive-portal-carnage
 tail then/coin-of-fate-return-others
 tail then/congregation-at-dawn-order
 tail then/conjurers-ban-named
+tail then/coordinated-barrage-type-chosen
 tail then/councils-deliberation-draw
 tail then/coveted-prize-free-cast
 tail then/created-gain-keyword-until-eot
