@@ -5131,12 +5131,17 @@ tail dice/earth-cult-elemental-table
 tail dice/ebony-fly-rolled
 tail dice/entry-roll
 tail dice/faridehs-fireball-table
+tail dice/free-range-chicken
 tail dice/gales-redirection-rolled
 tail dice/gap-b216-druid-emerald-grove-table
+tail dice/go-to-jail
 tail dice/goblin-morningstar-table
+tail dice/goblin-tutor
 tail dice/grave-endeavor-rolled
+tail dice/growth-spurt
 tail dice/herald-of-hadar-table
 tail dice/hoarding-ogre-treasures
+tail dice/inhumaniac
 tail dice/iron-mastiff-rolled
 tail dice/laezels-acrobatics-rolled
 tail dice/lightfoot-rogue-table
@@ -5148,6 +5153,8 @@ tail dice/myrkuls-edict-rolled
 tail dice/netherese-puzzle-ward-scry
 tail dice/nothic-table
 tail dice/overwhelming-encounter-rolled
+tail dice/painiac
+tail dice/poultrygeist
 tail dice/power-of-persuasion-rolled
 tail dice/reckless-endeavor-rolled
 tail dice/recruitment-drive-table
