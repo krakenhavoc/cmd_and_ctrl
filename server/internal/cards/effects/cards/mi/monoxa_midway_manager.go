@@ -49,8 +49,9 @@ func init() {
 			},
 		}},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{6}: Roll a six-sided die.",
-			Cost:  effects.ManaCost("{6}"),
+			Label:   "{6}: Roll a six-sided die.",
+			Purpose: game.Purpose{Answers: game.AnswerCombatGrant},
+			Cost:    effects.ManaCost("{6}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.RollDice{Sides: 6, N: 1}.Apply(effects.NewContext(g, item))
 			},

@@ -64,19 +64,19 @@ var pairODiceLostRolled = effects.CardTail("dice/pair-o-dice-lost", func(ctx *ef
 	for _, r := range o.Rolls {
 		x += r
 	}
+	// "Exile Pair o' Dice Lost" as it finishes: out of the stack, so it
+	// is not a graveyard card to come back.
+	if z := ctx.Game.FindCardZoneForEffect(ctx.Source()); z != nil && z.Kind == game.ZoneStack {
+		if err := (effects.ExileTarget{Target: ctx.Source()}).Apply(ctx); err != nil {
+			return err
+		}
+	}
 	var cands []uuid.UUID
 	if p := ctx.PlayerByID(ctx.Controller()); p != nil && p.Graveyard != nil {
 		for _, c := range p.Graveyard.Cards {
 			if c.ManaValue() <= x && c.InstanceID != ctx.Source() {
 				cands = append(cands, c.InstanceID)
 			}
-		}
-	}
-	// "Exile Pair o' Dice Lost" as it finishes: out of the stack, so it
-	// is not a graveyard card to come back.
-	if z := ctx.Game.FindCardZoneForEffect(ctx.Source()); z != nil && z.Kind == game.ZoneStack {
-		if err := ctx.Game.ExileCardForEffect(ctx.Source()); err != nil {
-			return err
 		}
 	}
 	pick, ok := pairODiceLostPicks[x]

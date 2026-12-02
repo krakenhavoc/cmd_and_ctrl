@@ -29,14 +29,3 @@ func IncreaseEachDieYouRollBy(name string, n int) game.ReplacementEffect {
 		RowLabel: "Increase the result of each die you roll by " + NumberWord(n) + ".",
 	}
 }
-
-// RolledAtLeastOnADie is "whenever you roll an N or higher on a die" (Steel
-// Squirrel, Willing Test Subject): one EventRollDie of the source's
-// controller whose result, the natural result plus the roll's modifier (CR
-// 706.2), is at least n. A planar die has no number (CR 706.7).
-func RolledAtLeastOnADie(n int) When {
-	return func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-		return ev.Kind == game.EventRollDie && ev.PlanarFace == "" && ev.Actor != uuid.Nil &&
-			ev.Actor == source.Controller && ev.RollResult() >= n
-	}
-}

@@ -26,6 +26,14 @@ import (
 func init() {
 	const exileLabel = "GO TO JAIL — exile target creature an opponent controls"
 	const upkeepLabel = "GO TO JAIL — the exiled card's owner rolls two six-sided dice; sacrifice this enchantment on doubles"
+	heldOwner := func(g *game.Game, source *game.Card, active uuid.UUID) bool {
+		for _, id := range effects.B27ExiledWith(g, source.InstanceID, exileLabel) {
+			if c, ok := g.LookupCardForEffect(id); ok && c.Owner == active {
+				return true
+			}
+		}
+		return false
+	}
 	goToJailRolled = effects.CardTail("dice/go-to-jail", func(ctx *effects.Context, o game.TailOutcome) error {
 		if len(o.Rolls) < 2 || o.Rolls[0] != o.Rolls[1] {
 			return nil
@@ -35,14 +43,6 @@ func init() {
 		}
 		return effects.SacrificePermanent{Target: ctx.Source()}.Apply(ctx)
 	})
-	heldOwner := func(g *game.Game, source *game.Card, active uuid.UUID) bool {
-		for _, id := range effects.B27ExiledWith(g, source.InstanceID, exileLabel) {
-			if c, ok := g.LookupCardForEffect(id); ok && c.Owner == active {
-				return true
-			}
-		}
-		return false
-	}
 	effects.Register(effects.Spec{
 		OracleID:     "68e13ae5-c9fe-45e7-86ae-070b903df429",
 		Name:         "GO TO JAIL",

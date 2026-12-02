@@ -24,6 +24,7 @@ func init() {
 		Name:         "Growth Spurt",
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetCreature("target creature"),
+		Purpose:      effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit}),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
 				return nil

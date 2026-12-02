@@ -32,9 +32,10 @@ func init() {
 				return ev.Kind == game.EventRollDie && ev.PlanarFace == "" && ev.Sides == 6 && ev.Amount == 6
 			},
 			Effect: func(g *game.Game, item *game.StackItem) error {
+				bird := g.TextReaderForEffect(item).TextSubtype("Bird")
 				var birds []game.Card
 				for _, c := range g.BattlefieldCardsForEffect() {
-					if c.IsCreature() && c.HasSubtype("Bird") {
+					if c.IsCreature() && c.HasSubtype(bird) {
 						birds = append(birds, c)
 					}
 				}
@@ -47,8 +48,9 @@ func init() {
 			},
 		}},
 		Activated: []effects.ActivatedAbility{{
-			Label: "Tap an untapped Bird you control: Roll a six-sided die.",
-			Cost:  effects.TapAnUntapped("untapped Bird you control", effects.HasSubtype("Bird")),
+			Label:   "Tap an untapped Bird you control: Roll a six-sided die.",
+			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Cost:    effects.TapAnUntapped("untapped Bird you control", effects.HasSubtype("Bird")),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.RollDice{Sides: 6, N: 1}.Apply(effects.NewContext(g, item))
 			},

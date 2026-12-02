@@ -29,8 +29,9 @@ func init() {
 		Name:         "Free-Range Chicken",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label: "{1}{G}: Roll two six-sided dice. If both results are the same, this creature gets +X/+X until end of turn; sacrifice it if the total repeats this turn.",
-			Cost:  effects.ManaCost("{1}{G}"),
+			Label:   "{1}{G}: Roll two six-sided dice. If both results are the same, this creature gets +X/+X until end of turn; sacrifice it if the total repeats this turn.",
+			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Cost:    effects.ManaCost("{1}{G}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.RollDice{Sides: 6, N: 2, Then: freeRangeChickenRolled}.Apply(effects.NewContext(g, item))
 			},

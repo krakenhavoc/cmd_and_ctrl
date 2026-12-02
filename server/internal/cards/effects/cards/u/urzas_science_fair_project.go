@@ -28,8 +28,9 @@ func init() {
 		Name:         "Urza's Science Fair Project",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label: "{2}: Roll a six-sided die. This creature gets the indicated result.",
-			Cost:  effects.ManaCost("{2}"),
+			Label:   "{2}: Roll a six-sided die. This creature gets the indicated result.",
+			Purpose: game.Purpose{Answers: game.AnswerPump | game.AnswerPrevent | game.AnswerCombatGrant},
+			Cost:    effects.ManaCost("{2}"),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				return effects.RollDice{Sides: 6, N: 1, Then: urzasScienceFairProjectRolled}.Apply(effects.NewContext(g, item))
 			},

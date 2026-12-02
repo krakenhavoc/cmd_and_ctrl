@@ -24,7 +24,7 @@ func init() {
 		Name:         "Steel Squirrel",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventRollDie, effects.RolledAtLeastOnADie(5),
+			effects.On(game.EventRollDie, effects.YouRolledAtLeast(5),
 				"Steel Squirrel — it gets +X/+X until end of turn, where X is the result",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

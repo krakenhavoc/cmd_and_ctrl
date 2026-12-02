@@ -25,7 +25,7 @@ func init() {
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"reach"},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventRollDie, effects.RolledAtLeastOnADie(4),
+			effects.On(game.EventRollDie, effects.YouRolledAtLeast(4),
 				"Willing Test Subject — put a +1/+1 counter on this creature",
 				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
