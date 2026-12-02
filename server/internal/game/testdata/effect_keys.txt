@@ -2871,6 +2871,7 @@ confirm s82-rpr-b04/aid-from-the-cowl-bottom
 confirm s82-rpr-b04/aid-from-the-cowl-put
 confirm spark-of-creativity/damage-or-play
 confirm std-b9/traveling-botanist-take-land
+confirm then/forsaken-crossroads-untap-instead
 drawafter breathstealers-crypt/reveal
 drawinstead abundance
 drawinstead archmage-ascension-search

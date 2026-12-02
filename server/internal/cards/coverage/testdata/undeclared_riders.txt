@@ -37,6 +37,7 @@ Elrond, Lord of Rivendell | scry | on a triggered row that is not the card's ent
 Eyetwitch | learn | on a triggered row that is not the card's enters effect, which nothing prices
 Falcon, Joaquin Torres | scry | on a triggered row that is not the card's enters effect, which nothing prices
 Fearsome Goblin Pair | amass | on a triggered row that is not the card's enters effect, which nothing prices
+Forsaken Crossroads | scry | the text makes it conditional or optional
 Fortune Teller | scry | an Attraction's visit, which nothing prices
 Franklin Richards, Ascendant | discover | on a triggered row that is not the card's enters effect, which nothing prices
 Frodo Baggins | ring | on a triggered row that is not the card's enters effect, which nothing prices
