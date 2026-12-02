@@ -1666,6 +1666,9 @@ choose choose-cards/old-d023-traveling-plague-return
 choose choose-cards/old-d058-lightning-crafter-champion
 choose choose-cards/old-d059-noggin-whack-discard
 choose choose-cards/old-d059-noggin-whack-reveal
+choose choose-cards/old-d066-panoptic-mirror-imprint
+choose choose-cards/old-d066-pulse-of-the-dross-discard
+choose choose-cards/old-d066-pulse-of-the-dross-reveal
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -2232,6 +2235,7 @@ choose choose-cards/zoological-study-take
 choose choose-cards/zurgo-and-ojutai-return
 choose choose-source/desperate-gambit
 choose choose-source/shield
+choose discard-then/old-d066-pulse-of-the-grid
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
 choose grasping-tentacles/take-pick
@@ -6196,6 +6200,7 @@ tail tail/old-b051-will-elementals
 tail tail/old-b070-open-the-omenpaths-first-color
 tail tail/old-b070-open-the-omenpaths-second-color
 tail tail/old-b159-ask-shuffle
+tail tail/old-d066-pulse-of-the-forge-compare
 tail tail/praetors-grasp-play-it
 tail tail/pumpkin-bombs-after-fuse
 tail tail/reenact-the-crime-copy
