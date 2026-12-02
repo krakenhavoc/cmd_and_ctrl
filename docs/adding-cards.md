@@ -516,10 +516,14 @@ rewrite any old name it brought.
    common after the layers), or `FromTargetPlayersGraveyard(spec,
    earlierSlot)` for "target player shuffles up to three target cards from
    their graveyard" (Quandrix Command, #4862; the anchor is a `TargetPlayer`
-   clause and the cards a `TargetCardInGraveyard` clause with its count).
+   clause and the cards a `TargetCardInGraveyard` clause with its count),
+   or `ControlledByTargetPlayer(spec, earlierSlot)` for "target player …
+   tap up to five target permanents that player controls" (Yosei, the
+   Morning Star, S82 #5603; the anchor is a `TargetPlayer` clause).
    The anchor must be a required single pick, and the dependent clause may
    pick at most one object, except under `FromTargetPlayersGraveyard`,
-   whose picks are each judged on their own and which takes no set rule.
+   `ControlledByOpponentsOfTargetPlayer` and `ControlledByTargetPlayer`,
+   whose picks are each judged on their own and which take no set rule.
    `TargetPlayerShufflesTheirCards` is that family's shared body. Announcement,
    resolution and all pickers share the gate; no custom resolution-only
    target check is needed. The same-controller relation reads an anchor
