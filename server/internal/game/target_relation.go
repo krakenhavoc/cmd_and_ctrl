@@ -131,6 +131,15 @@ const (
 	// other type in common do not share one. Judged as the spell is cast (CR
 	// 601.2c) and again as it resolves (CR 608.2b).
 	TargetSharesPermanentType TargetRelationKind = "shares_permanent_type"
+	// TargetControlledByDefendingPlayerOfTarget is "target creature
+	// defending player controls", where the earlier target is the attacking
+	// creature and defending player is the player it is attacking (CGI
+	// Fight Sequence, S82 gap7 f053): the candidate is a battlefield
+	// permanent controlled by the player the anchor attacks. An anchor that
+	// is no longer attacking names nobody, so the clause is then illegal.
+	// Judged as the ability is put on the stack (CR 601.2c) and again as it
+	// resolves (CR 608.2b).
+	TargetControlledByDefendingPlayerOfTarget TargetRelationKind = "controlled_by_defending_player_of_target"
 )
 
 // sharePermanentType reports whether a and b have one of the six
@@ -245,6 +254,13 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 			}
 		}
 		return false
+	case TargetControlledByDefendingPlayerOfTarget:
+		a := findBattlefieldCard(g, anchor.ID)
+		if anchor.Kind != TargetCard || a == nil || z.Kind != ZoneBattlefield {
+			return false
+		}
+		defender := g.DefendingPlayerForAttackerForEffect(a.InstanceID)
+		return defender != uuid.Nil && c.Controller == defender
 	case TargetSharesPermanentType:
 		a := findBattlefieldCard(g, anchor.ID)
 		return anchor.Kind == TargetCard && a != nil && z.Kind == ZoneBattlefield && sharePermanentType(a, c)

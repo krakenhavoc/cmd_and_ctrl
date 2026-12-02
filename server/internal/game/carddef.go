@@ -481,6 +481,12 @@ type CardDef struct {
 	// folded in. Read from the battlefield through CatalogHandSize, keyed
 	// by CatalogAbilityKey; see max_hand_size.go.
 	HandSize []HandSizeStatic
+	// PoisonTolerance is this permanent's printed "Poison Tolerance +N"
+	// (Unknown Event; "It takes N additional poison counters for you to
+	// lose the game to poison"). Read from the battlefield through
+	// CatalogPoisonTolerance, keyed by CatalogAbilityKey; see
+	// poison_tolerance.go.
+	PoisonTolerance int
 	// ManaPool are this permanent's printed statics over a pool (Upwelling,
 	// Omnath, Kruphix; #2166), read through CatalogManaPool, mana_keep.go.
 	ManaPool []ManaPoolStatic
@@ -1434,6 +1440,12 @@ func init() {
 			return d.ManaPool
 		}
 		return nil
+	}
+	CatalogPoisonTolerance = func(key string) int {
+		if d := catalogDef(key); d != nil {
+			return d.PoisonTolerance
+		}
+		return 0
 	}
 	CatalogHandSize = func(key string) []HandSizeStatic {
 		if d := catalogDef(key); d != nil {
