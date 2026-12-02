@@ -132,6 +132,7 @@ func (g *Game) earnedDesignationSweepLocked(d *earnedDesignation) bool {
 			break
 		}
 	}
+	g.planarEarnedDesignationKeysLocked(d, &keyed, &waiting)
 	granted := false
 	for s, p := range g.Seats {
 		if s >= MaxPlayers || !waiting[s] || keyed[s] == uuid.Nil || counts[s] < d.threshold {

@@ -163,6 +163,14 @@ func (gr GrantedAlternativeCost) rowLabel() string {
 		}
 		return upperFirst(subject) + " you cast" + from + " gain evoke " + o.ManaCost + " as you cast them."
 	}
+	if o.Key == GrantedAltCostBlitzFixed {
+		// The Caldaia: the granted keyword with its printed cost.
+		from := ""
+		if len(gr.Zones) == 1 && gr.Zones[0] == ZoneHand {
+			from = " from your hand"
+		}
+		return upperFirst(subject) + " you cast" + from + " have blitz " + o.ManaCost + "."
+	}
 	if o.Key == GrantedAltCostBlitz {
 		// #5667, Henzie "Toolbox" Torre: the granted keyword, in the
 		// printed words.

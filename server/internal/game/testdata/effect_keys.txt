@@ -3440,6 +3440,7 @@ option option-pick/s82-old-b905-demonic-hordes-opponent
 option option-pick/s82-old-c021-spin-into-myth-fateseal
 option option-pick/s82-old-d049-risky-move-opponent
 option option-pick/s82-old-d063-dismantle-kind
+option option-pick/s82-old-f004-the-pit-token
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/s82-seam5-b-callous-oppressor-opponent
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
@@ -4005,6 +4006,7 @@ payunless pay-unless/s82-old-b906-soul-net-gain-life
 payunless pay-unless/s82-old-c021-sludge-strider-drain
 payunless pay-unless/s82-old-d050-sigil-of-the-new-dawn-return
 payunless pay-unless/s82-old-d108-cut-the-tethers
+payunless pay-unless/s82-old-f004-the-aether-flues
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/s82-seam-gargantuan-gorilla
@@ -4513,6 +4515,7 @@ run prompt-run/s82-old-d049-risky-move-creature
 run prompt-run/s82-old-d052-strongarm-tactics-lose-life
 run prompt-run/s82-old-d062-warren-weirding-sacrificed
 run prompt-run/s82-old-d071-hit-damage
+run prompt-run/s82-old-f004-the-wilds-food
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
@@ -6013,6 +6016,7 @@ tail s82-old-c012/grave-peril-destroy
 tail s82-old-c012/llanowar-empath-reveal
 tail s82-old-d071/ignorant-bliss-schedule
 tail s82-old-d110/iname-life-aspect-exiled-return-spirits
+tail s82-old-f004/the-western-cloud-treasures-deal
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
