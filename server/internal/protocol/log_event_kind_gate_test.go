@@ -92,7 +92,12 @@ var silentEventKinds = map[string]string{
 	"EventAttractionOpened": silentAlreadyToldAsAZoneMove,
 	"EventRollToVisit":      "the LogRoll line of the d6 it rolled is the same fact, written one event earlier",
 	"EventVisitAttraction":  "the visit ability's own LogTrigger line names the Attraction; the event is what that trigger watches",
-	"EventLTB":              silentAlreadyToldAsAZoneMove,
+	// Contraptions (#6479 S7-08): assembling is the LogZone line of the
+	// card entering from the command zone; a crank is the LogTrigger line
+	// of the crank ability it triggers.
+	"EventContraptionAssembled": silentAlreadyToldAsAZoneMove,
+	"EventCrankContraption":     "the crank ability's own LogTrigger line names the Contraption; the event is what that trigger watches",
+	"EventLTB":                  silentAlreadyToldAsAZoneMove,
 	// EventDiscardCard left this list with #4445: since #650 a discard
 	// emits it INSTEAD of a zone move, so the zone line this row said
 	// told it was never written, and a discard had no line. It is a

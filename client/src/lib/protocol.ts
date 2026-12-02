@@ -3248,6 +3248,17 @@ export interface PlayerView {
   // rules put into the command zone, face up for every viewer. Absent for
   // a seat with none.
   junkyard?: CardView[];
+  // Contraptions (#6479 S7-08, the ADR 0207 amendment): how many cards are
+  // in this seat's Contraption deck, face down in the command zone. Public,
+  // like a library's size. Absent for a seat with none.
+  contraption_deck_count?: number;
+  // This seat's scrapheap: the Contraption cards the rules put into the
+  // command zone instead of a graveyard, hand or library, face up for every
+  // viewer. Absent for a seat with none.
+  scrapheap?: CardView[];
+  // The sprocket (1-3) this seat's crank counter is on. Absent before it
+  // has first moved.
+  crank_sprocket?: number;
   // ADR 0208 (#2138): the three sticker sheets this seat plays with (CR
   // 103.2d), public because they "remain revealed" (CR 123.2c). A sticker
   // with `in_use` is on an object now and can't go on another (CR 123.3).
@@ -5687,6 +5698,9 @@ export interface CardView extends CastSurfaceView {
   // ADR 0207: the numbers lit up on an Attraction (CR 717.1), ascending.
   // A roll to visit that matches one visits it. Absent on every other card.
   attraction_lights?: number[];
+  // The sprocket (1-3) a Contraption was assembled onto (#6479 S7-08).
+  // Absent on every other card.
+  sprocket?: number;
   // ADR 0208: the stickers on this object (CR 123), oldest first. Absent
   // when it has none.
   stickers?: StickerView[];

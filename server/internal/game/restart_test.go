@@ -416,6 +416,9 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// ADR 0207: rebuilt by the restart from every Attraction card the
 		// player owns (CR 727.2), so neither pile is carried as it was.
 		"AttractionDeck": true, "Junkyard": true,
+		// contraptions.go: the same for Contraption cards, and the new
+		// game's crank counter starts on no sprocket.
+		"ContraptionDeck": true, "Scrapheap": true, "CrankSprocket": true,
 		// ADR 0208: the new game chooses its three sheets afresh as it
 		// begins (CR 103.2d).
 		"StickerSheets": true,

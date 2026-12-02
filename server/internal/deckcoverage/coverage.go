@@ -261,6 +261,7 @@ func BuildWith(idx *cards.Index, d Deck, verdicts map[string]catalog.Entry) (*Re
 		}
 		sheet := !e.IsCommander && deck.PrintsStickerSheet(c)
 		attraction := !e.IsCommander && deck.PrintsAttraction(c)
+		contraption := !e.IsCommander && deck.PrintsContraption(c)
 		for range e.Count {
 			switch {
 			case e.IsCommander:
@@ -268,6 +269,10 @@ func BuildWith(idx *cards.Index, d Deck, verdicts map[string]catalog.Entry) (*Re
 			case attraction:
 				// ADR 0207 §2: an Attraction card, wherever it was listed.
 				list.Attractions = append(list.Attractions, c)
+			case contraption:
+				// A Contraption card, wherever it was listed: the
+				// Contraption deck, outside the 100.
+				list.Contraptions = append(list.Contraptions, c)
 			case sheet:
 				// ADR 0208 §2: a sticker sheet, wherever it was listed.
 				list.StickerSheets = append(list.StickerSheets, c)
@@ -279,7 +284,7 @@ func BuildWith(idx *cards.Index, d Deck, verdicts map[string]catalog.Entry) (*Re
 				list.Mainboard = append(list.Mainboard, c)
 			}
 		}
-		if e.IsSideboard || e.IsCompanion || sheet || attraction {
+		if e.IsSideboard || e.IsCompanion || sheet || attraction || contraption {
 			continue
 		}
 		if e.IsCommander {

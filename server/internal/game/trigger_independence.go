@@ -1515,6 +1515,8 @@ var knownBuiltinReplacementLabels = map[string]bool{
 	// CR 717.6 moves a card with the Astrotorium back to the command
 	// zone, never into a graveyard, hand or library a step could read.
 	astrotoriumJunkyardReplacement.Label: true,
+	// The scrapheap does the same for a Contraption card.
+	contraptionScrapheapReplacement.Label: true,
 	// The entry-counters grant exists only while a player static does,
 	// and any player static makes the board opaque already.
 	playerEntryCountersReplacement.Label: true,

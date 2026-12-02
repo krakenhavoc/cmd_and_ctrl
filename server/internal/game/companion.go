@@ -99,6 +99,11 @@ func seatDeckCard(p *Player, c Card) {
 		// game in a deck. It starts face down in its owner's Attraction
 		// deck in the command zone.
 		seatAttractionCard(p, c)
+	case c.ContraptionBack:
+		// A Contraption card never begins the game in a deck either: it
+		// starts face down in its owner's Contraption deck in the
+		// command zone (contraptions.go).
+		seatContraptionCard(p, c)
 	default:
 		p.Library.PushTop(c)
 	}

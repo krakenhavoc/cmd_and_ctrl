@@ -614,6 +614,13 @@ type Card struct {
 	// then: the two still agree.
 	TurnOvers int
 
+	// Sprocket is the sprocket (1, 2 or 3) a Contraption was assembled
+	// onto (contraptions.go); 0 for every other object and for a
+	// Contraption that reached the battlefield some other way. A
+	// Contraption on the sprocket its controller's crank counter moves
+	// to may be cranked. Not a characteristic and not copiable.
+	Sprocket int
+
 	// HauntedID and HauntedEpoch are haunt's link (CR 702.55b, #6083): set
 	// on a card a haunt ability exiled, they name the OBJECT it haunts —
 	// the creature the ability targeted, at the epoch it had then (an
@@ -1856,6 +1863,9 @@ type Card struct {
 	// refuses a token.
 	AstrotoriumBack bool
 
+	// ContraptionBack (in the bool block at the end of Card) and Sprocket
+	// (beside TurnOvers) are the Contraption facts, kept apart for alignment.
+
 	// CommanderReturnDue is CR 903.9a's "put into that zone since the
 	// last time state-based actions were checked" for a commander in a
 	// graveyard or in exile (ADR 0115 decision 1). MoveCard sets it as a
@@ -2386,6 +2396,14 @@ type Card struct {
 	// spell_colors.go; documented beside stackColors, kept here for
 	// alignment). A derived cache: never snapshotted.
 	stackColored bool
+
+	// ContraptionBack marks a Contraption card (the Unstable Contraption
+	// back; contraptions.go). Like AstrotoriumBack it is a fact about the
+	// physical card, stamped by the importer from the printed type line,
+	// so it holds in every zone, is not copiable, and a token never has
+	// it (HasContraptionBack). It seats the card in its owner's
+	// Contraption deck and drives the scrapheap replacement.
+	ContraptionBack bool
 }
 
 // AddKnower marks `viewerID` as having seen this card. No-op for

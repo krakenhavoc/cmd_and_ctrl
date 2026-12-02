@@ -887,6 +887,24 @@ card. An opened Attraction is an ordinary permanent on the battlefield; the
 open, the roll to visit and each visit are told by the zone-move, die-roll and
 trigger lines the log already writes. None of this is a client action.
 
+### Contraptions: `contraption_deck_count`, `scrapheap`, `crank_sprocket` and `sprocket` (ADR 0207 amendment, #6479)
+
+A seat playing with Contraptions has a face-down Contraption deck and a
+face-up scrapheap in the command zone, three sprockets and a crank counter
+(`server/internal/game/contraptions.go`). On `PlayerView`,
+`contraption_deck_count` is how many cards are in the Contraption deck, public
+like a library's size, with the cards on nobody's wire; `scrapheap` is the
+`CardView`s of the seat's scrapheap, public and unredacted for every viewer;
+`crank_sprocket` is the sprocket (1-3) the crank counter is on. Each is omitted
+for a seat with none. On `CardView`, `sprocket` is the sprocket (1-3) a
+Contraption was assembled onto, redacted with the rest of a hidden card's
+identity and absent on every other card. Assembling asks the ordinary
+`option_pick` prompt ("Sprocket 1" to "Sprocket 3"), and the crank asks an
+ordinary `choose_cards` prompt (any number of the Contraptions on that
+sprocket); the assembled Contraption is an ordinary permanent, and its entry
+and crank triggers are told by the zone-move and trigger lines the log already
+writes. Neither is a new client action.
+
 ### Stickers and tickets: `sticker_sheets`, `stickers` and `counters.ticket` (ADR 0208)
 
 A seat playing with stickers has three sticker sheets (CR 103.2d). On

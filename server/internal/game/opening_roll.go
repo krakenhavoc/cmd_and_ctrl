@@ -478,6 +478,8 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 		p.Library.Shuffle(g.randForLocked(rngStream{kind: rngStreamShuffle, player: p.ID}))
 		// CR 717.2 / 103.3a: and the Attraction deck (ADR 0207 §2).
 		g.shuffleAttractionDeckLocked(p)
+		// And the Contraption deck (contraptions.go).
+		g.shuffleContraptionDeckLocked(p)
 		// CR 103.2d / 123.2a: and the three sticker sheets it plays
 		// with, chosen at random from those it revealed (ADR 0208 §2).
 		g.chooseStickerSheetsLocked(p)

@@ -1053,6 +1053,8 @@ type Game struct {
 	// reads the card through it, as outsideEntering's land is read.
 	// uuid.Nil between opens. Clone copies it so an undo across a paused
 	// entry still finds the card; the snapshot does not carry it.
+	// Assembling a Contraption (contraptions.go) uses the same window for
+	// the top card of a Contraption deck (supplementaryDeckZoneLocked).
 	attractionEntering uuid.UUID
 
 	// resolving is the stack item whose resolution is in flight, plus
@@ -1495,6 +1497,9 @@ func NewGame() *Game {
 		// ADR 0207, CR 717.6: an Astrotorium-backed card goes to its
 		// owner's junkyard instead of a hand, library or graveyard.
 		astrotoriumJunkyardReplacement,
+		// contraptions.go: a Contraption card goes to its owner's
+		// scrapheap instead of a hand, library or graveyard.
+		contraptionScrapheapReplacement,
 		// #662, CR 702.16e. Order in this slice is not precedence —
 		// the protection built-in declares Preemptive, which is what
 		// puts it ahead of every other applicable replacement and
@@ -1623,6 +1628,9 @@ func (g *Game) ReplaceDeck(playerID uuid.UUID, deck []Card) error {
 	p.HasSideboard = false
 	p.AttractionDeck = nil
 	p.Junkyard = nil
+	p.ContraptionDeck = nil
+	p.Scrapheap = nil
+	p.CrankSprocket = 0
 	p.StickerSheetPool = nil
 	p.StickerSheets = nil
 
@@ -2901,6 +2909,11 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// triggers it fires are drained onto the stack with the
 		// chapters'.
 		g.rollToVisitForActiveSeatLocked()
+		// contraptions.go: then the active player's crank counter moves
+		// to their next sprocket and they may crank the Contraptions on
+		// it. The same turn-based-action boundary; the crank triggers
+		// are drained onto the stack with the visits'.
+		g.crankContraptionsForActiveSeatLocked()
 		// S30: announce the precombat main phase so "at the beginning
 		// of your precombat main phase" triggers auto-fire through
 		// the harvester. Same shape as the upkeep and end-step
