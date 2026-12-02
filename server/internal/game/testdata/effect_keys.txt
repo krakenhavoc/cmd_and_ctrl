@@ -5873,6 +5873,7 @@ tail s82-old-b887/transmute-artifact-found
 tail s82-old-b888/tetravus-counters
 tail s82-old-c012/grave-peril-destroy
 tail s82-old-c012/llanowar-empath-reveal
+tail s82-old-d110/iname-life-aspect-exiled-return-spirits
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
