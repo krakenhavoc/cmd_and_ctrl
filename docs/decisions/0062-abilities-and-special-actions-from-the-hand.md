@@ -864,3 +864,13 @@ draw resolves. No wire change: the log narrates `EventCycle` without reading `Am
 
 Back-out: drop `Amount: xValue` from the event; `TestSharkTyphoonCyclingTriggerResolvesAboveTheCyclingAbility`
 and `TestSharkTyphoonCyclingMakesAnXByXShark` fail.
+
+## Amendment — 2026-12-02: a special action granted by a face-up plane (S82 #5473)
+
+Singing Towers of Darillium is a plane that prints Dream Devourer's "Each nonland card in your hand without
+foretell has foretell. Its foretell cost is equal to its mana cost reduced by {2}." The 2026-09-24 amendment
+gathered `SpecialActionGrant`s from the permanents the actor controls only. A face-up plane's static abilities
+function from the command zone (CR 901.7, ADR 0216 §6) and its controller is the planar controller (CR 901.6),
+so `specialActionGrantsLocked` now also reads the grants of every face-up planar card the actor controls. The
+grant, the offer and the foretell cost fixed as the card is foretold are unchanged. Pinned by the
+`planes_seam5_d_singing_towers_test.go` tests (`internal/cards/effects/tests/p`).

@@ -395,6 +395,13 @@ type PermissionFilter struct {
 	// place for the same reason.
 	OwnedByHolder bool `json:"ownedByHolder,omitempty"`
 
+	// ForetoldOnly is Singing Towers of Darillium's "a FORETOLD card you
+	// own" (S82 #5473): the card is a foretold card, face down in exile
+	// under the foretell kind (CardIsForetold, CR 702.143b). It is a fact
+	// about the card in its zone, so no face changes the answer.
+	// Additive within the snapshot version (#522).
+	ForetoldOnly bool `json:"foretoldOnly,omitempty"`
+
 	// ExiledByHolderAbility is Evelyn, the Covetous's "if it was exiled
 	// by an ability you controlled" (#5876): the card must carry
 	// Card.ExiledByAbilityOf naming the permission's holder. Like the
@@ -650,6 +657,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 	if f.WithCounter != "" && c.Counters[f.WithCounter] <= 0 {
 		return false
 	}
+	if f.ForetoldOnly && !CardIsForetold(c) {
+		return false
+	}
 	if f.PutInGraveyardThisTurn && !c.PutInGraveyardNotFromBattlefieldThisTurn() {
 		return false
 	}
@@ -690,6 +700,7 @@ func (f PermissionFilter) faceBlind() bool {
 	f.NotOwnedByHolder, f.OwnedByHolder = false, false
 	f.ExiledByHolderAbility = false
 	f.WithCounter = ""
+	f.ForetoldOnly = false
 	f.ExiledWithSource, f.ExiledWith = false, PermissionCardRef{}
 	f.ExiledWithSourceThisTurn, f.ExiledOnTurn = false, 0
 	f.PutInGraveyardThisTurn = false

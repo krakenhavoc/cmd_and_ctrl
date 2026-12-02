@@ -97,7 +97,8 @@ func SpecialActionGrantBuilt(kind SpecialActionKind, zone ZoneKind) bool {
 }
 
 // specialActionGrantsLocked is every grant made by a permanent `actor`
-// controls, in battlefield order.
+// controls, in battlefield order, then by a face-up planar card `actor`
+// controls as planar controller.
 //
 // CatalogAbilityKey rather than CatalogKey: the grant is a static
 // ability, so a Fblthp that has lost its abilities grants nothing.
@@ -115,6 +116,21 @@ func (g *Game) specialActionGrantsLocked(actor uuid.UUID) []SpecialActionGrant {
 		}
 		if key := catalogAbilityKeyOf(c); key != "" {
 			out = append(out, CatalogSpecialActionGrants(key)...)
+		}
+	}
+	// A face-up plane's grant is a static ability that functions from
+	// the command zone (CR 901.7), and its "you" is the planar
+	// controller (CR 901.6): Singing Towers of Darillium's "each nonland
+	// card in your hand without foretell has foretell" (S82 #5473).
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			c := &g.PlanarFaceUp.Cards[i]
+			if c.Controller != actor {
+				continue
+			}
+			if key := catalogKeyOf(c); key != "" {
+				out = append(out, CatalogSpecialActionGrants(key)...)
+			}
 		}
 	}
 	return out
