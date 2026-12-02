@@ -389,7 +389,7 @@ func TestOldD003HydromorphCreaturesCounterASpellThatTargetsYourCreature(t *testi
 		effectstest.AdvanceToMain(t, g)
 		me, opp := g.Seats[0], g.Seats[1]
 		hydro := effectstest.B12Push(g, me.ID, tc.name, tc.typeLine, tc.oracle, 2, 2)
-		bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 3, 3)
+		effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 3, 3)
 		foe := effectstest.B12Creature(g, opp.ID, "Foe", "Creature — Ogre", 3, 3)
 		bolt := effectstest.CastCatalogSpell(t, g, "Lightning Bolt", "Instant", effectstest.LightningBoltOracle, oldD003Target(foe))
 		if err := oldD003Activate(t, g, hydro, 0, "{U}", game.ActivateAbilityParams{Targets: []game.TargetRef{effectstest.RprB30Ref(bolt)}}); err == nil {
@@ -398,9 +398,9 @@ func TestOldD003HydromorphCreaturesCounterASpellThatTargetsYourCreature(t *testi
 		effectstest.PassPriorityAroundTable(t, g)
 		g = effectstest.NewCatalogGame(t)
 		effectstest.AdvanceToMain(t, g)
-		me, opp = g.Seats[0], g.Seats[1]
+		me = g.Seats[0]
 		hydro = effectstest.B12Push(g, me.ID, tc.name, tc.typeLine, tc.oracle, 2, 2)
-		bear = effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 3, 3)
+		bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 3, 3)
 		bolt = effectstest.CastCatalogSpell(t, g, "Lightning Bolt", "Instant", effectstest.LightningBoltOracle, oldD003Target(bear))
 		if err := oldD003Activate(t, g, hydro, 0, "{U}", game.ActivateAbilityParams{Targets: []game.TargetRef{effectstest.RprB30Ref(bolt)}}); err != nil {
 			t.Fatalf("%s: activate: %v", tc.name, err)

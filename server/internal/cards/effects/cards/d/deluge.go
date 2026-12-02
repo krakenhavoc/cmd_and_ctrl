@@ -19,7 +19,7 @@ func init() {
 		Name:         "Deluge",
 		Completeness: effects.CompletenessFull,
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			return effects.OldD012TapAllCreaturesWithoutFlying(ctx.Game, item)
+			return effects.OldD009TapAllCreaturesWithoutFlying(ctx.Game, item)
 		},
 	})
 }

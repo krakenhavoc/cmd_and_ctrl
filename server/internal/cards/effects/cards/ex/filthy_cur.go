@@ -30,12 +30,7 @@ func init() {
 			},
 			Key:        label,
 			AtBatchEnd: effects.ThatMuchDamage(),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil || item.Trigger.Event.Amount <= 0 {
-					return nil
-				}
-				return g.ChangePlayerLifeForEffect(item.SourceCardID, item.Controller, -item.Trigger.Event.Amount)
-			},
+			Effect:     effects.LoseLifeEqualToDamageDealtToThis,
 		}},
 	})
 }

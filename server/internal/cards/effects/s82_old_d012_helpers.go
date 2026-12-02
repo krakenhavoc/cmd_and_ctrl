@@ -203,15 +203,3 @@ func OldD012CursedMonstrosity(g *game.Game, item *game.StackItem) error {
 		Else:     UpkeepSacrificeSource,
 	}.Apply(NewContext(g, item))
 }
-
-// OldD012TapAllCreaturesWithoutFlying is "Tap all creatures without flying."
-// (Deluge). Gap batch d009 has the same body as OldD009TapAllCreaturesWithoutFlying:
-// when both branches are merged, keep one.
-func OldD012TapAllCreaturesWithoutFlying(g *game.Game, item *game.StackItem) error {
-	ctx := NewContext(g, item)
-	var ids []uuid.UUID
-	for _, c := range MatchingBattlefield(ctx, And(Creature(), WithoutKeyword("flying"))) {
-		ids = append(ids, c.InstanceID)
-	}
-	return TapEach(ctx, ids)
-}
