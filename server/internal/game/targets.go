@@ -743,6 +743,18 @@ type TargetSpec struct {
 	// effects.OfTheChosenType.
 	OfSourcesChosenType bool
 
+	// OfSourcesChosenColor is "target permanent of the chosen color": the
+	// candidate must be the color chosen for the clause's own source as it
+	// entered (Card.ChosenColor, CR 614.12) — Pentarch Paladin's "{W}{W},
+	// {T}: Destroy target permanent of the chosen color". DATA, for the
+	// reason OfSourcesChosenType is: CardOK never sees the source. The
+	// source is the live object while it stands and its last-known record
+	// once it has left (PermanentInfo.ChosenColor, CR 608.2h). With no
+	// source, or no color chosen, the clause admits nothing. A source that
+	// chose several colors (Card.ChosenColor holds letters) admits a
+	// candidate of any of them. Build one with effects.OfTheChosenColor.
+	OfSourcesChosenColor bool
+
 	// SameNameAsExiledWithSource is "target spell with the same name as a
 	// card exiled with this creature" (Mindreaver, CR 607.2a): the
 	// candidate must share its name with a card in exile whose
@@ -2557,6 +2569,28 @@ func (s *TargetSpec) chosenTypeAdmits(src TargetSource, c Card) bool {
 	return tribe != "" && c.HasSubtype(tribe)
 }
 
+// chosenColorAdmits is OfSourcesChosenColor's gate: true without the flag,
+// and with it only a candidate that is a color chosen for the source. A walk
+// with no source, or a source with no color chosen, admits nothing.
+func (s *TargetSpec) chosenColorAdmits(src TargetSource, c Card) bool {
+	if !s.OfSourcesChosenColor {
+		return true
+	}
+	var chosen string
+	switch {
+	case src.Departed != nil:
+		chosen = src.Departed.ChosenColor
+	case src.Object != nil:
+		chosen = src.Object.ChosenColor
+	}
+	for _, r := range chosen {
+		if c.HasColorWord(string(r)) {
+			return true
+		}
+	}
+	return false
+}
+
 // namedTribe is the creature type chosen for the walk's source: the
 // live object's, or its last-known record's once it has left.
 func (s TargetSource) namedTribe() string {
@@ -2830,12 +2864,12 @@ func triggerActorOf(src TargetSource) uuid.UUID {
 
 // sourceAdmits is the source-relative gate: RelativeToSource's stat
 // comparisons, CombatWithSource's combat relation, ExiledWithSource's
-// exile link, OfSourcesChosenType's chosen type and PaidForSource's crew
+// exile link, OfSourcesChosenType's chosen type, OfSourcesChosenColor's chosen color and PaidForSource's crew
 // / saddle payment. True with none
 // of them, false when there is one and the walk has no source to be
 // relative to.
 func (s *TargetSpec) sourceAdmits(g *Game, src TargetSource, c Card) bool {
-	if !s.chooserAdmits(src, c) || !s.modeChooserAdmits(src, c) || !s.otherThanChooserAdmits(src, c) || !s.eventObjectTypeAdmits(g, src, c) || !s.eventObjectManaValueAdmits(g, src, c) || !s.thatPlayerAdmits(src, c) || !s.attackingThatPlayerAdmits(src, c) || !s.eventActorAdmits(src, c) || !s.eventLeaveAdmits(src, c) || !s.eventAmountAdmits(g, src, c) || !s.combatAdmits(g, src, c) || !s.exiledWithAdmits(src, c) || !s.chosenTypeAdmits(src, c) || !s.sameNameAsExiledWithAdmits(g, src, c) || !s.paidForAdmits(g, src, c) || !s.amongPayloadAdmits(c) || !s.sourceOwnerAdmits(src, c) || !s.opponentSlotAdmits(g, src, c) || !s.asCastOpponentAdmits(g, src, c) || !s.tappedAsCastAdmits(src, c) || !s.attachedToTheSourceAdmits(src, c) || !s.notTheSourcesHostAdmits(src, c) || !s.isTheSourcesHostAdmits(src, c) || !s.itemTargetsOnlySourceAdmits(g, src, c.InstanceID) {
+	if !s.chooserAdmits(src, c) || !s.modeChooserAdmits(src, c) || !s.otherThanChooserAdmits(src, c) || !s.eventObjectTypeAdmits(g, src, c) || !s.eventObjectManaValueAdmits(g, src, c) || !s.thatPlayerAdmits(src, c) || !s.attackingThatPlayerAdmits(src, c) || !s.eventActorAdmits(src, c) || !s.eventLeaveAdmits(src, c) || !s.eventAmountAdmits(g, src, c) || !s.combatAdmits(g, src, c) || !s.exiledWithAdmits(src, c) || !s.chosenTypeAdmits(src, c) || !s.chosenColorAdmits(src, c) || !s.sameNameAsExiledWithAdmits(g, src, c) || !s.paidForAdmits(g, src, c) || !s.amongPayloadAdmits(c) || !s.sourceOwnerAdmits(src, c) || !s.opponentSlotAdmits(g, src, c) || !s.asCastOpponentAdmits(g, src, c) || !s.tappedAsCastAdmits(src, c) || !s.attachedToTheSourceAdmits(src, c) || !s.notTheSourcesHostAdmits(src, c) || !s.isTheSourcesHostAdmits(src, c) || !s.itemTargetsOnlySourceAdmits(g, src, c.InstanceID) {
 		return false
 	}
 	if len(s.RelativeToSource) == 0 {

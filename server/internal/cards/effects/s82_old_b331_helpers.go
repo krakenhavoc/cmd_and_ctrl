@@ -31,14 +31,7 @@ func DashCostsYouPayCostLess(n int) game.CostModifier {
 // applied only while it is still on the battlefield as the ability resolves
 // (Ogre Battledriver's read).
 func EnteredCreatureGetsPlusTwoPlusTwo(name string) Effect {
-	return func(g *game.Game, item *game.StackItem) error {
-		ctx := NewContext(g, item)
-		info, ok := ctx.TriggeringPermanent()
-		if !ok || info.Left {
-			return nil
-		}
-		return BoostUntilEOT{Target: ctx.Trigger().Object.Ref().ID, Power: 2, Toughness: 2, Label: name + " — +2/+2 until end of turn"}.Apply(ctx)
-	}
+	return EnteredCreatureGetsUntilEOT(name, 2, 2)
 }
 
 // ExileThisThenReturnItFaceDown is "Exile this creature, then return it to the
