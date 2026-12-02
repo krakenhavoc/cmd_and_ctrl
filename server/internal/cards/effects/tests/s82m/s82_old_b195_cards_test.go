@@ -539,6 +539,11 @@ func TestOldB195DjinnOfWishesPlaysARevealedLandAndSpendsAWishCounter(t *testing.
 	if c == nil || c.MayCastCard != land {
 		t.Fatalf("the revealed land was not offered: %+v", g.PendingChoices)
 	}
+	// #6091: the exile form of the land offer, so the client says a
+	// declined card is exiled.
+	if c.MayCastKeyword != game.MayCastKeywordPlayOrExile || c.DeclineLabel != "Exile it" {
+		t.Errorf("asked under %q declining with %q, want play_or_exile / \"Exile it\"", c.MayCastKeyword, c.DeclineLabel)
+	}
 	if err := g.ResolveMayCast(c.ID, me.ID, true); err != nil {
 		t.Fatal(err)
 	}
@@ -586,6 +591,9 @@ func TestOldB195DjinnOfWishesCastsASpellFreeOrExilesIt(t *testing.T) {
 	c := effectstest.KeywordCastPromptFor(g, me.ID)
 	if c == nil || effectstest.KeywordCastCard(c) != bolt {
 		t.Fatalf("the revealed spell was not offered as a free cast: %+v", g.PendingChoices)
+	}
+	if c.MayCastKeyword != game.MayCastKeywordFreeOrExile || c.DeclineLabel != "Exile it" {
+		t.Errorf("asked under %q declining with %q, want free_or_exile / \"Exile it\"", c.MayCastKeyword, c.DeclineLabel)
 	}
 	if err := g.CastSpell(me.ID, bolt, game.CastSpellParams{
 		FromZone: "library", Targets: []game.TargetRef{{Kind: game.TargetPlayer, ID: g.Seats[1].ID}},

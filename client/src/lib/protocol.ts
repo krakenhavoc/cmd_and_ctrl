@@ -2437,8 +2437,9 @@ export interface PendingChoiceView {
   accept_label?: string;
   decline_label?: string;
   // ADR 0099 §7: populated for kind "may_cast". The rule the offer is
-  // asked under ("play_or_hand", or absent for an offer that is only its
-  // card's text; every keyword cast asks a "resolution_cast", which
+  // asked under ("play_or_hand", "play_or_exile" for Djinn of Wishes,
+  // #6091, or absent for an offer that is only its card's text; every
+  // keyword cast asks a "resolution_cast", which
   // carries the keyword and labels: cascade and discover since #4243, the
   // rest since #4250) and the
   // instance id of the exiled card it offers. A may_cast also carries

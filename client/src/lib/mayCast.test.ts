@@ -40,6 +40,9 @@ describe("keywordCastWords (#4243, #4250)", () => {
     expect(keywordCastWords("discover")?.ifNot).toContain("into your hand");
     expect(keywordCastWords("free_or_hand")?.ifNot).toBe("it goes into your hand");
     expect(keywordCastWords("play_or_free_or_hand")?.ifNot).toBe("it goes into your hand");
+    // #6091: Djinn of Wishes' "If you don't, exile it."
+    expect(keywordCastWords("free_or_exile")?.ifNot).toBe("it is exiled");
+    expect(keywordCastWords("play_or_free_or_exile")?.ifNot).toBe("it is exiled");
     expect(keywordCastWords("rebound")?.ifNot).toBe("it stays in exile");
     expect(keywordCastWords("suspend")?.ifNot).toBe("it stays in exile");
     expect(keywordCastWords("madness")?.ifNot).toBe("it goes into your graveyard");
@@ -163,5 +166,14 @@ describe("freeCastTarget", () => {
     const c = mayCastCopy("play_or_hand");
     expect(c.accept).toBe("Play it");
     expect(c.decline).toBe("Put it into your hand");
+  });
+
+  it("words a play-or-exile prompt (#6091)", () => {
+    const c = mayCastCopy("play_or_exile");
+    expect(c.source).toBe("play · CR 608.2g");
+    expect(c.accept).toBe("Play it");
+    expect(c.decline).toBe("Exile it");
+    expect(c.hint).toContain("exiled");
+    expect(c.hint).not.toContain("hand");
   });
 });

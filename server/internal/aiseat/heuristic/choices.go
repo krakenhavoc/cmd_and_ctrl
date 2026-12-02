@@ -862,7 +862,8 @@ func (p *Policy) valueOfChoice(st *state, m legal.Move) (float64, string) {
 		// The looked-at top of a library (free_or_hand, play_or_hand,
 		// #3801: Ziatora's Envoy) is the same shape, and a land offered
 		// under play_or_hand is played on the spot: a free card either
-		// way, so yes.
+		// way, so yes. Djinn of Wishes' exile forms (#6091: play_or_exile,
+		// free_or_exile) lose the card on a decline, so yes all the more.
 		if cp.Apply != nil && *cp.Apply {
 			return 1, "may cast: take the free cast"
 		}
