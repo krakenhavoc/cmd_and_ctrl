@@ -3891,6 +3891,14 @@ export interface AlternativeCostView {
   // are graveyard cards, any number of them, enough once their total mana
   // value reaches this N. The picks ride `alt_cost_ids`.
   collect_evidence?: number;
+  // #6084: "Exile any number of other cards from your graveyard with N or
+  // more card types among them" (Nethergoyf's escape): `pay_options` are
+  // graveyard cards, any number of them, enough once the distinct card
+  // types among them number this N or more. The picks ride `alt_cost_ids`.
+  card_types_at_least?: number;
+  // #6084: each `pay_options` card's card types as the engine counts them
+  // for `card_types_at_least`, keyed by instance ID.
+  pay_card_types?: Record<string, string[]>;
   // ADR 0135 §1: the cost's card-shaped half when it TAPS permanents —
   // Orim's Cure's "tap an untapped creature you control", Battle
   // Screech's three white creatures. The untapped permanents you

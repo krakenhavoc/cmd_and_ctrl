@@ -1223,13 +1223,16 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	// whose card is bound to X (Shining Shoal); nil for every other offer.
 	// #5679: or the one X an offer that removes X counters announces.
 	var altXs []int
-	if offer.CollectsEvidence() {
+	if ec := offer.AnyNumberGraveyardExile(); ec != nil {
 		// Conspiracy Unraveler's "collect evidence 10 rather than pay the
 		// mana cost": the cheapest fuel first until the floor is reached,
 		// the one payment the ability cost's collect evidence enumerates
 		// (exileCardsPayment). Unreachable short, since
 		// CastOffersForLocked drops an offer the graveyard can't pay.
-		pay, ok := e.exileCardsPayment(offer.CollectEvidence, card.InstanceID, nil)
+		// #6084: Nethergoyf's "four or more card types among them" is the
+		// same walk, kept to a minimal set of the cheapest cards that each
+		// add a type (ExileCostCheapestSufficientForEffect).
+		pay, ok := e.exileCardsPayment(ec, card.InstanceID, nil)
 		if !ok || len(pay) == 0 {
 			return
 		}

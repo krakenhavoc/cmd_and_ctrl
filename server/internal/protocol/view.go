@@ -2304,6 +2304,24 @@ type AlternativeCostView struct {
 	// for every other offer. Public with the rest of the printed offer.
 	CollectEvidence int `json:"collect_evidence,omitempty"`
 
+	// CardTypesAtLeast is the floor of an offer whose price exiles "any
+	// number of other cards from your graveyard with N or more card types
+	// among them" (#6084, Nethergoyf's escape; CR 702.138a). `pay_options`
+	// are the caster's graveyard cards, the spell excluded, min 1 and max
+	// all of them; the picks ride `alt_cost_ids` and are enough once the
+	// distinct card types among them number N or more, each card's types
+	// as `pay_card_types` lists them. The engine refuses a set that falls
+	// short. Absent for every other offer. Public with the rest of the
+	// printed offer.
+	CardTypesAtLeast int `json:"card_types_at_least,omitempty"`
+
+	// PayCardTypes is each `pay_options` card's card types (CR 205.2a) as
+	// the engine counts them for `card_types_at_least`: its printed types
+	// in the graveyard, a modal double-faced card's front face (CR
+	// 712.8a). Keyed by instance ID. Absent unless `card_types_at_least`
+	// is set. Per viewer, like `pay_options`.
+	PayCardTypes map[string][]string `json:"pay_card_types,omitempty"`
+
 	// TapOptions is the cost's card-shaped half when that half TAPS
 	// permanents (ADR 0135 §1, #2030): Orim's Cure's "tap an untapped
 	// creature you control", Battle Screech's three white creatures,
@@ -7736,6 +7754,8 @@ func publicAlternativeCosts(offers []AlternativeCostView) []AlternativeCostView 
 		o.LegalTargets = nil
 		o.Clauses = nil
 		o.PayOptions = nil
+		// #6084: each pay option's card types, the same seat's list.
+		o.PayCardTypes = nil
 		// #1727: "the creatures YOU control", one seat's answer.
 		o.SacrificeOptions = nil
 		// ADR 0135 §1: "untapped creatures YOU control", likewise.
@@ -9416,6 +9436,18 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			cards := cardIDStrings(g.AltCostCandidatesLocked(caster, castID, &ac))
 			v.PayOptions = &LegalTargetsView{Min: 1, Max: len(cards), Cards: cards}
 			v.CollectEvidence = ac.CollectEvidence.ManaValueAtLeast
+		} else if ec := ac.ExileAnyFromGraveyard; ec != nil {
+			// #6084: Nethergoyf's "Exile any number of other cards from
+			// your graveyard with four or more card types among them" —
+			// the same walk, the spell excluded (CR 601.2a), with the
+			// floor and each option's card types as the engine reads them
+			// (game.CardTypesOf), so the client counts what FloorMet will.
+			castID, _ := uuid.Parse(self)
+			ids := g.AltCostCandidatesLocked(caster, castID, &ac)
+			cards := cardIDStrings(ids)
+			v.PayOptions = &LegalTargetsView{Min: 1, Max: len(cards), Cards: cards}
+			v.CardTypesAtLeast = ec.CardTypesAtLeast
+			v.PayCardTypes = altCostPayCardTypes(g, caster, ids)
 		} else if paySpec := ac.ExileFromHand; paySpec != nil {
 			cands := g.SpecCandidatesForEffect(caster, paySpec)
 			opts := viewOfLegalTargets(cands, paySpec)
@@ -16589,6 +16621,31 @@ func viewOfDraftNotes(r *game.DraftRecord) []DraftNoteView {
 			v.Values = append([]string(nil), n.Values...)
 		}
 		out = append(out, v)
+	}
+	return out
+}
+
+// altCostPayCardTypes is each candidate's card types as the engine counts
+// them for an alternative cost's card-type floor (#6084,
+// game.CardTypesOf), keyed by instance ID, out of the caster's graveyard.
+// Nil when there is nothing to list. Caller must hold g.mu.
+func altCostPayCardTypes(g *game.Game, caster uuid.UUID, ids []uuid.UUID) map[string][]string {
+	if len(ids) == 0 {
+		return nil
+	}
+	p := g.PlayerByIDForEffect(caster)
+	if p == nil || p.Graveyard == nil {
+		return nil
+	}
+	want := make(map[uuid.UUID]bool, len(ids))
+	for _, id := range ids {
+		want[id] = true
+	}
+	out := make(map[string][]string, len(ids))
+	for _, c := range p.Graveyard.Cards {
+		if want[c.InstanceID] {
+			out[c.InstanceID.String()] = game.CardTypesOf(c)
+		}
 	}
 	return out
 }

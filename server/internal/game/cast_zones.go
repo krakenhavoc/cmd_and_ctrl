@@ -617,6 +617,11 @@ func sameOfferPrice(a, b *AlternativeCost) bool {
 		a.CollectsEvidence() && a.CollectEvidence.ManaValueAtLeast != b.CollectEvidence.ManaValueAtLeast {
 		return false
 	}
+	// #6084: an any-number graveyard exile with a card-type floor.
+	if (a.ExileAnyFromGraveyard == nil) != (b.ExileAnyFromGraveyard == nil) ||
+		a.ExileAnyFromGraveyard != nil && a.ExileAnyFromGraveyard.CardTypesAtLeast != b.ExileAnyFromGraveyard.CardTypesAtLeast {
+		return false
+	}
 	return sameManaPrice(a.ManaCost, b.ManaCost) && a.Life == b.Life && a.Energy == b.Energy &&
 		sameCounterRemoval(a.RemoveCounters, b.RemoveCounters)
 }

@@ -593,6 +593,87 @@ describe("an alternative-cost discard with a set rule", () => {
 // #4689: Kindle the Inner Flame's "Behold three Elementals" is worded
 // "Behold", says nothing leaves its zone, and confirms only on exactly
 // three picks, from the hand and the battlefield together.
+// #6084: Nethergoyf's "Exile any number of other cards from your graveyard
+// with four or more card types among them" is an any-number pick worded
+// "Exile", ready once the card types among the picks (the server's
+// `pay_card_types`) reach four, a card of two types counting both.
+describe("an alternative-cost card-type picker", () => {
+  const goyfOffer = (types: Record<string, string[]>) => ({
+    key: "escape",
+    label:
+      "Escape—{2}{B}, Exile any number of other cards from your graveyard with four or more card types among them",
+    mana_cost: "{2}{B}",
+    pay_label: "other cards from your graveyard with four or more card types among them",
+    card_types_at_least: 4,
+    pay_card_types: types,
+    pay_options: { cards: Object.keys(types), min: 1, max: Object.keys(types).length },
+  });
+
+  it("counts the card types among the picks and confirms at four", () => {
+    const calls: Calls = { confirmed: [], cancelled: 0 };
+    render(
+      DockHarness as never,
+      {
+        component: AltCostPaymentModal as never,
+        props: {
+          card: card("goyf", "Nethergoyf"),
+          offer: goyfOffer({
+            opt: ["Instant"],
+            opt2: ["Instant"],
+            rite: ["Sorcery"],
+            golem: ["Artifact", "Creature"],
+          }),
+          options: [
+            card("opt", "Opt"),
+            card("opt2", "Consider"),
+            card("rite", "Rite"),
+            card("golem", "Iron Golem"),
+          ],
+          onConfirm: (ids: string[]) => calls.confirmed.push([ids]),
+          onCancel: () => calls.cancelled++,
+        },
+      } as never,
+    );
+    flushSync();
+    const option = (name: string): HTMLElement =>
+      [...sheetPanel()!.querySelectorAll<HTMLElement>(".prompt-options .prompt-opt")].find((b) =>
+        (b.textContent ?? "").includes(name),
+      )!;
+    expect(barPrimary()!.textContent).toContain("Exile");
+    expect(option("Iron Golem").textContent).toContain("Artifact Creature");
+    click(option("Opt"));
+    click(option("Consider"));
+    click(option("Rite"));
+    expect(sheetPanel()!.textContent).toContain("card types 2 of 4");
+    expect(barPrimary()!.disabled).toBe(true);
+    click(option("Iron Golem"));
+    expect(sheetPanel()!.textContent).toContain("card types 4 of 4");
+    expect(barPrimary()!.disabled).toBe(false);
+    click(barPrimary()!);
+    expect(calls.confirmed).toEqual([[["opt", "opt2", "rite", "golem"]]]);
+  });
+
+  it("says nothing can pay when the options hold fewer than four types", () => {
+    const calls: Calls = { confirmed: [], cancelled: 0 };
+    render(
+      DockHarness as never,
+      {
+        component: AltCostPaymentModal as never,
+        props: {
+          card: card("goyf", "Nethergoyf"),
+          offer: goyfOffer({ opt: ["Instant"], rite: ["Sorcery"], swamp: ["Land"] }),
+          options: [card("opt", "Opt"), card("rite", "Rite"), card("swamp", "Swamp")],
+          onConfirm: (ids: string[]) => calls.confirmed.push([ids]),
+          onCancel: () => calls.cancelled++,
+        },
+      } as never,
+    );
+    flushSync();
+    expect(sheetPanel()!.textContent).toContain("You have nothing that can pay this cost.");
+    expect(barPrimary()!.disabled).toBe(true);
+  });
+});
+
 describe("an alternative-cost behold picker", () => {
   it("is worded Behold and waits for three", () => {
     const calls: Calls = { confirmed: [], cancelled: 0 };
