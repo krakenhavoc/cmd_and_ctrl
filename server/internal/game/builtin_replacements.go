@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"strings"
+
+	"github.com/google/uuid"
+)
 
 // builtin_replacements.go holds the engine-owned replacement
 // effects — the ones that live in the rules themselves, not on
@@ -299,6 +303,38 @@ func (g *Game) playerProtectionPreventsDamageLocked(ev *ReplacementEvent) bool {
 	if p == nil {
 		return false
 	}
-	_, prevented := g.PlayerProtectedFromLocked(p, ev.SourceLKI)
-	return prevented
+	if _, prevented := g.PlayerProtectedFromLocked(p, ev.SourceLKI); prevented {
+		return true
+	}
+	return g.playerFlyingPreventsDamageLocked(p, ev.SourceLKI)
+}
+
+// playerFlyingPreventsDamageLocked is Sarah's Wings' reminder rule
+// (S82 gap7 batch f042, #6479): "Players with flying can't be dealt damage by
+// creatures without flying." The source is read from last-known
+// information like protection's (CR 608.2h): a creature permanent that does
+// not have flying. A spell, an ability of a noncreature source and a creature
+// with flying are all unaffected.
+//
+// Caller must hold g.mu.
+func (g *Game) playerFlyingPreventsDamageLocked(p *Player, src *Characteristic) bool {
+	if p == nil || src == nil || !src.SourceIsPermanent || !g.PlayerHasKeywordLocked(p, KeywordFlying) {
+		return false
+	}
+	isCreature := false
+	for _, t := range src.Types {
+		if strings.EqualFold(t, "Creature") {
+			isCreature = true
+			break
+		}
+	}
+	if !isCreature {
+		return false
+	}
+	for _, a := range src.Abilities {
+		if strings.EqualFold(a, "flying") {
+			return false
+		}
+	}
+	return true
 }

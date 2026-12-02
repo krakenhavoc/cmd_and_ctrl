@@ -69,6 +69,9 @@ func TokenKeys() []string {
 }
 
 var TokenTable = map[string]game.Card{
+	// Smelt // Herd // Saw and Start // Fire (S82 gap7 batch f042, #6479). No printed token card is in the dump.
+	"2/2 green Elk": {Name: "Elk", TypeLine: "Token Creature — Elk", Power: 2, Toughness: 2, Colors: []string{"G"}},
+	"1/2 red Half":  {Name: "Half", TypeLine: "Token Creature — Half", Power: 1, Toughness: 2, Colors: []string{"R"}},
 	// Spaghetti Junction (S82 GAP6 batch e004, #6479). No printed token card is in the dump.
 	"20/20 colorless Legendary Eldrazi named Atlantakul with annihilator 2": {Name: "Atlantakul", TypeLine: "Token Legendary Creature — Eldrazi", Power: 20, Toughness: 20, Keywords: []string{"annihilator 2"}},
 	// Fifth Dawn, Summoning Station (S82 older sets, gap batch d080).

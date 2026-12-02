@@ -340,6 +340,12 @@ var knownUnmatchedTokens = map[string]string{
 	// Monk creature token". The only Monk token cards in the dump are 1/1s
 	// with prowess; the template follows the oracle text.
 	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
+	// Smelt // Herd // Saw (Mystery Booster 2 playtest, S82 gap7 batch f042) creates "three 2/2 green Elk
+	// creature tokens". The only Elk token card in the dump is a 3/3 green one; no 2/2 was printed. The
+	// template follows the oracle text.
+	"2/2 green Elk": "Smelt // Herd // Saw: no printed 2/2 Elk token (the printed Elk is 3/3)",
+	// The same card's Saw creates "two 1/2 red Half creature tokens"; no Half token card is in the dump.
+	"1/2 red Half": "Smelt // Herd // Saw: no printed Half token card",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
