@@ -26,7 +26,7 @@ func init() {
 	visit := effects.Visit(name, func(*game.Game, *game.StackItem) error { return nil })
 	visit.Modes = effects.ChooseOneNotChosen(
 		effects.ModeDoing("Create a 1/1 red Balloon creature token with flying.", nil, func(item *game.StackItem, ctx *effects.Context, _ int) error {
-			return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 red Balloon creature with flying"), N: 1}.Apply(ctx)
+			return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("1/1 red Balloon with flying"), N: 1}.Apply(ctx)
 		}),
 		effects.ModeDoing("Create a 2/2 pink Teddy Bear creature token.", nil, func(item *game.StackItem, ctx *effects.Context, _ int) error {
 			return effects.CreateToken{Controller: item.Controller, Template: effects.TokenCard("2/2 pink Teddy Bear"), N: 1}.Apply(ctx)

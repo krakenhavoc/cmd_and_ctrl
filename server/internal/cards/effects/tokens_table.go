@@ -211,8 +211,8 @@ var TokenTable = map[string]game.Card{
 	"1/1 green Phyrexian Saproling":                                 {Name: "Phyrexian Saproling", TypeLine: "Token Creature — Phyrexian Saproling", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Saproling":                                           {Name: "Saproling", TypeLine: "Token Creature — Saproling", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Squirrel":                                            {Name: "Squirrel", TypeLine: "Token Creature — Squirrel", Power: 1, Toughness: 1, Colors: []string{"G"}},
-	"2/2 pink Teddy Bear":                                           {Name: "Teddy Bear", TypeLine: "Token Creature — Teddy Bear", Power: 2, Toughness: 2}, // Push Your Luck (a pink token is colourless: pink is not a Magic colour)
-	"1/1 colorless Gamer":                                           {Name: "Gamer", TypeLine: "Token Creature — Gamer", Power: 1, Toughness: 1}, // MagicConsecrated Sphinx
+	"2/2 pink Teddy Bear":                                           {Name: "Teddy Bear", TypeLine: "Token Creature — Teddy Bear", Power: 2, Toughness: 2},                        // Push Your Luck (a pink token is colourless: pink is not a Magic colour)
+	"1/1 colorless Gamer":                                           {Name: "Gamer", TypeLine: "Token Creature — Gamer", Power: 1, Toughness: 1},                                  // MagicConsecrated Sphinx
 	"4/4 red Giant Bird":                                            {Name: "Giant Bird", TypeLine: "Token Creature — Giant Bird", Power: 4, Toughness: 4, Colors: []string{"R"}}, // Chicken Egg
 	"1/1 red Dwarf":                                                 {Name: "Dwarf", TypeLine: "Token Creature — Dwarf", Power: 1, Toughness: 1, Colors: []string{"R"}},
 	"1/1 red Elemental":                                             {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 1, Toughness: 1, Colors: []string{"R"}},
@@ -900,11 +900,7 @@ var TokenTable = map[string]game.Card{
 	"2/2 white Monk": {Name: "Monk", TypeLine: "Token Creature — Monk", Power: 2, Toughness: 2, Colors: []string{"W"}},
 	// S82 gap7 batch f001 (#6479): Hedron Fields of Agadeem's Eldrazi.
 	"7/7 colorless Eldrazi with annihilator 1": {Name: "Eldrazi", TypeLine: "Token Creature — Eldrazi", Power: 7, Toughness: 7, Keywords: []string{"annihilator 1"}},
-	// Unfinity (S82 gap7 f015, #6479): Balloon Stand's Balloon.
+	// Unfinity (S82 gap7 f015, f016, #6479): Balloon Stand's and Gift Shop's Balloon.
+	// Gift Shop's Teddy Bear is Push Your Luck's "2/2 pink Teddy Bear" row above.
 	"1/1 red Balloon with flying": {Name: "Balloon", TypeLine: "Token Creature — Balloon", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
-	// Unfinity (S82 gap7 f016, #6479): Gift Shop's Balloon and Teddy Bear (printed "pink", which is no
-	// color: the token card has none). The Balloon's key differs from Balloon Stand's (batch f015) so the
-	// two batch branches never add the same map key.
-	"1/1 red Balloon creature with flying": {Name: "Balloon", TypeLine: "Token Creature — Balloon", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
-	"2/2 pink Teddy Bear":                  {Name: "Teddy Bear", TypeLine: "Token Creature — Teddy Bear", Power: 2, Toughness: 2},
 }
