@@ -56,12 +56,7 @@ func init() {
 			Key: drivenDespairDespairGrant,
 			Triggered: []game.TriggeredAbility{
 				effects.WheneverThisDealsCombatDamageToAPlayer("Despair — that player discards a card",
-					func(g *game.Game, item *game.StackItem) error {
-						if item.Trigger == nil {
-							return nil
-						}
-						return effects.DiscardOne(g, item, item.Trigger.Event.Target)
-					}),
+					effects.ThatPlayerDiscardsACard),
 			},
 			Text: "Whenever this creature deals combat damage to a player, that player discards a card.",
 		}},
