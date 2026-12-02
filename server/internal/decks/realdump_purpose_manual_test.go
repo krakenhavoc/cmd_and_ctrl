@@ -532,6 +532,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 gap batch d003 (#5612).
 	"Hypnox": "exiles one opponent's hand, not every player's cards: the cards come back when it leaves",
+
+	// S82 OLD gap batch d035 (#5609).
+	"Planar Guide": "exiles every creature and returns them at the next end step: a flicker of the whole board, nothing leaves play for good",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
