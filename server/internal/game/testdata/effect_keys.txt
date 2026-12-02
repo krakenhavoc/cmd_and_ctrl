@@ -108,6 +108,7 @@ body bullseye-death-dealer/damage
 body caesar-legions-emperor/modes
 body cait-sith/boost
 body calibrated-blast/damage
+body calim-djinn-emperor/return-tapped
 body campsite-cuisine/boost-attackers
 body cascade/bottom-if-not-cast
 body cascade/the-spell-just-cast
@@ -950,6 +951,7 @@ choose choose-cards/buster-sword-cast
 choose choose-cards/cabal-interrogator-discard
 choose choose-cards/cabal-interrogator-reveal
 choose choose-cards/calamity-galloping-inferno-copy
+choose choose-cards/calim-djinn-emperor-exile-two
 choose choose-cards/call-the-spirit-dragons-pick
 choose choose-cards/caller-of-the-untamed-copy
 choose choose-cards/caparocti-sunborn-tap-two
@@ -2061,6 +2063,7 @@ choose choose-cards/seven-of-nine-tertiary-adjunct-discarded
 choose choose-cards/shadow-kin-exile
 choose choose-cards/shadow-mysterious-assassin-sacrifice
 choose choose-cards/shadowfax-lord-of-horses-put
+choose choose-cards/shoreline-scout-exile-to-conjure
 choose choose-cards/show-and-tell-pick
 choose choose-cards/sigardas-vanguard-double-strike
 choose choose-cards/sigardian-zealot-pump
@@ -4385,6 +4388,7 @@ run prompt-run/kefka-court-mage-transform
 run prompt-run/kethek-crucible-goliath-sacrifice
 run prompt-run/kill-zone-acrobat-flying
 run prompt-run/killmonger-sacrificed
+run prompt-run/kiora-the-tides-fury-kraken
 run prompt-run/kishla-trawlers-exile
 run prompt-run/kor-cause-of-vengeance-sacrifice
 run prompt-run/kozilek-the-broken-reality-draw
@@ -4958,6 +4962,7 @@ tail combustible-gearhulk/burn-total-mana-value
 tail compelling-deterrence/discard
 tail condemn/gain-life
 tail conflux/next-search
+tail conjure/boneyard-aberration-skeletons
 tail conjure/sigardian-evangel-discard-later
 tail connive/change-of-plans
 tail connive/each
@@ -5327,6 +5332,7 @@ tail exile-then/venom-deadly-devourer-counters
 tail exile-until-nonland/grant-cast
 tail exile-until/record-event-return
 tail exile-until/record-return
+tail exile/calim-djinn-emperor-both-exiled
 tail exile/grant-permission-over-landed
 tail exile/grant-permission-then-offer
 tail exile/kefka-dancing-mad-grant
@@ -6090,6 +6096,7 @@ tail sacrificed-one/prompt-run/ironclad-revolutionary-sacrifice
 tail sacrificed-one/prompt-run/kardurs-vicious-return-sacrifice
 tail sacrificed-one/prompt-run/kethek-crucible-goliath-sacrifice
 tail sacrificed-one/prompt-run/kill-zone-acrobat-flying
+tail sacrificed-one/prompt-run/kiora-the-tides-fury-kraken
 tail sacrificed-one/prompt-run/kor-cause-of-vengeance-sacrifice
 tail sacrificed-one/prompt-run/larval-scoutlander-search
 tail sacrificed-one/prompt-run/lithobraking-sacrifice
