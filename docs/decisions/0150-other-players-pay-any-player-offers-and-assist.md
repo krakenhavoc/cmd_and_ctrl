@@ -296,3 +296,13 @@ The amendment above left the callers whose `OnPaid` / `OnNobody` read the stack 
 **What stays simplified.** Decision 1's "first payer ends the offer" applies here unchanged.
 
 **Cards.** Rhystic Cave ships `full`. Tests: `game/rhystic_mana_test.go`, `effects/tests/r/rhystic_cave_test.go`.
+
+## Amendment 2026-12-02 (S82, #5465): assist kicker
+
+**The card.** All-Star Kicker (a Mystery Booster 2 playtest card): "Assist kicker {3} (You and up to one other player can spend mana to pay this kicker cost.)" It prints assist, so decision 4's park applies, but the helper may pay only part of the kicker, not the generic of the whole total cost.
+
+**Decision.** An optional cost may carry `AdditionalCost.Assist` (`effects.AssistKicker`). When a card has one, `AssistGenericLocked` caps the helper at the generic mana those costs add to the total: the total cost's generic less the generic of the same announcement without them. An unkicked cast has nothing to help with and a helper named for it is refused with `ErrAssistNoGeneric`. `AssistOfferLocked` prices the offer with each assisted cost paid once, so the cast surface says "up to {3}". Nothing else in decision 4 changes: the same park, prompt, re-run and payment.
+
+**"Your team."** CR 102.4: outside a multiplayer game between teams, "your team" means "you". A C2 table has no teams, so the card's "pass the ball" has no other player on the team to give to and does nothing, and "creatures your team controls" are the controller's.
+
+**Cards.** All-Star Kicker ships `full`. Tests: `effects/tests/a/all_star_kicker_test.go`.

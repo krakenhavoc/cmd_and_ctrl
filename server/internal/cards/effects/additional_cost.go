@@ -1271,3 +1271,16 @@ func checkReturnXClause(spec Spec, ac *game.AdditionalCost) {
 		panic(fmt.Sprintf("effects.Register: %q returns X permanents beside a waterbend {X} — one announced X cannot pay both", spec.Name))
 	}
 }
+
+// AssistKicker is "Assist kicker [cost] (You and up to one other player
+// can spend mana to pay this kicker cost.)" (All-Star Kicker, S82 #5465):
+// Kicker whose generic mana an assist helper may pay, and only it
+// (game.AdditionalCost.Assist). The card also prints assist
+// (PrintedKeywords "assist"), which is what lets the caster choose a
+// helper at all (CR 702.132a).
+func AssistKicker(mana string) game.AdditionalCost {
+	c := Kicker(mana)
+	c.Label = "Assist kicker " + mana
+	c.Assist = true
+	return c
+}
