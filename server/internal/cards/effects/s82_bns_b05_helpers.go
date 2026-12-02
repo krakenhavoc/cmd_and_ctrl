@@ -35,6 +35,7 @@ import (
 // identities, never renamed or reused.
 type champion struct {
 	subtype  string
+	orType   string // a second creature type for "Champion a Treefolk or Warrior"
 	question string
 	label    string
 	pick     game.ChooseCardsThen
@@ -56,7 +57,11 @@ func NewChampion(cardName, subtype, pickKey string, after game.TailRef) *champio
 
 // trigger is the enters trigger, labelled with the card's text.
 func (c *champion) Trigger(cardName string) game.TriggeredAbility {
-	return WhenThisEnters(cardName+" — champion a "+c.subtype+": sacrifice it unless you exile another "+c.subtype+" you control", c.enters)
+	types := c.subtype
+	if c.orType != "" {
+		types += " or " + c.orType
+	}
+	return WhenThisEnters(cardName+" — champion a "+types+": sacrifice it unless you exile another "+types+" you control", c.enters)
 }
 
 func (c *champion) enters(g *game.Game, item *game.StackItem) error {
@@ -87,14 +92,14 @@ func (c *champion) enters(g *game.Game, item *game.StackItem) error {
 
 // matches is "<subtype>" on the permanent: a subtype read through the text lens,
 // or either of two joined by " or " ("Champion a Goblin or Shaman", Lightning
-// Crafter).
+// Crafter), or the second type NewChampionOfEither sets in orType.
 func (c *champion) matches(p game.Card) bool {
 	for _, st := range strings.Split(c.subtype, " or ") {
 		if p.HasSubtypeWord(st) {
 			return true
 		}
 	}
-	return false
+	return c.orType != "" && p.HasSubtypeWord(c.orType)
 }
 
 // picked exiles the permanent named until the champion leaves, or

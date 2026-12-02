@@ -1977,6 +1977,10 @@ choose choose-cards/s82-old-c022-phosphorescent-feast-reveal
 choose choose-cards/s82-old-d003-false-memories-exile
 choose choose-cards/s82-old-d003-flaming-gambit
 choose choose-cards/s82-old-d043-gigapede-discarded
+choose choose-cards/s82-old-d061-sensation-gorger-kinship
+choose choose-cards/s82-old-d061-squeaking-pie-grubfellows-kinship
+choose choose-cards/s82-old-d061-supreme-exemplar-champion
+choose choose-cards/s82-old-d061-unstoppable-ash-champion
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -6713,6 +6717,8 @@ tail then/s82-old-d049-riptide-chronologist-untap
 tail then/s82-old-d049-riptide-entrancer-steal
 tail then/s82-old-d049-riptide-shapeshifter-reveal
 tail then/s82-old-d052-standardize-type-chosen
+tail then/s82-old-d061-stomping-slabs-placed
+tail then/s82-old-d061-titans-revenge-clashed
 tail then/s82-one-b06-proliferate-if-done
 tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
