@@ -880,4 +880,6 @@ var TokenTable = map[string]game.Card{
 	// printed for it (see knownUnmatchedTokens); the templates follow the oracle text.
 	"2/2 blue Elemental with flying": {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 2, Toughness: 2, Colors: []string{"U"}, Keywords: []string{"flying"}},
 	"3/3 red Elemental":              {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 3, Toughness: 3, Colors: []string{"R"}},
+	// S82 OLD gap batch d084 (#5595): Riftmarked Knight's Knight.
+	"2/2 black Knight with flanking, protection from white, and haste": {Name: "Knight", TypeLine: "Token Creature — Knight", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"flanking", "protection from white", "haste"}},
 }
