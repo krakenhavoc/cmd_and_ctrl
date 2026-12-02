@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -61,7 +63,7 @@ func (c *champion) enters(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	var candidates []uuid.UUID
 	for _, p := range g.BattlefieldCardsForEffect() {
-		if p.Controller == ctx.Controller() && p.InstanceID != item.SourceCardID && p.HasSubtypeWord(c.subtype) {
+		if p.Controller == ctx.Controller() && p.InstanceID != item.SourceCardID && c.matches(p) {
 			candidates = append(candidates, p.InstanceID)
 		}
 	}
@@ -81,6 +83,18 @@ func (c *champion) enters(g *game.Game, item *game.StackItem) error {
 		Asked:      game.NewAskedItem(item),
 	})
 	return nil
+}
+
+// matches is "<subtype>" on the permanent: a subtype read through the text lens,
+// or either of two joined by " or " ("Champion a Goblin or Shaman", Lightning
+// Crafter).
+func (c *champion) matches(p game.Card) bool {
+	for _, st := range strings.Split(c.subtype, " or ") {
+		if p.HasSubtypeWord(st) {
+			return true
+		}
+	}
+	return false
 }
 
 // picked exiles the permanent named until the champion leaves, or
