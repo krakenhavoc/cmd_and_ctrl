@@ -482,6 +482,7 @@ body old-b814/return-the-object-under-its-owners-control
 body old-b880/gain-life-equal-to-the-damage-dealt
 body old-b883/hazezon-sand-warriors
 body old-b891/nafs-asp-lose-life
+body old-d021/shifty-doppelganger-sacrifice
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -5611,6 +5612,8 @@ tail old-b623/scalpelexis-repeat
 tail old-b639/planeswalkers-mischief-exiled
 tail old-b883/stangg-twin-created
 tail old-b898/natural-selection-ask-shuffle
+tail old-d021/shifty-doppelganger-entered
+tail old-d021/shifty-doppelganger-return
 tail old-hob/token-haste-and-destroy
 tail old-rutstein/after-mill
 tail olorins-searing-light/mastery-damage
