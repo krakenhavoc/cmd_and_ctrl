@@ -927,6 +927,12 @@ type CardDef struct {
 	// CatalogDiscardByOpponent; see discard_by_opponent.go.
 	DiscardByOpponent        DiscardByOpponentKind
 	DiscardByOpponentForHand DiscardByOpponentKind
+
+	// PrintedColorless is a printed "<this> is colorless." (Ghostfire): a
+	// characteristic-defining ability (CR 604.3) read where devoid is, in
+	// the colour baseline (devoid.go printsColorlessCDA, printed_cache.go).
+	// False for every other card.
+	PrintedColorless bool
 }
 
 // CatalogLookup is the one production hook: the catalog's definition

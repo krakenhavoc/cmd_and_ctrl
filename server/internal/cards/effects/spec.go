@@ -305,6 +305,12 @@ type Spec struct {
 	// S17 majority). Added in S18 sub-PR 2.
 	PrintedKeywords []string
 
+	// PrintedColorless is the printed characteristic-defining ability
+	// "<this> is colorless." (Ghostfire, CR 604.3): the card is colourless
+	// in every zone whatever its mana cost, as a devoid card is
+	// (game/devoid.go). Not a keyword, so it shows no badge.
+	PrintedColorless bool
+
 	// Triggered is the list of CR 603 triggered abilities the card
 	// declares for the S19 auto-fire dispatcher. Each entry watches a
 	// set of EventKinds, predicates whether a specific event triggers
