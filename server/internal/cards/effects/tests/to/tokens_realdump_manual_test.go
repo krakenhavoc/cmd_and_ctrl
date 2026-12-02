@@ -336,6 +336,10 @@ var knownUnmatchedTokens = map[string]string{
 	// with annihilator 2". No Atlantakul token card is in the dump; the
 	// template follows the oracle text.
 	"20/20 colorless Legendary Eldrazi named Atlantakul with annihilator 2": "no token card was ever printed for Spaghetti Junction's Atlantakul",
+	// A Girl and Her Dogs (Mystery Booster 2 playtest, S82 #6479) creates "a
+	// 1/1 white legendary Dog creature token and name[s] it". No such token
+	// card was printed; the template follows the oracle text.
+	"1/1 white Legendary Dog": "no token card was printed for A Girl and Her Dogs' named Dog",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
