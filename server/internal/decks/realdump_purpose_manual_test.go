@@ -535,6 +535,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d035 (#5609).
 	"Planar Guide": "exiles every creature and returns them at the next end step: a flicker of the whole board, nothing leaves play for good",
+
+	// S82 OLD gap batch d069 (#5605).
+	"Wirefly Hive": "destroys only the Wirefly tokens it made (and any other permanent that happens to be named Wirefly), not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

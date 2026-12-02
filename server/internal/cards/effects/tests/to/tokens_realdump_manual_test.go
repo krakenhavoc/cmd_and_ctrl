@@ -300,6 +300,11 @@ var knownUnmatchedTokens = map[string]string{
 	// tokens are the 1/1 black and green ones of Strixhaven and later. The
 	// template follows the oracle text.
 	"0/1 colorless Pest artifact": "no token card was ever printed for Nuisance Engine's Pest",
+
+	// Wirefly Hive (Darksteel, S82 OLD gap d069) creates "a 2/2 colorless Insect
+	// artifact creature token with flying named Wirefly". The 2004 card never had
+	// a token card. The template follows the oracle text.
+	"2/2 colorless Insect artifact with flying named Wirefly": "no token card was ever printed for Wirefly Hive's Wirefly",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
