@@ -17,6 +17,8 @@ import (
 // each appending a type and keeping the rest, and a layer-6 haste grant
 // that reads the types after layer 4: every Cat or Dog you control is both.
 //
+// Every creature type is read through this card's text (CR 612.2).
+//
 // No simplification.
 func init() {
 	adds := func(have, add string) game.StaticAbility {
@@ -24,18 +26,18 @@ func init() {
 			Label: "All " + have + "s you control are " + add + "s in addition to their other types.",
 			Layer: game.Layer4Type,
 			AppliesTo: func(target *game.Card, _ *game.Game, source *game.Card) bool {
-				return target.Controller == source.Controller && target.IsCreature() && target.HasSubtype(have)
+				return target.Controller == source.Controller && target.IsCreature() && target.HasSubtype(source.TextSubtype(have))
 			},
-			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				if !effects.HasFold(c.Subtypes, add) {
-					c.Subtypes = append(c.Subtypes, add)
+			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
+				if t := source.TextSubtype(add); !effects.HasFold(c.Subtypes, t) {
+					c.Subtypes = append(c.Subtypes, t)
 				}
 			},
 		}
 	}
 	haste := effects.KeywordGrant(func(target *game.Card, _ *game.Game, source *game.Card) bool {
 		return target.Controller == source.Controller && target.IsCreature() &&
-			(target.HasSubtype("Cat") || target.HasSubtype("Dog"))
+			(target.HasSubtype(source.TextSubtype("Cat")) || target.HasSubtype(source.TextSubtype("Dog")))
 	}, "haste")
 	haste.Label = "Cats and Dogs you control have haste."
 	effects.Register(effects.Spec{
