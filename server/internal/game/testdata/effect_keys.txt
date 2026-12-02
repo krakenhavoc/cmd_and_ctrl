@@ -6187,6 +6187,7 @@ tail study-the-classics/gain
 tail sudden-salvation/draw
 tail summoners-sending/after-exile
 tail summoners-sending/counter-if-big
+tail summons-of-saruman/milled
 tail sunder-the-gateway/choose-an-incubator-and-transform
 tail sundering-eruption/creatures-cant-block
 tail sunfire-torch/sacrificed
