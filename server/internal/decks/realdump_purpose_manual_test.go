@@ -559,6 +559,8 @@ var reviewedNotAWipe = map[string]string{
 	"Moonring Mirror": "exiles the cards in its controller's own hand (and the top of the library) face down, not a board",
 	// S82 OLD gap batch d112 (#5603).
 	"Kusari-Gama": "deals the damage its equipped creature dealt to a blocking creature to each other creature the defending player controls: an amount no sweep can declare, and only after a block",
+	// S82 OLD gap batch d114 (#5603).
+	"Myojin of Infinite Rage": "destroys lands, which no sweep class holds alone",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
