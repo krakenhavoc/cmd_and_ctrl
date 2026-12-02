@@ -522,6 +522,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch c020 (#5579).
 	"Haunting Echoes": "exiles the cards in a graveyard, not permanents, and searches one library for their names",
+
+	// S82 OLD gap batch d069 (#5605).
+	"Wirefly Hive": "destroys only the Wirefly tokens it made (and any other permanent that happens to be named Wirefly), not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

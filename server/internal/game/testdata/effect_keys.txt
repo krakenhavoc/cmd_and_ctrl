@@ -2280,6 +2280,7 @@ coinflip coin-flip/viashino-sandswimmer
 coinflip coin-flip/volatile-rig-damaged
 coinflip coin-flip/volatile-rig-died
 coinflip coin-flip/wild-wurm-enters
+coinflip coin-flip/wirefly-hive
 coinflip coin-flip/yusri-fortunes-flame
 condition activate/you-activate-an-ability-of-a-planeswalker-type
 condition activate/you-next-activate-a-loyalty-ability
