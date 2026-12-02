@@ -3,6 +3,7 @@ import {
   keepCostText,
   mulliganCostText,
   mulliganDecider,
+  mulliganExileHandMove,
   mulliganWaitingText,
   nextMulliganBottom,
   freeMulliganCount,
@@ -85,5 +86,28 @@ describe("mulligan turn order", () => {
 
   it("says nothing when nobody is deciding", () => {
     expect(mulliganWaitingText([seat("Ann")], false)).toBeNull();
+  });
+});
+
+describe("mulliganExileHandMove (#6126, Serum Powder)", () => {
+  const keep = { type: "keep_hand", player: "p", kind: "mulligan", label: "Keep hand" } as const;
+  const powder = {
+    type: "mulligan_exile_hand",
+    player: "p",
+    kind: "mulligan",
+    label: "Exile your hand with Serum Powder and draw 7 (not a mulligan)",
+    source: "c1",
+    params: { card_id: "c1" },
+  } as const;
+
+  it("finds the server's offer, and nothing when there is none", () => {
+    expect(mulliganExileHandMove([keep, powder])).toEqual(powder);
+    expect(mulliganExileHandMove([keep])).toBeNull();
+    expect(mulliganExileHandMove([])).toBeNull();
+    expect(mulliganExileHandMove(undefined)).toBeNull();
+  });
+
+  it("reads only a mulligan-window move of that type", () => {
+    expect(mulliganExileHandMove([{ ...powder, kind: "choice" }])).toBeNull();
   });
 });

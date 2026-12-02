@@ -10,6 +10,10 @@ type mulliganParams struct {
 	HandSize int `json:"hand_size"`
 }
 
+type mulliganExileHandParams struct {
+	CardID string `json:"card_id"`
+}
+
 // mulliganMoves enumerates the opening-hand window: keep, or
 // mulligan. The London mulligan (CR 103.5, ADR 0168): a mulligan
 // draws seven, and a keep puts the counted mulligans' worth of cards
@@ -48,6 +52,24 @@ func (e *enumerator) mulliganMoves() {
 	})
 	if !e.g.MulliganAllowedLocked(p) {
 		return
+	}
+	// #6126: Serum Powder's "any time you could mulligan … you may
+	// exile all the cards from your hand, then draw that many cards".
+	// One move, naming the first card in hand that offers it: two
+	// Powders do the same thing.
+	if card := e.g.MulliganExileHandOfferLocked(p); card != uuid.Nil {
+		n := 0
+		if p.Hand != nil {
+			n = len(p.Hand.Cards)
+		}
+		e.add(Move{
+			Type:   TypeMulliganExileHand,
+			Player: e.seat,
+			Kind:   KindMulligan,
+			Label:  fmt.Sprintf("Exile your hand with %s and draw %d (not a mulligan)", cardName(e.g, card), n),
+			Source: card,
+			Params: mustJSON(mulliganExileHandParams{CardID: card.String()}),
+		})
 	}
 	bottom := e.g.MulliganNextBottomLocked(p)
 	// CR 103.5: the new hand is the starting hand size (Sovereign's

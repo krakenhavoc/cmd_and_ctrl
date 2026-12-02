@@ -1,4 +1,4 @@
-import type { PlayerView } from "./protocol";
+import type { LegalMoveView, PlayerView } from "./protocol";
 
 // Mulligan decisions go in turn order (CR 103.5, #2237): the server
 // marks the one seat whose turn it is with `mulligan_turn`, and refuses a
@@ -68,4 +68,18 @@ export function mulliganCostText(taken: number, bottomNow: number, free: number)
     return `Mulligan: free (${left === 1 ? "1 free mulligan" : `${left} free mulligans`} left). Shuffle this hand away and draw 7.`;
   }
   return `Mulligan: shuffle this hand away, draw 7, then put ${cards(next)} on the bottom when you keep.`;
+}
+
+// Serum Powder (#6126, ADR 0168 amendment 2026-12-02): "any time you
+// could mulligan … you may exile all the cards from your hand, then draw
+// that many cards". The server offers it as a third mulligan-window move
+// in the deciding seat's own legal_moves, and only while it is legal, so
+// the dock draws its button exactly when this finds one.
+export const MULLIGAN_EXILE_HAND = "mulligan_exile_hand";
+
+/** The viewer's Serum Powder move, or null when none is legal now. */
+export function mulliganExileHandMove(
+  moves: readonly LegalMoveView[] | undefined,
+): LegalMoveView | null {
+  return moves?.find((m) => m.type === MULLIGAN_EXILE_HAND && m.kind === "mulligan") ?? null;
 }

@@ -41,7 +41,13 @@ const (
 	TypeSetBattlefieldPosition Type = "set_battlefield_position"
 	TypeConcede                Type = "concede"
 	TypeKeepHand               Type = "keep_hand"
-	TypeDeclareAttacker        Type = "declare_attacker"
+
+	// #6126 — Serum Powder's clause, the mulligan window's third
+	// answer: exile the whole hand and draw that many cards, not a
+	// mulligan. Params `{card_id}`, the card in hand that offers it.
+	TypeMulliganExileHand Type = "mulligan_exile_hand"
+
+	TypeDeclareAttacker Type = "declare_attacker"
 	// TypeDeclareAttackers (plural) declares a whole attacking set in
 	// one mutation — the wire verb behind the client's "attack with
 	// all" cluster (#318). Params carry
@@ -609,6 +615,8 @@ var playerScopedActions = map[Type]struct{}{
 	TypeChangeLife:     {},
 	TypeConcede:        {},
 	TypeKeepHand:       {},
+	// #6126: a seat exiles only its own hand.
+	TypeMulliganExileHand: {},
 	// ADR 0121 §3: a seat rolls its own opening die, and only the
 	// winner chooses who goes first. The admin acts for any seat.
 	TypeRollOpening:          {},
@@ -1302,6 +1310,18 @@ func dispatch(g *game.Game, a Action) error {
 			return ErrInvalidPlayer
 		}
 		return g.KeepHand(a.Player)
+
+	case TypeMulliganExileHand:
+		if a.Player == uuid.Nil {
+			return ErrInvalidPlayer
+		}
+		var p struct {
+			CardID uuid.UUID `json:"card_id"`
+		}
+		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
+			return err
+		}
+		return g.MulliganExileHand(a.Player, p.CardID)
 
 	case TypeRollOpening:
 		if a.Player == uuid.Nil {

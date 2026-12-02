@@ -858,6 +858,13 @@ type CardDef struct {
 	// commander_color.go.
 	ChoosesCommanderColor bool
 
+	// MulliganExileHand is Serum Powder's "Any time you could mulligan
+	// and this card is in your hand, you may exile all the cards from
+	// your hand, then draw that many cards." Read through
+	// CatalogMulliganExileHand while the mulligan window is open; see
+	// mulligan_exile_hand.go (#6126).
+	MulliganExileHand bool
+
 	// LibraryTopVisible is how far this permanent makes its
 	// controller's top library card visible (CR 401.5) — "you may look
 	// at the top card of your library any time" is LibraryTopOwner,
@@ -1693,6 +1700,12 @@ func init() {
 	CatalogChoosesCommanderColor = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.ChoosesCommanderColor
+		}
+		return false
+	}
+	CatalogMulliganExileHand = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.MulliganExileHand
 		}
 		return false
 	}

@@ -22,6 +22,7 @@ var allTypes = []Type{
 	TypeSetBattlefieldPosition,
 	TypeConcede,
 	TypeKeepHand,
+	TypeMulliganExileHand,
 	TypeDeclareAttacker,
 	TypeDeclareAttackers,
 	TypeDeclareBlocker,

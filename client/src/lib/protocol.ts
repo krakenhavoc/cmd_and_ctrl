@@ -287,6 +287,9 @@ export type ActionType =
   | "mark_damage"
   | "move_card"
   | "mulligan"
+  // #6126: Serum Powder's clause, the mulligan window's third answer.
+  // Params `{card_id}`; offered as a legal_moves entry of the same type.
+  | "mulligan_exile_hand"
   | "pass_priority"
   | "pass_turn"
   | "end_turn"

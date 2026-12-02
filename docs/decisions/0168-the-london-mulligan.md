@@ -84,7 +84,7 @@ The owner widened the switch above into a count.
 
 ## Out of scope
 
-- CR 103.5b, actions "any time you could mulligan" (Serum Powder). Nothing in the catalog prints one.
+- CR 103.5b, actions "any time you could mulligan" (Serum Powder). Nothing in the catalog prints one. (Superseded: see the 2026-12-02 amendment.)
 - Vanguard hand modifiers (CR 103.5a) and the shared team turns option (CR 103.5d).
 - A different starting hand size. Nothing in the catalog changes it, so the engine keeps seven as a constant.
 
@@ -104,3 +104,13 @@ One PR: this ADR, the engine (count, limit, prompts, the window's close), the vi
 `Player.mulliganBottoming` is **written** (`seats[].mulliganBottoming`, `omitempty`, an additive field within v9): without it a restored window would close as soon as the other seats had kept, with the first keeper's cards still to put down (decision 4). The pick is still `PendingChoice.private`, which is written since #4298, so it stays private to its chooser across a restore.
 
 The view had a hole this exposed: `FilterViewFor` returned from its private-prompt branch before its `choose_cards` redaction, so every other seat was sent the keeper's hand as the pick's `options` (names included). A private `choose_cards` prompt now loses its options and bounds for every viewer but its chooser, the same as an unprivate one. **Tests** (`protocol/mulligan_bottom_view_test.go`): the pick is restored private, its view for both seats is identical before and after and the other seat's names no card in the hand; a keeper's order is restored and the window stays open until it is answered even though the other seat has finished; an unknown key is refused. **Back-outs:** the pick's `ThenKey` back to a closure fails the first two tests; the order's `ThenTail` back to a closure fails the second; not writing `mulliganBottoming` fails the second; the view change reverted fails the first.
+
+## Amendment 2026-12-02 — Serum Powder, an action "any time you could mulligan" (#6126)
+
+"Out of scope" named CR 103.5b's actions "any time you could mulligan" because nothing in the catalog printed one. Serum Powder does: "Any time you could mulligan and this card is in your hand, you may exile all the cards from your hand, then draw that many cards. (You can do this in addition to taking mulligans.)"
+
+- **A third answer in the window.** Beside `keep_hand` and `mulligan`, the wire verb `mulligan_exile_hand`, params `{card_id}` (the card in hand that offers it). The catalog declares the clause as `Spec.MulliganExileHand` (`CardDef.MulliganExileHand`, read through `game.CatalogMulliganExileHand`), plain data with no closure.
+- **"Any time you could mulligan"** is the seat whose decision it is (`MulliganDeciderLocked`, decision order unchanged) while a mulligan is still on offer to it (`MulliganAllowedLocked`, decision 1's limit). It is refused, like the other two, during the opening roll, a pending deal or Backup Plan hands, out of turn (`ErrNotYourMulligan`), after the seat has kept or outside the window (`ErrMulligansClosed`), and for a card that is not in the hand or lacks the clause (`ErrNoMulliganExileCard`).
+- **What it does.** Every card in the hand, the Powder too, goes to exile face up; the seat draws as many off the top of its library, unshuffled (a short library draws what it has, as the window's mulligan does). It is not a mulligan: `MulligansTaken` does not move, so decision 2's bottom count and the free mulligans are unchanged, and `MulliganDecided` stays false, so the same seat decides again on the new hand — keep, mulligan, or another Powder it drew.
+- **Legality on the wire.** The enumerator (`legal.mulliganMoves`) offers it as a `kind: "mulligan"` move whose `source` is the first such card in hand (two Powders do the same thing), so it reaches the client in the deciding seat's own `legal_moves`. The opening-hand dock shows its button only when that move is there. The bot declines it (its keep rules pick keep or mulligan; the move is never chosen).
+- **Snapshot.** Nothing new: the cards are in ordinary zones and no state is added to `Game` or `Player`.

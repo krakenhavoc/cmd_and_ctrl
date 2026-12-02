@@ -360,6 +360,7 @@
     freeMulliganCount,
     keepCostText,
     mulliganCostText,
+    mulliganExileHandMove,
     mulliganWaitingText,
   } from "../lib/mulliganTurn";
   import DevDock from "../lib/components/dev/DevDock.svelte";
@@ -1447,6 +1448,8 @@
   // CR 103.5: only the seat whose turn it is may keep or mulligan; the
   // others see the sheet and who they are waiting for.
   const viewerMulliganTurn = $derived(viewerSeat?.mulligan_turn === true);
+  // #6126: Serum Powder's move, when the server offers it to this seat.
+  const exileHandMove = $derived(mulliganExileHandMove(view?.legal_moves));
   const mulliganWaiting = $derived(mulliganWaitingText(seats, viewerMulliganTurn));
   const viewerNeedsToDecide = $derived(
     mulligansOpen &&
@@ -2752,6 +2755,13 @@
     play("shuffle");
   }
 
+  // #6126: Serum Powder. The server exiles the hand and deals as many
+  // cards; this seat then decides again.
+  function mulliganExileHand(): void {
+    if (!viewerID || !exileHandMove) return;
+    client.sendAction("mulligan_exile_hand", viewerID, exileHandMove.params ?? {});
+  }
+
   // Concede is irreversible: the ⋯ menu asks first, in a confirm that
   // opens where the menu was (GameMenu.svelte). This runs once it is
   // accepted.
@@ -4054,6 +4064,17 @@
               onPress: mulliganDecide,
               disabled: !viewerMulliganTurn,
             },
+            ...(exileHandMove
+              ? [
+                  {
+                    id: "exile-hand",
+                    label: L.mulliganExileHand,
+                    title: exileHandMove.label,
+                    onPress: mulliganExileHand,
+                    disabled: !viewerMulliganTurn,
+                  },
+                ]
+              : []),
           ]}
         >
           <div class="mulligan-copy">

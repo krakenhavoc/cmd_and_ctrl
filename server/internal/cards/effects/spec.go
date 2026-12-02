@@ -2002,6 +2002,15 @@ type Spec struct {
 	// and the card is that colour in every zone (game/commander_color.go).
 	ChoosesCommanderColor bool
 
+	// MulliganExileHand declares Serum Powder's "Any time you could
+	// mulligan and this card is in your hand, you may exile all the
+	// cards from your hand, then draw that many cards. (You can do this
+	// in addition to taking mulligans.)" The engine offers the seat
+	// deciding on its opening hand a third answer beside keep and
+	// mulligan while a card declaring it is in that hand
+	// (game/mulligan_exile_hand.go, #6126).
+	MulliganExileHand bool
+
 	// LibraryTopVisible declares the printed clause that makes this
 	// permanent's controller's top library card visible (CR 401.5) —
 	// game.LibraryTopOwner for "you may look at the top card of your
