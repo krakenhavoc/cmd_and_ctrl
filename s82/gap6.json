@@ -1,0 +1,1024 @@
+[
+ {
+  "batch": "e001",
+  "branch": "feat/s82-old-e001",
+  "cards": [
+   {
+    "name": "Swirl the Mists",
+    "oracle_id": "eed742c3-006f-475c-aa62-41f971d328cb",
+    "set": "chk",
+    "sets": [
+     "chk"
+    ],
+    "layout": "normal",
+    "type_line": "Enchantment",
+    "state": "absent"
+   },
+   {
+    "name": "Muraganda Eldrazi",
+    "oracle_id": "e73e2f8a-44d8-4fc3-afa9-3eec2d61d88c",
+    "set": "mb2",
+    "sets": [
+     "mb2"
+    ],
+    "layout": "normal",
+    "type_line": "Creature \u2014 Eldrazi Dinosaur",
+    "state": "absent"
+   },
+   {
+    "name": "Naturalize 2",
+    "oracle_id": "ba1b998b-228b-49fb-b77f-632a295ba440",
+    "set": "mb2",
+    "sets": [
+     "mb2"
+    ],
+    "layout": "normal",
+    "type_line": "Instant",
+    "state": "absent"
+   },
+   {
+    "name": "Night of the Flying Merfolk",
+    "oracle_id": "ddcd5366-0a7d-4878-95b2-b3e3d12f8571",
+    "set": "mb2",
+    "sets": [
+     "mb2"
+    ],
+    "layout": "normal",
+    "type_line": "Enchantment \u2014 Saga",
+    "state": "absent"
+   },
+   {
+    "name": "No-Regrets Egret",
+    "oracle_id": "9ee38cb1-6a7f-42b7-814b-3c633f6762ac",
+    "set": "mb2",
+    "sets": [
+     "mb2"
+    ],
+    "layout": "normal",
+    "type_line": "Creature \u2014 Bird Scout",
+    "state": "absent"
+   },
+   {
+    "name": "Oddric, Lunar Marquis",
+    "oracle_id": "99db3404-1b0e-4d31-8781-b12b01ee68f6",
+    "set": "mb2",
+    "sets": [
+     "mb2"
+    ],
+    "layout": "normal",
+    "type_line": "Legendary Creature \u2014 Human Soldier",
+    "state": "absent"
+   },
+   {
+    "name": "Orb of Origin",
+    "oracle_id": "d911e3a0-7b85-44fe-a622-e087f00d0d2b",
+    "set": "mb2",
+    "sets": [
+     "mb2"
+    ],
+    "layout": "normal",
+    "type_line": "Poly Artifact",
+    "state": "absent"
+   },
+   {
+    "name": "Panglacial Shinobi",
+    "oracle_id": "0b60ea9f-a9d5-45cd-ac10-dfc443944ffe",
+    "set": "mb2",
+    "sets": [
+     "mb2"
+    ],
+    "layout": "normal",
+    "type_line": "Creature \u2014 Wurm Ninja",
+    "state": "absent"
+   },
+   {
+    "name": "Gargantos, the Endbringer",
+    "oracle_id": "759e7e44-a082-419f-abd3-aabc45c47334",
+    "set": "mdc",
+    "sets": [
+     "mdc"
+    ],
+    "layout": "normal",
+    "type_line": "Legendary Creature \u2014 Elder God Horror",
+    "state": "absent"
+   },
+   {
+    "name": "\"The Ignoble Serpent\"",
+    "oracle_id": "71112e61-a9af-47a9-9798-5bace5b2886c",
+    "set": "nac",
+    "sets": [
+     "nac"
+    ],
+    "layout": "normal",
+    "type_line": "Legendary Creature \u2014 Serpent Noble",
+    "state": "absent"
+   }
+  ]
+ },
+ {
+  "batch": "e002",
+  "branch": "feat/s82-old-e002",
+  "cards": [
+   {
+    "name": "\"Zekes, Acid Rock Fan\"",
+    "oracle_id": "b08dc5e4-04fc-48ae-a5f8-7d6cbad00a74",
+    "set": "nac",
+    "sets": [
+     "nac"
+    ],
+    "layout": "normal",
+    "type_line": "Legendary Creature \u2014 Squid Sorcerer",
+    "state": "absent"
+   },
+   {
+    "name": "Abyssal Lotus",
+    "oracle_id": "3424cd7f-4fe8-4ab5-8e24-fb2eb2478d1b",
+    "set": "nau",
+    "sets": [
+     "nau"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact",
+    "state": "absent"
+   },
+   {
+    "name": "Calmwater Mentor",
+    "oracle_id": "eebefab5-1a8f-40d1-989f-0267a101d39d",
+    "set": "nau",
+    "sets": [
+     "nau"
+    ],
+    "layout": "normal",
+    "type_line": "Creature \u2014 Seal Monk",
+    "state": "absent"
+   },
+   {
+    "name": "Goramou the Coral-Taken",
+    "oracle_id": "2b77b14d-7c85-4eb5-87b4-542a88957242",
+    "set": "nau",
+    "sets": [
+     "nau"
+    ],
+    "layout": "normal",
+    "type_line": "Legendary Creature \u2014 Shark",
+    "state": "absent"
+   },
+   {
+    "name": "Ring of Unity",
+    "oracle_id": "27833a39-7a80-4cb4-9c57-88c4b323709a",
+    "set": "nau",
+    "sets": [
+     "nau"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact",
+    "state": "absent"
+   },
+   {
+    "name": "Salinae, the Ocean Mother",
+    "oracle_id": "763382f5-146b-45aa-a306-03406dd6abd6",
+    "set": "nau",
+    "sets": [
+     "nau"
+    ],
+    "layout": "normal",
+    "type_line": "Legendary Creature \u2014 Whale God",
+    "state": "absent"
+   },
+   {
+    "name": "Shimmering Citadel",
+    "oracle_id": "e6a4df4b-9670-4b20-b7df-120ded6206e3",
+    "set": "nau",
+    "sets": [
+     "nau"
+    ],
+    "layout": "normal",
+    "type_line": "Land",
+    "state": "absent"
+   },
+   {
+    "name": "Tecton, Malignant Ruin",
+    "oracle_id": "2ffc69c3-04bf-4f28-8739-fffd13350300",
+    "set": "nau",
+    "sets": [
+     "nau"
+    ],
+    "layout": "normal",
+    "type_line": "Legendary Creature \u2014 Elemental Kraken",
+    "state": "absent"
+   },
+   {
+    "name": "Ashnod's Coupon",
+    "oracle_id": "4d4b7108-5287-4d52-94a1-a0f99c14c969",
+    "set": "pal04",
+    "sets": [
+     "pal04"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact",
+    "state": "absent"
+   },
+   {
+    "name": "1996 World Champion",
+    "oracle_id": "39302443-4614-4e62-832a-b74eb2136bc7",
+    "set": "pcel",
+    "sets": [
+     "pcel"
+    ],
+    "layout": "normal",
+    "type_line": "Summon Legend",
+    "state": "absent"
+   }
+  ]
+ },
+ {
+  "batch": "e003",
+  "branch": "feat/s82-old-e003",
+  "cards": [
+   {
+    "name": "Deb Thomas",
+    "oracle_id": "a01c3894-92de-4318-9ceb-34361d56f7de",
+    "set": "pcel",
+    "sets": [
+     "pcel"
+    ],
+    "layout": "normal",
+    "type_line": "Legendary Planeswalker \u2014 Deb",
+    "state": "absent"
+   },
+   {
+    "name": "Fraternal Exaltation",
+    "oracle_id": "d6547753-e697-44f3-9c99-a9691010bcec",
+    "set": "pcel",
+    "sets": [
+     "pcel"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Phoenix Heart",
+    "oracle_id": "ec75f505-95c5-445c-8272-1a6fa3526f92",
+    "set": "pcel",
+    "sets": [
+     "pcel"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Proposal",
+    "oracle_id": "d68c65b0-beb9-4a25-b868-339303959b1f",
+    "set": "pcel",
+    "sets": [
+     "pcel"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Robot Chicken",
+    "oracle_id": "51ccd23c-cd34-4a68-8212-0bb427920031",
+    "set": "pcel",
+    "sets": [
+     "pcel"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact Creature \u2014 Chicken Construct",
+    "state": "absent"
+   },
+   {
+    "name": "Shichifukujin Dragon",
+    "oracle_id": "2cb8ba8e-58a5-4a2b-85c1-4abb388c3293",
+    "set": "pcel",
+    "sets": [
+     "pcel"
+    ],
+    "layout": "normal",
+    "type_line": "Summon Dragon",
+    "state": "absent"
+   },
+   {
+    "name": "Splendid Genesis",
+    "oracle_id": "723db8aa-d1c9-409c-8187-69e0e31ea9c0",
+    "set": "pcel",
+    "sets": [
+     "pcel"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Convention Maro",
+    "oracle_id": "4f3fbf2b-006e-4b3f-8a58-e9dc155f56d8",
+    "set": "pf24",
+    "sets": [
+     "pf24"
+    ],
+    "layout": "normal",
+    "type_line": "Legendary Creature \u2014 Elemental Gamer",
+    "state": "absent"
+   },
+   {
+    "name": "All-You-Can-Eat Buffet",
+    "oracle_id": "b53be2ae-f5f3-4196-a13f-c1875192cdc8",
+    "set": "pf25",
+    "sets": [
+     "pf25"
+    ],
+    "layout": "normal",
+    "type_line": "Enchantment",
+    "state": "absent"
+   },
+   {
+    "name": "Second City",
+    "oracle_id": "ee164c25-aab0-4568-9be7-1c26fb401ccd",
+    "set": "pf25",
+    "sets": [
+     "pf25"
+    ],
+    "layout": "normal",
+    "type_line": "Land \u2014 Town",
+    "state": "absent"
+   }
+  ]
+ },
+ {
+  "batch": "e004",
+  "branch": "feat/s82-old-e004",
+  "cards": [
+   {
+    "name": "Spaghetti Junction",
+    "oracle_id": "5219c41d-c25e-41be-ba16-9933b4bc29aa",
+    "set": "pf25",
+    "sets": [
+     "pf25"
+    ],
+    "layout": "normal",
+    "type_line": "Land",
+    "state": "absent"
+   },
+   {
+    "name": "Auspicious Aquarium",
+    "oracle_id": "dc1c7a16-be3c-43eb-afea-dbcafbbd56e1",
+    "set": "pf26",
+    "sets": [
+     "pf26"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact",
+    "state": "absent"
+   },
+   {
+    "name": "Bicycle Elemental",
+    "oracle_id": "0c4c37e4-3764-4b12-88ac-bb95a626b08f",
+    "set": "pf26",
+    "sets": [
+     "pf26"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact Creature \u2014 Elemental",
+    "state": "absent"
+   },
+   {
+    "name": "In Residence",
+    "oracle_id": "87500290-cd00-4622-a97c-903447337bc7",
+    "set": "pf26",
+    "sets": [
+     "pf26"
+    ],
+    "layout": "normal",
+    "type_line": "Enchantment",
+    "state": "absent"
+   },
+   {
+    "name": "Windseeker Centaur",
+    "oracle_id": "b3d40cf7-a529-4bd0-8df7-231630a49bb8",
+    "set": "phpr",
+    "sets": [
+     "phpr"
+    ],
+    "layout": "normal",
+    "type_line": "Creature \u2014 Centaur",
+    "state": "absent"
+   },
+   {
+    "name": "Aswan Jaguar",
+    "oracle_id": "9ab97610-76ad-4631-825e-8596dc9cfd4c",
+    "set": "pmic",
+    "sets": [
+     "pmic"
+    ],
+    "layout": "normal",
+    "type_line": "Summon Jaguar",
+    "state": "absent"
+   },
+   {
+    "name": "Garruk the Slayer",
+    "oracle_id": "640c1743-3ad6-46ae-87d1-4d7fbe6a8ff4",
+    "set": "ppc1",
+    "sets": [
+     "ppc1"
+    ],
+    "layout": "normal",
+    "type_line": "Legendary Planeswalker \u2014 Garruk",
+    "state": "absent"
+   },
+   {
+    "name": "Ass Whuppin'",
+    "oracle_id": "630fd1ec-0d1a-45b7-84ae-0b00a6112685",
+    "set": "punh",
+    "sets": [
+     "punh"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Altar of Mogis",
+    "oracle_id": "136bce30-d1bf-4e54-93f6-6c74f6fa6567",
+    "set": "tbth",
+    "sets": [
+     "tbth"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact",
+    "state": "absent"
+   },
+   {
+    "name": "Consuming Rage",
+    "oracle_id": "be836ed0-fe0e-40a0-a7f2-cad50d36cee8",
+    "set": "tbth",
+    "sets": [
+     "tbth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   }
+  ]
+ },
+ {
+  "batch": "e005",
+  "branch": "feat/s82-old-e005",
+  "cards": [
+   {
+    "name": "Descend on the Prey",
+    "oracle_id": "b0cb91a3-b38b-4afc-b873-17717e53e3ce",
+    "set": "tbth",
+    "sets": [
+     "tbth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Intervention of Keranos",
+    "oracle_id": "bb2abcbf-2c80-4920-9420-205e16c5c0e8",
+    "set": "tbth",
+    "sets": [
+     "tbth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Massacre Totem",
+    "oracle_id": "d0f600b1-9f43-4054-b93c-be7cceb9c6dd",
+    "set": "tbth",
+    "sets": [
+     "tbth"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact",
+    "state": "absent"
+   },
+   {
+    "name": "Plundered Statue",
+    "oracle_id": "ffbd4683-219e-401c-852d-f5f1809d5063",
+    "set": "tbth",
+    "sets": [
+     "tbth"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact",
+    "state": "absent"
+   },
+   {
+    "name": "Refreshing Elixir",
+    "oracle_id": "c1bf4f41-1afa-467d-96f0-a7b610907d2d",
+    "set": "tbth",
+    "sets": [
+     "tbth"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact",
+    "state": "absent"
+   },
+   {
+    "name": "Touch of the Horned God",
+    "oracle_id": "aff2baa7-e129-4579-9022-59d8fbee4d63",
+    "set": "tbth",
+    "sets": [
+     "tbth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Unquenchable Fury",
+    "oracle_id": "8caab5e1-4195-4c2c-97f7-813db3fbe2a3",
+    "set": "tbth",
+    "sets": [
+     "tbth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Vitality Salve",
+    "oracle_id": "d13c60f7-5517-4421-8326-6fd86f59ec98",
+    "set": "tbth",
+    "sets": [
+     "tbth"
+    ],
+    "layout": "normal",
+    "type_line": "Artifact",
+    "state": "absent"
+   },
+   {
+    "name": "Baldur's Gate Wilderness",
+    "oracle_id": "06b9590d-01bf-4fae-9837-352c9e04267a",
+    "set": "tclb",
+    "sets": [
+     "tclb"
+    ],
+    "layout": "normal",
+    "type_line": "Dungeon",
+    "state": "absent"
+   },
+   {
+    "name": "Dance of Flame",
+    "oracle_id": "898498e6-ff56-4b00-ab8c-f13a76a0daee",
+    "set": "tdag",
+    "sets": [
+     "tdag"
+    ],
+    "layout": "normal",
+    "type_line": "Enchantment",
+    "state": "absent"
+   }
+  ]
+ },
+ {
+  "batch": "e006",
+  "branch": "feat/s82-old-e006",
+  "cards": [
+   {
+    "name": "Dance of Panic",
+    "oracle_id": "ae863ce4-e490-436c-8d13-9c6a093a2790",
+    "set": "tdag",
+    "sets": [
+     "tdag"
+    ],
+    "layout": "normal",
+    "type_line": "Enchantment",
+    "state": "absent"
+   },
+   {
+    "name": "Impulsive Charge",
+    "oracle_id": "58d40557-159b-4633-bc7b-294299c0aef3",
+    "set": "tdag",
+    "sets": [
+     "tdag"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Impulsive Destruction",
+    "oracle_id": "f6ea7f86-3d0f-4c78-ae02-c5804c8769eb",
+    "set": "tdag",
+    "sets": [
+     "tdag"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Impulsive Return",
+    "oracle_id": "1707b790-7f0a-43e4-941f-dea40e51080a",
+    "set": "tdag",
+    "sets": [
+     "tdag"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Rip to Pieces",
+    "oracle_id": "f6ffb133-cecd-4dd1-848c-5956f5bef70d",
+    "set": "tdag",
+    "sets": [
+     "tdag"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Xenagos's Scorn",
+    "oracle_id": "8584f219-8f9e-42b3-9b81-58dd117b5910",
+    "set": "tdag",
+    "sets": [
+     "tdag"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Xenagos's Strike",
+    "oracle_id": "7dba798b-170c-4176-8c35-fb01778e1ff5",
+    "set": "tdag",
+    "sets": [
+     "tdag"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Disorienting Glower",
+    "oracle_id": "b9cef6d5-d6a0-491c-a2aa-27138fa0621e",
+    "set": "tfth",
+    "sets": [
+     "tfth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Distract the Hydra",
+    "oracle_id": "055592ce-2432-450b-89f6-fcb09f6c8ac2",
+    "set": "tfth",
+    "sets": [
+     "tfth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Grown from the Stump",
+    "oracle_id": "f9f1264e-f5c1-4a17-9af4-98e258be72b6",
+    "set": "tfth",
+    "sets": [
+     "tfth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   }
+  ]
+ },
+ {
+  "batch": "e007",
+  "branch": "feat/s82-old-e007",
+  "cards": [
+   {
+    "name": "Hydra's Impenetrable Hide",
+    "oracle_id": "157686aa-9ae3-471d-b6f8-5136380d6ad1",
+    "set": "tfth",
+    "sets": [
+     "tfth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Neck Tangle",
+    "oracle_id": "1768adc9-5c14-4fcf-8642-ee78fcbdb1f8",
+    "set": "tfth",
+    "sets": [
+     "tfth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Noxious Hydra Breath",
+    "oracle_id": "930cdad1-1c16-48c9-bc9e-712194b18890",
+    "set": "tfth",
+    "sets": [
+     "tfth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Strike the Weak Spot",
+    "oracle_id": "8216987c-c472-4e9b-877b-991cfa7bef49",
+    "set": "tfth",
+    "sets": [
+     "tfth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Swallow the Hero Whole",
+    "oracle_id": "93265f4d-2bd5-414f-8f45-0447cf54a2f6",
+    "set": "tfth",
+    "sets": [
+     "tfth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Torn Between Heads",
+    "oracle_id": "758cc195-b54b-4dfa-89fd-3cfe2ba973b6",
+    "set": "tfth",
+    "sets": [
+     "tfth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "Unified Lunge",
+    "oracle_id": "af51299b-1444-401d-9187-353cc8e638e1",
+    "set": "tfth",
+    "sets": [
+     "tfth"
+    ],
+    "layout": "normal",
+    "type_line": "Sorcery",
+    "state": "absent"
+   },
+   {
+    "name": "The Avenger",
+    "oracle_id": "73bf5475-78ed-4b10-9580-3c396865c206",
+    "set": "thp1",
+    "sets": [
+     "thp1"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Harvester",
+    "oracle_id": "0429a8c5-1b27-4a08-aa92-3282916a461d",
+    "set": "thp1",
+    "sets": [
+     "thp1"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Hunter",
+    "oracle_id": "76b3985d-a9b5-4506-9007-c64a89cff8d5",
+    "set": "thp1",
+    "sets": [
+     "thp1"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   }
+  ]
+ },
+ {
+  "batch": "e008",
+  "branch": "feat/s82-old-e008",
+  "cards": [
+   {
+    "name": "The Philosopher",
+    "oracle_id": "9c4d82e9-c3bb-46f0-b1d1-74992d0d8180",
+    "set": "thp1",
+    "sets": [
+     "thp1"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Protector",
+    "oracle_id": "9048bb17-46ad-44a3-a828-deaafd4c5f21",
+    "set": "thp1",
+    "sets": [
+     "thp1"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Slayer",
+    "oracle_id": "10bca1c1-de28-4fbb-8439-31bfed5d52d7",
+    "set": "thp1",
+    "sets": [
+     "thp1"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Warrior",
+    "oracle_id": "7a6b3559-9a10-4f95-b912-e890a069dc96",
+    "set": "thp1",
+    "sets": [
+     "thp1"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Explorer",
+    "oracle_id": "a3c7b8c6-4995-42bc-973c-45f46b9e32dc",
+    "set": "thp2",
+    "sets": [
+     "thp2"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The General",
+    "oracle_id": "633c0f56-08f9-4762-aacf-1c25daa8fa17",
+    "set": "thp2",
+    "sets": [
+     "thp2"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Provider",
+    "oracle_id": "a4377dfb-966b-460e-b23a-d4bbb609e0e9",
+    "set": "thp2",
+    "sets": [
+     "thp2"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Savant",
+    "oracle_id": "85660446-570a-475e-934f-b39a1c655a2c",
+    "set": "thp2",
+    "sets": [
+     "thp2"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Tyrant",
+    "oracle_id": "d16dfd67-128c-4664-ae60-f9084b8ec660",
+    "set": "thp2",
+    "sets": [
+     "thp2"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Vanquisher",
+    "oracle_id": "3aebafe3-5d5d-4163-bd52-70c71a9c23e2",
+    "set": "thp2",
+    "sets": [
+     "thp2"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   }
+  ]
+ },
+ {
+  "batch": "e009",
+  "branch": "feat/s82-old-e009",
+  "cards": [
+   {
+    "name": "The Warmonger",
+    "oracle_id": "11f1f549-e4f7-422d-b0a6-c7c624c2f594",
+    "set": "thp2",
+    "sets": [
+     "thp2"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "Axe of the Warmonger",
+    "oracle_id": "daf52760-f6e8-4706-bc24-c350a26c48cb",
+    "set": "thp3",
+    "sets": [
+     "thp3"
+    ],
+    "layout": "normal",
+    "type_line": "Hero Artifact \u2014 Equipment",
+    "state": "absent"
+   },
+   {
+    "name": "Bow of the Hunter",
+    "oracle_id": "3bd81f98-a93e-4b35-bdc5-4cc30649130c",
+    "set": "thp3",
+    "sets": [
+     "thp3"
+    ],
+    "layout": "normal",
+    "type_line": "Hero Artifact \u2014 Equipment",
+    "state": "absent"
+   },
+   {
+    "name": "Cloak of the Philosopher",
+    "oracle_id": "509eb51f-7813-465f-bb73-110861a2c141",
+    "set": "thp3",
+    "sets": [
+     "thp3"
+    ],
+    "layout": "normal",
+    "type_line": "Hero Artifact \u2014 Equipment",
+    "state": "absent"
+   },
+   {
+    "name": "Lash of the Tyrant",
+    "oracle_id": "0e4054d7-6e28-4936-8e4a-3761d74d6b15",
+    "set": "thp3",
+    "sets": [
+     "thp3"
+    ],
+    "layout": "normal",
+    "type_line": "Hero Artifact \u2014 Equipment",
+    "state": "absent"
+   },
+   {
+    "name": "Spear of the General",
+    "oracle_id": "8069ed10-2ee0-46df-9a69-4f4da65ba8d4",
+    "set": "thp3",
+    "sets": [
+     "thp3"
+    ],
+    "layout": "normal",
+    "type_line": "Hero Artifact \u2014 Equipment",
+    "state": "absent"
+   },
+   {
+    "name": "The Champion",
+    "oracle_id": "6d748b95-035c-468b-a271-f668afdb48f9",
+    "set": "thp3",
+    "sets": [
+     "thp3"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   },
+   {
+    "name": "The Destined",
+    "oracle_id": "c8616b26-b627-488d-a7ba-8cb555f0a59b",
+    "set": "thp3",
+    "sets": [
+     "thp3"
+    ],
+    "layout": "normal",
+    "type_line": "Hero",
+    "state": "absent"
+   }
+  ]
+ }
+]
