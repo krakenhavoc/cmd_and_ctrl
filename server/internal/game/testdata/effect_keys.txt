@@ -1672,6 +1672,7 @@ choose choose-cards/old-d066-panoptic-mirror-imprint
 choose choose-cards/old-d066-pulse-of-the-dross-discard
 choose choose-cards/old-d066-pulse-of-the-dross-reveal
 choose choose-cards/old-d070-each-player-reanimates-small
+choose choose-cards/old-d086-aura-swap
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -5700,6 +5701,7 @@ tail old-b883/stangg-twin-created
 tail old-b898/natural-selection-ask-shuffle
 tail old-d021/shifty-doppelganger-entered
 tail old-d021/shifty-doppelganger-return
+tail old-d086/aura-swap-entered
 tail old-hob/token-haste-and-destroy
 tail old-rutstein/after-mill
 tail olorins-searing-light/mastery-damage

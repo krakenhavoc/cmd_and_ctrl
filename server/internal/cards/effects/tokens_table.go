@@ -867,4 +867,8 @@ var TokenTable = map[string]game.Card{
 
 	// S82 seam multi-player-slot-choices (#5458): Grenzo's Rebuttal's Ogre (the CNS token).
 	"4/4 red Ogre": {Name: "Ogre", TypeLine: "Token Creature — Ogre", Power: 4, Toughness: 4, Colors: []string{"R"}},
+
+	// S82 OLD gap batch d086 (#5594): Baru, Fist of Krosa's X/X green Wurm (a 0/0 placeholder, set
+	// to the number of lands its controller has as it is created; see knownUnmatchedTokens).
+	"0/0 green Wurm": {Name: "Wurm", TypeLine: "Token Creature — Wurm", Colors: []string{"G"}, PrintedPTKnown: true},
 }
