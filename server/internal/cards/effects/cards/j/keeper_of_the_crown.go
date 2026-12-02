@@ -60,7 +60,7 @@ func init() {
 						Target: t.ID,
 						Mods: []game.Mod{
 							game.AddSupertypesMod("Legendary"),
-							game.AddSubtypesMod("Noble"),
+							game.AddSubtypesMod(ctx.TextSubtype("Noble")),
 							game.GrantAbilitiesMod(keeperOfTheCrownMana),
 						},
 						Duration: game.IndefiniteDuration(),
