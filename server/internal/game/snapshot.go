@@ -1360,6 +1360,11 @@ type cardSnapshot struct {
 	// names (#1997). Carried for ChosenName's reason. Old snapshots have
 	// no key and read "no second name". Additive within v9.
 	ChosenSecondName string `json:"chosenSecondName,omitempty"`
+	// PlanarChoices is each player's last choice for a face-up planar
+	// card (Two Streams Facility, S82 #5473), keyed by player ID. A
+	// player's choice, so nothing can rebuild it. Old snapshots have no
+	// key and read "nobody has chosen". Additive within v9.
+	PlanarChoices map[string]string `json:"planarChoices,omitempty"`
 	// ChosenOption is the CR 614.12 "as this enters, choose <A> or
 	// <B>" answer (#1572) — a Siege's anchor word. Carried for
 	// ChosenPlayer's reason: it is the whole of what decides which of
@@ -3446,6 +3451,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		ChosenSecondPlayer:         c.ChosenSecondPlayer,
 		ChosenName:                 c.ChosenName,
 		ChosenSecondName:           c.ChosenSecondName,
+		PlanarChoices:              copyPlanarChoices(c.PlanarChoices),
 		ChosenOption:               c.ChosenOption,
 		SecretChoice:               c.SecretChoice,
 		SecretChoiceBy:             c.SecretChoiceBy,
@@ -4674,6 +4680,7 @@ func restoreCard(c *cardSnapshot) Card {
 		ChosenSecondPlayer:         c.ChosenSecondPlayer,
 		ChosenName:                 c.ChosenName,
 		ChosenSecondName:           c.ChosenSecondName,
+		PlanarChoices:              copyPlanarChoices(c.PlanarChoices),
 		ChosenOption:               c.ChosenOption,
 		SecretChoice:               c.SecretChoice,
 		SecretChoiceBy:             c.SecretChoiceBy,
