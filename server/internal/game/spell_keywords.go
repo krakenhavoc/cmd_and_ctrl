@@ -78,6 +78,20 @@ func (g *Game) spellStaticsLocked() []spellStaticGrant {
 			}
 		}
 	}
+	// A face-up planar card's statics function from the command zone (CR 901.7),
+	// so "Instant and sorcery spells have rebound" (Trail of the Mage-Rings)
+	// reaches the stack from there too. Its Controller is the planar controller
+	// (CR 901.6).
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			src := &g.PlanarFaceUp.Cards[i]
+			for _, ab := range staticAbilitiesOf(src) {
+				if ab.AffectsSpells && ab.AppliesTo != nil {
+					out = append(out, spellStaticGrant{ability: ab, source: src, ts: src.EnteredBattlefieldAt})
+				}
+			}
+		}
+	}
 	return out
 }
 
@@ -169,7 +183,20 @@ func (g *Game) stackKeywordPassLocked() {
 //
 // Caller must hold g.mu.
 func spellStaticIsLiveLocked(g *Game) bool {
-	return staticOnBattlefieldLocked(g, func(ab StaticAbility) bool { return ab.AffectsSpells })
+	if staticOnBattlefieldLocked(g, func(ab StaticAbility) bool { return ab.AffectsSpells }) {
+		return true
+	}
+	if g.PlanarFaceUp == nil || CatalogStaticAbilities == nil {
+		return false
+	}
+	for i := range g.PlanarFaceUp.Cards {
+		for _, ab := range staticAbilitiesOf(&g.PlanarFaceUp.Cards[i]) {
+			if ab.AffectsSpells {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // GrantKeywordsToSpellForEffect gives the spell `spellID` on the stack
