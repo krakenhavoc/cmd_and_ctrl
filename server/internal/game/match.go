@@ -141,6 +141,10 @@ type Match struct {
 	Winner uuid.UUID `json:"winner,omitempty"`
 	// ConcededBy is the player who conceded the match, if one did.
 	ConcededBy uuid.UUID `json:"concededBy,omitempty"`
+	// WinnerTakesMatch says the player who wins the game in play also
+	// wins the match (Snap Judgment, match_decider.go). It belongs to one
+	// game: the next game of the match begins without it.
+	WinnerTakesMatch bool `json:"winnerTakesMatch,omitempty"`
 }
 
 // MatchGame is one finished game of a match.
@@ -156,6 +160,9 @@ type MatchGame struct {
 	Turns        int `json:"turns"`
 	// Chooser is the player who chose who took the first turn.
 	Chooser uuid.UUID `json:"chooser,omitempty"`
+	// DecidedMatch says this game's winner won the match with it
+	// because an effect said so (Match.WinnerTakesMatch).
+	DecidedMatch bool `json:"decidedMatch,omitempty"`
 }
 
 // MatchDeck is one seat's pool: the cards it registered, split the way
@@ -390,6 +397,12 @@ func (g *Game) matchGameEndedLocked(o GameOutcome) {
 	if m.ConcededBy != uuid.Nil {
 		m.Over = true
 		m.Winner = g.matchOpponentLocked(m.ConcededBy)
+		return
+	}
+	if m.WinnerTakesMatch && o.Kind == OutcomeWin {
+		m.Games[len(m.Games)-1].DecidedMatch = true
+		m.Over = true
+		m.Winner = o.Winner
 		return
 	}
 	if winner, over := g.matchDecidedLocked(); over {
@@ -839,6 +852,7 @@ func (g *Game) beginNextMatchGameLocked() {
 	next := cloneMatch(m)
 	next.Between = nil
 	next.Chooser = b.Chooser
+	next.WinnerTakesMatch = false
 
 	ng := g.newGameAtThisTableLocked(matchRNGKey(g.rngKey))
 	ng.Match = next
