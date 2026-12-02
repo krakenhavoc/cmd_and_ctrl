@@ -461,6 +461,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// #4468: the additive sibling. Its cases are in
 		// add_damage_test.go.
 		ModAddDamage: true,
+		// S82: Equal Treatment's setting. Its cases are in
+		// set_damage_test.go.
+		ModSetDamage: true,
 		// ADR 0108 §9: the redirection is a replacement. Its cases are in
 		// redirect_damage_test.go.
 		ModRedirectDamage: true,

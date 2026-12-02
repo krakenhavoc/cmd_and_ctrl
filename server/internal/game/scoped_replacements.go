@@ -263,7 +263,7 @@ var (
 func scopedReplacementWatches(kind ModKind) []EventKind {
 	switch kind {
 	case ModPreventCombatDamage, ModPreventDamage, ModPreventNextFromSource, ModPreventNextCombatFromSource, ModMultiplyDamage,
-		ModPreventFromSource, ModRedirectDamage, ModAddDamage, ModDamageRemovesCounters:
+		ModPreventFromSource, ModRedirectDamage, ModAddDamage, ModDamageRemovesCounters, ModSetDamage:
 		return watchDamage
 	case ModExileInsteadOfLeaving, ModExileInsteadOfGraveyard, ModExileIfWouldDie, ModExileUncastCreatures,
 		ModExileUncastCreaturesAndTokens:
@@ -656,6 +656,13 @@ func (g *Game) gatherScopedReplacementsLocked(ev *ReplacementEvent, applied map[
 				// multiplier or a prevention shield it still is.
 				a.identity = replacementIdentity{card: "scoped:" + string(m.Kind)}
 			}
+			if m.Kind == ModSetDamage {
+				// S82: two settings to the same N (two Equal Treatments)
+				// commute — the second changes nothing — so no order is
+				// asked between them; beside an adder, a multiplier or a
+				// prevention shield it still is.
+				a.identity = replacementIdentity{card: fmt.Sprintf("scoped:%s:%d", m.Kind, m.Amount)}
+			}
 			if m.Kind == ModMultiplyDamage {
 				// Two multipliers on one event (two Insults, an Insult and
 				// an Isengard) commute — ×2×3 is ×3×2 — so CR 616 has one
@@ -934,6 +941,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return g.multiplyDamageAppliesLocked(e, m, ev)
 	case ModAddDamage:
 		return g.addDamageAppliesLocked(e, m, ev)
+	case ModSetDamage:
+		return g.setDamageAppliesLocked(e, m, ev)
 	case ModRedirectDamage:
 		return g.redirectDamageAppliesLocked(e, m, ev)
 	case ModDamageRemovesCounters:
@@ -976,6 +985,8 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		g.applyMultiplyDamageLocked(e, mod, m, ev)
 	case ModAddDamage:
 		applyAddDamageLocked(m, ev)
+	case ModSetDamage:
+		applySetDamageLocked(m, ev)
 	case ModRedirectDamage:
 		g.applyRedirectDamageLocked(e, mod, m, ev)
 	case ModDamageRemovesCounters:

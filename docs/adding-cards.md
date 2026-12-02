@@ -3800,6 +3800,15 @@ g.AddDamageForEffect(game.DamageAddition{EffectSource: ctx.Source(), Controller:
     Amount: ctx.X(), Sources: game.DamageSourcesYours, NoncombatOnly: true})  // Taii Wakeen
 ```
 
+**"It deals N damage instead" for the rest of the turn** (S82, Equal
+Treatment) sets the amount rather than growing it: the `ScopedEffect` kind
+`setDamage`, written with `g.SetDamageForEffect`
+(`server/internal/game/set_damage.go`). It takes the multiplier's
+`Sources`, `Recipients` and `CombatOnly`; 3 becomes 2 and 1 becomes 2, and
+a 0-damage event is left alone (CR 120.8). Two settings to the same N
+commute; beside an adder, a multiplier or a shield the affected player
+orders them (CR 616.1).
+
 **Choosing a source is a keyed prompt** (#4253 slice 10c). A
 `game.ChooseSourcePrompt` names what happens to the pinned source as data,
 never a closure. The shield, redirection or multiplier the card described
