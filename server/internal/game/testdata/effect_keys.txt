@@ -3040,6 +3040,7 @@ maycast may-cast/free-play-back-land-or-hand
 maycast may-cast/free-play-land-or-exile
 maycast may-cast/free-play-land-or-hand
 maycast may-cast/hideaway-play-land
+maycast may-cast/madness-land-play
 maycast may-cast/malcolm-free-cast
 maycast may-cast/s82-old-b518-brilliant-ultimatum-play-land
 milluntil until/creature-card-or-count
