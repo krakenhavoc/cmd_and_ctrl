@@ -183,6 +183,18 @@ type AdditionalCost struct {
 	// isn't. Paying 0 is always legal and always a no-op.
 	PayLifeX bool
 
+	// ChoosesNumber is "As an additional cost to cast this spell, choose
+	// a number between 0 and N" (Liquid Fire, S82): the number is the X
+	// announced on CastSpellParams.XValue (CR 601.2b, where the caster
+	// announces such choices), and the card's printed XCeiling is N, so
+	// the announce gate refuses a larger number, the legal-move
+	// enumerator offers none and the client's X picker stops at it.
+	// Choosing pays nothing. Like PayLifeX it rides the one XValue slot,
+	// and the spell reads it back with ctx.X(); a copy keeps it (CR
+	// 707.10). effects.Register requires the XCeiling beside it and no
+	// other component paid with X.
+	ChoosesNumber bool
+
 	// Label is the cost clause as printed ("Discard a card"), shown
 	// in the client's cost picker so the prompt reads like the card
 	// rather than like a schema.
@@ -618,7 +630,7 @@ func (c *AdditionalCost) Empty() bool {
 	return c == nil || (c.DiscardCards == 0 && !c.DiscardX && !c.DiscardHand && c.Sacrifice == nil && !c.PayLifeX && c.ManaCost == "" && !c.ChoosesOpponent &&
 		c.Teamwork == 0 && c.Blight == 0 && !c.BlightX && c.PayLife == 0 && c.Energy == 0 && c.TapCreatures == 0 && len(c.Either) == 0 &&
 		c.Reveal == nil && c.ExilePermanents.Empty() && c.ExileFromHand == nil && c.ExileCards == nil && c.TapOthers.Empty() &&
-		c.ReturnToHand.Empty() && c.RemoveCounters == nil)
+		c.ReturnToHand.Empty() && c.RemoveCounters == nil && !c.ChoosesNumber)
 }
 
 // CardsDemanded reports whether paying this cost needs the caster to
