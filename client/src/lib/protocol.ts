@@ -3807,6 +3807,10 @@ export interface OptionalCostView {
   // now. A squad offer that discards ("Squad—{1}, Discard a card") reads
   // `discard_cards` the same way: k payments discard k times that many on
   // `discard_ids`, and `max_times` is capped at what your hand covers.
+  // #6092: the same three fields carry a once-only offer keyed
+  // "exile-from-graveyard" (Redemptor Dreadnought's "you may exile a
+  // creature card from your graveyard"): `max_times` is 1, and taking it
+  // names exactly `exile_cost_n` of the options on `exile_ids`.
   exile_cost_n?: number;
   exile_cost_label?: string;
   exile_cost_options?: string[];
