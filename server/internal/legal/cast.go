@@ -1179,7 +1179,7 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	discards, sacrifice, discardLand, ok := costPaymentDemands(addCost, optional, chosen)
 	// #5626: a random discard draws from the hand the named discards
 	// leave (CR 118.3); a hand too short is no cast.
-	if !e.g.RandomCastDiscardsPayableForEffect(e.seat, card.InstanceID, addCost, optional, chosen, discards) {
+	if !e.g.RandomCastDiscardsPayableForEffect(e.seat, card.InstanceID, addCost, optional, chosen, discards, 0) {
 		return
 	}
 	// #6145: a "discard X cards" clause beside a fixed discard (an

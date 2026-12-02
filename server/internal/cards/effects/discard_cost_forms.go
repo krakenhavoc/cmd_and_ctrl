@@ -19,6 +19,16 @@ func DiscardAtRandomCost() *game.AdditionalCost {
 	return &game.AdditionalCost{DiscardCards: 1, DiscardAtRandom: true, Label: "Discard a card at random"}
 }
 
+// DiscardXAtRandomCost is "As an additional cost to cast this spell,
+// discard X cards at random" (Devastating Dreams, S82): X is announced
+// (CR 107.3a, 601.2b) and the engine draws that many cards from the rest
+// of the hand as the cast is paid (CR 701.9b, 601.2h). A hand with fewer
+// cards can't pay it (CR 118.3); X = 0 discards nothing. The spell reads
+// X with ctx.X().
+func DiscardXAtRandomCost() *game.AdditionalCost {
+	return &game.AdditionalCost{DiscardX: true, DiscardAtRandom: true, Label: "Discard X cards at random"}
+}
+
 // BuybackPayLifeDiscardAtRandom is "Buyback—Pay N life, Discard a card at
 // random" (Flowstone Flood): the buyback (CR 702.27a) is paid with the
 // life (CR 119.4) and a random discard drawn by the engine.
@@ -68,7 +78,9 @@ func checkDiscardCostForms(spec Spec) {
 			return
 		}
 		switch {
-		case c.DiscardAtRandom && (c.DiscardCards < 1 || c.DiscardFiltered() || c.DiscardX || c.DiscardHand):
+		case c.DiscardAtRandom && c.DiscardX && (!mandatory || c.DiscardCards != 0 || c.DiscardFiltered() || c.DiscardHand):
+			panic(fmt.Sprintf("effects.Register: %q %s discards X cards at random outside the mandatory slot or beside a count — build it with DiscardXAtRandomCost", spec.Name, where))
+		case c.DiscardAtRandom && !c.DiscardX && (c.DiscardCards < 1 || c.DiscardFiltered() || c.DiscardHand):
 			panic(fmt.Sprintf("effects.Register: %q %s discards at random but not a fixed number of any cards — build it with DiscardAtRandomCost", spec.Name, where))
 		case c.DiscardHand && (!mandatory || c.DiscardCards != 0 || c.DiscardFiltered() || c.DiscardX):
 			panic(fmt.Sprintf("effects.Register: %q %s discards your hand outside the mandatory slot or beside a count — build it with SacrificeAllPermanentsAndDiscardYourHand", spec.Name, where))

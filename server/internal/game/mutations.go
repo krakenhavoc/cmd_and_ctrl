@@ -2204,7 +2204,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// without the cards the rest of the payment spends. They follow the
 	// named discards everywhere below (the CR 903.9 question, the payment
 	// and the record); the payload's own list is kept for a re-run.
-	engineDiscards, err := g.engineCastDiscardsLocked(playerID, cardID, costPlan,
+	engineDiscards, err := g.engineCastDiscardsLocked(playerID, cardID, costPlan, params.XValue,
 		append(append(append([]uuid.UUID(nil), params.DiscardIDs...), params.AltCostIDs...), params.ExileFromHandIDs...), params.engineDiscards)
 	if err != nil {
 		slog.Warn("cast_spell rejected: the random or whole-hand discard can't be paid",
