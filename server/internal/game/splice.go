@@ -131,6 +131,12 @@ type SplicedText struct {
 	Key string `json:"key"`
 	// Name is the spliced card's name, for the stack and the log.
 	Name string `json:"name"`
+	// Lifelink is true when the spliced card has lifelink (CR 702.47a adds the
+	// card's abilities to the spell, so the spell has lifelink: Lifening
+	// Elemental, S82 gap batch d134). Read as the card was revealed, so a card
+	// discarded to pay the spell's own cost still gives it. Additive within the
+	// snapshot version.
+	Lifelink bool `json:"lifelink,omitempty"`
 	// Targets are the targets chosen for this text (CR 702.47d), each
 	// with Splice set to this text's 1-based position.
 	Targets []TargetRef `json:"targets,omitempty"`
@@ -241,7 +247,7 @@ func (g *Game) announcedSplicesLocked(caster uuid.UUID, spell Card, spellID uuid
 		if !sa.Onto.Accepts(spell) {
 			return nil, fmt.Errorf("%w: %s splices onto %s spells only", ErrInvalidParam, c.Name, sa.Onto.Words())
 		}
-		out = append(out, SplicedText{CardID: id, Key: key, Name: c.Name})
+		out = append(out, SplicedText{CardID: id, Key: key, Name: c.Name, Lifelink: HasKeyword(&c, "lifelink")})
 	}
 	return out, nil
 }
