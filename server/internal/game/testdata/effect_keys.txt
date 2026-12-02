@@ -1993,6 +1993,7 @@ choose choose-cards/s82-old-d062-wandering-graybeard-kinship
 choose choose-cards/s82-old-d062-waterspout-weavers-kinship
 choose choose-cards/s82-old-d062-winnower-patrol-kinship
 choose choose-cards/s82-old-d062-wolf-skull-shaman-kinship
+choose choose-cards/s82-old-d063-dismantle-artifact
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -3380,6 +3381,7 @@ option option-pick/s82-old-b887-urzas-avenger-keyword
 option option-pick/s82-old-b905-demonic-hordes-opponent
 option option-pick/s82-old-c021-spin-into-myth-fateseal
 option option-pick/s82-old-d049-risky-move-opponent
+option option-pick/s82-old-d063-dismantle-kind
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
