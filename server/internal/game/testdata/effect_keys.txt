@@ -1674,6 +1674,7 @@ choose choose-cards/old-d066-pulse-of-the-dross-reveal
 choose choose-cards/old-d070-each-player-reanimates-small
 choose choose-cards/old-d086-aura-swap
 choose choose-cards/old-d060-reins-of-the-vinesteed
+choose choose-cards/old-d067-scrounge-picked
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
