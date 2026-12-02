@@ -2520,6 +2520,7 @@ confirm confirm/expedited-inheritance-exile
 confirm confirm/expel-from-orazca-top-or-hand
 confirm confirm/explore-graveyard
 confirm confirm/fabricate
+confirm confirm/faces-of-the-past-tap-or-untap
 confirm confirm/farrels-mantle-damage
 confirm confirm/farrels-zealot-damage
 confirm confirm/fetid-gargantua-draw
@@ -6481,6 +6482,7 @@ tail then/mind-raker-then
 tail then/mindbreak-trap-exile-rest
 tail then/mirror-match-exile-at-end-of-combat
 tail then/mirror-of-life-trapping-return
+tail then/mistform-warchief-type-chosen
 tail then/mob-verdict-next-strike
 tail then/mondo-gecko-color-chosen
 tail then/morbid-bloom-saprolings

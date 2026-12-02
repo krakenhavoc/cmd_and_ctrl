@@ -41,13 +41,8 @@ func init() {
 				src, ok := g.LookupCardForEffect(ev.Source)
 				return ok && game.HasKeyword(&src, "deathtouch")
 			},
-			Key: label,
-			Build: func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-				item := game.NewTriggeredItem(source, label)
-				item.Params.Amount = ev.Amount
-				item.Params.Object = game.ObjectRef{ID: ev.Source, Epoch: g.ObjectEpochForEffect(ev.Source)}
-				return item
-			},
+			Key:   label,
+			Build: effects.BuildRecordingDamageAndItsSource(label),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ref := item.Params.Object
 				c, ok := g.LookupCardForEffect(ref.ID)
