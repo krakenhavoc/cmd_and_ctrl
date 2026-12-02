@@ -377,6 +377,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// #5641: Aladdin's Lamp's and Ring of Ma'rûf's next-draw replacement,
 		// read by no layer. Its cases are in next_draw_instead_test.go.
 		ModNextDrawInstead: true,
+		// #5612: Plagiarize's draws-go-to-its-controller replacement, read
+		// by no layer. Its cases are in scoped_draws_to_controller_test.go.
+		ModDrawsGoToController: true,
 		// S82: Mangara's Tome's next-draw replacement from its linked
 		// pile, read by no layer. Its cases are in draw_modified_test.go
 		// and cards/effects.

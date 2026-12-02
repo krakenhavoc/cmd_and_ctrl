@@ -175,6 +175,11 @@ func replacementModProblem(m Mod) string {
 		if !KnownNextDrawBody(m.Then) {
 			return fmt.Sprintf("nextDrawInstead names body %q, which is not registered", m.Then)
 		}
+	case ModDrawsGoToController:
+		// #5612: Plagiarize names the player whose draws are skipped.
+		if m.Player == uuid.Nil {
+			return "a drawsGoToController replacement names no player"
+		}
 	case ModNextDrawFromLinkedPile:
 		// S82: Mangara's Tome names the drawer and the pile's object.
 		if m.Player == uuid.Nil || len(m.Objects) == 0 {
@@ -267,7 +272,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchLife
 	case ModRollExtraDieIgnoreOne:
 		return watchRollDie
-	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile:
+	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
 		return watchDraw
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		return watchCounterPlaced
@@ -744,7 +749,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 				// #4307: the roller orders dice replacements (CR 616.1).
 				ModRollExtraDieIgnoreOne,
 				// #5875: and the drawer draw replacements.
-				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile:
+				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
 				// CR 616.1 gives the ordering choice to the AFFECTED
 				// player — whoever is being dealt the damage — so a
 				// prevention shield or a redirection reports no
@@ -893,6 +898,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return nextDrawInsteadAppliesLocked(m, ev)
 	case ModNextDrawFromLinkedPile:
 		return nextDrawFromPileAppliesLocked(m, ev)
+	case ModDrawsGoToController:
+		return drawsGoToControllerAppliesLocked(m, ev)
 	case ModOneMoreCounter:
 		return oneMoreCounterAppliesLocked(g, m, ev)
 	case ModOneMorePlusOneCounter:
@@ -1037,6 +1044,10 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		g.applyNextDrawInsteadLocked(e, ev)
 	case ModNextDrawFromLinkedPile:
 		g.applyNextDrawFromPileLocked(e, m, ev)
+	case ModDrawsGoToController:
+		// "That player skips that draw and you draw a card": the draw is
+		// the record's controller's.
+		ev.DrawPlayer = e.Controller
 	case ModOneMoreCounter, ModOneMorePlusOneCounter:
 		// "That many plus one": one window per kind, so one more each.
 		ev.CounterDelta++
