@@ -400,3 +400,11 @@ Every paper Room in the dump. "PR 3" means the card is expected to need nothing 
 ## Amendment 2026-11-24: conjure and perpetual changes (#5948)
 
 "Out of scope" above names the two Alchemy Rooms because they "use 'perpetually' and 'conjure', which are digital-only". The owner has since brought conjure, perpetual changes and boons into scope for paper cards that print them ([ADR 0099's 2026-11-24 amendment](0099-discover.md#amendment-2026-11-24-conjure-perpetual-changes-and-boons-are-in-scope-5948)). The seam is general: a catalog record per conjured name, and `Card.PerpetualKeywords` for a perpetual keyword. The two Rooms (Crude Abattoir // Unsavory Kitchen and Solitary Study // Endless Corridor) are still out of scope. They are Alchemy-only (digital) cards, not paper, and the perpetual changes they make (to power, toughness and costs) need fields that amendment does not add. They are left out because they are digital, not because they conjure.
+
+## Amendment 2026-12-02 (S82, #5465): a split card with three halves
+
+**The card.** There // They're // Their (a Mystery Booster 2 playtest card) is a split card with three halves, each an Instant — Lesson. CR 709.1 speaks of two faces; no rule of CR 709 needs there to be only two.
+
+**Decision.** `game.IsSplitCard` accepts two or more halves. The player chooses one half to cast (CR 709.3, `Card.CastableFaces` already lists every face), and everywhere else the card has every half's characteristics combined (CR 709.4): `materialiseSplitWhole` joins all the names with " // ", sums all the costs and unions every half's colours and types. Rooms (`HasSharedTypeLine`) and fuse stay two-halved: a three-halved card is never a Room. Each half registers under its face's catalog key, `<oracle>`, `<oracle>#1`, `<oracle>#2`. The client's face picker already lists every face.
+
+**Cards.** There // They're // Their ships `full`. Tests: `effects/tests/t/there_theyre_their_test.go`.
