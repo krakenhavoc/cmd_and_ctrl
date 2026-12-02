@@ -200,6 +200,11 @@ type SpecialAction struct {
 	// on SpecialActionParams.SacrificeID.
 	SacrificeAnotherCreature bool
 
+	// PayLife is a turn_face_up offer whose cost is "pay N life" (S82, Zombie
+	// Cutthroat, FaceDownCast.FaceUpPayLife): N, or zero. Nothing is named on
+	// the payload.
+	PayLife int
+
 	// AttachTo is the creature named, as the action was taken, for "As
 	// this Aura is turned face up, you may attach it to a creature"
 	// (SpecialActionParams.AttachID). Set on the TAKEN action only, never
@@ -673,6 +678,9 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 			return err
 		}
 	}
+	if !g.faceUpPayLifePayableLocked(p.ID, *sa) {
+		return ErrInvalidParam
+	}
 	taken := *sa
 	taken.X = params.XValue
 	taken.AttachTo = params.AttachID
@@ -737,6 +745,9 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	// (CR 702.37e: pay that cost, then turn the permanent face up).
 	g.payFaceUpRevealLocked(p, cardID, taken, params.RevealID)
 	if err := g.payFaceUpSacrificeLocked(taken, params.SacrificeID); err != nil {
+		return err
+	}
+	if err := g.payFaceUpLifeLocked(p, cardID, taken); err != nil {
 		return err
 	}
 	if err := perform(g, p, cardID, taken); err != nil {

@@ -364,6 +364,13 @@ type FaceDownCast struct {
 	// 708.11 choice made while it is turned face up, on every route up.
 	// face_up_sacrifice_attach.go.
 	AsTurnedFaceUpMayAttach bool
+
+	// FaceUpPayLife is a morph cost that is life: "Morph—Pay 5 life"
+	// (Zombie Cutthroat, S82 gap d030). Paying it is losing that much life as
+	// a cost (CR 119.4, CR 702.37e); FaceUpCost is "" beside it, and nothing
+	// is named on the payload, so the wire is unchanged. Zero for every
+	// other cost. face_up_pay_life.go.
+	FaceUpPayLife int
 }
 
 // FaceUpCostReduction is the payload of FaceDownCast.FaceUpCostLess.
@@ -538,12 +545,16 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 		RevealColor:   alt.FaceDown.FaceUpReveal,
 
 		SacrificeAnotherCreature: alt.FaceDown.FaceUpSacrificeAnotherCreature,
+		PayLife:                  alt.FaceDown.FaceUpPayLife,
 	}
 	if sa.RevealColor != "" {
 		sa.Label = turnFaceUpRevealLabel(sa.RevealColor)
 	}
 	if sa.SacrificeAnotherCreature {
 		sa.Label = turnFaceUpSacrificeLabel
+	}
+	if sa.PayLife > 0 {
+		sa.Label = turnFaceUpPayLifeLabel(sa.PayLife)
 	}
 	return sa
 }

@@ -287,6 +287,11 @@ func Register(spec Spec) {
 					spec.Name, ac.Key, r))
 			}
 		}
+		// S82: a life morph cost is a positive amount and the whole cost.
+		if n := ac.FaceDown.FaceUpPayLife; n < 0 || (n > 0 && ac.FaceDown.FaceUpCost != "") {
+			panic(fmt.Sprintf("effects.Register: %q offers %q with a face-up life payment %d: want a positive amount and no mana beside it",
+				spec.Name, ac.Key, n))
+		}
 		// A face-down cast has no targets, no modes and no
 		// additional costs, because the object it produces has no
 		// text (CR 708.2a) — CastSpell stamps the state before every
