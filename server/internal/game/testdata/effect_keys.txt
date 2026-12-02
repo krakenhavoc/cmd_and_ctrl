@@ -1651,6 +1651,7 @@ choose choose-cards/old-d020-rites-of-spring
 choose choose-cards/old-d020-sacred-rites
 choose choose-cards/old-d022-steam-vines-attach
 choose choose-cards/old-d023-traveling-plague-return
+choose choose-cards/old-d086-aura-swap
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -5633,6 +5634,7 @@ tail old-b883/stangg-twin-created
 tail old-b898/natural-selection-ask-shuffle
 tail old-d021/shifty-doppelganger-entered
 tail old-d021/shifty-doppelganger-return
+tail old-d086/aura-swap-entered
 tail old-hob/token-haste-and-destroy
 tail old-rutstein/after-mill
 tail olorins-searing-light/mastery-damage

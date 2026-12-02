@@ -300,6 +300,11 @@ var knownUnmatchedTokens = map[string]string{
 	// tokens are the 1/1 black and green ones of Strixhaven and later. The
 	// template follows the oracle text.
 	"0/1 colorless Pest artifact": "no token card was ever printed for Nuisance Engine's Pest",
+
+	// Baru, Fist of Krosa (Future Sight) creates "an X/X green Wurm creature token, where X is the
+	// number of lands you control". No */* Wurm token card was printed; the template is 0/0 and the
+	// card sets X/X as it creates the token.
+	"0/0 green Wurm": "no */* Wurm token card was printed; Baru, Fist of Krosa sets X/X as it creates it",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
