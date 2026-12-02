@@ -1177,6 +1177,7 @@ choose choose-cards/extract-brain-chosen
 choose choose-cards/extract-from-darkness-reanimate
 choose choose-cards/extrapolate-the-impossible-reveal
 choose choose-cards/extrapolate-the-impossible-take
+choose choose-cards/f015-bounce-chamber-pick
 choose choose-cards/faerie-impostor-return
 choose choose-cards/fear-of-missing-out-draw
 choose choose-cards/fell-beasts-shriek-pick
@@ -2605,6 +2606,7 @@ confirm confirm/exiled-creature-battlefield-or-hand
 confirm confirm/expedited-inheritance-exile
 confirm confirm/expel-from-orazca-top-or-hand
 confirm confirm/explore-graveyard
+confirm confirm/f015-an-incident-has-occurred-apologize
 confirm confirm/fabricate
 confirm confirm/faces-of-the-past-tap-or-untap
 confirm confirm/farrels-mantle-damage
@@ -4659,6 +4661,7 @@ run run/consuming-tide-return
 run run/krenkos-buzzcrusher-destroy
 run run/pompeii-planeswalk
 run run/the-horus-heresy-destroy
+run sacrifice/f015-balloon-stand
 run shire-shirriff/exile
 run soulbond/pair
 run the-city-on-the-edge-of-forever/gain-five
@@ -6190,6 +6193,7 @@ tail sacrificed-one/prompt-run/wilhelt-the-rotcleaver-draw
 tail sacrificed-one/prompt-run/witherbloom-charm-sacrifice-draw
 tail sacrificed-one/prompt-run/yuma-proud-protector-sacrifice
 tail sacrificed-one/prompt-run/ziatora-the-incinerator-sacrifice
+tail sacrificed-one/sacrifice/f015-balloon-stand
 tail sacrificed-one/shire-shirriff/exile
 tail sacrificed-one/the-city-on-the-edge-of-forever/gain-five
 tail sacrificed-one/the-dining-car/then-investigate

@@ -895,4 +895,6 @@ var TokenTable = map[string]game.Card{
 	"2/2 white Monk": {Name: "Monk", TypeLine: "Token Creature — Monk", Power: 2, Toughness: 2, Colors: []string{"W"}},
 	// S82 gap7 batch f001 (#6479): Hedron Fields of Agadeem's Eldrazi.
 	"7/7 colorless Eldrazi with annihilator 1": {Name: "Eldrazi", TypeLine: "Token Creature — Eldrazi", Power: 7, Toughness: 7, Keywords: []string{"annihilator 1"}},
+	// Unfinity (S82 gap7 f015, #6479): Balloon Stand's Balloon.
+	"1/1 red Balloon with flying": {Name: "Balloon", TypeLine: "Token Creature — Balloon", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
 }
