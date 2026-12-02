@@ -108,6 +108,10 @@ const (
 	// roll (it changes nothing in the game).
 	TypeRollOpening          = "roll_opening"
 	TypeChooseStartingPlayer = "choose_starting_player"
+
+	// TypeMulliganExileHand is Serum Powder's third answer in the
+	// mulligan window (#6126): exile the hand, draw that many cards.
+	TypeMulliganExileHand = "mulligan_exile_hand"
 )
 
 // Move is one fully-specified thing a seat may do right now. Type

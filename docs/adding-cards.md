@@ -68,6 +68,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Instead puts that land onto the battlefield then sacrifices a land" (ADR 0170 amendment 2026-11-30, #5458)](#instead-puts-that-land-onto-the-battlefield-then-sacrifices-a-land-adr-0170-amendment-2026-11-30-5458)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
+  - ["Any time you could mulligan": Serum Powder (#6126, ADR 0168 amendment 2026-12-02)](#any-time-you-could-mulligan-serum-powder-6126-adr-0168-amendment-2026-12-02)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
   - ["Attacking doesn't cause creatures you control to tap" (ADR 0014 amendment 2026-11-30, #5458)](#attacking-doesnt-cause-creatures-you-control-to-tap-adr-0014-amendment-2026-11-30-5458)
   - [Adding a "can't" card (S24+)](#adding-a-cant-card-s24)
@@ -4573,6 +4574,25 @@ Triggered: []game.TriggeredAbility{
 ```
 
 Tests: [tribute_test.go](../server/internal/cards/effects/tests/to/tribute_test.go).
+
+### "Any time you could mulligan": Serum Powder (#6126, ADR 0168 amendment 2026-12-02)
+
+"Any time you could mulligan and this card is in your hand, you may exile
+all the cards from your hand, then draw that many cards" is
+`Spec.MulliganExileHand: true`. The engine offers the seat whose turn it
+is to keep or mulligan a third answer, `mulligan_exile_hand` (a
+`kind: "mulligan"` legal move with the card as its source), while a card
+that declares it is in that hand; the opening-hand dock draws the button
+from that move. It is not a mulligan: the count, the London bottom and
+the decision order are untouched, and the seat decides again on the new
+hand. The bot never takes it.
+
+```go
+MulliganExileHand: true, // Serum Powder
+```
+
+Tests: [serum_powder_test.go](../server/internal/cards/effects/tests/s82v/serum_powder_test.go),
+`game/mulligan_exile_hand_test.go`, `legal/mulligan_exile_hand_test.go`.
 
 ### Exchanging text boxes (ADR 0160)
 

@@ -945,6 +945,13 @@ export const LABEL_SPECS = {
     owners: ["routes/Game.svelte"],
     doc: "the opening hand sheet's primary",
   }),
+  mulliganExileHand: label({
+    name: "Exile hand and redraw",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Game.svelte"],
+    doc: "#6126: the opening hand sheet's Serum Powder button, shown only while the server offers the move; exiles the hand and draws as many, not a mulligan",
+  }),
   openingHandDecisions: label({
     name: "opening hand decisions",
     kind: "aria",

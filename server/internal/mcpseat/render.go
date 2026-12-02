@@ -804,7 +804,7 @@ func windowKind(v *protocol.GameView, me string, moves []legal.Move) string {
 	}
 	for _, m := range moves {
 		switch m.Type {
-		case legal.TypeKeepHand, legal.TypeMulligan:
+		case legal.TypeKeepHand, legal.TypeMulligan, legal.TypeMulliganExileHand:
 			return "mulligan"
 		case legal.TypeDiscardSelection:
 			return "choice:discard"

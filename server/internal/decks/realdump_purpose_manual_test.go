@@ -110,6 +110,7 @@ var reviewedNotAWipe = map[string]string{
 	"Ill-Timed Explosion":   "damages each creature only if its controller discards two cards, for the greatest mana value among them: no fixed amount a sweep can declare, and none at all when declined",
 	"Abyssal Harvester":     "exiles only the Nightmare tokens its controller controls, not a board",
 	"Hex Magic":             "exiles the cards in its caster's own hand, not a board",
+	"Serum Powder":          "exiles the cards in its owner's own hand during the mulligan and redraws, not a board",
 	"Retract":               "returns only its caster's own artifacts to hand, not a board",
 	"Armageddon":            "destroys lands, which no sweep class holds alone",
 	"Sunder":                "returns lands, which no sweep class holds alone",

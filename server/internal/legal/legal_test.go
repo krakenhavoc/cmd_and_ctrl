@@ -44,6 +44,7 @@ func TestWireTypesMatchActions(t *testing.T) {
 		legal.TypeResolveChoice:        actions.TypeResolveChoice,
 		legal.TypeKeepHand:             actions.TypeKeepHand,
 		legal.TypeMulligan:             actions.TypeMulligan,
+		legal.TypeMulliganExileHand:    actions.TypeMulliganExileHand,
 		legal.TypeDiscardSelection:     actions.TypeDiscardSelection,
 		legal.TypeSpecialAction:        actions.TypeSpecialAction,
 		legal.TypeRollOpening:          actions.TypeRollOpening,

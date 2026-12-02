@@ -355,6 +355,47 @@ describe("the opening hand, as a dock sheet (decision 2)", () => {
     expect(FakeSocket.last!.actions("keep_hand")).toHaveLength(1);
   });
 
+  // #6126: Serum Powder. The button is there only while the server's
+  // own legal_moves offer the move, and it sends the move's params.
+  it("draws Exile hand and redraw only when the server offers it, and sends its card", async () => {
+    const plain = await mountGame(mulliganTable());
+    const plainDlg = expectSheet(plain, "keep or mulligan your hand");
+    expect(buttonNamed(plainDlg, "Exile hand and redraw")).toBeNull();
+    cleanup();
+
+    const t = mulliganTable();
+    (t as unknown as { legal_moves: unknown[] }).legal_moves = [
+      { type: "keep_hand", player: ME, kind: "mulligan", label: "Keep hand" },
+      {
+        type: "mulligan",
+        player: ME,
+        kind: "mulligan",
+        label: "Mulligan (draw 7, free)",
+        params: { hand_size: 7 },
+      },
+      {
+        type: "mulligan_exile_hand",
+        player: ME,
+        kind: "mulligan",
+        label: "Exile your hand with Serum Powder and draw 7 (not a mulligan)",
+        source: "h1",
+        params: { card_id: "h1" },
+      },
+    ];
+    const c = await mountGame(t);
+    const dlg = expectSheet(c, "keep or mulligan your hand");
+    const secondaries = [...dlg.querySelectorAll<HTMLButtonElement>(".dock-bar .secondary")];
+    expect(secondaries.map(nameOf)).toEqual(["Mulligan", "Exile hand and redraw"]);
+    const powder = secondaries[1];
+    expect(powder.disabled).toBe(false);
+    click(powder);
+    const sent = FakeSocket.last!.actions("mulligan_exile_hand");
+    expect(sent).toHaveLength(1);
+    expect(sent[0].payload?.params).toEqual({ card_id: "h1" });
+    expect(FakeSocket.last!.actions("mulligan")).toHaveLength(0);
+    expect(FakeSocket.last!.actions("keep_hand")).toHaveLength(0);
+  });
+
   it("keeps on Enter (a confirm of the hand on screen), and Escape does not mulligan", async () => {
     const c = await mountGame(mulliganTable());
     expectSheet(c, "keep or mulligan your hand");
