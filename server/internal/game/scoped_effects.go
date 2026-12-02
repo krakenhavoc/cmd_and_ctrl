@@ -2593,7 +2593,12 @@ func scopePredicate(scope AffectedScope, controller uuid.UUID) func(*Card, *Game
 // foldRuleScopedRestrictionsLocked rather than in its layer bucket: a
 // restriction whose affected set is a live rule (#1650).
 func foldedAfterLayers(scope AffectedScope, kind ModKind) bool {
-	return scope != ScopeNone && kind == ModAddRestrictions
+	if scope == ScopeNone {
+		return false
+	}
+	// Walking Desecration (scope_matching.go): an attack requirement over a
+	// query-filtered set reads the finished creature types too.
+	return kind == ModAddRestrictions || (kind == ModAddAttackRequirement && scopeMatchesQueries(scope))
 }
 
 // foldRuleScopedRestrictionsLocked applies every live-rule restriction
@@ -2631,13 +2636,19 @@ func (g *Game) foldRuleScopedRestrictionsLocked() {
 		}
 		var bits Restriction
 		var extra ExtraRestriction
+		var reqs []AttackRequirement
 		for _, m := range e.Mods {
-			if foldedAfterLayers(e.Scope, m.Kind) {
-				bits |= m.Restrictions
-				extra |= m.ExtraRestrictions
+			if !foldedAfterLayers(e.Scope, m.Kind) {
+				continue
 			}
+			if m.Kind == ModAddAttackRequirement {
+				reqs = append(reqs, AttackRequirement{OtherThan: m.Player, Source: e.Source.ID, SourceName: e.SourceName})
+				continue
+			}
+			bits |= m.Restrictions
+			extra |= m.ExtraRestrictions
 		}
-		if bits == 0 && extra == 0 {
+		if bits == 0 && extra == 0 && len(reqs) == 0 {
 			continue
 		}
 		applies := scopePredicate(e.Scope, e.Controller)
@@ -2661,6 +2672,11 @@ func (g *Game) foldRuleScopedRestrictionsLocked() {
 			}
 			target.effective.Restrictions |= bits
 			target.effective.ExtraRestrictions |= extra
+			if len(reqs) > 0 {
+				// A fresh slice: the effective view may share its backing
+				// array with another view.
+				target.effective.AttackRequirements = append(append([]AttackRequirement(nil), target.effective.AttackRequirements...), reqs...)
+			}
 		}
 	}
 }

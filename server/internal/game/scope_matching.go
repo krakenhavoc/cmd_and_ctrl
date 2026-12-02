@@ -101,7 +101,7 @@ func matchingQueriesPredicate(mods []Mod, scope AffectedScope, controller uuid.U
 }
 
 // matchingScopeProblem is the registration and restore check for the
-// query-filtered scopes: only addRestrictions mods, each naming at
+// query-filtered scopes: only addRestrictions and addAttackRequirement mods, each naming at
 // least one query. "" when sound.
 //
 // A mod carrying Match under any OTHER scope is refused too: nothing
@@ -116,7 +116,7 @@ func matchingScopeProblem(scope AffectedScope, mods []Mod) string {
 		return ""
 	}
 	for _, m := range mods {
-		if m.Kind != ModAddRestrictions {
+		if m.Kind != ModAddRestrictions && m.Kind != ModAddAttackRequirement {
 			return fmt.Sprintf("a %s record carries %s, which it does not read", scope, m.Kind)
 		}
 		if len(m.Match) == 0 {
@@ -147,4 +147,26 @@ func (g *Game) CantBlockThisTurnMatchingForEffect(sourceID, controller uuid.UUID
 	}
 	return g.RegisterScopedRuleEffectForEffect(sourceID, scope, controller,
 		[]Mod{MatchingRestrictionMod(CantBlock, queries)}, g.UntilEndOfTurnDuration(), label)
+}
+
+// AttackThisTurnIfAbleMatchingForEffect is "creatures <matching> attack this
+// turn if able" over every player's creatures (Walking Desecration's
+// "creatures of the creature type of your choice"): a ScopeCreaturesMatching
+// record whose mod is a CR 508.1d attack requirement carrying the filter.
+//
+// The set is read live, like the restriction form's: CR 611.2c locks the
+// affected set only for an effect that changes characteristics or control,
+// and a requirement changes neither, so a creature that enters, or becomes
+// that type, later in the turn must attack too. The requirement is folded
+// after the layer pass (foldRuleScopedRestrictionsLocked), so a type a layer-4
+// effect grants is seen. Reports false, writing nothing, for no queries.
+//
+// Caller must hold g.mu (write).
+func (g *Game) AttackThisTurnIfAbleMatchingForEffect(sourceID, controller uuid.UUID, queries []PermanentQuery, label string) bool {
+	if len(queries) == 0 {
+		return false
+	}
+	m := Mod{Kind: ModAddAttackRequirement, Match: append([]PermanentQuery(nil), queries...)}
+	return g.RegisterScopedRuleEffectForEffect(sourceID, ScopeCreaturesMatching, controller,
+		[]Mod{m}, g.UntilEndOfTurnDuration(), label)
 }
