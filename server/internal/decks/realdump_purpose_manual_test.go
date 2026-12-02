@@ -522,6 +522,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch c020 (#5579).
 	"Haunting Echoes": "exiles the cards in a graveyard, not permanents, and searches one library for their names",
+
+	// S82 OLD gap batch d013 (#5613).
+	"Epicenter": "makes one player sacrifice a land, or at threshold every player sacrifice only their lands, which no sweep class names alone (Armageddon declares none)",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
