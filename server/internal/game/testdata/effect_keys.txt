@@ -2246,6 +2246,7 @@ coinflip coin-flip/creepy-doll-destroy
 coinflip coin-flip/crooked-scales
 coinflip coin-flip/fighting-chance-shields
 coinflip coin-flip/frenetic-sliver
+coinflip coin-flip/goblin-assassin
 coinflip coin-flip/goblin-kaboomist
 coinflip coin-flip/goblin-lyre
 coinflip coin-flip/goblin-psychopath
