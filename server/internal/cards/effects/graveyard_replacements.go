@@ -126,6 +126,13 @@ type GraveyardBecomesExile struct {
 	// stays on it there. Leave it empty for every other member.
 	ExileCounter string
 
+	// FromBattlefield narrows the effect to a permanent: Samurai of the
+	// Pale Curtain's "if a PERMANENT would be put into a graveyard"
+	// leaves a discarded or milled card alone and exiles only what
+	// leaves the battlefield (CR 614.1a, CR 110.1). Tokens are
+	// permanents, so leave CardsOnly unset.
+	FromBattlefield bool
+
 	// Label is the CR 616 prompt header, shown when this and another
 	// replacement both apply to the same move.
 	Label string
@@ -151,6 +158,9 @@ func (r GraveyardBecomesExile) Build() game.ReplacementEffect {
 				return false
 			}
 			if r.SelfOnly && (src == nil || ev.CardID != src.InstanceID) {
+				return false
+			}
+			if r.FromBattlefield && (ev.Kind != game.RepEventMove || ev.OldZone != game.ZoneBattlefield) {
 				return false
 			}
 			if r.CardsOnly {
