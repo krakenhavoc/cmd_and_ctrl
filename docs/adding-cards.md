@@ -72,6 +72,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Instead puts that land onto the battlefield then sacrifices a land" (ADR 0170 amendment 2026-11-30, #5458)](#instead-puts-that-land-onto-the-battlefield-then-sacrifices-a-land-adr-0170-amendment-2026-11-30-5458)
   - ["Whenever a Rogue you control attacks and isn't blocked" (S82 #5592)](#whenever-a-rogue-you-control-attacks-and-isnt-blocked-s82-5592)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
+  - ["As this creature enters, an opponent chooses a creature type" and "target creature that isn't of the chosen type" (S82 #5610)](#as-this-creature-enters-an-opponent-chooses-a-creature-type-and-target-creature-that-isnt-of-the-chosen-type-s82-5610)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - ["Any time you could mulligan": Serum Powder (#6126, ADR 0168 amendment 2026-12-02)](#any-time-you-could-mulligan-serum-powder-6126-adr-0168-amendment-2026-12-02)
   - [A granted "can't attack or block unless its controller pays" (S82 #5609)](#a-granted-cant-attack-or-block-unless-its-controller-pays-s82-5609)
@@ -4638,6 +4639,16 @@ counters are read live, and from its last-known record once an ability's cost
 sacrificed it (CR 608.2h).
 
 Tests: [delayed_recast_test.go](../server/internal/game/delayed_recast_test.go).
+
+### "As this creature enters, an opponent chooses a creature type" and "target creature that isn't of the chosen type" (S82 #5610)
+
+The as-enters creature-type prompt may be any player's: `g.QueueCreatureTypeChoiceForEffect(chooser,
+source, question)` writes the answer to the source's `NamedTribe` whoever answers. For "an
+opponent chooses", ask the controller which opponent with `g.QueueChoosePlayerForEffect` and an
+`effects.OptionPickThen` (only with more than one opponent), then queue the prompt for the
+pick, as Null Chamber does for its card name. Wrap a clause in `effects.NotOfTheChosenType`
+(`game.TargetSpec.NotOfSourcesChosenType`) for "that isn't of the chosen type"; with no type
+chosen it admits everything. Example: `cards/bu/callous_oppressor.go`.
 
 ### Tribute (#6251, CR 702.104)
 
