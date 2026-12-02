@@ -209,6 +209,7 @@ var TokenTable = map[string]game.Card{
 	"1/1 green Phyrexian Saproling":                                 {Name: "Phyrexian Saproling", TypeLine: "Token Creature — Phyrexian Saproling", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Saproling":                                           {Name: "Saproling", TypeLine: "Token Creature — Saproling", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Squirrel":                                            {Name: "Squirrel", TypeLine: "Token Creature — Squirrel", Power: 1, Toughness: 1, Colors: []string{"G"}},
+	"2/2 pink Teddy Bear":                                           {Name: "Teddy Bear", TypeLine: "Token Creature — Teddy Bear", Power: 2, Toughness: 2}, // Push Your Luck (a pink token is colourless: pink is not a Magic colour)
 	"1/1 red Dwarf":                                                 {Name: "Dwarf", TypeLine: "Token Creature — Dwarf", Power: 1, Toughness: 1, Colors: []string{"R"}},
 	"1/1 red Elemental":                                             {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 1, Toughness: 1, Colors: []string{"R"}},
 	"1/1 red Elemental with haste":                                  {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"haste"}}, // Tempt with Vengeance
