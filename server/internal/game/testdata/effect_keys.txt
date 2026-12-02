@@ -483,6 +483,7 @@ body old-b880/gain-life-equal-to-the-damage-dealt
 body old-b883/hazezon-sand-warriors
 body old-b891/nafs-asp-lose-life
 body old-d021/shifty-doppelganger-sacrifice
+body old-d022/spiritualize-gain-that-much
 body old-man-willow/shrink
 body old/s82-b565-frostweb-spider-counter-at-end-of-combat
 body ondu-rising/attacker-gains-lifelink
@@ -1639,6 +1640,7 @@ choose choose-cards/old-d006-retraced-image-reveal
 choose choose-cards/old-d020-rites-of-refusal
 choose choose-cards/old-d020-rites-of-spring
 choose choose-cards/old-d020-sacred-rites
+choose choose-cards/old-d022-steam-vines-attach
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -2346,6 +2348,7 @@ condition damage/each-opponent-creature-dealt-damage
 condition damage/either-of-those-creatures-deals-combat-damage
 condition damage/gorgons-or-snakes-combat-to-player
 condition damage/old-b071-the-listed-object-dealt
+condition damage/old-d022-the-named-creature-deals-damage
 condition damage/that-creature-combat-to-opponent
 condition damage/that-creature-combat-to-player
 condition damage/the-chosen-creature-is-dealt-damage
@@ -6493,6 +6496,7 @@ tail then/old-c006-day-of-the-dragons-return
 tail then/old-c006-oblation-shuffle-then-draw
 tail then/old-c007-rise-from-the-grave-black-zombie
 tail then/old-c008-hunting-wilds-kicked
+tail then/old-d022-steam-vines-offer
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
