@@ -33,21 +33,7 @@ func init() {
 		OracleID:     "8818bbf8-58ec-4070-a81a-c7ce248057ab",
 		Name:         "Hew the Entwood",
 		Completeness: effects.CompletenessFull,
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			return effects.ChoosePermanents{
-				Question: "Hew the Entwood — sacrifice any number of lands",
-				Keyed:    hewTheEntwoodSacrificed,
-				Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-					var out []uuid.UUID
-					for _, c := range g.BattlefieldCardsForEffect() {
-						if c.Controller == of && c.IsLand() {
-							out = append(out, c.InstanceID)
-						}
-					}
-					return out, 0, 0
-				},
-			}.Apply(ctx)
-		},
+		OnResolve:    effects.SacrificeAnyNumberOfLands("Hew the Entwood — sacrifice any number of lands", hewTheEntwoodSacrificed),
 	})
 }
 

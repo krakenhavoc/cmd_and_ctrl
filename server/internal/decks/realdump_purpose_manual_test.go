@@ -552,6 +552,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d105 (#5473).
 	"The Drum, Mining Facility": "its chaos ability ends the turn, which exiles the spells and abilities on the stack, not permanents: nothing leaves the board",
+
+	// S82 OLD gap batch d113 (#5603).
+	"Moonring Mirror": "exiles the cards in its controller's own hand (and the top of the library) face down, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

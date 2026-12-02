@@ -3067,6 +3067,7 @@ number number/rampaging-aetherhood-plus-one-counters-on-this
 number number/render-inert-remove-counters
 number number/resourceful-defense-move-counters
 number number/s82-gap-b153-scrounging-bandar-move
+number number/s82-gap5-d113-mindblaze
 number number/s82-old-b061-blessing-of-frost-share
 number number/s82-old-b170-remove-counters
 number number/s82-old-b280-diminishing-returns-draw-up-to-seven
@@ -4361,6 +4362,7 @@ run prompt-run/lord-skitters-butcher-sacrifice
 run prompt-run/lotus-field-sacrifice
 run prompt-run/loyal-gryff-return
 run prompt-run/malevolent-witchkite-sacrifice
+run prompt-run/mana-seism-sacrifice
 run prompt-run/manifest-from-hand
 run prompt-run/megatron-tyrant-sacrifice
 run prompt-run/mica-reader-of-ruins-copy
@@ -6722,6 +6724,7 @@ tail then/s82-bro-b13-choose-one-play
 tail then/s82-bro-b13-exiled-to-hand
 tail then/s82-gap-b156-ib-halfheart-sacrificed
 tail then/s82-gap-b157-choose-one-play
+tail then/s82-gap5-d113-mindblaze-named
 tail then/s82-mid-scry-n
 tail then/s82-old-b023-kogla-indestructible
 tail then/s82-old-b061-burning-rune-demon-found
