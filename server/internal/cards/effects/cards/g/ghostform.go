@@ -2,7 +2,6 @@ package cardsg
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Ghostform — Sorcery {1}{U} (Core Set 2019, S82 OLD batch 200, #5527):
@@ -21,16 +20,6 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      effects.ForTargets(effects.CantBeBlockedUntilEOT(0, 0, 0)),
 		Targets:      effects.TargetCreature("up to two target creatures").WithCount(0, 2),
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			for _, t := range ctx.LegalTargets() {
-				if t.Kind != game.TargetCard {
-					continue
-				}
-				if err := (effects.RestrictUntilEOT{Target: t.ID, Restrictions: game.CantBeBlocked, Label: "Ghostform — can't be blocked this turn"}).Apply(ctx); err != nil {
-					return err
-				}
-			}
-			return nil
-		},
+		OnResolve:    effects.TargetsCantBeBlockedThisTurn("Ghostform — can't be blocked this turn"),
 	})
 }

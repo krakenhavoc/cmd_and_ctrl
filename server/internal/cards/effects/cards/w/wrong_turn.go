@@ -2,7 +2,6 @@ package cardsw
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Wrong Turn — Instant {2}{U} (Commander Legends):
@@ -25,21 +24,6 @@ func init() {
 			effects.TargetPlayer("target opponent", effects.Opponent()),
 			effects.TargetCreature("target creature"),
 		),
-		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
-			opp, ok := ctx.ClauseTarget(0)
-			if !ok {
-				return nil
-			}
-			creature, ok := ctx.ClauseTarget(1)
-			if !ok || creature.Kind != game.TargetCard {
-				return nil
-			}
-			return effects.GainControl{
-				Target:     creature.ID,
-				Controller: opp.ID,
-				Duration:   game.IndefiniteDuration(),
-				Label:      "Wrong Turn — target opponent gains control of it",
-			}.Apply(ctx)
-		},
+		OnResolve: effects.TargetOpponentGainsControlOfTargetCreature("Wrong Turn — target opponent gains control of it"),
 	})
 }
