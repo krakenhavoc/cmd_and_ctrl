@@ -5239,3 +5239,13 @@ instructs … a player to cast a spell during resolution, they do so by followin
 - **Card side.** `effects.LandOntoBattlefieldOrMustCastFree` (a land onto the battlefield under that player, anything else
   the mandatory free cast from exile or from the hand) and the tail `mandatory-free-cast/exiled-top` for Omen Machine's
   exile of the top card. "Players can't draw cards" is the existing draw limit at zero (CR 121.2b).
+
+## Amendment — 2026-12-02 (S82, #5473): a filter for foretold cards
+
+Singing Towers of Darillium's chaos ability is "you may cast a foretold card you own from exile without
+paying its mana cost this turn". It is a rule for the rest of the turn, not a set locked as it resolves, so a
+card foretold later that turn is covered too: a stored `ScopeStanding` permission over exile, until end of
+turn, cost `{0}`, `CastOnly`, `CastsLeft: 1`, with `PermissionFilter.OwnedByHolder` and a new
+`PermissionFilter.ForetoldOnly` (`foretoldOnly`, additive within the snapshot version, the shape re-recorded):
+the card is a foretold card (`CardIsForetold`, CR 702.143b). It is a fact about the card in its zone, so
+`faceBlind` drops it like the other zone facts. Pinned by the `planes_seam5_d_singing_towers_test.go` tests.
