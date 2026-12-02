@@ -305,6 +305,12 @@ var knownUnmatchedTokens = map[string]string{
 	// artifact creature token with flying named Wirefly". The 2004 card never had
 	// a token card. The template follows the oracle text.
 	"2/2 colorless Insect artifact with flying named Wirefly": "no token card was ever printed for Wirefly Hive's Wirefly",
+	// Wand of the Elements (Darksteel, S82 OLD gap batch d068, #5605) creates "a 2/2 blue
+	// Elemental creature token with flying" and "a 3/3 red Elemental creature token". It
+	// predates token cards and the dump has no Elemental token of either size and colour.
+	// The templates follow the oracle text.
+	"2/2 blue Elemental with flying": "no token card was ever printed for Wand of the Elements' blue Elemental",
+	"3/3 red Elemental":              "no token card was ever printed for Wand of the Elements' red Elemental",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
