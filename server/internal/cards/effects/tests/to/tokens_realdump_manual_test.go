@@ -324,6 +324,12 @@ var knownUnmatchedTokens = map[string]string{
 	// Pincher creature token". No token card was ever printed for it (token
 	// cards start in 2007); the template follows the oracle text.
 	"2/2 colorless Pincher": "no token card was ever printed for Summoning Station's Pincher",
+
+	// Tatsumasa, the Dragon's Fang (Champions of Kamigawa, S82 gap batch d119)
+	// creates "a 5/5 blue Dragon Spirit creature token with flying". The only
+	// Dragon Spirit token cards in the dump are a red 5/5 and a red and green
+	// 5/4; no blue one was printed. The template follows the oracle text.
+	"5/5 blue Dragon Spirit with flying": "no blue Dragon Spirit token card was printed for Tatsumasa's Dragon Spirit",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
