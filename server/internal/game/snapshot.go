@@ -1574,6 +1574,11 @@ type cardSnapshot struct {
 	// and came from a deck, which every card before them was.
 	PerpetualKeywords []string `json:"perpetualKeywords,omitempty"`
 	Conjured          bool     `json:"conjured,omitempty"`
+	// Perpetual is Card.Perpetual (S7-04, #6479). Additive: a file
+	// without it is a card with no perpetual change beyond a keyword,
+	// which every card before it was. A kind or a bundle this binary
+	// does not know refuses the file (unknownPerpetualSnapshotKeys).
+	Perpetual []PerpetualMod `json:"perpetual,omitempty"`
 	// RingBearer is the CR 701.54b Ring-bearer designation and
 	// RingTemptations the Ring emblem's count of temptations (ADR 0114
 	// §8), both carried for Monstrous's reason: each zero value is a
@@ -3485,6 +3490,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PairedWith:                 c.PairedWith,
 		LostKeywords:               append([]string(nil), c.LostKeywords...),
 		PerpetualKeywords:          append([]string(nil), c.PerpetualKeywords...),
+		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
 		RingBearer:                 c.RingBearer,
 		RingTemptations:            c.RingTemptations,
@@ -4714,6 +4720,7 @@ func restoreCard(c *cardSnapshot) Card {
 		PairedWith:                 c.PairedWith,
 		LostKeywords:               append([]string(nil), c.LostKeywords...),
 		PerpetualKeywords:          append([]string(nil), c.PerpetualKeywords...),
+		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
 		RingBearer:                 c.RingBearer,
 		RingTemptations:            c.RingTemptations,

@@ -1036,6 +1036,9 @@ func effectiveOf(c *Card) Characteristic {
 	// ADR 0208, CR 123.6-123.8: and the stickers on a card in a public
 	// zone no layer pass reaches.
 	applyStickersOffBattlefield(c, &ch)
+	// S7-04: and the card's perpetual changes, which no layer pass
+	// reaches here either (perpetual.go).
+	applyPerpetualOffBattlefield(c, &ch)
 	return ch
 }
 

@@ -617,6 +617,8 @@ var cardFields = plan(
 	"ColorCDADropped", carried, "",
 	"LostKeywords", carried, "",
 	"PerpetualKeywords", carried, "",
+	// S7-04 (#6479): the card's other perpetual changes (perpetual.go).
+	"Perpetual", carried, "",
 	"Conjured", carried, "",
 	// S26: the creature type named as the permanent entered. A
 	// player's choice, so nothing can rebuild it.
