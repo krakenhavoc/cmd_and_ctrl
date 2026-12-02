@@ -199,6 +199,16 @@ type CounterRemovalCost struct {
 	// removed is the paid-cost record as for All. Only beside All, on a
 	// granted row; effects.Register refuses it elsewhere. Additive.
 	Grantor bool
+
+	// OrSuspendedCardYouOwn widens a From cost to "… from a permanent you
+	// control OR SUSPENDED CARD YOU OWN" (Rift Elemental, #5594): a card
+	// in exile that its owner, the activator, owns, that has suspend and a
+	// time counter on it (CR 702.62b) may pay as a permanent From matches
+	// does. Chosen, not targeted (CR 601.2h). Its counter comes off where
+	// it is, so the last time counter removed this way is suspend's "when
+	// the last time counter is removed" (CR 702.62a) like any other.
+	// Only meaningful with From; additive.
+	OrSuspendedCardYouOwn bool
 }
 
 // CounterCostHolder is the permanent a self-form counter removal is paid
@@ -213,6 +223,25 @@ func CounterCostHolder(sourceID uuid.UUID, rc *CounterRemovalCost, origin Abilit
 		return uuid.Nil
 	}
 	return origin.GrantedBy
+}
+
+// suspendedCostCardLocked is the suspended card (CR 702.62b) `id` that
+// `playerID` owns, for an OrSuspendedCardYouOwn cost, or nil. A pointer
+// into the exile zone, good for this call. Caller must hold g.mu.
+func (g *Game) suspendedCostCardLocked(playerID, id uuid.UUID) *Card {
+	if g.Exile == nil {
+		return nil
+	}
+	for i := range g.Exile.Cards {
+		c := &g.Exile.Cards[i]
+		if c.InstanceID == id {
+			if c.Owner == playerID && CardHasSuspend(*c) && c.Counters[CounterTime] > 0 {
+				return c
+			}
+			return nil
+		}
+	}
+	return nil
 }
 
 // CounterAddCost is a cost that PUTS a counter on the source —
@@ -328,6 +357,18 @@ func (g *Game) CounterCostOptionsForEffect(playerID, sourceID uuid.UUID, rc *Cou
 			continue
 		}
 		out = append(out, CounterCostOption{CardID: id, Kinds: kinds})
+	}
+	if rc.From != nil && rc.OrSuspendedCardYouOwn && g.Exile != nil {
+		// Rift Elemental (#5594): "or suspended card you own".
+		for i := range g.Exile.Cards {
+			c := g.suspendedCostCardLocked(playerID, g.Exile.Cards[i].InstanceID)
+			if c == nil {
+				continue
+			}
+			if kinds := g.counterKindsPaying(c, rc.Counter, floor); len(kinds) > 0 && (rc.Counter != "" || len(rc.Kinds) == 0) {
+				out = append(out, CounterCostOption{CardID: c.InstanceID, Kinds: kinds})
+			}
+		}
 	}
 	sort.SliceStable(out, func(i, j int) bool { return out[i].most() > out[j].most() })
 	return out
@@ -651,19 +692,25 @@ func (g *Game) validateCounterRemovalLocked(playerID, sourceID uuid.UUID, rc *Co
 		}
 		seen[key] = true
 		c := findBattlefieldCard(g, id)
+		suspended := false
+		if c == nil && rc.From != nil && rc.OrSuspendedCardYouOwn {
+			// Rift Elemental (#5594): a suspended card the activator owns.
+			c = g.suspendedCostCardLocked(playerID, id)
+			suspended = c != nil
+		}
 		if c == nil {
 			return counterPayment{}, ErrCardNotFound
 		}
 		// "a planeswalker you control": a cost is paid with your own
 		// permanents. The source itself is the exception (#1864): see
 		// counterCostPayerMayUse.
-		if !counterCostPayerMayUse(c, playerID, sourceID, rc) {
+		if !suspended && !counterCostPayerMayUse(c, playerID, sourceID, rc) {
 			return counterPayment{}, ErrCardCallerMismatch
 		}
 		// specMatchLocked(..., false), not targetLegalLocked: choosing
 		// a permanent to pay a cost does not target it (CR 601.2h /
 		// 602.2b), so the CR 702 keyword gate must not apply.
-		if rc.From != nil && !g.specMatchLocked(g.costSourceLocked(playerID, sourceID), rc.From, TargetRef{Kind: TargetCard, ID: id}, false) {
+		if !suspended && rc.From != nil && !g.specMatchLocked(g.costSourceLocked(playerID, sourceID), rc.From, TargetRef{Kind: TargetCard, ID: id}, false) {
 			return counterPayment{}, ErrIllegalTarget
 		}
 		// "from among OTHER permanents": the source is not one of them.
