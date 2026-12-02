@@ -653,6 +653,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 
 	// Tetravus's Tetravite: flying and "This token can't be enchanted." (S82 OLD batch 888, #5640).
 	PrintedOldB888Tetravite,
+
+	// S82 OLD gap batch d087: Goldmeadow Lookout's Goldmeadow Harrier (#5594).
+	printedOldD087GoldmeadowHarrierToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init
