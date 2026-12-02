@@ -538,6 +538,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d069 (#5605).
 	"Wirefly Hive": "destroys only the Wirefly tokens it made (and any other permanent that happens to be named Wirefly), not a board",
+
+	// S82 gap batch d064 (#5605).
+	"Echoing Decay": "-2/-2 to its target and the creatures sharing the target's name: a name-bound shrink, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
