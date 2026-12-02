@@ -2762,6 +2762,7 @@ confirm confirm/tymna-the-weaver-pay-and-draw
 confirm confirm/ugins-binding-exile
 confirm confirm/ulamogs-nullifier-put
 confirm confirm/ulamogs-reclaimer-confirm
+confirm confirm/unblinking-bleb-scry
 confirm confirm/uncover-the-moon-letters-draw
 confirm confirm/urza-assembles-the-titans-reveal
 confirm confirm/uss-enterprise-c-discard-hand
@@ -3924,6 +3925,7 @@ payunless pay-unless/the-motherlode-paid
 payunless pay-unless/the-thing-double-counters
 payunless pay-unless/thousand-moons-crackshot-tap
 payunless pay-unless/three-dog-sacrifice-an-aura
+payunless pay-unless/thunderblade-charge-cast
 payunless pay-unless/tilonallis-summoner-attacking-elementals
 payunless pay-unless/tolarian-kraken-tap-or-untap
 payunless pay-unless/trail-of-crumbs-look-at-top-two
