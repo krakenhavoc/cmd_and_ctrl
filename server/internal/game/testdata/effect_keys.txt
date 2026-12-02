@@ -3261,6 +3261,7 @@ option option-pick/gap-b82-indoraptor-answer
 option option-pick/gap-b82-owen-grady-counter
 option option-pick/gap-caves-of-androzani-counter
 option option-pick/gap5-d076-vigean-intuition-type
+option option-pick/gap7-f034-izzet-polarizer
 option option-pick/garth-one-eye-name
 option option-pick/ghostly-dancers-return-or-unlock
 option option-pick/gideon-blackblade-keyword

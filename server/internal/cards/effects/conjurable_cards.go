@@ -194,6 +194,28 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Destroy target artifact or enchantment."
 	},
 	{
+		"id": "4900862f-90f4-450b-a775-219da4ce67ef",
+		"oracle_id": "f242d66c-011c-4b5b-a7d6-5e0bce257f73",
+		"name": "Dragonfly Suit",
+		"layout": "normal",
+		"type_line": "Artifact — Vehicle",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying",
+			"Crew"
+		],
+		"oracle_text": "Flying\nCrew 1 (Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
 		"id": "40451f7a-692a-422d-99d3-d93a4d9315e0",
 		"oracle_id": "0501af1f-c67c-4cb1-aced-4be426c83316",
 		"name": "Ebon Praetor",
@@ -214,6 +236,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "First strike, trample\nAt the beginning of your upkeep, put a -2/-2 counter on this creature.\nSacrifice a creature: Remove a -2/-2 counter from this creature. If the sacrificed creature was a Thrull, put a +1/+0 counter on this creature. Activate only during your upkeep and only once each turn.",
 		"power": "5",
 		"toughness": "5"
+	},
+	{
+		"id": "08a4d142-b98b-4027-94cb-314f67fb1d4a",
+		"oracle_id": "07b222d7-24f2-4994-9004-ff6672ebe161",
+		"name": "Electrolyze",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{U}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R",
+			"U"
+		],
+		"color_identity": [
+			"R",
+			"U"
+		],
+		"oracle_text": "Electrolyze deals 2 damage divided as you choose among one or two targets.\nDraw a card."
 	},
 	{
 		"id": "e034a0ae-23ff-4435-8f4f-d3f7d988a49f",
@@ -253,6 +293,39 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "When Fblthp enters, draw a card. If it entered from your library or was cast from your library, draw two cards instead.\nWhen Fblthp becomes the target of a spell, shuffle Fblthp into its owner's library.",
 		"power": "1",
 		"toughness": "1"
+	},
+	{
+		"id": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
+		"oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+		"name": "Forest",
+		"layout": "normal",
+		"type_line": "Basic Land — Forest",
+		"cmc": 0.0,
+		"color_identity": [
+			"G"
+		],
+		"produced_mana": [
+			"G"
+		],
+		"oracle_text": "({T}: Add {G}.)"
+	},
+	{
+		"id": "98c75555-8fe0-4902-a2c7-b807d95b71ab",
+		"oracle_id": "01da67a5-e3dc-44f4-8a93-513bfa4d8fbc",
+		"name": "Ionize",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{U}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R",
+			"U"
+		],
+		"color_identity": [
+			"R",
+			"U"
+		],
+		"oracle_text": "Counter target spell. Ionize deals 2 damage to that spell's controller."
 	},
 	{
 		"id": "8c395a69-b60d-4510-b04b-86b59ed2b158",
@@ -426,6 +499,43 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "{T}: Add {U}."
 	},
 	{
+		"id": "0196e010-71e1-4066-bec8-194830961916",
+		"oracle_id": "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba",
+		"name": "Ornithopter",
+		"layout": "normal",
+		"type_line": "Artifact Creature — Thopter",
+		"mana_cost": "{0}",
+		"cmc": 0.0,
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying",
+		"power": "0",
+		"toughness": "2"
+	},
+	{
+		"id": "8f8d4b80-3a89-4e69-b883-8562d370e685",
+		"oracle_id": "6c95edf1-4afe-4573-909b-b6154e66b985",
+		"name": "Predatory Sludge",
+		"layout": "normal",
+		"type_line": "Creature — Ooze",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Menace",
+			"Conjure"
+		],
+		"oracle_text": "Menace\nAs Predatory Sludge enters the battlefield, choose a permanent you don't control. When the chosen permanent is put into a graveyard from the battlefield, conjure a card named Predatory Sludge into your hand.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
 		"id": "ace2d2c9-6af0-4728-9265-36730df50e83",
 		"oracle_id": "e6e4a8bd-5c40-4654-8de1-0da9afed90fd",
 		"name": "Regrowth",
@@ -505,6 +615,47 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "4bc803ad-f8a2-4198-a8a6-8d987b3d00fb",
+		"oracle_id": "ccb1b532-92b8-4ebf-b3c2-fb5924b116f5",
+		"name": "Slimy Dualleech",
+		"layout": "normal",
+		"type_line": "Creature — Leech",
+		"mana_cost": "{3}{B}",
+		"cmc": 4.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "At the beginning of combat on your turn, target creature you control with power 2 or less gets +1/+0 and gains deathtouch until end of turn.",
+		"power": "2",
+		"toughness": "4"
+	},
+	{
+		"id": "0331d326-36b3-47fd-b6bd-c87a241f1995",
+		"oracle_id": "da42a37f-a930-4139-8dc2-2516308b1cad",
+		"name": "Spotlight Falcon",
+		"layout": "normal",
+		"type_line": "Artifact Creature — Bird",
+		"mana_cost": "{2}{W}{W}",
+		"cmc": 4.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying",
+			"Collect evidence",
+			"Conjure"
+		],
+		"oracle_text": "As an additional cost to cast this spell, you may collect evidence 5.\nFlying\nWhen Spotlight Falcon enters, if evidence was collected, conjure a card named Spotlight Falcon into your hand.",
+		"power": "4",
+		"toughness": "3"
+	},
+	{
 		"id": "cbe656e7-ae71-45c2-a263-588b73f70d73",
 		"oracle_id": "aad212b2-57ba-4e70-869b-636842eb7a88",
 		"name": "Stab Wound",
@@ -541,6 +692,27 @@ const conjurableRecordsJSON = `[
 			"Cycling"
 		],
 		"oracle_text": "Put three -1/-1 counters on target creature with flying.\nCycling {2} ({2}, Discard this card: Draw a card.)"
+	},
+	{
+		"id": "28a1f83c-a9ef-463e-97b5-2ca3b7232f82",
+		"oracle_id": "a8d31e2f-7b2e-4135-8074-9e6ef778bd80",
+		"name": "Suntail Hawk",
+		"layout": "normal",
+		"type_line": "Creature — Bird",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying",
+		"power": "1",
+		"toughness": "1"
 	},
 	{
 		"id": "1b09f45d-5224-4b2b-83ce-4f1de6357fd8",
@@ -628,6 +800,37 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Haste\nAt the beginning of your upkeep, exile the top card of your library. You may play it this turn.\nAt the beginning of each opponent's upkeep, the next time they would draw a card this turn, instead they exile the top card of their library. They may play it this turn.",
 		"power": "4",
 		"toughness": "4"
+	},
+	{
+		"id": "1e5c781d-cd89-4671-8fbe-fae82c33357b",
+		"oracle_id": "b546c78c-5180-46c3-8594-b9d5ad9c3988",
+		"name": "Utility Knife",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "When this Equipment enters, attach it to target creature you control.\nEquipped creature gets +1/+1.\nEquip {3} ({3}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "e96c986c-684c-4546-a9c9-b6b903bda101",
+		"oracle_id": "e1e489f6-37e5-469e-bca3-0e9d3fc3fa95",
+		"name": "Virus Beetle",
+		"layout": "normal",
+		"type_line": "Artifact Creature — Insect",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "When this creature enters, each opponent discards a card.",
+		"power": "1",
+		"toughness": "1"
 	},
 	{
 		"id": "b7412d90-b864-4a9c-9f8b-a28e86b9a03d",

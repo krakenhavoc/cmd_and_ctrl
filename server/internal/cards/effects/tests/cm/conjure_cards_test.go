@@ -3,6 +3,7 @@ package testscm
 import (
 	"encoding/json"
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -75,6 +76,11 @@ func TestEveryConjurableIsACatalogCard(t *testing.T) {
 	}
 	for _, n := range names {
 		tmpl, _ := game.ConjurableTemplate(n)
+		if strings.HasPrefix(tmpl.TypeLine, "Basic Land") {
+			// A basic land is no catalog row: its mana ability comes from
+			// its basic land type (CR 305.6), as any Forest's does.
+			continue
+		}
 		spec, ok := effects.Lookup(tmpl.OracleID)
 		if !ok || spec.Name != n {
 			t.Errorf("conjurable %q (oracle %s) is not the catalog card of that name", n, tmpl.OracleID)
