@@ -5219,6 +5219,7 @@ tail dice/mad-science-fair-project-mana
 tail dice/maddening-hex-burn-and-move
 tail dice/mathise-surge-channeler-rolled
 tail dice/myrkuls-edict-rolled
+tail dice/name-sticker-goblin-rolled
 tail dice/netherese-puzzle-ward-scry
 tail dice/non-human-cannonball
 tail dice/nothic-table
