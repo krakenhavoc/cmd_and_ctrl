@@ -2647,6 +2647,7 @@ confirm confirm/merciful-mandate-end-combat
 confirm confirm/mind-raker-confirm
 confirm confirm/mindleech-mass-look-and-cast
 confirm confirm/mirror-mockery-copy
+confirm confirm/miss-highwater-contract
 confirm confirm/mistbreath-elder-return-self
 confirm confirm/model-of-unity-scry
 confirm confirm/mog-moogle-warrior-discard
@@ -5630,6 +5631,7 @@ tail mass/unexplained-absence-cloak
 tail mass/whiptongue-hydra-counters
 tail mass/worlds-within-worlds-exiled
 tail mass/zero-point-ballad-return
+tail massimo-the-magician/exiled
 tail mazes-end/win-the-game
 tail meandering-towershell/exiled
 tail mechanical-mobster/connive

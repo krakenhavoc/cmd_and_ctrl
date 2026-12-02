@@ -134,6 +134,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Destroy target artifact or enchantment."
 	},
 	{
+		"id": "597a8a8f-84ff-4041-9c99-938454a47951",
+		"oracle_id": "ba5a7ac0-b625-42e9-af05-2680a01a95ed",
+		"name": "Fblthp, the Lost",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Homunculus",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "When Fblthp enters, draw a card. If it entered from your library or was cast from your library, draw two cards instead.\nWhen Fblthp becomes the target of a spell, shuffle Fblthp into its owner's library.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
 		"id": "bd7a7363-03ba-466e-9d61-2dc5ecdcc630",
 		"oracle_id": "464749e1-9df2-47d0-8fcd-516f566022b5",
 		"name": "Lethal Sting",
@@ -326,6 +344,25 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "When Sigardian Evangel enters the battlefield, conjure a card named Sigardian Evangel into your hand. Discard that card at the beginning of the next end step.\nWhen Sigardian Evangel enters the battlefield, tap target permanent you don't control.",
 		"power": "3",
 		"toughness": "1"
+	},
+	{
+		"id": "cbe656e7-ae71-45c2-a263-588b73f70d73",
+		"oracle_id": "aad212b2-57ba-4e70-869b-636842eb7a88",
+		"name": "Stab Wound",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature gets -2/-2.\nAt the beginning of the upkeep of enchanted creature's controller, that player loses 2 life."
 	},
 	{
 		"id": "2e5aa787-0d7f-4347-9276-c66be3d8ed3b",
