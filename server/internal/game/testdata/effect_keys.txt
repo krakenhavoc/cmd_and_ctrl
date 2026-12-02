@@ -1656,6 +1656,7 @@ choose choose-cards/old-d020-sacred-rites
 choose choose-cards/old-d022-steam-vines-attach
 choose choose-cards/old-d023-traveling-plague-return
 choose choose-cards/old-d011-exile-picked
+choose choose-cards/old-d012-exile-picked
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -3764,6 +3765,8 @@ payunless pay-unless/old-d017-sacrifice-it
 payunless pay-unless/old-d018-pedantic-learning-draw
 payunless pay-unless/old-d020-sacrifice-it
 payunless pay-unless/old-d023-unifying-theory-draw
+payunless pay-unless/old-d012-decaying-soil-return
+payunless pay-unless/old-d012-delaying-shield
 payunless pay-unless/olivia-mobilized-for-war-discarded
 payunless pay-unless/oloro-draw-and-drain
 payunless pay-unless/order-of-the-golden-cricket-flying
