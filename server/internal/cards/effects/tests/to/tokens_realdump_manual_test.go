@@ -340,6 +340,11 @@ var knownUnmatchedTokens = map[string]string{
 	// Monk creature token". The only Monk token cards in the dump are 1/1s
 	// with prowess; the template follows the oracle text.
 	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
+	// Delve too Deep (Unknown Event, S82 gap7 f055) creates "a 7/7 black and
+	// red Demon creature token". The Demon token cards in the dump are black
+	// (5/5 and 6/6 with flying, 3/3, */*); none is black and red. The
+	// template follows the oracle text.
+	"7/7 black and red Demon": "no 7/7 black and red Demon token card was printed for Delve too Deep",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

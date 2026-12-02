@@ -191,6 +191,8 @@ body destroy/the-object
 body destroy/the-object-unless-it-attacked
 body destroy/the-payload-permanent
 body devourer-of-destiny/first-upkeep-look
+body dialogue-tree/modes
+body dialogue-tree/return-to-hand
 body dies/controller-loses-life-equal-to-toughness
 body dies/exile-from-graveyard
 body dies/manifest-dread
@@ -5110,6 +5112,8 @@ tail destroy-then/sylvan-primordial-forests
 tail destroy/nissas-defeat-draw-for-a-nissa
 tail destroy/old-b496-kalitas-vampire
 tail devastating-onslaught/haste-and-sacrifice-copies
+tail dialogue-tree/exiled
+tail dialogue-tree/scried
 tail diamond-city/take-one
 tail dice/aberrant-mind-sorcerer-table
 tail dice/ancient-brass-dragon-rolled
