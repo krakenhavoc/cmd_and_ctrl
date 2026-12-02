@@ -188,15 +188,20 @@ func (p ManaPool) shortfallFor(cost ParsedCost, xValue int, ctx ManaSpendContext
 	return paperShortfall{reqs: unpaid, generic: need, favor: ctx.favoredOnX()}
 }
 
-// hasSnow reports whether any requirement the shortfall left unpaid is
-// a snow {S}.
-func (s paperShortfall) hasSnow() bool {
+// sourceKinds is the source kinds the requirements the shortfall left
+// unpaid ask for: ManaSourceSnow for an {S}, ManaSourceLegendary for an
+// {L} (S82 #6479).
+func (s paperShortfall) sourceKinds() ManaSourceKinds {
+	var k ManaSourceKinds
 	for _, r := range s.reqs {
 		if r.req.Snow {
-			return true
+			k |= ManaSourceSnow
+		}
+		if r.req.Legendary {
+			k |= ManaSourceLegendary
 		}
 	}
-	return false
+	return k
 }
 
 func (s paperShortfall) amount() int { return satAddMana(reqRunsTotal(s.reqs), s.generic) }
@@ -210,7 +215,7 @@ func (s paperShortfall) slots() []PaperSlot {
 	for _, r := range s.reqs {
 		opts := append([]string(nil), r.req.Options...)
 		// #5986: an {S} is paid by mana of any type (CR 107.4h).
-		if len(opts) == 0 || r.req.Snow {
+		if len(opts) == 0 || r.req.SourceOnly() {
 			opts = append([]string(nil), paperSymbols...)
 		}
 		out = appendPaperSlots(out, PaperSlot{Symbol: "{" + formatRequirement(r.req) + "}", Options: opts, X: r.x}, r.n)
@@ -300,9 +305,10 @@ func (s paperShortfall) tokensFor(d PaperPayment) ([]ManaToken, error) {
 	// declaration is the caster's word for where it came from, as it is
 	// for its colours; without this no declaration could ever pay an
 	// {S} (CR 107.4h).
-	if s.hasSnow() {
+	// S82 #6479: an {L} likewise, declared paid by legendary mana.
+	if k := s.sourceKinds(); k != 0 {
 		for i := range pool {
-			pool[i].SourceKinds |= ManaSourceSnow
+			pool[i].SourceKinds |= k
 		}
 	}
 	if marked > 0 {

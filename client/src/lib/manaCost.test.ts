@@ -52,6 +52,11 @@ describe("costPips", () => {
       { symbol: "U/P", kind: "phyrexian" },
     ]);
     expect(costPips("{S}{S}").map((p) => p.kind)).toEqual(["snow", "snow"]);
+    expect(costPips("{2}{L}").map((p) => [p.symbol, p.kind])).toEqual([
+      ["2", "generic"],
+      ["L", "legendary"],
+    ]);
+    expect(costWords("{2}{L}")).toBe("2 generic and 1 legendary");
     expect(run("{0}")).toEqual(["0"]);
     expect(run("{0}{R}")).toEqual(["R"]);
   });

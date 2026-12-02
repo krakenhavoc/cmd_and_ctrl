@@ -795,7 +795,7 @@ func (m CostModifier) UnitProblem() string {
 		if len(r.Options) != 1 || r.HasNumericAlt {
 			return "a mana unit carrying a hybrid symbol"
 		}
-		if m.UnitColorsOnly && (r.Snow || r.Options[0] == "C") {
+		if m.UnitColorsOnly && (r.SourceOnly() || r.Options[0] == "C") {
 			return "a colours-only reduction by a symbol that is not a colour"
 		}
 	}

@@ -345,7 +345,7 @@ func matchPayersToRequirements(reqs []ColorRequirement, payers []Card) []int {
 func payerCoversRequirement(c Card, req ColorRequirement) bool {
 	// #5986: a tapped creature is not mana, so it is not mana a snow
 	// source produced, which is all an {S} takes (CR 107.4h).
-	if req.Snow {
+	if req.SourceOnly() {
 		return false
 	}
 	for _, color := range c.EffectiveColors() {

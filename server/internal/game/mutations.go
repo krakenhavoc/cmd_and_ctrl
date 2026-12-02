@@ -4135,7 +4135,7 @@ func pickColorForSlot(options []string, pending *[]ColorRequirement) string {
 func colourLedger(reqs []ColorRequirement) []ColorRequirement {
 	out := make([]ColorRequirement, 0, len(reqs))
 	for _, r := range reqs {
-		if !r.Snow {
+		if !r.SourceOnly() {
 			out = append(out, r)
 		}
 	}

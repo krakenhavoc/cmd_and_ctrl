@@ -3751,7 +3751,7 @@ func asAnyColorCost(cost ParsedCost) ParsedCost {
 // nor a type of mana (CR 107.4h), so spending mana as though it were
 // any type does not make it snow mana.
 func asAnyTypeCost(cost ParsedCost) ParsedCost {
-	return widenSlots(cost, func(r ColorRequirement) bool { return r.Snow })
+	return widenSlots(cost, func(r ColorRequirement) bool { return r.SourceOnly() })
 }
 
 // widenSlots marks every requirement `keep` does not name AnyMana and
