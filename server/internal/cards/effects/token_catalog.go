@@ -656,6 +656,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 
 	// S82 OLD gap batch d086: Cloudseeder's Cloud Sprite (#5594).
 	printedOldD086CloudSpriteToken,
+	// S82 OLD gap batch d087: Goldmeadow Lookout's Goldmeadow Harrier (#5594).
+	printedOldD087GoldmeadowHarrierToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init
