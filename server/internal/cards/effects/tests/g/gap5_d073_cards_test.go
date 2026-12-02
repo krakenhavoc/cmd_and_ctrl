@@ -203,14 +203,20 @@ func TestGap5D073PainMagnificationDiscardsOnThreeFromOneSource(t *testing.T) {
 	hand := len(opp.Hand.Cards)
 	effectstest.EmitNoncombatDamage(g, src, opp.ID, 2)
 	effectstest.PassPriorityAroundTable(t, g)
-	if len(opp.Hand.Cards) != hand {
-		t.Fatalf("2 damage made them discard: hand %d → %d", hand, len(opp.Hand.Cards))
+	if effectstest.DiscardChoiceFor(g, opp.ID) != nil {
+		t.Fatal("2 damage from one source asked for a discard")
 	}
 	effectstest.EmitNoncombatDamage(g, src, opp.ID, 3)
 	effectstest.PassPriorityAroundTable(t, g)
-	effectstest.B30DiscardOne(t, g, opp.ID)
+	if n := effectstest.DiscardOwed(g, opp.ID); n != 1 {
+		t.Fatalf("3 damage: the opponent owes %d discards, want 1", n)
+	}
+	if effectstest.DiscardChoiceFor(g, me.ID) != nil {
+		t.Error("the enchantment's controller was asked to discard")
+	}
+	effectstest.DiscardFromHand(t, g, opp.ID)
 	if len(opp.Hand.Cards) != hand-1 {
-		t.Errorf("3 damage: hand %d → %d, want -1", hand, len(opp.Hand.Cards))
+		t.Errorf("hand %d → %d, want -1", hand, len(opp.Hand.Cards))
 	}
 }
 
