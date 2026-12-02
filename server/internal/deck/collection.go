@@ -222,27 +222,99 @@ func planarKindOf(c cards.Card) game.PlanarKinds {
 // alternate (flavor) title is not a card name, nor is a split card's
 // combined name; a token or a card nobody can own is not a card here.
 func (col *Collection) IsNonlegendaryCreatureCardName(name string) bool {
+	_, fields, ok := col.namedFace(name)
+	return ok && slices.Contains(fields, "Creature") && !slices.Contains(fields, "Legendary")
+}
+
+// CreatureCardName is game.CreatureCardNameSource's check (#6097, Psychic
+// Paper's "choose a creature card name"): the printed spelling of name
+// when it is the name of a creature card, legendary or not, or of a face
+// of one judged by that face's own type line (CR 201.4b-d). The names
+// IsNonlegendaryCreatureCardName reads, without the supertype.
+func (col *Collection) CreatureCardName(name string) (string, bool) {
+	canonical, fields, ok := col.namedFace(name)
+	if !ok || !slices.Contains(fields, "Creature") {
+		return "", false
+	}
+	return canonical, true
+}
+
+// SearchCreatureCardNames is game.CreatureCardNameSource's search: up to
+// limit creature card names containing q, best match first (the index's
+// order: exact, then prefix, then contains). A card with several faces
+// offers each face whose own name contains q and whose own type line is
+// a creature's, so an Adventure's spell half is never offered.
+func (col *Collection) SearchCreatureCardNames(q string, limit int) []string {
+	if col == nil || col.idx == nil || limit <= 0 {
+		return nil
+	}
+	want := strings.ToLower(strings.TrimSpace(q))
+	if want == "" {
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []string
+	// Over-fetch: most names that match a short query are not creatures.
+	for _, c := range col.idx.Search(q, limit*8) {
+		if !collectible(c) {
+			continue
+		}
+		names := []string{c.Name}
+		if len(c.CardFaces) > 0 {
+			names = names[:0]
+			for _, f := range c.CardFaces {
+				names = append(names, f.Name)
+			}
+		}
+		for _, n := range names {
+			if !strings.Contains(strings.ToLower(n), want) {
+				continue
+			}
+			canonical, ok := col.CreatureCardName(n)
+			if !ok || seen[canonical] {
+				continue
+			}
+			seen[canonical] = true
+			out = append(out, canonical)
+			if len(out) == limit {
+				return out
+			}
+		}
+	}
+	return out
+}
+
+// namedFace finds the collectible card whose name, or one of whose
+// faces' names, is name (case-insensitive), and returns that name as
+// printed and the words of its type line before the dash (the face's own,
+// CR 201.4d). An alternate (flavor) title, a split card's combined name, a
+// token and a card nobody can own find nothing.
+func (col *Collection) namedFace(name string) (string, []string, bool) {
 	if col == nil || col.idx == nil {
-		return false
+		return "", nil, false
 	}
 	want := strings.TrimSpace(name)
 	if want == "" || strings.Contains(want, "//") {
-		return false
+		return "", nil, false
 	}
 	c, ok := col.idx.FindByName(want)
 	if !ok || !collectible(c) {
-		return false
+		return "", nil, false
 	}
-	typeLine := ""
+	canonical, typeLine := "", ""
 	if strings.EqualFold(strings.TrimSpace(c.Name), want) {
-		typeLine = c.TypeLine
+		canonical, typeLine = strings.TrimSpace(c.Name), c.TypeLine
 	}
 	for _, f := range c.CardFaces {
 		if strings.EqualFold(strings.TrimSpace(f.Name), want) {
-			typeLine = f.TypeLine
+			canonical, typeLine = strings.TrimSpace(f.Name), f.TypeLine
 		}
 	}
+	if canonical == "" {
+		return "", nil, false
+	}
 	types, _, _ := strings.Cut(typeLine, "—")
-	fields := strings.Fields(types)
-	return slices.Contains(fields, "Creature") && !slices.Contains(fields, "Legendary")
+	return canonical, strings.Fields(types), true
 }
+
+var _ game.CreatureCardNameSource = (*Collection)(nil)

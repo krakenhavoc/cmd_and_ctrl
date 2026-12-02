@@ -1945,6 +1945,29 @@ export async function searchOutsideCards(
   }
 }
 
+// searchCreatureNames is the search behind a "choose a creature card
+// name" prompt (#6097, Psychic Paper): the creature card names in the
+// database that contain `q`. The server answers only the seat that owes
+// the open prompt `choiceID`. Empty on any failure, like
+// searchOutsideCards, since it runs on a debounce while the player types.
+export async function searchCreatureNames(
+  gameID: string,
+  choiceID: string,
+  q: string,
+  signal?: AbortSignal,
+): Promise<string[]> {
+  try {
+    const res = await authFetch(
+      `/games/${encodeURIComponent(gameID)}/creature-names?choice=${encodeURIComponent(choiceID)}&q=${encodeURIComponent(q)}`,
+      { method: "GET", signal },
+    );
+    const body = (await res.json()) as { names?: string[] };
+    return body.names ?? [];
+  } catch {
+    return [];
+  }
+}
+
 export interface DevSpawnRequest {
   scryfallID?: string;
   name?: string;

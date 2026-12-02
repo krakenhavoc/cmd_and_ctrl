@@ -774,6 +774,10 @@ func Handler(c Config) http.Handler {
 	// as the chooser's collection. Answers only the seat that owes the
 	// named pick, and only with cards it would accept. Read-only.
 	mux.Handle(OutsideCardsRoute, auth.Middleware(c.Auth)(handlerFunc(c, outsideCardSearch)))
+	// #6097: the name search behind a "choose a creature card name"
+	// prompt (Psychic Paper). Answers only the seat that owes the named
+	// prompt. Read-only.
+	mux.Handle(CreatureNamesRoute, auth.Middleware(c.Auth)(handlerFunc(c, creatureNameSearch)))
 	mux.Handle("POST /games/{id}/decks", deckLimit.Middleware(auth.Middleware(c.Auth)(handlerFunc(c, uploadDeck))))
 	// Seat a deck already in the caller's library (ADR 0051 decision
 	// 7, S34 sub-PR 5) without re-pasting it. Same rate bucket as

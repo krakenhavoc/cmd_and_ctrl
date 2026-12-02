@@ -6054,6 +6054,16 @@ Built for the last three world enchantments:
   `game.ChosenNamesOn(&source)`. Compare a spell or a land being played
   with `game.SpellOrLandHasName`, which asks only the face being cast or
   played.
+- **"Choose a creature card name"** whose name is written onto an object
+  (Psychic Paper, #6097): queue
+  `g.QueueCardNamePromptForEffect(game.CardNamePrompt{…, CreatureCardName: true})`.
+  The answer is checked against the card database (`game.CreatureCardNames`,
+  wired at boot from `deck.Collection`) and stored in its spelling; any other
+  name is refused and the prompt stays open, and the client searches the
+  database for the picker. A card that only MATCHES the name against real
+  cards later (Day of the Moon) does not need it. An attach-time choice is
+  `Spec.AsAttached`; Psychic Paper's statics read the Paper's `ChosenName`
+  (layer 3, CR 612.8) and `NamedTribe` (layer 4, `SetCreatureTypes`).
 
 ### "Can't draw more than one card each turn" (#3927, CR 121.2b)
 

@@ -1358,6 +1358,8 @@ var pendingChoiceFields = plan(
 	// #1997: Null Chamber's second card name and its basic-land bar.
 	"SecondName", carried, "",
 	"NotBasicLandName", carried, "",
+	// #6097: Psychic Paper's "a creature card name".
+	"CreatureCardName", carried, "",
 	"ScryCards", carried, "",
 	"LibraryPlacement", carried, "",
 	"LibraryTopCount", carried, "",
