@@ -564,6 +564,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d116 (#5603).
 	"Part the Veil": "returns only its caster's own creatures to hand, not a board",
+
+	// S82 gap7 batch f033 (#6479).
+	"Caldera Breaker": "exiles only the Mountain cards in its controller's library and deals that much damage to one target: a single target, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

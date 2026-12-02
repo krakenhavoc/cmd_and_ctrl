@@ -107,6 +107,7 @@ body breeches/copy-that-spell
 body bullseye-death-dealer/damage
 body caesar-legions-emperor/modes
 body cait-sith/boost
+body caldera-breaker/strike
 body calibrated-blast/damage
 body campsite-cuisine/boost-attackers
 body cascade/bottom-if-not-cast
@@ -2615,6 +2616,7 @@ confirm confirm/galadriel-reveal
 confirm confirm/gap-b218-amber-gristle-discard-hand
 confirm confirm/gap-b56-powerbalance-reveal
 confirm confirm/gap-b98-matter-reshaper
+confirm confirm/gap7-f033-high-marshal-arguel-transform
 confirm confirm/gathering-stone-take
 confirm confirm/gathering-stone-to-graveyard
 confirm confirm/gaze-of-pain-damage
@@ -4123,6 +4125,7 @@ pick revealed-pick/deep-cavern-bat-return
 pick revealed-pick/dreams-of-steel-and-oil-graveyard
 pick revealed-pick/elite-spellbinder-exile
 pick revealed-pick/gap5-d074-rakdos-augermage-second-half
+pick revealed-pick/gap7-f033-boisterous-clique
 pick revealed-pick/nightsnare-discard-two
 pick revealed-pick/oildeep-gearhulk-draw
 pick revealed-pick/old-d088-lost-hours-tuck
@@ -6307,6 +6310,8 @@ tail tail/gap-b213-intellect-devourer-hold
 tail tail/gap-b216-druid-emerald-grove-found
 tail tail/gap-b216-durnan-exiled
 tail tail/gap-b82-savage-order-indestructible
+tail tail/gap7-f033-caldera-breaker-exiled
+tail tail/gap7-f033-high-marshal-arguel-landed
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
 tail tail/hide-in-plain-sight-rest

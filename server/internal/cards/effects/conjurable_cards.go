@@ -52,6 +52,55 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Target player draws three cards."
 	},
 	{
+		"id": "2b31d323-a715-4085-a711-8f2a3f4d9942",
+		"oracle_id": "be2a4bc4-8af6-48c5-9421-32d26272e71a",
+		"name": "Arguel's Blood Fast // Temple of Aclazotz",
+		"layout": "transform",
+		"type_line": "Legendary Enchantment // Legendary Land",
+		"cmc": 2.0,
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Transform"
+		],
+		"produced_mana": [
+			"B"
+		],
+		"card_faces": [
+			{
+				"name": "Arguel's Blood Fast",
+				"mana_cost": "{1}{B}",
+				"type_line": "Legendary Enchantment",
+				"oracle_text": "{1}{B}, Pay 2 life: Draw a card.\nAt the beginning of your upkeep, if you have 5 or less life, you may transform Arguel's Blood Fast.",
+				"colors": [
+					"B"
+				]
+			},
+			{
+				"name": "Temple of Aclazotz",
+				"type_line": "Legendary Land",
+				"oracle_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness."
+			}
+		]
+	},
+	{
+		"id": "95a96eb1-f87c-4b1d-82c7-f239bcbc62b8",
+		"oracle_id": "406fad02-e1a6-4c24-b46d-976c548e1c78",
+		"name": "Aria of Flame",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "When this enchantment enters, each opponent gains 10 life.\nWhenever you cast an instant or sorcery spell, put a verse counter on this enchantment, then it deals damage equal to the number of verse counters on it to target player or planeswalker."
+	},
+	{
 		"id": "f5d24a5b-c950-4fd9-99e6-a4b979d915b3",
 		"oracle_id": "5089ec1a-f881-4d55-af14-5d996171203b",
 		"name": "Black Lotus",
@@ -273,6 +322,23 @@ const conjurableRecordsJSON = `[
 		"toughness": "5"
 	},
 	{
+		"id": "cc1f65c8-4941-41ac-9340-f741725ec71c",
+		"oracle_id": "08e6c786-d553-4c23-9137-cfad84146739",
+		"name": "Kraken Hatchling",
+		"layout": "normal",
+		"type_line": "Creature — Kraken",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"power": "0",
+		"toughness": "4"
+	},
+	{
 		"id": "bd7a7363-03ba-466e-9d61-2dc5ecdcc630",
 		"oracle_id": "464749e1-9df2-47d0-8fcd-516f566022b5",
 		"name": "Lethal Sting",
@@ -339,6 +405,19 @@ const conjurableRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "{T}: Add {U}.\n{2}{U}: Put an hour counter on this artifact.\nAt the beginning of each upkeep, put an hour counter on this artifact.\nWhen the twelfth hour counter is put on this artifact, shuffle your hand and graveyard into your library, then draw seven cards. Exile this artifact."
+	},
+	{
+		"id": "091600ae-6578-4353-8e0f-d170f555bcd0",
+		"oracle_id": "c97361b5-af16-4a7b-af85-a429dbaf4ad2",
+		"name": "Mind Stone",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card."
 	},
 	{
 		"id": "2e8455b3-a5e8-438f-aacb-79d2719636e3",
@@ -426,6 +505,43 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "{T}: Add {U}."
 	},
 	{
+		"id": "717a07df-2259-4bbe-8e6a-04de1ca7bcdc",
+		"oracle_id": "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728",
+		"name": "Naturalize",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Destroy target artifact or enchantment."
+	},
+	{
+		"id": "9cf45750-eee5-4cc9-896b-c31ada496668",
+		"oracle_id": "ba399fe7-3597-49e2-a291-6051e52d27aa",
+		"name": "Propagator Primordium",
+		"layout": "normal",
+		"type_line": "Creature — Fungus",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Conjure"
+		],
+		"oracle_text": "When Propagator Primordium enters, conjure two cards named Propagator Primordium into your graveyard.\nAt the beginning of your upkeep, put a spore counter on Propagator Primordium.\nRemove three spore counters from Propagator Primordium: Return target Fungus creature card from your graveyard to the battlefield.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
 		"id": "ace2d2c9-6af0-4728-9265-36730df50e83",
 		"oracle_id": "e6e4a8bd-5c40-4654-8de1-0da9afed90fd",
 		"name": "Regrowth",
@@ -440,6 +556,44 @@ const conjurableRecordsJSON = `[
 			"G"
 		],
 		"oracle_text": "Return target card from your graveyard to your hand."
+	},
+	{
+		"id": "541dc998-abdd-42dc-8dc5-a373e500961c",
+		"oracle_id": "2ecda58d-9aa9-4857-bdc5-b6b7b70a79c0",
+		"name": "Savage Stomp",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Fight"
+		],
+		"oracle_text": "This spell costs {2} less to cast if it targets a Dinosaur you control.\nPut a +1/+1 counter on target creature you control. Then that creature fights target creature you don't control. (Each deals damage equal to its power to the other.)"
+	},
+	{
+		"id": "084a8b94-0c5d-41e0-88e4-fe91ab92c09d",
+		"oracle_id": "863d6607-912b-4186-9874-87d5473ec481",
+		"name": "Seed of Hope",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Mill"
+		],
+		"oracle_text": "Mill two cards. You may put a permanent card from among the milled cards into your hand. You gain 2 life. (To mill two cards, put the top two cards of your library into your graveyard.)"
 	},
 	{
 		"id": "c68629ff-72b3-40a2-b578-cddb6ddb4ccf",
@@ -577,6 +731,27 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Destroy target nonartifact, nonblack creature. It can't be regenerated."
 	},
 	{
+		"id": "1f9a1760-d681-471d-b3a2-ca5051b8bed3",
+		"oracle_id": "2f074636-6a36-46a3-b872-add79e19aa8b",
+		"name": "Thieving Magpie",
+		"layout": "normal",
+		"type_line": "Creature — Bird",
+		"mana_cost": "{2}{U}{U}",
+		"cmc": 4.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying (This creature can't be blocked except by creatures with flying or reach.)\nWhenever this creature deals damage to an opponent, draw a card.",
+		"power": "1",
+		"toughness": "3"
+	},
+	{
 		"id": "8e9ab027-120f-4bf3-a281-51d7cbb23604",
 		"oracle_id": "d0209d3f-3f7e-4fd5-bce5-10bce6f29c86",
 		"name": "Time Walk",
@@ -628,6 +803,22 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Haste\nAt the beginning of your upkeep, exile the top card of your library. You may play it this turn.\nAt the beginning of each opponent's upkeep, the next time they would draw a card this turn, instead they exile the top card of their library. They may play it this turn.",
 		"power": "4",
 		"toughness": "4"
+	},
+	{
+		"id": "5c0cc69f-af4c-4080-ab7c-230e2dd3a175",
+		"oracle_id": "846a4f9c-d955-403f-8a08-5c7c3d32e180",
+		"name": "Volcanic Geyser",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{X}{R}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Volcanic Geyser deals X damage to any target."
 	},
 	{
 		"id": "b7412d90-b864-4a9c-9f8b-a28e86b9a03d",

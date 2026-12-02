@@ -6472,6 +6472,11 @@ carried by the snapshot and the last-known record (CR 608.2h).
   it to the dump), and must be a catalog card itself
   (`TestEveryConjurableIsACatalogCard`). The card is real: the conjuring player
   owns it, it enters through the ordinary entry, and `Card.Conjured` marks it.
+  The zone is `game.ZoneHand`, `ZoneLibrary`, `ZoneGraveyard` (a zone move from
+  no zone, so "put into your graveyard from anywhere" sees it; Propagator
+  Primordium) or `ZoneBattlefield`. A double-faced card's record carries its
+  `card_faces` (Arguel's Blood Fast, High Marshal Arguel), held to the dump face
+  by face.
 - **Perpetual.** "<target> perpetually gains <keyword>" is
   `PerpetuallyGainKeyword{Keyword}` (Pearl Collector). The keyword goes on the
   card itself (`Card.PerpetualKeywords`) and follows it through every zone. A
