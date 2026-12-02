@@ -5114,6 +5114,7 @@ tail dice/attempted-murder-rolled
 tail dice/bag-of-devouring-rolled
 tail dice/bag-of-tricks-reveal
 tail dice/berserkers-frenzy-result
+tail dice/box-of-free-range-goblins-tokens
 tail dice/bucknards-everfull-purse
 tail dice/chaos-channeler-exile
 tail dice/chaos-dragon-each-player-rolls
