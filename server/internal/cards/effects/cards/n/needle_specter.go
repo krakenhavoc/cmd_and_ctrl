@@ -28,17 +28,7 @@ func init() {
 		PrintedKeywords: []string{"flying", "wither"},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Needle Specter — that player discards that many cards",
-				func(g *game.Game, item *game.StackItem) error {
-					if item.Trigger == nil || item.Trigger.Event.Amount <= 0 {
-						return nil
-					}
-					g.QueueDiscardChoiceForEffect(game.DiscardPrompt{
-						Player: item.Trigger.Event.Target,
-						Source: item.SourceCardID,
-						N:      item.Trigger.Event.Amount,
-					})
-					return nil
-				}),
+				effects.OldD072DamagedPlayerDiscardsThatMany),
 		},
 	})
 }
