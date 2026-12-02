@@ -653,6 +653,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 
 	// Tetravus's Tetravite: flying and "This token can't be enchanted." (S82 OLD batch 888, #5640).
 	PrintedOldB888Tetravite,
+
+	// Skirk Ridge Exhumer's Festering Goblin (Future Sight, S82 gap batch d090, #5594).
+	printedOldD090FesteringGoblinToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init
