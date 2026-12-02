@@ -1866,6 +1866,23 @@ func (g *Game) ObjectRefDealtCombatDamageToPlayerThisTurn(ref ObjectRef, victim 
 	return false
 }
 
+// ObjectRefDealtDamageToPlayerThisTurn is ObjectRefDealtCombatDamageToPlayerThisTurn
+// for damage of any kind (combat or not): "target player dealt damage by this
+// creature this turn" (Wicked Akuba).
+//
+// Caller must hold g.mu.
+func (g *Game) ObjectRefDealtDamageToPlayerThisTurn(ref ObjectRef, victim uuid.UUID) bool {
+	if ref.ID == uuid.Nil || victim == uuid.Nil {
+		return false
+	}
+	for _, r := range g.TurnTally.DamageDealers {
+		if r.Source == ref.ID && r.Epoch == ref.Epoch && r.Victim == victim {
+			return true
+		}
+	}
+	return false
+}
+
 // ObjectDealtDamageToPlayerThisTurn is the any-damage sibling of
 // ObjectDealtCombatDamageToPlayerThisTurn.
 //

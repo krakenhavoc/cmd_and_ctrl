@@ -248,8 +248,10 @@ func (g *Game) EffectiveMaxHandSizeLocked(p *Player) int {
 	// An emblem's maximum-hand-size statics (Wrenn and Seven's "You have
 	// no maximum hand size"), after the battlefield: they function in the
 	// command zone (CR 114.3) and the emblem's owner is "you" (CR 114.2).
+	// A face-up plane's do too (CR 901.7; The Lux Foundation Library), "you"
+	// being the planar controller (CR 901.6).
 	if CatalogHandSize != nil {
-		g.forEachEmblemLocked(func(src *Card) bool {
+		g.forEachCommandSourceLocked(func(src *Card) bool {
 			key := CatalogKey(*src)
 			if key == "" {
 				return true

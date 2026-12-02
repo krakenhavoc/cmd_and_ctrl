@@ -347,6 +347,11 @@ var untilEndOfTurnSpellExempt = map[string]string{
 	// OLD gap batch d007): Word of Seizing's change of control; the haste is
 	// the thief's.
 	"Temporary Insanity": "a change of control, not a change to the target",
+
+	// "Untap target nonlegendary creature and gain control of it until end of
+	// turn. That creature gains haste until end of turn" (Champions of
+	// Kamigawa, S82 OLD d106): Threaten's change of control.
+	"Blind with Anger": "a change of control, not a change to the target",
 }
 
 var targetWord = regexp.MustCompile(`(?i)\btarget\b`)

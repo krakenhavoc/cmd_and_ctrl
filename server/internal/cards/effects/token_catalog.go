@@ -578,6 +578,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedSeleniasCurseToken,
 	// S82 GAP batch 3: Zagorka, Mother of Sanctum's Sanctum.
 	printedSanctumToken,
+	// S82 OLD gap batch d099: Sengir Nosferatu's Bat.
+	PrintedSengirNosferatuBatToken,
 	// S82 GAP batch 06: Feroz's Ban, Greensleeves's Giant Badger and Worzel's Cat.
 	printedGapB06FerozsBanToken,
 	printedGapB06GiantBadgerToken,
@@ -662,6 +664,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedOldD090FesteringGoblinToken,
 	// Sparkspitter's Spark Elemental (Future Sight, S82 gap batch d091, #5594).
 	printedOldD091SparkElementalToken,
+	// S82 OLD gap batch d088: Llanowar Mentor's Llanowar Elves (#5594).
+	printedOldD088LlanowarElvesToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init

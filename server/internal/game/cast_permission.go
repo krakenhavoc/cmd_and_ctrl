@@ -3062,8 +3062,21 @@ func (g *Game) standingCastPermissionsLocked(p *Player) []CastPermission {
 		return nil
 	}
 	var out []CastPermission
+	// The sources are the battlefield, then the face-up planar cards
+	// (CR 901.7: a face-up plane's abilities function from the command
+	// zone, and its controller is the planar controller, CR 901.6; The
+	// Matrix of Time, and Stormcage Containment Facility's "each creature
+	// card in your graveyard has escape", which an opponent is not given).
+	sources := make([]*Card, 0, len(g.Battlefield.Cards))
 	for i := range g.Battlefield.Cards {
-		c := &g.Battlefield.Cards[i]
+		sources = append(sources, &g.Battlefield.Cards[i])
+	}
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			sources = append(sources, &g.PlanarFaceUp.Cards[i])
+		}
+	}
+	for _, c := range sources {
 		// #5904: a permanent another player controls grants this one
 		// only the permissions it gives EACH player (Share the Spoils).
 		foreign := c.Controller != p.ID
