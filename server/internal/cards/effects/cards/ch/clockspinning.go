@@ -29,7 +29,7 @@ func init() {
 		Name:          "Clockspinning",
 		Completeness:  effects.CompletenessFull,
 		OptionalCosts: []game.AdditionalCost{effects.Buyback("{3}")},
-		Targets:       clockspinningTarget(),
+		Targets:       effects.TargetPermanentOrSuspendedCard(),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
 				if t.Kind != game.TargetCard {
@@ -45,21 +45,6 @@ func init() {
 // clockspinningTarget is "target permanent or suspended card": a permanent,
 // or a card in exile that has suspend and a time counter on it. Mode "any"
 // (and no players) lets the client's picker reach the battlefield and exile.
-func clockspinningTarget() *game.TargetSpec {
-	return &game.TargetSpec{
-		Mode:  "any",
-		Label: "target permanent or suspended card",
-		Zones: []game.ZoneKind{game.ZoneBattlefield, game.ZoneExile},
-		CardOK: func(_ *game.Game, _ uuid.UUID, c game.Card, zone game.ZoneKind) bool {
-			if zone == game.ZoneBattlefield {
-				return true
-			}
-			return zone == game.ZoneExile && game.CardHasSuspend(c) && c.Counters[game.CounterTime] > 0
-		},
-		Min: 1, Max: 1,
-	}
-}
-
 func clockspinningAsk(ctx *effects.Context, id uuid.UUID) error {
 	c, ok := ctx.Game.LookupCardForEffect(id)
 	if !ok {
