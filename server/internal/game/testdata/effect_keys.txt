@@ -5198,10 +5198,14 @@ tail dice/free-range-chicken
 tail dice/gales-redirection-rolled
 tail dice/gap-b216-druid-emerald-grove-table
 tail dice/go-to-jail
+tail dice/garbage-elemental-battle-cry-goblins
+tail dice/garbage-elemental-cascade-damage
 tail dice/goblin-morningstar-table
 tail dice/goblin-tutor
 tail dice/grave-endeavor-rolled
 tail dice/growth-spurt
+tail dice/ground-pounder-pump
+tail dice/hammer-helper-rolled
 tail dice/herald-of-hadar-table
 tail dice/hoarding-ogre-treasures
 tail dice/inhumaniac
@@ -5209,7 +5213,9 @@ tail dice/iron-mastiff-rolled
 tail dice/laezels-acrobatics-rolled
 tail dice/lightfoot-rogue-table
 tail dice/loathsome-troll-rolled
+tail dice/lobe-lobber-untap
 tail dice/luck-bobblehead-results
+tail dice/mad-science-fair-project-mana
 tail dice/maddening-hex-burn-and-move
 tail dice/mathise-surge-channeler-rolled
 tail dice/myrkuls-edict-rolled
@@ -5235,6 +5241,7 @@ tail dice/s82-old-f020-spark-fiend-upkeep
 tail dice/scion-of-stygia-table
 tail dice/six-sided-die-table
 tail dice/slight-malfunction-rolled
+tail dice/sly-spy-life-loss
 tail dice/song-of-inspiration-result
 tail dice/spiked-pit-trap-table
 tail dice/strategy-schmategy
