@@ -6691,6 +6691,7 @@ tail then/trench-gorger-searched
 tail then/trenzalore-clocktower-shuffle-draw
 tail then/treva-the-renewer-life
 tail then/tribal-unity-type-chosen
+tail then/trickery-charm-type-chosen
 tail then/tsabos-decree-destroy
 tail then/tsabos-decree-type-chosen
 tail then/tuktuk-scrapper-destroyed
