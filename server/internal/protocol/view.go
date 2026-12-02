@@ -8509,7 +8509,7 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	// that is up — and a face picker needs the answer for the other.
 	out.TargetMode = game.TargetModeFor(key)
 	if ms := game.ModeSpecFor(key); ms != nil {
-		out.Modes = viewOfCastModeSpec(g, caster, key, src, ms)
+		out.Modes = viewOfCastModeSpec(g, caster, key, src, ms, grant.ExtraModesOrZero())
 		castID, _ := uuid.Parse(c.InstanceID)
 		stampEscalate(g, caster, castID, out.Modes, ms)
 	}
@@ -10180,8 +10180,12 @@ func stampEscalate(g *game.Game, caster, castID uuid.UUID, out *ModeSpecView, ms
 // instead") — the bounds with every offered optional cost announced,
 // on `if_optional_paid`, which the picker reads when the caster has
 // ticked one. Caller must hold g.mu.
-func viewOfCastModeSpec(g *game.Game, caster uuid.UUID, key string, src game.TargetSource, ms *game.ModeSpec) *ModeSpecView {
-	out := viewOfModeSpec(g, game.ModeCountQuery{Chooser: caster, OracleID: key}, src, ms, game.ModeAbility{})
+//
+// `extra` is the cast's permission's CastPermission.ExtraModes (Your Wish
+// Is My Command, S82 #5465), so the picker offers the count the cast path
+// accepts.
+func viewOfCastModeSpec(g *game.Game, caster uuid.UUID, key string, src game.TargetSource, ms *game.ModeSpec, extra int) *ModeSpecView {
+	out := viewOfModeSpec(g, game.ModeCountQuery{Chooser: caster, OracleID: key, ExtraModes: extra}, src, ms, game.ModeAbility{})
 	optional := game.OptionalCostsFor(key)
 	if len(optional) == 0 || ms.RaiseMaxIf.IsZero() {
 		return out
@@ -10190,7 +10194,7 @@ func viewOfCastModeSpec(g *game.Game, caster uuid.UUID, key string, src game.Tar
 	for i := range all {
 		all[i] = i
 	}
-	lo, hi := g.ModeBoundsForEffect(ms, game.ModeCountQuery{Chooser: caster, OracleID: key, OptionalCosts: all})
+	lo, hi := g.ModeBoundsForEffect(ms, game.ModeCountQuery{Chooser: caster, OracleID: key, OptionalCosts: all, ExtraModes: extra})
 	if lo != out.Min || hi != out.Max {
 		out.IfOptionalPaid = &ModeBoundsView{Min: lo, Max: hi}
 	}

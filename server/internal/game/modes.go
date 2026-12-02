@@ -446,6 +446,12 @@ type ModeCountQuery struct {
 	// everywhere else, which is also CR 107.3m's "the value of X for
 	// that permanent is 0" for any other ability of it.
 	X int
+
+	// ExtraModes raises the upper bound by this many (CastPermission.
+	// ExtraModes, Your Wish Is My Command's "you may choose an additional
+	// mode"), capped at the bullets unless they may repeat (CR 700.2d).
+	// An unbounded count stays unbounded. Zero for every other choice.
+	ExtraModes int
 }
 
 // OptionalCostTimes counts how many times the optional cost keyed
@@ -564,6 +570,21 @@ func (g *Game) modeBoundsLocked(ms *ModeSpec, q ModeCountQuery) (lo, hi int) {
 	if ms == nil {
 		return 0, 0
 	}
+	lo, hi = g.modeBoundsBeforeExtraLocked(ms, q)
+	if q.ExtraModes > 0 && hi > 0 {
+		hi += q.ExtraModes
+		if !ms.Repeatable && hi > len(ms.Options) {
+			hi = len(ms.Options)
+		}
+	}
+	return lo, hi
+}
+
+// modeBoundsBeforeExtraLocked is modeBoundsLocked before
+// ModeCountQuery.ExtraModes.
+//
+// Caller must hold g.mu.
+func (g *Game) modeBoundsBeforeExtraLocked(ms *ModeSpec, q ModeCountQuery) (lo, hi int) {
 	if ms.CountIsX {
 		// #6125: "Choose X" — exactly the announced X, uncapped, since
 		// the modes may repeat (CR 700.2d).

@@ -321,3 +321,14 @@ func (g *Game) outsideCardZoneLocked(cardID uuid.UUID) *Zone {
 	}
 	return nil
 }
+
+// GrantOutsideCastForEffect stamps `perm` (a cast-only permission written
+// by the caller, Zone set to ZoneOutside here) over one card in
+// perm.Player's outside container: Your Wish Is My Command's paid cast with
+// an additional mode (S82 #5465), where FreeCastFromOutsideForEffect's
+// price and modes are not the card's. Reports whether the card was there.
+//
+// Caller must hold g.mu (write).
+func (g *Game) GrantOutsideCastForEffect(cardID uuid.UUID, perm CastPermission) bool {
+	return g.grantOutsideCastLocked(cardID, perm)
+}

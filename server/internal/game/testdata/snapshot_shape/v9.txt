@@ -5444,6 +5444,7 @@ followUpParks[].then.permission.exileInsteadOfGraveyard	bool
 followUpParks[].then.permission.exileInsteadOnlyInstantOrSorcery	bool
 followUpParks[].then.permission.exileOnResolution	bool
 followUpParks[].then.permission.exileOtherFromGraveyard	number:int
+followUpParks[].then.permission.extraModes	number:int
 followUpParks[].then.permission.faces	array
 followUpParks[].then.permission.faces[]	number:int
 followUpParks[].then.permission.filter	object
@@ -6287,6 +6288,7 @@ frozenEntries[].event.counterTail.then.permission.exileInsteadOfGraveyard	bool
 frozenEntries[].event.counterTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.counterTail.then.permission.exileOnResolution	bool
 frozenEntries[].event.counterTail.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.counterTail.then.permission.extraModes	number:int
 frozenEntries[].event.counterTail.then.permission.faces	array
 frozenEntries[].event.counterTail.then.permission.faces[]	number:int
 frozenEntries[].event.counterTail.then.permission.filter	object
@@ -7104,6 +7106,7 @@ frozenEntries[].event.damageTail.each.each.permission.exileInsteadOfGraveyard	bo
 frozenEntries[].event.damageTail.each.each.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.damageTail.each.each.permission.exileOnResolution	bool
 frozenEntries[].event.damageTail.each.each.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.damageTail.each.each.permission.extraModes	number:int
 frozenEntries[].event.damageTail.each.each.permission.faces	array
 frozenEntries[].event.damageTail.each.each.permission.faces[]	number:int
 frozenEntries[].event.damageTail.each.each.permission.filter	object
@@ -7912,6 +7915,7 @@ frozenEntries[].event.damageTail.each.then.permission.exileInsteadOfGraveyard	bo
 frozenEntries[].event.damageTail.each.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.damageTail.each.then.permission.exileOnResolution	bool
 frozenEntries[].event.damageTail.each.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.damageTail.each.then.permission.extraModes	number:int
 frozenEntries[].event.damageTail.each.then.permission.faces	array
 frozenEntries[].event.damageTail.each.then.permission.faces[]	number:int
 frozenEntries[].event.damageTail.each.then.permission.filter	object
@@ -9131,6 +9135,7 @@ frozenEntries[].event.damageTail.then.permission.exileInsteadOfGraveyard	bool
 frozenEntries[].event.damageTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.damageTail.then.permission.exileOnResolution	bool
 frozenEntries[].event.damageTail.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.damageTail.then.permission.extraModes	number:int
 frozenEntries[].event.damageTail.then.permission.faces	array
 frozenEntries[].event.damageTail.then.permission.faces[]	number:int
 frozenEntries[].event.damageTail.then.permission.filter	object
@@ -10102,6 +10107,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.exileInsteadO
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.exileOnResolution	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.extraModes	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.faces	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.faces[]	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter	object
@@ -10991,6 +10997,7 @@ frozenEntries[].event.entryTail.batch.then.permission.exileInsteadOfGraveyard	bo
 frozenEntries[].event.entryTail.batch.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.entryTail.batch.then.permission.exileOnResolution	bool
 frozenEntries[].event.entryTail.batch.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.entryTail.batch.then.permission.extraModes	number:int
 frozenEntries[].event.entryTail.batch.then.permission.faces	array
 frozenEntries[].event.entryTail.batch.then.permission.faces[]	number:int
 frozenEntries[].event.entryTail.batch.then.permission.filter	object
@@ -11799,6 +11806,7 @@ frozenEntries[].event.entryTail.keyed.permission.exileInsteadOfGraveyard	bool
 frozenEntries[].event.entryTail.keyed.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.entryTail.keyed.permission.exileOnResolution	bool
 frozenEntries[].event.entryTail.keyed.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.entryTail.keyed.permission.extraModes	number:int
 frozenEntries[].event.entryTail.keyed.permission.faces	array
 frozenEntries[].event.entryTail.keyed.permission.faces[]	number:int
 frozenEntries[].event.entryTail.keyed.permission.filter	object
@@ -12643,6 +12651,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.exileInsteadOfGr
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.exileOnResolution	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.extraModes	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.faces	array
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.faces[]	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter	object
@@ -13473,6 +13482,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.exileInsteadOfGraveyard	b
 frozenEntries[].event.entryTail.tokens.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.entryTail.tokens.then.permission.exileOnResolution	bool
 frozenEntries[].event.entryTail.tokens.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.entryTail.tokens.then.permission.extraModes	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.faces	array
 frozenEntries[].event.entryTail.tokens.then.permission.faces[]	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.filter	object
@@ -15314,6 +15324,7 @@ frozenEntries[].event.keywordActionTail.then.permission.exileInsteadOfGraveyard	
 frozenEntries[].event.keywordActionTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.keywordActionTail.then.permission.exileOnResolution	bool
 frozenEntries[].event.keywordActionTail.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.keywordActionTail.then.permission.extraModes	number:int
 frozenEntries[].event.keywordActionTail.then.permission.faces	array
 frozenEntries[].event.keywordActionTail.then.permission.faces[]	number:int
 frozenEntries[].event.keywordActionTail.then.permission.filter	object
@@ -16151,6 +16162,7 @@ frozenEntries[].event.lifeTail.each.then.permission.exileInsteadOfGraveyard	bool
 frozenEntries[].event.lifeTail.each.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.lifeTail.each.then.permission.exileOnResolution	bool
 frozenEntries[].event.lifeTail.each.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.lifeTail.each.then.permission.extraModes	number:int
 frozenEntries[].event.lifeTail.each.then.permission.faces	array
 frozenEntries[].event.lifeTail.each.then.permission.faces[]	number:int
 frozenEntries[].event.lifeTail.each.then.permission.filter	object
@@ -16962,6 +16974,7 @@ frozenEntries[].event.lifeTail.then.permission.exileInsteadOfGraveyard	bool
 frozenEntries[].event.lifeTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.lifeTail.then.permission.exileOnResolution	bool
 frozenEntries[].event.lifeTail.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.lifeTail.then.permission.extraModes	number:int
 frozenEntries[].event.lifeTail.then.permission.faces	array
 frozenEntries[].event.lifeTail.then.permission.faces[]	number:int
 frozenEntries[].event.lifeTail.then.permission.filter	object
@@ -19785,6 +19798,7 @@ frozenEntries[].event.millTail.run.then.permission.exileInsteadOfGraveyard	bool
 frozenEntries[].event.millTail.run.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.millTail.run.then.permission.exileOnResolution	bool
 frozenEntries[].event.millTail.run.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.millTail.run.then.permission.extraModes	number:int
 frozenEntries[].event.millTail.run.then.permission.faces	array
 frozenEntries[].event.millTail.run.then.permission.faces[]	number:int
 frozenEntries[].event.millTail.run.then.permission.filter	object
@@ -20591,6 +20605,7 @@ frozenEntries[].event.millTail.then.permission.exileInsteadOfGraveyard	bool
 frozenEntries[].event.millTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.millTail.then.permission.exileOnResolution	bool
 frozenEntries[].event.millTail.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.millTail.then.permission.extraModes	number:int
 frozenEntries[].event.millTail.then.permission.faces	array
 frozenEntries[].event.millTail.then.permission.faces[]	number:int
 frozenEntries[].event.millTail.then.permission.filter	object
@@ -23270,6 +23285,7 @@ frozenEntries[].event.tokenTail.then.permission.exileInsteadOfGraveyard	bool
 frozenEntries[].event.tokenTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.tokenTail.then.permission.exileOnResolution	bool
 frozenEntries[].event.tokenTail.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.tokenTail.then.permission.extraModes	number:int
 frozenEntries[].event.tokenTail.then.permission.faces	array
 frozenEntries[].event.tokenTail.then.permission.faces[]	number:int
 frozenEntries[].event.tokenTail.then.permission.filter	object
@@ -27126,6 +27142,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.exileInsteadOfGra
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.exileOnResolution	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.extraModes	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.faces	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.faces[]	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter	object
@@ -27970,6 +27987,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.exileInstea
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.exileOnResolution	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.extraModes	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.faces	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.faces[]	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter	object
@@ -28776,6 +28794,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.exileInsteadOfGraveyar
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.exileOnResolution	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.extraModes	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.faces	array
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.faces[]	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter	object
@@ -29602,6 +29621,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.exileInsteadOfGravey
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.exileOnResolution	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.extraModes	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.faces	array
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.faces[]	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter	object
@@ -30505,6 +30525,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.exileInsteadOfGrave
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.exileOnResolution	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.exileOtherFromGraveyard	number:int
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.extraModes	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.faces	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.faces[]	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter	object
@@ -38319,6 +38340,7 @@ movesAwaitingTokens[].counterTail.then.permission.exileInsteadOfGraveyard	bool
 movesAwaitingTokens[].counterTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].counterTail.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].counterTail.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].counterTail.then.permission.extraModes	number:int
 movesAwaitingTokens[].counterTail.then.permission.faces	array
 movesAwaitingTokens[].counterTail.then.permission.faces[]	number:int
 movesAwaitingTokens[].counterTail.then.permission.filter	object
@@ -39136,6 +39158,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.exileInsteadOfGraveyard	bo
 movesAwaitingTokens[].damageTail.each.each.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].damageTail.each.each.permission.exileOnResolution	bool
 movesAwaitingTokens[].damageTail.each.each.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].damageTail.each.each.permission.extraModes	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.faces	array
 movesAwaitingTokens[].damageTail.each.each.permission.faces[]	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.filter	object
@@ -39944,6 +39967,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.exileInsteadOfGraveyard	bo
 movesAwaitingTokens[].damageTail.each.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].damageTail.each.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].damageTail.each.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].damageTail.each.then.permission.extraModes	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.faces	array
 movesAwaitingTokens[].damageTail.each.then.permission.faces[]	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.filter	object
@@ -41163,6 +41187,7 @@ movesAwaitingTokens[].damageTail.then.permission.exileInsteadOfGraveyard	bool
 movesAwaitingTokens[].damageTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].damageTail.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].damageTail.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].damageTail.then.permission.extraModes	number:int
 movesAwaitingTokens[].damageTail.then.permission.faces	array
 movesAwaitingTokens[].damageTail.then.permission.faces[]	number:int
 movesAwaitingTokens[].damageTail.then.permission.filter	object
@@ -42134,6 +42159,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.exileInsteadO
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.extraModes	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.faces	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.faces[]	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter	object
@@ -43023,6 +43049,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.exileInsteadOfGraveyard	bo
 movesAwaitingTokens[].entryTail.batch.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].entryTail.batch.then.permission.extraModes	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.faces	array
 movesAwaitingTokens[].entryTail.batch.then.permission.faces[]	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.filter	object
@@ -43831,6 +43858,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.exileInsteadOfGraveyard	bool
 movesAwaitingTokens[].entryTail.keyed.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].entryTail.keyed.permission.exileOnResolution	bool
 movesAwaitingTokens[].entryTail.keyed.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].entryTail.keyed.permission.extraModes	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.faces	array
 movesAwaitingTokens[].entryTail.keyed.permission.faces[]	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.filter	object
@@ -44675,6 +44703,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.exileInsteadOfGr
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.exileOnResolution	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.extraModes	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.faces	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.faces[]	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter	object
@@ -45505,6 +45534,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.exileInsteadOfGraveyard	b
 movesAwaitingTokens[].entryTail.tokens.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].entryTail.tokens.then.permission.extraModes	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.faces	array
 movesAwaitingTokens[].entryTail.tokens.then.permission.faces[]	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter	object
@@ -47346,6 +47376,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.exileInsteadOfGraveyard	
 movesAwaitingTokens[].keywordActionTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].keywordActionTail.then.permission.extraModes	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.faces	array
 movesAwaitingTokens[].keywordActionTail.then.permission.faces[]	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.filter	object
@@ -48183,6 +48214,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.exileInsteadOfGraveyard	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].lifeTail.each.then.permission.extraModes	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.faces	array
 movesAwaitingTokens[].lifeTail.each.then.permission.faces[]	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.filter	object
@@ -48994,6 +49026,7 @@ movesAwaitingTokens[].lifeTail.then.permission.exileInsteadOfGraveyard	bool
 movesAwaitingTokens[].lifeTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].lifeTail.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].lifeTail.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].lifeTail.then.permission.extraModes	number:int
 movesAwaitingTokens[].lifeTail.then.permission.faces	array
 movesAwaitingTokens[].lifeTail.then.permission.faces[]	number:int
 movesAwaitingTokens[].lifeTail.then.permission.filter	object
@@ -51817,6 +51850,7 @@ movesAwaitingTokens[].millTail.run.then.permission.exileInsteadOfGraveyard	bool
 movesAwaitingTokens[].millTail.run.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].millTail.run.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].millTail.run.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].millTail.run.then.permission.extraModes	number:int
 movesAwaitingTokens[].millTail.run.then.permission.faces	array
 movesAwaitingTokens[].millTail.run.then.permission.faces[]	number:int
 movesAwaitingTokens[].millTail.run.then.permission.filter	object
@@ -52623,6 +52657,7 @@ movesAwaitingTokens[].millTail.then.permission.exileInsteadOfGraveyard	bool
 movesAwaitingTokens[].millTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].millTail.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].millTail.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].millTail.then.permission.extraModes	number:int
 movesAwaitingTokens[].millTail.then.permission.faces	array
 movesAwaitingTokens[].millTail.then.permission.faces[]	number:int
 movesAwaitingTokens[].millTail.then.permission.filter	object
@@ -55302,6 +55337,7 @@ movesAwaitingTokens[].tokenTail.then.permission.exileInsteadOfGraveyard	bool
 movesAwaitingTokens[].tokenTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].tokenTail.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].tokenTail.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].tokenTail.then.permission.extraModes	number:int
 movesAwaitingTokens[].tokenTail.then.permission.faces	array
 movesAwaitingTokens[].tokenTail.then.permission.faces[]	number:int
 movesAwaitingTokens[].tokenTail.then.permission.filter	object
@@ -59158,6 +59194,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.exileInsteadOfGra
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.extraModes	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.faces	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.faces[]	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter	object
@@ -60002,6 +60039,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.exileInstea
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.exileOnResolution	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.extraModes	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.faces	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.faces[]	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter	object
@@ -60808,6 +60846,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.exileInsteadOfGraveyar
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.extraModes	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.faces	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.faces[]	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter	object
@@ -61634,6 +61673,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.exileInsteadOfGravey
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.extraModes	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.faces	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.faces[]	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter	object
@@ -62537,6 +62577,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.exileInsteadOfGrave
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.exileOnResolution	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.exileOtherFromGraveyard	number:int
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.extraModes	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.faces	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.faces[]	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter	object
@@ -68128,6 +68169,7 @@ pendingChoices[].attackSplit.tail.permission.exileInsteadOfGraveyard	bool
 pendingChoices[].attackSplit.tail.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].attackSplit.tail.permission.exileOnResolution	bool
 pendingChoices[].attackSplit.tail.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].attackSplit.tail.permission.extraModes	number:int
 pendingChoices[].attackSplit.tail.permission.faces	array
 pendingChoices[].attackSplit.tail.permission.faces[]	number:int
 pendingChoices[].attackSplit.tail.permission.filter	object
@@ -71931,6 +71973,7 @@ pendingChoices[].diceRoll.then.permission.exileInsteadOfGraveyard	bool
 pendingChoices[].diceRoll.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].diceRoll.then.permission.exileOnResolution	bool
 pendingChoices[].diceRoll.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].diceRoll.then.permission.extraModes	number:int
 pendingChoices[].diceRoll.then.permission.faces	array
 pendingChoices[].diceRoll.then.permission.faces[]	number:int
 pendingChoices[].diceRoll.then.permission.filter	object
@@ -73599,6 +73642,7 @@ pendingChoices[].divideShield.walk.each.permission.exileInsteadOfGraveyard	bool
 pendingChoices[].divideShield.walk.each.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].divideShield.walk.each.permission.exileOnResolution	bool
 pendingChoices[].divideShield.walk.each.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].divideShield.walk.each.permission.extraModes	number:int
 pendingChoices[].divideShield.walk.each.permission.faces	array
 pendingChoices[].divideShield.walk.each.permission.faces[]	number:int
 pendingChoices[].divideShield.walk.each.permission.filter	object
@@ -74407,6 +74451,7 @@ pendingChoices[].divideShield.walk.then.permission.exileInsteadOfGraveyard	bool
 pendingChoices[].divideShield.walk.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].divideShield.walk.then.permission.exileOnResolution	bool
 pendingChoices[].divideShield.walk.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].divideShield.walk.then.permission.extraModes	number:int
 pendingChoices[].divideShield.walk.then.permission.faces	array
 pendingChoices[].divideShield.walk.then.permission.faces[]	number:int
 pendingChoices[].divideShield.walk.then.permission.filter	object
@@ -75221,6 +75266,7 @@ pendingChoices[].libraryOrder.then.permission.exileInsteadOfGraveyard	bool
 pendingChoices[].libraryOrder.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].libraryOrder.then.permission.exileOnResolution	bool
 pendingChoices[].libraryOrder.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].libraryOrder.then.permission.extraModes	number:int
 pendingChoices[].libraryOrder.then.permission.faces	array
 pendingChoices[].libraryOrder.then.permission.faces[]	number:int
 pendingChoices[].libraryOrder.then.permission.filter	object
@@ -76095,6 +76141,7 @@ pendingChoices[].nameThen.permission.exileInsteadOfGraveyard	bool
 pendingChoices[].nameThen.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].nameThen.permission.exileOnResolution	bool
 pendingChoices[].nameThen.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].nameThen.permission.extraModes	number:int
 pendingChoices[].nameThen.permission.faces	array
 pendingChoices[].nameThen.permission.faces[]	number:int
 pendingChoices[].nameThen.permission.filter	object
@@ -77455,6 +77502,7 @@ pendingChoices[].pickTail.permission.exileInsteadOfGraveyard	bool
 pendingChoices[].pickTail.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].pickTail.permission.exileOnResolution	bool
 pendingChoices[].pickTail.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].pickTail.permission.extraModes	number:int
 pendingChoices[].pickTail.permission.faces	array
 pendingChoices[].pickTail.permission.faces[]	number:int
 pendingChoices[].pickTail.permission.filter	object
@@ -78313,6 +78361,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.exileInstea
 pendingChoices[].replacementResume.event.counterTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.counterTail.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.faces	array
 pendingChoices[].replacementResume.event.counterTail.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter	object
@@ -79130,6 +79179,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.exileIn
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.faces	array
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter	object
@@ -79938,6 +79988,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.exileIn
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.faces	array
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter	object
@@ -81157,6 +81208,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.exileInstead
 pendingChoices[].replacementResume.event.damageTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.damageTail.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.faces	array
 pendingChoices[].replacementResume.event.damageTail.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter	object
@@ -82128,6 +82180,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.faces	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter	object
@@ -83017,6 +83070,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.exileIn
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.faces	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter	object
@@ -83825,6 +83879,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.exileInstead
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.faces	array
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter	object
@@ -84669,6 +84724,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.faces	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter	object
@@ -85499,6 +85555,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.exileI
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.faces	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter	object
@@ -87340,6 +87397,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.exile
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.faces	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter	object
@@ -88177,6 +88235,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.exileInst
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.faces	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter	object
@@ -88988,6 +89047,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.exileInsteadOf
 pendingChoices[].replacementResume.event.lifeTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.lifeTail.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.faces	array
 pendingChoices[].replacementResume.event.lifeTail.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter	object
@@ -91811,6 +91871,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.exileInste
 pendingChoices[].replacementResume.event.millTail.run.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.millTail.run.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.faces	array
 pendingChoices[].replacementResume.event.millTail.run.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter	object
@@ -92617,6 +92678,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.exileInsteadOf
 pendingChoices[].replacementResume.event.millTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.millTail.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.faces	array
 pendingChoices[].replacementResume.event.millTail.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.filter	object
@@ -95296,6 +95358,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.exileInsteadO
 pendingChoices[].replacementResume.event.tokenTail.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.tokenTail.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.faces	array
 pendingChoices[].replacementResume.event.tokenTail.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter	object
@@ -99152,6 +99215,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.faces	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter	object
@@ -99996,6 +100060,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.faces	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter	object
@@ -100802,6 +100867,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.exi
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.faces	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter	object
@@ -101628,6 +101694,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.e
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.faces	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter	object
@@ -102531,6 +102598,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.exileOnResolution	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.extraModes	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.faces	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.faces[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter	object
@@ -104376,6 +104444,7 @@ pendingChoices[].scryThen.permission.exileInsteadOfGraveyard	bool
 pendingChoices[].scryThen.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].scryThen.permission.exileOnResolution	bool
 pendingChoices[].scryThen.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].scryThen.permission.extraModes	number:int
 pendingChoices[].scryThen.permission.faces	array
 pendingChoices[].scryThen.permission.faces[]	number:int
 pendingChoices[].scryThen.permission.filter	object
@@ -105237,6 +105306,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.exileInsteadOfGraveyard	b
 pendingChoices[].searchPrompt.spec.thenTail.permission.exileInsteadOnlyInstantOrSorcery	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.exileOnResolution	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.exileOtherFromGraveyard	number:int
+pendingChoices[].searchPrompt.spec.thenTail.permission.extraModes	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.faces	array
 pendingChoices[].searchPrompt.spec.thenTail.permission.faces[]	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter	object
@@ -116210,6 +116280,7 @@ seats[].castPermissions[].exileInsteadOfGraveyard	bool
 seats[].castPermissions[].exileInsteadOnlyInstantOrSorcery	bool
 seats[].castPermissions[].exileOnResolution	bool
 seats[].castPermissions[].exileOtherFromGraveyard	number:int
+seats[].castPermissions[].extraModes	number:int
 seats[].castPermissions[].faces	array
 seats[].castPermissions[].faces[]	number:int
 seats[].castPermissions[].filter	object

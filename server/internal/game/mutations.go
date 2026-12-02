@@ -1477,6 +1477,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// #6125: "Choose X" (Doomsday Confluence) reads the X announced
 		// with the modes (CR 601.2b).
 		X: params.XValue,
+		// S82 #5465: a permission that lets the spell choose more modes
+		// (Your Wish Is My Command).
+		ExtraModes: grant.ExtraModesOrZero(),
 	})
 	// #5771, CR 700.2e: "An opponent chooses one —". The caster's payload
 	// names no mode; the cast parks below, before anything is paid, until
