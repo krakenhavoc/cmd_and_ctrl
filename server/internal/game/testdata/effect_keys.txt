@@ -1122,6 +1122,7 @@ choose choose-cards/engine-attach-as-turned-face-up
 choose choose-cards/engine-copy-as-turned-face-up
 choose choose-cards/ensign-pavel-chekov-picked
 choose choose-cards/entering-reanimate
+choose choose-cards/entrails-feaster-exile-or-tap
 choose choose-cards/epistolary-librarian-cast
 choose choose-cards/eriettes-whisper-role
 choose choose-cards/ethereal-forager-return
