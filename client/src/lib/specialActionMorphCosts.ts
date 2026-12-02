@@ -42,7 +42,10 @@ function has(params: unknown, key: string): boolean {
  * specialActionNeedsDiscard finds the row a payload names when its morph cost
  * is a discard and the payload names no card yet, or null.
  */
-export function specialActionNeedsDiscard(view: GameView, params: unknown): SpecialActionCostRow | null {
+export function specialActionNeedsDiscard(
+  view: GameView,
+  params: unknown,
+): SpecialActionCostRow | null {
   if (has(params, "discard_id")) return null;
   const found = rowFor(view, params);
   return found && found.row.discard_options?.length ? found : null;
@@ -52,10 +55,15 @@ export function specialActionNeedsDiscard(view: GameView, params: unknown): Spec
  * specialActionNeedsReturn finds the row a payload names when its morph cost
  * returns permanents and the payload names none yet, or null.
  */
-export function specialActionNeedsReturn(view: GameView, params: unknown): SpecialActionCostRow | null {
+export function specialActionNeedsReturn(
+  view: GameView,
+  params: unknown,
+): SpecialActionCostRow | null {
   if (has(params, "return_ids")) return null;
   const found = rowFor(view, params);
-  return found && (found.row.return_count ?? 0) > 0 && found.row.return_options?.length ? found : null;
+  return found && (found.row.return_count ?? 0) > 0 && found.row.return_options?.length
+    ? found
+    : null;
 }
 
 /**
@@ -63,14 +71,21 @@ export function specialActionNeedsReturn(view: GameView, params: unknown): Speci
  * become a copy as it turns face up, the payload has not answered, and some
  * creature is there to pick, or null.
  */
-export function specialActionNeedsCopy(view: GameView, params: unknown): SpecialActionCostRow | null {
+export function specialActionNeedsCopy(
+  view: GameView,
+  params: unknown,
+): SpecialActionCostRow | null {
   if (has(params, "copy_id")) return null;
   const found = rowFor(view, params);
   return found && found.row.copy_options?.length ? found : null;
 }
 
 /** handCards is the viewer's hand cards with these IDs, in hand order. */
-export function handCards(view: GameView, viewerID: string | null | undefined, ids: string[]): CardView[] {
+export function handCards(
+  view: GameView,
+  viewerID: string | null | undefined,
+  ids: string[],
+): CardView[] {
   if (!viewerID) return [];
   const want = new Set(ids);
   const me = view.seats.find((s) => s.id === viewerID);

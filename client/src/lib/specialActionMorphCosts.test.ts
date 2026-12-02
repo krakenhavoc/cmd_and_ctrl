@@ -20,7 +20,11 @@ function view(): GameView {
           instance_id: "raiders",
           name: "",
           special_actions: [
-            { kind: "turn_face_up", label: "Turn face up — discard a card", discard_options: ["c1", "c2"] },
+            {
+              kind: "turn_face_up",
+              label: "Turn face up — discard a card",
+              discard_options: ["c1", "c2"],
+            },
           ],
         },
         {
@@ -38,12 +42,24 @@ function view(): GameView {
         {
           instance_id: "shifter",
           name: "",
-          special_actions: [{ kind: "turn_face_up", label: "Turn face up {1}{U}", cost: "{1}{U}", copy_options: ["ogre"] }],
+          special_actions: [
+            {
+              kind: "turn_face_up",
+              label: "Turn face up {1}{U}",
+              cost: "{1}{U}",
+              copy_options: ["ogre"],
+            },
+          ],
         },
         { instance_id: "ogre", name: "Ogre" },
       ],
     },
-    seats: [{ id: "me", hand: { cards: [{ instance_id: "c1" }, { instance_id: "c2" }, { instance_id: "c3" }] } }],
+    seats: [
+      {
+        id: "me",
+        hand: { cards: [{ instance_id: "c1" }, { instance_id: "c2" }, { instance_id: "c3" }] },
+      },
+    ],
   } as unknown as GameView;
 }
 

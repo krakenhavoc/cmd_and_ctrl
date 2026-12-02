@@ -5700,7 +5700,9 @@
        Shapeshifter's "you may choose another creature" (CR 708.11). -->
   <SacrificeCostModal
     source={morphCostPrompt && morphCostPrompt.stage !== "discard" ? morphCostPrompt.card : null}
-    label={morphCostPrompt?.stage === "copy" ? "a creature to become a copy of" : "Islands you control"}
+    label={morphCostPrompt?.stage === "copy"
+      ? "a creature to become a copy of"
+      : "Islands you control"}
     options={morphCostOptions}
     count={morphCostPrompt?.stage === "return" ? (morphCostPrompt.row.return_count ?? 1) : 1}
     min={morphCostPrompt?.stage === "copy" ? 0 : undefined}
