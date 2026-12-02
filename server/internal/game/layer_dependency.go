@@ -244,6 +244,9 @@ func (g *Game) applyBucketLocked(bucket []ContinuousEffect, l Layer, bucketIndex
 	if l == Layer6Ability && len(bucket) > 1 && st != nil && st.track && g.Battlefield != nil {
 		bucket = g.orderRemovalsBeforeTheirVictimsLocked(bucket, bucketIndex, st)
 	}
+	if l == Layer7PT && len(bucket) > 1 {
+		bucket = baseReadersLast(bucket)
+	}
 	if len(bucket) > 1 && dependencyOrderedLayers[l] && g.Battlefield != nil {
 		remaining := bucket
 		for len(remaining) > 1 {
@@ -861,4 +864,32 @@ func moveToFront(rest []ContinuousEffect, k int) {
 	eff := rest[k]
 	copy(rest[1:k+1], rest[:k])
 	rest[0] = eff
+}
+
+// baseReadersLast is CR 613.8 for the one dependency layer 7b has: a static
+// that declares StaticAbility.ReadsBasePT reads what the other base power
+// and toughness effects set, so it applies after all of them. The relative
+// order inside each group stays timestamp order, and a bucket with no such
+// static comes back as it was (no allocation).
+func baseReadersLast(bucket []ContinuousEffect) []ContinuousEffect {
+	first := -1
+	for i, eff := range bucket {
+		if sce, ok := eff.(staticContinuousEffect); ok && sce.ability.ReadsBasePT {
+			first = i
+			break
+		}
+	}
+	if first < 0 {
+		return bucket
+	}
+	out := make([]ContinuousEffect, 0, len(bucket))
+	var late []ContinuousEffect
+	for _, eff := range bucket {
+		if sce, ok := eff.(staticContinuousEffect); ok && sce.ability.ReadsBasePT {
+			late = append(late, eff)
+			continue
+		}
+		out = append(out, eff)
+	}
+	return append(out, late...)
 }
