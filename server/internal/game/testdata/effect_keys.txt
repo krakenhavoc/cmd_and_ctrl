@@ -31,6 +31,7 @@ anyplayer any-player/icy-prison-sacrifice
 anyplayer any-player/innocent-traveler-transform
 anyplayer any-player/nakaya-shade-pump
 anyplayer any-player/old-b795-tainted-specter-discard
+anyplayer any-player/old-d007-skullscorch-discard
 anyplayer any-player/prowling-pangolin-sacrifice
 anyplayer any-player/reservoir-kraken-tap
 anyplayer any-player/rhystic-circle-shield
@@ -657,6 +658,7 @@ body seasoned-cryomancer/tap-and-stun
 body selfcraft-mechan/counter-and-draw
 body serum-core-chimera/damage
 body seven-of-nine-tertiary-adjunct/charge
+body shambling-swarm/remove-minus-one-counters
 body share-the-spoils/exile-their-top
 body shield-counter/remove
 body shire-shirriff/exile-body
