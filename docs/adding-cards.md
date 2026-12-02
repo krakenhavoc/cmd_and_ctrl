@@ -24,6 +24,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Recipe](#recipe)
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
+  - [Seek (S7-03, #6479)](#seek-s7-03-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -942,6 +943,25 @@ put the rest on top of your library in any order" is
 K come from `ChooseAtRandomForEffect` (the persisted pick stream), they are
 exiled as one keyed move, and the order prompt over the rest opens only
 once the exile has settled. Never draw randomness from anywhere else.
+
+### Seek (S7-03, #6479)
+
+Seek is an MTG Arena keyword action with no Comprehensive Rules entry: "seek
+a <quality> card" puts a card with that quality from the player's library
+into their hand, chosen at random, and does nothing when none matches.
+"Seek N" finds N different cards, fewer when fewer match. Nothing is
+searched, revealed or shuffled. Write it with `effects.Seek{N, Match, Dest}`
+([seek.go](../server/internal/cards/effects/seek.go)): `Match` reads the card
+in the library (`effects.SeekNonland` is "a nonland card"), and `Dest:
+game.ZoneBattlefield` is "put those cards onto the battlefield" (Verdant
+Rejuvenation). It is an Applier, so a `Do`, `ResolveSteps` or `ModeSteps`
+walk waits for its move before the next step ("then put a card from your
+hand on the bottom", Seek New Knowledge). "Seek … and exile that card" and
+"then exile them" (Kardum, Patron of Flames; Signature Spells) call
+`effects.SeekPick(ctx, player, match, n)` for the cards and exile them
+through the linked exile doors. The pick is `ChooseAtRandomForEffect`, the
+keyed pick stream, so an undo or a restore seeks the same card. A seek
+into the hand declares `Purpose{Tutors: n}`.
 
 ### Adding a mana ability (S15+)
 
