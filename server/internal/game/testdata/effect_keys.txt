@@ -6545,6 +6545,7 @@ tail then/old-d035-self-gains-type
 tail then/old-d035-your-creatures-become-type
 tail then/old-d045-type-other-than-wall-chosen
 tail then/old-d046-kaboom-next-target
+tail then/old-d047-becomes-the-chosen-type
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
 tail then/one-ring-to-rule-them-all-mill
@@ -6945,6 +6946,7 @@ vote secret/call-to-the-void
 vote secret/goblin-game
 vote secret/gollum-scheming-guide
 vote secret/itazura-lingering-wick
+vote secret/menacing-ogre
 vote secret/toymakers-trap
 vote secret/wheel-of-misfortune
 vote vote/bite-of-the-black-rose
