@@ -3340,6 +3340,7 @@ followUpParks[].then.paid.action.Of.WithoutKeyword	string
 followUpParks[].then.paid.action.Of.WithoutTypes	array
 followUpParks[].then.paid.action.Of.WithoutTypes[]	string
 followUpParks[].then.paid.action.OnSource	custom(uuid.UUID)
+followUpParks[].then.paid.action.OwnOnly	bool
 followUpParks[].then.paid.action.PicksPlayers	bool
 followUpParks[].then.paid.action.Repeats	bool
 followUpParks[].then.paid.action.TokenKey	string
@@ -4143,6 +4144,7 @@ frozenEntries[].event.counterTail.then.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.counterTail.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.counterTail.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.counterTail.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.counterTail.then.paid.action.OwnOnly	bool
 frozenEntries[].event.counterTail.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.counterTail.then.paid.action.Repeats	bool
 frozenEntries[].event.counterTail.then.paid.action.TokenKey	string
@@ -4923,6 +4925,7 @@ frozenEntries[].event.damageTail.each.each.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.damageTail.each.each.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.damageTail.each.each.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.damageTail.each.each.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.each.paid.action.OwnOnly	bool
 frozenEntries[].event.damageTail.each.each.paid.action.PicksPlayers	bool
 frozenEntries[].event.damageTail.each.each.paid.action.Repeats	bool
 frozenEntries[].event.damageTail.each.each.paid.action.TokenKey	string
@@ -5694,6 +5697,7 @@ frozenEntries[].event.damageTail.each.then.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.damageTail.each.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.damageTail.each.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.damageTail.each.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.then.paid.action.OwnOnly	bool
 frozenEntries[].event.damageTail.each.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.damageTail.each.then.paid.action.Repeats	bool
 frozenEntries[].event.damageTail.each.then.paid.action.TokenKey	string
@@ -6848,6 +6852,7 @@ frozenEntries[].event.damageTail.then.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.damageTail.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.damageTail.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.damageTail.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.damageTail.then.paid.action.OwnOnly	bool
 frozenEntries[].event.damageTail.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.damageTail.then.paid.action.Repeats	bool
 frozenEntries[].event.damageTail.then.paid.action.TokenKey	string
@@ -7774,6 +7779,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.paid.action.Of.WithoutKe
 frozenEntries[].event.entryTail.batch.discard.legs.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.discard.legs.then.paid.action.OwnOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.paid.action.Repeats	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.paid.action.TokenKey	string
@@ -8626,6 +8632,7 @@ frozenEntries[].event.entryTail.batch.then.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.entryTail.batch.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.entryTail.batch.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.entryTail.batch.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.then.paid.action.OwnOnly	bool
 frozenEntries[].event.entryTail.batch.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.entryTail.batch.then.paid.action.Repeats	bool
 frozenEntries[].event.entryTail.batch.then.paid.action.TokenKey	string
@@ -9397,6 +9404,7 @@ frozenEntries[].event.entryTail.keyed.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.entryTail.keyed.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.entryTail.keyed.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.entryTail.keyed.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.entryTail.keyed.paid.action.OwnOnly	bool
 frozenEntries[].event.entryTail.keyed.paid.action.PicksPlayers	bool
 frozenEntries[].event.entryTail.keyed.paid.action.Repeats	bool
 frozenEntries[].event.entryTail.keyed.paid.action.TokenKey	string
@@ -10204,6 +10212,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.paid.action.Of.WithoutKeywo
 frozenEntries[].event.entryTail.search.spec.thenTail.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.entryTail.search.spec.thenTail.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.entryTail.search.spec.thenTail.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.entryTail.search.spec.thenTail.paid.action.OwnOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.paid.action.PicksPlayers	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.paid.action.Repeats	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.paid.action.TokenKey	string
@@ -10997,6 +11006,7 @@ frozenEntries[].event.entryTail.tokens.then.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.entryTail.tokens.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.entryTail.tokens.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.entryTail.tokens.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.entryTail.tokens.then.paid.action.OwnOnly	bool
 frozenEntries[].event.entryTail.tokens.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.entryTail.tokens.then.paid.action.Repeats	bool
 frozenEntries[].event.entryTail.tokens.then.paid.action.TokenKey	string
@@ -12312,6 +12322,7 @@ frozenEntries[].event.keywordActionTail.then.paid.action.Of.WithoutKeyword	strin
 frozenEntries[].event.keywordActionTail.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.keywordActionTail.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.keywordActionTail.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.then.paid.action.OwnOnly	bool
 frozenEntries[].event.keywordActionTail.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.keywordActionTail.then.paid.action.Repeats	bool
 frozenEntries[].event.keywordActionTail.then.paid.action.TokenKey	string
@@ -13112,6 +13123,7 @@ frozenEntries[].event.lifeTail.each.then.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.lifeTail.each.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.lifeTail.each.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.lifeTail.each.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.each.then.paid.action.OwnOnly	bool
 frozenEntries[].event.lifeTail.each.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.lifeTail.each.then.paid.action.Repeats	bool
 frozenEntries[].event.lifeTail.each.then.paid.action.TokenKey	string
@@ -13886,6 +13898,7 @@ frozenEntries[].event.lifeTail.then.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.lifeTail.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.lifeTail.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.lifeTail.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.then.paid.action.OwnOnly	bool
 frozenEntries[].event.lifeTail.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.lifeTail.then.paid.action.Repeats	bool
 frozenEntries[].event.lifeTail.then.paid.action.TokenKey	string
@@ -15694,6 +15707,7 @@ frozenEntries[].event.millTail.run.then.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.millTail.run.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.millTail.run.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.millTail.run.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.then.paid.action.OwnOnly	bool
 frozenEntries[].event.millTail.run.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.millTail.run.then.paid.action.Repeats	bool
 frozenEntries[].event.millTail.run.then.paid.action.TokenKey	string
@@ -16463,6 +16477,7 @@ frozenEntries[].event.millTail.then.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.millTail.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.millTail.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.millTail.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.millTail.then.paid.action.OwnOnly	bool
 frozenEntries[].event.millTail.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.millTail.then.paid.action.Repeats	bool
 frozenEntries[].event.millTail.then.paid.action.TokenKey	string
@@ -18578,6 +18593,7 @@ frozenEntries[].event.tokenTail.then.paid.action.Of.WithoutKeyword	string
 frozenEntries[].event.tokenTail.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.tokenTail.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.tokenTail.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.tokenTail.then.paid.action.OwnOnly	bool
 frozenEntries[].event.tokenTail.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.tokenTail.then.paid.action.Repeats	bool
 frozenEntries[].event.tokenTail.then.paid.action.TokenKey	string
@@ -20930,6 +20946,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.paid.action.Of.WithoutKeywor
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.paid.action.OwnOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.paid.action.Repeats	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.paid.action.TokenKey	string
@@ -21737,6 +21754,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.paid.action.Of.Without
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.paid.action.OwnOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.paid.action.PicksPlayers	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.paid.action.Repeats	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.paid.action.TokenKey	string
@@ -22506,6 +22524,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.paid.action.Of.WithoutKeyword	str
 frozenEntries[].event.zoneRoute.batchLegs.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.zoneRoute.batchLegs.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.zoneRoute.batchLegs.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.then.paid.action.OwnOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.paid.action.Repeats	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.paid.action.TokenKey	string
@@ -23295,6 +23314,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.paid.action.Of.WithoutKeyword	s
 frozenEntries[].event.zoneRoute.discardLegs.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.zoneRoute.discardLegs.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.zoneRoute.discardLegs.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.discardLegs.then.paid.action.OwnOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.paid.action.Repeats	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.paid.action.TokenKey	string
@@ -24154,6 +24174,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.paid.action.Of.WithoutKeyword	
 frozenEntries[].event.zoneRoute.faceDownLegs.then.paid.action.Of.WithoutTypes	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.paid.action.Of.WithoutTypes[]	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.paid.action.OnSource	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.faceDownLegs.then.paid.action.OwnOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.paid.action.PicksPlayers	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.paid.action.Repeats	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.paid.action.TokenKey	string
@@ -29342,6 +29363,7 @@ movesAwaitingTokens[].counterTail.then.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].counterTail.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].counterTail.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].counterTail.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].counterTail.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].counterTail.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].counterTail.then.paid.action.Repeats	bool
 movesAwaitingTokens[].counterTail.then.paid.action.TokenKey	string
@@ -30122,6 +30144,7 @@ movesAwaitingTokens[].damageTail.each.each.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].damageTail.each.each.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].damageTail.each.each.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].damageTail.each.each.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.each.paid.action.OwnOnly	bool
 movesAwaitingTokens[].damageTail.each.each.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].damageTail.each.each.paid.action.Repeats	bool
 movesAwaitingTokens[].damageTail.each.each.paid.action.TokenKey	string
@@ -30893,6 +30916,7 @@ movesAwaitingTokens[].damageTail.each.then.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].damageTail.each.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].damageTail.each.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].damageTail.each.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].damageTail.each.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].damageTail.each.then.paid.action.Repeats	bool
 movesAwaitingTokens[].damageTail.each.then.paid.action.TokenKey	string
@@ -32047,6 +32071,7 @@ movesAwaitingTokens[].damageTail.then.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].damageTail.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].damageTail.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].damageTail.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].damageTail.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].damageTail.then.paid.action.Repeats	bool
 movesAwaitingTokens[].damageTail.then.paid.action.TokenKey	string
@@ -32973,6 +32998,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.paid.action.Of.WithoutKe
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.paid.action.Repeats	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.paid.action.TokenKey	string
@@ -33825,6 +33851,7 @@ movesAwaitingTokens[].entryTail.batch.then.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].entryTail.batch.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].entryTail.batch.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].entryTail.batch.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].entryTail.batch.then.paid.action.Repeats	bool
 movesAwaitingTokens[].entryTail.batch.then.paid.action.TokenKey	string
@@ -34596,6 +34623,7 @@ movesAwaitingTokens[].entryTail.keyed.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].entryTail.keyed.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].entryTail.keyed.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].entryTail.keyed.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.keyed.paid.action.OwnOnly	bool
 movesAwaitingTokens[].entryTail.keyed.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].entryTail.keyed.paid.action.Repeats	bool
 movesAwaitingTokens[].entryTail.keyed.paid.action.TokenKey	string
@@ -35403,6 +35431,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.paid.action.Of.WithoutKeywo
 movesAwaitingTokens[].entryTail.search.spec.thenTail.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.search.spec.thenTail.paid.action.OwnOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.paid.action.Repeats	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.paid.action.TokenKey	string
@@ -36196,6 +36225,7 @@ movesAwaitingTokens[].entryTail.tokens.then.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].entryTail.tokens.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].entryTail.tokens.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].entryTail.tokens.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.tokens.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].entryTail.tokens.then.paid.action.Repeats	bool
 movesAwaitingTokens[].entryTail.tokens.then.paid.action.TokenKey	string
@@ -37511,6 +37541,7 @@ movesAwaitingTokens[].keywordActionTail.then.paid.action.Of.WithoutKeyword	strin
 movesAwaitingTokens[].keywordActionTail.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].keywordActionTail.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].keywordActionTail.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].keywordActionTail.then.paid.action.Repeats	bool
 movesAwaitingTokens[].keywordActionTail.then.paid.action.TokenKey	string
@@ -38311,6 +38342,7 @@ movesAwaitingTokens[].lifeTail.each.then.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].lifeTail.each.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].lifeTail.each.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].lifeTail.each.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.each.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].lifeTail.each.then.paid.action.Repeats	bool
 movesAwaitingTokens[].lifeTail.each.then.paid.action.TokenKey	string
@@ -39085,6 +39117,7 @@ movesAwaitingTokens[].lifeTail.then.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].lifeTail.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].lifeTail.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].lifeTail.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].lifeTail.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].lifeTail.then.paid.action.Repeats	bool
 movesAwaitingTokens[].lifeTail.then.paid.action.TokenKey	string
@@ -40893,6 +40926,7 @@ movesAwaitingTokens[].millTail.run.then.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].millTail.run.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].millTail.run.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].millTail.run.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].millTail.run.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].millTail.run.then.paid.action.Repeats	bool
 movesAwaitingTokens[].millTail.run.then.paid.action.TokenKey	string
@@ -41662,6 +41696,7 @@ movesAwaitingTokens[].millTail.then.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].millTail.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].millTail.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].millTail.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].millTail.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].millTail.then.paid.action.Repeats	bool
 movesAwaitingTokens[].millTail.then.paid.action.TokenKey	string
@@ -43777,6 +43812,7 @@ movesAwaitingTokens[].tokenTail.then.paid.action.Of.WithoutKeyword	string
 movesAwaitingTokens[].tokenTail.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].tokenTail.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].tokenTail.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].tokenTail.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].tokenTail.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].tokenTail.then.paid.action.Repeats	bool
 movesAwaitingTokens[].tokenTail.then.paid.action.TokenKey	string
@@ -46129,6 +46165,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.paid.action.Of.WithoutKeywor
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.paid.action.Repeats	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.paid.action.TokenKey	string
@@ -46936,6 +46973,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.paid.action.Of.Without
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.paid.action.OwnOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.paid.action.Repeats	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.paid.action.TokenKey	string
@@ -47705,6 +47743,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.paid.action.Of.WithoutKeyword	str
 movesAwaitingTokens[].zoneRoute.batchLegs.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.paid.action.Repeats	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.paid.action.TokenKey	string
@@ -48494,6 +48533,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.paid.action.Of.WithoutKeyword	s
 movesAwaitingTokens[].zoneRoute.discardLegs.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.discardLegs.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.paid.action.Repeats	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.paid.action.TokenKey	string
@@ -49353,6 +49393,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.paid.action.Of.WithoutKeyword	
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.paid.action.Of.WithoutTypes	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.paid.action.Of.WithoutTypes[]	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.paid.action.OnSource	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.paid.action.OwnOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.paid.action.PicksPlayers	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.paid.action.Repeats	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.paid.action.TokenKey	string
@@ -53398,6 +53439,7 @@ pendingChoices[].attackSplit.tail.paid.action.Of.WithoutKeyword	string
 pendingChoices[].attackSplit.tail.paid.action.Of.WithoutTypes	array
 pendingChoices[].attackSplit.tail.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].attackSplit.tail.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].attackSplit.tail.paid.action.OwnOnly	bool
 pendingChoices[].attackSplit.tail.paid.action.PicksPlayers	bool
 pendingChoices[].attackSplit.tail.paid.action.Repeats	bool
 pendingChoices[].attackSplit.tail.paid.action.TokenKey	string
@@ -56130,6 +56172,7 @@ pendingChoices[].diceRoll.then.paid.action.Of.WithoutKeyword	string
 pendingChoices[].diceRoll.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].diceRoll.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].diceRoll.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].diceRoll.then.paid.action.OwnOnly	bool
 pendingChoices[].diceRoll.then.paid.action.PicksPlayers	bool
 pendingChoices[].diceRoll.then.paid.action.Repeats	bool
 pendingChoices[].diceRoll.then.paid.action.TokenKey	string
@@ -57706,6 +57749,7 @@ pendingChoices[].divideShield.walk.each.paid.action.Of.WithoutKeyword	string
 pendingChoices[].divideShield.walk.each.paid.action.Of.WithoutTypes	array
 pendingChoices[].divideShield.walk.each.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].divideShield.walk.each.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.each.paid.action.OwnOnly	bool
 pendingChoices[].divideShield.walk.each.paid.action.PicksPlayers	bool
 pendingChoices[].divideShield.walk.each.paid.action.Repeats	bool
 pendingChoices[].divideShield.walk.each.paid.action.TokenKey	string
@@ -58477,6 +58521,7 @@ pendingChoices[].divideShield.walk.then.paid.action.Of.WithoutKeyword	string
 pendingChoices[].divideShield.walk.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].divideShield.walk.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].divideShield.walk.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.then.paid.action.OwnOnly	bool
 pendingChoices[].divideShield.walk.then.paid.action.PicksPlayers	bool
 pendingChoices[].divideShield.walk.then.paid.action.Repeats	bool
 pendingChoices[].divideShield.walk.then.paid.action.TokenKey	string
@@ -59254,6 +59299,7 @@ pendingChoices[].libraryOrder.then.paid.action.Of.WithoutKeyword	string
 pendingChoices[].libraryOrder.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].libraryOrder.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].libraryOrder.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].libraryOrder.then.paid.action.OwnOnly	bool
 pendingChoices[].libraryOrder.then.paid.action.PicksPlayers	bool
 pendingChoices[].libraryOrder.then.paid.action.Repeats	bool
 pendingChoices[].libraryOrder.then.paid.action.TokenKey	string
@@ -60087,6 +60133,7 @@ pendingChoices[].nameThen.paid.action.Of.WithoutKeyword	string
 pendingChoices[].nameThen.paid.action.Of.WithoutTypes	array
 pendingChoices[].nameThen.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].nameThen.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].nameThen.paid.action.OwnOnly	bool
 pendingChoices[].nameThen.paid.action.PicksPlayers	bool
 pendingChoices[].nameThen.paid.action.Repeats	bool
 pendingChoices[].nameThen.paid.action.TokenKey	string
@@ -61112,6 +61159,7 @@ pendingChoices[].payActionClause.Of.WithoutKeyword	string
 pendingChoices[].payActionClause.Of.WithoutTypes	array
 pendingChoices[].payActionClause.Of.WithoutTypes[]	string
 pendingChoices[].payActionClause.OnSource	custom(uuid.UUID)
+pendingChoices[].payActionClause.OwnOnly	bool
 pendingChoices[].payActionClause.PicksPlayers	bool
 pendingChoices[].payActionClause.Repeats	bool
 pendingChoices[].payActionClause.TokenKey	string
@@ -61400,6 +61448,7 @@ pendingChoices[].pickTail.paid.action.Of.WithoutKeyword	string
 pendingChoices[].pickTail.paid.action.Of.WithoutTypes	array
 pendingChoices[].pickTail.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].pickTail.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].pickTail.paid.action.OwnOnly	bool
 pendingChoices[].pickTail.paid.action.PicksPlayers	bool
 pendingChoices[].pickTail.paid.action.Repeats	bool
 pendingChoices[].pickTail.paid.action.TokenKey	string
@@ -62218,6 +62267,7 @@ pendingChoices[].replacementResume.event.counterTail.then.paid.action.Of.Without
 pendingChoices[].replacementResume.event.counterTail.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.counterTail.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.counterTail.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.counterTail.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.counterTail.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.counterTail.then.paid.action.TokenKey	string
@@ -62998,6 +63048,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.paid.action.Of.Wit
 pendingChoices[].replacementResume.event.damageTail.each.each.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.damageTail.each.each.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.damageTail.each.each.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.each.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.paid.action.TokenKey	string
@@ -63769,6 +63820,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.paid.action.Of.Wit
 pendingChoices[].replacementResume.event.damageTail.each.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.damageTail.each.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.damageTail.each.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.paid.action.TokenKey	string
@@ -64923,6 +64975,7 @@ pendingChoices[].replacementResume.event.damageTail.then.paid.action.Of.WithoutK
 pendingChoices[].replacementResume.event.damageTail.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.damageTail.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.damageTail.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.damageTail.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.damageTail.then.paid.action.TokenKey	string
@@ -65849,6 +65902,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.paid.
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.paid.action.TokenKey	string
@@ -66701,6 +66755,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.paid.action.Of.Wit
 pendingChoices[].replacementResume.event.entryTail.batch.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.paid.action.TokenKey	string
@@ -67472,6 +67527,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.paid.action.Of.WithoutK
 pendingChoices[].replacementResume.event.entryTail.keyed.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.entryTail.keyed.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.entryTail.keyed.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.keyed.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.paid.action.TokenKey	string
@@ -68279,6 +68335,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.paid.act
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.paid.action.TokenKey	string
@@ -69072,6 +69129,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.paid.action.Of.Wi
 pendingChoices[].replacementResume.event.entryTail.tokens.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.tokens.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.paid.action.TokenKey	string
@@ -70387,6 +70445,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.paid.action.Of.W
 pendingChoices[].replacementResume.event.keywordActionTail.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.paid.action.TokenKey	string
@@ -71187,6 +71246,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.paid.action.Of.Witho
 pendingChoices[].replacementResume.event.lifeTail.each.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.each.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.paid.action.TokenKey	string
@@ -71961,6 +72021,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.paid.action.Of.WithoutKey
 pendingChoices[].replacementResume.event.lifeTail.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.lifeTail.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.lifeTail.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.lifeTail.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.lifeTail.then.paid.action.TokenKey	string
@@ -73769,6 +73830,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.paid.action.Of.Withou
 pendingChoices[].replacementResume.event.millTail.run.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.millTail.run.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.millTail.run.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.millTail.run.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.millTail.run.then.paid.action.TokenKey	string
@@ -74538,6 +74600,7 @@ pendingChoices[].replacementResume.event.millTail.then.paid.action.Of.WithoutKey
 pendingChoices[].replacementResume.event.millTail.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.millTail.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.millTail.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.millTail.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.millTail.then.paid.action.TokenKey	string
@@ -76653,6 +76716,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.paid.action.Of.WithoutKe
 pendingChoices[].replacementResume.event.tokenTail.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.tokenTail.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.tokenTail.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenTail.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.tokenTail.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.tokenTail.then.paid.action.TokenKey	string
@@ -79005,6 +79069,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.paid.acti
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.paid.action.TokenKey	string
@@ -79812,6 +79877,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.pai
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.paid.action.TokenKey	string
@@ -80581,6 +80647,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.paid.action.Of
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.paid.action.TokenKey	string
@@ -81370,6 +81437,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.paid.action.
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.paid.action.TokenKey	string
@@ -82229,6 +82297,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.paid.action
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.paid.action.Of.WithoutTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.paid.action.OwnOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.paid.action.PicksPlayers	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.paid.action.Repeats	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.paid.action.TokenKey	string
@@ -83548,6 +83617,7 @@ pendingChoices[].scryThen.paid.action.Of.WithoutKeyword	string
 pendingChoices[].scryThen.paid.action.Of.WithoutTypes	array
 pendingChoices[].scryThen.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].scryThen.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].scryThen.paid.action.OwnOnly	bool
 pendingChoices[].scryThen.paid.action.PicksPlayers	bool
 pendingChoices[].scryThen.paid.action.Repeats	bool
 pendingChoices[].scryThen.paid.action.TokenKey	string
@@ -84371,6 +84441,7 @@ pendingChoices[].searchPrompt.spec.thenTail.paid.action.Of.WithoutKeyword	string
 pendingChoices[].searchPrompt.spec.thenTail.paid.action.Of.WithoutTypes	array
 pendingChoices[].searchPrompt.spec.thenTail.paid.action.Of.WithoutTypes[]	string
 pendingChoices[].searchPrompt.spec.thenTail.paid.action.OnSource	custom(uuid.UUID)
+pendingChoices[].searchPrompt.spec.thenTail.paid.action.OwnOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.paid.action.PicksPlayers	bool
 pendingChoices[].searchPrompt.spec.thenTail.paid.action.Repeats	bool
 pendingChoices[].searchPrompt.spec.thenTail.paid.action.TokenKey	string
