@@ -63,9 +63,26 @@ func ExiledSpellsCostLessForPlayerMod(player uuid.UUID, n int, types ...string) 
 	return Mod{Kind: ModExiledSpellsCostLessForPlayer, Player: player, Amount: n, Types: append([]string(nil), types...)}
 }
 
-// costLessForPlayer reports whether m is one of the two reduction kinds.
+// ModArtifactTokenAbilitiesCostLess is "activated abilities of artifact
+// tokens <Player> controls cost {Amount} less to activate" for as long as
+// the record lasts (The Dining Car's chaos ability, S82 #5473). The
+// activation twin of ModSpellsCostLessForPlayer: it prices an activated
+// ability whose source is an artifact token on the battlefield under
+// Player's control as the ability is announced, never a spell. Generic
+// mana only, floored at the cost's generic component (CR 601.2f, 602.2b),
+// so a Food's {2} comes off and a Treasure's {T}-only cost is untouched.
+const ModArtifactTokenAbilitiesCostLess ModKind = "artifactTokenAbilitiesCostLess"
+
+// ArtifactTokenAbilitiesCostLessMod is the record's mod: activated
+// abilities of artifact tokens `player` controls cost `n` less.
+func ArtifactTokenAbilitiesCostLessMod(player uuid.UUID, n int) Mod {
+	return Mod{Kind: ModArtifactTokenAbilitiesCostLess, Player: player, Amount: n}
+}
+
+// costLessForPlayer reports whether m is one of the reduction kinds.
 func costLessForPlayer(m Mod) bool {
-	return m.Kind == ModSpellsCostLessForPlayer || m.Kind == ModExiledSpellsCostLessForPlayer || m.Kind == ModNamedSpellsCostLess
+	return m.Kind == ModSpellsCostLessForPlayer || m.Kind == ModExiledSpellsCostLessForPlayer || m.Kind == ModNamedSpellsCostLess ||
+		m.Kind == ModArtifactTokenAbilitiesCostLess
 }
 
 // scopedCostReductionModProblem is the registration check: "" when the mod
@@ -101,6 +118,22 @@ func (g *Game) appendScopedCostReductionLocked(out []boundCostModifier, q CostQu
 				continue
 			}
 			player, n, types := m.Player, m.Amount, m.Types
+			if m.Kind == ModArtifactTokenAbilitiesCostLess {
+				cm := CostModifier{
+					Kind:        CostReduction,
+					Label:       e.Label,
+					Activations: true,
+					AppliesTo: func(q CostQuery) bool {
+						return player != uuid.Nil && q.FromZone == ZoneBattlefield &&
+							q.Card.Controller == player && q.Card.IsArtifact() && q.Card.IsToken()
+					},
+					Amount: func(CostQuery) int { return n },
+				}
+				if cm.pricesAnnouncement(q) {
+					out = append(out, boundCostModifier{modifier: cm, source: Card{Controller: e.Controller, Name: e.Label}})
+				}
+				continue
+			}
 			fromExile := m.Kind == ModExiledSpellsCostLessForPlayer
 			if m.Kind == ModNamedSpellsCostLess {
 				name := m.Text

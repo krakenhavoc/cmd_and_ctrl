@@ -1513,6 +1513,9 @@ var modKinds = map[ModKind]modKindSpec{
 	ModSpellsCostLessForPlayer:       {reader: readerRule},
 	ModExiledSpellsCostLessForPlayer: {reader: readerRule},
 	ModNamedSpellsCostLess:           {reader: readerRule},
+	// S82 #5473: The Dining Car's timed reduction of artifact tokens'
+	// activated abilities (scoped_cost_reduction.go).
+	ModArtifactTokenAbilitiesCostLess: {reader: readerRule},
 	// #1593: layer 1, applied to the printed baseline before the pass.
 	ModBecomeCopy: {reader: readerCopy, layer: Layer1Copy},
 	// #2562: The Irencrag's "become a legendary Equipment artifact named

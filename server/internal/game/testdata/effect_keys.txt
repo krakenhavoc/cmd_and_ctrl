@@ -4601,6 +4601,7 @@ run run/the-horus-heresy-destroy
 run shire-shirriff/exile
 run soulbond/pair
 run the-city-on-the-edge-of-forever/gain-five
+run the-dining-car/then-investigate
 run wanderwine-prophets/extra-turn
 searchrule engine/search-name-slots
 searchrule search/aangs-journey-basic-land-and-shrine
@@ -6118,6 +6119,7 @@ tail sacrificed-one/prompt-run/yuma-proud-protector-sacrifice
 tail sacrificed-one/prompt-run/ziatora-the-incinerator-sacrifice
 tail sacrificed-one/shire-shirriff/exile
 tail sacrificed-one/the-city-on-the-edge-of-forever/gain-five
+tail sacrificed-one/the-dining-car/then-investigate
 tail sacrificed-one/wanderwine-prophets/extra-turn
 tail sages-of-the-anima/done
 tail sages-of-the-anima/taken
