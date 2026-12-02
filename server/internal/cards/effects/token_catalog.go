@@ -660,6 +660,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedOldD087GoldmeadowHarrierToken,
 	// Skirk Ridge Exhumer's Festering Goblin (Future Sight, S82 gap batch d090, #5594).
 	printedOldD090FesteringGoblinToken,
+	// Sparkspitter's Spark Elemental (Future Sight, S82 gap batch d091, #5594).
+	printedOldD091SparkElementalToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init
