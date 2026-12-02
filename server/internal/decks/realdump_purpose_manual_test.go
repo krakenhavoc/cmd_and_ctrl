@@ -561,6 +561,9 @@ var reviewedNotAWipe = map[string]string{
 	"Kusari-Gama": "deals the damage its equipped creature dealt to a blocking creature to each other creature the defending player controls: an amount no sweep can declare, and only after a block",
 	// S82 OLD gap batch d114 (#5603).
 	"Myojin of Infinite Rage": "destroys lands, which no sweep class holds alone",
+
+	// S82 OLD gap batch d116 (#5603).
+	"Part the Veil": "returns only its caster's own creatures to hand, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
