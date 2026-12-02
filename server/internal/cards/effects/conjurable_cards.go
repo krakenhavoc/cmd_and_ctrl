@@ -70,6 +70,22 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "77e5dc0c-f4db-4540-b8d1-a07d7c96a374",
+		"oracle_id": "3859873f-2a0f-463b-8ed9-7f2ab5ed393a",
+		"name": "Blowfly Infestation",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Whenever a creature dies, if it had a -1/-1 counter on it, put a -1/-1 counter on target creature."
+	},
+	{
 		"id": "90c99876-b325-432d-ae02-cd34320801fc",
 		"oracle_id": "9908e597-9470-4c13-8387-39431b380138",
 		"name": "Braingeyser",
@@ -152,6 +168,34 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "431eca69-ba8c-47c8-a325-22a844f83e80",
+		"oracle_id": "f3c7af78-a77d-4134-82a2-a5ce84285a84",
+		"name": "Flooded Strand",
+		"layout": "normal",
+		"type_line": "Land",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"oracle_text": "{T}, Pay 1 life, Sacrifice this land: Search your library for a Plains or Island card, put it onto the battlefield, then shuffle."
+	},
+	{
+		"id": "2e781bfd-f8cb-4d20-b977-4359f3a21311",
+		"oracle_id": "b34bb2dc-c1af-4d77-b0b3-a0fb342a5fc6",
+		"name": "Forest",
+		"layout": "normal",
+		"type_line": "Basic Land — Forest",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"G"
+		],
+		"produced_mana": [
+			"G"
+		],
+		"oracle_text": "({T}: Add {G}.)"
+	},
+	{
 		"id": "bd7a7363-03ba-466e-9d61-2dc5ecdcc630",
 		"oracle_id": "464749e1-9df2-47d0-8fcd-516f566022b5",
 		"name": "Lethal Sting",
@@ -201,6 +245,28 @@ const conjurableRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "{T}: Add {U}.\n{2}{U}: Put an hour counter on this artifact.\nAt the beginning of each upkeep, put an hour counter on this artifact.\nWhen the twelfth hour counter is put on this artifact, shuffle your hand and graveyard into your library, then draw seven cards. Exile this artifact."
+	},
+	{
+		"id": "2698f14a-fbf6-4dd8-bc5b-eedf69a98d84",
+		"oracle_id": "46f646ad-1d61-4cd5-b06d-0c0f7d608a5f",
+		"name": "Mothlight Processionist",
+		"layout": "normal",
+		"type_line": "Creature — Human Cleric",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Enchantment spells you cast have convoke.\nEerie — Whenever an enchantment you control enters and whenever you fully unlock a Room, conjure a card named Mothlight Processionist into your hand. Discard that card at the beginning of the next end step.",
+		"power": "2",
+		"toughness": "2",
+		"keywords": [
+			"Conjure",
+			"Eerie"
+		]
 	},
 	{
 		"id": "2e8455b3-a5e8-438f-aacb-79d2719636e3",
@@ -288,6 +354,22 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "{T}: Add {U}."
 	},
 	{
+		"id": "0cb673af-dae0-478c-a5d3-b697338f6c0e",
+		"oracle_id": "02090581-61aa-4348-ad57-451be8ee91c2",
+		"name": "Ponder",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "Look at the top three cards of your library, then put them back in any order. You may shuffle.\nDraw a card."
+	},
+	{
 		"id": "ace2d2c9-6af0-4728-9265-36730df50e83",
 		"oracle_id": "e6e4a8bd-5c40-4654-8de1-0da9afed90fd",
 		"name": "Regrowth",
@@ -302,6 +384,25 @@ const conjurableRecordsJSON = `[
 			"G"
 		],
 		"oracle_text": "Return target card from your graveyard to your hand."
+	},
+	{
+		"id": "67dd3d5d-b200-4228-b72b-285b74eda569",
+		"oracle_id": "8a2e53f9-8100-488f-8504-b59e9bd1cc29",
+		"name": "Rite of Flame",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"produced_mana": [
+			"R"
+		],
+		"oracle_text": "Add {R}{R}, then add {R} for each card named Rite of Flame in each graveyard."
 	},
 	{
 		"id": "760d746c-fe1b-4a75-8c71-4fe9966ec9ea",
@@ -365,6 +466,27 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Enchant creature\nEnchanted creature gets -2/-2.\nAt the beginning of the upkeep of enchanted creature's controller, that player loses 2 life."
 	},
 	{
+		"id": "1e571246-aadc-4d1f-a284-9a529e150fe0",
+		"oracle_id": "fd6afb5e-d99a-44a7-9af4-9f064da95d63",
+		"name": "Starfighter Pilot",
+		"layout": "normal",
+		"type_line": "Creature — Human Pilot",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Whenever this creature becomes tapped, surveil 1. (Look at the top card of your library. You may put it into your graveyard.)",
+		"power": "2",
+		"toughness": "2",
+		"keywords": [
+			"Surveil"
+		]
+	},
+	{
 		"id": "2e5aa787-0d7f-4347-9276-c66be3d8ed3b",
 		"oracle_id": "7fd7d20d-d44c-443c-a2cf-320f39a3bec4",
 		"name": "Stinging Shot",
@@ -382,6 +504,40 @@ const conjurableRecordsJSON = `[
 			"Cycling"
 		],
 		"oracle_text": "Put three -1/-1 counters on target creature with flying.\nCycling {2} ({2}, Discard this card: Draw a card.)"
+	},
+	{
+		"id": "16f83052-78d4-46d2-a0fa-72c198f9aa0b",
+		"oracle_id": "7ef67bae-4af3-47b9-95d2-08f3c5a0b39d",
+		"name": "Stonybrook Schoolmaster",
+		"layout": "normal",
+		"type_line": "Creature — Merfolk Wizard",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Whenever this creature becomes tapped, you may create a 1/1 blue Merfolk Wizard creature token.",
+		"power": "1",
+		"toughness": "2"
+	},
+	{
+		"id": "a3584150-4f09-4c15-b13e-707bd91b3004",
+		"oracle_id": "925b3d1b-98cd-44f5-8aa0-e2b17df2808a",
+		"name": "Take Inventory",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "Draw a card, then draw cards equal to the number of cards named Take Inventory in your graveyard."
 	},
 	{
 		"id": "f8c2f285-141b-479b-aca6-ceacf60e3f6a",
@@ -430,5 +586,40 @@ const conjurableRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "Each player shuffles their hand and graveyard into their library, then draws seven cards. (Then put Timetwister into its owner's graveyard.)"
+	},
+	{
+		"id": "ace1acd8-acd0-434b-9724-488622822310",
+		"oracle_id": "6fb3d9a8-40f7-439b-82ae-c74e146979ae",
+		"name": "Verdant Dread",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Whenever Verdant Dread or another permanent you control named Verdant Dread enters, manifest dread.\n{3}{G}{G}: Conjure a card named Verdant Dread onto the battlefield. Activate only as a sorcery.",
+		"keywords": [
+			"Manifest",
+			"Manifest dread",
+			"Conjure"
+		]
+	},
+	{
+		"id": "6f514fff-594e-4577-973b-adc53e5ea045",
+		"oracle_id": "05d24b0c-904a-46b6-b42a-96a4d91a0dd4",
+		"name": "Wastes",
+		"layout": "normal",
+		"type_line": "Basic Land",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}."
 	}
 ]`

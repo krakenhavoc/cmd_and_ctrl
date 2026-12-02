@@ -2899,6 +2899,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			if characteristicHasSubtype(ch, "Dragon") {
 				tally.DragonSpells++
 			}
+			// Current Curriculum's "first Merfolk spell you cast each turn".
+			if characteristicHasSubtype(ch, "Merfolk") {
+				tally.MerfolkSpells++
+			}
 			// Kadena, Slinking Sorcerer's "first face-down creature spell".
 			if sc.FaceDown && characteristicHasType(ch, "Creature") {
 				tally.FaceDownCreatureSpells++

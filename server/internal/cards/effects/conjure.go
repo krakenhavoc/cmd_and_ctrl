@@ -57,6 +57,19 @@ type Conjure struct {
 	AtRandom bool
 	Reveal   bool
 	Shuffle  bool
+	// Tapped enters a battlefield conjure tapped ("onto the battlefield
+	// tapped").
+	Tapped bool
+	// FromTop is a library conjure's depth ("into your library seventh from
+	// the top": 7); RandomTopN scatters the cards among the top N cards at
+	// random ("into the top ten cards of your library at random": 10).
+	FromTop    int
+	RandomTopN int
+	// EachPlayer makes every player conjure the cards, into their own zones
+	// ("into the top ten cards of each player's library"); the cards are
+	// owned by the player who conjured them, which is the player whose
+	// zone they go to (CR 400.3).
+	EachPlayer bool
 	// ThenTail runs once the cards have landed, with their IDs, as a
 	// keyed tail carrying this effect's controller and source
 	// (Sigardian Evangel discards the card it conjured). Zero for none.
@@ -73,19 +86,30 @@ func (c Conjure) Apply(ctx *Context) error {
 	if c.AtRandom && len(names) > 0 {
 		names = []string{ctx.Game.ConjureRandomNameForEffect(player, ctx.Source(), c.Names)}
 	}
-	_, err := ctx.Game.ConjureForEffect(game.ConjureSpec{
-		Player: player,
-		Source: ctx.Source(),
-		Names:  names,
-		Zone:   c.Zone,
-		Reveal: c.Reveal,
-		Then:   then,
-	})
-	if err != nil {
-		return err
+	players := []uuid.UUID{player}
+	if c.EachPlayer {
+		players = TablePlayers(ctx)
 	}
-	if c.Shuffle {
-		return ctx.Game.ShuffleLibraryForEffect(player)
+	for _, who := range players {
+		_, err := ctx.Game.ConjureForEffect(game.ConjureSpec{
+			Player:     who,
+			Source:     ctx.Source(),
+			Names:      names,
+			Zone:       c.Zone,
+			Reveal:     c.Reveal,
+			Tapped:     c.Tapped,
+			FromTop:    c.FromTop,
+			RandomTopN: c.RandomTopN,
+			Then:       then,
+		})
+		if err != nil {
+			return err
+		}
+		if c.Shuffle {
+			if err := ctx.Game.ShuffleLibraryForEffect(who); err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }
@@ -103,7 +127,7 @@ func CheckConjure(card string, c Conjure) Conjure {
 		}
 	}
 	switch c.Zone {
-	case game.ZoneHand, game.ZoneLibrary, game.ZoneBattlefield:
+	case game.ZoneHand, game.ZoneLibrary, game.ZoneGraveyard, game.ZoneBattlefield:
 	default:
 		panic(fmt.Sprintf("effects: %s conjures into %q", card, c.Zone))
 	}
