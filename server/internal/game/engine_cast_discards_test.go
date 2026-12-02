@@ -30,18 +30,20 @@ func TestEngineCastDiscardsDrawAtRandomFromTheRestOfTheHand(t *testing.T) {
 	plan := []costPayment{{cost: AdditionalCost{DiscardCards: 1, DiscardAtRandom: true}}}
 	var got []uuid.UUID
 	var err error
-	g.WithWriteLock(func() { got, err = g.engineCastDiscardsLocked(me.ID, cast, plan, []uuid.UUID{taken}, nil) })
+	g.WithWriteLock(func() { got, err = g.engineCastDiscardsLocked(me.ID, cast, plan, 0, []uuid.UUID{taken}, nil) })
 	if err != nil || len(got) != 1 || got[0] != ids[2] {
 		t.Fatalf("drew %v (%v), want the one card neither cast nor taken", got, err)
 	}
 	// A re-run reuses its draw; a preset outside the pool is refused.
 	g.WithWriteLock(func() {
-		got, err = g.engineCastDiscardsLocked(me.ID, cast, plan, []uuid.UUID{taken}, []uuid.UUID{ids[2]})
+		got, err = g.engineCastDiscardsLocked(me.ID, cast, plan, 0, []uuid.UUID{taken}, []uuid.UUID{ids[2]})
 	})
 	if err != nil || len(got) != 1 || got[0] != ids[2] {
 		t.Errorf("preset re-run gave %v (%v)", got, err)
 	}
-	g.WithWriteLock(func() { _, err = g.engineCastDiscardsLocked(me.ID, cast, plan, []uuid.UUID{taken}, []uuid.UUID{taken}) })
+	g.WithWriteLock(func() {
+		_, err = g.engineCastDiscardsLocked(me.ID, cast, plan, 0, []uuid.UUID{taken}, []uuid.UUID{taken})
+	})
 	if err == nil {
 		t.Error("a preset naming a taken card was accepted")
 	}
@@ -54,7 +56,7 @@ func TestEngineCastDiscardsRefuseAShortHand(t *testing.T) {
 	ids := ecdHand(g, me, 1)
 	plan := []costPayment{{cost: AdditionalCost{DiscardCards: 1, DiscardAtRandom: true}}}
 	var err error
-	g.WithWriteLock(func() { _, err = g.engineCastDiscardsLocked(me.ID, ids[0], plan, nil, nil) })
+	g.WithWriteLock(func() { _, err = g.engineCastDiscardsLocked(me.ID, ids[0], plan, 0, nil, nil) })
 	if !errors.Is(err, ErrCantPayRandomDiscard) {
 		t.Fatalf("err = %v, want ErrCantPayRandomDiscard", err)
 	}
@@ -68,7 +70,7 @@ func TestEngineCastDiscardsTakeTheWholeHand(t *testing.T) {
 	plan := []costPayment{{cost: AdditionalCost{DiscardHand: true}}}
 	var got []uuid.UUID
 	var err error
-	g.WithWriteLock(func() { got, err = g.engineCastDiscardsLocked(me.ID, ids[0], plan, nil, nil) })
+	g.WithWriteLock(func() { got, err = g.engineCastDiscardsLocked(me.ID, ids[0], plan, 0, nil, nil) })
 	if err != nil || len(got) != 2 {
 		t.Fatalf("named %v (%v), want the two other cards", got, err)
 	}

@@ -63,6 +63,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
   - [Keywords read off exiled cards with a counter (ADR 0100 amendment 2026-11-30, #5458)](#keywords-read-off-exiled-cards-with-a-counter-adr-0100-amendment-2026-11-30-5458)
   - ["Exile it with a memory counter on it" and "target creature card in exile with a memory counter on it" (#6124)](#exile-it-with-a-memory-counter-on-it-and-target-creature-card-in-exile-with-a-memory-counter-on-it-6124)
+  - ["Target spell with the chosen name" (S82 #5592)](#target-spell-with-the-chosen-name-s82-5592)
   - ["As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)](#as-an-additional-cost-to-cast-this-spell-choose-a-creature-type-adr-0021-amendment-2026-11-30-5458)
   - ["It gains" a countdown in exile (ADR 0219 amendment 2026-11-30, #5458)](#it-gains-a-countdown-in-exile-adr-0219-amendment-2026-11-30-5458)
   - ["You may put two cards your opponents own from exile into their owners' graveyards" as this enters (ADR 0170 amendment 2026-11-30, #5458)](#you-may-put-two-cards-your-opponents-own-from-exile-into-their-owners-graveyards-as-this-enters-adr-0170-amendment-2026-11-30-5458)
@@ -73,6 +74,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Any time you could mulligan": Serum Powder (#6126, ADR 0168 amendment 2026-12-02)](#any-time-you-could-mulligan-serum-powder-6126-adr-0168-amendment-2026-12-02)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
   - ["Attacking doesn't cause creatures you control to tap" (ADR 0014 amendment 2026-11-30, #5458)](#attacking-doesnt-cause-creatures-you-control-to-tap-adr-0014-amendment-2026-11-30-5458)
+  - ["Tapped creatures you control can block as though they were untapped" (S82 #5603)](#tapped-creatures-you-control-can-block-as-though-they-were-untapped-s82-5603)
   - [Adding a "can't" card (S24+)](#adding-a-cant-card-s24)
   - ["Players can't play lands" (ADR 0109 §4, #1895)](#players-cant-play-lands-adr-0109-4-1895)
   - ["Each player may play the cards they exiled" and "can't play cards from your hand" (ADR 0066, #2559)](#each-player-may-play-the-cards-they-exiled-and-cant-play-cards-from-your-hand-adr-0066-2559)
@@ -113,6 +115,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["As though it didn't have shroud" for one player (#5635)](#as-though-it-didnt-have-shroud-for-one-player-5635)
   - [Trample over planeswalkers (#5501, CR 702.19c)](#trample-over-planeswalkers-5501-cr-70219c)
   - ["During target player's next turn, creatures that player controls attack you if able" (#5630)](#during-target-players-next-turn-creatures-that-player-controls-attack-you-if-able-5630)
+  - ["Creatures of the creature type of your choice attack this turn if able" (S82 #5610)](#creatures-of-the-creature-type-of-your-choice-attack-this-turn-if-able-s82-5610)
   - [Collect evidence (ADR 0020 amendment 2026-11-06, #5193, CR 701.59)](#collect-evidence-adr-0020-amendment-2026-11-06-5193-cr-70159)
   - [Cloak (#4452, CR 701.58)](#cloak-4452-cr-70158)
   - [Adding a block-rule card (S37+, #750)](#adding-a-block-rule-card-s37-750)
@@ -1620,7 +1623,7 @@ Right: Door{GrantedAlternativeCosts: []game.GrantedAlternativeCost{PayLifeForASp
 
 ### A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)
 
-"As an additional cost to cast this spell, discard a card at random" is `AdditionalCost: DiscardAtRandomCost()` (Sonic Burst); "Buyback—Pay 3 life, Discard a card at random" is `BuybackPayLifeDiscardAtRandom(3)` (Flowstone Flood); "sacrifice all permanents you control and discard your hand" is `SacrificeAllPermanentsAndDiscardYourHand()` (Kaervek's Spite). The engine names those cards (CR 701.9b, 601.2h; `game/engine_cast_discards.go`), so a test sends no `DiscardIDs` for them. "Kicker—{2}{B}, Discard a creature card" is `KickerDiscardACreatureCard("{2}{B}")` (Dralnu's Pet), and an entry clause reads the discarded card's mana value as `game.CastCounts.DiscardedManaValue`. The constructors and their Register guard are in `effects/discard_cost_forms.go`.
+"As an additional cost to cast this spell, discard a card at random" is `AdditionalCost: DiscardAtRandomCost()` (Sonic Burst); "Buyback—Pay 3 life, Discard a card at random" is `BuybackPayLifeDiscardAtRandom(3)` (Flowstone Flood); "sacrifice all permanents you control and discard your hand" is `SacrificeAllPermanentsAndDiscardYourHand()` (Kaervek's Spite). The engine names those cards (CR 701.9b, 601.2h; `game/engine_cast_discards.go`), so a test sends no `DiscardIDs` for them. "As an additional cost to cast this spell, discard X cards at random" is `DiscardXAtRandomCost()` (Devastating Dreams, S82): X is announced (the cost view sets `demands_x` and nothing to pick, and the card's `x_max` is the rest of the hand), and the engine draws X cards. "Kicker—{2}{B}, Discard a creature card" is `KickerDiscardACreatureCard("{2}{B}")` (Dralnu's Pet), and an entry clause reads the discarded card's mana value as `game.CastCounts.DiscardedManaValue`. The constructors and their Register guard are in `effects/discard_cost_forms.go`.
 
 ### "As you cast this spell" values (ADR 0021 amendment 2026-10-15, #3781)
 
@@ -3800,6 +3803,15 @@ g.AddDamageForEffect(game.DamageAddition{EffectSource: ctx.Source(), Controller:
     Amount: ctx.X(), Sources: game.DamageSourcesYours, NoncombatOnly: true})  // Taii Wakeen
 ```
 
+**"It deals N damage instead" for the rest of the turn** (S82, Equal
+Treatment) sets the amount rather than growing it: the `ScopedEffect` kind
+`setDamage`, written with `g.SetDamageForEffect`
+(`server/internal/game/set_damage.go`). It takes the multiplier's
+`Sources`, `Recipients` and `CombatOnly`; 3 becomes 2 and 1 becomes 2, and
+a 0-damage event is left alone (CR 120.8). Two settings to the same N
+commute; beside an adder, a multiplier or a shield the affected player
+orders them (CR 616.1).
+
 **Choosing a source is a keyed prompt** (#4253 slice 10c). A
 `game.ChooseSourcePrompt` names what happens to the pinned source as data,
 never a closure. The shield, redirection or multiplier the card described
@@ -4420,6 +4432,24 @@ any exile clause. Copying that card is `effects.BecomeCopy` with the duration
 printed (`CopyUntilYourNextTurn`): the values are read as the copy begins and
 kept, so the card leaving exile later changes nothing. Example:
 `cards/th/the_animus.go`.
+
+### "As an additional cost to cast this spell, choose a number between 0 and N" (S82)
+
+Declare `AdditionalCost: ChooseNumberCost(n)` and `XCeiling: XCeilingNumber(n)`
+(Liquid Fire, `effects/choose_number_cost.go`). The number is the announced X
+(`CastSpellParams.XValue`, CR 601.2b), read back with `ctx.X()`: the cost view
+sets `demands_x`, so the client's X picker opens, and the card's `x_max` stops it
+at N. Choosing pays nothing. Register refuses it without the ceiling, outside the
+mandatory slot, or beside another cost paid with X.
+
+### "Target spell with the chosen name" (S82 #5592)
+
+Wrap the clause in `effects.WithTheChosenName` (`game.TargetSpec.OfSourcesChosenName`)
+and give the card `AsEnters: effects.ChooseCardNameAsEnters(label)`. The gate reads the
+name chosen for the clause's own source (`Card.ChosenName`), or the source's last-known
+`PermanentInfo.ChosenName` once it has left (CR 608.2h), at announcement and again at
+resolution (CR 608.2b), and matches it the way `game.SpellOrLandHasName` does. No name
+chosen admits nothing. Example: `cards/d/declaration_of_naught.go`.
 
 ### "As an additional cost to cast this spell, choose a creature type" (ADR 0021 amendment 2026-11-30, #5458)
 
@@ -5105,6 +5135,21 @@ g.AttackingDoesntTapThisCombatForEffect(source, controller, johanID /* or uuid.N
 It registers `game.ModAttackingDoesntTap` (`game/attacking_doesnt_tap.go`); every attack-tap
 decision reads it through `attackTapsLocked`. It never grants vigilance. Outside a combat
 phase it registers nothing.
+
+### "Tapped creatures you control can block as though they were untapped" (S82 #5603)
+
+Masako the Humorless. A static block rule with no pair test:
+
+```go
+BlockRules: []game.BlockRule{{TappedCanBlock: true}},
+```
+
+`game.blockerEligibleLocked` (`game/block_tapped_blockers.go`) is CR 509.1a's
+"untapped" test with the permission read off every rule whose source the blocker's
+controller controls. The block generator (so the legal moves and the bot), the
+block-decision signal, the CR 509.1c requirement search and Camouflage's piles all
+read it, so a tapped creature under the rule is "able to block" for a Lure too. The
+creature stays tapped.
 
 ### Adding a "can't" card (S24+)
 
@@ -6720,6 +6765,16 @@ permanent: every creature that player controls, including later ones, must
 attack the resolving ability's controller if able during that player's next
 turn (CR 508.1d). An attack on that controller's planeswalker does not obey
 it. The requirement is `game.AttackPlayerIfAbleAfterTurnMod(you, g.Turn.Seq)`.
+
+### "Creatures of the creature type of your choice attack this turn if able" (S82 #5610)
+
+`g.AttackThisTurnIfAbleMatchingForEffect(source, you, queries, label)` registers a
+`ScopeCreaturesMatching` record whose mod is `ModAddAttackRequirement` carrying the
+filter (Walking Desecration: `PermanentQuery{Subtypes: []string{t}}`, with `t` from
+`effects.ChooseCreatureTypeTail`). A requirement changes no characteristic, so CR 611.2c
+does not lock its set: the record is read live, and the requirement is folded after the
+layer pass (`foldRuleScopedRestrictionsLocked`), so a creature that enters or becomes
+that type later in the turn is bound too. Every player's creatures are covered.
 
 ### Forage (#5184, CR 701.61a)
 

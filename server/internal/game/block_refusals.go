@@ -72,7 +72,7 @@ func (g *Game) LoneBlockRefusalsForEffect() map[uuid.UUID][]LoneBlockRefusal {
 			if b.FaceDown || b.Controller != s.ID || !b.IsCreature() {
 				continue
 			}
-			if !BlockerEligible(b, s.ID) && len(b.BlockedAttackers()) == 0 {
+			if !g.blockerEligibleLocked(b, s.ID) && len(b.BlockedAttackers()) == 0 {
 				continue
 			}
 			for _, atk := range attackers {

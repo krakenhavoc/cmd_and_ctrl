@@ -13,6 +13,8 @@
 carry 'you can't lose the game'".
 2026-11-10 — a granted static may grant one fixed bundle that cannot grant again (#5402); see
 "Amendment of 2026-11-10 — a granted static that grants one fixed bundle".
+2026-12-02 — a face-up plane's static can grant to cards in a zone (S82 #5473); see "Amendment of
+2026-12-02 — a zone grant from a face-up plane".
 2026-11-05 — a RESOLVED effect's grant to an exiled card (#4973) is [ADR 0219](0219-an-ability-a-resolved-effect-gives-an-exiled-card.md), which reuses the 2026-10-13 bundle and refs.
 **Issue:** [#754](https://github.com/krakenhavoc/cmd_and_ctrl/issues/754) (this seam — the public roadmap's
 top missing seam, `abilities-granted-to-other-permanents` in `server/internal/roadmap/registry.go`)
@@ -1209,3 +1211,16 @@ Pinned by `TestGrantedStaticProblemAcceptsOnlyAFixedBundleGrant`,
 `TestAGrantedStaticGrantsItsFixedBundleThroughItsHost` and the existing
 `TestGrantedStaticProblemNamesWhatAGrantCannotCarry` (`internal/game`), and in `internal/cards/effects`
 `TestCheckFixedBundleGrantsRefusesEveryOtherShape` and the `huatli_poet_of_unity_test.go` tests.
+
+## Amendment of 2026-12-02 — a zone grant from a face-up plane (S82 #5473)
+
+The Cave of Skulls is a plane that prints Varolz's "Each creature card in your graveyard has scavenge."
+The 2026-10-13 amendment gathered zone-granting statics from the battlefield only, but a face-up plane's
+static abilities function from the command zone (CR 901.7, ADR 0216 §6). `zoneGrantSourcesLocked` now also
+walks `Game.PlanarFaceUp` (`appendPlanarZoneGrantSourcesLocked`), timestamped as the plane was turned face up,
+and `zoneGrantStaticIsLiveLocked` counts a face-up plane, so a card entering the zone has the grant at once.
+"Your" is the plane's controller, the planar controller (CR 901.6), so the grant moves with the planar
+controller and ends when the plane is planeswalked away from. Nothing else changes: same bundle, same refs,
+same `zoneGranted` stamp. A table without Planechase has no face-up zone and pays nothing.
+
+Pinned by the `planes_seam5_d_cave_of_skulls_test.go` tests (`internal/cards/effects/tests/p`).

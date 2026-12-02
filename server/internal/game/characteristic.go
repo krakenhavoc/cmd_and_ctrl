@@ -914,7 +914,7 @@ func printedColors(c Card) []string {
 	if cda := c.commanderColorCDA(); cda != "" {
 		return []string{cda}
 	}
-	return printedColorsOf(c.Colors, c.ManaCost, c.printsDevoid())
+	return printedColorsOf(c.Colors, c.ManaCost, c.printsColorlessCDA())
 }
 
 // printedColorsOf is printedColors on the fields it reads, which is

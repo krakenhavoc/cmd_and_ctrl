@@ -3066,7 +3066,7 @@ func (c Card) EffectiveColors() []string {
 	// CR 702.114a (#2152): an unstamped devoid card is colourless, not
 	// the colour of its cost — the rule printedColorsOf applies to the
 	// baseline Effective() reads, so the two answers cannot disagree.
-	if c.printsDevoid() {
+	if c.printsColorlessCDA() {
 		return nil
 	}
 	seen := map[byte]bool{}

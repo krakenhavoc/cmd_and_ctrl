@@ -33,13 +33,14 @@ func (c *AdditionalCost) DiscardCount(x int) int {
 	if c == nil {
 		return 0
 	}
-	if c.DiscardX {
-		return max(x, 0)
-	}
 	// #5626, #5631: the engine names a random or whole-hand discard
-	// (engine_cast_discards.go); the caster names none.
+	// (engine_cast_discards.go); the caster names none — "discard X cards
+	// at random" (Devastating Dreams, S82) included.
 	if c.DiscardAtRandom || c.DiscardHand {
 		return 0
+	}
+	if c.DiscardX {
+		return max(x, 0)
 	}
 	return c.DiscardCards
 }
@@ -47,7 +48,8 @@ func (c *AdditionalCost) DiscardCount(x int) int {
 // DiscardXCeilingForEffect is the largest X a "discard X cards" cost lets
 // `playerID` announce for the spell `castID`: the number of cards in their
 // hand the clause accepts, the spell itself excluded (CR 601.2a has moved it
-// to the stack). The view's X picker and the bot enumerator read it, so
+// to the stack). "Discard X cards at random" (Devastating Dreams, S82) is
+// read the same way: X is how many cards the engine draws from that hand. The view's X picker and the bot enumerator read it, so
 // neither offers an X the validator refuses. 0 for every other cost.
 //
 // CALLER MUST ALREADY HOLD g.mu (read or write).

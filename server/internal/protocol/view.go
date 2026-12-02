@@ -8331,6 +8331,7 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		stampEscalate(g, caster, castID, out.Modes, ms)
 	}
 	ac := game.AdditionalCostFor(key)
+	xMaxRandomDiscard, hasXMaxRandomDiscard := 0, false
 	if haveLive {
 		// #6205: with every sacrifice the board imposes on this cast
 		// (Drought) folded in, so the picker asks for the Swamps.
@@ -8339,6 +8340,14 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 	if !ac.Empty() {
 		castUUID, _ := uuid.Parse(c.InstanceID)
 		out.AdditionalCost = viewOfAdditionalCost(g, caster, castUUID, ac)
+		if ac.DiscardX && ac.DiscardAtRandom {
+			// S82: "discard X cards at random" (Devastating Dreams) asks
+			// for X with nothing to pick, so the X picker's ceiling is the
+			// card's own x_max: the hand the engine draws from, the
+			// number CastSpell refuses above (CR 118.3).
+			xMaxRandomDiscard = g.DiscardXCeilingForEffect(caster, castUUID, ac)
+			hasXMaxRandomDiscard = true
+		}
 		// ADR 0100 §2: an either/or cost ships each branch in the same
 		// shape, stamped with whether the viewer could pay it — the
 		// predicate CastSpell and the enumerator ask, so a branch shown
@@ -8394,6 +8403,9 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		if c, gated := g.CastGateXCeilingForEffect(caster, live, kind); gated && (!ok || c < ceiling) {
 			ceiling, ok = c, true
 		}
+	}
+	if hasXMaxRandomDiscard && (!ok || xMaxRandomDiscard < ceiling) {
+		ceiling, ok = xMaxRandomDiscard, true
 	}
 	if ok {
 		out.XMax = &ceiling
@@ -9579,12 +9591,16 @@ func printedCostAmong(offers []*game.AlternativeCost) bool {
 func viewOfAdditionalCost(g *game.Game, caster, castID uuid.UUID, ac *game.AdditionalCost) *AdditionalCostView {
 	out := &AdditionalCostView{
 		DiscardCards: ac.DiscardCount(0),
-		DemandsX:     ac.PayLifeX || ac.BlightX || ac.DiscardX || (ac.ExileCards != nil && ac.ExileCards.CountFromX),
+		DemandsX:     ac.PayLifeX || ac.BlightX || ac.DiscardX || (ac.ExileCards != nil && ac.ExileCards.CountFromX) || ac.ChoosesNumber,
 		Label:        ac.Label,
 		ManaCost:     ac.ManaCost,
 		PayLife:      ac.PayLife,
 	}
-	if ac.DiscardX {
+	if ac.DiscardX && ac.DiscardAtRandom {
+		// S82: "discard X cards at random" (Devastating Dreams) — X is
+		// asked (demands_x) but nothing is picked, so discard_x stays
+		// off; the card's x_max carries the hand's ceiling.
+	} else if ac.DiscardX {
 		// #6145: the same hand walk the validator reads
 		// (DiscardXCeilingForEffect).
 		out.DiscardX = true
