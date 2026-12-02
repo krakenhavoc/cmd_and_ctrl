@@ -538,6 +538,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d069 (#5605).
 	"Wirefly Hive": "destroys only the Wirefly tokens it made (and any other permanent that happens to be named Wirefly), not a board",
+
+	// S82 OLD gap batch d113 (#5603).
+	"Moonring Mirror": "exiles the cards in its controller's own hand (and the top of the library) face down, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
