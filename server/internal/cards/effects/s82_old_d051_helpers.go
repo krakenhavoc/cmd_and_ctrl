@@ -44,13 +44,15 @@ func SparksmithDamage(g *game.Game, item *game.StackItem) error {
 	if x == 0 {
 		return nil
 	}
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetCard {
-			if err := (DealDamage{Source: item.SourceCardID, Target: t.ID, Amount: x}).Apply(ctx); err != nil {
-				return err
+	return g.DamageInstanceForEffect(func() error {
+		for _, t := range ctx.LegalTargets() {
+			if t.Kind == game.TargetCard {
+				if err := (DealDamage{Source: item.SourceCardID, Target: t.ID, Amount: x}).Apply(ctx); err != nil {
+					return err
+				}
+				break
 			}
-			break
 		}
-	}
-	return DealDamage{Source: item.SourceCardID, Target: ctx.Controller(), Amount: x}.Apply(ctx)
+		return DealDamage{Source: item.SourceCardID, Target: ctx.Controller(), Amount: x}.Apply(ctx)
+	})
 }

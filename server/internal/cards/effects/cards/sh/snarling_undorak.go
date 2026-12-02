@@ -22,8 +22,10 @@ func init() {
 		Completeness:     effects.CompletenessFull,
 		AlternativeCosts: []game.AlternativeCost{effects.Morph("{1}{G}{G}")},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{2}{G}: Target Beast creature gets +1/+1 until end of turn.",
-			Purpose: game.Purpose{Answers: game.AnswerProtect},
+			Label: "{2}{G}: Target Beast creature gets +1/+1 until end of turn.",
+			Purpose: game.Purpose{Answers: game.AnswerProtect, Targets: game.ForTargets(game.TargetPurpose{
+				Slot: 0, UntilEndOfTurn: game.TargetBenefit, Pump: &game.Pump{Power: 1, Toughness: 1},
+			})},
 			Cost:    effects.ManaCost("{2}{G}"),
 			Targets: effects.TargetCreature("target Beast creature", effects.HasSubtype("Beast")),
 			Effect: func(g *game.Game, item *game.StackItem) error {

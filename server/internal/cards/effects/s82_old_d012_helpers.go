@@ -132,6 +132,8 @@ func OldD012DelayingShieldReplacement() game.ReplacementEffect {
 			return src.Controller
 		},
 		Label: "Delaying Shield — put that many delay counters on it instead",
+		// CR 615.1a: "instead" with no "prevent" is a replacement, not a prevention.
+		Prevention: false,
 	}
 }
 

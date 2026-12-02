@@ -20,7 +20,10 @@ func init() {
 		Name:         "Spurred Wolverine",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label:   "Tap two untapped Beasts you control: Target creature gains first strike until end of turn.",
+			Label: "Tap two untapped Beasts you control: Target creature gains first strike until end of turn.",
+			Purpose: effects.ForTargets(game.TargetPurpose{
+				Slot: 0, UntilEndOfTurn: game.TargetBenefit, Pump: &game.Pump{Keywords: []string{"first strike"}},
+			}),
 			Cost:    effects.TapNUntapped(2, "two untapped Beasts you control", "Beast"),
 			Targets: effects.TargetCreature("target creature"),
 			Effect: func(g *game.Game, item *game.StackItem) error {

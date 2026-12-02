@@ -30,7 +30,7 @@ func init() {
 			return effects.GrantAbilitiesFor{
 				Match: effects.And(effects.Creature(), effects.YouControl()),
 				Keys:  []string{shadesBreathGrant},
-				Also:  []game.Mod{game.SetColorsMod("B"), game.SetCreatureTypesMod("Shade")},
+				Also:  []game.Mod{game.SetColorsMod(ctx.TextColor("B")), game.SetCreatureTypesMod(ctx.TextSubtype("Shade"))},
 				Label: "Shade's Breath — each creature you control becomes a black Shade with the pump",
 			}.Apply(ctx)
 		},

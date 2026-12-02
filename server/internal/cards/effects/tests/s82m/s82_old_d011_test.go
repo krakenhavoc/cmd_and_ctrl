@@ -153,9 +153,10 @@ func TestOldD011CabalShrineDiscardsPerSameNamedCard(t *testing.T) {
 			break
 		}
 	}
-	// The cast spell is a plain card here (no effect registered for it): two cards are discarded.
-	if got := me.Hand.Size(); got != hand-1+1-2 {
-		t.Errorf("hand %d, want %d", got, hand-1+1-2)
+	// Two cards are discarded, and Afflict (registered by batch d009) then
+	// draws one as it resolves.
+	if got := me.Hand.Size(); got != hand-1+1-2+1 {
+		t.Errorf("hand %d, want %d", got, hand-1+1-2+1)
 	}
 }
 
