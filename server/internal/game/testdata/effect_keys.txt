@@ -251,6 +251,8 @@ body exile/listed-cards
 body exile/mnemonic-betrayal-return
 body exile/s82-old-b061-fire-giants-fury
 body exile/s82-old-b673-psychic-theft-return
+body exiled-with/apple-of-eden-owner-draws
+body exiled-with/apple-of-eden-return
 body explosion-of-riches/damage
 body extra-combat/untap-all-you-control
 body extra-combat/untap-attackers-at-that-combat
@@ -2422,6 +2424,7 @@ condition etb/each-creature-any-player
 condition etb/each-creature-or-enchantment-you-control
 condition etb/each-creature-you-control
 condition etb/each-nontoken-creature-an-opponent-controls
+condition exiled-with/apple-of-eden-played
 condition fra-creature-c/lyra-combat-damage-to-a-player
 condition girl-in-the-fireplace/creature-combat-damage-to-player
 condition good-king-mog/you-cast-a-noncreature-spell
