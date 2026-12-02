@@ -1522,9 +1522,10 @@ var modKinds = map[ModKind]modKindSpec{
 	ModNoncreatureSpellsCostMoreForOpponents: {reader: readerRule},
 	// #6093: Commander Liara Portyr's and Will Kenrith's timed reduction
 	// (scoped_cost_reduction.go).
-	ModSpellsCostLessForPlayer:       {reader: readerRule},
-	ModExiledSpellsCostLessForPlayer: {reader: readerRule},
-	ModNamedSpellsCostLess:           {reader: readerRule},
+	ModSpellsCostLessForPlayer:          {reader: readerRule},
+	ModExiledSpellsCostLessForPlayer:    {reader: readerRule},
+	ModGraveyardSpellsCostLessForPlayer: {reader: readerRule},
+	ModNamedSpellsCostLess:              {reader: readerRule},
 	// S82 #5473: The Dining Car's timed reduction of artifact tokens'
 	// activated abilities (scoped_cost_reduction.go).
 	ModArtifactTokenAbilitiesCostLess: {reader: readerRule},

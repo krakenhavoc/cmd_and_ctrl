@@ -146,6 +146,30 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Target player draws X cards."
 	},
 	{
+		"id": "669ffaf7-8b6d-46b4-a790-1715918e6e29",
+		"oracle_id": "7021aaad-549d-48be-996a-f3b439f5c10b",
+		"name": "Calim, Djinn Emperor",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Djinn Noble",
+		"mana_cost": "{3}{U}{U}{U}",
+		"cmc": 6.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "Flying, ward {2}\nCalim's Breath — {1}{U}, Discard Calim: Tap up to one target nonland permanent. Draw a card. Then you may exile two other cards named Calim, Djinn Emperor from your graveyard. When you do, return Calim from your graveyard to the battlefield tapped.\nWhen you discard Calim, conjure a card named Calim, Djinn Emperor into your library seventh from the top.",
+		"power": "5",
+		"toughness": "6",
+		"keywords": [
+			"Flying",
+			"Calim's Breath",
+			"Ward",
+			"Conjure"
+		]
+	},
+	{
 		"id": "f0b80608-1455-4899-9d19-1b1d2d068744",
 		"oracle_id": "4a338863-d599-46e7-9c30-e11b898ae1b0",
 		"name": "Chitterspitter",
@@ -273,6 +297,24 @@ const conjurableRecordsJSON = `[
 		"toughness": "5"
 	},
 	{
+		"id": "cc1f65c8-4941-41ac-9340-f741725ec71c",
+		"oracle_id": "08e6c786-d553-4c23-9137-cfad84146739",
+		"name": "Kraken Hatchling",
+		"layout": "normal",
+		"type_line": "Creature — Kraken",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "",
+		"power": "0",
+		"toughness": "4"
+	},
+	{
 		"id": "bd7a7363-03ba-466e-9d61-2dc5ecdcc630",
 		"oracle_id": "464749e1-9df2-47d0-8fcd-516f566022b5",
 		"name": "Lethal Sting",
@@ -339,6 +381,22 @@ const conjurableRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "{T}: Add {U}.\n{2}{U}: Put an hour counter on this artifact.\nAt the beginning of each upkeep, put an hour counter on this artifact.\nWhen the twelfth hour counter is put on this artifact, shuffle your hand and graveyard into your library, then draw seven cards. Exile this artifact."
+	},
+	{
+		"id": "509bf254-8a2b-4dfa-9ae5-386321b35e8b",
+		"oracle_id": "19b5c94b-b4fa-41a9-b649-51c4e6f03602",
+		"name": "Might of the Meek",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Target creature gains trample until end of turn. It also gets +1/+0 until end of turn if you control a Mouse.\nDraw a card."
 	},
 	{
 		"id": "2e8455b3-a5e8-438f-aacb-79d2719636e3",
@@ -424,6 +482,56 @@ const conjurableRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "{T}: Add {U}."
+	},
+	{
+		"id": "717a07df-2259-4bbe-8e6a-04de1ca7bcdc",
+		"oracle_id": "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728",
+		"name": "Naturalize",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Destroy target artifact or enchantment."
+	},
+	{
+		"id": "0343ff6c-e50c-45d9-b78c-9d8bc7f2bafd",
+		"oracle_id": "85bde6ac-3dd4-4946-8b57-24f57e3eae2b",
+		"name": "Plummet",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Destroy target creature with flying."
+	},
+	{
+		"id": "4d431445-d7db-4ce1-b422-41494d9be1b4",
+		"oracle_id": "9dbc3530-b278-4c8d-b2cc-a09dfac9d5e5",
+		"name": "Reassembling Skeleton",
+		"layout": "normal",
+		"type_line": "Creature — Skeleton Warrior",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "{1}{B}: Return this card from your graveyard to the battlefield tapped.",
+		"power": "1",
+		"toughness": "1"
 	},
 	{
 		"id": "ace2d2c9-6af0-4728-9265-36730df50e83",
@@ -543,6 +651,41 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Put three -1/-1 counters on target creature with flying.\nCycling {2} ({2}, Discard this card: Draw a card.)"
 	},
 	{
+		"id": "c2e03297-3124-4f83-98ef-772fa213a422",
+		"oracle_id": "b35c1b30-c1dc-489f-bd79-ad6566fb9389",
+		"name": "Stormfront Pegasus",
+		"layout": "normal",
+		"type_line": "Creature — Pegasus",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Flying",
+		"power": "2",
+		"toughness": "1",
+		"keywords": [
+			"Flying"
+		]
+	},
+	{
+		"id": "405434c7-9206-45b7-af0f-d59aae294d39",
+		"oracle_id": "256b8c23-589e-429d-9e6e-433d55079eb4",
+		"name": "Sunscorched Desert",
+		"layout": "normal",
+		"type_line": "Land — Desert",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "When this land enters, it deals 1 damage to target player or planeswalker.\n{T}: Add {C}."
+	},
+	{
 		"id": "1b09f45d-5224-4b2b-83ce-4f1de6357fd8",
 		"oracle_id": "45900b2f-f6a9-4c42-9642-008f3c1cf6dd",
 		"name": "Tarmogoyf",
@@ -577,6 +720,25 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Destroy target nonartifact, nonblack creature. It can't be regenerated."
 	},
 	{
+		"id": "85835de4-66ea-4ba1-87ca-6bcec2a8660a",
+		"oracle_id": "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4",
+		"name": "Think Twice",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "Draw a card.\nFlashback {2}{U} (You may cast this card from your graveyard for its flashback cost. Then exile it.)",
+		"keywords": [
+			"Flashback"
+		]
+	},
+	{
 		"id": "8e9ab027-120f-4bf3-a281-51d7cbb23604",
 		"oracle_id": "d0209d3f-3f7e-4fd5-bce5-10bce6f29c86",
 		"name": "Time Walk",
@@ -607,6 +769,25 @@ const conjurableRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "Each player shuffles their hand and graveyard into their library, then draws seven cards. (Then put Timetwister into its owner's graveyard.)"
+	},
+	{
+		"id": "2d9d4f2e-5a41-410d-b1c3-47e4aca07177",
+		"oracle_id": "74b7fe23-5d3a-4092-8d78-7c0eba8f6f73",
+		"name": "Tropical Island",
+		"layout": "normal",
+		"type_line": "Land — Forest Island",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"G",
+			"U"
+		],
+		"produced_mana": [
+			"G",
+			"U"
+		],
+		"oracle_text": "({T}: Add {G} or {U}.)"
 	},
 	{
 		"id": "ad0e4dae-1be7-430c-81a3-d1f9137a81e0",

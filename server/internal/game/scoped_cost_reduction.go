@@ -40,6 +40,13 @@ const ModSpellsCostLessForPlayer ModKind = "spellsCostLessForPlayer"
 // narrowed to spells cast from exile (CostQuery.FromZone).
 const ModExiledSpellsCostLessForPlayer ModKind = "exiledSpellsCostLessForPlayer"
 
+// ModGraveyardSpellsCostLessForPlayer is "spells <Player> casts from their
+// graveyard [of these types] cost {Amount} less to cast":
+// ModSpellsCostLessForPlayer narrowed to spells cast from a graveyard
+// (CostQuery.FromZone), Shellfish Scholar's threshold ability (gap7 batch
+// f030, #6479).
+const ModGraveyardSpellsCostLessForPlayer ModKind = "graveyardSpellsCostLessForPlayer"
+
 // ModNamedSpellsCostLess is "spells with the chosen name cost {Amount} less to
 // cast" for as long as the record lasts, whoever casts them (Cheering
 // Fanatic, S82 batch 206). The name rides Mod.Text; Player stays empty.
@@ -63,6 +70,12 @@ func ExiledSpellsCostLessForPlayerMod(player uuid.UUID, n int, types ...string) 
 	return Mod{Kind: ModExiledSpellsCostLessForPlayer, Player: player, Amount: n, Types: append([]string(nil), types...)}
 }
 
+// GraveyardSpellsCostLessForPlayerMod is the from-graveyard form: spells
+// `player` casts from a graveyard cost `n` less, narrowed to `types` as above.
+func GraveyardSpellsCostLessForPlayerMod(player uuid.UUID, n int, types ...string) Mod {
+	return Mod{Kind: ModGraveyardSpellsCostLessForPlayer, Player: player, Amount: n, Types: append([]string(nil), types...)}
+}
+
 // ModArtifactTokenAbilitiesCostLess is "activated abilities of artifact
 // tokens <Player> controls cost {Amount} less to activate" for as long as
 // the record lasts (The Dining Car's chaos ability, S82 #5473). The
@@ -81,7 +94,7 @@ func ArtifactTokenAbilitiesCostLessMod(player uuid.UUID, n int) Mod {
 
 // costLessForPlayer reports whether m is one of the reduction kinds.
 func costLessForPlayer(m Mod) bool {
-	return m.Kind == ModSpellsCostLessForPlayer || m.Kind == ModExiledSpellsCostLessForPlayer || m.Kind == ModNamedSpellsCostLess ||
+	return m.Kind == ModSpellsCostLessForPlayer || m.Kind == ModExiledSpellsCostLessForPlayer || m.Kind == ModGraveyardSpellsCostLessForPlayer || m.Kind == ModNamedSpellsCostLess ||
 		m.Kind == ModArtifactTokenAbilitiesCostLess
 }
 
@@ -135,6 +148,7 @@ func (g *Game) appendScopedCostReductionLocked(out []boundCostModifier, q CostQu
 				continue
 			}
 			fromExile := m.Kind == ModExiledSpellsCostLessForPlayer
+			fromGraveyard := m.Kind == ModGraveyardSpellsCostLessForPlayer
 			if m.Kind == ModNamedSpellsCostLess {
 				name := m.Text
 				cm := CostModifier{
@@ -156,6 +170,9 @@ func (g *Game) appendScopedCostReductionLocked(out []boundCostModifier, q CostQu
 						return false
 					}
 					if fromExile && q.FromZone != ZoneExile {
+						return false
+					}
+					if fromGraveyard && q.FromZone != ZoneGraveyard {
 						return false
 					}
 					if len(types) == 0 {
