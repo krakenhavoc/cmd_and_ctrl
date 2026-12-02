@@ -5114,7 +5114,9 @@ tail dice/attempted-murder-rolled
 tail dice/bag-of-devouring-rolled
 tail dice/bag-of-tricks-reveal
 tail dice/berserkers-frenzy-result
+tail dice/boing
 tail dice/bucknards-everfull-purse
+tail dice/celebr-8000
 tail dice/chaos-channeler-exile
 tail dice/chaos-dragon-each-player-rolls
 tail dice/clown-car-results
@@ -5157,11 +5159,13 @@ tail dice/roll-to-visit
 tail dice/scion-of-stygia-table
 tail dice/song-of-inspiration-result
 tail dice/spiked-pit-trap-table
+tail dice/strategy-schmategy
 tail dice/swarming-goblins-tokens
 tail dice/sword-of-hours-double
 tail dice/sylvan-shepherd-life
 tail dice/the-deck-of-many-things-result
 tail dice/thunderwave-rolled
+tail dice/time-out
 tail dice/treasure-chest-found
 tail dice/treasure-chest-rolled
 tail dice/underdark-rift-rolled
@@ -6427,6 +6431,7 @@ tail then/blastoneuron-haste-and-sacrifice
 tail then/bloodline-bidding-type-chosen
 tail then/bloodline-shaman-type-chosen
 tail then/bns-b52-pol-jamaar-type-chosen
+tail then/boing-bounced
 tail then/bonehoard-dracosaur-exiled
 tail then/boneyard-parley-exiled
 tail then/boommobile-color-chosen
