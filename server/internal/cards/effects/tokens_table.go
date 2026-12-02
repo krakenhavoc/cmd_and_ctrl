@@ -69,6 +69,8 @@ func TokenKeys() []string {
 }
 
 var TokenTable = map[string]game.Card{
+	// Spaghetti Junction (S82 GAP6 batch e004, #6479). No printed token card is in the dump.
+	"20/20 colorless Legendary Eldrazi named Atlantakul with annihilator 2": {Name: "Atlantakul", TypeLine: "Token Legendary Creature — Eldrazi", Power: 20, Toughness: 20, Keywords: []string{"annihilator 2"}},
 	// Fifth Dawn, Summoning Station (S82 older sets, gap batch d080).
 	"2/2 colorless Pincher": {Name: "Pincher", TypeLine: "Token Creature — Pincher", Power: 2, Toughness: 2},
 	// Darksteel, Wirefly Hive (S82 OLD gap d069).

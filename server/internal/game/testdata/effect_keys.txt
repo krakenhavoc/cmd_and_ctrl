@@ -654,6 +654,13 @@ body s82-old-b876/glyph-of-doom-destroy
 body s82-old-d003/false-memories-exile-seven
 body s82-old-d043/false-cure-lose-twice
 body s82-old-d071/ignorant-bliss-return
+body s82-old-e004/consuming-rage-attacker
+body s82-old-e004/destroy-listed-at-end-of-combat
+body s82-old-e005/attacker-deathtouch
+body s82-old-e005/attacker-first-strike-must-be-blocked
+body s82-old-e005/intervention-damage-each-creature
+body s82-old-e006/impulsive-charge
+body s82-old-e006/rip-to-pieces
 body sacrifice/listed-cards
 body sacrifice/listed-objects-you-control
 body sacrifice/old-b834-the-object
@@ -1728,6 +1735,7 @@ choose choose-cards/precursor-golem-copy-order
 choose choose-cards/preeminent-captain-put
 choose choose-cards/press-the-enemy-cast
 choose choose-cards/priest-of-the-wakening-sun-reveal
+choose choose-cards/processing-plant-picked
 choose choose-cards/professor-onyx-discard-or-lose
 choose choose-cards/professor-onyx-take
 choose choose-cards/proliferate
@@ -2379,6 +2387,7 @@ condition attack/a-creature-you-control-attacks
 condition attack/a-creature-you-control-attacks-alone
 condition attack/a-sea-creature-attacks-summon-leviathan
 condition attack/an-assassin-you-control-attacks
+condition attack/any-attacker-has-subtype
 condition attack/attacks-an-opponent-of-the-controller
 condition attack/attacks-you-or-a-planeswalker-you-control
 condition attack/each-assassin-you-control
@@ -2711,6 +2720,7 @@ confirm confirm/pias-revolution-opponent-answer
 confirm confirm/ponder-shuffle
 confirm confirm/portent-shuffle
 confirm confirm/primal-amulet-transform
+confirm confirm/processing-plant-confirm
 confirm confirm/psychic-rebuttal-copy
 confirm confirm/purestrain-genestealer-remove-counter
 confirm confirm/put-away-shuffle
@@ -3431,6 +3441,7 @@ option option-pick/s82-old-c021-spin-into-myth-fateseal
 option option-pick/s82-old-d049-risky-move-opponent
 option option-pick/s82-old-d063-dismantle-kind
 option option-pick/s82-rpr-b25-jace-architect-splitter
+option option-pick/s82-seam5-b-callous-oppressor-opponent
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
 option option-pick/sacrifice-this-unless-you-sacrifice-a-mountain
@@ -5492,6 +5503,7 @@ tail if-it-was/old-b447-graveyard-shovel-life
 tail if-it-was/raven-eagle-clue
 tail if-it-was/scavenging-ooze-grow
 tail if-it-went/aspiring-champion-ruinous-ascension
+tail if-it-went/spaghetti-junction-atlantakul
 tail ilharg-the-raze-boar/return-at-end-step
 tail illuna-apex-of-wishes/after-exile
 tail illusion/color-chosen
@@ -6724,6 +6736,7 @@ tail then/polygraph-orb-punisher-sacrificed
 tail then/precognitive-perception-draw
 tail then/prevent-damage-from-chosen-color
 tail then/prize-pig-ribbon-check
+tail then/processing-plant-then
 tail then/profane-procession-transform
 tail then/proliferate-again
 tail then/promise-of-bunrei-spirits

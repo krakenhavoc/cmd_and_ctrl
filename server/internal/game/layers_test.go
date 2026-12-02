@@ -170,3 +170,18 @@ func TestEffectiveOnBattlefieldUnchanged(t *testing.T) {
 		}
 	})
 }
+
+// TestParseTypeLineReadsTheObsoleteSummonLine covers "Summon [creature
+// type]" (CR Glossary, "Summon (Obsolete)"), with and without the dash.
+func TestParseTypeLineReadsTheObsoleteSummonLine(t *testing.T) {
+	for _, line := range []string{"Summon Licid", "Summon — Licid"} {
+		supertypes, types, subtypes := ParseTypeLine(line)
+		if supertypes != nil || len(types) != 1 || types[0] != "Creature" || len(subtypes) != 1 || subtypes[0] != "Licid" {
+			t.Errorf("%q: %v / %v / %v, want Creature — Licid", line, supertypes, types, subtypes)
+		}
+		c := Card{TypeLine: line}
+		if !c.HasCardType("creature") || !c.PrintedIsCreature() {
+			t.Errorf("%q does not read as a creature card", line)
+		}
+	}
+}

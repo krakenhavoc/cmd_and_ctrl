@@ -76,6 +76,15 @@ const (
 	// controlled by a player who is an opponent of that player. It may pick
 	// several permanents, each judged against the anchor alone.
 	TargetControlledByOpponentOfPlayer TargetRelationKind = "controlled_by_opponent_of_player"
+	// TargetControlledByTargetPlayer is "target permanents that player
+	// controls", where that player is the earlier target PLAYER (Yosei, the
+	// Morning Star's "target player skips their next untap step. Tap up to
+	// five target permanents that player controls", S82 #5603). The anchor
+	// must be a player pick, and the candidate a permanent on the
+	// battlefield that player controls. It may pick several permanents,
+	// each judged against the anchor alone, at announcement and again at
+	// resolution (CR 601.2c, 608.2b).
+	TargetControlledByTargetPlayer TargetRelationKind = "controlled_by_target_player"
 	// TargetManaValueNoGreater is "with mana value equal to or less than
 	// that permanent's", where that permanent is the earlier target
 	// (Puca's Mischief's "target nonland permanent an opponent controls
@@ -141,7 +150,7 @@ func sharePermanentType(a, b *Card) bool {
 // copy and retarget walks refill its picks one at a time
 // (relatedTargetsCanFinishLocked).
 func (k TargetRelationKind) ManyPicks() bool {
-	return k == TargetInTargetPlayersGraveyard || k == TargetControlledByOpponentOfPlayer
+	return k == TargetInTargetPlayersGraveyard || k == TargetControlledByOpponentOfPlayer || k == TargetControlledByTargetPlayer
 }
 
 // TargetRelationMatchesForEffect judges the relationship using the current
@@ -187,6 +196,9 @@ func (g *Game) TargetRelationMatchesForEffect(clause *TargetClause, ref TargetRe
 	case TargetControlledByOpponentOfPlayer:
 		return anchor.Kind == TargetPlayer && anchor.ID != uuid.Nil && z.Kind == ZoneBattlefield &&
 			c.Controller != anchor.ID
+	case TargetControlledByTargetPlayer:
+		return anchor.Kind == TargetPlayer && anchor.ID != uuid.Nil && z.Kind == ZoneBattlefield &&
+			c.Controller == anchor.ID
 	case TargetManaValueNoGreater:
 		if anchor.Kind != TargetCard || z.Kind != ZoneBattlefield {
 			return false

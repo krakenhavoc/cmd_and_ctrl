@@ -1085,6 +1085,14 @@ func parseTypeLine(typeLine string) (supertypes, types, subtypes []string) {
 		}
 	}
 	leftTokens := splitWords(left)
+	// "Summon [creature type]" is the obsolete creature type line (CR
+	// Glossary, "Summon (Obsolete)": such cards read "Creature — [creature
+	// type]"). Playtest cards still print it, with or without the dash
+	// (Flanking Licid's "Summon Licid", Old Fogey's "Summon — Dinosaur").
+	if len(leftTokens) > 0 && leftTokens[0] == "Summon" {
+		subtypes = append(append(subtypes, leftTokens[1:]...), splitWords(right)...)
+		return nil, []string{"Creature"}, subtypes
+	}
 	for _, tok := range leftTokens {
 		if isSupertype(tok) {
 			supertypes = append(supertypes, tok)

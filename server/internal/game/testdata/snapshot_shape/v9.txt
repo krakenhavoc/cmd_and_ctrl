@@ -92417,7 +92417,9 @@ seats[].combatAttacks[].attacker	custom(uuid.UUID)
 seats[].combatAttacks[].battle	bool
 seats[].combatAttacks[].controller	custom(uuid.UUID)
 seats[].combatAttacks[].defender	custom(uuid.UUID)
+seats[].combatAttacks[].enchantment	bool
 seats[].combatAttacks[].epoch	number:int
+seats[].combatAttacks[].faceDown	bool
 seats[].combatAttacks[].phaseId	number:int
 seats[].combatAttacks[].planeswalkerController	custom(uuid.UUID)
 seats[].combatAttacks[].subtypes	array
@@ -96227,7 +96229,9 @@ seats[].lastCombatAttacks[].attacker	custom(uuid.UUID)
 seats[].lastCombatAttacks[].battle	bool
 seats[].lastCombatAttacks[].controller	custom(uuid.UUID)
 seats[].lastCombatAttacks[].defender	custom(uuid.UUID)
+seats[].lastCombatAttacks[].enchantment	bool
 seats[].lastCombatAttacks[].epoch	number:int
+seats[].lastCombatAttacks[].faceDown	bool
 seats[].lastCombatAttacks[].phaseId	number:int
 seats[].lastCombatAttacks[].planeswalkerController	custom(uuid.UUID)
 seats[].lastCombatAttacks[].subtypes	array
@@ -96239,7 +96243,9 @@ seats[].lastTurnAttacks[].attacker	custom(uuid.UUID)
 seats[].lastTurnAttacks[].battle	bool
 seats[].lastTurnAttacks[].controller	custom(uuid.UUID)
 seats[].lastTurnAttacks[].defender	custom(uuid.UUID)
+seats[].lastTurnAttacks[].enchantment	bool
 seats[].lastTurnAttacks[].epoch	number:int
+seats[].lastTurnAttacks[].faceDown	bool
 seats[].lastTurnAttacks[].phaseId	number:int
 seats[].lastTurnAttacks[].planeswalkerController	custom(uuid.UUID)
 seats[].lastTurnAttacks[].subtypes	array
@@ -98739,7 +98745,9 @@ turnTally.attacks[].attacker	custom(uuid.UUID)
 turnTally.attacks[].battle	bool
 turnTally.attacks[].controller	custom(uuid.UUID)
 turnTally.attacks[].defender	custom(uuid.UUID)
+turnTally.attacks[].enchantment	bool
 turnTally.attacks[].epoch	number:int
+turnTally.attacks[].faceDown	bool
 turnTally.attacks[].phaseId	number:int
 turnTally.attacks[].planeswalkerController	custom(uuid.UUID)
 turnTally.attacks[].subtypes	array
