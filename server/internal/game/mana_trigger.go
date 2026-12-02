@@ -372,7 +372,7 @@ func (g *Game) manaTriggerFiringsLocked(prod ManaProduced) []manaTriggerFiring {
 	// the turn (Bubbling Muck). Not tied to a permanent, so they are
 	// read from the delayed queue, in scheduling order.
 	for _, dt := range g.DelayedTriggers {
-		if dt == nil || !dt.isManaTrigger() || !prod.Source.HasSubtype(dt.ManaTapSubtype) {
+		if dt == nil || !dt.isManaTrigger() || !dt.manaTapMatches(prod.Source) {
 			continue
 		}
 		// "Whenever YOU tap" (Pyre Rhymer // Molten Tide): an opponent's
@@ -380,7 +380,16 @@ func (g *Game) manaTriggerFiringsLocked(prod ManaProduced) []manaTriggerFiring {
 		if dt.ManaTapControllerOnly && dt.Controller != prod.Controller {
 			continue
 		}
-		fired = append(fired, manaTriggerFiring{source: dt.SourceCardID, label: dt.Label, produced: dt.ManaAdds})
+		produced := dt.ManaAdds
+		if produced == ManaAddsOneOfTheTypesProduced {
+			// "add one mana of any type that land produced" (Selesnya
+			// Loft Gardens): read off the production; a tap that made
+			// no typed mana adds nothing.
+			if produced = prod.ProducedColorPipe(); produced == "" {
+				continue
+			}
+		}
+		fired = append(fired, manaTriggerFiring{source: dt.SourceCardID, label: dt.Label, produced: produced})
 	}
 	for i := 0; g.Battlefield != nil && CatalogManaTriggers != nil && i < len(g.Battlefield.Cards); i++ {
 		source := &g.Battlefield.Cards[i]

@@ -17541,6 +17541,15 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
   more die, and the chooser picks one to ignore once they are rolled (the
   question Squid Fire Knight's sticker asks). Drop `RollPlanar` for a card
   that says it of any dice.
+- **"Until end of turn, whenever you tap a land for mana, add one mana of any
+  type that land produced"** (Selesnya Loft Gardens' chaos) is the Bubbling Muck
+  record read wide: `F003UntilEndOfTurnYourLandsAddOneManaOfAnyTypeProduced`
+  schedules a `DelayedTrigger` with `ManaTapSubtype: game.ManaTapAnyLand` and
+  `ManaAdds: game.ManaAddsOneOfTheTypesProduced` (game/turn_mana_any_land.go).
+  It is not tied to the plane.
+- **"Whenever you roll the planar die"** (Ten Wizards Mountain) is
+  `F003WheneverYouRollThePlanarDie`: any face, the planar controller's roll; an
+  effect's "chaos ensues" is not a roll.
 - **"The player to your left"** is `ControlledByThePlayerToYourLeft()`
   (`game.NearestOpponentForEffect(you, game.AttackDirectionLeft)`).
 - **Time travel** (CR 701.56a) is `Do(TimeTravel{})`.

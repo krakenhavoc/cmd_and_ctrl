@@ -345,7 +345,9 @@ type DelayedTrigger struct {
 	// ManaAdds "{B}". Such a record has no Body and no stack item:
 	// fireManaTriggersLocked reads it beside the permanents' own mana
 	// triggers, and it resolves at once (CR 605.4a). Always has a
-	// Duration. Plain data, so it snapshots verbatim.
+	// Duration. Plain data, so it snapshots verbatim. ManaTapAnyLand and
+	// ManaAddsOneOfTheTypesProduced (turn_mana_any_land.go) are the
+	// "any land" and "one mana of any type that land produced" readings.
 	ManaTapSubtype string
 	ManaAdds       string
 
