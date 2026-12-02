@@ -455,3 +455,22 @@ The field is additive in the snapshot (`phaseInBarredWhileTapped`) and cleared
 with the rest of the phasing status.
 
 **Card unlocked** (`full`): The Pandorica.
+
+## Amendment 2026-12-02 — "they can't phase in for as long as ~ remains face up" (S82 #5473)
+
+The Doctor's Childhood Barn is a plane that prints the #5664 prohibition with its own
+condition: "They can't phase in for as long as The Doctor's Childhood Barn remains
+face up." No new field: `Game.CantPhaseInWhilePlaneFaceUpForEffect` writes the
+existing bar with the face-up planar card as `PhaseInBarredBy`, its `ObjectEpoch` as
+`PhaseInBarredEpoch` and no player. `phaseInBarredLocked`, finding no battlefield
+permanent with that ID, looks for a face-up planar card instead and holds while it
+is face up as the same object. A planar card is never on the battlefield, so the
+two kinds of source cannot be confused; planeswalked away from, the plane is a new
+object (CR 901.7a) and the bar ends for good. The duration never starts for a plane
+that is not face up (CR 611.2b).
+
+"When a player planeswalks, those permanents phase in" is a delayed triggered
+ability the resolution creates (CR 603.7), as The Pandorica's is, watching
+`EventPlaneswalkTo` and resolving to `Game.PhaseInForEffect`.
+
+**Card unlocked** (`full`): The Doctor's Childhood Barn.
