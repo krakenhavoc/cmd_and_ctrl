@@ -522,6 +522,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch c020 (#5579).
 	"Haunting Echoes": "exiles the cards in a graveyard, not permanents, and searches one library for their names",
+
+	// S82 OLD gap batch d035 (#5609).
+	"Planar Guide": "exiles every creature and returns them at the next end step: a flicker of the whole board, nothing leaves play for good",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
