@@ -721,6 +721,7 @@ body talions-messenger/counter
 body tamiyo-meets-the-story-circle/attacker-gets-minus-two
 body tamiyo-seasoned-scholar/attacker-gets-minus-one
 body tarkir/damage
+body tatsumasa/return-the-equipment
 body teferi-akosa/shuffle-into-library
 body teferi-hero/untap-two-lands
 body teo-spirited-glider/counter
@@ -1676,6 +1677,7 @@ choose choose-cards/old-d066-pulse-of-the-dross-reveal
 choose choose-cards/old-d067-scrounge-picked
 choose choose-cards/old-d070-each-player-reanimates-small
 choose choose-cards/old-d086-aura-swap
+choose choose-cards/old-d119-struggle-for-sanity-pick
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
@@ -6252,6 +6254,7 @@ tail tail/old-b070-open-the-omenpaths-first-color
 tail tail/old-b070-open-the-omenpaths-second-color
 tail tail/old-b159-ask-shuffle
 tail tail/old-d066-pulse-of-the-forge-compare
+tail tail/old-d119-struggle-for-sanity-exiled
 tail tail/praetors-grasp-play-it
 tail tail/pumpkin-bombs-after-fuse
 tail tail/reenact-the-crime-copy
@@ -6301,6 +6304,7 @@ tail take/each-moved
 tail take/moved
 tail tashas-hideous-laughter/exile-step
 tail taster-of-wares/grant-cast-of-exiled-spell
+tail tatsumasa/the-dragon-is-created
 tail tavern-brawler/pump
 tail tawnos-solemn-survivor/mill-two
 tail tazri-stalwart-survivor/after-mill
