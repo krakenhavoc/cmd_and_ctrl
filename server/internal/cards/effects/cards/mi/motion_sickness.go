@@ -17,9 +17,9 @@ import (
 // "whenever you visit" trigger (EventVisitAttraction, one per visited
 // Attraction, for its controller's visits only). The trigger is a CR
 // 603.5 "you may" asked as it resolves; its target is any tapped creature
-// (an Aura may be moved to a creature an opponent controls, CR 303.4f), and
-// the attach is the engine's, which refuses an Aura that has left the
-// battlefield or could not enchant the creature (CR 701.3b, 303.4d).
+// (the Aura may move to a creature an opponent controls), and the attach is
+// the engine's, which refuses an Aura that has left the battlefield or could
+// not enchant the creature (CR 701.3b).
 //
 // No simplification.
 func init() {
