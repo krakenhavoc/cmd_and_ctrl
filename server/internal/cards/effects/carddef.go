@@ -262,6 +262,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		CastableZones:                       spec.CastableZones,
 		CastableZonesIf:                     spec.CastableZonesIf,
 		CastsOnlyFromGraveyard:              spec.CastsOnlyFromGraveyard,
+		LandPlayPaysManaCost:                spec.LandPlayPaysManaCost,
 		CastWhileSearchingLibrary:           spec.CastWhileSearchingLibrary,
 		CantSpendManaToCast:                 spec.CantSpendManaToCast,
 		SpecialActions:                      spec.SpecialActions,

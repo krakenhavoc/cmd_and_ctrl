@@ -1184,6 +1184,13 @@ type Spec struct {
 	// it with no CastableZones entry; Register refuses the pair. Additive.
 	CastsOnlyFromGraveyard bool
 
+	// LandPlayPaysManaCost is "You have to pay [its mana cost] to play this
+	// land as your land drop" (Glade of the Pump Spells, S82 GAP6): playing
+	// the land (CR 305.1) costs its printed mana cost, paid as a spell's
+	// cost is (auto-tap, the strict and permissive modes). A land put onto
+	// the battlefield any other way costs nothing. Additive.
+	LandPlayPaysManaCost bool
+
 	// CastWhileSearchingLibrary is "While you're searching your library, you
 	// may cast this card from your library." (Panglacial Wurm, CR 701.23a,
 	// 608.2g, #6216): while its owner has an open search of their own library
