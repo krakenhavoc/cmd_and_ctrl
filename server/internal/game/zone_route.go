@@ -823,6 +823,14 @@ func (g *Game) executeZoneRouteLocked(ev *ReplacementEvent) (err error) {
 	if err != nil {
 		return err
 	}
+	if src.Kind == ZoneBattlefield && ev.NewZone == ZoneExile && g.routeExileBarredLocked(r, ev.CardID) {
+		// #6099, CR 614.6: a replacement turned a triggered ability's
+		// move of a protected creature token into an exile (Rest in Peace
+		// on "put it into its owner's graveyard"). The modified event is
+		// the trigger's and can't happen (CR 101.2): the impossible
+		// instruction is ignored, and the token stays.
+		return nil
+	}
 	if dstZone == src {
 		// The redirected destination is the zone the card is already
 		// in — a mill or a library-search redirecting a card BACK into

@@ -22,7 +22,12 @@ import (
 // triggered ability its controller controls (a delayed "sacrifice it", an
 // upkeep "sacrifice a creature", exploit, "unless you sacrifice"), never a
 // cost, a spell, an activated ability or an opponent's trigger
-// (game/trigger_token_protection.go).
+// (game/trigger_token_protection.go). A trigger's "exile a creature you
+// control" never offers a protected token (it is not a legal choice). When
+// a replacement turns a trigger's destruction of the token into an exile
+// (Rest in Peace), the modified event is still the trigger's (CR 614.6) and
+// can't happen (CR 101.2), so the impossible instruction is ignored and the
+// token stays.
 //
 // No simplification.
 func init() {

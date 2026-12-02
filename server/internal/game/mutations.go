@@ -7247,6 +7247,16 @@ func (g *Game) finishBattlefieldLeaveLocked(ev *ReplacementEvent, owner *Player)
 		if cause.Kind == MoveCauseEffect {
 			mark.controller = cause.Controller
 		}
+		// #6099, CR 614.6: a replacement turned a triggered ability's
+		// destruction of a protected creature token into an exile (Rest
+		// in Peace). The modified event is still the trigger's doing and
+		// can't happen (CR 101.2), so the impossible instruction is
+		// ignored and the token stays. A state-based action is nobody's
+		// trigger.
+		if ev.NewZone == ZoneExile && ev.LeaveCause != LeaveCauseSBA &&
+			g.triggerProtectsTokenFromLocked(cause, findBattlefieldCard(g, ev.CardID)) {
+			return g.runMoveTailLocked(ev)
+		}
 	}
 	moveErr := g.executeBattlefieldLeaveLocked(ev.CardID, ev.NewZone, ev.NewZoneOwner, owner, ev.ShuffleDestinationLibrary, ev.PutOnLibraryBottom, exileLink{ref: ev.ExiledWith, ability: ev.exiledWithAbility()}, exileCounterStamp{kind: ev.ExileCounter, n: ev.ExileCounterCount}, mark)
 	if moveErr == nil {

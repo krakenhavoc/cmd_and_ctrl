@@ -123,3 +123,15 @@ func (g *Game) routeExileBarredLocked(r zoneRoute, id uuid.UUID) bool {
 	}
 	return g.triggerProtectsTokenFromLocked(cause, findBattlefieldCard(g, id))
 }
+
+// TriggerCantExileForEffect reports whether the triggered ability now
+// resolving can't make its controller exile the battlefield permanent
+// `cardID` (#6099). A card's "exile a creature you control" picker leaves
+// it out, as sacrificeCandidatesLocked leaves out what can't be
+// sacrificed: it is not a legal choice. False for a card that is not on
+// the battlefield.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) TriggerCantExileForEffect(cardID uuid.UUID) bool {
+	return g.triggerProtectsTokenLocked(findBattlefieldCard(g, cardID))
+}

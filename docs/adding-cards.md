@@ -6465,7 +6465,12 @@ only when that trigger's controller controls it and the protection.
   sacrifice read `permanentCantBeSacrificedStaticLocked`.
 - **Exile.** `routeCardToZoneLocked` refuses the battlefield-to-exile move
   before its replacement window opens, and a batch steps over the leg. A route
-  that names a cost cause is never barred.
+  that names a cost cause is never barred. A replacement that turns the
+  trigger's move into an exile (Rest in Peace on a destruction) is refused after
+  the window too: the modified event is the trigger's (CR 614.6), so the token
+  stays. A card whose trigger has its controller choose a permanent to exile
+  narrows its candidates with `ExileableByTrigger` or
+  `Game.TriggerCantExileForEffect`.
 
 ### "Can't have counters put on it" (#4692, CR 101.2)
 
