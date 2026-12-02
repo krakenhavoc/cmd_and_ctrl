@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"fmt"
-
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -26,25 +24,7 @@ import (
 // characteristics exist, and a changeling card counts for every creature type.
 // Declining reveals nothing and the creature enters with no counters.
 func Amplify(name string, n int, creatureType string) game.ReplacementEffect {
-	r := entersOnlyIf(name,
-		fmt.Sprintf("%s — amplify %d: reveal any number of %s cards from your hand as it enters.", name, n, creatureType),
-		&game.EntryCardChoice{
-			Action:  game.EntryCardReveal,
-			Matches: func(c game.Card) bool { return c.HasSubtypeWord(creatureType) },
-			Min:     0,
-			// "Any number": the engine clamps the ceiling to the cards on offer.
-			Max: 1 << 10,
-			Then: func(_ *game.Game, ev *game.ReplacementEvent, picked []uuid.UUID) error {
-				if len(picked) > 0 {
-					ev.AddCounterAtETB(game.CounterPlusOne, n*len(picked))
-				}
-				return nil
-			},
-		})
-	// Declining is not a graveyard trip: the creature enters either way.
-	r.Replace = nil
-	r.RowLabel = fmt.Sprintf("Amplify %d: you may reveal any number of %s cards from your hand as it enters; it enters with %d +1/+1 counters on it for each.", n, creatureType, n)
-	return r
+	return AmplifyAnyOf(name, n, creatureType)
 }
 
 // ACreatureWasReturnedToYourHand is the When of "whenever this creature or
