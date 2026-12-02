@@ -120,6 +120,13 @@ type Player struct {
 	// coolness.go.
 	Coolness int
 
+	// BuddyList is the creature types written on the player's buddy list
+	// (Champion of the Hareish, a Mystery Booster 2 playtest card, #5465),
+	// in the order written, each once. Written only by
+	// WriteOnBuddyListForEffect (buddy_list.go); a list belongs to the
+	// player for the rest of the game.
+	BuddyList []string
+
 	// Private zones.
 	Library   *Zone
 	Hand      *Zone

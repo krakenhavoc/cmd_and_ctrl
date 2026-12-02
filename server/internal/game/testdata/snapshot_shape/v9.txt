@@ -92229,6 +92229,8 @@ seats[].autoAnswers	map:string
 seats[].autoAnswers{}	string
 seats[].botDeck	string
 seats[].botTier	string
+seats[].buddyList	array
+seats[].buddyList[]	string
 seats[].cardPoolOutsideAtStart	bool
 seats[].castPermissions	array
 seats[].castPermissions[]	object
