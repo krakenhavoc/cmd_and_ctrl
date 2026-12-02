@@ -113,6 +113,13 @@ type ConjureSpec struct {
 	// Reveal reveals each card conjured into a hand ("… into your hand
 	// and reveal it").
 	Reveal bool
+	// AttachTo, for a battlefield conjure, names the permanent each card
+	// enters attached to, entry i to Names[i] ("conjure a card named Stab
+	// Wound onto the battlefield attached to that creature"). A shorter
+	// slice, or a zero entry, attaches nothing. An Aura enters through
+	// the ordinary CR 303.4f path with its host fixed, so a host that is
+	// no longer legal leaves the Aura in its owner's graveyard.
+	AttachTo []TargetRef
 	// Then runs once every card has landed, with the IDs of those that
 	// did (a battlefield entry may pause on a prompt, so this is how a
 	// caller continues). Zero for none.
@@ -220,7 +227,7 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 
 func (g *Game) conjureOntoBattlefieldLocked(p *Player, spec ConjureSpec, templates []Card) ([]uuid.UUID, error) {
 	steps := make([]tokenEntryStep, 0, len(templates))
-	for _, t := range templates {
+	for i, t := range templates {
 		c := g.mintConjuredLocked(t, p.ID)
 		for _, seat := range g.Seats {
 			if seat != nil {
@@ -229,7 +236,11 @@ func (g *Game) conjureOntoBattlefieldLocked(p *Player, spec ConjureSpec, templat
 		}
 		g.emitConjuredLocked(spec, t.Name)
 		g.enteringTokens = append(g.enteringTokens, c)
-		steps = append(steps, tokenEntryStep{ID: c.InstanceID})
+		step := tokenEntryStep{ID: c.InstanceID}
+		if i < len(spec.AttachTo) && spec.AttachTo[i] != (TargetRef{}) {
+			step.Entry = snapshotTokenEntry(TokenEntryOptions{AttachedTo: spec.AttachTo[i]})
+		}
+		steps = append(steps, step)
 	}
 	var landed []uuid.UUID
 	err := g.enterStagedTokensLocked(&tokenEntryRun{
