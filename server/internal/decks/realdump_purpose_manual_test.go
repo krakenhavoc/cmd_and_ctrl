@@ -542,6 +542,9 @@ var reviewedNotAWipe = map[string]string{
 	"Fire Juggler": "deals 4 damage only to the creatures blocking it when its clash is won, a handful of blockers in one combat, not a board",
 	// S82 OLD gap batch d081 (#5595).
 	"Boom // Bust": "Bust destroys only lands, which no sweep class names alone (Armageddon declares none)",
+
+	"Pompeii":                       "damage equal to its eruption counters, only when chaos ensues: no fixed amount or X for a sweep to declare",
+	"Prime Minister's Cabinet Room": "exiles only the creatures with the most votes, one per voter: removal, not a wipe",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

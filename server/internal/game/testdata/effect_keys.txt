@@ -454,6 +454,7 @@ body nimble-hobbit/tap
 body nine-lives-familiar/return
 body nine-lives/incarnation-counter
 body noctis/warp-strike-return
+body north-pole-research-base/tap-stun
 body novel-nunchaku/fight
 body nuka-nuke-launcher/defender-gets-two-rad-counters
 body numa-joraga-chieftain/distribute
@@ -4543,6 +4544,7 @@ run prompt-run/zimone-mystery-unraveler-turn-face-up
 run prompt-run/zimones-hypothesis-counter
 run run/consuming-tide-return
 run run/krenkos-buzzcrusher-destroy
+run run/pompeii-planeswalk
 run run/the-horus-heresy-destroy
 run shire-shirriff/exile
 run soulbond/pair
@@ -7040,6 +7042,7 @@ vote vote/messenger-jays
 vote vote/mob-verdict
 vote vote/orchard-elemental
 vote vote/plea-for-power
+vote vote/prime-ministers-cabinet-room
 vote vote/prisoners-dilemma
 vote vote/sail-into-the-west
 vote vote/selvalas-stampede
