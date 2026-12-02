@@ -330,6 +330,11 @@ var knownUnmatchedTokens = map[string]string{
 	// Dragon Spirit token cards in the dump are a red 5/5 and a red and green
 	// 5/4; no blue one was printed. The template follows the oracle text.
 	"5/5 blue Dragon Spirit with flying": "no blue Dragon Spirit token card was printed for Tatsumasa's Dragon Spirit",
+
+	// A Girl and Her Dogs (Mystery Booster 2 playtest, S82 #6479) creates "a
+	// 1/1 white legendary Dog creature token and name[s] it". No such token
+	// card was printed; the template follows the oracle text.
+	"1/1 white Legendary Dog": "no token card was printed for A Girl and Her Dogs' named Dog",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

@@ -885,4 +885,8 @@ var TokenTable = map[string]game.Card{
 	"3/3 red Elemental":              {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 3, Toughness: 3, Colors: []string{"R"}},
 	// S82 OLD gap batch d084 (#5595): Riftmarked Knight's Knight.
 	"2/2 black Knight with flanking, protection from white, and haste": {Name: "Knight", TypeLine: "Token Creature — Knight", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"flanking", "protection from white", "haste"}},
+	// S82 GAP6 seams (#6479): A Girl and Her Dogs' Dog, which its creator
+	// names as it is created (the Name here is replaced). No token card was
+	// printed for it (see knownUnmatchedTokens).
+	"1/1 white Legendary Dog": {Name: "Dog", TypeLine: "Token Legendary Creature — Dog", Power: 1, Toughness: 1, Colors: []string{"W"}},
 }

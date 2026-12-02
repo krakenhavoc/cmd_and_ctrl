@@ -4876,6 +4876,7 @@ tail canoptek-wraith/sacrificed
 tail cant-stay-away/entered
 tail cantankerous-keepers/after-mill
 tail capricious-hellraiser/choose-and-copy
+tail card-name/a-girl-and-her-dogs-name-the-dog
 tail card-name/day-of-the-moon-goad
 tail card-name/old-d094-dementia-sliver
 tail card-name/s82-old-b321-infinite-obliteration
