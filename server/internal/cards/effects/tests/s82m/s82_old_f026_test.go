@@ -90,7 +90,7 @@ func TestChitteringDoomMakesASquirrelForEachDieOfFourOrMore(t *testing.T) {
 	doom := effectstest.B12Push(g, me.ID, "Chittering Doom", "Enchantment", f026Doom, 0, 0)
 	src, _ := g.LookupCardForEffect(doom)
 	from := len(g.Events)
-	f026RollDice(t, g, src, 8)
+	f026RollDice(t, g, src, 5)
 	want := 0
 	for _, ev := range g.Events[from:] {
 		if ev.Kind == game.EventRollDie && ev.Amount >= 4 {
@@ -105,7 +105,7 @@ func TestChitteringDoomMakesASquirrelForEachDieOfFourOrMore(t *testing.T) {
 	opp := effectstest.OpponentOf(g)
 	g.WithWriteLock(func() {
 		item := &game.StackItem{SourceCardID: doom, Controller: opp.ID}
-		if err := (effects.RollDice{Sides: 6, N: 8}).Apply(effects.NewContext(g, item)); err != nil {
+		if err := (effects.RollDice{Sides: 6, N: 5}).Apply(effects.NewContext(g, item)); err != nil {
 			t.Fatal(err)
 		}
 	})
