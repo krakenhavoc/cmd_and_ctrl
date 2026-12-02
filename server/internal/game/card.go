@@ -2992,6 +2992,11 @@ func typeLineHas(typeLine, needle string) bool {
 	if typeLine == "" || needle == "" {
 		return false
 	}
+	// The obsolete "Summon [creature type]" line is a creature's (CR
+	// Glossary, "Summon (Obsolete)"; parseTypeLine reads it the same way).
+	if len(typeLine) > 7 && typeLine[:7] == "Summon " && equalFoldASCII(needle, "creature") {
+		return true
+	}
 	start := 0
 	for i := 0; i < len(typeLine); {
 		sep := typeLineSeparatorLen(typeLine, i)
