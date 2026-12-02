@@ -887,4 +887,6 @@ var TokenTable = map[string]game.Card{
 	"3/3 red Elemental":              {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 3, Toughness: 3, Colors: []string{"R"}},
 	// S82 OLD gap batch d084 (#5595): Riftmarked Knight's Knight.
 	"2/2 black Knight with flanking, protection from white, and haste": {Name: "Knight", TypeLine: "Token Creature — Knight", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"flanking", "protection from white", "haste"}},
+	// S82 gap7 batch f001 (#6479): Hedron Fields of Agadeem's Eldrazi.
+	"7/7 colorless Eldrazi with annihilator 1": {Name: "Eldrazi", TypeLine: "Token Creature — Eldrazi", Power: 7, Toughness: 7, Keywords: []string{"annihilator 1"}},
 }
