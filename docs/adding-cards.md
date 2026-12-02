@@ -47,6 +47,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Declaring what an ability answers (ADR 0142)](#declaring-what-an-ability-answers-adr-0142)
   - [Paying energy (ADR 0129, #1995)](#paying-energy-adr-0129-1995)
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
+  - [Paying {L}: mana from a legendary source (S82 #6479)](#paying-l-mana-from-a-legendary-source-s82-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
@@ -2692,6 +2693,19 @@ amount of {S} spent", Berg Strider's "if {S} was spent") are a separate
 question, read off the payment the way "if mana from a Treasure was spent"
 is: `ManaSpent.CountFrom(game.ManaSourceSnow)`. No catalog card reads it
 yet. A card whose only snow text is an `{S}` in a cost needs no caveat.
+
+### Paying {L}: mana from a legendary source (S82 #6479)
+
+`{L}` (Keeper of the Crown: "{L} can be paid with one mana from a legendary
+source") is the snow slot's twin. `ParseCost` makes it a `ColorRequirement`
+with `Legendary` set (Options `{"C"}`, never read for it); the mint records
+`ManaSourceLegendary` from the producing permanent's legendary supertype; and
+`ColorRequirement.PaidBy(color, kinds)` pays it with that mana and nothing
+else, in the pool solver, the auto-tapper (`tapSource.Legendary`), the pool
+top-up and a paper payment. Every reader that leaves an `{S}` alone (a
+reduction, a spend-as-any-colour grant, convoke) asks `SourceOnly()` and
+leaves an `{L}` alone too. The client draws it as a grey "L" pip read as
+"legendary".
 
 ### The turn's pile and guess tally (#6175, CR 700.3)
 

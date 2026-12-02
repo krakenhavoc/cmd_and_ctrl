@@ -930,6 +930,9 @@ type tapSource struct {
 	// the payment's own solver. False for a card in a hand or graveyard,
 	// which is not a permanent (manaSourceKindsLocked).
 	Snow bool
+	// Legendary is Snow for {L} (S82 #6479): the source's own slots make
+	// mana from a legendary source.
+	Legendary bool
 
 	// PinnedSlots fixes the colour of each of the source's own slots
 	// for a candidate the planner expanded per pick (ADR 0074 amendment,
@@ -1167,7 +1170,8 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 			proto := tapSource{
 				CardID: c.InstanceID,
 				// #5986: what pays an {S} (CR 107.4h).
-				Snow: kinds.Has(ManaSourceSnow),
+				Snow:      kinds.Has(ManaSourceSnow),
+				Legendary: kinds.Has(ManaSourceLegendary),
 				// #3853: what this ability's spend riders would do for
 				// the spell being cast.
 				RiderRank: wish.riderRank(picked.SpendRiders),
@@ -2437,12 +2441,12 @@ func solveColored(
 func matchingFreeSlots(s tapSource, consumed []bool, req ColorRequirement) []int {
 	var out []int
 	for k, slot := range s.Slots {
-		if consumed[k] || !slotPays(slot, s.slotSnow(k), req) {
+		if consumed[k] || !slotPays(slot, s.slotKinds(k), req) {
 			continue
 		}
 		dup := false
 		for _, prev := range out {
-			if sameOptions(s.Slots[prev].Options, slot.Options) && s.slotSnow(prev) == s.slotSnow(k) {
+			if sameOptions(s.Slots[prev].Options, slot.Options) && s.slotKinds(prev) == s.slotKinds(k) {
 				dup = true
 				break
 			}
@@ -2458,20 +2462,31 @@ func matchingFreeSlots(s tapSource, consumed []bool, req ColorRequirement) []int
 // requirement prints (ColorRequirement.PaidBy): a colour in its
 // Options, or for an {S} any mana at all when the slot's mana comes
 // from a snow source (`snow`, CR 107.4h, #5986).
-func slotPays(slot ProducedManaEntry, snow bool, req ColorRequirement) bool {
+func slotPays(slot ProducedManaEntry, kinds ManaSourceKinds, req ColorRequirement) bool {
 	for _, opt := range slot.Options {
-		if req.PaidBy(opt, snow) {
+		if req.PaidBy(opt, kinds) {
 			return true
 		}
 	}
 	return false
 }
 
-// slotSnow is whether slot k of the candidate makes snow mana: its own
-// slots when the source is snow, and never a trigger slot (see
+// slotKinds is the source kinds that pay an {S} or an {L} (CR 107.4h,
+// S82 #6479) that slot k of the candidate's mana carries: its own slots'
+// when the source is snow or legendary, and none for a trigger slot (see
 // tapSource.Snow).
-func (s tapSource) slotSnow(k int) bool {
-	return s.Snow && k < s.ownSlots()
+func (s tapSource) slotKinds(k int) ManaSourceKinds {
+	if k >= s.ownSlots() {
+		return 0
+	}
+	var out ManaSourceKinds
+	if s.Snow {
+		out |= ManaSourceSnow
+	}
+	if s.Legendary {
+		out |= ManaSourceLegendary
+	}
+	return out
 }
 
 // sameOptions reports whether two slots offer the same colours in the

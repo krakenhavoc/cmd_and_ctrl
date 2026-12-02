@@ -240,7 +240,7 @@ func reduceByManaCost(cost ParsedCost, by ParsedCost) ParsedCost {
 	var hybrids []ColorRequirement
 	for _, r := range by.Required {
 		switch {
-		case r.Snow:
+		case r.SourceOnly():
 			generic++
 		case len(r.Options) == 1 && !r.HasNumericAlt:
 			var ok bool
@@ -286,7 +286,7 @@ func takeRequirement(req []ColorRequirement, color string) ([]ColorRequirement, 
 	exact := -1
 	loose := -1
 	for i, r := range req {
-		if r.Snow || !slices.Contains(r.Options, color) {
+		if r.SourceOnly() || !slices.Contains(r.Options, color) {
 			continue
 		}
 		if len(r.Options) == 1 && !r.HasNumericAlt {

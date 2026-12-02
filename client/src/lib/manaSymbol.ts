@@ -108,6 +108,7 @@ export type PipKind =
   | "hybrid"
   | "phyrexian"
   | "snow"
+  | "legendary"
   | "energy"
   | "tap";
 
@@ -124,6 +125,8 @@ function pipKind(sym: string): PipKind {
   if (sym === "X" || sym === "Y" || sym === "Z") return "x";
   if (sym === "C") return "colourless";
   if (sym === "S") return "snow";
+  // {L}: one mana from a legendary source (Keeper of the Crown).
+  if (sym === "L") return "legendary";
   if (sym === "E") return "energy";
   if (sym === "T") return "tap";
   if (COLOUR_LETTERS.includes(sym)) return "colour";
@@ -135,7 +138,7 @@ function pipKind(sym: string): PipKind {
 /**
  * pipRun turns symbols into what is drawn: every generic number is
  * summed into ONE grey circle (`{1}{1}{U}` becomes 2, U), as a person
- * reads a cost; {C}, X, hybrid, Phyrexian and snow stay one pip each.
+ * reads a cost; {C}, X, hybrid, Phyrexian, snow and {L} stay one pip each.
  * The generic total takes the place of the first generic symbol. A bare
  * `{0}` is a "0" circle; a zero beside other pips is dropped.
  */
@@ -185,6 +188,8 @@ export function pipWords(p: ManaPip): string {
       return p.symbol;
     case "snow":
       return "snow";
+    case "legendary":
+      return "legendary";
     case "energy":
       return "energy";
     case "tap":
