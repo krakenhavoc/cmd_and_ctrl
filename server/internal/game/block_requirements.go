@@ -580,7 +580,7 @@ func (g *Game) bestBlockRequirementAdditionLocked(defender uuid.UUID, assign blo
 	var blks []*brBlocker
 	for i := range g.Battlefield.Cards {
 		b := &g.Battlefield.Cards[i]
-		if b.Controller != defender || !b.IsCreature() || b.Tapped {
+		if b.Controller != defender || !b.IsCreature() || (b.Tapped && !g.tappedCanBlockLocked(b)) {
 			continue
 		}
 		// An addition never re-points: a creature already blocking

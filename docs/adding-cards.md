@@ -74,6 +74,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Any time you could mulligan": Serum Powder (#6126, ADR 0168 amendment 2026-12-02)](#any-time-you-could-mulligan-serum-powder-6126-adr-0168-amendment-2026-12-02)
   - [Adding a combat-keyword card (S18+)](#adding-a-combat-keyword-card-s18)
   - ["Attacking doesn't cause creatures you control to tap" (ADR 0014 amendment 2026-11-30, #5458)](#attacking-doesnt-cause-creatures-you-control-to-tap-adr-0014-amendment-2026-11-30-5458)
+  - ["Tapped creatures you control can block as though they were untapped" (S82 #5603)](#tapped-creatures-you-control-can-block-as-though-they-were-untapped-s82-5603)
   - [Adding a "can't" card (S24+)](#adding-a-cant-card-s24)
   - ["Players can't play lands" (ADR 0109 §4, #1895)](#players-cant-play-lands-adr-0109-4-1895)
   - ["Each player may play the cards they exiled" and "can't play cards from your hand" (ADR 0066, #2559)](#each-player-may-play-the-cards-they-exiled-and-cant-play-cards-from-your-hand-adr-0066-2559)
@@ -5133,6 +5134,21 @@ g.AttackingDoesntTapThisCombatForEffect(source, controller, johanID /* or uuid.N
 It registers `game.ModAttackingDoesntTap` (`game/attacking_doesnt_tap.go`); every attack-tap
 decision reads it through `attackTapsLocked`. It never grants vigilance. Outside a combat
 phase it registers nothing.
+
+### "Tapped creatures you control can block as though they were untapped" (S82 #5603)
+
+Masako the Humorless. A static block rule with no pair test:
+
+```go
+BlockRules: []game.BlockRule{{TappedCanBlock: true}},
+```
+
+`game.blockerEligibleLocked` (`game/block_tapped_blockers.go`) is CR 509.1a's
+"untapped" test with the permission read off every rule whose source the blocker's
+controller controls. The block generator (so the legal moves and the bot), the
+block-decision signal, the CR 509.1c requirement search and Camouflage's piles all
+read it, so a tapped creature under the rule is "able to block" for a Lure too. The
+creature stays tapped.
 
 ### Adding a "can't" card (S24+)
 
