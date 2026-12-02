@@ -1482,6 +1482,23 @@ const (
 	// battlefield attacking after the declaration never sees one, which
 	// is what the rule says.
 	EventBlockersDeclared EventKind = "blockers_declared"
+	// EventAttacksUnblocked — one per creature a completed block
+	// declaration left unblocked (CR 509.3g): the creature is attacking
+	// Actor (or a planeswalker or battle Actor defends) and nothing was
+	// declared blocking it. Source / CardID / Target are all the
+	// creature, as for EventBecomesBlocked. Emitted by
+	// completeBlockDeclarationLocked right after that defender's
+	// EventBlockersDeclared, in the same batch and in battlefield order.
+	//
+	// It is the per-creature fan-out of EventBlockersDeclared for an
+	// ability that is not the creature's own: Stinkdrinker Bandit's
+	// "Whenever a Rogue you control attacks and isn't blocked, it gets
+	// +2/+1" triggers once for each such Rogue and names it. A creature
+	// put onto the battlefield attacking after the declaration (ninjutsu)
+	// never gets one, which is what the rule says. Emitted only while a
+	// battlefield permanent watches the kind (battlefieldWatchesLocked),
+	// as EventTriggerPlaced is. Added in S82 (#5592).
+	EventAttacksUnblocked EventKind = "attacks_unblocked"
 	// EventBattleDefeated — a battle's last defense counter came off
 	// (CR 310.12b). Source / Target / CardID = the battle, Actor = its
 	// controller.
