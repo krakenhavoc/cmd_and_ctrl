@@ -33,3 +33,27 @@ func (g *Game) ReturnResolvingSpellToHandForEffect(spellID uuid.UUID) bool {
 	item.HandInsteadOfGraveyard = true
 	return true
 }
+
+// ReturnResolvingSpellToHandNowKeyedForEffect moves the resolving spell
+// `spellID` into its owner's hand AS ONE INSTRUCTION of its own resolution,
+// not as its final step, and then runs `then` (Hanabi Blast: "Return Hanabi
+// Blast to its owner's hand, then discard a card at random." The card is in
+// the hand when the random discard is made, so it is one of the cards the
+// discard can take).
+//
+// The move is the ordinary exit primitive's, the one Beacon of
+// Destruction's self-tuck takes, so the resolution frame finds the spell
+// gone and routes nothing more (spellMovedItselfLocked, CR 608.2n). A spell
+// cast with flashback is exiled instead (CR 702.34a: "exile this card
+// instead of putting it anywhere else any time it would leave the stack");
+// its stack item has already left StackMeta, so the route reads the
+// resolving item here. A copy ceases to exist (CR 707.10a) as it would on
+// any stack exit. `then` runs on every outcome.
+//
+// Caller must hold g.mu (write), inside the spell's resolution.
+func (g *Game) ReturnResolvingSpellToHandNowKeyedForEffect(spellID uuid.UUID, then KeyedTail) error {
+	if c, item, ok := g.resolvingSpellLocked(spellID); ok && !item.IsCopy && altCostExilesFromStack(c, item) {
+		return g.routeAllKeyedLocked(exileRoute, []uuid.UUID{spellID}, then)
+	}
+	return g.routeAllKeyedLocked(bounceRoute, []uuid.UUID{spellID}, then)
+}
