@@ -1187,6 +1187,7 @@ choose choose-cards/granted-take
 choose choose-cards/grave-endeavor-pick
 choose choose-cards/grave-sifter-return
 choose choose-cards/gravelgill-scoundrel-tap
+choose choose-cards/gravestorm-exile-or-draw
 choose choose-cards/great-intelligences-plan-cast
 choose choose-cards/green-goblin-revenant-draw
 choose choose-cards/green-suns-twilight-picked
@@ -2516,6 +2517,7 @@ confirm confirm/gogo-copy
 confirm confirm/gorbag-sacrifice
 confirm confirm/graha-tia-pay-and-create
 confirm confirm/grave-endeavor-result
+confirm confirm/gravestorm-draw
 confirm confirm/hauntwoods-shrieker-face-up
 confirm confirm/heralds-horn-take
 confirm confirm/herigast-exile-hand-draw
