@@ -45,7 +45,7 @@ func TestEssenceOfAjaniBecomesAnEmblemThatGainsLifeOnEachCast(t *testing.T) {
 		t.Fatal("Essence of Ajani went to the graveyard or stayed on the stack")
 	}
 	views := g.EmblemsForPlayer(me.ID)
-	if len(views) != 1 || views[0].Label != "Essence of Ajani" || views[0].InstanceID != id {
+	if len(views) != 1 || views[0].Label != "Essence of Ajani emblem" || views[0].InstanceID != id {
 		t.Fatalf("emblems %+v, want the card itself as Essence of Ajani", views)
 	}
 	life := me.Life

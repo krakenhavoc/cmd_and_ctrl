@@ -27,7 +27,7 @@ func init() {
 		Name:         "Essence of Ajani",
 		Completeness: effects.CompletenessFull,
 		Emblem: &effects.EmblemSpec{
-			Label: "Essence of Ajani",
+			Label: "Essence of Ajani emblem",
 			Text:  "Whenever you cast a spell, you gain 1 life.",
 			Triggered: []game.TriggeredAbility{
 				effects.WheneverYouCast(nil, gain, effects.Do(effects.GainLife{Amount: 1})),
