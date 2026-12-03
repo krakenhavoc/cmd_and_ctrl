@@ -32,7 +32,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouSetThisSchemeInMotion(name+" — gain control of all nonland permanents your opponents control until end of turn; untap them; they gain haste and attack their owners this turn if able",
 				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
+					// Each member of the set is affected; the scheme is never one
+					// of them, but the group context is what the set reads with.
+					ctx := effects.NewContext(g, item).AsGroupMember()
 					type taken struct{ id, owner uuid.UUID }
 					var all []taken
 					for _, p := range g.Seats {
