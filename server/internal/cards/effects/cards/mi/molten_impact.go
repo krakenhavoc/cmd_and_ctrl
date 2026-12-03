@@ -6,7 +6,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
-// Molten Impact — Sorcery {1}{R} (Alchemy: Neon Dynasty, S82 GAP7 f098,
+// Molten Impact — Sorcery {1}{R} (Alchemy: Kamigawa, S82 GAP7 f098,
 // #6479):
 //
 //	"This sorcery deals 4 damage to target creature or planeswalker. If
