@@ -2072,6 +2072,11 @@ type Spec struct {
 	// (Case of the Locked Hothouse). The zero value is no gate.
 	LibraryTopVisibleWhen game.Designation
 
+	// LibraryTopVisibleIf gates LibraryTopVisible by the top card itself:
+	// "As long as the top card of your library is a Faerie or instant card,
+	// you may look at it any time" (Oura, the Imitator). Nil is no gate.
+	LibraryTopVisibleIf func(top game.Card) bool
+
 	// HandsRevealed declares "your opponents play with their hands
 	// revealed" (game.HandRevealOpponents, Telepathy) or "players play
 	// with their hands revealed" (game.HandRevealEachPlayer,

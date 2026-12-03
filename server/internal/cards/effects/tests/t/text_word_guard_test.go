@@ -55,6 +55,13 @@ import (
 // untranslated, each with the reason. Keep it short: a reason that is
 // "not migrated yet" belongs in a migration, not here.
 var textWordLiteralAllowed = map[string]string{
+	// "As long as the top card of your library is a Faerie or instant card":
+	// the gate reads a library card, which no text-changing effect reaches
+	// (a change lives on a permanent or a spell, CR 612.2), and its
+	// predicate is handed the top card alone, with no source to read a word
+	// through.
+	"oura_the_imitator.go": "a library-card gate",
+
 	// "You may cast this card from your graveyard as long as you control
 	// a black or green permanent": the clause works from the graveyard,
 	// where no text change reaches (CR 400.7; a change lives on a
