@@ -578,6 +578,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	PrintedGapHorseToken,
 	// S82 gap7 batch f069: Shroomsday, Feast Spoiler's Food.
 	PrintedShroomsdayFoodToken,
+	// S82 gap7 batch f072: The Bear Force Pilot's Vehicle.
+	PrintedBearForcePilotVehicleToken,
 	// ADR 0223 (#5910): Everquill Phoenix's Feather.
 	printedFeatherToken,
 	// S82 BNS batch 02: Outlaws' Merriment's Human Rogue.

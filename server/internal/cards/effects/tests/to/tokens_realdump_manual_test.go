@@ -407,6 +407,12 @@ var knownUnmatchedTokens = map[string]string{
 	// Human Rebel creature tokens". No Human Rebel token card was printed; the
 	// template follows the oracle text.
 	"1/1 red Human Rebel": "no 1/1 red Human Rebel token card was printed for Tarkiran Towelsbane",
+	// The Bird Champion and The Cookout Creator (Unknown Event, S82 gap7 f072)
+	// create "a 1/1 green and blue Bird creature token with flying" and "a 1/1
+	// colorless Human creature token". Neither token card was printed; the
+	// templates follow the oracle text.
+	"1/1 green and blue Bird with flying": "no 1/1 green and blue Bird token card was printed for The Bird Champion",
+	"1/1 colorless Human":                 "no 1/1 colorless Human token card was printed for The Cookout Creator",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

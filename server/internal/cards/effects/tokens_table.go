@@ -394,6 +394,8 @@ var TokenTable = map[string]game.Card{
 	"3/2 red and white Spirit":                                         {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 3, Toughness: 2, Colors: []string{"R", "W"}},
 	"-1/-1 blue Squid":                                                 {Name: "Squid", TypeLine: "Token Creature — Squid", Power: -1, Toughness: -1, Colors: []string{"U"}},
 	"1/1 red Human Rebel":                                              {Name: "Human Rebel", TypeLine: "Token Creature — Human Rebel", Power: 1, Toughness: 1, Colors: []string{"R"}},
+	"1/1 green and blue Bird with flying":                              {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 1, Toughness: 1, Colors: []string{"G", "U"}, Keywords: []string{"flying"}},
+	"1/1 colorless Human":                                              {Name: "Human", TypeLine: "Token Creature — Human", Power: 1, Toughness: 1},
 	"2/2 red Rebel":                                                    {Name: "Rebel", TypeLine: "Token Creature — Rebel", Power: 2, Toughness: 2, Colors: []string{"R"}},
 	"2/2 red and white Spirit":                                         {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 2, Toughness: 2, Colors: []string{"R", "W"}},
 	"4/4 green Fungus Beast with trample":                              {Name: "Fungus Beast", TypeLine: "Token Creature — Fungus Beast", Power: 4, Toughness: 4, Colors: []string{"G"}, Keywords: []string{"trample"}},
