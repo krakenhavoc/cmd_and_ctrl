@@ -60,6 +60,11 @@ const (
 	// Booster 2 playtest card, S82 #5465): "Enchanted creature has all
 	// the abilities of Questing Beast."
 	RoleQuesting RoleKind = "questing"
+
+	// RoleHuntsman is Garruk's Lost Wolf's Huntsman Role (Unknown Event,
+	// S82 gap7 batch f058, #6479): "Enchanted creature gets +1/+1 and has
+	// '{T}: Add {G}.'" No token card was printed for it.
+	RoleHuntsman RoleKind = "huntsman"
 )
 
 func roleBuilder(k RoleKind) tokenTemplateBuilder {
@@ -82,6 +87,8 @@ func roleBuilder(k RoleKind) tokenTemplateBuilder {
 		return printedChefRoleToken
 	case RoleQuesting:
 		return printedQuestingRoleToken
+	case RoleHuntsman:
+		return printedHuntsmanRoleToken
 	}
 	panic("effects.CreateRoleToken: unknown role " + string(k))
 }
@@ -217,6 +224,21 @@ func printedChefRoleToken() TokenTemplate {
 			Text: "Whenever this creature attacks, create a Food token.",
 		}},
 		Text: "Enchant creature\nEnchanted creature gets +1/+1 and has \"Whenever this creature attacks, create a Food token.\"",
+	}
+}
+
+const huntsmanRoleGrant = "huntsman-role/tap-for-green"
+
+// printedHuntsmanRoleToken is the Huntsman Role: a green Aura Role whose
+// enchanted creature gets +1/+1 and has "{T}: Add {G}." (a granted mana
+// ability, the ability's source the creature, as Jaheira's).
+func printedHuntsmanRoleToken() TokenTemplate {
+	return TokenTemplate{
+		Slug:   "huntsman-role",
+		Card:   roleCard("Huntsman Role", "G"),
+		Static: []game.StaticAbility{PumpAttached(1, 1), GrantAbilitiesToAttached(huntsmanRoleGrant)},
+		Grants: []AbilityGrant{TapForManaGrant(huntsmanRoleGrant, "{G}", "Add {G}", "{T}: Add {G}.")},
+		Text:   "Enchant creature\nEnchanted creature gets +1/+1 and has \"{T}: Add {G}.\"",
 	}
 }
 
