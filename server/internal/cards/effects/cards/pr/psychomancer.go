@@ -31,17 +31,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.On(game.EventLTB, gapB188HarbingerLeft,
 				"Psychomancer — target opponent loses 1 life and you gain 1 life",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					t, ok := effects.FirstLegalTarget(ctx)
-					if !ok || t.Kind != game.TargetPlayer {
-						return nil
-					}
-					if err := (effects.GainLife{Player: t.ID, Amount: -1}).Apply(ctx); err != nil {
-						return err
-					}
-					return effects.GainLife{Amount: 1}.Apply(ctx)
-				}), effects.TargetPlayer("target opponent", effects.Opponent())),
+				effects.TargetOpponentLosesOneYouGainOne), effects.TargetPlayer("target opponent", effects.Opponent())),
 		},
 	})
 }
