@@ -272,6 +272,12 @@ func (gr GrantedAlternativeCost) covers(g *Game, caster uuid.UUID, card Card) bo
 	if !gr.Spells.Matches(card) {
 		return false
 	}
+	// "a spell you cast that you don't own" (Grenzo, Crooked Jailer, S7-05):
+	// the pure-data Matches cannot see the caster, so the holder clause is
+	// read here, the caster standing in for the permission's holder.
+	if gr.Spells.NotOwnedByHolder && card.Owner == caster {
+		return false
+	}
 	if len(gr.SpellsAnyOf) > 0 {
 		reached := false
 		for _, f := range gr.SpellsAnyOf {
