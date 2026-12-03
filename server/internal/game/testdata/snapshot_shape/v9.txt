@@ -886,6 +886,7 @@ battlefield.cards[].suspendGranted	bool
 battlefield.cards[].tapOnPhaseIn	bool
 battlefield.cards[].tapped	bool
 battlefield.cards[].tokenArtOnly	bool
+battlefield.cards[].tokenCard	bool
 battlefield.cards[].tokenKey	string
 battlefield.cards[].toughness	number:int
 battlefield.cards[].tributePaid	bool
@@ -1815,6 +1816,7 @@ delayedTriggers[].copiesSpell.card.suspendGranted	bool
 delayedTriggers[].copiesSpell.card.tapOnPhaseIn	bool
 delayedTriggers[].copiesSpell.card.tapped	bool
 delayedTriggers[].copiesSpell.card.tokenArtOnly	bool
+delayedTriggers[].copiesSpell.card.tokenCard	bool
 delayedTriggers[].copiesSpell.card.tokenKey	string
 delayedTriggers[].copiesSpell.card.toughness	number:int
 delayedTriggers[].copiesSpell.card.tributePaid	bool
@@ -3160,6 +3162,7 @@ enteringTokens[].suspendGranted	bool
 enteringTokens[].tapOnPhaseIn	bool
 enteringTokens[].tapped	bool
 enteringTokens[].tokenArtOnly	bool
+enteringTokens[].tokenCard	bool
 enteringTokens[].tokenKey	string
 enteringTokens[].toughness	number:int
 enteringTokens[].tributePaid	bool
@@ -4148,6 +4151,7 @@ exile.cards[].suspendGranted	bool
 exile.cards[].tapOnPhaseIn	bool
 exile.cards[].tapped	bool
 exile.cards[].tokenArtOnly	bool
+exile.cards[].tokenCard	bool
 exile.cards[].tokenKey	string
 exile.cards[].toughness	number:int
 exile.cards[].tributePaid	bool
@@ -13887,6 +13891,7 @@ frozenEntries[].event.keywordActionTail.armyToken.suspendGranted	bool
 frozenEntries[].event.keywordActionTail.armyToken.tapOnPhaseIn	bool
 frozenEntries[].event.keywordActionTail.armyToken.tapped	bool
 frozenEntries[].event.keywordActionTail.armyToken.tokenArtOnly	bool
+frozenEntries[].event.keywordActionTail.armyToken.tokenCard	bool
 frozenEntries[].event.keywordActionTail.armyToken.tokenKey	string
 frozenEntries[].event.keywordActionTail.armyToken.toughness	number:int
 frozenEntries[].event.keywordActionTail.armyToken.tributePaid	bool
@@ -17133,6 +17138,7 @@ frozenEntries[].event.millTail.run.planned[].suspendGranted	bool
 frozenEntries[].event.millTail.run.planned[].tapOnPhaseIn	bool
 frozenEntries[].event.millTail.run.planned[].tapped	bool
 frozenEntries[].event.millTail.run.planned[].tokenArtOnly	bool
+frozenEntries[].event.millTail.run.planned[].tokenCard	bool
 frozenEntries[].event.millTail.run.planned[].tokenKey	string
 frozenEntries[].event.millTail.run.planned[].toughness	number:int
 frozenEntries[].event.millTail.run.planned[].tributePaid	bool
@@ -17992,6 +17998,7 @@ frozenEntries[].event.millTail.run.seen[].suspendGranted	bool
 frozenEntries[].event.millTail.run.seen[].tapOnPhaseIn	bool
 frozenEntries[].event.millTail.run.seen[].tapped	bool
 frozenEntries[].event.millTail.run.seen[].tokenArtOnly	bool
+frozenEntries[].event.millTail.run.seen[].tokenCard	bool
 frozenEntries[].event.millTail.run.seen[].tokenKey	string
 frozenEntries[].event.millTail.run.seen[].toughness	number:int
 frozenEntries[].event.millTail.run.seen[].tributePaid	bool
@@ -21249,6 +21256,7 @@ frozenEntries[].event.tokenGroups[].template.suspendGranted	bool
 frozenEntries[].event.tokenGroups[].template.tapOnPhaseIn	bool
 frozenEntries[].event.tokenGroups[].template.tapped	bool
 frozenEntries[].event.tokenGroups[].template.tokenArtOnly	bool
+frozenEntries[].event.tokenGroups[].template.tokenCard	bool
 frozenEntries[].event.tokenGroups[].template.tokenKey	string
 frozenEntries[].event.tokenGroups[].template.toughness	number:int
 frozenEntries[].event.tokenGroups[].template.tributePaid	bool
@@ -22909,6 +22917,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.suspendGranted	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.tapOnPhaseIn	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.tapped	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.tokenArtOnly	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.tokenCard	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.tokenKey	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.toughness	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.tributePaid	bool
@@ -23782,6 +23791,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].suspendGranted	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tapOnPhaseIn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tokenArtOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tokenCard	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tokenKey	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tributePaid	bool
@@ -24641,6 +24651,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].suspendGranted	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tapOnPhaseIn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tokenArtOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tokenCard	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tokenKey	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tributePaid	bool
@@ -29546,6 +29557,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].suspendGranted	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].tapOnPhaseIn	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].tapped	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].tokenArtOnly	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].tokenCard	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].tokenKey	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].toughness	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].tributePaid	bool
@@ -31693,6 +31705,7 @@ lastKnownStack[].card.suspendGranted	bool
 lastKnownStack[].card.tapOnPhaseIn	bool
 lastKnownStack[].card.tapped	bool
 lastKnownStack[].card.tokenArtOnly	bool
+lastKnownStack[].card.tokenCard	bool
 lastKnownStack[].card.tokenKey	string
 lastKnownStack[].card.toughness	number:int
 lastKnownStack[].card.tributePaid	bool
@@ -33086,6 +33099,7 @@ match.decks[].fixed[].suspendGranted	bool
 match.decks[].fixed[].tapOnPhaseIn	bool
 match.decks[].fixed[].tapped	bool
 match.decks[].fixed[].tokenArtOnly	bool
+match.decks[].fixed[].tokenCard	bool
 match.decks[].fixed[].tokenKey	string
 match.decks[].fixed[].toughness	number:int
 match.decks[].fixed[].tributePaid	bool
@@ -33943,6 +33957,7 @@ match.decks[].main[].suspendGranted	bool
 match.decks[].main[].tapOnPhaseIn	bool
 match.decks[].main[].tapped	bool
 match.decks[].main[].tokenArtOnly	bool
+match.decks[].main[].tokenCard	bool
 match.decks[].main[].tokenKey	string
 match.decks[].main[].toughness	number:int
 match.decks[].main[].tributePaid	bool
@@ -34803,6 +34818,7 @@ match.decks[].side[].suspendGranted	bool
 match.decks[].side[].tapOnPhaseIn	bool
 match.decks[].side[].tapped	bool
 match.decks[].side[].tokenArtOnly	bool
+match.decks[].side[].tokenCard	bool
 match.decks[].side[].tokenKey	string
 match.decks[].side[].toughness	number:int
 match.decks[].side[].tributePaid	bool
@@ -43448,6 +43464,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.suspendGranted	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.tapOnPhaseIn	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.tapped	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.tokenArtOnly	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.tokenCard	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.tokenKey	string
 movesAwaitingTokens[].keywordActionTail.armyToken.toughness	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.tributePaid	bool
@@ -46694,6 +46711,7 @@ movesAwaitingTokens[].millTail.run.planned[].suspendGranted	bool
 movesAwaitingTokens[].millTail.run.planned[].tapOnPhaseIn	bool
 movesAwaitingTokens[].millTail.run.planned[].tapped	bool
 movesAwaitingTokens[].millTail.run.planned[].tokenArtOnly	bool
+movesAwaitingTokens[].millTail.run.planned[].tokenCard	bool
 movesAwaitingTokens[].millTail.run.planned[].tokenKey	string
 movesAwaitingTokens[].millTail.run.planned[].toughness	number:int
 movesAwaitingTokens[].millTail.run.planned[].tributePaid	bool
@@ -47553,6 +47571,7 @@ movesAwaitingTokens[].millTail.run.seen[].suspendGranted	bool
 movesAwaitingTokens[].millTail.run.seen[].tapOnPhaseIn	bool
 movesAwaitingTokens[].millTail.run.seen[].tapped	bool
 movesAwaitingTokens[].millTail.run.seen[].tokenArtOnly	bool
+movesAwaitingTokens[].millTail.run.seen[].tokenCard	bool
 movesAwaitingTokens[].millTail.run.seen[].tokenKey	string
 movesAwaitingTokens[].millTail.run.seen[].toughness	number:int
 movesAwaitingTokens[].millTail.run.seen[].tributePaid	bool
@@ -50810,6 +50829,7 @@ movesAwaitingTokens[].tokenGroups[].template.suspendGranted	bool
 movesAwaitingTokens[].tokenGroups[].template.tapOnPhaseIn	bool
 movesAwaitingTokens[].tokenGroups[].template.tapped	bool
 movesAwaitingTokens[].tokenGroups[].template.tokenArtOnly	bool
+movesAwaitingTokens[].tokenGroups[].template.tokenCard	bool
 movesAwaitingTokens[].tokenGroups[].template.tokenKey	string
 movesAwaitingTokens[].tokenGroups[].template.toughness	number:int
 movesAwaitingTokens[].tokenGroups[].template.tributePaid	bool
@@ -52470,6 +52490,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.suspendGranted	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tapOnPhaseIn	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tapped	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tokenArtOnly	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.tokenCard	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tokenKey	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.toughness	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tributePaid	bool
@@ -53343,6 +53364,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].suspendGranted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tapOnPhaseIn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tokenArtOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tokenCard	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tokenKey	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tributePaid	bool
@@ -54202,6 +54224,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].suspendGranted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tapOnPhaseIn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tokenArtOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tokenCard	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tokenKey	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tributePaid	bool
@@ -59107,6 +59130,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].suspendGranted	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tapOnPhaseIn	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tapped	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tokenArtOnly	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].tokenCard	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tokenKey	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].toughness	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tributePaid	bool
@@ -61684,6 +61708,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.suspendGranted	bool
 pendingChoices[].attackSplit.settled.chosen[].template.tapOnPhaseIn	bool
 pendingChoices[].attackSplit.settled.chosen[].template.tapped	bool
 pendingChoices[].attackSplit.settled.chosen[].template.tokenArtOnly	bool
+pendingChoices[].attackSplit.settled.chosen[].template.tokenCard	bool
 pendingChoices[].attackSplit.settled.chosen[].template.tokenKey	string
 pendingChoices[].attackSplit.settled.chosen[].template.toughness	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.tributePaid	bool
@@ -62563,6 +62588,7 @@ pendingChoices[].attackSplit.settled.groups[].template.suspendGranted	bool
 pendingChoices[].attackSplit.settled.groups[].template.tapOnPhaseIn	bool
 pendingChoices[].attackSplit.settled.groups[].template.tapped	bool
 pendingChoices[].attackSplit.settled.groups[].template.tokenArtOnly	bool
+pendingChoices[].attackSplit.settled.groups[].template.tokenCard	bool
 pendingChoices[].attackSplit.settled.groups[].template.tokenKey	string
 pendingChoices[].attackSplit.settled.groups[].template.toughness	number:int
 pendingChoices[].attackSplit.settled.groups[].template.tributePaid	bool
@@ -64203,6 +64229,7 @@ pendingChoices[].attackSplit.template.suspendGranted	bool
 pendingChoices[].attackSplit.template.tapOnPhaseIn	bool
 pendingChoices[].attackSplit.template.tapped	bool
 pendingChoices[].attackSplit.template.tokenArtOnly	bool
+pendingChoices[].attackSplit.template.tokenCard	bool
 pendingChoices[].attackSplit.template.tokenKey	string
 pendingChoices[].attackSplit.template.toughness	number:int
 pendingChoices[].attackSplit.template.tributePaid	bool
@@ -65515,6 +65542,7 @@ pendingChoices[].copyWalk.src.suspendGranted	bool
 pendingChoices[].copyWalk.src.tapOnPhaseIn	bool
 pendingChoices[].copyWalk.src.tapped	bool
 pendingChoices[].copyWalk.src.tokenArtOnly	bool
+pendingChoices[].copyWalk.src.tokenCard	bool
 pendingChoices[].copyWalk.src.tokenKey	string
 pendingChoices[].copyWalk.src.toughness	number:int
 pendingChoices[].copyWalk.src.tributePaid	bool
@@ -80776,6 +80804,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.suspendGran
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tapped	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tokenArtOnly	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tokenCard	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tokenKey	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.toughness	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tributePaid	bool
@@ -84022,6 +84051,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].suspendGranted	b
 pendingChoices[].replacementResume.event.millTail.run.planned[].tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].tapped	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].tokenArtOnly	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].tokenCard	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].tokenKey	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].toughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].tributePaid	bool
@@ -84881,6 +84911,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].suspendGranted	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].tapped	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].tokenArtOnly	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].tokenCard	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].tokenKey	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].toughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].tributePaid	bool
@@ -88138,6 +88169,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.suspendGranted	b
 pendingChoices[].replacementResume.event.tokenGroups[].template.tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.tapped	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.tokenArtOnly	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.tokenCard	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.tokenKey	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.toughness	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.tributePaid	bool
@@ -89798,6 +89830,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.sus
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tapped	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tokenArtOnly	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tokenCard	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tokenKey	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.toughness	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tributePaid	bool
@@ -90671,6 +90704,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].susp
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tokenArtOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tokenCard	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tokenKey	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tributePaid	bool
@@ -91530,6 +91564,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].suspend
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tokenArtOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tokenCard	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tokenKey	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tributePaid	bool
@@ -96435,6 +96470,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].suspendGra
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tokenArtOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tokenCard	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tokenKey	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tributePaid	bool
@@ -99746,6 +99782,7 @@ pendingChoices[].targetWalk.frame.source.suspendGranted	bool
 pendingChoices[].targetWalk.frame.source.tapOnPhaseIn	bool
 pendingChoices[].targetWalk.frame.source.tapped	bool
 pendingChoices[].targetWalk.frame.source.tokenArtOnly	bool
+pendingChoices[].targetWalk.frame.source.tokenCard	bool
 pendingChoices[].targetWalk.frame.source.tokenKey	string
 pendingChoices[].targetWalk.frame.source.toughness	number:int
 pendingChoices[].targetWalk.frame.source.tributePaid	bool
@@ -101194,6 +101231,7 @@ pendingChoices[].triggerFrame.source.suspendGranted	bool
 pendingChoices[].triggerFrame.source.tapOnPhaseIn	bool
 pendingChoices[].triggerFrame.source.tapped	bool
 pendingChoices[].triggerFrame.source.tokenArtOnly	bool
+pendingChoices[].triggerFrame.source.tokenCard	bool
 pendingChoices[].triggerFrame.source.tokenKey	string
 pendingChoices[].triggerFrame.source.toughness	number:int
 pendingChoices[].triggerFrame.source.tributePaid	bool
@@ -102932,6 +102970,7 @@ phasedOut.cards[].suspendGranted	bool
 phasedOut.cards[].tapOnPhaseIn	bool
 phasedOut.cards[].tapped	bool
 phasedOut.cards[].tokenArtOnly	bool
+phasedOut.cards[].tokenCard	bool
 phasedOut.cards[].tokenKey	string
 phasedOut.cards[].toughness	number:int
 phasedOut.cards[].tributePaid	bool
@@ -103797,6 +103836,7 @@ planechase.deck.cards[].suspendGranted	bool
 planechase.deck.cards[].tapOnPhaseIn	bool
 planechase.deck.cards[].tapped	bool
 planechase.deck.cards[].tokenArtOnly	bool
+planechase.deck.cards[].tokenCard	bool
 planechase.deck.cards[].tokenKey	string
 planechase.deck.cards[].toughness	number:int
 planechase.deck.cards[].tributePaid	bool
@@ -104659,6 +104699,7 @@ planechase.faceUp.cards[].suspendGranted	bool
 planechase.faceUp.cards[].tapOnPhaseIn	bool
 planechase.faceUp.cards[].tapped	bool
 planechase.faceUp.cards[].tokenArtOnly	bool
+planechase.faceUp.cards[].tokenCard	bool
 planechase.faceUp.cards[].tokenKey	string
 planechase.faceUp.cards[].toughness	number:int
 planechase.faceUp.cards[].tributePaid	bool
@@ -105784,6 +105825,7 @@ resolving.card.suspendGranted	bool
 resolving.card.tapOnPhaseIn	bool
 resolving.card.tapped	bool
 resolving.card.tokenArtOnly	bool
+resolving.card.tokenCard	bool
 resolving.card.tokenKey	string
 resolving.card.toughness	number:int
 resolving.card.tributePaid	bool
@@ -107374,6 +107416,7 @@ seats[].attractionDeck.cards[].suspendGranted	bool
 seats[].attractionDeck.cards[].tapOnPhaseIn	bool
 seats[].attractionDeck.cards[].tapped	bool
 seats[].attractionDeck.cards[].tokenArtOnly	bool
+seats[].attractionDeck.cards[].tokenCard	bool
 seats[].attractionDeck.cards[].tokenKey	string
 seats[].attractionDeck.cards[].toughness	number:int
 seats[].attractionDeck.cards[].tributePaid	bool
@@ -108439,6 +108482,7 @@ seats[].command.cards[].suspendGranted	bool
 seats[].command.cards[].tapOnPhaseIn	bool
 seats[].command.cards[].tapped	bool
 seats[].command.cards[].tokenArtOnly	bool
+seats[].command.cards[].tokenCard	bool
 seats[].command.cards[].tokenKey	string
 seats[].command.cards[].toughness	number:int
 seats[].command.cards[].tributePaid	bool
@@ -109303,6 +109347,7 @@ seats[].companion.cards[].suspendGranted	bool
 seats[].companion.cards[].tapOnPhaseIn	bool
 seats[].companion.cards[].tapped	bool
 seats[].companion.cards[].tokenArtOnly	bool
+seats[].companion.cards[].tokenCard	bool
 seats[].companion.cards[].tokenKey	string
 seats[].companion.cards[].toughness	number:int
 seats[].companion.cards[].tributePaid	bool
@@ -110169,6 +110214,7 @@ seats[].departedPermanents[].source.suspendGranted	bool
 seats[].departedPermanents[].source.tapOnPhaseIn	bool
 seats[].departedPermanents[].source.tapped	bool
 seats[].departedPermanents[].source.tokenArtOnly	bool
+seats[].departedPermanents[].source.tokenCard	bool
 seats[].departedPermanents[].source.tokenKey	string
 seats[].departedPermanents[].source.toughness	number:int
 seats[].departedPermanents[].source.tributePaid	bool
@@ -111056,6 +111102,7 @@ seats[].emblems.cards[].suspendGranted	bool
 seats[].emblems.cards[].tapOnPhaseIn	bool
 seats[].emblems.cards[].tapped	bool
 seats[].emblems.cards[].tokenArtOnly	bool
+seats[].emblems.cards[].tokenCard	bool
 seats[].emblems.cards[].tokenKey	string
 seats[].emblems.cards[].toughness	number:int
 seats[].emblems.cards[].tributePaid	bool
@@ -112016,6 +112063,7 @@ seats[].graveyard.cards[].suspendGranted	bool
 seats[].graveyard.cards[].tapOnPhaseIn	bool
 seats[].graveyard.cards[].tapped	bool
 seats[].graveyard.cards[].tokenArtOnly	bool
+seats[].graveyard.cards[].tokenCard	bool
 seats[].graveyard.cards[].tokenKey	string
 seats[].graveyard.cards[].toughness	number:int
 seats[].graveyard.cards[].tributePaid	bool
@@ -112876,6 +112924,7 @@ seats[].hand.cards[].suspendGranted	bool
 seats[].hand.cards[].tapOnPhaseIn	bool
 seats[].hand.cards[].tapped	bool
 seats[].hand.cards[].tokenArtOnly	bool
+seats[].hand.cards[].tokenCard	bool
 seats[].hand.cards[].tokenKey	string
 seats[].hand.cards[].toughness	number:int
 seats[].hand.cards[].tributePaid	bool
@@ -113741,6 +113790,7 @@ seats[].junkyard.cards[].suspendGranted	bool
 seats[].junkyard.cards[].tapOnPhaseIn	bool
 seats[].junkyard.cards[].tapped	bool
 seats[].junkyard.cards[].tokenArtOnly	bool
+seats[].junkyard.cards[].tokenCard	bool
 seats[].junkyard.cards[].tokenKey	string
 seats[].junkyard.cards[].toughness	number:int
 seats[].junkyard.cards[].tributePaid	bool
@@ -114631,6 +114681,7 @@ seats[].library.cards[].suspendGranted	bool
 seats[].library.cards[].tapOnPhaseIn	bool
 seats[].library.cards[].tapped	bool
 seats[].library.cards[].tokenArtOnly	bool
+seats[].library.cards[].tokenCard	bool
 seats[].library.cards[].tokenKey	string
 seats[].library.cards[].toughness	number:int
 seats[].library.cards[].tributePaid	bool
@@ -115540,6 +115591,7 @@ seats[].sideboard.cards[].suspendGranted	bool
 seats[].sideboard.cards[].tapOnPhaseIn	bool
 seats[].sideboard.cards[].tapped	bool
 seats[].sideboard.cards[].tokenArtOnly	bool
+seats[].sideboard.cards[].tokenCard	bool
 seats[].sideboard.cards[].tokenKey	string
 seats[].sideboard.cards[].toughness	number:int
 seats[].sideboard.cards[].tributePaid	bool
@@ -116853,6 +116905,7 @@ stack.cards[].suspendGranted	bool
 stack.cards[].tapOnPhaseIn	bool
 stack.cards[].tapped	bool
 stack.cards[].tokenArtOnly	bool
+stack.cards[].tokenCard	bool
 stack.cards[].tokenKey	string
 stack.cards[].toughness	number:int
 stack.cards[].tributePaid	bool

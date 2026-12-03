@@ -139,6 +139,19 @@ type ConjureSpec struct {
 	// attackers. Zero, or something that can't be attacked, enters them not
 	// attacking (CR 508.4a).
 	Attacking uuid.UUID
+	// TokenCard makes each card a "token card" instead of a conjured card
+	// (S7-11, token_card.go): "create three Gunk token cards and shuffle
+	// them into target opponent's library". The cards are announced as
+	// EventTokenCardCreated, not EventConjured. Hand, library and
+	// graveyard only: a token card made on the battlefield is a token, and
+	// an ordinary token creation says so.
+	TokenCard bool
+	// By is the player whose effect makes the cards, when they go into
+	// another player's zone (Gunk Slug's "into target opponent's
+	// library"): the cards are owned by Player, whose zone it is
+	// (CR 400.3), and the log names By as the one who made them. Zero is
+	// Player.
+	By uuid.UUID
 	// Then runs once every card has landed, with the IDs of those that
 	// did (a battlefield entry may pause on a prompt, so this is how a
 	// caller continues). Zero for none.
@@ -167,6 +180,9 @@ func (g *Game) ConjureForEffect(spec ConjureSpec) ([]uuid.UUID, error) {
 	case ZoneHand, ZoneLibrary, ZoneGraveyard:
 		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
 	case ZoneBattlefield:
+		if spec.TokenCard {
+			return nil, ErrInvalidParam
+		}
 		return g.conjureOntoBattlefieldLocked(p, spec, templates)
 	}
 	return nil, ErrInvalidParam
@@ -232,6 +248,10 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 	ids := make([]uuid.UUID, 0, len(templates))
 	for i, t := range templates {
 		c := g.mintConjuredLocked(t, p.ID)
+		if spec.TokenCard {
+			c.Conjured = false
+			c.TokenCard = true
+		}
 		if spec.Zone == ZoneHand {
 			c.AddKnower(p.ID)
 		}
@@ -246,7 +266,11 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 			}
 			stampGraveyardArrival(&c, "", ZoneGraveyard)
 		}
-		g.emitConjuredLocked(spec, t.Name)
+		if spec.TokenCard {
+			g.emitTokenCardCreatedLocked(spec, t.Name)
+		} else {
+			g.emitConjuredLocked(spec, t.Name)
+		}
 		if spec.Zone == ZoneLibrary && depths != nil {
 			dest.InsertFromTop(c, depths[i])
 		} else {

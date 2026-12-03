@@ -399,6 +399,10 @@ var knownUnmatchedTokens = map[string]string{
 	// Stained Glass artifact creature tokens that are all colors". No token card was
 	// printed for it; the template follows the oracle text.
 	"1/1 white and blue and black and red and green Stained Glass artifact creature": "no Stained Glass token card was printed for Sagrada Familiar",
+	// Then, Dreadmaws Ate Everyone (Unknown Event, S82 gap7 f171, #6479) creates
+	// "6/6 green Dinosaur creature tokens with trample named Colossal Dreadmaw".
+	// No token card was printed for it; the template follows the oracle text.
+	"6/6 green Dinosaur with trample named Colossal Dreadmaw": "no Colossal Dreadmaw token card was printed for Then, Dreadmaws Ate Everyone",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
