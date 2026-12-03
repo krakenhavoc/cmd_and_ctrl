@@ -917,4 +917,10 @@ var TokenTable = map[string]game.Card{
 	// printed for it (see knownUnmatchedTokens); the template follows the
 	// oracle text.
 	"4/2 green Legendary Plant Warrior named Kirri": {Name: "Kirri", TypeLine: "Token Legendary Creature — Plant Warrior", Power: 4, Toughness: 2, Colors: []string{"G"}},
+	// S82 gap batch f050 (#6479): Uktabi Kong's Ape. No token card was printed for
+	// it (see knownUnmatchedTokens); the template follows the oracle text.
+	"1/1 green Ape": {Name: "Ape", TypeLine: "Token Creature — Ape", Power: 1, Toughness: 1, Colors: []string{"G"}},
+	// S82 gap batch f050 (#6479): 17-Year Cicadas' Insect. No token card was printed
+	// for it (see knownUnmatchedTokens); the template follows the oracle text.
+	"1/1 white Insect with flying": {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"flying"}},
 }
