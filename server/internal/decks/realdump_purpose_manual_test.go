@@ -573,6 +573,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// gap7 f047 (#6479).
 	"Gerrymandering": "exiles every land and deals the same number back at random to each player: the lands stay on the table, redistributed, not removed",
+
+	// S82 gap batch f052 (#6479).
+	"Bob the Claymore": "gives -5/-5 only to the creatures blocking its equipped creature, after a block: removal on one combat, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
