@@ -10,45 +10,8 @@ import (
 // changes (seam S7-04), the last of the Alchemy: Jumpstart 2021 and
 // Alchemy Horizons: Baldur's Gate / Bloomburrow cards.
 
-// Gap7F117ChooseInHand is "choose a <kind> card in your hand. It
-// perpetually <does something>": the controller picks one matching card in
-// their hand as the ability resolves (a choice, not a target, hidden from
-// the table) and `apply` changes it. A hand with no matching card asks
-// nothing. `key` is the pick's on-disk identity: never renamed, never
-// reused. Call it from the card's init, once.
-func Gap7F117ChooseInHand(key, question string, match func(c game.Card) bool, apply func(g *game.Game, id uuid.UUID) error) Effect {
-	then := game.RegisterChooseCardsThen(key, func(g *game.Game, r game.CardsChosen) error {
-		if len(r.Picked) == 0 {
-			return nil
-		}
-		return apply(g, r.Picked[0])
-	})
-	return func(g *game.Game, item *game.StackItem) error {
-		var ids []uuid.UUID
-		if p := g.PlayerByIDForEffect(item.Controller); p != nil && p.Hand != nil {
-			for _, c := range p.Hand.Cards {
-				if match(c) {
-					ids = append(ids, c.InstanceID)
-				}
-			}
-		}
-		if len(ids) == 0 {
-			return nil
-		}
-		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:    item.Controller,
-			FromPlayer: item.Controller,
-			Source:     item.SourceCardID,
-			Question:   question,
-			Cards:      ids,
-			Min:        1,
-			Max:        1,
-			ThenKey:    then,
-			LiveZone:   game.ZoneHand,
-		})
-		return nil
-	}
-}
+// The "choose a <kind> card in your hand. It perpetually …" pick is
+// Gap7F116ChooseInHand (s82_gap7_f116_helpers.go), shared with batch f116.
 
 // Gap7F117LibraryCreaturesGrow is Bramblearmor Brawler's body: every creature
 // card in your library perpetually gets +1/+1.

@@ -5238,9 +5238,9 @@ tail destroy-then/sylvan-primordial-forests
 tail destroy/nissas-defeat-draw-for-a-nissa
 tail destroy/old-b496-kalitas-vampire
 tail devastating-onslaught/haste-and-sacrifice-copies
+tail diabolical-salvation/sacrifice-the-devils
 tail dialogue-tree/exiled
 tail dialogue-tree/scried
-tail diabolical-salvation/sacrifice-the-devils
 tail diamond-city/take-one
 tail dice/aberrant-mind-sorcerer-table
 tail dice/adorable-kitten-life
@@ -6500,8 +6500,8 @@ tail tail/gap-b216-durnan-exiled
 tail tail/gap-b82-savage-order-indestructible
 tail tail/gap7-f033-caldera-breaker-exiled
 tail tail/gap7-f033-high-marshal-arguel-landed
-tail tail/gifts-given-found
 tail tail/gap7-f116-managorger-phoenix-return
+tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
 tail tail/hide-in-plain-sight-rest
