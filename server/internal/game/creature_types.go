@@ -42,7 +42,7 @@ var AllCreatureTypes = []string{
 	"Advisor", "Aetherborn", "Alien", "Ally", "Andorian", "Angel",
 	"Antelope", "Ape", "Archer", "Archon", "Armadillo", "Armored",
 	"Army", "Artificer", "Assassin", "Assembly-Worker", "Astartes",
-	"Athlete", "Atog", "Aurochs", "Automaton", "Avatar", "Azra",
+	"Athlete", "Atog", "Aurochs", "Autobot", "Automaton", "Avatar", "Azra",
 	"Badger", "Balloon", "Barbarian", "Bard", "Basilisk", "Bat",
 	"Bear", "Beast", "Beaver", "Beeble", "Beholder", "Berserker",
 	"Bird", "Bison", "Boar", "Borg", "Brainiac", "Bringer",
