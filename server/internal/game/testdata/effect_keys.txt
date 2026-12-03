@@ -646,6 +646,9 @@ body s82-gap7-f171/bone-rattler-skeletons
 body s82-gap7-f142/vhal-elements-damage
 body s82-gap7-f142/vhal-mortality-reanimate
 body s82-gap7-f142/vhal-tactics-counters
+body s82-gap7-f143/wyll-celestial-return
+body s82-gap7-f143/wyll-elder-return
+body s82-gap7-f143/wyll-fiend-draw
 body s82-gap7-f185/endless-corridor-first-strike
 body s82-gap7-f187/dragonsoul-prodigy-shuffle
 body s82-gap7-f188/exile-until-next-upkeep-return
@@ -4154,6 +4157,7 @@ payunless pay-unless/s82-gap-b154-isu-counter
 payunless pay-unless/s82-gap5-d081-circle-of-affliction-drain
 payunless pay-unless/s82-gap5-d084-shrouded-lore-repeat
 payunless pay-unless/s82-gap7-f139-karlach-punisher
+payunless pay-unless/s82-gap7-f143-wyll-fiend-draw
 payunless pay-unless/s82-mom-b21-elenda-and-azor-draw-x
 payunless pay-unless/s82-mom-b21-elenda-and-azor-vampire-knights
 payunless pay-unless/s82-neo-sokenzan-smelter
@@ -4866,6 +4870,11 @@ run run/consuming-tide-return
 run run/krenkos-buzzcrusher-destroy
 run run/pompeii-planeswalk
 run run/the-horus-heresy-destroy
+run s82-gap7-f143/wyll-blade-sacrificed
+run s82-gap7-f143/wyll-celestial-sacrificed
+run s82-gap7-f143/wyll-elder-sacrificed
+run s82-gap7-f143/wyll-fey-sacrificed
+run s82-gap7-f143/wyll-fiend-sacrificed
 run sacrifice/f015-balloon-stand
 run shire-shirriff/exile
 run soulbond/pair
@@ -6498,6 +6507,11 @@ tail sacrificed-one/prompt-run/wilhelt-the-rotcleaver-draw
 tail sacrificed-one/prompt-run/witherbloom-charm-sacrifice-draw
 tail sacrificed-one/prompt-run/yuma-proud-protector-sacrifice
 tail sacrificed-one/prompt-run/ziatora-the-incinerator-sacrifice
+tail sacrificed-one/s82-gap7-f143/wyll-blade-sacrificed
+tail sacrificed-one/s82-gap7-f143/wyll-celestial-sacrificed
+tail sacrificed-one/s82-gap7-f143/wyll-elder-sacrificed
+tail sacrificed-one/s82-gap7-f143/wyll-fey-sacrificed
+tail sacrificed-one/s82-gap7-f143/wyll-fiend-sacrificed
 tail sacrificed-one/sacrifice/f015-balloon-stand
 tail sacrificed-one/shire-shirriff/exile
 tail sacrificed-one/the-city-on-the-edge-of-forever/gain-five
@@ -7165,6 +7179,7 @@ tail then/s82-gap7-f140-klement-knowledge-shuffle
 tail then/s82-gap7-f140-klement-knowledge-sought
 tail then/s82-gap7-f142-vhal-creation-shuffle
 tail then/s82-gap7-f142-vhal-creation-sought
+tail then/s82-gap7-f143/wyll-celestial-returned
 tail then/s82-mid-scry-n
 tail then/s82-old-b023-kogla-indestructible
 tail then/s82-old-b061-burning-rune-demon-found
