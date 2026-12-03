@@ -834,6 +834,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if !found {
 		return ErrCardNotFound
 	}
+	// An alternative cost that fixes X (Bringer of Green Zenith's
+	// Twilight, CR 107.3) sets it before anything below reads it.
+	params = withAlternativeCostX(card.OracleID, params)
 	// #6245, CR 601.2c: a creature type named as the spell is cast is
 	// the spell's, on the copy every announce gate below judges.
 	castType, err := castCreatureTypeLocked(card, params.ChosenCreatureType)
@@ -1186,7 +1189,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// on a free Stroke of Genius is wrong about what it is casting,
 	// and quietly casting a different spell hides that from whoever
 	// has to debug it.
-	if params.XValue != 0 &&
+	//
+	// An alternative cost that says what X is (XIs, "If you do, X is 5") is
+	// the exception: the text, not the caster, makes X that number.
+	if params.XValue != 0 && (alt == nil || alt.XIs != params.XValue) &&
 		CastCostFor(card, alt, grant).LocksXAtZero() {
 		slog.Warn("cast_spell rejected: X must be 0 when the mana cost isn't paid",
 			"card_name", card.Name,
@@ -6631,7 +6637,7 @@ func (g *Game) sbaLossCauseLocked(p *Player, drew bool) (LossCause, bool) {
 	if poison < p.Poison {
 		poison = p.Poison
 	}
-	if poison >= PoisonLethal && g.canLoseLocked(p, LossPoison) {
+	if poison >= PoisonLethal+g.poisonToleranceLocked(p) && g.canLoseLocked(p, LossPoison) {
 		return LossPoison, true
 	}
 	if p.IsDeadByCommanderDamage(g.Settings.CommanderDamage) && g.canLoseLocked(p, LossCommanderDamage) {

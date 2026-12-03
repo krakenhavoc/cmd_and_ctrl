@@ -131,6 +131,8 @@ body cemetery-desecrator/modes
 body chancellor-of-the-annex/first-spell-counter
 body chancellor-of-the-dross/first-upkeep-drain
 body chancellor-of-the-forge/first-upkeep-goblin
+body chancellor-of-the-mulligan/first-upkeep
+body chancellor-of-the-mulligan/mulligan
 body chancellor-of-the-spires/first-upkeep-mill
 body chancellor-of-the-tangle/first-main-mana
 body channel-harm/may-deal-that-much
@@ -1615,6 +1617,7 @@ choose choose-cards/mordor-on-the-march-exile
 choose choose-cards/mount-doom-keep
 choose choose-cards/msc-m1-romantic-rendezvous-draw
 choose choose-cards/mudslide-untap
+choose choose-cards/mulligan-bottom
 choose choose-cards/murk-strider-picked
 choose choose-cards/murmurs-from-beyond-chosen
 choose choose-cards/myr-battlesphere-tap
@@ -3511,6 +3514,7 @@ option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
 option option-pick/sacrifice-this-unless-you-sacrifice-a-mountain
 option option-pick/sacrifice-this-unless-you-sacrifice-a-pegasus
+option option-pick/sacrifice-this-unless-you-sacrifice-a-treasure-token
 option option-pick/sacrifice-this-unless-you-sacrifice-an-artifact
 option option-pick/sacrifice-this-unless-you-sacrifice-an-enchantment
 option option-pick/sanctuary-warden-remove-a-counter
@@ -6608,6 +6612,7 @@ tail then/chain-lightning-offer-red-payment
 tail then/chain-of-acid-offer-copy
 tail then/chain-of-vapor-offer-chain
 tail then/chain-sacrificed-offer-copy
+tail then/chancellor-of-the-mulligan-shuffle-draw
 tail then/chandra-acolyte-of-flame-elementals
 tail then/chandra-pyromaster-exiled
 tail then/change-creature-type-word-replace
@@ -6811,6 +6816,8 @@ tail then/mob-verdict-next-strike
 tail then/mondo-gecko-color-chosen
 tail then/morbid-bloom-saprolings
 tail then/mortal-obstinacy-destroy
+tail then/mulligan-next
+tail then/mulligan-shuffled
 tail then/murk-strider-then
 tail then/mystery-key-draw-three
 tail then/nahiri-heir-of-the-ancients-attach-equipment

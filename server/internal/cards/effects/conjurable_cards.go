@@ -452,6 +452,25 @@ const conjurableRecordsJSON = `[
 		"toughness": "7"
 	},
 	{
+		"id": "3183897e-4f86-4020-b149-cc4c2451a6c0",
+		"oracle_id": "4e7a8817-1a66-45c3-ade9-eac79b40b89f",
+		"name": "Emrakul, the Promised End",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Eldrazi",
+		"mana_cost": "{13}",
+		"cmc": 13.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Flying",
+			"Protection",
+			"Trample"
+		],
+		"oracle_text": "This spell costs {1} less to cast for each card type among cards in your graveyard.\nWhen you cast this spell, you gain control of target opponent during that player's next turn. After that turn, that player takes an extra turn.\nFlying, trample, protection from instants",
+		"power": "13",
+		"toughness": "13"
+	},
+	{
 		"id": "597a8a8f-84ff-4041-9c99-938454a47951",
 		"oracle_id": "ba5a7ac0-b625-42e9-af05-2680a01a95ed",
 		"name": "Fblthp, the Lost",

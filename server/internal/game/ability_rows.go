@@ -296,6 +296,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "ActivationTimings", fallback: "Changes when abilities can be activated", ownLabel: true},
 	{field: "SpellsCantBeCountered", fallback: "Spells can't be countered", ownLabel: true},
 	{field: "HandSize", label: handSizeRows},
+	{field: "PoisonTolerance", label: poisonToleranceRows},
 	{field: "ManaPool", label: manaPoolRows},
 	{field: "PlayerKeywords", label: playerKeywordRows},
 	{field: "PlayerKeywordsIf", fallback: "Gives you an ability some of the time", ownLabel: true},
@@ -454,6 +455,14 @@ func attachOnlyToRows(v reflect.Value) []string {
 func searchTopNRows(v reflect.Value) []string {
 	if n := v.Int(); n > 0 {
 		return []string{fmt.Sprintf("If an opponent would search a library, that player searches the top %d cards of that library instead.", n)}
+	}
+	return nil
+}
+
+// poisonToleranceRows is the PoisonTolerance slot's row (S82 gap7 f053).
+func poisonToleranceRows(v reflect.Value) []string {
+	if n := v.Int(); n > 0 {
+		return []string{fmt.Sprintf("Poison Tolerance +%d (It takes %d additional poison counters for you to lose the game to poison.)", n, n)}
 	}
 	return nil
 }

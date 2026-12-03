@@ -373,6 +373,11 @@ var knownUnmatchedTokens = map[string]string{
 	// white Insect creature tokens with flying". The only white Insect token card
 	// in the dump is 2/1; the template follows the oracle text.
 	"1/1 white Insect with flying": "no 1/1 white Insect token card was printed for 17-Year Cicadas's Insects",
+	// Cat Oven (Unknown Event, S82 gap7 f053) creates "a 1/1 black Cat
+	// creature token". The Cat token cards in the dump are 2/1 black and 1/1
+	// green, white and so on; no 1/1 black one was printed. The template
+	// follows the oracle text.
+	"1/1 black Cat": "no 1/1 black Cat token card was printed for Cat Oven's Cat",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

@@ -2226,7 +2226,7 @@ func CheckFlatClauses(name string, spec *game.TargetSpec) {
 				panic(fmt.Sprintf("effects.Register: %q target clause %d must relate at most one pick", name, i))
 			}
 			switch r.Kind {
-			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetSharesNoCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType, game.TargetSharesPermanentType:
+			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetSharesNoCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType, game.TargetSharesPermanentType, game.TargetControlledByDefendingPlayerOfTarget:
 			case game.TargetInTargetPlayersGraveyard:
 				checkPlayersGraveyardRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
 			case game.TargetControlledByOpponentOfPlayer:
