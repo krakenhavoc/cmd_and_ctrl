@@ -1253,6 +1253,7 @@ choose choose-cards/gruesome-menagerie
 choose choose-cards/guided-passage-picked
 choose choose-cards/guild-summit-tap-gates
 choose choose-cards/gurmag-nightwatch-rest
+choose choose-cards/gut-copy-exiled-creature
 choose choose-cards/gyruda-reanimate
 choose choose-cards/harald-unites-the-elves-reanimate
 choose choose-cards/harper-recruiter-take
@@ -6698,6 +6699,7 @@ tail then/grist-the-hunger-tide-mill
 tail then/grist-the-hunger-tide-milled
 tail then/guff-rewrites-history-shuffle-exile
 tail then/guided-passage-shuffle
+tail then/gut-sacrifice-at-your-next-end-step
 tail then/gyrus-waker-of-corpses-copy
 tail then/hadanas-climb-transform
 tail then/hall-of-gemstone-color-chosen
@@ -7018,6 +7020,7 @@ tail then/sorcerers-strongbox-draw
 tail then/sorcerous-squall-cast
 tail then/sorin-lord-of-innistrad-return
 tail then/spawn-of-mayhem-counter
+tail then/specialize-into-chosen-color
 tail then/sphinx-of-clear-skies-take
 tail then/spiteful-repossession-step
 tail then/split-the-spoils-exiled

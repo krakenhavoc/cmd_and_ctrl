@@ -145,6 +145,8 @@ const LOG_TONE: Record<LogKind, string> = {
   planeswalk: "tone-cast",
   chaos_ensues: "tone-cast",
   encounter: "tone-cast",
+  specialize: "tone-cast",
+  unspecialize: "tone-cast",
   planar_reveal: "tone-cast",
   companion_revealed: "tone-cast",
   // ADR 0106 §1: reaching across the table to activate another

@@ -1325,6 +1325,16 @@ type Card struct {
 	// deep-copied by clone.go for DurationCopyBase's reason.
 	FullTextBase *PrintedValues
 
+	// SpecializedFrom is the CARD's own printed values from before it
+	// specialized (S7-07, #6479, specialize.go): nil on every card that
+	// has not. Specializing is perpetual, so this follows the card into
+	// every zone and through every zone change (CR 400.7's resets leave
+	// it alone) and is not a copiable value; "unspecializes" puts these
+	// values back. Carried by the snapshot and deep-copied by clone.go
+	// for PrintedSelf's reason: nothing else remembers what the card
+	// was.
+	SpecializedFrom *PrintedValues
+
 	// FaceDownListed is the CR 708.2 body an effect LISTED for this
 	// face-down object — Cyber Conversion's "It's a 2/2 Cyberman
 	// artifact creature", Yedora's "It's a Forest land". nil is

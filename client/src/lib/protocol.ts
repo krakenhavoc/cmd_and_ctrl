@@ -1368,6 +1368,13 @@ export type LogKind =
   // Follows the `planeswalk` "to" line for the same card; `label` is the
   // phenomenon's name and `card_id` the phenomenon.
   | "encounter"
+  // S7-07 (#6479): a card specialized (an MTG Arena keyword). `card_id`
+  // is the card, the specialized card now; `label` the name it had
+  // before; `choice` the colour letter it specialized by.
+  | "specialize"
+  // S7-07: a card unspecialized. `card_id` is the card; `label` the
+  // specialized name it had.
+  | "unspecialize"
   // ADR 0216 slice 5: a card of the planar deck was revealed. `label` is
   // its name (the planar deck is on nobody's wire), `card_id` the card.
   | "planar_reveal"
