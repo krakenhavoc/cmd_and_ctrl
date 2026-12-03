@@ -1909,6 +1909,8 @@ choose choose-cards/s82-gap7-f109-inquisitor-captain-pick
 choose choose-cards/s82-gap7-f110-artillery-enthusiast-seek
 choose choose-cards/s82-gap7-f112-song-of-seasons-battlefield
 choose choose-cards/s82-gap7-f112-song-of-seasons-graveyard
+choose choose-cards/s82-gap7-f186-holographic-double
+choose choose-cards/s82-gap7-f186-nashi
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -2836,6 +2838,7 @@ confirm confirm/rysorian-badger-exile
 confirm confirm/s82-gap-b200-ripple-reveal
 confirm confirm/s82-gap5-d116-petals-of-insight
 confirm confirm/s82-gap7-f111-choice-of-fortunes
+confirm confirm/s82-gap7-f186-sheoldreds-assimilator
 confirm confirm/s82-mom-b12-guerrilla-exile
 confirm confirm/s82-old-b104-sweep-away
 confirm confirm/s82-old-b105-sanctum-of-calm-waters
@@ -6188,6 +6191,8 @@ tail s82-gap7-f185/grizzled-huntmaster-searched
 tail s82-gap7-f185/legion-reconsecrator-exiled
 tail s82-gap7-f185/legion-reconsecrator-skeleton
 tail s82-gap7-f185/prototype-x-8-robot
+tail s82-gap7-f186/nashi-flash
+tail s82-gap7-f186/sheoldreds-assimilator-exiled
 tail s82-mom-b13/deeproot-wayfinder-after-surveil
 tail s82-old-b046/culmination-of-studies-exiled
 tail s82-old-b117/return-lesser-creature
