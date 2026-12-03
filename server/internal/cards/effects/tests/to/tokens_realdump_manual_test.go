@@ -395,6 +395,10 @@ var knownUnmatchedTokens = map[string]string{
 	// gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, "named Rabid Sheep"; the
 	// printed token card for it is named Sheep.
 	"2/2 green Sheep named Rabid Sheep": "Flock of Rabid Sheep names its Sheep Rabid Sheep; the printed token card is named Sheep",
+	// Segovian Sword (Unknown Event, S82 gap7 f069) creates "a -1/-1 blue Squid
+	// creature token". No -1/-1 Squid token card was printed (the dump's Squids
+	// are 1/1 with islandwalk); the template follows the oracle text.
+	"-1/-1 blue Squid": "no -1/-1 blue Squid token card was printed for Segovian Sword",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
