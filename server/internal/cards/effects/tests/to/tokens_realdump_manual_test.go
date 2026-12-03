@@ -422,6 +422,14 @@ var knownUnmatchedTokens = map[string]string{
 	// "6/6 green Dinosaur creature tokens with trample named Colossal Dreadmaw".
 	// No token card was printed for it; the template follows the oracle text.
 	"6/6 green Dinosaur with trample named Colossal Dreadmaw": "no Colossal Dreadmaw token card was printed for Then, Dreadmaws Ate Everyone",
+	// The Legend of Arena (Mystery Booster playtest, S82 gap7 f237) creates "a 2/1
+	// red Human Wizard creature token". No such token card was printed; the
+	// template follows the oracle text.
+	"2/1 red Human Wizard": "no 2/1 red Human Wizard token card was printed for The Legend of Arena",
+	// Saheeli, Poet's Muse (Mystery Booster playtest, S82 gap7 f238) creates
+	// "five 3/3 Dinosaur artifact creature tokens". No such token card was
+	// printed; the template follows the oracle text.
+	"3/3 colorless Dinosaur artifact creature": "no 3/3 colorless Dinosaur artifact creature token card was printed for Saheeli, Poet's Muse",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

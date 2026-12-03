@@ -3016,6 +3016,11 @@ func (c Card) HasSupertype(supertype string) bool {
 		if c.FaceDownIsPermanent() {
 			return false
 		}
+		// S7-22: a commander promoted to legendary is legendary in
+		// every zone (perpetual.go).
+		if perpetualChangesSupertypes(&c) {
+			return typeListHas(effectiveOf(&c).Supertypes, supertype)
+		}
 		super, _, _ := printedTypeParts(&c)
 		return typeListHas(super, supertype)
 	}

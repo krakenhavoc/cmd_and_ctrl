@@ -28,6 +28,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Heist (S7-05, #6479)](#heist-s7-05-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
+  - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -1054,6 +1055,33 @@ vanguard file is what puts the card in the pool. In a test,
 `effectstest.GiveVanguard(t, g, p, oracle, hand, life)` puts it in a seat's
 command zone and returns its instance ID, which `ActivateCatalogAbility`
 takes. "You begin the game with …" has no hook yet.
+### Commander-rule variants (S7-22, #6479)
+
+Playtest cards that change the commander rules are built as each card says
+(owner answer Q7 (a)). The deck half reads the oracle text, as "can be your
+commander" is read (`deck/commander_variants.go`): "If she is, a Nissa card
+can also be your commander" (and "If <name> is your commander, a Ral card
+…"), "You may have Kynaios as your commander alongside Tiro", "Legendary
+partner", "Precious" and "Create a Character" each pair two commanders, and
+the first, the Legendary partner and Create a Character also make the second
+eligible whatever its type line. A sentence the file does not recognise
+grants nothing. Legality at a table (Scryfall calls these cards not legal) is
+the table's rule, not this one.
+
+The game half is data on the card (`game/commander_variants.go`): the
+designation is `Card.IsCommander`. "That creature becomes your commander. Any
+other commanders you have are no longer your commander" is
+`effects.BecomeOnlyCommander`; "It's also your commander" from a hand is
+`g.PutFromHandIntoCommandZoneAsCommanderForEffect`; both start the tax at {0}.
+"Its partner" and "your Precious" are the owner's other commander
+(`effects.PartnerOnBattlefield`, and `effects.OtherCommanderInPlay` inside a
+static's `Apply`). "The other one is promoted to legendary" is
+`Spec.PromotesCommanderPartner`: as the starting decks are set, each other
+commander that is not legendary gets a perpetual `ModAddSupertypes` record.
+"Ral planeswalkers' loyalty abilities you activate cost an additional +1" is
+`LoyaltyCostAdd` with `LoyaltyCostAddSubtype: "Ral"`. "If all your commanders
+have been revealed" is `g.CommandersAllRevealedForEffect`: commanders begin
+face up (CR 903.6), so it holds for every player in the game.
 
 ### Adding a mana ability (S15+)
 

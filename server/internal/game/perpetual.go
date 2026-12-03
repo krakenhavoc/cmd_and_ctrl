@@ -95,6 +95,9 @@ var perpetualModKinds = map[ModKind]bool{
 	// fold skip it; IntensityOf reads it.
 	ModIntensify:   true,
 	ModRemoveTypes: true, // layer 4: "perpetually becomes an artifact" (it loses its other card types)
+	// ModAddSupertypes is a commander "promoted to legendary" for the
+	// rest of the game (commander_variants.go, S7-22).
+	ModAddSupertypes: true, // layer 4
 
 	ModPerpetualCostLess: true, // read by the cast pricer: "perpetually gains 'This spell costs {N} less to cast'" (perpetual_cost.go)
 	ModPerpetualCostMore: true, // read by the cast pricer: "... costs {N} more to cast"
@@ -260,6 +263,8 @@ func applyPerpetualOffBattlefield(c *Card, ch *Characteristic) {
 			ch.Subtypes = unionStrings(ch.Subtypes, m.Subtypes)
 		case ModSetCreatureTypes:
 			ch.setCreatureTypes(m.Subtypes)
+		case ModAddSupertypes:
+			ch.addSupertypes(m.Supertypes)
 		case ModSetColors:
 			ch.Colors = slices.Clone(m.Colors)
 		case ModAddColors:
@@ -354,6 +359,18 @@ func removeStrings(a, b []string) []string {
 func perpetualChangesTypes(c *Card) bool {
 	for i := range c.Perpetual {
 		if k := c.Perpetual[i].Mod.Kind; k == ModAddTypes || k == ModRemoveTypes || k == ModAddSubtypes {
+			return true
+		}
+	}
+	return false
+}
+
+// perpetualChangesSupertypes reports whether c carries a perpetual
+// supertype change (a commander promoted to legendary, S7-22), so a
+// supertype read off the battlefield folds it in.
+func perpetualChangesSupertypes(c *Card) bool {
+	for i := range c.Perpetual {
+		if c.Perpetual[i].Mod.Kind == ModAddSupertypes {
 			return true
 		}
 	}

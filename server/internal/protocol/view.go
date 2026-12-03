@@ -15170,7 +15170,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 	for k, a := range rows {
 		// #6148, CR 606.5: the loyalty cost the controller would pay,
 		// combined with every addition on the board (Carth the Lion).
-		a.Cost = g.LoyaltyAdjustedCostForEffect(c.Controller, a.Cost)
+		a.Cost = g.LoyaltyAdjustedCostForEffect(c.Controller, c, a.Cost)
 		// #6205: and every sacrifice the board imposes on it (Drought,
 		// Brutal Suppression), folded as the activation folds it, so
 		// the picker asks for the Swamps too.

@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/google/uuid"
@@ -374,7 +375,10 @@ func (g *Game) affinityCountLocked(player uuid.UUID, cardType string) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller == player && characteristicHasType(SourceCharacteristics(c), cardType) {
+		ch := SourceCharacteristics(c)
+		// S7-22: a subtype counts too ("for each Wizard you control",
+		// The Legend of Arena); no card type shares a word with one.
+		if c.Controller == player && (characteristicHasType(ch, cardType) || slices.ContainsFunc(ch.Subtypes, func(s string) bool { return strings.EqualFold(s, cardType) })) {
 			n++
 		}
 	}

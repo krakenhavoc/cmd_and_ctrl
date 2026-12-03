@@ -334,6 +334,8 @@ func BuildDef(spec Spec) *game.CardDef {
 		XMatters:                                   spec.XMatters,
 		MadnessLife:                                spec.MadnessLife,
 		LoyaltyCostAdd:                             spec.LoyaltyCostAdd,
+		LoyaltyCostAddSubtype:                      spec.LoyaltyCostAddSubtype,
+		PromotesCommanderPartner:                   spec.PromotesCommanderPartner,
 		CommanderTaxInLife:                         spec.CommanderTaxInLife,
 		XCeiling:                                   spec.XCeiling,
 		DefinedX:                                   spec.DefinedX,

@@ -278,7 +278,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		row, ab, costBranch, unattach, blight := er.row, er.ab, er.branch, er.unattach, er.blight
 		// #6148, CR 606.5: the loyalty cost as the engine charges it,
 		// combined with every addition on the board (Carth the Lion).
-		ab.Cost = g.LoyaltyAdjustedCostForEffect(e.seat, ab.Cost)
+		ab.Cost = g.LoyaltyAdjustedCostForEffect(e.seat, *source, ab.Cost)
 		// #6205: and every sacrifice the board imposes on it (Drought),
 		// folded as the activation folds it. A cost the fold can't join
 		// can't be activated now.

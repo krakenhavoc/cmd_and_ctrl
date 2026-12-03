@@ -699,6 +699,10 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// S82 gap7 batch f171: Incubob's Incubator that transforms into Dark
 	// Confidant (#6479, s82_gap7_f171_helpers.go).
 	printedF171IncubatorDarkConfidantToken,
+	// S82 gap7 batch f238 (#6479): Huatli's and Saheeli's Notes
+	// (s82_gap7_f238_notes.go).
+	PrintedF238HuatliNote,
+	PrintedF238SaheeliNote,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init

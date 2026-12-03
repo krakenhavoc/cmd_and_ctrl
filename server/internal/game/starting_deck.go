@@ -80,6 +80,9 @@ func (g *Game) stampStartingDecksLocked() bool {
 		}
 		p.StartingDeckSet = true
 		p.OpeningHandStarts = nil
+		// S7-22: a legendary partner's other commander is promoted to
+		// legendary (commander_variants.go).
+		g.promoteCommanderPartnersLocked(p)
 		for _, z := range []*Zone{p.Sideboard, p.Companion, p.AttractionDeck} {
 			if z == nil {
 				continue
