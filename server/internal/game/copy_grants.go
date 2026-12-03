@@ -309,6 +309,13 @@ func mergeCatalogParts(parts []*CardDef) *CardDef {
 		if len(g.UntapStepRestrictions) > 0 {
 			merged.UntapStepRestrictions = append(append([]UntapStepRestriction(nil), merged.UntapStepRestrictions...), g.UntapStepRestrictions...)
 		}
+		// S82 GAP7 f101 (#6479): a layer-6 grant may carry "damage isn't
+		// removed from this creature during cleanup steps" (Switchgrass
+		// Grazer's perpetual grant) or, for a Saga, "from creatures"
+		// (Victory of the Pyrohammer). Read live off the composite key by
+		// the cleanup step, so it ends with the grant.
+		merged.DamageStaysThroughCleanup = merged.DamageStaysThroughCleanup || g.DamageStaysThroughCleanup
+		merged.DamageStaysOnAllCreatures = merged.DamageStaysOnAllCreatures || g.DamageStaysOnAllCreatures
 		if len(g.TriggerDoublers) > 0 {
 			merged.TriggerDoublers = append(append([]TriggerDoubler(nil), merged.TriggerDoublers...), g.TriggerDoublers...)
 		}
