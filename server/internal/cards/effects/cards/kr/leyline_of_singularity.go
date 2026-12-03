@@ -31,14 +31,7 @@ func init() {
 			AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
 				return !target.IsLand()
 			},
-			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				for _, s := range c.Supertypes {
-					if s == "Legendary" {
-						return
-					}
-				}
-				c.Supertypes = append(c.Supertypes, "Legendary")
-			},
+			Apply: effects.BecomeLegendary,
 		}},
 	})
 }
