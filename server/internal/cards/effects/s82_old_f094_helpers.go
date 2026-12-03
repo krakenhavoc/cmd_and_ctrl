@@ -24,31 +24,6 @@ func OldF094NotStartingPlayerCost() game.CostModifier {
 		func(q game.CostQuery) bool { return !OldF094WasStartingPlayer(q.Game, q.Controller) })
 }
 
-// OldF094BoonCreatureEntersWithPlusOne is the boon "When you cast a creature
-// spell, that creature enters with a +1/+1 counter on it" (Benalish
-// Knight-Counselor): the trigger marks the creature spell it watched, as
-// Tenacious Pup's boon does, so the counter rides the creature's entry and
-// every entry replacement sees it; the boon is spent whether or not the
-// spell resolves.
-func OldF094BoonCreatureEntersWithPlusOne(cardName string) game.TriggeredAbility {
-	label := cardName + " boon — that creature enters with a +1/+1 counter on it"
-	t := On(game.EventCast, YouCast(Creature()), label, func(g *game.Game, item *game.StackItem) error {
-		g.MarkSpellEntersWithCountersForEffect(item.Params.Object, game.PromisedCounter{
-			Kind:       game.CounterPlusOne,
-			Count:      1,
-			Source:     item.SourceCardID,
-			SourceName: cardName,
-		})
-		return nil
-	})
-	t.Build = func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-		item := game.NewTriggeredItem(source, label)
-		item.Params.Object = game.ObjectRef{ID: ev.CardID, Epoch: g.ObjectEpochForEffect(ev.CardID)}
-		return item
-	}
-	return t
-}
-
 // OldF094EthrimikCantAttackOrBlock is "As long as you control another
 // creature, Ethrimik can't attack or block": a layer-6 restriction on the
 // creature itself, applied while its controller controls any other creature.

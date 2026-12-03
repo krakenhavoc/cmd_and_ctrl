@@ -1958,7 +1958,7 @@ says only what it prints, with `cards/effects/contraptions.go`:
   `effects.WheneverYouCrankThis(name, effect)`, wrapped in
   `effects.Targeting` when it targets.
 - "Reassembles target Contraption" (Suspicious Nanny) is
-  `g.ReassembleContraptionForEffect(controller, source, target)`: you choose a
+  `effects.ReassembleTargetContraption` over `g.ReassembleContraptionForEffect(controller, source, target)`: you choose a
   sprocket, gain control of the Contraption indefinitely and it sits on that
   sprocket. It is not assembling: no card leaves a Contraption deck.
 - Tests drive the real flow: give the seat a `ContraptionDeck`, answer the

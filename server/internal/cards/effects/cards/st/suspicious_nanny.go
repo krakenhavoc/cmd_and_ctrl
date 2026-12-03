@@ -27,14 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WheneverThisDealsCombatDamageToAPlayer("Suspicious Nanny — reassemble target Contraption that player controls",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					t, ok := ctx.ClauseTarget(0)
-					if !ok {
-						return nil
-					}
-					return g.ReassembleContraptionForEffect(ctx.Controller(), ctx.Source(), t.ID)
-				}),
+				effects.ReassembleTargetContraption),
 				effects.ControlledByThatPlayer(effects.TargetPermanent("target Contraption that player controls", effects.Contraption()))),
 		},
 	})

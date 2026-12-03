@@ -2,7 +2,6 @@ package cardsco
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Cogmentor — Artifact Creature — Gnome Rigger {1}, 1/1 (Unstable, S82
@@ -26,14 +25,7 @@ func init() {
 			Label:   "{4}: Reassemble target Contraption you control.",
 			Cost:    effects.ManaCost("{4}"),
 			Targets: effects.BattlefieldSpec("contraption", "target Contraption you control", effects.And(effects.Contraption(), effects.YouControl())),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				ctx := effects.NewContext(g, item)
-				t, ok := ctx.ClauseTarget(0)
-				if !ok {
-					return nil
-				}
-				return g.ReassembleContraptionForEffect(ctx.Controller(), ctx.Source(), t.ID)
-			},
+			Effect:  effects.ReassembleTargetContraption,
 		}},
 	})
 }

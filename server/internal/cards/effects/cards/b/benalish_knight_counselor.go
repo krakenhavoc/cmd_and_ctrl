@@ -33,7 +33,7 @@ func init() {
 			Label:     "Benalish Knight-Counselor boon",
 			Text:      "When you cast a creature spell, that creature enters with a +1/+1 counter on it.",
 			Boon:      true,
-			Triggered: []game.TriggeredAbility{effects.OldF094BoonCreatureEntersWithPlusOne("Benalish Knight-Counselor")},
+			Triggered: []game.TriggeredAbility{effects.OldF093BoonCreatureEntersWithPlusOne("Benalish Knight-Counselor")},
 		},
 	})
 }

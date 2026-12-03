@@ -134,3 +134,17 @@ func FirstCardTargetOf(ctx *Context) uuid.UUID {
 	}
 	return uuid.Nil
 }
+
+// ReassembleTargetContraption is the body of "reassemble target
+// Contraption" (Cogmentor: one you control; Suspicious Nanny: one that
+// player controls): the resolving item's controller reassembles its first
+// target (game.ReassembleContraptionForEffect). A target that is gone does
+// nothing.
+func ReassembleTargetContraption(g *game.Game, item *game.StackItem) error {
+	ctx := NewContext(g, item)
+	t, ok := ctx.ClauseTarget(0)
+	if !ok {
+		return nil
+	}
+	return g.ReassembleContraptionForEffect(ctx.Controller(), ctx.Source(), t.ID)
+}
