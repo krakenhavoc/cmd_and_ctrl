@@ -91,8 +91,8 @@ var perpetualModKinds = map[ModKind]bool{
 	// ModIntensify is not a layer kind: "<card> intensifies by N"
 	// (intensity.go, S7-14). The layer gather and the off-battlefield
 	// fold skip it; IntensityOf reads it.
-	ModIntensify: true,
-	ModRemoveTypes:      true, // layer 4: "perpetually becomes an artifact" (it loses its other card types)
+	ModIntensify:   true,
+	ModRemoveTypes: true, // layer 4: "perpetually becomes an artifact" (it loses its other card types)
 
 	ModPerpetualCostLess: true, // read by the cast pricer: "perpetually gains 'This spell costs {N} less to cast'" (perpetual_cost.go)
 	ModPerpetualCostMore: true, // read by the cast pricer: "... costs {N} more to cast"
@@ -330,4 +330,17 @@ func removeStrings(a, b []string) []string {
 		}
 	}
 	return out
+}
+
+// perpetualChangesTypes reports whether the card carries a perpetual
+// change to its types or subtypes (added or, for "perpetually becomes an
+// artifact", removed), so a type read off the battlefield has
+// to go through the fold (applyPerpetualOffBattlefield) and not the type line.
+func perpetualChangesTypes(c *Card) bool {
+	for i := range c.Perpetual {
+		if k := c.Perpetual[i].Mod.Kind; k == ModAddTypes || k == ModRemoveTypes || k == ModAddSubtypes {
+			return true
+		}
+	}
+	return false
 }
