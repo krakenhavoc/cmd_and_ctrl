@@ -897,6 +897,9 @@ var playerFields = plan(
 	// #4973: the extra turns this player has begun this game (H.M.S.
 	// Bounty). Carried: not derivable from the board.
 	"ExtraTurnsBegun", carried, "",
+	// S82 GAP7 f095: every point of life this player gained this game
+	// (Flourishing Forces). Carried: not derivable from the board.
+	"LifeGainedThisGame", carried, "",
 	// #6164: each player's life as the turn began (Sengir, the Dark
 	// Baron). Carried: the life has moved since.
 	"LifeAsTurnBegan", carried, "",

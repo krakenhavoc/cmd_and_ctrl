@@ -822,6 +822,7 @@ func clonePlayer(p *Player) *Player {
 		Energy:                      p.Energy,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
+		LifeGainedThisGame:          p.LifeGainedThisGame,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,

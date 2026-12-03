@@ -955,6 +955,9 @@ type playerSnapshot struct {
 	// v9: a file written before it restores with 0, which reads as "has
 	// begun no extra turn this game".
 	ExtraTurnsBegun int `json:"extraTurnsBegun,omitempty"`
+	// LifeGainedThisGame is Player.LifeGainedThisGame (S82 GAP7 f095,
+	// #6479). Additive within the version.
+	LifeGainedThisGame int `json:"lifeGainedThisGame,omitempty"`
 	// LifeAsTurnBegan and LifeAsTurnBeganSeq are Player's (#6164): the
 	// life total as the turn began and the turn it was taken on. Additive
 	// within v9: a file written before them restores with seq 0, which
@@ -3658,6 +3661,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CommanderDamage:             copyIntMap(p.CommanderDamage),
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
+		LifeGainedThisGame:          p.LifeGainedThisGame,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
@@ -4935,6 +4939,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
+		LifeGainedThisGame:          p.LifeGainedThisGame,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,

@@ -1859,7 +1859,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"AdditionalLandPlays": defFieldInert, "ConditionalLandPlays": defFieldInert, "CastPermissions": defFieldInert,
 	"GatedCastPermissions": defFieldInert, "CastTimings": defFieldInert,
 	"GrantedAlternativeCosts": defFieldInert, "OpeningHand": defFieldInert, "ChoosesCommanderColor": defFieldInert, "MulliganExileHand": defFieldInert,
-	"LibraryTopVisible": defFieldInert, "LibraryTopVisibleWhen": defFieldInert, "HandsRevealed": defFieldInert, "RevealsChosenPlayersDraws": defFieldInert, "AttackOnlyNearestOpponentInChosenDirection": defFieldInert, "LooksAtFaceDownCreatures": defFieldInert, "DiscardByOpponent": defFieldInert, "DiscardByOpponentForHand": defFieldInert,
+	"LibraryTopVisible": defFieldInert, "LibraryTopVisibleWhen": defFieldInert, "LibraryTopVisibleIf": defFieldInert, "HandsRevealed": defFieldInert, "RevealsChosenPlayersDraws": defFieldInert, "AttackOnlyNearestOpponentInChosenDirection": defFieldInert, "LooksAtFaceDownCreatures": defFieldInert, "DiscardByOpponent": defFieldInert, "DiscardByOpponentForHand": defFieldInert,
 	// PrintedColorless (Ghostfire) is a colour CDA read into the printed baseline.
 	"PrintedColorless": defFieldInert,
 

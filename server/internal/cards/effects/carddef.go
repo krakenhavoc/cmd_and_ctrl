@@ -345,6 +345,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		MulliganExileHand:                   spec.MulliganExileHand,
 		LibraryTopVisible:                   spec.LibraryTopVisible,
 		LibraryTopVisibleWhen:               spec.LibraryTopVisibleWhen,
+		LibraryTopVisibleIf:                 spec.LibraryTopVisibleIf,
 		HandsRevealed:                       spec.HandsRevealed,
 		RevealsChosenPlayersDraws:           spec.RevealsChosenPlayersDraws,
 		AttackOnlyNearestOpponentInChosenDirection: spec.AttackOnlyNearestOpponentInChosenDirection,

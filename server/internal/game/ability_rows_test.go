@@ -18,6 +18,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"UntapCounterRemovals":       "an untap-step replacement a grant bundle carries (#6095); the bundle's GrantText is its row on the recipient",
 	"Resolve":                    "the spell's effect as it resolves, not an ability of the object",
 	"LibraryTopVisibleWhen":      "the designation gating the look-at-the-top-card permission, a condition and not an ability of the object",
+	"LibraryTopVisibleIf":        "the top-card test gating the look-at-the-top-card permission, a condition and not an ability of the object",
 	"ResumeResolve":              "the rest of that effect after a prompt (#4019), not an ability of the object",
 	"DiscardByOpponent":          "a declaration the bot reads about a hand card, not an ability of the object (ADR 0153 §5)",
 	"DiscardByOpponentForHand":   "a declaration the bot reads about the hand, not an ability of the object (ADR 0153 §5)",

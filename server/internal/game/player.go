@@ -328,6 +328,13 @@ type Player struct {
 	// over after leaving the game began nothing.
 	ExtraTurnsBegun int
 
+	// LifeGainedThisGame is the total life this player has gained over the
+	// whole game (CR 119.3): every positive change of their life total,
+	// summed by the turn-tally listener as it happens. Flourishing Forces'
+	// "for every 3 life you gained this game" (S82 GAP7 f095, #6479). Never
+	// reset; additive in the snapshot.
+	LifeGainedThisGame int
+
 	// LifeAsTurnBegan is this player's life total as the current turn
 	// began (#6164, Sengir, the Dark Baron's "that player's life total as
 	// the turn began"), and LifeAsTurnBeganSeq the Turn.Seq it was taken
