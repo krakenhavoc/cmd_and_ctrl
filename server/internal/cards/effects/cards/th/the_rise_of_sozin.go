@@ -151,17 +151,7 @@ var fireLordSozinReanimateBody = game.ReflexiveBody("fire-lord-sozin/reanimate",
 // fireLordSozinReanimate puts every target still legal onto the
 // battlefield under the trigger's controller's control, together.
 func fireLordSozinReanimate(g *game.Game, item *game.StackItem, _ game.EffectParams) error {
-	ctx := effects.NewContext(g, item)
-	var ids []uuid.UUID
-	for _, t := range ctx.LegalTargets() {
-		if t.Kind == game.TargetCard {
-			ids = append(ids, t.ID)
-		}
-	}
-	if len(ids) == 0 {
-		return nil
-	}
-	return effects.PutCardsFromZoneTogether(ctx, game.ZoneGraveyard, ids, item.Controller, false)
+	return effects.PutEveryLegalTargetCardFromGraveyardOntoBattlefield(g, item)
 }
 
 // fireLordSozinGoal is the X a bot pays: the most it can, when that
