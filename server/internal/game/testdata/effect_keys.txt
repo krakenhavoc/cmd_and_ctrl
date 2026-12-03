@@ -363,6 +363,7 @@ body icewrought-sentry/tap
 body ill-timed-explosion/damage
 body immard-the-stormcleaver/modes
 body immortal-coil/exile-per-prevented
+body imoen-wily-trickster/tap-freeze
 body incandescent-soulstoke/sacrifice
 body incinerator-of-the-guilty/damage
 body indulge-excess/citizen-tapped-and-attacking
@@ -3809,6 +3810,11 @@ payunless pay-unless/human-torch-share-damage
 payunless pay-unless/hurska-sweet-tooth-pump
 payunless pay-unless/hylda-of-the-icy-crown
 payunless pay-unless/icewrought-sentry-tap
+payunless pay-unless/imoen-chaotic-trickster-damage
+payunless pay-unless/imoen-honorable-trickster-counters
+payunless pay-unless/imoen-occult-trickster-zombie
+payunless pay-unless/imoen-wily-trickster-tap
+payunless pay-unless/imoen-wise-trickster-draw-land
 payunless pay-unless/imprison-counter-ability
 payunless pay-unless/imprison-remove-from-combat
 payunless pay-unless/inalla-archmage-ritualist-copy

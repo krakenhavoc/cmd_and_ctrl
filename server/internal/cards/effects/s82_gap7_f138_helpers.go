@@ -146,3 +146,85 @@ var gutSacrificeAtYourNextEndStep = CardTail("then/gut-sacrifice-at-your-next-en
 		ControllerTurnOnly: true,
 	}.Apply(ctx)
 })
+
+// ImoenSpecialize is Imoen, Trickster Friend's "Specialize {5}. This
+// ability costs {3} less to activate if there are two or more instant
+// and/or sorcery cards in your graveyard."
+func ImoenSpecialize() ActivatedAbility {
+	ab := Specialize("{5}")
+	ab.CostModifiers = []game.CostModifier{
+		CostsLess(3, "This ability costs {3} less to activate if there are two or more instant and/or sorcery cards in your graveyard.",
+			func(q game.CostQuery) bool {
+				return q.Game != nil && GapGraveyardCardsMatching(q.Game, q.Controller, isInstantOrSorceryCard) >= 2
+			}),
+	}
+	return ab
+}
+
+func isInstantOrSorceryCard(c game.Card) bool { return c.IsInstant() || c.IsSorcery() }
+
+// imoenExilePayment is "exile an instant or sorcery card from your
+// graveyard" as a payment: one prompt whose two branches are an instant
+// card and a sorcery card, either one offered only when it can be paid
+// (CR 118.3).
+func imoenExilePayment() UpkeepPayment {
+	exile := func(cardType, words string) UpkeepPayment {
+		return UpkeepPayment{
+			Action: &game.PayAction{Kind: game.PayActionExileFromGraveyard, Count: 1, CardType: cardType},
+			Words:  words,
+		}
+	}
+	return EitherPayment(exile("instant", "Exile an instant card from your graveyard"),
+		exile("sorcery", "Exile a sorcery card from your graveyard"))
+}
+
+// ImoenCombatDamage is the specialized Imoens' "Whenever Imoen deals
+// combat damage to a player, you may exile an instant or sorcery card
+// from your graveyard. If you do, <then>." `then` is the card's
+// registered paid branch.
+func ImoenCombatDamage(name, rider string, then game.PayUnlessElse) game.TriggeredAbility {
+	return WheneverThisDealsCombatDamageToAPlayer(name+" — you may exile an instant or sorcery card from your graveyard; if you do, "+rider,
+		func(g *game.Game, item *game.StackItem) error {
+			return MayPay{
+				Chooser:  item.Controller,
+				Question: name + " — exile an instant or sorcery card from your graveyard? If you do, " + rider + ".",
+				Pay:      imoenExilePayment(),
+				Then:     then,
+			}.Apply(NewContext(g, item))
+		})
+}
+
+// The specialized Imoens' paid branches. On-disk keys.
+var (
+	ImoenOccultZombie = PayUnlessBranches("pay-unless/imoen-occult-trickster-zombie", func(ctx *Context, _ game.PayUnlessAnswer) error {
+		return CreateToken{Template: TokenCard("2/2 black Zombie"), N: 1}.Apply(ctx)
+	}, nil)
+	ImoenWiseDrawAndLand = PayUnlessBranches("pay-unless/imoen-wise-trickster-draw-land", func(ctx *Context, _ game.PayUnlessAnswer) error {
+		if err := (DrawCards{N: 1}).Apply(ctx); err != nil {
+			return err
+		}
+		ctx.Game.GrantAdditionalLandPlayForEffect(ctx.Controller(), 1)
+		return nil
+	}, nil)
+	ImoenChaoticDamage = PayUnlessBranches("pay-unless/imoen-chaotic-trickster-damage", func(ctx *Context, _ game.PayUnlessAnswer) error {
+		return DamageEachOpponent{N: 2}.Apply(ctx)
+	}, nil)
+	ImoenHonorableCounters = PayUnlessBranches("pay-unless/imoen-honorable-trickster-counters", func(ctx *Context, _ game.PayUnlessAnswer) error {
+		return PutAPlusOneCounterOnEachCreatureYouControlStep(ctx)
+	}, nil)
+	ImoenWilyTap = PayUnlessBranches("pay-unless/imoen-wily-trickster-tap", func(ctx *Context, _ game.PayUnlessAnswer) error {
+		return ReflexiveTrigger{
+			Label: "Imoen, Wily Trickster — tap target creature an opponent controls; it doesn't untap during its controller's next untap step",
+			Body:  imoenWilyTapBody,
+		}.Apply(ctx)
+	}, nil)
+)
+
+// imoenWilyTapBody is "When you do, tap target creature an opponent
+// controls. That creature doesn't untap during its controller's next
+// untap step."
+var imoenWilyTapBody = game.ReflexiveBody("imoen-wily-trickster/tap-freeze", SimpleBody(func(g *game.Game, item *game.StackItem) error {
+	return B751TapFreezeTargets(NewContext(g, item), uuid.Nil, "Imoen, Wily Trickster — doesn't untap during its controller's next untap step")
+}), ConstTargets(func() *game.TargetSpec {
+	return TargetCreature("target creature an opponent controls", OpponentControls())
+}))
