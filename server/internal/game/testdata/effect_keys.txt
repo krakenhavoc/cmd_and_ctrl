@@ -3428,6 +3428,8 @@ option option-pick/liliana-of-the-dark-realms-pump
 option option-pick/lim-duls-hex-pay
 option option-pick/linvala-shield-of-sea-gate-keyword
 option option-pick/lunar-avenger-keyword
+option option-pick/maitre-tree-opponent-picked
+option option-pick/maitre-tree-you-picked
 option option-pick/mana-vortex-sacrifice-or-counter
 option option-pick/manifold-mouse-keyword
 option option-pick/master-of-ceremonies-answer

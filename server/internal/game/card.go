@@ -3001,6 +3001,10 @@ func (c Card) PrintedIsCreature() bool { return typeLineHas(c.TypeLine, "creatur
 // ignoring every continuous effect.
 func (c Card) PrintedIsLand() bool { return typeLineHas(c.TypeLine, "land") }
 
+// PrintedIsArtifact reports whether the PRINTED type line says artifact,
+// ignoring every continuous effect.
+func (c Card) PrintedIsArtifact() bool { return typeLineHas(c.TypeLine, "artifact") }
+
 // typeListHas reports whether `types` holds `needle` as a whole
 // token, case-insensitively.
 func typeListHas(types []string, needle string) bool {
