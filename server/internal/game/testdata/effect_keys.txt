@@ -628,6 +628,8 @@ body s82-gap-b134/return-source-to-hand
 body s82-gap-b141/spinal-embrace-sacrifice
 body s82-gap-b145/dutiful-replicator-copy
 body s82-gap7-f110/phyrexian-harvester-discard
+body s82-gap7-f184/spellchain-scatter-discard
+body s82-gap7-f184/spellchain-scatter-duplicate
 body s82-gap7-f185/endless-corridor-first-strike
 body s82-mid-b14/lynde-return-curse
 body s82-mid/spirit-1-1-flying
@@ -1909,6 +1911,7 @@ choose choose-cards/s82-gap7-f109-inquisitor-captain-pick
 choose choose-cards/s82-gap7-f110-artillery-enthusiast-seek
 choose choose-cards/s82-gap7-f112-song-of-seasons-battlefield
 choose choose-cards/s82-gap7-f112-song-of-seasons-graveyard
+choose choose-cards/s82-gap7-f184-vodalian-tide-mage
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -4618,6 +4621,7 @@ run prompt-run/roiling-regrowth-fetch
 run prompt-run/ruthless-lawbringer-sacrifice
 run prompt-run/ruthless-technomancer-treasures
 run prompt-run/s82-gap-b156-kuldotha-flamefiend-sacrifice
+run prompt-run/s82-gap7-f184-replicating-terror
 run prompt-run/s82-neo-b18-echo-of-deaths-wail
 run prompt-run/s82-neo-sokenzan-smelter-construct
 run prompt-run/s82-old-b062-master-skald-exile
@@ -6184,6 +6188,8 @@ tail s82-gap7-f110/phyrexian-harvester-sought
 tail s82-gap7-f111/choice-of-fortunes-sought
 tail s82-gap7-f112/song-of-seasons-entered
 tail s82-gap7-f112/song-of-seasons-sought
+tail s82-gap7-f184/goblin-morale-sergeant-duplicate
+tail s82-gap7-f184/spellchain-scatter-scheduled
 tail s82-gap7-f185/grizzled-huntmaster-searched
 tail s82-gap7-f185/legion-reconsecrator-exiled
 tail s82-gap7-f185/legion-reconsecrator-skeleton
