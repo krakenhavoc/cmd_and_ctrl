@@ -55,7 +55,8 @@ const ModIntensify ModKind = "intensify"
 // been intensified, has one (a card intensified without a printed start
 // starts at 0).
 func IntensityOf(c *Card) (int, bool) {
-	if c == nil {
+	if c == nil || c.faceDownPermanent() {
+		// CR 708.2: a face-down permanent is a card with no text.
 		return 0, false
 	}
 	n, has := 0, false

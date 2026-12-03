@@ -61,6 +61,8 @@
     chosenNumber?: number;
     // #5948, CR 903.4b: a commander's colour chosen before the game.
     commanderColor?: string;
+    // S7-14: the card's intensity (an MTG Arena mechanic).
+    intensity?: number;
     // #6097, #5948: what the permanent's abilities have noted for it.
     notes?: string[];
     // #662, CR 702.16. The qualities the SERVER parsed; the client
@@ -82,6 +84,7 @@
     chosenName,
     chosenNumber,
     commanderColor,
+    intensity,
     notes,
     protection = [],
     riotHaste = false,
@@ -96,6 +99,7 @@
       chosen_name: chosenName,
       chosen_number: chosenNumber,
       commander_color: commanderColor,
+      intensity,
       notes,
     }),
   );

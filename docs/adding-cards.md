@@ -110,6 +110,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["This ability triggers only once" (#5245)](#this-ability-triggers-only-once-5245)
   - [Conjure, perpetual changes and boons (ADR 0099 amendment 2026-11-24, #5948)](#conjure-perpetual-changes-and-boons-adr-0099-amendment-2026-11-24-5948)
   - [Starting-deck provenance, cards you own named X, start in the opening hand (S7-06, #6479)](#starting-deck-provenance-cards-you-own-named-x-start-in-the-opening-hand-s7-06-6479)
+  - [Intensity (S7-14, #6479)](#intensity-s7-14-6479)
   - [A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)](#a-random-nonland-card-name-and-casting-a-copy-of-it-adr-0099-amendment-2026-11-30-5458)
   - [Attaching, and an ability whose source has gone (#812)](#attaching-and-an-ability-whose-source-has-gone-812)
   - ["Can be attached only to a legendary creature" (#5846)](#can-be-attached-only-to-a-legendary-creature-5846)
@@ -6589,6 +6590,33 @@ carried by the snapshot and the last-known record (CR 608.2h).
   ("If X is your commander, your starting life total is 30"). Sixteen catalog
   readers use the table's `StartingLifeOf(g)`, and a per-player value has to
   replace them together; the first card that needs it builds it.
+
+### Intensity (S7-14, #6479)
+
+Intensity is an MTG Arena mechanic the Comprehensive Rules do not define
+(`game/intensity.go`, `cards/effects/intensity.go`).
+
+- **"Starting intensity N"** is `Spec.StartingIntensity: effects.Intensity(N)`
+  (0 is a legal start, hence the pointer). It is catalog data; nothing is
+  stamped at game start.
+- **"<this permanent> intensifies (by N)"** is `effects.IntensifySelf{N: n}`
+  (only while it is still the permanent that made the item, CR 400.7; N <= 0
+  does nothing). **"Cards you own named X intensify by N"** is
+  `effects.IntensifyOwnedNamed{Name: "X", N: n}` and **"All Chorus cards you own
+  intensify by N"** `effects.IntensifyOwnedWithSubtype{Subtype: "Chorus", N: n}`:
+  every such card the controller owns in every zone (the S7-06 walk), the
+  resolving spell itself included. Any other card ID is
+  `g.IntensifyForEffect(sourceName, n, ids...)`.
+- **"X's intensity" / "this spell's intensity"** is `effects.SourceIntensity(ctx)`,
+  read off the card wherever it is (a sacrificed source still has it). A static
+  reads `game.IntensityOf(source)` (`effects.IntensityAnthem`, `PumpAttachedPer`).
+- Each intensify is one `game.ModIntensify` record in `Card.Perpetual` (S7-04),
+  so it follows the card through every zone, a duplicate (S7-13) carries it, and
+  the snapshot needs no new field. It is not a layer kind. A triggered mana
+  ability's "Then this enchantment intensifies by N" is
+  `game.ManaTrigger.SourceIntensifies` (Runaway Growth).
+- The wire carries it as `CardView.intensity` (docs/protocol.md), shown as an
+  "Intensity N" chip.
 
 ### A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)
 

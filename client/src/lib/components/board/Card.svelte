@@ -1197,6 +1197,7 @@
       chosenName={card.chosen_name}
       chosenNumber={card.chosen_number}
       commanderColor={card.commander_color}
+      intensity={card.intensity}
       notes={card.notes}
       protection={card.protection}
       riotHaste={card.riot_haste}
@@ -1388,6 +1389,7 @@
       chosenName={card.chosen_name}
       chosenNumber={card.chosen_number}
       commanderColor={card.commander_color}
+      intensity={card.intensity}
       notes={card.notes}
       protection={card.protection}
       riotHaste={card.riot_haste}
