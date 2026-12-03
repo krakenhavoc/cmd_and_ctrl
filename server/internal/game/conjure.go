@@ -134,6 +134,11 @@ type ConjureSpec struct {
 	// the ordinary CR 303.4f path with its host fixed, so a host that is
 	// no longer legal leaves the Aura in its owner's graveyard.
 	AttachTo []TargetRef
+	// Attacking, for a battlefield conjure, is the player or planeswalker the
+	// cards enter attacking (CR 508.4): they were never declared as
+	// attackers. Zero, or something that can't be attacked, enters them not
+	// attacking (CR 508.4a).
+	Attacking uuid.UUID
 	// Then runs once every card has landed, with the IDs of those that
 	// did (a battlefield entry may pause on a prompt, so this is how a
 	// caller continues). Zero for none.
@@ -310,6 +315,9 @@ func (g *Game) conjureOntoBattlefieldLocked(p *Player, spec ConjureSpec, templat
 			}
 		}
 		g.emitConjuredLocked(spec, t.Name)
+		if spec.Attacking != uuid.Nil && g.classifyAttackTargetLocked(spec.Attacking) != AttackTargetNone {
+			c.AttackingTarget = spec.Attacking
+		}
 		g.enteringTokens = append(g.enteringTokens, c)
 		step := tokenEntryStep{ID: c.InstanceID}
 		if opts := (TokenEntryOptions{Tapped: spec.Tapped}); spec.Tapped || (i < len(spec.AttachTo) && spec.AttachTo[i] != (TargetRef{})) {

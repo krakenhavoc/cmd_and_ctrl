@@ -101,6 +101,28 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "When this enchantment enters, each opponent gains 10 life.\nWhenever you cast an instant or sorcery spell, put a verse counter on this enchantment, then it deals damage equal to the number of verse counters on it to target player or planeswalker."
 	},
 	{
+		"id": "5f27dbf0-6818-40ea-832d-10686b4c2900",
+		"oracle_id": "7485cf25-eb41-4397-be13-7f0b8c10c70a",
+		"name": "Ball Lightning",
+		"layout": "normal",
+		"type_line": "Creature — Elemental",
+		"mana_cost": "{R}{R}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Haste",
+			"Trample"
+		],
+		"oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nHaste (This creature can attack and {T} as soon as it comes under your control.)\nAt the beginning of the end step, sacrifice this creature.",
+		"power": "6",
+		"toughness": "1"
+	},
+	{
 		"id": "f5d24a5b-c950-4fd9-99e6-a4b979d915b3",
 		"oracle_id": "5089ec1a-f881-4d55-af14-5d996171203b",
 		"name": "Black Lotus",
@@ -209,6 +231,19 @@ const conjurableRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "Target player draws X cards."
+	},
+	{
+		"id": "da0a017e-eb8e-4f92-91f7-7d980461e284",
+		"oracle_id": "9249adf2-8607-424f-a73b-fcddaf124af9",
+		"name": "Brawler's Plate",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +2/+2 and has trample. (It can deal excess combat damage to the player or planeswalker it's attacking.)\nEquip {4} ({4}: Attach to target creature you control. Equip only as a sorcery.)"
 	},
 	{
 		"id": "5feaed81-008e-4ec1-852d-907c0897dff6",
@@ -537,6 +572,29 @@ const conjurableRecordsJSON = `[
 		]
 	},
 	{
+		"id": "3d9714fa-c652-453f-ad65-0730fb17d65e",
+		"oracle_id": "87330f08-07a2-4703-9535-f9c1cd546106",
+		"name": "Glorifying Verse",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{W/B}",
+		"cmc": 1.0,
+		"colors": [
+			"B",
+			"W"
+		],
+		"color_identity": [
+			"B",
+			"W"
+		],
+		"keywords": [
+			"Exalted",
+			"Conjure",
+			"Repartee"
+		],
+		"oracle_text": "Exalted\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, conjure a card named Glorifying Verse into your hand."
+	},
+	{
 		"id": "3f44f3ea-504e-4745-9716-cbe28ed7873d",
 		"oracle_id": "739621e6-e138-4ef9-87e8-c730b5a7f495",
 		"name": "Goblin Gaveleer",
@@ -818,6 +876,27 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "When this creature dies, create two 2/2 green Ooze creature tokens. They have \"When this token dies, create two 1/1 green Ooze creature tokens.\"",
 		"power": "4",
 		"toughness": "4"
+	},
+	{
+		"id": "2343e69d-f30e-4826-953c-fbf31c6079e6",
+		"oracle_id": "3979067a-9c68-443d-a85f-d9f07be880b9",
+		"name": "Monastery Mentor",
+		"layout": "normal",
+		"type_line": "Creature — Human Monk",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Prowess"
+		],
+		"oracle_text": "Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nWhenever you cast a noncreature spell, create a 1/1 white Monk creature token with prowess.",
+		"power": "2",
+		"toughness": "2"
 	},
 	{
 		"id": "2698f14a-fbf6-4dd8-bc5b-eedf69a98d84",
@@ -1256,6 +1335,31 @@ const conjurableRecordsJSON = `[
 		"toughness": "5"
 	},
 	{
+		"id": "305fd0ae-c89c-4935-a072-a85928f497e3",
+		"oracle_id": "e1087ce2-e3c2-4ab1-bd08-1dc9ab70f12f",
+		"name": "Siege Rhino",
+		"layout": "normal",
+		"type_line": "Creature — Rhino",
+		"mana_cost": "{1}{W}{B}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"B",
+			"G",
+			"W"
+		],
+		"color_identity": [
+			"B",
+			"G",
+			"W"
+		],
+		"keywords": [
+			"Trample"
+		],
+		"oracle_text": "Trample\nWhen this creature enters, each opponent loses 3 life and you gain 3 life.",
+		"power": "4",
+		"toughness": "5"
+	},
+	{
 		"id": "a396551e-882d-48ef-807a-81e5f2dfe517",
 		"oracle_id": "a5550795-8cd3-4f29-a9df-02c48b124dbc",
 		"name": "Sigardian Evangel",
@@ -1373,6 +1477,27 @@ const conjurableRecordsJSON = `[
 		]
 	},
 	{
+		"id": "cafcf909-d726-4bc2-adf6-c12ca242f0c1",
+		"oracle_id": "bfe06fb5-83b5-4212-86f8-947dfba15b26",
+		"name": "Steelclaw Lance",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{B}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"B",
+			"R"
+		],
+		"color_identity": [
+			"B",
+			"R"
+		],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +2/+2.\nEquip Knight {1}\nEquip {3}"
+	},
+	{
 		"id": "2e5aa787-0d7f-4347-9276-c66be3d8ed3b",
 		"oracle_id": "7fd7d20d-d44c-443c-a2cf-320f39a3bec4",
 		"name": "Stinging Shot",
@@ -1406,6 +1531,27 @@ const conjurableRecordsJSON = `[
 			"W"
 		],
 		"oracle_text": "Whenever this creature becomes tapped, you may create a 1/1 blue Merfolk Wizard creature token.",
+		"power": "1",
+		"toughness": "2"
+	},
+	{
+		"id": "a26a6daa-499d-4f3e-a75a-2fe4dcf3b629",
+		"oracle_id": "000d5588-5a4c-434e-988d-396632ade42c",
+		"name": "Storm Crow",
+		"layout": "normal",
+		"type_line": "Creature — Bird",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying (This creature can't be blocked except by creatures with flying or reach.)",
 		"power": "1",
 		"toughness": "2"
 	},
@@ -1498,6 +1644,29 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Tarmogoyf's power is equal to the number of card types among cards in all graveyards and its toughness is equal to that number plus 1.",
 		"power": "*",
 		"toughness": "1+*"
+	},
+	{
+		"id": "eaa358ac-761d-4507-aa15-3d4684027207",
+		"oracle_id": "12397dbf-99a9-40c3-aa7c-76d09baad008",
+		"name": "Teacher's Pest",
+		"layout": "normal",
+		"type_line": "Creature — Skeleton Pest",
+		"mana_cost": "{B}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"B",
+			"G"
+		],
+		"color_identity": [
+			"B",
+			"G"
+		],
+		"keywords": [
+			"Menace"
+		],
+		"oracle_text": "Menace (This creature can't be blocked except by two or more creatures.)\nWhenever this creature attacks, you gain 1 life.\n{B}{G}: Return this card from your graveyard to the battlefield tapped.",
+		"power": "1",
+		"toughness": "1"
 	},
 	{
 		"id": "81d14558-71ff-4945-84e5-e13e04e365ac",
