@@ -110187,6 +110187,7 @@ seats[].contraptionDeck.cards[].printed.promoTypes	array
 seats[].contraptionDeck.cards[].printed.promoTypes[]	string
 seats[].contraptionDeck.cards[].printed.rarity	string
 seats[].contraptionDeck.cards[].printed.releasedAt	string
+seats[].contraptionDeck.cards[].printed.reminderText	bool
 seats[].contraptionDeck.cards[].printed.securityStamp	string
 seats[].contraptionDeck.cards[].printed.set	string
 seats[].contraptionDeck.cards[].printed.setName	string
@@ -116442,6 +116443,7 @@ seats[].scrapheap.cards[].printed.promoTypes	array
 seats[].scrapheap.cards[].printed.promoTypes[]	string
 seats[].scrapheap.cards[].printed.rarity	string
 seats[].scrapheap.cards[].printed.releasedAt	string
+seats[].scrapheap.cards[].printed.reminderText	bool
 seats[].scrapheap.cards[].printed.securityStamp	string
 seats[].scrapheap.cards[].printed.set	string
 seats[].scrapheap.cards[].printed.setName	string
