@@ -138,7 +138,7 @@ var TokenTable = map[string]game.Card{
 	"1/1 black Bat with flying":                                     {Name: "Bat", TypeLine: "Token Creature — Bat", Power: 1, Toughness: 1, Colors: []string{"B"}, Keywords: []string{"flying"}},
 	"1/1 black Harpy with flying":                                   {Name: "Harpy", TypeLine: "Token Creature — Harpy", Power: 1, Toughness: 1, Colors: []string{"B"}, Keywords: []string{"flying"}}, // Abhorrent Overlord
 	"1/1 black Minion":                                              {Name: "Minion", TypeLine: "Token Creature — Minion", Power: 1, Toughness: 1, Colors: []string{"B"}},
-	"1/1 black Cat":                                                 {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 1, Toughness: 1, Colors: []string{"B"}}, // Cat Oven
+	"1/1 black Cat":                                                 {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 1, Toughness: 1, Colors: []string{"B"}},          // Cat Oven
 	"7/7 black and red Demon":                                       {Name: "Demon", TypeLine: "Token Creature — Demon", Power: 7, Toughness: 7, Colors: []string{"B", "R"}}, // Delve too Deep
 	"1/1 black Horror":                                              {Name: "Horror", TypeLine: "Token Creature — Horror", Power: 1, Toughness: 1, Colors: []string{"B"}},
 	"1/1 black Insect":                                              {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"B"}},
