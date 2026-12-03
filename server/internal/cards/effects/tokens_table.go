@@ -930,4 +930,6 @@ var TokenTable = map[string]game.Card{
 	// S82 gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, which the card
 	// names "Rabid Sheep" (the printed token card is named Sheep).
 	"2/2 green Sheep named Rabid Sheep": {Name: "Rabid Sheep", TypeLine: "Token Creature — Sheep", Power: 2, Toughness: 2, Colors: []string{"G"}},
+	// S82 gap7 f048 (#6479): B.O.B. (Bevy of Beebles)'s Beeble.
+	"1/1 blue Beeble": {Name: "Beeble", TypeLine: "Token Creature — Beeble", Power: 1, Toughness: 1, Colors: []string{"U"}},
 }
