@@ -2072,6 +2072,7 @@ choose choose-cards/s82-old-f017-push-your-luck-bear
 choose choose-cards/s82-old-f018-tunnel-of-love-mine
 choose choose-cards/s82-old-f018-tunnel-of-love-theirs
 choose choose-cards/s82-old-f041-plane-merge-elf-landship
+choose choose-cards/s82-old-f044-gifts-given-chosen
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -5209,6 +5210,7 @@ tail destroy/old-b496-kalitas-vampire
 tail devastating-onslaught/haste-and-sacrifice-copies
 tail dialogue-tree/exiled
 tail dialogue-tree/scried
+tail diabolical-salvation/sacrifice-the-devils
 tail diamond-city/take-one
 tail dice/aberrant-mind-sorcerer-table
 tail dice/adorable-kitten-life
@@ -6461,6 +6463,7 @@ tail tail/gap-b216-durnan-exiled
 tail tail/gap-b82-savage-order-indestructible
 tail tail/gap7-f033-caldera-breaker-exiled
 tail tail/gap7-f033-high-marshal-arguel-landed
+tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
 tail tail/hide-in-plain-sight-rest

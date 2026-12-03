@@ -230,6 +230,7 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedEldraziSpawnToken,
 	printedOldF042EldraziSliverToken,
 	printedOldF043WastesToken,
+	printedOldF044SalvationDevilToken,
 	printedB28EldraziScionToken,
 	printedEmrakulChatterfangScionToken,
 	printedB16LanderToken,

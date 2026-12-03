@@ -437,6 +437,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// ADR 0108 §4: Yawgmoth's Will's replacement. Its cases are in
 		// scoped_exile_your_graveyard_test.go.
 		ModExileInsteadOfYourGraveyard: true,
+		// Yawgmoth's Testament's replacement. Its cases are in the effects
+		// package's S82 gap7 batch f044 tests.
+		ModBottomInsteadOfYourGraveyardOrExile: true,
 		// Don't Blink: the entering-from-exile replacement. Its cases are
 		// in the effects package's S82 GAP batch 94 tests.
 		ModShuffleInsteadOfEnteringFromExile: true,
