@@ -383,6 +383,11 @@ var knownUnmatchedTokens = map[string]string{
 	// Dryad token cards in the dump have no Squirrel type; the template
 	// follows the oracle text.
 	"1/1 green Forest Dryad Squirrel": "no Forest Dryad Squirrel token card was printed for Chatterstorm and Awaken the Woods",
+	// Delve too Deep (Unknown Event, S82 gap7 f055) creates "a 7/7 black and
+	// red Demon creature token". The Demon token cards in the dump are black
+	// (5/5 and 6/6 with flying, 3/3, */*); none is black and red. The
+	// template follows the oracle text.
+	"7/7 black and red Demon": "no 7/7 black and red Demon token card was printed for Delve too Deep",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
