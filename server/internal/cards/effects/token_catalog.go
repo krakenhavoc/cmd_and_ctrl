@@ -676,6 +676,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	PrintedOldB560SoundTheCallWolf,
 	// Splintering Wind's Splinter (S82 OLD batch 818, #5634).
 	PrintedOldB818Splinter,
+	// Faerie Aerie's Faerie Spy (S82 GAP7 f146, #6479).
+	PrintedGap7F146FaerieSpy,
 
 	// Tetravus's Tetravite: flying and "This token can't be enchanted." (S82 OLD batch 888, #5640).
 	PrintedOldB888Tetravite,
