@@ -63,6 +63,7 @@ body agyrem/return-to-hand
 body agyrem/return-to-the-battlefield
 body ajani-nacatl-avenger/damage
 body all-out-assault/untap-each-creature-you-control
+body ambergris-agent-of-balance/counters
 body ambulatory-edifice/shrink
 body ancestral-katana/attach
 body ancient-brass-dragon/reanimate
@@ -186,6 +187,9 @@ body decayed/schedule
 body delayed/biolume-egg-return-transformed
 body delayed/daretti-scrap-savant-return
 body delayed/dimensional-breach-return
+body delayed/gap7-f084-assassin-return
+body delayed/gap7-f084-mastermind-return
+body delayed/gap7-f084-swashbuckler-return
 body delayed/gap7-f113-alora-scout-return
 body delayed/gap7-f113-alora-thief-return
 body delayed/old-b443-return-this-card-transformed
@@ -5272,6 +5276,9 @@ tail deathgorge-scavenger/exiled-card-riders
 tail deathrender/attach-to-it
 tail deaths-caress/gain-life
 tail defy-death/two-counters-if-angel
+tail delayed/gap7-f084-assassin-return/tail
+tail delayed/gap7-f084-mastermind-return/tail
+tail delayed/gap7-f084-swashbuckler-return/tail
 tail delayed/gap7-f113-alora-scout-return/tail
 tail delayed/gap7-f113-alora-thief-return/tail
 tail deliver-from-chaos/after-exile
