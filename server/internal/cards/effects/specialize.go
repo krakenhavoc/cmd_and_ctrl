@@ -72,14 +72,8 @@ func specializeByTheDiscardedCard(g *game.Game, item *game.StackItem) error {
 	}
 	then := ctx.ItemTail(specializeIntoChosenColor)
 	then.Carry = []uuid.UUID{ctx.Source()}
-	g.QueueColorChoiceThenForEffect(game.ColorPrompt{
-		Chooser:  item.Controller,
-		Source:   ctx.Source(),
-		Question: "Specialize — choose one of the discarded card's colors",
-		Options:  colors,
-		Purpose:  game.ColorForBenefit,
-		ThenTail: then,
-	})
+	ChooseOneOfColorsTail(game.ColorForBenefit, g, item.Controller, ctx.Source(),
+		"Specialize — choose one of the discarded card's colors", colors, then)
 	return nil
 }
 

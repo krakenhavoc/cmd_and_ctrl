@@ -25,6 +25,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Seek (S7-03, #6479)](#seek-s7-03-6479)
+  - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -962,6 +963,32 @@ hand on the bottom", Seek New Knowledge). "Seek … and exile that card" and
 through the linked exile doors. The pick is `ChooseAtRandomForEffect`, the
 keyed pick stream, so an undo or a restore seeks the same card. A seek
 into the hand declares `Purpose{Tutors: n}`.
+
+### Specialize (S7-07, #6479)
+
+Specialize is an MTG Arena keyword with no Comprehensive Rules entry.
+"Specialize {N}" is `effects.Specialize("{N}")` in `Activated`: {N}, discard a
+card, sorcery speed. The card perpetually becomes the specialized card of the
+discarded card's color (a colorless land is read by its color identity, a
+multicolored card asks which of its colors, a colorless nonland card
+specializes into nothing). It stays the same object: counters, damage, tapped,
+"exiled with" links and perpetual changes stay, and it is the specialized card
+in every zone afterwards (`game/specialize.go`, `Card.SpecializedFrom`). An
+ability's own cost clause goes on the returned row's `CostModifiers` (Imoen,
+Trickster Friend). "Activate only if …" is its `Condition`.
+
+The specialize card's file also files its family:
+`effects.RegisterSpecializeFamily(parentOracleID, recordsJSON, byColor)`, the
+dump's own JSON for one printing of each of the five specialized cards (the
+`conjurable_cards.go` shape) and the card of each color letter. Each
+specialized card is its own catalog card, built in the same batch:
+`TestEverySpecializedCardIsACatalogCard` fails otherwise, and
+`TestSpecializeFamiliesMatchTheDump` holds the records to the dump. "When this
+creature specializes" is `effects.WhenThisSpecializes(label, effect)`;
+"unspecializes" is `g.UnspecializeForEffect(id)`. "Exile it instead" that a
+specialized card reads as "exiled with this creature" is
+`g.ExileIfItWouldDieThisTurnLinkedForEffect(ref, …)` (Gut, Fanatical
+Priestess).
 
 ### Adding a mana ability (S15+)
 
