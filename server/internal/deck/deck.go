@@ -1101,6 +1101,8 @@ func printedFacts(c cards.Card) *game.PrintedFacts {
 		FullArt:         c.FullArt,
 		ReminderText:    game.ReminderTextIn(oracleTexts(c)...),
 		IllustrationID:  c.PrintedIllustrationID(),
+		OriginalSet:     c.OriginalSetCode,
+		PrintingSets:    c.PrintingSets,
 	}
 	// S82 seam S7-31: the artwork's Scryfall Tagger tags, when the
 	// checked-in file knows them (owner answer Q15).

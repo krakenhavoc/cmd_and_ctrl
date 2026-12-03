@@ -110,3 +110,15 @@ func TestToGameCardStampsTheArtTags(t *testing.T) {
 		t.Errorf("untagged artwork answered: shows %v known %v", shows, known)
 	}
 }
+
+// S82 gap7 f164: the card's release history rides the printed facts.
+func TestToGameCardStampsTheReleaseHistory(t *testing.T) {
+	c := basicLegal("Old Spatula", "Artifact")
+	c.SetCode = "xyz"
+	c.OriginalSetCode = "mrd"
+	c.PrintingSets = 6
+	p := toGameCard(c, false).Printed
+	if p == nil || p.OriginalSet != "mrd" || p.PrintingSets != 6 {
+		t.Fatalf("Printed = %+v", p)
+	}
+}

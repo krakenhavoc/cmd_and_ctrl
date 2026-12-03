@@ -688,6 +688,8 @@ battlefield.cards[].printed.frameEffects	array
 battlefield.cards[].printed.frameEffects[]	string
 battlefield.cards[].printed.fullArt	bool
 battlefield.cards[].printed.illustrationId	string
+battlefield.cards[].printed.originalSet	string
+battlefield.cards[].printed.printingSets	number:int
 battlefield.cards[].printed.promo	bool
 battlefield.cards[].printed.promoTypes	array
 battlefield.cards[].printed.promoTypes[]	string
@@ -1628,6 +1630,8 @@ delayedTriggers[].copiesSpell.card.printed.frameEffects	array
 delayedTriggers[].copiesSpell.card.printed.frameEffects[]	string
 delayedTriggers[].copiesSpell.card.printed.fullArt	bool
 delayedTriggers[].copiesSpell.card.printed.illustrationId	string
+delayedTriggers[].copiesSpell.card.printed.originalSet	string
+delayedTriggers[].copiesSpell.card.printed.printingSets	number:int
 delayedTriggers[].copiesSpell.card.printed.promo	bool
 delayedTriggers[].copiesSpell.card.printed.promoTypes	array
 delayedTriggers[].copiesSpell.card.printed.promoTypes[]	string
@@ -2986,6 +2990,8 @@ enteringTokens[].printed.frameEffects	array
 enteringTokens[].printed.frameEffects[]	string
 enteringTokens[].printed.fullArt	bool
 enteringTokens[].printed.illustrationId	string
+enteringTokens[].printed.originalSet	string
+enteringTokens[].printed.printingSets	number:int
 enteringTokens[].printed.promo	bool
 enteringTokens[].printed.promoTypes	array
 enteringTokens[].printed.promoTypes[]	string
@@ -3985,6 +3991,8 @@ exile.cards[].printed.frameEffects	array
 exile.cards[].printed.frameEffects[]	string
 exile.cards[].printed.fullArt	bool
 exile.cards[].printed.illustrationId	string
+exile.cards[].printed.originalSet	string
+exile.cards[].printed.printingSets	number:int
 exile.cards[].printed.promo	bool
 exile.cards[].printed.promoTypes	array
 exile.cards[].printed.promoTypes[]	string
@@ -13756,6 +13764,8 @@ frozenEntries[].event.keywordActionTail.armyToken.printed.frameEffects	array
 frozenEntries[].event.keywordActionTail.armyToken.printed.frameEffects[]	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.fullArt	bool
 frozenEntries[].event.keywordActionTail.armyToken.printed.illustrationId	string
+frozenEntries[].event.keywordActionTail.armyToken.printed.originalSet	string
+frozenEntries[].event.keywordActionTail.armyToken.printed.printingSets	number:int
 frozenEntries[].event.keywordActionTail.armyToken.printed.promo	bool
 frozenEntries[].event.keywordActionTail.armyToken.printed.promoTypes	array
 frozenEntries[].event.keywordActionTail.armyToken.printed.promoTypes[]	string
@@ -17019,6 +17029,8 @@ frozenEntries[].event.millTail.run.planned[].printed.frameEffects	array
 frozenEntries[].event.millTail.run.planned[].printed.frameEffects[]	string
 frozenEntries[].event.millTail.run.planned[].printed.fullArt	bool
 frozenEntries[].event.millTail.run.planned[].printed.illustrationId	string
+frozenEntries[].event.millTail.run.planned[].printed.originalSet	string
+frozenEntries[].event.millTail.run.planned[].printed.printingSets	number:int
 frozenEntries[].event.millTail.run.planned[].printed.promo	bool
 frozenEntries[].event.millTail.run.planned[].printed.promoTypes	array
 frozenEntries[].event.millTail.run.planned[].printed.promoTypes[]	string
@@ -17889,6 +17901,8 @@ frozenEntries[].event.millTail.run.seen[].printed.frameEffects	array
 frozenEntries[].event.millTail.run.seen[].printed.frameEffects[]	string
 frozenEntries[].event.millTail.run.seen[].printed.fullArt	bool
 frozenEntries[].event.millTail.run.seen[].printed.illustrationId	string
+frozenEntries[].event.millTail.run.seen[].printed.originalSet	string
+frozenEntries[].event.millTail.run.seen[].printed.printingSets	number:int
 frozenEntries[].event.millTail.run.seen[].printed.promo	bool
 frozenEntries[].event.millTail.run.seen[].printed.promoTypes	array
 frozenEntries[].event.millTail.run.seen[].printed.promoTypes[]	string
@@ -21164,6 +21178,8 @@ frozenEntries[].event.tokenGroups[].template.printed.frameEffects	array
 frozenEntries[].event.tokenGroups[].template.printed.frameEffects[]	string
 frozenEntries[].event.tokenGroups[].template.printed.fullArt	bool
 frozenEntries[].event.tokenGroups[].template.printed.illustrationId	string
+frozenEntries[].event.tokenGroups[].template.printed.originalSet	string
+frozenEntries[].event.tokenGroups[].template.printed.printingSets	number:int
 frozenEntries[].event.tokenGroups[].template.printed.promo	bool
 frozenEntries[].event.tokenGroups[].template.printed.promoTypes	array
 frozenEntries[].event.tokenGroups[].template.printed.promoTypes[]	string
@@ -22837,6 +22853,8 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.printed.frameEffects	a
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.frameEffects[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.fullArt	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.illustrationId	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.printed.originalSet	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.printed.printingSets	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.promo	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.promoTypes	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.promoTypes[]	string
@@ -23721,6 +23739,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.frameEffects	ar
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.frameEffects[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.fullArt	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.illustrationId	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.originalSet	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.printingSets	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.promo	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes[]	string
@@ -24591,6 +24611,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.frameEffects	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.frameEffects[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.fullArt	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.illustrationId	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.originalSet	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.printingSets	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.promo	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes[]	string
@@ -29517,6 +29539,8 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].printed.frameEffects	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.frameEffects[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.fullArt	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.illustrationId	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].printed.originalSet	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].printed.printingSets	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.promo	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.promoTypes	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.promoTypes[]	string
@@ -31678,6 +31702,8 @@ lastKnownStack[].card.printed.frameEffects	array
 lastKnownStack[].card.printed.frameEffects[]	string
 lastKnownStack[].card.printed.fullArt	bool
 lastKnownStack[].card.printed.illustrationId	string
+lastKnownStack[].card.printed.originalSet	string
+lastKnownStack[].card.printed.printingSets	number:int
 lastKnownStack[].card.printed.promo	bool
 lastKnownStack[].card.printed.promoTypes	array
 lastKnownStack[].card.printed.promoTypes[]	string
@@ -33084,6 +33110,8 @@ match.decks[].fixed[].printed.frameEffects	array
 match.decks[].fixed[].printed.frameEffects[]	string
 match.decks[].fixed[].printed.fullArt	bool
 match.decks[].fixed[].printed.illustrationId	string
+match.decks[].fixed[].printed.originalSet	string
+match.decks[].fixed[].printed.printingSets	number:int
 match.decks[].fixed[].printed.promo	bool
 match.decks[].fixed[].printed.promoTypes	array
 match.decks[].fixed[].printed.promoTypes[]	string
@@ -33952,6 +33980,8 @@ match.decks[].main[].printed.frameEffects	array
 match.decks[].main[].printed.frameEffects[]	string
 match.decks[].main[].printed.fullArt	bool
 match.decks[].main[].printed.illustrationId	string
+match.decks[].main[].printed.originalSet	string
+match.decks[].main[].printed.printingSets	number:int
 match.decks[].main[].printed.promo	bool
 match.decks[].main[].printed.promoTypes	array
 match.decks[].main[].printed.promoTypes[]	string
@@ -34823,6 +34853,8 @@ match.decks[].side[].printed.frameEffects	array
 match.decks[].side[].printed.frameEffects[]	string
 match.decks[].side[].printed.fullArt	bool
 match.decks[].side[].printed.illustrationId	string
+match.decks[].side[].printed.originalSet	string
+match.decks[].side[].printed.printingSets	number:int
 match.decks[].side[].printed.promo	bool
 match.decks[].side[].printed.promoTypes	array
 match.decks[].side[].printed.promoTypes[]	string
@@ -43498,6 +43530,8 @@ movesAwaitingTokens[].keywordActionTail.armyToken.printed.frameEffects	array
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.frameEffects[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.fullArt	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.illustrationId	string
+movesAwaitingTokens[].keywordActionTail.armyToken.printed.originalSet	string
+movesAwaitingTokens[].keywordActionTail.armyToken.printed.printingSets	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.promo	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.promoTypes	array
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.promoTypes[]	string
@@ -46761,6 +46795,8 @@ movesAwaitingTokens[].millTail.run.planned[].printed.frameEffects	array
 movesAwaitingTokens[].millTail.run.planned[].printed.frameEffects[]	string
 movesAwaitingTokens[].millTail.run.planned[].printed.fullArt	bool
 movesAwaitingTokens[].millTail.run.planned[].printed.illustrationId	string
+movesAwaitingTokens[].millTail.run.planned[].printed.originalSet	string
+movesAwaitingTokens[].millTail.run.planned[].printed.printingSets	number:int
 movesAwaitingTokens[].millTail.run.planned[].printed.promo	bool
 movesAwaitingTokens[].millTail.run.planned[].printed.promoTypes	array
 movesAwaitingTokens[].millTail.run.planned[].printed.promoTypes[]	string
@@ -47631,6 +47667,8 @@ movesAwaitingTokens[].millTail.run.seen[].printed.frameEffects	array
 movesAwaitingTokens[].millTail.run.seen[].printed.frameEffects[]	string
 movesAwaitingTokens[].millTail.run.seen[].printed.fullArt	bool
 movesAwaitingTokens[].millTail.run.seen[].printed.illustrationId	string
+movesAwaitingTokens[].millTail.run.seen[].printed.originalSet	string
+movesAwaitingTokens[].millTail.run.seen[].printed.printingSets	number:int
 movesAwaitingTokens[].millTail.run.seen[].printed.promo	bool
 movesAwaitingTokens[].millTail.run.seen[].printed.promoTypes	array
 movesAwaitingTokens[].millTail.run.seen[].printed.promoTypes[]	string
@@ -50906,6 +50944,8 @@ movesAwaitingTokens[].tokenGroups[].template.printed.frameEffects	array
 movesAwaitingTokens[].tokenGroups[].template.printed.frameEffects[]	string
 movesAwaitingTokens[].tokenGroups[].template.printed.fullArt	bool
 movesAwaitingTokens[].tokenGroups[].template.printed.illustrationId	string
+movesAwaitingTokens[].tokenGroups[].template.printed.originalSet	string
+movesAwaitingTokens[].tokenGroups[].template.printed.printingSets	number:int
 movesAwaitingTokens[].tokenGroups[].template.printed.promo	bool
 movesAwaitingTokens[].tokenGroups[].template.printed.promoTypes	array
 movesAwaitingTokens[].tokenGroups[].template.printed.promoTypes[]	string
@@ -52579,6 +52619,8 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.frameEffects	a
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.frameEffects[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.fullArt	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.illustrationId	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.originalSet	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.printingSets	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.promo	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.promoTypes	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.promoTypes[]	string
@@ -53463,6 +53505,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.frameEffects	ar
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.frameEffects[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.fullArt	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.illustrationId	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.originalSet	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.printingSets	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.promo	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.promoTypes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.promoTypes[]	string
@@ -54333,6 +54377,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.frameEffects	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.frameEffects[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.fullArt	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.illustrationId	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.originalSet	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.printingSets	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.promo	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.promoTypes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.promoTypes[]	string
@@ -59259,6 +59305,8 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.frameEffects	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.frameEffects[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.fullArt	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.illustrationId	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.originalSet	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.printingSets	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.promo	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.promoTypes	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.promoTypes[]	string
@@ -61853,6 +61901,8 @@ pendingChoices[].attackSplit.settled.chosen[].template.printed.frameEffects	arra
 pendingChoices[].attackSplit.settled.chosen[].template.printed.frameEffects[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.fullArt	bool
 pendingChoices[].attackSplit.settled.chosen[].template.printed.illustrationId	string
+pendingChoices[].attackSplit.settled.chosen[].template.printed.originalSet	string
+pendingChoices[].attackSplit.settled.chosen[].template.printed.printingSets	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.printed.promo	bool
 pendingChoices[].attackSplit.settled.chosen[].template.printed.promoTypes	array
 pendingChoices[].attackSplit.settled.chosen[].template.printed.promoTypes[]	string
@@ -62743,6 +62793,8 @@ pendingChoices[].attackSplit.settled.groups[].template.printed.frameEffects	arra
 pendingChoices[].attackSplit.settled.groups[].template.printed.frameEffects[]	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.fullArt	bool
 pendingChoices[].attackSplit.settled.groups[].template.printed.illustrationId	string
+pendingChoices[].attackSplit.settled.groups[].template.printed.originalSet	string
+pendingChoices[].attackSplit.settled.groups[].template.printed.printingSets	number:int
 pendingChoices[].attackSplit.settled.groups[].template.printed.promo	bool
 pendingChoices[].attackSplit.settled.groups[].template.printed.promoTypes	array
 pendingChoices[].attackSplit.settled.groups[].template.printed.promoTypes[]	string
@@ -64396,6 +64448,8 @@ pendingChoices[].attackSplit.template.printed.frameEffects	array
 pendingChoices[].attackSplit.template.printed.frameEffects[]	string
 pendingChoices[].attackSplit.template.printed.fullArt	bool
 pendingChoices[].attackSplit.template.printed.illustrationId	string
+pendingChoices[].attackSplit.template.printed.originalSet	string
+pendingChoices[].attackSplit.template.printed.printingSets	number:int
 pendingChoices[].attackSplit.template.printed.promo	bool
 pendingChoices[].attackSplit.template.printed.promoTypes	array
 pendingChoices[].attackSplit.template.printed.promoTypes[]	string
@@ -65721,6 +65775,8 @@ pendingChoices[].copyWalk.src.printed.frameEffects	array
 pendingChoices[].copyWalk.src.printed.frameEffects[]	string
 pendingChoices[].copyWalk.src.printed.fullArt	bool
 pendingChoices[].copyWalk.src.printed.illustrationId	string
+pendingChoices[].copyWalk.src.printed.originalSet	string
+pendingChoices[].copyWalk.src.printed.printingSets	number:int
 pendingChoices[].copyWalk.src.printed.promo	bool
 pendingChoices[].copyWalk.src.printed.promoTypes	array
 pendingChoices[].copyWalk.src.printed.promoTypes[]	string
@@ -81028,6 +81084,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.fra
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.fullArt	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.illustrationId	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.originalSet	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.printingSets	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.promo	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.promoTypes	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.promoTypes[]	string
@@ -84291,6 +84349,8 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].printed.frameEff
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.fullArt	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.illustrationId	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].printed.originalSet	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].printed.printingSets	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.promo	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.promoTypes	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.promoTypes[]	string
@@ -85161,6 +85221,8 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].printed.frameEffect
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.fullArt	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.illustrationId	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].printed.originalSet	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].printed.printingSets	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.promo	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.promoTypes	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.promoTypes[]	string
@@ -88436,6 +88498,8 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.printed.frameEff
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.fullArt	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.illustrationId	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.printed.originalSet	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.printed.printingSets	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.promo	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.promoTypes	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.promoTypes[]	string
@@ -90109,6 +90173,8 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pri
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.fullArt	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.illustrationId	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.originalSet	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.printingSets	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.promo	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.promoTypes	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.promoTypes[]	string
@@ -90993,6 +91059,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].prin
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.fullArt	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.illustrationId	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.originalSet	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.printingSets	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.promo	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes[]	string
@@ -91863,6 +91931,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.fullArt	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.illustrationId	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.originalSet	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.printingSets	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.promo	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes[]	string
@@ -96789,6 +96859,8 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.fr
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.fullArt	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.illustrationId	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.originalSet	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.printingSets	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.promo	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.promoTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.promoTypes[]	string
@@ -100116,6 +100188,8 @@ pendingChoices[].targetWalk.frame.source.printed.frameEffects	array
 pendingChoices[].targetWalk.frame.source.printed.frameEffects[]	string
 pendingChoices[].targetWalk.frame.source.printed.fullArt	bool
 pendingChoices[].targetWalk.frame.source.printed.illustrationId	string
+pendingChoices[].targetWalk.frame.source.printed.originalSet	string
+pendingChoices[].targetWalk.frame.source.printed.printingSets	number:int
 pendingChoices[].targetWalk.frame.source.printed.promo	bool
 pendingChoices[].targetWalk.frame.source.printed.promoTypes	array
 pendingChoices[].targetWalk.frame.source.printed.promoTypes[]	string
@@ -101576,6 +101650,8 @@ pendingChoices[].triggerFrame.source.printed.frameEffects	array
 pendingChoices[].triggerFrame.source.printed.frameEffects[]	string
 pendingChoices[].triggerFrame.source.printed.fullArt	bool
 pendingChoices[].triggerFrame.source.printed.illustrationId	string
+pendingChoices[].triggerFrame.source.printed.originalSet	string
+pendingChoices[].triggerFrame.source.printed.printingSets	number:int
 pendingChoices[].triggerFrame.source.printed.promo	bool
 pendingChoices[].triggerFrame.source.printed.promoTypes	array
 pendingChoices[].triggerFrame.source.printed.promoTypes[]	string
@@ -103327,6 +103403,8 @@ phasedOut.cards[].printed.frameEffects	array
 phasedOut.cards[].printed.frameEffects[]	string
 phasedOut.cards[].printed.fullArt	bool
 phasedOut.cards[].printed.illustrationId	string
+phasedOut.cards[].printed.originalSet	string
+phasedOut.cards[].printed.printingSets	number:int
 phasedOut.cards[].printed.promo	bool
 phasedOut.cards[].printed.promoTypes	array
 phasedOut.cards[].printed.promoTypes[]	string
@@ -104203,6 +104281,8 @@ planechase.deck.cards[].printed.frameEffects	array
 planechase.deck.cards[].printed.frameEffects[]	string
 planechase.deck.cards[].printed.fullArt	bool
 planechase.deck.cards[].printed.illustrationId	string
+planechase.deck.cards[].printed.originalSet	string
+planechase.deck.cards[].printed.printingSets	number:int
 planechase.deck.cards[].printed.promo	bool
 planechase.deck.cards[].printed.promoTypes	array
 planechase.deck.cards[].printed.promoTypes[]	string
@@ -105076,6 +105156,8 @@ planechase.faceUp.cards[].printed.frameEffects	array
 planechase.faceUp.cards[].printed.frameEffects[]	string
 planechase.faceUp.cards[].printed.fullArt	bool
 planechase.faceUp.cards[].printed.illustrationId	string
+planechase.faceUp.cards[].printed.originalSet	string
+planechase.faceUp.cards[].printed.printingSets	number:int
 planechase.faceUp.cards[].printed.promo	bool
 planechase.faceUp.cards[].printed.promoTypes	array
 planechase.faceUp.cards[].printed.promoTypes[]	string
@@ -106212,6 +106294,8 @@ resolving.card.printed.frameEffects	array
 resolving.card.printed.frameEffects[]	string
 resolving.card.printed.fullArt	bool
 resolving.card.printed.illustrationId	string
+resolving.card.printed.originalSet	string
+resolving.card.printed.printingSets	number:int
 resolving.card.printed.promo	bool
 resolving.card.printed.promoTypes	array
 resolving.card.printed.promoTypes[]	string
@@ -107815,6 +107899,8 @@ seats[].attractionDeck.cards[].printed.frameEffects	array
 seats[].attractionDeck.cards[].printed.frameEffects[]	string
 seats[].attractionDeck.cards[].printed.fullArt	bool
 seats[].attractionDeck.cards[].printed.illustrationId	string
+seats[].attractionDeck.cards[].printed.originalSet	string
+seats[].attractionDeck.cards[].printed.printingSets	number:int
 seats[].attractionDeck.cards[].printed.promo	bool
 seats[].attractionDeck.cards[].printed.promoTypes	array
 seats[].attractionDeck.cards[].printed.promoTypes[]	string
@@ -108894,6 +108980,8 @@ seats[].command.cards[].printed.frameEffects	array
 seats[].command.cards[].printed.frameEffects[]	string
 seats[].command.cards[].printed.fullArt	bool
 seats[].command.cards[].printed.illustrationId	string
+seats[].command.cards[].printed.originalSet	string
+seats[].command.cards[].printed.printingSets	number:int
 seats[].command.cards[].printed.promo	bool
 seats[].command.cards[].printed.promoTypes	array
 seats[].command.cards[].printed.promoTypes[]	string
@@ -109769,6 +109857,8 @@ seats[].companion.cards[].printed.frameEffects	array
 seats[].companion.cards[].printed.frameEffects[]	string
 seats[].companion.cards[].printed.fullArt	bool
 seats[].companion.cards[].printed.illustrationId	string
+seats[].companion.cards[].printed.originalSet	string
+seats[].companion.cards[].printed.printingSets	number:int
 seats[].companion.cards[].printed.promo	bool
 seats[].companion.cards[].printed.promoTypes	array
 seats[].companion.cards[].printed.promoTypes[]	string
@@ -111518,6 +111608,8 @@ seats[].departedPermanents[].source.printed.frameEffects	array
 seats[].departedPermanents[].source.printed.frameEffects[]	string
 seats[].departedPermanents[].source.printed.fullArt	bool
 seats[].departedPermanents[].source.printed.illustrationId	string
+seats[].departedPermanents[].source.printed.originalSet	string
+seats[].departedPermanents[].source.printed.printingSets	number:int
 seats[].departedPermanents[].source.printed.promo	bool
 seats[].departedPermanents[].source.printed.promoTypes	array
 seats[].departedPermanents[].source.printed.promoTypes[]	string
@@ -112416,6 +112508,8 @@ seats[].emblems.cards[].printed.frameEffects	array
 seats[].emblems.cards[].printed.frameEffects[]	string
 seats[].emblems.cards[].printed.fullArt	bool
 seats[].emblems.cards[].printed.illustrationId	string
+seats[].emblems.cards[].printed.originalSet	string
+seats[].emblems.cards[].printed.printingSets	number:int
 seats[].emblems.cards[].printed.promo	bool
 seats[].emblems.cards[].printed.promoTypes	array
 seats[].emblems.cards[].printed.promoTypes[]	string
@@ -113387,6 +113481,8 @@ seats[].graveyard.cards[].printed.frameEffects	array
 seats[].graveyard.cards[].printed.frameEffects[]	string
 seats[].graveyard.cards[].printed.fullArt	bool
 seats[].graveyard.cards[].printed.illustrationId	string
+seats[].graveyard.cards[].printed.originalSet	string
+seats[].graveyard.cards[].printed.printingSets	number:int
 seats[].graveyard.cards[].printed.promo	bool
 seats[].graveyard.cards[].printed.promoTypes	array
 seats[].graveyard.cards[].printed.promoTypes[]	string
@@ -114258,6 +114354,8 @@ seats[].hand.cards[].printed.frameEffects	array
 seats[].hand.cards[].printed.frameEffects[]	string
 seats[].hand.cards[].printed.fullArt	bool
 seats[].hand.cards[].printed.illustrationId	string
+seats[].hand.cards[].printed.originalSet	string
+seats[].hand.cards[].printed.printingSets	number:int
 seats[].hand.cards[].printed.promo	bool
 seats[].hand.cards[].printed.promoTypes	array
 seats[].hand.cards[].printed.promoTypes[]	string
@@ -115134,6 +115232,8 @@ seats[].junkyard.cards[].printed.frameEffects	array
 seats[].junkyard.cards[].printed.frameEffects[]	string
 seats[].junkyard.cards[].printed.fullArt	bool
 seats[].junkyard.cards[].printed.illustrationId	string
+seats[].junkyard.cards[].printed.originalSet	string
+seats[].junkyard.cards[].printed.printingSets	number:int
 seats[].junkyard.cards[].printed.promo	bool
 seats[].junkyard.cards[].printed.promoTypes	array
 seats[].junkyard.cards[].printed.promoTypes[]	string
@@ -116035,6 +116135,8 @@ seats[].library.cards[].printed.frameEffects	array
 seats[].library.cards[].printed.frameEffects[]	string
 seats[].library.cards[].printed.fullArt	bool
 seats[].library.cards[].printed.illustrationId	string
+seats[].library.cards[].printed.originalSet	string
+seats[].library.cards[].printed.printingSets	number:int
 seats[].library.cards[].printed.promo	bool
 seats[].library.cards[].printed.promoTypes	array
 seats[].library.cards[].printed.promoTypes[]	string
@@ -117828,6 +117930,8 @@ seats[].sideboard.cards[].printed.frameEffects	array
 seats[].sideboard.cards[].printed.frameEffects[]	string
 seats[].sideboard.cards[].printed.fullArt	bool
 seats[].sideboard.cards[].printed.illustrationId	string
+seats[].sideboard.cards[].printed.originalSet	string
+seats[].sideboard.cards[].printed.printingSets	number:int
 seats[].sideboard.cards[].printed.promo	bool
 seats[].sideboard.cards[].printed.promoTypes	array
 seats[].sideboard.cards[].printed.promoTypes[]	string
@@ -119159,6 +119263,8 @@ stack.cards[].printed.frameEffects	array
 stack.cards[].printed.frameEffects[]	string
 stack.cards[].printed.fullArt	bool
 stack.cards[].printed.illustrationId	string
+stack.cards[].printed.originalSet	string
+stack.cards[].printed.printingSets	number:int
 stack.cards[].printed.promo	bool
 stack.cards[].printed.promoTypes	array
 stack.cards[].printed.promoTypes[]	string

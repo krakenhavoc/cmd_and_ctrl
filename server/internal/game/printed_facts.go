@@ -61,6 +61,12 @@ type PrintedFacts struct {
 	// ArtTags is empty. S82 seam S7-31, additive.
 	ArtTagged bool     `json:"artTagged,omitempty"`
 	ArtTags   []string `json:"artTags,omitempty"`
+	// OriginalSet is the set code of the card's earliest printing and
+	// PrintingSets the number of different sets it was printed in (English
+	// printings of paper sets), both read off every printing of the oracle ID
+	// (S82 gap7 f164). Additive.
+	OriginalSet  string `json:"originalSet,omitempty"`
+	PrintingSets int    `json:"printingSets,omitempty"`
 }
 
 // Clone returns a deep copy; nil stays nil.
@@ -82,7 +88,8 @@ func (p *PrintedFacts) Empty() bool {
 		p.ReleasedAt == "" && p.Rarity == "" && p.Artist == "" && p.BorderColor == "" &&
 		p.SecurityStamp == "" && p.Watermark == "" && p.FlavorText == "" &&
 		len(p.FrameEffects) == 0 && len(p.PromoTypes) == 0 && !p.Promo && !p.FullArt && !p.ReminderText &&
-		p.IllustrationID == "" && !p.ArtTagged && len(p.ArtTags) == 0)
+		p.IllustrationID == "" && !p.ArtTagged && len(p.ArtTags) == 0 &&
+		p.OriginalSet == "" && p.PrintingSets == 0)
 }
 
 // Facts returns c's printed facts, or nil when it has none.
@@ -221,4 +228,37 @@ func (c *Card) PrintedArtShows(tag string) (shows, known bool) {
 		}
 	}
 	return false, true
+}
+
+// PrintedOriginallyInSet reports whether c's card was first printed in the set
+// with Scryfall code code (case-insensitive): the earliest release among all of
+// its printings, not the printing the deck chose. False when the history is
+// unknown (a token, a copy, a card built by hand).
+func (c *Card) PrintedOriginallyInSet(code string) bool {
+	p := c.Facts()
+	return p != nil && p.OriginalSet != "" && strings.EqualFold(p.OriginalSet, code)
+}
+
+// PrintedReleaseYear returns the year of c's printing's release, 0 when
+// unknown.
+func (c *Card) PrintedReleaseYear() int {
+	p := c.Facts()
+	if p == nil || len(p.ReleasedAt) < 4 {
+		return 0
+	}
+	y := 0
+	for _, r := range p.ReleasedAt[:4] {
+		if r < '0' || r > '9' {
+			return 0
+		}
+		y = y*10 + int(r-'0')
+	}
+	return y
+}
+
+// PrintedInAtLeastSets reports whether c's card was printed in at least n
+// different sets.
+func (c *Card) PrintedInAtLeastSets(n int) bool {
+	p := c.Facts()
+	return p != nil && p.PrintingSets >= n
 }
