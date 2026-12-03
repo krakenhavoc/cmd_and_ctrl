@@ -368,6 +368,11 @@ type GameSnapshot struct {
 	// with nobody on priority until the next AdvanceStep, which is
 	// weaker than the card and never stronger.
 	TurnEndPending bool `json:"turnEndPending,omitempty"`
+	// WallTimers are S7-27's real-time timers, each with its running time
+	// so far rather than a clock reading (wall_clock.go). omitempty, so no
+	// schema bump; an older binary drops them, and a card that asks after
+	// a timer it cannot find treats it as never started.
+	WallTimers []wallTimerSnapshot `json:"wallTimers,omitempty"`
 	// RestartPending and RestartTail are CR 727's deferred halves
 	// (#3856, ADR 0201): a restart waiting on its resolution's boundary,
 	// and the new game's "then" waiting on the mulligans. Additive in
@@ -2928,6 +2933,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 		ActiveSeatLeftPending: g.ActiveSeatLeftPending,
 		TurnChangePending:     g.TurnChangePending,
 		TurnEndPending:        g.TurnEndPending,
+		WallTimers:            snapshotWallTimers(g.wallClock, g.WallTimers, wallNow()),
 		RestartPending:        cloneGameRestart(g.RestartPending),
 		RestartTail:           cloneGameRestart(g.RestartTail),
 		Match:                 cloneMatch(g.Match),
@@ -4296,6 +4302,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.ActiveSeatLeftPending = s.ActiveSeatLeftPending
 	g.TurnChangePending = s.TurnChangePending
 	g.TurnEndPending = s.TurnEndPending
+	g.WallTimers = restoreWallTimers(g.wallClock, s.WallTimers, wallNow())
 	g.RestartPending = cloneGameRestart(s.RestartPending)
 	g.RestartTail = cloneGameRestart(s.RestartTail)
 	g.Match = cloneMatch(s.Match)

@@ -85,6 +85,13 @@ type Game struct {
 	// Plain data, carried by Clone and the snapshot.
 	TurnEndPending bool
 
+	// wallClock is the table clock and WallTimers the real-time timers
+	// cards started (S7-27, wall_clock.go). The clock is live state an
+	// undo keeps; the timers are carried by Clone and the snapshot (as
+	// running time, so a restore rebases them on a fresh clock).
+	wallClock  wallClock
+	WallTimers []WallTimer
+
 	// RestartPending is a restart of the game an effect asked for (CR
 	// 727, #3856, restart.go): Karn Liberated's −14 has resolved, and
 	// the resolution's CR 704.3 boundary ends this game and begins the
@@ -1434,6 +1441,7 @@ func NewGame() *Game {
 		Exile:       newZone(ZoneExile, uuid.Nil),
 		PhasedOut:   newZone(ZonePhasedOut, uuid.Nil),
 		Settings:    DefaultTableSettings(),
+		wallClock:   startWallClock(wallNow()),
 	}
 	// S16 sub-PR 2: install the layer-engine invalidation listener.
 	// Bumps g.layerVersion on the events that change which static

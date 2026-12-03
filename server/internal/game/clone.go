@@ -63,6 +63,10 @@ func (g *Game) cloneLocked() *Game {
 		// #2165: CR 724.1's deferred half — the turn an effect ended
 		// whose cleanup step has not begun.
 		TurnEndPending: g.TurnEndPending,
+		// S7-27: the table clock and its timers. An undo restores the
+		// timers but keeps the live clock (RestoreFrom).
+		wallClock:  g.wallClock,
+		WallTimers: cloneWallTimers(g.WallTimers),
 		// #3856, CR 727: a restart waiting on its boundary, and the
 		// new game's "then" waiting on the mulligans. Own copies.
 		RestartPending: cloneGameRestart(g.RestartPending),
@@ -1405,6 +1409,9 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.ActiveSeatLeftPending = src.ActiveSeatLeftPending
 	g.TurnChangePending = src.TurnChangePending
 	g.TurnEndPending = src.TurnEndPending
+	// S7-27: the timers come back with the undo; the table clock does
+	// not, because an undo does not give real time back (wall_clock.go).
+	g.WallTimers = cloneWallTimers(src.WallTimers)
 	g.RestartPending = src.RestartPending
 	g.RestartTail = src.RestartTail
 	g.Match = src.Match

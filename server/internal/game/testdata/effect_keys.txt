@@ -1354,6 +1354,8 @@ choose choose-cards/hideaway-exile-face-down
 choose choose-cards/hobbit-take-milled-into-hand
 choose choose-cards/hollow-specter-discard
 choose choose-cards/hollow-specter-reveal
+choose choose-cards/human-time-lord-meta-crisis-first
+choose choose-cards/human-time-lord-meta-crisis-second
 choose choose-cards/hungry-hungry-heifer-remove-counter
 choose choose-cards/hurkyl-master-wizard-card-type
 choose choose-cards/hypothesizzle-discarded
@@ -5810,6 +5812,7 @@ tail hotshot-investigators/investigate
 tail hour-of-need/sphinx-for-each-exiled
 tail hour-of-promise/zombies-if-three-deserts
 tail howlpack-piper/untap-if-wolf
+tail human-time-lord-meta-crisis/copied
 tail hungry-for-more/sacrifice-at-next-end-step
 tail if-it-was/cling-to-dust-life-or-draw
 tail if-it-was/consuming-ashes-surveil

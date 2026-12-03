@@ -276,6 +276,8 @@ func (l *Lobby) TickAway() {
 	for _, t := range tables {
 		live[t.id] = true
 		l.refreshMovable(p, t, now)
+		// S7-27: the table clock stands still while a seat is gone.
+		holdWallClock(p, t)
 	}
 	l.away.mu.Lock()
 	for id := range l.away.seen {
