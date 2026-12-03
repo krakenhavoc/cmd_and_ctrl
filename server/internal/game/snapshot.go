@@ -1206,6 +1206,9 @@ type cardSnapshot struct {
 	// PrintedUnknown, which is what every older file says, and
 	// HasFlashback then asks the catalog.
 	FlashbackText PrintedFact `json:"flashbackText,omitempty"`
+	// ArtifactTextRef is Card.ArtifactTextRef (S82 GAP7 f147). Additive;
+	// absent means PrintedUnknown, which is what every older file says.
+	ArtifactTextRef PrintedFact `json:"artifactTextRef,omitempty"`
 	// NoAbilitiesText is Card.NoAbilitiesText (#4464). Additive; absent
 	// means PrintedUnknown, which is what every older file says.
 	NoAbilitiesText PrintedFact         `json:"noAbilitiesText,omitempty"`
@@ -3463,6 +3466,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		NoAbilitiesText:            c.NoAbilitiesText,
 		WarpText:                   c.WarpText,
 		FlashbackText:              c.FlashbackText,
+		ArtifactTextRef:            c.ArtifactTextRef,
 		Owner:                      c.Owner,
 		Controller:                 c.Controller,
 		Tapped:                     c.Tapped,
@@ -4710,6 +4714,7 @@ func restoreCard(c *cardSnapshot) Card {
 		NoAbilitiesText:            c.NoAbilitiesText,
 		WarpText:                   c.WarpText,
 		FlashbackText:              c.FlashbackText,
+		ArtifactTextRef:            c.ArtifactTextRef,
 		Owner:                      c.Owner,
 		Controller:                 c.Controller,
 		Tapped:                     c.Tapped,

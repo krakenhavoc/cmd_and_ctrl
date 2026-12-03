@@ -439,6 +439,7 @@ var cardFields = plan(
 	"NoAbilitiesText", carried, "",
 	"WarpText", carried, "",
 	"FlashbackText", carried, "",
+	"ArtifactTextRef", carried, "",
 	"Owner", carried, "",
 	"Controller", carried, "",
 	"Tapped", carried, "",

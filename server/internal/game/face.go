@@ -260,6 +260,11 @@ func (c *Card) SetFace(i int) {
 	if c.FlashbackText != PrintedUnknown {
 		c.FlashbackText = PrintedFactOf(FlashbackInText(f.OracleText))
 	}
+	// S82 GAP7 f147: and for "spells that refer to artifacts or
+	// Contraptions in their rules text" (RefersToArtifactsOrContraptions).
+	if c.ArtifactTextRef != PrintedUnknown {
+		c.ArtifactTextRef = PrintedFactOf(ArtifactTextRefInText(faceNames(c, f), f.OracleText))
+	}
 	// ADR 0107 §4: a double-faced card's printed keywords are the face
 	// that is up's too (CR 712.8d, 712.8e), and so are a flip card's
 	// (CR 710.2, ADR 0151 decision 3). Only when the importer recorded
