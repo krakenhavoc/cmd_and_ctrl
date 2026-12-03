@@ -110571,7 +110571,9 @@ seats[].contraptionDeck.cards[].suspectedAt	number:int64
 seats[].contraptionDeck.cards[].suspendGranted	bool
 seats[].contraptionDeck.cards[].tapOnPhaseIn	bool
 seats[].contraptionDeck.cards[].tapped	bool
+seats[].contraptionDeck.cards[].timesAttacked	number:int
 seats[].contraptionDeck.cards[].tokenArtOnly	bool
+seats[].contraptionDeck.cards[].tokenCard	bool
 seats[].contraptionDeck.cards[].tokenKey	string
 seats[].contraptionDeck.cards[].toughness	number:int
 seats[].contraptionDeck.cards[].tributePaid	bool
@@ -116839,7 +116841,9 @@ seats[].scrapheap.cards[].suspectedAt	number:int64
 seats[].scrapheap.cards[].suspendGranted	bool
 seats[].scrapheap.cards[].tapOnPhaseIn	bool
 seats[].scrapheap.cards[].tapped	bool
+seats[].scrapheap.cards[].timesAttacked	number:int
 seats[].scrapheap.cards[].tokenArtOnly	bool
+seats[].scrapheap.cards[].tokenCard	bool
 seats[].scrapheap.cards[].tokenKey	string
 seats[].scrapheap.cards[].toughness	number:int
 seats[].scrapheap.cards[].tributePaid	bool
