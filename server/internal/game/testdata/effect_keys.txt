@@ -638,6 +638,7 @@ body s82-gap-b145/dutiful-replicator-copy
 body s82-gap7-f110/phyrexian-harvester-discard
 body s82-gap7-f184/spellchain-scatter-discard
 body s82-gap7-f184/spellchain-scatter-duplicate
+body s82-gap7-f171/bone-rattler-skeletons
 body s82-gap7-f185/endless-corridor-first-strike
 body s82-gap7-f187/dragonsoul-prodigy-shuffle
 body s82-gap7-f188/exile-until-next-upkeep-return
@@ -997,6 +998,7 @@ choose choose-cards/bro-b06-ravenous-gigamole-take-or-counter
 choose choose-cards/bro-b06-tomakul-scrapsmith-take-or-counter
 choose choose-cards/bruna-light-of-alabaster-graveyard
 choose choose-cards/bruna-light-of-alabaster-hand
+choose choose-cards/brutal-command-the-brute
 choose choose-cards/bull-elephant-return-two-forests
 choose choose-cards/burning-wish-take
 choose choose-cards/buster-sword-cast
@@ -2379,6 +2381,7 @@ choose choose-cards/words-of-war-permanent
 choose choose-cards/worldpurge-kept
 choose choose-cards/worlds-within-worlds-pick
 choose choose-cards/worldsouls-rage-lands
+choose choose-cards/would-you-have-done-the-same-arrest
 choose choose-cards/xenagos-the-reveler-put
 choose choose-cards/yahennis-expertise-cast
 choose choose-cards/yggdrasil-return
@@ -2833,6 +2836,7 @@ confirm confirm/old-b586-choice-of-damnations
 confirm confirm/old-b814-that-player-may-draw
 confirm confirm/old-b847-soldevi-golem-untap
 confirm confirm/old-b898-natural-selection-shuffle
+confirm confirm/opening-hand-exile
 confirm confirm/opening-hand-offer
 confirm confirm/opening-hand-reveal
 confirm confirm/ophidian-draw
@@ -3472,6 +3476,7 @@ option option-pick/mana-vortex-sacrifice-or-counter
 option option-pick/manifold-mouse-keyword
 option option-pick/master-of-ceremonies-answer
 option option-pick/master-of-winds-base-pt
+option option-pick/may-the-mana-be-with-you-shockland
 option option-pick/me-the-immortal-counter
 option option-pick/meandered-towershell-attacks
 option option-pick/meandering-towershell-attacks
@@ -6260,6 +6265,8 @@ tail s82-gap7-f183/three-tree-battalion-base
 tail s82-gap7-f183/three-tree-battalion-duplicate
 tail s82-gap7-f184/goblin-morale-sergeant-duplicate
 tail s82-gap7-f184/spellchain-scatter-scheduled
+tail s82-gap7-f171/bone-rattler-exiled
+tail s82-gap7-f171/time-sidewalk-exiled
 tail s82-gap7-f185/grizzled-huntmaster-searched
 tail s82-gap7-f185/legion-reconsecrator-exiled
 tail s82-gap7-f185/legion-reconsecrator-skeleton

@@ -2415,6 +2415,14 @@ type Card struct {
 	// snapshot.
 	NotFromStartingDeck bool
 
+	// TokenCard marks a "token card" (S7-11, token_card.go): a card made
+	// from nothing by a "create … token cards and put them into <zone>"
+	// instruction. Off the battlefield it is a card; on the battlefield it
+	// is a token, which MoveCard stamps on its type line as it arrives and
+	// takes off as it leaves (Card.syncTokenCardStatus). Kept through zone
+	// changes. Carried by the snapshot.
+	TokenCard bool
+
 	// PhaseInBarredWhileTapped changes the PhaseInBarredBy bar's condition
 	// from "you control ~" to "~ remains tapped" (The Pandorica, #6095):
 	// the source must be on the battlefield as the object

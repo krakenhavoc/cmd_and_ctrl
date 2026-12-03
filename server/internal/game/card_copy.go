@@ -85,6 +85,11 @@ type CardCopyOffer struct {
 	// other resolution-time grants do. Empty keeps the whole turn.
 	Lapse PermissionLapse
 
+	// Must is "cast a copy of <card>" with no "may" (Brutal Command, S82
+	// gap7 f171): the resolution_cast prompt refuses "cast none" while the
+	// copy can be cast (resolutionCastOffer.Must). DuringResolution only.
+	Must bool
+
 	// FollowUp names a registered body (RegisterCastFollowUp) run when a
 	// copy is cast because of this offer — Kaervek's "if you do, you
 	// lose 2 life".

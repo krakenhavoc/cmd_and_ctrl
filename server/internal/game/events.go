@@ -1803,6 +1803,15 @@ const (
 	// or a library, as it does for a spawn.
 	EventConjured EventKind = "conjured"
 
+	// EventTokenCardCreated — a card's effect created a "token card" and
+	// put it into a hand, a library or a graveyard (S7-11, token_card.go,
+	// #6479). One event per card, emitted before the card lands. Actor is
+	// the player whose effect made it, Target the player who owns it and
+	// whose zone it went to, Source the object whose ability did it,
+	// NewZone the zone, Label the card's name and Amount 1. Public: the
+	// ability that makes it names it.
+	EventTokenCardCreated EventKind = "token_card_created"
+
 	// EventIdleClose — the server closed the table, or warned that it
 	// will, because nobody used it (ADR 0211 §4, §6). Label is
 	// IdleCloseLobby, IdleCloseGame or IdleCloseBots for a close, and

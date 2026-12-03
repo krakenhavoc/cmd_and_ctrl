@@ -628,6 +628,8 @@ var cardFields = plan(
 	"Conjured", carried, "",
 	// S7-06 (#6479): not from its owner's starting deck.
 	"NotFromStartingDeck", carried, "",
+	// S7-11 (#6479): a token card, carried as snapshotCard.TokenCard.
+	"TokenCard", carried, "",
 	// S26: the creature type named as the permanent entered. A
 	// player's choice, so nothing can rebuild it.
 	"NamedTribe", carried, "",
