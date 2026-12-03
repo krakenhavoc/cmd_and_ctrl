@@ -348,6 +348,12 @@ type CardDef struct {
 	// cantSpendManaToCastLocked: the spell can be cast only when convoke,
 	// delve and the other non-mana payments settle its whole cost.
 	CantSpendManaToCast bool
+	// CantBecomeNight is "It can't become night" (Angel of Eternal Dawn,
+	// S82 GAP7 f096, #6479; Spec.CantBecomeNight): while a permanent with it
+	// is on the battlefield the game does not become night, however the
+	// change is asked for (becomeDayNightLocked). Read through
+	// CatalogCantBecomeNight.
+	CantBecomeNight bool
 
 	// SpecialActions are the CR 116.2 special actions the card offers
 	// from its owner's hand — foretell (CR 702.143a) and suspend
@@ -1323,6 +1329,12 @@ func init() {
 	CatalogCastsOnlyFromGraveyard = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.CastsOnlyFromGraveyard
+		}
+		return false
+	}
+	CatalogCantBecomeNight = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.CantBecomeNight
 		}
 		return false
 	}
