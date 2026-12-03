@@ -629,6 +629,7 @@ body s82-gap-b141/spinal-embrace-sacrifice
 body s82-gap-b145/dutiful-replicator-copy
 body s82-gap7-f110/phyrexian-harvester-discard
 body s82-gap7-f185/endless-corridor-first-strike
+body s82-gap7-f187/dragonsoul-prodigy-shuffle
 body s82-mid-b14/lynde-return-curse
 body s82-mid/spirit-1-1-flying
 body s82-mom-b12/flitting-guerrilla-top
@@ -6188,6 +6189,8 @@ tail s82-gap7-f185/grizzled-huntmaster-searched
 tail s82-gap7-f185/legion-reconsecrator-exiled
 tail s82-gap7-f185/legion-reconsecrator-skeleton
 tail s82-gap7-f185/prototype-x-8-robot
+tail s82-gap7-f187/dragonsoul-prodigy-entered
+tail s82-gap7-f187/pampered-loamfrill-conjured
 tail s82-mom-b13/deeproot-wayfinder-after-surveil
 tail s82-old-b046/culmination-of-studies-exiled
 tail s82-old-b117/return-lesser-creature

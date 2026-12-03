@@ -2909,6 +2909,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			if characteristicHasSubtype(ch, "Merfolk") {
 				tally.MerfolkSpells++
 			}
+			// Dragonsoul Prodigy's "first Omen spell each turn".
+			if characteristicHasSubtype(ch, omenSubtype) {
+				tally.OmenSpells++
+			}
 			// Kadena, Slinking Sorcerer's "first face-down creature spell".
 			if sc.FaceDown && characteristicHasType(ch, "Creature") {
 				tally.FaceDownCreatureSpells++
