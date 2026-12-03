@@ -23,11 +23,6 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.BattlefieldSpec("permanent", "target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if err := effects.DestroyFirstLegalCardTarget(ctx.Game, item); err != nil {
-				return err
-			}
-			return effects.Assemble{N: 1}.Apply(ctx)
-		},
+		OnResolve:    effects.DestroyFirstTargetThenAssemble,
 	})
 }

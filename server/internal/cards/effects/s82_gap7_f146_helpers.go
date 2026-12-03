@@ -59,3 +59,13 @@ func FaerieAerieTokens(g *game.Game, item *game.StackItem) error {
 		Body:       ExileListedCardsBody,
 	}.Apply(ctx)
 }
+
+// DestroyFirstTargetThenAssemble is "Destroy target <permanent>. Assemble a
+// Contraption." (Finders, Keepers, First Pick): the destruction of the
+// first legal target, then one assemble that does not depend on it.
+func DestroyFirstTargetThenAssemble(item *game.StackItem, ctx *Context) error {
+	if err := DestroyFirstLegalCardTarget(ctx.Game, item); err != nil {
+		return err
+	}
+	return Assemble{N: 1}.Apply(ctx)
+}

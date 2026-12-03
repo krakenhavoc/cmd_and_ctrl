@@ -20,11 +20,6 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if err := effects.DestroyFirstLegalCardTarget(ctx.Game, item); err != nil {
-				return err
-			}
-			return effects.Assemble{N: 1}.Apply(ctx)
-		},
+		OnResolve:    effects.DestroyFirstTargetThenAssemble,
 	})
 }
