@@ -1939,6 +1939,11 @@ func (g *Game) queueAltCostEntryTriggerLocked(card Card, item *StackItem) {
 		// sacrifice is, whatever has become of Henzie.
 		alt = &AlternativeCost{Key: GrantedAltCostBlitz, Label: "Blitz", Blitz: true}
 	}
+	if alt == nil && item.AltCost == GrantedAltCostBlitzFixed {
+		// The Caldaia: "Creature spells you cast from your hand have blitz
+		// {3}", read off the key as Henzie's granted blitz is.
+		alt = &AlternativeCost{Key: GrantedAltCostBlitzFixed, Label: "Blitz", Blitz: true}
+	}
 	if alt == nil {
 		return
 	}
