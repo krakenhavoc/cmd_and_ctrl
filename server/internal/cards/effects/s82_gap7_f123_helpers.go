@@ -169,13 +169,3 @@ func Gap7F123HandCreatureCards(g *game.Game, player uuid.UUID) []game.Card {
 	}
 	return out
 }
-
-// Gap7F123PerpetuallyEach is "<those cards> perpetually <mods>".
-func Gap7F123PerpetuallyEach(ctx *Context, cards []game.Card, mods ...game.Mod) error {
-	for _, c := range cards {
-		if err := PerpetuallyModifyCard(ctx, c.InstanceID, mods...); err != nil {
-			return err
-		}
-	}
-	return nil
-}

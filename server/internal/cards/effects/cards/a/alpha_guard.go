@@ -20,7 +20,7 @@ import (
 // No simplification.
 func init() {
 	var rows []effects.ActivatedAbility
-	for _, letter := range effects.F158Letters() {
+	for _, letter := range effects.LetterWords() {
 		rows = append(rows, effects.ActivatedAbility{
 			Label:      "{T}: Untap another target permanent whose name starts with the chosen letter.",
 			Cost:       effects.TapCost(),
@@ -33,7 +33,7 @@ func init() {
 		OracleID:     "5337b747-dc69-4fe4-9899-c1374e22aa79",
 		Name:         "Alpha Guard",
 		Completeness: effects.CompletenessFull,
-		AsEnters:     effects.ChooseOptionAsEnters("Alpha Guard", effects.F158Letters()...),
+		AsEnters:     effects.ChooseOptionAsEnters("Alpha Guard", effects.LetterWords()...),
 		Activated:    rows,
 	})
 }

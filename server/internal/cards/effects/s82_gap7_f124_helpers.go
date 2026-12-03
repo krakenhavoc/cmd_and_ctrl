@@ -41,16 +41,6 @@ func Gap7F124CardsIn(g *game.Game, player uuid.UUID, kind game.ZoneKind, match f
 	return out
 }
 
-// Gap7F124Perpetually is "<those cards> perpetually <mods>".
-func Gap7F124Perpetually(ctx *Context, cards []game.Card, mods ...game.Mod) error {
-	for _, c := range cards {
-		if err := PerpetuallyModifyCard(ctx, c.InstanceID, mods...); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 // Gap7F124SpeartailEnrage is Stalwart Speartail's enrage body: "other
 // Dinosaurs you control and Dinosaur cards in your hand and library
 // perpetually get +1/+1". The permanents are the Dinosaurs on the battlefield
@@ -68,7 +58,7 @@ func Gap7F124SpeartailEnrage(g *game.Game, item *game.StackItem) error {
 	}
 	cards = append(cards, Gap7F124CardsIn(g, ctx.Controller(), game.ZoneHand, isDino)...)
 	cards = append(cards, Gap7F124CardsIn(g, ctx.Controller(), game.ZoneLibrary, isDino)...)
-	return Gap7F124Perpetually(ctx, cards, game.ModifyPTMod(1, 1))
+	return Gap7F122PerpetuallyEach(ctx, cards, game.ModifyPTMod(1, 1))
 }
 
 // Gap7F124IsPartyCard is "a party creature card": a creature that is a
@@ -110,7 +100,7 @@ func Gap7F124MycoidResurrection(_ *game.StackItem, ctx *Context) error {
 	x := PermanentCardsInGraveyard(g, ctx.Controller())
 	creatures := Gap7F124CardsIn(g, ctx.Controller(), game.ZoneGraveyard, func(c game.Card) bool { return c.IsCreature() })
 	if x > 0 {
-		if err := Gap7F124Perpetually(ctx, creatures, game.ModifyPTMod(x, x)); err != nil {
+		if err := Gap7F122PerpetuallyEach(ctx, creatures, game.ModifyPTMod(x, x)); err != nil {
 			return err
 		}
 	}

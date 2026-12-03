@@ -29,7 +29,7 @@ func init() {
 		cards := effects.Gap7F123OwnedCards(g, ctx.Controller(), func(c game.Card) bool {
 			return (c.IsArtifact() && c.IsCreature()) || c.HasSubtype(spacecraft)
 		})
-		return effects.Gap7F123PerpetuallyEach(ctx, cards, game.ModifyPTMod(1, 1))
+		return effects.Gap7F122PerpetuallyEach(ctx, cards, game.ModifyPTMod(1, 1))
 	}
 	effects.Register(effects.Spec{
 		OracleID:         "3ad79bf0-f3dd-4433-b727-a3b285ea2412",

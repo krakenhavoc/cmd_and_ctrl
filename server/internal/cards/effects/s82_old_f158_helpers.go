@@ -69,15 +69,6 @@ func F158CreaturesYouControlWithThreeOrMoreWords() game.StaticAbility {
 	}
 }
 
-// F158Letters is the alphabet A to Z.
-func F158Letters() []string {
-	out := make([]string, 0, 26)
-	for r := 'A'; r <= 'Z'; r++ {
-		out = append(out, string(r))
-	}
-	return out
-}
-
 // F158Consonants are the letters Decisions, Decisions offers ("Y counts").
 const F158Consonants = "BCDFGHJKLMNPQRSTVWXYZ"
 
