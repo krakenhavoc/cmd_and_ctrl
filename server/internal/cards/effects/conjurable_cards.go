@@ -997,6 +997,51 @@ const conjurableRecordsJSON = `[
 		"toughness": "4"
 	},
 	{
+		"id": "32dbc719-d8aa-47ff-b7ea-20adadc99ec7",
+		"oracle_id": "33e85a8a-86df-4cdc-a9cc-8cbabe92c3c0",
+		"name": "Urza's Mine",
+		"layout": "normal",
+		"type_line": "Land — Urza's Mine",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}. If you control an Urza's Power-Plant and an Urza's Tower, add {C}{C} instead."
+	},
+	{
+		"id": "5e5786d5-355d-454c-b09b-e307a7a324d4",
+		"oracle_id": "e11966cd-2ee3-4df4-b099-abf42dcdf0db",
+		"name": "Urza's Power Plant",
+		"layout": "normal",
+		"type_line": "Land — Urza's Power-Plant",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}. If you control an Urza's Mine and an Urza's Tower, add {C}{C} instead."
+	},
+	{
+		"id": "7693a698-65be-4d85-8b9d-c02c1596b99d",
+		"oracle_id": "32fbb638-ab14-4e8b-a07a-d4c44e3496f2",
+		"name": "Urza's Tower",
+		"layout": "normal",
+		"type_line": "Land — Urza's Tower",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}. If you control an Urza's Mine and an Urza's Power-Plant, add {C}{C}{C} instead."
+	},
+	{
 		"id": "b7412d90-b864-4a9c-9f8b-a28e86b9a03d",
 		"oracle_id": "5a3fdf5a-bff8-4896-b288-3f43f9a72d9b",
 		"name": "Vorinclex, Monstrous Raider",

@@ -130,6 +130,7 @@ body chancellor-of-the-forge/first-upkeep-goblin
 body chancellor-of-the-spires/first-upkeep-mill
 body chancellor-of-the-tangle/first-main-mana
 body channel-harm/may-deal-that-much
+body chomping-mastasaur/damage
 body cipher/cast
 body claim-the-kingdom/indestructible
 body clockwork/remove-a-plus-one-counter-at-end-of-combat
@@ -686,6 +687,7 @@ body scarblades-malice/elf
 body searing-blood/3-to-its-controller
 body season-of-the-bold/damage
 body seasoned-cryomancer/tap-and-stun
+body seek-discard-later/discard-the-sought-cards
 body selfcraft-mechan/counter-and-draw
 body serum-core-chimera/damage
 body seven-of-nine-tertiary-adjunct/charge
@@ -1027,6 +1029,7 @@ choose choose-cards/charnel-serenade-return
 choose choose-cards/charnel-troll-exile
 choose choose-cards/chief-montgomery-scott-put
 choose choose-cards/choco-seeker-of-paradise-take
+choose choose-cards/chomping-mastasaur-discard-then-seek
 choose choose-cards/chrome-courier-take
 choose choose-cards/cirdan-the-shipwright-put
 choose choose-cards/civil-servant-tap
@@ -1072,6 +1075,7 @@ choose choose-cards/crashing-wave-stun-among
 choose choose-cards/crashing-wave-stun-two
 choose choose-cards/credit-voucher-shuffle
 choose choose-cards/creeping-inn-exile
+choose choose-cards/crucias-discard-then-choose
 choose choose-cards/cunning-wish-take
 choose choose-cards/currency-converter-put-away
 choose choose-cards/curse-of-oblivion-exile
@@ -3245,6 +3249,7 @@ option option-pick/court-of-ambition-answer-3
 option option-pick/court-of-ambition-answer-6
 option option-pick/craig-boone-damage
 option option-pick/creeping-renaissance-type
+option option-pick/crucias-ambitious-or-expedient
 option option-pick/curse-of-the-pierced-heart-recipient
 option option-pick/custody-battle-sacrifice-a-land-or-give-control
 option option-pick/dack-fayden-helping-hand-opponent
@@ -6292,6 +6297,8 @@ tail search/old-b493-archmage-then-rest-of-draw
 tail search/old-b493-attach-found-equipment
 tail secret-salvage/after-exile
 tail seed-of-hope/after-mill
+tail seek-discard-later/next-end-step
+tail seek-discard-later/your-next-turn-end-step
 tail seek-thrills/after-mill
 tail selesnya-eulogist/after-exile
 tail selvalas-stampede/shuffle-then-free
