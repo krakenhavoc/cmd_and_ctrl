@@ -25,6 +25,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Seek (S7-03, #6479)](#seek-s7-03-6479)
+  - [A random card from the catalog (S7-17, #6479)](#a-random-card-from-the-catalog-s7-17-6479)
   - [Heist (S7-05, #6479)](#heist-s7-05-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
@@ -967,6 +968,25 @@ hand on the bottom", Seek New Knowledge). "Seek … and exile that card" and
 through the linked exile doors. The pick is `ChooseAtRandomForEffect`, the
 keyed pick stream, so an undo or a restore seeks the same card. A seek
 into the hand declares `Purpose{Tutors: n}`.
+
+### A random card from the catalog (S7-17, #6479)
+
+"Conjure a random creature card with mana value X", "conjure a random
+artifact card with that mana value": Arena draws these from its own pool;
+C2 draws them from the C2 catalog (the owner's answer to the GAP7 plan's
+Q2, as for Discord, Lord of Disharmony), so the card can always be played.
+Write it with `effects.ConjureRandomCard{Filter, ManaValueIsX, Zone,
+Tapped}` or, for several cards or a computed mana value,
+`effects.ConjureRandomCardFor(ctx, who, zone, tapped, filters...)`
+([random_catalog_card.go](../server/internal/cards/effects/random_catalog_card.go)).
+The quality is data, `game.CatalogCardFilter{CardType, Subtype, NonLand,
+ManaValue, HasManaValue}`; the pick is the keyed pick stream; the card
+lands through conjure's own doors. The pool is the package hook
+`game.CatalogCardPool` that `main.go` wires from the card database
+(`deck.Collection`); a test installs its own. With no pool, or no catalog
+card of the quality, nothing is conjured. "A random <quality> card from your
+library / in your hand" is not this seam: pick it with
+`effects.RandomLibraryCards` or `effects.RandomHandCard`.
 
 ### Heist (S7-05, #6479)
 
