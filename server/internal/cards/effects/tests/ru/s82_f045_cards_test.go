@@ -2,11 +2,11 @@ package testsru
 
 import (
 	"fmt"
-	"github.com/google/uuid"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/google/uuid"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
