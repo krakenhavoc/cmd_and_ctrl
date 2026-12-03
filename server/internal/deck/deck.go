@@ -1026,6 +1026,8 @@ func toGameCard(c cards.Card, isCommander bool) game.Card {
 		// 717.6), and the printing's lit numbers (CR 717.1).
 		AstrotoriumBack:  PrintsAttraction(c),
 		AttractionLights: append([]int(nil), c.AttractionLights...),
+		// S82 seam S7-10: the printing's physical facts.
+		Printed: printedFacts(c),
 	}
 	// Materialise face 0. For the ~33,000 single-faced oracle IDs
 	// this is a no-op and every field above stands as written; for a
@@ -1041,6 +1043,33 @@ func toGameCard(c cards.Card, isCommander bool) game.Card {
 	// what it is everywhere but the stack and the battlefield.
 	out.SettleImported()
 	return out
+}
+
+// printedFacts is the printing's physical facts for game.Card.Printed
+// (S82 seam S7-10): its set, collector number, rarity, artist, border,
+// security stamp, watermark, frame and flavor text, as Scryfall records
+// them. nil when the record carries none of them.
+func printedFacts(c cards.Card) *game.PrintedFacts {
+	p := &game.PrintedFacts{
+		SetCode:         c.SetCode,
+		SetName:         c.SetName,
+		CollectorNumber: c.CollectorNo,
+		ReleasedAt:      c.ReleasedAt,
+		Rarity:          c.Rarity,
+		Artist:          c.Artist,
+		BorderColor:     c.BorderColor,
+		SecurityStamp:   c.SecurityStamp,
+		Watermark:       c.Watermark,
+		FlavorText:      c.FlavorText,
+		FrameEffects:    append([]string(nil), c.FrameEffects...),
+		PromoTypes:      append([]string(nil), c.PromoTypes...),
+		Promo:           c.Promo,
+		FullArt:         c.FullArt,
+	}
+	if p.Empty() {
+		return nil
+	}
+	return p
 }
 
 // printedMeld is a meld card's game.MeldPrint (CR 712.4, ADR 0145):

@@ -187,6 +187,17 @@ type Card struct {
 	// printing decides them (ADR 0207 §3). Nil on every other card.
 	AttractionLights []int
 
+	// Printed is what the deck's chosen printing shows beyond its rules
+	// text (S82 seam S7-10): its set, collector number, rarity, artist,
+	// border, security stamp, watermark, frame and flavor text, from
+	// the Scryfall record (ADR 0192: a deck names its printing). Read
+	// by Un and playtest cards that ask about the physical card ("a
+	// silver-bordered card", "a Secret Lair spell"). Never part of the
+	// copiable values (CR 707.2 lists none of these), so a copy, a token
+	// or a card the importer never saw has nil. Immutable once stamped:
+	// share it, never write through it.
+	Printed *PrintedFacts
+
 	// Stickers are the stickers on this object (CR 123, ADR 0208), in
 	// the order they were put on. Plain data the layer pass reads
 	// (sticker.go). Kept on a move between public zones and dropped on

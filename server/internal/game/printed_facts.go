@@ -1,0 +1,138 @@
+package game
+
+import (
+	"slices"
+	"strings"
+)
+
+// printed_facts.go is S82 seam S7-10: the facts of a card's PRINTING
+// that rules text on Un, playtest and Secret Lair cards asks about —
+// "a silver-bordered or acorn permanent card", "Secret Lair spells",
+// "a card from War of the Spark", "a playtest card", its artist, its
+// rarity, its watermark.
+//
+// None of these is a characteristic (CR 109.3 lists them: name, mana
+// cost, color, color indicator, card type, subtype, supertype, rules
+// text, abilities, power, toughness, loyalty, defense, hand modifier,
+// life modifier) and none is a copiable value (CR 707.2), so they live
+// beside the characteristics as plain data on game.Card, stamped once
+// by the deck importer from the printing the deck names (ADR 0192) and
+// never changed by an effect. A token, a copy and a card the importer
+// never saw have none (nil), and every predicate below is false for
+// them — the conservative reading, since such an object has no printing
+// to show the fact.
+
+// PrintedFacts is one printing's physical facts, from its Scryfall
+// record. Field values are Scryfall's own spellings (BorderColor
+// "black", "white", "silver", "gold", "borderless"; SecurityStamp
+// "oval", "triangle", "acorn", "arena", "heart", "circle"; Rarity
+// "common", "uncommon", "rare", "mythic", "special", "bonus").
+type PrintedFacts struct {
+	SetCode         string   `json:"set,omitempty"`
+	SetName         string   `json:"setName,omitempty"`
+	CollectorNumber string   `json:"collectorNumber,omitempty"`
+	ReleasedAt      string   `json:"releasedAt,omitempty"`
+	Rarity          string   `json:"rarity,omitempty"`
+	Artist          string   `json:"artist,omitempty"`
+	BorderColor     string   `json:"borderColor,omitempty"`
+	SecurityStamp   string   `json:"securityStamp,omitempty"`
+	Watermark       string   `json:"watermark,omitempty"`
+	FlavorText      string   `json:"flavorText,omitempty"`
+	FrameEffects    []string `json:"frameEffects,omitempty"`
+	PromoTypes      []string `json:"promoTypes,omitempty"`
+	Promo           bool     `json:"promo,omitempty"`
+	FullArt         bool     `json:"fullArt,omitempty"`
+}
+
+// Clone returns a deep copy; nil stays nil.
+func (p *PrintedFacts) Clone() *PrintedFacts {
+	if p == nil {
+		return nil
+	}
+	out := *p
+	out.FrameEffects = slices.Clone(p.FrameEffects)
+	out.PromoTypes = slices.Clone(p.PromoTypes)
+	return &out
+}
+
+// Empty reports whether p carries no fact at all, which the importer
+// treats as "no printing" and stamps as nil.
+func (p *PrintedFacts) Empty() bool {
+	return p == nil || (p.SetCode == "" && p.SetName == "" && p.CollectorNumber == "" &&
+		p.ReleasedAt == "" && p.Rarity == "" && p.Artist == "" && p.BorderColor == "" &&
+		p.SecurityStamp == "" && p.Watermark == "" && p.FlavorText == "" &&
+		len(p.FrameEffects) == 0 && len(p.PromoTypes) == 0 && !p.Promo && !p.FullArt)
+}
+
+// Facts returns c's printed facts, or nil when it has none.
+func (c *Card) Facts() *PrintedFacts {
+	if c == nil {
+		return nil
+	}
+	return c.Printed
+}
+
+// PrintedSilverBordered reports whether c's printing has a silver
+// border.
+func (c *Card) PrintedSilverBordered() bool {
+	p := c.Facts()
+	return p != nil && p.BorderColor == "silver"
+}
+
+// PrintedAcorn reports whether c's printing carries the acorn security
+// stamp (the Unfinity marker for cards outside tournament play).
+func (c *Card) PrintedAcorn() bool {
+	p := c.Facts()
+	return p != nil && p.SecurityStamp == "acorn"
+}
+
+// PrintedInSet reports whether c's printing is from the set with
+// Scryfall code code (case-insensitive), e.g. "war" for War of the
+// Spark.
+func (c *Card) PrintedInSet(code string) bool {
+	p := c.Facts()
+	return p != nil && p.SetCode != "" && strings.EqualFold(p.SetCode, code)
+}
+
+// SecretLairSetPrefix starts the name of every Secret Lair product set
+// on Scryfall ("Secret Lair Drop", "Secret Lair: Ultimate Edition",
+// "Secret Lair Showdown", "Secret Lair Commander", ...).
+const SecretLairSetPrefix = "Secret Lair"
+
+// PrintedSecretLair reports whether c's printing is a Secret Lair one.
+func (c *Card) PrintedSecretLair() bool {
+	p := c.Facts()
+	return p != nil && strings.HasPrefix(p.SetName, SecretLairSetPrefix)
+}
+
+// PrintedPlaytest reports whether c's printing is a playtest card
+// (Scryfall's "playtest" promo type).
+func (c *Card) PrintedPlaytest() bool {
+	p := c.Facts()
+	return p != nil && slices.Contains(p.PromoTypes, "playtest")
+}
+
+// PrintedRarity returns c's printing's rarity, "" when it has none.
+func (c *Card) PrintedRarity() string {
+	if p := c.Facts(); p != nil {
+		return p.Rarity
+	}
+	return ""
+}
+
+// PrintedArtist returns c's printing's illustrator, "" when it has none.
+func (c *Card) PrintedArtist() string {
+	if p := c.Facts(); p != nil {
+		return p.Artist
+	}
+	return ""
+}
+
+// PrintedWatermark returns c's printing's watermark ("leagueofdastardlydoom",
+// "crossbreedlabs", ...), "" when it has none.
+func (c *Card) PrintedWatermark() string {
+	if p := c.Facts(); p != nil {
+		return p.Watermark
+	}
+	return ""
+}

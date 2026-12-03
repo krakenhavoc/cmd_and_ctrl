@@ -225,6 +225,15 @@ type Card struct {
 	Rarity     string   `json:"rarity,omitempty"`
 	Booster    bool     `json:"booster,omitempty"`
 	PromoTypes []string `json:"promo_types,omitempty"`
+	// Watermark, SecurityStamp and FlavorText are Scryfall's fields of
+	// the same names: the printing's watermark ("leagueofdastardlydoom"),
+	// its security stamp ("oval", "triangle", "acorn", ...) and its flavor
+	// text. Printing data the deck importer stamps on game.Card.Printed
+	// (S82 seam S7-10) for the Un and playtest cards that read it. All
+	// omitted on the wire when empty.
+	Watermark     string `json:"watermark,omitempty"`
+	SecurityStamp string `json:"security_stamp,omitempty"`
+	FlavorText    string `json:"flavor_text,omitempty"`
 	// AllParts is Scryfall's all_parts list, KEPT ONLY for its meld
 	// entries (component "meld_part" / "meld_result"): Load drops every
 	// other related card (tokens, combo pieces) as it decodes, so the

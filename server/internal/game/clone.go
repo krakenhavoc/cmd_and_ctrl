@@ -696,6 +696,8 @@ func deepenCard(out *Card) {
 	if len(out.AttractionLights) > 0 {
 		out.AttractionLights = append([]int(nil), out.AttractionLights...)
 	}
+	// S82 seam S7-10: the printing's facts, plain values.
+	out.Printed = out.Printed.Clone()
 	// ADR 0208: the stickers on the object, plain values.
 	if len(out.Stickers) > 0 {
 		out.Stickers = append([]PlacedSticker(nil), out.Stickers...)
