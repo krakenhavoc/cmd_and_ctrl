@@ -108,7 +108,8 @@ type ConjureSpec struct {
 	// ("conjure four cards named Lightning Bolt" is four entries; "the
 	// Power Nine" is nine).
 	Names []string
-	// Zone is ZoneHand, ZoneLibrary, ZoneGraveyard or ZoneBattlefield.
+	// Zone is ZoneHand, ZoneLibrary, ZoneGraveyard or ZoneBattlefield, or
+	// ZoneExile for a duplicate (ConjureDuplicateForEffect).
 	Zone ZoneKind
 	// Tapped, for a battlefield conjure, enters each card tapped ("conjure
 	// a card named Mishra's Foundry onto the battlefield tapped").
@@ -224,6 +225,10 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 		dest = p.Library
 	case ZoneGraveyard:
 		dest = p.Graveyard
+	case ZoneExile:
+		// A duplicate conjured into exile (Gyox, Brutal Carnivora): the
+		// shared exile zone, face up like every exiled card.
+		dest = g.Exile
 	}
 	if dest == nil {
 		return nil, ErrPlayerNotFound
@@ -234,6 +239,13 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 		c := g.mintConjuredLocked(t, p.ID)
 		if spec.Zone == ZoneHand {
 			c.AddKnower(p.ID)
+		}
+		if spec.Zone == ZoneExile {
+			for _, seat := range g.Seats {
+				if seat != nil {
+					c.AddKnower(seat.ID)
+				}
+			}
 		}
 		if spec.Zone == ZoneGraveyard {
 			// A graveyard is public, and the card arrived from no zone
@@ -260,6 +272,9 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 			// A card conjured into a graveyard is put there from no zone
 			// (CR 400.7): "put into your graveyard from anywhere" sees it.
 			g.EmitEvent(Event{Kind: EventZoneMove, Actor: p.ID, CardID: c.InstanceID, OldZone: ZoneOutside, NewZone: ZoneGraveyard})
+		}
+		if spec.Zone == ZoneExile {
+			g.EmitEvent(Event{Kind: EventZoneMove, Actor: p.ID, CardID: c.InstanceID, OldZone: ZoneOutside, NewZone: ZoneExile})
 		}
 	}
 	if spec.Zone == ZoneHand && spec.Reveal {
