@@ -599,6 +599,7 @@ body quantum-entanglement/blink
 body rad/mill
 body rainbow-vale/an-opponent-gains-control
 body rampage/pump
+body rankle-pitiless-trickster/each-player
 body ratchet-field-medic/return
 body ratonhnhaketon/return-equipment
 body ravenous-rotbelly/edict
@@ -883,6 +884,7 @@ castfollowup kyloxs-voltstrider-bottom-instead-of-graveyard
 castfollowup maralen-fae-ascendant-once-each-turn
 castfollowup msc6/helmut-zemo-mastermind-counter
 castfollowup ogre-battlecaster-cast
+castfollowup pass-the-torch/lose-the-ability
 castfollowup s82-gap7-f185/chitinous-crawler-not-cast
 castfollowup s82-gap7-f188/jarsyl-intensifies
 castfollowup share-the-spoils-played
@@ -1822,6 +1824,7 @@ choose choose-cards/pair-o-dice-lost-7
 choose choose-cards/pair-o-dice-lost-8
 choose choose-cards/pair-o-dice-lost-9
 choose choose-cards/paladin-elizabeth-taggerdy-put
+choose choose-cards/pass-the-torch-grant
 choose choose-cards/path-of-the-schemer-reanimate
 choose choose-cards/patient-naturalist-land
 choose choose-cards/perception-bobblehead-cast
@@ -1882,6 +1885,7 @@ choose choose-cards/put-from-library-s82-bro-total-mana-value-9
 choose choose-cards/put-from-library-s82-bro-total-mana-value-unbounded
 choose choose-cards/queen-kayla-bin-kroog-mana-value
 choose choose-cards/quintorius-history-chaser-draw-two-mill-one
+choose choose-cards/racketeer-boss-grant
 choose choose-cards/raff-weatherlight-stalwart-tap-two
 choose choose-cards/rakdos-patron-of-chaos-sacrifice
 choose choose-cards/rals-outburst-take
@@ -4111,6 +4115,7 @@ payunless pay-unless/pyre-zombie-return
 payunless pay-unless/pyrewild-shaman-return
 payunless pay-unless/quantum-entanglement-blink
 payunless pay-unless/raiders-spoils-draw
+payunless pay-unless/rankle-pitiless-trickster
 payunless pay-unless/reckless-detective-draw-pump
 payunless pay-unless/relentless-dead-to-hand
 payunless pay-unless/relentless-dead-zombie
@@ -5101,6 +5106,7 @@ tail bro-b06/blanchwood-prowler/after-mill
 tail bro-b06/fallaji-archaeologist/after-mill
 tail bro-b06/ravenous-gigamole/after-mill
 tail bro-b06/tomakul-scrapsmith/after-mill
+tail brokers-safeguard/grant-and-return
 tail brudiclad/choose-a-token
 tail bruse-tarl/ox-if-land
 tail budding-insurgent/draw-if-legendary-enchantment
@@ -6051,6 +6057,7 @@ tail nesting-grounds/remove
 tail nezumi-graverobber/after-exile
 tail nick-fury-spymaster/indestructible
 tail nicol-bolas-god-pharaoh/after-mill
+tail nightclub-bouncer/costs-2-more
 tail nightmare-shepherd/copy
 tail nine-fingers-keene/rest
 tail nissa-natures-artisan/rest-to-hand
@@ -6598,6 +6605,7 @@ tail survival-cache/compare
 tail sway-of-illusion/color-chosen
 tail swift-warkite/haste-and-return
 tail swirling-spriggan/colors-chosen
+tail switchgrass-grazer/damaged-creature
 tail sword-of-hearth-and-home/put-both
 tail sword-of-hearth-and-home/search-basic
 tail sword-of-hearth-and-home/shuffle
