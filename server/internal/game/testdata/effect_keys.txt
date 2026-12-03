@@ -799,6 +799,8 @@ body the-wrath-of-khan/gain-control-of-that-creature
 body thorin-mountain-king/damage
 body thousand-moons-crackshot/tap
 body three-dog/copy-the-aura
+body throw-shade/damage
+body throw-shade/sacrifice
 body thunder-of-unity/drain
 body tiger-tribe-hunter/damage
 body time-elemental/sacrifice-and-damage-at-end-of-combat

@@ -66,3 +66,14 @@ func LegendRuleDoesntApplyToYourCreatureTokens() []game.LegendRuleExemption {
 		Whose: game.LegendRuleExemptYourCreatureTokens,
 	}}
 }
+
+// LegendRuleDoesntApplyToYourCommanders is "The "legend rule" doesn't apply to
+// commanders you control." (Try-My-Deck Elemental): only the controller's
+// permanents that are commanders right now. A legendary card of theirs that is
+// not a commander, and an opponent's commander, still answer to CR 704.5j.
+func LegendRuleDoesntApplyToYourCommanders() []game.LegendRuleExemption {
+	return []game.LegendRuleExemption{{
+		Label: "The \"legend rule\" doesn't apply to commanders you control.",
+		Whose: game.LegendRuleExemptYourCommanders,
+	}}
+}
