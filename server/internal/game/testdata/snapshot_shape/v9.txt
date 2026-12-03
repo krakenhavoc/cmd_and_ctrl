@@ -117923,6 +117923,7 @@ settings.allowSpawn	bool
 settings.awayAfter	number:int
 settings.bestOf	number:int
 settings.botPace	string
+settings.casual	bool
 settings.commanderDamage	number:int
 settings.format	string
 settings.freeFirstMulligan	bool
