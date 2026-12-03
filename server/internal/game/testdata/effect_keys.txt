@@ -1957,6 +1957,7 @@ choose choose-cards/s82-gap7-f186-holographic-double
 choose choose-cards/s82-gap7-f186-nashi
 choose choose-cards/s82-gap7-f188-hellion-discard-or-sacrifice
 choose choose-cards/s82-gap7-f189-legions-chant-return
+choose choose-cards/s82-gap7-f140-klement-knowledge-pick
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -7155,6 +7156,9 @@ tail then/s82-gap5-d116-reweave-sacrificed
 tail then/s82-gap7-f110-spawning-pod-phyrexian
 tail then/s82-gap7-f111-choice-of-fortunes-shuffled
 tail then/s82-gap7-f112-knuckleblade-untap
+tail then/s82-gap7-f140-karlach-sought-spell
+tail then/s82-gap7-f140-klement-knowledge-shuffle
+tail then/s82-gap7-f140-klement-knowledge-sought
 tail then/s82-mid-scry-n
 tail then/s82-old-b023-kogla-indestructible
 tail then/s82-old-b061-burning-rune-demon-found
