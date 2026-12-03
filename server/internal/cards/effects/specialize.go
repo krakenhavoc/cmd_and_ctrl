@@ -55,7 +55,7 @@ func Specialize(mana string) ActivatedAbility {
 // there is more than one).
 func specializeByTheDiscardedCard(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
-	if g.AbilitySourceGoneForEffect(item) || !g.CanSpecialize(ctx.Source()) {
+	if Gap7SpecializeSourceGone(g, item) || !g.CanSpecialize(ctx.Source()) {
 		return nil
 	}
 	discarded, ok := ctx.DiscardedCard()
@@ -85,7 +85,7 @@ var specializeIntoChosenColor = CardTail("then/specialize-into-chosen-color", fu
 	if o.Tail.Word == "" || len(o.Tail.Carry) == 0 {
 		return nil
 	}
-	if ctx.Item != nil && ctx.Game.AbilitySourceGoneForEffect(ctx.Item) {
+	if ctx.Item != nil && Gap7SpecializeSourceGone(ctx.Game, ctx.Item) {
 		return nil
 	}
 	ctx.Game.SpecializeForEffect(o.Tail.Carry[0], o.Tail.Word)

@@ -74,6 +74,22 @@ const (
 	// opponent controls, still answer to CR 704.5j. Appended last so no
 	// existing value moves.
 	LegendRuleExemptYourCommanders
+	// LegendRuleExemptYourNamed is "… and the "legend rule" doesn't apply
+	// to them", said of the permanents named LegendRuleExemption.Name the
+	// exempting permanent's controller controls (The Herald of Numot's
+	// "Numot, the Devastators you control …", S82 gap7 f171, #6479): read
+	// live, by effective name, however many there are. Anything else they
+	// control, and an opponent's permanent of that name, still answers to
+	// CR 704.5j. Appended last so no existing value moves.
+	LegendRuleExemptYourNamed
+	// LegendRuleExemptYourLegendaryNamedPair is "If you control exactly two
+	// legendary permanents named <this card>, the "legend rule" doesn't
+	// apply to them" (Syr Joshua and Syr Saxon, S82 GAP7 f192, #6479):
+	// LegendRuleExemptYourNamedPair counting only the controller's
+	// LEGENDARY permanents with that name, so a nonlegendary one of the
+	// same name (which the legend rule never reaches) neither makes nor
+	// breaks the pair. Appended last so no existing value moves.
+	LegendRuleExemptYourLegendaryNamedPair
 )
 
 // LegendRuleExemption is one printed legend-rule exemption. Catalog data.
@@ -83,6 +99,8 @@ type LegendRuleExemption struct {
 	Whose LegendRuleExemptionWhose
 	// Subtype is LegendRuleExemptYourSubtype's subtype, as printed.
 	Subtype string
+	// Name is LegendRuleExemptYourNamed's name, as printed.
+	Name string
 }
 
 // CatalogLegendRuleExemptions returns the exemptions a permanent with the
@@ -114,7 +132,8 @@ type legendRuleExempt struct {
 	pairNames map[string]bool
 	// controllerPairNames are, per controller, the names of the exactly-two
 	// pairs that controller controls and the exemption covers
-	// (LegendRuleExemptYourNamedPair).
+	// (LegendRuleExemptYourNamedPair), and the names a
+	// LegendRuleExemptYourNamed covers for that controller.
 	controllerPairNames map[uuid.UUID]map[string]bool
 }
 
@@ -230,12 +249,13 @@ func (g *Game) legendRuleExemptControllersLocked() legendRuleExempt {
 					out.pairNames = map[string]bool{}
 				}
 				out.pairNames[name] = true
-			case LegendRuleExemptYourNamedPair:
+			case LegendRuleExemptYourNamedPair, LegendRuleExemptYourLegendaryNamedPair:
 				name := src.Effective().Name
 				if name == "" {
 					name = src.Name
 				}
-				if name == "" || g.controlledNameCountLocked(src.Controller, name) != 2 {
+				legendaryOnly := s.Whose == LegendRuleExemptYourLegendaryNamedPair
+				if name == "" || g.controlledNameCountLocked(src.Controller, name, legendaryOnly) != 2 {
 					continue
 				}
 				if out.controllerPairNames == nil {
@@ -245,6 +265,17 @@ func (g *Game) legendRuleExemptControllersLocked() legendRuleExempt {
 					out.controllerPairNames[src.Controller] = map[string]bool{}
 				}
 				out.controllerPairNames[src.Controller][name] = true
+			case LegendRuleExemptYourNamed:
+				if s.Name == "" {
+					continue
+				}
+				if out.controllerPairNames == nil {
+					out.controllerPairNames = map[uuid.UUID]map[string]bool{}
+				}
+				if out.controllerPairNames[src.Controller] == nil {
+					out.controllerPairNames[src.Controller] = map[string]bool{}
+				}
+				out.controllerPairNames[src.Controller][s.Name] = true
 			case LegendRuleExemptYourSubtype:
 				if s.Subtype == "" {
 					continue
@@ -301,11 +332,11 @@ func (g *Game) battlefieldNameCountLocked(name string) int {
 
 // controlledNameCountLocked counts the permanents `controller` controls whose
 // effective name is `name` (CR 201.2). Caller must hold g.mu.
-func (g *Game) controlledNameCountLocked(controller uuid.UUID, name string) int {
+func (g *Game) controlledNameCountLocked(controller uuid.UUID, name string, legendaryOnly bool) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller != controller {
+		if c.Controller != controller || (legendaryOnly && !c.IsLegendary()) {
 			continue
 		}
 		got := c.Effective().Name

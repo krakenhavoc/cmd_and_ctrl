@@ -208,13 +208,14 @@ type AbilityGrant struct {
 
 	CostModifiers []game.CostModifier
 
-	// SelfCostModifiers is a granted "This spell costs {1} less to cast"
-	// (S82 GAP7 #6479: Blooming Cactusfolk's and Nightclub Bouncer's
-	// perpetual grants). It prices the CARD that has the grant whenever it
-	// is cast, so it only means something on a perpetual grant, which stays
-	// with the card in every zone (game.SelfCostModifiersFor).
+	CastPermissions []game.CastPermission
+
+	// SelfCostModifiers are "This spell costs {N} less / more to cast" given
+	// to a CARD perpetually (S82 GAP7 S7-04, "That card perpetually gains
+	// 'This spell costs {1} less to cast.'"). They price the card itself
+	// wherever it is cast from (game.SelfCostModifiersFor reads each
+	// perpetual grant's bundle); on the battlefield they do nothing.
 	SelfCostModifiers []game.CostModifier
-	CastPermissions   []game.CastPermission
 
 	// Zone is where the bundle's RECIPIENTS are: empty is the battlefield,
 	// as for every bundle before #3233. A hand, graveyard or exile bundle
@@ -286,8 +287,8 @@ func BuildGrantDef(gr AbilityGrant) *game.CardDef {
 
 		DealtDamageCantBeRegenerated: gr.DealtDamageCantBeRegenerated,
 
-		DamageStaysThroughCleanup: gr.DamageStaysThroughCleanup,
-		DamageStaysOnAllCreatures: gr.DamageStaysOnAllCreatures,
+		DamageStaysThroughCleanup:         gr.DamageStaysThroughCleanup,
+		CreaturesKeepDamageThroughCleanup: gr.DamageStaysOnAllCreatures,
 
 		GameEndGates: gr.GameEndGates,
 

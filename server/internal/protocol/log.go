@@ -523,6 +523,11 @@ const (
 	// conjured (and owns) it. A conjure into a hand or a library names
 	// the zone and not the card, as a spawn does.
 	LogConjure LogKind = "conjure"
+	// LogTokenCard — a card's effect created a "token card" and put it
+	// into a hand, a library or a graveyard (S7-11, #6479). `Label` is the
+	// card's name, which the ability that made it names in public,
+	// `NewZone` the zone and `TargetSeat` whose zone it was.
+	LogTokenCard LogKind = "token_card"
 	// LogTransform — a permanent was turned over to its other face
 	// (CR 701.27a). `Label` is the name of the face it turned FROM,
 	// which is the only place that name survives: the card's own name
@@ -2315,6 +2320,16 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		}
 		return base, true
 
+	case game.EventTokenCardCreated:
+		base.Kind = LogTokenCard
+		base.Amount = ev.Amount
+		base.NewZone = string(ev.NewZone)
+		base.Label = ev.Label
+		if seat := seatOf(ev.Target); seat != NoSeat {
+			base.TargetSeat = &seat
+		}
+		return base, true
+
 	case game.EventSpawned:
 		// ADR 0075 §2.4. The whole justification for allowing a
 		// production spawn is that the table can see it happen: a
@@ -3700,6 +3715,8 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return renderSpawnText(*e, target)
 	case LogConjure:
 		return renderConjureText(*e, actor)
+	case LogTokenCard:
+		return renderTokenCardText(*e, actor, target)
 	case LogStorm:
 		// "Grapeshot — storm count 3". The em dash is the separator
 		// every storm-shaped stack label in the catalog already uses,
@@ -4068,6 +4085,21 @@ func renderConjureText(e LogEvent, actor string) string {
 		return fmt.Sprintf("%s conjured %s onto the battlefield", actor, what)
 	}
 	return fmt.Sprintf("%s conjured %s into their %s", actor, what, spawnZoneWord(e.NewZone))
+}
+
+// renderTokenCardText is a LogTokenCard line: "Ana created a Gunk token
+// card in Bea's library", "Ana created a Leeches token card in their
+// hand".
+func renderTokenCardText(e LogEvent, actor, target string) string {
+	what := "a token card"
+	if e.Label != "" {
+		what = "a " + e.Label + " token card"
+	}
+	whose := "their"
+	if e.TargetSeat != nil && e.Seat != *e.TargetSeat {
+		whose = target + "'s"
+	}
+	return fmt.Sprintf("%s created %s in %s %s", actor, what, whose, spawnZoneWord(e.NewZone))
 }
 
 // spawnZoneWord is prettyZone without the article, because a spawn

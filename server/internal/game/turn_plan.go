@@ -574,7 +574,7 @@ func (g *Game) AddUpkeepStepsAfterThisPhaseForEffect(source, you uuid.UUID, n in
 // Never an in-place insert: RestoreFrom hands the live game the backing
 // array an undo snapshot holds.
 func splicePlan(plan []PlannedStep, at int, added []PlannedStep) []PlannedStep {
-	out := make([]PlannedStep, 0, len(plan)+len(added))
+	out := make([]PlannedStep, 0, len(plan))
 	out = append(out, plan[:at]...)
 	out = append(out, added...)
 	out = append(out, plan[at:]...)

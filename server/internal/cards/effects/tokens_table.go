@@ -946,4 +946,8 @@ var TokenTable = map[string]game.Card{
 	// S82 gap7 f215 (#6479): I Am Untouchable's and Kneel Before My Legions'
 	// Scarecrow (Duskmourn Commander).
 	"4/4 colorless Scarecrow artifact with vigilance": {Name: "Scarecrow", TypeLine: "Token Artifact Creature — Scarecrow", Power: 4, Toughness: 4, Keywords: []string{"vigilance"}},
+	// S82 gap7 f171 (#6479): Then, Dreadmaws Ate Everyone's Dinosaurs, which the
+	// card names "Colossal Dreadmaw". No token card was printed for it (see
+	// knownUnmatchedTokens); the template follows the oracle text.
+	"6/6 green Dinosaur with trample named Colossal Dreadmaw": {Name: "Colossal Dreadmaw", TypeLine: "Token Creature — Dinosaur", Power: 6, Toughness: 6, Colors: []string{"G"}, Keywords: []string{"trample"}},
 }

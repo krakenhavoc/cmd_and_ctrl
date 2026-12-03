@@ -213,6 +213,11 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// covered by the rule rather than by a code review. See
 	// Card.ObjectEpoch and ObjectTallyKey (#936).
 	c.ObjectEpoch++
+	// S7-11 (token_card.go): a token card is a token on the battlefield
+	// and a card everywhere else, so its status follows the destination.
+	if dst != nil {
+		c.syncTokenCardStatus(dst.Kind == ZoneBattlefield)
+	}
 	// ADR 0107 §3 / CR 400.7: a keyword the stack step gave a spell
 	// belongs to the spell. The card that leaves the stack is a new
 	// object, and it does not keep the grant. A permanent spell's
@@ -373,6 +378,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		// entered. A Phyrexian Processor that is bounced and recast
 		// pays life again.
 		c.ChosenNumber = 0
+		c.TimesAttacked = 0
 		c.ChosenPermanent = ObjectRef{}
 		c.LinkedPermanent = ObjectRef{}
 		c.ChosenCard = ObjectRef{}

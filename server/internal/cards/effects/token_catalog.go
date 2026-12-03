@@ -700,6 +700,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedOmenpathToken,
 	// S82 gap7 batch f037: Celestine Cave Witch's Curse (#6479).
 	printedF037CurseToken,
+	// S82 gap7 batch f171: Incubob's Incubator that transforms into Dark
+	// Confidant (#6479, s82_gap7_f171_helpers.go).
+	printedF171IncubatorDarkConfidantToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init

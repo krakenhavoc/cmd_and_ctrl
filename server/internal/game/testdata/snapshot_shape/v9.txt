@@ -889,7 +889,9 @@ battlefield.cards[].suspectedAt	number:int64
 battlefield.cards[].suspendGranted	bool
 battlefield.cards[].tapOnPhaseIn	bool
 battlefield.cards[].tapped	bool
+battlefield.cards[].timesAttacked	number:int
 battlefield.cards[].tokenArtOnly	bool
+battlefield.cards[].tokenCard	bool
 battlefield.cards[].tokenKey	string
 battlefield.cards[].toughness	number:int
 battlefield.cards[].tributePaid	bool
@@ -1822,7 +1824,9 @@ delayedTriggers[].copiesSpell.card.suspectedAt	number:int64
 delayedTriggers[].copiesSpell.card.suspendGranted	bool
 delayedTriggers[].copiesSpell.card.tapOnPhaseIn	bool
 delayedTriggers[].copiesSpell.card.tapped	bool
+delayedTriggers[].copiesSpell.card.timesAttacked	number:int
 delayedTriggers[].copiesSpell.card.tokenArtOnly	bool
+delayedTriggers[].copiesSpell.card.tokenCard	bool
 delayedTriggers[].copiesSpell.card.tokenKey	string
 delayedTriggers[].copiesSpell.card.toughness	number:int
 delayedTriggers[].copiesSpell.card.tributePaid	bool
@@ -1935,6 +1939,8 @@ delayedTriggers[].copiesSpell.item.paid.altCostObjects[].epoch	number:int
 delayedTriggers[].copiesSpell.item.paid.altCostObjects[].id	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.paid.assistPaid	number:int
 delayedTriggers[].copiesSpell.item.paid.assistedBy	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.item.paid.beheld	array
+delayedTriggers[].copiesSpell.item.paid.beheld[]	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.paid.beholdType	string
 delayedTriggers[].copiesSpell.item.paid.chosen	array
 delayedTriggers[].copiesSpell.item.paid.chosen[]	object
@@ -3171,7 +3177,9 @@ enteringTokens[].suspectedAt	number:int64
 enteringTokens[].suspendGranted	bool
 enteringTokens[].tapOnPhaseIn	bool
 enteringTokens[].tapped	bool
+enteringTokens[].timesAttacked	number:int
 enteringTokens[].tokenArtOnly	bool
+enteringTokens[].tokenCard	bool
 enteringTokens[].tokenKey	string
 enteringTokens[].toughness	number:int
 enteringTokens[].tributePaid	bool
@@ -4163,7 +4171,9 @@ exile.cards[].suspectedAt	number:int64
 exile.cards[].suspendGranted	bool
 exile.cards[].tapOnPhaseIn	bool
 exile.cards[].tapped	bool
+exile.cards[].timesAttacked	number:int
 exile.cards[].tokenArtOnly	bool
+exile.cards[].tokenCard	bool
 exile.cards[].tokenKey	string
 exile.cards[].toughness	number:int
 exile.cards[].tributePaid	bool
@@ -4801,6 +4811,7 @@ followUpParks[].then.permission.condition.key	string
 followUpParks[].then.permission.condition.n	number:int
 followUpParks[].then.permission.condition.objectEpoch	number:int
 followUpParks[].then.permission.condition.objectID	custom(uuid.UUID)
+followUpParks[].then.permission.condition.orSubtype	string
 followUpParks[].then.permission.condition.subtype	string
 followUpParks[].then.permission.cost	string
 followUpParks[].then.permission.costLess	number:int
@@ -5616,6 +5627,7 @@ frozenEntries[].event.counterTail.then.permission.condition.key	string
 frozenEntries[].event.counterTail.then.permission.condition.n	number:int
 frozenEntries[].event.counterTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.counterTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.counterTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.counterTail.then.permission.condition.subtype	string
 frozenEntries[].event.counterTail.then.permission.cost	string
 frozenEntries[].event.counterTail.then.permission.costLess	number:int
@@ -6407,6 +6419,7 @@ frozenEntries[].event.damageTail.each.each.permission.condition.key	string
 frozenEntries[].event.damageTail.each.each.permission.condition.n	number:int
 frozenEntries[].event.damageTail.each.each.permission.condition.objectEpoch	number:int
 frozenEntries[].event.damageTail.each.each.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.each.permission.condition.orSubtype	string
 frozenEntries[].event.damageTail.each.each.permission.condition.subtype	string
 frozenEntries[].event.damageTail.each.each.permission.cost	string
 frozenEntries[].event.damageTail.each.each.permission.costLess	number:int
@@ -7189,6 +7202,7 @@ frozenEntries[].event.damageTail.each.then.permission.condition.key	string
 frozenEntries[].event.damageTail.each.then.permission.condition.n	number:int
 frozenEntries[].event.damageTail.each.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.damageTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.then.permission.condition.orSubtype	string
 frozenEntries[].event.damageTail.each.then.permission.condition.subtype	string
 frozenEntries[].event.damageTail.each.then.permission.cost	string
 frozenEntries[].event.damageTail.each.then.permission.costLess	number:int
@@ -8361,6 +8375,7 @@ frozenEntries[].event.damageTail.then.permission.condition.key	string
 frozenEntries[].event.damageTail.then.permission.condition.n	number:int
 frozenEntries[].event.damageTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.damageTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.damageTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.damageTail.then.permission.condition.subtype	string
 frozenEntries[].event.damageTail.then.permission.cost	string
 frozenEntries[].event.damageTail.then.permission.costLess	number:int
@@ -9298,6 +9313,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.key
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.n	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.orSubtype	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.subtype	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.cost	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.costLess	number:int
@@ -10161,6 +10177,7 @@ frozenEntries[].event.entryTail.batch.then.permission.condition.key	string
 frozenEntries[].event.entryTail.batch.then.permission.condition.n	number:int
 frozenEntries[].event.entryTail.batch.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.entryTail.batch.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.then.permission.condition.orSubtype	string
 frozenEntries[].event.entryTail.batch.then.permission.condition.subtype	string
 frozenEntries[].event.entryTail.batch.then.permission.cost	string
 frozenEntries[].event.entryTail.batch.then.permission.costLess	number:int
@@ -10943,6 +10960,7 @@ frozenEntries[].event.entryTail.keyed.permission.condition.key	string
 frozenEntries[].event.entryTail.keyed.permission.condition.n	number:int
 frozenEntries[].event.entryTail.keyed.permission.condition.objectEpoch	number:int
 frozenEntries[].event.entryTail.keyed.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.entryTail.keyed.permission.condition.orSubtype	string
 frozenEntries[].event.entryTail.keyed.permission.condition.subtype	string
 frozenEntries[].event.entryTail.keyed.permission.cost	string
 frozenEntries[].event.entryTail.keyed.permission.costLess	number:int
@@ -11761,6 +11779,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.key	st
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.n	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.objectEpoch	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.orSubtype	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.subtype	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.cost	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.costLess	number:int
@@ -12565,6 +12584,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.condition.key	string
 frozenEntries[].event.entryTail.tokens.then.permission.condition.n	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.entryTail.tokens.then.permission.condition.orSubtype	string
 frozenEntries[].event.entryTail.tokens.then.permission.condition.subtype	string
 frozenEntries[].event.entryTail.tokens.then.permission.cost	string
 frozenEntries[].event.entryTail.tokens.then.permission.costLess	number:int
@@ -13917,7 +13937,9 @@ frozenEntries[].event.keywordActionTail.armyToken.suspectedAt	number:int64
 frozenEntries[].event.keywordActionTail.armyToken.suspendGranted	bool
 frozenEntries[].event.keywordActionTail.armyToken.tapOnPhaseIn	bool
 frozenEntries[].event.keywordActionTail.armyToken.tapped	bool
+frozenEntries[].event.keywordActionTail.armyToken.timesAttacked	number:int
 frozenEntries[].event.keywordActionTail.armyToken.tokenArtOnly	bool
+frozenEntries[].event.keywordActionTail.armyToken.tokenCard	bool
 frozenEntries[].event.keywordActionTail.armyToken.tokenKey	string
 frozenEntries[].event.keywordActionTail.armyToken.toughness	number:int
 frozenEntries[].event.keywordActionTail.armyToken.tributePaid	bool
@@ -14238,6 +14260,7 @@ frozenEntries[].event.keywordActionTail.then.permission.condition.key	string
 frozenEntries[].event.keywordActionTail.then.permission.condition.n	number:int
 frozenEntries[].event.keywordActionTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.keywordActionTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.keywordActionTail.then.permission.condition.subtype	string
 frozenEntries[].event.keywordActionTail.then.permission.cost	string
 frozenEntries[].event.keywordActionTail.then.permission.costLess	number:int
@@ -15049,6 +15072,7 @@ frozenEntries[].event.lifeTail.each.then.permission.condition.key	string
 frozenEntries[].event.lifeTail.each.then.permission.condition.n	number:int
 frozenEntries[].event.lifeTail.each.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.lifeTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.each.then.permission.condition.orSubtype	string
 frozenEntries[].event.lifeTail.each.then.permission.condition.subtype	string
 frozenEntries[].event.lifeTail.each.then.permission.cost	string
 frozenEntries[].event.lifeTail.each.then.permission.costLess	number:int
@@ -15834,6 +15858,7 @@ frozenEntries[].event.lifeTail.then.permission.condition.key	string
 frozenEntries[].event.lifeTail.then.permission.condition.n	number:int
 frozenEntries[].event.lifeTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.lifeTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.lifeTail.then.permission.condition.subtype	string
 frozenEntries[].event.lifeTail.then.permission.cost	string
 frozenEntries[].event.lifeTail.then.permission.costLess	number:int
@@ -17170,7 +17195,9 @@ frozenEntries[].event.millTail.run.planned[].suspectedAt	number:int64
 frozenEntries[].event.millTail.run.planned[].suspendGranted	bool
 frozenEntries[].event.millTail.run.planned[].tapOnPhaseIn	bool
 frozenEntries[].event.millTail.run.planned[].tapped	bool
+frozenEntries[].event.millTail.run.planned[].timesAttacked	number:int
 frozenEntries[].event.millTail.run.planned[].tokenArtOnly	bool
+frozenEntries[].event.millTail.run.planned[].tokenCard	bool
 frozenEntries[].event.millTail.run.planned[].tokenKey	string
 frozenEntries[].event.millTail.run.planned[].toughness	number:int
 frozenEntries[].event.millTail.run.planned[].tributePaid	bool
@@ -18033,7 +18060,9 @@ frozenEntries[].event.millTail.run.seen[].suspectedAt	number:int64
 frozenEntries[].event.millTail.run.seen[].suspendGranted	bool
 frozenEntries[].event.millTail.run.seen[].tapOnPhaseIn	bool
 frozenEntries[].event.millTail.run.seen[].tapped	bool
+frozenEntries[].event.millTail.run.seen[].timesAttacked	number:int
 frozenEntries[].event.millTail.run.seen[].tokenArtOnly	bool
+frozenEntries[].event.millTail.run.seen[].tokenCard	bool
 frozenEntries[].event.millTail.run.seen[].tokenKey	string
 frozenEntries[].event.millTail.run.seen[].toughness	number:int
 frozenEntries[].event.millTail.run.seen[].tributePaid	bool
@@ -18347,6 +18376,7 @@ frozenEntries[].event.millTail.run.then.permission.condition.key	string
 frozenEntries[].event.millTail.run.then.permission.condition.n	number:int
 frozenEntries[].event.millTail.run.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.millTail.run.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.then.permission.condition.orSubtype	string
 frozenEntries[].event.millTail.run.then.permission.condition.subtype	string
 frozenEntries[].event.millTail.run.then.permission.cost	string
 frozenEntries[].event.millTail.run.then.permission.costLess	number:int
@@ -19127,6 +19157,7 @@ frozenEntries[].event.millTail.then.permission.condition.key	string
 frozenEntries[].event.millTail.then.permission.condition.n	number:int
 frozenEntries[].event.millTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.millTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.millTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.millTail.then.permission.condition.subtype	string
 frozenEntries[].event.millTail.then.permission.cost	string
 frozenEntries[].event.millTail.then.permission.costLess	number:int
@@ -20122,6 +20153,8 @@ frozenEntries[].event.stackItem.paid.altCostObjects[].epoch	number:int
 frozenEntries[].event.stackItem.paid.altCostObjects[].id	custom(uuid.UUID)
 frozenEntries[].event.stackItem.paid.assistPaid	number:int
 frozenEntries[].event.stackItem.paid.assistedBy	custom(uuid.UUID)
+frozenEntries[].event.stackItem.paid.beheld	array
+frozenEntries[].event.stackItem.paid.beheld[]	custom(uuid.UUID)
 frozenEntries[].event.stackItem.paid.beholdType	string
 frozenEntries[].event.stackItem.paid.chosen	array
 frozenEntries[].event.stackItem.paid.chosen[]	object
@@ -21297,7 +21330,9 @@ frozenEntries[].event.tokenGroups[].template.suspectedAt	number:int64
 frozenEntries[].event.tokenGroups[].template.suspendGranted	bool
 frozenEntries[].event.tokenGroups[].template.tapOnPhaseIn	bool
 frozenEntries[].event.tokenGroups[].template.tapped	bool
+frozenEntries[].event.tokenGroups[].template.timesAttacked	number:int
 frozenEntries[].event.tokenGroups[].template.tokenArtOnly	bool
+frozenEntries[].event.tokenGroups[].template.tokenCard	bool
 frozenEntries[].event.tokenGroups[].template.tokenKey	string
 frozenEntries[].event.tokenGroups[].template.toughness	number:int
 frozenEntries[].event.tokenGroups[].template.tributePaid	bool
@@ -21612,6 +21647,7 @@ frozenEntries[].event.tokenTail.then.permission.condition.key	string
 frozenEntries[].event.tokenTail.then.permission.condition.n	number:int
 frozenEntries[].event.tokenTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.tokenTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.tokenTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.tokenTail.then.permission.condition.subtype	string
 frozenEntries[].event.tokenTail.then.permission.cost	string
 frozenEntries[].event.tokenTail.then.permission.costLess	number:int
@@ -22962,7 +22998,9 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.suspectedAt	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.suspendGranted	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.tapOnPhaseIn	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.tapped	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.timesAttacked	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.tokenArtOnly	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.tokenCard	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.tokenKey	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.toughness	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.tributePaid	bool
@@ -23839,7 +23877,9 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].suspectedAt	number:int6
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].suspendGranted	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tapOnPhaseIn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tapped	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].timesAttacked	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tokenArtOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tokenCard	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tokenKey	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].tributePaid	bool
@@ -24702,7 +24742,9 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].suspectedAt	number:int64
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].suspendGranted	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tapOnPhaseIn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tapped	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].timesAttacked	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tokenArtOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tokenCard	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tokenKey	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].tributePaid	bool
@@ -25016,6 +25058,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.key	str
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.n	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.orSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.cost	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.costLess	number:int
@@ -25834,6 +25877,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.k
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.n	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.objectEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.orSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.cost	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.costLess	number:int
@@ -26614,6 +26658,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.key	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.n	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.orSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.cost	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.costLess	number:int
@@ -27414,6 +27459,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.key	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.n	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.orSubtype	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.subtype	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.cost	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.costLess	number:int
@@ -28285,6 +28331,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.key	strin
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.n	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.orSubtype	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.subtype	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.cost	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.costLess	number:int
@@ -29616,7 +29663,9 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].suspectedAt	number:int64
 frozenEntries[].event.zoneRoute.simultaneousExit[].suspendGranted	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].tapOnPhaseIn	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].tapped	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].timesAttacked	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].tokenArtOnly	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].tokenCard	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].tokenKey	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].toughness	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].tributePaid	bool
@@ -31770,7 +31819,9 @@ lastKnownStack[].card.suspectedAt	number:int64
 lastKnownStack[].card.suspendGranted	bool
 lastKnownStack[].card.tapOnPhaseIn	bool
 lastKnownStack[].card.tapped	bool
+lastKnownStack[].card.timesAttacked	number:int
 lastKnownStack[].card.tokenArtOnly	bool
+lastKnownStack[].card.tokenCard	bool
 lastKnownStack[].card.tokenKey	string
 lastKnownStack[].card.toughness	number:int
 lastKnownStack[].card.tributePaid	bool
@@ -31883,6 +31934,8 @@ lastKnownStack[].item.paid.altCostObjects[].epoch	number:int
 lastKnownStack[].item.paid.altCostObjects[].id	custom(uuid.UUID)
 lastKnownStack[].item.paid.assistPaid	number:int
 lastKnownStack[].item.paid.assistedBy	custom(uuid.UUID)
+lastKnownStack[].item.paid.beheld	array
+lastKnownStack[].item.paid.beheld[]	custom(uuid.UUID)
 lastKnownStack[].item.paid.beholdType	string
 lastKnownStack[].item.paid.chosen	array
 lastKnownStack[].item.paid.chosen[]	object
@@ -33167,7 +33220,9 @@ match.decks[].fixed[].suspectedAt	number:int64
 match.decks[].fixed[].suspendGranted	bool
 match.decks[].fixed[].tapOnPhaseIn	bool
 match.decks[].fixed[].tapped	bool
+match.decks[].fixed[].timesAttacked	number:int
 match.decks[].fixed[].tokenArtOnly	bool
+match.decks[].fixed[].tokenCard	bool
 match.decks[].fixed[].tokenKey	string
 match.decks[].fixed[].toughness	number:int
 match.decks[].fixed[].tributePaid	bool
@@ -34028,7 +34083,9 @@ match.decks[].main[].suspectedAt	number:int64
 match.decks[].main[].suspendGranted	bool
 match.decks[].main[].tapOnPhaseIn	bool
 match.decks[].main[].tapped	bool
+match.decks[].main[].timesAttacked	number:int
 match.decks[].main[].tokenArtOnly	bool
+match.decks[].main[].tokenCard	bool
 match.decks[].main[].tokenKey	string
 match.decks[].main[].toughness	number:int
 match.decks[].main[].tributePaid	bool
@@ -34892,7 +34949,9 @@ match.decks[].side[].suspectedAt	number:int64
 match.decks[].side[].suspendGranted	bool
 match.decks[].side[].tapOnPhaseIn	bool
 match.decks[].side[].tapped	bool
+match.decks[].side[].timesAttacked	number:int
 match.decks[].side[].tokenArtOnly	bool
+match.decks[].side[].tokenCard	bool
 match.decks[].side[].tokenKey	string
 match.decks[].side[].toughness	number:int
 match.decks[].side[].tributePaid	bool
@@ -35250,6 +35309,7 @@ movesAwaitingTokens[].counterTail.then.permission.condition.key	string
 movesAwaitingTokens[].counterTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].counterTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].counterTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].counterTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].counterTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].counterTail.then.permission.cost	string
 movesAwaitingTokens[].counterTail.then.permission.costLess	number:int
@@ -36041,6 +36101,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.condition.key	string
 movesAwaitingTokens[].damageTail.each.each.permission.condition.n	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.each.permission.condition.orSubtype	string
 movesAwaitingTokens[].damageTail.each.each.permission.condition.subtype	string
 movesAwaitingTokens[].damageTail.each.each.permission.cost	string
 movesAwaitingTokens[].damageTail.each.each.permission.costLess	number:int
@@ -36823,6 +36884,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.condition.key	string
 movesAwaitingTokens[].damageTail.each.then.permission.condition.n	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].damageTail.each.then.permission.condition.subtype	string
 movesAwaitingTokens[].damageTail.each.then.permission.cost	string
 movesAwaitingTokens[].damageTail.each.then.permission.costLess	number:int
@@ -37995,6 +38057,7 @@ movesAwaitingTokens[].damageTail.then.permission.condition.key	string
 movesAwaitingTokens[].damageTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].damageTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].damageTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].damageTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].damageTail.then.permission.cost	string
 movesAwaitingTokens[].damageTail.then.permission.costLess	number:int
@@ -38932,6 +38995,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.key
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.n	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.subtype	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.cost	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.costLess	number:int
@@ -39795,6 +39859,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.condition.key	string
 movesAwaitingTokens[].entryTail.batch.then.permission.condition.n	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].entryTail.batch.then.permission.condition.subtype	string
 movesAwaitingTokens[].entryTail.batch.then.permission.cost	string
 movesAwaitingTokens[].entryTail.batch.then.permission.costLess	number:int
@@ -40577,6 +40642,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.condition.key	string
 movesAwaitingTokens[].entryTail.keyed.permission.condition.n	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.keyed.permission.condition.orSubtype	string
 movesAwaitingTokens[].entryTail.keyed.permission.condition.subtype	string
 movesAwaitingTokens[].entryTail.keyed.permission.cost	string
 movesAwaitingTokens[].entryTail.keyed.permission.costLess	number:int
@@ -41395,6 +41461,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.key	st
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.n	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.orSubtype	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.subtype	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.cost	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.costLess	number:int
@@ -42199,6 +42266,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.condition.key	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.condition.n	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.tokens.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.condition.subtype	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.cost	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.costLess	number:int
@@ -43551,7 +43619,9 @@ movesAwaitingTokens[].keywordActionTail.armyToken.suspectedAt	number:int64
 movesAwaitingTokens[].keywordActionTail.armyToken.suspendGranted	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.tapOnPhaseIn	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.tapped	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.timesAttacked	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.tokenArtOnly	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.tokenCard	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.tokenKey	string
 movesAwaitingTokens[].keywordActionTail.armyToken.toughness	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.tributePaid	bool
@@ -43872,6 +43942,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.condition.key	string
 movesAwaitingTokens[].keywordActionTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].keywordActionTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].keywordActionTail.then.permission.cost	string
 movesAwaitingTokens[].keywordActionTail.then.permission.costLess	number:int
@@ -44683,6 +44754,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.condition.key	string
 movesAwaitingTokens[].lifeTail.each.then.permission.condition.n	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.each.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].lifeTail.each.then.permission.condition.subtype	string
 movesAwaitingTokens[].lifeTail.each.then.permission.cost	string
 movesAwaitingTokens[].lifeTail.each.then.permission.costLess	number:int
@@ -45468,6 +45540,7 @@ movesAwaitingTokens[].lifeTail.then.permission.condition.key	string
 movesAwaitingTokens[].lifeTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].lifeTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].lifeTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].lifeTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].lifeTail.then.permission.cost	string
 movesAwaitingTokens[].lifeTail.then.permission.costLess	number:int
@@ -46804,7 +46877,9 @@ movesAwaitingTokens[].millTail.run.planned[].suspectedAt	number:int64
 movesAwaitingTokens[].millTail.run.planned[].suspendGranted	bool
 movesAwaitingTokens[].millTail.run.planned[].tapOnPhaseIn	bool
 movesAwaitingTokens[].millTail.run.planned[].tapped	bool
+movesAwaitingTokens[].millTail.run.planned[].timesAttacked	number:int
 movesAwaitingTokens[].millTail.run.planned[].tokenArtOnly	bool
+movesAwaitingTokens[].millTail.run.planned[].tokenCard	bool
 movesAwaitingTokens[].millTail.run.planned[].tokenKey	string
 movesAwaitingTokens[].millTail.run.planned[].toughness	number:int
 movesAwaitingTokens[].millTail.run.planned[].tributePaid	bool
@@ -47667,7 +47742,9 @@ movesAwaitingTokens[].millTail.run.seen[].suspectedAt	number:int64
 movesAwaitingTokens[].millTail.run.seen[].suspendGranted	bool
 movesAwaitingTokens[].millTail.run.seen[].tapOnPhaseIn	bool
 movesAwaitingTokens[].millTail.run.seen[].tapped	bool
+movesAwaitingTokens[].millTail.run.seen[].timesAttacked	number:int
 movesAwaitingTokens[].millTail.run.seen[].tokenArtOnly	bool
+movesAwaitingTokens[].millTail.run.seen[].tokenCard	bool
 movesAwaitingTokens[].millTail.run.seen[].tokenKey	string
 movesAwaitingTokens[].millTail.run.seen[].toughness	number:int
 movesAwaitingTokens[].millTail.run.seen[].tributePaid	bool
@@ -47981,6 +48058,7 @@ movesAwaitingTokens[].millTail.run.then.permission.condition.key	string
 movesAwaitingTokens[].millTail.run.then.permission.condition.n	number:int
 movesAwaitingTokens[].millTail.run.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].millTail.run.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].millTail.run.then.permission.condition.subtype	string
 movesAwaitingTokens[].millTail.run.then.permission.cost	string
 movesAwaitingTokens[].millTail.run.then.permission.costLess	number:int
@@ -48761,6 +48839,7 @@ movesAwaitingTokens[].millTail.then.permission.condition.key	string
 movesAwaitingTokens[].millTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].millTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].millTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].millTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].millTail.then.permission.cost	string
 movesAwaitingTokens[].millTail.then.permission.costLess	number:int
@@ -49756,6 +49835,8 @@ movesAwaitingTokens[].stackItem.paid.altCostObjects[].epoch	number:int
 movesAwaitingTokens[].stackItem.paid.altCostObjects[].id	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.paid.assistPaid	number:int
 movesAwaitingTokens[].stackItem.paid.assistedBy	custom(uuid.UUID)
+movesAwaitingTokens[].stackItem.paid.beheld	array
+movesAwaitingTokens[].stackItem.paid.beheld[]	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.paid.beholdType	string
 movesAwaitingTokens[].stackItem.paid.chosen	array
 movesAwaitingTokens[].stackItem.paid.chosen[]	object
@@ -50931,7 +51012,9 @@ movesAwaitingTokens[].tokenGroups[].template.suspectedAt	number:int64
 movesAwaitingTokens[].tokenGroups[].template.suspendGranted	bool
 movesAwaitingTokens[].tokenGroups[].template.tapOnPhaseIn	bool
 movesAwaitingTokens[].tokenGroups[].template.tapped	bool
+movesAwaitingTokens[].tokenGroups[].template.timesAttacked	number:int
 movesAwaitingTokens[].tokenGroups[].template.tokenArtOnly	bool
+movesAwaitingTokens[].tokenGroups[].template.tokenCard	bool
 movesAwaitingTokens[].tokenGroups[].template.tokenKey	string
 movesAwaitingTokens[].tokenGroups[].template.toughness	number:int
 movesAwaitingTokens[].tokenGroups[].template.tributePaid	bool
@@ -51246,6 +51329,7 @@ movesAwaitingTokens[].tokenTail.then.permission.condition.key	string
 movesAwaitingTokens[].tokenTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].tokenTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].tokenTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].tokenTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].tokenTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].tokenTail.then.permission.cost	string
 movesAwaitingTokens[].tokenTail.then.permission.costLess	number:int
@@ -52596,7 +52680,9 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.suspectedAt	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.suspendGranted	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tapOnPhaseIn	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tapped	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.timesAttacked	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tokenArtOnly	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.tokenCard	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tokenKey	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.toughness	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.tributePaid	bool
@@ -53473,7 +53559,9 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].suspectedAt	number:int6
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].suspendGranted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tapOnPhaseIn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tapped	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].timesAttacked	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tokenArtOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tokenCard	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tokenKey	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].tributePaid	bool
@@ -54336,7 +54424,9 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].suspectedAt	number:int64
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].suspendGranted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tapOnPhaseIn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tapped	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].timesAttacked	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tokenArtOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tokenCard	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tokenKey	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].tributePaid	bool
@@ -54650,6 +54740,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.key	str
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.n	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.cost	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.costLess	number:int
@@ -55468,6 +55559,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.k
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.n	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.orSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.cost	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.costLess	number:int
@@ -56248,6 +56340,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.key	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.n	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.cost	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.costLess	number:int
@@ -57048,6 +57141,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.key	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.n	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.subtype	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.cost	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.costLess	number:int
@@ -57919,6 +58013,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.key	strin
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.n	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.subtype	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.cost	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.costLess	number:int
@@ -59250,7 +59345,9 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].suspectedAt	number:int64
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].suspendGranted	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tapOnPhaseIn	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tapped	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].timesAttacked	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tokenArtOnly	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].tokenCard	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tokenKey	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].toughness	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].tributePaid	bool
@@ -59440,6 +59537,8 @@ pausedModeWalk.item.paid.altCostObjects[].epoch	number:int
 pausedModeWalk.item.paid.altCostObjects[].id	custom(uuid.UUID)
 pausedModeWalk.item.paid.assistPaid	number:int
 pausedModeWalk.item.paid.assistedBy	custom(uuid.UUID)
+pausedModeWalk.item.paid.beheld	array
+pausedModeWalk.item.paid.beheld[]	custom(uuid.UUID)
 pausedModeWalk.item.paid.beholdType	string
 pausedModeWalk.item.paid.chosen	array
 pausedModeWalk.item.paid.chosen[]	object
@@ -59847,6 +59946,8 @@ pausedResolutionTail.item.paid.altCostObjects[].epoch	number:int
 pausedResolutionTail.item.paid.altCostObjects[].id	custom(uuid.UUID)
 pausedResolutionTail.item.paid.assistPaid	number:int
 pausedResolutionTail.item.paid.assistedBy	custom(uuid.UUID)
+pausedResolutionTail.item.paid.beheld	array
+pausedResolutionTail.item.paid.beheld[]	custom(uuid.UUID)
 pausedResolutionTail.item.paid.beholdType	string
 pausedResolutionTail.item.paid.chosen	array
 pausedResolutionTail.item.paid.chosen[]	object
@@ -60248,6 +60349,8 @@ pausedStepWalk.item.paid.altCostObjects[].epoch	number:int
 pausedStepWalk.item.paid.altCostObjects[].id	custom(uuid.UUID)
 pausedStepWalk.item.paid.assistPaid	number:int
 pausedStepWalk.item.paid.assistedBy	custom(uuid.UUID)
+pausedStepWalk.item.paid.beheld	array
+pausedStepWalk.item.paid.beheld[]	custom(uuid.UUID)
 pausedStepWalk.item.paid.beholdType	string
 pausedStepWalk.item.paid.chosen	array
 pausedStepWalk.item.paid.chosen[]	object
@@ -61831,7 +61934,9 @@ pendingChoices[].attackSplit.settled.chosen[].template.suspectedAt	number:int64
 pendingChoices[].attackSplit.settled.chosen[].template.suspendGranted	bool
 pendingChoices[].attackSplit.settled.chosen[].template.tapOnPhaseIn	bool
 pendingChoices[].attackSplit.settled.chosen[].template.tapped	bool
+pendingChoices[].attackSplit.settled.chosen[].template.timesAttacked	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.tokenArtOnly	bool
+pendingChoices[].attackSplit.settled.chosen[].template.tokenCard	bool
 pendingChoices[].attackSplit.settled.chosen[].template.tokenKey	string
 pendingChoices[].attackSplit.settled.chosen[].template.toughness	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.tributePaid	bool
@@ -62714,7 +62819,9 @@ pendingChoices[].attackSplit.settled.groups[].template.suspectedAt	number:int64
 pendingChoices[].attackSplit.settled.groups[].template.suspendGranted	bool
 pendingChoices[].attackSplit.settled.groups[].template.tapOnPhaseIn	bool
 pendingChoices[].attackSplit.settled.groups[].template.tapped	bool
+pendingChoices[].attackSplit.settled.groups[].template.timesAttacked	number:int
 pendingChoices[].attackSplit.settled.groups[].template.tokenArtOnly	bool
+pendingChoices[].attackSplit.settled.groups[].template.tokenCard	bool
 pendingChoices[].attackSplit.settled.groups[].template.tokenKey	string
 pendingChoices[].attackSplit.settled.groups[].template.toughness	number:int
 pendingChoices[].attackSplit.settled.groups[].template.tributePaid	bool
@@ -63033,6 +63140,7 @@ pendingChoices[].attackSplit.tail.permission.condition.key	string
 pendingChoices[].attackSplit.tail.permission.condition.n	number:int
 pendingChoices[].attackSplit.tail.permission.condition.objectEpoch	number:int
 pendingChoices[].attackSplit.tail.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].attackSplit.tail.permission.condition.orSubtype	string
 pendingChoices[].attackSplit.tail.permission.condition.subtype	string
 pendingChoices[].attackSplit.tail.permission.cost	string
 pendingChoices[].attackSplit.tail.permission.costLess	number:int
@@ -64359,7 +64467,9 @@ pendingChoices[].attackSplit.template.suspectedAt	number:int64
 pendingChoices[].attackSplit.template.suspendGranted	bool
 pendingChoices[].attackSplit.template.tapOnPhaseIn	bool
 pendingChoices[].attackSplit.template.tapped	bool
+pendingChoices[].attackSplit.template.timesAttacked	number:int
 pendingChoices[].attackSplit.template.tokenArtOnly	bool
+pendingChoices[].attackSplit.template.tokenCard	bool
 pendingChoices[].attackSplit.template.tokenKey	string
 pendingChoices[].attackSplit.template.toughness	number:int
 pendingChoices[].attackSplit.template.tributePaid	bool
@@ -64512,6 +64622,8 @@ pendingChoices[].copyWalk.item.paid.altCostObjects[].epoch	number:int
 pendingChoices[].copyWalk.item.paid.altCostObjects[].id	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.paid.assistPaid	number:int
 pendingChoices[].copyWalk.item.paid.assistedBy	custom(uuid.UUID)
+pendingChoices[].copyWalk.item.paid.beheld	array
+pendingChoices[].copyWalk.item.paid.beheld[]	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.paid.beholdType	string
 pendingChoices[].copyWalk.item.paid.chosen	array
 pendingChoices[].copyWalk.item.paid.chosen[]	object
@@ -65675,7 +65787,9 @@ pendingChoices[].copyWalk.src.suspectedAt	number:int64
 pendingChoices[].copyWalk.src.suspendGranted	bool
 pendingChoices[].copyWalk.src.tapOnPhaseIn	bool
 pendingChoices[].copyWalk.src.tapped	bool
+pendingChoices[].copyWalk.src.timesAttacked	number:int
 pendingChoices[].copyWalk.src.tokenArtOnly	bool
+pendingChoices[].copyWalk.src.tokenCard	bool
 pendingChoices[].copyWalk.src.tokenKey	string
 pendingChoices[].copyWalk.src.toughness	number:int
 pendingChoices[].copyWalk.src.tributePaid	bool
@@ -66483,6 +66597,7 @@ pendingChoices[].diceRoll.then.permission.condition.key	string
 pendingChoices[].diceRoll.then.permission.condition.n	number:int
 pendingChoices[].diceRoll.then.permission.condition.objectEpoch	number:int
 pendingChoices[].diceRoll.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].diceRoll.then.permission.condition.orSubtype	string
 pendingChoices[].diceRoll.then.permission.condition.subtype	string
 pendingChoices[].diceRoll.then.permission.cost	string
 pendingChoices[].diceRoll.then.permission.costLess	number:int
@@ -68084,6 +68199,7 @@ pendingChoices[].divideShield.walk.each.permission.condition.key	string
 pendingChoices[].divideShield.walk.each.permission.condition.n	number:int
 pendingChoices[].divideShield.walk.each.permission.condition.objectEpoch	number:int
 pendingChoices[].divideShield.walk.each.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.each.permission.condition.orSubtype	string
 pendingChoices[].divideShield.walk.each.permission.condition.subtype	string
 pendingChoices[].divideShield.walk.each.permission.cost	string
 pendingChoices[].divideShield.walk.each.permission.costLess	number:int
@@ -68866,6 +68982,7 @@ pendingChoices[].divideShield.walk.then.permission.condition.key	string
 pendingChoices[].divideShield.walk.then.permission.condition.n	number:int
 pendingChoices[].divideShield.walk.then.permission.condition.objectEpoch	number:int
 pendingChoices[].divideShield.walk.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.then.permission.condition.orSubtype	string
 pendingChoices[].divideShield.walk.then.permission.condition.subtype	string
 pendingChoices[].divideShield.walk.then.permission.cost	string
 pendingChoices[].divideShield.walk.then.permission.costLess	number:int
@@ -69654,6 +69771,7 @@ pendingChoices[].libraryOrder.then.permission.condition.key	string
 pendingChoices[].libraryOrder.then.permission.condition.n	number:int
 pendingChoices[].libraryOrder.then.permission.condition.objectEpoch	number:int
 pendingChoices[].libraryOrder.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].libraryOrder.then.permission.condition.orSubtype	string
 pendingChoices[].libraryOrder.then.permission.condition.subtype	string
 pendingChoices[].libraryOrder.then.permission.cost	string
 pendingChoices[].libraryOrder.then.permission.costLess	number:int
@@ -70501,6 +70619,7 @@ pendingChoices[].nameThen.permission.condition.key	string
 pendingChoices[].nameThen.permission.condition.n	number:int
 pendingChoices[].nameThen.permission.condition.objectEpoch	number:int
 pendingChoices[].nameThen.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].nameThen.permission.condition.orSubtype	string
 pendingChoices[].nameThen.permission.condition.subtype	string
 pendingChoices[].nameThen.permission.cost	string
 pendingChoices[].nameThen.permission.costLess	number:int
@@ -71828,6 +71947,7 @@ pendingChoices[].pickTail.permission.condition.key	string
 pendingChoices[].pickTail.permission.condition.n	number:int
 pendingChoices[].pickTail.permission.condition.objectEpoch	number:int
 pendingChoices[].pickTail.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].pickTail.permission.condition.orSubtype	string
 pendingChoices[].pickTail.permission.condition.subtype	string
 pendingChoices[].pickTail.permission.cost	string
 pendingChoices[].pickTail.permission.costLess	number:int
@@ -72658,6 +72778,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.condition.k
 pendingChoices[].replacementResume.event.counterTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.counterTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.costLess	number:int
@@ -73449,6 +73570,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.conditi
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.cost	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.costLess	number:int
@@ -74231,6 +74353,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.conditi
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.cost	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.costLess	number:int
@@ -75403,6 +75526,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.condition.ke
 pendingChoices[].replacementResume.event.damageTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.costLess	number:int
@@ -76340,6 +76464,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.cost	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.costLess	number:int
@@ -77203,6 +77328,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.conditi
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.cost	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.costLess	number:int
@@ -77985,6 +78111,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.ke
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.cost	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.costLess	number:int
@@ -78803,6 +78930,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.cost	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.costLess	number:int
@@ -79607,6 +79735,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condit
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.cost	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.costLess	number:int
@@ -80959,7 +81088,9 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.suspectedAt
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.suspendGranted	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tapped	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.timesAttacked	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tokenArtOnly	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tokenCard	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tokenKey	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.toughness	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.tributePaid	bool
@@ -81280,6 +81411,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condi
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.costLess	number:int
@@ -82091,6 +82223,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.cost	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.costLess	number:int
@@ -82876,6 +83009,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.key	
 pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.costLess	number:int
@@ -84212,7 +84346,9 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].suspectedAt	numb
 pendingChoices[].replacementResume.event.millTail.run.planned[].suspendGranted	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].tapped	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].timesAttacked	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].tokenArtOnly	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].tokenCard	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].tokenKey	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].toughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].tributePaid	bool
@@ -85075,7 +85211,9 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].suspectedAt	number:
 pendingChoices[].replacementResume.event.millTail.run.seen[].suspendGranted	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].tapped	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].timesAttacked	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].tokenArtOnly	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].tokenCard	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].tokenKey	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].toughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].tributePaid	bool
@@ -85389,6 +85527,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.
 pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.cost	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.costLess	number:int
@@ -86169,6 +86308,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.condition.key	
 pendingChoices[].replacementResume.event.millTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.millTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.millTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.millTail.then.permission.costLess	number:int
@@ -87164,6 +87304,8 @@ pendingChoices[].replacementResume.event.stackItem.paid.altCostObjects[].epoch	n
 pendingChoices[].replacementResume.event.stackItem.paid.altCostObjects[].id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.paid.assistPaid	number:int
 pendingChoices[].replacementResume.event.stackItem.paid.assistedBy	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.stackItem.paid.beheld	array
+pendingChoices[].replacementResume.event.stackItem.paid.beheld[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.paid.beholdType	string
 pendingChoices[].replacementResume.event.stackItem.paid.chosen	array
 pendingChoices[].replacementResume.event.stackItem.paid.chosen[]	object
@@ -88339,7 +88481,9 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.suspectedAt	numb
 pendingChoices[].replacementResume.event.tokenGroups[].template.suspendGranted	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.tapped	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.timesAttacked	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.tokenArtOnly	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.tokenCard	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.tokenKey	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.toughness	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.tributePaid	bool
@@ -88654,6 +88798,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.key
 pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.costLess	number:int
@@ -90004,7 +90149,9 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.sus
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.suspendGranted	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tapped	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.timesAttacked	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tokenArtOnly	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tokenCard	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tokenKey	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.toughness	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.tributePaid	bool
@@ -90881,7 +91028,9 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].susp
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].suspendGranted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tapped	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].timesAttacked	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tokenArtOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tokenCard	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tokenKey	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].tributePaid	bool
@@ -91744,7 +91893,9 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].suspect
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].suspendGranted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tapped	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].timesAttacked	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tokenArtOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tokenCard	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tokenKey	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].tributePaid	bool
@@ -92058,6 +92209,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.cost	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.costLess	number:int
@@ -92876,6 +93028,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.cost	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.costLess	number:int
@@ -93656,6 +93809,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.con
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.cost	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.costLess	number:int
@@ -94456,6 +94610,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.c
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.cost	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.costLess	number:int
@@ -95327,6 +95482,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.cost	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.costLess	number:int
@@ -96658,7 +96814,9 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].suspectedA
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].suspendGranted	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tapOnPhaseIn	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tapped	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].timesAttacked	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tokenArtOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tokenCard	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tokenKey	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].tributePaid	bool
@@ -97004,6 +97162,7 @@ pendingChoices[].scryThen.permission.condition.key	string
 pendingChoices[].scryThen.permission.condition.n	number:int
 pendingChoices[].scryThen.permission.condition.objectEpoch	number:int
 pendingChoices[].scryThen.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].scryThen.permission.condition.orSubtype	string
 pendingChoices[].scryThen.permission.condition.subtype	string
 pendingChoices[].scryThen.permission.cost	string
 pendingChoices[].scryThen.permission.costLess	number:int
@@ -97838,6 +97997,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.condition.key	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.condition.n	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.condition.objectEpoch	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].searchPrompt.spec.thenTail.permission.condition.orSubtype	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.condition.subtype	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.cost	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.costLess	number:int
@@ -99976,7 +100136,9 @@ pendingChoices[].targetWalk.frame.source.suspectedAt	number:int64
 pendingChoices[].targetWalk.frame.source.suspendGranted	bool
 pendingChoices[].targetWalk.frame.source.tapOnPhaseIn	bool
 pendingChoices[].targetWalk.frame.source.tapped	bool
+pendingChoices[].targetWalk.frame.source.timesAttacked	number:int
 pendingChoices[].targetWalk.frame.source.tokenArtOnly	bool
+pendingChoices[].targetWalk.frame.source.tokenCard	bool
 pendingChoices[].targetWalk.frame.source.tokenKey	string
 pendingChoices[].targetWalk.frame.source.toughness	number:int
 pendingChoices[].targetWalk.frame.source.tributePaid	bool
@@ -101429,7 +101591,9 @@ pendingChoices[].triggerFrame.source.suspectedAt	number:int64
 pendingChoices[].triggerFrame.source.suspendGranted	bool
 pendingChoices[].triggerFrame.source.tapOnPhaseIn	bool
 pendingChoices[].triggerFrame.source.tapped	bool
+pendingChoices[].triggerFrame.source.timesAttacked	number:int
 pendingChoices[].triggerFrame.source.tokenArtOnly	bool
+pendingChoices[].triggerFrame.source.tokenCard	bool
 pendingChoices[].triggerFrame.source.tokenKey	string
 pendingChoices[].triggerFrame.source.toughness	number:int
 pendingChoices[].triggerFrame.source.tributePaid	bool
@@ -101711,6 +101875,8 @@ pendingTriggers[].paid.altCostObjects[].epoch	number:int
 pendingTriggers[].paid.altCostObjects[].id	custom(uuid.UUID)
 pendingTriggers[].paid.assistPaid	number:int
 pendingTriggers[].paid.assistedBy	custom(uuid.UUID)
+pendingTriggers[].paid.beheld	array
+pendingTriggers[].paid.beheld[]	custom(uuid.UUID)
 pendingTriggers[].paid.beholdType	string
 pendingTriggers[].paid.chosen	array
 pendingTriggers[].paid.chosen[]	object
@@ -103171,7 +103337,9 @@ phasedOut.cards[].suspectedAt	number:int64
 phasedOut.cards[].suspendGranted	bool
 phasedOut.cards[].tapOnPhaseIn	bool
 phasedOut.cards[].tapped	bool
+phasedOut.cards[].timesAttacked	number:int
 phasedOut.cards[].tokenArtOnly	bool
+phasedOut.cards[].tokenCard	bool
 phasedOut.cards[].tokenKey	string
 phasedOut.cards[].toughness	number:int
 phasedOut.cards[].tributePaid	bool
@@ -104040,7 +104208,9 @@ planechase.deck.cards[].suspectedAt	number:int64
 planechase.deck.cards[].suspendGranted	bool
 planechase.deck.cards[].tapOnPhaseIn	bool
 planechase.deck.cards[].tapped	bool
+planechase.deck.cards[].timesAttacked	number:int
 planechase.deck.cards[].tokenArtOnly	bool
+planechase.deck.cards[].tokenCard	bool
 planechase.deck.cards[].tokenKey	string
 planechase.deck.cards[].toughness	number:int
 planechase.deck.cards[].tributePaid	bool
@@ -104906,7 +105076,9 @@ planechase.faceUp.cards[].suspectedAt	number:int64
 planechase.faceUp.cards[].suspendGranted	bool
 planechase.faceUp.cards[].tapOnPhaseIn	bool
 planechase.faceUp.cards[].tapped	bool
+planechase.faceUp.cards[].timesAttacked	number:int
 planechase.faceUp.cards[].tokenArtOnly	bool
+planechase.faceUp.cards[].tokenCard	bool
 planechase.faceUp.cards[].tokenKey	string
 planechase.faceUp.cards[].toughness	number:int
 planechase.faceUp.cards[].tributePaid	bool
@@ -106040,7 +106212,9 @@ resolving.card.suspectedAt	number:int64
 resolving.card.suspendGranted	bool
 resolving.card.tapOnPhaseIn	bool
 resolving.card.tapped	bool
+resolving.card.timesAttacked	number:int
 resolving.card.tokenArtOnly	bool
+resolving.card.tokenCard	bool
 resolving.card.tokenKey	string
 resolving.card.toughness	number:int
 resolving.card.tributePaid	bool
@@ -106153,6 +106327,8 @@ resolving.item.paid.altCostObjects[].epoch	number:int
 resolving.item.paid.altCostObjects[].id	custom(uuid.UUID)
 resolving.item.paid.assistPaid	number:int
 resolving.item.paid.assistedBy	custom(uuid.UUID)
+resolving.item.paid.beheld	array
+resolving.item.paid.beheld[]	custom(uuid.UUID)
 resolving.item.paid.beholdType	string
 resolving.item.paid.chosen	array
 resolving.item.paid.chosen[]	object
@@ -107635,7 +107811,9 @@ seats[].attractionDeck.cards[].suspectedAt	number:int64
 seats[].attractionDeck.cards[].suspendGranted	bool
 seats[].attractionDeck.cards[].tapOnPhaseIn	bool
 seats[].attractionDeck.cards[].tapped	bool
+seats[].attractionDeck.cards[].timesAttacked	number:int
 seats[].attractionDeck.cards[].tokenArtOnly	bool
+seats[].attractionDeck.cards[].tokenCard	bool
 seats[].attractionDeck.cards[].tokenKey	string
 seats[].attractionDeck.cards[].toughness	number:int
 seats[].attractionDeck.cards[].tributePaid	bool
@@ -107678,6 +107856,7 @@ seats[].castPermissions[].condition.key	string
 seats[].castPermissions[].condition.n	number:int
 seats[].castPermissions[].condition.objectEpoch	number:int
 seats[].castPermissions[].condition.objectID	custom(uuid.UUID)
+seats[].castPermissions[].condition.orSubtype	string
 seats[].castPermissions[].condition.subtype	string
 seats[].castPermissions[].cost	string
 seats[].castPermissions[].costLess	number:int
@@ -108706,7 +108885,9 @@ seats[].command.cards[].suspectedAt	number:int64
 seats[].command.cards[].suspendGranted	bool
 seats[].command.cards[].tapOnPhaseIn	bool
 seats[].command.cards[].tapped	bool
+seats[].command.cards[].timesAttacked	number:int
 seats[].command.cards[].tokenArtOnly	bool
+seats[].command.cards[].tokenCard	bool
 seats[].command.cards[].tokenKey	string
 seats[].command.cards[].toughness	number:int
 seats[].command.cards[].tributePaid	bool
@@ -109574,7 +109755,9 @@ seats[].companion.cards[].suspectedAt	number:int64
 seats[].companion.cards[].suspendGranted	bool
 seats[].companion.cards[].tapOnPhaseIn	bool
 seats[].companion.cards[].tapped	bool
+seats[].companion.cards[].timesAttacked	number:int
 seats[].companion.cards[].tokenArtOnly	bool
+seats[].companion.cards[].tokenCard	bool
 seats[].companion.cards[].tokenKey	string
 seats[].companion.cards[].toughness	number:int
 seats[].companion.cards[].tributePaid	bool
@@ -110440,7 +110623,9 @@ seats[].contraptionDeck.cards[].suspectedAt	number:int64
 seats[].contraptionDeck.cards[].suspendGranted	bool
 seats[].contraptionDeck.cards[].tapOnPhaseIn	bool
 seats[].contraptionDeck.cards[].tapped	bool
+seats[].contraptionDeck.cards[].timesAttacked	number:int
 seats[].contraptionDeck.cards[].tokenArtOnly	bool
+seats[].contraptionDeck.cards[].tokenCard	bool
 seats[].contraptionDeck.cards[].tokenKey	string
 seats[].contraptionDeck.cards[].toughness	number:int
 seats[].contraptionDeck.cards[].tributePaid	bool
@@ -111309,7 +111494,9 @@ seats[].departedPermanents[].source.suspectedAt	number:int64
 seats[].departedPermanents[].source.suspendGranted	bool
 seats[].departedPermanents[].source.tapOnPhaseIn	bool
 seats[].departedPermanents[].source.tapped	bool
+seats[].departedPermanents[].source.timesAttacked	number:int
 seats[].departedPermanents[].source.tokenArtOnly	bool
+seats[].departedPermanents[].source.tokenCard	bool
 seats[].departedPermanents[].source.tokenKey	string
 seats[].departedPermanents[].source.toughness	number:int
 seats[].departedPermanents[].source.tributePaid	bool
@@ -112201,7 +112388,9 @@ seats[].emblems.cards[].suspectedAt	number:int64
 seats[].emblems.cards[].suspendGranted	bool
 seats[].emblems.cards[].tapOnPhaseIn	bool
 seats[].emblems.cards[].tapped	bool
+seats[].emblems.cards[].timesAttacked	number:int
 seats[].emblems.cards[].tokenArtOnly	bool
+seats[].emblems.cards[].tokenCard	bool
 seats[].emblems.cards[].tokenKey	string
 seats[].emblems.cards[].toughness	number:int
 seats[].emblems.cards[].tributePaid	bool
@@ -113165,7 +113354,9 @@ seats[].graveyard.cards[].suspectedAt	number:int64
 seats[].graveyard.cards[].suspendGranted	bool
 seats[].graveyard.cards[].tapOnPhaseIn	bool
 seats[].graveyard.cards[].tapped	bool
+seats[].graveyard.cards[].timesAttacked	number:int
 seats[].graveyard.cards[].tokenArtOnly	bool
+seats[].graveyard.cards[].tokenCard	bool
 seats[].graveyard.cards[].tokenKey	string
 seats[].graveyard.cards[].toughness	number:int
 seats[].graveyard.cards[].tributePaid	bool
@@ -114029,7 +114220,9 @@ seats[].hand.cards[].suspectedAt	number:int64
 seats[].hand.cards[].suspendGranted	bool
 seats[].hand.cards[].tapOnPhaseIn	bool
 seats[].hand.cards[].tapped	bool
+seats[].hand.cards[].timesAttacked	number:int
 seats[].hand.cards[].tokenArtOnly	bool
+seats[].hand.cards[].tokenCard	bool
 seats[].hand.cards[].tokenKey	string
 seats[].hand.cards[].toughness	number:int
 seats[].hand.cards[].tributePaid	bool
@@ -114898,7 +115091,9 @@ seats[].junkyard.cards[].suspectedAt	number:int64
 seats[].junkyard.cards[].suspendGranted	bool
 seats[].junkyard.cards[].tapOnPhaseIn	bool
 seats[].junkyard.cards[].tapped	bool
+seats[].junkyard.cards[].timesAttacked	number:int
 seats[].junkyard.cards[].tokenArtOnly	bool
+seats[].junkyard.cards[].tokenCard	bool
 seats[].junkyard.cards[].tokenKey	string
 seats[].junkyard.cards[].toughness	number:int
 seats[].junkyard.cards[].tributePaid	bool
@@ -115792,7 +115987,9 @@ seats[].library.cards[].suspectedAt	number:int64
 seats[].library.cards[].suspendGranted	bool
 seats[].library.cards[].tapOnPhaseIn	bool
 seats[].library.cards[].tapped	bool
+seats[].library.cards[].timesAttacked	number:int
 seats[].library.cards[].tokenArtOnly	bool
+seats[].library.cards[].tokenCard	bool
 seats[].library.cards[].tokenKey	string
 seats[].library.cards[].toughness	number:int
 seats[].library.cards[].tributePaid	bool
@@ -117569,7 +117766,9 @@ seats[].scrapheap.cards[].suspectedAt	number:int64
 seats[].scrapheap.cards[].suspendGranted	bool
 seats[].scrapheap.cards[].tapOnPhaseIn	bool
 seats[].scrapheap.cards[].tapped	bool
+seats[].scrapheap.cards[].timesAttacked	number:int
 seats[].scrapheap.cards[].tokenArtOnly	bool
+seats[].scrapheap.cards[].tokenCard	bool
 seats[].scrapheap.cards[].tokenKey	string
 seats[].scrapheap.cards[].toughness	number:int
 seats[].scrapheap.cards[].tributePaid	bool
@@ -118434,7 +118633,9 @@ seats[].sideboard.cards[].suspectedAt	number:int64
 seats[].sideboard.cards[].suspendGranted	bool
 seats[].sideboard.cards[].tapOnPhaseIn	bool
 seats[].sideboard.cards[].tapped	bool
+seats[].sideboard.cards[].timesAttacked	number:int
 seats[].sideboard.cards[].tokenArtOnly	bool
+seats[].sideboard.cards[].tokenCard	bool
 seats[].sideboard.cards[].tokenKey	string
 seats[].sideboard.cards[].toughness	number:int
 seats[].sideboard.cards[].tributePaid	bool
@@ -118904,6 +119105,7 @@ spellsCastThisTurn{}.notFromHand	number:int
 spellsCastThisTurn{}.omenSpells	number:int
 spellsCastThisTurn{}.otterSpellsExceptAlania	number:int
 spellsCastThisTurn{}.sorceries	number:int
+spellsCastThisTurn{}.targetingCreature	number:int
 spellsCastThisTurn{}.xSpells	number:int
 splitSecondActive	bool
 stack	object
@@ -119758,7 +119960,9 @@ stack.cards[].suspectedAt	number:int64
 stack.cards[].suspendGranted	bool
 stack.cards[].tapOnPhaseIn	bool
 stack.cards[].tapped	bool
+stack.cards[].timesAttacked	number:int
 stack.cards[].tokenArtOnly	bool
+stack.cards[].tokenCard	bool
 stack.cards[].tokenKey	string
 stack.cards[].toughness	number:int
 stack.cards[].tributePaid	bool
@@ -119874,6 +120078,8 @@ stackMeta[].paid.altCostObjects[].epoch	number:int
 stackMeta[].paid.altCostObjects[].id	custom(uuid.UUID)
 stackMeta[].paid.assistPaid	number:int
 stackMeta[].paid.assistedBy	custom(uuid.UUID)
+stackMeta[].paid.beheld	array
+stackMeta[].paid.beheld[]	custom(uuid.UUID)
 stackMeta[].paid.beholdType	string
 stackMeta[].paid.chosen	array
 stackMeta[].paid.chosen[]	object

@@ -2762,6 +2762,10 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 			attacks := make([]AttackRecord, len(g.TurnTally.Attacks))
 			copy(attacks, g.TurnTally.Attacks)
 			g.TurnTally.Attacks = append(attacks, rec)
+			// The game-long count of this object's attacks.
+			if i := findCardOnBattlefield(g, ev.CardID); i >= 0 {
+				g.Battlefield.Cards[i].TimesAttacked++
+			}
 			// #5368: and under the combat phase in progress.
 			g.recordCombatAttackLocked(rec)
 		}

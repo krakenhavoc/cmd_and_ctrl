@@ -1441,6 +1441,10 @@ type cardSnapshot struct {
 	// paid. Carried for ChosenPlayer's reason: a player chose it and
 	// nothing can re-derive it. Old snapshots have no key and read zero.
 	ChosenNumber int `json:"chosenNumber,omitempty"`
+	// TimesAttacked is how many times this object has attacked this game
+	// (Rampaging Ursaguana). Carried because nothing can re-derive it. Old
+	// snapshots have no key and read zero.
+	TimesAttacked int `json:"timesAttacked,omitempty"`
 	// ChosenPermanent is the permanent chosen as this one entered
 	// (ADR 0155 §8, #3202) — Scheming Fence's. Carried for
 	// ChosenPlayer's reason: a player chose it and nothing can
@@ -1637,6 +1641,9 @@ type cardSnapshot struct {
 	// Additive: a file without it is a card from its starting deck, or a
 	// card of a game begun before the stamp (Player.StartingDeckSet).
 	NotFromStartingDeck bool `json:"notFromStartingDeck,omitempty"`
+	// TokenCard is Card.TokenCard (S7-11, #6479). Additive: a file
+	// without it holds no token card, which every game before it did.
+	TokenCard bool `json:"tokenCard,omitempty"`
 	// Perpetual is Card.Perpetual (S7-04, #6479). Additive: a file
 	// without it is a card with no perpetual change beyond a keyword,
 	// which every card before it was. A kind or a bundle this binary
@@ -3546,6 +3553,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		SecretChoice:               c.SecretChoice,
 		SecretChoiceBy:             c.SecretChoiceBy,
 		ChosenNumber:               c.ChosenNumber,
+		TimesAttacked:              c.TimesAttacked,
 		ChosenPermanent:            objectRefPtr(c.ChosenPermanent),
 		LinkedPermanent:            objectRefPtr(c.LinkedPermanent),
 		ChosenCard:                 objectRefPtr(c.ChosenCard),
@@ -3578,6 +3586,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
 		NotFromStartingDeck:        c.NotFromStartingDeck,
+		TokenCard:                  c.TokenCard,
 		RingBearer:                 c.RingBearer,
 		RingTemptations:            c.RingTemptations,
 		Unlocked:                   c.Unlocked,
@@ -4793,6 +4802,7 @@ func restoreCard(c *cardSnapshot) Card {
 		SecretChoice:               c.SecretChoice,
 		SecretChoiceBy:             c.SecretChoiceBy,
 		ChosenNumber:               c.ChosenNumber,
+		TimesAttacked:              c.TimesAttacked,
 		ChosenPermanent:            objectRefValue(c.ChosenPermanent),
 		LinkedPermanent:            objectRefValue(c.LinkedPermanent),
 		ChosenCard:                 objectRefValue(c.ChosenCard),
@@ -4825,6 +4835,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
 		NotFromStartingDeck:        c.NotFromStartingDeck,
+		TokenCard:                  c.TokenCard,
 		RingBearer:                 c.RingBearer,
 		RingTemptations:            c.RingTemptations,
 		Unlocked:                   c.Unlocked,

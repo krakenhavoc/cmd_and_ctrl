@@ -1466,6 +1466,11 @@ export type LogKind =
   // `new_zone` where it went and `seat` who conjured (and owns) it. A
   // conjure into a hand or a library names the zone and NOT the card.
   | "conjure"
+  // S7-11 (#6479): a card's effect created a "token card" and put it
+  // into a hand, a library or a graveyard. `label` is its name (the
+  // ability that made it names it in public), `new_zone` the zone,
+  // `seat` who made it and `target_seat` whose zone it went to.
+  | "token_card"
   // ADR 0086 (#1238): a storm trigger settled on its count
   // (CR 702.40a). `card_id` is the storm spell and `amount` the
   // number of OTHER spells cast before it this turn, which is how

@@ -2527,9 +2527,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		//
 		// #5406: and the creature type a behold chose (CR 601.2b) —
 		// Celestial Reunion's "the revealed card is the chosen type".
-		Paid: paidWithBeholdType(paidWithAltCostObjects(paidWithBranchAndDiscards(
+		Paid: paidWithBeheld(paidWithBeholdType(paidWithAltCostObjects(paidWithBranchAndDiscards(
 			paidWithGift(paidWithExiledCards(paidWithExiledPermanents(paidWithSacrifices(paidWithOptionalCosts(paid, costPlan), g.sacrificeRefsLocked(params.SacrificeIDs)), params.ExilePermanentIDs, g.exiledRefsLocked(params.ExilePermanentIDs)), params.ExileIDs), params.GiftOpponent),
-			params.CostBranch, allDiscards), g.sacrificeRefsLocked(params.AltCostIDs)), planBeholdType(costPlan, params.BeholdType)),
+			params.CostBranch, allDiscards), g.sacrificeRefsLocked(params.AltCostIDs)), planBeholdType(costPlan, params.BeholdType)), planBeheldIDs(costPlan, params.RevealIDs)),
 		Seq: g.nextStackSeqLocked(),
 		// S20: remember the clause the targets were validated under so
 		// the resolution re-check and per-slot effect checks use it.
@@ -2858,6 +2858,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// CR 702.33a: Vine Gecko's "first kicked spell you cast each turn".
 	if KickedTimesPaid(card, params.OptionalCosts) > 0 {
 		tally.Kicked++
+	}
+	// Head of the Class's "first spell you cast that targets a creature".
+	if g.castTargetsACreatureLocked(params.Targets) {
+		tally.TargetingCreature++
 	}
 	// #5235: "if you haven't cast a spell from your hand this turn".
 	// src is the zone the card was found in before CR 601.2a moved it to
@@ -13475,4 +13479,22 @@ func (g *Game) sacrificedProducibleLocked(ids []uuid.UUID) []string {
 		out = append(out, types)
 	}
 	return out
+}
+
+// castTargetsACreatureLocked reports whether one of the targets a spell
+// was announced with (CR 601.2c) is a creature on the battlefield, the
+// reading Informed Inkwright's Repartee and Head of the Class share.
+// Caller must hold g.mu.
+func (g *Game) castTargetsACreatureLocked(targets []TargetRef) bool {
+	for _, t := range targets {
+		if t.Kind != TargetCard {
+			continue
+		}
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; c.InstanceID == t.ID && c.IsCreature() {
+				return true
+			}
+		}
+	}
+	return false
 }

@@ -315,7 +315,7 @@ func mergeCatalogParts(parts []*CardDef) *CardDef {
 		// (Victory of the Pyrohammer). Read live off the composite key by
 		// the cleanup step, so it ends with the grant.
 		merged.DamageStaysThroughCleanup = merged.DamageStaysThroughCleanup || g.DamageStaysThroughCleanup
-		merged.DamageStaysOnAllCreatures = merged.DamageStaysOnAllCreatures || g.DamageStaysOnAllCreatures
+		merged.CreaturesKeepDamageThroughCleanup = merged.CreaturesKeepDamageThroughCleanup || g.CreaturesKeepDamageThroughCleanup
 		if len(g.TriggerDoublers) > 0 {
 			merged.TriggerDoublers = append(append([]TriggerDoubler(nil), merged.TriggerDoublers...), g.TriggerDoublers...)
 		}

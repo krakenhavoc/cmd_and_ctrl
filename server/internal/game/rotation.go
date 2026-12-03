@@ -95,15 +95,12 @@ func (g *Game) sweepTurnEndLocked() {
 		g.TurnTally.GraveyardBecomes = nil
 		g.layerVersion.Add(1)
 	}
-	keepCreatureDamage := g.anyDamageStaysOnAllCreaturesLocked()
+	keepAll, keepFor := g.cleanupDamageScopesLocked()
 	for i := range g.Battlefield.Cards {
 		// #2058: Ancient Adamantoise's printed "damage isn't removed
 		// from this creature during cleanup steps".
-		if g.Battlefield.Cards[i].keepsDamageThroughCleanup() {
-			continue
-		}
-		// S82 GAP7 f101 (#6479): "damage isn't removed from creatures".
-		if keepCreatureDamage && g.Battlefield.Cards[i].IsCreature() {
+		if g.Battlefield.Cards[i].keepsDamageThroughCleanup() ||
+			keepsDamageBySomeoneElse(&g.Battlefield.Cards[i], keepAll, keepFor) {
 			continue
 		}
 		clearBattlefieldDamage(&g.Battlefield.Cards[i])
