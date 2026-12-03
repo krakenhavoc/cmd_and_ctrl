@@ -676,6 +676,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// or planeswalks (s82_gap7_f102_helpers.go).
 	printedEntropyToken,
 	printedOmenpathToken,
+	// S82 gap7 batch f037: Celestine Cave Witch's Curse (#6479).
+	printedF037CurseToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init
