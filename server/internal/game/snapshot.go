@@ -1426,6 +1426,10 @@ type cardSnapshot struct {
 	// paid. Carried for ChosenPlayer's reason: a player chose it and
 	// nothing can re-derive it. Old snapshots have no key and read zero.
 	ChosenNumber int `json:"chosenNumber,omitempty"`
+	// TimesAttacked is how many times this object has attacked this game
+	// (Rampaging Ursaguana). Carried because nothing can re-derive it. Old
+	// snapshots have no key and read zero.
+	TimesAttacked int `json:"timesAttacked,omitempty"`
 	// ChosenPermanent is the permanent chosen as this one entered
 	// (ADR 0155 §8, #3202) — Scheming Fence's. Carried for
 	// ChosenPlayer's reason: a player chose it and nothing can
@@ -3523,6 +3527,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		SecretChoice:               c.SecretChoice,
 		SecretChoiceBy:             c.SecretChoiceBy,
 		ChosenNumber:               c.ChosenNumber,
+		TimesAttacked:              c.TimesAttacked,
 		ChosenPermanent:            objectRefPtr(c.ChosenPermanent),
 		LinkedPermanent:            objectRefPtr(c.LinkedPermanent),
 		ChosenCard:                 objectRefPtr(c.ChosenCard),
@@ -4766,6 +4771,7 @@ func restoreCard(c *cardSnapshot) Card {
 		SecretChoice:               c.SecretChoice,
 		SecretChoiceBy:             c.SecretChoiceBy,
 		ChosenNumber:               c.ChosenNumber,
+		TimesAttacked:              c.TimesAttacked,
 		ChosenPermanent:            objectRefValue(c.ChosenPermanent),
 		LinkedPermanent:            objectRefValue(c.LinkedPermanent),
 		ChosenCard:                 objectRefValue(c.ChosenCard),

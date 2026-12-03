@@ -664,6 +664,9 @@ var cardFields = plan(
 	// (Phyrexian Processor's life paid). A player's choice, so nothing
 	// can rebuild it — and it is the size of every token it makes.
 	"ChosenNumber", carried, "",
+	// S82 GAP7 f098: how many times the object has attacked this game
+	// (Rampaging Ursaguana). Nothing can rebuild it.
+	"TimesAttacked", carried, "",
 	// ADR 0155 §8 (#3202): the permanent chosen as it entered (Scheming
 	// Fence's). A player's choice, so nothing can rebuild it.
 	"ChosenPermanent", carried, "",

@@ -378,6 +378,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		// entered. A Phyrexian Processor that is bounced and recast
 		// pays life again.
 		c.ChosenNumber = 0
+		c.TimesAttacked = 0
 		c.ChosenPermanent = ObjectRef{}
 		c.LinkedPermanent = ObjectRef{}
 		c.ChosenCard = ObjectRef{}
