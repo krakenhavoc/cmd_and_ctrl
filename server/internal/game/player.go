@@ -225,6 +225,12 @@ type Player struct {
 	// (noteCardPoolAtStartLocked) and never again.
 	CardPoolOutsideAtStart bool
 
+	// BeginInGraveyardAsked says this player has been asked, this game,
+	// about every card of their deck that may begin the game in their
+	// graveyard (Buried Ogre; un_one_offs.go, S7-12). Set as the deal
+	// begins, so a deal that waits and comes back does not ask again.
+	BeginInGraveyardAsked bool
+
 	// Draft is what this player brings from the draft their deck was
 	// drafted in (CR 905.2b, draft_record.go): their draft seat and the
 	// values they noted. Nil for a deck that was not drafted, which

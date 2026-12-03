@@ -459,6 +459,11 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	// asked at the same time, and the deal waits for them too.
 	placed := g.placeConspiraciesLocked()
 	asked := g.placeDraftExilesLocked()
+	// S7-12: and "you may begin the game with this card in your
+	// graveyard" (Buried Ogre, un_one_offs.go), before the shuffle.
+	if g.placeBeginInGraveyardLocked() {
+		asked = true
+	}
 	if placed || asked || g.dealWaitsLocked() {
 		seat := startingSeat
 		g.PendingDealSeat = &seat

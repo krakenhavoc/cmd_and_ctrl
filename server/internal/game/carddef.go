@@ -86,6 +86,10 @@ type CardDef struct {
 	// drafted that isn't in your deck" (draft_pregame.go, #6102). Nil for
 	// every other card.
 	DraftPregameExile *DraftPregameExile
+	// BeginInGraveyard is "You may begin the game with this card in your
+	// graveyard. If you do, you lose N life." (Buried Ogre;
+	// un_one_offs.go, S7-12). Nil for every other card.
+	BeginInGraveyard *BeginInGraveyard
 
 	// TargetMode is the client hint: the structured clause's Mode
 	// when there is one, else the legacy free-form string.

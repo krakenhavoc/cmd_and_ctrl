@@ -107273,6 +107273,7 @@ seats[].attractionDeck.kind	string
 seats[].attractionDeck.owner	custom(uuid.UUID)
 seats[].autoAnswers	map:string
 seats[].autoAnswers{}	string
+seats[].beginInGraveyardAsked	bool
 seats[].botDeck	string
 seats[].botTier	string
 seats[].buddyList	array

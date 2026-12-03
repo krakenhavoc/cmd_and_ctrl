@@ -909,6 +909,10 @@ type playerSnapshot struct {
 	// without the key restores false, which is every file written before
 	// it, when no game could read it.
 	CardPoolOutsideAtStart bool `json:"cardPoolOutsideAtStart,omitempty"`
+	// BeginInGraveyardAsked is Player.BeginInGraveyardAsked (S7-12,
+	// Buried Ogre). Additive within its version: a file without the key
+	// restores false, which is every file written before it.
+	BeginInGraveyardAsked bool `json:"beginInGraveyardAsked,omitempty"`
 	// CommanderDamage is keyed by commander card instance ID since
 	// S25 (#77). A snapshot written before that rekey restores with
 	// player-ID keys, which read as damage from commanders that do
@@ -3589,6 +3593,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		HasSideboard:                p.HasSideboard,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		CommanderDamage:             copyIntMap(p.CommanderDamage),
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
@@ -4855,6 +4860,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,

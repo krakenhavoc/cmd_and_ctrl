@@ -414,6 +414,14 @@ var items = []Item{
 		Examples: []string{"Guardian of New Benalia", "Keldon Flamesage"},
 	},
 	{
+		Slug: "aggressive", Name: "Aggressive", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "During your turn, there is an additional combat phase after the first, and only creatures with aggressive may attack during it.",
+		Issue:    6479,
+		Keywords: []string{game.KeywordAggressive},
+		Probe:    hasKeyword(game.KeywordAggressive),
+		Examples: []string{"Bear with Set's Mechanic"},
+	},
+	{
 		Slug: "decayed", Name: "Decayed", Kind: KindKeyword, Status: StatusImplemented,
 		Summary:  "A creature with decayed can't block, and when it attacks it is sacrificed at end of combat. Decayed tokens, decayed another permanent gives and decayed counters all work.",
 		Rules:    []string{"702.147", "122.1b"},

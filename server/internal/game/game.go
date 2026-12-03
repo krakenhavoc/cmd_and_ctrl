@@ -2121,6 +2121,9 @@ func (g *Game) advanceCursorLocked() {
 	// reaches this seam.
 	if g.Turn.Step == StepEndCombat {
 		g.clearCombatLocked()
+		// S7-12: aggressive's additional combat phase after the first
+		// (aggressive.go), planned before the cursor leaves it.
+		g.addAggressiveCombatLocked()
 	}
 	// #829: entering a step is one of the two points where play moves
 	// on, so the events this step emits are a new occurrence — first
