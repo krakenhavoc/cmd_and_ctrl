@@ -3508,8 +3508,8 @@ option option-pick/s82-old-b905-demonic-hordes-opponent
 option option-pick/s82-old-c021-spin-into-myth-fateseal
 option option-pick/s82-old-d049-risky-move-opponent
 option option-pick/s82-old-d063-dismantle-kind
-option option-pick/s82-old-f018-tunnel-of-love-opponent
 option option-pick/s82-old-f004-the-pit-token
+option option-pick/s82-old-f018-tunnel-of-love-opponent
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/s82-seam5-b-callous-oppressor-opponent
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
@@ -4191,8 +4191,8 @@ pick revealed-pick/deep-cavern-bat-return
 pick revealed-pick/dreams-of-steel-and-oil-graveyard
 pick revealed-pick/elite-spellbinder-exile
 pick revealed-pick/gap5-d074-rakdos-augermage-second-half
-pick revealed-pick/juggernaut-peddler-conjure
 pick revealed-pick/gap7-f033-boisterous-clique
+pick revealed-pick/juggernaut-peddler-conjure
 pick revealed-pick/nightsnare-discard-two
 pick revealed-pick/oildeep-gearhulk-draw
 pick revealed-pick/old-d088-lost-hours-tuck
@@ -5050,8 +5050,8 @@ tail condemn/gain-life
 tail conflux/next-search
 tail conjure/boneyard-aberration-skeletons
 tail conjure/hangarback-assembler-counter
-tail conjure/kari-zev-ragavan-attacks
 tail conjure/infestation-minus-one-counters
+tail conjure/kari-zev-ragavan-attacks
 tail conjure/mothlight-processionist-discard-later
 tail conjure/sigardian-evangel-discard-later
 tail connive/change-of-plans
