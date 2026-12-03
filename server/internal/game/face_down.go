@@ -1018,6 +1018,14 @@ func (g *Game) finishTurnFaceUpLocked(idx int, actor, source, cardID uuid.UUID, 
 	if g.copyAsTurnedFaceUpLocked(cardID, copyOf, actor, source, x, fromEffect) {
 		return nil
 	}
+	// S82 GAP7 f094 (#6479, Harrowing Swarm): abilities an effect gave
+	// the permanent while it was face down ("gains 'When this permanent
+	// is turned face up, …'") are read off its layered view, which the
+	// face-up state has just changed, so settle the layers before the
+	// event looks for them (CR 708.8: the object is the same, so the
+	// grant persists).
+	g.layerVersion.Add(1)
+	g.RecomputeLayersIfStaleLocked()
 	g.EmitEvent(Event{
 		Kind:   EventTurnedFaceUp,
 		Actor:  actor,
