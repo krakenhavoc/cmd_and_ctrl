@@ -704,6 +704,14 @@ type Player struct {
 	// Tomb of Annihilation" reads its keys. Written only by
 	// completeDungeonLocked. ADR 0203.
 	CompletedDungeons []string
+
+	// LostToSinceLastWin is C2's own game history for this seat's person
+	// as the table started (S7-30, owner answer Q14 (a), prior_games.go):
+	// for each opponent at this table, by player ID, how many games this
+	// person lost to that opponent's person since they last won a game
+	// against them. Written only by SetPriorGames, before Start; nil for a
+	// guest, a bot or a table with no history. Plain data.
+	LostToSinceLastWin map[uuid.UUID]int
 }
 
 // newPlayer constructs a player with empty zones and their starting

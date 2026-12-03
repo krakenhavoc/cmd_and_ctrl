@@ -854,6 +854,7 @@ func clonePlayer(p *Player) *Player {
 		BotDeck:                     p.BotDeck,
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
+		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		HasSideboard:                p.HasSideboard,

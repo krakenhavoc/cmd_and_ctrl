@@ -1040,10 +1040,14 @@ type playerSnapshot struct {
 	IsBot             bool                  `json:"isBot,omitempty"`
 	BotTier           string                `json:"botTier,omitempty"`
 	BotDeck           string                `json:"botDeck,omitempty"`
-	Agent             bool                  `json:"isAgent,omitempty"`       // ADR 0122 §7, additive in schema 7
-	AgentClient       string                `json:"agentClient,omitempty"`   // ADR 0122 §7, additive in schema 7
-	CitysBlessing     bool                  `json:"citysBlessing,omitempty"` // CR 702.131c, #2696, additive in schema 7
-	EnduringStory     bool                  `json:"enduringStory,omitempty"` // CR 702.195b, #4475, additive in schema 9
+	Agent             bool                  `json:"isAgent,omitempty"`     // ADR 0122 §7, additive in schema 7
+	AgentClient       string                `json:"agentClient,omitempty"` // ADR 0122 §7, additive in schema 7
+	// LostToSinceLastWin is Player.LostToSinceLastWin (S7-30, Q14).
+	// Additive within v9: absent restores as no history, which is what
+	// every file written before it was read means.
+	LostToSinceLastWin map[uuid.UUID]int `json:"lostToSinceLastWin,omitempty"`
+	CitysBlessing      bool              `json:"citysBlessing,omitempty"` // CR 702.131c, #2696, additive in schema 7
+	EnduringStory      bool              `json:"enduringStory,omitempty"` // CR 702.195b, #4475, additive in schema 9
 	// Dungeon is the player's dungeon card and venture marker (CR
 	// 309.4, ADR 0203); CompletedDungeons the dungeons they completed
 	// (CR 309.7), by key. Additive within v8: a file without them
@@ -3670,6 +3674,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		BotDeck:                     p.BotDeck,
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
+		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		Dungeon:                     cloneDungeonState(p.Dungeon),
@@ -4943,6 +4948,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		BotDeck:                     p.BotDeck,
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
+		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		Dungeon:                     cloneDungeonState(p.Dungeon),

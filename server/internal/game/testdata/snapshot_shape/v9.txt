@@ -115756,6 +115756,8 @@ seats[].lifeHistory[].NewTotal	number:int
 seats[].lifeHistory[].Seq	number:uint64
 seats[].losesAtNextSba	bool
 seats[].lossCause	string
+seats[].lostToSinceLastWin	map:array
+seats[].lostToSinceLastWin{}	number:int
 seats[].manaPool	array
 seats[].manaPool[]	object
 seats[].manaPool[].Color	string

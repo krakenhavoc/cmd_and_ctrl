@@ -399,6 +399,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// ADR 0208: the sticker sheets the deck revealed are outside
 		// the game too (CR 123.2).
 		"StickerSheetPool": true,
+		// S7-30: C2's game history from before the table started.
+		"LostToSinceLastWin": true,
 	}
 	reset := map[string]bool{
 		"Life": true, "Poison": true, "Energy": true, "Speed": true,
