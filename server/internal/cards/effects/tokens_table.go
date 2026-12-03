@@ -893,4 +893,9 @@ var TokenTable = map[string]game.Card{
 	// S82 GAP6 seams (#6479): Friarball's Monk. No token card was printed for
 	// it (see knownUnmatchedTokens); the template follows the oracle text.
 	"2/2 white Monk": {Name: "Monk", TypeLine: "Token Creature — Monk", Power: 2, Toughness: 2, Colors: []string{"W"}},
+	// S82 gap7 batch f039 (#6479): Mystery Booster 2 playtest tokens. Imaginary Friends' Spirits,
+	// Gorilla Tactics' Gorillas and Generated Horizons' Forest; the templates follow the oracle text.
+	"0/0 white Spirit with flying": {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 0, Toughness: 0, Colors: []string{"W"}, Keywords: []string{"flying"}, PrintedPTKnown: true},
+	"2/2 green Gorilla":            {Name: "Gorilla", TypeLine: "Token Creature — Gorilla", Power: 2, Toughness: 2, Colors: []string{"G"}},
+	"colorless Forest land":        {Name: "Forest", TypeLine: "Token Land — Forest"},
 }

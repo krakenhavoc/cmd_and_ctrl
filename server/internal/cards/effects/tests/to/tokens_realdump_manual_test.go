@@ -340,6 +340,12 @@ var knownUnmatchedTokens = map[string]string{
 	// Monk creature token". The only Monk token cards in the dump are 1/1s
 	// with prowess; the template follows the oracle text.
 	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
+	// Mystery Booster 2 playtest cards (S82 gap7 f039, #6479): no token cards were printed for
+	// Generated Horizons' Forest, Gorilla Tactics' Gorilla or Imaginary Friends' Spirit; the
+	// templates follow the oracle text.
+	"colorless Forest land":        "no token card was printed for Generated Horizons' Forest",
+	"2/2 green Gorilla":            "no token card was printed for Gorilla Tactics' Gorilla",
+	"0/0 white Spirit with flying": "no token card was printed for Imaginary Friends' Spirits",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
