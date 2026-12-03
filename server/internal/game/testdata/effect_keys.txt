@@ -4193,6 +4193,7 @@ payunless pay-unless/spirit-cairn-spirit
 payunless pay-unless/spitting-slug-first-strike
 payunless pay-unless/springheart-nantuko-copy-or-insect
 payunless pay-unless/starks-ingenuity-draw-x
+payunless pay-unless/steamflogger-service-rep-assemble
 payunless pay-unless/string-of-disappearances-copy
 payunless pay-unless/subway-train-basic-land
 payunless pay-unless/sunstreak-phoenix-return
@@ -4638,6 +4639,7 @@ run prompt-run/rescuer-chwinga-return
 run prompt-run/return-chosen-permanent-to-hand
 run prompt-run/rhovanion-rampager-sacrifice
 run prompt-run/rise-of-the-witch-king-return
+run prompt-run/riveting-rigger-grow
 run prompt-run/roiling-regrowth-fetch
 run prompt-run/ruthless-lawbringer-sacrifice
 run prompt-run/ruthless-technomancer-treasures
@@ -5379,6 +5381,7 @@ tail dice/slight-malfunction-rolled
 tail dice/sly-spy-life-loss
 tail dice/song-of-inspiration-result
 tail dice/spiked-pit-trap-table
+tail dice/steamfloggery-assemble
 tail dice/strategy-schmategy
 tail dice/strength-testing-hammer-rolled
 tail dice/swarming-goblins-tokens
@@ -6363,6 +6366,7 @@ tail sacrificed-one/prompt-run/provisions-merchant-sacrifice-pump
 tail sacrificed-one/prompt-run/ragefire-hellkite-double-strike
 tail sacrificed-one/prompt-run/redcap-gutter-dweller-sacrificed
 tail sacrificed-one/prompt-run/rhovanion-rampager-sacrifice
+tail sacrificed-one/prompt-run/riveting-rigger-grow
 tail sacrificed-one/prompt-run/ruthless-lawbringer-sacrifice
 tail sacrificed-one/prompt-run/ruthless-technomancer-treasures
 tail sacrificed-one/prompt-run/s82-gap-b156-kuldotha-flamefiend-sacrifice
