@@ -234,7 +234,16 @@ var closureClassCeilings = map[string]int{
 	// communal planar deck and its face-up planes. Each is a *Zone of
 	// plain cards, written through snapshotCard like
 	// Player.AttractionDeck, which the same counter holds.
-	"census:IntrinsicAbilityCards": 76,
+	//
+	// 78 (2026-12-02, #6479 S7-08, the ADR 0207 amendment for
+	// Contraptions): + Player.ContraptionDeck and Player.Scrapheap, the
+	// Contraption deck and the scrapheap, built and counted exactly as
+	// Player.AttractionDeck and Player.Junkyard are (the census walks
+	// both; neither is a new kind of blocker). GAP7PLAN.md names this
+	// +2 as the seam's one owner decision, "the same kind of approval
+	// given for #4361 and ADR 0216"; it is NOT yet recorded, so this
+	// raise waits on the owner before the branch merges.
+	"census:IntrinsicAbilityCards": 78,
 	"transient":                    1,
 }
 

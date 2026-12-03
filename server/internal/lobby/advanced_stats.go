@@ -480,7 +480,7 @@ func resolveForStats(idx *cards.Index, entries []deck.Entry) ([]gamestats.DeckCa
 			unresolved += e.Count
 			continue
 		}
-		if deck.PrintsAttraction(c) || deck.PrintsStickerSheet(c) {
+		if deck.PrintsAttraction(c) || deck.PrintsContraption(c) || deck.PrintsStickerSheet(c) {
 			continue
 		}
 		if p, found := idx.FindPrintingOf(c, e.PrintingID, e.SetCode, e.CollectorNo); found {

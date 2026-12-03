@@ -151,8 +151,12 @@ func seatAttractionCard(p *Player, c Card) {
 
 // commandPileFor is the pile of the command zone a card put there lands
 // in: the junkyard for a card with the Astrotorium back (CR 717.6a),
-// the commander's command zone for anything else.
+// the scrapheap for a Contraption card (contraptions.go), the
+// commander's command zone for anything else.
 func (p *Player) commandPileFor(c Card) *Zone {
+	if c.HasContraptionBack() {
+		return p.scrapheapFor()
+	}
 	if !c.HasAstrotoriumBack() {
 		return p.Command
 	}

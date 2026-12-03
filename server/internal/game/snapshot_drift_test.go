@@ -462,6 +462,8 @@ var cardFields = plan(
 	"AstrotoriumBack", carried, "",
 	"AttractionLights", carried, "",
 	"Printed", carried, "",
+	"ContraptionBack", carried, "",
+	"Sprocket", carried, "",
 	// ADR 0208: the stickers on the object, plain data.
 	"Stickers", carried, "",
 	"StickerSheet", dropped, "always empty on a card in a zone: set only on the deck importer's pseudo-card for a sticker sheet, which seatDeckCard turns into Player.StickerSheetPool (ADR 0208 §2)",
@@ -866,6 +868,9 @@ var playerFields = plan(
 	// Written only while they hold a card.
 	"AttractionDeck", carried, "",
 	"Junkyard", carried, "",
+	"ContraptionDeck", carried, "",
+	"Scrapheap", carried, "",
+	"CrankSprocket", carried, "",
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",

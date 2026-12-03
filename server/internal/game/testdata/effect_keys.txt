@@ -2360,6 +2360,7 @@ choose choose-cards/zoological-study-take
 choose choose-cards/zurgo-and-ojutai-return
 choose choose-source/desperate-gambit
 choose choose-source/shield
+choose contraption/crank
 choose discard-then/old-d066-pulse-of-the-grid
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
@@ -3234,6 +3235,7 @@ number token/settled-split
 option cipher/encode
 option conspiracy/keep-one-hand
 option conspiracy/pre-deal-number
+option contraption/assemble-sprocket
 option dice/ignore-roll
 option dice/order-replacements
 option meld/order
@@ -5120,6 +5122,7 @@ tail connive/kamiz-obscura-oculus
 tail connive/x
 tail conspiracy/agenda-named
 tail consulate-crackdown/record-returns
+tail contraption/assembled
 tail conundrum-sphinx/named
 tail copy-and-cast/cast-copies-then-exile-self
 tail copy-and-cast/mnemonic-deluge-three-copies

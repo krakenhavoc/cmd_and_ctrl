@@ -278,6 +278,7 @@ func (g *Game) noteCardPoolAtStartLocked() {
 		}
 		outside := (p.Companion != nil && len(p.Companion.Cards) > 0) ||
 			(p.AttractionDeck != nil && len(p.AttractionDeck.Cards) > 0) ||
+			(p.ContraptionDeck != nil && len(p.ContraptionDeck.Cards) > 0) ||
 			len(p.StickerSheetPool) > 0
 		if p.Sideboard != nil && slices.ContainsFunc(p.Sideboard.Cards, func(c Card) bool { return !IsConspiracy(c) }) {
 			outside = true

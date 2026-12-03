@@ -3326,6 +3326,22 @@ type PlayerView struct {
 	// and unredacted, like emblems. Absent for a seat with none.
 	Junkyard []CardView `json:"junkyard,omitempty"`
 
+	// ContraptionDeckCount is how many cards are in this seat's
+	// Contraption deck (game/contraptions.go). PUBLIC, the way a
+	// library's size is; the cards are face down. Absent for a seat with
+	// none.
+	ContraptionDeckCount int `json:"contraption_deck_count,omitempty"`
+
+	// Scrapheap is this seat's scrapheap: its Contraption cards the rules
+	// put into the command zone instead of a graveyard, hand or library,
+	// face up. PUBLIC and unredacted, like the junkyard. Absent for a
+	// seat with none.
+	Scrapheap []CardView `json:"scrapheap,omitempty"`
+
+	// CrankSprocket is the sprocket (1-3) this seat's crank counter is
+	// on. PUBLIC. Absent before it has first moved.
+	CrankSprocket int `json:"crank_sprocket,omitempty"`
+
 	// StickerSheets are the three sticker sheets this seat plays with
 	// (CR 103.2d, ADR 0208 §6). PUBLIC: they "remain revealed" (CR
 	// 123.2c). Each sticker says whether it is on an object now, and so
@@ -3715,6 +3731,11 @@ type CardView struct {
 	// Printing data, so redacted with the rest of a hidden card's
 	// identity. Absent on every other card.
 	AttractionLights []int `json:"attraction_lights,omitempty"`
+	// Sprocket is the sprocket (1-3) a Contraption was assembled onto
+	// (game/contraptions.go). Public on the battlefield, where it is;
+	// redacted with the rest of a hidden card's identity. Absent on every
+	// other card.
+	Sprocket int `json:"sprocket,omitempty"`
 	// Stickers are the stickers on this object (CR 123, ADR 0208 §6), in
 	// the order they were put on. Public on a public object, redacted
 	// with the rest of a hidden card's identity. Absent when it has none.
@@ -12478,6 +12499,11 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 	for _, c := range p.JunkyardCards() {
 		junkyard = append(junkyard, viewOfCard(c))
 	}
+	// And the Contraption deck's size and the scrapheap, public.
+	var scrapheap []CardView
+	for _, c := range p.ScrapheapCards() {
+		scrapheap = append(scrapheap, viewOfCard(c))
+	}
 	pv := PlayerView{
 		ID:                    p.ID.String(),
 		Name:                  p.Name,
@@ -12525,32 +12551,35 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		// Locked variants: this builder already runs under the
 		// game's read lock (see legal.EnumerateFor's note), and the
 		// public accessors would take it a second time.
-		LandDropsPerTurn:    g.EffectiveLandDropsLocked(p),
-		LandsPlayedThisTurn: g.LandsPlayedThisTurnFor(p.ID),
-		ManaPool:            manaPool,
-		ManaAbilities:       viewOfPlayerManaAbilities(g, p.ID),
-		Emblems:             emblems,
-		Companion:           companion,
-		Conspiracies:        conspiracies,
-		Sideboard:           sideboard,
-		SideboardCount:      len(sideboard),
-		AttractionDeckCount: len(p.AttractionDeckCards()),
-		Junkyard:            junkyard,
-		StickerSheets:       viewOfStickerSheets(g, p),
-		Keywords:            g.PlayerAbilitiesForEffect(p),
-		LifeTotalLocked:     g.PlayerLifeTotalCantChangeLocked(p),
-		CantGainLife:        g.PlayerCantGainLifeLocked(p),
-		CantPlayLands:       g.LandPlayBanFor(p.ID),
-		CantPlayFromHand:    g.HandPlayBanFor(p.ID),
-		IgnorableEffects:    viewOfIgnorableEffects(g, p.ID),
-		PayToCancel:         viewOfPayToCancel(g, p.ID),
-		PayToPrevent:        viewOfPayToPrevent(g, p.ID),
-		HandRevealed:        g.HandRevealedLocked(p.ID),
-		CantLose:            lossCauseStrings(g.CantLoseCausesForEffect(p)),
-		CantWin:             g.CantWinForEffect(p),
-		EndGates:            viewOfGameEndGates(g.GameEndGatesForEffect(p)),
-		CounterShields:      viewOfCounterShields(g.CounterShieldGrantsForEffect(p)),
-		DrawLimit:           viewOfDrawLimit(g, p),
+		LandDropsPerTurn:     g.EffectiveLandDropsLocked(p),
+		LandsPlayedThisTurn:  g.LandsPlayedThisTurnFor(p.ID),
+		ManaPool:             manaPool,
+		ManaAbilities:        viewOfPlayerManaAbilities(g, p.ID),
+		Emblems:              emblems,
+		Companion:            companion,
+		Conspiracies:         conspiracies,
+		Sideboard:            sideboard,
+		SideboardCount:       len(sideboard),
+		AttractionDeckCount:  len(p.AttractionDeckCards()),
+		Junkyard:             junkyard,
+		ContraptionDeckCount: len(p.ContraptionDeckCards()),
+		Scrapheap:            scrapheap,
+		CrankSprocket:        p.CrankSprocket,
+		StickerSheets:        viewOfStickerSheets(g, p),
+		Keywords:             g.PlayerAbilitiesForEffect(p),
+		LifeTotalLocked:      g.PlayerLifeTotalCantChangeLocked(p),
+		CantGainLife:         g.PlayerCantGainLifeLocked(p),
+		CantPlayLands:        g.LandPlayBanFor(p.ID),
+		CantPlayFromHand:     g.HandPlayBanFor(p.ID),
+		IgnorableEffects:     viewOfIgnorableEffects(g, p.ID),
+		PayToCancel:          viewOfPayToCancel(g, p.ID),
+		PayToPrevent:         viewOfPayToPrevent(g, p.ID),
+		HandRevealed:         g.HandRevealedLocked(p.ID),
+		CantLose:             lossCauseStrings(g.CantLoseCausesForEffect(p)),
+		CantWin:              g.CantWinForEffect(p),
+		EndGates:             viewOfGameEndGates(g.GameEndGatesForEffect(p)),
+		CounterShields:       viewOfCounterShields(g.CounterShieldGrantsForEffect(p)),
+		DrawLimit:            viewOfDrawLimit(g, p),
 	}
 	// #3016: how many trigger orders the seat remembered, for its menu.
 	pv.TriggerOrderMemoryCount = g.TriggerOrderMemoryCountLocked(p.ID)
@@ -13820,6 +13849,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.IsCommander = false
 	out.IsCompanion = false
 	out.AttractionLights = nil
+	out.Sprocket = 0
 	out.Stickers = nil
 	out.ManaCost = ""
 	out.Abilities = nil
@@ -14326,6 +14356,8 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		IsCompanion:   c.IsCompanion,
 		// ADR 0207: printed, like the name.
 		AttractionLights: append([]int(nil), c.AttractionLights...),
+		// The Contraption's sprocket, public where it is.
+		Sprocket: c.Sprocket,
 		// ADR 0208: what is stuck on it, public like its name.
 		Stickers: viewOfStickers(c),
 		// BattleX / BattleY are deliberately NOT stamped here: they
