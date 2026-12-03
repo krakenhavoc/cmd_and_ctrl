@@ -1178,6 +1178,7 @@ choose choose-cards/domri-rade-take
 choose choose-cards/doomfall-exile
 choose choose-cards/doomsday-search
 choose choose-cards/dormant-volcano-return-an-untapped-mountain
+choose choose-cards/draconic-fealty-discard
 choose choose-cards/draft-pregame-exile
 choose choose-cards/draft-pregame-exile-three
 choose choose-cards/drake-familiar-return
@@ -3378,6 +3379,7 @@ option option-pick/dawnbreak-reclaimer-opponent
 option option-pick/demanding-dragon-answer
 option option-pick/demonlord-of-ashmouth-choice
 option option-pick/demonstrate-opponent-copies
+option option-pick/desert-cenote-color
 option option-pick/devastating-mastery-opponent
 option option-pick/development-opponent-round-1
 option option-pick/development-opponent-round-2
@@ -3665,6 +3667,7 @@ option option-pick/steam-augury-chooser
 option option-pick/steel-seraph-keyword
 option option-pick/step-between-worlds-shuffle
 option option-pick/strefan-maurer-progenitor-attacks
+option option-pick/swiftspears-teachings-keyword
 option option-pick/sylvan-offering-elves
 option option-pick/sylvan-offering-treefolk
 option option-pick/tahngarth-first-mate-defender
@@ -5470,6 +5473,7 @@ tail divine-gambit/after-exile
 tail dmu-b07/haste-then-sacrifice
 tail dominion-infiltration/haste-and-exile-copies
 tail dose-of-dawnglow/blight
+tail draconic-fealty/exile-graveyard
 tail dragonhawk-fates-tempest/schedule-damage
 tail drain/gain-the-life-lost
 tail drake-familiar/after-bounce
