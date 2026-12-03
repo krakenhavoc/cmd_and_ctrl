@@ -418,6 +418,10 @@ var knownUnmatchedTokens = map[string]string{
 	// dump's only Performer tokens are Unfinity's blue Octopus Performers); the
 	// template follows the oracle text.
 	"2/2 white Performer": "no 2/2 white Performer token card was printed for Night Out in Vegas",
+	// Then, Dreadmaws Ate Everyone (Unknown Event, S82 gap7 f171, #6479) creates
+	// "6/6 green Dinosaur creature tokens with trample named Colossal Dreadmaw".
+	// No token card was printed for it; the template follows the oracle text.
+	"6/6 green Dinosaur with trample named Colossal Dreadmaw": "no Colossal Dreadmaw token card was printed for Then, Dreadmaws Ate Everyone",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

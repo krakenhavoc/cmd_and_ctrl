@@ -1080,6 +1080,15 @@ type Card struct {
 	// PermanentInfo.ChosenNumber once the permanent has gone.
 	ChosenNumber int
 
+	// TimesAttacked is how many times this OBJECT has been declared as an
+	// attacker this game (Rampaging Ursaguana's "+2/+2 for each time this
+	// creature attacked this game", S82 GAP7 f098). Counted once per attack
+	// declaration as the attack is recorded, per instance, carried by the
+	// snapshot and by clone, and cleared when the permanent leaves the
+	// battlefield (CR 400.7). NOT a copiable value. Additive within the
+	// snapshot version; read through TimesAttackedThisGame.
+	TimesAttacked int
+
 	// ChosenPermanent is the PERMANENT chosen for this permanent as it
 	// entered (CR 614.12): Scheming Fence's "As this creature enters, you
 	// may choose a nonland permanent", read back by "activated abilities
@@ -2414,6 +2423,14 @@ type Card struct {
 	// (CR 727.2). Read through Game.FromStartingDeckOf. Carried by the
 	// snapshot.
 	NotFromStartingDeck bool
+
+	// TokenCard marks a "token card" (S7-11, token_card.go): a card made
+	// from nothing by a "create … token cards and put them into <zone>"
+	// instruction. Off the battlefield it is a card; on the battlefield it
+	// is a token, which MoveCard stamps on its type line as it arrives and
+	// takes off as it leaves (Card.syncTokenCardStatus). Kept through zone
+	// changes. Carried by the snapshot.
+	TokenCard bool
 
 	// PhaseInBarredWhileTapped changes the PhaseInBarredBy bar's condition
 	// from "you control ~" to "~ remains tapped" (The Pandorica, #6095):

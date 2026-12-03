@@ -29,17 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 4)),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			t, ok := ctx.ClauseTarget(0)
-			if !ok || t.Kind != game.TargetCard || !ctx.IsTargetLegal(t) {
-				return nil
-			}
-			excess, err := effects.S82MomB12DealDamageWithExcess(ctx, t.ID, 4)
-			if err != nil || excess <= 0 {
-				return err
-			}
-			return ctx.Game.CreateEmblemWithNumberForEffect(ctx.Controller(), item.SourceCardID, excess)
-		},
+		OnResolve:    effects.DamageThenBoonNotingExcess(4),
 		Emblem: &effects.EmblemSpec{
 			Label: "Mephit's Enthusiasm boon",
 			Text:  "When you cast a creature spell, it perpetually gets +X/+0, where X is the noted number.",

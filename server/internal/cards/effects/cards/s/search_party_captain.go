@@ -27,12 +27,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Draws: 1},
 		SelfCostModifiers: []game.CostModifier{
-			effects.CostsLessEach(func(q game.CostQuery) int {
-				if q.Game == nil {
-					return 0
-				}
-				return q.Game.DistinctAttackersThisTurn(q.Controller)
-			}, "This spell costs {1} less to cast for each creature you attacked with this turn."),
+			effects.CostsLessForEachCreatureYouAttackedWith(),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventETB, effects.Self, "Search Party Captain — draw a card", effects.Do(effects.DrawCards{N: 1})),

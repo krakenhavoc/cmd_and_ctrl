@@ -102,6 +102,7 @@ func (g *Game) queueResolutionCastLocked(offer CardCopyOffer, copies []uuid.UUID
 		Source:     offer.Source,
 		Reason:     offer.SourceName,
 		Candidates: copies,
+		Must:       offer.Must,
 	})
 }
 

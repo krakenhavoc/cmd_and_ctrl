@@ -2311,6 +2311,13 @@ type CastTally struct {
 	// (CR 601.2f) before the spell is counted. Additive within the snapshot
 	// version.
 	DragonSpells int `json:"dragonSpells,omitempty"`
+	// TargetingCreature counts the spells the player cast this turn that
+	// target a creature on the battlefield, read from the targets the spell
+	// was announced with (CR 601.2c) as it became cast like DragonSpells:
+	// Head of the Class's "the first spell you cast during each of your
+	// turns that targets a creature costs {W}{B} less" prices a spell
+	// while this is still 0. Additive within the snapshot version.
+	TargetingCreature int `json:"targetingCreature,omitempty"`
 	// MerfolkSpells counts the Merfolk spells the player cast this turn, read
 	// as each spell became cast like DragonSpells: Current Curriculum's "the
 	// first Merfolk spell you cast each turn has convoke" is decided while
