@@ -1888,6 +1888,7 @@ choose choose-cards/s82-gap-b143-trevas-ruins-return
 choose choose-cards/s82-gap-b144-planar-atlas-place
 choose choose-cards/s82-gap-b157-play-this-turn
 choose choose-cards/s82-gap5-d084-shrouded-lore-chosen
+choose choose-cards/s82-gap7-f109-inquisitor-captain-pick
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -6135,6 +6136,8 @@ tail s82-gap-b141/spinal-embrace-life
 tail s82-gap-b142/orims-thunder-damage
 tail s82-gap-b144/monkey-cage-tokens
 tail s82-gap-b21/anax-kynaios-land-then-draw
+tail s82-gap7-f109/inquisitor-captain-shuffle-other
+tail s82-gap7-f109/inquisitor-captain-sought
 tail s82-mom-b13/deeproot-wayfinder-after-surveil
 tail s82-old-b046/culmination-of-studies-exiled
 tail s82-old-b117/return-lesser-creature

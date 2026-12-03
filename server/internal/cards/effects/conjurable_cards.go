@@ -629,6 +629,24 @@ const conjurableRecordsJSON = `[
 		"toughness": "0"
 	},
 	{
+		"id": "052ab91f-ac01-43f4-9276-9af35dbfbf71",
+		"oracle_id": "a13b02c2-7ec1-4032-99cc-c76fe512914e",
+		"name": "Hollowhenge Beast",
+		"layout": "normal",
+		"type_line": "Creature — Beast",
+		"mana_cost": "{3}{G}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "",
+		"power": "5",
+		"toughness": "5"
+	},
+	{
 		"id": "6c28687d-b96a-4d3c-a6cb-99fbae6a384b",
 		"oracle_id": "78b2b68d-6e27-49f3-8373-6e19faf6f679",
 		"name": "Inspiring Statuary",
@@ -1103,6 +1121,23 @@ const conjurableRecordsJSON = `[
 			"C"
 		],
 		"oracle_text": "{T}: Add {C}.\n{1}, {T}, Discard a card: Conjure a card named Phyrexian Scrapyard into your hand.\n{2}, {T}, Sacrifice three lands named Phyrexian Scrapyard: Conjure a card named Soul of New Phyrexia onto the battlefield. Activate only as a sorcery."
+	},
+	{
+		"id": "09ac862f-0a51-44dd-b86f-9412b8218b13",
+		"oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+		"name": "Plains",
+		"layout": "normal",
+		"type_line": "Basic Land — Plains",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"W"
+		],
+		"produced_mana": [
+			"W"
+		],
+		"oracle_text": "({T}: Add {W}.)"
 	},
 	{
 		"id": "0343ff6c-e50c-45d9-b78c-9d8bc7f2bafd",
