@@ -6737,6 +6737,7 @@ tail then/become-anonymous-target-exiled
 tail then/bellowing-mauler-sacrificed
 tail then/blastoneuron-copy
 tail then/blastoneuron-haste-and-sacrifice
+tail then/bloodletter-damage
 tail then/bloodline-bidding-type-chosen
 tail then/bloodline-shaman-type-chosen
 tail then/bns-b52-pol-jamaar-type-chosen
