@@ -1924,6 +1924,10 @@ says only what it prints, with `cards/effects/contraptions.go`:
 - A Contraption's "Whenever you crank this Contraption, …" is
   `effects.WheneverYouCrankThis(name, effect)`, wrapped in
   `effects.Targeting` when it targets.
+- "Reassembles target Contraption" (Suspicious Nanny) is
+  `g.ReassembleContraptionForEffect(controller, source, target)`: you choose a
+  sprocket, gain control of the Contraption indefinitely and it sits on that
+  sprocket. It is not assembling: no card leaves a Contraption deck.
 - Tests drive the real flow: give the seat a `ContraptionDeck`, answer the
   sprocket `option_pick`, and for a crank put the Contraption on sprocket 1
   and walk to the precombat main phase, then answer the `choose_cards` pick
