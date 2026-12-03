@@ -6243,6 +6243,8 @@ tail s82-gap7-f111/choice-of-fortunes-sought
 tail s82-gap7-f112/song-of-seasons-entered
 tail s82-gap7-f112/song-of-seasons-sought
 tail s82-gap7-f126/puppet-raiser-exiled
+tail s82-gap7-f127/gyox-conjured
+tail s82-gap7-f127/woodland-investigation-found
 tail s82-gap7-f185/grizzled-huntmaster-searched
 tail s82-gap7-f185/legion-reconsecrator-exiled
 tail s82-gap7-f185/legion-reconsecrator-skeleton
