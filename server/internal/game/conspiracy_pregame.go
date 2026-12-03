@@ -161,7 +161,8 @@ func (g *Game) openPromptKeyedLocked(key string) bool {
 // card's pregame exile (#6102) or an Emissary's
 // Ploy number.
 func (g *Game) dealWaitsLocked() bool {
-	return g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() || g.openPromptKeyedLocked(pregameNumberChosen.key)
+	return g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() || g.openPromptKeyedLocked(pregameNumberChosen.key) ||
+		g.openPromptKeyedLocked(openingHandStartChosen.key) || g.beginInGraveyardPromptsOpenLocked()
 }
 
 // handKept is a Backup Plan owner's answer: the chosen hand stays, and
@@ -277,6 +278,7 @@ func (g *Game) noteCardPoolAtStartLocked() {
 		}
 		outside := (p.Companion != nil && len(p.Companion.Cards) > 0) ||
 			(p.AttractionDeck != nil && len(p.AttractionDeck.Cards) > 0) ||
+			(p.ContraptionDeck != nil && len(p.ContraptionDeck.Cards) > 0) ||
 			len(p.StickerSheetPool) > 0
 		if p.Sideboard != nil && slices.ContainsFunc(p.Sideboard.Cards, func(c Card) bool { return !IsConspiracy(c) }) {
 			outside = true

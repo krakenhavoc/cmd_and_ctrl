@@ -45,7 +45,7 @@ func init() {
 				return target.InstanceID == source.InstanceID && effects.ChosenPlayerOf(g, source.InstanceID) != uuid.Nil
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
-				n := sewerNemesisGraveyardSize(g, effects.ChosenPlayerOf(g, source.InstanceID))
+				n := effects.CardsInPlayerGraveyard(g, effects.ChosenPlayerOf(g, source.InstanceID))
 				c.Power = n
 				c.Toughness = n
 			},
@@ -55,13 +55,6 @@ func init() {
 				"Sewer Nemesis — the chosen player mills a card", sewerNemesisMill),
 		},
 	})
-}
-
-func sewerNemesisGraveyardSize(g *game.Game, player uuid.UUID) int {
-	if p := g.PlayerByIDForEffect(player); p != nil && p.Graveyard != nil {
-		return p.Graveyard.Size()
-	}
-	return 0
 }
 
 func sewerNemesisChosenPlayerCasts(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {

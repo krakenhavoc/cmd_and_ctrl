@@ -198,6 +198,13 @@ type ManaTrigger struct {
 	// every other card.
 	SourceDamagesTapper int
 
+	// SourceIntensifies is Runaway Growth's rider: "Then this enchantment
+	// intensifies by N" (S7-14, intensity.go). When the ability resolves,
+	// after its mana is added, the card carrying the trigger intensifies
+	// by this much. Plain data, so the rider adds no closure route. Zero
+	// for every other card.
+	SourceIntensifies int
+
 	// Restrictions are stamped on every mana this ability adds
 	// (ManaToken.Restrictions, CR 106.6): Snowfall's "Spend this mana
 	// only to pay cumulative upkeep costs" is
@@ -289,6 +296,8 @@ type manaTriggerFiring struct {
 	landDamage int
 	// sourceDamage is ManaTrigger.SourceDamagesTapper.
 	sourceDamage int
+	// sourceIntensify is ManaTrigger.SourceIntensifies (S7-14).
+	sourceIntensify int
 	// restrictions is ManaTrigger.Restrictions (#5458).
 	restrictions []string
 	// optional is ManaTrigger.Optional (#5458).
@@ -372,7 +381,7 @@ func (g *Game) manaTriggerFiringsLocked(prod ManaProduced) []manaTriggerFiring {
 	// the turn (Bubbling Muck). Not tied to a permanent, so they are
 	// read from the delayed queue, in scheduling order.
 	for _, dt := range g.DelayedTriggers {
-		if dt == nil || !dt.isManaTrigger() || !prod.Source.HasSubtype(dt.ManaTapSubtype) {
+		if dt == nil || !dt.isManaTrigger() || !dt.manaTapMatches(prod.Source) {
 			continue
 		}
 		// "Whenever YOU tap" (Pyre Rhymer // Molten Tide): an opponent's
@@ -380,7 +389,16 @@ func (g *Game) manaTriggerFiringsLocked(prod ManaProduced) []manaTriggerFiring {
 		if dt.ManaTapControllerOnly && dt.Controller != prod.Controller {
 			continue
 		}
-		fired = append(fired, manaTriggerFiring{source: dt.SourceCardID, label: dt.Label, produced: dt.ManaAdds})
+		produced := dt.ManaAdds
+		if produced == ManaAddsOneOfTheTypesProduced {
+			// "add one mana of any type that land produced" (Selesnya
+			// Loft Gardens): read off the production; a tap that made
+			// no typed mana adds nothing.
+			if produced = prod.ProducedColorPipe(); produced == "" {
+				continue
+			}
+		}
+		fired = append(fired, manaTriggerFiring{source: dt.SourceCardID, label: dt.Label, produced: produced})
 	}
 	for i := 0; g.Battlefield != nil && CatalogManaTriggers != nil && i < len(g.Battlefield.Cards); i++ {
 		source := &g.Battlefield.Cards[i]
@@ -408,10 +426,11 @@ func (g *Game) manaTriggerFiringsLocked(prod ManaProduced) []manaTriggerFiring {
 				produced: produced,
 				skip:     t.TappedSkipsNextUntap,
 
-				landDamage:   t.LandDamagesTapper,
-				sourceDamage: t.SourceDamagesTapper,
-				restrictions: t.Restrictions,
-				optional:     t.Optional,
+				landDamage:      t.LandDamagesTapper,
+				sourceDamage:    t.SourceDamagesTapper,
+				sourceIntensify: t.SourceIntensifies,
+				restrictions:    t.Restrictions,
+				optional:        t.Optional,
 			})
 		}
 	}
@@ -520,6 +539,14 @@ func (g *Game) fireManaTriggersLocked(prod ManaProduced, pending *[]ColorRequire
 			// "... and this <permanent> deals N damage to that player": the
 			// permanent carrying the trigger is the source.
 			_ = g.dealDamageToPlayerLocked(f.source, nil, prod.Controller, f.sourceDamage, DamageMarks{})
+		}
+		if f.sourceIntensify > 0 {
+			// "Then this enchantment intensifies by N" (S7-14).
+			name := ""
+			if c := g.findCardByIDLocked(f.source); c != nil {
+				name = c.Name
+			}
+			g.IntensifyForEffect(name, f.sourceIntensify, f.source)
 		}
 	}
 }

@@ -56,6 +56,12 @@ func NeoCreatureCardsPutIntoGraveyardsThisTurn(ctx *Context) []uuid.UUID {
 		if ev.Kind == game.EventZoneMove && ev.NewZone == game.ZoneGraveyard && ev.OldZone != game.ZoneGraveyard && ev.CardID != uuid.Nil {
 			arrived[ev.CardID] = true
 		}
+		// A discard and a mill put a card into a graveyard without a zone-move
+		// event of their own (gap7 f064: Myojin of Night's Reach and Grim
+		// Betrayal discards before it returns).
+		if (ev.Kind == game.EventDiscardCard || ev.Kind == game.EventMill) && ev.CardID != uuid.Nil {
+			arrived[ev.CardID] = true
+		}
 	}
 	return AllGraveyardsCardIDs(ctx, func(c game.Card) bool {
 		return arrived[c.InstanceID] && !c.IsToken() && c.IsCreature()

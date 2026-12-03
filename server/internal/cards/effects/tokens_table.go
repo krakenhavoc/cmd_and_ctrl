@@ -69,6 +69,13 @@ func TokenKeys() []string {
 }
 
 var TokenTable = map[string]game.Card{
+	// Sword of Dungeons & Dragons (The List, S82 gap7 batch f021): the printed token is colorless (its "gold" is the frame).
+	"4/4 colorless Dragon with flying": {Name: "Dragon", TypeLine: "Token Creature — Dragon", Power: 4, Toughness: 4, Keywords: []string{"flying"}},
+	// Smelt // Herd // Saw and Start // Fire (S82 gap7 batch f042, #6479). No printed token card is in the dump.
+	"2/2 green Elk": {Name: "Elk", TypeLine: "Token Creature — Elk", Power: 2, Toughness: 2, Colors: []string{"G"}},
+	"1/2 red Half":  {Name: "Half", TypeLine: "Token Creature — Half", Power: 1, Toughness: 2, Colors: []string{"R"}},
+	// Spaghetti Junction (S82 GAP6 batch e004, #6479). No printed token card is in the dump.
+	"20/20 colorless Legendary Eldrazi named Atlantakul with annihilator 2": {Name: "Atlantakul", TypeLine: "Token Legendary Creature — Eldrazi", Power: 20, Toughness: 20, Keywords: []string{"annihilator 2"}},
 	// Fifth Dawn, Summoning Station (S82 older sets, gap batch d080).
 	"2/2 colorless Pincher": {Name: "Pincher", TypeLine: "Token Creature — Pincher", Power: 2, Toughness: 2},
 	// Darksteel, Wirefly Hive (S82 OLD gap d069).
@@ -131,6 +138,8 @@ var TokenTable = map[string]game.Card{
 	"1/1 black Bat with flying":                                     {Name: "Bat", TypeLine: "Token Creature — Bat", Power: 1, Toughness: 1, Colors: []string{"B"}, Keywords: []string{"flying"}},
 	"1/1 black Harpy with flying":                                   {Name: "Harpy", TypeLine: "Token Creature — Harpy", Power: 1, Toughness: 1, Colors: []string{"B"}, Keywords: []string{"flying"}}, // Abhorrent Overlord
 	"1/1 black Minion":                                              {Name: "Minion", TypeLine: "Token Creature — Minion", Power: 1, Toughness: 1, Colors: []string{"B"}},
+	"1/1 black Cat":                                                 {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 1, Toughness: 1, Colors: []string{"B"}},          // Cat Oven
+	"7/7 black and red Demon":                                       {Name: "Demon", TypeLine: "Token Creature — Demon", Power: 7, Toughness: 7, Colors: []string{"B", "R"}}, // Delve too Deep
 	"1/1 black Horror":                                              {Name: "Horror", TypeLine: "Token Creature — Horror", Power: 1, Toughness: 1, Colors: []string{"B"}},
 	"1/1 black Insect":                                              {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"B"}},
 	"1/1 black Rat":                                                 {Name: "Rat", TypeLine: "Token Creature — Rat", Power: 1, Toughness: 1, Colors: []string{"B"}},
@@ -191,6 +200,7 @@ var TokenTable = map[string]game.Card{
 	"2/2 red Spirit with menace":                                    {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 2, Toughness: 2, Colors: []string{"R"}, Keywords: []string{"menace"}},
 	"1/1 colorless Thopter artifact with flying":                    {Name: "Thopter", TypeLine: "Token Artifact Creature — Thopter", Power: 1, Toughness: 1, Keywords: []string{"flying"}},
 	"3/3 green Forest Tentacle":                                     {Name: "Forest Tentacle", TypeLine: "Token Land Creature — Forest Tentacle", Power: 3, Toughness: 3, Colors: []string{"G"}},
+	"1/1 green Forest Dryad Squirrel":                               {Name: "Forest Dryad Squirrel", TypeLine: "Token Land Creature — Forest Dryad Squirrel", Power: 1, Toughness: 1, Colors: []string{"G"}}, // Chatterstorm and Awaken the Woods
 	"1/1 green Forest Dryad":                                        {Name: "Forest Dryad", TypeLine: "Token Land Creature — Forest Dryad", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Elf Warrior":                                         {Name: "Elf Warrior", TypeLine: "Token Creature — Elf Warrior", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Elf":                                                 {Name: "Elf", TypeLine: "Token Creature — Elf", Power: 1, Toughness: 1, Colors: []string{"G"}},
@@ -207,6 +217,10 @@ var TokenTable = map[string]game.Card{
 	"1/1 green Phyrexian Saproling":                                 {Name: "Phyrexian Saproling", TypeLine: "Token Creature — Phyrexian Saproling", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Saproling":                                           {Name: "Saproling", TypeLine: "Token Creature — Saproling", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Squirrel":                                            {Name: "Squirrel", TypeLine: "Token Creature — Squirrel", Power: 1, Toughness: 1, Colors: []string{"G"}},
+	"2/2 white Performer":                                           {Name: "Performer", TypeLine: "Token Creature — Performer", Power: 2, Toughness: 2, Colors: []string{"W"}},
+	"2/2 pink Teddy Bear":                                           {Name: "Teddy Bear", TypeLine: "Token Creature — Teddy Bear", Power: 2, Toughness: 2},                        // Push Your Luck (a pink token is colourless: pink is not a Magic colour)
+	"1/1 colorless Gamer":                                           {Name: "Gamer", TypeLine: "Token Creature — Gamer", Power: 1, Toughness: 1},                                  // MagicConsecrated Sphinx
+	"4/4 red Giant Bird":                                            {Name: "Giant Bird", TypeLine: "Token Creature — Giant Bird", Power: 4, Toughness: 4, Colors: []string{"R"}}, // Chicken Egg
 	"1/1 red Dwarf":                                                 {Name: "Dwarf", TypeLine: "Token Creature — Dwarf", Power: 1, Toughness: 1, Colors: []string{"R"}},
 	"1/1 red Elemental":                                             {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 1, Toughness: 1, Colors: []string{"R"}},
 	"1/1 red Elemental with haste":                                  {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"haste"}}, // Tempt with Vengeance
@@ -240,6 +254,7 @@ var TokenTable = map[string]game.Card{
 	"2/2 white Unicorn":                                                {Name: "Unicorn", TypeLine: "Token Creature — Unicorn", Power: 2, Toughness: 2, Colors: []string{"W"}},
 	"2/2 white Cat":                                                    {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 2, Toughness: 2, Colors: []string{"W"}},
 	"2/2 white Griffin with flying":                                    {Name: "Griffin", TypeLine: "Token Creature — Griffin", Power: 2, Toughness: 2, Colors: []string{"W"}, Keywords: []string{"flying"}},
+	"2/2 white Cat with flying":                                        {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 2, Toughness: 2, Colors: []string{"W"}, Keywords: []string{"flying"}},
 	"1/1 white Cat with lifelink":                                      {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"lifelink"}},
 	"1/1 white Halfling":                                               {Name: "Halfling", TypeLine: "Token Creature — Halfling", Power: 1, Toughness: 1, Colors: []string{"W"}},
 	"1/1 white Human Soldier":                                          {Name: "Human Soldier", TypeLine: "Token Creature — Human Soldier", Power: 1, Toughness: 1, Colors: []string{"W"}},
@@ -377,6 +392,10 @@ var TokenTable = map[string]game.Card{
 	"3/2 colorless Eldrazi Horror":                                     {Name: "Eldrazi Horror", TypeLine: "Token Creature — Eldrazi Horror", Power: 3, Toughness: 2},
 	"4/4 colorless Eldrazi Angel with flying and vigilance":            {Name: "Eldrazi Angel", TypeLine: "Token Creature — Eldrazi Angel", Power: 4, Toughness: 4, Keywords: []string{"flying", "vigilance"}},
 	"3/2 red and white Spirit":                                         {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 3, Toughness: 2, Colors: []string{"R", "W"}},
+	"-1/-1 blue Squid":                                                 {Name: "Squid", TypeLine: "Token Creature — Squid", Power: -1, Toughness: -1, Colors: []string{"U"}},
+	"1/1 red Human Rebel":                                              {Name: "Human Rebel", TypeLine: "Token Creature — Human Rebel", Power: 1, Toughness: 1, Colors: []string{"R"}},
+	"1/1 green and blue Bird with flying":                              {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 1, Toughness: 1, Colors: []string{"G", "U"}, Keywords: []string{"flying"}},
+	"1/1 colorless Human":                                              {Name: "Human", TypeLine: "Token Creature — Human", Power: 1, Toughness: 1},
 	"2/2 red Rebel":                                                    {Name: "Rebel", TypeLine: "Token Creature — Rebel", Power: 2, Toughness: 2, Colors: []string{"R"}},
 	"2/2 red and white Spirit":                                         {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 2, Toughness: 2, Colors: []string{"R", "W"}},
 	"4/4 green Fungus Beast with trample":                              {Name: "Fungus Beast", TypeLine: "Token Creature — Fungus Beast", Power: 4, Toughness: 4, Colors: []string{"G"}, Keywords: []string{"trample"}},
@@ -625,6 +644,7 @@ var TokenTable = map[string]game.Card{
 
 	// S82 OLD batch 85: Marath, Will of the Wild's X/X green Elemental (printed */*; a 0/0
 	// placeholder, set to X as it is created).
+	"0/0 blue Elemental":  {Name: "Elemental", TypeLine: "Token Creature — Elemental", Colors: []string{"U"}, PrintedPTKnown: true}, // Elemental, My Dear
 	"0/0 green Elemental": {Name: "Elemental", TypeLine: "Token Creature — Elemental", Colors: []string{"G"}, PrintedPTKnown: true},
 
 	// S82 OLD batch 827: Broken Visage's black Spirit (no token card was printed; a 0/0
@@ -885,4 +905,41 @@ var TokenTable = map[string]game.Card{
 	"3/3 red Elemental":              {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 3, Toughness: 3, Colors: []string{"R"}},
 	// S82 OLD gap batch d084 (#5595): Riftmarked Knight's Knight.
 	"2/2 black Knight with flanking, protection from white, and haste": {Name: "Knight", TypeLine: "Token Creature — Knight", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"flanking", "protection from white", "haste"}},
+	// S82 GAP6 seams (#6479): A Girl and Her Dogs' Dog, which its creator
+	// names as it is created (the Name here is replaced).
+	"1/1 white Legendary Dog": {Name: "Dog", TypeLine: "Token Legendary Creature — Dog", Power: 1, Toughness: 1, Colors: []string{"W"}},
+	// S82 GAP6 seams (#6479): Friarball's Monk. No token card was printed for
+	// it (see knownUnmatchedTokens); the template follows the oracle text.
+	"2/2 white Monk": {Name: "Monk", TypeLine: "Token Creature — Monk", Power: 2, Toughness: 2, Colors: []string{"W"}},
+	// S82 gap7 batch f001 (#6479): Hedron Fields of Agadeem's Eldrazi.
+	"7/7 colorless Eldrazi with annihilator 1": {Name: "Eldrazi", TypeLine: "Token Creature — Eldrazi", Power: 7, Toughness: 7, Keywords: []string{"annihilator 1"}},
+	// Unfinity (S82 gap7 f015, f016, #6479): Balloon Stand's and Gift Shop's Balloon.
+	// Gift Shop's Teddy Bear is Push Your Luck's "2/2 pink Teddy Bear" row above.
+	"1/1 red Balloon with flying": {Name: "Balloon", TypeLine: "Token Creature — Balloon", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
+	// S82 gap7 batch f038 (#6479): Evil Boros Charm's Spirit.
+	"1/1 colorless Spirit with lifelink and haste": {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 1, Toughness: 1, Keywords: []string{"lifelink", "haste"}},
+	// S82 gap7 batch f039 (#6479): Mystery Booster 2 playtest tokens. Imaginary Friends' Spirits,
+	// Gorilla Tactics' Gorillas and Generated Horizons' Forest; the templates follow the oracle text.
+	"0/0 white Spirit with flying": {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 0, Toughness: 0, Colors: []string{"W"}, Keywords: []string{"flying"}, PrintedPTKnown: true},
+	"2/2 green Gorilla":            {Name: "Gorilla", TypeLine: "Token Creature — Gorilla", Power: 2, Toughness: 2, Colors: []string{"G"}},
+	"colorless Forest land":        {Name: "Forest", TypeLine: "Token Land — Forest"},
+	// S82 gap7 f046 (#6479): Yuma, Plant Parent's Kirri. No token card was
+	// printed for it (see knownUnmatchedTokens); the template follows the
+	// oracle text.
+	"4/2 green Legendary Plant Warrior named Kirri": {Name: "Kirri", TypeLine: "Token Legendary Creature — Plant Warrior", Power: 4, Toughness: 2, Colors: []string{"G"}},
+	// S82 gap batch f050 (#6479): Uktabi Kong's Ape. No token card was printed for
+	// it (see knownUnmatchedTokens); the template follows the oracle text.
+	"1/1 green Ape": {Name: "Ape", TypeLine: "Token Creature — Ape", Power: 1, Toughness: 1, Colors: []string{"G"}},
+	// S82 gap batch f050 (#6479): 17-Year Cicadas' Insect. No token card was printed
+	// for it (see knownUnmatchedTokens); the template follows the oracle text.
+	"1/1 white Insect with flying": {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"flying"}},
+	// S82 gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, which the card
+	// names "Rabid Sheep" (the printed token card is named Sheep).
+	"2/2 green Sheep named Rabid Sheep": {Name: "Rabid Sheep", TypeLine: "Token Creature — Sheep", Power: 2, Toughness: 2, Colors: []string{"G"}},
+	// S82 gap7 f048 (#6479): B.O.B. (Bevy of Beebles)'s Beeble.
+	"1/1 blue Beeble": {Name: "Beeble", TypeLine: "Token Creature — Beeble", Power: 1, Toughness: 1, Colors: []string{"U"}},
+	// S82 gap7 f068 (#6479): Sagrada Familiar's Stained Glass. No token card was
+	// printed for it (see knownUnmatchedTokens); the template follows the oracle
+	// text.
+	"1/1 white and blue and black and red and green Stained Glass artifact creature": {Name: "Stained Glass", TypeLine: "Token Artifact Creature — Stained Glass", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
 }

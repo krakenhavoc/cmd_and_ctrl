@@ -91,6 +91,15 @@ var items = []Item{
 		Printed:  printedKeyword("trample"),
 	},
 	{
+		Slug: "tantrum", Name: "Tantrum", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A blocking creature with tantrum deals the damage the creatures it blocks don't need to the attacking player: trample, for blocking (a Mystery Booster 2 playtest keyword).",
+		Rules:    []string{"702.19"},
+		Keywords: []string{"tantrum"},
+		Probe:    anyOf(hasKeyword("tantrum"), grantsKeywordToAttached("tantrum")),
+		Printed:  printedWords("has tantrum"),
+		Examples: []string{"Toddler's Rage"},
+	},
+	{
 		Slug: "vigilance", Name: "Vigilance", Kind: KindKeyword, Status: StatusImplemented,
 		Summary:  "Attacking doesn't cause a creature with vigilance to tap.",
 		Rules:    []string{"702.20"},
@@ -403,6 +412,14 @@ var items = []Item{
 		Keywords: []string{game.KeywordEnlist},
 		Probe:    hasKeyword(game.KeywordEnlist),
 		Examples: []string{"Guardian of New Benalia", "Keldon Flamesage"},
+	},
+	{
+		Slug: "aggressive", Name: "Aggressive", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "During your turn, there is an additional combat phase after the first, and only creatures with aggressive may attack during it.",
+		Issue:    6479,
+		Keywords: []string{game.KeywordAggressive},
+		Probe:    hasKeyword(game.KeywordAggressive),
+		Examples: []string{"Bear with Set's Mechanic"},
 	},
 	{
 		Slug: "decayed", Name: "Decayed", Kind: KindKeyword, Status: StatusImplemented,
@@ -1652,6 +1669,18 @@ var items = []Item{
 		Examples: []string{"Zhalfirin Crusader", "Knight of the Holy Nimbus", "Outrider en-Kor"},
 	},
 	{
+		// S82 gap7 f158, #6479: Unfinity's alpha strike (game/alpha_strike.go),
+		// first strike for one combat pairing, read as the first combat
+		// damage step's participants are taken. In no Comprehensive Rules
+		// edition C2 pins; the card's reminder text is the rule.
+		Slug: "alpha-strike", Name: "Alpha strike", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with alpha strike has first strike as long as it's blocking or being blocked by a creature that comes after it alphabetically.",
+		Rules:    []string{"702.7", "510.4"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordAlphaStrike},
+		Examples: []string{"Aardwolf's Advantage"},
+	},
+	{
 		// #5723 (ADR 0224): banding is the engine's (game/banding.go). The
 		// bands are announced on declare_attackers, the block lock-in
 		// widens a blocker of one member to the band, and the damage
@@ -1695,6 +1724,17 @@ var items = []Item{
 		Mechanic: "persist",
 		Printed:  printedKeyword("persist"),
 		Examples: []string{"Murderous Redcap", "Persistent Constrictor"},
+	},
+	{
+		// S82 gap7 batch f059 (#6479): Hound of Urabrask's oildying, undying
+		// over oil counters (game/undying_persist.go), the Unknown Event card's
+		// reminder text being its whole definition (no CR rule).
+		Slug: "oildying", Name: "Oildying", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "When a creature with oildying dies with no oil counters on it, it returns to the battlefield under its owner's control with an oil counter, once for each instance of oildying it has.",
+		Rules:    []string{"603.10a", "400.7e"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordOildying},
+		Examples: []string{"Hound of Urabrask"},
 	},
 	{
 		Slug: "trigger-per-counter", Name: "Triggers once for each counter", Kind: KindSeam, Status: StatusImplemented,
@@ -1819,15 +1859,13 @@ var items = []Item{
 		EngineNotes: "**Shipped** (#4055, [ADR 0202](decisions/0202-splice.md) amendment of 2026-10-19). `game.SpliceAbility.Cost` is a `SpliceCost` with one component, built from the pieces abilities and additional costs already pay: `Sacrifice`, `ExileCards`, `TapOthers`, `ReturnToHand`, or the new `OpponentGainsLife`. The payment rides its own `CastSpellParams.SplicePayments` (`cast_spell.splice_payments`, entry k paying `splices[k]`), validated with the cast's other announce checks by each component's own validator (no object named twice, CR 118.3) and paid with the spell on the stack after the cast's own costs (CR 601.2h). `SpliceOffersLocked` leaves out a card whose cost the caster cannot pay; the offer carries `cost_label` and the component's picker, and \"An opponent gains 5 life\" names the opponent from those who can gain life, paid through `gainLifeAsCostLocked`. Bots never splice.",
 	},
 	{
-		Slug: "role-tokens", Name: "Role tokens", Kind: KindSeam, Status: StatusPartial,
+		Slug: "role-tokens", Name: "Role tokens", Kind: KindSeam, Status: StatusImplemented,
 		Summary:     "Role tokens, the Aura tokens such as the Monster Role that are created attached to a creature.",
-		Missing:     "Every Role except the Questing Role works. The Questing Role gives the enchanted creature all of Questing Beast's abilities, and two of those (it can't be blocked by creatures with power 2 or less, and combat damage from your creatures can't be prevented) are rules a granted ability can't carry yet.",
 		Rules:       []string{"111.10", "303.7a", "704.5z"},
 		Issue:       1945,
 		Tracked:     "#1945 (found landing ADR 0108 PR 1, #1886)",
 		Examples:    []string{"Faunsbane Troll", "Living Lectern", "Ellivere of the Wild Court"},
-		Waiting:     []string{"Questing Cosplayer"},
-		EngineNotes: "tokens: the Roles are token templates (`role_tokens.go`) made by `CreateRoleToken`, and `attachmentSBALocked` applies CR 704.5z (ADR 0036 amendment 2026-10-08). Faunsbane Troll's \"Sacrifice an Aura attached to this creature\" cost is `TargetSpec.AttachedToSource`. A Role that gives the enchanted creature a triggered ability (Sorcerer: scry on attack; Young Hero: a counter on attack; Chef: a Food on attack) is a layer-6 grant of an ADR 0093 bundle that the token template declares in `tokenTemplate.Grants` (ADR 0093 amendment 2026-10-08), so the trigger's source is the enchanted creature. Virtuous is a layer 7c count of the Role controller's enchantments. Questing waits on `AbilityGrant` having no slot for a block rule or for `DamageCantBePrevented`, which Questing Beast declares on its own spec.",
+		EngineNotes: "tokens: the Roles are token templates (`role_tokens.go`) made by `CreateRoleToken`, and `attachmentSBALocked` applies CR 704.5z (ADR 0036 amendment 2026-10-08). Faunsbane Troll's \"Sacrifice an Aura attached to this creature\" cost is `TargetSpec.AttachedToSource`. A Role that gives the enchanted creature a triggered ability (Sorcerer: scry on attack; Young Hero: a counter on attack; Chef: a Food on attack) is a layer-6 grant of an ADR 0093 bundle that the token template declares in `tokenTemplate.Grants` (ADR 0093 amendment 2026-10-08), so the trigger's source is the enchanted creature. Virtuous is a layer 7c count of the Role controller's enchantments. The Questing Role (Questing Cosplayer, S82 #5465) grants Questing Beast's keywords and the bundle `QuestingBeastAbilities`, whose block rule and `DamageCantBePrevented` ride `AbilityGrant.BlockRules` and `AbilityGrant.DamageCantBePrevented`, merged into the recipient's composite key.",
 	},
 	{
 		// #1946 (ADR 0108 amendment of 2026-10-15). Closed; history in

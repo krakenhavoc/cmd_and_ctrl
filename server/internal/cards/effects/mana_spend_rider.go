@@ -142,7 +142,7 @@ func validateManaSpendRider(r game.ManaSpendRider) error {
 			return fmt.Errorf("an enters-with-counters spend rider needs a counter kind and a positive count")
 		}
 	case game.ManaRiderSpellGains:
-		if len(r.Keywords) == 0 {
+		if len(r.Keywords) == 0 && !r.SetBasePT {
 			return fmt.Errorf("a spell-gains spend rider names no keyword")
 		}
 		for _, kw := range r.Keywords {
@@ -195,4 +195,19 @@ func SharesCreatureTypeWithYourCommander(g *game.Game, controller uuid.UUID, spe
 		visit(p.Graveyard)
 	}
 	return found
+}
+
+// SpentSpellBecomesBasePT is "<spell>s you spend this mana to cast have
+// their base power and toughness become P/T" (Andrios, Roaming Explorer):
+// a layer 7b effect on the spell made at the spend, which the permanent the
+// spell becomes keeps (CR 400.7a, 613.4b). `when` is the spend filter; pass
+// game.ManaRestrictCast at least.
+func SpentSpellBecomesBasePT(power, toughness int, when ...string) game.ManaSpendRider {
+	return game.ManaSpendRider{
+		Kind:          game.ManaRiderSpellGains,
+		SetBasePT:     true,
+		BasePower:     power,
+		BaseToughness: toughness,
+		When:          when,
+	}
 }

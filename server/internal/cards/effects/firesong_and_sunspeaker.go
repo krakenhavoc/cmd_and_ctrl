@@ -28,7 +28,7 @@ func init() {
 	hit := On(game.EventChangeLife, whiteInstantOrSorcerySpellCausedYouToGainLife,
 		"Firesong and Sunspeaker — 3 damage to target creature or player",
 		DamageToFirstTargetEffect(3))
-	hit.Targets = targetCreatureOrPlayer("target creature or player")
+	hit.Targets = TargetCreatureOrPlayer("target creature or player")
 	Register(Spec{
 		OracleID:     "fffaa634-42a0-4038-b027-24f28754fec7",
 		Name:         "Firesong and Sunspeaker",
@@ -57,7 +57,7 @@ func whiteInstantOrSorcerySpellCausedYouToGainLife(ev game.Event, source *game.C
 
 // targetCreatureOrPlayer is "target creature or player" (no planeswalker,
 // battle): Firesong and Sunspeaker.
-func targetCreatureOrPlayer(label string) *game.TargetSpec {
+func TargetCreatureOrPlayer(label string) *game.TargetSpec {
 	spec := TargetAny()
 	spec.Label = label
 	spec.CardOK = func(_ *game.Game, _ uuid.UUID, c game.Card, _ game.ZoneKind) bool {

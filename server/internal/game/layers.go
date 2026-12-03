@@ -257,6 +257,16 @@ type StaticAbility struct {
 	// a granted bundle can't carry it (GrantedStaticProblem).
 	ReadsAbilities bool
 
+	// ReadsBasePT declares a layer 7b static whose AppliesTo or Apply reads
+	// the base power and toughness the object has by then — Andrios,
+	// Roaming Explorer's "tapped creatures you control with base power and
+	// toughness 4/3 have base power and toughness 16/9" (#6479). Such an
+	// effect depends on every other layer 7b effect that sets base power
+	// and toughness (CR 613.8a), so the bucket applies it after them
+	// whatever the timestamps (CR 613.8b). A bucket with no such static pays
+	// one type test per effect.
+	ReadsBasePT bool
+
 	// StartsAtCounters declares a static whose effect begins when its
 	// SOURCE gets its Nth counter of a kind — Idol of False Gods' "As
 	// long as this artifact has eight or more +1/+1 counters on it" —
@@ -735,9 +745,15 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// is +1/+0 for the creature it is attached to, in layer 7c. One more
 	// source list into the same gather; see hone_counters.go.
 	out = append(out, g.honeCounterEffectsLocked()...)
+	// #5465: base power and base toughness counters (Two by Four), each a
+	// layer-7b set at the moment it was put on; see base_pt_counters.go.
+	out = append(out, g.basePTCounterEffectsLocked()...)
 	// ADR 0208 / CR 123.6-123.8: stickers, each in its layer at its
 	// CR 613.7k timestamp. One more source list; see sticker.go.
 	out = append(out, g.stickerContinuousEffectsLocked()...)
+	// S7-04 (#6479): a permanent's perpetual changes, each in its layer
+	// at its own timestamp. One more source list; see perpetual.go.
+	out = append(out, g.perpetualContinuousEffectsLocked()...)
 	// CR 701.60c (#2698): a suspected permanent has menace and can't
 	// block. One more source list into the same gather; see suspect.go.
 	out = append(out, g.suspectContinuousEffectsLocked()...)
@@ -1475,10 +1491,11 @@ func (g *Game) materialiseControlLocked() []controlChange {
 			continue
 		}
 		changed = append(changed, controlChange{
-			card:   c.InstanceID,
-			from:   c.Controller,
-			to:     c.effective.Controller,
-			source: c.effective.ControlSource,
+			card:             c.InstanceID,
+			from:             c.Controller,
+			to:               c.effective.Controller,
+			source:           c.effective.ControlSource,
+			effectController: c.effective.ControlEffectController,
 		})
 		c.Controller = c.effective.Controller
 		c.SummonedThisTurn = true

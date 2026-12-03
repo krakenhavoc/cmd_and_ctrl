@@ -1364,6 +1364,20 @@ export type LogKind =
   // 311.7). `label` is the name of the card whose effect it was. The
   // planar die's chaos face is a `roll` with `planar_face` instead.
   | "chaos_ensues"
+  // ADR 0216 slice 5: a player encountered a phenomenon (CR 312.5).
+  // Follows the `planeswalk` "to" line for the same card; `label` is the
+  // phenomenon's name and `card_id` the phenomenon.
+  | "encounter"
+  // S7-07 (#6479): a card specialized (an MTG Arena keyword). `card_id`
+  // is the card, the specialized card now; `label` the name it had
+  // before; `choice` the colour letter it specialized by.
+  | "specialize"
+  // S7-07: a card unspecialized. `card_id` is the card; `label` the
+  // specialized name it had.
+  | "unspecialize"
+  // ADR 0216 slice 5: a card of the planar deck was revealed. `label` is
+  // its name (the planar deck is on nobody's wire), `card_id` the card.
+  | "planar_reveal"
   // ADR 0172 §5: a seat revealed its companion as the game began
   // ("Alice revealed Jegantha, the Wellspring as their companion").
   // `card_id` is the companion, public from then on.
@@ -3248,6 +3262,17 @@ export interface PlayerView {
   // rules put into the command zone, face up for every viewer. Absent for
   // a seat with none.
   junkyard?: CardView[];
+  // Contraptions (#6479 S7-08, the ADR 0207 amendment): how many cards are
+  // in this seat's Contraption deck, face down in the command zone. Public,
+  // like a library's size. Absent for a seat with none.
+  contraption_deck_count?: number;
+  // This seat's scrapheap: the Contraption cards the rules put into the
+  // command zone instead of a graveyard, hand or library, face up for every
+  // viewer. Absent for a seat with none.
+  scrapheap?: CardView[];
+  // The sprocket (1-3) this seat's crank counter is on. Absent before it
+  // has first moved.
+  crank_sprocket?: number;
   // ADR 0208 (#2138): the three sticker sheets this seat plays with (CR
   // 103.2d), public because they "remain revealed" (CR 123.2c). A sticker
   // with `in_use` is on an object now and can't go on another (CR 123.3).
@@ -5687,6 +5712,9 @@ export interface CardView extends CastSurfaceView {
   // ADR 0207: the numbers lit up on an Attraction (CR 717.1), ascending.
   // A roll to visit that matches one visits it. Absent on every other card.
   attraction_lights?: number[];
+  // The sprocket (1-3) a Contraption was assembled onto (#6479 S7-08).
+  // Absent on every other card.
+  sprocket?: number;
   // ADR 0208: the stickers on this object (CR 123), oldest first. Absent
   // when it has none.
   stickers?: StickerView[];
@@ -6108,6 +6136,12 @@ export interface CardView extends CastSurfaceView {
   // revealed as the commander goes to the command zone); it is already
   // folded into `colors`. Rendered through `chosenValueChips`.
   commander_color?: string;
+  // S7-14 (#6479): the card's intensity, an MTG Arena mechanic
+  // ("Starting intensity N", raised by every intensify). Present on a
+  // card that has one, in every zone; absent on every other card. 0 is
+  // a real value. Cleared by the non-knower redaction like chosen_color.
+  // Rendered through `chosenValueChips`.
+  intensity?: number;
   // S15: raw Scryfall mana-cost string ("{1}{R}", "{W/U}", "{X}{B}"),
   // rendered as a read-only chip on hand-zone cards. Omitted for
   // lands and for placeholder / demo-seed cards. Also zeroed on the

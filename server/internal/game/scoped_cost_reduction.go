@@ -40,15 +40,32 @@ const ModSpellsCostLessForPlayer ModKind = "spellsCostLessForPlayer"
 // narrowed to spells cast from exile (CostQuery.FromZone).
 const ModExiledSpellsCostLessForPlayer ModKind = "exiledSpellsCostLessForPlayer"
 
+// ModGraveyardSpellsCostLessForPlayer is "spells <Player> casts from their
+// graveyard [of these types] cost {Amount} less to cast":
+// ModSpellsCostLessForPlayer narrowed to spells cast from a graveyard
+// (CostQuery.FromZone), Shellfish Scholar's threshold ability (gap7 batch
+// f030, #6479).
+const ModGraveyardSpellsCostLessForPlayer ModKind = "graveyardSpellsCostLessForPlayer"
+
 // ModNamedSpellsCostLess is "spells with the chosen name cost {Amount} less to
 // cast" for as long as the record lasts, whoever casts them (Cheering
-// Fanatic, S82 batch 206). The name rides Mod.Text; Player stays empty.
+// Fanatic, S82 batch 206). The name rides Mod.Text; Player is empty for
+// every caster, or names the one caster it is narrowed to.
 const ModNamedSpellsCostLess ModKind = "namedSpellsCostLess"
 
 // NamedSpellsCostLessMod is the record's mod: spells named `name` (any face,
 // CR 201.2b), cast by any player, cost `n` less.
 func NamedSpellsCostLessMod(name string, n int) Mod {
 	return Mod{Kind: ModNamedSpellsCostLess, Text: name, Amount: n}
+}
+
+// NamedSpellsCostLessForPlayerMod is the same record narrowed to one caster:
+// spells named `name` that `player` casts cost `n` less ("spells you cast
+// named Karlov's Crossbow cost {1} less", gap7 batch f061, #6479). A record
+// with no Player is the any-caster form above, so records already on disk
+// read as they did.
+func NamedSpellsCostLessForPlayerMod(player uuid.UUID, name string, n int) Mod {
+	return Mod{Kind: ModNamedSpellsCostLess, Player: player, Text: name, Amount: n}
 }
 
 // SpellsCostLessForPlayerMod is the record's mod: spells `player` casts
@@ -61,6 +78,12 @@ func SpellsCostLessForPlayerMod(player uuid.UUID, n int, types ...string) Mod {
 // casts from exile cost `n` less, narrowed to `types` as above.
 func ExiledSpellsCostLessForPlayerMod(player uuid.UUID, n int, types ...string) Mod {
 	return Mod{Kind: ModExiledSpellsCostLessForPlayer, Player: player, Amount: n, Types: append([]string(nil), types...)}
+}
+
+// GraveyardSpellsCostLessForPlayerMod is the from-graveyard form: spells
+// `player` casts from a graveyard cost `n` less, narrowed to `types` as above.
+func GraveyardSpellsCostLessForPlayerMod(player uuid.UUID, n int, types ...string) Mod {
+	return Mod{Kind: ModGraveyardSpellsCostLessForPlayer, Player: player, Amount: n, Types: append([]string(nil), types...)}
 }
 
 // ModArtifactTokenAbilitiesCostLess is "activated abilities of artifact
@@ -81,7 +104,7 @@ func ArtifactTokenAbilitiesCostLessMod(player uuid.UUID, n int) Mod {
 
 // costLessForPlayer reports whether m is one of the reduction kinds.
 func costLessForPlayer(m Mod) bool {
-	return m.Kind == ModSpellsCostLessForPlayer || m.Kind == ModExiledSpellsCostLessForPlayer || m.Kind == ModNamedSpellsCostLess ||
+	return m.Kind == ModSpellsCostLessForPlayer || m.Kind == ModExiledSpellsCostLessForPlayer || m.Kind == ModGraveyardSpellsCostLessForPlayer || m.Kind == ModNamedSpellsCostLess ||
 		m.Kind == ModArtifactTokenAbilitiesCostLess
 }
 
@@ -135,13 +158,16 @@ func (g *Game) appendScopedCostReductionLocked(out []boundCostModifier, q CostQu
 				continue
 			}
 			fromExile := m.Kind == ModExiledSpellsCostLessForPlayer
+			fromGraveyard := m.Kind == ModGraveyardSpellsCostLessForPlayer
 			if m.Kind == ModNamedSpellsCostLess {
 				name := m.Text
 				cm := CostModifier{
-					Kind:      CostReduction,
-					Label:     e.Label,
-					AppliesTo: func(q CostQuery) bool { return CardNameMatches(q.Card, name) },
-					Amount:    func(CostQuery) int { return n },
+					Kind:  CostReduction,
+					Label: e.Label,
+					AppliesTo: func(q CostQuery) bool {
+						return (player == uuid.Nil || q.Controller == player) && CardNameMatches(q.Card, name)
+					},
+					Amount: func(CostQuery) int { return n },
 				}
 				if cm.pricesAnnouncement(q) {
 					out = append(out, boundCostModifier{modifier: cm, source: Card{Controller: e.Controller, Name: e.Label}})
@@ -156,6 +182,9 @@ func (g *Game) appendScopedCostReductionLocked(out []boundCostModifier, q CostQu
 						return false
 					}
 					if fromExile && q.FromZone != ZoneExile {
+						return false
+					}
+					if fromGraveyard && q.FromZone != ZoneGraveyard {
 						return false
 					}
 					if len(types) == 0 {

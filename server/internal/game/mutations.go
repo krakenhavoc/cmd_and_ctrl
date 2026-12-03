@@ -834,6 +834,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if !found {
 		return ErrCardNotFound
 	}
+	// An alternative cost that fixes X (Bringer of Green Zenith's
+	// Twilight, CR 107.3) sets it before anything below reads it.
+	params = withAlternativeCostX(card.OracleID, params)
 	// #6245, CR 601.2c: a creature type named as the spell is cast is
 	// the spell's, on the copy every announce gate below judges.
 	castType, err := castCreatureTypeLocked(card, params.ChosenCreatureType)
@@ -1186,7 +1189,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// on a free Stroke of Genius is wrong about what it is casting,
 	// and quietly casting a different spell hides that from whoever
 	// has to debug it.
-	if params.XValue != 0 &&
+	//
+	// An alternative cost that says what X is (XIs, "If you do, X is 5") is
+	// the exception: the text, not the caster, makes X that number.
+	if params.XValue != 0 && (alt == nil || alt.XIs != params.XValue) &&
 		CastCostFor(card, alt, grant).LocksXAtZero() {
 		slog.Warn("cast_spell rejected: X must be 0 when the mana cost isn't paid",
 			"card_name", card.Name,
@@ -2899,6 +2905,14 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			if characteristicHasSubtype(ch, "Dragon") {
 				tally.DragonSpells++
 			}
+			// Current Curriculum's "first Merfolk spell you cast each turn".
+			if characteristicHasSubtype(ch, "Merfolk") {
+				tally.MerfolkSpells++
+			}
+			// Dragonsoul Prodigy's "first Omen spell each turn".
+			if characteristicHasSubtype(ch, omenSubtype) {
+				tally.OmenSpells++
+			}
 			// Kadena, Slinking Sorcerer's "first face-down creature spell".
 			if sc.FaceDown && characteristicHasType(ch, "Creature") {
 				tally.FaceDownCreatureSpells++
@@ -2936,6 +2950,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 				if mv > tally.MaxManaValue {
 					tally.MaxManaValue = mv
 				}
+				// S82 #6479: each spell's own value, for coststorm.
+				g.TurnTally.SpellManaValues = append(g.TurnTally.SpellManaValues,
+					CastManaValueRecord{Player: playerID, Spell: cardID, ManaValue: mv})
 			}
 			break
 		}
@@ -4135,7 +4152,7 @@ func pickColorForSlot(options []string, pending *[]ColorRequirement) string {
 func colourLedger(reqs []ColorRequirement) []ColorRequirement {
 	out := make([]ColorRequirement, 0, len(reqs))
 	for _, r := range reqs {
-		if !r.Snow {
+		if !r.SourceOnly() {
 			out = append(out, r)
 		}
 	}
@@ -6167,7 +6184,11 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 				// its owner's graveyard; it does not destroy it, so
 				// indestructible deliberately does not save it here. A
 				// 2/2 with indestructible under two -1/-1 counters dies.
-				if curT <= 0 {
+				//
+				// "Can't die" (Everlasting Lich) says this rule does not
+				// apply to the creature: it stays at toughness 0 or less,
+				// and the damage rules below still read it.
+				if curT <= 0 && !c.Effective().NoDeathAtZeroToughness {
 					doom, destruction = true, false
 				} else {
 					// S25 (#77): the two damage-driven creature SBAs
@@ -6371,6 +6392,12 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	// bottommost room with no room ability of it still waiting to
 	// leave the stack completes the dungeon. See dungeon.go.
 	if g.dungeonCompletionSBALocked() {
+		fired = true
+	}
+	// CR 704.6f (312.7, ADR 0216 slice 5): a face-up phenomenon with no
+	// ability of it still to leave the stack makes the planar
+	// controller planeswalk. See phenomena.go.
+	if g.phenomenonPlaneswalkSBALocked() {
 		fired = true
 	}
 	// ADR 0091, CR 702.75a: the controller of a hideaway permanent may
@@ -6614,7 +6641,7 @@ func (g *Game) sbaLossCauseLocked(p *Player, drew bool) (LossCause, bool) {
 	if poison < p.Poison {
 		poison = p.Poison
 	}
-	if poison >= PoisonLethal && g.canLoseLocked(p, LossPoison) {
+	if poison >= PoisonLethal+g.poisonToleranceLocked(p) && g.canLoseLocked(p, LossPoison) {
 		return LossPoison, true
 	}
 	if p.IsDeadByCommanderDamage(g.Settings.CommanderDamage) && g.canLoseLocked(p, LossCommanderDamage) {
@@ -11597,7 +11624,7 @@ func (g *Game) firstStrikeStepParticipantSetLocked() map[uuid.UUID]bool {
 		if c.AttackingTarget == uuid.Nil && c.BlockingTarget == uuid.Nil {
 			continue
 		}
-		if !HasKeyword(c, "first strike") && !HasKeyword(c, "double strike") {
+		if !HasKeyword(c, "first strike") && !HasKeyword(c, "double strike") && !g.alphaStrikesLocked(c) {
 			continue
 		}
 		if out == nil {
@@ -12017,6 +12044,12 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 			if blkPower <= 0 {
 				continue
 			}
+			// S82 #6479: tantrum is trample for a blocker (tantrum.go).
+			if split, over, player, ok := g.tantrumSplitLocked(blk, []uuid.UUID{atkID}, blkPower, assignedTo); ok {
+				mark(atkID, blkID, split[atkID])
+				markAttackTarget(player, blkID, over)
+				continue
+			}
 			mark(atkID, blkID, blkPower)
 		}
 	}
@@ -12033,12 +12066,39 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 		}
 		if live := g.liveBlockedAttackersLocked(blk); len(live) >= 2 {
 			p := power[blkID]
+			// S82 #6479: a tantrum blocker that can assign lethal
+			// damage to every creature it blocks sends the rest to the
+			// attacking player (tantrum.go).
+			if split, over, player, ok := g.tantrumSplitLocked(blk, live, p, assignedTo); ok {
+				for _, a := range live {
+					mark(a, blkID, split[a])
+				}
+				markAttackTarget(player, blkID, over)
+				continue
+			}
 			prompts = append(prompts, func() {
 				g.queueBlockerDamageDivisionLocked(blk, live, p, step)
 			})
 		} else if len(live) == 1 {
+			if split, over, player, ok := g.tantrumSplitLocked(blk, live, power[blkID], assignedTo); ok {
+				mark(live[0], blkID, split[live[0]])
+				markAttackTarget(player, blkID, over)
+				continue
+			}
 			mark(live[0], blkID, power[blkID])
 		}
+	}
+
+	// S82 #6479, the CR 702.19d analogue: a blocker with tantrum that
+	// blocked but blocks no live attacker now assigns all its combat
+	// damage to the attacking player.
+	for i := range g.Battlefield.Cards {
+		blk := &g.Battlefield.Cards[i]
+		if blk.BlockingTarget == uuid.Nil || power[blk.InstanceID] <= 0 || !HasKeyword(blk, KeywordTantrum) ||
+			!g.participatesInStepLocked(blk, firstStrike) || len(g.liveBlockedAttackersLocked(blk)) > 0 {
+			continue
+		}
+		markAttackTarget(g.activePlayerIDLocked(), blk.InstanceID, power[blk.InstanceID])
 	}
 
 	if len(prompts) == 0 {
@@ -13089,7 +13149,7 @@ func (g *Game) RemovePlayer(playerID uuid.UUID) error {
 		p.Seat = i
 		// Lobby seats compact after a departure. Keep deck source ordinals
 		// aligned so a later join cannot reuse a surviving card's ordinal.
-		for _, zone := range []*Zone{p.Library, p.Command, p.Companion, p.Sideboard, p.AttractionDeck} {
+		for _, zone := range []*Zone{p.Library, p.Command, p.Companion, p.Sideboard, p.AttractionDeck, p.ContraptionDeck} {
 			if zone == nil {
 				continue
 			}

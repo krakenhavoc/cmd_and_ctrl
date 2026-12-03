@@ -88,16 +88,18 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 	// #5986: and snow mana is counted apart too, because only it pays an
 	// {S} (CR 107.4h). A coloured symbol takes nonsnow mana of its
 	// colour before snow mana, so the snow mana is left for the {S}.
+	//
+	// S82 #6479: legendary mana likewise, for an {L}.
 	type creditKey struct {
-		color    string
-		ng, snow bool
+		color               string
+		ng, snow, legendary bool
 	}
 	buckets := map[creditKey]int{}
 	total, ngTotal := 0, 0
 	for _, tok := range pool {
 		if ctx.allowsToken(tok) {
 			n := tok.N()
-			k := creditKey{color: tok.Color, ng: tok.noGeneric(), snow: tok.SourceKinds.Has(ManaSourceSnow)}
+			k := creditKey{color: tok.Color, ng: tok.noGeneric(), snow: tok.SourceKinds.Has(ManaSourceSnow), legendary: tok.SourceKinds.Has(ManaSourceLegendary)}
 			buckets[k] += n
 			if k.ng {
 				ngTotal += n
@@ -109,14 +111,26 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 	// creditOrder is the order the buckets of one colour are spent in:
 	// no-generic first, then nonsnow before snow. A snow slot takes only
 	// snow mana.
-	creditOrder := func(c string, snowOnly bool) []creditKey {
-		if snowOnly {
-			return []creditKey{{c, true, true}, {c, false, true}}
+	//
+	// The order for a slot paid by its source (an {S} or an {L}) is every
+	// bucket of that source kind, plain mana first; for any other slot,
+	// no-generic before generic and, within each, mana of neither kind,
+	// then legendary, then snow, then both.
+	creditOrder := func(c string, only sourceSlot) []creditKey {
+		var out []creditKey
+		for _, ng := range []bool{true, false} {
+			for _, kind := range [][2]bool{{false, false}, {false, true}, {true, false}, {true, true}} {
+				k := creditKey{color: c, ng: ng, snow: kind[0], legendary: kind[1]}
+				if (only == sourceSnow && !k.snow) || (only == sourceLegendary && !k.legendary) {
+					continue
+				}
+				out = append(out, k)
+			}
 		}
-		return []creditKey{{c, true, false}, {c, true, true}, {c, false, false}, {c, false, true}}
+		return out
 	}
-	has := func(c string, snowOnly bool) bool {
-		for _, k := range creditOrder(c, snowOnly) {
+	has := func(c string, only sourceSlot) bool {
+		for _, k := range creditOrder(c, only) {
 			if buckets[k] > 0 {
 				return true
 			}
@@ -125,8 +139,8 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 	}
 	// takeCredit / giveCredit move one token of colour c in and out of
 	// the books, in creditOrder.
-	takeCredit := func(c string, snowOnly bool) creditKey {
-		for _, k := range creditOrder(c, snowOnly) {
+	takeCredit := func(c string, only sourceSlot) creditKey {
+		for _, k := range creditOrder(c, only) {
 			if buckets[k] > 0 {
 				buckets[k]--
 				if k.ng {
@@ -148,18 +162,22 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 		}
 	}
 	unpaid := make([]bool, len(cost.Required))
-	var flexible, snow []int
+	var flexible, snow, legendary []int
 	for i, req := range cost.Required {
 		if req.Snow {
 			snow = append(snow, i)
+			continue
+		}
+		if req.Legendary {
+			legendary = append(legendary, i)
 			continue
 		}
 		if req.AnyMana || req.SnowAny || len(req.Options) != 1 {
 			flexible = append(flexible, i)
 			continue
 		}
-		if c := req.Options[0]; has(c, false) {
-			takeCredit(c, false)
+		if c := req.Options[0]; has(c, anySource) {
+			takeCredit(c, anySource)
 			continue
 		}
 		unpaid[i] = true
@@ -169,8 +187,19 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 	for _, i := range snow {
 		unpaid[i] = true
 		for _, c := range genericColorOrder {
-			if has(c, true) {
-				takeCredit(c, true)
+			if has(c, sourceSnow) {
+				takeCredit(c, sourceSnow)
+				unpaid[i] = false
+				break
+			}
+		}
+	}
+	// S82 #6479: an {L} likewise takes any legendary mana left.
+	for _, i := range legendary {
+		unpaid[i] = true
+		for _, c := range genericColorOrder {
+			if has(c, sourceLegendary) {
+				takeCredit(c, sourceLegendary)
 				unpaid[i] = false
 				break
 			}
@@ -190,10 +219,10 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 		}
 		i := flexible[k]
 		for _, c := range poolCreditColors(cost.Required[i]) {
-			if !has(c, false) {
+			if !has(c, anySource) {
 				continue
 			}
-			key := takeCredit(c, false)
+			key := takeCredit(c, anySource)
 			credit(k + 1)
 			giveCredit(key)
 		}
@@ -201,10 +230,10 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 		// snow mana of the colours it does not print.
 		if r := cost.Required[i]; r.SnowAny && !r.AnyMana {
 			for _, c := range genericColorOrder {
-				if containsFold(r.Options, c) || !has(c, true) {
+				if containsFold(r.Options, c) || !has(c, sourceSnow) {
 					continue
 				}
-				key := takeCredit(c, true)
+				key := takeCredit(c, sourceSnow)
 				credit(k + 1)
 				giveCredit(key)
 			}
@@ -547,3 +576,14 @@ func (g *Game) autoTapFundedLocked(
 	}
 	return nil, ParsedCost{}, false
 }
+
+// sourceSlot is which source kind a pool credit must come from: any
+// (an ordinary slot or generic), a snow source (an {S}, or a slot widened
+// to snow mana), or a legendary source (an {L}, S82 #6479).
+type sourceSlot uint8
+
+const (
+	anySource sourceSlot = iota
+	sourceSnow
+	sourceLegendary
+)

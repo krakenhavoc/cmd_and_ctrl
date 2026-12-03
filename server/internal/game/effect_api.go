@@ -2484,7 +2484,12 @@ type SearchLibrarySpec struct {
 	// always searched (CR 701.23a), so EventSearchLibrary fires and an
 	// Opposition Agent sees it whatever is taken, and a take wholly out of
 	// the graveyard is still a library search. Ignored without
-	// AlsoGraveyard.
+	// AlsoGraveyard or AlsoHand.
+	//
+	// With AlsoHand and no AlsoGraveyard it is "search your hand AND
+	// library" (S82 #6479, Grizzled Huntmaster): both zones named, both
+	// searched, no zone question, the library always searched and
+	// shuffled (searchesLibraryAndHand).
 	BothZones bool
 
 	// HoldFound is "search ... and reveal them" where the found cards stay
@@ -2616,7 +2621,15 @@ func (spec SearchLibrarySpec) searchesHand() bool {
 // and/or library" (AlsoHand). "Graveyard, hand, and library" names all
 // three, so it asks nothing.
 func (spec SearchLibrarySpec) asksZones() bool {
-	return !spec.AlsoGraveyardAndHand && !spec.searchesLibraryAndGraveyard() && (spec.AlsoGraveyard || spec.AlsoHand)
+	return !spec.AlsoGraveyardAndHand && !spec.searchesLibraryAndGraveyard() && !spec.searchesLibraryAndHand() &&
+		(spec.AlsoGraveyard || spec.AlsoHand)
+}
+
+// searchesLibraryAndHand reports "search your hand and library" (BothZones
+// with AlsoHand, S82 #6479): both zones named, none asked, the library
+// always searched.
+func (spec SearchLibrarySpec) searchesLibraryAndHand() bool {
+	return spec.BothZones && spec.AlsoHand && !spec.AlsoGraveyard
 }
 
 // searchesLibraryAndGraveyard reports "search your library and graveyard"
@@ -2648,7 +2661,7 @@ func (spec SearchLibrarySpec) initialZones() searchZones {
 	if spec.asksZones() {
 		return searchZonesAsking
 	}
-	if spec.searchesLibraryAndGraveyard() {
+	if spec.searchesLibraryAndGraveyard() || spec.searchesLibraryAndHand() {
 		// #6156: both zones are named, so the library is searched, as if
 		// it had been chosen.
 		return searchZonesLibrary
@@ -4039,7 +4052,7 @@ func (g *Game) ReturnFromExileWithCountersKeyedForEffect(cardID, controller uuid
 //
 // Caller must hold g.mu.
 func (g *Game) ReturnFromExileFaceDownForEffect(cardID, controller uuid.UUID, tapped bool, listed *FaceDownListing) (uuid.UUID, error) {
-	return g.returnFromExileEntryLocked(cardID, controller, tapped, nil, FaceDownTurned, listed, entryThen{})
+	return g.returnFromExileEntryLocked(cardID, controller, tapped, nil, FaceDownTurned, listed, TargetRef{}, entryThen{})
 }
 
 // returnFromExileToBattlefieldLocked is the body of the face-up
@@ -4047,15 +4060,17 @@ func (g *Game) ReturnFromExileFaceDownForEffect(cardID, controller uuid.UUID, ta
 //
 // Caller must hold g.mu.
 func (g *Game) returnFromExileToBattlefieldLocked(cardID, controller uuid.UUID, tapped bool, counters map[string]int, then entryThen) (uuid.UUID, error) {
-	return g.returnFromExileEntryLocked(cardID, controller, tapped, counters, FaceDownNone, nil, then)
+	return g.returnFromExileEntryLocked(cardID, controller, tapped, counters, FaceDownNone, nil, TargetRef{}, then)
 }
 
 // returnFromExileEntryLocked is the body of every exile-to-battlefield
 // return, with the face-down state the entry lands in (FaceDownNone for
-// every face-up return).
+// every face-up return). `host` is what the effect says an Aura enters
+// attached to (ReturnFromExileAttachedForEffect), the zero value for a
+// return that names nothing.
 //
 // Caller must hold g.mu.
-func (g *Game) returnFromExileEntryLocked(cardID, controller uuid.UUID, tapped bool, counters map[string]int, faceDown FaceDownKind, listed *FaceDownListing, then entryThen) (uuid.UUID, error) {
+func (g *Game) returnFromExileEntryLocked(cardID, controller uuid.UUID, tapped bool, counters map[string]int, faceDown FaceDownKind, listed *FaceDownListing, host TargetRef, then entryThen) (uuid.UUID, error) {
 	// CR 712.21c (ADR 0145): a return that finds the card a melded
 	// permanent left exile as finds both its cards, and returns each.
 	// The other card goes first and on its own; the card the effect
@@ -4122,6 +4137,11 @@ func (g *Game) returnFromExileEntryLocked(cardID, controller uuid.UUID, tapped b
 		FaceDown:       faceDown,
 		FaceDownListed: listed,
 		entryResumable: true,
+		// The effect names the host (Meandered Towershell, S82 #5465), so
+		// CR 303.4f does not ask and CR 303.4i answers an illegal one
+		// (aura_host.go), as a graveyard return's does (#5677).
+		auraHost:      host,
+		auraHostFixed: host.Kind != "",
 		// CR 400.7: the returning permanent is a NEW OBJECT. The
 		// finisher mints the ID and strips the old object's
 		// battlefield state, on the inline path and the resumed one

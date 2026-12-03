@@ -455,11 +455,19 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	// dealIfAgendasChosenLocked comes back here with the same seat.
 	// Worldknit's question is asked before anything leaves the sideboard.
 	g.noteCardPoolAtStartLocked()
+	// S7-06: each starting deck is set (CR 103.2a) and a card that may
+	// start the game in the opening hand asks its owner (Rift).
+	opening := g.stampStartingDecksLocked()
 	// #6102: a drafted deck's "before you shuffle your deck" exiles are
 	// asked at the same time, and the deal waits for them too.
 	placed := g.placeConspiraciesLocked()
 	asked := g.placeDraftExilesLocked()
-	if placed || asked || g.dealWaitsLocked() {
+	// S7-12: and "you may begin the game with this card in your
+	// graveyard" (Buried Ogre, un_one_offs.go), before the shuffle.
+	if g.placeBeginInGraveyardLocked() {
+		asked = true
+	}
+	if placed || asked || opening || g.dealWaitsLocked() {
 		seat := startingSeat
 		g.PendingDealSeat = &seat
 		return
@@ -478,6 +486,8 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 		p.Library.Shuffle(g.randForLocked(rngStream{kind: rngStreamShuffle, player: p.ID}))
 		// CR 717.2 / 103.3a: and the Attraction deck (ADR 0207 §2).
 		g.shuffleAttractionDeckLocked(p)
+		// And the Contraption deck (contraptions.go).
+		g.shuffleContraptionDeckLocked(p)
 		// CR 103.2d / 123.2a: and the three sticker sheets it plays
 		// with, chosen at random from those it revealed (ADR 0208 §2).
 		g.chooseStickerSheetsLocked(p)
@@ -488,7 +498,10 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 		// valid and tests can use small decks.
 		// CR 103.5: the starting hand size, which a conspiracy may
 		// change (Sovereign's Realm, conspiracy_pregame.go).
-		for i := g.dealScriptedLocked(p); i < g.startingHandSizeLocked(p); i++ {
+		// S7-06: a card its owner chose to start the game with (Rift)
+		// is in the hand first, and the draw is that many fewer.
+		started := g.openingHandStartsLocked(p)
+		for i := started + g.dealScriptedLocked(p); i < g.startingHandSizeLocked(p); i++ {
 			c, err := p.Library.PopTop()
 			if err != nil {
 				break

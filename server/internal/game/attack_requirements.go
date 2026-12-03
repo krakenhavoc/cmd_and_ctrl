@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -158,6 +159,12 @@ type AttackRequirement struct {
 	// themself. An attack on their planeswalker or battle obeys the plain
 	// requirement and not this one, as for OtherThan.
 	MustAttack uuid.UUID
+	// MustAttackAnyOf, when set, makes this "attacks a player among these
+	// this turn if able" (Felothar, Rights and Wrongs, #6479): obeyed only
+	// by attacking one of those players themself. Additive in the snapshot.
+	// It is the players' IDs joined with commas, a string so the requirement
+	// stays comparable (it is a map key).
+	MustAttackAnyOf string `json:"mustAttackAnyOf,omitempty"`
 	// MustAttackPermanent, when set, makes this "attacks that permanent
 	// if able" (#2567): obeyed only by attacking the permanent whose
 	// instance is ID while its ObjectEpoch is still Epoch (CR 400.7).
@@ -239,6 +246,9 @@ func (r AttackRequirement) obeyedBy(g *Game, target uuid.UUID) bool {
 	}
 	if r.MustAttack != uuid.Nil {
 		return target == r.MustAttack
+	}
+	if r.MustAttackAnyOf != "" {
+		return strings.Contains(r.MustAttackAnyOf, target.String())
 	}
 	if p := r.AttacksPlayerOrTheirPlaneswalkers; p != uuid.Nil {
 		if target == p {
@@ -629,7 +639,12 @@ func maxRequirementAssignmentWithGroups(cands []reqCandidate, cp attackCapacity,
 	const inf = 1 << 30
 
 	type arc struct{ to, rev, cap, cost int }
-	graph := make([][]arc, nodes)
+	// Grown by append rather than make([][]arc, nodes): CodeQL reads the
+	// summed lengths as a possible overflow in an allocation size.
+	var graph [][]arc
+	for len(graph) < nodes {
+		graph = append(graph, nil)
+	}
 	addArc := func(u, v, capacity, cost int) {
 		graph[u] = append(graph[u], arc{to: v, rev: len(graph[v]), cap: capacity, cost: cost})
 		graph[v] = append(graph[v], arc{to: u, rev: len(graph[u]) - 1, cap: 0, cost: -cost})
@@ -675,9 +690,9 @@ func maxRequirementAssignmentWithGroups(cands []reqCandidate, cp attackCapacity,
 
 	total := 0
 	for {
-		dist := make([]int, nodes)
-		prevNode := make([]int, nodes)
-		prevArc := make([]int, nodes)
+		dist := make([]int, len(graph))
+		prevNode := make([]int, len(graph))
+		prevArc := make([]int, len(graph))
 		for i := range dist {
 			dist[i] = inf
 			prevNode[i] = -1
@@ -931,6 +946,13 @@ func (e *AttackRequirementError) Sentence(viewer uuid.UUID) string {
 		target := nameOr(e.MustAttackPermanentName, "that permanent")
 		s := who + " must attack " + target + " if able"
 		if r.SourceName != "" && r.SourceName != e.AttackerName && r.SourceName != target {
+			s += " (" + r.SourceName + ")"
+		}
+		return s + "."
+	}
+	if r.MustAttackAnyOf != "" {
+		s := who + " must attack one of the players its effect names this turn if able"
+		if r.SourceName != "" && r.SourceName != e.AttackerName {
 			s += " (" + r.SourceName + ")"
 		}
 		return s + "."

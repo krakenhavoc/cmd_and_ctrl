@@ -228,7 +228,13 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedHeartwoodToken,
 	printedLotusToken,
 	printedEldraziSpawnToken,
+	printedOldF042EldraziSliverToken,
+	printedOldF043WastesToken,
+	printedOldF044SalvationDevilToken,
+	printedF079ShadeToken,
+	printedF080AnimatedRoleToken,
 	printedB28EldraziScionToken,
+	printedEmrakulChatterfangScionToken,
 	printedB16LanderToken,
 	printedMutagenToken,
 	printedB14ReplicatedRingToken,
@@ -326,6 +332,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedYoungHeroRoleToken,
 	printedVirtuousRoleToken,
 	printedChefRoleToken,
+	// Questing Cosplayer's Questing Role (S82 #5465).
+	printedQuestingRoleToken,
+	printedHuntsmanRoleToken,
 
 	// Twisted Sewer-Witch's Rat (#1945).
 	printedCantBlockRatToken,
@@ -376,6 +385,11 @@ var TokenTemplates = []tokenTemplateBuilder{
 
 	// Iron Hills Blacksmith's Axe: an Equipment token with equip {2}.
 	printedAxeEquipmentToken,
+
+	// The Crafter's Bling: an Equipment token with equip {1} (S82 gap7 f073).
+	printedBlingEquipmentToken,
+	// The Keeper of Four Scythes' Scythe: an Equipment token, +1/+1, equip {2} (S82 gap7 f075).
+	printedScytheEquipmentToken,
 
 	// Alien Invasion's Alien: haste, and it must attack each combat.
 	printedAlienToken,
@@ -436,6 +450,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// Synapse Necromage's Fungus: can't block (The Lost Caverns of
 	// Ixalan, #4470).
 	printedFungusCantBlockToken,
+	// Shy Town's Warrior: haste, Cowards can't block Warriors (Unknown Event, S82 gap7 f013, #6479).
+	printedShyTownWarriorToken,
 	// Hold the Perimeter's Goblin: can't block (Conspiracy: Take the Crown, S82 OLD b267, #5540).
 	printedS82OldB267GoblinToken,
 	// Streets of New Capenna's Fish: 1/1 blue, can't be blocked (S82 SNC b07, #5491).
@@ -446,6 +462,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedGapB190RobotToken,
 	// Kibo, Uktabi Prince's Banana (Jumpstart 2022, #5948).
 	printedGapB154BananaToken,
+	// Koma and Toski, Compleated's Toski's Coil (Unknown Event playtest, gap7 f061, #6479).
+	printedF061TokisCoilToken,
 	// Svella, Ice Shaper's Icy Manalith: a colorless snow artifact (Kaldheim, S82 OLD batch 071, #5505).
 	printedOldB071IcyManalithToken,
 	// Tezzeret the Schemer's Etherium Cell (Aether Revolt, S82 OLD batch 254, #5536).
@@ -565,6 +583,10 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// S82 GAP batch 94: The Girl in the Fireplace's Human Noble and Horse.
 	PrintedGapHumanNobleToken,
 	PrintedGapHorseToken,
+	// S82 gap7 batch f069: Shroomsday, Feast Spoiler's Food.
+	PrintedShroomsdayFoodToken,
+	// S82 gap7 batch f072: The Bear Force Pilot's Vehicle.
+	PrintedBearForcePilotVehicleToken,
 	// ADR 0223 (#5910): Everquill Phoenix's Feather.
 	printedFeatherToken,
 	// S82 BNS batch 02: Outlaws' Merriment's Human Rogue.
@@ -666,6 +688,14 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedOldD091SparkElementalToken,
 	// S82 OLD gap batch d088: Llanowar Mentor's Llanowar Elves (#5594).
 	printedOldD088LlanowarElvesToken,
+
+	// GAP7 seam S7-01 (#6479): Omenpath Instability's Entropy and
+	// Omenpath, colorless enchantments whose sacrifice makes chaos ensue
+	// or planeswalks (s82_gap7_f102_helpers.go).
+	printedEntropyToken,
+	printedOmenpathToken,
+	// S82 gap7 batch f037: Celestine Cave Witch's Curse (#6479).
+	printedF037CurseToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init

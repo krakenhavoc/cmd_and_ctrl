@@ -27,7 +27,15 @@ import type { CardView } from "./protocol";
 /** One chip: what it says, and what its tooltip says. */
 export interface ChosenValueChip {
   /** Stable key for `{#each}`, and the CSS modifier for the chip. */
-  kind: "color" | "tribe" | "option" | "name" | "number" | "commander-color" | "notes";
+  kind:
+    | "color"
+    | "tribe"
+    | "option"
+    | "name"
+    | "number"
+    | "commander-color"
+    | "intensity"
+    | "notes";
   /**
    * The rendered text — "Green", "Elf" for colour/tribe, which read
    * fine bare in context. "Temur" and "Sol Ring" alone do not (a
@@ -67,6 +75,7 @@ export function chosenValueChips(
     | "chosen_name"
     | "chosen_number"
     | "commander_color"
+    | "intensity"
     | "notes"
   >,
 ): ChosenValueChip[] {
@@ -128,6 +137,17 @@ export function chosenValueChips(
       kind: "commander-color",
       label,
       title: `chosen before the game: this commander is ${label} (CR 903.4b)`,
+    });
+  }
+  // S7-14 (#6479): the card's intensity, an MTG Arena mechanic. Shown in
+  // every zone (it is the card's), 0 included: "Starting intensity 0" is
+  // a value its abilities read.
+  const intensity = card.intensity;
+  if (typeof intensity === "number") {
+    chips.push({
+      kind: "intensity",
+      label: `Intensity ${intensity}`,
+      title: `this card's intensity is ${intensity}; intensifying raises it, and it stays with the card in every zone`,
     });
   }
   // #6097, #5948: what the permanent's abilities have noted for it — the

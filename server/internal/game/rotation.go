@@ -89,6 +89,12 @@ func (g *Game) sweepTurnEndLocked() {
 	// The exemption below reads the layered ability key, so catch the
 	// layers up first rather than trust a stale cache.
 	g.RecomputeLayersIfStaleLocked()
+	// S82 #6479: "until end of turn" effects on graveyard cards end
+	// (graveyard_becomes.go).
+	if len(g.TurnTally.GraveyardBecomes) > 0 {
+		g.TurnTally.GraveyardBecomes = nil
+		g.layerVersion.Add(1)
+	}
 	for i := range g.Battlefield.Cards {
 		// #2058: Ancient Adamantoise's printed "damage isn't removed
 		// from this creature during cleanup steps".
@@ -258,7 +264,7 @@ func (g *Game) chooseNextTurnExceptLocked(declined []uuid.UUID) (paused bool) {
 		// #6226: the extra turn waits on the offer, back on top of the
 		// queue for the resume to pop again (pauseForTurnSkipOrderLocked's
 		// fresh-slice rule).
-		queue := make([]ExtraTurn, len(g.ExtraTurns), len(g.ExtraTurns)+1)
+		queue := make([]ExtraTurn, len(g.ExtraTurns))
 		copy(queue, g.ExtraTurns)
 		g.ExtraTurns = append(queue, et)
 		return true

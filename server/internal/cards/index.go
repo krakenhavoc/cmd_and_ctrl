@@ -216,13 +216,24 @@ type Card struct {
 	// Rarity, Booster and PromoTypes are Scryfall's rarity ("common",
 	// "uncommon", "rare", "mythic", "special", "bonus"), its booster flag
 	// (this printing is found in the set's boosters) and its promo_types
-	// list ("boosterfun", "prerelease", ...). Printing data read by one
-	// package, internal/draftpacks, which builds a booster pack for a
-	// set (ADR 0222 §4, #5437). Nothing in the rules reads them. All
-	// omitted on the wire when empty.
+	// list ("boosterfun", "prerelease", ...). Printing data read by
+	// internal/draftpacks, which builds a booster pack for a set (ADR
+	// 0222 §4, #5437), and Rarity by one companion condition, Lutri,
+	// Pauper Otter's expansion-symbol colours (internal/deck, S82
+	// #6479). Nothing in the game rules reads them. All omitted on the
+	// wire when empty.
 	Rarity     string   `json:"rarity,omitempty"`
 	Booster    bool     `json:"booster,omitempty"`
 	PromoTypes []string `json:"promo_types,omitempty"`
+	// Watermark, SecurityStamp and FlavorText are Scryfall's fields of
+	// the same names: the printing's watermark ("leagueofdastardlydoom"),
+	// its security stamp ("oval", "triangle", "acorn", ...) and its flavor
+	// text. Printing data the deck importer stamps on game.Card.Printed
+	// (S82 seam S7-10) for the Un and playtest cards that read it. All
+	// omitted on the wire when empty.
+	Watermark     string `json:"watermark,omitempty"`
+	SecurityStamp string `json:"security_stamp,omitempty"`
+	FlavorText    string `json:"flavor_text,omitempty"`
 	// AllParts is Scryfall's all_parts list, KEPT ONLY for its meld
 	// entries (component "meld_part" / "meld_result"): Load drops every
 	// other related card (tokens, combo pieces) as it decodes, so the

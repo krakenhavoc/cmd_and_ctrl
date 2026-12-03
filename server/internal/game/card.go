@@ -187,6 +187,17 @@ type Card struct {
 	// printing decides them (ADR 0207 §3). Nil on every other card.
 	AttractionLights []int
 
+	// Printed is what the deck's chosen printing shows beyond its rules
+	// text (S82 seam S7-10): its set, collector number, rarity, artist,
+	// border, security stamp, watermark, frame and flavor text, from
+	// the Scryfall record (ADR 0192: a deck names its printing). Read
+	// by Un and playtest cards that ask about the physical card ("a
+	// silver-bordered card", "a Secret Lair spell"). Never part of the
+	// copiable values (CR 707.2 lists none of these), so a copy, a token
+	// or a card the importer never saw has nil. Immutable once stamped:
+	// share it, never write through it.
+	Printed *PrintedFacts
+
 	// Stickers are the stickers on this object (CR 123, ADR 0208), in
 	// the order they were put on. Plain data the layer pass reads
 	// (sticker.go). Kept on a move between public zones and dropped on
@@ -242,6 +253,16 @@ type Card struct {
 	// its own perpetual change in place, because the change is the
 	// card's. Carried by the snapshot.
 	PerpetualKeywords []string
+
+	// Perpetual are the CARD's other perpetual changes (S7-04, #6479):
+	// "perpetually gets +X/+Y", "perpetually loses all abilities",
+	// "perpetually gains '<text ability>'", types, colours and base
+	// power and toughness, each a Mod from the scoped-effect vocabulary
+	// with its timestamp (perpetual.go). Like PerpetualKeywords it
+	// follows the card into every zone, is not a copiable value and is
+	// carried by the snapshot. Replaced, never written through, so Clone
+	// shares nothing it could change.
+	Perpetual []PerpetualMod
 
 	// TextBox is the text box this permanent has when it is not its own
 	// (CR 612.5, ADR 0160): the result of the textBox records, written
@@ -613,6 +634,13 @@ type Card struct {
 	// written before the field existed, and so on every item stamped
 	// then: the two still agree.
 	TurnOvers int
+
+	// Sprocket is the sprocket (1, 2 or 3) a Contraption was assembled
+	// onto (contraptions.go); 0 for every other object and for a
+	// Contraption that reached the battlefield some other way. A
+	// Contraption on the sprocket its controller's crank counter moves
+	// to may be cranked. Not a characteristic and not copiable.
+	Sprocket int
 
 	// HauntedID and HauntedEpoch are haunt's link (CR 702.55b, #6083): set
 	// on a card a haunt ability exiled, they name the OBJECT it haunts —
@@ -1315,6 +1343,16 @@ type Card struct {
 	// deep-copied by clone.go for DurationCopyBase's reason.
 	FullTextBase *PrintedValues
 
+	// SpecializedFrom is the CARD's own printed values from before it
+	// specialized (S7-07, #6479, specialize.go): nil on every card that
+	// has not. Specializing is perpetual, so this follows the card into
+	// every zone and through every zone change (CR 400.7's resets leave
+	// it alone) and is not a copiable value; "unspecializes" puts these
+	// values back. Carried by the snapshot and deep-copied by clone.go
+	// for PrintedSelf's reason: nothing else remembers what the card
+	// was.
+	SpecializedFrom *PrintedValues
+
 	// FaceDownListed is the CR 708.2 body an effect LISTED for this
 	// face-down object — Cyber Conversion's "It's a 2/2 Cyberman
 	// artifact creature", Yedora's "It's a Forest land". nil is
@@ -1856,6 +1894,9 @@ type Card struct {
 	// refuses a token.
 	AstrotoriumBack bool
 
+	// ContraptionBack (in the bool block at the end of Card) and Sprocket
+	// (beside TurnOvers) are the Contraption facts, kept apart for alignment.
+
 	// CommanderReturnDue is CR 903.9a's "put into that zone since the
 	// last time state-based actions were checked" for a commander in a
 	// graveyard or in exile (ADR 0115 decision 1). MoveCard sets it as a
@@ -2366,6 +2407,14 @@ type Card struct {
 	// card is still the card that was conjured. Carried by the snapshot.
 	Conjured bool
 
+	// NotFromStartingDeck marks a card that did not begin the game in its
+	// owner's starting deck (CR 103.2a; S7-06, starting_deck.go): set
+	// aside outside the game as the deal began, conjured, or minted from
+	// the card database. Kept through zone changes, cleared by a restart
+	// (CR 727.2). Read through Game.FromStartingDeckOf. Carried by the
+	// snapshot.
+	NotFromStartingDeck bool
+
 	// PhaseInBarredWhileTapped changes the PhaseInBarredBy bar's condition
 	// from "you control ~" to "~ remains tapped" (The Pandorica, #6095):
 	// the source must be on the battlefield as the object
@@ -2386,6 +2435,14 @@ type Card struct {
 	// spell_colors.go; documented beside stackColors, kept here for
 	// alignment). A derived cache: never snapshotted.
 	stackColored bool
+
+	// ContraptionBack marks a Contraption card (the Unstable Contraption
+	// back; contraptions.go). Like AstrotoriumBack it is a fact about the
+	// physical card, stamped by the importer from the printed type line,
+	// so it holds in every zone, is not copiable, and a token never has
+	// it (HasContraptionBack). It seats the card in its owner's
+	// Contraption deck and drives the scrapheap replacement.
+	ContraptionBack bool
 }
 
 // AddKnower marks `viewerID` as having seen this card. No-op for
@@ -2817,6 +2874,11 @@ func hasCardType(c *Card, lowerType string) bool {
 		if c.faceDownPermanent() {
 			return typeListHas(faceDownCharacteristic(*c).Types, lowerType)
 		}
+		// S7-04: a type a perpetual change added ("perpetually becomes a
+		// creature") is part of the card in every zone (perpetual.go).
+		if perpetualChangesTypes(c) {
+			return typeListHas(effectiveOf(c).Types, lowerType)
+		}
 		// ADR 0141, CR 702.103b: a bestowed spell is an Aura
 		// enchantment and not a creature (bestow.go).
 		if c.Bestowed {
@@ -2870,6 +2932,13 @@ func hasSubtype(c *Card, subtype string) bool {
 			return typeListHas(c.effective.Subtypes, subtype)
 		}
 		return typeListHas(faceDownCharacteristic(*c).Subtypes, subtype)
+	}
+	if c.effective == nil && perpetualChangesTypes(c) {
+		// S7-04: a subtype a perpetual change added is part of the card in
+		// every zone (perpetual.go).
+		if typeListHas(effectiveOf(c).Subtypes, subtype) {
+			return true
+		}
 	}
 	if c.effective == nil {
 		// ADR 0141, CR 702.103b: a bestowed spell is an Aura and has no
@@ -2944,6 +3013,10 @@ func (c Card) PrintedIsCreature() bool { return typeLineHas(c.TypeLine, "creatur
 // ignoring every continuous effect.
 func (c Card) PrintedIsLand() bool { return typeLineHas(c.TypeLine, "land") }
 
+// PrintedIsArtifact reports whether the PRINTED type line says artifact,
+// ignoring every continuous effect.
+func (c Card) PrintedIsArtifact() bool { return typeLineHas(c.TypeLine, "artifact") }
+
 // typeListHas reports whether `types` holds `needle` as a whole
 // token, case-insensitively.
 func typeListHas(types []string, needle string) bool {
@@ -2991,6 +3064,11 @@ func equalFoldASCII(a, b string) bool {
 func typeLineHas(typeLine, needle string) bool {
 	if typeLine == "" || needle == "" {
 		return false
+	}
+	// The obsolete "Summon [creature type]" line is a creature's (CR
+	// Glossary, "Summon (Obsolete)"; parseTypeLine reads it the same way).
+	if len(typeLine) > 7 && typeLine[:7] == "Summon " && equalFoldASCII(needle, "creature") {
+		return true
 	}
 	start := 0
 	for i := 0; i < len(typeLine); {

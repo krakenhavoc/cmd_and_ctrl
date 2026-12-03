@@ -359,6 +359,7 @@ func (g *Game) stickersInUseLocked(owner uuid.UUID) map[uuid.UUID]bool {
 		note(p.Graveyard)
 		note(p.Command)
 		note(p.Junkyard)
+		note(p.Scrapheap)
 	}
 	return used
 }
@@ -686,7 +687,7 @@ func InsertNameWord(name, word string, after int) string {
 			}
 		}
 	}
-	out := make([]string, 0, len(tokens)+1)
+	out := make([]string, 0, len(tokens))
 	out = append(out, tokens[:at]...)
 	out = append(out, word)
 	out = append(out, tokens[at:]...)

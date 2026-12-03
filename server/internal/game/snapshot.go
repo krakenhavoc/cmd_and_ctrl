@@ -884,6 +884,17 @@ type playerSnapshot struct {
 	// nothing more: weaker than printed, never stronger.
 	AttractionDeck *zoneSnapshot `json:"attractionDeck,omitempty"`
 	Junkyard       *zoneSnapshot `json:"junkyard,omitempty"`
+	// ContraptionDeck, Scrapheap and CrankSprocket are
+	// Player.ContraptionDeck, Player.Scrapheap and Player.CrankSprocket
+	// (contraptions.go, the ADR 0207 amendment of 2026-12-02). Written
+	// only while they hold something. Additive within v9: absent means
+	// none, which is right for every file written before Contraptions
+	// could be seated. An older binary drops them, and the player can
+	// assemble and crank nothing more: weaker than printed, never
+	// stronger.
+	ContraptionDeck *zoneSnapshot `json:"contraptionDeck,omitempty"`
+	Scrapheap       *zoneSnapshot `json:"scrapheap,omitempty"`
+	CrankSprocket   int           `json:"crankSprocket,omitempty"`
 	// StickerSheetPool and StickerSheets are Player.StickerSheetPool and
 	// Player.StickerSheets (ADR 0208 §2): the sheets the deck revealed
 	// and the three chosen, plain data. Additive within v9; absent means
@@ -909,6 +920,17 @@ type playerSnapshot struct {
 	// without the key restores false, which is every file written before
 	// it, when no game could read it.
 	CardPoolOutsideAtStart bool `json:"cardPoolOutsideAtStart,omitempty"`
+	// StartingDeckSet and OpeningHandStarts are Player.StartingDeckSet and
+	// Player.OpeningHandStarts (S7-06, #6479). Additive within the
+	// version: a file without them is a game begun before the stamp,
+	// whose provenance is read from the older marks, or a deal with no
+	// card chosen to start in the opening hand.
+	StartingDeckSet   bool        `json:"startingDeckSet,omitempty"`
+	OpeningHandStarts []uuid.UUID `json:"openingHandStarts,omitempty"`
+	// BeginInGraveyardAsked is Player.BeginInGraveyardAsked (S7-12,
+	// Buried Ogre). Additive within its version: a file without the key
+	// restores false, which is every file written before it.
+	BeginInGraveyardAsked bool `json:"beginInGraveyardAsked,omitempty"`
 	// CommanderDamage is keyed by commander card instance ID since
 	// S25 (#77). A snapshot written before that rekey restores with
 	// player-ID keys, which read as damage from commanders that do
@@ -1043,6 +1065,10 @@ type playerSnapshot struct {
 	// within the version: a file without it restores as 0% cool, which
 	// is where every player starts.
 	Coolness int `json:"coolness,omitempty"`
+	// BuddyList is Player.BuddyList (Champion of the Hareish, #5465).
+	// Additive within the version: a file without it restores as an
+	// empty list.
+	BuddyList []string `json:"buddyList,omitempty"`
 	// FirstSpellCast is Player.FirstSpellCast (#4973). Additive within
 	// the version: a file without it restores a player who has cast no
 	// spell yet.
@@ -1144,7 +1170,12 @@ type cardSnapshot struct {
 	// FullTextBase is Card.FullTextBase (#6233): the printed values
 	// under a full-text overlay. Additive; absent means none applies.
 	FullTextBase *PrintedValues `json:"fullTextBase,omitempty"`
-	NeedsEffect  bool           `json:"needsEffect"`
+	// SpecializedFrom is Card.SpecializedFrom (S7-07, #6479): the card's
+	// own printed values from before it specialized. Additive; absent
+	// means the card has not specialized, which is what every older file
+	// says.
+	SpecializedFrom *PrintedValues `json:"specializedFrom,omitempty"`
+	NeedsEffect     bool           `json:"needsEffect"`
 	// PrintsManaAbility is Card.PrintsManaAbility (#2258). Additive;
 	// absent means false, which is what every older file says.
 	PrintsManaAbility bool `json:"printsManaAbility,omitempty"`
@@ -1207,6 +1238,19 @@ type cardSnapshot struct {
 	// visit, and a junkyard-bound one goes to its graveyard.
 	AstrotoriumBack  bool  `json:"astrotoriumBack,omitempty"`
 	AttractionLights []int `json:"attractionLights,omitempty"`
+	// Printed is Card.Printed (S82 seam S7-10): the printing's own facts
+	// (set, rarity, artist, border, watermark, ...). Additive within v9;
+	// absent means none, which every card in an older file and every
+	// token is. An older binary drops it and loses nothing it read.
+	Printed *PrintedFacts `json:"printed,omitempty"`
+	// ContraptionBack and Sprocket are Card.ContraptionBack and
+	// Card.Sprocket (contraptions.go). Additive within v9; absent means
+	// an ordinary card on no sprocket, which every card in an older file
+	// is. An older binary drops them: its Contraptions are ordinary
+	// artifacts that are never cranked, and a scrapheap-bound one goes to
+	// its graveyard.
+	ContraptionBack bool `json:"contraptionBack,omitempty"`
+	Sprocket        int  `json:"sprocket,omitempty"`
 	// Stickers is Card.Stickers (ADR 0208 §3): the stickers on the
 	// object, plain data. Additive within v9; absent means none, which
 	// every card in an older file has. An older binary drops them and
@@ -1574,6 +1618,15 @@ type cardSnapshot struct {
 	// and came from a deck, which every card before them was.
 	PerpetualKeywords []string `json:"perpetualKeywords,omitempty"`
 	Conjured          bool     `json:"conjured,omitempty"`
+	// NotFromStartingDeck is Card.NotFromStartingDeck (S7-06, #6479).
+	// Additive: a file without it is a card from its starting deck, or a
+	// card of a game begun before the stamp (Player.StartingDeckSet).
+	NotFromStartingDeck bool `json:"notFromStartingDeck,omitempty"`
+	// Perpetual is Card.Perpetual (S7-04, #6479). Additive: a file
+	// without it is a card with no perpetual change beyond a keyword,
+	// which every card before it was. A kind or a bundle this binary
+	// does not know refuses the file (unknownPerpetualSnapshotKeys).
+	Perpetual []PerpetualMod `json:"perpetual,omitempty"`
 	// RingBearer is the CR 701.54b Ring-bearer designation and
 	// RingTemptations the Ring emblem's count of temptations (ADR 0114
 	// §8), both carried for Monstrous's reason: each zero value is a
@@ -1884,6 +1937,8 @@ func (s *GameSnapshot) AbilityShortfalls() []AbilityShortfall {
 		walk(p.Sideboard)
 		walk(p.AttractionDeck)
 		walk(p.Junkyard)
+		walk(p.ContraptionDeck)
+		walk(p.Scrapheap)
 	}
 	if s.Planechase != nil {
 		walk(s.Planechase.Deck)
@@ -3215,6 +3270,9 @@ type planechaseSnapshot struct {
 	FaceUp     *zoneSnapshot  `json:"faceUp,omitempty"`
 	DieTurnSeq int            `json:"dieTurnSeq,omitempty"`
 	DieRolls   int            `json:"dieRolls,omitempty"`
+	// BlankIsChaos is PlanechaseState.BlankIsChaos (ADR 0216 slice 5,
+	// Chaotic Aether). omitempty: additive.
+	BlankIsChaos bool `json:"blankIsChaos,omitempty"`
 }
 
 // snapshotPlanechase captures the planar state, nil for a table that
@@ -3232,6 +3290,7 @@ func snapshotPlanechase(g *Game, cen *ContinuationCensus) *planechaseSnapshot {
 		out.Controller = ps.Controller
 		out.DieTurnSeq = ps.DieTurnSeq
 		out.DieRolls = ps.DieRolls
+		out.BlankIsChaos = ps.BlankIsChaos
 	}
 	return out
 }
@@ -3245,10 +3304,11 @@ func (s *planechaseSnapshot) restoreInto(g *Game) {
 		return
 	}
 	g.Planechase = &PlanechaseState{
-		Mode:       s.Mode,
-		Controller: s.Controller,
-		DieTurnSeq: s.DieTurnSeq,
-		DieRolls:   s.DieRolls,
+		Mode:         s.Mode,
+		Controller:   s.Controller,
+		DieTurnSeq:   s.DieTurnSeq,
+		DieRolls:     s.DieRolls,
+		BlankIsChaos: s.BlankIsChaos,
 	}
 	g.PlanarDeck = restoreCommandPile(s.Deck)
 	g.PlanarFaceUp = restoreCommandPile(s.FaceUp)
@@ -3373,6 +3433,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PrintedSelf:                copyPrintedValues(c.PrintedSelf),
 		DurationCopyBase:           copyPrintedValues(c.DurationCopyBase),
 		FullTextBase:               copyPrintedValues(c.FullTextBase),
+		SpecializedFrom:            copyPrintedValues(c.SpecializedFrom),
 		NeedsEffect:                c.NeedsEffect,
 		PrintsManaAbility:          c.PrintsManaAbility,
 		PrintsTapAbility:           c.PrintsTapAbility,
@@ -3395,6 +3456,9 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
+		Printed:                    c.Printed.Clone(),
+		ContraptionBack:            c.ContraptionBack,
+		Sprocket:                   c.Sprocket,
 		Stickers:                   append([]PlacedSticker(nil), c.Stickers...),
 		CommanderReturnDue:         c.CommanderReturnDue,
 		AttackingTarget:            c.AttackingTarget,
@@ -3485,7 +3549,9 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PairedWith:                 c.PairedWith,
 		LostKeywords:               append([]string(nil), c.LostKeywords...),
 		PerpetualKeywords:          append([]string(nil), c.PerpetualKeywords...),
+		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
+		NotFromStartingDeck:        c.NotFromStartingDeck,
 		RingBearer:                 c.RingBearer,
 		RingTemptations:            c.RingTemptations,
 		Unlocked:                   c.Unlocked,
@@ -3557,11 +3623,17 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Sideboard:                   snapshotCompanionZone(p.Sideboard, cen),
 		AttractionDeck:              snapshotCompanionZone(p.AttractionDeck, cen),
 		Junkyard:                    snapshotCompanionZone(p.Junkyard, cen),
+		ContraptionDeck:             snapshotCompanionZone(p.ContraptionDeck, cen),
+		Scrapheap:                   snapshotCompanionZone(p.Scrapheap, cen),
+		CrankSprocket:               p.CrankSprocket,
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		StartingDeckSet:             p.StartingDeckSet,
+		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
+		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		CommanderDamage:             copyIntMap(p.CommanderDamage),
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
@@ -3609,6 +3681,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		MaxHandSizeAt:               p.MaxHandSizeAt,
 		Speed:                       p.Speed,
 		Coolness:                    p.Coolness,
+		BuddyList:                   append([]string(nil), p.BuddyList...),
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
 	if p.FirstSpellCast.ID != uuid.Nil {
@@ -4603,6 +4676,7 @@ func restoreCard(c *cardSnapshot) Card {
 		PrintedSelf:                copyPrintedValues(c.PrintedSelf),
 		DurationCopyBase:           copyPrintedValues(c.DurationCopyBase),
 		FullTextBase:               copyPrintedValues(c.FullTextBase),
+		SpecializedFrom:            copyPrintedValues(c.SpecializedFrom),
 		NeedsEffect:                c.NeedsEffect,
 		PrintsManaAbility:          c.PrintsManaAbility,
 		PrintsTapAbility:           c.PrintsTapAbility,
@@ -4625,6 +4699,9 @@ func restoreCard(c *cardSnapshot) Card {
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
+		Printed:                    c.Printed.Clone(),
+		ContraptionBack:            c.ContraptionBack,
+		Sprocket:                   c.Sprocket,
 		Stickers:                   append([]PlacedSticker(nil), c.Stickers...),
 		CommanderReturnDue:         c.CommanderReturnDue,
 		AttackingTarget:            c.AttackingTarget,
@@ -4714,7 +4791,9 @@ func restoreCard(c *cardSnapshot) Card {
 		PairedWith:                 c.PairedWith,
 		LostKeywords:               append([]string(nil), c.LostKeywords...),
 		PerpetualKeywords:          append([]string(nil), c.PerpetualKeywords...),
+		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
+		NotFromStartingDeck:        c.NotFromStartingDeck,
 		RingBearer:                 c.RingBearer,
 		RingTemptations:            c.RingTemptations,
 		Unlocked:                   c.Unlocked,
@@ -4819,11 +4898,17 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Sideboard:                   restoreCompanionZone(p.Sideboard),
 		AttractionDeck:              restoreCommandPile(p.AttractionDeck),
 		Junkyard:                    restoreCommandPile(p.Junkyard),
+		ContraptionDeck:             restoreCommandPile(p.ContraptionDeck),
+		Scrapheap:                   restoreCommandPile(p.Scrapheap),
+		CrankSprocket:               p.CrankSprocket,
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		StartingDeckSet:             p.StartingDeckSet,
+		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
+		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,
@@ -4868,6 +4953,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		MaxHandSizeAt:               p.MaxHandSizeAt,
 		Speed:                       p.Speed,
 		Coolness:                    p.Coolness,
+		BuddyList:                   append([]string(nil), p.BuddyList...),
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
 	// ADR 0018's eighth amendment (#3016): additive, absent restores empty.

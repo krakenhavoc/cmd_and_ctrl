@@ -98,6 +98,13 @@ const (
 	// Cataclysmic Prospecting asks about ("for each mana from a Desert
 	// spent to cast this spell"). The subtype at mint time, like Cave.
 	ManaSourceDesert
+
+	// ManaSourceLegendary is the LEGENDARY supertype (CR 205.4d) on the
+	// permanent that produced the mana: what pays an {L} (Keeper of the
+	// Crown, Mystery Booster 2 playtest, S82 #6479: "{L} can be paid with
+	// one mana from a legendary source"), read by ColorRequirement.PaidBy
+	// exactly as snow pays {S}. The supertype at mint time.
+	ManaSourceLegendary
 )
 
 // Has reports whether every bit in `want` is set. The zero `want` is
@@ -154,6 +161,9 @@ func manaSourceKindsOf(c Card) ManaSourceKinds {
 	}
 	if c.HasSubtype("Desert") {
 		k |= ManaSourceDesert
+	}
+	if c.HasSupertype("Legendary") {
+		k |= ManaSourceLegendary
 	}
 	return k
 }

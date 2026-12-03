@@ -47,6 +47,16 @@ type PlayerTurnTally struct {
 	TappedLandForMana bool `json:"tappedLandForMana,omitempty"`
 	// LifeGained is the sum of positive life changes.
 	LifeGained int `json:"lifeGained,omitempty"`
+	// LifeGainCount is how many times this player gained life: one for each
+	// positive life change, however much (Rocco, Snack Supplier's "the
+	// number of times players have gained life this turn", #6479).
+	LifeGainCount int `json:"lifeGainCount,omitempty"`
+	// NonlandTapped counts the nonland permanents this player tapped: the
+	// player is the event's Actor (a cost or an attack), else the player
+	// whose effect instructed it (Event.TappedBy), else the permanent's
+	// controller (Burning Cinder Fury of Crimson Chaos Fire's "didn't tap
+	// any nonland permanents", #6479).
+	NonlandTapped int `json:"nonlandTapped,omitempty"`
 	// LifeLost is the sum of negative life changes plus the life that
 	// damage dealt to the player cost them (CR 119.2, CR 120.3a):
 	// damage from a source with infect, or to a player whose life
@@ -332,6 +342,16 @@ type TurnTally struct {
 	// "if you've cast another blue spell this turn"). See turn_records.go.
 	// Additive.
 	SpellColors []CastColorRecord `json:"spellColors,omitempty"`
+	// SpellManaValues are the mana values of each spell cast this turn, by
+	// caster, in cast order, each as the spell had it as it became cast
+	// (CR 202.3, 601.2i; an X spell counts its X): Friarball's coststorm,
+	// "each different mana value among other spells and lands you've
+	// played this turn" (S82 #6479, coststorm.go). Additive.
+	SpellManaValues []CastManaValueRecord `json:"spellManaValues,omitempty"`
+	// GraveyardBecomes are the turn's one-shot type-changing effects on
+	// graveyard cards (Microscope, S82 #6479, graveyard_becomes.go). They
+	// end at cleanup (CR 514.2). Additive.
+	GraveyardBecomes []GraveyardBecomesRecord `json:"graveyardBecomes,omitempty"`
 	// TappedToPay records each permanent tapped to pay a cost of an
 	// activated ability this turn, with the ability's source (#6217,
 	// Vodalian War Machine's "destroy all Merfolk tapped this turn to pay
@@ -894,6 +914,12 @@ type AttackRecord struct {
 	Controller uuid.UUID `json:"controller,omitempty"`
 	Subtypes   []string  `json:"subtypes,omitempty"`
 	AllTypes   bool      `json:"allTypes,omitempty"`
+	// Enchantment and FaceDown are two more facts about the attacker as
+	// it was declared (S82 GAP6, Creepy Crawler's "afraid of you": an
+	// enchantment or face-down creature you control attacked them). Read
+	// through AfraidOf. Additive within the snapshot schema.
+	Enchantment bool `json:"enchantment,omitempty"`
+	FaceDown    bool `json:"faceDown,omitempty"`
 }
 
 // DeclaredAsAttackerThisCombat reports whether the OBJECT `c` is now
@@ -2412,6 +2438,16 @@ func cloneTurnTally(t TurnTally) TurnTally {
 	out.TappedToPay = append([]TappedToPayRecord(nil), t.TappedToPay...)
 	out.SpellNames = append([]CastNameRecord(nil), t.SpellNames...)
 	out.SpellColors = append([]CastColorRecord(nil), t.SpellColors...)
+	out.SpellManaValues = append([]CastManaValueRecord(nil), t.SpellManaValues...)
+	if len(t.GraveyardBecomes) > 0 {
+		out.GraveyardBecomes = make([]GraveyardBecomesRecord, len(t.GraveyardBecomes))
+		for i, r := range t.GraveyardBecomes {
+			r.AddTypes = append([]string(nil), r.AddTypes...)
+			r.AddSubtypes = append([]string(nil), r.AddSubtypes...)
+			r.AddColors = append([]string(nil), r.AddColors...)
+			out.GraveyardBecomes[i] = r
+		}
+	}
 	out.PrevNoncombatVictims = append([]uuid.UUID(nil), t.PrevNoncombatVictims...)
 	out.PrevLifeLosers = append([]uuid.UUID(nil), t.PrevLifeLosers...)
 	out.EnteredSubtypes = copyStringIntMap(t.EnteredSubtypes)
@@ -2526,6 +2562,7 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		g.bumpPlayerTally(ev.Target, func(p *PlayerTurnTally) {
 			if ev.Amount > 0 {
 				p.LifeGained += ev.Amount
+				p.LifeGainCount++
 			} else {
 				p.LifeLost -= ev.Amount
 			}
@@ -2649,6 +2686,16 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		// tapping a tapped permanent does nothing), so each one is a
 		// real change of state.
 		g.noteBecameTappedLocked(ev.CardID)
+		who := ev.Actor
+		if who == uuid.Nil {
+			who = ev.TappedBy
+		}
+		if c := findBattlefieldCard(g, ev.CardID); c != nil && !c.IsLand() {
+			if who == uuid.Nil {
+				who = c.Controller
+			}
+			g.bumpPlayerTally(who, func(p *PlayerTurnTally) { p.NonlandTapped++ })
+		}
 	case EventStepBegan:
 		// #5368: a new combat phase of the active player's turn.
 		if ev.Step == StepBeginCombat {
@@ -2661,6 +2708,9 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		// EventTapCard, so the attack is where the tap is counted.
 		if c := g.findCardByIDLocked(ev.CardID); c != nil && c.Tapped {
 			g.noteBecameTappedLocked(ev.CardID)
+			if !c.IsLand() {
+				g.bumpPlayerTally(ev.Actor, func(p *PlayerTurnTally) { p.NonlandTapped++ })
+			}
 		}
 		// #3192: what the attacker was as it was declared, for the
 		// conditional cast permissions ("during any turn you attacked with
@@ -2693,6 +2743,8 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 				rec.Controller = ev.Actor
 				rec.AllTypes = HasAllCreatureTypes(c)
 				rec.Subtypes = append([]string(nil), c.Effective().Subtypes...)
+				rec.Enchantment = c.IsEnchantment()
+				rec.FaceDown = c.FaceDownIsPermanent()
 			}
 			// #2719: who controlled an attacked planeswalker, frozen
 			// now, for a question asked later in the turn.

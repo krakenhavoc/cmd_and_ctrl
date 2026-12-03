@@ -631,6 +631,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"RollPlanar":       repFieldGate,
 	"rollShields":      repFieldGate,
 	"rollIgnoreLowest": repFieldGate,
+	"rollModifier":     repFieldGate,
 	// #5918: a copy instruction's window never pauses (mustSettleNow).
 	"CopySpellID":    repFieldGate,
 	"CopyPlayer":     repFieldGate,

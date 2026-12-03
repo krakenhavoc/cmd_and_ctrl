@@ -334,6 +334,12 @@ type Spec struct {
 	// Added in S19 sub-PR 1.
 	Triggered []game.TriggeredAbility
 
+	// AugmentTrigger and AugmentText are an augment card's incomplete
+	// triggered ability (S7-09, game/augment.go): declare both with
+	// AugmentWhen. Nil and empty on every other card.
+	AugmentTrigger func(host game.TriggeredAbility, label string) game.TriggeredAbility
+	AugmentText    string
+
 	// ManaTriggers are the CR 605.1b TRIGGERED MANA abilities: a
 	// trigger that fires when a permanent is TAPPED FOR MANA, adds
 	// mana, and therefore does not use the stack at all (CR 605.4a).
@@ -1279,6 +1285,12 @@ type Spec struct {
 	//		Effect: ...,
 	//	}},
 	Activated []ActivatedAbility
+
+	// PoisonTolerance is the printed "Poison Tolerance +N" (Burn the
+	// Phyresis, Drake with Set's Mechanic): while this permanent is on the
+	// battlefield its controller loses to poison counters N higher than the
+	// usual ten, and several add together (game/poison_tolerance.go).
+	PoisonTolerance int
 
 	// NoMaxHandSize declares the printed static "You have no maximum
 	// hand size" (Thought Vessel, Reliquary Tower, Spellbook,
@@ -2278,6 +2290,23 @@ type Spec struct {
 	// asks a drafted player as the deal begins (game/draft_pregame.go);
 	// read the cards back with game.DraftExiledWith.
 	DraftPregameExile *game.DraftPregameExile
+
+	// StartInOpeningHand is "Before drawing your hand, you may start the
+	// game with this in your opening hand. If you do, draw one fewer card.
+	// (Mulligans continue as normal.)" (Rift; S7-06): the owner is asked as
+	// the deal begins (game/starting_deck.go).
+	StartInOpeningHand bool
+	// BeginInGraveyard is "You may begin the game with this card in your
+	// graveyard. If you do, you lose N life." (Buried Ogre, S7-12): the
+	// engine asks its owner before the libraries are shuffled
+	// (game/un_one_offs.go).
+	BeginInGraveyard *game.BeginInGraveyard
+
+	// StartingIntensity is "Starting intensity N" (an MTG Arena mechanic;
+	// S7-14, game/intensity.go): the card has an intensity, N until
+	// something intensifies it. Build it with Intensity(n), since 0 is a
+	// legal start. Nil for every other card.
+	StartingIntensity *int
 
 	// StartingPlayer is a face-up conspiracy's "You are the starting player.
 	// If multiple players would be the starting player, one of those players

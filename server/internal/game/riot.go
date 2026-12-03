@@ -153,7 +153,7 @@ func sameEntryKeyword(applicable []activeReplacement) bool {
 // Caller must hold g.mu (write).
 func (g *Game) gatherEntryKeywordReplacementsLocked(ev *ReplacementEvent, applied map[ReplacementEffectID]bool, out []activeReplacement) []activeReplacement {
 	la := g.entryLookAheadLocked(ev)
-	if la.riot == 0 && la.unleash == 0 && len(la.modular) == 0 {
+	if la.riot == 0 && la.unleash == 0 && len(la.modular) == 0 && len(la.devour) == 0 {
 		return out
 	}
 	entering, ok := g.LookupCardForEffect(ev.CardID)
@@ -178,6 +178,15 @@ func (g *Game) gatherEntryKeywordReplacementsLocked(ev *ReplacementEvent, applie
 		}
 		if id := entryKeywordReplacementID(KeywordModular, i); !applied[id] {
 			out = append(out, activeReplacement{effect: modularReplacement(n), source: &src, id: id})
+		}
+	}
+	// A granted devour N instance each (devour_keyword.go).
+	for i, n := range la.devour {
+		if i >= MaxCatalogReplacementSlots {
+			break
+		}
+		if id := devourReplacementIDBase + ReplacementEffectID(i); !applied[id] {
+			out = append(out, activeReplacement{effect: devourKeywordReplacement(src.Name, n), source: &src, id: id})
 		}
 	}
 	return out

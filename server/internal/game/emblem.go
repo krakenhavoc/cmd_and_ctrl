@@ -158,6 +158,22 @@ type EmblemView struct {
 // Caller must hold g.mu in write mode — this is an effect-side helper
 // and the resolution path already holds it.
 func (g *Game) CreateEmblemForEffect(owner uuid.UUID, sourceCardID uuid.UUID) error {
+	return g.createEmblemLocked(owner, sourceCardID, 0)
+}
+
+// CreateEmblemWithNumberForEffect is CreateEmblemForEffect for an emblem
+// or boon whose text reads a number the creating effect noted (S7-04,
+// #6479: Mephit's Enthusiasm's "where X is the noted number"). The number
+// rides the emblem object's ChosenNumber, which the snapshot carries, so
+// its ability reads it off its source (Card.ChosenNumber) when it
+// triggers.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) CreateEmblemWithNumberForEffect(owner uuid.UUID, sourceCardID uuid.UUID, n int) error {
+	return g.createEmblemLocked(owner, sourceCardID, n)
+}
+
+func (g *Game) createEmblemLocked(owner uuid.UUID, sourceCardID uuid.UUID, number int) error {
 	p := g.playerByIDLocked(owner)
 	if p == nil {
 		return ErrPlayerNotFound
@@ -194,6 +210,7 @@ func (g *Game) CreateEmblemForEffect(owner uuid.UUID, sourceCardID uuid.UUID) er
 		// is the object's CR 613.7 timestamp slot, under a
 		// battlefield-flavoured name.
 		EnteredBattlefieldAt: timeNowUnixNano(),
+		ChosenNumber:         number,
 	})
 	// Nothing emitted an event for the creation (ADR 0064 Decision 5),
 	// so the invalidation is by hand — same shape as CR 800.4a's

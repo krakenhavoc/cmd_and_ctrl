@@ -2,6 +2,7 @@ package game
 
 import (
 	"fmt"
+	"slices"
 	"strconv"
 
 	"github.com/google/uuid"
@@ -328,7 +329,41 @@ func (g *Game) AssistGenericLocked(p *Player, card Card, params CastSpellParams)
 	if err != nil {
 		return 0, false
 	}
-	return cost.GenericWithX(params.XValue), true
+	total := cost.GenericWithX(params.XValue)
+	assisted := assistedOptionalCosts(card)
+	if len(assisted) == 0 {
+		return total, true
+	}
+	// Assist kicker (AdditionalCost.Assist): the helper may pay only the
+	// generic the assisted optional costs add to the total, which is the
+	// total with them less the total without them.
+	without := params
+	without.OptionalCosts = nil
+	for _, i := range params.OptionalCosts {
+		if !assisted[i] {
+			without.OptionalCosts = append(without.OptionalCosts, i)
+		}
+	}
+	base, err := g.effectiveCostLocked(p, card, without)
+	if err != nil {
+		return 0, false
+	}
+	return max(total-base.GenericWithX(without.XValue), 0), true
+}
+
+// assistedOptionalCosts is the set of the card's optional costs that
+// carry AdditionalCost.Assist, by index, or nil when none does.
+func assistedOptionalCosts(card Card) map[int]bool {
+	var out map[int]bool
+	for i, c := range OptionalCostsFor(CatalogKey(card)) {
+		if c.Assist {
+			if out == nil {
+				out = map[int]bool{}
+			}
+			out[i] = true
+		}
+	}
+	return out
 }
 
 // assistFundsLocked reports whether `helper` can pay `n` generic mana
@@ -627,7 +662,15 @@ func (g *Game) AssistOfferLocked(caster uuid.UUID, card Card, zone ZoneKind) (in
 	if p == nil {
 		return 0, nil, false
 	}
-	generic, ok := g.AssistGenericLocked(p, card, CastSpellParams{FromZone: string(zone)})
+	params := CastSpellParams{FromZone: string(zone)}
+	// Assist kicker: the default announcement pays no kicker, so the
+	// offer is priced with each assisted optional cost paid once, which
+	// is the most the helper can be asked for.
+	for i := range assistedOptionalCosts(card) {
+		params.OptionalCosts = append(params.OptionalCosts, i)
+	}
+	slices.Sort(params.OptionalCosts)
+	generic, ok := g.AssistGenericLocked(p, card, params)
 	if !ok || generic <= 0 {
 		return 0, nil, false
 	}

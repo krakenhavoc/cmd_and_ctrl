@@ -342,6 +342,15 @@ const (
 	// happened. Added in S16.5 (#159).
 	EventCopyApplied EventKind = "copy_applied"
 
+	// EventWarpExiled — a card was exiled because it was warped (CR 702.185a,
+	// Frie, Displaced in Time): the delayed end-step exile of a permanent cast for
+	// its warp cost, once the card has reached exile. Actor is the player who
+	// warped it (the permanent's controller), CardID the exiled card. Emitted only
+	// by the warp exile (alternative_cost.go warpExile), and only when the card
+	// really landed in exile; the permission that lets its owner recast it has
+	// been stamped by then. Added for S82 gap7 batch f058 (#6479).
+	EventWarpExiled EventKind = "warp_exiled"
+
 	// EventSpellCopied — a spell was COPIED (CR 707.10): the copy is a
 	// new spell on the stack that was created, not cast, so it fires no
 	// EventCast. Actor is the copy's controller, CardID is the copy and
@@ -1576,6 +1585,14 @@ const (
 	// not an entry (CR 730.2b).
 	EventMutate EventKind = "mutate"
 
+	// EventAugment — an augment card was combined with a host (S7-09,
+	// augment.go). CardID is the combined creature (the host's own
+	// object, which neither entered nor left), Source the augment card
+	// and Label its name, Actor the player who augmented. It is what
+	// "whenever you augment a creature" reads. Not a zone move and not
+	// an entry.
+	EventAugment EventKind = "augment"
+
 	// EventPhaseOut / EventPhaseIn — CardID phased out or in
 	// (CR 702.26). Actor is its controller; Source, on a phase-out, is
 	// the card whose effect said so (uuid.Nil for CR 502.1's
@@ -1843,6 +1860,13 @@ type Event struct {
 	// isn't tied to a specific source card (e.g. manual ChangeLife
 	// via the player header).
 	Source uuid.UUID `json:"source,omitempty"`
+
+	// EffectController is, on EventControlChanged, the controller of the
+	// effect that took control (the player whose spell or ability did it);
+	// zero when control reverted. A permanent a player's own effect gave
+	// away is a donation by that player (Elusen, the Giving, #6479).
+	// Additive within the snapshot version (#522).
+	EffectController uuid.UUID `json:"effectController,omitempty"`
 
 	// Target is the thing the event acts on: a player for life /
 	// damage events, a card for zone moves / counters / tap / ETB.

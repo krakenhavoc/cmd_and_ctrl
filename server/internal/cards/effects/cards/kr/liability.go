@@ -29,13 +29,7 @@ func init() {
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
 				return ok && !c.IsToken()
-			}, "Liability — that player loses 1 life", func(g *game.Game, item *game.StackItem) error {
-				c, ok := g.LookupCardForEffect(item.Trigger.Event.CardID)
-				if !ok {
-					return nil
-				}
-				return g.ChangePlayerLifeForEffect(item.SourceCardID, c.Owner, -1)
-			}),
+			}, "Liability — that player loses 1 life", effects.TheCardsOwnerLosesLife(1)),
 		},
 	})
 }

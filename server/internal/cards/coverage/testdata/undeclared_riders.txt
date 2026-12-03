@@ -83,6 +83,7 @@ Norn's Wellspring | scry | on a triggered row that is not the card's enters effe
 One Ring to Rule Them All | ring | on a triggered row that is not the card's enters effect, which nothing prices
 Oracle of the Alpha | scry | on a triggered row that is not the card's enters effect, which nothing prices
 Origin of the Avengers | scry | on a triggered row that is not the card's enters effect, which nothing prices
+Oteclán | discover | on a triggered row that is not the card's enters effect, which nothing prices
 Overgrown Arch | learn | the row declares only its answer, and a rider would make it more than one (PurposeView.Priced)
 Palantír of Orthanc | scry | on a triggered row that is not the card's enters effect, which nothing prices
 Path of Ancestry | scry | the text makes it conditional or optional
@@ -125,6 +126,7 @@ Tidings of War | amass | the text makes it conditional or optional
 Took Reaper | ring | on a triggered row that is not the card's enters effect, which nothing prices
 Torch the Tower | scry | the text makes it conditional or optional
 Trained Arynx | scry | on a triggered row that is not the card's enters effect, which nothing prices
+Treacherous Trapezist | scry | on a triggered row that is not the card's enters effect, which nothing prices
 Unexplained Vision | scry | the text makes it conditional or optional
 Urza Assembles the Titans | scry | on a triggered row that is not the card's enters effect, which nothing prices
 Valley Questcaller | scry | on a triggered row that is not the card's enters effect, which nothing prices

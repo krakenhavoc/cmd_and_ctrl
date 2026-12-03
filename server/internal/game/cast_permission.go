@@ -229,6 +229,12 @@ type PermissionFilter struct {
 	// noncreature spells as though they had flash" card wants.
 	NoncreatureOnly bool `json:"noncreatureOnly,omitempty"`
 
+	// NonAuraOnly is "non-Aura": a card with the Aura subtype does not
+	// qualify (Mischievous Lookout's "a noncreature, non-Aura permanent
+	// spell from your graveyard", S82 GAP7 f121). Additive within a
+	// snapshot version: false is every permission written before it.
+	NonAuraOnly bool `json:"nonAuraOnly,omitempty"`
+
 	// CardType is a card type a qualifying card must have, lowercase
 	// ("artifact", "instant") — Apex Observatory's "the next spell you
 	// cast this turn of the chosen type" (#2709). Empty constrains
@@ -291,6 +297,16 @@ type PermissionFilter struct {
 	// effective subtypes, so an Aura and an Equipment each qualify and
 	// a plain artifact or enchantment does not.
 	AuraOrEquipmentOnly bool `json:"auraOrEquipmentOnly,omitempty"`
+
+	// SecretLairOnly is Keeper of the Secret Lair's "Secret Lair spells"
+	// (S82 seam S7-10): the card's printing is from a Secret Lair product
+	// (Card.PrintedSecretLair). A card with no printing never qualifies.
+	SecretLairOnly bool `json:"secretLairOnly,omitempty"`
+
+	// PrintedRarity is Lila, Hospitality Hostess's "common spells" (S82
+	// seam S7-10): the rarity its printing shows, in Scryfall's spelling
+	// ("common"). A card with no printing never qualifies. Additive.
+	PrintedRarity string `json:"printedRarity,omitempty"`
 
 	// ColorsAny is World War Hulk's "the next RED OR GREEN creature spell
 	// you cast": a card qualifies when it has AT LEAST ONE of the named
@@ -386,7 +402,9 @@ type PermissionFilter struct {
 	// OWN": a card whose owner is the permission's holder does not
 	// qualify. The holder is not known to the pure-data Matches, so the
 	// clause is read in permissionReachesPileLocked beside the other
-	// ownership rule.
+	// ownership rule. On a granted alternative cost's Spells filter the
+	// caster is the holder: "a spell you cast that you don't own"
+	// (Grenzo, Crooked Jailer), read in GrantedAlternativeCost.covers.
 	NotOwnedByHolder bool `json:"notOwnedByHolder,omitempty"`
 
 	// OwnedByHolder is Kayla's Music Box's "cards YOU OWN exiled with
@@ -556,6 +574,11 @@ type PermissionFilter struct {
 	// face the card shows. Additive, and both write nothing when unset.
 	PowerCapped bool `json:"powerCapped,omitempty"`
 	PowerAtMost int  `json:"powerAtMost,omitempty"`
+
+	// FamiliarOnly narrows the filter to familiars (IsFamiliar): Chea,
+	// Friend to Maybe Too Many's "Familiar spells you cast have flash"
+	// (S82 #5465).
+	FamiliarOnly bool `json:"familiarOnly,omitempty"`
 }
 
 // Matches reports whether a card in the zone qualifies under this
@@ -588,6 +611,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 	if f.NoncreatureOnly && c.IsCreature() {
 		return false
 	}
+	if f.NonAuraOnly && c.HasSubtype("Aura") {
+		return false
+	}
 	if f.CardType != "" && !c.HasCardType(strings.ToLower(f.CardType)) {
 		return false
 	}
@@ -616,6 +642,12 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.AuraOrEquipmentOnly && !c.HasSubtype("Aura") && !c.HasSubtype("Equipment") {
+		return false
+	}
+	if f.SecretLairOnly && !c.PrintedSecretLair() {
+		return false
+	}
+	if f.PrintedRarity != "" && !strings.EqualFold(c.PrintedRarity(), f.PrintedRarity) {
 		return false
 	}
 	if f.Subtype != "" && !c.HasSubtype(f.Subtype) {
@@ -682,6 +714,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.PowerAtLeastCapped && !powerAtLeast(&c, f.PowerAtLeast) {
+		return false
+	}
+	if f.FamiliarOnly && !IsFamiliar(&c) {
 		return false
 	}
 	if f.PowerCapped && !powerAtMost(&c, f.PowerAtMost) {
@@ -3751,7 +3786,7 @@ func asAnyColorCost(cost ParsedCost) ParsedCost {
 // nor a type of mana (CR 107.4h), so spending mana as though it were
 // any type does not make it snow mana.
 func asAnyTypeCost(cost ParsedCost) ParsedCost {
-	return widenSlots(cost, func(r ColorRequirement) bool { return r.Snow })
+	return widenSlots(cost, func(r ColorRequirement) bool { return r.SourceOnly() })
 }
 
 // widenSlots marks every requirement `keep` does not name AnyMana and

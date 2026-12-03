@@ -38,49 +38,6 @@ func init() {
 		OracleID:     "5f7f133e-58ea-41ab-b1be-be4b400fac4c",
 		Name:         "Coat of Arms",
 		Completeness: effects.CompletenessFull,
-		Static: []game.StaticAbility{{
-			Label:    "Each creature gets +1/+1 for each other creature that shares a creature type with it.",
-			Layer:    game.Layer7PT,
-			SubLayer: game.SubLayer7C_Modify,
-			AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
-				return target.IsCreature()
-			},
-			Apply: func(c *game.Characteristic, target *game.Card, g *game.Game, _ *game.Card) {
-				n := sharedCreatureTypeCount(g, target)
-				c.Power += n
-				c.Toughness += n
-			},
-		}},
+		Static:       []game.StaticAbility{effects.EachCreatureGetsPerOtherSharingAType()},
 	})
-}
-
-// sharedCreatureTypeCount counts the OTHER creatures on the
-// battlefield that share at least one creature type with `target`.
-//
-// Iterates g.Battlefield.Cards directly rather than through
-// BattlefieldCardsForEffect: this runs inside a layer recompute pass,
-// where the caller may hold only the read lock, and the copy that
-// helper makes would allocate a full battlefield slice once per
-// creature per pass.
-//
-// Reading the LIVE cards is also what makes the count correct. Each
-// candidate's effective characteristic is the one the earlier layers
-// have already written for this pass, so a creature Maskwood Nexus
-// made every type counts as sharing, and a creature an Adaptive
-// Automaton typed counts too — layer 4 ran before layer 7.
-func sharedCreatureTypeCount(g *game.Game, target *game.Card) int {
-	if g == nil || g.Battlefield == nil {
-		return 0
-	}
-	n := 0
-	for i := range g.Battlefield.Cards {
-		other := &g.Battlefield.Cards[i]
-		if other.InstanceID == target.InstanceID || !other.IsCreature() {
-			continue
-		}
-		if game.SharesCreatureType(target, other) {
-			n++
-		}
-	}
-	return n
 }

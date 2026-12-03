@@ -137,6 +137,56 @@ type ActivationTiming struct {
 	// must know, without running Covers, that the card's loyalty rows
 	// are offered while an item waits on the stack.
 	OwnLoyalty bool
+
+	// IgnoresSorceryWords says the statement is "You may ignore the
+	// words 'Activate only as a sorcery' while activating abilities"
+	// (Terry Pin, Turboturtle; S82 #5465). Covers is still what the
+	// engine reads for a CR 602.5d ability. This bit is for the one
+	// place those words are not ActivatedAbilityShape.SorcerySpeed: a
+	// MANA ability that prints them (Grinning Ignus), whose window is
+	// an activation Condition and is asked through
+	// SorceryWordsIgnoredForEffect.
+	IgnoresSorceryWords bool
+}
+
+// SorceryWordsIgnoredForEffect reports whether `player` may ignore the
+// words "Activate only as a sorcery": a permanent they control (or an
+// emblem they have) makes an IgnoresSorceryWords statement. Read-only;
+// caller must hold g.mu (read or write), as an activation Condition
+// does.
+func (g *Game) SorceryWordsIgnoredForEffect(player uuid.UUID) bool {
+	if g == nil || player == uuid.Nil || CatalogActivationTimings == nil {
+		return false
+	}
+	says := func(c *Card) bool {
+		if c.Controller != player {
+			return false
+		}
+		for _, t := range activationTimingsOf(c) {
+			if t.IgnoresSorceryWords {
+				return true
+			}
+		}
+		return false
+	}
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			if says(&g.Battlefield.Cards[i]) {
+				return true
+			}
+		}
+	}
+	for _, p := range g.Seats {
+		if p == nil || p.Emblems == nil {
+			continue
+		}
+		for i := range p.Emblems.Cards {
+			if says(&p.Emblems.Cards[i]) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // Grants reports whether this statement OPENS the instant-speed

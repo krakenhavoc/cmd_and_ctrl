@@ -249,6 +249,14 @@ type Characteristic struct {
 	// the same assignment rather than re-derived.
 	ControlSource uuid.UUID
 
+	// ControlEffectController is the controller of the effect that wrote
+	// ControlSource: who the "you" of the spell or ability that took
+	// control was as it applied (a ScopedEffect's Controller; an Aura's
+	// controller). "Whenever a player donates a permanent to another
+	// player" (Elusen, the Giving, #6479) asks it: a donation is the
+	// loser's own effect. Read with ControlSource, zero with it.
+	ControlEffectController uuid.UUID
+
 	// PTDefined records that a layer 7a or 7b effect SET this
 	// object's power and toughness in this pass — a
 	// characteristic-defining ability (CR 613.4a, Tarmogoyf,
@@ -391,6 +399,15 @@ type Characteristic struct {
 	// leaves it where it is (CR 101.2).
 	CantBeSacrificed bool `json:",omitempty"`
 
+	// NoDeathAtZeroToughness is the last clause of "can't die" (Everlasting
+	// Lich: "doesn't go to the graveyard for having 0 toughness"): the
+	// toughness state-based action, CR 704.5f, does not apply to this
+	// creature. Written by an ordinary layer-6 static, so it goes with the
+	// permanent's abilities (CR 613.1f). Every other state-based action
+	// still applies (lethal damage destroys it unless it is indestructible).
+	// The state-based pass reads it where it reads the toughness.
+	NoDeathAtZeroToughness bool `json:",omitempty"`
+
 	// CantHaveCounters is "can't have counters put on it" (Blossombind's
 	// enchanted creature, #4692, CR 101.2). Written by an ordinary layer-6
 	// static of the restricting permanent, so this permanent losing its
@@ -442,6 +459,21 @@ type Characteristic struct {
 	// flagbearer.go.
 	FlagbearerTargetRule bool `json:",omitempty"`
 
+	// FlagbearerPlayer is "you are a Flagbearer" (Enroll in the Coalition,
+	// S82 gap7 f038, #6479): the controller of the permanent with it is a
+	// Flagbearer, so a spell or ability an opponent bound by a
+	// FlagbearerTargetRule casts or activates must choose that player as a
+	// target if it can (flagbearer.go). Written by a layer-6 self static, so
+	// it goes with the permanent's abilities.
+	FlagbearerPlayer bool `json:",omitempty"`
+
+	// AnyNumberOfRoles is "any number of Role enchantments can be attached to
+	// this permanent" (Maeve, Wearer of Many Hats, S82 gap7 f062, #6479): the CR
+	// 704.5z limit of one Role per controller on a permanent does not apply to
+	// the host that has it. Written by a layer-6 self static, so it goes with the
+	// permanent's abilities, and read by attachmentSBALocked. attach.go.
+	AnyNumberOfRoles bool `json:",omitempty"`
+
 	// CantTransform is "this permanent can't transform" (CR 101.2):
 	// Immerwolf's "Non-Human Werewolves you control can't transform"
 	// (ADR 0132 amendment 2026-10-16, #4071). Written by an ordinary
@@ -469,6 +501,14 @@ type Characteristic struct {
 	// a layer-6 self static writes it and foldPowerFloorLocked reads it
 	// once every layer has run (CR 613.11). power_floor.go.
 	AttackBlockNeedsOtherPower int `json:",omitempty"`
+
+	// AttackBlockPowerCeiling, when above zero, is "creatures with power N
+	// or greater can't attack or block" (Hedron Fields of Agadeem, S82
+	// gap7 f001, CR 508.1c, 509.1b): AttackBlockPowerFloor's mirror. A
+	// layer-6 static writes it onto every creature and foldPowerFloorLocked
+	// reads it once every layer has run (CR 613.11), because the condition
+	// is the creature's FINISHED power. The lowest ceiling wins.
+	AttackBlockPowerCeiling int `json:",omitempty"`
 
 	// PowerGatedGoads are "creatures your opponents control with power
 	// less than ~'s power are goaded" (Baeloth Barrityl, Entertainer,
@@ -1036,6 +1076,9 @@ func effectiveOf(c *Card) Characteristic {
 	// ADR 0208, CR 123.6-123.8: and the stickers on a card in a public
 	// zone no layer pass reaches.
 	applyStickersOffBattlefield(c, &ch)
+	// S7-04: and the card's perpetual changes, which no layer pass
+	// reaches here either (perpetual.go).
+	applyPerpetualOffBattlefield(c, &ch)
 	return ch
 }
 
@@ -1085,6 +1128,14 @@ func parseTypeLine(typeLine string) (supertypes, types, subtypes []string) {
 		}
 	}
 	leftTokens := splitWords(left)
+	// "Summon [creature type]" is the obsolete creature type line (CR
+	// Glossary, "Summon (Obsolete)": such cards read "Creature — [creature
+	// type]"). Playtest cards still print it, with or without the dash
+	// (Flanking Licid's "Summon Licid", Old Fogey's "Summon — Dinosaur").
+	if len(leftTokens) > 0 && leftTokens[0] == "Summon" {
+		subtypes = append(append(subtypes, leftTokens[1:]...), splitWords(right)...)
+		return nil, []string{"Creature"}, subtypes
+	}
 	for _, tok := range leftTokens {
 		if isSupertype(tok) {
 			supertypes = append(supertypes, tok)
@@ -1121,6 +1172,10 @@ func splitWords(s string) []string {
 func isSupertype(s string) bool {
 	switch s {
 	case "Legendary", "Basic", "Snow", "World", "Ongoing", "Token", "Tribal":
+		return true
+	case HostSupertype:
+		// Unstable's "Host" (S7-09, augment.go) sits left of the dash
+		// beside the card types; it is not a card type.
 		return true
 	}
 	return false

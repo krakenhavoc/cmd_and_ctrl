@@ -70,8 +70,10 @@ var silentEventKinds = map[string]string{
 	"EventEarthbend":       "the animation and the counters are the lines (#5276, CR 701.66b); the event exists for \"whenever you earthbend\" (Avatar Aang), whose own LogTrigger line follows",
 	"EventFirebend":        "the firebending trigger's resolution and its mana are the lines (#5276, CR 702.189b); the event exists for \"whenever you firebend\" (Avatar Aang), whose own LogTrigger line follows",
 	"EventAirbend":         "the exiles themselves are the lines (#5276, CR 701.65b); the event exists for \"whenever you airbend\" (Avatar Aang), whose own LogTrigger line follows",
+	"EventAugment":         "the augment ability's own activation and resolution are the lines, and the combined creature's new name shows what it became (S7-09, #6479); the event exists for \"whenever you augment\" (Surgeon General Commander), whose own LogTrigger line follows",
 	"EventProliferate":     "the counters themselves are the lines (#5653, CR 701.34a); the event exists for \"whenever you proliferate\" (Ezuri, Stalker of Spheres; Scheming Aspirant), whose own LogTrigger line follows",
 	"EventCollectEvidence": "the exiles themselves are the lines (#5223, CR 701.59a); the event exists for \"whenever you collect evidence\" (Evidence Examiner, Surveillance Monitor), whose own LogTrigger line follows",
+	"EventWarpExiled":      "the warp exile itself is the line: the card's move to exile (CR 702.185a); the event exists for \"whenever a card is exiled because it was warped\" (Frie, Displaced in Time, S82 gap7 f058, #6479), whose own LogTrigger line follows",
 	"EventEchoPaid":        "the payment itself is the line: the mana spent, the discard or the sacrifice (ADR 0108 §5); the event exists for Shah of Naar Isle's trigger, whose own line follows",
 	// #6188: the same reading as echo's, on both sides. Paying is the
 	// mana, the discard or the sacrifice the payment itself logs;
@@ -91,8 +93,14 @@ var silentEventKinds = map[string]string{
 	// ability it triggers.
 	"EventAttractionOpened": silentAlreadyToldAsAZoneMove,
 	"EventRollToVisit":      "the LogRoll line of the d6 it rolled is the same fact, written one event earlier",
+	"EventClaimPrize":       "the visit ability's own LogTrigger line names the Attraction and its prize's actions are the lines; the event is what \"whenever you claim the prize\" watches",
 	"EventVisitAttraction":  "the visit ability's own LogTrigger line names the Attraction; the event is what that trigger watches",
-	"EventLTB":              silentAlreadyToldAsAZoneMove,
+	// Contraptions (#6479 S7-08): assembling is the LogZone line of the
+	// card entering from the command zone; a crank is the LogTrigger line
+	// of the crank ability it triggers.
+	"EventContraptionAssembled": silentAlreadyToldAsAZoneMove,
+	"EventCrankContraption":     "the crank ability's own LogTrigger line names the Contraption; the event is what that trigger watches",
+	"EventLTB":                  silentAlreadyToldAsAZoneMove,
 	// EventDiscardCard left this list with #4445: since #650 a discard
 	// emits it INSTEAD of a zone move, so the zone line this row said
 	// told it was never written, and a discard had no line. It is a

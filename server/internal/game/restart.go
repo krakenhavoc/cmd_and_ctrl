@@ -293,6 +293,10 @@ func (g *Game) buildRestartedGameLocked(req *GameRestart) (*Game, []uuid.UUID) {
 				// its owner's Attraction deck (ADR 0207 §2), from the
 				// battlefield, the junkyard or the deck alike.
 				seatAttractionCard(owner, card)
+			case card.HasContraptionBack():
+				// And a Contraption card starts in its owner's
+				// Contraption deck (contraptions.go), wherever it is.
+				seatContraptionCard(owner, card)
 			default:
 				owner.Library.PushTop(card)
 			}
@@ -319,6 +323,8 @@ func (g *Game) buildRestartedGameLocked(req *GameRestart) (*Game, []uuid.UUID) {
 		walk(p.Graveyard, nil)
 		walk(p.AttractionDeck, nil)
 		walk(p.Junkyard, nil)
+		walk(p.ContraptionDeck, nil)
+		walk(p.Scrapheap, nil)
 	}
 	walk(g.Battlefield, nil)
 	walk(g.PhasedOut, nil)
@@ -438,6 +444,9 @@ func restartCards(c Card) []Card {
 		card.PutInGraveyardThisTurn = false
 		card.Surveilled = false
 		card.Milled = false
+		// S7-06: every card in the new game is in its new starting deck
+		// (CR 727.2).
+		card.NotFromStartingDeck = false
 		card.FaceDownListed = nil
 		card.effective = nil
 	}

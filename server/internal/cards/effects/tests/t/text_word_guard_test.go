@@ -55,6 +55,13 @@ import (
 // untranslated, each with the reason. Keep it short: a reason that is
 // "not migrated yet" belongs in a migration, not here.
 var textWordLiteralAllowed = map[string]string{
+	// "If you control two or more white permanents that share an artist, you
+	// may cast this spell without paying its mana cost": the alternative
+	// cost's condition is judged as the cast is priced, from the caster's
+	// board with no source object to read a changed word through, and a
+	// text-changing effect on the spell is not on it before it is cast.
+	"erase_not_the_urzas_legacy_one.go": "alternative-cost condition with no source object",
+
 	// "You may cast this card from your graveyard as long as you control
 	// a black or green permanent": the clause works from the graveyard,
 	// where no text change reaches (CR 400.7; a change lives on a

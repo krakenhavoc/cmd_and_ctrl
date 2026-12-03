@@ -552,6 +552,14 @@ type AdditionalCost struct {
 	// optional cost keyed WaterbendKey whose ManaCost is the clause's
 	// Extra, on a card with no tap cost of its own.
 	Waterbend *TapPermanentsCost
+
+	// Assist is "assist kicker" (All-Star Kicker, S82 #5465): "You and up
+	// to one other player can spend mana to pay this kicker cost." It
+	// narrows the spell's assist (CR 702.132a, assist.go) to this optional
+	// cost: an assist helper may pay only the generic mana this cost adds
+	// to the total, and nothing when it is not paid. Only on an optional
+	// cost of a card that has assist.
+	Assist bool
 }
 
 // Branched reports whether this is an either/or cost (ADR 0100 §2).

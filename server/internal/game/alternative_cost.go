@@ -69,6 +69,14 @@ type AlternativeCost struct {
 	// effectiveCostLocked layers the tax after the swap, not before.
 	ManaCost string
 
+	// XIs fixes the spell's X while this cost is claimed: "You may pay
+	// {W}{U}{B}{R}{G} rather than pay this spell's mana cost. If you do, X
+	// is 5" (Bringer of Green Zenith's Twilight; CR 107.3, CR 601.2b). The
+	// caster announces nothing: the cast, its price and the stack item all
+	// read X as this number, whatever X the wire carried. Zero leaves X to
+	// the caster, as it always was (additive, S82 gap7 f053).
+	XIs int
+
 	// Targets replaces the card's target clause when this cost is
 	// paid. Cleave's "remove the words in square brackets" turns
 	// "counter target spell that wasn't cast from its owner's hand"
@@ -990,6 +998,19 @@ func AlternativeCostByKey(oracleID, key string) *AlternativeCost {
 		}
 	}
 	return nil
+}
+
+// withAlternativeCostX is params with X set to a claimed alternative cost's
+// XIs, when that cost fixes one (CR 107.3). Anything else comes back as it
+// was.
+func withAlternativeCostX(oracleID string, params CastSpellParams) CastSpellParams {
+	if params.AlternativeCost == "" {
+		return params
+	}
+	if ac := AlternativeCostByKey(oracleID, params.AlternativeCost); ac != nil && ac.XIs > 0 {
+		params.XValue = ac.XIs
+	}
+	return params
 }
 
 // validateAlternativeCost resolves the caster's claim at announce
@@ -1939,6 +1960,11 @@ func (g *Game) queueAltCostEntryTriggerLocked(card Card, item *StackItem) {
 		// sacrifice is, whatever has become of Henzie.
 		alt = &AlternativeCost{Key: GrantedAltCostBlitz, Label: "Blitz", Blitz: true}
 	}
+	if alt == nil && item.AltCost == GrantedAltCostBlitzFixed {
+		// The Caldaia: "Creature spells you cast from your hand have blitz
+		// {3}", read off the key as Henzie's granted blitz is.
+		alt = &AlternativeCost{Key: GrantedAltCostBlitzFixed, Label: "Blitz", Blitz: true}
+	}
 	if alt == nil {
 		return
 	}
@@ -2085,6 +2111,11 @@ func warpExile(g *Game, it *StackItem, p EffectParams) error {
 			Label:        "Warp — cast it from exile",
 		}); err != nil {
 			return err
+		}
+		// "Whenever a card is exiled because it was warped" (Frie, Displaced in
+		// Time): told only once the card is really in exile.
+		if z := g.findCardZoneLocked(t.ID); z != nil && z.Kind == ZoneExile {
+			g.EmitEvent(Event{Kind: EventWarpExiled, Actor: it.Controller, CardID: t.ID})
 		}
 	}
 	return nil

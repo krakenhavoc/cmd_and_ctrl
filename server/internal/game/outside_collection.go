@@ -409,6 +409,7 @@ func (g *Game) mintFromCollectionLocked(player uuid.UUID, template Card) uuid.UU
 	c.IsSideboard = false
 	c.IsCommander = false
 	c.IsCompanion = false
+	c.NotFromStartingDeck = true
 	c.Counters = nil
 	c.Stickers = nil
 	c.CounterStampedAt = nil

@@ -34,6 +34,13 @@ var knownManaAbilityDisagreements = map[string]string{
 	// classifier does not read an "add" behind a leading "If ..." clause
 	// (S82 #5458).
 	"Rainbow Dash": "a conditional \"If you're at least 100% cool, add ...\" the classifier does not read as adding mana",
+	// Selesnya Loft Gardens' "Whenever chaos ensues, until end of turn,
+	// whenever you tap a land for mana, add one mana of any type that land
+	// produced" is a triggered ability that CREATES a triggered mana ability
+	// for the turn (CR 605.1b), as Bubbling Muck's spell does: the catalog
+	// schedules it as a DelayedTrigger mana record when chaos ensues, so the
+	// plane has no ManaTriggers row of its own (S82 gap7 f003, #6479).
+	"Selesnya Loft Gardens": "its chaos ability creates a triggered mana ability for the turn; the plane itself has none",
 }
 
 // intrinsicReminderRE is the reminder text Scryfall prints on a land

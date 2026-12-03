@@ -536,7 +536,12 @@ func stackPinProblem(affected []AffectedObject, mods []Mod) string {
 		// step does not apply because a permanent's abilities function on
 		// the battlefield (CR 113.6) and which the permanent it becomes
 		// carries (CR 400.7a, spell_grants.go).
-		if m.Kind != ModSetController && m.Kind != ModAddKeywords && m.Kind != ModChangeText && m.Kind != ModSetColors && m.Kind != ModGrantAbilities {
+		// #6479: and a base power and toughness set on a creature spell
+		// (Andrios, Roaming Explorer's mana), which the stack step does not
+		// apply (a spell's printed values are its own) and the permanent it
+		// becomes carries (CR 400.7a, 613.4b, spell_base_pt.go).
+		if m.Kind != ModSetController && m.Kind != ModAddKeywords && m.Kind != ModChangeText && m.Kind != ModSetColors && m.Kind != ModGrantAbilities &&
+			m.Kind != ModSetBasePower && m.Kind != ModSetBaseToughness {
 			return "pins a spell on the stack with a " + string(m.Kind) +
 				" mod; the stack step of the layer pass applies layer 2 (setController), layer-5 colour setting (setColors) and layer-6 keyword grants (addKeywords) only, and the text pass changed words (changeText)"
 		}

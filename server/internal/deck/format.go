@@ -138,6 +138,7 @@ func validateConstructed(list *List, spec game.FormatSpec) error {
 	// An Attraction or a sticker sheet is in no constructed format this
 	// build knows; the same line says so if a list names one.
 	legality(list.Attractions)
+	legality(list.Contraptions)
 	legality(list.StickerSheets)
 
 	vs = append(vs, unsupportedLayoutViolations(list)...)

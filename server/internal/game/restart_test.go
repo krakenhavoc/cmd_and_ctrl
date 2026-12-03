@@ -416,6 +416,9 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// ADR 0207: rebuilt by the restart from every Attraction card the
 		// player owns (CR 727.2), so neither pile is carried as it was.
 		"AttractionDeck": true, "Junkyard": true,
+		// contraptions.go: the same for Contraption cards, and the new
+		// game's crank counter starts on no sprocket.
+		"ContraptionDeck": true, "Scrapheap": true, "CrankSprocket": true,
 		// ADR 0208: the new game chooses its three sheets afresh as it
 		// begins (CR 103.2d).
 		"StickerSheets": true,
@@ -429,8 +432,15 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// ADR 0227's 2026-11-30 amendment: recorded again as the new
 		// game's deal begins (noteCardPoolAtStartLocked).
 		"CardPoolOutsideAtStart": true,
+		// S7-06: the new game sets its own starting deck as its deal
+		// begins (stampStartingDecksLocked).
+		"StartingDeckSet": true, "OpeningHandStarts": true,
+		// S7-12: the new game asks Buried Ogre's question afresh.
+		"BeginInGraveyardAsked": true,
 		// S82 #5458: a new game starts every player at 0% coolness.
 		"Coolness": true,
+		// #5465: a new game starts every buddy list empty.
+		"BuddyList": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

@@ -246,14 +246,25 @@ func (g *Game) AnnihilatorSacrificeForEffect(item *StackItem, n int) error {
 	return g.annihilatorSacrificeLocked(item, item.Params.Player, n)
 }
 
-// annihilatorSacrificeLocked is the resolution: the defending player
-// chooses N permanents they control and sacrifices them together.
+// AnnihilatorDefenderAtResolutionForEffect is the defending player an
+// attack trigger of the annihilator shape resolves against: the one its
+// sacrifice is asked of (annihilatorSacrificeLocked). Annihinfect's N is
+// that player's poison counters (Kozilek, Compleated, #5465), so it reads
+// the same player.
 //
-// Caller must hold g.mu in write mode (resolution frame).
-func (g *Game) annihilatorSacrificeLocked(item *StackItem, recorded uuid.UUID, n int) error {
-	if item == nil || n <= 0 {
-		return nil
+// Caller must hold g.mu.
+func (g *Game) AnnihilatorDefenderAtResolutionForEffect(item *StackItem) uuid.UUID {
+	if item == nil {
+		return uuid.Nil
 	}
+	return g.annihilatorDefenderAtResolutionLocked(item, item.Params.Player)
+}
+
+// annihilatorDefenderAtResolutionLocked re-reads the defending player
+// for a resolving annihilator-shaped trigger.
+//
+// Caller must hold g.mu.
+func (g *Game) annihilatorDefenderAtResolutionLocked(item *StackItem, recorded uuid.UUID) uuid.UUID {
 	defender := recorded
 	// CR 508.5: while the creature is still attacking, the defending
 	// player is read off its attack now; once it has been removed from
@@ -264,6 +275,18 @@ func (g *Game) annihilatorSacrificeLocked(item *StackItem, recorded uuid.UUID, n
 			defender = g.defendingPlayerForAttackerLocked(src)
 		}
 	}
+	return defender
+}
+
+// annihilatorSacrificeLocked is the resolution: the defending player
+// chooses N permanents they control and sacrifices them together.
+//
+// Caller must hold g.mu in write mode (resolution frame).
+func (g *Game) annihilatorSacrificeLocked(item *StackItem, recorded uuid.UUID, n int) error {
+	if item == nil || n <= 0 {
+		return nil
+	}
+	defender := g.annihilatorDefenderAtResolutionLocked(item, recorded)
 	if p := g.playerByIDLocked(defender); p == nil || p.Eliminated {
 		// CR 800.4a: a player who has left the game controls nothing.
 		return nil

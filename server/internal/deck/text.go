@@ -150,7 +150,10 @@ func parseSectionHeader(line string) (section, bool) {
 		// sheet by its type line, so its rows are read as the main
 		// deck's, as an Attraction deck's are.
 		return sectionMain, true
-	case "attractions", "attraction", "attraction deck":
+	case "attractions", "attraction", "attraction deck",
+		// A Contraption deck's heading reads the same way; Resolve
+		// routes each Contraption card by its type line.
+		"contraptions", "contraption", "contraption deck":
 		// ADR 0207 §2: an Attraction deck's heading. Its rows are read
 		// as the main deck's, and Resolve routes every Attraction card
 		// to the Attraction deck by its type line, so a list that names
@@ -334,6 +337,7 @@ func (l *List) Text() string {
 	section("Mainboard:", l.Mainboard)
 	section("Sideboard:", l.Sideboard)
 	section("Attractions:", l.Attractions)
+	section("Contraptions:", l.Contraptions)
 	section("Stickers:", l.StickerSheets)
 	return b.String()
 }

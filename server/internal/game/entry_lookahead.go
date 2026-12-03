@@ -62,6 +62,8 @@ type entryLookAhead struct {
 	finalChapter int
 	// modular is the N of each modular instance (#2012, CR 702.43b).
 	modular []int
+	// devour is the N of each granted devour instance (devour_keyword.go).
+	devour []int
 }
 
 // entryLookAheadCache is one entry event's memo of its look-ahead,
@@ -114,6 +116,9 @@ func (g *Game) entryLookAheadLocked(ev *ReplacementEvent) entryLookAhead {
 			default:
 				if n, ok := ModularValue(a); ok {
 					result.modular = append(result.modular, n)
+				}
+				if n, ok := DevourValue(a); ok {
+					result.devour = append(result.devour, n)
 				}
 			}
 		}

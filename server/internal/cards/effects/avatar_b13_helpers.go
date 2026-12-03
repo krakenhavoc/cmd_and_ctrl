@@ -1,8 +1,6 @@
 package effects
 
 import (
-	"slices"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -22,11 +20,7 @@ func SelfIsArtifactCreatureWhile(label string, cond func(g *game.Game, source *g
 			return target.InstanceID == source.InstanceID && cond(g, source)
 		},
 		Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-			for _, t := range []string{"Artifact", "Creature"} {
-				if !slices.Contains(c.Types, t) {
-					c.Types = append(c.Types, t)
-				}
-			}
+			AddArtifactCreatureTypes(c)
 		},
 	}
 }

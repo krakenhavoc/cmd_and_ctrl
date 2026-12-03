@@ -60,7 +60,7 @@ import "github.com/google/uuid"
 // engine reads it. Exactly one of Pair, Count, Limit, NotAlone, the
 // landwalk waiver (IgnoreLandwalk / IgnoreAllLandwalk / HostIgnoresLandwalk), the reach
 // waiver (ReachAgainst), the shadow waiver (ShadowAgainstShadow, ShadowForHost) and the
-// tapped-blocker permission (TappedCanBlock) is set; a rule with none of them is inert.
+// tapped-blocker permissions (TappedCanBlock, AllTappedCanBlock) is set; a rule with none of them is inert.
 //
 // The `source` argument is the permanent the rule was read from, so a
 // threshold that compares against its own source (Champion of
@@ -204,6 +204,12 @@ type BlockRule struct {
 	// untapped requirement and nothing else; the creature stays tapped.
 	// Plain data.
 	TappedCanBlock bool `json:",omitempty"`
+
+	// AllTappedCanBlock is "Tapped creatures can block" (Siege Elemental,
+	// S82 gap7 batch f042, #6479): TappedCanBlock for EVERY player's tapped
+	// creatures, not only the source controller's. Read by
+	// blockerEligibleLocked. Plain data.
+	AllTappedCanBlock bool `json:",omitempty"`
 
 	// Reason is the BlockReason a refused pair reports. Empty defaults
 	// to BlockReasonCantBeBlockedBy, which is the commonest shape.

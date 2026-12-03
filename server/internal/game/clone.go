@@ -674,6 +674,9 @@ func deepenCard(out *Card) {
 	if len(out.PerpetualKeywords) > 0 {
 		out.PerpetualKeywords = append([]string(nil), out.PerpetualKeywords...)
 	}
+	if len(out.Perpetual) > 0 {
+		out.Perpetual = append([]PerpetualMod(nil), out.Perpetual...)
+	}
 	if len(out.ExileGrants) > 0 {
 		out.ExileGrants = append([]GrantedAbility(nil), out.ExileGrants...)
 	}
@@ -693,6 +696,8 @@ func deepenCard(out *Card) {
 	if len(out.AttractionLights) > 0 {
 		out.AttractionLights = append([]int(nil), out.AttractionLights...)
 	}
+	// S82 seam S7-10: the printing's facts, plain values.
+	out.Printed = out.Printed.Clone()
 	// ADR 0208: the stickers on the object, plain values.
 	if len(out.Stickers) > 0 {
 		out.Stickers = append([]PlacedSticker(nil), out.Stickers...)
@@ -737,6 +742,9 @@ func deepenCard(out *Card) {
 	out.DurationCopyBase = copyPrintedValues(out.DurationCopyBase)
 	// #6233: the full-text baseline, for the same reason.
 	out.FullTextBase = copyPrintedValues(out.FullTextBase)
+	// S7-07: the card's printed values from before it specialized, for
+	// the same reason.
+	out.SpecializedFrom = copyPrintedValues(out.SpecializedFrom)
 	// #1270: the listed face-down body is a pointer too. Never
 	// mutated through, but copied for PrintedSelf's reason — an undo
 	// snapshot must not share anything with the live card.
@@ -851,9 +859,13 @@ func clonePlayer(p *Player) *Player {
 		HasSideboard:                p.HasSideboard,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		StartingDeckSet:             p.StartingDeckSet,
+		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
+		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		Dungeon:                     cloneDungeonState(p.Dungeon),
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		FirstSpellCast:              p.FirstSpellCast,
+		CrankSprocket:               p.CrankSprocket,
 	}
 	out.Library = cloneZone(p.Library)
 	out.Hand = cloneZone(p.Hand)
@@ -867,6 +879,8 @@ func clonePlayer(p *Player) *Player {
 	out.StickerSheetPool = cloneStickerSheets(p.StickerSheetPool)
 	out.StickerSheets = cloneStickerSheets(p.StickerSheets)
 	out.Junkyard = cloneZone(p.Junkyard)
+	out.ContraptionDeck = cloneZone(p.ContraptionDeck)
+	out.Scrapheap = cloneZone(p.Scrapheap)
 	// ADR 0018's eighth amendment: game state, cloned with the seat.
 	out.TriggerOrderMemory = copyTriggerOrderMemory(p.TriggerOrderMemory)
 	if len(p.CommanderDamage) > 0 {
@@ -895,6 +909,7 @@ func clonePlayer(p *Player) *Player {
 	out.MaxHandSizeAt = p.MaxHandSizeAt
 	out.Speed = p.Speed
 	out.Coolness = p.Coolness
+	out.BuddyList = append([]string(nil), p.BuddyList...)
 	out.LandDropsPerTurn = p.LandDropsPerTurn
 	if len(p.LifeHistory) > 0 {
 		out.LifeHistory = make([]LifeChange, len(p.LifeHistory))

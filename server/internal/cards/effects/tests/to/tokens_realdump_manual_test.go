@@ -330,6 +330,94 @@ var knownUnmatchedTokens = map[string]string{
 	// Dragon Spirit token cards in the dump are a red 5/5 and a red and green
 	// 5/4; no blue one was printed. The template follows the oracle text.
 	"5/5 blue Dragon Spirit with flying": "no blue Dragon Spirit token card was printed for Tatsumasa's Dragon Spirit",
+
+	// Spaghetti Junction (Mystery Booster 2 playtest, S82 gap batch e004)
+	// creates "Atlantakul, a legendary 20/20 colorless Eldrazi creature token
+	// with annihilator 2". No Atlantakul token card is in the dump; the
+	// template follows the oracle text.
+	"20/20 colorless Legendary Eldrazi named Atlantakul with annihilator 2": "no token card was ever printed for Spaghetti Junction's Atlantakul",
+	// Friarball (Mystery Booster 2 playtest, S82 #6479) creates "a 2/2 white
+	// Monk creature token". The only Monk token cards in the dump are 1/1s
+	// with prowess; the template follows the oracle text.
+	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
+
+	// MagicConsecrated Sphinx (Unknown Event playtest, S82 gap7 batch f019)
+	// makes "a 1/1 colorless Gamer creature token". No Gamer token card is
+	// in the dump; the template follows the oracle text.
+	"1/1 colorless Gamer": "no Gamer token card was printed for MagicConsecrated Sphinx",
+	// Chicken Egg (Unglued, S82 gap7 batch f020) makes "a 4/4 red Giant Bird
+	// creature token". No Giant Bird token card is in the dump; the
+	// template follows the oracle text.
+	"4/4 red Giant Bird": "no Giant Bird token card was printed for Chicken Egg",
+	// Mystery Booster 2 playtest cards (S82 gap7 f039, #6479): no token cards were printed for
+	// Generated Horizons' Forest, Gorilla Tactics' Gorilla or Imaginary Friends' Spirit; the
+	// templates follow the oracle text.
+	"colorless Forest land":        "no token card was printed for Generated Horizons' Forest",
+	"2/2 green Gorilla":            "no token card was printed for Gorilla Tactics' Gorilla",
+	"0/0 white Spirit with flying": "no token card was printed for Imaginary Friends' Spirits",
+	// Smelt // Herd // Saw (Mystery Booster 2 playtest, S82 gap7 batch f042) creates "three 2/2 green Elk
+	// creature tokens". The only Elk token card in the dump is a 3/3 green one; no 2/2 was printed. The
+	// template follows the oracle text.
+	"2/2 green Elk": "Smelt // Herd // Saw: no printed 2/2 Elk token (the printed Elk is 3/3)",
+	// The same card's Saw creates "two 1/2 red Half creature tokens"; no Half token card is in the dump.
+	"1/2 red Half": "Smelt // Herd // Saw: no printed Half token card",
+	// gap7 f046 (#6479): Yuma, Plant Parent's Kirri, a legendary 4/2 green
+	// Plant Warrior; no token card was printed for it (the only 4/2 Plant
+	// Warrior token card is not legendary and not named Kirri).
+	"4/2 green Legendary Plant Warrior named Kirri": "no Kirri token card was printed for Yuma, Plant Parent",
+	// Uktabi Kong (Unhinged, S82 gap batch f050, #6479) creates "a 1/1 green Ape
+	// creature token". The only Ape token cards in the dump are 3/3 green ones
+	// (and the red Ape Villain); the template follows the oracle text.
+	"1/1 green Ape": "no 1/1 green Ape token card was printed for Uktabi Kong's Ape",
+	// 17-Year Cicadas (Unknown Event, S82 gap batch f050, #6479) creates "ten 1/1
+	// white Insect creature tokens with flying". The only white Insect token card
+	// in the dump is 2/1; the template follows the oracle text.
+	"1/1 white Insect with flying": "no 1/1 white Insect token card was printed for 17-Year Cicadas's Insects",
+	// Cat Oven (Unknown Event, S82 gap7 f053) creates "a 1/1 black Cat
+	// creature token". The Cat token cards in the dump are 2/1 black and 1/1
+	// green, white and so on; no 1/1 black one was printed. The template
+	// follows the oracle text.
+	"1/1 black Cat": "no 1/1 black Cat token card was printed for Cat Oven's Cat",
+	// Chatterstorm and Awaken the Woods (Unknown Event, S82 gap7 f054) creates
+	// "a 1/1 green Forest Dryad Squirrel land creature token". The Forest
+	// Dryad token cards in the dump have no Squirrel type; the template
+	// follows the oracle text.
+	"1/1 green Forest Dryad Squirrel": "no Forest Dryad Squirrel token card was printed for Chatterstorm and Awaken the Woods",
+	// Delve too Deep (Unknown Event, S82 gap7 f055) creates "a 7/7 black and
+	// red Demon creature token". The Demon token cards in the dump are black
+	// (5/5 and 6/6 with flying, 3/3, */*); none is black and red. The
+	// template follows the oracle text.
+	"7/7 black and red Demon": "no 7/7 black and red Demon token card was printed for Delve too Deep",
+	// Elemental, My Dear (Unknown Event, S82 gap7 f056) creates "an 0/0 Blue
+	// Elemental creature token". No 0/0 blue Elemental token card was printed;
+	// the template follows the oracle text.
+	"0/0 blue Elemental": "no 0/0 blue Elemental token card was printed for Elemental, My Dear",
+	// gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, "named Rabid Sheep"; the
+	// printed token card for it is named Sheep.
+	"2/2 green Sheep named Rabid Sheep": "Flock of Rabid Sheep names its Sheep Rabid Sheep; the printed token card is named Sheep",
+	// Sagrada Familiar (Unknown Event, S82 gap7 f068, #6479) creates "1/1
+	// Stained Glass artifact creature tokens that are all colors". No token card was
+	// printed for it; the template follows the oracle text.
+	"1/1 white and blue and black and red and green Stained Glass artifact creature": "no Stained Glass token card was printed for Sagrada Familiar",
+	// Segovian Sword (Unknown Event, S82 gap7 f069) creates "a -1/-1 blue Squid
+	// creature token". No -1/-1 Squid token card was printed (the dump's Squids
+	// are 1/1 with islandwalk); the template follows the oracle text.
+	"-1/-1 blue Squid": "no -1/-1 blue Squid token card was printed for Segovian Sword",
+	// Tarkiran Towelsbane (Unknown Event, S82 gap7 f071) creates "five 1/1 red
+	// Human Rebel creature tokens". No Human Rebel token card was printed; the
+	// template follows the oracle text.
+	"1/1 red Human Rebel": "no 1/1 red Human Rebel token card was printed for Tarkiran Towelsbane",
+	// The Bird Champion and The Cookout Creator (Unknown Event, S82 gap7 f072)
+	// create "a 1/1 green and blue Bird creature token with flying" and "a 1/1
+	// colorless Human creature token". Neither token card was printed; the
+	// templates follow the oracle text.
+	"1/1 green and blue Bird with flying": "no 1/1 green and blue Bird token card was printed for The Bird Champion",
+	"1/1 colorless Human":                 "no 1/1 colorless Human token card was printed for The Cookout Creator",
+	// Night Out in Vegas (Unknown Event, S82 gap7 f064) creates "two 2/2 white
+	// Performer creature tokens". No 2/2 white Performer token card was printed (the
+	// dump's only Performer tokens are Unfinity's blue Octopus Performers); the
+	// template follows the oracle text.
+	"2/2 white Performer": "no 2/2 white Performer token card was printed for Night Out in Vegas",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

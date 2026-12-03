@@ -350,6 +350,16 @@ func (g *Game) scanTriggerModifiersLocked(p *harvestPass) {
 			add(c, nil, false)
 		}
 	}
+	// CR 901.7: the static abilities of a face-up plane function from the
+	// command zone, a doubler among them (The Command Zone's "if an ability
+	// of your commander would trigger during your turn, that ability triggers
+	// an additional time"). The planar controller is the card's Controller
+	// (CR 901.6).
+	if g.PlanarFaceUp != nil {
+		for _, c := range g.PlanarFaceUp.Cards {
+			add(c, nil, false)
+		}
+	}
 	if isBattlefieldExitEvent(p.ev) && p.ev.CardID != uuid.Nil {
 		if c := g.findCardByIDLocked(p.ev.CardID); c != nil {
 			leaving := g.withLastKnownTriggerIdentityLocked(*c)

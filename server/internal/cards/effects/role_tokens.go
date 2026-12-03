@@ -55,6 +55,16 @@ const (
 	RoleYoungHero RoleKind = "young-hero"
 	RoleVirtuous  RoleKind = "virtuous"
 	RoleChef      RoleKind = "chef"
+
+	// RoleQuesting is Questing Cosplayer's Questing Role (a Mystery
+	// Booster 2 playtest card, S82 #5465): "Enchanted creature has all
+	// the abilities of Questing Beast."
+	RoleQuesting RoleKind = "questing"
+
+	// RoleHuntsman is Garruk's Lost Wolf's Huntsman Role (Unknown Event,
+	// S82 gap7 batch f058, #6479): "Enchanted creature gets +1/+1 and has
+	// '{T}: Add {G}.'" No token card was printed for it.
+	RoleHuntsman RoleKind = "huntsman"
 )
 
 func roleBuilder(k RoleKind) tokenTemplateBuilder {
@@ -75,6 +85,10 @@ func roleBuilder(k RoleKind) tokenTemplateBuilder {
 		return printedVirtuousRoleToken
 	case RoleChef:
 		return printedChefRoleToken
+	case RoleQuesting:
+		return printedQuestingRoleToken
+	case RoleHuntsman:
+		return printedHuntsmanRoleToken
 	}
 	panic("effects.CreateRoleToken: unknown role " + string(k))
 }
@@ -213,6 +227,21 @@ func printedChefRoleToken() TokenTemplate {
 	}
 }
 
+const huntsmanRoleGrant = "huntsman-role/tap-for-green"
+
+// printedHuntsmanRoleToken is the Huntsman Role: a green Aura Role whose
+// enchanted creature gets +1/+1 and has "{T}: Add {G}." (a granted mana
+// ability, the ability's source the creature, as Jaheira's).
+func printedHuntsmanRoleToken() TokenTemplate {
+	return TokenTemplate{
+		Slug:   "huntsman-role",
+		Card:   roleCard("Huntsman Role", "G"),
+		Static: []game.StaticAbility{PumpAttached(1, 1), GrantAbilitiesToAttached(huntsmanRoleGrant)},
+		Grants: []AbilityGrant{TapForManaGrant(huntsmanRoleGrant, "{G}", "Add {G}", "{T}: Add {G}.")},
+		Text:   "Enchant creature\nEnchanted creature gets +1/+1 and has \"{T}: Add {G}.\"",
+	}
+}
+
 // RoleToken is the named Role's template, for a test or a card that
 // needs the card value rather than the primitive.
 func RoleToken(k RoleKind) game.Card { return TokenFromCatalog(roleBuilder(k)) }
@@ -284,4 +313,22 @@ func AttachedToThis(label string, preds ...CardPredicate) *game.TargetSpec {
 	spec := SacrificeSpec(label, preds...)
 	spec.AttachedToSource = true
 	return spec
+}
+
+const questingRoleGrant = "questing-role/questing-beast"
+
+// printedQuestingRoleToken is the Questing Role: a colorless Aura Role
+// enchantment token, as every Role of CR 111.10 is, whose enchanted
+// creature has all the abilities of Questing Beast. No token card was
+// printed for it; the abilities are Questing Beast's own
+// (QuestingBeastAbilities), granted as one bundle, so "Questing Beast"
+// in them is the enchanted creature and "you" its controller.
+func printedQuestingRoleToken() TokenTemplate {
+	return TokenTemplate{
+		Slug:   "questing-role",
+		Card:   roleCard("Questing Role"),
+		Static: []game.StaticAbility{GrantToAttached(QuestingBeastKeywords...), GrantAbilitiesToAttached(questingRoleGrant)},
+		Grants: []AbilityGrant{QuestingBeastAbilities(questingRoleGrant)},
+		Text:   "Enchant creature\nEnchanted creature has all the abilities of Questing Beast.",
+	}
 }

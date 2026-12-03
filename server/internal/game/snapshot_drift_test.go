@@ -461,6 +461,9 @@ var cardFields = plan(
 	// ADR 0207 §5: printed facts about an Attraction card.
 	"AstrotoriumBack", carried, "",
 	"AttractionLights", carried, "",
+	"Printed", carried, "",
+	"ContraptionBack", carried, "",
+	"Sprocket", carried, "",
 	// ADR 0208: the stickers on the object, plain data.
 	"Stickers", carried, "",
 	"StickerSheet", dropped, "always empty on a card in a zone: set only on the deck importer's pseudo-card for a sticker sheet, which seatDeckCard turns into Player.StickerSheetPool (ADR 0208 §2)",
@@ -605,6 +608,9 @@ var cardFields = plan(
 	// #6233: the printed values under a full-text overlay (CR 612.6).
 	// Carried for DurationCopyBase's reason.
 	"FullTextBase", carried, "",
+	// S7-07 (#6479): the card's own printed values from before it
+	// specialized. Carried for DurationCopyBase's reason.
+	"SpecializedFrom", carried, "",
 	// #665 / CR 707.9a: the ability bundles a copy effect's "except"
 	// clause granted. Carried, and carriable at all, because it holds
 	// catalog KEYS rather than closures — the abilities themselves
@@ -617,7 +623,11 @@ var cardFields = plan(
 	"ColorCDADropped", carried, "",
 	"LostKeywords", carried, "",
 	"PerpetualKeywords", carried, "",
+	// S7-04 (#6479): the card's other perpetual changes (perpetual.go).
+	"Perpetual", carried, "",
 	"Conjured", carried, "",
+	// S7-06 (#6479): not from its owner's starting deck.
+	"NotFromStartingDeck", carried, "",
 	// S26: the creature type named as the permanent entered. A
 	// player's choice, so nothing can rebuild it.
 	"NamedTribe", carried, "",
@@ -858,6 +868,9 @@ var playerFields = plan(
 	// Written only while they hold a card.
 	"AttractionDeck", carried, "",
 	"Junkyard", carried, "",
+	"ContraptionDeck", carried, "",
+	"Scrapheap", carried, "",
+	"CrankSprocket", carried, "",
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",
@@ -865,6 +878,11 @@ var playerFields = plan(
 	// board says what was noted during the draft.
 	"Draft", carried, "",
 	"CardPoolOutsideAtStart", carried, "",
+	// S7-06 (#6479): the starting deck was set, and the cards chosen to
+	// start in the opening hand while the deal waits.
+	"StartingDeckSet", carried, "",
+	"OpeningHandStarts", carried, "",
+	"BeginInGraveyardAsked", carried, "",
 	"CommanderDamage", carried, "",
 	"LifeHistory", carried, "",
 	// The seat-turn counter "until your next turn" durations end on
@@ -955,6 +973,9 @@ var playerFields = plan(
 	// S82 #5458: the player's coolness (Rainbow Dash). Carried: it is a
 	// fact of the player, not of any permanent.
 	"Coolness", carried, "",
+	// #5465: the player's buddy list (Champion of the Hareish). Carried:
+	// a fact of the player for the rest of the game.
+	"BuddyList", carried, "",
 	"LandDropsPerTurn", carried, "",
 	"ManaPool", carried, "",
 	// ADR 0066 granted cast and play permissions. Carried, not

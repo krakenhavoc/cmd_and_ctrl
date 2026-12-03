@@ -319,6 +319,12 @@ const (
 	// every zone move and discard into Player's graveyard, a token
 	// excepted (a token is not a card). Reads Player. Scope ScopeGame.
 	ModExileInsteadOfYourGraveyard ModKind = "exileInsteadOfYourGraveyard"
+	// ModBottomInsteadOfYourGraveyardOrExile is "if a card would be put into your graveyard or
+	// exile from anywhere this turn, put it on the bottom of your library instead"
+	// (Yawgmoth's Testament, S82 gap7 batch f044, #6479): a CR 614 replacement on every zone move
+	// and discard into Player's graveyard, and on every move into exile of a card Player owns, a
+	// token excepted (a token is not a card). Reads Player. Scope ScopeGame.
+	ModBottomInsteadOfYourGraveyardOrExile ModKind = "bottomInsteadOfYourGraveyardOrExile"
 	// ModShuffleInsteadOfEnteringFromExile is "until end of turn, if one or
 	// more creatures would enter from exile or after being cast from exile,
 	// their owners shuffle them into their libraries instead" (Don't Blink,
@@ -872,6 +878,10 @@ type Mod struct {
 	Power             int              `json:"power,omitempty"`
 	Toughness         int              `json:"toughness,omitempty"`
 	Player            uuid.UUID        `json:"player,omitempty"`
+	// AnyOf is ModAttackPlayerIfAble's "attacks a player among these if
+	// able" (Felothar, Rights and Wrongs, #6479): obeyed by attacking any
+	// one of the players named. Additive within the snapshot version.
+	AnyOf []uuid.UUID `json:"anyOf,omitempty"`
 	// Grants is ModGrantAbilities' bundle keys, in GrantKey form.
 	Grants []string `json:"grants,omitempty"`
 	// Borrows is ModBorrowAbilities' lent rows, captured as the effect
@@ -1073,6 +1083,12 @@ type Mod struct {
 	// untap in Player's untap step, not only the ones Player controls.
 	// Refused on every other kind (skipNextUntapStepModProblem).
 	AnyController bool `json:"anyController,omitempty"`
+	// ExileLinked is ModExileIfWouldDie's "exile it instead" linked to
+	// the record's source object (CR 607.2a, S7-07): the card it exiles
+	// is "exiled with" that object (Gut, Fanatical Priestess and its
+	// specialized cards' "a creature card exiled with this creature").
+	// Refused on every other kind (exileLinkedModProblem).
+	ExileLinked bool `json:"exileLinked,omitempty"`
 }
 
 // AffectedObject is one member of a ScopedEffect's affected set: the
@@ -1357,6 +1373,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModLandManaWhiteToColorless: {reader: readerReplacement},
 	// ADR 0108 §4 (#1823): Yawgmoth's Will's replacement.
 	ModExileInsteadOfYourGraveyard: {reader: readerReplacement},
+	// S82 gap7 batch f044: Yawgmoth's Testament's replacement.
+	ModBottomInsteadOfYourGraveyardOrExile: {reader: readerReplacement},
 	// Don't Blink: creatures entering from exile are shuffled into their
 	// owners' libraries instead.
 	ModShuffleInsteadOfEnteringFromExile: {reader: readerReplacement},
@@ -1407,6 +1425,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// #4307 (ADR 0208, 2026-10-26): a die added to the next roll, and a
 	// chooser for the roll to ignore.
 	ModRollExtraDieIgnoreOne: {reader: readerReplacement},
+	// ADR 0216 slice 5: Probability Flux's every roll one die more, the
+	// roller ignoring one (phenomena.go).
+	ModEachRollExtraDieIgnoreOne: {reader: readerReplacement},
 	// #5875: the next draw replaced by an impulse exile this turn.
 	ModNextDrawExileTopPlay: {reader: readerReplacement},
 	// #5641: the next draw replaced by a registered body this turn.
@@ -1456,6 +1477,10 @@ var modKinds = map[ModKind]modKindSpec{
 	ModLegendRuleDoesntApply: {reader: readerRule},
 	// ADR 0216 slice 4 (#4870): the entry gate.
 	ModCardsCantEnterFromExile: {reader: readerRule},
+	// ADR 0216 slice 5: Fixed Point in Time's "if a player would
+	// planeswalk as a result of rolling the planar die, chaos ensues
+	// instead" (phenomena.go).
+	ModPlanarDieWalkIsChaos: {reader: readerRule},
 	// ADR 0146 amendment (#2928): who casts each player's ballot.
 	ModVoteChooser: {reader: readerRule},
 	// ADR 0108 §2 (#1887): the regeneration gate.
@@ -1515,9 +1540,13 @@ var modKinds = map[ModKind]modKindSpec{
 	ModNoncreatureSpellsCostMoreForOpponents: {reader: readerRule},
 	// #6093: Commander Liara Portyr's and Will Kenrith's timed reduction
 	// (scoped_cost_reduction.go).
-	ModSpellsCostLessForPlayer:       {reader: readerRule},
-	ModExiledSpellsCostLessForPlayer: {reader: readerRule},
-	ModNamedSpellsCostLess:           {reader: readerRule},
+	ModSpellsCostLessForPlayer:          {reader: readerRule},
+	ModExiledSpellsCostLessForPlayer:    {reader: readerRule},
+	ModGraveyardSpellsCostLessForPlayer: {reader: readerRule},
+	ModNamedSpellsCostLess:              {reader: readerRule},
+	// S82 GAP7 f118: a card's own perpetual cost change (perpetual_cost.go).
+	ModPerpetualCostLess: {reader: readerRule},
+	ModPerpetualCostMore: {reader: readerRule},
 	// S82 #5473: The Dining Car's timed reduction of artifact tokens'
 	// activated abilities (scoped_cost_reduction.go).
 	ModArtifactTokenAbilitiesCostLess: {reader: readerRule},
@@ -1733,6 +1762,14 @@ func AddAttackRequirementMod(otherThan uuid.UUID) Mod {
 // refusal names the card.
 func AttackPlayerIfAbleMod(player uuid.UUID) Mod {
 	return Mod{Kind: ModAttackPlayerIfAble, Player: player}
+}
+
+// AttackAPlayerAmongIfAbleMod is "attacks a player who <did something>
+// this turn if able": an attack requirement obeyed by attacking any one of
+// `players` (Felothar, Rights and Wrongs). With no player named it binds
+// nothing; build no mod for an empty set.
+func AttackAPlayerAmongIfAbleMod(players ...uuid.UUID) Mod {
+	return Mod{Kind: ModAttackPlayerIfAble, AnyOf: append([]uuid.UUID(nil), players...)}
 }
 
 // AttackPlayerIfAbleAfterTurnMod is AttackPlayerIfAbleMod held back until
@@ -2199,6 +2236,9 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := skipNextUntapStepModProblem(m); problem != "" {
+			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+		}
+		if problem := exileLinkedModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := skipCombatPhasesModProblem(m); problem != "" {
@@ -2702,6 +2742,7 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 			// CR 613.7, and the control-change event names it.
 			if src != nil {
 				ch.ControlSource = src.InstanceID
+				ch.ControlEffectController = src.Controller
 			}
 		}
 	case ModAddTypes:
@@ -2874,8 +2915,13 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 		}
 	case ModAttackPlayerIfAble:
 		must, after := m.Player, m.AfterTurn
+		parts := make([]string, 0, len(m.AnyOf))
+		for _, id := range m.AnyOf {
+			parts = append(parts, id.String())
+		}
+		anyOf := strings.Join(parts, ",")
 		return func(ch *Characteristic, _ *Card, _ *Game, src *Card) {
-			r := AttackRequirement{MustAttack: must, AfterTurn: after}
+			r := AttackRequirement{MustAttack: must, MustAttackAnyOf: anyOf, AfterTurn: after}
 			if src != nil {
 				r.Source, r.SourceName = src.InstanceID, src.Name
 			}

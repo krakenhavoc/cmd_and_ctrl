@@ -235,6 +235,10 @@ func replacementModProblem(m Mod) string {
 		if m.Player == uuid.Nil {
 			return "an exileInsteadOfYourGraveyard replacement names no player"
 		}
+	case ModBottomInsteadOfYourGraveyardOrExile:
+		if m.Player == uuid.Nil {
+			return "a bottomInsteadOfYourGraveyardOrExile replacement names no player"
+		}
 	case ModNextEntersAsCopies:
 		// #6160: Mystic Reflection names the creature to copy.
 		return nextEntersAsCopiesModProblem(m)
@@ -273,7 +277,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchZoneMove
 	case ModGainNoLife:
 		return watchLife
-	case ModRollExtraDieIgnoreOne:
+	case ModRollExtraDieIgnoreOne, ModEachRollExtraDieIgnoreOne:
 		return watchRollDie
 	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
 		return watchDraw
@@ -281,7 +285,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchCounterPlaced
 	case ModMultiplyTokens, ModRedirectTokens:
 		return []EventKind{EventTokenCreated}
-	case ModExileInsteadOfYourGraveyard:
+	case ModExileInsteadOfYourGraveyard, ModBottomInsteadOfYourGraveyardOrExile:
 		return watchMoveOrDiscard
 	case ModShuffleInsteadOfEnteringFromExile:
 		return watchZoneMove
@@ -471,6 +475,39 @@ func (g *Game) ExileIfItWouldDieThisTurnForEffect(sourceID, cardID, controller u
 		label, timeNowUnixNano())
 }
 
+// ExileIfItWouldDieThisTurnLinkedForEffect is ExileIfItWouldDieThisTurnForEffect
+// with the exile linked to the source OBJECT `source` (CR 607.2a): "If the
+// creature you don't control would die this turn, exile it instead" on Gut,
+// Fanatical Priestess, whose specialized cards read "a creature card exiled
+// with this creature" (S7-07, #6479). The record's source is `source`, so
+// the card lands in exile with Card.ExiledWith naming that object. A
+// source that left and came back is a new object with no claim on the card
+// (CR 400.7).
+//
+// Caller must hold g.mu (write).
+func (g *Game) ExileIfItWouldDieThisTurnLinkedForEffect(source ObjectRef, cardID, controller uuid.UUID, label string) bool {
+	affected := g.PinnedObjectsLocked(cardID)
+	if len(affected) == 0 {
+		return false
+	}
+	e := g.buildScopedEffectLocked(source.ID, affected, ScopeNone, controller,
+		[]Mod{{Kind: ModExileIfWouldDie, ExileLinked: true}}, g.PinnedTo(g.UntilEndOfTurnDuration(), cardID),
+		label, timeNowUnixNano())
+	// The object the ability was of, not whatever has its ID now.
+	e.Source.Epoch = source.Epoch
+	g.appendBuiltScopedEffectLocked(e)
+	return true
+}
+
+// exileLinkedModProblem is the registration and restore check for
+// Mod.ExileLinked: only ModExileIfWouldDie reads it. "" when sound.
+func exileLinkedModProblem(m Mod) string {
+	if m.ExileLinked && m.Kind != ModExileIfWouldDie {
+		return fmt.Sprintf("a %s mod carries exileLinked, which only exileIfWouldDie reads", m.Kind)
+	}
+	return ""
+}
+
 // ExileIfCreaturesWouldDieThisTurnForEffect is "if a creature would die
 // this turn, exile it instead" over a live set (ADR 0108 §1; CR 611.2c:
 // the effect changes no characteristic, so it reaches a creature that
@@ -579,6 +616,20 @@ func (g *Game) ExileInsteadOfYourGraveyardThisTurnForEffect(sourceID, player uui
 		[]Mod{{Kind: ModExileInsteadOfYourGraveyard, Player: player}}, g.UntilEndOfTurnDuration(), label)
 }
 
+// BottomInsteadOfYourGraveyardOrExileThisTurnForEffect is "if a card would be put into your
+// graveyard or exile from anywhere this turn, put it on the bottom of your library instead"
+// (CR 614.1a, Yawgmoth's Testament). `player` is "you". The record is game-wide with no object
+// pinned, like Yawgmoth's Will's.
+//
+// Caller must hold g.mu (write) — every caller is a resolving effect.
+func (g *Game) BottomInsteadOfYourGraveyardOrExileThisTurnForEffect(sourceID, player uuid.UUID, label string) bool {
+	if g.playerByIDLocked(player) == nil {
+		return false
+	}
+	return g.RegisterScopedRuleEffectForEffect(sourceID, ScopeGame, uuid.Nil,
+		[]Mod{{Kind: ModBottomInsteadOfYourGraveyardOrExile, Player: player}}, g.UntilEndOfTurnDuration(), label)
+}
+
 // ShuffleInsteadOfEnteringFromExileThisTurnForEffect is Don't Blink's "until
 // end of turn, if one or more creatures would enter from exile or after
 // being cast from exile, their owners shuffle them into their libraries
@@ -682,6 +733,12 @@ func (g *Game) gatherScopedReplacementsLocked(ev *ReplacementEvent, applied map[
 				// #792). The controller is left out on purpose — it
 				// changes nothing about the result.
 				a.identity = replacementIdentity{card: "scoped:" + string(m.Kind)}
+				// S7-07: a linked one exiles the card WITH its source, so
+				// two linked to different objects differ, and the CR 616
+				// order is asked.
+				if m.ExileLinked {
+					a.identity = replacementIdentity{card: "scoped:" + string(m.Kind) + ":" + e.Source.ID.String()}
+				}
 			}
 			out = append(out, a)
 		}
@@ -757,7 +814,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 			case ModPreventCombatDamage, ModPreventDamage, ModPreventNextFromSource, ModPreventNextCombatFromSource,
 				ModPreventFromSource, ModRedirectDamage, ModDamageRemovesCounters,
 				// #4307: the roller orders dice replacements (CR 616.1).
-				ModRollExtraDieIgnoreOne,
+				ModRollExtraDieIgnoreOne, ModEachRollExtraDieIgnoreOne,
 				// #5875: and the drawer draw replacements.
 				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
 				// CR 616.1 gives the ordering choice to the AFFECTED
@@ -775,7 +832,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 			if !ok {
 				return uuid.Nil
 			}
-			if kind == ModExileInsteadOfYourGraveyard {
+			if kind == ModExileInsteadOfYourGraveyard || kind == ModBottomInsteadOfYourGraveyardOrExile {
 				// CR 616.1: the affected object's controller orders the
 				// replacements — its owner when it has no controller
 				// (every zone but the battlefield, where the two agree).
@@ -880,6 +937,23 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 			dest = c.Owner
 		}
 		return dest == m.Player
+	case ModBottomInsteadOfYourGraveyardOrExile:
+		if (ev.Kind != RepEventMove && ev.Kind != RepEventDiscard) || (ev.NewZone != ZoneGraveyard && ev.NewZone != ZoneExile) {
+			return false
+		}
+		c, ok := g.LookupCardForEffect(ev.CardID)
+		if !ok || c.IsToken() {
+			return false
+		}
+		if ev.NewZone == ZoneExile {
+			// Exile is shared: the card's owner is the "your" of "a card you own".
+			return c.Owner == m.Player
+		}
+		dest := ev.NewZoneOwner
+		if dest == uuid.Nil {
+			dest = c.Owner
+		}
+		return dest == m.Player
 	case ModShuffleInsteadOfEnteringFromExile:
 		return shuffleInsteadOfEnteringFromExileAppliesLocked(g, ev)
 	case ModCreaturesEnterTappedForOpponents:
@@ -902,6 +976,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return ev.Kind == RepEventLife && ev.LifeDelta > 0 && ev.LifePlayer == m.Player
 	case ModRollExtraDieIgnoreOne:
 		return rollExtraDieAppliesLocked(m, ev)
+	case ModEachRollExtraDieIgnoreOne:
+		return ev.Kind == RepEventRollDice && ev.RollCount > 0
 	case ModNextDrawExileTopPlay:
 		return nextDrawExileTopAppliesLocked(m, ev)
 	case ModNextDrawInstead:
@@ -1019,6 +1095,16 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// the engine's own path.
 		ev.NewZone = ZoneExile
 		ev.NewZoneOwner = uuid.Nil
+		// S7-07: "exiled with" the record's source object (CR 607.2a).
+		if m.ExileLinked && e.Source.ID != uuid.Nil {
+			ev.ExiledWith = PermissionCardRef(e.Source)
+		}
+	case ModBottomInsteadOfYourGraveyardOrExile:
+		// "Put it on the bottom of your library instead": the card goes to its OWNER's library
+		// (CR 400.3), placed at the bottom once the move has landed.
+		ev.NewZone = ZoneLibrary
+		ev.NewZoneOwner = uuid.Nil
+		ev.PutOnLibraryBottom = true
 	case ModShuffleInsteadOfEnteringFromExile:
 		// "Their owners shuffle them into their libraries instead": the
 		// card goes to its OWNER's library, which is then shuffled
@@ -1056,6 +1142,8 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		ev.Cancel()
 	case ModRollExtraDieIgnoreOne:
 		g.applyRollExtraDieLocked(e, ev)
+	case ModEachRollExtraDieIgnoreOne:
+		applyEachRollExtraDie(e, ev)
 	case ModNextDrawExileTopPlay:
 		g.applyNextDrawExileTopLocked(e, ev)
 	case ModNextDrawInstead:

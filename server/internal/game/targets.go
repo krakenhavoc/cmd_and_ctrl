@@ -743,6 +743,17 @@ type TargetSpec struct {
 	// effects.OfTheChosenType.
 	OfSourcesChosenType bool
 
+	// NotOfSourcesChosenType is OfSourcesChosenType negated: "target
+	// creature that isn't of the chosen type" (Callous Oppressor's "{T}:
+	// Gain control of target creature that isn't of the chosen type for as
+	// long as this creature remains tapped"). The candidate must NOT have
+	// the creature type chosen for the clause's own source (changeling
+	// included, CR 702.73a), read live or off its last-known record (CR
+	// 608.2h) as OfSourcesChosenType reads it. With no source, or none
+	// chosen, no candidate has the chosen type, so every candidate is
+	// admitted. Build one with effects.NotOfTheChosenType.
+	NotOfSourcesChosenType bool
+
 	// OfSourcesChosenColor is "target permanent of the chosen color": the
 	// candidate must be the color chosen for the clause's own source as it
 	// entered (Card.ChosenColor, CR 614.12) — Pentarch Paladin's "{W}{W},
@@ -2589,6 +2600,17 @@ func (s *TargetSpec) chosenTypeAdmits(src TargetSource, c Card) bool {
 	return tribe != "" && c.HasSubtype(tribe)
 }
 
+// notChosenTypeAdmits is NotOfSourcesChosenType's gate: true without the
+// flag, and with it only a candidate that does not have the creature type
+// chosen for the source.
+func (s *TargetSpec) notChosenTypeAdmits(src TargetSource, c Card) bool {
+	if !s.NotOfSourcesChosenType {
+		return true
+	}
+	tribe := src.namedTribe()
+	return tribe == "" || !c.HasSubtype(tribe)
+}
+
 // chosenColorAdmits is OfSourcesChosenColor's gate: true without the flag,
 // and with it only a candidate that is a color chosen for the source. A walk
 // with no source, or a source with no color chosen, admits nothing.
@@ -2906,7 +2928,7 @@ func triggerActorOf(src TargetSource) uuid.UUID {
 // of them, false when there is one and the walk has no source to be
 // relative to.
 func (s *TargetSpec) sourceAdmits(g *Game, src TargetSource, c Card) bool {
-	if !s.chooserAdmits(src, c) || !s.modeChooserAdmits(src, c) || !s.otherThanChooserAdmits(src, c) || !s.eventObjectTypeAdmits(g, src, c) || !s.eventObjectManaValueAdmits(g, src, c) || !s.thatPlayerAdmits(src, c) || !s.attackingThatPlayerAdmits(src, c) || !s.eventActorAdmits(src, c) || !s.eventLeaveAdmits(src, c) || !s.eventAmountAdmits(g, src, c) || !s.combatAdmits(g, src, c) || !s.exiledWithAdmits(src, c) || !s.chosenTypeAdmits(src, c) || !s.chosenColorAdmits(src, c) || !s.chosenNameAdmits(src, c) || !s.sameNameAsExiledWithAdmits(g, src, c) || !s.paidForAdmits(g, src, c) || !s.amongPayloadAdmits(c) || !s.sourceOwnerAdmits(src, c) || !s.opponentSlotAdmits(g, src, c) || !s.asCastOpponentAdmits(g, src, c) || !s.tappedAsCastAdmits(src, c) || !s.attachedToTheSourceAdmits(src, c) || !s.notTheSourcesHostAdmits(src, c) || !s.isTheSourcesHostAdmits(src, c) || !s.itemTargetsOnlySourceAdmits(g, src, c.InstanceID) {
+	if !s.chooserAdmits(src, c) || !s.modeChooserAdmits(src, c) || !s.otherThanChooserAdmits(src, c) || !s.eventObjectTypeAdmits(g, src, c) || !s.eventObjectManaValueAdmits(g, src, c) || !s.thatPlayerAdmits(src, c) || !s.attackingThatPlayerAdmits(src, c) || !s.eventActorAdmits(src, c) || !s.eventLeaveAdmits(src, c) || !s.eventAmountAdmits(g, src, c) || !s.combatAdmits(g, src, c) || !s.exiledWithAdmits(src, c) || !s.chosenTypeAdmits(src, c) || !s.notChosenTypeAdmits(src, c) || !s.chosenColorAdmits(src, c) || !s.chosenNameAdmits(src, c) || !s.sameNameAsExiledWithAdmits(g, src, c) || !s.paidForAdmits(g, src, c) || !s.amongPayloadAdmits(c) || !s.sourceOwnerAdmits(src, c) || !s.opponentSlotAdmits(g, src, c) || !s.asCastOpponentAdmits(g, src, c) || !s.tappedAsCastAdmits(src, c) || !s.attachedToTheSourceAdmits(src, c) || !s.notTheSourcesHostAdmits(src, c) || !s.isTheSourcesHostAdmits(src, c) || !s.itemTargetsOnlySourceAdmits(g, src, c.InstanceID) {
 		return false
 	}
 	if len(s.RelativeToSource) == 0 {

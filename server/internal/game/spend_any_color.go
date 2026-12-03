@@ -299,7 +299,7 @@ func widenForAnyColorSpend(cost ParsedCost, anyType bool) ParsedCost {
 	colourless := func(r ColorRequirement) bool { return !anyType && requiresColorless(r) }
 	// #5986: never a snow {S}, whose payer is a snow source and not a
 	// colour or type (CR 107.4h).
-	widens := func(r ColorRequirement) bool { return !r.Snow && !colourless(r) && !unpayableByAnyMana(r) }
+	widens := func(r ColorRequirement) bool { return !r.SourceOnly() && !colourless(r) && !unpayableByAnyMana(r) }
 	need := cost.folded.n > 0 && !cost.folded.req.AnyMana && widens(cost.folded.req)
 	for _, r := range cost.Required {
 		if !r.AnyMana && widens(r) {
@@ -443,7 +443,7 @@ func restrictToColorless(cost ParsedCost, exempt []string) ParsedCost {
 		return false
 	}
 	restrict := func(r ColorRequirement) ColorRequirement {
-		if r.Snow || len(r.Options) == 0 || unpayableByAnyMana(r) {
+		if r.SourceOnly() || len(r.Options) == 0 || unpayableByAnyMana(r) {
 			return r
 		}
 		colourless, coloured := r.AnyMana, r.AnyMana
@@ -563,7 +563,7 @@ func widenFromPairs(cost ParsedCost, from []spendPair) ParsedCost {
 // `cost` itself when nothing changes.
 func widenSnowAny(cost ParsedCost) ParsedCost {
 	widen := func(r ColorRequirement) (ColorRequirement, bool) {
-		if r.AnyMana || r.Snow || r.SnowAny || len(r.Options) == 0 || requiresColorless(r) || unpayableByAnyMana(r) {
+		if r.AnyMana || r.SourceOnly() || r.SnowAny || len(r.Options) == 0 || requiresColorless(r) || unpayableByAnyMana(r) {
 			return r, false
 		}
 		r.SnowAny = true

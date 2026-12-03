@@ -237,6 +237,9 @@ func (g *Game) removeObjectsOwnedByLocked(playerID uuid.UUID) int {
 		// ADR 0207: and its Attraction deck and junkyard.
 		sweep(p.AttractionDeck)
 		sweep(p.Junkyard)
+		// And its Contraption deck and scrapheap (contraptions.go).
+		sweep(p.ContraptionDeck)
+		sweep(p.Scrapheap)
 	}
 	if removed > 0 {
 		g.recomputeSplitSecondLocked()

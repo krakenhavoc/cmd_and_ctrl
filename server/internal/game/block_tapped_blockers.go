@@ -38,7 +38,10 @@ func (g *Game) blockerEligibleLocked(b *Card, seat uuid.UUID) bool {
 func (g *Game) tappedCanBlockLocked(b *Card) bool {
 	found := false
 	g.forEachBlockRuleLocked(func(r BlockRule, source *Card) bool {
-		if r.TappedCanBlock && source != nil && source.Controller == b.Controller && findBattlefieldCard(g, source.InstanceID) != nil {
+		if source == nil || findBattlefieldCard(g, source.InstanceID) == nil {
+			return true
+		}
+		if (r.TappedCanBlock && source.Controller == b.Controller) || r.AllTappedCanBlock {
 			found = true
 			return false
 		}

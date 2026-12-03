@@ -272,6 +272,12 @@ func (gr GrantedAlternativeCost) covers(g *Game, caster uuid.UUID, card Card) bo
 	if !gr.Spells.Matches(card) {
 		return false
 	}
+	// "a spell you cast that you don't own" (Grenzo, Crooked Jailer, S7-05):
+	// the pure-data Matches cannot see the caster, so the holder clause is
+	// read here, the caster standing in for the permission's holder.
+	if gr.Spells.NotOwnedByHolder && card.Owner == caster {
+		return false
+	}
 	if len(gr.SpellsAnyOf) > 0 {
 		reached := false
 		for _, f := range gr.SpellsAnyOf {
@@ -359,6 +365,18 @@ func (g *Game) grantedAlternativeCostsLocked(playerID uuid.UUID, card Card, zone
 		}
 		return true
 	})
+	// Then the face-up planar cards' (CR 901.7: a face-up plane's static
+	// functions from the command zone, and its controller is the planar
+	// controller, CR 901.6; The Caldaia's "Creature spells you cast from
+	// your hand have blitz {3}", S82 gap7 f004).
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			src := &g.PlanarFaceUp.Cards[i]
+			if key := CatalogKey(*src); key != "" {
+				sources = append(sources, offerSource{src, key})
+			}
+		}
+	}
 	for _, os := range sources {
 		src, key := os.src, os.key
 		for _, gr := range CatalogGrantedAlternativeCosts(key) {
@@ -475,6 +493,17 @@ const GrantedAltCostEvoke = "granted-evoke"
 // CR 702.152a asks only whether "this spell's blitz cost was paid". An
 // on-disk identity: never renamed, never reused.
 const GrantedAltCostBlitz = "granted-blitz"
+
+// GrantedAltCostBlitzFixed is the key of a granted blitz with a printed
+// cost of its own: "Creature spells you cast from your hand have blitz
+// {3}" (The Caldaia, S82 gap7 f004, #6479). It carries what
+// GrantedAltCostBlitz carries (haste, "When this creature dies, draw a
+// card." and the end-step sacrifice, CR 702.152a), read off the key the
+// same way. Its own key, so a spell that both it and a mana-cost blitz
+// (Henzie) reach is offered both prices (CR 702.152b), and its ability
+// row reads as printed. An on-disk identity: never renamed, never
+// reused.
+const GrantedAltCostBlitzFixed = "granted-blitz-fixed"
 
 // GrantedAltCostNextFree is the key of the free offer a live
 // NextSpellPromise.WithoutPayingManaCost makes (#2709). An on-disk

@@ -24,6 +24,9 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Recipe](#recipe)
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
+  - [Seek (S7-03, #6479)](#seek-s7-03-6479)
+  - [Heist (S7-05, #6479)](#heist-s7-05-6479)
+  - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -35,6 +38,12 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["You may exile a creature card from your graveyard" as a linked casting cost (#6092)](#you-may-exile-a-creature-card-from-your-graveyard-as-a-linked-casting-cost-6092)
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
+  - [An Emblem card cast as a spell (S82 #6479)](#an-emblem-card-cast-as-a-spell-s82-6479)
+  - [Contraptions: assemble and crank (S82 #6479, seam S7-08)](#contraptions-assemble-and-crank-s82-6479-seam-s7-08)
+  - [Coststorm (S82 #6479)](#coststorm-s82-6479)
+  - [A granted block rule: daunt (S82 #6479)](#a-granted-block-rule-daunt-s82-6479)
+  - ["Target card in a graveyard becomes …" until end of turn (S82 #6479)](#target-card-in-a-graveyard-becomes--until-end-of-turn-s82-6479)
+  - [Tantrum: trample for a blocker (S82 #6479)](#tantrum-trample-for-a-blocker-s82-6479)
   - ["Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)](#remove-all-aim-counters-from-hankyu-a-counter-cost-paid-from-the-grantor-s82-5603)
   - [Alternative costs for every spell you cast (ADR 0118, #2163)](#alternative-costs-for-every-spell-you-cast-adr-0118-2163)
   - ["You may pay any amount of mana" for every creature spell (ADR 0073 amendment 2026-11-30, #5574)](#you-may-pay-any-amount-of-mana-for-every-creature-spell-adr-0073-amendment-2026-11-30-5574)
@@ -44,6 +53,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Declaring what an ability answers (ADR 0142)](#declaring-what-an-ability-answers-adr-0142)
   - [Paying energy (ADR 0129, #1995)](#paying-energy-adr-0129-1995)
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
+  - [Paying {L}: mana from a legendary source (S82 #6479)](#paying-l-mana-from-a-legendary-source-s82-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
@@ -72,6 +82,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Instead puts that land onto the battlefield then sacrifices a land" (ADR 0170 amendment 2026-11-30, #5458)](#instead-puts-that-land-onto-the-battlefield-then-sacrifices-a-land-adr-0170-amendment-2026-11-30-5458)
   - ["Whenever a Rogue you control attacks and isn't blocked" (S82 #5592)](#whenever-a-rogue-you-control-attacks-and-isnt-blocked-s82-5592)
   - [Epic (#6141, CR 702.50)](#epic-6141-cr-70250)
+  - ["As this creature enters, an opponent chooses a creature type" and "target creature that isn't of the chosen type" (S82 #5610)](#as-this-creature-enters-an-opponent-chooses-a-creature-type-and-target-creature-that-isnt-of-the-chosen-type-s82-5610)
   - [Tribute (#6251, CR 702.104)](#tribute-6251-cr-702104)
   - ["Any time you could mulligan": Serum Powder (#6126, ADR 0168 amendment 2026-12-02)](#any-time-you-could-mulligan-serum-powder-6126-adr-0168-amendment-2026-12-02)
   - [A granted "can't attack or block unless its controller pays" (S82 #5609)](#a-granted-cant-attack-or-block-unless-its-controller-pays-s82-5609)
@@ -100,6 +111,8 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Skip that draw" (#5246, CR 614.1b)](#skip-that-draw-5246-cr-6141b)
   - ["This ability triggers only once" (#5245)](#this-ability-triggers-only-once-5245)
   - [Conjure, perpetual changes and boons (ADR 0099 amendment 2026-11-24, #5948)](#conjure-perpetual-changes-and-boons-adr-0099-amendment-2026-11-24-5948)
+  - [Starting-deck provenance, cards you own named X, start in the opening hand (S7-06, #6479)](#starting-deck-provenance-cards-you-own-named-x-start-in-the-opening-hand-s7-06-6479)
+  - [Intensity (S7-14, #6479)](#intensity-s7-14-6479)
   - [A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)](#a-random-nonland-card-name-and-casting-a-copy-of-it-adr-0099-amendment-2026-11-30-5458)
   - [Attaching, and an ability whose source has gone (#812)](#attaching-and-an-ability-whose-source-has-gone-812)
   - ["Can be attached only to a legendary creature" (#5846)](#can-be-attached-only-to-a-legendary-creature-5846)
@@ -194,6 +207,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Stickers and ticket counters (ADR 0208, #2138)](#stickers-and-ticket-counters-adr-0208-2138)
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
+  - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -522,10 +536,14 @@ rewrite any old name it brought.
    common after the layers), or `FromTargetPlayersGraveyard(spec,
    earlierSlot)` for "target player shuffles up to three target cards from
    their graveyard" (Quandrix Command, #4862; the anchor is a `TargetPlayer`
-   clause and the cards a `TargetCardInGraveyard` clause with its count).
+   clause and the cards a `TargetCardInGraveyard` clause with its count),
+   or `ControlledByTargetPlayer(spec, earlierSlot)` for "target player …
+   tap up to five target permanents that player controls" (Yosei, the
+   Morning Star, S82 #5603; the anchor is a `TargetPlayer` clause).
    The anchor must be a required single pick, and the dependent clause may
    pick at most one object, except under `FromTargetPlayersGraveyard`,
-   whose picks are each judged on their own and which takes no set rule.
+   `ControlledByOpponentsOfTargetPlayer` and `ControlledByTargetPlayer`,
+   whose picks are each judged on their own and which take no set rule.
    `TargetPlayerShufflesTheirCards` is that family's shared body. Announcement,
    resolution and all pickers share the gate; no custom resolution-only
    target check is needed. The same-controller relation reads an anchor
@@ -930,6 +948,71 @@ put the rest on top of your library in any order" is
 K come from `ChooseAtRandomForEffect` (the persisted pick stream), they are
 exiled as one keyed move, and the order prompt over the rest opens only
 once the exile has settled. Never draw randomness from anywhere else.
+
+### Seek (S7-03, #6479)
+
+Seek is an MTG Arena keyword action with no Comprehensive Rules entry: "seek
+a <quality> card" puts a card with that quality from the player's library
+into their hand, chosen at random, and does nothing when none matches.
+"Seek N" finds N different cards, fewer when fewer match. Nothing is
+searched, revealed or shuffled. Write it with `effects.Seek{N, Match, Dest}`
+([seek.go](../server/internal/cards/effects/seek.go)): `Match` reads the card
+in the library (`effects.SeekNonland` is "a nonland card"), and `Dest:
+game.ZoneBattlefield` is "put those cards onto the battlefield" (Verdant
+Rejuvenation). It is an Applier, so a `Do`, `ResolveSteps` or `ModeSteps`
+walk waits for its move before the next step ("then put a card from your
+hand on the bottom", Seek New Knowledge). "Seek … and exile that card" and
+"then exile them" (Kardum, Patron of Flames; Signature Spells) call
+`effects.SeekPick(ctx, player, match, n)` for the cards and exile them
+through the linked exile doors. The pick is `ChooseAtRandomForEffect`, the
+keyed pick stream, so an undo or a restore seeks the same card. A seek
+into the hand declares `Purpose{Tutors: n}`.
+
+### Heist (S7-05, #6479)
+
+Heist is an MTG Arena keyword action with no Comprehensive Rules entry:
+"heist target opponent's library" looks at three random nonland cards of
+that library, exiles one face down (the heister may look at it), and lets the
+heister cast it for as long as it stays exiled, spending mana as though it
+were mana of any type. The other two stay where they are, and the heister
+forgets them. Write it with `effects.Heist{}`
+([heist.go](../server/internal/cards/effects/heist.go)) and target the
+opponent with `effects.HeistTargetOpponent()`. It is an Applier: the opponent
+is the item's player target (the bullet's inside `ModeSteps`), and a `Do`
+walk waits for its pick, so "discard a card, then heist" is
+`effects.HeistDiscardThen(name)` and "heist ... twice" is
+`Do(effects.HeistTwice()...)`. The three come from `SeekPick`, the keyed pick
+stream. "Whenever you cast a spell you don't own" is
+`WheneverYouCast(effects.HeistSpellYouDontOwn(), ...)`; a granted
+alternative cost limited to spells the caster does not own sets
+`Spells: game.PermissionFilter{NotOwnedByHolder: true}` (Grenzo, Crooked
+Jailer).
+
+### Specialize (S7-07, #6479)
+
+Specialize is an MTG Arena keyword with no Comprehensive Rules entry.
+"Specialize {N}" is `effects.Specialize("{N}")` in `Activated`: {N}, discard a
+card, sorcery speed. The card perpetually becomes the specialized card of the
+discarded card's color (a colorless land is read by its color identity, a
+multicolored card asks which of its colors, a colorless nonland card
+specializes into nothing). It stays the same object: counters, damage, tapped,
+"exiled with" links and perpetual changes stay, and it is the specialized card
+in every zone afterwards (`game/specialize.go`, `Card.SpecializedFrom`). An
+ability's own cost clause goes on the returned row's `CostModifiers` (Imoen,
+Trickster Friend). "Activate only if …" is its `Condition`.
+
+The specialize card's file also files its family:
+`effects.RegisterSpecializeFamily(parentOracleID, recordsJSON, byColor)`, the
+dump's own JSON for one printing of each of the five specialized cards (the
+`conjurable_cards.go` shape) and the card of each color letter. Each
+specialized card is its own catalog card, built in the same batch:
+`TestEverySpecializedCardIsACatalogCard` fails otherwise, and
+`TestSpecializeFamiliesMatchTheDump` holds the records to the dump. "When this
+creature specializes" is `effects.WhenThisSpecializes(label, effect)`;
+"unspecializes" is `g.UnspecializeForEffect(id)`. "Exile it instead" that a
+specialized card reads as "exiled with this creature" is
+`g.ExileIfItWouldDieThisTurnLinkedForEffect(ref, …)` (Gut, Fanatical
+Priestess).
 
 ### Adding a mana ability (S15+)
 
@@ -1818,6 +1901,69 @@ activate a loyalty ability of enchanted planeswalker" is
 `WheneverYouActivateALoyaltyAbilityOfEnchanted`. See `teferis_talent.go`
 and `enchanted_planeswalker.go`.
 
+### An Emblem card cast as a spell (S82 #6479)
+
+Essence of Ajani is an Emblem-layout card with a mana cost: "As this spell
+resolves, put it into the command zone." Declare the emblem's abilities in
+`Spec.Emblem` as for a planeswalker's emblem, and have `OnResolve` call
+`game.PutResolvingSpellIntoCommandZoneAsEmblemForEffect(ctx.Source())`: the
+card moves itself off the stack into its owner's command zone, filed under its
+emblem key. A copy makes no emblem (CR 707.10a).
+
+### Contraptions: assemble and crank (S82 #6479, seam S7-08)
+
+The engine runs the Contraption deck, the sprockets, the crank and the
+scrapheap (`game/contraptions.go`, ADR 0207's 2026-12-02 amendment). A card
+says only what it prints, with `cards/effects/contraptions.go`:
+
+- "Assemble X Contraptions" is `effects.Assemble{X: true}`; "assemble a
+  Contraption" `Assemble{N: 1}`; "for each Contraption you control"
+  `Assemble{PerContraption: true}`. When the card's own creature is the one
+  assembling ("this creature assembles"), set `ByThis: true`, so a Rigger's
+  assemble is doubled by each Steamflogger Boss its controller controls.
+- A Contraption's "Whenever you crank this Contraption, …" is
+  `effects.WheneverYouCrankThis(name, effect)`, wrapped in
+  `effects.Targeting` when it targets.
+- Tests drive the real flow: give the seat a `ContraptionDeck`, answer the
+  sprocket `option_pick`, and for a crank put the Contraption on sprocket 1
+  and walk to the precombat main phase, then answer the `choose_cards` pick
+  (`tests/cm/contraption_cards_test.go`).
+
+### Coststorm (S82 #6479)
+
+`effects.Coststorm()` (Friarball) is storm's cast trigger with another count:
+`game.CoststormCountForEffect`, the different mana values among the other
+spells the caster cast this turn (`TurnTally.SpellManaValues`, each spell's
+value as it became cast) and the lands they played (value 0).
+
+### A granted block rule: daunt (S82 #6479)
+
+`AbilityGrant.BlockRules` carries a CR 509.1b pair rule in a layer-6 bundle.
+The block check reads it off the recipient's composite key, so the rule's
+source is the recipient: scope it `effects.OnSelf()`, and it ends with the
+grant or when the recipient loses its abilities. Hish of the Snake Cult's
+"Snakes you control have daunt" is
+`CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")`
+in a bundle given by `TribalAbilityGrant`.
+
+### "Target card in a graveyard becomes …" until end of turn (S82 #6479)
+
+`game.GraveyardCardBecomesForEffect(source, card, GraveyardBecomesRecord{…})`
+(Microscope) records a one-shot type-changing effect on a graveyard card as
+plain data on the turn's tally: types, subtypes and colours added, base P/T
+set. The zone layer step applies it in layers 4, 5 and 7b with the statics that
+reach graveyards, so every type, colour and P/T reader sees it; it names the
+card as the object it is (ID and epoch), so it ends when the card leaves the
+graveyard, and it ends at cleanup.
+
+### Tantrum: trample for a blocker (S82 #6479)
+
+`game.KeywordTantrum` (Toddler's Rage) is CR 702.19's trample applied to a
+blocking creature's damage (`game/tantrum.go`): lethal damage to each creature
+it blocks, the rest to the attacking player, and all of it to that player when
+every creature it blocked has left combat. Grant it like any keyword
+(`GrantToAttached(game.KeywordTantrum)`).
+
 ### "Remove all aim counters from Hankyu": a counter cost paid from the grantor (S82 #5603)
 
 A granted row whose cost removes every counter of a kind from the permanent that
@@ -2658,6 +2804,19 @@ amount of {S} spent", Berg Strider's "if {S} was spent") are a separate
 question, read off the payment the way "if mana from a Treasure was spent"
 is: `ManaSpent.CountFrom(game.ManaSourceSnow)`. No catalog card reads it
 yet. A card whose only snow text is an `{S}` in a cost needs no caveat.
+
+### Paying {L}: mana from a legendary source (S82 #6479)
+
+`{L}` (Keeper of the Crown: "{L} can be paid with one mana from a legendary
+source") is the snow slot's twin. `ParseCost` makes it a `ColorRequirement`
+with `Legendary` set (Options `{"C"}`, never read for it); the mint records
+`ManaSourceLegendary` from the producing permanent's legendary supertype; and
+`ColorRequirement.PaidBy(color, kinds)` pays it with that mana and nothing
+else, in the pool solver, the auto-tapper (`tapSource.Legendary`), the pool
+top-up and a paper payment. Every reader that leaves an `{S}` alone (a
+reduction, a spend-as-any-colour grant, convoke) asks `SourceOnly()` and
+leaves an `{L}` alone too. The client draws it as a grey "L" pip read as
+"legendary".
 
 ### The turn's pile and guess tally (#6175, CR 700.3)
 
@@ -4639,6 +4798,16 @@ sacrificed it (CR 608.2h).
 
 Tests: [delayed_recast_test.go](../server/internal/game/delayed_recast_test.go).
 
+### "As this creature enters, an opponent chooses a creature type" and "target creature that isn't of the chosen type" (S82 #5610)
+
+The as-enters creature-type prompt may be any player's: `g.QueueCreatureTypeChoiceForEffect(chooser,
+source, question)` writes the answer to the source's `NamedTribe` whoever answers. For "an
+opponent chooses", ask the controller which opponent with `g.QueueChoosePlayerForEffect` and an
+`effects.OptionPickThen` (only with more than one opponent), then queue the prompt for the
+pick, as Null Chamber does for its card name. Wrap a clause in `effects.NotOfTheChosenType`
+(`game.TargetSpec.NotOfSourcesChosenType`) for "that isn't of the chosen type"; with no type
+chosen it admits everything. Example: `cards/bu/callous_oppressor.go`.
+
 ### Tribute (#6251, CR 702.104)
 
 `effects.Tribute(name, n)` is the whole keyword, two entry replacements
@@ -4872,6 +5041,7 @@ canonicalised forms the engine expects. Canonical tokens:
 | `"soulbond"` | Soulbond (CR 702.95) — #5675. The token is the badge and the gate: the keyword's two triggered abilities are the catalog rows `Soulbond(name)` returns, and they read this token off the layered ability list, so a creature that has lost it (a copy that "loses soulbond") never asks to pair. Declare both; see "Soulbond" below. |
 | `"banding"` | Banding (CR 702.22) — #5723, [ADR 0224](decisions/0224-banding.md). The engine runs all of it (`game/banding.go`): bands announced on `declare_attackers` (`AttackDeclaration.Band`, CR 702.22c-e), a blocker of one member blocking the band at the block lock-in (CR 702.22h-i), and the damage division handed to the other player when a creature with banding is blocking or blocked (CR 702.22j-k). Every consumer reads the token off the layered ability list, so grant it with `GrantKeywordUntilEOT` / `KeywordGrant` like any keyword (Helm of Chatzuk). Not cumulative (CR 702.22m). A creature whose only text is banding needs no card file. "Bands with other" is NOT this token and is not supported: leave such a card out |
 | `"flanking"` | Flanking (CR 702.25) — #5757, #5784, a TRIGGERED keyword built like exalted: one trigger per instance (`game/flanking.go`, CR 702.25b), one per creature that blocks it (CR 509.3d), and the blocker gets -1/-1 until end of turn unless it has flanking itself, printed, imported or granted (CR 702.25a). Cumulative, so grant it through `GrantToAttached` / `KeywordGrant` / `game.AppendKeywordAbility` (Agility); "loses flanking" (`game.RemoveKeywordsMod`, Barbed Foliage) takes the trigger with it. Declare it in `PrintedKeywords`; never write a flanking trigger by hand. `RetiredFlankingRow(name)` is the pre-#5784 row, kept on the cards that shipped with it so an old restore point resolves; it never triggers, and no new card uses it. A creature whose only text is flanking needs no card file |
+| `"alpha strike"` | Alpha strike (Unfinity, S82 gap7 f158, #6479): first strike as long as the creature is blocking, or being blocked by, a creature whose name comes after its own alphabetically (`game/alpha_strike.go`). Read once, as the first combat damage step's participants are taken (CR 510.4), so it adds the creature to that step and nothing else. Grant it with `GrantKeywordUntilEOT{Keywords: []string{game.KeywordAlphaStrike}}` (Aardwolf's Advantage); declare a printed one in `PrintedKeywords` |
 | `"decayed"` | Decayed (CR 702.147) — #2650, a static and a TRIGGERED keyword: "can't block" is folded into the restrictions after the layer pass (`foldDecayedLocked`), and one attack trigger per instance (`game/decayed.go`) queues a delayed trigger that sacrifices the creature at the beginning of the end of combat step. Cumulative (CR 113.2c), so grant it through `KeywordGrant` / `game.AppendKeywordAbility`; a decayed counter (`game.CounterDecayed`) is one more instance. Put it on a token through the template (`TokenCard("2/2 black Zombie with decayed")`). Never write the restriction or the sacrifice by hand |
 | `"melee"` | Melee (CR 702.121) — #4722, a TRIGGERED keyword: one attack trigger per instance (`game/melee.go`) gives the creature +1/+1 until end of turn for each opponent you attacked with a creature this combat, counted as the trigger resolves (`Game.OpponentsAttackedThisCombat`: attacks on a planeswalker or battle count no player). Cumulative (CR 702.121b), so grant it through `KeywordGrant` / `TribalKeywordGrant` / `game.AppendKeywordAbility` (Titania, Proud Pummeler). A creature whose only text is melee needs no card file. Never write the pump by hand |
 | `"rampage N"` | Rampage (CR 702.23) — #5769, a TRIGGERED keyword numbered like annihilator. One "becomes blocked" trigger per instance (`game/rampage.go`, CR 702.23c) gives the creature +N/+N until end of turn for each creature blocking it beyond the first, counted once as the trigger resolves (CR 702.23b, `Game.CreaturesBlockingForEffect`): a blocker gone by then does not count and one added later changes nothing. Declare it in `PrintedKeywords` (`"rampage 2"`) and grant it through `KeywordGrant` / `game.AppendKeywordAbility`; read it with `game.RampageAmounts`, never `HasKeyword`. A creature whose only text is rampage and other tokens here needs no card file. Never write the pump by hand |
@@ -6394,15 +6564,105 @@ carried by the snapshot and the last-known record (CR 608.2h).
   it to the dump), and must be a catalog card itself
   (`TestEveryConjurableIsACatalogCard`). The card is real: the conjuring player
   owns it, it enters through the ordinary entry, and `Card.Conjured` marks it.
+  The zone is `game.ZoneHand`, `ZoneLibrary`, `ZoneGraveyard` (a zone move from
+  no zone, so "put into your graveyard from anywhere" sees it; Propagator
+  Primordium) or `ZoneBattlefield`. A double-faced card's record carries its
+  `card_faces` (Arguel's Blood Fast, High Marshal Arguel), held to the dump face
+  by face.
 - **Perpetual.** "<target> perpetually gains <keyword>" is
   `PerpetuallyGainKeyword{Keyword}` (Pearl Collector). The keyword goes on the
-  card itself (`Card.PerpetualKeywords`) and follows it through every zone. A
-  perpetual change to anything but a keyword has no field yet.
+  card itself (`Card.PerpetualKeywords`) and follows it through every zone.
+  Every other perpetual change is `Card.Perpetual` (S7-04, #6479): one or more
+  `game.Mod`s of the kinds `game.PerpetualModKindAllowed` lists, recorded with
+  their timestamp by `PerpetuallyModify{Target, Mods}` (a target slot),
+  `PerpetuallyModifySelf{Mods}` (the item's own source) or
+  `PerpetuallyModifyCard(ctx, id, mods...)` (any card ID). "Gets +X/+Y" is
+  `game.ModifyPTMod`, "has base power and toughness" `game.SetBasePTMods`,
+  "loses all abilities" `game.LoseAllAbilitiesMod()`, "becomes a <type> in
+  addition" `game.AddTypesMod` / `AddSubtypesMod`, a colour `SetColorsMod` /
+  `AddColorsMod`, and "gains '<text ability>'" `game.GrantAbilitiesMod(key)` with
+  the ability registered in the card's `Spec.Grants` (ADR 0093; Sewer Plague,
+  Incessant Provocation). On the battlefield each mod is a continuous effect in
+  its own layer at its own timestamp; off it, the mods are folded onto the
+  baseline in layer order (`game/perpetual.go`). "Perpetually gains 'This spell
+  costs {1} less / more to cast'" is `game.PerpetualCostLessMod(n)` /
+  `PerpetualCostMoreMod(n)` (`game/perpetual_cost.go`): read by the cast pricer in
+  every zone, floored at generic mana. "Perpetually becomes an artifact (it loses
+  its other types)" is `effects.Gap7PerpetuallyBecomesOnly`. Incorporate is not
+  in the vocabulary yet.
 - **Boon.** "You get a one-time boon with '<trigger>'" is `CreateEmblem{}` on the
   ability and `Emblem: &EmblemSpec{Label: "<card> boon", Text: …, Boon: true,
   Triggered: […]}` on the Spec, with exactly one triggered ability (Tenacious
   Pup). The registry makes it trigger only once, and the boon is removed as soon
-  as it has triggered.
+  as it has triggered. A boon that reads a number the effect noted ("+X/+0, where
+  X is the noted number", Mephit's Enthusiasm) is created with
+  `g.CreateEmblemWithNumberForEffect(player, source, n)`; its trigger reads the
+  number off its source's `ChosenNumber` as it triggers.
+  `BoonCreatureSpellPerpetualPT` is the "When you cast a creature spell, it
+  perpetually gets +P/+T" boon trigger.
+- **Conjure a duplicate** (S7-13, #6479). "Conjure a duplicate of <object> into
+  <zone>" is `ConjureDuplicates(ctx, who, zone, then, ids...)` over
+  `game.ConjureDuplicateForEffect`: a new card with the object's OWN printed
+  characteristics (a Clone's duplicate is a Clone, a Room's is the whole Room,
+  a transformed card's is its front face) and its perpetual changes, and none
+  of its counters, status or copy effects. It needs no conjurable record. It
+  lands as a conjure by name does (`Card.Conjured`, `EventConjured`, the
+  ordinary entry). A token or a copy of a card duplicates nothing.
+  `game.ConjureDuplicateOfCardsForEffect` takes card values instead of IDs
+  (last-known information, or a card outside the game). "The duplicate
+  perpetually <mods>" is the `then` tail `PerpetualOnDuplicates(key, func(ctx)
+  []game.Mod)` registers, so a duplicate whose battlefield entry paused still
+  gets it; build colour and type words with `ctx.TextColors` /
+  `ctx.TextSubtypes` (Legion Reconsecrator, Prototype X-8).
+
+### Starting-deck provenance, cards you own named X, start in the opening hand (S7-06, #6479)
+
+- **"A spell that isn't from your starting deck"** (actualize, Ursine Guide) is
+  `WheneverYouCast(NotFromYourStartingDeck, …)`, over
+  `g.FromStartingDeckOf(card, player)` (`game/starting_deck.go`). A card is from
+  its owner's starting deck (CR 103.2a) unless `Card.NotFromStartingDeck` marks
+  it: the sideboard, the companion and the Attraction deck as the deal begins, a
+  conjured card, a card minted from the card database. The commander is from it
+  (CR 702.139b); a token, a copy of a card and another player's card never are;
+  a restart clears the mark (CR 727.2).
+- **"Cards you own named X"** in every zone of the game is
+  `OwnedCardsNamed(g, owner, name)`: battlefield, stack, exile and every
+  library, hand, graveyard and command zone; not outside the game, not a token.
+- **"Before drawing your hand, you may start the game with this in your opening
+  hand. If you do, draw one fewer card."** (Rift) is `Spec.StartInOpeningHand`.
+  The owner is asked as the deal begins, the deal waits, and a yes puts the card
+  in the hand after the shuffle with one card fewer drawn; mulligans are unchanged.
+- Not built yet: a starting life total or starting hand size set by a commander
+  ("If X is your commander, your starting life total is 30"). Sixteen catalog
+  readers use the table's `StartingLifeOf(g)`, and a per-player value has to
+  replace them together; the first card that needs it builds it.
+
+### Intensity (S7-14, #6479)
+
+Intensity is an MTG Arena mechanic the Comprehensive Rules do not define
+(`game/intensity.go`, `cards/effects/intensity.go`).
+
+- **"Starting intensity N"** is `Spec.StartingIntensity: effects.Intensity(N)`
+  (0 is a legal start, hence the pointer). It is catalog data; nothing is
+  stamped at game start.
+- **"<this permanent> intensifies (by N)"** is `effects.IntensifySelf{N: n}`
+  (only while it is still the permanent that made the item, CR 400.7; N <= 0
+  does nothing). **"Cards you own named X intensify by N"** is
+  `effects.IntensifyOwnedNamed{Name: "X", N: n}` and **"All Chorus cards you own
+  intensify by N"** `effects.IntensifyOwnedWithSubtype{Subtype: "Chorus", N: n}`:
+  every such card the controller owns in every zone (the S7-06 walk), the
+  resolving spell itself included. Any other card ID is
+  `g.IntensifyForEffect(sourceName, n, ids...)`.
+- **"X's intensity" / "this spell's intensity"** is `effects.SourceIntensity(ctx)`,
+  read off the card wherever it is (a sacrificed source still has it). A static
+  reads `game.IntensityOf(source)` (`effects.IntensityAnthem`, `PumpAttachedPer`).
+- Each intensify is one `game.ModIntensify` record in `Card.Perpetual` (S7-04),
+  so it follows the card through every zone, a duplicate (S7-13) carries it, and
+  the snapshot needs no new field. It is not a layer kind. A triggered mana
+  ability's "Then this enchantment intensifies by N" is
+  `game.ManaTrigger.SourceIntensifies` (Runaway Growth).
+- The wire carries it as `CardView.intensity` (docs/protocol.md), shown as an
+  "Intensity N" chip.
 
 ### A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)
 
@@ -15041,10 +15301,12 @@ them:
   creature is the trigger's source and its controller controls it, not
   the Role's. Don't write the trigger on the Role itself.
 
-The Questing Role ("has all the abilities of Questing Beast") does not
-exist yet: a grant bundle has no slot for Questing Beast's block
-restriction or its damage-prevention rule. Questing Cosplayer waits on
-it (#1945).
+The Questing Role ("has all the abilities of Questing Beast", Questing
+Cosplayer) grants Questing Beast's keywords and its other abilities as
+one bundle (`QuestingBeastAbilities`). A grant bundle may carry a block
+rule (`AbilityGrant.BlockRules`) and a damage-can't-be-prevented static
+(`AbilityGrant.DamageCantBePrevented`); both are the recipient's own, so
+"this creature" and "you" are the enchanted creature and its controller.
 
 ### The initiative and dungeons (ADR 0203, #4096)
 
@@ -17422,9 +17684,27 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
   more die, and the chooser picks one to ignore once they are rolled (the
   question Squid Fire Knight's sticker asks). Drop `RollPlanar` for a card
   that says it of any dice.
+- **"Until end of turn, whenever you tap a land for mana, add one mana of any
+  type that land produced"** (Selesnya Loft Gardens' chaos) is the Bubbling Muck
+  record read wide: `F003UntilEndOfTurnYourLandsAddOneManaOfAnyTypeProduced`
+  schedules a `DelayedTrigger` with `ManaTapSubtype: game.ManaTapAnyLand` and
+  `ManaAdds: game.ManaAddsOneOfTheTypesProduced` (game/turn_mana_any_land.go).
+  It is not tied to the plane.
+- **"Whenever you roll the planar die"** (Ten Wizards Mountain) is
+  `F003WheneverYouRollThePlanarDie`: any face, the planar controller's roll; an
+  effect's "chaos ensues" is not a roll.
 - **"The player to your left"** is `ControlledByThePlayerToYourLeft()`
   (`game.NearestOpponentForEffect(you, game.AttackDirectionLeft)`).
 - **Time travel** (CR 701.56a) is `Do(TimeTravel{})`.
+- **"Planeswalk to it, except don't planeswalk away from any plane"** (Norn's
+  Seedcore, S82 gap7 f002) is `g.PlaneswalkToRevealedPlaneForEffect(player)`
+  (`game/planeswalk_revealed.go`): reveal until a plane card, turn it face up
+  beside every face-up card (its "when you planeswalk to" triggers), and the
+  revealed phenomena go to the bottom in the player's order (a keyed pick).
+- **"It gains devour N"** (Jund, S82 gap7 f002) is
+  `ThatSpellGains{Keywords: []string{game.GrantedDevourToken(n)}}`: the entry
+  look-ahead turns a granted `devour N` token into devour's sacrifice choice
+  (`game/devour_keyword.go`). A printed devour stays `effects.Devour`.
 - **Tests** play the real entry on a Planechase table: `newPlaneGame(t,
   planeFixture{oracle, name, typeLine})` in `planes_harness_test.go` puts the
   plane face up at the turn-1 draw step with nothing of it triggered;
@@ -17437,6 +17717,83 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
 - **Coverage.** A plane counts in the registry keys like any card, and the
   census's planar line ("planes and phenomena … N of M") counts it against
   `coverage/planar_cards.txt`. Generate only your planes' oracle fixtures.
+
+### Phenomenon cards (ADR 0216 slice 5, #6479)
+
+A phenomenon is registered like a plane (one file, one `init()`, keyed by its
+`oracle_id`). Its one ability is `effects.WhenYouEncounterThis(label, effect)`
+(CR 312.5); a playtest card that prints "whenever you planeswalk here" uses
+`WhenYouPlaneswalkToThis`. Never write "(Then planeswalk away from this
+phenomenon.)": the engine does it as a state-based action once no ability of
+the phenomenon is left to leave the stack (CR 704.6f), and it waits while a
+question the ability asked is open, so a phenomenon that asks each player in
+turn stays face up until the last answer. A phenomenon with no catalog
+trigger never joins a communal deck.
+
+- **Effects that outlive it** are stored rules, not statics, since the
+  phenomenon goes at once: `g.SetBlankPlanarRollsAreChaosForEffect()`
+  (Chaotic Aether), `g.PlanarDieWalksAreChaosUntilYourNextTurnForEffect`
+  (Fixed Point in Time), `g.EachRollOneMoreDieUntilYourNextTurnForEffect`
+  (Probability Flux).
+- **The planar deck**: `g.RevealPlanarCardsUntilPlanesForEffect(player, n)`
+  reveals (and logs by name) from the top, `effects.RevealedPlanes` keeps the
+  planes, `g.PutPlanarCardOnTopRestBottomRandomForEffect`,
+  `g.PlaneswalkToRevealedForEffect` and `g.PutPlanarCardsOnBottomForEffect`
+  move them (Interplanar Tunnel, Spatial Merging).
+- **Tests** live beside the plane tests (`tests/p/phenomena_s7_01_test.go`):
+  `encounterPhenomenon` plays the real planeswalk to it and checks the
+  encounter ability is waiting, controlled by the planar controller;
+  `resolveEncounter` resolves it and checks the planeswalk away.
+
+### Host and augment (S7-09, #6479)
+
+Unstable's hosts and augments are on mutate's merged permanents (ADR 0223);
+the engine half is `game/augment.go`, the card half
+`cards/effects/s82_seam7_09_augment.go`. Neither is in the pinned
+Comprehensive Rules: the file header says what the engine reads from the
+cards' reminder text and the Unstable release notes.
+
+- **A host** declares its "When this creature enters, [effect]" row wrapped
+  in `HostETB(...)`. That is the only change: the row is an ordinary enters
+  trigger until an augment is combined with it. "Host" parses as a
+  supertype.
+- **An augment card** declares `Activated: []ActivatedAbility{Augment("{1}{B}")}`
+  (from the hand, reveal cost, sorcery speed, "target host"), and its
+  incomplete trigger as `AugmentTrigger` plus `AugmentText` (the printed
+  condition, comma included). Use `AugmentWhen(kinds, when)` for a plain
+  "Whenever …," or "At the beginning of …,"; `AugmentWhenYouAttackWithTwoOrMore()`
+  and `AugmentAtEachEndStepIfAnOpponentLost(n)` are the two shapes with more
+  to them. An augment has no `Triggered` rows of its own.
+- The combine writes the combined name (augment name + host name), P/T,
+  colors and types onto the host, which keeps its object, and adds one derived
+  part, `grant:augment:<augment>@<host>`: the catalog answers it with the
+  augment's abilities and the combined trigger (the augment's condition, the
+  host row's effect, targets and "may"), and the same part drops the host's
+  `HostETB` row. Nothing new to register per pair.
+- "Whenever you augment" reads `game.EventAugment`.
+
+
+### Un rule-bending one-offs (S7-12, #6479)
+
+Each S7-12 card bends one rule its own way; its piece is plain data, named for
+the rule so the next card that bends it reuses it. The engine half is
+`game/un_one_offs.go` (with `game/player_counter_cost.go` and
+`game/aggressive.go`), the card half `cards/effects/s82_seam7_12_helpers.go`.
+
+- **"You may begin the game with this card in your graveyard. If you do, you
+  lose N life."** (Buried Ogre): `BeginInGraveyard: &game.BeginInGraveyard{LoseLife: N}`.
+  Its owner is asked, privately, for each copy in their deck before the
+  libraries are shuffled; the deal waits for the answers.
+- **A cost paid with counters on the activating player, both ways** (Spark:
+  "+1" gives you one, "−3" spends three): `Cost: SparkCost(n)` for spark, or
+  `game.AbilityCost{PlayerCounter: &game.PlayerCounterCost{Counter: k, N: n}}`
+  for another kind. The engine, `internal/legal` and the view refuse a "−N"
+  the player is short for. "Activate only one <kind> ability per turn" is
+  `Condition: OnlyOneOfTheseAbilitiesPerTurn(labels...)`, with each row's
+  exact `Label`; set `SorcerySpeed` for "only as a sorcery".
+- **Aggressive** is a canonical keyword (`PrintedKeywords: []string{"aggressive"}`):
+  the engine adds the additional combat phase after the turn's first and binds
+  "only creatures with aggressive may attack" to it. Nothing to register.
 
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 

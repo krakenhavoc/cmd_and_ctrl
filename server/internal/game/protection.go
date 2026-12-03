@@ -266,7 +266,42 @@ const (
 	// spell, or an ability of a snow permanent. Appended last so every earlier
 	// kind keeps its value.
 	ProtectionQualitySnow
+	// ProtectionQualityEnemyColoredMulticolored is "protection from
+	// enemy-colored multicolored" (CR 702.16a, Frenemy of the Guildpact): the
+	// source is exactly two colours, and they are enemy colours, a pair that
+	// is not adjacent on the colour wheel (white-black, blue-red, black-green,
+	// red-white, green-blue; CR 105.1). A fact about the source's whole set of
+	// colours, so it is its own kind and Value is empty. Appended last so
+	// every earlier kind keeps its value.
+	ProtectionQualityEnemyColoredMulticolored
+	// ProtectionQualityNonSubtype is "protection from non-<creature type>s"
+	// (CR 702.16a, Emrakul and Chatterfang's "protection from non-Squirrels",
+	// S82 gap7 f056): ANY source without the creature type Value, whatever
+	// its card types, so a Squirrel is the only thing that can touch the
+	// holder. A changeling has every type (CR 702.73a) and so is never "non-".
+	// Value is the canonical creature type. Appended last so every earlier
+	// kind keeps its value.
+	ProtectionQualityNonSubtype
 )
+
+// ProtectionFromEnemyColoredMulticolored is the token for "protection from
+// enemy-colored multicolored" (Frenemy of the Guildpact).
+const ProtectionFromEnemyColoredMulticolored = protectionPrefix + "enemy-colored multicolored"
+
+// enemyColorPair reports whether the colours are exactly two, and enemy
+// colours: the two letters of one of the five pairs that are not neighbours on
+// the wheel W U B R G (CR 105.1).
+func enemyColorPair(colors []string) bool {
+	if len(colors) != 2 {
+		return false
+	}
+	for _, pair := range [][2]string{{"W", "B"}, {"U", "R"}, {"B", "G"}, {"R", "W"}, {"G", "U"}} {
+		if typeListHas(colors, pair[0]) && typeListHas(colors, pair[1]) {
+			return true
+		}
+	}
+	return false
+}
 
 // ProtectionFromSnow is the token for "protection from snow" (Ronom Hulk).
 const ProtectionFromSnow = protectionPrefix + "snow"
@@ -348,6 +383,8 @@ func (k ProtectionQualityKind) String() string {
 		return "colored_spells"
 	case ProtectionQualityLegendaryCreatures:
 		return "legendary_creatures"
+	case ProtectionQualityEnemyColoredMulticolored:
+		return "enemy_colored_multicolored"
 	case ProtectionQualityCreatureSubtype:
 		// Same wire kind as a creature-type quality: the badge reads Value.
 		return "subtype"
@@ -365,6 +402,8 @@ func (k ProtectionQualityKind) String() string {
 		return "non_subtype_creatures"
 	case ProtectionQualitySnow:
 		return "snow"
+	case ProtectionQualityNonSubtype:
+		return "non_subtype"
 	}
 	return ""
 }
@@ -625,6 +664,13 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 			if ct, ok := CanonicalCreatureType(strings.TrimSpace(st)); ok {
 				return ProtectionQuality{Kind: ProtectionQualityNonSubtypeCreatures, Value: ct, Printed: printed}, true
 			}
+		} else {
+			// "non-Squirrels": the plural of a creature type, no "creatures".
+			for _, cand := range singulars(printed[len("non-"):]) {
+				if ct, ok := CanonicalCreatureType(cand); ok {
+					return ProtectionQuality{Kind: ProtectionQualityNonSubtype, Value: ct, Printed: printed}, true
+				}
+			}
 		}
 	}
 	// CR 702.16a with a mana value bound. The one grammar shape that
@@ -660,6 +706,8 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityNoncreaturePermanents, Printed: printed}, true
 	case "multicolored":
 		return ProtectionQuality{Kind: ProtectionQualityMulticolored, Printed: printed}, true
+	case "enemy-colored multicolored":
+		return ProtectionQuality{Kind: ProtectionQualityEnemyColoredMulticolored, Printed: printed}, true
 	case "spells that are one or more colors":
 		return ProtectionQuality{Kind: ProtectionQualityColoredSpells, Printed: printed}, true
 	case "spells":
@@ -1153,6 +1201,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return len(src.Colors) > 0
 	case ProtectionQualityMulticolored:
 		return len(src.Colors) >= 2
+	case ProtectionQualityEnemyColoredMulticolored:
+		return enemyColorPair(src.Colors)
 	case ProtectionQualityColoredSpells:
 		return src.SourceIsSpell && len(src.Colors) >= 1
 	case ProtectionQualitySpells:
@@ -1168,6 +1218,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 			q.Holder != uuid.Nil && src.Controller != uuid.Nil && src.Controller != q.Holder
 	case ProtectionQualityNonSubtypeCreatures:
 		return typeListHas(src.Types, "creature") && !src.AllCreatureTypes && !typeListHas(src.Subtypes, q.Value)
+	case ProtectionQualityNonSubtype:
+		return !src.AllCreatureTypes && !typeListHas(src.Subtypes, q.Value)
 	case ProtectionQualityColorless:
 		// CR 105.2c. The snapshot's colours are the post-layer ones, so
 		// an artifact an effect made red is not colourless and a

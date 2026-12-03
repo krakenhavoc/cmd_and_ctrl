@@ -46,6 +46,9 @@ func (s *GameSnapshot) checkEffectKeys() error {
 		records = append(append([]ScopedEffect(nil), records...), pe.Effect)
 	}
 	unknown = append(unknown, unknownScopedEffectRecordKeys(records)...)
+	// S7-04: a card's perpetual changes are records of the same
+	// vocabulary (perpetual.go).
+	unknown = append(unknown, s.unknownPerpetualSnapshotKeys()...)
 	// ADR 0203: a venture marker on a dungeon or room this binary does
 	// not register.
 	unknown = append(unknown, unknownDungeonKeys(s.Seats)...)
@@ -527,6 +530,10 @@ func unknownScopedEffectRecordKeys(records []ScopedEffect) []string {
 			// #3995: a player-wide untap skip naming no player or no
 			// permanent type, or anyController on another kind.
 			if problem := skipNextUntapStepModProblem(m); problem != "" {
+				unknown = append(unknown, problem)
+			}
+			// S7-07: exileLinked on a kind other than exileIfWouldDie.
+			if problem := exileLinkedModProblem(m); problem != "" {
 				unknown = append(unknown, problem)
 			}
 			// S79 (#5075): a combat-phase skip naming no player.

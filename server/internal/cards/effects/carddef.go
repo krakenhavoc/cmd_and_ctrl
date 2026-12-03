@@ -222,6 +222,8 @@ func BuildDef(spec Spec) *game.CardDef {
 		PrintedKeywords:                     spec.PrintedKeywords,
 		PrintedColorless:                    spec.PrintedColorless,
 		Triggered:                           spec.Triggered,
+		AugmentTrigger:                      spec.AugmentTrigger,
+		AugmentText:                         spec.AugmentText,
 		ManaTriggers:                        spec.ManaTriggers,
 		TriggerDoublers:                     spec.TriggerDoublers,
 		TriggerSuppressors:                  spec.TriggerSuppressors,
@@ -285,6 +287,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		SpellDamageCantBePrevented:          spec.SpellDamageCantBePrevented,
 		SpellsCantBeCountered:               spec.SpellsCantBeCountered,
 		HandSize:                            handSizeStatics(spec),
+		PoisonTolerance:                     spec.PoisonTolerance,
 		ManaPool:                            spec.ManaPool,
 		PlayerKeywords:                      spec.PlayerKeywords,
 		PlayerKeywordsIf:                    spec.PlayerKeywordsIf,
@@ -372,6 +375,11 @@ func BuildDef(spec Spec) *game.CardDef {
 	}
 	d.HiddenAgenda = spec.HiddenAgenda
 	d.DraftPregameExile = spec.DraftPregameExile
+	d.StartInOpeningHand = spec.StartInOpeningHand
+	d.BeginInGraveyard = spec.BeginInGraveyard
+	if spec.StartingIntensity != nil {
+		d.HasIntensity, d.StartingIntensity = true, *spec.StartingIntensity
+	}
 	d.StartingPlayer = spec.StartingPlayer
 	d.Pregame = spec.Pregame
 	// #659 / CR 702.62b: suspend's two triggered abilities are the

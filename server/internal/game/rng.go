@@ -57,6 +57,10 @@ const (
 	// game begins (CR 103.3a, ADR 0207 §2), apart from the library's
 	// stream so a deck with Attractions draws the same library order.
 	rngStreamAttractionShuffle = "attraction_shuffle"
+	// rngStreamContraptionShuffle shuffles a Contraption deck before the
+	// game begins (contraptions.go), apart from the library's stream for
+	// the same reason.
+	rngStreamContraptionShuffle = "contraption_shuffle"
 	// rngStreamStickerSheets chooses the three sticker sheets a player
 	// has access to (CR 103.2d, ADR 0208 §2), apart from the library's
 	// stream for the same reason.

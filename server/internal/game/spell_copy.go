@@ -1102,7 +1102,7 @@ func altCostHasEntryRider(card Card, item *StackItem) bool {
 	// #5428: a granted evoke has no row on the card; its sacrifice is read
 	// off the key (queueAltCostEntryTriggerLocked).
 	// #5667: so has a granted blitz.
-	if item.AltCost == GrantedAltCostEvoke || item.AltCost == GrantedAltCostBlitz {
+	if item.AltCost == GrantedAltCostEvoke || item.AltCost == GrantedAltCostBlitz || item.AltCost == GrantedAltCostBlitzFixed {
 		return true
 	}
 	alt := AlternativeCostByKey(CatalogKey(card), item.AltCost)

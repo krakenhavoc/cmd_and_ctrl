@@ -34,9 +34,10 @@ func IfAnOpponentsCreatureAttacksAllTheirCreaturesAttack() game.StaticAbility {
 // Ignus): a main phase of its controller's own turn with the stack empty
 // (game.SorcerySpeedOpenForEffect). A CR 602 ability says it with
 // ActivatedAbility.SorcerySpeed; a mana ability has no such field, so this is
-// its Condition.
+// its Condition. A player who may ignore those words (Terry Pin,
+// Turboturtle: game.SorceryWordsIgnoredForEffect) is not held to them.
 func OnlyAsASorcery() ActivationCondition {
 	return func(g *game.Game, controller, _ uuid.UUID) bool {
-		return g.SorcerySpeedOpenForEffect(controller)
+		return g.SorcerySpeedOpenForEffect(controller) || g.SorceryWordsIgnoredForEffect(controller)
 	}
 }

@@ -1,0 +1,76 @@
+package deck
+
+import (
+	"testing"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// S82 seam S7-10: ToGameCard stamps the printing's facts on
+// game.Card.Printed, copied rather than aliased, and stamps nil when the
+// record carries none.
+func TestToGameCardStampsThePrintedFacts(t *testing.T) {
+	c := basicLegal("Spatula of the Ages", "Artifact")
+	c.SetCode = "ugl"
+	c.SetName = "Unglued"
+	c.CollectorNo = "79"
+	c.ReleasedAt = "1998-08-11"
+	c.Rarity = "uncommon"
+	c.Artist = "Melissa A. Benson"
+	c.BorderColor = "silver"
+	c.SecurityStamp = "acorn"
+	c.Watermark = "crossbreedlabs"
+	c.FlavorText = "Flavor."
+	c.FrameEffects = []string{"legendary"}
+	c.PromoTypes = []string{"playtest"}
+	c.Promo = true
+	c.FullArt = true
+
+	got := toGameCard(c, false)
+	p := got.Printed
+	if p == nil {
+		t.Fatal("Printed is nil")
+	}
+	if p.SetCode != "ugl" || p.SetName != "Unglued" || p.CollectorNumber != "79" || p.ReleasedAt != "1998-08-11" ||
+		p.Rarity != "uncommon" || p.Artist != "Melissa A. Benson" || p.BorderColor != "silver" ||
+		p.SecurityStamp != "acorn" || p.Watermark != "crossbreedlabs" || p.FlavorText != "Flavor." ||
+		len(p.FrameEffects) != 1 || len(p.PromoTypes) != 1 || !p.Promo || !p.FullArt {
+		t.Fatalf("Printed = %+v", p)
+	}
+	if !got.PrintedSilverBordered() || !got.PrintedAcorn() || !got.PrintedPlaytest() {
+		t.Error("the stamped card does not answer its printing predicates")
+	}
+	p.FrameEffects[0] = "changed"
+	if c.FrameEffects[0] != "legendary" {
+		t.Error("toGameCard aliased the index record's FrameEffects")
+	}
+
+	if got := toGameCard(cards.Card{Name: "Bare"}, false); got.Printed != nil {
+		t.Errorf("a record with no printing facts stamped %+v", got.Printed)
+	}
+}
+
+// S82 gap7 f158 (#6479): the printing's reminder text, read off the oracle
+// text of the card or any face; a card with none and no other fact still
+// stamps nil.
+func TestToGameCardStampsReminderText(t *testing.T) {
+	with := basicLegal("Serra Angel", "Creature")
+	with.OracleText = "Flying, vigilance (Flying means this creature can't be blocked except by creatures with flying or reach.)"
+	if p := toGameCard(with, false).Printed; p == nil || !p.ReminderText {
+		t.Errorf("a card with parenthesised rules text: Printed = %+v", p)
+	}
+	faced := basicLegal("Two Faces", "Creature")
+	faced.CardFaces = []cards.CardFace{{Name: "Front", OracleText: "Nothing."}, {Name: "Back", OracleText: "Menace (It can't be blocked except by two or more creatures.)"}}
+	if p := toGameCard(faced, false).Printed; p == nil || !p.ReminderText {
+		t.Errorf("reminder text on the back face: Printed = %+v", p)
+	}
+	without := basicLegal("Grizzly Bears", "Creature")
+	without.OracleText = "Just a bear."
+	if p := toGameCard(without, false).Printed; p != nil {
+		t.Errorf("a card with no reminder text and no other fact stamped %+v", p)
+	}
+	if game.ReminderTextIn("A ) b (") || !game.ReminderTextIn("x (y)") {
+		t.Error("ReminderTextIn wants an open parenthesis followed by a close one")
+	}
+}
