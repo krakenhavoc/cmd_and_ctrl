@@ -348,6 +348,7 @@ body gorbag-of-minas-morgul/modes
 body graf-reaver/destroy
 body grant/double-strike-and-trample-until-eot
 body grave-betrayal/return
+body graveyard/gap7-return-listed-to-battlefield-tapped
 body graveyard/return-listed-to-hand
 body graveyard/return-the-object-under-its-owners-control
 body graveyard/return-the-object-under-your-control
@@ -3362,6 +3363,8 @@ option option-pick/gap-caves-of-androzani-counter
 option option-pick/gap5-d076-vigean-intuition-type
 option option-pick/gap7-f034-izzet-polarizer
 option option-pick/gap7-f036-conjure-tapped-and-attacking
+option option-pick/gap7-f131-mardu-thunderkite-keyword
+option option-pick/gap7-f131-phoenix-of-iteration-return
 option option-pick/garth-one-eye-name
 option option-pick/ghostly-dancers-return-or-unlock
 option option-pick/gideon-blackblade-keyword
