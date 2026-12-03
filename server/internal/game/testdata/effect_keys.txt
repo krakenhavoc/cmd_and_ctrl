@@ -55,6 +55,7 @@ anyplayer rhystic-mana/add-red
 anyplayer rhystic-mana/add-white
 anyplayer s82-old-b635/ice-cave-counter
 anyplayer sword-point-diplomacy/card
+body a-premonition-of-your-demise/damage
 body aang-at-the-crossroads/transform
 body ace-fearless-rebel/counter-and-fight
 body activation-count/sacrifice-this-creature
@@ -3338,6 +3339,8 @@ option option-pick/choose-land-type
 option option-pick/choose-option-as-enters
 option option-pick/choose-player-as-enters
 option option-pick/choose-second-player-as-enters
+option option-pick/choose-your-champion-chosen
+option option-pick/choose-your-demise-chooser
 option option-pick/cloak-and-dagger-entwined-choice
 option option-pick/clockspinning-counter
 option option-pick/cmdr2-s18-arthur-marigold-knight-attack
@@ -3434,6 +3437,7 @@ option option-pick/hungry-hungry-heifer-counter-kind
 option option-pick/hunters-axe-keyword
 option option-pick/ilharg-the-raze-boar-attacks
 option option-pick/immard-the-stormcleaver-charge
+option option-pick/imprison-this-insolent-wretch-chosen
 option option-pick/indentured-djinn-draw
 option option-pick/indulgent-tormentor-answer
 option option-pick/infernal-offering-first-chosen
@@ -3715,6 +3719,7 @@ option option-pick/wishclaw-talisman-hand-it-over
 option option-pick/withercrown-sacrifice-or-lose-life
 option option-pick/words-of-war-kind
 option option-pick/words-of-war-player
+option option-pick/your-inescapable-doom-chosen
 option option-pick/zara-renegade-recruiter-attack
 option option-pick/zevlor-chosen
 option option-pick/zimones-hypothesis-parity
@@ -6595,6 +6600,8 @@ tail tail/blood-for-bones-after-first
 tail tail/boreas-charger-put
 tail tail/bottled-cloister-draw
 tail tail/break-out-entered
+tail tail/chaos-is-my-plaything-bottom
+tail tail/chaos-is-my-plaything-exiled
 tail tail/deadly-cover-up-after-sweep
 tail tail/deadly-cover-up-draw
 tail tail/deadly-cover-up-exiled
@@ -6796,6 +6803,7 @@ tail then/change-creature-type-word-with
 tail then/change-life
 tail then/chaos-warp-shuffle-reveal
 tail then/cheering-fanatic-named
+tail then/choose-your-demise-hand-and-bottom
 tail then/cindervines-damage
 tail then/clone-saga-named
 tail then/clutch-of-the-undercity-controller-loses-3

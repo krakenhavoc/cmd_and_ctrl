@@ -314,18 +314,6 @@ func (g *Game) archenemyStartingSeatLocked(seat int) int {
 	return seat
 }
 
-// stampArchenemyLifeLocked is CR 904.13b: the archenemy starts with 60
-// life. Run after each seat's life is stamped (beginPregameLocked).
-//
-// Caller must hold g.mu (write).
-func (g *Game) stampArchenemyLifeLocked() {
-	for _, p := range g.Seats {
-		if p != nil && p.Archenemy && !p.Eliminated {
-			p.Life = ArchenemyStartingLife
-		}
-	}
-}
-
 // SchemeDeckCards is the player's scheme deck, bottom first, top last, or
 // nil. Face down: the wire carries only its size.
 func (p *Player) SchemeDeckCards() []Card {
@@ -412,6 +400,9 @@ func (g *Game) SetSchemeInMotionForEffect(player uuid.UUID) bool {
 	c.Owner, c.Controller = p.ID, p.ID
 	c.Counters = nil
 	c.CounterStampedAt = nil
+	// A scheme set in motion again is a new object: nothing chosen for
+	// it the last time it was face up carries over (CR 400.7).
+	c.ChosenPlayer = uuid.Nil
 	// Face up in the command zone, which is public (CR 400.2).
 	c.AddKnowersAll(viewers)
 	// CR 613.7: its statics take their timestamp as it is turned face up.
