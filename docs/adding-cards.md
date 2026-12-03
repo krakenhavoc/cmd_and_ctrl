@@ -27,6 +27,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Seek (S7-03, #6479)](#seek-s7-03-6479)
   - [Heist (S7-05, #6479)](#heist-s7-05-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
+  - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -1013,6 +1014,22 @@ creature specializes" is `effects.WhenThisSpecializes(label, effect)`;
 specialized card reads as "exiled with this creature" is
 `g.ExileIfItWouldDieThisTurnLinkedForEffect(ref, …)` (Gut, Fanatical
 Priestess).
+
+### Vanguard cards (S7-20, #6479)
+
+[ADR 0232](decisions/0232-vanguard-as-a-table-option.md): on a table with the
+Vanguard option each seat is dealt a vanguard at Start, which sits in its
+owner's command zone in the emblem container (`game/vanguard.go`). Its hand
+and life modifiers are printed data (`Card.HandModifier`, `LifeModifier`, from
+Scryfall) and need nothing in the card file. Write the abilities as a
+permanent's: a static, a trigger or a cost modifier needs no zone
+declaration (they work from the emblem container, as a conspiracy's do), and
+"you" is the vanguard's owner. An activated ability declares
+`Zones: effects.VanguardZone`. Only a catalogued vanguard is dealt, so a
+vanguard file is what puts the card in the pool. In a test,
+`effectstest.GiveVanguard(t, g, p, oracle, hand, life)` puts it in a seat's
+command zone and returns its instance ID, which `ActivateCatalogAbility`
+takes. "You begin the game with …" has no hook yet.
 
 ### Adding a mana ability (S15+)
 

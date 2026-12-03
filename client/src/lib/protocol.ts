@@ -3244,6 +3244,11 @@ export interface PlayerView {
   // reveal row (kind "reveal_agenda") for the owner only, which sends
   // `special_action { card_id, kind: "reveal_agenda" }`.
   conspiracies?: CardView[];
+  // ADR 0232 §6: this seat's vanguard card in the command zone (CR 313,
+  // CR 902), on a Vanguard table only. Public. Its card's
+  // `zone_abilities` are the abilities its owner may activate from the
+  // command zone, present for the owner only.
+  vanguard?: VanguardView;
   // ADR 0191 §7: the cards this seat owns outside the game, its deck's
   // sideboard. OWNER ONLY: present on your own seat and absent on every
   // other, for a spectator and for the controller of your turn. Only an
@@ -6859,6 +6864,9 @@ export interface TableSettingsView {
   // ADR 0216 §1: a Planechase table (a communal planar deck and the
   // planar die). Absent is off. Fixed once the game is active.
   planechase?: boolean;
+  // ADR 0232 §1: a Vanguard table (each seat is dealt a vanguard card).
+  // Absent is off. Fixed once the game is active.
+  vanguard?: boolean;
   // ADR 0222 §1: the table's format, "standard", or absent for
   // Commander, the default. Chosen when the table is made; read it
   // through formatOf (formats.ts).
@@ -6968,4 +6976,14 @@ export interface DraftNoteView {
   name?: string;
   values?: string[];
   right?: boolean;
+}
+
+// ADR 0232 §6: PlayerView.vanguard, a seat's vanguard card and its printed
+// modifiers (CR 313.6, 313.7).
+export interface VanguardView {
+  card: CardView;
+  // Added to the owner's starting and maximum hand size of seven.
+  hand_modifier: number;
+  // Added to the owner's starting life.
+  life_modifier: number;
 }

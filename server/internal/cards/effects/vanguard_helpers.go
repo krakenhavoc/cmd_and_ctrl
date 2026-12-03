@@ -30,3 +30,28 @@ func NoNoncreatureSpellCastYetThisTurn() CostPredicate {
 		return q.Game != nil && q.Game.CastTallyFor(q.Controller).Noncreature == 0
 	}
 }
+
+// ANontokenCreatureYouControlDealtCombatDamageToAnOpponent is "Whenever a
+// nontoken creature you control deals combat damage to an opponent"
+// (Higure, the Still Wind Avatar): one trigger per creature that dealt it.
+func ANontokenCreatureYouControlDealtCombatDamageToAnOpponent(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 {
+		return false
+	}
+	p := g.PlayerByIDForEffect(ev.Target)
+	if p == nil || p.ID == source.Controller {
+		return false
+	}
+	c, ok := g.LookupCardForEffect(ev.Source)
+	return ok && c.IsCreature() && c.Controller == source.Controller && !IsToken(c)
+}
+
+// ANontokenCreatureEnteredUnderYourControl is "Whenever a nontoken
+// creature you control enters" (Flametongue Kavu Avatar).
+func ANontokenCreatureEnteredUnderYourControl(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+	if !CreatureEnteredUnderYourControl(ev, source, ch, g) {
+		return false
+	}
+	c, ok := g.LookupCardForEffect(ev.CardID)
+	return ok && !IsToken(c)
+}

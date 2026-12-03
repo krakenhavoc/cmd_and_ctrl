@@ -2450,6 +2450,7 @@ coinflip coin-flip/creepy-doll-destroy
 coinflip coin-flip/crooked-scales
 coinflip coin-flip/fighting-chance-shields
 coinflip coin-flip/flock-of-rabid-sheep
+coinflip coin-flip/frenetic-efreet-avatar
 coinflip coin-flip/frenetic-sliver
 coinflip coin-flip/goblin-assassin
 coinflip coin-flip/goblin-kaboomist

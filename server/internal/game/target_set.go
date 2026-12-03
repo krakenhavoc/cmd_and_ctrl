@@ -250,7 +250,7 @@ func (b AnnouncedBound) valueFor(s *TargetSpec) int {
 // bind-and-recheck mechanism and differ only in the statistic and the
 // comparison boundAdmits makes.
 func hasXBound(s *TargetSpec) bool {
-	return s != nil && (s.ManaValueAtMostX || s.ManaValueEqualsX || s.PowerAtMostX || s.PowerEqualsX || s.ToughnessAtMostX)
+	return s != nil && (s.ManaValueAtMostX || s.ManaValueEqualsX || s.PowerAtMostX || s.PowerEqualsX || s.ToughnessAtMostX || s.PlusOneCountersLessThanX)
 }
 
 // boundStatistic is the statistic the clause bounds, or "" for an
@@ -266,6 +266,8 @@ func boundStatistic(s *TargetSpec) string {
 		return BoundStatPower
 	case s.ToughnessAtMostX:
 		return BoundStatToughness
+	case s.PlusOneCountersLessThanX:
+		return BoundStatPlusOneCounters
 	}
 	return ""
 }
@@ -275,6 +277,10 @@ const (
 	BoundStatManaValue = "mana_value"
 	BoundStatPower     = "power"
 	BoundStatToughness = "toughness"
+	// BoundStatPlusOneCounters is the number of +1/+1 counters on the
+	// candidate (Figure of Destiny Avatar). The view ships no values for
+	// it: a client does not narrow by it.
+	BoundStatPlusOneCounters = "plus_one_counters"
 )
 
 // BoundStatisticForEffect is boundStatistic for the view: which number
@@ -294,6 +300,8 @@ func boundStatValue(g *Game, s *TargetSpec, c Card) (int, bool) {
 		return c.PowerForComparison(), true
 	case BoundStatToughness:
 		return c.CurrentToughness(), true
+	case BoundStatPlusOneCounters:
+		return c.Counters[CounterPlusOne], true
 	}
 	return 0, false
 }
@@ -307,6 +315,10 @@ func boundAdmitsAt(g *Game, s *TargetSpec, c Card, bound int) bool {
 	}
 	if s.ManaValueEqualsX {
 		return v == bound+s.ManaValueEqualsXPlus
+	}
+	// "with fewer than X +1/+1 counters on it" is strict.
+	if s.PlusOneCountersLessThanX {
+		return v < bound
 	}
 	// #6122: "with power X" is exact.
 	if s.PowerEqualsX {
