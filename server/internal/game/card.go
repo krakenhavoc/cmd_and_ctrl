@@ -1073,6 +1073,15 @@ type Card struct {
 	// PermanentInfo.ChosenNumber once the permanent has gone.
 	ChosenNumber int
 
+	// TimesAttacked is how many times this OBJECT has been declared as an
+	// attacker this game (Rampaging Ursaguana's "+2/+2 for each time this
+	// creature attacked this game", S82 GAP7 f098). Counted once per attack
+	// declaration as the attack is recorded, per instance, carried by the
+	// snapshot and by clone, and cleared when the permanent leaves the
+	// battlefield (CR 400.7). NOT a copiable value. Additive within the
+	// snapshot version; read through TimesAttackedThisGame.
+	TimesAttacked int
+
 	// ChosenPermanent is the PERMANENT chosen for this permanent as it
 	// entered (CR 614.12): Scheming Fence's "As this creature enters, you
 	// may choose a nonland permanent", read back by "activated abilities
