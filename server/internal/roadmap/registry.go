@@ -1714,6 +1714,17 @@ var items = []Item{
 		Examples: []string{"Murderous Redcap", "Persistent Constrictor"},
 	},
 	{
+		// S82 gap7 batch f059 (#6479): Hound of Urabrask's oildying, undying
+		// over oil counters (game/undying_persist.go), the Unknown Event card's
+		// reminder text being its whole definition (no CR rule).
+		Slug: "oildying", Name: "Oildying", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "When a creature with oildying dies with no oil counters on it, it returns to the battlefield under its owner's control with an oil counter, once for each instance of oildying it has.",
+		Rules:    []string{"603.10a", "400.7e"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordOildying},
+		Examples: []string{"Hound of Urabrask"},
+	},
+	{
 		Slug: "trigger-per-counter", Name: "Triggers once for each counter", Kind: KindSeam, Status: StatusImplemented,
 		Summary:     "Abilities that say \"whenever a counter is put on\" a permanent trigger once for each counter, so two counters at once are two triggers.",
 		Rules:       []string{"603.2c", "122.6", "122.2"},

@@ -75,6 +75,18 @@ const KeywordUndying = "undying"
 // KeywordPersist is CR 702.79's canonical token.
 const KeywordPersist = "persist"
 
+// KeywordOildying is Hound of Urabrask's "Oildying (When this creature dies,
+// if it had no oil counters on it, return it to the battlefield under its
+// owner's control with an oil counter on it.)" (Unknown Event, S82 gap7 batch
+// f059, #6479): undying with oil counters, the same dies trigger over a third
+// counter kind. It has no rules text in the pinned CR; the card's reminder is its
+// whole definition.
+const KeywordOildying = "oildying"
+
+// counterOilKind is the oil counter (Phyrexia: All Will Be One); the kind the engine
+// keeps is the free-form string the S82 ONE cards already use.
+const counterOilKind = "oil"
+
 // diesReturnKeyword is what tells undying from persist: the counter the
 // condition reads and the return puts on, the label's words, and the
 // on-disk body key.
@@ -97,17 +109,22 @@ var (
 	persistReturnBody = SimpleDelayedBody("persist/return", func(g *Game, item *StackItem) error {
 		return resolveDiesReturn(g, item, CounterMinusOne)
 	})
+	oildyingReturnBody = SimpleDelayedBody("oildying/return", func(g *Game, item *StackItem) error {
+		return resolveDiesReturn(g, item, counterOilKind)
+	})
 )
 
 var (
-	undyingKeyword = diesReturnKeyword{keyword: KeywordUndying, counter: CounterPlusOne, label: "Undying", body: undyingReturnBody}
-	persistKeyword = diesReturnKeyword{keyword: KeywordPersist, counter: CounterMinusOne, label: "Persist", body: persistReturnBody}
+	undyingKeyword  = diesReturnKeyword{keyword: KeywordUndying, counter: CounterPlusOne, label: "Undying", body: undyingReturnBody}
+	persistKeyword  = diesReturnKeyword{keyword: KeywordPersist, counter: CounterMinusOne, label: "Persist", body: persistReturnBody}
+	oildyingKeyword = diesReturnKeyword{keyword: KeywordOildying, counter: counterOilKind, label: "Oildying", body: oildyingReturnBody}
 
 	// undyingTrigger and persistTrigger are the one TriggeredAbility a
 	// single instance of each keyword is. Package-level values, never
 	// mutated: ltbKeywordTriggersFor hands out copies.
-	undyingTrigger = diesReturnTrigger(undyingKeyword)
-	persistTrigger = diesReturnTrigger(persistKeyword)
+	undyingTrigger  = diesReturnTrigger(undyingKeyword)
+	persistTrigger  = diesReturnTrigger(persistKeyword)
+	oildyingTrigger = diesReturnTrigger(oildyingKeyword)
 )
 
 func diesReturnTrigger(k diesReturnKeyword) TriggeredAbility {
@@ -154,13 +171,15 @@ func ltbKeywordTriggersFor(lki Characteristic) []TriggeredAbility {
 // list: the last-known abilities, or the triggered keywords a borrow
 // lent the permanent (ADR 0155's 2026-11-05 amendment).
 func ltbKeywordTriggersForTokens(tokens []string) []TriggeredAbility {
-	undying, persist, modular := 0, 0, 0
+	undying, persist, oildying, modular := 0, 0, 0, 0
 	for _, a := range tokens {
 		switch a {
 		case KeywordUndying:
 			undying++
 		case KeywordPersist:
 			persist++
+		case KeywordOildying:
+			oildying++
 		default:
 			// #2012: one modular dies trigger per instance (modular.go).
 			if _, ok := ModularValue(a); ok {
@@ -168,15 +187,18 @@ func ltbKeywordTriggersForTokens(tokens []string) []TriggeredAbility {
 			}
 		}
 	}
-	if undying+persist+modular == 0 {
+	if undying+persist+oildying+modular == 0 {
 		return nil
 	}
-	out := make([]TriggeredAbility, 0, undying+persist+modular)
+	out := make([]TriggeredAbility, 0, undying+persist+oildying+modular)
 	for i := 0; i < undying; i++ {
 		out = append(out, undyingTrigger)
 	}
 	for i := 0; i < persist; i++ {
 		out = append(out, persistTrigger)
+	}
+	for i := 0; i < oildying; i++ {
+		out = append(out, oildyingTrigger)
 	}
 	for i := 0; i < modular; i++ {
 		out = append(out, modularTrigger)

@@ -490,6 +490,7 @@ body offspring/granted-token
 body offspring/granted-token-not-legendary
 body ogre-battlecaster/pump
 body ogre-geargrabber/unattach-the-equipment
+body oildying/return
 body old-b036/mount-velus-manticore-strike
 body old-b042/rushed-rebirth-search
 body old-b049/devouring-tendrils-gain-2
