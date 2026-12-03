@@ -43,6 +43,10 @@ var (
 	// seat already has a deck: the deck was checked against the format
 	// the table had (ADR 0222 §1).
 	ErrFormatDecksLoaded = errors.New("lobby: the format cannot change once a seat has a deck; make a new table for another format")
+	// ErrCasualDecksLoaded refuses turning the Casual option off at a
+	// table where a seat already has a deck: the deck may hold cards
+	// only a Casual table accepts (seam S7-32).
+	ErrCasualDecksLoaded = errors.New("lobby: Casual cannot be turned off once a seat has a deck; the decks were checked against it")
 	// ErrDeckWrongFormat refuses a built-in deck at a table of another
 	// format.
 	ErrDeckWrongFormat = errors.New("lobby: that deck is built for another format")

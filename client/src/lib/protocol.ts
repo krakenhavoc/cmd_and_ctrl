@@ -6866,6 +6866,11 @@ export interface TableSettingsView {
   // ADR 0222 §3: the length of the table's match, 3, or absent for a
   // best-of-one and for a table with no match.
   best_of?: number;
+  // Seam S7-32: the "Casual: any card" option. The deck check accepts
+  // cards not legal in the table's format (Un, playtest, Alchemy,
+  // banned). Absent is off. Fixed once the game is active, and not
+  // turned off while a seat has a deck.
+  casual?: boolean;
 }
 
 // ADR 0127: why a prompt with a standing answer is asked by hand.

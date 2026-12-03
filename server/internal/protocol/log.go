@@ -3918,6 +3918,12 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Planechase", who)
 		}
 		return fmt.Sprintf("%s turned off Planechase", who)
+	case game.SettingCasual:
+		// Seam S7-32.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s made the table Casual: any card", who)
+		}
+		return fmt.Sprintf("%s turned off Casual: any card", who)
 	case game.SettingFormat:
 		// ADR 0222 §1.
 		return fmt.Sprintf("%s set the format to %s", who, game.Format(e.Choice).Spec().Name)

@@ -195,8 +195,9 @@ func companionManaCosts(c cards.Card) []string {
 }
 
 // companionViolations judges the list's companion (ADR 0172 §2). Nil
-// when the list has none.
-func companionViolations(list *List, spec game.FormatSpec) []Violation {
+// when the list has none. At a Casual table (seam S7-32) the companion's
+// own card-pool legality is not checked, as no card's is.
+func companionViolations(list *List, spec game.FormatSpec, casual bool) []Violation {
 	var vs []Violation
 	for _, name := range list.extraCompanions {
 		vs = append(vs, Violation{
@@ -233,11 +234,11 @@ func companionViolations(list *List, spec game.FormatSpec) []Violation {
 			break
 		}
 	}
-	if legal := c.Legalities[spec.Deck.Legality]; legal != "legal" {
+	if legal := c.Legalities[spec.Deck.Legality]; legal != "legal" && !casual {
 		vs = append(vs, Violation{
 			Code:    CodeCompanionNotLegal,
 			Card:    c.Name,
-			Message: fmt.Sprintf("%q is not legal in the %s format (status: %q)", c.Name, spec.Deck.Legality, legal),
+			Message: fmt.Sprintf("%q is not legal in the %s format (status: %q)%s", c.Name, spec.Deck.Legality, legal, casualHint),
 		})
 	}
 	if len(list.Commanders) == 1 || len(list.Commanders) == 2 {

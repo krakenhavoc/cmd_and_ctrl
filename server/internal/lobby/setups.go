@@ -119,6 +119,9 @@ func completeSettingsPatch(ts game.TableSettings) game.SettingsPatch {
 		// match, which is a no-op there. A setup saved before matches
 		// names none and leaves the new table's best-of-one alone.
 		BestOf: &bestOf,
+		// Seam S7-32: the Casual option, so a setup captured at a Casual
+		// table makes one.
+		Casual: &ts.Casual,
 	}
 }
 
@@ -410,11 +413,11 @@ func seatSetupBot(ctx context.Context, c Config, id uuid.UUID, name string, b ta
 	if c.Cards == nil || c.Cards.Count() == 0 {
 		return "the card index is not loaded"
 	}
-	table, err := c.Lobby.Format(id)
+	table, err := c.Lobby.DeckTable(id)
 	if err != nil {
 		return err.Error()
 	}
-	if ferr := botDeckFitsTable(c, deckID, table); ferr != nil {
+	if ferr := botDeckFitsTable(c, deckID, table.Format); ferr != nil {
 		return strings.TrimPrefix(ferr.Error(), ErrDeckWrongFormat.Error()+": ")
 	}
 	var sink responseSink

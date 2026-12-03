@@ -16249,6 +16249,10 @@ type TableSettingsView struct {
 	// omitted for best-of-one and for a table with no match. Fixed once
 	// the game is active.
 	BestOf int `json:"best_of,omitempty"`
+	// Casual is the "Casual: any card" option (seam S7-32): the deck
+	// check accepts cards not legal in the table's format. Omitted when
+	// off. Fixed once the game is active.
+	Casual bool `json:"casual,omitempty"`
 }
 
 // PlanechaseView is GameView.planechase (ADR 0216 §9).
@@ -16337,6 +16341,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		Planechase:    s.Planechase,
 		Format:        string(storedFormatOf(s)),
 		BestOf:        storedBestOfOf(s),
+		Casual:        s.Casual,
 	}
 }
 
