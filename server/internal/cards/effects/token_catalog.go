@@ -453,6 +453,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedGapB190RobotToken,
 	// Kibo, Uktabi Prince's Banana (Jumpstart 2022, #5948).
 	printedGapB154BananaToken,
+	// Koma and Toski, Compleated's Toski's Coil (Unknown Event playtest, gap7 f061, #6479).
+	printedF061TokisCoilToken,
 	// Svella, Ice Shaper's Icy Manalith: a colorless snow artifact (Kaldheim, S82 OLD batch 071, #5505).
 	printedOldB071IcyManalithToken,
 	// Tezzeret the Schemer's Etherium Cell (Aether Revolt, S82 OLD batch 254, #5536).
