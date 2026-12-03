@@ -378,6 +378,11 @@ var knownUnmatchedTokens = map[string]string{
 	// green, white and so on; no 1/1 black one was printed. The template
 	// follows the oracle text.
 	"1/1 black Cat": "no 1/1 black Cat token card was printed for Cat Oven's Cat",
+	// Chatterstorm and Awaken the Woods (Unknown Event, S82 gap7 f054) creates
+	// "a 1/1 green Forest Dryad Squirrel land creature token". The Forest
+	// Dryad token cards in the dump have no Squirrel type; the template
+	// follows the oracle text.
+	"1/1 green Forest Dryad Squirrel": "no Forest Dryad Squirrel token card was printed for Chatterstorm and Awaken the Woods",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

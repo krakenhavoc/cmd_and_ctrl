@@ -199,6 +199,7 @@ var TokenTable = map[string]game.Card{
 	"2/2 red Spirit with menace":                                    {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 2, Toughness: 2, Colors: []string{"R"}, Keywords: []string{"menace"}},
 	"1/1 colorless Thopter artifact with flying":                    {Name: "Thopter", TypeLine: "Token Artifact Creature — Thopter", Power: 1, Toughness: 1, Keywords: []string{"flying"}},
 	"3/3 green Forest Tentacle":                                     {Name: "Forest Tentacle", TypeLine: "Token Land Creature — Forest Tentacle", Power: 3, Toughness: 3, Colors: []string{"G"}},
+	"1/1 green Forest Dryad Squirrel":                               {Name: "Forest Dryad Squirrel", TypeLine: "Token Land Creature — Forest Dryad Squirrel", Power: 1, Toughness: 1, Colors: []string{"G"}}, // Chatterstorm and Awaken the Woods
 	"1/1 green Forest Dryad":                                        {Name: "Forest Dryad", TypeLine: "Token Land Creature — Forest Dryad", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Elf Warrior":                                         {Name: "Elf Warrior", TypeLine: "Token Creature — Elf Warrior", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Elf":                                                 {Name: "Elf", TypeLine: "Token Creature — Elf", Power: 1, Toughness: 1, Colors: []string{"G"}},
