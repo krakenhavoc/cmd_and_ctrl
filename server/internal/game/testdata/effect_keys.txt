@@ -63,6 +63,7 @@ body agyrem/return-to-hand
 body agyrem/return-to-the-battlefield
 body ajani-nacatl-avenger/damage
 body all-out-assault/untap-each-creature-you-control
+body ambergris-agent-of-tyranny/shrink
 body ambulatory-edifice/shrink
 body ancestral-katana/attach
 body ancient-brass-dragon/reanimate
@@ -2597,6 +2598,10 @@ confirm confirm/ajanis-chosen-attach
 confirm confirm/ajanis-last-stand-sacrifice
 confirm confirm/altar-of-the-wretched-sacrifice
 confirm confirm/amareth-the-lustrous-take
+confirm confirm/ambergris-agent-of-destruction
+confirm confirm/ambergris-agent-of-law
+confirm confirm/ambergris-agent-of-progress
+confirm confirm/ambergris-agent-of-tyranny
 confirm confirm/ambulatory-edifice-pay-life
 confirm confirm/another-chance-mill
 confirm confirm/arbiter-of-the-ideal-put
@@ -3351,6 +3356,7 @@ option option-pick/fact-or-fiction-splitter
 option option-pick/fandaniel-telophoroi-ascian-sacrifice-or-lose-life
 option option-pick/faramir-prince-of-ithilien-opponent
 option option-pick/fateful-handoff-opponent
+option option-pick/favored-enemy-opponent
 option option-pick/fertile-imagination-card-type
 option option-pick/fervent-mastery-opponent
 option option-pick/flicker-return-under-an-opponent
