@@ -41,6 +41,12 @@ var knownManaAbilityDisagreements = map[string]string{
 	// schedules it as a DelayedTrigger mana record when chaos ensues, so the
 	// plane has no ManaTriggers row of its own (S82 gap7 f003, #6479).
 	"Selesnya Loft Gardens": "its chaos ability creates a triggered mana ability for the turn; the plane itself has none",
+	// Gem Bazaar's "{T}: Add to your mana pool one mana of the color last
+	// chosen. Then choose a random color." adds mana and has no target, so it
+	// is a mana ability (CR 605.1a); the classifier does not read the old
+	// "add to your mana pool one mana of the color last chosen" wording (S82
+	// gap7 f090, #6479).
+	"Gem Bazaar": "the pre-Oracle wording \"Add to your mana pool one mana of the color last chosen\", which the classifier does not read as mana",
 }
 
 // intrinsicReminderRE is the reminder text Scryfall prints on a land

@@ -2232,6 +2232,7 @@ choose choose-cards/stonehewer-giant-attach
 choose choose-cards/storm-herald-auras
 choose choose-cards/strategic-betrayal-exile
 choose choose-cards/strefan-maurer-progenitor-put
+choose choose-cards/stroke-of-luck-pick
 choose choose-cards/summon-esper-valigarmanda-exile-each
 choose choose-cards/summon-kujata-fire-discard
 choose choose-cards/summoners-egg-imprint
@@ -3027,6 +3028,7 @@ confirm confirm/ward-sacrifice-three-nonland-permanents
 confirm confirm/ward-sacrifice-three-permanents
 confirm confirm/ward-sacrifice-two-permanents
 confirm confirm/wasteland-strangler-confirm
+confirm confirm/water-weird-mill
 confirm confirm/way-of-the-deathbringer-sacrifice
 confirm confirm/wernog-riders-chaplain
 confirm confirm/wheel-of-potential-exile-hand
@@ -6575,6 +6577,7 @@ tail storm-herald/entered
 tail stormchaser-chimera/reveal-then-pump
 tail strago-and-relm/after-mill
 tail strefan-maurer-progenitor/indestructible
+tail stroke-of-luck/moved
 tail study-the-classics/double
 tail study-the-classics/gain
 tail sudden-salvation/draw

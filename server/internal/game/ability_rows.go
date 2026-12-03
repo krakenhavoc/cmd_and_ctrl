@@ -304,6 +304,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "PlayerLifeFloorOne", label: boolRow("Damage that would reduce your life total to less than 1 reduces it to 1 instead.")},
 	{field: "PlayerLifeFloorOneIfCreature", label: boolRow("If you control a creature, damage that would reduce your life total to less than 1 reduces it to 1 instead.")},
 	{field: "DamageStaysThroughCleanup", label: boolRow("Damage isn't removed from this creature during cleanup steps.")},
+	{field: "OpponentCreaturesKeepDamage", label: boolRow("Damage isn't removed from creatures your opponents control during cleanup steps.")},
 	{field: "LoyaltyTwiceEachTurn", label: boolRow("You may activate its loyalty abilities twice each turn rather than only once.")},
 	{field: "YourPlaneswalkersLoyaltyTwiceEachTurn", label: boolRow("You may activate the loyalty abilities of planeswalkers you control twice each turn rather than only once.")},
 	{field: "YouAssignAttackersDamage", label: boolRow("Rather than the attacking player, you assign the combat damage of each creature attacking you. You can divide that creature's combat damage as you choose among any of the creatures blocking it.")},

@@ -28,20 +28,6 @@ func init() {
 		Name:            "Phyrexian Negator",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample"},
-		Triggered: []game.TriggeredAbility{{
-			Watches: []game.EventKind{game.EventDealDamage},
-			AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
-				return effects.B35SelfWasDealtDamage(ev, source)
-			},
-			Key:        label,
-			AtBatchEnd: effects.ThatMuchDamage(),
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if item.Trigger == nil {
-					return nil
-				}
-				effects.B17PlayerSacrificesN(g, item.SourceCardID, item.Controller, item.Trigger.Event.Amount, "Phyrexian Negator — sacrifice a permanent")
-				return nil
-			},
-		}},
+		Triggered:       []game.TriggeredAbility{effects.OldF090WhenThisIsDealtDamageSacrificeThatMany(label)},
 	})
 }
