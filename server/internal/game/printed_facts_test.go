@@ -138,3 +138,55 @@ func TestPrintedRarityFilterReadsThePrinting(t *testing.T) {
 		t.Errorf("PrintedRarity: common %v rare %v bare %v", f.Matches(common), f.Matches(rare), f.Matches(bare))
 	}
 }
+
+// S82 seam S7-31: the artwork's tags answer PrintedArtShows only when the
+// tag set is known, survive a clone, an undo and a capture → JSON →
+// restore, and are not copiable values.
+func TestPrintedArtTagsAnswerOnlyWhenKnown(t *testing.T) {
+	tagged := &PrintedFacts{IllustrationID: "53de2234-ad4c-4a93-9a52-cbc02e7f1f99", ArtTagged: true, ArtTags: []string{"tree"}}
+	c := Card{Name: "Forest", Printed: tagged}
+	if !c.PrintedArtTagged() {
+		t.Fatal("a tagged printing read as untagged")
+	}
+	if shows, known := c.PrintedArtShows("Tree"); !shows || !known {
+		t.Errorf("tree: shows %v known %v", shows, known)
+	}
+	if shows, known := c.PrintedArtShows("open-mouth"); shows || !known {
+		t.Errorf("a tag the known art lacks: shows %v known %v", shows, known)
+	}
+
+	untagged := Card{Printed: &PrintedFacts{IllustrationID: "75065f59-569d-49cd-8963-55849c42088b"}}
+	var bare Card
+	for name, u := range map[string]Card{"untagged artwork": untagged, "no printing": bare} {
+		if u.PrintedArtTagged() {
+			t.Errorf("%s: tagged", name)
+		}
+		if shows, known := u.PrintedArtShows("tree"); shows || known {
+			t.Errorf("%s: shows %v known %v", name, shows, known)
+		}
+	}
+	if (&PrintedFacts{IllustrationID: "x"}).Empty() || (&PrintedFacts{ArtTagged: true}).Empty() {
+		t.Error("art facts alone read as empty")
+	}
+
+	q := tagged.Clone()
+	q.ArtTags[0] = "changed"
+	if tagged.ArtTags[0] != "tree" {
+		t.Error("the clone shares ArtTags with the original")
+	}
+
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	on := Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest",
+		Owner: me.ID, Controller: me.ID, Printed: tagged}
+	g.Battlefield.Cards = append(g.Battlefield.Cards, on)
+	_, restored := roundTrip(t, g)
+	got, ok := battlefieldCardByID(restored, on.InstanceID)
+	if !ok || !reflect.DeepEqual(got.Printed, tagged) {
+		t.Fatalf("restored Printed = %+v, want %+v", got.Printed, tagged)
+	}
+	cloned, ok := battlefieldCardByID(g.Clone(), on.InstanceID)
+	if !ok || !reflect.DeepEqual(cloned.Printed, tagged) {
+		t.Fatalf("cloned Printed = %+v", cloned.Printed)
+	}
+}

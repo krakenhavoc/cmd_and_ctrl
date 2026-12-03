@@ -30,6 +30,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
+  - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -995,6 +996,7 @@ from <card>'s spellbook" is `effects.ConjureFromSpellbookOfYourChoice`;
 `effects.SpellbookCardsWithManaValue`. The random names come from the keyed
 pick stream and the pick is a keyed option pick, so a table waiting on a
 draft is a restore point.
+
 ### Other games: C2's own game history (S7-30, #6479)
 
 A few Un cards read games other than the one in play. The owner's answer
@@ -1078,6 +1080,7 @@ vanguard file is what puts the card in the pool. In a test,
 `effectstest.GiveVanguard(t, g, p, oracle, hand, life)` puts it in a seat's
 command zone and returns its instance ID, which `ActivateCatalogAbility`
 takes. "You begin the game with …" has no hook yet.
+
 ### Commander-rule variants (S7-22, #6479)
 
 Playtest cards that change the commander rules are built as each card says
@@ -1105,6 +1108,27 @@ commander that is not legendary gets a perpetual `ModAddSupertypes` record.
 `LoyaltyCostAdd` with `LoyaltyCostAddSubtype: "Ral"`. "If all your commanders
 have been revealed" is `g.CommandersAllRevealedForEffect`: commanders begin
 face up (CR 903.6), so it holds for every player in the game.
+
+### What a card's art shows (S7-31, #6479)
+
+"If there's a tree in its art", "nothing with an open mouth in its artwork":
+the owner chose (GAP7 plan, Q15 (b)) to answer these from Scryfall Tagger's
+illustration tags, checked in as `server/internal/cards/art_tags.json` (tags
+only), and to leave out any card whose tag set is missing. The deck importer
+stamps the printing's `IllustrationID`, `ArtTagged` and `ArtTags` on
+`game.PrintedFacts`; `Card.PrintedArtShows(tag)` returns `(shows, known)`,
+and the card predicates are `effects.ArtShows(tag)` and `effects.ArtLacks(tag)`.
+An artwork the file does not list is unknown and matches neither, and so does
+a token, a copy or a card with no printing: never read an unknown artwork as
+"no tree".
+
+The file's `vocabulary` is the Tagger slugs some catalog card reads; add your
+card's slug there, and every illustration it is asked about must be listed
+(with its tags, or with `[]` when Tagger has tagged it and it shows none of
+the vocabulary). A card is Full only when every artwork its question can
+reach is listed: Selfie Preservation asks about every basic land printing a
+deck can name. A card asked about an object the file cannot cover (a token's
+art, a plane's provenance) stays out.
 
 ### Adding a mana ability (S15+)
 
@@ -4863,6 +4887,7 @@ declaration locks in), dealing or being dealt damage (every damage event),
 or assigning combat damage; only its card's own morph or disguise turns it
 up otherwise (CR 708.7). "Activate only as a sorcery" is the ability's own
 timing.
+
 ### "Exiles it with X delay counters … puts it onto the stack as a copy" (#6221, CR 707.10)
 
 Ertai's Meddling's resolution is one call on the target spell:
@@ -6287,6 +6312,7 @@ and it says "type", so colourless is replaced too (CR 106.1b): a Wastes
 makes {U}. The amount is kept, and the auto-tap planner already prices
 the new type. For "color" (colourless left alone) use Hall of Gemstone's
 or False Dawn's record above.
+
 ### "As long as this is on the stack" (ADR 0048 amendment 2026-11-25, #6222)
 
 A spell's ability that functions while the spell is on the stack (CR

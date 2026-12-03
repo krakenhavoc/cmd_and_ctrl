@@ -48,6 +48,19 @@ type PrintedFacts struct {
 	// keeps the parentheses, so the importer reads it with ReminderTextIn.
 	// Additive.
 	ReminderText bool `json:"reminderText,omitempty"`
+	// IllustrationID is Scryfall's illustration_id for the printing (the
+	// front face's on a card whose faces carry their own): the artwork,
+	// shared by every printing that reuses it. S82 seam S7-31, additive.
+	IllustrationID string `json:"illustrationId,omitempty"`
+	// ArtTagged is whether the illustration's tag set is known: the
+	// checked-in Scryfall Tagger file (cards/art_tags.json, owner answer
+	// Q15) lists it. ArtTags is then the tags of that file's vocabulary the
+	// artwork carries (sorted slugs, possibly none), so a tag missing from
+	// ArtTags on a tagged printing means the art does not show it. When
+	// ArtTagged is false nothing is known about the art either way and
+	// ArtTags is empty. S82 seam S7-31, additive.
+	ArtTagged bool     `json:"artTagged,omitempty"`
+	ArtTags   []string `json:"artTags,omitempty"`
 }
 
 // Clone returns a deep copy; nil stays nil.
@@ -58,6 +71,7 @@ func (p *PrintedFacts) Clone() *PrintedFacts {
 	out := *p
 	out.FrameEffects = slices.Clone(p.FrameEffects)
 	out.PromoTypes = slices.Clone(p.PromoTypes)
+	out.ArtTags = slices.Clone(p.ArtTags)
 	return &out
 }
 
@@ -67,7 +81,8 @@ func (p *PrintedFacts) Empty() bool {
 	return p == nil || (p.SetCode == "" && p.SetName == "" && p.CollectorNumber == "" &&
 		p.ReleasedAt == "" && p.Rarity == "" && p.Artist == "" && p.BorderColor == "" &&
 		p.SecurityStamp == "" && p.Watermark == "" && p.FlavorText == "" &&
-		len(p.FrameEffects) == 0 && len(p.PromoTypes) == 0 && !p.Promo && !p.FullArt && !p.ReminderText)
+		len(p.FrameEffects) == 0 && len(p.PromoTypes) == 0 && !p.Promo && !p.FullArt && !p.ReminderText &&
+		p.IllustrationID == "" && !p.ArtTagged && len(p.ArtTags) == 0)
 }
 
 // Facts returns c's printed facts, or nil when it has none.
@@ -178,4 +193,32 @@ func ReminderTextIn(texts ...string) bool {
 func (c *Card) PrintedHasReminderText() bool {
 	p := c.Facts()
 	return p != nil && p.ReminderText
+}
+
+// PrintedArtTagged reports whether the contents of c's printed artwork are
+// known (S82 seam S7-31): its illustration is in the checked-in Scryfall
+// Tagger file. A token, a copy, a card the importer gave no printing and a
+// printing whose illustration the file does not list are all untagged.
+func (c *Card) PrintedArtTagged() bool {
+	p := c.Facts()
+	return p != nil && p.ArtTagged
+}
+
+// PrintedArtShows answers "is there a <tag> in its art" for c's printing
+// (S82 seam S7-31; tag is a Scryfall Tagger slug such as "tree"). known is
+// false when the art's tag set is not known (PrintedArtTagged), and shows
+// is then false too: a card that asks must treat an unknown artwork as
+// neither showing nor lacking the thing, never guess. On a tagged printing
+// shows is whether its tags hold tag (exact, case-insensitive).
+func (c *Card) PrintedArtShows(tag string) (shows, known bool) {
+	p := c.Facts()
+	if p == nil || !p.ArtTagged {
+		return false, false
+	}
+	for _, t := range p.ArtTags {
+		if strings.EqualFold(t, tag) {
+			return true, true
+		}
+	}
+	return false, true
 }

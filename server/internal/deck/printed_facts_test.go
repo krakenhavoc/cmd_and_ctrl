@@ -74,3 +74,39 @@ func TestToGameCardStampsReminderText(t *testing.T) {
 		t.Error("ReminderTextIn wants an open parenthesis followed by a close one")
 	}
 }
+
+// S82 seam S7-31: ToGameCard stamps the printing's illustration and, when
+// the checked-in Tagger file knows that artwork, its tags; an artwork the
+// file does not list is stamped untagged, so every art question about it
+// stays unanswered.
+func TestToGameCardStampsTheArtTags(t *testing.T) {
+	const tree = "53de2234-ad4c-4a93-9a52-cbc02e7f1f99"
+	f, err := cards.ParseArtTags([]byte(`{"vocabulary":["open-mouth","tree"],"illustrations":{"` + tree + `":["tree"]}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cards.SwapArtTagsForTest(f)()
+
+	land := basicLegal("Forest", "Basic Land — Forest")
+	land.IllustrationID = tree
+	got := toGameCard(land, false)
+	if p := got.Printed; p == nil || p.IllustrationID != tree || !p.ArtTagged || len(p.ArtTags) != 1 {
+		t.Fatalf("tagged artwork: Printed = %+v", got.Printed)
+	}
+	if shows, known := got.PrintedArtShows("tree"); !shows || !known {
+		t.Errorf("tree: shows %v known %v", shows, known)
+	}
+	if shows, known := got.PrintedArtShows("open-mouth"); shows || !known {
+		t.Errorf("open-mouth on a tagged artwork without it: shows %v known %v", shows, known)
+	}
+
+	other := basicLegal("Island", "Basic Land — Island")
+	other.IllustrationID = "75065f59-569d-49cd-8963-55849c42088b"
+	got = toGameCard(other, false)
+	if p := got.Printed; p == nil || p.IllustrationID == "" || p.ArtTagged || len(p.ArtTags) != 0 {
+		t.Fatalf("untagged artwork: Printed = %+v", got.Printed)
+	}
+	if shows, known := got.PrintedArtShows("tree"); shows || known {
+		t.Errorf("untagged artwork answered: shows %v known %v", shows, known)
+	}
+}

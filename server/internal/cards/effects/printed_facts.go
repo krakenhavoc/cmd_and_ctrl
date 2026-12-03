@@ -71,3 +71,23 @@ func WithWatermark(w string) CardPredicate {
 func SecretLairSpell() CostPredicate {
 	return func(q game.CostQuery) bool { return q.Card.PrintedSecretLair() }
 }
+
+// ArtShows matches a card whose printed artwork is known (S82 seam S7-31,
+// the checked-in Scryfall Tagger file) to show tag, a Tagger slug in
+// cards.ArtTagVocabulary ("there's a tree in its art"). An artwork whose
+// tag set is unknown matches neither ArtShows nor ArtLacks.
+func ArtShows(tag string) CardPredicate {
+	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
+		shows, known := c.PrintedArtShows(tag)
+		return known && shows
+	}
+}
+
+// ArtLacks matches a card whose printed artwork is known not to show tag
+// (the "otherwise" of an art question). An unknown artwork does not match.
+func ArtLacks(tag string) CardPredicate {
+	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
+		shows, known := c.PrintedArtShows(tag)
+		return known && !shows
+	}
+}

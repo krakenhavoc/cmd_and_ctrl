@@ -240,6 +240,12 @@ type Card struct {
 	Watermark     string `json:"watermark,omitempty"`
 	SecurityStamp string `json:"security_stamp,omitempty"`
 	FlavorText    string `json:"flavor_text,omitempty"`
+	// IllustrationID is Scryfall's illustration_id: the artwork, shared by
+	// every printing that reuses it. The deck importer looks it up in the
+	// checked-in Scryfall Tagger file (art_tags.json) and stamps the
+	// art's tags on game.Card.Printed (S82 seam S7-31) for the Un cards
+	// that ask what a card's art shows. Omitted on the wire when empty.
+	IllustrationID string `json:"illustration_id,omitempty"`
 	// AllParts is Scryfall's all_parts list, KEPT ONLY for its meld
 	// entries (component "meld_part" / "meld_result"): Load drops every
 	// other related card (tokens, combo pieces) as it decodes, so the
@@ -362,6 +368,11 @@ type CardFace struct {
 	// Animist) would resolve with no loyalty at all. The importer
 	// falls back to the first face that prints one.
 	Loyalty string `json:"loyalty"`
+
+	// IllustrationID is this face's artwork (Scryfall puts it on the
+	// faces, not the card, for double-faced layouts). S82 seam S7-31.
+	IllustrationID string `json:"illustration_id,omitempty"`
+
 	// Defense is the FACE's printed defense (CR 310.4). This is
 	// where every printed battle's number actually lives: the
 	// layout is `transform`, the top-level `defense` is null, and

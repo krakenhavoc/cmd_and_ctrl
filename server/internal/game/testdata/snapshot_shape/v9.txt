@@ -677,6 +677,9 @@ battlefield.cards[].preparedBy	object
 battlefield.cards[].preparedBy.epoch	number:int
 battlefield.cards[].preparedBy.id	custom(uuid.UUID)
 battlefield.cards[].printed	object
+battlefield.cards[].printed.artTagged	bool
+battlefield.cards[].printed.artTags	array
+battlefield.cards[].printed.artTags[]	string
 battlefield.cards[].printed.artist	string
 battlefield.cards[].printed.borderColor	string
 battlefield.cards[].printed.collectorNumber	string
@@ -684,6 +687,7 @@ battlefield.cards[].printed.flavorText	string
 battlefield.cards[].printed.frameEffects	array
 battlefield.cards[].printed.frameEffects[]	string
 battlefield.cards[].printed.fullArt	bool
+battlefield.cards[].printed.illustrationId	string
 battlefield.cards[].printed.promo	bool
 battlefield.cards[].printed.promoTypes	array
 battlefield.cards[].printed.promoTypes[]	string
@@ -1613,6 +1617,9 @@ delayedTriggers[].copiesSpell.card.preparedBy	object
 delayedTriggers[].copiesSpell.card.preparedBy.epoch	number:int
 delayedTriggers[].copiesSpell.card.preparedBy.id	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.printed	object
+delayedTriggers[].copiesSpell.card.printed.artTagged	bool
+delayedTriggers[].copiesSpell.card.printed.artTags	array
+delayedTriggers[].copiesSpell.card.printed.artTags[]	string
 delayedTriggers[].copiesSpell.card.printed.artist	string
 delayedTriggers[].copiesSpell.card.printed.borderColor	string
 delayedTriggers[].copiesSpell.card.printed.collectorNumber	string
@@ -1620,6 +1627,7 @@ delayedTriggers[].copiesSpell.card.printed.flavorText	string
 delayedTriggers[].copiesSpell.card.printed.frameEffects	array
 delayedTriggers[].copiesSpell.card.printed.frameEffects[]	string
 delayedTriggers[].copiesSpell.card.printed.fullArt	bool
+delayedTriggers[].copiesSpell.card.printed.illustrationId	string
 delayedTriggers[].copiesSpell.card.printed.promo	bool
 delayedTriggers[].copiesSpell.card.printed.promoTypes	array
 delayedTriggers[].copiesSpell.card.printed.promoTypes[]	string
@@ -2967,6 +2975,9 @@ enteringTokens[].preparedBy	object
 enteringTokens[].preparedBy.epoch	number:int
 enteringTokens[].preparedBy.id	custom(uuid.UUID)
 enteringTokens[].printed	object
+enteringTokens[].printed.artTagged	bool
+enteringTokens[].printed.artTags	array
+enteringTokens[].printed.artTags[]	string
 enteringTokens[].printed.artist	string
 enteringTokens[].printed.borderColor	string
 enteringTokens[].printed.collectorNumber	string
@@ -2974,6 +2985,7 @@ enteringTokens[].printed.flavorText	string
 enteringTokens[].printed.frameEffects	array
 enteringTokens[].printed.frameEffects[]	string
 enteringTokens[].printed.fullArt	bool
+enteringTokens[].printed.illustrationId	string
 enteringTokens[].printed.promo	bool
 enteringTokens[].printed.promoTypes	array
 enteringTokens[].printed.promoTypes[]	string
@@ -3962,6 +3974,9 @@ exile.cards[].preparedBy	object
 exile.cards[].preparedBy.epoch	number:int
 exile.cards[].preparedBy.id	custom(uuid.UUID)
 exile.cards[].printed	object
+exile.cards[].printed.artTagged	bool
+exile.cards[].printed.artTags	array
+exile.cards[].printed.artTags[]	string
 exile.cards[].printed.artist	string
 exile.cards[].printed.borderColor	string
 exile.cards[].printed.collectorNumber	string
@@ -3969,6 +3984,7 @@ exile.cards[].printed.flavorText	string
 exile.cards[].printed.frameEffects	array
 exile.cards[].printed.frameEffects[]	string
 exile.cards[].printed.fullArt	bool
+exile.cards[].printed.illustrationId	string
 exile.cards[].printed.promo	bool
 exile.cards[].printed.promoTypes	array
 exile.cards[].printed.promoTypes[]	string
@@ -13729,6 +13745,9 @@ frozenEntries[].event.keywordActionTail.armyToken.preparedBy	object
 frozenEntries[].event.keywordActionTail.armyToken.preparedBy.epoch	number:int
 frozenEntries[].event.keywordActionTail.armyToken.preparedBy.id	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.printed	object
+frozenEntries[].event.keywordActionTail.armyToken.printed.artTagged	bool
+frozenEntries[].event.keywordActionTail.armyToken.printed.artTags	array
+frozenEntries[].event.keywordActionTail.armyToken.printed.artTags[]	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.artist	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.borderColor	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.collectorNumber	string
@@ -13736,6 +13755,7 @@ frozenEntries[].event.keywordActionTail.armyToken.printed.flavorText	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.frameEffects	array
 frozenEntries[].event.keywordActionTail.armyToken.printed.frameEffects[]	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.fullArt	bool
+frozenEntries[].event.keywordActionTail.armyToken.printed.illustrationId	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.promo	bool
 frozenEntries[].event.keywordActionTail.armyToken.printed.promoTypes	array
 frozenEntries[].event.keywordActionTail.armyToken.printed.promoTypes[]	string
@@ -16988,6 +17008,9 @@ frozenEntries[].event.millTail.run.planned[].preparedBy	object
 frozenEntries[].event.millTail.run.planned[].preparedBy.epoch	number:int
 frozenEntries[].event.millTail.run.planned[].preparedBy.id	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].printed	object
+frozenEntries[].event.millTail.run.planned[].printed.artTagged	bool
+frozenEntries[].event.millTail.run.planned[].printed.artTags	array
+frozenEntries[].event.millTail.run.planned[].printed.artTags[]	string
 frozenEntries[].event.millTail.run.planned[].printed.artist	string
 frozenEntries[].event.millTail.run.planned[].printed.borderColor	string
 frozenEntries[].event.millTail.run.planned[].printed.collectorNumber	string
@@ -16995,6 +17018,7 @@ frozenEntries[].event.millTail.run.planned[].printed.flavorText	string
 frozenEntries[].event.millTail.run.planned[].printed.frameEffects	array
 frozenEntries[].event.millTail.run.planned[].printed.frameEffects[]	string
 frozenEntries[].event.millTail.run.planned[].printed.fullArt	bool
+frozenEntries[].event.millTail.run.planned[].printed.illustrationId	string
 frozenEntries[].event.millTail.run.planned[].printed.promo	bool
 frozenEntries[].event.millTail.run.planned[].printed.promoTypes	array
 frozenEntries[].event.millTail.run.planned[].printed.promoTypes[]	string
@@ -17854,6 +17878,9 @@ frozenEntries[].event.millTail.run.seen[].preparedBy	object
 frozenEntries[].event.millTail.run.seen[].preparedBy.epoch	number:int
 frozenEntries[].event.millTail.run.seen[].preparedBy.id	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].printed	object
+frozenEntries[].event.millTail.run.seen[].printed.artTagged	bool
+frozenEntries[].event.millTail.run.seen[].printed.artTags	array
+frozenEntries[].event.millTail.run.seen[].printed.artTags[]	string
 frozenEntries[].event.millTail.run.seen[].printed.artist	string
 frozenEntries[].event.millTail.run.seen[].printed.borderColor	string
 frozenEntries[].event.millTail.run.seen[].printed.collectorNumber	string
@@ -17861,6 +17888,7 @@ frozenEntries[].event.millTail.run.seen[].printed.flavorText	string
 frozenEntries[].event.millTail.run.seen[].printed.frameEffects	array
 frozenEntries[].event.millTail.run.seen[].printed.frameEffects[]	string
 frozenEntries[].event.millTail.run.seen[].printed.fullArt	bool
+frozenEntries[].event.millTail.run.seen[].printed.illustrationId	string
 frozenEntries[].event.millTail.run.seen[].printed.promo	bool
 frozenEntries[].event.millTail.run.seen[].printed.promoTypes	array
 frozenEntries[].event.millTail.run.seen[].printed.promoTypes[]	string
@@ -21125,6 +21153,9 @@ frozenEntries[].event.tokenGroups[].template.preparedBy	object
 frozenEntries[].event.tokenGroups[].template.preparedBy.epoch	number:int
 frozenEntries[].event.tokenGroups[].template.preparedBy.id	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.printed	object
+frozenEntries[].event.tokenGroups[].template.printed.artTagged	bool
+frozenEntries[].event.tokenGroups[].template.printed.artTags	array
+frozenEntries[].event.tokenGroups[].template.printed.artTags[]	string
 frozenEntries[].event.tokenGroups[].template.printed.artist	string
 frozenEntries[].event.tokenGroups[].template.printed.borderColor	string
 frozenEntries[].event.tokenGroups[].template.printed.collectorNumber	string
@@ -21132,6 +21163,7 @@ frozenEntries[].event.tokenGroups[].template.printed.flavorText	string
 frozenEntries[].event.tokenGroups[].template.printed.frameEffects	array
 frozenEntries[].event.tokenGroups[].template.printed.frameEffects[]	string
 frozenEntries[].event.tokenGroups[].template.printed.fullArt	bool
+frozenEntries[].event.tokenGroups[].template.printed.illustrationId	string
 frozenEntries[].event.tokenGroups[].template.printed.promo	bool
 frozenEntries[].event.tokenGroups[].template.printed.promoTypes	array
 frozenEntries[].event.tokenGroups[].template.printed.promoTypes[]	string
@@ -22794,6 +22826,9 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.preparedBy	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.preparedBy.epoch	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.preparedBy.id	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed	object
+frozenEntries[].event.tokensAfterMove[].groups[].template.printed.artTagged	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.printed.artTags	array
+frozenEntries[].event.tokensAfterMove[].groups[].template.printed.artTags[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.artist	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.borderColor	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.collectorNumber	string
@@ -22801,6 +22836,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.printed.flavorText	str
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.frameEffects	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.frameEffects[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.fullArt	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.printed.illustrationId	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.promo	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.promoTypes	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.promoTypes[]	string
@@ -23674,6 +23710,9 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].preparedBy	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].preparedBy.epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].preparedBy.id	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed	object
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.artTagged	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.artTags	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.artTags[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.artist	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.borderColor	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.collectorNumber	string
@@ -23681,6 +23720,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.flavorText	stri
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.frameEffects	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.frameEffects[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.fullArt	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.illustrationId	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.promo	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes[]	string
@@ -24540,6 +24580,9 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].preparedBy	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].preparedBy.epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].preparedBy.id	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed	object
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.artTagged	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.artTags	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.artTags[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.artist	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.borderColor	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.collectorNumber	string
@@ -24547,6 +24590,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.flavorText	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.frameEffects	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.frameEffects[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.fullArt	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.illustrationId	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.promo	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes[]	string
@@ -29462,6 +29506,9 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].preparedBy	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].preparedBy.epoch	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].preparedBy.id	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed	object
+frozenEntries[].event.zoneRoute.simultaneousExit[].printed.artTagged	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].printed.artTags	array
+frozenEntries[].event.zoneRoute.simultaneousExit[].printed.artTags[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.artist	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.borderColor	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.collectorNumber	string
@@ -29469,6 +29516,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].printed.flavorText	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.frameEffects	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.frameEffects[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.fullArt	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].printed.illustrationId	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.promo	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.promoTypes	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.promoTypes[]	string
@@ -31619,6 +31667,9 @@ lastKnownStack[].card.preparedBy	object
 lastKnownStack[].card.preparedBy.epoch	number:int
 lastKnownStack[].card.preparedBy.id	custom(uuid.UUID)
 lastKnownStack[].card.printed	object
+lastKnownStack[].card.printed.artTagged	bool
+lastKnownStack[].card.printed.artTags	array
+lastKnownStack[].card.printed.artTags[]	string
 lastKnownStack[].card.printed.artist	string
 lastKnownStack[].card.printed.borderColor	string
 lastKnownStack[].card.printed.collectorNumber	string
@@ -31626,6 +31677,7 @@ lastKnownStack[].card.printed.flavorText	string
 lastKnownStack[].card.printed.frameEffects	array
 lastKnownStack[].card.printed.frameEffects[]	string
 lastKnownStack[].card.printed.fullArt	bool
+lastKnownStack[].card.printed.illustrationId	string
 lastKnownStack[].card.printed.promo	bool
 lastKnownStack[].card.printed.promoTypes	array
 lastKnownStack[].card.printed.promoTypes[]	string
@@ -33021,6 +33073,9 @@ match.decks[].fixed[].preparedBy	object
 match.decks[].fixed[].preparedBy.epoch	number:int
 match.decks[].fixed[].preparedBy.id	custom(uuid.UUID)
 match.decks[].fixed[].printed	object
+match.decks[].fixed[].printed.artTagged	bool
+match.decks[].fixed[].printed.artTags	array
+match.decks[].fixed[].printed.artTags[]	string
 match.decks[].fixed[].printed.artist	string
 match.decks[].fixed[].printed.borderColor	string
 match.decks[].fixed[].printed.collectorNumber	string
@@ -33028,6 +33083,7 @@ match.decks[].fixed[].printed.flavorText	string
 match.decks[].fixed[].printed.frameEffects	array
 match.decks[].fixed[].printed.frameEffects[]	string
 match.decks[].fixed[].printed.fullArt	bool
+match.decks[].fixed[].printed.illustrationId	string
 match.decks[].fixed[].printed.promo	bool
 match.decks[].fixed[].printed.promoTypes	array
 match.decks[].fixed[].printed.promoTypes[]	string
@@ -33885,6 +33941,9 @@ match.decks[].main[].preparedBy	object
 match.decks[].main[].preparedBy.epoch	number:int
 match.decks[].main[].preparedBy.id	custom(uuid.UUID)
 match.decks[].main[].printed	object
+match.decks[].main[].printed.artTagged	bool
+match.decks[].main[].printed.artTags	array
+match.decks[].main[].printed.artTags[]	string
 match.decks[].main[].printed.artist	string
 match.decks[].main[].printed.borderColor	string
 match.decks[].main[].printed.collectorNumber	string
@@ -33892,6 +33951,7 @@ match.decks[].main[].printed.flavorText	string
 match.decks[].main[].printed.frameEffects	array
 match.decks[].main[].printed.frameEffects[]	string
 match.decks[].main[].printed.fullArt	bool
+match.decks[].main[].printed.illustrationId	string
 match.decks[].main[].printed.promo	bool
 match.decks[].main[].printed.promoTypes	array
 match.decks[].main[].printed.promoTypes[]	string
@@ -34752,6 +34812,9 @@ match.decks[].side[].preparedBy	object
 match.decks[].side[].preparedBy.epoch	number:int
 match.decks[].side[].preparedBy.id	custom(uuid.UUID)
 match.decks[].side[].printed	object
+match.decks[].side[].printed.artTagged	bool
+match.decks[].side[].printed.artTags	array
+match.decks[].side[].printed.artTags[]	string
 match.decks[].side[].printed.artist	string
 match.decks[].side[].printed.borderColor	string
 match.decks[].side[].printed.collectorNumber	string
@@ -34759,6 +34822,7 @@ match.decks[].side[].printed.flavorText	string
 match.decks[].side[].printed.frameEffects	array
 match.decks[].side[].printed.frameEffects[]	string
 match.decks[].side[].printed.fullArt	bool
+match.decks[].side[].printed.illustrationId	string
 match.decks[].side[].printed.promo	bool
 match.decks[].side[].printed.promoTypes	array
 match.decks[].side[].printed.promoTypes[]	string
@@ -43423,6 +43487,9 @@ movesAwaitingTokens[].keywordActionTail.armyToken.preparedBy	object
 movesAwaitingTokens[].keywordActionTail.armyToken.preparedBy.epoch	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.preparedBy.id	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.printed	object
+movesAwaitingTokens[].keywordActionTail.armyToken.printed.artTagged	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.printed.artTags	array
+movesAwaitingTokens[].keywordActionTail.armyToken.printed.artTags[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.artist	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.borderColor	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.collectorNumber	string
@@ -43430,6 +43497,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.printed.flavorText	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.frameEffects	array
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.frameEffects[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.fullArt	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.printed.illustrationId	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.promo	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.promoTypes	array
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.promoTypes[]	string
@@ -46682,6 +46750,9 @@ movesAwaitingTokens[].millTail.run.planned[].preparedBy	object
 movesAwaitingTokens[].millTail.run.planned[].preparedBy.epoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].preparedBy.id	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].printed	object
+movesAwaitingTokens[].millTail.run.planned[].printed.artTagged	bool
+movesAwaitingTokens[].millTail.run.planned[].printed.artTags	array
+movesAwaitingTokens[].millTail.run.planned[].printed.artTags[]	string
 movesAwaitingTokens[].millTail.run.planned[].printed.artist	string
 movesAwaitingTokens[].millTail.run.planned[].printed.borderColor	string
 movesAwaitingTokens[].millTail.run.planned[].printed.collectorNumber	string
@@ -46689,6 +46760,7 @@ movesAwaitingTokens[].millTail.run.planned[].printed.flavorText	string
 movesAwaitingTokens[].millTail.run.planned[].printed.frameEffects	array
 movesAwaitingTokens[].millTail.run.planned[].printed.frameEffects[]	string
 movesAwaitingTokens[].millTail.run.planned[].printed.fullArt	bool
+movesAwaitingTokens[].millTail.run.planned[].printed.illustrationId	string
 movesAwaitingTokens[].millTail.run.planned[].printed.promo	bool
 movesAwaitingTokens[].millTail.run.planned[].printed.promoTypes	array
 movesAwaitingTokens[].millTail.run.planned[].printed.promoTypes[]	string
@@ -47548,6 +47620,9 @@ movesAwaitingTokens[].millTail.run.seen[].preparedBy	object
 movesAwaitingTokens[].millTail.run.seen[].preparedBy.epoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].preparedBy.id	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].printed	object
+movesAwaitingTokens[].millTail.run.seen[].printed.artTagged	bool
+movesAwaitingTokens[].millTail.run.seen[].printed.artTags	array
+movesAwaitingTokens[].millTail.run.seen[].printed.artTags[]	string
 movesAwaitingTokens[].millTail.run.seen[].printed.artist	string
 movesAwaitingTokens[].millTail.run.seen[].printed.borderColor	string
 movesAwaitingTokens[].millTail.run.seen[].printed.collectorNumber	string
@@ -47555,6 +47630,7 @@ movesAwaitingTokens[].millTail.run.seen[].printed.flavorText	string
 movesAwaitingTokens[].millTail.run.seen[].printed.frameEffects	array
 movesAwaitingTokens[].millTail.run.seen[].printed.frameEffects[]	string
 movesAwaitingTokens[].millTail.run.seen[].printed.fullArt	bool
+movesAwaitingTokens[].millTail.run.seen[].printed.illustrationId	string
 movesAwaitingTokens[].millTail.run.seen[].printed.promo	bool
 movesAwaitingTokens[].millTail.run.seen[].printed.promoTypes	array
 movesAwaitingTokens[].millTail.run.seen[].printed.promoTypes[]	string
@@ -50819,6 +50895,9 @@ movesAwaitingTokens[].tokenGroups[].template.preparedBy	object
 movesAwaitingTokens[].tokenGroups[].template.preparedBy.epoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.preparedBy.id	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.printed	object
+movesAwaitingTokens[].tokenGroups[].template.printed.artTagged	bool
+movesAwaitingTokens[].tokenGroups[].template.printed.artTags	array
+movesAwaitingTokens[].tokenGroups[].template.printed.artTags[]	string
 movesAwaitingTokens[].tokenGroups[].template.printed.artist	string
 movesAwaitingTokens[].tokenGroups[].template.printed.borderColor	string
 movesAwaitingTokens[].tokenGroups[].template.printed.collectorNumber	string
@@ -50826,6 +50905,7 @@ movesAwaitingTokens[].tokenGroups[].template.printed.flavorText	string
 movesAwaitingTokens[].tokenGroups[].template.printed.frameEffects	array
 movesAwaitingTokens[].tokenGroups[].template.printed.frameEffects[]	string
 movesAwaitingTokens[].tokenGroups[].template.printed.fullArt	bool
+movesAwaitingTokens[].tokenGroups[].template.printed.illustrationId	string
 movesAwaitingTokens[].tokenGroups[].template.printed.promo	bool
 movesAwaitingTokens[].tokenGroups[].template.printed.promoTypes	array
 movesAwaitingTokens[].tokenGroups[].template.printed.promoTypes[]	string
@@ -52488,6 +52568,9 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.preparedBy	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.preparedBy.epoch	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.preparedBy.id	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed	object
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.artTagged	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.artTags	array
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.artTags[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.artist	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.borderColor	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.collectorNumber	string
@@ -52495,6 +52578,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.flavorText	str
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.frameEffects	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.frameEffects[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.fullArt	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.illustrationId	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.promo	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.promoTypes	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.promoTypes[]	string
@@ -53368,6 +53452,9 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].preparedBy	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].preparedBy.epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].preparedBy.id	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed	object
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.artTagged	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.artTags	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.artTags[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.artist	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.borderColor	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.collectorNumber	string
@@ -53375,6 +53462,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.flavorText	stri
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.frameEffects	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.frameEffects[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.fullArt	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.illustrationId	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.promo	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.promoTypes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.promoTypes[]	string
@@ -54234,6 +54322,9 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].preparedBy	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].preparedBy.epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].preparedBy.id	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed	object
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.artTagged	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.artTags	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.artTags[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.artist	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.borderColor	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.collectorNumber	string
@@ -54241,6 +54332,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.flavorText	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.frameEffects	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.frameEffects[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.fullArt	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.illustrationId	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.promo	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.promoTypes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.promoTypes[]	string
@@ -59156,6 +59248,9 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].preparedBy	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].preparedBy.epoch	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].preparedBy.id	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed	object
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.artTagged	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.artTags	array
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.artTags[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.artist	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.borderColor	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.collectorNumber	string
@@ -59163,6 +59258,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.flavorText	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.frameEffects	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.frameEffects[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.fullArt	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.illustrationId	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.promo	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.promoTypes	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.promoTypes[]	string
@@ -61746,6 +61842,9 @@ pendingChoices[].attackSplit.settled.chosen[].template.preparedBy	object
 pendingChoices[].attackSplit.settled.chosen[].template.preparedBy.epoch	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.preparedBy.id	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.printed	object
+pendingChoices[].attackSplit.settled.chosen[].template.printed.artTagged	bool
+pendingChoices[].attackSplit.settled.chosen[].template.printed.artTags	array
+pendingChoices[].attackSplit.settled.chosen[].template.printed.artTags[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.artist	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.borderColor	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.collectorNumber	string
@@ -61753,6 +61852,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.printed.flavorText	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.frameEffects	array
 pendingChoices[].attackSplit.settled.chosen[].template.printed.frameEffects[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.fullArt	bool
+pendingChoices[].attackSplit.settled.chosen[].template.printed.illustrationId	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.promo	bool
 pendingChoices[].attackSplit.settled.chosen[].template.printed.promoTypes	array
 pendingChoices[].attackSplit.settled.chosen[].template.printed.promoTypes[]	string
@@ -62632,6 +62732,9 @@ pendingChoices[].attackSplit.settled.groups[].template.preparedBy	object
 pendingChoices[].attackSplit.settled.groups[].template.preparedBy.epoch	number:int
 pendingChoices[].attackSplit.settled.groups[].template.preparedBy.id	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.printed	object
+pendingChoices[].attackSplit.settled.groups[].template.printed.artTagged	bool
+pendingChoices[].attackSplit.settled.groups[].template.printed.artTags	array
+pendingChoices[].attackSplit.settled.groups[].template.printed.artTags[]	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.artist	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.borderColor	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.collectorNumber	string
@@ -62639,6 +62742,7 @@ pendingChoices[].attackSplit.settled.groups[].template.printed.flavorText	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.frameEffects	array
 pendingChoices[].attackSplit.settled.groups[].template.printed.frameEffects[]	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.fullArt	bool
+pendingChoices[].attackSplit.settled.groups[].template.printed.illustrationId	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.promo	bool
 pendingChoices[].attackSplit.settled.groups[].template.printed.promoTypes	array
 pendingChoices[].attackSplit.settled.groups[].template.printed.promoTypes[]	string
@@ -64281,6 +64385,9 @@ pendingChoices[].attackSplit.template.preparedBy	object
 pendingChoices[].attackSplit.template.preparedBy.epoch	number:int
 pendingChoices[].attackSplit.template.preparedBy.id	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.printed	object
+pendingChoices[].attackSplit.template.printed.artTagged	bool
+pendingChoices[].attackSplit.template.printed.artTags	array
+pendingChoices[].attackSplit.template.printed.artTags[]	string
 pendingChoices[].attackSplit.template.printed.artist	string
 pendingChoices[].attackSplit.template.printed.borderColor	string
 pendingChoices[].attackSplit.template.printed.collectorNumber	string
@@ -64288,6 +64395,7 @@ pendingChoices[].attackSplit.template.printed.flavorText	string
 pendingChoices[].attackSplit.template.printed.frameEffects	array
 pendingChoices[].attackSplit.template.printed.frameEffects[]	string
 pendingChoices[].attackSplit.template.printed.fullArt	bool
+pendingChoices[].attackSplit.template.printed.illustrationId	string
 pendingChoices[].attackSplit.template.printed.promo	bool
 pendingChoices[].attackSplit.template.printed.promoTypes	array
 pendingChoices[].attackSplit.template.printed.promoTypes[]	string
@@ -65602,6 +65710,9 @@ pendingChoices[].copyWalk.src.preparedBy	object
 pendingChoices[].copyWalk.src.preparedBy.epoch	number:int
 pendingChoices[].copyWalk.src.preparedBy.id	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.printed	object
+pendingChoices[].copyWalk.src.printed.artTagged	bool
+pendingChoices[].copyWalk.src.printed.artTags	array
+pendingChoices[].copyWalk.src.printed.artTags[]	string
 pendingChoices[].copyWalk.src.printed.artist	string
 pendingChoices[].copyWalk.src.printed.borderColor	string
 pendingChoices[].copyWalk.src.printed.collectorNumber	string
@@ -65609,6 +65720,7 @@ pendingChoices[].copyWalk.src.printed.flavorText	string
 pendingChoices[].copyWalk.src.printed.frameEffects	array
 pendingChoices[].copyWalk.src.printed.frameEffects[]	string
 pendingChoices[].copyWalk.src.printed.fullArt	bool
+pendingChoices[].copyWalk.src.printed.illustrationId	string
 pendingChoices[].copyWalk.src.printed.promo	bool
 pendingChoices[].copyWalk.src.printed.promoTypes	array
 pendingChoices[].copyWalk.src.printed.promoTypes[]	string
@@ -80905,6 +81017,9 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.preparedBy	
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.preparedBy.epoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.preparedBy.id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed	object
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.artTagged	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.artTags	array
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.artTags[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.artist	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.borderColor	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.collectorNumber	string
@@ -80912,6 +81027,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.fla
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.frameEffects	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.fullArt	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.illustrationId	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.promo	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.promoTypes	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.promoTypes[]	string
@@ -84164,6 +84280,9 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].preparedBy	objec
 pendingChoices[].replacementResume.event.millTail.run.planned[].preparedBy.epoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].preparedBy.id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed	object
+pendingChoices[].replacementResume.event.millTail.run.planned[].printed.artTagged	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].printed.artTags	array
+pendingChoices[].replacementResume.event.millTail.run.planned[].printed.artTags[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.artist	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.borderColor	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.collectorNumber	string
@@ -84171,6 +84290,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].printed.flavorTe
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.frameEffects	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.fullArt	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].printed.illustrationId	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.promo	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.promoTypes	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.promoTypes[]	string
@@ -85030,6 +85150,9 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].preparedBy	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].preparedBy.epoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].preparedBy.id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed	object
+pendingChoices[].replacementResume.event.millTail.run.seen[].printed.artTagged	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].printed.artTags	array
+pendingChoices[].replacementResume.event.millTail.run.seen[].printed.artTags[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.artist	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.borderColor	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.collectorNumber	string
@@ -85037,6 +85160,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].printed.flavorText	
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.frameEffects	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.fullArt	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].printed.illustrationId	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.promo	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.promoTypes	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.promoTypes[]	string
@@ -88301,6 +88425,9 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.preparedBy	objec
 pendingChoices[].replacementResume.event.tokenGroups[].template.preparedBy.epoch	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.preparedBy.id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed	object
+pendingChoices[].replacementResume.event.tokenGroups[].template.printed.artTagged	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.printed.artTags	array
+pendingChoices[].replacementResume.event.tokenGroups[].template.printed.artTags[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.artist	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.borderColor	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.collectorNumber	string
@@ -88308,6 +88435,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.printed.flavorTe
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.frameEffects	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.fullArt	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.printed.illustrationId	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.promo	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.promoTypes	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.promoTypes[]	string
@@ -89970,6 +90098,9 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pre
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.preparedBy.epoch	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.preparedBy.id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed	object
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.artTagged	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.artTags	array
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.artTags[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.artist	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.borderColor	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.collectorNumber	string
@@ -89977,6 +90108,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pri
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.frameEffects	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.fullArt	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.illustrationId	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.promo	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.promoTypes	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.promoTypes[]	string
@@ -90850,6 +90982,9 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].prep
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].preparedBy.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].preparedBy.id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed	object
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.artTagged	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.artTags	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.artTags[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.artist	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.borderColor	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.collectorNumber	string
@@ -90857,6 +90992,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].prin
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.frameEffects	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.fullArt	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.illustrationId	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.promo	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes[]	string
@@ -91716,6 +91852,9 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].prepare
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].preparedBy.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].preparedBy.id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed	object
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.artTagged	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.artTags	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.artTags[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.artist	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.borderColor	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.collectorNumber	string
@@ -91723,6 +91862,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.frameEffects	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.fullArt	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.illustrationId	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.promo	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes[]	string
@@ -96638,6 +96778,9 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].preparedBy
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].preparedBy.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].preparedBy.id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed	object
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.artTagged	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.artTags	array
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.artTags[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.artist	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.borderColor	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.collectorNumber	string
@@ -96645,6 +96788,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.fl
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.frameEffects	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.frameEffects[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.fullArt	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.illustrationId	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.promo	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.promoTypes	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.promoTypes[]	string
@@ -99961,6 +100105,9 @@ pendingChoices[].targetWalk.frame.source.preparedBy	object
 pendingChoices[].targetWalk.frame.source.preparedBy.epoch	number:int
 pendingChoices[].targetWalk.frame.source.preparedBy.id	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.printed	object
+pendingChoices[].targetWalk.frame.source.printed.artTagged	bool
+pendingChoices[].targetWalk.frame.source.printed.artTags	array
+pendingChoices[].targetWalk.frame.source.printed.artTags[]	string
 pendingChoices[].targetWalk.frame.source.printed.artist	string
 pendingChoices[].targetWalk.frame.source.printed.borderColor	string
 pendingChoices[].targetWalk.frame.source.printed.collectorNumber	string
@@ -99968,6 +100115,7 @@ pendingChoices[].targetWalk.frame.source.printed.flavorText	string
 pendingChoices[].targetWalk.frame.source.printed.frameEffects	array
 pendingChoices[].targetWalk.frame.source.printed.frameEffects[]	string
 pendingChoices[].targetWalk.frame.source.printed.fullArt	bool
+pendingChoices[].targetWalk.frame.source.printed.illustrationId	string
 pendingChoices[].targetWalk.frame.source.printed.promo	bool
 pendingChoices[].targetWalk.frame.source.printed.promoTypes	array
 pendingChoices[].targetWalk.frame.source.printed.promoTypes[]	string
@@ -101417,6 +101565,9 @@ pendingChoices[].triggerFrame.source.preparedBy	object
 pendingChoices[].triggerFrame.source.preparedBy.epoch	number:int
 pendingChoices[].triggerFrame.source.preparedBy.id	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.printed	object
+pendingChoices[].triggerFrame.source.printed.artTagged	bool
+pendingChoices[].triggerFrame.source.printed.artTags	array
+pendingChoices[].triggerFrame.source.printed.artTags[]	string
 pendingChoices[].triggerFrame.source.printed.artist	string
 pendingChoices[].triggerFrame.source.printed.borderColor	string
 pendingChoices[].triggerFrame.source.printed.collectorNumber	string
@@ -101424,6 +101575,7 @@ pendingChoices[].triggerFrame.source.printed.flavorText	string
 pendingChoices[].triggerFrame.source.printed.frameEffects	array
 pendingChoices[].triggerFrame.source.printed.frameEffects[]	string
 pendingChoices[].triggerFrame.source.printed.fullArt	bool
+pendingChoices[].triggerFrame.source.printed.illustrationId	string
 pendingChoices[].triggerFrame.source.printed.promo	bool
 pendingChoices[].triggerFrame.source.printed.promoTypes	array
 pendingChoices[].triggerFrame.source.printed.promoTypes[]	string
@@ -103164,6 +103316,9 @@ phasedOut.cards[].preparedBy	object
 phasedOut.cards[].preparedBy.epoch	number:int
 phasedOut.cards[].preparedBy.id	custom(uuid.UUID)
 phasedOut.cards[].printed	object
+phasedOut.cards[].printed.artTagged	bool
+phasedOut.cards[].printed.artTags	array
+phasedOut.cards[].printed.artTags[]	string
 phasedOut.cards[].printed.artist	string
 phasedOut.cards[].printed.borderColor	string
 phasedOut.cards[].printed.collectorNumber	string
@@ -103171,6 +103326,7 @@ phasedOut.cards[].printed.flavorText	string
 phasedOut.cards[].printed.frameEffects	array
 phasedOut.cards[].printed.frameEffects[]	string
 phasedOut.cards[].printed.fullArt	bool
+phasedOut.cards[].printed.illustrationId	string
 phasedOut.cards[].printed.promo	bool
 phasedOut.cards[].printed.promoTypes	array
 phasedOut.cards[].printed.promoTypes[]	string
@@ -104036,6 +104192,9 @@ planechase.deck.cards[].preparedBy	object
 planechase.deck.cards[].preparedBy.epoch	number:int
 planechase.deck.cards[].preparedBy.id	custom(uuid.UUID)
 planechase.deck.cards[].printed	object
+planechase.deck.cards[].printed.artTagged	bool
+planechase.deck.cards[].printed.artTags	array
+planechase.deck.cards[].printed.artTags[]	string
 planechase.deck.cards[].printed.artist	string
 planechase.deck.cards[].printed.borderColor	string
 planechase.deck.cards[].printed.collectorNumber	string
@@ -104043,6 +104202,7 @@ planechase.deck.cards[].printed.flavorText	string
 planechase.deck.cards[].printed.frameEffects	array
 planechase.deck.cards[].printed.frameEffects[]	string
 planechase.deck.cards[].printed.fullArt	bool
+planechase.deck.cards[].printed.illustrationId	string
 planechase.deck.cards[].printed.promo	bool
 planechase.deck.cards[].printed.promoTypes	array
 planechase.deck.cards[].printed.promoTypes[]	string
@@ -104905,6 +105065,9 @@ planechase.faceUp.cards[].preparedBy	object
 planechase.faceUp.cards[].preparedBy.epoch	number:int
 planechase.faceUp.cards[].preparedBy.id	custom(uuid.UUID)
 planechase.faceUp.cards[].printed	object
+planechase.faceUp.cards[].printed.artTagged	bool
+planechase.faceUp.cards[].printed.artTags	array
+planechase.faceUp.cards[].printed.artTags[]	string
 planechase.faceUp.cards[].printed.artist	string
 planechase.faceUp.cards[].printed.borderColor	string
 planechase.faceUp.cards[].printed.collectorNumber	string
@@ -104912,6 +105075,7 @@ planechase.faceUp.cards[].printed.flavorText	string
 planechase.faceUp.cards[].printed.frameEffects	array
 planechase.faceUp.cards[].printed.frameEffects[]	string
 planechase.faceUp.cards[].printed.fullArt	bool
+planechase.faceUp.cards[].printed.illustrationId	string
 planechase.faceUp.cards[].printed.promo	bool
 planechase.faceUp.cards[].printed.promoTypes	array
 planechase.faceUp.cards[].printed.promoTypes[]	string
@@ -106037,6 +106201,9 @@ resolving.card.preparedBy	object
 resolving.card.preparedBy.epoch	number:int
 resolving.card.preparedBy.id	custom(uuid.UUID)
 resolving.card.printed	object
+resolving.card.printed.artTagged	bool
+resolving.card.printed.artTags	array
+resolving.card.printed.artTags[]	string
 resolving.card.printed.artist	string
 resolving.card.printed.borderColor	string
 resolving.card.printed.collectorNumber	string
@@ -106044,6 +106211,7 @@ resolving.card.printed.flavorText	string
 resolving.card.printed.frameEffects	array
 resolving.card.printed.frameEffects[]	string
 resolving.card.printed.fullArt	bool
+resolving.card.printed.illustrationId	string
 resolving.card.printed.promo	bool
 resolving.card.printed.promoTypes	array
 resolving.card.printed.promoTypes[]	string
@@ -107636,6 +107804,9 @@ seats[].attractionDeck.cards[].preparedBy	object
 seats[].attractionDeck.cards[].preparedBy.epoch	number:int
 seats[].attractionDeck.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].attractionDeck.cards[].printed	object
+seats[].attractionDeck.cards[].printed.artTagged	bool
+seats[].attractionDeck.cards[].printed.artTags	array
+seats[].attractionDeck.cards[].printed.artTags[]	string
 seats[].attractionDeck.cards[].printed.artist	string
 seats[].attractionDeck.cards[].printed.borderColor	string
 seats[].attractionDeck.cards[].printed.collectorNumber	string
@@ -107643,6 +107814,7 @@ seats[].attractionDeck.cards[].printed.flavorText	string
 seats[].attractionDeck.cards[].printed.frameEffects	array
 seats[].attractionDeck.cards[].printed.frameEffects[]	string
 seats[].attractionDeck.cards[].printed.fullArt	bool
+seats[].attractionDeck.cards[].printed.illustrationId	string
 seats[].attractionDeck.cards[].printed.promo	bool
 seats[].attractionDeck.cards[].printed.promoTypes	array
 seats[].attractionDeck.cards[].printed.promoTypes[]	string
@@ -108711,6 +108883,9 @@ seats[].command.cards[].preparedBy	object
 seats[].command.cards[].preparedBy.epoch	number:int
 seats[].command.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].command.cards[].printed	object
+seats[].command.cards[].printed.artTagged	bool
+seats[].command.cards[].printed.artTags	array
+seats[].command.cards[].printed.artTags[]	string
 seats[].command.cards[].printed.artist	string
 seats[].command.cards[].printed.borderColor	string
 seats[].command.cards[].printed.collectorNumber	string
@@ -108718,6 +108893,7 @@ seats[].command.cards[].printed.flavorText	string
 seats[].command.cards[].printed.frameEffects	array
 seats[].command.cards[].printed.frameEffects[]	string
 seats[].command.cards[].printed.fullArt	bool
+seats[].command.cards[].printed.illustrationId	string
 seats[].command.cards[].printed.promo	bool
 seats[].command.cards[].printed.promoTypes	array
 seats[].command.cards[].printed.promoTypes[]	string
@@ -109582,6 +109758,9 @@ seats[].companion.cards[].preparedBy	object
 seats[].companion.cards[].preparedBy.epoch	number:int
 seats[].companion.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].companion.cards[].printed	object
+seats[].companion.cards[].printed.artTagged	bool
+seats[].companion.cards[].printed.artTags	array
+seats[].companion.cards[].printed.artTags[]	string
 seats[].companion.cards[].printed.artist	string
 seats[].companion.cards[].printed.borderColor	string
 seats[].companion.cards[].printed.collectorNumber	string
@@ -109589,6 +109768,7 @@ seats[].companion.cards[].printed.flavorText	string
 seats[].companion.cards[].printed.frameEffects	array
 seats[].companion.cards[].printed.frameEffects[]	string
 seats[].companion.cards[].printed.fullArt	bool
+seats[].companion.cards[].printed.illustrationId	string
 seats[].companion.cards[].printed.promo	bool
 seats[].companion.cards[].printed.promoTypes	array
 seats[].companion.cards[].printed.promoTypes[]	string
@@ -110451,6 +110631,9 @@ seats[].contraptionDeck.cards[].preparedBy	object
 seats[].contraptionDeck.cards[].preparedBy.epoch	number:int
 seats[].contraptionDeck.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].printed	object
+seats[].contraptionDeck.cards[].printed.artTagged	bool
+seats[].contraptionDeck.cards[].printed.artTags	array
+seats[].contraptionDeck.cards[].printed.artTags[]	string
 seats[].contraptionDeck.cards[].printed.artist	string
 seats[].contraptionDeck.cards[].printed.borderColor	string
 seats[].contraptionDeck.cards[].printed.collectorNumber	string
@@ -110458,6 +110641,7 @@ seats[].contraptionDeck.cards[].printed.flavorText	string
 seats[].contraptionDeck.cards[].printed.frameEffects	array
 seats[].contraptionDeck.cards[].printed.frameEffects[]	string
 seats[].contraptionDeck.cards[].printed.fullArt	bool
+seats[].contraptionDeck.cards[].printed.illustrationId	string
 seats[].contraptionDeck.cards[].printed.promo	bool
 seats[].contraptionDeck.cards[].printed.promoTypes	array
 seats[].contraptionDeck.cards[].printed.promoTypes[]	string
@@ -111323,6 +111507,9 @@ seats[].departedPermanents[].source.preparedBy	object
 seats[].departedPermanents[].source.preparedBy.epoch	number:int
 seats[].departedPermanents[].source.preparedBy.id	custom(uuid.UUID)
 seats[].departedPermanents[].source.printed	object
+seats[].departedPermanents[].source.printed.artTagged	bool
+seats[].departedPermanents[].source.printed.artTags	array
+seats[].departedPermanents[].source.printed.artTags[]	string
 seats[].departedPermanents[].source.printed.artist	string
 seats[].departedPermanents[].source.printed.borderColor	string
 seats[].departedPermanents[].source.printed.collectorNumber	string
@@ -111330,6 +111517,7 @@ seats[].departedPermanents[].source.printed.flavorText	string
 seats[].departedPermanents[].source.printed.frameEffects	array
 seats[].departedPermanents[].source.printed.frameEffects[]	string
 seats[].departedPermanents[].source.printed.fullArt	bool
+seats[].departedPermanents[].source.printed.illustrationId	string
 seats[].departedPermanents[].source.printed.promo	bool
 seats[].departedPermanents[].source.printed.promoTypes	array
 seats[].departedPermanents[].source.printed.promoTypes[]	string
@@ -112217,6 +112405,9 @@ seats[].emblems.cards[].preparedBy	object
 seats[].emblems.cards[].preparedBy.epoch	number:int
 seats[].emblems.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].emblems.cards[].printed	object
+seats[].emblems.cards[].printed.artTagged	bool
+seats[].emblems.cards[].printed.artTags	array
+seats[].emblems.cards[].printed.artTags[]	string
 seats[].emblems.cards[].printed.artist	string
 seats[].emblems.cards[].printed.borderColor	string
 seats[].emblems.cards[].printed.collectorNumber	string
@@ -112224,6 +112415,7 @@ seats[].emblems.cards[].printed.flavorText	string
 seats[].emblems.cards[].printed.frameEffects	array
 seats[].emblems.cards[].printed.frameEffects[]	string
 seats[].emblems.cards[].printed.fullArt	bool
+seats[].emblems.cards[].printed.illustrationId	string
 seats[].emblems.cards[].printed.promo	bool
 seats[].emblems.cards[].printed.promoTypes	array
 seats[].emblems.cards[].printed.promoTypes[]	string
@@ -113184,6 +113376,9 @@ seats[].graveyard.cards[].preparedBy	object
 seats[].graveyard.cards[].preparedBy.epoch	number:int
 seats[].graveyard.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].graveyard.cards[].printed	object
+seats[].graveyard.cards[].printed.artTagged	bool
+seats[].graveyard.cards[].printed.artTags	array
+seats[].graveyard.cards[].printed.artTags[]	string
 seats[].graveyard.cards[].printed.artist	string
 seats[].graveyard.cards[].printed.borderColor	string
 seats[].graveyard.cards[].printed.collectorNumber	string
@@ -113191,6 +113386,7 @@ seats[].graveyard.cards[].printed.flavorText	string
 seats[].graveyard.cards[].printed.frameEffects	array
 seats[].graveyard.cards[].printed.frameEffects[]	string
 seats[].graveyard.cards[].printed.fullArt	bool
+seats[].graveyard.cards[].printed.illustrationId	string
 seats[].graveyard.cards[].printed.promo	bool
 seats[].graveyard.cards[].printed.promoTypes	array
 seats[].graveyard.cards[].printed.promoTypes[]	string
@@ -114051,6 +114247,9 @@ seats[].hand.cards[].preparedBy	object
 seats[].hand.cards[].preparedBy.epoch	number:int
 seats[].hand.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].hand.cards[].printed	object
+seats[].hand.cards[].printed.artTagged	bool
+seats[].hand.cards[].printed.artTags	array
+seats[].hand.cards[].printed.artTags[]	string
 seats[].hand.cards[].printed.artist	string
 seats[].hand.cards[].printed.borderColor	string
 seats[].hand.cards[].printed.collectorNumber	string
@@ -114058,6 +114257,7 @@ seats[].hand.cards[].printed.flavorText	string
 seats[].hand.cards[].printed.frameEffects	array
 seats[].hand.cards[].printed.frameEffects[]	string
 seats[].hand.cards[].printed.fullArt	bool
+seats[].hand.cards[].printed.illustrationId	string
 seats[].hand.cards[].printed.promo	bool
 seats[].hand.cards[].printed.promoTypes	array
 seats[].hand.cards[].printed.promoTypes[]	string
@@ -114923,6 +115123,9 @@ seats[].junkyard.cards[].preparedBy	object
 seats[].junkyard.cards[].preparedBy.epoch	number:int
 seats[].junkyard.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].junkyard.cards[].printed	object
+seats[].junkyard.cards[].printed.artTagged	bool
+seats[].junkyard.cards[].printed.artTags	array
+seats[].junkyard.cards[].printed.artTags[]	string
 seats[].junkyard.cards[].printed.artist	string
 seats[].junkyard.cards[].printed.borderColor	string
 seats[].junkyard.cards[].printed.collectorNumber	string
@@ -114930,6 +115133,7 @@ seats[].junkyard.cards[].printed.flavorText	string
 seats[].junkyard.cards[].printed.frameEffects	array
 seats[].junkyard.cards[].printed.frameEffects[]	string
 seats[].junkyard.cards[].printed.fullArt	bool
+seats[].junkyard.cards[].printed.illustrationId	string
 seats[].junkyard.cards[].printed.promo	bool
 seats[].junkyard.cards[].printed.promoTypes	array
 seats[].junkyard.cards[].printed.promoTypes[]	string
@@ -115820,6 +116024,9 @@ seats[].library.cards[].preparedBy	object
 seats[].library.cards[].preparedBy.epoch	number:int
 seats[].library.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].library.cards[].printed	object
+seats[].library.cards[].printed.artTagged	bool
+seats[].library.cards[].printed.artTags	array
+seats[].library.cards[].printed.artTags[]	string
 seats[].library.cards[].printed.artist	string
 seats[].library.cards[].printed.borderColor	string
 seats[].library.cards[].printed.collectorNumber	string
@@ -115827,6 +116034,7 @@ seats[].library.cards[].printed.flavorText	string
 seats[].library.cards[].printed.frameEffects	array
 seats[].library.cards[].printed.frameEffects[]	string
 seats[].library.cards[].printed.fullArt	bool
+seats[].library.cards[].printed.illustrationId	string
 seats[].library.cards[].printed.promo	bool
 seats[].library.cards[].printed.promoTypes	array
 seats[].library.cards[].printed.promoTypes[]	string
@@ -116737,6 +116945,9 @@ seats[].scrapheap.cards[].preparedBy	object
 seats[].scrapheap.cards[].preparedBy.epoch	number:int
 seats[].scrapheap.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].scrapheap.cards[].printed	object
+seats[].scrapheap.cards[].printed.artTagged	bool
+seats[].scrapheap.cards[].printed.artTags	array
+seats[].scrapheap.cards[].printed.artTags[]	string
 seats[].scrapheap.cards[].printed.artist	string
 seats[].scrapheap.cards[].printed.borderColor	string
 seats[].scrapheap.cards[].printed.collectorNumber	string
@@ -116744,6 +116955,7 @@ seats[].scrapheap.cards[].printed.flavorText	string
 seats[].scrapheap.cards[].printed.frameEffects	array
 seats[].scrapheap.cards[].printed.frameEffects[]	string
 seats[].scrapheap.cards[].printed.fullArt	bool
+seats[].scrapheap.cards[].printed.illustrationId	string
 seats[].scrapheap.cards[].printed.promo	bool
 seats[].scrapheap.cards[].printed.promoTypes	array
 seats[].scrapheap.cards[].printed.promoTypes[]	string
@@ -117605,6 +117817,9 @@ seats[].sideboard.cards[].preparedBy	object
 seats[].sideboard.cards[].preparedBy.epoch	number:int
 seats[].sideboard.cards[].preparedBy.id	custom(uuid.UUID)
 seats[].sideboard.cards[].printed	object
+seats[].sideboard.cards[].printed.artTagged	bool
+seats[].sideboard.cards[].printed.artTags	array
+seats[].sideboard.cards[].printed.artTags[]	string
 seats[].sideboard.cards[].printed.artist	string
 seats[].sideboard.cards[].printed.borderColor	string
 seats[].sideboard.cards[].printed.collectorNumber	string
@@ -117612,6 +117827,7 @@ seats[].sideboard.cards[].printed.flavorText	string
 seats[].sideboard.cards[].printed.frameEffects	array
 seats[].sideboard.cards[].printed.frameEffects[]	string
 seats[].sideboard.cards[].printed.fullArt	bool
+seats[].sideboard.cards[].printed.illustrationId	string
 seats[].sideboard.cards[].printed.promo	bool
 seats[].sideboard.cards[].printed.promoTypes	array
 seats[].sideboard.cards[].printed.promoTypes[]	string
@@ -118932,6 +119148,9 @@ stack.cards[].preparedBy	object
 stack.cards[].preparedBy.epoch	number:int
 stack.cards[].preparedBy.id	custom(uuid.UUID)
 stack.cards[].printed	object
+stack.cards[].printed.artTagged	bool
+stack.cards[].printed.artTags	array
+stack.cards[].printed.artTags[]	string
 stack.cards[].printed.artist	string
 stack.cards[].printed.borderColor	string
 stack.cards[].printed.collectorNumber	string
@@ -118939,6 +119158,7 @@ stack.cards[].printed.flavorText	string
 stack.cards[].printed.frameEffects	array
 stack.cards[].printed.frameEffects[]	string
 stack.cards[].printed.fullArt	bool
+stack.cards[].printed.illustrationId	string
 stack.cards[].printed.promo	bool
 stack.cards[].printed.promoTypes	array
 stack.cards[].printed.promoTypes[]	string
