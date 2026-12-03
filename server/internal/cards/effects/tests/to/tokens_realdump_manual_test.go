@@ -340,6 +340,9 @@ var knownUnmatchedTokens = map[string]string{
 	// Monk creature token". The only Monk token cards in the dump are 1/1s
 	// with prowess; the template follows the oracle text.
 	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
+	// gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, "named Rabid Sheep"; the
+	// printed token card for it is named Sheep.
+	"2/2 green Sheep named Rabid Sheep": "Flock of Rabid Sheep names its Sheep Rabid Sheep; the printed token card is named Sheep",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

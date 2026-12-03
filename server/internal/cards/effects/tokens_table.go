@@ -893,4 +893,7 @@ var TokenTable = map[string]game.Card{
 	// S82 GAP6 seams (#6479): Friarball's Monk. No token card was printed for
 	// it (see knownUnmatchedTokens); the template follows the oracle text.
 	"2/2 white Monk": {Name: "Monk", TypeLine: "Token Creature — Monk", Power: 2, Toughness: 2, Colors: []string{"W"}},
+	// S82 gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, which the card
+	// names "Rabid Sheep" (the printed token card is named Sheep).
+	"2/2 green Sheep named Rabid Sheep": {Name: "Rabid Sheep", TypeLine: "Token Creature — Sheep", Power: 2, Toughness: 2, Colors: []string{"G"}},
 }

@@ -41,13 +41,8 @@ func init() {
 				return ev.Kind == game.RepEventDraw && ev.DrawPlayer != uuid.Nil && g.PlayerByIDForEffect(ev.DrawPlayer) != nil
 			},
 			DrawInstead: sharedFateDraw,
-			Controller: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) uuid.UUID {
-				if ev.DrawPlayer != uuid.Nil {
-					return ev.DrawPlayer
-				}
-				return src.Controller
-			},
-			Label: "Shared Fate: instead of drawing, exile the top card of an opponent's library face down",
+			Controller:  effects.DrawingPlayerControlsTheReplacement,
+			Label:       "Shared Fate: instead of drawing, exile the top card of an opponent's library face down",
 		}},
 	})
 }

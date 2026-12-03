@@ -564,6 +564,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d116 (#5603).
 	"Part the Veil": "returns only its caster's own creatures to hand, not a board",
+
+	// gap7 f047 (#6479).
+	"Gerrymandering": "exiles every land and deals the same number back at random to each player: the lands stay on the table, redistributed, not removed",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
