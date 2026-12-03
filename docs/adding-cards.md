@@ -25,6 +25,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Seek (S7-03, #6479)](#seek-s7-03-6479)
+  - [Heist (S7-05, #6479)](#heist-s7-05-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
@@ -964,6 +965,26 @@ hand on the bottom", Seek New Knowledge). "Seek … and exile that card" and
 through the linked exile doors. The pick is `ChooseAtRandomForEffect`, the
 keyed pick stream, so an undo or a restore seeks the same card. A seek
 into the hand declares `Purpose{Tutors: n}`.
+
+### Heist (S7-05, #6479)
+
+Heist is an MTG Arena keyword action with no Comprehensive Rules entry:
+"heist target opponent's library" looks at three random nonland cards of
+that library, exiles one face down (the heister may look at it), and lets the
+heister cast it for as long as it stays exiled, spending mana as though it
+were mana of any type. The other two stay where they are, and the heister
+forgets them. Write it with `effects.Heist{}`
+([heist.go](../server/internal/cards/effects/heist.go)) and target the
+opponent with `effects.HeistTargetOpponent()`. It is an Applier: the opponent
+is the item's player target (the bullet's inside `ModeSteps`), and a `Do`
+walk waits for its pick, so "discard a card, then heist" is
+`effects.HeistDiscardThen(name)` and "heist ... twice" is
+`Do(effects.HeistTwice()...)`. The three come from `SeekPick`, the keyed pick
+stream. "Whenever you cast a spell you don't own" is
+`WheneverYouCast(effects.HeistSpellYouDontOwn(), ...)`; a granted
+alternative cost limited to spells the caster does not own sets
+`Spells: game.PermissionFilter{NotOwnedByHolder: true}` (Grenzo, Crooked
+Jailer).
 
 ### Specialize (S7-07, #6479)
 

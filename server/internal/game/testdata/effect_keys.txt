@@ -1296,6 +1296,7 @@ choose choose-cards/harald-unites-the-elves-reanimate
 choose choose-cards/harper-recruiter-take
 choose choose-cards/heart-shaped-herb-sacrifice
 choose choose-cards/heated-argument-exile
+choose choose-cards/heist-exile
 choose choose-cards/hellkite-courser-commander
 choose choose-cards/heroes-hangout-play
 choose choose-cards/hew-the-entwood-choose

@@ -396,7 +396,9 @@ type PermissionFilter struct {
 	// OWN": a card whose owner is the permission's holder does not
 	// qualify. The holder is not known to the pure-data Matches, so the
 	// clause is read in permissionReachesPileLocked beside the other
-	// ownership rule.
+	// ownership rule. On a granted alternative cost's Spells filter the
+	// caster is the holder: "a spell you cast that you don't own"
+	// (Grenzo, Crooked Jailer), read in GrantedAlternativeCost.covers.
 	NotOwnedByHolder bool `json:"notOwnedByHolder,omitempty"`
 
 	// OwnedByHolder is Kayla's Music Box's "cards YOU OWN exiled with
