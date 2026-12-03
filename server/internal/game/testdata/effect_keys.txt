@@ -640,6 +640,7 @@ body s82-gap7-f184/spellchain-scatter-discard
 body s82-gap7-f184/spellchain-scatter-duplicate
 body s82-gap7-f185/endless-corridor-first-strike
 body s82-gap7-f188/exile-until-next-upkeep-return
+body s82-gap7-f187/dragonsoul-prodigy-shuffle
 body s82-mid-b14/lynde-return-curse
 body s82-mid/spirit-1-1-flying
 body s82-mom-b12/flitting-guerrilla-top
@@ -6267,6 +6268,8 @@ tail s82-gap7-f188/exile-until-next-upkeep-haste
 tail s82-gap7-f188/exile-until-next-upkeep-schedule
 tail s82-gap7-f186/nashi-flash
 tail s82-gap7-f186/sheoldreds-assimilator-exiled
+tail s82-gap7-f187/dragonsoul-prodigy-entered
+tail s82-gap7-f187/pampered-loamfrill-conjured
 tail s82-mom-b13/deeproot-wayfinder-after-surveil
 tail s82-old-b046/culmination-of-studies-exiled
 tail s82-old-b117/return-lesser-creature

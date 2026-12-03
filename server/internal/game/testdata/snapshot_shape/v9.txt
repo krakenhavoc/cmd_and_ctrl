@@ -117971,6 +117971,7 @@ spellsCastThisTurn{}.merfolkSpells	number:int
 spellsCastThisTurn{}.nonPhyrexian	number:int
 spellsCastThisTurn{}.noncreatureCardTypes	string
 spellsCastThisTurn{}.notFromHand	number:int
+spellsCastThisTurn{}.omenSpells	number:int
 spellsCastThisTurn{}.otterSpellsExceptAlania	number:int
 spellsCastThisTurn{}.sorceries	number:int
 spellsCastThisTurn{}.xSpells	number:int
