@@ -136,6 +136,7 @@ body chancellor-of-the-mulligan/mulligan
 body chancellor-of-the-spires/first-upkeep-mill
 body chancellor-of-the-tangle/first-main-mana
 body channel-harm/may-deal-that-much
+body chomping-mastasaur/damage
 body cipher/cast
 body claim-the-kingdom/indestructible
 body clockwork/remove-a-plus-one-counter-at-end-of-combat
@@ -185,6 +186,8 @@ body decayed/schedule
 body delayed/biolume-egg-return-transformed
 body delayed/daretti-scrap-savant-return
 body delayed/dimensional-breach-return
+body delayed/gap7-f113-alora-scout-return
+body delayed/gap7-f113-alora-thief-return
 body delayed/old-b443-return-this-card-transformed
 body delayed/old-b846-seraph-return
 body delayed/s82-old-b905-cyclopean-tomb-upkeep
@@ -256,6 +259,7 @@ body evie-frye/unblockable
 body evoke/sacrifice
 body evolve/grow
 body exalted/pump
+body exchange-everything/at-the-next-end-step
 body exile-and-return/hand
 body exile-countdown/cast
 body exile-countdown/tick
@@ -311,6 +315,7 @@ body forgehammer-centurion/cant-block
 body fortune-loyal-steed/end-of-combat
 body forum-filibuster/return-attached
 body fra-creature-c/lyra-draw-two
+body gain-life/s82-gap-f051-another-night-in-vegas
 body gap-b186/return-to-battlefield
 body gap-b187/return-died-tapped
 body gap-b215/ancient-bronze-dragon-counters
@@ -372,6 +377,7 @@ body icewrought-sentry/tap
 body ill-timed-explosion/damage
 body immard-the-stormcleaver/modes
 body immortal-coil/exile-per-prevented
+body imoen-wily-trickster/tap-freeze
 body incandescent-soulstoke/sacrifice
 body incinerator-of-the-guilty/damage
 body indulge-excess/citizen-tapped-and-attacking
@@ -518,6 +524,7 @@ body ondu-rising/attacker-gains-lifelink
 body oracle-en-vec/the-turn-begins
 body origin-of-the-hidden-ones/assassin-tapped-and-attacking
 body otherworldly-outburst/horror
+body outfitted-jouster/sacrifice-equipment
 body overcharged-amalgam/counter
 body overlook/brokers-hideout-fetch
 body overlook/cabaretti-courtyard-fetch
@@ -619,6 +626,7 @@ body s82-bns-b27/dinosaur-spell-gains-fight
 body s82-gap-b134/return-source-to-hand
 body s82-gap-b141/spinal-embrace-sacrifice
 body s82-gap-b145/dutiful-replicator-copy
+body s82-gap7-f110/phyrexian-harvester-discard
 body s82-mid-b14/lynde-return-curse
 body s82-mid/spirit-1-1-flying
 body s82-mom-b12/flitting-guerrilla-top
@@ -696,6 +704,7 @@ body scarblades-malice/elf
 body searing-blood/3-to-its-controller
 body season-of-the-bold/damage
 body seasoned-cryomancer/tap-and-stun
+body seek-discard-later/discard-the-sought-cards
 body selfcraft-mechan/counter-and-draw
 body serum-core-chimera/damage
 body seven-of-nine-tertiary-adjunct/charge
@@ -934,6 +943,7 @@ choose choose-cards/banon-the-returners-leader-draw
 choose choose-cards/barals-expertise-cast
 choose choose-cards/barrel-down-sokenzan-mountains
 choose choose-cards/barrowin-of-clan-undurr-return
+choose choose-cards/battle-myrsphere-tap
 choose choose-cards/battlefield-improvisation-equipment
 choose choose-cards/beamsplitter-mage-copy
 choose choose-cards/beatrix-loyal-general-attach
@@ -1038,6 +1048,7 @@ choose choose-cards/charnel-troll-exile
 choose choose-cards/checks-and-balances-answer
 choose choose-cards/chief-montgomery-scott-put
 choose choose-cards/choco-seeker-of-paradise-take
+choose choose-cards/chomping-mastasaur-discard-then-seek
 choose choose-cards/chrome-courier-take
 choose choose-cards/cirdan-the-shipwright-put
 choose choose-cards/civil-servant-tap
@@ -1083,6 +1094,7 @@ choose choose-cards/crashing-wave-stun-among
 choose choose-cards/crashing-wave-stun-two
 choose choose-cards/credit-voucher-shuffle
 choose choose-cards/creeping-inn-exile
+choose choose-cards/crucias-discard-then-choose
 choose choose-cards/cunning-wish-take
 choose choose-cards/currency-converter-put-away
 choose choose-cards/curse-of-oblivion-exile
@@ -1225,6 +1237,13 @@ choose choose-cards/gap-b53-party-thrasher-play
 choose choose-cards/gap-b56-ral-exile-two
 choose choose-cards/gap-b56-tamiyo-investigate-twice-each
 choose choose-cards/gap-b98-exile-chosen-permanents
+choose choose-cards/gap7-f113-alora-thief-shrink
+choose choose-cards/gap7-f116-leonin-sanctifier-lifelink
+choose choose-cards/gap7-f116-longtusk-stalker-pump
+choose choose-cards/gap7-f116-mentor-of-evos-isle-flying
+choose choose-cards/gap7-f116-plaguecrafters-familiar-deathtouch
+choose choose-cards/gap7-f116-reckless-ringleader-haste
+choose choose-cards/gap7-f117-veteran-charger-pump
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -1264,6 +1283,7 @@ choose choose-cards/gruesome-menagerie
 choose choose-cards/guided-passage-picked
 choose choose-cards/guild-summit-tap-gates
 choose choose-cards/gurmag-nightwatch-rest
+choose choose-cards/gut-copy-exiled-creature
 choose choose-cards/gyruda-reanimate
 choose choose-cards/harald-unites-the-elves-reanimate
 choose choose-cards/harper-recruiter-take
@@ -1277,6 +1297,7 @@ choose choose-cards/hideaway-exile-face-down
 choose choose-cards/hobbit-take-milled-into-hand
 choose choose-cards/hollow-specter-discard
 choose choose-cards/hollow-specter-reveal
+choose choose-cards/hungry-hungry-heifer-remove-counter
 choose choose-cards/hurkyl-master-wizard-card-type
 choose choose-cards/hypothesizzle-discarded
 choose choose-cards/ice-cauldron-exile
@@ -1877,6 +1898,8 @@ choose choose-cards/s82-gap-b143-trevas-ruins-return
 choose choose-cards/s82-gap-b144-planar-atlas-place
 choose choose-cards/s82-gap-b157-play-this-turn
 choose choose-cards/s82-gap5-d084-shrouded-lore-chosen
+choose choose-cards/s82-gap7-f109-inquisitor-captain-pick
+choose choose-cards/s82-gap7-f110-artillery-enthusiast-seek
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -2069,6 +2092,7 @@ choose choose-cards/s82-old-f017-push-your-luck-bear
 choose choose-cards/s82-old-f018-tunnel-of-love-mine
 choose choose-cards/s82-old-f018-tunnel-of-love-theirs
 choose choose-cards/s82-old-f041-plane-merge-elf-landship
+choose choose-cards/s82-old-f044-gifts-given-chosen
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -2373,6 +2397,7 @@ coinflip coin-flip/chaotic-strike
 coinflip coin-flip/creepy-doll-destroy
 coinflip coin-flip/crooked-scales
 coinflip coin-flip/fighting-chance-shields
+coinflip coin-flip/flock-of-rabid-sheep
 coinflip coin-flip/frenetic-sliver
 coinflip coin-flip/goblin-assassin
 coinflip coin-flip/goblin-kaboomist
@@ -2741,6 +2766,7 @@ confirm confirm/necroskitter-return
 confirm confirm/nether-shadow-return
 confirm confirm/nissa-of-shadowed-boughs-animate
 confirm confirm/niv-mizzet-ghost-counsel-pay-and-draw
+confirm confirm/norns-fetchling-seek-instead
 confirm confirm/nylea-keen-eyed-to-graveyard
 confirm confirm/oath-of-druids-reveal-until-creature
 confirm confirm/oath-of-mages-damage
@@ -3264,6 +3290,7 @@ option option-pick/court-of-ambition-answer-3
 option option-pick/court-of-ambition-answer-6
 option option-pick/craig-boone-damage
 option option-pick/creeping-renaissance-type
+option option-pick/crucias-ambitious-or-expedient
 option option-pick/curse-of-the-pierced-heart-recipient
 option option-pick/custody-battle-sacrifice-a-land-or-give-control
 option option-pick/dack-fayden-helping-hand-opponent
@@ -3320,6 +3347,7 @@ option option-pick/gap-b82-owen-grady-counter
 option option-pick/gap-caves-of-androzani-counter
 option option-pick/gap5-d076-vigean-intuition-type
 option option-pick/gap7-f034-izzet-polarizer
+option option-pick/gap7-f036-conjure-tapped-and-attacking
 option option-pick/garth-one-eye-name
 option option-pick/ghostly-dancers-return-or-unlock
 option option-pick/gideon-blackblade-keyword
@@ -3338,6 +3366,7 @@ option option-pick/highway-robbery-cost
 option option-pick/hostile-negotiations-face-up
 option option-pick/hostile-negotiations-opponent
 option option-pick/hostile-negotiations-pile
+option option-pick/hungry-hungry-heifer-counter-kind
 option option-pick/hunters-axe-keyword
 option option-pick/ilharg-the-raze-boar-attacks
 option option-pick/immard-the-stormcleaver-charge
@@ -3355,6 +3384,7 @@ option option-pick/itazura-lingering-wick-opponent
 option option-pick/jeweled-spirit-protection
 option option-pick/jhoiras-timebug-time-counter
 option option-pick/jodahs-avenger-keyword
+option option-pick/jukai-liberator-kind
 option option-pick/kaya-ghost-assassin-exile
 option option-pick/kharn-the-betrayer-opponent
 option option-pick/khorvaths-fury-friend-or-foe
@@ -3796,6 +3826,7 @@ payunless pay-unless/gap-b53-conduit-goblin-pump-haste
 payunless pay-unless/gap-b54-volatile-stormdrake-sacrifice
 payunless pay-unless/gap-b55-voltstorm-angel
 payunless pay-unless/gap5-d075-squealing-devil-pump
+payunless pay-unless/gap7-f115-benalish-partisan-return
 payunless pay-unless/genesis-return-creature-card
 payunless pay-unless/giants-amulet-giant-and-attach
 payunless pay-unless/glint-sleeve-siphoner-draw-and-lose
@@ -3830,6 +3861,11 @@ payunless pay-unless/human-torch-share-damage
 payunless pay-unless/hurska-sweet-tooth-pump
 payunless pay-unless/hylda-of-the-icy-crown
 payunless pay-unless/icewrought-sentry-tap
+payunless pay-unless/imoen-chaotic-trickster-damage
+payunless pay-unless/imoen-honorable-trickster-counters
+payunless pay-unless/imoen-occult-trickster-zombie
+payunless pay-unless/imoen-wily-trickster-tap
+payunless pay-unless/imoen-wise-trickster-draw-land
 payunless pay-unless/imprison-counter-ability
 payunless pay-unless/imprison-remove-from-combat
 payunless pay-unless/inalla-archmage-ritualist-copy
@@ -3845,6 +3881,7 @@ payunless pay-unless/isareth-x-reanimate
 payunless pay-unless/island-fish-jasconius-untap
 payunless pay-unless/itzquinth-dinosaur-bites
 payunless pay-unless/jace-multiverse-architect-cant-attack
+payunless pay-unless/jasconian-isle-untap
 payunless pay-unless/jedit-ojanen-mercenary-cat-warrior
 payunless pay-unless/jerren-transform
 payunless pay-unless/jolted-awake-return
@@ -4297,6 +4334,7 @@ run prompt-run/biblioplex-kraken-return
 run prompt-run/bloodcrazed-socialite-pump
 run prompt-run/bloodmist-infiltrator-unblockable
 run prompt-run/bns-b52-sutina-return-land
+run prompt-run/bob-bevy-of-beebles-sacrifice
 run prompt-run/boilerbilges-ripper-sacrifice
 run prompt-run/bolg-of-the-north-sacrifice
 run prompt-run/bound-sacrificed
@@ -4318,6 +4356,7 @@ run prompt-run/celestine-cave-witch-sacrifice
 run prompt-run/chaos-defiler-destroy
 run prompt-run/chitterspitter-acorn
 run prompt-run/choking-miasma-counter
+run prompt-run/clambassadors-chosen
 run prompt-run/cmdr2-b09-foul-rebirth-token
 run prompt-run/cmdr2-b09-promise-of-aclazotz-populate
 run prompt-run/cmdr2-s18-killer-service-rhino
@@ -5186,6 +5225,8 @@ tail deathgorge-scavenger/exiled-card-riders
 tail deathrender/attach-to-it
 tail deaths-caress/gain-life
 tail defy-death/two-counters-if-angel
+tail delayed/gap7-f113-alora-scout-return/tail
+tail delayed/gap7-f113-alora-thief-return/tail
 tail deliver-from-chaos/after-exile
 tail demilich/copy-exiled
 tail demonic-consultation/after-mill
@@ -5197,6 +5238,7 @@ tail destroy-then/sylvan-primordial-forests
 tail destroy/nissas-defeat-draw-for-a-nissa
 tail destroy/old-b496-kalitas-vampire
 tail devastating-onslaught/haste-and-sacrifice-copies
+tail diabolical-salvation/sacrifice-the-devils
 tail dialogue-tree/exiled
 tail dialogue-tree/scried
 tail diamond-city/take-one
@@ -5767,6 +5809,7 @@ tail mass/from-the-ashes-search
 tail mass/gain-life-for-each
 tail mass/gain-two-life-for-each
 tail mass/genesis-of-the-daleks-drain
+tail mass/gerrymandering-deal
 tail mass/hour-of-glory-god-hand
 tail mass/indomitable-creativity-reveal
 tail mass/join-the-collective-borg
@@ -6061,6 +6104,7 @@ tail recipient/cant-be-regenerated-if-dealt-damage
 tail recipient/create-a-mutagen-if-dealt-damage
 tail recipient/drain-life-gain-up-to
 tail recipient/exile-if-dealt-damage-would-die
+tail recipient/gap7-f113-chaos-balor-pump
 tail recipient/loses-indestructible-if-dealt-damage
 tail recipient/marauding-raptor-dinosaur-pump
 tail recipient/old-b516-skeletonize-watch-death
@@ -6109,6 +6153,9 @@ tail s82-gap-b141/spinal-embrace-life
 tail s82-gap-b142/orims-thunder-damage
 tail s82-gap-b144/monkey-cage-tokens
 tail s82-gap-b21/anax-kynaios-land-then-draw
+tail s82-gap7-f109/inquisitor-captain-shuffle-other
+tail s82-gap7-f109/inquisitor-captain-sought
+tail s82-gap7-f110/phyrexian-harvester-sought
 tail s82-mom-b13/deeproot-wayfinder-after-surveil
 tail s82-old-b046/culmination-of-studies-exiled
 tail s82-old-b117/return-lesser-creature
@@ -6329,6 +6376,8 @@ tail search/old-b493-archmage-then-rest-of-draw
 tail search/old-b493-attach-found-equipment
 tail secret-salvage/after-exile
 tail seed-of-hope/after-mill
+tail seek-discard-later/next-end-step
+tail seek-discard-later/your-next-turn-end-step
 tail seek-thrills/after-mill
 tail selesnya-eulogist/after-exile
 tail selvalas-stampede/shuffle-then-free
@@ -6451,6 +6500,8 @@ tail tail/gap-b216-durnan-exiled
 tail tail/gap-b82-savage-order-indestructible
 tail tail/gap7-f033-caldera-breaker-exiled
 tail tail/gap7-f033-high-marshal-arguel-landed
+tail tail/gap7-f116-managorger-phoenix-return
+tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
 tail tail/hide-in-plain-sight-rest
@@ -6738,6 +6789,7 @@ tail then/grist-the-hunger-tide-mill
 tail then/grist-the-hunger-tide-milled
 tail then/guff-rewrites-history-shuffle-exile
 tail then/guided-passage-shuffle
+tail then/gut-sacrifice-at-your-next-end-step
 tail then/gyrus-waker-of-corpses-copy
 tail then/hadanas-climb-transform
 tail then/hall-of-gemstone-color-chosen
@@ -6943,6 +6995,7 @@ tail then/s82-gap-b156-ib-halfheart-sacrificed
 tail then/s82-gap-b157-choose-one-play
 tail then/s82-gap5-d113-mindblaze-named
 tail then/s82-gap5-d116-reweave-sacrificed
+tail then/s82-gap7-f110-spawning-pod-phyrexian
 tail then/s82-mid-scry-n
 tail then/s82-old-b023-kogla-indestructible
 tail then/s82-old-b061-burning-rune-demon-found
@@ -7062,6 +7115,7 @@ tail then/sorcerers-strongbox-draw
 tail then/sorcerous-squall-cast
 tail then/sorin-lord-of-innistrad-return
 tail then/spawn-of-mayhem-counter
+tail then/specialize-into-chosen-color
 tail then/sphinx-of-clear-skies-take
 tail then/spiteful-repossession-step
 tail then/split-the-spoils-exiled

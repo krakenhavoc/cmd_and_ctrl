@@ -213,6 +213,20 @@ func ChooseColorOtherThanTail(purpose game.ColorPurpose, g *game.Game, chooser, 
 	})
 }
 
+// ChooseOneOfColorsTail is ChooseColorTail for "choose one of <these>
+// colors": only `options` (one-letter colours) are offered. A specialize
+// ability's multicolored discard (S7-07, specialize.go).
+func ChooseOneOfColorsTail(purpose game.ColorPurpose, g *game.Game, chooser, source uuid.UUID, question string, options []string, then game.KeyedTail) {
+	g.QueueColorChoiceThenForEffect(game.ColorPrompt{
+		Chooser:  chooser,
+		Source:   source,
+		Question: question,
+		Options:  options,
+		Purpose:  purpose,
+		ThenTail: then,
+	})
+}
+
 // ChooseColorOrColorlessTail is ChooseColorTail for "colorless or the
 // color of your choice" (Angelic Intervention, #5650): the five colours
 // and one more answer, game.ColorlessChoice, which the tail is told as

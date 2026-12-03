@@ -127,6 +127,29 @@ func (g *Game) HandRevealedLocked(player uuid.UUID) []string {
 			}
 		}
 	}
+	// An emblem's static (CR 114.3, Inzerva's "Your opponents play with their hands
+	// revealed"): read off each seat's command-zone emblems like a permanent's.
+	if CatalogHandsRevealed != nil {
+		g.forEachEmblemLocked(func(e *Card) bool {
+			key := catalogAbilityKeyOf(e)
+			if key == "" {
+				return true
+			}
+			switch CatalogHandsRevealed(key) {
+			case HandRevealEachPlayer:
+				add(e.Name)
+			case HandRevealOpponents:
+				if e.Controller != player {
+					add(e.Name)
+				}
+			case HandRevealYou:
+				if e.Controller == player {
+					add(e.Name)
+				}
+			}
+			return true
+		})
+	}
 	for _, s := range p.Statics {
 		if !s.HandRevealed || g.durationExpiredLocked(s.Duration, false) {
 			continue

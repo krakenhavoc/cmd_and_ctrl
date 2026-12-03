@@ -101,6 +101,28 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "When this enchantment enters, each opponent gains 10 life.\nWhenever you cast an instant or sorcery spell, put a verse counter on this enchantment, then it deals damage equal to the number of verse counters on it to target player or planeswalker."
 	},
 	{
+		"id": "5f27dbf0-6818-40ea-832d-10686b4c2900",
+		"oracle_id": "7485cf25-eb41-4397-be13-7f0b8c10c70a",
+		"name": "Ball Lightning",
+		"layout": "normal",
+		"type_line": "Creature — Elemental",
+		"mana_cost": "{R}{R}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Haste",
+			"Trample"
+		],
+		"oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nHaste (This creature can attack and {T} as soon as it comes under your control.)\nAt the beginning of the end step, sacrifice this creature.",
+		"power": "6",
+		"toughness": "1"
+	},
+	{
 		"id": "f5d24a5b-c950-4fd9-99e6-a4b979d915b3",
 		"oracle_id": "5089ec1a-f881-4d55-af14-5d996171203b",
 		"name": "Black Lotus",
@@ -209,6 +231,19 @@ const conjurableRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "Target player draws X cards."
+	},
+	{
+		"id": "da0a017e-eb8e-4f92-91f7-7d980461e284",
+		"oracle_id": "9249adf2-8607-424f-a73b-fcddaf124af9",
+		"name": "Brawler's Plate",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +2/+2 and has trample. (It can deal excess combat damage to the player or planeswalker it's attacking.)\nEquip {4} ({4}: Attach to target creature you control. Equip only as a sorcery.)"
 	},
 	{
 		"id": "5feaed81-008e-4ec1-852d-907c0897dff6",
@@ -537,6 +572,29 @@ const conjurableRecordsJSON = `[
 		]
 	},
 	{
+		"id": "3d9714fa-c652-453f-ad65-0730fb17d65e",
+		"oracle_id": "87330f08-07a2-4703-9535-f9c1cd546106",
+		"name": "Glorifying Verse",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{W/B}",
+		"cmc": 1.0,
+		"colors": [
+			"B",
+			"W"
+		],
+		"color_identity": [
+			"B",
+			"W"
+		],
+		"keywords": [
+			"Exalted",
+			"Conjure",
+			"Repartee"
+		],
+		"oracle_text": "Exalted\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, conjure a card named Glorifying Verse into your hand."
+	},
+	{
 		"id": "3f44f3ea-504e-4745-9716-cbe28ed7873d",
 		"oracle_id": "739621e6-e138-4ef9-87e8-c730b5a7f495",
 		"name": "Goblin Gaveleer",
@@ -569,6 +627,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "This creature enters with X +1/+1 counters on it.\nWhen this creature dies, create a 1/1 colorless Thopter artifact creature token with flying for each +1/+1 counter on this creature.\n{1}, {T}: Put a +1/+1 counter on this creature.",
 		"power": "0",
 		"toughness": "0"
+	},
+	{
+		"id": "052ab91f-ac01-43f4-9276-9af35dbfbf71",
+		"oracle_id": "a13b02c2-7ec1-4032-99cc-c76fe512914e",
+		"name": "Hollowhenge Beast",
+		"layout": "normal",
+		"type_line": "Creature — Beast",
+		"mana_cost": "{3}{G}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "",
+		"power": "5",
+		"toughness": "5"
 	},
 	{
 		"id": "6c28687d-b96a-4d3c-a6cb-99fbae6a384b",
@@ -820,6 +896,27 @@ const conjurableRecordsJSON = `[
 		"toughness": "4"
 	},
 	{
+		"id": "2343e69d-f30e-4826-953c-fbf31c6079e6",
+		"oracle_id": "3979067a-9c68-443d-a85f-d9f07be880b9",
+		"name": "Monastery Mentor",
+		"layout": "normal",
+		"type_line": "Creature — Human Monk",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Prowess"
+		],
+		"oracle_text": "Prowess (Whenever you cast a noncreature spell, this creature gets +1/+1 until end of turn.)\nWhenever you cast a noncreature spell, create a 1/1 white Monk creature token with prowess.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
 		"id": "2698f14a-fbf6-4dd8-bc5b-eedf69a98d84",
 		"oracle_id": "46f646ad-1d61-4cd5-b06d-0c0f7d608a5f",
 		"name": "Mothlight Processionist",
@@ -1026,6 +1123,23 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "{T}: Add {C}.\n{1}, {T}, Discard a card: Conjure a card named Phyrexian Scrapyard into your hand.\n{2}, {T}, Sacrifice three lands named Phyrexian Scrapyard: Conjure a card named Soul of New Phyrexia onto the battlefield. Activate only as a sorcery."
 	},
 	{
+		"id": "09ac862f-0a51-44dd-b86f-9412b8218b13",
+		"oracle_id": "bc71ebf6-2056-41f7-be35-b2e5c34afa99",
+		"name": "Plains",
+		"layout": "normal",
+		"type_line": "Basic Land — Plains",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"W"
+		],
+		"produced_mana": [
+			"W"
+		],
+		"oracle_text": "({T}: Add {W}.)"
+	},
+	{
 		"id": "0343ff6c-e50c-45d9-b78c-9d8bc7f2bafd",
 		"oracle_id": "85bde6ac-3dd4-4946-8b57-24f57e3eae2b",
 		"name": "Plummet",
@@ -1141,6 +1255,24 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "3dc95149-971f-4f36-b572-0463b49bf617",
+		"oracle_id": "e264ffe3-0252-49d6-b990-dbb3654325a5",
+		"name": "Regal Force",
+		"layout": "normal",
+		"type_line": "Creature — Elemental",
+		"mana_cost": "{4}{G}{G}{G}",
+		"cmc": 7.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, draw a card for each green creature you control.",
+		"power": "5",
+		"toughness": "5"
+	},
+	{
 		"id": "ace2d2c9-6af0-4728-9265-36730df50e83",
 		"oracle_id": "e6e4a8bd-5c40-4654-8de1-0da9afed90fd",
 		"name": "Regrowth",
@@ -1253,6 +1385,31 @@ const conjurableRecordsJSON = `[
 		],
 		"oracle_text": "Flying\n{R}: This creature gets +1/+0 until end of turn.",
 		"power": "5",
+		"toughness": "5"
+	},
+	{
+		"id": "305fd0ae-c89c-4935-a072-a85928f497e3",
+		"oracle_id": "e1087ce2-e3c2-4ab1-bd08-1dc9ab70f12f",
+		"name": "Siege Rhino",
+		"layout": "normal",
+		"type_line": "Creature — Rhino",
+		"mana_cost": "{1}{W}{B}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"B",
+			"G",
+			"W"
+		],
+		"color_identity": [
+			"B",
+			"G",
+			"W"
+		],
+		"keywords": [
+			"Trample"
+		],
+		"oracle_text": "Trample\nWhen this creature enters, each opponent loses 3 life and you gain 3 life.",
+		"power": "4",
 		"toughness": "5"
 	},
 	{
@@ -1373,6 +1530,27 @@ const conjurableRecordsJSON = `[
 		]
 	},
 	{
+		"id": "cafcf909-d726-4bc2-adf6-c12ca242f0c1",
+		"oracle_id": "bfe06fb5-83b5-4212-86f8-947dfba15b26",
+		"name": "Steelclaw Lance",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{B}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"B",
+			"R"
+		],
+		"color_identity": [
+			"B",
+			"R"
+		],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +2/+2.\nEquip Knight {1}\nEquip {3}"
+	},
+	{
 		"id": "2e5aa787-0d7f-4347-9276-c66be3d8ed3b",
 		"oracle_id": "7fd7d20d-d44c-443c-a2cf-320f39a3bec4",
 		"name": "Stinging Shot",
@@ -1406,6 +1584,27 @@ const conjurableRecordsJSON = `[
 			"W"
 		],
 		"oracle_text": "Whenever this creature becomes tapped, you may create a 1/1 blue Merfolk Wizard creature token.",
+		"power": "1",
+		"toughness": "2"
+	},
+	{
+		"id": "a26a6daa-499d-4f3e-a75a-2fe4dcf3b629",
+		"oracle_id": "000d5588-5a4c-434e-988d-396632ade42c",
+		"name": "Storm Crow",
+		"layout": "normal",
+		"type_line": "Creature — Bird",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying (This creature can't be blocked except by creatures with flying or reach.)",
 		"power": "1",
 		"toughness": "2"
 	},
@@ -1498,6 +1697,29 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Tarmogoyf's power is equal to the number of card types among cards in all graveyards and its toughness is equal to that number plus 1.",
 		"power": "*",
 		"toughness": "1+*"
+	},
+	{
+		"id": "eaa358ac-761d-4507-aa15-3d4684027207",
+		"oracle_id": "12397dbf-99a9-40c3-aa7c-76d09baad008",
+		"name": "Teacher's Pest",
+		"layout": "normal",
+		"type_line": "Creature — Skeleton Pest",
+		"mana_cost": "{B}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"B",
+			"G"
+		],
+		"color_identity": [
+			"B",
+			"G"
+		],
+		"keywords": [
+			"Menace"
+		],
+		"oracle_text": "Menace (This creature can't be blocked except by two or more creatures.)\nWhenever this creature attacks, you gain 1 life.\n{B}{G}: Return this card from your graveyard to the battlefield tapped.",
+		"power": "1",
+		"toughness": "1"
 	},
 	{
 		"id": "81d14558-71ff-4945-84e5-e13e04e365ac",
@@ -1658,6 +1880,51 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Haste\nAt the beginning of your upkeep, exile the top card of your library. You may play it this turn.\nAt the beginning of each opponent's upkeep, the next time they would draw a card this turn, instead they exile the top card of their library. They may play it this turn.",
 		"power": "4",
 		"toughness": "4"
+	},
+	{
+		"id": "32dbc719-d8aa-47ff-b7ea-20adadc99ec7",
+		"oracle_id": "33e85a8a-86df-4cdc-a9cc-8cbabe92c3c0",
+		"name": "Urza's Mine",
+		"layout": "normal",
+		"type_line": "Land — Urza's Mine",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}. If you control an Urza's Power-Plant and an Urza's Tower, add {C}{C} instead."
+	},
+	{
+		"id": "5e5786d5-355d-454c-b09b-e307a7a324d4",
+		"oracle_id": "e11966cd-2ee3-4df4-b099-abf42dcdf0db",
+		"name": "Urza's Power Plant",
+		"layout": "normal",
+		"type_line": "Land — Urza's Power-Plant",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}. If you control an Urza's Mine and an Urza's Tower, add {C}{C} instead."
+	},
+	{
+		"id": "7693a698-65be-4d85-8b9d-c02c1596b99d",
+		"oracle_id": "32fbb638-ab14-4e8b-a07a-d4c44e3496f2",
+		"name": "Urza's Tower",
+		"layout": "normal",
+		"type_line": "Land — Urza's Tower",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}. If you control an Urza's Mine and an Urza's Power-Plant, add {C}{C}{C} instead."
 	},
 	{
 		"id": "1e5c781d-cd89-4671-8fbe-fae82c33357b",

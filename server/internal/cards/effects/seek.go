@@ -58,6 +58,10 @@ type Seek struct {
 	// Dest is where the sought cards go: the zero value and
 	// game.ZoneHand are the hand, game.ZoneBattlefield the battlefield.
 	Dest game.ZoneKind
+	// Tapped puts the cards onto the battlefield tapped ("seek a land
+	// card and put it onto the battlefield tapped"); it means nothing for
+	// a seek into the hand.
+	Tapped bool
 }
 
 // Apply picks the cards at random and moves them.
@@ -71,7 +75,7 @@ func (s Seek) Apply(ctx *Context) error {
 		return nil
 	}
 	if s.Dest == game.ZoneBattlefield {
-		return ctx.Game.PutCardsFromLibraryOntoBattlefieldKeyedForEffect(ids, game.LibraryEntryOptions{Controller: player}, game.KeyedTail{})
+		return ctx.Game.PutCardsFromLibraryOntoBattlefieldKeyedForEffect(ids, game.LibraryEntryOptions{Controller: player, Tapped: s.Tapped}, game.KeyedTail{})
 	}
 	return ctx.Game.TakeFromLibraryToHandKeyedForEffect(player, ids, game.KeyedTail{})
 }

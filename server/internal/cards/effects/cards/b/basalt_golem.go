@@ -30,23 +30,13 @@ func init() {
 			effects.CantBeBlockedBy(effects.OnSelf(), effects.And(effects.Creature(), effects.Artifact()), "artifact creatures"),
 		},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventBlock, OldB813BecameBlocked, OldB813BasaltGolemLabel, OldB813SacrificeTheBlockerAtEndOfCombat),
+			effects.On(game.EventBlock, effects.BecameBlockedByACreature, OldB813BasaltGolemLabel, OldB813SacrificeTheBlockerAtEndOfCombat),
 		},
 	})
 }
 
 // OldB813BasaltGolemLabel is the trigger's stack label.
 const OldB813BasaltGolemLabel = "Basalt Golem — that creature's controller sacrifices it at end of combat"
-
-// OldB813BecameBlocked is "whenever this creature becomes blocked by a
-// creature": the block pair names the source as the attacker.
-func OldB813BecameBlocked(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventBlock || ev.Target != source.InstanceID {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsCreature()
-}
 
 // OldB813SacrificeTheBlockerAtEndOfCombat schedules the sacrifice.
 func OldB813SacrificeTheBlockerAtEndOfCombat(g *game.Game, item *game.StackItem) error {

@@ -319,6 +319,12 @@ const (
 	// every zone move and discard into Player's graveyard, a token
 	// excepted (a token is not a card). Reads Player. Scope ScopeGame.
 	ModExileInsteadOfYourGraveyard ModKind = "exileInsteadOfYourGraveyard"
+	// ModBottomInsteadOfYourGraveyardOrExile is "if a card would be put into your graveyard or
+	// exile from anywhere this turn, put it on the bottom of your library instead"
+	// (Yawgmoth's Testament, S82 gap7 batch f044, #6479): a CR 614 replacement on every zone move
+	// and discard into Player's graveyard, and on every move into exile of a card Player owns, a
+	// token excepted (a token is not a card). Reads Player. Scope ScopeGame.
+	ModBottomInsteadOfYourGraveyardOrExile ModKind = "bottomInsteadOfYourGraveyardOrExile"
 	// ModShuffleInsteadOfEnteringFromExile is "until end of turn, if one or
 	// more creatures would enter from exile or after being cast from exile,
 	// their owners shuffle them into their libraries instead" (Don't Blink,
@@ -1077,6 +1083,12 @@ type Mod struct {
 	// untap in Player's untap step, not only the ones Player controls.
 	// Refused on every other kind (skipNextUntapStepModProblem).
 	AnyController bool `json:"anyController,omitempty"`
+	// ExileLinked is ModExileIfWouldDie's "exile it instead" linked to
+	// the record's source object (CR 607.2a, S7-07): the card it exiles
+	// is "exiled with" that object (Gut, Fanatical Priestess and its
+	// specialized cards' "a creature card exiled with this creature").
+	// Refused on every other kind (exileLinkedModProblem).
+	ExileLinked bool `json:"exileLinked,omitempty"`
 }
 
 // AffectedObject is one member of a ScopedEffect's affected set: the
@@ -1361,6 +1373,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModLandManaWhiteToColorless: {reader: readerReplacement},
 	// ADR 0108 §4 (#1823): Yawgmoth's Will's replacement.
 	ModExileInsteadOfYourGraveyard: {reader: readerReplacement},
+	// S82 gap7 batch f044: Yawgmoth's Testament's replacement.
+	ModBottomInsteadOfYourGraveyardOrExile: {reader: readerReplacement},
 	// Don't Blink: creatures entering from exile are shuffled into their
 	// owners' libraries instead.
 	ModShuffleInsteadOfEnteringFromExile: {reader: readerReplacement},
@@ -2219,6 +2233,9 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := skipNextUntapStepModProblem(m); problem != "" {
+			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+		}
+		if problem := exileLinkedModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := skipCombatPhasesModProblem(m); problem != "" {

@@ -742,6 +742,9 @@ func deepenCard(out *Card) {
 	out.DurationCopyBase = copyPrintedValues(out.DurationCopyBase)
 	// #6233: the full-text baseline, for the same reason.
 	out.FullTextBase = copyPrintedValues(out.FullTextBase)
+	// S7-07: the card's printed values from before it specialized, for
+	// the same reason.
+	out.SpecializedFrom = copyPrintedValues(out.SpecializedFrom)
 	// #1270: the listed face-down body is a pointer too. Never
 	// mutated through, but copied for PrintedSelf's reason — an undo
 	// snapshot must not share anything with the live card.

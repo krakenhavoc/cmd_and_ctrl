@@ -392,6 +392,9 @@ var knownUnmatchedTokens = map[string]string{
 	// Elemental creature token". No 0/0 blue Elemental token card was printed;
 	// the template follows the oracle text.
 	"0/0 blue Elemental": "no 0/0 blue Elemental token card was printed for Elemental, My Dear",
+	// gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, "named Rabid Sheep"; the
+	// printed token card for it is named Sheep.
+	"2/2 green Sheep named Rabid Sheep": "Flock of Rabid Sheep names its Sheep Rabid Sheep; the printed token card is named Sheep",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

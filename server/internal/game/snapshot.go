@@ -1148,7 +1148,12 @@ type cardSnapshot struct {
 	// FullTextBase is Card.FullTextBase (#6233): the printed values
 	// under a full-text overlay. Additive; absent means none applies.
 	FullTextBase *PrintedValues `json:"fullTextBase,omitempty"`
-	NeedsEffect  bool           `json:"needsEffect"`
+	// SpecializedFrom is Card.SpecializedFrom (S7-07, #6479): the card's
+	// own printed values from before it specialized. Additive; absent
+	// means the card has not specialized, which is what every older file
+	// says.
+	SpecializedFrom *PrintedValues `json:"specializedFrom,omitempty"`
+	NeedsEffect     bool           `json:"needsEffect"`
 	// PrintsManaAbility is Card.PrintsManaAbility (#2258). Additive;
 	// absent means false, which is what every older file says.
 	PrintsManaAbility bool `json:"printsManaAbility,omitempty"`
@@ -3392,6 +3397,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PrintedSelf:                copyPrintedValues(c.PrintedSelf),
 		DurationCopyBase:           copyPrintedValues(c.DurationCopyBase),
 		FullTextBase:               copyPrintedValues(c.FullTextBase),
+		SpecializedFrom:            copyPrintedValues(c.SpecializedFrom),
 		NeedsEffect:                c.NeedsEffect,
 		PrintsManaAbility:          c.PrintsManaAbility,
 		PrintsTapAbility:           c.PrintsTapAbility,
@@ -4625,6 +4631,7 @@ func restoreCard(c *cardSnapshot) Card {
 		PrintedSelf:                copyPrintedValues(c.PrintedSelf),
 		DurationCopyBase:           copyPrintedValues(c.DurationCopyBase),
 		FullTextBase:               copyPrintedValues(c.FullTextBase),
+		SpecializedFrom:            copyPrintedValues(c.SpecializedFrom),
 		NeedsEffect:                c.NeedsEffect,
 		PrintsManaAbility:          c.PrintsManaAbility,
 		PrintsTapAbility:           c.PrintsTapAbility,
