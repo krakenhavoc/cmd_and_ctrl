@@ -2,7 +2,6 @@ package cardsw
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Weave the Nightmare — Instant {1}{U}{B} (Alchemy: Outlaws of Thunder
@@ -27,13 +26,7 @@ func init() {
 		Modes: effects.ChooseOne(
 			effects.ModeSteps("Heist target opponent's library.", effects.HeistTargetOpponent(), effects.Heist{}),
 			effects.ModeWithPurpose(effects.ModeDoing("Target creature gets -5/-5 until end of turn.", effects.TargetCreature("target creature"),
-				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
-					t, ok := effects.ModeTarget(ctx, occ)
-					if !ok || t.Kind != game.TargetCard {
-						return nil
-					}
-					return effects.BoostUntilEOT{Target: t.ID, Power: -5, Toughness: -5, Label: "Weave the Nightmare — -5/-5 until end of turn"}.Apply(ctx)
-				}), game.Purpose{Answers: game.AnswerRemove}),
+				effects.BoostTheModesTarget(-5, -5, "Weave the Nightmare")), effects.ForTargets(effects.HarmUntilEOT(0, -5, -5))),
 			effects.ModeDoing("Counter target noncreature spell.", effects.TargetSpell("target noncreature spell", effects.Noncreature()), effects.CounterTheModesTarget),
 		).OrUpToIf(2, effects.YouControlANonlandPermanentYouDontOwn),
 	})

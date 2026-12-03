@@ -31,7 +31,7 @@ func init() {
 				effects.HeistTargetOpponent(),
 			),
 			effects.WheneverYouCast(effects.HeistSpellYouDontOwn(), "Thieving Aven — put a +1/+1 counter on Thieving Aven",
-				effects.PutACounterOnThis("+1/+1")),
+				effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1})),
 		},
 	})
 }

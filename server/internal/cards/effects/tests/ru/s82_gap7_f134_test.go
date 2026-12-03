@@ -428,7 +428,7 @@ func TestF134GraveExpectationsHeistMode(t *testing.T) {
 }
 
 func TestF134WeaveTheNightmareChoosesTwoOnlyWithAStolenPermanent(t *testing.T) {
-	cast := func(stolen bool) (error, *game.Game, uuid.UUID) {
+	cast := func(stolen bool) (*game.Game, uuid.UUID, error) {
 		g := effectstest.NewCatalogGame(t)
 		me, opp := g.Seats[0], g.Seats[1]
 		f134Library(opp, 2, 4)
@@ -444,12 +444,12 @@ func TestF134WeaveTheNightmareChoosesTwoOnlyWithAStolenPermanent(t *testing.T) {
 			{Kind: game.TargetPlayer, ID: opp.ID, Mode: 0},
 			{Kind: game.TargetCard, ID: victim, Mode: 1},
 		}})
-		return err, g, victim
+		return g, victim, err
 	}
-	if err, _, _ := cast(false); err == nil {
+	if _, _, err := cast(false); err == nil {
 		t.Error("two modes were chosen with no permanent you don't own")
 	}
-	err, g, victim := cast(true)
+	g, victim, err := cast(true)
 	if err != nil {
 		t.Fatalf("two modes refused with a permanent you don't own: %v", err)
 	}
