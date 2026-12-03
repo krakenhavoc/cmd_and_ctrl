@@ -579,6 +579,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 gap7 batch f113 (#6479).
 	"Chaos Balor": "one of three modes deals 2 damage to the creatures of a single target player, never a board",
+
+	// S82 gap7 batch f086 (#6479).
+	"Hag of Scoured Thoughts": "mills each opponent and exiles their graveyards, cards and no permanents",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
