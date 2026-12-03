@@ -5107,10 +5107,10 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 	// rejection and the one a client is expected to pre-empt by
 	// disabling the control.
 	case errors.Is(err, game.ErrInvalidSetting), errors.Is(err, game.ErrPlanechaseNotOffered),
-		errors.Is(err, game.ErrBestOfFormat):
+		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),
-		errors.Is(err, game.ErrPlanechaseLocked),
+		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrArchenemyLocked),
 		// ADR 0222 §1: a format change the table's state refuses.
 		errors.Is(err, game.ErrFormatLocked), errors.Is(err, game.ErrFormatSeats),
 		errors.Is(err, game.ErrBestOfLocked),

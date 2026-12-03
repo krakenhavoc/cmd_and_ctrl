@@ -205,6 +205,31 @@ func (col *Collection) PlanarCards(kinds game.PlanarKinds) []game.Card {
 
 var _ game.PlanarCardSource = (*Collection)(nil)
 
+// SchemeCards is game.SchemeCardSource over the card database (ADR 0231
+// §3): one game card per scheme oracle ID ("Scheme" or "Ongoing Scheme"),
+// built by toGameCard, in oracle-ID order, so a seeded game's scheme deck
+// is the same on every run. A second, separate reader of rows collectible
+// excludes, as PlanarCards is.
+func (col *Collection) SchemeCards() []game.Card {
+	if col == nil || col.idx == nil {
+		return nil
+	}
+	var rows []cards.Card
+	col.idx.EachOracle(func(c cards.Card, _ int) {
+		if c.Playable() && c.Name != "" && c.Layout == "scheme" && game.IsScheme(game.Card{TypeLine: c.TypeLine}) {
+			rows = append(rows, c)
+		}
+	})
+	sort.Slice(rows, func(a, b int) bool { return rows[a].OracleID.String() < rows[b].OracleID.String() })
+	out := make([]game.Card, len(rows))
+	for i, c := range rows {
+		out[i] = toGameCard(c, false)
+	}
+	return out
+}
+
+var _ game.SchemeCardSource = (*Collection)(nil)
+
 // planarKindOf is the planar kind of a printing, or 0 for a card that
 // is not a playable plane or phenomenon.
 //

@@ -871,6 +871,10 @@ var playerFields = plan(
 	"ContraptionDeck", carried, "",
 	"Scrapheap", carried, "",
 	"CrankSprocket", carried, "",
+	// ADR 0231 §4: the archenemy and the scheme deck. Written only for
+	// the archenemy; a face-up scheme rides Emblems.
+	"Archenemy", carried, "",
+	"SchemeDeck", carried, "",
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",
@@ -913,6 +917,7 @@ var playerFields = plan(
 	// #1997: Arboria's "cast a spell or put a nontoken permanent onto
 	// the battlefield during their last turn".
 	"LastTurnCastOrPut", carried, "",
+	"DrewLastTurn", carried, "",
 	// #5652: Marchesa, Resolute Monarch's "if you haven't been dealt
 	// combat damage since your last turn".
 	"CombatDamagedSinceLastTurn", carried, "",

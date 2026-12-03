@@ -56,6 +56,11 @@ func (l *Lobby) UpdateSettings(id, actor uuid.UUID, patch game.SettingsPatch) (g
 	if patch.TurnsOnPlanechase() && !l.PlanechaseOffered() {
 		return game.TableSettings{}, game.ErrPlanechaseNotOffered
 	}
+	// ADR 0231: the Archenemy option is built in the engine but not
+	// offered at a table until its team map and client slices land.
+	if patch.TurnsOnArchenemy() {
+		return game.TableSettings{}, game.ErrArchenemyNotOffered
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 

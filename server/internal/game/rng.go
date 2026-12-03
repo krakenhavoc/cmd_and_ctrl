@@ -73,6 +73,12 @@ const (
 	// apart from the roll stream so a planar roll never moves a card's
 	// die.
 	rngStreamPlanarDie = "planar_die"
+	// rngStreamSchemeShuffle shuffles an archenemy's scheme deck before
+	// the game begins (ADR 0231 §3), apart from the library's stream.
+	rngStreamSchemeShuffle = "scheme_shuffle"
+	// rngStreamArchenemy picks the archenemy at random when the host
+	// chose "random" (ADR 0231 §2).
+	rngStreamArchenemy = "archenemy"
 	// rngStreamTable is ADR 0121 §5's table roll. It is NOT drawn
 	// through randForLocked: its counter is Game.tableRollNext, per
 	// game and never reset, and it never touches rngCounters.

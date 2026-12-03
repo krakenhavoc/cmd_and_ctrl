@@ -895,6 +895,12 @@ type playerSnapshot struct {
 	ContraptionDeck *zoneSnapshot `json:"contraptionDeck,omitempty"`
 	Scrapheap       *zoneSnapshot `json:"scrapheap,omitempty"`
 	CrankSprocket   int           `json:"crankSprocket,omitempty"`
+	// Archenemy and SchemeDeck are Player.Archenemy and Player.SchemeDeck
+	// (ADR 0231 §4). Written only for the archenemy. Additive within v9:
+	// absent means not the archenemy, which is right for every file
+	// written before the option existed. A face-up scheme rides Emblems.
+	Archenemy  bool          `json:"archenemy,omitempty"`
+	SchemeDeck *zoneSnapshot `json:"schemeDeck,omitempty"`
 	// StickerSheetPool and StickerSheets are Player.StickerSheetPool and
 	// Player.StickerSheets (ADR 0208 §2): the sheets the deck revealed
 	// and the three chosen, plain data. Additive within v9; absent means
@@ -987,6 +993,9 @@ type playerSnapshot struct {
 	// which reads as "did nothing last turn" until the player's next turn
 	// ends.
 	LastTurnCastOrPut bool `json:"lastTurnCastOrPut,omitempty"`
+	// DrewLastTurn is Player.DrewLastTurn (Mine Is the Only Truth).
+	// Additive within v9: absent is false, a turn with no draw.
+	DrewLastTurn bool `json:"drewLastTurn,omitempty"`
 	// CombatDamagedSinceLastTurn is Player.CombatDamagedSinceLastTurn
 	// (#5652, Marchesa, Resolute Monarch). Additive within v9: a file
 	// written before it restores with false, which reads as "not dealt
@@ -1939,6 +1948,7 @@ func (s *GameSnapshot) AbilityShortfalls() []AbilityShortfall {
 		walk(p.Junkyard)
 		walk(p.ContraptionDeck)
 		walk(p.Scrapheap)
+		walk(p.SchemeDeck)
 	}
 	if s.Planechase != nil {
 		walk(s.Planechase.Deck)
@@ -3635,6 +3645,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		ContraptionDeck:             snapshotCompanionZone(p.ContraptionDeck, cen),
 		Scrapheap:                   snapshotCompanionZone(p.Scrapheap, cen),
 		CrankSprocket:               p.CrankSprocket,
+		Archenemy:                   p.Archenemy,
+		SchemeDeck:                  snapshotCompanionZone(p.SchemeDeck, cen),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard,
@@ -3656,6 +3668,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
+		DrewLastTurn:                p.DrewLastTurn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   string(p.LossCause),
@@ -4910,6 +4923,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		ContraptionDeck:             restoreCommandPile(p.ContraptionDeck),
 		Scrapheap:                   restoreCommandPile(p.Scrapheap),
 		CrankSprocket:               p.CrankSprocket,
+		Archenemy:                   p.Archenemy,
+		SchemeDeck:                  restoreCommandPile(p.SchemeDeck),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
@@ -4930,6 +4945,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
+		DrewLastTurn:                p.DrewLastTurn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   LossCause(p.LossCause),

@@ -128,6 +128,11 @@ type GameView struct {
 	// identical for every viewer: the command zone is public, and the
 	// planar deck's cards are on nobody's wire, only its size.
 	Planechase *PlanechaseView `json:"planechase,omitempty"`
+	// Archenemy is an Archenemy table's scheme state (CR 904, ADR 0231
+	// §7). Absent at every other table. Public: the face-up schemes are in
+	// the command zone, and the scheme deck's cards are on nobody's wire,
+	// only its size.
+	Archenemy *ArchenemyView `json:"archenemy,omitempty"`
 	// Match is the table's match (ADR 0222 §3, match_view.go): its
 	// score and, between two of its games, the sideboarding window.
 	// Absent at a table with no match, which is every Commander table.
@@ -6876,6 +6881,7 @@ func ViewOfGame(g *game.Game) GameView {
 			StartingSeat:          g.StartingSeat,
 			OpeningRoll:           viewOfOpeningRoll(g.OpeningRoll),
 			Planechase:            viewOfPlanechase(g, ids),
+			Archenemy:             viewOfArchenemy(g),
 			Match:                 viewOfMatch(g, ids),
 			NoCommanders:          !g.HasCommanderLocked(),
 			StackItems:            viewOfStackItemsInStackOrder(g),
@@ -13178,6 +13184,8 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		OpeningRoll: v.OpeningRoll,
 		// ADR 0216 §9: the face-up planar cards are public.
 		Planechase: filterPlanechaseFor(v.Planechase, isKnower),
+		// ADR 0231 §7: the face-up schemes are public.
+		Archenemy: filterArchenemyFor(v.Archenemy, isKnower),
 		// ADR 0222 §3: a pool is its owner's, and so is the choice of
 		// who plays first until the window closes.
 		Match:                 filterMatchFor(v.Match, viewerID),
@@ -16241,6 +16249,10 @@ type TableSettingsView struct {
 	// Planechase plays the game with a communal planar deck and the
 	// planar die (ADR 0216). Fixed once the game is active.
 	Planechase bool `json:"planechase,omitempty"`
+	// Archenemy is the Archenemy option (ADR 0231): omitted when off, -1
+	// for an archenemy chosen at random as the game starts, or the
+	// 1-based seat the host chose. Fixed once the game is active.
+	Archenemy int `json:"archenemy,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "standard", or
 	// omitted for Commander, the default, so a Commander table's wire
 	// is what it was. Fixed once the game is active.
@@ -16339,6 +16351,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		FreeMulligans: s.EffectiveFreeMulligans(),
 		AwayAfter:     s.EffectiveAwayAfter(),
 		Planechase:    s.Planechase,
+		Archenemy:     s.Archenemy,
 		Format:        string(storedFormatOf(s)),
 		BestOf:        storedBestOfOf(s),
 		Casual:        s.Casual,
@@ -16745,4 +16758,51 @@ func viewOfIntensity(c *game.Card) *int {
 		return nil
 	}
 	return &n
+}
+
+// ArchenemyView is GameView.archenemy (ADR 0231 §7).
+type ArchenemyView struct {
+	// Archenemy is the archenemy's player ID (CR 904.2a).
+	Archenemy string `json:"archenemy"`
+	// DeckCount is how many cards are in the scheme deck, public like a
+	// library's size.
+	DeckCount int `json:"deck_count"`
+	// Schemes is the face-up schemes, in the order they were set in
+	// motion: ordinary CardViews with layout "scheme". A non-ongoing one
+	// is here only until its "when you set this scheme in motion" ability
+	// has left the stack (CR 704.6e).
+	Schemes []CardView `json:"schemes"`
+}
+
+// viewOfArchenemy projects the scheme state, nil when the table is not
+// playing Archenemy.
+func viewOfArchenemy(g *game.Game) *ArchenemyView {
+	id := g.ArchenemyLocked()
+	if id == uuid.Nil {
+		return nil
+	}
+	out := &ArchenemyView{Archenemy: id.String(), Schemes: []CardView{}}
+	for _, p := range g.Seats {
+		if p != nil && p.ID == id {
+			out.DeckCount = len(p.SchemeDeckCards())
+		}
+	}
+	for _, c := range g.SchemesOf(id) {
+		out.Schemes = append(out.Schemes, viewOfCard(c))
+	}
+	return out
+}
+
+// filterArchenemyFor is the scheme state for one viewer: the face-up
+// schemes are public, so this only redacts what no viewer knows.
+func filterArchenemyFor(v *ArchenemyView, isKnower func(CardView) bool) *ArchenemyView {
+	if v == nil {
+		return nil
+	}
+	out := *v
+	out.Schemes = redactZone(ZoneView{Cards: v.Schemes}, isKnower).Cards
+	if out.Schemes == nil {
+		out.Schemes = []CardView{}
+	}
+	return &out
 }
