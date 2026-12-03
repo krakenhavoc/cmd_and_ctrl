@@ -1276,6 +1276,9 @@ choose choose-cards/gap7-f121-elvish-elegy-take
 choose choose-cards/gap7-f124-angel-of-unity-pump
 choose choose-cards/gap7-f124-mycoid-resurrection-return
 choose choose-cards/gap7-f125-ethereal-escort-lifelink
+choose choose-cards/gap7-f126-ravenous-pursuit
+choose choose-cards/gap7-f126-sap-vitality-pump
+choose choose-cards/gap7-f126-scour-the-scene
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -6239,6 +6242,7 @@ tail s82-gap7-f110/phyrexian-harvester-sought
 tail s82-gap7-f111/choice-of-fortunes-sought
 tail s82-gap7-f112/song-of-seasons-entered
 tail s82-gap7-f112/song-of-seasons-sought
+tail s82-gap7-f126/puppet-raiser-exiled
 tail s82-gap7-f185/grizzled-huntmaster-searched
 tail s82-gap7-f185/legion-reconsecrator-exiled
 tail s82-gap7-f185/legion-reconsecrator-skeleton
