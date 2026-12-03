@@ -1065,6 +1065,8 @@ func printedFacts(c cards.Card) *game.PrintedFacts {
 		PromoTypes:      append([]string(nil), c.PromoTypes...),
 		Promo:           c.Promo,
 		FullArt:         c.FullArt,
+		OriginalSet:     c.OriginalSetCode,
+		PrintingSets:    c.PrintingSets,
 	}
 	if p.Empty() {
 		return nil

@@ -210,6 +210,14 @@ type Card struct {
 	FullArt   bool `json:"full_art,omitempty"`
 	Digital   bool `json:"digital,omitempty"`
 	Oversized bool `json:"oversized,omitempty"`
+	// OriginalSetCode and PrintingSets are derived by Load from every
+	// printing of the same oracle ID, never read from the record (S82 gap7
+	// f164): the set of the card's earliest printing, and how many different
+	// sets it was printed in (English printings of paper sets). They answer
+	// "originally printed in" and "printed in at least N different releases".
+	// Zero on a card built by hand and on a record the dump holds only once.
+	OriginalSetCode string `json:"-"`
+	PrintingSets    int    `json:"-"`
 	// FrameEffects is Scryfall's frame_effects list ("showcase",
 	// "extendedart", "legendary", ...).
 	FrameEffects []string `json:"frame_effects,omitempty"`
@@ -615,6 +623,11 @@ func (i *Index) Load(path string) (int, error) {
 	}
 
 	attachMeldResults(loaded, byName, byOracle)
+	hist := printHistories(loaded)
+	patchPrintHistory(loaded, hist)
+	patchPrintHistory(byName, hist)
+	patchPrintHistory(byAlias, hist)
+	patchPrintHistory(byOracle, hist)
 
 	i.mu.Lock()
 	i.byID = loaded
@@ -1194,4 +1207,52 @@ func ImageURIForFace(c Card, size string, face int) string {
 		return pick(c.CardFaces[face].ImageURIs)
 	}
 	return ""
+}
+
+// printHistory is what every printing of one oracle ID says about the card's
+// release history (S82 gap7 f164).
+type printHistory struct {
+	original string
+	released string
+	sets     map[string]struct{}
+}
+
+// historyExcludedSetTypes are the set types whose printings are not releases of
+// the card: tokens, art cards and the like.
+var historyExcludedSetTypes = map[string]bool{
+	"token": true, "memorabilia": true, "minigame": true, "art_series": true,
+}
+
+// printHistories reads the original set (the earliest release; the lowest set
+// code on a tie, so the answer never depends on map order) and the different
+// sets of every oracle ID among the English, non-token printings.
+func printHistories(all map[uuid.UUID]Card) map[uuid.UUID]*printHistory {
+	out := make(map[uuid.UUID]*printHistory, len(all)/2)
+	for _, c := range all {
+		if c.OracleID == uuid.Nil || c.SetCode == "" || c.ReleasedAt == "" || c.Digital ||
+			(c.Lang != "" && c.Lang != "en") || c.Layout == "token" || c.Layout == "double_faced_token" ||
+			c.Layout == "art_series" || historyExcludedSetTypes[c.SetType] {
+			continue
+		}
+		h := out[c.OracleID]
+		if h == nil {
+			h = &printHistory{sets: map[string]struct{}{}}
+			out[c.OracleID] = h
+		}
+		h.sets[c.SetCode] = struct{}{}
+		if h.original == "" || c.ReleasedAt < h.released || (c.ReleasedAt == h.released && c.SetCode < h.original) {
+			h.original, h.released = c.SetCode, c.ReleasedAt
+		}
+	}
+	return out
+}
+
+// patchPrintHistory stamps each card in m with its oracle ID's history.
+func patchPrintHistory[K comparable](m map[K]Card, hist map[uuid.UUID]*printHistory) {
+	for k, c := range m {
+		if h := hist[c.OracleID]; h != nil {
+			c.OriginalSetCode, c.PrintingSets = h.original, len(h.sets)
+			m[k] = c
+		}
+	}
 }
