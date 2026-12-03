@@ -383,6 +383,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// Iron Hills Blacksmith's Axe: an Equipment token with equip {2}.
 	printedAxeEquipmentToken,
 
+	// The Keeper of Four Scythes' Scythe: an Equipment token, +1/+1, equip {2} (S82 gap7 f075).
+	printedScytheEquipmentToken,
+
 	// Alien Invasion's Alien: haste, and it must attack each combat.
 	printedAlienToken,
 
