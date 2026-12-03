@@ -1096,6 +1096,7 @@ func printedFacts(c cards.Card) *game.PrintedFacts {
 		PromoTypes:      append([]string(nil), c.PromoTypes...),
 		Promo:           c.Promo,
 		FullArt:         c.FullArt,
+		ReminderText:    game.ReminderTextIn(oracleTexts(c)...),
 	}
 	if p.Empty() {
 		return nil

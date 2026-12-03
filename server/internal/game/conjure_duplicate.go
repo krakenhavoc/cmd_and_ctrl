@@ -129,7 +129,7 @@ func (g *Game) ConjureDuplicateOfCardsForEffect(spec ConjureSpec, of ...Card) ([
 		return nil, g.runKeyedTailLocked(spec.Then, nil, 0)
 	}
 	switch spec.Zone {
-	case ZoneHand, ZoneLibrary, ZoneGraveyard:
+	case ZoneHand, ZoneLibrary, ZoneGraveyard, ZoneExile:
 		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
 	case ZoneBattlefield:
 		return g.conjureOntoBattlefieldLocked(p, spec, templates)

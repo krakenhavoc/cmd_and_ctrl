@@ -2317,6 +2317,11 @@ type CastTally struct {
 	// this is still 0, because the spell's costs are determined (CR 601.2f)
 	// before it is counted. Additive within the snapshot version.
 	MerfolkSpells int `json:"merfolkSpells,omitempty"`
+	// OmenSpells counts the Omen spells (CR 720) the player cast this turn,
+	// read as each spell became cast like MerfolkSpells: Dragonsoul
+	// Prodigy's "your first Omen spell each turn" is the one cast while this
+	// is 1. Additive within the snapshot version.
+	OmenSpells int `json:"omenSpells,omitempty"`
 	// FaceDownCreatureSpells counts the creature spells the player cast face
 	// down this turn (CR 708.4), read as each spell became cast like
 	// DragonSpells: Kadena, Slinking Sorcerer's "the first face-down

@@ -1040,6 +1040,8 @@ func (g *Game) activeCostModifiersLocked(q CostQuery) []boundCostModifier {
 	// Read here, in the one place every cast is priced, so the payment
 	// path, the auto-tap preview and the legal-move enumerator agree.
 	out = append(out, g.nextSpellCostModifiersLocked(q.Controller, q.Card)...)
+	// S82 GAP7 f118: "perpetually gains 'This spell costs {1} less'".
+	out = append(out, perpetualCostModifiers(q.Card, q.Controller)...)
 	if self := SelfCostModifiersFor(q.Card); len(self) > 0 {
 		src := q.Card
 		src.Controller = q.Controller

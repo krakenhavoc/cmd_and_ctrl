@@ -95,6 +95,37 @@ func TestPerpetualBasePTAndModifiersStack(t *testing.T) {
 	}
 }
 
+// A type or subtype a perpetual change added is part of the card in a hand
+// too: a Forest that perpetually became a Treefolk creature is a creature
+// card and a Treefolk card there (HasCardType, HasSubtype, S7-04).
+func TestPerpetualTypesAreReadOffTheBattlefield(t *testing.T) {
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	land := pushScopedTestCreature(g, me.ID, 0, 0)
+	g.WithWriteLock(func() {
+		if _, err := MoveCard(g.Battlefield, me.Hand, land); err != nil {
+			t.Fatalf("move: %v", err)
+		}
+	})
+	if c := lookupForTest(t, g, land); !c.IsCreature() || c.HasSubtype("Treefolk") {
+		t.Fatalf("before the change: creature=%v treefolk=%v", c.IsCreature(), c.HasSubtype("Treefolk"))
+	}
+	g.WithWriteLock(func() {
+		for i := range me.Hand.Cards {
+			if me.Hand.Cards[i].InstanceID == land {
+				me.Hand.Cards[i].TypeLine = "Basic Land — Forest"
+			}
+		}
+	})
+	if c := lookupForTest(t, g, land); c.IsCreature() {
+		t.Fatal("a Forest card is a creature card")
+	}
+	perpetuallyForTest(t, g, land, AddTypesMod("Creature"), AddSubtypesMod("Treefolk"))
+	if c := lookupForTest(t, g, land); !c.IsCreature() || !c.IsLand() || !c.HasSubtype("Treefolk") || !c.HasSubtype("Forest") {
+		t.Errorf("after: creature=%v land=%v treefolk=%v forest=%v", c.IsCreature(), c.IsLand(), c.HasSubtype("Treefolk"), c.HasSubtype("Forest"))
+	}
+}
+
 // "Perpetually loses all abilities" is a CR 613.1f removal in layer 6
 // at its timestamp: it takes the printed keywords and an earlier
 // perpetual keyword, a keyword gained perpetually afterwards survives

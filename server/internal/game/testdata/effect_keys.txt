@@ -63,6 +63,7 @@ body agyrem/return-to-hand
 body agyrem/return-to-the-battlefield
 body ajani-nacatl-avenger/damage
 body all-out-assault/untap-each-creature-you-control
+body ambergris-agent-of-balance/counters
 body ambulatory-edifice/shrink
 body ancestral-katana/attach
 body ancient-brass-dragon/reanimate
@@ -186,8 +187,12 @@ body decayed/schedule
 body delayed/biolume-egg-return-transformed
 body delayed/daretti-scrap-savant-return
 body delayed/dimensional-breach-return
+body delayed/gap7-f084-assassin-return
+body delayed/gap7-f084-mastermind-return
+body delayed/gap7-f084-swashbuckler-return
 body delayed/gap7-f113-alora-scout-return
 body delayed/gap7-f113-alora-thief-return
+body delayed/gap7-f120-housemeld-return
 body delayed/old-b443-return-this-card-transformed
 body delayed/old-b846-seraph-return
 body delayed/s82-old-b905-cyclopean-tomb-upkeep
@@ -267,6 +272,7 @@ body exile-top/play-until-end-of-your-next-turn
 body exile/glimpse-the-impossible-bin
 body exile/listed-cards
 body exile/mnemonic-betrayal-return
+body exile/s82-gap7-f122-exile-if-in-hand
 body exile/s82-old-b061-fire-giants-fury
 body exile/s82-old-b673-psychic-theft-return
 body exiled-with/apple-of-eden-owner-draws
@@ -600,6 +606,7 @@ body reckless-blaze/add-red
 body red-hulk/damage
 body redirection/that-much-to-the-sources-controller
 body rediscover-the-way/double-strike
+body reflexive/gap7-f119-richlau-headmaster
 body regenerations-restored/extra-turn
 body remnant-of-the-rising-star/counters
 body renown/grow
@@ -629,7 +636,10 @@ body s82-gap-b134/return-source-to-hand
 body s82-gap-b141/spinal-embrace-sacrifice
 body s82-gap-b145/dutiful-replicator-copy
 body s82-gap7-f110/phyrexian-harvester-discard
+body s82-gap7-f184/spellchain-scatter-discard
+body s82-gap7-f184/spellchain-scatter-duplicate
 body s82-gap7-f185/endless-corridor-first-strike
+body s82-gap7-f187/dragonsoul-prodigy-shuffle
 body s82-gap7-f188/exile-until-next-upkeep-return
 body s82-mid-b14/lynde-return-curse
 body s82-mid/spirit-1-1-flying
@@ -862,6 +872,7 @@ castfollowup discord-lord-of-disharmony/copy-ability
 castfollowup emet-selch-of-the-third-seat-once-each-turn
 castfollowup finale-of-promise/copy-twice
 castfollowup fires-of-mount-doom-played
+castfollowup gap7-f121/mischievous-lookout-rat
 castfollowup ian-malcolm-chaotician-cast
 castfollowup kaervek-the-punisher-lose-2
 castfollowup kefka-dancing-mad-life-loss
@@ -1135,6 +1146,7 @@ choose choose-cards/devout-invocation-tap
 choose choose-cards/dihada-binder-of-wills-take
 choose choose-cards/dimensional-breach-pick
 choose choose-cards/dimir-machinations-exile
+choose choose-cards/dina-flesh-sower-trample-and-grow
 choose choose-cards/dinosaur-headdress-copy
 choose choose-cards/discard-draw-and-add-red-kept
 choose choose-cards/discard-draw-as-many
@@ -1257,6 +1269,19 @@ choose choose-cards/gap7-f116-mentor-of-evos-isle-flying
 choose choose-cards/gap7-f116-plaguecrafters-familiar-deathtouch
 choose choose-cards/gap7-f116-reckless-ringleader-haste
 choose choose-cards/gap7-f117-veteran-charger-pump
+choose choose-cards/gap7-f118-argivian-welcome-flash
+choose choose-cards/gap7-f118-penregon-besieged-shrink
+choose choose-cards/gap7-f119-bloodsprout-talisman-cost
+choose choose-cards/gap7-f119-turbocharged-escape-vehicle
+choose choose-cards/gap7-f120-pull-of-the-mist-moon-grant
+choose choose-cards/gap7-f120-unsavory-kitchen-pump
+choose choose-cards/gap7-f121-elvish-elegy-take
+choose choose-cards/gap7-f124-angel-of-unity-pump
+choose choose-cards/gap7-f124-mycoid-resurrection-return
+choose choose-cards/gap7-f125-ethereal-escort-lifelink
+choose choose-cards/gap7-f126-ravenous-pursuit
+choose choose-cards/gap7-f126-sap-vitality-pump
+choose choose-cards/gap7-f126-scour-the-scene
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -1917,6 +1942,9 @@ choose choose-cards/s82-gap7-f109-inquisitor-captain-pick
 choose choose-cards/s82-gap7-f110-artillery-enthusiast-seek
 choose choose-cards/s82-gap7-f112-song-of-seasons-battlefield
 choose choose-cards/s82-gap7-f112-song-of-seasons-graveyard
+choose choose-cards/s82-gap7-f184-vodalian-tide-mage
+choose choose-cards/s82-gap7-f186-holographic-double
+choose choose-cards/s82-gap7-f186-nashi
 choose choose-cards/s82-gap7-f188-hellion-discard-or-sacrifice
 choose choose-cards/s82-gap7-f189-legions-chant-return
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
@@ -2850,6 +2878,7 @@ confirm confirm/rysorian-badger-exile
 confirm confirm/s82-gap-b200-ripple-reveal
 confirm confirm/s82-gap5-d116-petals-of-insight
 confirm confirm/s82-gap7-f111-choice-of-fortunes
+confirm confirm/s82-gap7-f186-sheoldreds-assimilator
 confirm confirm/s82-gap7-f188-hellion-discard-hand
 confirm confirm/s82-mom-b12-guerrilla-exile
 confirm confirm/s82-old-b104-sweep-away
@@ -3363,6 +3392,7 @@ option option-pick/explosion-of-riches-draw
 option option-pick/extinction-event-parity
 option option-pick/extrapolate-the-impossible-opponent
 option option-pick/ezrim-agency-chief-keyword
+option option-pick/f158-decisions-consonant
 option option-pick/face-down-piles-curator-of-destinies
 option option-pick/face-down-piles-riddles-in-the-dark
 option option-pick/fact-or-fiction-splitter
@@ -3380,6 +3410,7 @@ option option-pick/gap-caves-of-androzani-counter
 option option-pick/gap5-d076-vigean-intuition-type
 option option-pick/gap7-f034-izzet-polarizer
 option option-pick/gap7-f036-conjure-tapped-and-attacking
+option option-pick/gap7-f120-smogbelcher-chariot-keyword
 option option-pick/garth-one-eye-name
 option option-pick/ghostly-dancers-return-or-unlock
 option option-pick/gideon-blackblade-keyword
@@ -3867,6 +3898,9 @@ payunless pay-unless/gap-b54-volatile-stormdrake-sacrifice
 payunless pay-unless/gap-b55-voltstorm-angel
 payunless pay-unless/gap5-d075-squealing-devil-pump
 payunless pay-unless/gap7-f115-benalish-partisan-return
+payunless pay-unless/gap7-f118-hurkyls-prodigy
+payunless pay-unless/gap7-f119-richlau-headmaster
+payunless pay-unless/gap7-f119-tomakul-phoenix-return
 payunless pay-unless/genesis-return-creature-card
 payunless pay-unless/giants-amulet-giant-and-attach
 payunless pay-unless/glint-sleeve-siphoner-draw-and-lose
@@ -4271,6 +4305,7 @@ pick revealed-pick/dreams-of-steel-and-oil-graveyard
 pick revealed-pick/elite-spellbinder-exile
 pick revealed-pick/gap5-d074-rakdos-augermage-second-half
 pick revealed-pick/gap7-f033-boisterous-clique
+pick revealed-pick/gap7-f118-thought-rattle
 pick revealed-pick/juggernaut-peddler-conjure
 pick revealed-pick/nightsnare-discard-two
 pick revealed-pick/oildeep-gearhulk-draw
@@ -4642,6 +4677,7 @@ run prompt-run/roiling-regrowth-fetch
 run prompt-run/ruthless-lawbringer-sacrifice
 run prompt-run/ruthless-technomancer-treasures
 run prompt-run/s82-gap-b156-kuldotha-flamefiend-sacrifice
+run prompt-run/s82-gap7-f184-replicating-terror
 run prompt-run/s82-neo-b18-echo-of-deaths-wail
 run prompt-run/s82-neo-sokenzan-smelter-construct
 run prompt-run/s82-old-b062-master-skald-exile
@@ -5056,6 +5092,7 @@ tail caldera-pyremaw/damage
 tail call-a-surprise-witness/flying-spirit
 tail call-of-the-death-dweller/counters
 tail campfire/shuffle-graveyard
+tail candela/bounced-grows
 tail canoptek-wraith/sacrificed
 tail cant-stay-away/entered
 tail cantankerous-keepers/after-mill
@@ -5272,6 +5309,9 @@ tail deathgorge-scavenger/exiled-card-riders
 tail deathrender/attach-to-it
 tail deaths-caress/gain-life
 tail defy-death/two-counters-if-angel
+tail delayed/gap7-f084-assassin-return/tail
+tail delayed/gap7-f084-mastermind-return/tail
+tail delayed/gap7-f084-swashbuckler-return/tail
 tail delayed/gap7-f113-alora-scout-return/tail
 tail delayed/gap7-f113-alora-thief-return/tail
 tail deliver-from-chaos/after-exile
@@ -5568,6 +5608,7 @@ tail extraction-family/after-exile
 tail extraction-family/after-exile-any-number
 tail extraction-specialist/cant-attack-or-block
 tail eye-of-jace/graveyard-check
+tail f158/decisions-taken
 tail fabled-passage/untap-that-land
 tail faerie-artisans/exile-other-tokens
 tail faerie-impostor/after-bounce
@@ -5778,6 +5819,7 @@ tail kami-of-industry/entered
 tail kang-prime/time-counters
 tail kardum-patron-of-flames/discard-those-cards-next-turn
 tail kav-landseeker/sacrifice-the-lander-next-turn
+tail kavaron-consumed/entered
 tail kaya-geist-hunter/spirits
 tail kaya-ghost-assassin/schedule-upkeep-return
 tail kaya-intangible-slayer/ask-next
@@ -6210,10 +6252,22 @@ tail s82-gap7-f110/phyrexian-harvester-sought
 tail s82-gap7-f111/choice-of-fortunes-sought
 tail s82-gap7-f112/song-of-seasons-entered
 tail s82-gap7-f112/song-of-seasons-sought
+tail s82-gap7-f126/puppet-raiser-exiled
+tail s82-gap7-f127/gyox-conjured
+tail s82-gap7-f127/woodland-investigation-found
+tail s82-gap7-f183/ace-flockbringer-flying
+tail s82-gap7-f183/three-tree-battalion-base
+tail s82-gap7-f183/three-tree-battalion-duplicate
+tail s82-gap7-f184/goblin-morale-sergeant-duplicate
+tail s82-gap7-f184/spellchain-scatter-scheduled
 tail s82-gap7-f185/grizzled-huntmaster-searched
 tail s82-gap7-f185/legion-reconsecrator-exiled
 tail s82-gap7-f185/legion-reconsecrator-skeleton
 tail s82-gap7-f185/prototype-x-8-robot
+tail s82-gap7-f186/nashi-flash
+tail s82-gap7-f186/sheoldreds-assimilator-exiled
+tail s82-gap7-f187/dragonsoul-prodigy-entered
+tail s82-gap7-f187/pampered-loamfrill-conjured
 tail s82-gap7-f188/exile-until-next-upkeep-haste
 tail s82-gap7-f188/exile-until-next-upkeep-schedule
 tail s82-mom-b13/deeproot-wayfinder-after-surveil
@@ -6561,6 +6615,8 @@ tail tail/gap-b82-savage-order-indestructible
 tail tail/gap7-f033-caldera-breaker-exiled
 tail tail/gap7-f033-high-marshal-arguel-landed
 tail tail/gap7-f116-managorger-phoenix-return
+tail tail/gap7-f120-housemeld-exiled
+tail tail/gap7-f121-elvish-elegy-milled
 tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
@@ -6698,6 +6754,7 @@ tail then/become-anonymous-target-exiled
 tail then/bellowing-mauler-sacrificed
 tail then/blastoneuron-copy
 tail then/blastoneuron-haste-and-sacrifice
+tail then/bloodletter-damage
 tail then/bloodline-bidding-type-chosen
 tail then/bloodline-shaman-type-chosen
 tail then/bns-b52-pol-jamaar-type-chosen
