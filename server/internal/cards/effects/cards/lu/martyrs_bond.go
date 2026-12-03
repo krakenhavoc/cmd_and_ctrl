@@ -41,12 +41,7 @@ func init() {
 					return effects.EachPlayerSacrifices{
 						ExceptController: true,
 						Match: func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-							for _, t := range types {
-								if c.HasCardType(t) {
-									return true
-								}
-							}
-							return false
+							return effects.CardSharesATypeWithAny(types)(c)
 						},
 						Label: "a permanent that shares a card type with it",
 					}.Apply(effects.NewContext(g, item))
