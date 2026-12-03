@@ -115861,6 +115861,7 @@ seats[].schemeDeck.cards[].activatedAbilityCount	number:int
 seats[].schemeDeck.cards[].activeFace	number:int
 seats[].schemeDeck.cards[].alsoBlocking	array
 seats[].schemeDeck.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].schemeDeck.cards[].artifactTextRef	number:uint8
 seats[].schemeDeck.cards[].astrotoriumBack	bool
 seats[].schemeDeck.cards[].attachedAt	number:int64
 seats[].schemeDeck.cards[].attachedEpoch	number:int
