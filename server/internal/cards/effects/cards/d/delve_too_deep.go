@@ -26,7 +26,7 @@ func init() {
 		XMatters:     true,
 		Delve:        true,
 		Targets:      effects.TargetCreature("target creature"),
-		Purpose:      game.Purpose{Answers: game.AnswerRemove},
+		Purpose:      game.Purpose{Answers: game.AnswerRemove, Targets: game.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetHarm})},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			id, ok := effects.B16FirstLegalTargetCard(ctx)
 			if !ok {

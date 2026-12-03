@@ -47,7 +47,8 @@ func init() {
 					Filter: effects.TargetCreature("six untapped creatures you control"),
 					Label:  "six untapped creatures you control",
 				}},
-				Zones: []game.ZoneKind{game.ZoneGraveyard},
+				Zones:   []game.ZoneKind{game.ZoneGraveyard},
+				Purpose: game.Purpose{Answers: game.AnswerValue}, // returns itself from the graveyard
 				Effect: func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					tapped := ctx.TappedToPay()

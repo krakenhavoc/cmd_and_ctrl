@@ -33,7 +33,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.On(game.EventETB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				c, ok := effects.EnteredUnderYourControl(ev, source, g, false)
-				return ok && c.IsCreature() && c.HasSubtype("Kavu")
+				return ok && c.IsCreature() && c.HasSubtype(source.TextSubtype("Kavu"))
 			}, "Efteekay, Flame of the Kav — the entering Kavu deals damage equal to its power to target creature",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {

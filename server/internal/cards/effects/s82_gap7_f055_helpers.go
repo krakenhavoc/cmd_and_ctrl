@@ -55,10 +55,12 @@ func CarnivalOfSoulsToken() game.Card {
 // ElfDiedOrSoldierEnteredThisTurn is the condition of Davvol's Birthdaymobile's
 // discount: any player's Elf died this turn, or a Soldier entered the
 // battlefield under any player this turn. Both are read from the turn's
-// tallies, taken as the objects died and entered.
-func ElfDiedOrSoldierEnteredThisTurn(g *game.Game) bool {
+// tallies, taken as the objects died and entered. The two words are read
+// through source, the spell whose text names them (CR 612.2).
+func ElfDiedOrSoldierEnteredThisTurn(g *game.Game, source *game.Card) bool {
+	elf, soldier := source.TextSubtype("Elf"), source.TextSubtype("Soldier")
 	for _, p := range g.Seats {
-		if g.DiedWithSubtypeThisTurn(p.ID, "Elf") > 0 || g.EnteredWithSubtypeThisTurn(p.ID, "Soldier") > 0 {
+		if g.DiedWithSubtypeThisTurn(p.ID, elf) > 0 || g.EnteredWithSubtypeThisTurn(p.ID, soldier) > 0 {
 			return true
 		}
 	}

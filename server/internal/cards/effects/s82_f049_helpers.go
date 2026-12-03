@@ -20,12 +20,3 @@ func RolledASixThisTurn(g *game.Game, player uuid.UUID) bool {
 	}
 	return false
 }
-
-// TargetPlayerGainsXLife is "Target player gains X life" (Stream of Life, Who):
-// the first target, if it is still a player, gains X (CR 608.2b).
-func TargetPlayerGainsXLife(item *game.StackItem, ctx *Context) error {
-	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {
-		return nil
-	}
-	return GainLife{Player: item.Targets[0].ID, Amount: ctx.X()}.Apply(ctx)
-}

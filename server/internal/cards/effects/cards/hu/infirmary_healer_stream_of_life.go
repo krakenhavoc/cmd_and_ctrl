@@ -32,6 +32,8 @@ func init() {
 		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
-		OnResolve:    effects.TargetPlayerGainsXLife,
+		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
+			return effects.TargetPlayerGainsLife(ctx.X())(item, ctx)
+		},
 	})
 }

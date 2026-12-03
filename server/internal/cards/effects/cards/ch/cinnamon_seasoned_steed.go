@@ -48,7 +48,7 @@ func init() {
 						if !ok {
 							return nil
 						}
-						mods := append([]game.Mod{game.AddTypesMod("Creature"), game.AddSubtypesMod("Knight")},
+						mods := append([]game.Mod{game.AddTypesMod("Creature"), game.AddSubtypesMod(ctx.TextSubtype("Knight"))},
 							game.SetBasePTMods(0, 0)...)
 						return effects.ScopedEffectFor{
 							Target:   id,

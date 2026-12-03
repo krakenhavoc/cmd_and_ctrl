@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(2, "This spell costs {2} less to cast if an Elf died this turn or a Soldier entered this turn.",
-				func(q game.CostQuery) bool { return effects.ElfDiedOrSoldierEnteredThisTurn(q.Game) }),
+				func(q game.CostQuery) bool { return effects.ElfDiedOrSoldierEnteredThisTurn(q.Game, &q.Card) }),
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.Targeting(effects.WhenThisEntersOrAttacks("Davvol's Birthdaymobile — target opponent creates a Carnival of Souls token",

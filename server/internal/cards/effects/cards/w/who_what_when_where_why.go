@@ -31,7 +31,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		XMatters:     true,
 		Targets:      effects.TargetPlayer("target player"),
-		OnResolve:    effects.TargetPlayerGainsXLife,
+		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
+			return effects.TargetPlayerGainsLife(ctx.X())(item, ctx)
+		},
 	})
 	effects.Register(effects.Spec{
 		OracleID:     oracle + "#1",

@@ -28,7 +28,7 @@ import (
 func init() {
 	const grant = "emerin-shivan-angel/angels-and-dragons"
 	angelsAndDragons := func(target *game.Card, _ *game.Game, source *game.Card) bool {
-		return target.Controller == source.Controller && target.IsCreature() && (target.HasSubtype("Angel") || target.HasSubtype("Dragon"))
+		return target.Controller == source.Controller && target.IsCreature() && (target.HasSubtype(source.TextSubtype("Angel")) || target.HasSubtype(source.TextSubtype("Dragon")))
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "626b0f06-60bb-4683-97c2-4732cf5d9c28",

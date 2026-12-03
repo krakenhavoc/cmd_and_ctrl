@@ -34,10 +34,11 @@ func init() {
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
 				n := 0
+				forest, bear := source.TextSubtype("Forest"), source.TextSubtype("Bear")
 				for _, p := range g.BattlefieldCardsForEffect() {
-					if p.Controller == source.Controller && (p.HasSubtype("Forest") || p.HasSubtype("Bear")) {
+					if p.Controller == source.Controller && (p.HasSubtype(forest) || p.HasSubtype(bear)) {
 						n++
-						if p.HasSubtype("Forest") && p.HasSubtype("Bear") {
+						if p.HasSubtype(forest) && p.HasSubtype(bear) {
 							n++
 						}
 					}

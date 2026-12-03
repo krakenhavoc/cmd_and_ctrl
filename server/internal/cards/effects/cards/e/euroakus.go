@@ -37,7 +37,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{4}{G}{U}: Draw a card for each Wizard you control. They each get +1/+1 until end of turn for each card in your hand.",
 			Cost:    effects.ManaCost("{4}{G}{U}"),
-			Purpose: game.Purpose{Draws: 2},
+			Purpose: game.Purpose{Draws: 2, Answers: game.AnswerPump}, // the Wizards get +1/+1 per card in hand
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				wizards := effects.And(effects.Creature(), effects.YouControl(), effects.HasSubtype("Wizard"))
