@@ -136,3 +136,20 @@ func (c *Card) PrintedWatermark() string {
 	}
 	return ""
 }
+
+// PrintedFlavorText returns c's printing's flavor text, "" when it has none
+// (a token, a copy, a card the importer gave no printing).
+func (c *Card) PrintedFlavorText() string {
+	if p := c.Facts(); p != nil {
+		return p.FlavorText
+	}
+	return ""
+}
+
+// PrintedHasFlavorText reports whether c's printing shows flavor text
+// (Ineffable Blessing, Phoebe, Graveyard Busybody; S82 gap7 f157). It is a
+// fact of the printing, not of the object: a copy of a card with flavor text
+// has none.
+func (c *Card) PrintedHasFlavorText() bool {
+	return strings.TrimSpace(c.PrintedFlavorText()) != ""
+}

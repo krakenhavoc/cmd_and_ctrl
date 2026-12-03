@@ -28,12 +28,14 @@ import (
 // layered ability list like banding, so a printed, granted (Cathedral of
 // Serra's "bands with other legendary creatures") or token-carried
 // (Wolves of the Hunt's "bands with other creatures named Wolves of the
-// Hunt") instance is the same. Two qualities exist on cards:
+// Hunt") instance is the same. Three qualities exist on cards:
 //
 //   - "bands with other legendary creatures": a [quality] creature is a
 //     legendary creature (BandsWithOtherLegendary);
 //   - "bands with other creatures named <name>": a creature with that
-//     name (BandsWithOtherNamed).
+//     name (BandsWithOtherNamed);
+//   - "bands with other <Type>s": a creature with that creature type
+//     (BandsWithOtherType; Old Fogey's Dinosaurs).
 //
 // A token with any other quality is not read: it bands with nothing and
 // hands no damage division over, which errs weaker.
@@ -58,8 +60,18 @@ func BandsWithOtherNamed(name string) string {
 	return KeywordBandsWithOtherPrefix + bandsWithOtherNamedInfix + name
 }
 
+// bandsWithOtherTypeInfix follows the prefix in the creature-type form.
+const bandsWithOtherTypeInfix = "creatures of type "
+
+// BandsWithOtherType is "bands with other <Type>s" (Old Fogey's "bands with
+// other Dinosaurs", S82 gap7 f157): the quality is the creature type, which a
+// changeling or a creature that has the type through a layer-4 effect has too.
+func BandsWithOtherType(subtype string) string {
+	return KeywordBandsWithOtherPrefix + bandsWithOtherTypeInfix + subtype
+}
+
 // IsBandsWithOther reports whether token is a "bands with other" ability
-// the engine reads (one of the two qualities above).
+// the engine reads (one of the three qualities above).
 func IsBandsWithOther(token string) bool {
 	_, ok := parseBandsWithOther(token)
 	return ok
@@ -69,6 +81,7 @@ func IsBandsWithOther(token string) bool {
 type bandQuality struct {
 	legendary bool   // "legendary creatures"
 	name      string // "creatures named <name>"
+	subtype   string // "creatures of type <type>"
 }
 
 // parseBandsWithOther reads a token's quality. ok is false for anything
@@ -83,6 +96,8 @@ func parseBandsWithOther(token string) (bandQuality, bool) {
 		return bandQuality{legendary: true}, true
 	case strings.HasPrefix(rest, bandsWithOtherNamedInfix) && len(rest) > len(bandsWithOtherNamedInfix):
 		return bandQuality{name: rest[len(bandsWithOtherNamedInfix):]}, true
+	case strings.HasPrefix(rest, bandsWithOtherTypeInfix) && len(rest) > len(bandsWithOtherTypeInfix):
+		return bandQuality{subtype: rest[len(bandsWithOtherTypeInfix):]}, true
 	}
 	return bandQuality{}, false
 }
@@ -95,6 +110,9 @@ func (q bandQuality) admits(c *Card) bool {
 	}
 	if q.legendary {
 		return c.IsLegendary()
+	}
+	if q.subtype != "" {
+		return c.HasSubtypeWord(q.subtype)
 	}
 	return PermanentHasName(*c, q.name)
 }
