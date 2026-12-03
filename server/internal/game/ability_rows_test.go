@@ -74,6 +74,8 @@ var abilityRowFieldsNotRows = map[string]string{
 	"TokenText":                  "a token's printed text, already token_text",
 	"GrantText":                  "a grant bundle's printed text, already granted_abilities",
 	"MergedComponent":            "a flag on a mutated permanent's component part (ADR 0223); its rows are the slots it merges",
+	"AugmentTrigger":             "an augment card's incomplete trigger (S7-09); it is a row only once combined, through the augment part's Triggered",
+	"AugmentText":                "the label half of AugmentTrigger (S7-09)",
 	"XMatters":                   "an enumerator hint",
 	"MadnessLife":                "the life a madness cost charges, read when pricing the cast",
 	"LoyaltyCostAdd":             "a loyalty-cost addition, read when an ability's cost is determined (#6148); its row is the printed static text",

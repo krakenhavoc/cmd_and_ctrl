@@ -386,6 +386,12 @@ func (c *Card) applyMergedValues() {
 		if i == 0 {
 			continue
 		}
+		// S7-09: an augment card's abilities are already the text of
+		// the host it was combined with (its AugmentPartKey part, on
+		// that host's own entry), so it lends nothing of its own here.
+		if IsAugmentDef(CatalogLookup(BaseCatalogKey(catalogKeyOf(part)))) {
+			continue
+		}
 		if p := MergedPartKey(catalogKeyOf(part)); p != "" {
 			v.GrantedAbilities = append(v.GrantedAbilities, p)
 		}

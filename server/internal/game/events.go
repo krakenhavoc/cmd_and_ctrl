@@ -1576,6 +1576,14 @@ const (
 	// not an entry (CR 730.2b).
 	EventMutate EventKind = "mutate"
 
+	// EventAugment — an augment card was combined with a host (S7-09,
+	// augment.go). CardID is the combined creature (the host's own
+	// object, which neither entered nor left), Source the augment card
+	// and Label its name, Actor the player who augmented. It is what
+	// "whenever you augment a creature" reads. Not a zone move and not
+	// an entry.
+	EventAugment EventKind = "augment"
+
 	// EventPhaseOut / EventPhaseIn — CardID phased out or in
 	// (CR 702.26). Actor is its controller; Source, on a phase-out, is
 	// the card whose effect said so (uuid.Nil for CR 502.1's

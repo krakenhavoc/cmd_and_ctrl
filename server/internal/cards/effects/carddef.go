@@ -222,6 +222,8 @@ func BuildDef(spec Spec) *game.CardDef {
 		PrintedKeywords:                     spec.PrintedKeywords,
 		PrintedColorless:                    spec.PrintedColorless,
 		Triggered:                           spec.Triggered,
+		AugmentTrigger:                      spec.AugmentTrigger,
+		AugmentText:                         spec.AugmentText,
 		ManaTriggers:                        spec.ManaTriggers,
 		TriggerDoublers:                     spec.TriggerDoublers,
 		TriggerSuppressors:                  spec.TriggerSuppressors,

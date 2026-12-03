@@ -103,6 +103,14 @@ type TriggeredAbility struct {
 	// watches no event at all.
 	Watches []EventKind
 
+	// HostEffect marks a host's "When this creature enters, [effect]"
+	// row (S7-09, augment.go): the ability an augment card completes
+	// when it is combined with the host. The combined creature has the
+	// augment's trigger condition with this row's effect instead of the
+	// row itself, so a composite key carrying an augment part drops it
+	// (mergedCatalogDef). False on every other row.
+	HostEffect bool
+
 	// State makes this row a CR 603.8 STATE TRIGGER: "When you control
 	// no Islands, sacrifice this creature", "When there are five or
 	// more plot counters on this enchantment, …". It is a condition

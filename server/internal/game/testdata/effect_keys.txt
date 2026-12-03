@@ -5170,6 +5170,7 @@ tail destroy/old-b496-kalitas-vampire
 tail devastating-onslaught/haste-and-sacrifice-copies
 tail diamond-city/take-one
 tail dice/aberrant-mind-sorcerer-table
+tail dice/adorable-kitten-life
 tail dice/ancient-brass-dragon-rolled
 tail dice/ancient-bronze-dragon-roll
 tail dice/ancient-copper-dragon-treasures

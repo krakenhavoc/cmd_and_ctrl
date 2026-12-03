@@ -1150,6 +1150,10 @@ func isSupertype(s string) bool {
 	switch s {
 	case "Legendary", "Basic", "Snow", "World", "Ongoing", "Token", "Tribal":
 		return true
+	case HostSupertype:
+		// Unstable's "Host" (S7-09, augment.go) sits left of the dash
+		// beside the card types; it is not a card type.
+		return true
 	}
 	return false
 }
