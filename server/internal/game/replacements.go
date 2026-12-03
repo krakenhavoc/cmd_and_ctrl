@@ -2995,7 +2995,9 @@ func (g *Game) gatherReplacementsLocked(ev *ReplacementEvent, serials *replaceme
 	if CatalogReplacements != nil && ev.CardID != uuid.Nil && !g.Battlefield.Contains(ev.CardID) &&
 		!(ev.Kind == RepEventMove && ev.NewZone == ZoneBattlefield && ev.FaceDown != FaceDownNone) {
 		if entering, ok := g.LookupCardForEffect(ev.CardID); ok {
-			key := CatalogKey(entering)
+			// S82 GAP7 (#6479): the entering card's perpetual grants are
+			// its own entry clauses (perpetual_entry.go).
+			key := catalogEntryKeyOf(&entering)
 			reps := CatalogReplacements(key)
 			for repIdx := range reps {
 				if !reps[repIdx].ActiveWhen.Active(entering) {
