@@ -38,9 +38,10 @@ func init() {
 			{
 				Key: etherealGraspFree,
 				Activated: []effects.ActivatedAbility{{
-					Label:  "{8}: Untap this creature.",
-					Cost:   effects.ManaCost("{8}"),
-					Effect: effects.B31UntapSelf,
+					Label:   "{8}: Untap this creature.",
+					Cost:    effects.ManaCost("{8}"),
+					Purpose: game.Purpose{Answers: game.AnswerValue},
+					Effect:  effects.B31UntapSelf,
 				}},
 				Text: "{8}: Untap this creature.",
 			},

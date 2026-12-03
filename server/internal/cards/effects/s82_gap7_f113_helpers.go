@@ -16,6 +16,16 @@ import (
 // the pick's on-disk identity ("choose-cards/<card>-<what>"): never renamed,
 // never reused. Call it from the card's init, once.
 func Gap7ChooseInHand(key, question string, match func(c game.Card) bool, apply func(g *game.Game, id uuid.UUID) error) Effect {
+	return gap7ChooseInHand(key, question, 1, match, apply)
+}
+
+// Gap7MayChooseInHand is Gap7ChooseInHand for "you may choose": the pick
+// has a minimum of none, so the player may decline.
+func Gap7MayChooseInHand(key, question string, match func(c game.Card) bool, apply func(g *game.Game, id uuid.UUID) error) Effect {
+	return gap7ChooseInHand(key, question, 0, match, apply)
+}
+
+func gap7ChooseInHand(key, question string, minPicks int, match func(c game.Card) bool, apply func(g *game.Game, id uuid.UUID) error) Effect {
 	then := game.RegisterChooseCardsThen(key, func(g *game.Game, r game.CardsChosen) error {
 		if len(r.Picked) == 0 {
 			return nil
@@ -40,7 +50,7 @@ func Gap7ChooseInHand(key, question string, match func(c game.Card) bool, apply 
 			Source:     item.SourceCardID,
 			Question:   question,
 			Cards:      ids,
-			Min:        1,
+			Min:        minPicks,
 			Max:        1,
 			ThenKey:    then,
 			LiveZone:   game.ZoneHand,

@@ -34,13 +34,15 @@ func ExchangeEverythingWithPlayer(ctx *Context, you, other uuid.UUID) error {
 			theirs = append(theirs, c.InstanceID)
 		}
 	}
+	// The source may be one of the permanents that changes hands (#1463).
+	member := ctx.AsGroupMember()
 	for _, id := range mine {
-		if err := (GainControl{Target: id, Controller: other, Duration: game.IndefiniteDuration(), Label: "exchange control of all permanents"}).Apply(ctx); err != nil {
+		if err := (GainControl{Target: id, Controller: other, Duration: game.IndefiniteDuration(), Label: "exchange control of all permanents"}).Apply(member); err != nil {
 			return err
 		}
 	}
 	for _, id := range theirs {
-		if err := (GainControl{Target: id, Controller: you, Duration: game.IndefiniteDuration(), Label: "exchange control of all permanents"}).Apply(ctx); err != nil {
+		if err := (GainControl{Target: id, Controller: you, Duration: game.IndefiniteDuration(), Label: "exchange control of all permanents"}).Apply(member); err != nil {
 			return err
 		}
 	}

@@ -34,9 +34,10 @@ func init() {
 				Effect:  effects.Do(effects.Scry{N: 2}),
 			},
 			{
-				Label:  "{1}, {T}, Pay 1 life: Create a 0/1 white Goat creature token.",
-				Cost:   effects.Plus(effects.ManaCost("{1}"), effects.TapCost(), effects.PayLife(1)),
-				Effect: effects.Do(effects.CreateToken{Template: effects.TokenCard("0/1 white Goat"), N: 1}),
+				Label:   "{1}, {T}, Pay 1 life: Create a 0/1 white Goat creature token.",
+				Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost(), effects.PayLife(1)),
+				Purpose: game.Purpose{Answers: game.AnswerMakesBlocker, Tokens: 1},
+				Effect:  effects.Do(effects.CreateToken{Template: effects.TokenCard("0/1 white Goat"), N: 1}),
 			},
 			{
 				Label:   "{7}, {T}, Sacrifice this artifact: Choose target player. At the beginning of the next end step, exchange life totals with that player, exchange control of all permanents you and that player control, and exchange cards in your hands, cards in your libraries, and cards in your graveyards.",

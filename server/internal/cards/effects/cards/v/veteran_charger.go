@@ -26,7 +26,7 @@ func init() {
 		Name:         "Veteran Charger",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.WhenThisEnters(label, effects.Gap7F116ChooseInHand("choose-cards/gap7-f117-veteran-charger-pump", label,
+			effects.WhenThisEnters(label, effects.Gap7ChooseInHand("choose-cards/gap7-f117-veteran-charger-pump", label,
 				func(c game.Card) bool { return c.IsCreature() },
 				func(g *game.Game, id uuid.UUID) error {
 					return g.PerpetuallyModifyForEffect(id, "Veteran Charger", game.ModifyPTMod(2, 2))

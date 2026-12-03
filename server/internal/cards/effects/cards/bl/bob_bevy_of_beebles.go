@@ -53,8 +53,9 @@ func init() {
 		},
 		Activated: []effects.ActivatedAbility{
 			{
-				Label: "+1: Up to X target Beebles can't be blocked this turn, where X is the number of cards in your hand.",
-				Cost:  effects.LoyaltyCost(1),
+				Label:   "+1: Up to X target Beebles can't be blocked this turn, where X is the number of cards in your hand.",
+				Cost:    effects.LoyaltyCost(1),
+				Purpose: effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit, Pump: &game.Pump{CantBeBlocked: true}}),
 				Targets: func() *game.TargetSpec {
 					t := effects.TargetCreature("up to X target Beebles, where X is the number of cards in your hand", effects.HasSubtype("Beeble")).WithCount(0, 0)
 					t.MaxFrom = bobCardsInHand
@@ -103,10 +104,10 @@ func bobABeebleMoved(ev game.Event, source *game.Card, _ game.Characteristic, g 
 	switch ev.Kind {
 	case game.EventETB:
 		c, ok := g.LookupCardForEffect(ev.CardID)
-		return ok && c.Controller == source.Controller && c.HasSubtype("Beeble") && c.IsCreature()
+		return ok && c.Controller == source.Controller && c.HasSubtype(source.TextSubtype("Beeble")) && c.IsCreature()
 	case game.EventLTB:
 		if dead, ok := effects.DiedCreature(ev, g); ok {
-			return dead.HasSubtype("Beeble") && effects.LeftUnderControlOf(ev, dead) == source.Controller
+			return dead.HasSubtype(source.TextSubtype("Beeble")) && effects.LeftUnderControlOf(ev, dead) == source.Controller
 		}
 		info, ok := g.LastKnownPermanentForEffect(ev.CardID)
 		if !ok || info.Controller != source.Controller {

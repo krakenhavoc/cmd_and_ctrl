@@ -11,94 +11,18 @@ import (
 // s82_gap7_f116_helpers.go — S82 GAP7 batch f116 (#6479): perpetual changes
 // (seam S7-04), the Alchemy: Jumpstart 2021 and Historic Horizons cards.
 
-// Gap7F116ChooseInHand is "choose a <kind> card in your hand. It
-// perpetually <does something>": the controller picks one matching card in
-// their hand as the ability resolves (a choice, not a target, hidden from
-// the table) and `apply` changes it. A hand with no matching card asks
-// nothing. `key` is the pick's on-disk identity ("choose-cards/<card>-<what>"):
-// never renamed, never reused. Call it from the card's init, once.
-func Gap7F116ChooseInHand(key, question string, match func(c game.Card) bool, apply func(g *game.Game, id uuid.UUID) error) Effect {
-	then := game.RegisterChooseCardsThen(key, func(g *game.Game, r game.CardsChosen) error {
-		if len(r.Picked) == 0 {
-			return nil
-		}
-		return apply(g, r.Picked[0])
-	})
-	return func(g *game.Game, item *game.StackItem) error {
-		var ids []uuid.UUID
-		if p := g.PlayerByIDForEffect(item.Controller); p != nil && p.Hand != nil {
-			for _, c := range p.Hand.Cards {
-				if match(c) {
-					ids = append(ids, c.InstanceID)
-				}
-			}
-		}
-		if len(ids) == 0 {
-			return nil
-		}
-		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:    item.Controller,
-			FromPlayer: item.Controller,
-			Source:     item.SourceCardID,
-			Question:   question,
-			Cards:      ids,
-			Min:        1,
-			Max:        1,
-			ThenKey:    then,
-			LiveZone:   game.ZoneHand,
-		})
-		return nil
-	}
-}
-
 // Gap7F116WhenThisEntersChooseCreatureGainsKeyword is the whole of Leonin
 // Sanctifier, Mentor of Evos Isle, Plaguecrafter's Familiar and Reckless
 // Ringleader: "When this creature enters, choose a creature card in your
 // hand. It perpetually gains <keyword>."
 func Gap7F116WhenThisEntersChooseCreatureGainsKeyword(name, key, keyword string) game.TriggeredAbility {
 	label := name + " — choose a creature card in your hand; it perpetually gains " + keyword
-	return WhenThisEnters(label, Gap7F116ChooseInHand(key, label,
+	return WhenThisEnters(label, Gap7ChooseInHand(key, label,
 		func(c game.Card) bool { return c.IsCreature() },
 		func(g *game.Game, id uuid.UUID) error { return g.GainKeywordPerpetuallyForEffect(id, keyword) }))
 }
 
-// Gap7F116MayChooseInHand is Gap7F116ChooseInHand for "you may choose": the
-// pick has a minimum of none, so the player may decline.
-func Gap7F116MayChooseInHand(key, question string, match func(c game.Card) bool, apply func(g *game.Game, id uuid.UUID) error) Effect {
-	then := game.RegisterChooseCardsThen(key, func(g *game.Game, r game.CardsChosen) error {
-		if len(r.Picked) == 0 {
-			return nil
-		}
-		return apply(g, r.Picked[0])
-	})
-	return func(g *game.Game, item *game.StackItem) error {
-		var ids []uuid.UUID
-		if p := g.PlayerByIDForEffect(item.Controller); p != nil && p.Hand != nil {
-			for _, c := range p.Hand.Cards {
-				if match(c) {
-					ids = append(ids, c.InstanceID)
-				}
-			}
-		}
-		if len(ids) == 0 {
-			return nil
-		}
-		g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
-			Chooser:    item.Controller,
-			FromPlayer: item.Controller,
-			Source:     item.SourceCardID,
-			Question:   question,
-			Cards:      ids,
-			Min:        0,
-			Max:        1,
-			ThenKey:    then,
-			LiveZone:   game.ZoneHand,
-		})
-		return nil
-	}
-}
-
-var gap7F116LongtuskChoose = Gap7F116MayChooseInHand("choose-cards/gap7-f116-longtusk-stalker-pump",
+var gap7F116LongtuskChoose = Gap7MayChooseInHand("choose-cards/gap7-f116-longtusk-stalker-pump",
 	"Longtusk Stalker — you may choose a creature card in your hand; it perpetually gets +1/+0",
 	func(c game.Card) bool { return c.IsCreature() },
 	func(g *game.Game, id uuid.UUID) error {
@@ -178,10 +102,11 @@ func Gap7F116FreyaliseUntap(g *game.Game, item *game.StackItem) error {
 			return err
 		}
 	}
+	elf := ctx.TextSubtype("Elf")
 	var elves []uuid.UUID
 	if p := g.PlayerByIDForEffect(item.Controller); p != nil && p.Hand != nil {
 		for _, c := range p.Hand.Cards {
-			if c.IsCreature() && c.HasSubtype("Elf") {
+			if c.IsCreature() && c.HasSubtype(elf) {
 				elves = append(elves, c.InstanceID)
 			}
 		}

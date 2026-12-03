@@ -11,7 +11,7 @@ import (
 // Alchemy Horizons: Baldur's Gate / Bloomburrow cards.
 
 // The "choose a <kind> card in your hand. It perpetually …" pick is
-// Gap7F116ChooseInHand (s82_gap7_f116_helpers.go), shared with batch f116.
+// Gap7ChooseInHand (s82_gap7_f113_helpers.go), shared with batches f113 and f116.
 
 // Gap7F117LibraryCreaturesGrow is Bramblearmor Brawler's body: every creature
 // card in your library perpetually gets +1/+1.
@@ -58,7 +58,7 @@ func Gap7F117LizardEntered(ev game.Event, source *game.Card, _ game.Characterist
 		return true
 	}
 	c, ok := EnteredUnderYourControl(ev, source, g, true)
-	return ok && c.HasSubtype("Lizard")
+	return ok && c.HasSubtype(source.TextSubtype("Lizard"))
 }
 
 // Gap7F117LizardDied is "this creature or another Lizard you control dies".
@@ -70,10 +70,11 @@ func Gap7F117LizardDied(ev game.Event, source *game.Card, _ game.Characteristic,
 	if ev.CardID == source.InstanceID {
 		return true
 	}
-	return LeftUnderControlOf(ev, dead) == source.Controller && dead.HasSubtype("Lizard")
+	return LeftUnderControlOf(ev, dead) == source.Controller && dead.HasSubtype(source.TextSubtype("Lizard"))
 }
 
-// Gap7F117Drain is "target opponent loses 1 life and you gain 1 life".
+// Gap7F117Drain is "target opponent loses 1 life and you gain 1 life"
+// (Marshland Hordemaster; Psychomancer calls it too).
 func Gap7F117Drain(g *game.Game, item *game.StackItem) error {
 	ctx := NewContext(g, item)
 	t, ok := FirstLegalTarget(ctx)

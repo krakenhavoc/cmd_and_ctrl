@@ -232,11 +232,10 @@ func TestF044YawgmothsTestamentSendsGraveyardAndExileTripsToTheBottomAndPlaysFro
 	if me.Graveyard.Contains(bear) {
 		t.Error("the Bear went to the graveyard")
 	}
-	if n := len(me.Library.Cards); n == 0 || me.Library.Cards[0].InstanceID == bear {
-		// bottom is the last slot or first depending on the zone's orientation: assert by containment
-	}
 	if !me.Library.Contains(bear) {
 		t.Error("the Bear is not in my library")
+	} else if bottom, err := me.Library.Bottom(); err != nil || bottom.InstanceID != bear {
+		t.Error("the Bear is not on the bottom of my library")
 	}
 	if me.Graveyard.Contains(f044TestamentSelf(g, me)) {
 		t.Error("the Testament itself went to the graveyard")

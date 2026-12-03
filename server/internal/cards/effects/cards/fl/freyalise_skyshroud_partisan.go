@@ -35,9 +35,13 @@ func init() {
 				Effect:  effects.Gap7F116FreyaliseUntap,
 			},
 			{
-				Label:  "−1: Seek an Elf card.",
-				Cost:   effects.LoyaltyCost(-1),
-				Effect: effects.Do(effects.Seek{N: 1, Match: func(c game.Card) bool { return c.HasSubtype("Elf") }}),
+				Label: "−1: Seek an Elf card.",
+				Cost:  effects.LoyaltyCost(-1),
+				Effect: func(g *game.Game, item *game.StackItem) error {
+					ctx := effects.NewContext(g, item)
+					elf := ctx.TextSubtype("Elf")
+					return effects.Seek{N: 1, Match: func(c game.Card) bool { return c.HasSubtype(elf) }}.Apply(ctx)
+				},
 			},
 			{
 				Label:  "−6: Conjure a card named Regal Force onto the battlefield.",
