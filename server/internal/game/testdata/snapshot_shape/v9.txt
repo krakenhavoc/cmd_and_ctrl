@@ -1927,6 +1927,8 @@ delayedTriggers[].copiesSpell.item.paid.altCostObjects[].epoch	number:int
 delayedTriggers[].copiesSpell.item.paid.altCostObjects[].id	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.paid.assistPaid	number:int
 delayedTriggers[].copiesSpell.item.paid.assistedBy	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.item.paid.beheld	array
+delayedTriggers[].copiesSpell.item.paid.beheld[]	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.paid.beholdType	string
 delayedTriggers[].copiesSpell.item.paid.chosen	array
 delayedTriggers[].copiesSpell.item.paid.chosen[]	object
@@ -20077,6 +20079,8 @@ frozenEntries[].event.stackItem.paid.altCostObjects[].epoch	number:int
 frozenEntries[].event.stackItem.paid.altCostObjects[].id	custom(uuid.UUID)
 frozenEntries[].event.stackItem.paid.assistPaid	number:int
 frozenEntries[].event.stackItem.paid.assistedBy	custom(uuid.UUID)
+frozenEntries[].event.stackItem.paid.beheld	array
+frozenEntries[].event.stackItem.paid.beheld[]	custom(uuid.UUID)
 frozenEntries[].event.stackItem.paid.beholdType	string
 frozenEntries[].event.stackItem.paid.chosen	array
 frozenEntries[].event.stackItem.paid.chosen[]	object
@@ -31805,6 +31809,8 @@ lastKnownStack[].item.paid.altCostObjects[].epoch	number:int
 lastKnownStack[].item.paid.altCostObjects[].id	custom(uuid.UUID)
 lastKnownStack[].item.paid.assistPaid	number:int
 lastKnownStack[].item.paid.assistedBy	custom(uuid.UUID)
+lastKnownStack[].item.paid.beheld	array
+lastKnownStack[].item.paid.beheld[]	custom(uuid.UUID)
 lastKnownStack[].item.paid.beholdType	string
 lastKnownStack[].item.paid.chosen	array
 lastKnownStack[].item.paid.chosen[]	object
@@ -49638,6 +49644,8 @@ movesAwaitingTokens[].stackItem.paid.altCostObjects[].epoch	number:int
 movesAwaitingTokens[].stackItem.paid.altCostObjects[].id	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.paid.assistPaid	number:int
 movesAwaitingTokens[].stackItem.paid.assistedBy	custom(uuid.UUID)
+movesAwaitingTokens[].stackItem.paid.beheld	array
+movesAwaitingTokens[].stackItem.paid.beheld[]	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.paid.beholdType	string
 movesAwaitingTokens[].stackItem.paid.chosen	array
 movesAwaitingTokens[].stackItem.paid.chosen[]	object
@@ -59296,6 +59304,8 @@ pausedModeWalk.item.paid.altCostObjects[].epoch	number:int
 pausedModeWalk.item.paid.altCostObjects[].id	custom(uuid.UUID)
 pausedModeWalk.item.paid.assistPaid	number:int
 pausedModeWalk.item.paid.assistedBy	custom(uuid.UUID)
+pausedModeWalk.item.paid.beheld	array
+pausedModeWalk.item.paid.beheld[]	custom(uuid.UUID)
 pausedModeWalk.item.paid.beholdType	string
 pausedModeWalk.item.paid.chosen	array
 pausedModeWalk.item.paid.chosen[]	object
@@ -59703,6 +59713,8 @@ pausedResolutionTail.item.paid.altCostObjects[].epoch	number:int
 pausedResolutionTail.item.paid.altCostObjects[].id	custom(uuid.UUID)
 pausedResolutionTail.item.paid.assistPaid	number:int
 pausedResolutionTail.item.paid.assistedBy	custom(uuid.UUID)
+pausedResolutionTail.item.paid.beheld	array
+pausedResolutionTail.item.paid.beheld[]	custom(uuid.UUID)
 pausedResolutionTail.item.paid.beholdType	string
 pausedResolutionTail.item.paid.chosen	array
 pausedResolutionTail.item.paid.chosen[]	object
@@ -60104,6 +60116,8 @@ pausedStepWalk.item.paid.altCostObjects[].epoch	number:int
 pausedStepWalk.item.paid.altCostObjects[].id	custom(uuid.UUID)
 pausedStepWalk.item.paid.assistPaid	number:int
 pausedStepWalk.item.paid.assistedBy	custom(uuid.UUID)
+pausedStepWalk.item.paid.beheld	array
+pausedStepWalk.item.paid.beheld[]	custom(uuid.UUID)
 pausedStepWalk.item.paid.beholdType	string
 pausedStepWalk.item.paid.chosen	array
 pausedStepWalk.item.paid.chosen[]	object
@@ -64355,6 +64369,8 @@ pendingChoices[].copyWalk.item.paid.altCostObjects[].epoch	number:int
 pendingChoices[].copyWalk.item.paid.altCostObjects[].id	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.paid.assistPaid	number:int
 pendingChoices[].copyWalk.item.paid.assistedBy	custom(uuid.UUID)
+pendingChoices[].copyWalk.item.paid.beheld	array
+pendingChoices[].copyWalk.item.paid.beheld[]	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.paid.beholdType	string
 pendingChoices[].copyWalk.item.paid.chosen	array
 pendingChoices[].copyWalk.item.paid.chosen[]	object
@@ -86966,6 +86982,8 @@ pendingChoices[].replacementResume.event.stackItem.paid.altCostObjects[].epoch	n
 pendingChoices[].replacementResume.event.stackItem.paid.altCostObjects[].id	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.paid.assistPaid	number:int
 pendingChoices[].replacementResume.event.stackItem.paid.assistedBy	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.stackItem.paid.beheld	array
+pendingChoices[].replacementResume.event.stackItem.paid.beheld[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.paid.beholdType	string
 pendingChoices[].replacementResume.event.stackItem.paid.chosen	array
 pendingChoices[].replacementResume.event.stackItem.paid.chosen[]	object
@@ -101475,6 +101493,8 @@ pendingTriggers[].paid.altCostObjects[].epoch	number:int
 pendingTriggers[].paid.altCostObjects[].id	custom(uuid.UUID)
 pendingTriggers[].paid.assistPaid	number:int
 pendingTriggers[].paid.assistedBy	custom(uuid.UUID)
+pendingTriggers[].paid.beheld	array
+pendingTriggers[].paid.beheld[]	custom(uuid.UUID)
 pendingTriggers[].paid.beholdType	string
 pendingTriggers[].paid.chosen	array
 pendingTriggers[].paid.chosen[]	object
@@ -105896,6 +105916,8 @@ resolving.item.paid.altCostObjects[].epoch	number:int
 resolving.item.paid.altCostObjects[].id	custom(uuid.UUID)
 resolving.item.paid.assistPaid	number:int
 resolving.item.paid.assistedBy	custom(uuid.UUID)
+resolving.item.paid.beheld	array
+resolving.item.paid.beheld[]	custom(uuid.UUID)
 resolving.item.paid.beholdType	string
 resolving.item.paid.chosen	array
 resolving.item.paid.chosen[]	object
@@ -116969,6 +116991,8 @@ stackMeta[].paid.altCostObjects[].epoch	number:int
 stackMeta[].paid.altCostObjects[].id	custom(uuid.UUID)
 stackMeta[].paid.assistPaid	number:int
 stackMeta[].paid.assistedBy	custom(uuid.UUID)
+stackMeta[].paid.beheld	array
+stackMeta[].paid.beheld[]	custom(uuid.UUID)
 stackMeta[].paid.beholdType	string
 stackMeta[].paid.chosen	array
 stackMeta[].paid.chosen[]	object

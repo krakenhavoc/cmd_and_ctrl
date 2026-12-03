@@ -771,6 +771,9 @@ func (g *Game) createSpellCopyLocked(src Card, item *StackItem, controller uuid.
 	if len(item.Paid.Discarded) > 0 {
 		meta.Paid.Discarded = append([]uuid.UUID(nil), item.Paid.Discarded...)
 	}
+	if len(item.Paid.Beheld) > 0 {
+		meta.Paid.Beheld = append([]uuid.UUID(nil), item.Paid.Beheld...)
+	}
 	// ADR 0113 §1 (#2072): the permanents the original's cost sacrificed
 	// are "objects used to pay its costs" too (CR 707.10), so a copied
 	// Tend the Pests makes the original's number of Pests — its ruling
