@@ -342,6 +342,8 @@ body gloom-surgeon/exile-that-many
 body glorifier-of-suffering/counters
 body gnawing-crescendo/cant-block-rat
 body goad/clear-listed
+body goblin-crash-pilot/damage
+body goblin-crash-pilot/sacrifice-that-vehicle
 body golden-guardian/return-transformed
 body good-king-mog/copy-a-non-saga-token
 body gorbag-of-minas-morgul/modes
@@ -4687,6 +4689,8 @@ run prompt-run/smallpox-sacrifice-creatures
 run prompt-run/smallpox-sacrifice-lands
 run prompt-run/social-snub-drain
 run prompt-run/sorin-imperious-bloodlord-sacrifice
+run prompt-run/speedbrood-stalker-chosen
+run prompt-run/speedbrood-stalker-then
 run prompt-run/spiked-ripsaw-trample
 run prompt-run/spirit-sisters-call-return
 run prompt-run/springbloom-druid-search
