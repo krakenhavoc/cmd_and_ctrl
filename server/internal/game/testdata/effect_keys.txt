@@ -5326,6 +5326,7 @@ tail dice/name-sticker-goblin-rolled
 tail dice/netherese-puzzle-ward-scry
 tail dice/non-human-cannonball
 tail dice/nothic-table
+tail dice/numbing-jellyfish
 tail dice/overwhelming-encounter-rolled
 tail dice/painiac
 tail dice/pair-o-dice-lost
@@ -6770,6 +6771,7 @@ tail then/epiphany-at-the-drownyard-take
 tail then/expose-the-culprit-cloak
 tail then/expressive-iteration-exile
 tail then/extinction-type-chosen
+tail then/f155-combine-found-augment
 tail then/face-down-piles-to-hand
 tail then/fact-or-fiction-take
 tail then/faiths-shield-fateful-hour-protection
