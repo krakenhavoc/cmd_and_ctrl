@@ -628,6 +628,9 @@ body s82-gap-b134/return-source-to-hand
 body s82-gap-b141/spinal-embrace-sacrifice
 body s82-gap-b145/dutiful-replicator-copy
 body s82-gap7-f110/phyrexian-harvester-discard
+body s82-gap7-f143/wyll-celestial-return
+body s82-gap7-f143/wyll-elder-return
+body s82-gap7-f143/wyll-fiend-draw
 body s82-gap7-f185/endless-corridor-first-strike
 body s82-mid-b14/lynde-return-curse
 body s82-mid/spirit-1-1-flying
@@ -4066,6 +4069,7 @@ payunless pay-unless/ruthless-sniper-counter
 payunless pay-unless/s82-gap-b154-isu-counter
 payunless pay-unless/s82-gap5-d081-circle-of-affliction-drain
 payunless pay-unless/s82-gap5-d084-shrouded-lore-repeat
+payunless pay-unless/s82-gap7-f143-wyll-fiend-draw
 payunless pay-unless/s82-mom-b21-elenda-and-azor-draw-x
 payunless pay-unless/s82-mom-b21-elenda-and-azor-vampire-knights
 payunless pay-unless/s82-neo-sokenzan-smelter
@@ -4773,6 +4777,11 @@ run run/consuming-tide-return
 run run/krenkos-buzzcrusher-destroy
 run run/pompeii-planeswalk
 run run/the-horus-heresy-destroy
+run s82-gap7-f143/wyll-blade-sacrificed
+run s82-gap7-f143/wyll-celestial-sacrificed
+run s82-gap7-f143/wyll-elder-sacrificed
+run s82-gap7-f143/wyll-fey-sacrificed
+run s82-gap7-f143/wyll-fiend-sacrificed
 run sacrifice/f015-balloon-stand
 run shire-shirriff/exile
 run soulbond/pair
@@ -6378,6 +6387,11 @@ tail sacrificed-one/prompt-run/wilhelt-the-rotcleaver-draw
 tail sacrificed-one/prompt-run/witherbloom-charm-sacrifice-draw
 tail sacrificed-one/prompt-run/yuma-proud-protector-sacrifice
 tail sacrificed-one/prompt-run/ziatora-the-incinerator-sacrifice
+tail sacrificed-one/s82-gap7-f143/wyll-blade-sacrificed
+tail sacrificed-one/s82-gap7-f143/wyll-celestial-sacrificed
+tail sacrificed-one/s82-gap7-f143/wyll-elder-sacrificed
+tail sacrificed-one/s82-gap7-f143/wyll-fey-sacrificed
+tail sacrificed-one/s82-gap7-f143/wyll-fiend-sacrificed
 tail sacrificed-one/sacrifice/f015-balloon-stand
 tail sacrificed-one/shire-shirriff/exile
 tail sacrificed-one/the-city-on-the-edge-of-forever/gain-five
@@ -7033,6 +7047,7 @@ tail then/s82-gap5-d116-reweave-sacrificed
 tail then/s82-gap7-f110-spawning-pod-phyrexian
 tail then/s82-gap7-f111-choice-of-fortunes-shuffled
 tail then/s82-gap7-f112-knuckleblade-untap
+tail then/s82-gap7-f143/wyll-celestial-returned
 tail then/s82-mid-scry-n
 tail then/s82-old-b023-kogla-indestructible
 tail then/s82-old-b061-burning-rune-demon-found
