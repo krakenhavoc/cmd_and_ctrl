@@ -3546,6 +3546,7 @@ option option-pick/realms-uncharted-opponent
 option option-pick/regnas-sanction-friend-or-foe
 option option-pick/reign-of-terror-green-or-white
 option option-pick/rejoinder-tap-or-untap
+option option-pick/relics-of-the-rubblebelt-put
 option option-pick/remorseless-punishment
 option option-pick/remove-a-counter-of-your-choice
 option option-pick/reselect-attack
@@ -3635,6 +3636,7 @@ option option-pick/slithermuse-opponent
 option option-pick/slumbering-walker-remove-a-counter
 option option-pick/sorcerous-spyglass-look
 option option-pick/spatial-merging-bottom-order
+option option-pick/spellbook-draft
 option option-pick/sphinx-of-clear-skies-splitter
 option option-pick/split-the-spoils-chosen
 option option-pick/stadium-vendors-player
@@ -4246,6 +4248,7 @@ payunless pay-unless/the-thing-double-counters
 payunless pay-unless/thousand-moons-crackshot-tap
 payunless pay-unless/three-dog-sacrifice-an-aura
 payunless pay-unless/thunderblade-charge-cast
+payunless pay-unless/tibalt-wicked-tormentor
 payunless pay-unless/tilonallis-summoner-attacking-elementals
 payunless pay-unless/tolarian-kraken-tap-or-untap
 payunless pay-unless/trail-of-crumbs-look-at-top-two
@@ -6538,6 +6541,13 @@ tail spark-of-creativity/exiled
 tail sparring-dummy/after-mill
 tail speak-secrets/after-mill
 tail specter-of-mortality/after-exile
+tail spellbook/key-to-the-archive-discard
+tail spellbook/relics-of-the-rubblebelt-put
+tail spellbook/relics-of-the-rubblebelt-second
+tail spellbook/saint-elenda-free-cast
+tail spellbook/tajic-legions-valor-haste
+tail spellbook/tibalt-wicked-tormentor-exile
+tail spellbook/tibalt-wicked-tormentor-may-cast
 tail spelunking/gain-life-for-a-cave
 tail spikeshell-harrier/reduce-speed
 tail spiritmonger/color-chosen

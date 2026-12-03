@@ -968,6 +968,30 @@ through the linked exile doors. The pick is `ChooseAtRandomForEffect`, the
 keyed pick stream, so an undo or a restore seeks the same card. A seek
 into the hand declares `Purpose{Tutors: n}`.
 
+### Spellbooks (S7-18, #6479)
+
+"Draft a card from <card>'s spellbook" is an MTG Arena keyword action with no
+Comprehensive Rules entry: three different cards of the card's spellbook are
+chosen at random, the player keeps one, and it is conjured into the hand
+(or the zone the card names). The lists are not in the Scryfall data; the
+owner's answer (Q3 of `s82/GAP7PLAN.md`) is to check in the NAMES only, in
+[spellbooks.go](../server/internal/cards/effects/spellbooks.go), with every
+card's printed record in `spellbook_cards.go` (or `conjurable_cards.go`) and
+every name a catalog card (`TestF210EverySpellbookCardIsACatalogCard`). A
+double-faced card is named by its front face. Add the owner's list when you
+build its card, and only from a published list.
+
+Write the draft as `effects.DraftFromSpellbook{Book: effects.CheckSpellbook("<owner>")}`
+(the boot guard panics on a missing list or record). `Zone` and `Tapped`
+change the destination; `ThenTail` runs on the drafted card's ID ("then exile
+it", "then discard a card"), and `Carry`/`N` ride on that tail (Relics of the
+Rubblebelt's second draft carries the first). "Conjure a card of your choice
+from <card>'s spellbook" is `effects.ConjureFromSpellbookOfYourChoice`;
+"a card with mana value N from <card>'s spellbook" is
+`effects.SpellbookCardsWithManaValue`. The random names come from the keyed
+pick stream and the pick is a keyed option pick, so a table waiting on a
+draft is a restore point.
+
 ### Heist (S7-05, #6479)
 
 Heist is an MTG Arena keyword action with no Comprehensive Rules entry:
