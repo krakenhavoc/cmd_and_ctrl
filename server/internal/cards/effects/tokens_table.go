@@ -937,4 +937,7 @@ var TokenTable = map[string]game.Card{
 	// printed for it (see knownUnmatchedTokens); the template follows the oracle
 	// text.
 	"1/1 white and blue and black and red and green Stained Glass artifact creature": {Name: "Stained Glass", TypeLine: "Token Artifact Creature — Stained Glass", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
+	// S82 gap7 f163 (#6479): Symbol Status's Expansion-Symbol. No token card was printed for
+	// it (see knownUnmatchedTokens); the template follows the oracle text.
+	"1/1 colorless Expansion-Symbol": {Name: "Expansion-Symbol", TypeLine: "Token Creature — Expansion-Symbol", Power: 1, Toughness: 1},
 }

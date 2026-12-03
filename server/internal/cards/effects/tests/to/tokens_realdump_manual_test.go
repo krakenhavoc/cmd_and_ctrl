@@ -399,6 +399,10 @@ var knownUnmatchedTokens = map[string]string{
 	// Stained Glass artifact creature tokens that are all colors". No token card was
 	// printed for it; the template follows the oracle text.
 	"1/1 white and blue and black and red and green Stained Glass artifact creature": "no Stained Glass token card was printed for Sagrada Familiar",
+	// Symbol Status (Unhinged, S82 gap7 f163, #6479) creates "a 1/1 colorless
+	// Expansion-Symbol creature token". No token card was printed for it; the
+	// template follows the oracle text.
+	"1/1 colorless Expansion-Symbol": "no Expansion-Symbol token card was printed for Symbol Status",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

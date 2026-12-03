@@ -3654,6 +3654,7 @@ option option-pick/vislor-turlough-deal-with-the-black-guardian
 option option-pick/vivien-monsters-advocate-counter
 option option-pick/volos-journal-note
 option option-pick/wake-to-slaughter-opponent
+option option-pick/when-fluffy-bunnies-attack-letter
 option option-pick/winding-way-type
 option option-pick/wingnut-bat-on-the-belfry-keyword
 option option-pick/winota-joiner-of-forces-attack
@@ -3662,6 +3663,7 @@ option option-pick/wishclaw-talisman-hand-it-over
 option option-pick/withercrown-sacrifice-or-lose-life
 option option-pick/words-of-war-kind
 option option-pick/words-of-war-player
+option option-pick/world-bottling-kit-set
 option option-pick/zara-renegade-recruiter-attack
 option option-pick/zevlor-chosen
 option option-pick/zimones-hypothesis-parity
@@ -4793,6 +4795,7 @@ searchrule search/s82-old-b629-land-of-each-basic-type
 searchrule search/total-mana-value-at-most
 searchrule search/yasharn-forest-and-plains
 steps steps/ad-nauseam-pass
+steps steps/rare-b-gone
 steps steps/wylls-reversal-retarget-then-copy
 steps steps/zimones-hypothesis-rest
 steps then-steps/agent-of-the-shadow-thieves-grant
