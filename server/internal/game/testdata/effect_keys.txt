@@ -1877,6 +1877,8 @@ choose choose-cards/s82-gap-b143-trevas-ruins-return
 choose choose-cards/s82-gap-b144-planar-atlas-place
 choose choose-cards/s82-gap-b157-play-this-turn
 choose choose-cards/s82-gap5-d084-shrouded-lore-chosen
+choose choose-cards/s82-gap7-f112-song-of-seasons-battlefield
+choose choose-cards/s82-gap7-f112-song-of-seasons-graveyard
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -2194,6 +2196,7 @@ choose choose-cards/tezzeret-betrayer-of-flesh-discard-two-or-artifact
 choose choose-cards/tezzeret-cruel-machinist-face-down
 choose choose-cards/thassas-oracle-arranged
 choose choose-cards/the-ancient-one-discard
+choose choose-cards/the-conundrum-of-bowls-cast
 choose choose-cards/the-day-of-the-doctor-spare
 choose choose-cards/the-deck-of-many-things-reanimate
 choose choose-cards/the-dragon-kami-reborn-pick
@@ -6109,6 +6112,8 @@ tail s82-gap-b141/spinal-embrace-life
 tail s82-gap-b142/orims-thunder-damage
 tail s82-gap-b144/monkey-cage-tokens
 tail s82-gap-b21/anax-kynaios-land-then-draw
+tail s82-gap7-f112/song-of-seasons-entered
+tail s82-gap7-f112/song-of-seasons-sought
 tail s82-mom-b13/deeproot-wayfinder-after-surveil
 tail s82-old-b046/culmination-of-studies-exiled
 tail s82-old-b117/return-lesser-creature
@@ -6943,6 +6948,7 @@ tail then/s82-gap-b156-ib-halfheart-sacrificed
 tail then/s82-gap-b157-choose-one-play
 tail then/s82-gap5-d113-mindblaze-named
 tail then/s82-gap5-d116-reweave-sacrificed
+tail then/s82-gap7-f112-knuckleblade-untap
 tail then/s82-mid-scry-n
 tail then/s82-old-b023-kogla-indestructible
 tail then/s82-old-b061-burning-rune-demon-found
@@ -7302,6 +7308,8 @@ tail zukos-exile/after-exile
 tail zurs-weirding/card-to-graveyard
 tapcost waterbend
 vote secret/call-to-the-void
+vote secret/cunning-azurescale
+vote secret/divining-dive
 vote secret/goblin-game
 vote secret/gollum-scheming-guide
 vote secret/itazura-lingering-wick
