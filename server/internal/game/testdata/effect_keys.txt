@@ -900,6 +900,7 @@ choose choose-cards/alpharael-discard-two-unless-artifact
 choose choose-cards/amass-army
 choose choose-cards/aminatous-augury-land
 choose choose-cards/amys-home-exile
+choose choose-cards/anguished-recollection-seek
 choose choose-cards/animal-magnetism-take
 choose choose-cards/another-round-picked
 choose choose-cards/anzrags-rampage-creature
@@ -1252,6 +1253,7 @@ choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
 choose choose-cards/gert-and-old-lace-search
+choose choose-cards/ghitu-embercoiler-seek-and-exile
 choose choose-cards/gift-of-perfection-assimilate
 choose choose-cards/gift-of-the-gargantuan-take
 choose choose-cards/gifts-ungiven-settle
