@@ -348,6 +348,7 @@ body gorbag-of-minas-morgul/modes
 body graf-reaver/destroy
 body grant/double-strike-and-trample-until-eot
 body grave-betrayal/return
+body graveyard/gap7-return-listed-to-battlefield-tapped
 body graveyard/return-listed-to-hand
 body graveyard/return-the-object-under-its-owners-control
 body graveyard/return-the-object-under-your-control
