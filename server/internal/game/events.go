@@ -342,6 +342,15 @@ const (
 	// happened. Added in S16.5 (#159).
 	EventCopyApplied EventKind = "copy_applied"
 
+	// EventWarpExiled — a card was exiled because it was warped (CR 702.185a,
+	// Frie, Displaced in Time): the delayed end-step exile of a permanent cast for
+	// its warp cost, once the card has reached exile. Actor is the player who
+	// warped it (the permanent's controller), CardID the exiled card. Emitted only
+	// by the warp exile (alternative_cost.go warpExile), and only when the card
+	// really landed in exile; the permission that lets its owner recast it has
+	// been stamped by then. Added for S82 gap7 batch f058 (#6479).
+	EventWarpExiled EventKind = "warp_exiled"
+
 	// EventSpellCopied — a spell was COPIED (CR 707.10): the copy is a
 	// new spell on the stack that was created, not cast, so it fires no
 	// EventCast. Actor is the copy's controller, CardID is the copy and

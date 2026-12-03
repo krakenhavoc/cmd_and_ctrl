@@ -1246,6 +1246,7 @@ choose choose-cards/gap7-f116-mentor-of-evos-isle-flying
 choose choose-cards/gap7-f116-plaguecrafters-familiar-deathtouch
 choose choose-cards/gap7-f116-reckless-ringleader-haste
 choose choose-cards/gap7-f117-veteran-charger-pump
+choose choose-cards/gap7-f058-hey-has-anyone-seen-garruk-pick
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -5592,6 +5593,7 @@ tail gap-b75/aetherplasm-blocks
 tail gap-b75/aetherplasm-returned
 tail gap-b88/ryan-sinclair-exiled
 tail gap-b88/suspended-with-time-counters
+tail gap7-f058-goblin-savant/exiled
 tail gardens-of-tranquil-repose/its-controller-scries
 tail garruk-apex-predator/gain-life
 tail gemstone-mine/sacrifice-if-empty
@@ -5876,6 +5878,7 @@ tail mgb/ovinomancer-after-return
 tail mill-then-take/cache-grab
 tail mill-then-take/first-contact
 tail mill-then-take/first-contact-first-spell
+tail mill-then-take/gap7-f058-hey-has-anyone-seen-garruk
 tail mill-then-take/midnight-tilling
 tail mill-then-take/something-worth-saving
 tail mill-then-take/temporal-anomaly

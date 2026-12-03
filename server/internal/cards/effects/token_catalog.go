@@ -332,6 +332,7 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedChefRoleToken,
 	// Questing Cosplayer's Questing Role (S82 #5465).
 	printedQuestingRoleToken,
+	printedHuntsmanRoleToken,
 
 	// Twisted Sewer-Witch's Rat (#1945).
 	printedCantBlockRatToken,
