@@ -242,7 +242,7 @@ func (g *Game) locateCardLocked(cardID uuid.UUID) (*Zone, int) {
 	if z == nil && cardID == g.attractionEntering && cardID != uuid.Nil {
 		// ADR 0207: the Attraction being opened, for the span of its
 		// entry. See Game.attractionEntering.
-		if az := g.attractionDeckZoneLocked(cardID); az != nil {
+		if az := g.supplementaryDeckZoneLocked(cardID); az != nil {
 			for i := range az.Cards {
 				if az.Cards[i].InstanceID == cardID {
 					return az, i

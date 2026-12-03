@@ -359,6 +359,7 @@ func (g *Game) stickersInUseLocked(owner uuid.UUID) map[uuid.UUID]bool {
 		note(p.Graveyard)
 		note(p.Command)
 		note(p.Junkyard)
+		note(p.Scrapheap)
 	}
 	return used
 }

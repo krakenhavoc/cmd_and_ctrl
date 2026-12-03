@@ -20,7 +20,7 @@ func legendRuleExemptionRows(v reflect.Value) []string {
 			out = append(out, "The legend rule doesn't apply.")
 		case LegendRuleExemptYourCreatures:
 			out = append(out, "The legend rule doesn't apply to creatures you control.")
-		case LegendRuleExemptNamedPair, LegendRuleExemptYourCreatureTokens:
+		case LegendRuleExemptNamedPair, LegendRuleExemptYourCreatureTokens, LegendRuleExemptYourCommanders:
 			out = append(out, e.Label)
 		default:
 			out = append(out, "The legend rule doesn't apply to permanents you control.")
@@ -192,11 +192,14 @@ func (gr GrantedAlternativeCost) rowLabel() string {
 	fromHand := len(gr.Zones) == 1 && gr.Zones[0] == ZoneHand
 	fromExile := len(gr.Zones) == 1 && gr.Zones[0] == ZoneExile
 	var limit string
+	if gr.Spells.NotOwnedByHolder {
+		limit = " that you don't own"
+	}
 	switch {
 	case gr.MaxManaValue != nil:
-		limit = fmt.Sprintf(" with mana value %d or less", *gr.MaxManaValue)
+		limit += fmt.Sprintf(" with mana value %d or less", *gr.MaxManaValue)
 	case (gr.MaxManaValueFunc != nil || gr.MaxManaValueOfSource != nil) && gr.MaxManaValueText != "":
-		limit = " with mana value less than or equal to " + gr.MaxManaValueText
+		limit += " with mana value less than or equal to " + gr.MaxManaValueText
 	}
 	if fromHand {
 		limit += " from your hand"

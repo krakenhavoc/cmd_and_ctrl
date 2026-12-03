@@ -884,6 +884,17 @@ type playerSnapshot struct {
 	// nothing more: weaker than printed, never stronger.
 	AttractionDeck *zoneSnapshot `json:"attractionDeck,omitempty"`
 	Junkyard       *zoneSnapshot `json:"junkyard,omitempty"`
+	// ContraptionDeck, Scrapheap and CrankSprocket are
+	// Player.ContraptionDeck, Player.Scrapheap and Player.CrankSprocket
+	// (contraptions.go, the ADR 0207 amendment of 2026-12-02). Written
+	// only while they hold something. Additive within v9: absent means
+	// none, which is right for every file written before Contraptions
+	// could be seated. An older binary drops them, and the player can
+	// assemble and crank nothing more: weaker than printed, never
+	// stronger.
+	ContraptionDeck *zoneSnapshot `json:"contraptionDeck,omitempty"`
+	Scrapheap       *zoneSnapshot `json:"scrapheap,omitempty"`
+	CrankSprocket   int           `json:"crankSprocket,omitempty"`
 	// StickerSheetPool and StickerSheets are Player.StickerSheetPool and
 	// Player.StickerSheets (ADR 0208 §2): the sheets the deck revealed
 	// and the three chosen, plain data. Additive within v9; absent means
@@ -916,6 +927,10 @@ type playerSnapshot struct {
 	// card chosen to start in the opening hand.
 	StartingDeckSet   bool        `json:"startingDeckSet,omitempty"`
 	OpeningHandStarts []uuid.UUID `json:"openingHandStarts,omitempty"`
+	// BeginInGraveyardAsked is Player.BeginInGraveyardAsked (S7-12,
+	// Buried Ogre). Additive within its version: a file without the key
+	// restores false, which is every file written before it.
+	BeginInGraveyardAsked bool `json:"beginInGraveyardAsked,omitempty"`
 	// CommanderDamage is keyed by commander card instance ID since
 	// S25 (#77). A snapshot written before that rekey restores with
 	// player-ID keys, which read as damage from commanders that do
@@ -1228,6 +1243,14 @@ type cardSnapshot struct {
 	// absent means none, which every card in an older file and every
 	// token is. An older binary drops it and loses nothing it read.
 	Printed *PrintedFacts `json:"printed,omitempty"`
+	// ContraptionBack and Sprocket are Card.ContraptionBack and
+	// Card.Sprocket (contraptions.go). Additive within v9; absent means
+	// an ordinary card on no sprocket, which every card in an older file
+	// is. An older binary drops them: its Contraptions are ordinary
+	// artifacts that are never cranked, and a scrapheap-bound one goes to
+	// its graveyard.
+	ContraptionBack bool `json:"contraptionBack,omitempty"`
+	Sprocket        int  `json:"sprocket,omitempty"`
 	// Stickers is Card.Stickers (ADR 0208 §3): the stickers on the
 	// object, plain data. Additive within v9; absent means none, which
 	// every card in an older file has. An older binary drops them and
@@ -1914,6 +1937,8 @@ func (s *GameSnapshot) AbilityShortfalls() []AbilityShortfall {
 		walk(p.Sideboard)
 		walk(p.AttractionDeck)
 		walk(p.Junkyard)
+		walk(p.ContraptionDeck)
+		walk(p.Scrapheap)
 	}
 	if s.Planechase != nil {
 		walk(s.Planechase.Deck)
@@ -3432,6 +3457,8 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
 		Printed:                    c.Printed.Clone(),
+		ContraptionBack:            c.ContraptionBack,
+		Sprocket:                   c.Sprocket,
 		Stickers:                   append([]PlacedSticker(nil), c.Stickers...),
 		CommanderReturnDue:         c.CommanderReturnDue,
 		AttackingTarget:            c.AttackingTarget,
@@ -3596,6 +3623,9 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Sideboard:                   snapshotCompanionZone(p.Sideboard, cen),
 		AttractionDeck:              snapshotCompanionZone(p.AttractionDeck, cen),
 		Junkyard:                    snapshotCompanionZone(p.Junkyard, cen),
+		ContraptionDeck:             snapshotCompanionZone(p.ContraptionDeck, cen),
+		Scrapheap:                   snapshotCompanionZone(p.Scrapheap, cen),
+		CrankSprocket:               p.CrankSprocket,
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard,
@@ -3603,6 +3633,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		StartingDeckSet:             p.StartingDeckSet,
 		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
+		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		CommanderDamage:             copyIntMap(p.CommanderDamage),
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
@@ -4669,6 +4700,8 @@ func restoreCard(c *cardSnapshot) Card {
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
 		Printed:                    c.Printed.Clone(),
+		ContraptionBack:            c.ContraptionBack,
+		Sprocket:                   c.Sprocket,
 		Stickers:                   append([]PlacedSticker(nil), c.Stickers...),
 		CommanderReturnDue:         c.CommanderReturnDue,
 		AttackingTarget:            c.AttackingTarget,
@@ -4865,6 +4898,9 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Sideboard:                   restoreCompanionZone(p.Sideboard),
 		AttractionDeck:              restoreCommandPile(p.AttractionDeck),
 		Junkyard:                    restoreCommandPile(p.Junkyard),
+		ContraptionDeck:             restoreCommandPile(p.ContraptionDeck),
+		Scrapheap:                   restoreCommandPile(p.Scrapheap),
+		CrankSprocket:               p.CrankSprocket,
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
@@ -4872,6 +4908,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		StartingDeckSet:             p.StartingDeckSet,
 		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
+		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,

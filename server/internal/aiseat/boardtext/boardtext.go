@@ -222,6 +222,15 @@ func Render(v *protocol.GameView, seat string, opts Options) string {
 		if jy := cardNames(s.Junkyard, max, opts); jy != "" {
 			fmt.Fprintf(&b, "  junkyard (command zone): %s\n", jy)
 		}
+		if s.ContraptionDeckCount > 0 {
+			fmt.Fprintf(&b, "  contraption deck (face down, command zone): %d cards\n", s.ContraptionDeckCount)
+		}
+		if s.CrankSprocket > 0 {
+			fmt.Fprintf(&b, "  crank counter: sprocket %d\n", s.CrankSprocket)
+		}
+		if sh := cardNames(s.Scrapheap, max, opts); sh != "" {
+			fmt.Fprintf(&b, "  scrapheap (command zone): %s\n", sh)
+		}
 		if s.ID == me {
 			if hand := describeCards(s.Hand.Cards, max, opts); hand != "" {
 				fmt.Fprintf(&b, "  your hand: %s\n", hand)
@@ -545,6 +554,11 @@ func permanentLabelWith(c *protocol.CardView, opts Options, extra []string) stri
 			lit[i] = strconv.Itoa(n)
 		}
 		flags = append(flags, "lit "+strings.Join(lit, ", "))
+	}
+	if c.Sprocket > 0 {
+		// A Contraption's sprocket: it may be cranked when its
+		// controller's crank counter moves there.
+		flags = append(flags, "sprocket "+strconv.Itoa(c.Sprocket))
 	}
 	if c.Suspected {
 		// CR 701.60: the menace and the can't-block are in the ability

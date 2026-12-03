@@ -217,6 +217,7 @@ var TokenTable = map[string]game.Card{
 	"1/1 green Phyrexian Saproling":                                 {Name: "Phyrexian Saproling", TypeLine: "Token Creature — Phyrexian Saproling", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Saproling":                                           {Name: "Saproling", TypeLine: "Token Creature — Saproling", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Squirrel":                                            {Name: "Squirrel", TypeLine: "Token Creature — Squirrel", Power: 1, Toughness: 1, Colors: []string{"G"}},
+	"2/2 white Performer":                                           {Name: "Performer", TypeLine: "Token Creature — Performer", Power: 2, Toughness: 2, Colors: []string{"W"}},
 	"2/2 pink Teddy Bear":                                           {Name: "Teddy Bear", TypeLine: "Token Creature — Teddy Bear", Power: 2, Toughness: 2},                        // Push Your Luck (a pink token is colourless: pink is not a Magic colour)
 	"1/1 colorless Gamer":                                           {Name: "Gamer", TypeLine: "Token Creature — Gamer", Power: 1, Toughness: 1},                                  // MagicConsecrated Sphinx
 	"4/4 red Giant Bird":                                            {Name: "Giant Bird", TypeLine: "Token Creature — Giant Bird", Power: 4, Toughness: 4, Colors: []string{"R"}}, // Chicken Egg
@@ -391,6 +392,10 @@ var TokenTable = map[string]game.Card{
 	"3/2 colorless Eldrazi Horror":                                     {Name: "Eldrazi Horror", TypeLine: "Token Creature — Eldrazi Horror", Power: 3, Toughness: 2},
 	"4/4 colorless Eldrazi Angel with flying and vigilance":            {Name: "Eldrazi Angel", TypeLine: "Token Creature — Eldrazi Angel", Power: 4, Toughness: 4, Keywords: []string{"flying", "vigilance"}},
 	"3/2 red and white Spirit":                                         {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 3, Toughness: 2, Colors: []string{"R", "W"}},
+	"-1/-1 blue Squid":                                                 {Name: "Squid", TypeLine: "Token Creature — Squid", Power: -1, Toughness: -1, Colors: []string{"U"}},
+	"1/1 red Human Rebel":                                              {Name: "Human Rebel", TypeLine: "Token Creature — Human Rebel", Power: 1, Toughness: 1, Colors: []string{"R"}},
+	"1/1 green and blue Bird with flying":                              {Name: "Bird", TypeLine: "Token Creature — Bird", Power: 1, Toughness: 1, Colors: []string{"G", "U"}, Keywords: []string{"flying"}},
+	"1/1 colorless Human":                                              {Name: "Human", TypeLine: "Token Creature — Human", Power: 1, Toughness: 1},
 	"2/2 red Rebel":                                                    {Name: "Rebel", TypeLine: "Token Creature — Rebel", Power: 2, Toughness: 2, Colors: []string{"R"}},
 	"2/2 red and white Spirit":                                         {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 2, Toughness: 2, Colors: []string{"R", "W"}},
 	"4/4 green Fungus Beast with trample":                              {Name: "Fungus Beast", TypeLine: "Token Creature — Fungus Beast", Power: 4, Toughness: 4, Colors: []string{"G"}, Keywords: []string{"trample"}},

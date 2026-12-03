@@ -3326,6 +3326,22 @@ type PlayerView struct {
 	// and unredacted, like emblems. Absent for a seat with none.
 	Junkyard []CardView `json:"junkyard,omitempty"`
 
+	// ContraptionDeckCount is how many cards are in this seat's
+	// Contraption deck (game/contraptions.go). PUBLIC, the way a
+	// library's size is; the cards are face down. Absent for a seat with
+	// none.
+	ContraptionDeckCount int `json:"contraption_deck_count,omitempty"`
+
+	// Scrapheap is this seat's scrapheap: its Contraption cards the rules
+	// put into the command zone instead of a graveyard, hand or library,
+	// face up. PUBLIC and unredacted, like the junkyard. Absent for a
+	// seat with none.
+	Scrapheap []CardView `json:"scrapheap,omitempty"`
+
+	// CrankSprocket is the sprocket (1-3) this seat's crank counter is
+	// on. PUBLIC. Absent before it has first moved.
+	CrankSprocket int `json:"crank_sprocket,omitempty"`
+
 	// StickerSheets are the three sticker sheets this seat plays with
 	// (CR 103.2d, ADR 0208 §6). PUBLIC: they "remain revealed" (CR
 	// 123.2c). Each sticker says whether it is on an object now, and so
@@ -3715,6 +3731,11 @@ type CardView struct {
 	// Printing data, so redacted with the rest of a hidden card's
 	// identity. Absent on every other card.
 	AttractionLights []int `json:"attraction_lights,omitempty"`
+	// Sprocket is the sprocket (1-3) a Contraption was assembled onto
+	// (game/contraptions.go). Public on the battlefield, where it is;
+	// redacted with the rest of a hidden card's identity. Absent on every
+	// other card.
+	Sprocket int `json:"sprocket,omitempty"`
 	// Stickers are the stickers on this object (CR 123, ADR 0208 §6), in
 	// the order they were put on. Public on a public object, redacted
 	// with the rest of a hidden card's identity. Absent when it has none.
@@ -4434,6 +4455,13 @@ type CardView struct {
 	// and cleared by the non-knower redaction with the other chosen
 	// values (a face-down commander has no such ability, CR 708.2).
 	CommanderColor string `json:"commander_color,omitempty"`
+	// Intensity is the card's intensity (S82 GAP7 seam S7-14, #6479; an
+	// MTG Arena mechanic, game/intensity.go): present on a card that has
+	// one ("Starting intensity N", raised by every intensify), absent on
+	// every other card. 0 is a real value, hence the pointer. An
+	// attribute of the CARD, kept in every zone; cleared by the
+	// non-knower redaction like the rest of this family.
+	Intensity *int `json:"intensity,omitempty"`
 	// ManaCost is the printed casting cost as Scryfall returns it —
 	// "{1}{R}", "{W/U}", "{X}{B}{B}", etc. Empty for lands and for
 	// placeholder / demo-seed cards. Rendered by the client as a
@@ -12478,6 +12506,11 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 	for _, c := range p.JunkyardCards() {
 		junkyard = append(junkyard, viewOfCard(c))
 	}
+	// And the Contraption deck's size and the scrapheap, public.
+	var scrapheap []CardView
+	for _, c := range p.ScrapheapCards() {
+		scrapheap = append(scrapheap, viewOfCard(c))
+	}
 	pv := PlayerView{
 		ID:                    p.ID.String(),
 		Name:                  p.Name,
@@ -12525,32 +12558,35 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		// Locked variants: this builder already runs under the
 		// game's read lock (see legal.EnumerateFor's note), and the
 		// public accessors would take it a second time.
-		LandDropsPerTurn:    g.EffectiveLandDropsLocked(p),
-		LandsPlayedThisTurn: g.LandsPlayedThisTurnFor(p.ID),
-		ManaPool:            manaPool,
-		ManaAbilities:       viewOfPlayerManaAbilities(g, p.ID),
-		Emblems:             emblems,
-		Companion:           companion,
-		Conspiracies:        conspiracies,
-		Sideboard:           sideboard,
-		SideboardCount:      len(sideboard),
-		AttractionDeckCount: len(p.AttractionDeckCards()),
-		Junkyard:            junkyard,
-		StickerSheets:       viewOfStickerSheets(g, p),
-		Keywords:            g.PlayerAbilitiesForEffect(p),
-		LifeTotalLocked:     g.PlayerLifeTotalCantChangeLocked(p),
-		CantGainLife:        g.PlayerCantGainLifeLocked(p),
-		CantPlayLands:       g.LandPlayBanFor(p.ID),
-		CantPlayFromHand:    g.HandPlayBanFor(p.ID),
-		IgnorableEffects:    viewOfIgnorableEffects(g, p.ID),
-		PayToCancel:         viewOfPayToCancel(g, p.ID),
-		PayToPrevent:        viewOfPayToPrevent(g, p.ID),
-		HandRevealed:        g.HandRevealedLocked(p.ID),
-		CantLose:            lossCauseStrings(g.CantLoseCausesForEffect(p)),
-		CantWin:             g.CantWinForEffect(p),
-		EndGates:            viewOfGameEndGates(g.GameEndGatesForEffect(p)),
-		CounterShields:      viewOfCounterShields(g.CounterShieldGrantsForEffect(p)),
-		DrawLimit:           viewOfDrawLimit(g, p),
+		LandDropsPerTurn:     g.EffectiveLandDropsLocked(p),
+		LandsPlayedThisTurn:  g.LandsPlayedThisTurnFor(p.ID),
+		ManaPool:             manaPool,
+		ManaAbilities:        viewOfPlayerManaAbilities(g, p.ID),
+		Emblems:              emblems,
+		Companion:            companion,
+		Conspiracies:         conspiracies,
+		Sideboard:            sideboard,
+		SideboardCount:       len(sideboard),
+		AttractionDeckCount:  len(p.AttractionDeckCards()),
+		Junkyard:             junkyard,
+		ContraptionDeckCount: len(p.ContraptionDeckCards()),
+		Scrapheap:            scrapheap,
+		CrankSprocket:        p.CrankSprocket,
+		StickerSheets:        viewOfStickerSheets(g, p),
+		Keywords:             g.PlayerAbilitiesForEffect(p),
+		LifeTotalLocked:      g.PlayerLifeTotalCantChangeLocked(p),
+		CantGainLife:         g.PlayerCantGainLifeLocked(p),
+		CantPlayLands:        g.LandPlayBanFor(p.ID),
+		CantPlayFromHand:     g.HandPlayBanFor(p.ID),
+		IgnorableEffects:     viewOfIgnorableEffects(g, p.ID),
+		PayToCancel:          viewOfPayToCancel(g, p.ID),
+		PayToPrevent:         viewOfPayToPrevent(g, p.ID),
+		HandRevealed:         g.HandRevealedLocked(p.ID),
+		CantLose:             lossCauseStrings(g.CantLoseCausesForEffect(p)),
+		CantWin:              g.CantWinForEffect(p),
+		EndGates:             viewOfGameEndGates(g.GameEndGatesForEffect(p)),
+		CounterShields:       viewOfCounterShields(g.CounterShieldGrantsForEffect(p)),
+		DrawLimit:            viewOfDrawLimit(g, p),
 	}
 	// #3016: how many trigger orders the seat remembered, for its menu.
 	pv.TriggerOrderMemoryCount = g.TriggerOrderMemoryCountLocked(p.ID)
@@ -13820,6 +13856,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.IsCommander = false
 	out.IsCompanion = false
 	out.AttractionLights = nil
+	out.Sprocket = 0
 	out.Stickers = nil
 	out.ManaCost = ""
 	out.Abilities = nil
@@ -14044,6 +14081,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.ChosenNumber = 0
 	out.Notes = nil
 	out.CommanderColor = ""
+	out.Intensity = nil
 	// ADR 0083: a token's printed text is public on a token the
 	// viewer can see, and a token is always known to every seat
 	// (mintTokenLocked adds every seat as a knower), so in practice
@@ -14326,6 +14364,8 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		IsCompanion:   c.IsCompanion,
 		// ADR 0207: printed, like the name.
 		AttractionLights: append([]int(nil), c.AttractionLights...),
+		// The Contraption's sprocket, public where it is.
+		Sprocket: c.Sprocket,
 		// ADR 0208: what is stuck on it, public like its name.
 		Stickers: viewOfStickers(c),
 		// BattleX / BattleY are deliberately NOT stamped here: they
@@ -14376,13 +14416,15 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		Notes:        append([]string(nil), c.Notes...),
 		// CR 903.4b: an attribute of the card, kept in every zone.
 		CommanderColor: c.CommanderColor,
-		knowers:        knowers,
-		Layout:         c.Layout,
-		Faces:          viewOfFaces(c),
-		MeldedFrom:     viewOfMeldedFrom(c),
-		MergedFrom:     viewOfMergedFrom(c),
-		MeldsInto:      viewOfMeldsInto(c),
-		ActiveFace:     c.ActiveFace,
+		// S7-14: an attribute of the card, kept in every zone.
+		Intensity:  viewOfIntensity(c),
+		knowers:    knowers,
+		Layout:     c.Layout,
+		Faces:      viewOfFaces(c),
+		MeldedFrom: viewOfMeldedFrom(c),
+		MergedFrom: viewOfMergedFrom(c),
+		MeldsInto:  viewOfMeldsInto(c),
+		ActiveFace: c.ActiveFace,
 		// ADR 0083. A token has no printing behind it, so there is no
 		// oracle text for the client to fetch by scryfall_id and a
 		// token that prints an ability would otherwise reach the board
@@ -15229,6 +15271,12 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 		v.EnergyCostX = a.Cost.EnergyX
 		if v.CantActivate == "" && a.Cost.Energy > 0 {
 			if short := game.EnergyShortfall(g.PlayerByIDForEffect(caster), a.Cost.Energy); short != nil {
+				v.CantActivate = short.Error()
+			}
+		}
+		// S7-12: a "−N" spark cost the controller is short of counters for.
+		if v.CantActivate == "" && a.Cost.PlayerCounter != nil {
+			if short := game.PlayerCounterShortfall(g.PlayerByIDForEffect(caster), a.Cost.PlayerCounter); short != nil {
 				v.CantActivate = short.Error()
 			}
 		}
@@ -16682,4 +16730,14 @@ func altCostPayCardTypes(g *game.Game, caster uuid.UUID, ids []uuid.UUID) map[st
 		}
 	}
 	return out
+}
+
+// viewOfIntensity is CardView.Intensity: the card's intensity when it
+// has one (S7-14), nil otherwise.
+func viewOfIntensity(c *game.Card) *int {
+	n, ok := game.IntensityOf(c)
+	if !ok {
+		return nil
+	}
+	return &n
 }

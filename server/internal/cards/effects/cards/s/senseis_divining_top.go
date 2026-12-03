@@ -54,19 +54,7 @@ func init() {
 				Label:   "{T}: Draw a card, then put this artifact on top of its owner's library.",
 				Purpose: game.Purpose{Answers: game.AnswerValue},
 				Cost:    game.AbilityCost{Tap: true},
-				Effect: effects.Do(
-					// Order is load-bearing: draw off the library as the player left
-					// it, THEN tuck. Tucking first would draw the Top itself. The tuck
-					// also waits for a prompt the draw asks (CR 608.2c, #4155).
-					effects.DrawCards{N: 1},
-					effects.Instruction(func(ctx *effects.Context) error {
-						// #1432: a Top that left and came back is not "this artifact".
-						if effects.SourceIsNewObject(ctx.Game, ctx.Item) {
-							return nil
-						}
-						return ctx.Game.TuckToLibraryForEffect(ctx.Source(), false)
-					}),
-				),
+				Effect:  effects.DrawThenTuckThis(),
 			},
 		},
 	})

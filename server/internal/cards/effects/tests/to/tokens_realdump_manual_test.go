@@ -399,6 +399,25 @@ var knownUnmatchedTokens = map[string]string{
 	// Stained Glass artifact creature tokens that are all colors". No token card was
 	// printed for it; the template follows the oracle text.
 	"1/1 white and blue and black and red and green Stained Glass artifact creature": "no Stained Glass token card was printed for Sagrada Familiar",
+	// Segovian Sword (Unknown Event, S82 gap7 f069) creates "a -1/-1 blue Squid
+	// creature token". No -1/-1 Squid token card was printed (the dump's Squids
+	// are 1/1 with islandwalk); the template follows the oracle text.
+	"-1/-1 blue Squid": "no -1/-1 blue Squid token card was printed for Segovian Sword",
+	// Tarkiran Towelsbane (Unknown Event, S82 gap7 f071) creates "five 1/1 red
+	// Human Rebel creature tokens". No Human Rebel token card was printed; the
+	// template follows the oracle text.
+	"1/1 red Human Rebel": "no 1/1 red Human Rebel token card was printed for Tarkiran Towelsbane",
+	// The Bird Champion and The Cookout Creator (Unknown Event, S82 gap7 f072)
+	// create "a 1/1 green and blue Bird creature token with flying" and "a 1/1
+	// colorless Human creature token". Neither token card was printed; the
+	// templates follow the oracle text.
+	"1/1 green and blue Bird with flying": "no 1/1 green and blue Bird token card was printed for The Bird Champion",
+	"1/1 colorless Human":                 "no 1/1 colorless Human token card was printed for The Cookout Creator",
+	// Night Out in Vegas (Unknown Event, S82 gap7 f064) creates "two 2/2 white
+	// Performer creature tokens". No 2/2 white Performer token card was printed (the
+	// dump's only Performer tokens are Unfinity's blue Octopus Performers); the
+	// template follows the oracle text.
+	"2/2 white Performer": "no 2/2 white Performer token card was printed for Night Out in Vegas",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

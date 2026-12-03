@@ -414,6 +414,14 @@ var items = []Item{
 		Examples: []string{"Guardian of New Benalia", "Keldon Flamesage"},
 	},
 	{
+		Slug: "aggressive", Name: "Aggressive", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "During your turn, there is an additional combat phase after the first, and only creatures with aggressive may attack during it.",
+		Issue:    6479,
+		Keywords: []string{game.KeywordAggressive},
+		Probe:    hasKeyword(game.KeywordAggressive),
+		Examples: []string{"Bear with Set's Mechanic"},
+	},
+	{
 		Slug: "decayed", Name: "Decayed", Kind: KindKeyword, Status: StatusImplemented,
 		Summary:  "A creature with decayed can't block, and when it attacks it is sacrificed at end of combat. Decayed tokens, decayed another permanent gives and decayed counters all work.",
 		Rules:    []string{"702.147", "122.1b"},
@@ -1704,6 +1712,17 @@ var items = []Item{
 		Mechanic: "persist",
 		Printed:  printedKeyword("persist"),
 		Examples: []string{"Murderous Redcap", "Persistent Constrictor"},
+	},
+	{
+		// S82 gap7 batch f059 (#6479): Hound of Urabrask's oildying, undying
+		// over oil counters (game/undying_persist.go), the Unknown Event card's
+		// reminder text being its whole definition (no CR rule).
+		Slug: "oildying", Name: "Oildying", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "When a creature with oildying dies with no oil counters on it, it returns to the battlefield under its owner's control with an oil counter, once for each instance of oildying it has.",
+		Rules:    []string{"603.10a", "400.7e"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordOildying},
+		Examples: []string{"Hound of Urabrask"},
 	},
 	{
 		Slug: "trigger-per-counter", Name: "Triggers once for each counter", Kind: KindSeam, Status: StatusImplemented,

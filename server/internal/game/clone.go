@@ -861,9 +861,11 @@ func clonePlayer(p *Player) *Player {
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		StartingDeckSet:             p.StartingDeckSet,
 		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
+		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		Dungeon:                     cloneDungeonState(p.Dungeon),
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		FirstSpellCast:              p.FirstSpellCast,
+		CrankSprocket:               p.CrankSprocket,
 	}
 	out.Library = cloneZone(p.Library)
 	out.Hand = cloneZone(p.Hand)
@@ -877,6 +879,8 @@ func clonePlayer(p *Player) *Player {
 	out.StickerSheetPool = cloneStickerSheets(p.StickerSheetPool)
 	out.StickerSheets = cloneStickerSheets(p.StickerSheets)
 	out.Junkyard = cloneZone(p.Junkyard)
+	out.ContraptionDeck = cloneZone(p.ContraptionDeck)
+	out.Scrapheap = cloneZone(p.Scrapheap)
 	// ADR 0018's eighth amendment: game state, cloned with the seat.
 	out.TriggerOrderMemory = copyTriggerOrderMemory(p.TriggerOrderMemory)
 	if len(p.CommanderDamage) > 0 {

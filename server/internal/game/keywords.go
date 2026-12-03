@@ -429,6 +429,9 @@ var canonicalKeywords = map[string]bool{
 	// CUMULATIVE (CR 113.2c).
 	KeywordUndying: true,
 	KeywordPersist: true,
+	// oildying (Hound of Urabrask, S82 gap7 batch f059): undying over oil
+	// counters, the same dies trigger, CUMULATIVE like its model.
+	KeywordOildying: true,
 	// devoid (CR 702.114a) joins with #2152, in the same change that
 	// teaches the engine to honour it. Like changeling it is a
 	// CHARACTERISTIC-DEFINING ability rather than a combat or timing
@@ -470,6 +473,11 @@ var canonicalKeywords = map[string]bool{
 	// Saga with no catalog chapters has no final chapter to choose up
 	// to, and enters with the one lore counter of any unknown Saga.
 	KeywordReadAhead: true,
+
+	// aggressive (S7-12) joins with its consumer, addAggressiveCombatLocked
+	// (aggressive.go): the additional combat phase after the first, in
+	// which only creatures with aggressive may attack.
+	KeywordAggressive: true,
 }
 
 // KeywordChangeling is the canonical token for changeling (CR

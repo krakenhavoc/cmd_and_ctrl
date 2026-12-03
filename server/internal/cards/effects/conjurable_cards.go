@@ -321,6 +321,27 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "At the beginning of your upkeep, you may sacrifice a token. If you do, put an acorn counter on this artifact.\nSquirrels you control get +1/+1 for each acorn counter on this artifact.\n{G}, {T}: Create a 1/1 green Squirrel creature token."
 	},
 	{
+		"id": "5e59184e-3035-4858-93a2-facce6d76069",
+		"oracle_id": "08c7db90-c0cf-4482-b7ee-bb033e5996d2",
+		"name": "Colossal Dreadmaw",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{4}{G}{G}",
+		"cmc": 6.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Trample"
+		],
+		"oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
+		"power": "6",
+		"toughness": "6"
+	},
+	{
 		"id": "325c5025-2f18-4085-b25a-52562be8cdae",
 		"oracle_id": "a2529491-7389-4cfa-92d2-145eda779603",
 		"name": "Darksteel Ingot",
@@ -1811,6 +1832,22 @@ const conjurableRecordsJSON = `[
 		"keywords": [
 			"Flashback"
 		]
+	},
+	{
+		"id": "a1e6beeb-a72a-48fa-9c69-75510773f446",
+		"oracle_id": "edd8d1e8-be43-4c38-bb3a-83081fbaf0b5",
+		"name": "Thoughtseize",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{B}",
+		"cmc": 1.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Target player reveals their hand. You choose a nonland card from it. That player discards that card. You lose 2 life."
 	},
 	{
 		"id": "8e9ab027-120f-4bf3-a281-51d7cbb23604",

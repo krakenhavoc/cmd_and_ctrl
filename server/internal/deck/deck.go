@@ -88,6 +88,15 @@ type List struct {
 	// a legal Attraction deck (SeatedAttractions).
 	Attractions []cards.Card `json:"attractions,omitempty"`
 
+	// Contraptions is the deck's Contraption deck (the ADR 0207
+	// amendment of 2026-12-02, game/contraptions.go): every Contraption
+	// card the list names, wherever it was listed (Resolve routes them by
+	// type line), because a Contraption never begins the game in the
+	// deck. Not one of the 100. It seats face down in the command zone
+	// (game.Player.ContraptionDeck), all of it: no deck-size rule for a
+	// Contraption deck is applied.
+	Contraptions []cards.Card `json:"contraptions,omitempty"`
+
 	// StickerSheets are the deck's sticker sheets (CR 123.2, ADR 0208
 	// §2): every record whose type line is "Stickers", wherever the list
 	// named it. Not cards and not one of the 100. They reach the game as
@@ -210,6 +219,12 @@ func Resolve(idx *cards.Index, name string, entries []Entry) (*List, error) {
 		case e.IsSideboard:
 			for range e.Count {
 				list.Sideboard = append(list.Sideboard, c)
+			}
+		case PrintsContraption(c):
+			// A Contraption card is in the Contraption deck, never the
+			// 100, whichever section named it.
+			for range e.Count {
+				list.Contraptions = append(list.Contraptions, c)
 			}
 		case PrintsAttraction(c):
 			// ADR 0207 §2, CR 717.2: an Attraction card is in the
@@ -352,6 +367,11 @@ func (l *List) ToGameCards() []game.Card {
 	for _, c := range l.SeatedAttractions() {
 		out = append(out, toGameCard(c, false))
 	}
+	// The Contraption deck. Each card carries ContraptionBack
+	// (toGameCard), which seats it there.
+	for _, c := range l.Contraptions {
+		out = append(out, toGameCard(c, false))
+	}
 	// ADR 0208 §2: the sticker sheets, as pseudo-cards the game seats
 	// as data (game.Player.StickerSheetPool), never in a zone.
 	for _, c := range l.SeatedStickerSheets() {
@@ -395,13 +415,21 @@ func attractionDeckLegal(deck []cards.Card) bool {
 // PrintsAttraction reports whether a card is an Attraction card (CR
 // 717.1): the Attraction subtype on its printed type line. Every such
 // card has the Astrotorium back.
-func PrintsAttraction(c cards.Card) bool {
+func PrintsAttraction(c cards.Card) bool { return printsSubtype(c, game.AttractionSubtype) }
+
+// PrintsContraption reports whether a card is a Contraption card: the
+// Contraption subtype on its printed type line (game/contraptions.go).
+// Every such card has the Contraption back.
+func PrintsContraption(c cards.Card) bool { return printsSubtype(c, game.ContraptionSubtype) }
+
+// printsSubtype reports whether the printed type line names subtype.
+func printsSubtype(c cards.Card, subtype string) bool {
 	_, subtypes, ok := strings.Cut(c.TypeLine, "—")
 	if !ok {
 		return false
 	}
 	for _, s := range strings.Fields(subtypes) {
-		if s == game.AttractionSubtype {
+		if s == subtype {
 			return true
 		}
 	}
@@ -1028,6 +1056,9 @@ func toGameCard(c cards.Card, isCommander bool) game.Card {
 		AttractionLights: append([]int(nil), c.AttractionLights...),
 		// S82 seam S7-10: the printing's physical facts.
 		Printed: printedFacts(c),
+		// The Contraption back, which seats the card in its owner's
+		// Contraption deck and sends it to the scrapheap.
+		ContraptionBack: PrintsContraption(c),
 	}
 	// Materialise face 0. For the ~33,000 single-faced oracle IDs
 	// this is a no-op and every field above stands as written; for a

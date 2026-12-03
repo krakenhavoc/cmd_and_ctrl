@@ -309,6 +309,13 @@ type AbilityCost struct {
 	// for X.
 	EnergyX bool
 
+	// PlayerCounter is a cost paid with counters on the activating
+	// player, both ways: "+N" gives them N counters of the kind and "−N"
+	// spends N (Spark, Blood Poet; S7-12, player_counter_cost.go). Nil
+	// for every other ability. Validated with the energy and paid beside
+	// it, never waived.
+	PlayerCounter *PlayerCounterCost `json:",omitempty"`
+
 	// Loyalty is the loyalty-counter component of a planeswalker's
 	// loyalty ability (CR 606.4): +N adds N counters to the source,
 	// −N removes N, and [0] neither. Nil means "this is not a
@@ -2425,6 +2432,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err := EnergyShortfall(p, energyCost); err != nil {
 		return err
 	}
+	// S7-12: and the counters a "−N" spark cost spends.
+	if err := PlayerCounterShortfall(p, ab.Cost.PlayerCounter); err != nil {
+		return err
+	}
 	// CR 602.2b / 700.2: the modes are announced with the targets, in
 	// that order — the chosen bullets are what decide which target
 	// clauses the activation even has (#764).
@@ -2787,6 +2798,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// paid in any order). Never waived by the permissive posture or
 	// force_cast, which decide only the mana (ADR 0129 §4).
 	if err := g.payEnergyLocked(playerID, energyCost, cardID); err != nil {
+		return err
+	}
+	// S7-12: the player-counter component, beside the energy.
+	if err := g.payPlayerCounterCostLocked(playerID, ab.Cost.PlayerCounter, cardID); err != nil {
 		return err
 	}
 	if ab.Cost.Loyalty != nil {

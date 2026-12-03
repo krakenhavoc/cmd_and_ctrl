@@ -90,6 +90,16 @@ type CardDef struct {
 	// game with this in your opening hand. If you do, draw one fewer
 	// card." (Rift; S7-06, starting_deck.go). False for every other card.
 	StartInOpeningHand bool
+	// BeginInGraveyard is "You may begin the game with this card in your
+	// graveyard. If you do, you lose N life." (Buried Ogre;
+	// un_one_offs.go, S7-12). Nil for every other card.
+	BeginInGraveyard *BeginInGraveyard
+	// HasIntensity and StartingIntensity are "Starting intensity N" (an
+	// MTG Arena mechanic; S7-14, intensity.go): the card has an
+	// intensity, N until something intensifies it. Both zero for every
+	// other card.
+	HasIntensity      bool
+	StartingIntensity int
 
 	// TargetMode is the client hint: the structured clause's Mode
 	// when there is one, else the legacy free-form string.

@@ -202,7 +202,7 @@ func KeywordIsCumulative(kw string) bool {
 	// Undying and persist (#2075, ADR 0113 §4): no rule of their own on
 	// the point, so CR 113.2c's "each instance functions independently"
 	// — each instance is its own dies trigger.
-	if kw == KeywordUndying || kw == KeywordPersist {
+	if kw == KeywordUndying || kw == KeywordPersist || kw == KeywordOildying {
 		return true
 	}
 	// Exalted (#2538, ADR 0101 amendment 2026-10-08): no rule of its

@@ -462,6 +462,11 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	// asked at the same time, and the deal waits for them too.
 	placed := g.placeConspiraciesLocked()
 	asked := g.placeDraftExilesLocked()
+	// S7-12: and "you may begin the game with this card in your
+	// graveyard" (Buried Ogre, un_one_offs.go), before the shuffle.
+	if g.placeBeginInGraveyardLocked() {
+		asked = true
+	}
 	if placed || asked || opening || g.dealWaitsLocked() {
 		seat := startingSeat
 		g.PendingDealSeat = &seat
@@ -481,6 +486,8 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 		p.Library.Shuffle(g.randForLocked(rngStream{kind: rngStreamShuffle, player: p.ID}))
 		// CR 717.2 / 103.3a: and the Attraction deck (ADR 0207 §2).
 		g.shuffleAttractionDeckLocked(p)
+		// And the Contraption deck (contraptions.go).
+		g.shuffleContraptionDeckLocked(p)
 		// CR 103.2d / 123.2a: and the three sticker sheets it plays
 		// with, chosen at random from those it revealed (ADR 0208 §2).
 		g.chooseStickerSheetsLocked(p)

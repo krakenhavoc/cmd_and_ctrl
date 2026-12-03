@@ -41,42 +41,8 @@ func init() {
 		Name:         "Luxior, Giada's Gift",
 		Completeness: effects.CompletenessFull,
 		Static: []game.StaticAbility{
-			{
-				Label:     "Equipped permanent isn't a planeswalker and is a creature in addition to its other types.",
-				Layer:     game.Layer4Type,
-				AppliesTo: effects.AttachedToSource,
-				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-					kept := make([]string, 0, len(c.Types)+1)
-					creature := false
-					for _, t := range c.Types {
-						switch t {
-						case "Planeswalker":
-							continue
-						case "Creature":
-							creature = true
-						}
-						kept = append(kept, t)
-					}
-					if !creature {
-						kept = append(kept, "Creature")
-					}
-					c.Types = kept
-				},
-			},
-			{
-				Label:     "Equipped creature gets +1/+1 for each counter on it.",
-				Layer:     game.Layer7PT,
-				SubLayer:  game.SubLayer7C_Modify,
-				AppliesTo: effects.AttachedToSource,
-				Apply: func(c *game.Characteristic, host *game.Card, _ *game.Game, _ *game.Card) {
-					n := 0
-					for _, v := range host.Counters {
-						n += v
-					}
-					c.Power += n
-					c.Toughness += n
-				},
-			},
+			effects.EquippedPermanentIsACreatureStatic(),
+			effects.EquippedGetsPlusOnePerCounterStatic(),
 		},
 		Activated: []effects.ActivatedAbility{
 			effects.EquipOnlyAbility("Equip planeswalker {1}", "{1}",

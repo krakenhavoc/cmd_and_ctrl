@@ -231,6 +231,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedOldF042EldraziSliverToken,
 	printedOldF043WastesToken,
 	printedOldF044SalvationDevilToken,
+	printedF079ShadeToken,
+	printedF080AnimatedRoleToken,
 	printedB28EldraziScionToken,
 	printedEmrakulChatterfangScionToken,
 	printedB16LanderToken,
@@ -383,6 +385,11 @@ var TokenTemplates = []tokenTemplateBuilder{
 
 	// Iron Hills Blacksmith's Axe: an Equipment token with equip {2}.
 	printedAxeEquipmentToken,
+
+	// The Crafter's Bling: an Equipment token with equip {1} (S82 gap7 f073).
+	printedBlingEquipmentToken,
+	// The Keeper of Four Scythes' Scythe: an Equipment token, +1/+1, equip {2} (S82 gap7 f075).
+	printedScytheEquipmentToken,
 
 	// Alien Invasion's Alien: haste, and it must attack each combat.
 	printedAlienToken,
@@ -576,6 +583,10 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// S82 GAP batch 94: The Girl in the Fireplace's Human Noble and Horse.
 	PrintedGapHumanNobleToken,
 	PrintedGapHorseToken,
+	// S82 gap7 batch f069: Shroomsday, Feast Spoiler's Food.
+	PrintedShroomsdayFoodToken,
+	// S82 gap7 batch f072: The Bear Force Pilot's Vehicle.
+	PrintedBearForcePilotVehicleToken,
 	// ADR 0223 (#5910): Everquill Phoenix's Feather.
 	printedFeatherToken,
 	// S82 BNS batch 02: Outlaws' Merriment's Human Rogue.

@@ -76,6 +76,14 @@ describe("chosenValueChips", () => {
     expect(chosenValueChips({ chosen_number: 0 })).toEqual([]);
   });
 
+  it("shows a card's intensity (S7-14), zero included, and nothing without one", () => {
+    const chip = chosenValueChips({ intensity: 3 })[0];
+    expect(chip.kind).toBe("intensity");
+    expect(chip.label).toBe("Intensity 3");
+    expect(chosenValueChips({ intensity: 0 })[0].label).toBe("Intensity 0");
+    expect(chosenValueChips({})).toEqual([]);
+  });
+
   it("lists what was noted for the permanent (#6097, #5948), shortened on the chip", () => {
     const chip = chosenValueChips({ notes: ["1", "4"] })[0];
     expect(chip.kind).toBe("notes");

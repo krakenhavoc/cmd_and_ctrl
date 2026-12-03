@@ -25,6 +25,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Seek (S7-03, #6479)](#seek-s7-03-6479)
+  - [Heist (S7-05, #6479)](#heist-s7-05-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
@@ -38,6 +39,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [An Emblem card cast as a spell (S82 #6479)](#an-emblem-card-cast-as-a-spell-s82-6479)
+  - [Contraptions: assemble and crank (S82 #6479, seam S7-08)](#contraptions-assemble-and-crank-s82-6479-seam-s7-08)
   - [Coststorm (S82 #6479)](#coststorm-s82-6479)
   - [A granted block rule: daunt (S82 #6479)](#a-granted-block-rule-daunt-s82-6479)
   - ["Target card in a graveyard becomes …" until end of turn (S82 #6479)](#target-card-in-a-graveyard-becomes--until-end-of-turn-s82-6479)
@@ -110,6 +112,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["This ability triggers only once" (#5245)](#this-ability-triggers-only-once-5245)
   - [Conjure, perpetual changes and boons (ADR 0099 amendment 2026-11-24, #5948)](#conjure-perpetual-changes-and-boons-adr-0099-amendment-2026-11-24-5948)
   - [Starting-deck provenance, cards you own named X, start in the opening hand (S7-06, #6479)](#starting-deck-provenance-cards-you-own-named-x-start-in-the-opening-hand-s7-06-6479)
+  - [Intensity (S7-14, #6479)](#intensity-s7-14-6479)
   - [A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)](#a-random-nonland-card-name-and-casting-a-copy-of-it-adr-0099-amendment-2026-11-30-5458)
   - [Attaching, and an ability whose source has gone (#812)](#attaching-and-an-ability-whose-source-has-gone-812)
   - ["Can be attached only to a legendary creature" (#5846)](#can-be-attached-only-to-a-legendary-creature-5846)
@@ -964,6 +967,26 @@ hand on the bottom", Seek New Knowledge). "Seek … and exile that card" and
 through the linked exile doors. The pick is `ChooseAtRandomForEffect`, the
 keyed pick stream, so an undo or a restore seeks the same card. A seek
 into the hand declares `Purpose{Tutors: n}`.
+
+### Heist (S7-05, #6479)
+
+Heist is an MTG Arena keyword action with no Comprehensive Rules entry:
+"heist target opponent's library" looks at three random nonland cards of
+that library, exiles one face down (the heister may look at it), and lets the
+heister cast it for as long as it stays exiled, spending mana as though it
+were mana of any type. The other two stay where they are, and the heister
+forgets them. Write it with `effects.Heist{}`
+([heist.go](../server/internal/cards/effects/heist.go)) and target the
+opponent with `effects.HeistTargetOpponent()`. It is an Applier: the opponent
+is the item's player target (the bullet's inside `ModeSteps`), and a `Do`
+walk waits for its pick, so "discard a card, then heist" is
+`effects.HeistDiscardThen(name)` and "heist ... twice" is
+`Do(effects.HeistTwice()...)`. The three come from `SeekPick`, the keyed pick
+stream. "Whenever you cast a spell you don't own" is
+`WheneverYouCast(effects.HeistSpellYouDontOwn(), ...)`; a granted
+alternative cost limited to spells the caster does not own sets
+`Spells: game.PermissionFilter{NotOwnedByHolder: true}` (Grenzo, Crooked
+Jailer).
 
 ### Specialize (S7-07, #6479)
 
@@ -1886,6 +1909,25 @@ resolves, put it into the command zone." Declare the emblem's abilities in
 `game.PutResolvingSpellIntoCommandZoneAsEmblemForEffect(ctx.Source())`: the
 card moves itself off the stack into its owner's command zone, filed under its
 emblem key. A copy makes no emblem (CR 707.10a).
+
+### Contraptions: assemble and crank (S82 #6479, seam S7-08)
+
+The engine runs the Contraption deck, the sprockets, the crank and the
+scrapheap (`game/contraptions.go`, ADR 0207's 2026-12-02 amendment). A card
+says only what it prints, with `cards/effects/contraptions.go`:
+
+- "Assemble X Contraptions" is `effects.Assemble{X: true}`; "assemble a
+  Contraption" `Assemble{N: 1}`; "for each Contraption you control"
+  `Assemble{PerContraption: true}`. When the card's own creature is the one
+  assembling ("this creature assembles"), set `ByThis: true`, so a Rigger's
+  assemble is doubled by each Steamflogger Boss its controller controls.
+- A Contraption's "Whenever you crank this Contraption, …" is
+  `effects.WheneverYouCrankThis(name, effect)`, wrapped in
+  `effects.Targeting` when it targets.
+- Tests drive the real flow: give the seat a `ContraptionDeck`, answer the
+  sprocket `option_pick`, and for a crank put the Contraption on sprocket 1
+  and walk to the precombat main phase, then answer the `choose_cards` pick
+  (`tests/cm/contraption_cards_test.go`).
 
 ### Coststorm (S82 #6479)
 
@@ -6589,6 +6631,33 @@ carried by the snapshot and the last-known record (CR 608.2h).
   ("If X is your commander, your starting life total is 30"). Sixteen catalog
   readers use the table's `StartingLifeOf(g)`, and a per-player value has to
   replace them together; the first card that needs it builds it.
+
+### Intensity (S7-14, #6479)
+
+Intensity is an MTG Arena mechanic the Comprehensive Rules do not define
+(`game/intensity.go`, `cards/effects/intensity.go`).
+
+- **"Starting intensity N"** is `Spec.StartingIntensity: effects.Intensity(N)`
+  (0 is a legal start, hence the pointer). It is catalog data; nothing is
+  stamped at game start.
+- **"<this permanent> intensifies (by N)"** is `effects.IntensifySelf{N: n}`
+  (only while it is still the permanent that made the item, CR 400.7; N <= 0
+  does nothing). **"Cards you own named X intensify by N"** is
+  `effects.IntensifyOwnedNamed{Name: "X", N: n}` and **"All Chorus cards you own
+  intensify by N"** `effects.IntensifyOwnedWithSubtype{Subtype: "Chorus", N: n}`:
+  every such card the controller owns in every zone (the S7-06 walk), the
+  resolving spell itself included. Any other card ID is
+  `g.IntensifyForEffect(sourceName, n, ids...)`.
+- **"X's intensity" / "this spell's intensity"** is `effects.SourceIntensity(ctx)`,
+  read off the card wherever it is (a sacrificed source still has it). A static
+  reads `game.IntensityOf(source)` (`effects.IntensityAnthem`, `PumpAttachedPer`).
+- Each intensify is one `game.ModIntensify` record in `Card.Perpetual` (S7-04),
+  so it follows the card through every zone, a duplicate (S7-13) carries it, and
+  the snapshot needs no new field. It is not a layer kind. A triggered mana
+  ability's "Then this enchantment intensifies by N" is
+  `game.ManaTrigger.SourceIntensifies` (Runaway Growth).
+- The wire carries it as `CardView.intensity` (docs/protocol.md), shown as an
+  "Intensity N" chip.
 
 ### A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)
 
@@ -17698,6 +17767,28 @@ cards' reminder text and the Unstable release notes.
   `HostETB` row. Nothing new to register per pair.
 - "Whenever you augment" reads `game.EventAugment`.
 
+
+### Un rule-bending one-offs (S7-12, #6479)
+
+Each S7-12 card bends one rule its own way; its piece is plain data, named for
+the rule so the next card that bends it reuses it. The engine half is
+`game/un_one_offs.go` (with `game/player_counter_cost.go` and
+`game/aggressive.go`), the card half `cards/effects/s82_seam7_12_helpers.go`.
+
+- **"You may begin the game with this card in your graveyard. If you do, you
+  lose N life."** (Buried Ogre): `BeginInGraveyard: &game.BeginInGraveyard{LoseLife: N}`.
+  Its owner is asked, privately, for each copy in their deck before the
+  libraries are shuffled; the deal waits for the answers.
+- **A cost paid with counters on the activating player, both ways** (Spark:
+  "+1" gives you one, "−3" spends three): `Cost: SparkCost(n)` for spark, or
+  `game.AbilityCost{PlayerCounter: &game.PlayerCounterCost{Counter: k, N: n}}`
+  for another kind. The engine, `internal/legal` and the view refuse a "−N"
+  the player is short for. "Activate only one <kind> ability per turn" is
+  `Condition: OnlyOneOfTheseAbilitiesPerTurn(labels...)`, with each row's
+  exact `Label`; set `SorcerySpeed` for "only as a sorcery".
+- **Aggressive** is a canonical keyword (`PrintedKeywords: []string{"aggressive"}`):
+  the engine adds the additional combat phase after the turn's first and binds
+  "only creatures with aggressive may attack" to it. Nothing to register.
 
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 

@@ -887,6 +887,24 @@ card. An opened Attraction is an ordinary permanent on the battlefield; the
 open, the roll to visit and each visit are told by the zone-move, die-roll and
 trigger lines the log already writes. None of this is a client action.
 
+### Contraptions: `contraption_deck_count`, `scrapheap`, `crank_sprocket` and `sprocket` (ADR 0207 amendment, #6479)
+
+A seat playing with Contraptions has a face-down Contraption deck and a
+face-up scrapheap in the command zone, three sprockets and a crank counter
+(`server/internal/game/contraptions.go`). On `PlayerView`,
+`contraption_deck_count` is how many cards are in the Contraption deck, public
+like a library's size, with the cards on nobody's wire; `scrapheap` is the
+`CardView`s of the seat's scrapheap, public and unredacted for every viewer;
+`crank_sprocket` is the sprocket (1-3) the crank counter is on. Each is omitted
+for a seat with none. On `CardView`, `sprocket` is the sprocket (1-3) a
+Contraption was assembled onto, redacted with the rest of a hidden card's
+identity and absent on every other card. Assembling asks the ordinary
+`option_pick` prompt ("Sprocket 1" to "Sprocket 3"), and the crank asks an
+ordinary `choose_cards` prompt (any number of the Contraptions on that
+sprocket); the assembled Contraption is an ordinary permanent, and its entry
+and crank triggers are told by the zone-move and trigger lines the log already
+writes. Neither is a new client action.
+
 ### Stickers and tickets: `sticker_sheets`, `stickers` and `counters.ticket` (ADR 0208)
 
 A seat playing with stickers has three sticker sheets (CR 103.2d). On
@@ -1842,6 +1860,7 @@ canonical type definition. High-level shape:
 - **CardView.chosen_number** (#1941, omitempty): the number chosen as this permanent entered (CR 614.12a) — the life Phyrexian Processor's controller paid, which is the size of every token it makes. Same lifecycle and the same PUBLIC / non-knower-redaction rules as `chosen_color`: written onto `game.Card.ChosenNumber` when the entry's `pay_amount` prompt is answered, cleared on every battlefield exit, absent at zero. The card tile shows it as a "Paid: N" chip.
 - **CardView.notes** (#6097, #5948, omitempty): what this permanent's abilities have noted for it, in order (`game.Card.Notes`): Long List of the Ents' and Volo's Journal's creature types, Day of the Moon's names, The Toymaker's Trap's numbers already chosen ("1", "4"), the number Duelists' Convocation International wrote down ("Number 3141592653") and each digit it crossed out ("Crossed out the 3 in place 1"). Every note is public; the list is per object, cleared when the permanent leaves the battlefield, and cleared by the non-knower redaction with `chosen_color`. The card tile shows it as a "Noted: …" chip.
 - **CardView.commander_color** (#5948, CR 903.4b, omitempty): the colour a commander's owner chose for it before the game began — The Prismatic Piper, Faceless One and Clara Oswald print "If <this> is your commander, choose a color before the game begins. <This> is the chosen color." One uppercase letter (`W` `U` `B` `R` `G`). PUBLIC in every zone, because the rule has the choice revealed as the commander goes to the command zone; cleared by the non-knower redaction with `chosen_color`. Unlike `chosen_color` it is an attribute of the card (`game.Card.CommanderColor`) and survives every zone change. It is already folded into the card's `colors` (the second sentence is a characteristic-defining ability, CR 604.3) and into its commander's colour identity. The card tile and the hover panel show it as a chip through `chosenValueChips`.
+- **CardView.intensity** (S82 GAP7 seam S7-14, #6479, omitempty): the card's intensity, an MTG Arena mechanic the Comprehensive Rules do not define ("Starting intensity N"; "<card> intensifies by N"; "cards you own named X intensify by N"). Present on a card that has one, absent on every other card; `0` is a real value. An attribute of the card (`game.IntensityOf`: the catalog's starting intensity plus each `intensify` record in `game.Card.Perpetual`), so it is kept in every zone and through every zone change. PUBLIC wherever the card is visible to the viewer and cleared by the non-knower redaction with `chosen_color`; a face-down permanent has none. The card tile and the hover panel show it as an "Intensity N" chip through `chosenValueChips`. No new log kind: an intensify can touch hidden cards ("cards you own named X" includes a library), so the change is read off the cards the viewer may see.
 - **The pregame commander-colour prompt** (#5948, CR 903.4b, CR 103.2c): when the mulligan window closes, before any opening-hand offer, each seat whose commander prints that ability gets its colour. A deck whose other cards need exactly one colour outside the rest of its commanders' identity chose that colour at deck construction: it is recorded without a prompt and revealed in the history as a `choose_color` log line. Otherwise the seat owes an ordinary `pending_choices[i]` with `kind: "choose_color"`, `source` the commander, `reason` "<name> is your commander: choose its color", `color_options` the colours the deck allows (all five for a deck that shows no choice) and no `color_purpose`. It is answered with `resolve_choice` `{ choice_id, color }` like any colour prompt, and holds the table as any open choice does. The deck checker (`internal/deck`) accepts a deck whose cards need one colour beyond the other commanders' identity for each such commander.
 
 - **GameView.phased_out / CardView.phased_out** (S46, [ADR 0084](decisions/0084-phasing.md), #1199): the CR 702.26 phased-out permanents. A shared, owner-less, public `ZoneView` beside `battlefield`, `stack` and `exile`, with `kind: "phased_out"`, and every card in it carrying `phased_out: true`.

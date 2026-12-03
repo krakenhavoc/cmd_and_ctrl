@@ -1515,6 +1515,8 @@ var knownBuiltinReplacementLabels = map[string]bool{
 	// CR 717.6 moves a card with the Astrotorium back to the command
 	// zone, never into a graveyard, hand or library a step could read.
 	astrotoriumJunkyardReplacement.Label: true,
+	// The scrapheap does the same for a Contraption card.
+	contraptionScrapheapReplacement.Label: true,
 	// The entry-counters grant exists only while a player static does,
 	// and any player static makes the board opaque already.
 	playerEntryCountersReplacement.Label: true,
@@ -1787,8 +1789,11 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"StartingLoyalty": defFieldInert, "BattleDefense": defFieldInert, "HiddenAgenda": defFieldInert, "StartingPlayer": defFieldInert,
 	// StartInOpeningHand (S7-06, Rift) is read once, as the deal begins.
 	"StartInOpeningHand": defFieldInert,
-	// Pregame (ADR 0227's 2026-11-30 amendment) is read as the deal begins.
-	"Pregame": defFieldInert,
+	// HasIntensity / StartingIntensity (S7-14) are numbers an effect reads.
+	"HasIntensity": defFieldInert, "StartingIntensity": defFieldInert,
+	// Pregame (ADR 0227's 2026-11-30 amendment) is read as the deal begins,
+	// and so is BeginInGraveyard (S7-12, Buried Ogre).
+	"Pregame": defFieldInert, "BeginInGraveyard": defFieldInert,
 	// DraftPregameExile (#6102) is read once, as the deal begins.
 	"DraftPregameExile": defFieldInert,
 	"TargetMode":        defFieldInert, "Targets": defFieldInert, "ReturnedAura": defFieldInert, "Modes": defFieldInert,

@@ -199,6 +199,28 @@ type Player struct {
 	// card out of it. Nil until the first card arrives.
 	Junkyard *Zone
 
+	// ContraptionDeck is this player's supplementary Contraption deck
+	// (contraptions.go): face down, shuffled before the game begins, in
+	// the command zone, built exactly as AttractionDeck is (no ZoneRef
+	// resolves to it and the card index does not cover it), so nothing
+	// but assembling a Contraption (AssembleContraptionsForEffect) takes
+	// a card out. Nil for a deck with no Contraptions; every reader asks
+	// ContraptionDeckCards.
+	ContraptionDeck *Zone
+
+	// Scrapheap is the face-up pile of this player's Contraption cards
+	// the scrapheap replacement put into the command zone instead of a
+	// graveyard, hand or library. Kind ZoneCommand, unreachable like
+	// Junkyard. Nothing takes a card out of it. Nil until the first card
+	// arrives.
+	Scrapheap *Zone
+
+	// CrankSprocket is the sprocket (1, 2 or 3) this player's crank
+	// counter is on, 0 before it has first moved. It moves to the next
+	// sprocket as each of their precombat main phases begins
+	// (crankContraptionsForActiveSeatLocked).
+	CrankSprocket int
+
 	// StickerSheetPool is every sticker sheet this player's deck revealed
 	// (CR 123.2a, ADR 0208 §2): plain data, not cards, in no zone.
 	// StickerSheets are the three of them chosen at random as the game
@@ -236,6 +258,11 @@ type Player struct {
 	// with in their opening hand (Rift), waiting for the deal; the deal
 	// puts them in the hand and draws that many fewer, then clears it.
 	OpeningHandStarts []uuid.UUID
+	// BeginInGraveyardAsked says this player has been asked, this game,
+	// about every card of their deck that may begin the game in their
+	// graveyard (Buried Ogre; un_one_offs.go, S7-12). Set as the deal
+	// begins, so a deal that waits and comes back does not ask again.
+	BeginInGraveyardAsked bool
 
 	// Draft is what this player brings from the draft their deck was
 	// drafted in (CR 905.2b, draft_record.go): their draft seat and the
