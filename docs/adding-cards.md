@@ -25,6 +25,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Seek (S7-03, #6479)](#seek-s7-03-6479)
+  - [Other games: C2's own game history (S7-30, #6479)](#other-games-c2s-own-game-history-s7-30-6479)
   - [Heist (S7-05, #6479)](#heist-s7-05-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
@@ -994,6 +995,27 @@ from <card>'s spellbook" is `effects.ConjureFromSpellbookOfYourChoice`;
 `effects.SpellbookCardsWithManaValue`. The random names come from the keyed
 pick stream and the pick is a keyed option pick, so a table waiting on a
 draft is a restore point.
+### Other games: C2's own game history (S7-30, #6479)
+
+A few Un cards read games other than the one in play. The owner's answer
+to Q14 was (a): read C2's own game history for games won or lost, and
+leave "this match", "your next game" and banking a card to a later game
+out (skip such a card with Q14). As a table starts, the lobby reads the
+signed-in people's finished games together (`gamestats.PriorGames`,
+folded by `gamestats.LostToSinceLastWin`, each game of a best-of-three
+counted on its own) and stamps each seat with `game.SetPriorGames`: plain
+data on `Player.LostToSinceLastWin`, by opponent player ID, carried by
+the snapshot, `Clone` and a restart. A card reads it with
+`g.GamesLostToSinceLastWinLocked(player, opponent)`, which also folds the
+finished games of this table's own match (`Match.Games`). A guest, bot or
+agent seat, and a server with no database, read zero. "Since you last
+won a game against them" means a game both people played that this one
+won; a draw, or a game a third player won, changes nothing.
+
+"A card from outside the game" is not this seam: it is the sideboard
+(ADR 0191, ADR 0198, `game/cast_outside.go`). "You may play one basic
+<type> card from outside the game" is
+`g.GrantOutsidePlayOneBasicLandOfTypeForEffect` (Frontier Explorer).
 
 ### Heist (S7-05, #6479)
 

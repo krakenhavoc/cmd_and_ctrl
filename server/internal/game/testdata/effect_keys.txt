@@ -2426,6 +2426,7 @@ choose choose-source/desperate-gambit
 choose choose-source/shield
 choose contraption/crank
 choose discard-then/old-d066-pulse-of-the-grid
+choose engine/outside-pick-basic-land-of-type
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
 choose grasping-tentacles/take-pick

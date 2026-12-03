@@ -966,6 +966,7 @@ var playerFields = plan(
 	"BotDeck", carried, "",
 	"Agent", carried, "",
 	"AgentClient", carried, "",
+	"LostToSinceLastWin", carried, "",
 	"CitysBlessing", carried, "",
 	"EnduringStory", carried, "",
 	// ADR 0203: the venture marker and the completed dungeons.
