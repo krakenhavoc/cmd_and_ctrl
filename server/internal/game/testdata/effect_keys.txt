@@ -1229,6 +1229,7 @@ choose choose-cards/extract-from-darkness-reanimate
 choose choose-cards/extrapolate-the-impossible-reveal
 choose choose-cards/extrapolate-the-impossible-take
 choose choose-cards/f015-bounce-chamber-pick
+choose choose-cards/f238-note-loyalty
 choose choose-cards/faerie-impostor-return
 choose choose-cards/fear-of-missing-out-draw
 choose choose-cards/fell-beasts-shriek-pick
@@ -1370,6 +1371,7 @@ choose choose-cards/jarads-orders-settle
 choose choose-cards/jaya-fiery-negotiator-play
 choose choose-cards/jiang-yanggu-alone-rest
 choose choose-cards/jmp-inniaz-gale-force-control
+choose choose-cards/join-the-group
 choose choose-cards/journey-to-the-lost-city-land
 choose choose-cards/jungle-basin-return-an-untapped-forest
 choose choose-cards/juxtapose-pick
@@ -4520,6 +4522,8 @@ run prompt-run/extus-oriq-overlord-avatar
 run prompt-run/eye-of-doom-counters
 run prompt-run/f013-the-bean-copies
 run prompt-run/f013-the-command-zone-put
+run prompt-run/f238-huatli-note-land
+run prompt-run/f238-saheeli-note-draw
 run prompt-run/fall-of-the-first-civilization-keep
 run prompt-run/fall-of-the-impostor-exile
 run prompt-run/fanatic-of-the-harrowing-draw

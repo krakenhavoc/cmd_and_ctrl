@@ -418,6 +418,14 @@ var knownUnmatchedTokens = map[string]string{
 	// dump's only Performer tokens are Unfinity's blue Octopus Performers); the
 	// template follows the oracle text.
 	"2/2 white Performer": "no 2/2 white Performer token card was printed for Night Out in Vegas",
+	// The Legend of Arena (Mystery Booster playtest, S82 gap7 f237) creates "a 2/1
+	// red Human Wizard creature token". No such token card was printed; the
+	// template follows the oracle text.
+	"2/1 red Human Wizard": "no 2/1 red Human Wizard token card was printed for The Legend of Arena",
+	// Saheeli, Poet's Muse (Mystery Booster playtest, S82 gap7 f238) creates
+	// "five 3/3 Dinosaur artifact creature tokens". No such token card was
+	// printed; the template follows the oracle text.
+	"3/3 colorless Dinosaur artifact creature": "no 3/3 colorless Dinosaur artifact creature token card was printed for Saheeli, Poet's Muse",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

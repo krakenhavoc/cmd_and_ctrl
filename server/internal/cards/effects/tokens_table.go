@@ -942,4 +942,12 @@ var TokenTable = map[string]game.Card{
 	// printed for it (see knownUnmatchedTokens); the template follows the oracle
 	// text.
 	"1/1 white and blue and black and red and green Stained Glass artifact creature": {Name: "Stained Glass", TypeLine: "Token Artifact Creature — Stained Glass", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
+	// S82 gap7 f237 (#6479): The Legend of Arena's Human Wizard. No token card
+	// was printed for it (see knownUnmatchedTokens); the template follows the
+	// oracle text.
+	"2/1 red Human Wizard": {Name: "Human Wizard", TypeLine: "Token Creature — Human Wizard", Power: 2, Toughness: 1, Colors: []string{"R"}},
+	// S82 gap7 f238 (#6479): Saheeli, Poet's Muse's Dinosaur. No token card was
+	// printed for it (see knownUnmatchedTokens); the template follows the oracle
+	// text.
+	"3/3 colorless Dinosaur artifact creature": {Name: "Dinosaur", TypeLine: "Token Artifact Creature — Dinosaur", Power: 3, Toughness: 3},
 }

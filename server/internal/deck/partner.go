@@ -274,7 +274,9 @@ func pairedBy(a, b cards.Card) bool {
 //   - otherwise CodeInvalidPartnerPair, naming the card that does not
 //     meet the other's requirement.
 func commanderPairViolation(a, b cards.Card) *Violation {
-	if pairedBy(a, b) {
+	if pairedBy(a, b) || variantPaired(a, b) {
+		// S7-22: or a commander-rule variant pairs them
+		// (commander_variants.go).
 		return nil
 	}
 	if len(partnerAbilities(a)) == 0 && len(partnerAbilities(b)) == 0 && !isBackgroundCard(a) && !isBackgroundCard(b) {
