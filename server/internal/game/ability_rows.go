@@ -297,6 +297,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "SpellsCantBeCountered", fallback: "Spells can't be countered", ownLabel: true},
 	{field: "HandSize", label: handSizeRows},
 	{field: "PoisonTolerance", label: poisonToleranceRows},
+	{field: "SpeedUncapped", label: speedUncappedRows},
 	{field: "ManaPool", label: manaPoolRows},
 	{field: "PlayerKeywords", label: playerKeywordRows},
 	{field: "PlayerKeywordsIf", fallback: "Gives you an ability some of the time", ownLabel: true},
@@ -463,6 +464,14 @@ func searchTopNRows(v reflect.Value) []string {
 func poisonToleranceRows(v reflect.Value) []string {
 	if n := v.Int(); n > 0 {
 		return []string{fmt.Sprintf("Poison Tolerance +%d (It takes %d additional poison counters for you to lose the game to poison.)", n, n)}
+	}
+	return nil
+}
+
+// speedUncappedRows is the SpeedUncapped slot's row (Gomif, Fast Racer).
+func speedUncappedRows(v reflect.Value) []string {
+	if v.Bool() {
+		return []string{"Your speed can increase beyond 4. (You're still at max speed at 4 or greater.)"}
 	}
 	return nil
 }

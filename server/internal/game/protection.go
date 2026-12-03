@@ -282,7 +282,18 @@ const (
 	// Value is the canonical creature type. Appended last so every earlier
 	// kind keeps its value.
 	ProtectionQualityNonSubtype
+	// ProtectionQualityNamelessCreatures is "protection from creatures with no
+	// names" (CR 702.16a, Fear of Forgetting Names, S82 gap7 f179): the source
+	// is a creature, a creature spell included (CR 702.16a's exception to
+	// CR 109.2), whose name as the layers leave it is empty: one that lost its
+	// name, or a face-down one (CR 708.2). Appended last so every earlier kind
+	// keeps its value.
+	ProtectionQualityNamelessCreatures
 )
+
+// ProtectionFromNamelessCreatures is the token for "protection from creatures
+// with no names" (Fear of Forgetting Names).
+const ProtectionFromNamelessCreatures = protectionPrefix + "creatures with no names"
 
 // ProtectionFromEnemyColoredMulticolored is the token for "protection from
 // enemy-colored multicolored" (Frenemy of the Guildpact).
@@ -404,6 +415,8 @@ func (k ProtectionQualityKind) String() string {
 		return "snow"
 	case ProtectionQualityNonSubtype:
 		return "non_subtype"
+	case ProtectionQualityNamelessCreatures:
+		return "nameless_creatures"
 	}
 	return ""
 }
@@ -716,6 +729,8 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityPermanentsCastThisTurn, Printed: printed}, true
 	case "legendary creatures":
 		return ProtectionQuality{Kind: ProtectionQualityLegendaryCreatures, Printed: printed}, true
+	case "creatures with no names":
+		return ProtectionQuality{Kind: ProtectionQualityNamelessCreatures, Printed: printed}, true
 	case "snow":
 		return ProtectionQuality{Kind: ProtectionQualitySnow, Printed: printed}, true
 	case protectionColorless:
@@ -1211,6 +1226,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return src.SourceIsPermanent && !src.SourceIsSpell && src.SourceCastThisTurn
 	case ProtectionQualityLegendaryCreatures:
 		return typeListHas(src.Types, "creature") && typeListHas(src.Supertypes, "legendary")
+	case ProtectionQualityNamelessCreatures:
+		return typeListHas(src.Types, "creature") && strings.TrimSpace(src.Name) == ""
 	case ProtectionQualitySnow:
 		return typeListHas(src.Supertypes, "snow")
 	case ProtectionQualityOpponentsCreatures:

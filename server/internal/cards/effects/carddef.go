@@ -288,6 +288,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		SpellsCantBeCountered:               spec.SpellsCantBeCountered,
 		HandSize:                            handSizeStatics(spec),
 		PoisonTolerance:                     spec.PoisonTolerance,
+		SpeedUncapped:                       spec.SpeedUncapped,
 		ManaPool:                            spec.ManaPool,
 		PlayerKeywords:                      spec.PlayerKeywords,
 		PlayerKeywordsIf:                    spec.PlayerKeywordsIf,

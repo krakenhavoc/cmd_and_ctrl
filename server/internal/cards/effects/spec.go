@@ -1292,6 +1292,11 @@ type Spec struct {
 	// usual ten, and several add together (game/poison_tolerance.go).
 	PoisonTolerance int
 
+	// SpeedUncapped is the printed "Your speed can increase beyond 4"
+	// (Gomif, Fast Racer): while this permanent is on the battlefield its
+	// controller's speed is not capped at 4 (game/speed_uncapped.go).
+	SpeedUncapped bool
+
 	// NoMaxHandSize declares the printed static "You have no maximum
 	// hand size" (Thought Vessel, Reliquary Tower, Spellbook,
 	// Venser's Journal). True while the permanent is on the

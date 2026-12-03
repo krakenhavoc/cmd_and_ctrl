@@ -1554,7 +1554,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModBecomeCopy: {reader: readerCopy, layer: Layer1Copy},
 	// #2562: The Irencrag's "become a legendary Equipment artifact named
 	// Everflame, Heroes' Legacy" (become_named.go).
-	ModSetName: {layer: Layer3Text},
+	ModSetName:  {layer: Layer3Text},
+	ModLoseName: {layer: Layer3Text},
 	// ADR 0160: one half of an exchange of text boxes, applied to the
 	// key before the pass (text_box.go).
 	ModExchangeText: {reader: readerText, layer: Layer3Text},
@@ -2814,6 +2815,11 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 		subtypes := m.Subtypes
 		return func(ch *Characteristic, _ *Card, _ *Game, _ *Card) {
 			ch.setCreatureTypes(subtypes)
+		}
+	case ModLoseName:
+		return func(ch *Characteristic, _ *Card, _ *Game, _ *Card) {
+			ch.Name = ""
+			ch.AllNonlegendaryCreatureNames = false
 		}
 	case ModSetName:
 		name := m.Text
