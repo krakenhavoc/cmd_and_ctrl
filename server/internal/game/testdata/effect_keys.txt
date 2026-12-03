@@ -6539,6 +6539,7 @@ tail tail/old-b070-open-the-omenpaths-second-color
 tail tail/old-b159-ask-shuffle
 tail tail/old-d066-pulse-of-the-forge-compare
 tail tail/old-d119-struggle-for-sanity-exiled
+tail tail/phyrexian-incubator-incubate
 tail tail/praetors-grasp-play-it
 tail tail/pumpkin-bombs-after-fuse
 tail tail/reenact-the-crime-copy
