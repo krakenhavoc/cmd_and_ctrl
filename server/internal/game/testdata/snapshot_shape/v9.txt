@@ -116002,6 +116002,7 @@ spellsCastThisTurn{}.noncreatureCardTypes	string
 spellsCastThisTurn{}.notFromHand	number:int
 spellsCastThisTurn{}.otterSpellsExceptAlania	number:int
 spellsCastThisTurn{}.sorceries	number:int
+spellsCastThisTurn{}.targetingCreature	number:int
 spellsCastThisTurn{}.xSpells	number:int
 splitSecondActive	bool
 stack	object
