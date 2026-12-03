@@ -65,8 +65,31 @@ func TestConjurableRecordsMatchTheDump(t *testing.T) {
 				t.Errorf("%s: %s %v, the dump has %v", r.Name, field, pair[0], pair[1])
 			}
 		}
-		if len(d.CardFaces) > 0 {
-			t.Errorf("%s: the dump's card has faces, which a record does not carry", r.Name)
+		// A double-faced card (Arguel's Blood Fast) carries its faces, each
+		// held to the dump's own.
+		if len(r.CardFaces) != len(d.CardFaces) {
+			t.Errorf("%s: %d faces, the dump has %d", r.Name, len(r.CardFaces), len(d.CardFaces))
+			continue
+		}
+		for i, rf := range r.CardFaces {
+			df := d.CardFaces[i]
+			for field, pair := range map[string][2]string{
+				"name":        {rf.Name, df.Name},
+				"type_line":   {rf.TypeLine, df.TypeLine},
+				"mana_cost":   {rf.ManaCost, df.ManaCost},
+				"oracle_text": {rf.OracleText, df.OracleText},
+				"power":       {rf.Power, df.Power},
+				"toughness":   {rf.Toughness, df.Toughness},
+				"loyalty":     {rf.Loyalty, df.Loyalty},
+				"defense":     {rf.Defense, df.Defense},
+			} {
+				if pair[0] != pair[1] {
+					t.Errorf("%s face %d: %s %q, the dump has %q", r.Name, i, field, pair[0], pair[1])
+				}
+			}
+			if !slices.Equal(nonNil(rf.Colors), nonNil(df.Colors)) || !slices.Equal(nonNil(rf.ColorIndicator), nonNil(df.ColorIndicator)) {
+				t.Errorf("%s face %d: colours %v/%v, the dump has %v/%v", r.Name, i, rf.Colors, rf.ColorIndicator, df.Colors, df.ColorIndicator)
+			}
 		}
 	}
 }

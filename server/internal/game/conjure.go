@@ -250,6 +250,11 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 			g.EmitEvent(Event{Kind: EventZoneMove, Actor: p.ID, CardID: c.InstanceID, NewZone: ZoneGraveyard})
 		}
 		ids = append(ids, c.InstanceID)
+		if spec.Zone == ZoneGraveyard {
+			// A card conjured into a graveyard is put there from no zone
+			// (CR 400.7): "put into your graveyard from anywhere" sees it.
+			g.EmitEvent(Event{Kind: EventZoneMove, Actor: p.ID, CardID: c.InstanceID, OldZone: ZoneOutside, NewZone: ZoneGraveyard})
+		}
 	}
 	if spec.Zone == ZoneHand && spec.Reveal {
 		g.RevealForEffect(RevealSpec{Player: p.ID, Source: spec.Source, Cards: ids, Reason: "conjured"})

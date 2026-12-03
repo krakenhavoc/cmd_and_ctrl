@@ -52,6 +52,55 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Target player draws three cards."
 	},
 	{
+		"id": "2b31d323-a715-4085-a711-8f2a3f4d9942",
+		"oracle_id": "be2a4bc4-8af6-48c5-9421-32d26272e71a",
+		"name": "Arguel's Blood Fast // Temple of Aclazotz",
+		"layout": "transform",
+		"type_line": "Legendary Enchantment // Legendary Land",
+		"cmc": 2.0,
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Transform"
+		],
+		"produced_mana": [
+			"B"
+		],
+		"card_faces": [
+			{
+				"name": "Arguel's Blood Fast",
+				"mana_cost": "{1}{B}",
+				"type_line": "Legendary Enchantment",
+				"oracle_text": "{1}{B}, Pay 2 life: Draw a card.\nAt the beginning of your upkeep, if you have 5 or less life, you may transform Arguel's Blood Fast.",
+				"colors": [
+					"B"
+				]
+			},
+			{
+				"name": "Temple of Aclazotz",
+				"type_line": "Legendary Land",
+				"oracle_text": "(Transforms from Arguel's Blood Fast.)\n{T}: Add {B}.\n{T}, Sacrifice a creature: You gain life equal to the sacrificed creature's toughness."
+			}
+		]
+	},
+	{
+		"id": "95a96eb1-f87c-4b1d-82c7-f239bcbc62b8",
+		"oracle_id": "406fad02-e1a6-4c24-b46d-976c548e1c78",
+		"name": "Aria of Flame",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "When this enchantment enters, each opponent gains 10 life.\nWhenever you cast an instant or sorcery spell, put a verse counter on this enchantment, then it deals damage equal to the number of verse counters on it to target player or planeswalker."
+	},
+	{
 		"id": "f5d24a5b-c950-4fd9-99e6-a4b979d915b3",
 		"oracle_id": "5089ec1a-f881-4d55-af14-5d996171203b",
 		"name": "Black Lotus",
@@ -542,6 +591,19 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Target creature gains trample until end of turn. It also gets +1/+0 until end of turn if you control a Mouse.\nDraw a card."
 	},
 	{
+		"id": "091600ae-6578-4353-8e0f-d170f555bcd0",
+		"oracle_id": "c97361b5-af16-4a7b-af85-a429dbaf4ad2",
+		"name": "Mind Stone",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}.\n{1}, {T}, Sacrifice this artifact: Draw a card."
+	},
+	{
 		"id": "0aa43289-c8a4-45d9-b461-255f89200879",
 		"oracle_id": "b43e9772-6ad4-49c7-9557-b18ee1e4587d",
 		"name": "Mishra's Foundry",
@@ -729,6 +791,27 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Look at the top three cards of your library, then put them back in any order. You may shuffle.\nDraw a card."
 	},
 	{
+		"id": "9cf45750-eee5-4cc9-896b-c31ada496668",
+		"oracle_id": "ba399fe7-3597-49e2-a291-6051e52d27aa",
+		"name": "Propagator Primordium",
+		"layout": "normal",
+		"type_line": "Creature — Fungus",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Conjure"
+		],
+		"oracle_text": "When Propagator Primordium enters, conjure two cards named Propagator Primordium into your graveyard.\nAt the beginning of your upkeep, put a spore counter on Propagator Primordium.\nRemove three spore counters from Propagator Primordium: Return target Fungus creature card from your graveyard to the battlefield.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
 		"id": "a71d1ec3-2d7a-4749-8936-8bf7a8b83d84",
 		"oracle_id": "37108cd4-bbab-4ce3-9ed6-f60e8422e703",
 		"name": "Ragavan, Nimble Pilferer",
@@ -802,6 +885,44 @@ const conjurableRecordsJSON = `[
 			"R"
 		],
 		"oracle_text": "Add {R}{R}, then add {R} for each card named Rite of Flame in each graveyard."
+	},
+	{
+		"id": "541dc998-abdd-42dc-8dc5-a373e500961c",
+		"oracle_id": "2ecda58d-9aa9-4857-bdc5-b6b7b70a79c0",
+		"name": "Savage Stomp",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Fight"
+		],
+		"oracle_text": "This spell costs {2} less to cast if it targets a Dinosaur you control.\nPut a +1/+1 counter on target creature you control. Then that creature fights target creature you don't control. (Each deals damage equal to its power to the other.)"
+	},
+	{
+		"id": "084a8b94-0c5d-41e0-88e4-fe91ab92c09d",
+		"oracle_id": "863d6607-912b-4186-9874-87d5473ec481",
+		"name": "Seed of Hope",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Mill"
+		],
+		"oracle_text": "Mill two cards. You may put a permanent card from among the milled cards into your hand. You gain 2 life. (To mill two cards, put the top two cards of your library into your graveyard.)"
 	},
 	{
 		"id": "c68629ff-72b3-40a2-b578-cddb6ddb4ccf",
@@ -1029,6 +1150,27 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Destroy target nonartifact, nonblack creature. It can't be regenerated."
 	},
 	{
+		"id": "1f9a1760-d681-471d-b3a2-ca5051b8bed3",
+		"oracle_id": "2f074636-6a36-46a3-b872-add79e19aa8b",
+		"name": "Thieving Magpie",
+		"layout": "normal",
+		"type_line": "Creature — Bird",
+		"mana_cost": "{2}{U}{U}",
+		"cmc": 4.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying (This creature can't be blocked except by creatures with flying or reach.)\nWhenever this creature deals damage to an opponent, draw a card.",
+		"power": "1",
+		"toughness": "3"
+	},
+	{
 		"id": "85835de4-66ea-4ba1-87ca-6bcec2a8660a",
 		"oracle_id": "fa85c5a2-8e83-4624-a35a-a0bbf17ecbb4",
 		"name": "Think Twice",
@@ -1155,6 +1297,22 @@ const conjurableRecordsJSON = `[
 			"Manifest dread",
 			"Conjure"
 		]
+	},
+	{
+		"id": "5c0cc69f-af4c-4080-ab7c-230e2dd3a175",
+		"oracle_id": "846a4f9c-d955-403f-8a08-5c7c3d32e180",
+		"name": "Volcanic Geyser",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{X}{R}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Volcanic Geyser deals X damage to any target."
 	},
 	{
 		"id": "b7412d90-b864-4a9c-9f8b-a28e86b9a03d",
