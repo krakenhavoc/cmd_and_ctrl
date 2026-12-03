@@ -461,6 +461,37 @@ describe("voteRequest and gameOverRequest", () => {
     expect(ballotNote(choice({ kind: "option_pick" }), 0)).toBeUndefined();
   });
 
+  it("a table agreement (S7-28) reads as a table vote with the agrees and declines so far", () => {
+    const ballot = choice({
+      kind: "option_pick",
+      chooser: "b",
+      reason: "Do you agree to the proposed rule?",
+      pick_options: [{ label: "Agree" }, { label: "Decline" }],
+      council_vote: {
+        controller: "a",
+        voter: "b",
+        options: ["Agree", "Decline"],
+        tally: [1, 0],
+        ballots: [{ voter: "a", option: 0 }],
+        offered: [0, 1],
+        choice: true,
+        agreement: true,
+      },
+    });
+    const seats = [
+      { id: "a", name: "Ann" },
+      { id: "b", name: "Bob" },
+    ];
+    const r = councilVoteRequest(ballot, "a", seats);
+    expect(r?.label).toBe("table vote");
+    expect(r?.detail).toBe("Bob is answering");
+    expect(r?.row?.map((a) => [a.label, a.note, a.disabled])).toEqual([
+      ["Agree", "1", true],
+      ["Decline", "0", true],
+    ]);
+    expect(councilVoteRequest(ballot, "b", seats)).toBeNull();
+  });
+
   it("a secret vote (ADR 0180) shows who has voted, the viewer's own vote, and no counts", () => {
     const seats = [
       { id: "a", name: "Ann" },

@@ -1168,6 +1168,10 @@ type CouncilVoteView struct {
 	// number is asked on a pay_amount prompt that carries this view, and
 	// its ballot is Option -3 with the number in Number.
 	Choice bool `json:"choice,omitempty"`
+	// Agreement marks a table agreement (S7-28, #6479): "if each player
+	// agrees". The options are "Agree" and "Decline", asked openly in
+	// turn order; Choice is set with it, since it is not a vote.
+	Agreement bool `json:"agreement,omitempty"`
 	// secretBallots are a secret vote's ballots, kept off the wire:
 	// FilterViewFor copies the viewer's own into Ballots, and nothing
 	// else reads them.
@@ -12831,6 +12835,7 @@ func viewOfCouncilVote(v *game.CouncilVote, offered []game.ChoiceOption) *Counci
 		ForOpponents:  append([]int(nil), v.ForOpponents...),
 		Secret:        v.Secret,
 		Choice:        v.Choice,
+		Agreement:     v.Agreement,
 		Abstain:       v.Abstain,
 		SelfBest:      v.SelfBest,
 	}
