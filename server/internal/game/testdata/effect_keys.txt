@@ -188,6 +188,7 @@ body delayed/daretti-scrap-savant-return
 body delayed/dimensional-breach-return
 body delayed/gap7-f113-alora-scout-return
 body delayed/gap7-f113-alora-thief-return
+body delayed/gap7-f120-housemeld-return
 body delayed/old-b443-return-this-card-transformed
 body delayed/old-b846-seraph-return
 body delayed/s82-old-b905-cyclopean-tomb-upkeep
@@ -1244,6 +1245,8 @@ choose choose-cards/gap7-f116-mentor-of-evos-isle-flying
 choose choose-cards/gap7-f116-plaguecrafters-familiar-deathtouch
 choose choose-cards/gap7-f116-reckless-ringleader-haste
 choose choose-cards/gap7-f117-veteran-charger-pump
+choose choose-cards/gap7-f120-pull-of-the-mist-moon-grant
+choose choose-cards/gap7-f120-unsavory-kitchen-pump
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -3348,6 +3351,7 @@ option option-pick/gap-caves-of-androzani-counter
 option option-pick/gap5-d076-vigean-intuition-type
 option option-pick/gap7-f034-izzet-polarizer
 option option-pick/gap7-f036-conjure-tapped-and-attacking
+option option-pick/gap7-f120-smogbelcher-chariot-keyword
 option option-pick/garth-one-eye-name
 option option-pick/ghostly-dancers-return-or-unlock
 option option-pick/gideon-blackblade-keyword
@@ -6501,6 +6505,7 @@ tail tail/gap-b82-savage-order-indestructible
 tail tail/gap7-f033-caldera-breaker-exiled
 tail tail/gap7-f033-high-marshal-arguel-landed
 tail tail/gap7-f116-managorger-phoenix-return
+tail tail/gap7-f120-housemeld-exiled
 tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed

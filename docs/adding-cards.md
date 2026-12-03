@@ -6540,8 +6540,12 @@ carried by the snapshot and the last-known record (CR 608.2h).
   the ability registered in the card's `Spec.Grants` (ADR 0093; Sewer Plague,
   Incessant Provocation). On the battlefield each mod is a continuous effect in
   its own layer at its own timestamp; off it, the mods are folded onto the
-  baseline in layer order (`game/perpetual.go`). Perpetual costs ("costs {1}
-  less", incorporate) are not in the vocabulary yet.
+  baseline in layer order (`game/perpetual.go`). "Perpetually gains 'This spell
+  costs {1} less / more to cast'" is `game.PerpetualCostLessMod(n)` /
+  `PerpetualCostMoreMod(n)` (`game/perpetual_cost.go`): read by the cast pricer in
+  every zone, floored at generic mana. "Perpetually becomes an artifact (it loses
+  its other types)" is `effects.Gap7PerpetuallyBecomesOnly`. Incorporate is not
+  in the vocabulary yet.
 - **Boon.** "You get a one-time boon with '<trigger>'" is `CreateEmblem{}` on the
   ability and `Emblem: &EmblemSpec{Label: "<card> boon", Text: …, Boon: true,
   Triggered: […]}` on the Spec, with exactly one triggered ability (Tenacious
