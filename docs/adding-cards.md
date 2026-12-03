@@ -208,6 +208,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
+  - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -17744,6 +17745,29 @@ trigger never joins a communal deck.
   `encounterPhenomenon` plays the real planeswalk to it and checks the
   encounter ability is waiting, controlled by the planar controller;
   `resolveEncounter` resolves it and checks the planeswalk away.
+
+### Playtest and Secret Lair planes (S7-02, #6479)
+
+The Unknown Event playtest planes and phenomena and the Secret Lair planes are
+ordinary plane and phenomenon cards (owner answer Q1 (a)): register them as
+above. Their rows are in `coverage/planar_cards.txt`.
+
+- **The planar readers** are `game.IsPlaneTypeLine` and
+  `game.IsPhenomenonTypeLine`: case-insensitive, and a plane may be
+  `Kindred Plane — …` ("pLAnE — sECreT LaIR", sAnS mERcY). The planar source
+  (`deck.Collection.PlanarCards`) keeps a planar printing from a
+  `memorabilia` set, where the Secret Lair planes are printed; a planar card
+  is never in the outside-the-game pool.
+- **"The number of times you've rolled the planar die this turn"** is
+  `g.PlanarDieRolledThisTurnByForEffect(player)`: every planar roll by that
+  player this turn, the special action and an effect's roll alike
+  (`PlanechaseState.Rolled`). The special action's cost count
+  (`DieRolls`) leaves an effect's roll out.
+- **Shared shapes** are in `cards/effects/s82_seam7_02_helpers.go`:
+  `PutCounterOnEachMatching`, `TriggeringPlayerCreates` ("that player creates"),
+  `UpToNCardsInYourGraveyard`, `PlayersTiedForLeastLife`,
+  `EachPlayerChoosesOneThenDestroy`, and the Pizza and Li'l Giri tokens.
+- **Tests** are `tests/p/planes_s7_02_test.go` and `planes_s7_02_b_test.go`.
 
 ### Host and augment (S7-09, #6479)
 

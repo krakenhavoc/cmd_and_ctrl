@@ -35,12 +35,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Static:       []game.StaticAbility{effects.CreaturesMatchingCantAttackYou("You can't be attacked.")},
 		Replacements: []game.ReplacementEffect{
-			effects.B19EntersWithCountersCounted(game.CounterLoyalty, func(g *game.Game, src *game.Card) int {
-				if p := g.PlayerByIDForEffect(src.Controller); p != nil && p.Life > 0 {
-					return p.Life
-				}
-				return 0
-			}, "Personal Decoy enters with loyalty counters equal to your life total"),
+			effects.B19EntersWithCountersCounted(game.CounterLoyalty, effects.ControllersLifeTotal, "Personal Decoy enters with loyalty counters equal to your life total"),
 			{
 				Watches: []game.EventKind{game.EventZoneMove},
 				AppliesTo: func(ev *game.ReplacementEvent, _ *game.Game, src *game.Card) bool {

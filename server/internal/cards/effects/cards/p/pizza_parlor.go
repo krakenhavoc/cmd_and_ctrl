@@ -1,8 +1,6 @@
 package cardsp
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -34,17 +32,9 @@ func init() {
 			effects.WheneverChaosEnsues("Pizza Parlor — sacrifice any number of artifacts; creatures you control get +X/+X and gain haste",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.ChoosePermanents{
-						Question: "Pizza Parlor — sacrifice any number of artifacts",
-						Keyed:    pizzaParlorSacrificed,
-						Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-							var out []uuid.UUID
-							for _, c := range g.BattlefieldCardsForEffect() {
-								if c.Controller == of && c.IsArtifact() {
-									out = append(out, c.InstanceID)
-								}
-							}
-							return out, 0, 0
-						},
+						Question:   "Pizza Parlor — sacrifice any number of artifacts",
+						Keyed:      pizzaParlorSacrificed,
+						Candidates: effects.ArtifactsOfPlayer,
 					}.Apply(effects.NewContext(g, item))
 				}),
 		},

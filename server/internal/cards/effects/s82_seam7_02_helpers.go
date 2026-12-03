@@ -167,3 +167,26 @@ func S702LilGiriToken() game.Card {
 		Toughness: 1,
 	}
 }
+
+// ControllersLifeTotal is "your life total" read off a permanent as it
+// enters (its controller's), 0 for a player gone or below 1: Eternity
+// Vessel's charge counters, Personal Decoy's loyalty.
+func ControllersLifeTotal(g *game.Game, src *game.Card) int {
+	if p := g.PlayerByIDForEffect(src.Controller); p != nil && p.Life > 0 {
+		return p.Life
+	}
+	return 0
+}
+
+// ArtifactsOfPlayer is a ChoosePermanents offer of every artifact `of`
+// controls, any number of them (Nyssa of Traken's and Pizza Parlor's "you
+// may sacrifice any number of artifacts").
+func ArtifactsOfPlayer(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
+	var out []uuid.UUID
+	for _, c := range g.BattlefieldCardsForEffect() {
+		if c.Controller == of && c.IsArtifact() {
+			out = append(out, c.InstanceID)
+		}
+	}
+	return out, 0, 0
+}
