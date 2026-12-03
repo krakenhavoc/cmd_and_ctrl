@@ -733,6 +733,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Counter target spell. Ionize deals 2 damage to that spell's controller."
 	},
 	{
+		"id": "9131361b-ec1e-4390-82c9-b9b9f77792a8",
+		"oracle_id": "bfd2ef5d-618d-4062-9cb2-9dbef5432865",
+		"name": "Jace's Sentinel",
+		"layout": "normal",
+		"type_line": "Creature — Merfolk Warrior",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "As long as you control a Jace planeswalker, this creature gets +1/+0 and can't be blocked.",
+		"power": "1",
+		"toughness": "3"
+	},
+	{
 		"id": "8c395a69-b60d-4510-b04b-86b59ed2b158",
 		"oracle_id": "f5daadc1-98ff-480a-82bb-fe7bfaa7b60e",
 		"name": "Jin-Gitaxias, Progress Tyrant",
