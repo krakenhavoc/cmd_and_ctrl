@@ -532,6 +532,11 @@ type CardDef struct {
 	// Ancient Adamantoise). Read from the battlefield through
 	// CatalogAbilityKey; see cleanup_damage.go.
 	DamageStaysThroughCleanup bool
+	// OpponentCreaturesKeepDamage is this permanent's printed "Damage isn't
+	// removed from creatures your opponents control during cleanup steps"
+	// (CR 514.2 — Uthgardt Fury). Read from the battlefield through
+	// CatalogAbilityKey; see cleanup_damage.go.
+	OpponentCreaturesKeepDamage bool
 	// LoyaltyTwiceEachTurn is this permanent's printed "You may activate
 	// the loyalty abilities of <this> twice each turn rather than only
 	// once" (CR 606.3, Urza, Planeswalker). Read from the battlefield
@@ -1502,6 +1507,10 @@ func init() {
 	CatalogDamageStaysThroughCleanup = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.DamageStaysThroughCleanup
+	}
+	CatalogOpponentCreaturesKeepDamage = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.OpponentCreaturesKeepDamage
 	}
 	CatalogLoyaltyTwiceEachTurn = func(key string) bool {
 		d := catalogDef(key)

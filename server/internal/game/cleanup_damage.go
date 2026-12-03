@@ -30,3 +30,33 @@ func (c *Card) keepsDamageThroughCleanup() bool {
 	key := catalogAbilityKeyOf(c)
 	return key != "" && CatalogDamageStaysThroughCleanup(key)
 }
+
+// CatalogOpponentCreaturesKeepDamage reports whether a battlefield permanent
+// with this catalog key makes the creatures its controller's opponents control
+// keep their marked damage through the CR 514.2 sweep (Uthgardt Fury: "Damage
+// isn't removed from creatures your opponents control during cleanup steps").
+// Populated by the cards/effects package from
+// effects.Spec.OpponentCreaturesKeepDamage. A nil hook exempts nothing.
+var CatalogOpponentCreaturesKeepDamage func(oracleID string) bool
+
+// opponentCreatureKeepsDamageLocked answers the exemption for one creature: it
+// stays marked while some other permanent on the battlefield, with the static
+// and not having lost it, is controlled by a player who is not the creature's
+// controller. The static is read through CatalogAbilityKey as the own-damage
+// one is, and a phased-out permanent has no static (CR 702.26b). Caller holds
+// g.mu.
+func (g *Game) opponentCreatureKeepsDamageLocked(c *Card) bool {
+	if CatalogOpponentCreaturesKeepDamage == nil || !c.IsCreature() {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		src := &g.Battlefield.Cards[i]
+		if src.Controller == c.Controller {
+			continue
+		}
+		if key := catalogAbilityKeyOf(src); key != "" && CatalogOpponentCreaturesKeepDamage(key) {
+			return true
+		}
+	}
+	return false
+}

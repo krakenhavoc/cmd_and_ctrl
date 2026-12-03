@@ -295,6 +295,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		PlayerLifeFloorOne:                  spec.PlayerLifeFloorOne,
 		PlayerLifeFloorOneIfCreature:        spec.PlayerLifeFloorOneIfCreature,
 		DamageStaysThroughCleanup:           spec.DamageStaysThroughCleanup,
+		OpponentCreaturesKeepDamage:         spec.OpponentCreaturesKeepDamage,
 		LoyaltyTwiceEachTurn:                spec.LoyaltyTwiceEachTurn,
 		ActivateAsThoughHaste:               spec.ActivateAsThoughHaste,
 		ActivateAsThoughHasteOthers:         spec.ActivateAsThoughHasteOthers,

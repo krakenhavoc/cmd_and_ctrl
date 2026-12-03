@@ -98,7 +98,8 @@ func (g *Game) sweepTurnEndLocked() {
 	for i := range g.Battlefield.Cards {
 		// #2058: Ancient Adamantoise's printed "damage isn't removed
 		// from this creature during cleanup steps".
-		if g.Battlefield.Cards[i].keepsDamageThroughCleanup() {
+		if g.Battlefield.Cards[i].keepsDamageThroughCleanup() ||
+			g.opponentCreatureKeepsDamageLocked(&g.Battlefield.Cards[i]) {
 			continue
 		}
 		clearBattlefieldDamage(&g.Battlefield.Cards[i])
