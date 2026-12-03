@@ -446,6 +446,10 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		if game.EnergyShortfall(p, ab.Cost.Energy) != nil {
 			continue
 		}
+		// S7-12: a "−N" spark cost the seat has too few counters for.
+		if game.PlayerCounterShortfall(p, ab.Cost.PlayerCounter) != nil {
+			continue
+		}
 		energyCeiling := energyXCeiling(ab.Cost, game.PlayerEnergy(p), e.opts.MaxX)
 		// "Pay X life" (Krumar Initiate): the life left after the printed
 		// part bounds X the way the energy does (CR 119.4).

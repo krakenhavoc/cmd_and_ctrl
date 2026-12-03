@@ -470,6 +470,11 @@ var canonicalKeywords = map[string]bool{
 	// Saga with no catalog chapters has no final chapter to choose up
 	// to, and enters with the one lore counter of any unknown Saga.
 	KeywordReadAhead: true,
+
+	// aggressive (S7-12) joins with its consumer, addAggressiveCombatLocked
+	// (aggressive.go): the additional combat phase after the first, in
+	// which only creatures with aggressive may attack.
+	KeywordAggressive: true,
 }
 
 // KeywordChangeling is the canonical token for changeling (CR

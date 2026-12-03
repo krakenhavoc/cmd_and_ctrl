@@ -435,6 +435,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// S7-06: the new game sets its own starting deck as its deal
 		// begins (stampStartingDecksLocked).
 		"StartingDeckSet": true, "OpeningHandStarts": true,
+		// S7-12: the new game asks Buried Ogre's question afresh.
+		"BeginInGraveyardAsked": true,
 		// S82 #5458: a new game starts every player at 0% coolness.
 		"Coolness": true,
 		// #5465: a new game starts every buddy list empty.

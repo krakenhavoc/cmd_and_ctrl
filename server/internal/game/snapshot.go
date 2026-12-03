@@ -927,6 +927,10 @@ type playerSnapshot struct {
 	// card chosen to start in the opening hand.
 	StartingDeckSet   bool        `json:"startingDeckSet,omitempty"`
 	OpeningHandStarts []uuid.UUID `json:"openingHandStarts,omitempty"`
+	// BeginInGraveyardAsked is Player.BeginInGraveyardAsked (S7-12,
+	// Buried Ogre). Additive within its version: a file without the key
+	// restores false, which is every file written before it.
+	BeginInGraveyardAsked bool `json:"beginInGraveyardAsked,omitempty"`
 	// CommanderDamage is keyed by commander card instance ID since
 	// S25 (#77). A snapshot written before that rekey restores with
 	// player-ID keys, which read as damage from commanders that do
@@ -3629,6 +3633,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		StartingDeckSet:             p.StartingDeckSet,
 		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
+		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		CommanderDamage:             copyIntMap(p.CommanderDamage),
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
@@ -4903,6 +4908,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
 		StartingDeckSet:             p.StartingDeckSet,
 		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
+		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,

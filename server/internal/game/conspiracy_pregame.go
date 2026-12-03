@@ -162,7 +162,7 @@ func (g *Game) openPromptKeyedLocked(key string) bool {
 // Ploy number.
 func (g *Game) dealWaitsLocked() bool {
 	return g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() || g.openPromptKeyedLocked(pregameNumberChosen.key) ||
-		g.openPromptKeyedLocked(openingHandStartChosen.key)
+		g.openPromptKeyedLocked(openingHandStartChosen.key) || g.beginInGraveyardPromptsOpenLocked()
 }
 
 // handKept is a Backup Plan owner's answer: the chosen hand stays, and

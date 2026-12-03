@@ -15264,6 +15264,12 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 				v.CantActivate = short.Error()
 			}
 		}
+		// S7-12: a "−N" spark cost the controller is short of counters for.
+		if v.CantActivate == "" && a.Cost.PlayerCounter != nil {
+			if short := game.PlayerCounterShortfall(g.PlayerByIDForEffect(caster), a.Cost.PlayerCounter); short != nil {
+				v.CantActivate = short.Error()
+			}
+		}
 		if a.Cost.SacrificeOther != nil {
 			v.SacrificeLabel = a.Cost.SacrificeOther.Label
 			v.SacrificeOptions = sacrificeCostOptions(g, caster, a.Cost.SacrificeOther, c.InstanceID, a.Cost.SacrificeSelf || a.Cost.ReturnSelf || a.Cost.BottomSelf)

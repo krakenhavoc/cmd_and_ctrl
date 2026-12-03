@@ -17740,6 +17740,28 @@ cards' reminder text and the Unstable release notes.
 - "Whenever you augment" reads `game.EventAugment`.
 
 
+### Un rule-bending one-offs (S7-12, #6479)
+
+Each S7-12 card bends one rule its own way; its piece is plain data, named for
+the rule so the next card that bends it reuses it. The engine half is
+`game/un_one_offs.go` (with `game/player_counter_cost.go` and
+`game/aggressive.go`), the card half `cards/effects/s82_seam7_12_helpers.go`.
+
+- **"You may begin the game with this card in your graveyard. If you do, you
+  lose N life."** (Buried Ogre): `BeginInGraveyard: &game.BeginInGraveyard{LoseLife: N}`.
+  Its owner is asked, privately, for each copy in their deck before the
+  libraries are shuffled; the deal waits for the answers.
+- **A cost paid with counters on the activating player, both ways** (Spark:
+  "+1" gives you one, "−3" spends three): `Cost: SparkCost(n)` for spark, or
+  `game.AbilityCost{PlayerCounter: &game.PlayerCounterCost{Counter: k, N: n}}`
+  for another kind. The engine, `internal/legal` and the view refuse a "−N"
+  the player is short for. "Activate only one <kind> ability per turn" is
+  `Condition: OnlyOneOfTheseAbilitiesPerTurn(labels...)`, with each row's
+  exact `Label`; set `SorcerySpeed` for "only as a sorcery".
+- **Aggressive** is a canonical keyword (`PrintedKeywords: []string{"aggressive"}`):
+  the engine adds the additional combat phase after the turn's first and binds
+  "only creatures with aggressive may attack" to it. Nothing to register.
+
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 
 Four small seams came with the leftovers of batches 13 and 14.

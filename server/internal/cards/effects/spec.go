@@ -2296,6 +2296,11 @@ type Spec struct {
 	// (Mulligans continue as normal.)" (Rift; S7-06): the owner is asked as
 	// the deal begins (game/starting_deck.go).
 	StartInOpeningHand bool
+	// BeginInGraveyard is "You may begin the game with this card in your
+	// graveyard. If you do, you lose N life." (Buried Ogre, S7-12): the
+	// engine asks its owner before the libraries are shuffled
+	// (game/un_one_offs.go).
+	BeginInGraveyard *game.BeginInGraveyard
 
 	// StartingPlayer is a face-up conspiracy's "You are the starting player.
 	// If multiple players would be the starting player, one of those players

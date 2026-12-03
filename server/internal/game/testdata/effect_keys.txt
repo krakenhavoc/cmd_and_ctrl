@@ -2108,6 +2108,7 @@ choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
 choose choose-cards/s82-seam5-c-revealed-card-to-library-bottom
 choose choose-cards/s82-seam6-h-maestros-hideout-land-casualty
+choose choose-cards/s82-seam7-12-blood-poet-gain
 choose choose-cards/s82-snc-turf-war-take
 choose choose-cards/s82-vow-b15-jacob-hauken-exile
 choose choose-cards/s82-vow-b15-runo-reveal
@@ -2617,6 +2618,7 @@ confirm confirm/barroom-brawl-copy
 confirm confirm/barrowgoyf-mill
 confirm confirm/bebop-and-rocksteady-discard-or-sacrifice
 confirm confirm/bebop-skull-and-crossbones-draw-lose
+confirm confirm/begin-game-in-graveyard
 confirm confirm/belanna-torres-scrapper-reveal
 confirm confirm/black-widow-counter-or-cast
 confirm confirm/bns-b52-taborax-draw-lose-life

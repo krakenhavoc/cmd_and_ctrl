@@ -882,6 +882,7 @@ var playerFields = plan(
 	// start in the opening hand while the deal waits.
 	"StartingDeckSet", carried, "",
 	"OpeningHandStarts", carried, "",
+	"BeginInGraveyardAsked", carried, "",
 	"CommanderDamage", carried, "",
 	"LifeHistory", carried, "",
 	// The seat-turn counter "until your next turn" durations end on

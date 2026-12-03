@@ -258,6 +258,11 @@ type Player struct {
 	// with in their opening hand (Rift), waiting for the deal; the deal
 	// puts them in the hand and draws that many fewer, then clears it.
 	OpeningHandStarts []uuid.UUID
+	// BeginInGraveyardAsked says this player has been asked, this game,
+	// about every card of their deck that may begin the game in their
+	// graveyard (Buried Ogre; un_one_offs.go, S7-12). Set as the deal
+	// begins, so a deal that waits and comes back does not ask again.
+	BeginInGraveyardAsked bool
 
 	// Draft is what this player brings from the draft their deck was
 	// drafted in (CR 905.2b, draft_record.go): their draft seat and the
