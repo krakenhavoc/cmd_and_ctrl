@@ -392,6 +392,10 @@ var knownUnmatchedTokens = map[string]string{
 	// Elemental creature token". No 0/0 blue Elemental token card was printed;
 	// the template follows the oracle text.
 	"0/0 blue Elemental": "no 0/0 blue Elemental token card was printed for Elemental, My Dear",
+	// Sagrada Familiar (Unknown Event, S82 gap7 f068, #6479) creates "1/1
+	// Stained Glass artifact creature tokens that are all colors". No token card was
+	// printed for it; the template follows the oracle text.
+	"1/1 white and blue and black and red and green Stained Glass artifact creature": "no Stained Glass token card was printed for Sagrada Familiar",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
