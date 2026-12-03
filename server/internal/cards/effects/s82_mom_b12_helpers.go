@@ -81,29 +81,5 @@ func S82MomB12DefenseEither(ctx *Context, battle uuid.UUID, n int) error {
 // battle, the greatest of those for a permanent of several types. Read
 // after the damage lands, so a prevention shield lowers it.
 func S82MomB12DealDamageWithExcess(ctx *Context, target uuid.UUID, amount int) (int, error) {
-	c, ok := ctx.Game.LookupCardForEffect(target)
-	if !ok || amount <= 0 {
-		return 0, nil
-	}
-	// need is the smallest damage that is no longer "excess" for each type.
-	needs := []int{}
-	if c.IsCreature() {
-		needs = append(needs, max(c.CurrentToughness()-c.DamageMarked, 0))
-	}
-	if c.IsPlaneswalker() {
-		needs = append(needs, max(c.Counters[game.CounterLoyalty], 0))
-	}
-	if c.IsBattle() {
-		needs = append(needs, max(c.Counters[game.CounterDefense], 0))
-	}
-	cursor := B25LastEventSeq(ctx.Game)
-	if err := (DealDamage{Source: ctx.Source(), Target: target, Amount: amount}).Apply(ctx); err != nil {
-		return 0, err
-	}
-	dealt := B27DamageDealtToAfter(ctx.Game, ctx.Source(), target, cursor)
-	best := 0
-	for _, need := range needs {
-		best = max(best, dealt-need)
-	}
-	return best, nil
+	return DamageWithExcessFrom(ctx, ctx.Source(), target, amount)
 }

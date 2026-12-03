@@ -91,9 +91,10 @@ type NextSpellPromise struct {
 
 	// Increase is "spells you cast this turn cost {N} more to cast": generic
 	// mana added as an ordinary CR 601.2f increase (Academy Loremaster's
-	// "spells they cast this turn cost {2} more"). Only an EveryMatchingSpell
-	// promise carries one: a tax on the next spell alone is not a printed
-	// shape. Additive within the schema version.
+	// "spells they cast this turn cost {2} more"), or, on a promise about the
+	// next matching spell alone, "the next noncreature spell target opponent
+	// casts costs {2} more" (Stalwart Realmwarden, S82 GAP7 f099): the
+	// increase is spent with the promise. Additive within the schema version.
 	Increase int `json:"increase,omitempty"`
 
 	// AffinityFor is "has affinity for <type>" (CR 702.41a): the spell
@@ -324,7 +325,7 @@ func (g *Game) nextSpellCostModifiersLocked(player uuid.UUID, card Card) []bound
 		if !g.livePromise(s) || !np.Matches(card) {
 			continue
 		}
-		if np.Increase > 0 && np.EveryMatchingSpell {
+		if np.Increase > 0 {
 			inc := np.Increase
 			src := card
 			src.Controller = player

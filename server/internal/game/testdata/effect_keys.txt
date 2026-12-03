@@ -271,6 +271,7 @@ body exile-and-return/hand
 body exile-countdown/cast
 body exile-countdown/tick
 body exile-top/play-until-end-of-your-next-turn
+body exile/bank-job-end
 body exile/glimpse-the-impossible-bin
 body exile/listed-cards
 body exile/mnemonic-betrayal-return
@@ -1159,6 +1160,7 @@ choose choose-cards/discard-draw-one-if-any
 choose choose-cards/discard-draw-one-more
 choose choose-cards/discard-draw-three-if-two
 choose choose-cards/discard-draw-two-if-any
+choose choose-cards/discard-greatest-mana-value
 choose choose-cards/discard-leg
 choose choose-cards/discard-then-each-opponent-discards
 choose choose-cards/discard-then-scarlet-spider-counter
