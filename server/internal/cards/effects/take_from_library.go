@@ -146,6 +146,14 @@ type TakeFromLibraryToHand struct {
 	// PutFromLibraryOntoBattlefield.Rule does; All ignores it.
 	Key TakeThen
 
+	// LibraryOwner is whose library the looked-at cards are in, when that is
+	// not Player: "Look at the top card of target player's library ... you may
+	// reveal it and put it into your hand" (S.N.E.A.K. Dispatcher, S82 gap7
+	// f169). Zero means Player's own, which is every other take. The pick is
+	// re-checked against that library, and a card taken goes to its OWNER's
+	// hand (CR 400.3), so a card of that player's goes to their hand.
+	LibraryOwner uuid.UUID
+
 	// ruled is whether the registration has a set rule, read by ask for
 	// the forced-answer shortcut. Set by applyKeyed from the registration.
 	ruled bool

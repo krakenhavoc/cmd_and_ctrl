@@ -2398,6 +2398,7 @@ choose resolution-cast/vaan-street-thief-after-cast
 choose resolution-cast/yennett-draw-if-not-cast
 choose sticker/choose-object
 choose take/old-b051-the-biblioplex
+choose take/s82-old-f169-sneak-dispatcher
 coinflip coin-flip/aleatory
 coinflip coin-flip/bbd-flip-until-you-lose
 coinflip coin-flip/boompile
@@ -5347,6 +5348,7 @@ tail dice/s82-old-f020-krazy-kow
 tail dice/s82-old-f020-mr-monopoly-loyalty
 tail dice/s82-old-f020-spark-fiend-enters
 tail dice/s82-old-f020-spark-fiend-upkeep
+tail dice/s82-old-f169-very-cryptic-command-mill
 tail dice/scion-of-stygia-table
 tail dice/six-sided-die-table
 tail dice/slight-malfunction-rolled
