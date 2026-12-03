@@ -697,22 +697,6 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "({T}: Add {G}.)"
 	},
 	{
-		"id": "81ff4bca-f552-4e89-affe-31d6c91c82fc",
-		"oracle_id": "10b8d4c7-7553-4d76-b643-d98b80701e13",
-		"name": "Gingerbrute",
-		"layout": "normal",
-		"type_line": "Artifact Creature — Food Golem",
-		"mana_cost": "{1}",
-		"cmc": 1.0,
-		"colors": [],
-		"oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)\n{1}: This creature can't be blocked this turn except by creatures with haste.\n{2}, {T}, Sacrifice this creature: You gain 3 life.",
-		"power": "1",
-		"toughness": "1",
-		"keywords": [
-			"Haste"
-		]
-	},
-	{
 		"id": "6059eebe-7be0-4231-80ae-f4857f8db61f",
 		"oracle_id": "7d0c3826-1a54-458f-9665-d34c6e1ed304",
 		"name": "Gixian Recycler",

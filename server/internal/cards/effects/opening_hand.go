@@ -71,7 +71,17 @@ func CheckOpeningHand(name string, a *game.OpeningHandAction) {
 	if a.Reveal != nil && (a.Reveal.Label == "" || a.Reveal.Body.Key() == "") {
 		panic(fmt.Sprintf("effects.Register: %q opening-hand reveal needs a label and a registered body", name))
 	}
+	if a.Exile != nil && a.Exile.Then.Key() == "" {
+		panic(fmt.Sprintf("effects.Register: %q opening-hand exile needs a registered tail", name))
+	}
 	if a.ExileFromHand < 0 {
 		panic(fmt.Sprintf("effects.Register: %q opening-hand action exiles %d cards from the hand", name, a.ExileFromHand))
 	}
+}
+
+// ExileFromOpeningHand is "If this card is in your opening hand, you may
+// exile it. If you do, <then>" (CR 103.6; Time Sidewalk): then runs with
+// the exiled card, controlled by its owner.
+func ExileFromOpeningHand(then game.TailRef) *game.OpeningHandAction {
+	return &game.OpeningHandAction{Exile: &game.OpeningHandExile{Then: then}}
 }

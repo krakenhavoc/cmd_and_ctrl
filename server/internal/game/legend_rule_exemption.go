@@ -67,6 +67,14 @@ const (
 	// permanent of the same name is not counted and is not covered. Appended
 	// last so no existing value moves.
 	LegendRuleExemptYourNamedPair
+	// LegendRuleExemptYourNamed is "… and the "legend rule" doesn't apply
+	// to them", said of the permanents named LegendRuleExemption.Name the
+	// exempting permanent's controller controls (The Herald of Numot's
+	// "Numot, the Devastators you control …", S82 gap7 f171, #6479): read
+	// live, by effective name, however many there are. Anything else they
+	// control, and an opponent's permanent of that name, still answers to
+	// CR 704.5j. Appended last so no existing value moves.
+	LegendRuleExemptYourNamed
 )
 
 // LegendRuleExemption is one printed legend-rule exemption. Catalog data.
@@ -76,6 +84,8 @@ type LegendRuleExemption struct {
 	Whose LegendRuleExemptionWhose
 	// Subtype is LegendRuleExemptYourSubtype's subtype, as printed.
 	Subtype string
+	// Name is LegendRuleExemptYourNamed's name, as printed.
+	Name string
 }
 
 // CatalogLegendRuleExemptions returns the exemptions a permanent with the
@@ -104,7 +114,8 @@ type legendRuleExempt struct {
 	pairNames map[string]bool
 	// controllerPairNames are, per controller, the names of the exactly-two
 	// pairs that controller controls and the exemption covers
-	// (LegendRuleExemptYourNamedPair).
+	// (LegendRuleExemptYourNamedPair), and the names a
+	// LegendRuleExemptYourNamed covers for that controller.
 	controllerPairNames map[uuid.UUID]map[string]bool
 }
 
@@ -229,6 +240,17 @@ func (g *Game) legendRuleExemptControllersLocked() legendRuleExempt {
 					out.controllerPairNames[src.Controller] = map[string]bool{}
 				}
 				out.controllerPairNames[src.Controller][name] = true
+			case LegendRuleExemptYourNamed:
+				if s.Name == "" {
+					continue
+				}
+				if out.controllerPairNames == nil {
+					out.controllerPairNames = map[uuid.UUID]map[string]bool{}
+				}
+				if out.controllerPairNames[src.Controller] == nil {
+					out.controllerPairNames[src.Controller] = map[string]bool{}
+				}
+				out.controllerPairNames[src.Controller][s.Name] = true
 			case LegendRuleExemptYourSubtype:
 				if s.Subtype == "" {
 					continue
