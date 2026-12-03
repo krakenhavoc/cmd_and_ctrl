@@ -259,7 +259,7 @@ func TestEveryEmblemSpecIsWellFormed(t *testing.T) {
 			len(spec.Emblem.ActivationTimings) == 0 && len(spec.Emblem.CastRestrictions) == 0 &&
 			len(spec.Emblem.LandPlayRestrictions) == 0 && len(spec.Emblem.GameEndGates) == 0 &&
 			len(spec.Emblem.UntapCaps) == 0 && len(spec.Emblem.CastPermissions) == 0 &&
-			len(spec.Emblem.Replacements) == 0 && len(spec.Emblem.HandSize) == 0 && len(spec.Emblem.GrantedAlternativeCosts) == 0 &&
+			len(spec.Emblem.Replacements) == 0 && spec.Emblem.HandsRevealed == game.HandRevealNone && len(spec.Emblem.HandSize) == 0 && len(spec.Emblem.GrantedAlternativeCosts) == 0 &&
 			len(spec.Emblem.Activated) == 0 {
 			t.Errorf("%s declares an emblem with no abilities", spec.Name)
 		}
@@ -296,7 +296,9 @@ func TestEveryEmblemSpecIsWellFormed(t *testing.T) {
 			len(game.CatalogGrantedAlternativeCosts(key)) == 0 &&
 			// #5868: an emblem whose only ability is activated (Karn,
 			// Living Legacy).
-			len(game.CatalogActivatedAbilities(key)) == 0 {
+			len(game.CatalogActivatedAbilities(key)) == 0 &&
+			// #6479: an emblem whose only ability reveals hands (Inzerva).
+			game.CatalogHandsRevealed(key) == game.HandRevealNone {
 			t.Errorf("%s's emblem is not registered under %q", spec.Name, key)
 		}
 	}

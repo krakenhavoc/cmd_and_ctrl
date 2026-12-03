@@ -235,6 +235,10 @@ func replacementModProblem(m Mod) string {
 		if m.Player == uuid.Nil {
 			return "an exileInsteadOfYourGraveyard replacement names no player"
 		}
+	case ModBottomInsteadOfYourGraveyardOrExile:
+		if m.Player == uuid.Nil {
+			return "a bottomInsteadOfYourGraveyardOrExile replacement names no player"
+		}
 	case ModNextEntersAsCopies:
 		// #6160: Mystic Reflection names the creature to copy.
 		return nextEntersAsCopiesModProblem(m)
@@ -281,7 +285,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchCounterPlaced
 	case ModMultiplyTokens, ModRedirectTokens:
 		return []EventKind{EventTokenCreated}
-	case ModExileInsteadOfYourGraveyard:
+	case ModExileInsteadOfYourGraveyard, ModBottomInsteadOfYourGraveyardOrExile:
 		return watchMoveOrDiscard
 	case ModShuffleInsteadOfEnteringFromExile:
 		return watchZoneMove
@@ -579,6 +583,20 @@ func (g *Game) ExileInsteadOfYourGraveyardThisTurnForEffect(sourceID, player uui
 		[]Mod{{Kind: ModExileInsteadOfYourGraveyard, Player: player}}, g.UntilEndOfTurnDuration(), label)
 }
 
+// BottomInsteadOfYourGraveyardOrExileThisTurnForEffect is "if a card would be put into your
+// graveyard or exile from anywhere this turn, put it on the bottom of your library instead"
+// (CR 614.1a, Yawgmoth's Testament). `player` is "you". The record is game-wide with no object
+// pinned, like Yawgmoth's Will's.
+//
+// Caller must hold g.mu (write) — every caller is a resolving effect.
+func (g *Game) BottomInsteadOfYourGraveyardOrExileThisTurnForEffect(sourceID, player uuid.UUID, label string) bool {
+	if g.playerByIDLocked(player) == nil {
+		return false
+	}
+	return g.RegisterScopedRuleEffectForEffect(sourceID, ScopeGame, uuid.Nil,
+		[]Mod{{Kind: ModBottomInsteadOfYourGraveyardOrExile, Player: player}}, g.UntilEndOfTurnDuration(), label)
+}
+
 // ShuffleInsteadOfEnteringFromExileThisTurnForEffect is Don't Blink's "until
 // end of turn, if one or more creatures would enter from exile or after
 // being cast from exile, their owners shuffle them into their libraries
@@ -775,7 +793,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 			if !ok {
 				return uuid.Nil
 			}
-			if kind == ModExileInsteadOfYourGraveyard {
+			if kind == ModExileInsteadOfYourGraveyard || kind == ModBottomInsteadOfYourGraveyardOrExile {
 				// CR 616.1: the affected object's controller orders the
 				// replacements — its owner when it has no controller
 				// (every zone but the battlefield, where the two agree).
@@ -875,6 +893,23 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 			return false
 		}
 		// The graveyard a card goes to is its owner's.
+		dest := ev.NewZoneOwner
+		if dest == uuid.Nil {
+			dest = c.Owner
+		}
+		return dest == m.Player
+	case ModBottomInsteadOfYourGraveyardOrExile:
+		if (ev.Kind != RepEventMove && ev.Kind != RepEventDiscard) || (ev.NewZone != ZoneGraveyard && ev.NewZone != ZoneExile) {
+			return false
+		}
+		c, ok := g.LookupCardForEffect(ev.CardID)
+		if !ok || c.IsToken() {
+			return false
+		}
+		if ev.NewZone == ZoneExile {
+			// Exile is shared: the card's owner is the "your" of "a card you own".
+			return c.Owner == m.Player
+		}
 		dest := ev.NewZoneOwner
 		if dest == uuid.Nil {
 			dest = c.Owner
@@ -1019,6 +1054,12 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// the engine's own path.
 		ev.NewZone = ZoneExile
 		ev.NewZoneOwner = uuid.Nil
+	case ModBottomInsteadOfYourGraveyardOrExile:
+		// "Put it on the bottom of your library instead": the card goes to its OWNER's library
+		// (CR 400.3), placed at the bottom once the move has landed.
+		ev.NewZone = ZoneLibrary
+		ev.NewZoneOwner = uuid.Nil
+		ev.PutOnLibraryBottom = true
 	case ModShuffleInsteadOfEnteringFromExile:
 		// "Their owners shuffle them into their libraries instead": the
 		// card goes to its OWNER's library, which is then shuffled

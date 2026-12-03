@@ -2028,6 +2028,7 @@ choose choose-cards/s82-old-d063-dismantle-artifact
 choose choose-cards/s82-old-d071-hellhole-rats-damage
 choose choose-cards/s82-old-d072-muse-vessel-exile
 choose choose-cards/s82-old-d072-muse-vessel-play
+choose choose-cards/s82-old-f044-gifts-given-chosen
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -5110,6 +5111,7 @@ tail destroy-then/sylvan-primordial-forests
 tail destroy/nissas-defeat-draw-for-a-nissa
 tail destroy/old-b496-kalitas-vampire
 tail devastating-onslaught/haste-and-sacrifice-copies
+tail diabolical-salvation/sacrifice-the-devils
 tail diamond-city/take-one
 tail dice/aberrant-mind-sorcerer-table
 tail dice/ancient-brass-dragon-rolled
@@ -6307,6 +6309,7 @@ tail tail/gap-b213-intellect-devourer-hold
 tail tail/gap-b216-druid-emerald-grove-found
 tail tail/gap-b216-durnan-exiled
 tail tail/gap-b82-savage-order-indestructible
+tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
 tail tail/hide-in-plain-sight-rest
