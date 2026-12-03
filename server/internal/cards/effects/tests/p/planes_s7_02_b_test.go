@@ -209,3 +209,33 @@ func TestS702PersonalDecoyLoyaltyExileAndCantBeAttacked(t *testing.T) {
 		t.Error("Personal Decoy left the battlefield and was not exiled")
 	}
 }
+
+var s702Samut = effectstest.PlaneFixture{Oracle: "05d2936f-d81e-44d9-adcd-9affd0be2972", Name: "Samut's Training Grounds", TypeLine: "Plane — Amonkhet"}
+
+func TestS702SamutsTrainingGroundsHasteAndChaosEvasion(t *testing.T) {
+	requirePlaneRegisteredFull(t, s702Samut)
+	g, _ := effectstest.NewPlaneGame(t, s702Samut)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	mine := effectstest.B12Creature(g, me.ID, "My Bear", "Creature — Bear", 2, 2)
+	theirs := effectstest.B12Creature(g, opp.ID, "Their Bear", "Creature — Bear", 2, 2)
+	hasty := effectstest.B12Creature(g, opp.ID, "Their Hasty Bear", "Creature — Bear", 2, 2)
+	g.WithWriteLock(func() { _ = g.AddCounterByForEffect(opp.ID, hasty, game.CounterHaste, 1) })
+	if !effectstest.HasEffectiveKeyword(t, g, mine, "haste") || effectstest.HasEffectiveKeyword(t, g, theirs, "haste") {
+		t.Fatal("haste went to the wrong creatures")
+	}
+	rollChaos(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+	if err := g.DeclareAttacker(mine, opp.ID); err != nil {
+		t.Fatalf("DeclareAttacker: %v", err)
+	}
+	effectstest.AdvanceTo(t, g, game.StepDeclareBlockers)
+	if err := g.DeclareBlocker(theirs, mine); err == nil {
+		t.Error("a creature without haste blocked after chaos")
+	}
+	if err := g.DeclareBlocker(hasty, mine); err != nil {
+		t.Errorf("a creature with haste could not block: %v", err)
+	}
+}
