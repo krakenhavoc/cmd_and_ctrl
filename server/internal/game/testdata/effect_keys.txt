@@ -1357,6 +1357,7 @@ choose choose-cards/kaya-spirits-justice-exile
 choose choose-cards/kazandu-stomper-return-lands
 choose choose-cards/keldon-flamesage
 choose choose-cards/kellan-the-kid-if-you-dont
+choose choose-cards/kembas-outfitter-equip
 choose choose-cards/kheru-mind-eater-exile
 choose choose-cards/king-narfis-betrayal-exile
 choose choose-cards/kinscaer-sentry-put
@@ -1798,6 +1799,7 @@ choose choose-cards/polygraph-orb-punisher-discarded
 choose choose-cards/populate
 choose choose-cards/port-of-karfell-return
 choose choose-cards/portent-of-calamity-card-type
+choose choose-cards/prairie-survivalist-pump
 choose choose-cards/precursor-golem-copy-order
 choose choose-cards/preeminent-captain-put
 choose choose-cards/press-the-enemy-cast
@@ -5740,6 +5742,7 @@ tail jacob-frye/copy-and-cast
 tail janice-rand-essential-aide/reveal-until-land
 tail jarads-orders/choose
 tail jaya-fiery-negotiator/choose-exiled
+tail jessie-zane/viper-draws-on-enter
 tail jesters-mask/search-for-that-many
 tail jhoira-weatherlight-corsair/lose-life-then-bottom
 tail journey-to-the-lost-city/exiled
@@ -5886,6 +5889,7 @@ tail meek-attack/entered
 tail memory-jar/exile-hand-step
 tail memory-jar/schedule-return
 tail memory-vessel/ban-hands
+tail mephidross-slime/double-and-shuffle
 tail mercy-killing/elf-warriors
 tail metamorphose/after-tuck
 tail mgb/bull-elephant-after-return
