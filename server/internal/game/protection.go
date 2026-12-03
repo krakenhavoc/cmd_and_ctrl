@@ -274,6 +274,14 @@ const (
 	// colours, so it is its own kind and Value is empty. Appended last so
 	// every earlier kind keeps its value.
 	ProtectionQualityEnemyColoredMulticolored
+	// ProtectionQualityNonSubtype is "protection from non-<creature type>s"
+	// (CR 702.16a, Emrakul and Chatterfang's "protection from non-Squirrels",
+	// S82 gap7 f056): ANY source without the creature type Value, whatever
+	// its card types, so a Squirrel is the only thing that can touch the
+	// holder. A changeling has every type (CR 702.73a) and so is never "non-".
+	// Value is the canonical creature type. Appended last so every earlier
+	// kind keeps its value.
+	ProtectionQualityNonSubtype
 )
 
 // ProtectionFromEnemyColoredMulticolored is the token for "protection from
@@ -394,6 +402,8 @@ func (k ProtectionQualityKind) String() string {
 		return "non_subtype_creatures"
 	case ProtectionQualitySnow:
 		return "snow"
+	case ProtectionQualityNonSubtype:
+		return "non_subtype"
 	}
 	return ""
 }
@@ -653,6 +663,13 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		if st, ok := strings.CutSuffix(rest, " creatures"); ok {
 			if ct, ok := CanonicalCreatureType(strings.TrimSpace(st)); ok {
 				return ProtectionQuality{Kind: ProtectionQualityNonSubtypeCreatures, Value: ct, Printed: printed}, true
+			}
+		} else {
+			// "non-Squirrels": the plural of a creature type, no "creatures".
+			for _, cand := range singulars(printed[len("non-"):]) {
+				if ct, ok := CanonicalCreatureType(cand); ok {
+					return ProtectionQuality{Kind: ProtectionQualityNonSubtype, Value: ct, Printed: printed}, true
+				}
 			}
 		}
 	}
@@ -1201,6 +1218,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 			q.Holder != uuid.Nil && src.Controller != uuid.Nil && src.Controller != q.Holder
 	case ProtectionQualityNonSubtypeCreatures:
 		return typeListHas(src.Types, "creature") && !src.AllCreatureTypes && !typeListHas(src.Subtypes, q.Value)
+	case ProtectionQualityNonSubtype:
+		return !src.AllCreatureTypes && !typeListHas(src.Subtypes, q.Value)
 	case ProtectionQualityColorless:
 		// CR 105.2c. The snapshot's colours are the post-layer ones, so
 		// an artifact an effect made red is not colourless and a
