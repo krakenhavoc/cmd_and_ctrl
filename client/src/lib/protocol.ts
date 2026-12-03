@@ -1324,7 +1324,9 @@ export type LogKind =
   | "ring_tempted"
   // ADR 0146: `seat` cast a vote (CR 701.38). `choice` is the option as
   // the card prints it (a word, or the name of the permanent or player
-  // voted for) and `card_id` the card that called the vote.
+  // voted for) and `card_id` the card that called the vote. With `cause`
+  // "agreement" (S7-28, #6479) it is an answer to a table agreement:
+  // `choice` is "Agree" or "Decline".
   | "vote"
   // ADR 0180: `seat` cast a ballot in a secret vote; the line says
   // nothing about what they voted for. `card_id` is the card.
@@ -2885,6 +2887,10 @@ export interface CouncilVoteView {
   // rounds: a number, a creature pick, a guess). A round's number is
   // asked on a pay_amount prompt that carries this view.
   choice?: boolean;
+  // S7-28 (#6479): a table agreement, "if each player agrees". The
+  // options are "Agree" and "Decline", asked openly in turn order;
+  // `choice` is set with it, since it is not a vote.
+  agreement?: boolean;
   // ADR 0180: the "vote for nothing" option of a vote for up to one.
   abstain?: string;
   // ADR 0180, a bot hint: a voter wants the option naming themselves.

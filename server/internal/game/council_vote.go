@@ -178,6 +178,10 @@ type CouncilVote struct {
 	// are revealed"): the hidden-ballot machinery without the vote rules,
 	// so no extra vote (CR 701.38d) and no Illusion of Choice applies.
 	Choice bool `json:"choice,omitempty"`
+	// Agreement marks a table agreement (table_agreement.go, S7-28): the
+	// options are Agree and Decline, each answer is
+	// EventAgreementAnswered, and Choice is set with it (not a vote).
+	Agreement bool `json:"agreement,omitempty"`
 	// Ballots are the votes cast so far, in the order they were cast.
 	Ballots []VoteBallot `json:"ballots,omitempty"`
 	// Abstained lists, in order, each voter who cast a vote for nothing
@@ -700,6 +704,10 @@ func (g *Game) castBallotLocked(v *CouncilVote, voter uuid.UUID, chosen *ChoiceO
 // that the voter has voted (ADR 0180). i is the option's index, or
 // VoteAbstainIndex for a vote for nothing. Caller must hold g.mu.
 func (g *Game) emitBallotCastLocked(v *CouncilVote, voter uuid.UUID, i int) {
+	if v.Agreement && i >= 0 {
+		g.emitAgreementAnsweredLocked(v, voter, i)
+		return
+	}
 	if v.Secret {
 		ev := Event{Kind: EventSecretVoteCast, Actor: voter, Source: v.Source}
 		if v.Choice {

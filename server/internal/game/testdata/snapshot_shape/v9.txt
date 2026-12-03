@@ -65667,6 +65667,7 @@ pendingChoices[].councilVote	object
 pendingChoices[].councilVote.abstain	string
 pendingChoices[].councilVote.abstained	array
 pendingChoices[].councilVote.abstained[]	custom(uuid.UUID)
+pendingChoices[].councilVote.agreement	bool
 pendingChoices[].councilVote.askNo	number:int
 pendingChoices[].councilVote.asking	object
 pendingChoices[].councilVote.asking.allowed	array
