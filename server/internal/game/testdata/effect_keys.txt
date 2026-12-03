@@ -7305,6 +7305,8 @@ vote secret/call-to-the-void
 vote secret/goblin-game
 vote secret/gollum-scheming-guide
 vote secret/itazura-lingering-wick
+vote secret/life-at-stake
+vote secret/mana-conference
 vote secret/menacing-ogre
 vote secret/toymakers-trap
 vote secret/wheel-of-misfortune
