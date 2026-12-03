@@ -976,6 +976,9 @@ func toGameCard(c cards.Card, isCommander bool) game.Card {
 		TypeLine:   c.TypeLine,
 		Power:      power,
 		Toughness:  toughness,
+		// CR 313.6, 313.7 (ADR 0232): a vanguard's printed modifiers.
+		HandModifier: printedModifier(c.HandModifier),
+		LifeModifier: printedModifier(c.LifeModifier),
 		// #683: the toughness SBA keeps skipping a `*` creature's
 		// stand-in 0 after it loses its last counter, where a
 		// printed 0/0 dies.
@@ -1245,4 +1248,15 @@ func parsePrintingID(s string) uuid.UUID {
 		return uuid.Nil
 	}
 	return id
+}
+
+// printedModifier parses a vanguard's printed hand or life modifier
+// ("+1", "-3", "+0"; CR 313.6, 313.7). Anything else, empty included,
+// is 0.
+func printedModifier(s string) int {
+	n, err := strconv.Atoi(strings.TrimPrefix(strings.TrimSpace(s), "+"))
+	if err != nil {
+		return 0
+	}
+	return n
 }

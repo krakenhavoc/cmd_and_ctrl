@@ -1243,6 +1243,12 @@ type cardSnapshot struct {
 	// absent means none, which every card in an older file and every
 	// token is. An older binary drops it and loses nothing it read.
 	Printed *PrintedFacts `json:"printed,omitempty"`
+	// HandModifier and LifeModifier are Card.HandModifier and
+	// Card.LifeModifier (S82 seam S7-20, ADR 0232): a vanguard's printed
+	// modifiers. Additive within v9; absent means zero, which every card
+	// in an older file is.
+	HandModifier int `json:"handModifier,omitempty"`
+	LifeModifier int `json:"lifeModifier,omitempty"`
 	// ContraptionBack and Sprocket are Card.ContraptionBack and
 	// Card.Sprocket (contraptions.go). Additive within v9; absent means
 	// an ordinary card on no sprocket, which every card in an older file
@@ -3464,6 +3470,8 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
 		Printed:                    c.Printed.Clone(),
+		HandModifier:               c.HandModifier,
+		LifeModifier:               c.LifeModifier,
 		ContraptionBack:            c.ContraptionBack,
 		Sprocket:                   c.Sprocket,
 		Stickers:                   append([]PlacedSticker(nil), c.Stickers...),
@@ -4709,6 +4717,8 @@ func restoreCard(c *cardSnapshot) Card {
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
 		Printed:                    c.Printed.Clone(),
+		HandModifier:               c.HandModifier,
+		LifeModifier:               c.LifeModifier,
 		ContraptionBack:            c.ContraptionBack,
 		Sprocket:                   c.Sprocket,
 		Stickers:                   append([]PlacedSticker(nil), c.Stickers...),

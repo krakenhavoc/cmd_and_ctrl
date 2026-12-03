@@ -198,6 +198,15 @@ type Card struct {
 	// share it, never write through it.
 	Printed *PrintedFacts
 
+	// HandModifier and LifeModifier are a vanguard card's printed hand
+	// and life modifiers (CR 313.6, 313.7; S82 seam S7-20, ADR 0232),
+	// stamped by the deck importer from Scryfall's hand_modifier and
+	// life_modifier. They are characteristics (CR 109.3) that no effect
+	// changes, read only off a vanguard in its owner's command zone
+	// (vanguard.go). Zero on every other card.
+	HandModifier int
+	LifeModifier int
+
 	// Stickers are the stickers on this object (CR 123, ADR 0208), in
 	// the order they were put on. Plain data the layer pass reads
 	// (sticker.go). Kept on a move between public zones and dropped on

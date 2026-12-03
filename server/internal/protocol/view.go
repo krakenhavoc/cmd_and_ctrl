@@ -3302,6 +3302,13 @@ type PlayerView struct {
 	// `special_actions` (reveal_agenda) are the owner's.
 	Conspiracies []CardView `json:"conspiracies,omitempty"`
 
+	// Vanguard is this seat's vanguard card in the command zone (CR 313,
+	// CR 902, ADR 0232 §6), on a Vanguard table only; absent otherwise.
+	// Public: it is face up from the start (CR 902.3). Its
+	// `zone_abilities` (the abilities it lets its owner activate from the
+	// command zone, CR 902.7) are the owner's alone.
+	Vanguard *VanguardView `json:"vanguard,omitempty"`
+
 	// Sideboard is the cards this seat owns outside the game (ADR 0191
 	// §7): the deck's sideboard, which only an effect that brings a card
 	// in from outside the game can reach. OWNER-ONLY: FilterViewFor
@@ -10444,6 +10451,7 @@ func stampZoneAbilities(g *game.Game, seats []PlayerView, exile *ZoneView) {
 		stampLibraryTopSpecialActions(g, &seat.Library, owner)
 		stampCompanionSpecialActions(g, seat, owner)
 		stampConspiracySpecialActions(g, seat, owner)
+		stampVanguardAbilities(g, seat, owner)
 		stampZoneAbilitiesInPile(g, &seat.Graveyard, game.ZoneGraveyard, owner, restricted)
 		stampZoneAbilitiesInPile(g, &seat.Command, game.ZoneCommand, owner, restricted)
 	}
@@ -10634,6 +10642,32 @@ func stampConspiracySpecialActions(g *game.Game, seat *PlayerView, owner uuid.UU
 			}
 		}
 	}
+}
+
+// stampVanguardAbilities puts the activated abilities of the seat's
+// vanguard on its view (ADR 0232 §6, CR 902.7): activated from the
+// command zone as an emblem's are (#5868). FilterViewFor keeps them for
+// the owner alone.
+//
+// Runs under the read lock ViewOfGame already holds.
+func stampVanguardAbilities(g *game.Game, seat *PlayerView, owner uuid.UUID) {
+	if seat.Vanguard == nil {
+		return
+	}
+	if c, ok := g.VanguardOf(owner); ok {
+		seat.Vanguard.Card.ZoneAbilities = viewOfActivatedAbilities(g, c, owner, game.ZoneCommand, g.AnyActivationRestrictionsForEffect())
+	}
+}
+
+// VanguardView is PlayerView.vanguard (ADR 0232 §6): the vanguard card
+// and its printed modifiers (CR 313.6, 313.7).
+type VanguardView struct {
+	Card CardView `json:"card"`
+	// HandModifier is added to its owner's starting and maximum hand
+	// size of seven (CR 902.5).
+	HandModifier int `json:"hand_modifier"`
+	// LifeModifier is added to its owner's starting life (CR 902.4).
+	LifeModifier int `json:"life_modifier"`
 }
 
 // viewOfSpecialActions projects the CR 116.2 special actions a card
@@ -12495,6 +12529,11 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 	for _, c := range g.ConspiraciesOf(p.ID) {
 		conspiracies = append(conspiracies, viewOfCard(c))
 	}
+	// ADR 0232 §6: the vanguard, public.
+	var vanguard *VanguardView
+	if c, ok := g.VanguardOf(p.ID); ok {
+		vanguard = &VanguardView{Card: viewOfCard(c), HandModifier: c.HandModifier, LifeModifier: c.LifeModifier}
+	}
 	// ADR 0191 §7: the sideboard. FilterViewFor keeps the cards for the
 	// owner alone; the count is public.
 	var sideboard []CardView
@@ -12565,6 +12604,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Emblems:              emblems,
 		Companion:            companion,
 		Conspiracies:         conspiracies,
+		Vanguard:             vanguard,
 		Sideboard:            sideboard,
 		SideboardCount:       len(sideboard),
 		AttractionDeckCount:  len(p.AttractionDeckCards()),
@@ -13074,6 +13114,16 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 				}
 			}
 			out.Conspiracies = cs
+		}
+		// ADR 0232 §6: the vanguard is public; its activations are its
+		// owner's (or the controller's of the owner's whole turn).
+		if p.Vanguard != nil {
+			v := *p.Vanguard
+			if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
+				v.Card.ZoneAbilities = nil
+				v.Card.SpecialActions = nil
+			}
+			out.Vanguard = &v
 		}
 		// ADR 0191 §7: the sideboard is its owner's to read and nobody
 		// else's: not an opponent, not a spectator, not the admin view,
@@ -16241,6 +16291,9 @@ type TableSettingsView struct {
 	// Planechase plays the game with a communal planar deck and the
 	// planar die (ADR 0216). Fixed once the game is active.
 	Planechase bool `json:"planechase,omitempty"`
+	// Vanguard deals each player a vanguard card (ADR 0232). Fixed once
+	// the game is active.
+	Vanguard bool `json:"vanguard,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "standard", or
 	// omitted for Commander, the default, so a Commander table's wire
 	// is what it was. Fixed once the game is active.
@@ -16335,6 +16388,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		FreeMulligans: s.EffectiveFreeMulligans(),
 		AwayAfter:     s.EffectiveAwayAfter(),
 		Planechase:    s.Planechase,
+		Vanguard:      s.Vanguard,
 		Format:        string(storedFormatOf(s)),
 		BestOf:        storedBestOfOf(s),
 	}

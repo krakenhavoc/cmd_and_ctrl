@@ -1739,6 +1739,14 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 			return err
 		}
 	}
+	// ADR 0232 §2: and a Vanguard table checks it has vanguards to deal.
+	var vanguards []Card
+	if g.Settings.Vanguard {
+		var err error
+		if vanguards, err = vanguardTemplates(); err != nil {
+			return err
+		}
+	}
 
 	switch {
 	case key != nil:
@@ -1753,6 +1761,9 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	// a table that wants no undos.
 	if g.Settings.Planechase {
 		g.installPlanarDeckLocked(planar)
+	}
+	if g.Settings.Vanguard {
+		g.dealVanguardsLocked(vanguards, nil)
 	}
 	// ADR 0222 §3: a format that plays matches has one from here, read
 	// from the decks as they were registered.
@@ -1799,7 +1810,8 @@ func (g *Game) beginPregameLocked() {
 			continue
 		}
 		p.UndosRemaining = g.Settings.UndoLimit
-		p.Life = g.Settings.StartingLife
+		// CR 103.4b / 902.4 (ADR 0232): plus a vanguard's life modifier.
+		p.Life = vanguardStartingLife(p, g.Settings.StartingLife)
 		// Command-zone cards are public — every seated player sees
 		// them per CR 400.2.
 		for i := range p.Command.Cards {

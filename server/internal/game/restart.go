@@ -126,6 +126,8 @@ func (g *Game) finishRestartLocked() {
 	if req == nil || g.State != StateActive {
 		return
 	}
+	// ADR 0232: each seat keeps its vanguard in the new game.
+	vanguards := g.vanguardsBySeatLocked()
 	ng, exempt := g.buildRestartedGameLocked(req)
 	g.RestoreFrom(ng)
 	// RestoreFrom adopts what an undo adopts. These are the transient
@@ -144,6 +146,9 @@ func (g *Game) finishRestartLocked() {
 		if err := g.setUpPlanechaseLocked(); err != nil {
 			g.EmitEvent(Event{Kind: EventEffectError, Actor: req.Restarter, ErrorMsg: err.Error()})
 		}
+	}
+	if err := g.setUpVanguardsLocked(vanguards); err != nil {
+		g.EmitEvent(Event{Kind: EventEffectError, Actor: req.Restarter, ErrorMsg: err.Error()})
 	}
 	g.beginPregameLocked()
 	ev := Event{

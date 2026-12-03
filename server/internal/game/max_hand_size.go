@@ -264,6 +264,12 @@ func (g *Game) EffectiveMaxHandSizeLocked(p *Player) int {
 			return true
 		})
 	}
+	// CR 902.5b (ADR 0232): seven as modified by the hand modifier of
+	// p's vanguard, at the vanguard's timestamp (it is put into the
+	// command zone before the game begins, so before every other effect).
+	if v := vanguardOf(p); v != nil && v.HandModifier != 0 {
+		entries = append(entries, handSizeEntry{at: v.layerTimestamp(), s: HandSizeStatic{Kind: HandSizeModify, N: v.HandModifier}})
+	}
 	if len(entries) == 0 {
 		return DefaultMaxHandSize
 	}

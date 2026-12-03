@@ -200,6 +200,44 @@ func (col *Collection) PlanarCards(kinds game.PlanarKinds) []game.Card {
 
 var _ game.PlanarCardSource = (*Collection)(nil)
 
+// VanguardCards is game.VanguardCardSource over the card database (ADR
+// 0232 §5): one game card per vanguard oracle ID, built by toGameCard,
+// in oracle-ID order so a seeded game deals the same vanguards on every
+// run. A vanguard printing is not Playable (isPlayablePrint drops set
+// type "vanguard", so no deck or wish can name one); this reader keeps
+// exactly those rows whose type line is a vanguard's, from any set (the
+// 1997–2002 sets, the MTGO avatars, owner answer Q5(c), and the Mystery
+// Booster 2 one), and the outside-the-game pool never sees them.
+func (col *Collection) VanguardCards() []game.Card {
+	if col == nil || col.idx == nil {
+		return nil
+	}
+	var rows []cards.Card
+	col.idx.EachOracle(func(c cards.Card, _ int) {
+		if isVanguardRow(c) {
+			rows = append(rows, c)
+		}
+	})
+	sort.Slice(rows, func(a, b int) bool { return rows[a].OracleID.String() < rows[b].OracleID.String() })
+	out := make([]game.Card, len(rows))
+	for i, c := range rows {
+		out[i] = toGameCard(c, false)
+	}
+	return out
+}
+
+var _ game.VanguardCardSource = (*Collection)(nil)
+
+// isVanguardRow reports whether c is a vanguard card's record: a named
+// card, not a token or an art card, whose type line is "Vanguard".
+func isVanguardRow(c cards.Card) bool {
+	if c.Name == "" || c.Layout == "token" || c.Layout == "art_series" || c.Layout == "double_faced_token" {
+		return false
+	}
+	f := strings.Fields(c.TypeLine)
+	return len(f) > 0 && f[0] == "Vanguard"
+}
+
 // planarKindOf is the planar kind of a printing, or 0 for a card that
 // is not a playable plane or phenomenon.
 func planarKindOf(c cards.Card) game.PlanarKinds {

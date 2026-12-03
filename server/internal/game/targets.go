@@ -1617,6 +1617,16 @@ type TargetSpec struct {
 	// statistic, so effects.Register refuses it beside another one.
 	PowerEqualsX bool `json:",omitempty"`
 
+	// PlusOneCountersLessThanX is "with fewer than X +1/+1 counters on
+	// it" (S82 #6479, Figure of Destiny Avatar's "{X}: Put a +1/+1
+	// counter on target creature with fewer than X +1/+1 counters on
+	// it"): the announced-X bound on a fourth statistic, the number of
+	// +1/+1 counters on the candidate, compared strictly. Read at
+	// announce and again at the CR 608.2b re-check. The wire carries no
+	// flag for it, so a client shows the unbounded superset and the
+	// engine refuses an illegal pick. Additive.
+	PlusOneCountersLessThanX bool `json:",omitempty"`
+
 	// BoundByCountersRemoved switches the bound's INPUT from the
 	// announced X to the number of counters the activation's cost
 	// removed (PaidCost.CountersRemoved): Simic Manipulator's "power
@@ -1823,6 +1833,14 @@ func (s *TargetSpec) WithPowerAtMostX() *TargetSpec {
 // Basin). Mutates and returns the receiver, as WithPowerAtMostX does.
 func (s *TargetSpec) WithPowerEqualsX() *TargetSpec {
 	s.PowerEqualsX = true
+	return s
+}
+
+// WithPlusOneCountersLessThanX marks the clause "with fewer than X +1/+1
+// counters on it" (Figure of Destiny Avatar). Mutates and returns the
+// receiver.
+func (s *TargetSpec) WithPlusOneCountersLessThanX() *TargetSpec {
+	s.PlusOneCountersLessThanX = true
 	return s
 }
 

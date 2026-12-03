@@ -3935,6 +3935,12 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Planechase", who)
 		}
 		return fmt.Sprintf("%s turned off Planechase", who)
+	case game.SettingVanguard:
+		// ADR 0232 §1.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Vanguard", who)
+		}
+		return fmt.Sprintf("%s turned off Vanguard", who)
 	case game.SettingFormat:
 		// ADR 0222 §1.
 		return fmt.Sprintf("%s set the format to %s", who, game.Format(e.Choice).Spec().Name)
