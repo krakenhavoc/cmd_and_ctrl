@@ -68,9 +68,8 @@ func PlayerCounterShortReason(kind string, have, need int) string {
 }
 
 // PlayerCounterShortfall is the refusal for player p paying cost c, or nil
-// when it can be paid. A giving cost can always be paid, as a +N loyalty
-// cost can (a "can't get counters" effect on players does not stop the
-// activation; the counters it would give are simply not placed, CR 614).
+// when it can be paid. Only a spending cost can be short (CR 118.3); no
+// printed card stops a player getting spark counters.
 func PlayerCounterShortfall(p *Player, c *PlayerCounterCost) error {
 	if c == nil || c.N >= 0 {
 		return nil

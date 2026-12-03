@@ -871,6 +871,7 @@ var playerFields = plan(
 	// board says what was noted during the draft.
 	"Draft", carried, "",
 	"CardPoolOutsideAtStart", carried, "",
+	"BeginInGraveyardAsked", carried, "",
 	"CommanderDamage", carried, "",
 	"LifeHistory", carried, "",
 	// The seat-turn counter "until your next turn" durations end on
