@@ -6553,6 +6553,20 @@ carried by the snapshot and the last-known record (CR 608.2h).
   number off its source's `ChosenNumber` as it triggers.
   `BoonCreatureSpellPerpetualPT` is the "When you cast a creature spell, it
   perpetually gets +P/+T" boon trigger.
+- **Conjure a duplicate** (S7-13, #6479). "Conjure a duplicate of <object> into
+  <zone>" is `ConjureDuplicates(ctx, who, zone, then, ids...)` over
+  `game.ConjureDuplicateForEffect`: a new card with the object's OWN printed
+  characteristics (a Clone's duplicate is a Clone, a Room's is the whole Room,
+  a transformed card's is its front face) and its perpetual changes, and none
+  of its counters, status or copy effects. It needs no conjurable record. It
+  lands as a conjure by name does (`Card.Conjured`, `EventConjured`, the
+  ordinary entry). A token or a copy of a card duplicates nothing.
+  `game.ConjureDuplicateOfCardsForEffect` takes card values instead of IDs
+  (last-known information, or a card outside the game). "The duplicate
+  perpetually <mods>" is the `then` tail `PerpetualOnDuplicates(key, func(ctx)
+  []game.Mod)` registers, so a duplicate whose battlefield entry paused still
+  gets it; build colour and type words with `ctx.TextColors` /
+  `ctx.TextSubtypes` (Legion Reconsecrator, Prototype X-8).
 
 ### Starting-deck provenance, cards you own named X, start in the opening hand (S7-06, #6479)
 

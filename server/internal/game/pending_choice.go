@@ -3549,6 +3549,11 @@ type RevealedHandDiscard struct {
 	// their hand": only the chooser learns the hand (Word of Command,
 	// ADR 0166).
 	Look bool
+	// LookOnlyMatching narrows Look to the cards Filter passes: "Look at
+	// all creature and planeswalker cards in target player's hand" (Bend
+	// Mortal Limits, S82 #6479). The chooser learns those cards and no
+	// other. Read when the pick is raised; never stored.
+	LookOnlyMatching bool
 	// FromGraveyard is "or a card from their graveyard" (Agonizing
 	// Remorse): every card in FromPlayer's graveyard is a candidate as
 	// well as the hand's matches. Filter applies to the hand only.
