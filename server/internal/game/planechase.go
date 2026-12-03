@@ -185,15 +185,69 @@ type PlanechaseState struct {
 	// cleared when any player planeswalks away from a plane card (not a
 	// phenomenon).
 	BlankIsChaos bool
+	// RolledTurnSeq and Rolled count every roll of the planar die this
+	// turn, by roller: the special action and an effect's "roll the
+	// planar die" alike (seam S7-02: Li'l Giri Saves the Day's and sAnS
+	// mERcY's "the number of times you've rolled the planar die this
+	// turn"). DieRolls, the special action's cost count, leaves an
+	// effect's roll out (CR 901.9's note); this does not. A count whose
+	// RolledTurnSeq is not Turn.Seq is 0.
+	RolledTurnSeq int
+	Rolled        []PlanarRollCount
 }
 
-// clonePlanechase deep-copies the state. Plain data, so a value copy.
+// PlanarRollCount is one player's planar die rolls this turn.
+type PlanarRollCount struct {
+	Player uuid.UUID `json:"player"`
+	N      int       `json:"n"`
+}
+
+// clonePlanechase deep-copies the state. Plain data, so a value copy
+// with its one slice copied.
 func clonePlanechase(s *PlanechaseState) *PlanechaseState {
 	if s == nil {
 		return nil
 	}
 	out := *s
+	out.Rolled = append([]PlanarRollCount(nil), s.Rolled...)
 	return &out
+}
+
+// notePlanarDieRolledLocked counts one roll of the planar die by player
+// this turn (PlanechaseState.Rolled).
+//
+// Caller must hold g.mu (write).
+func (g *Game) notePlanarDieRolledLocked(player uuid.UUID) {
+	ps := g.Planechase
+	if ps == nil {
+		return
+	}
+	if ps.RolledTurnSeq != g.Turn.Seq {
+		ps.RolledTurnSeq, ps.Rolled = g.Turn.Seq, nil
+	}
+	for i := range ps.Rolled {
+		if ps.Rolled[i].Player == player {
+			ps.Rolled[i].N++
+			return
+		}
+	}
+	ps.Rolled = append(ps.Rolled, PlanarRollCount{Player: player, N: 1})
+}
+
+// PlanarDieRolledThisTurnByForEffect is how many times player has rolled
+// the planar die this turn, by the special action or an effect (seam
+// S7-02). 0 at a table not playing Planechase.
+func (g *Game) PlanarDieRolledThisTurnByForEffect(player uuid.UUID) int {
+	ps := g.Planechase
+	if ps == nil || ps.RolledTurnSeq != g.Turn.Seq {
+		return 0
+	}
+	for _, r := range ps.Rolled {
+		if r.Player == player {
+			return r.N
+		}
+	}
+	return 0
 }
 
 // PlanarDeckCards is the communal planar deck, bottom first, top last,
