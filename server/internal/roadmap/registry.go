@@ -4289,6 +4289,18 @@ var items = []Item{
 		Examples:    []string{"Timmerian Fiends", "Tempest Efreet"},
 		EngineNotes: "**Shipped** (S82, #5458, [ADR 0229](decisions/0229-exchanging-ownership-of-two-cards.md) and its 2026-11-30 amendment, `game/ownership_exchange.go`): `ExchangeOwnershipAndPutForEffect` swaps `Card.Owner` when both cards are where the legs say (CR 701.12a) and puts each into its new owner's graveyard or hand (CR 400.3); Timmerian Fiends' artifact leaves the battlefield, Tempest Efreet's revealed card leaves a hand.",
 	},
+	{
+		// S82 GAP7 seam S7-15 (#6479): an Alchemy keyword trigger the
+		// engine derives from the ability list (game/double_team.go), like
+		// melee; the CR does not define it.
+		Slug: "double-team", Name: "Double team", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "When a creature with double team attacks, if it's not a token, its controller conjures a duplicate of it into their hand, then both cards perpetually lose double team. Double team another effect gives works, and each instance triggers separately.",
+		Rules:    []string{"113.2c", "603.4"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordDoubleTeam},
+		Printed:  printedKeyword("double team"),
+		Examples: []string{"Soldiers of the Watch", "Ranger Squadron", "Syr Joshua and Syr Saxon"},
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR

@@ -226,6 +226,11 @@ func KeywordIsCumulative(kw string) bool {
 	if kw == KeywordFlanking {
 		return true
 	}
+	// Double team (S7-15, #6479): no rule of its own, so CR 113.2c —
+	// each instance functions independently (double_team.go).
+	if kw == KeywordDoubleTeam {
+		return true
+	}
 	_, ok := ToxicValue(kw)
 	return ok
 }

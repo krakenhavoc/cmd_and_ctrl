@@ -67,6 +67,14 @@ const (
 	// permanent of the same name is not counted and is not covered. Appended
 	// last so no existing value moves.
 	LegendRuleExemptYourNamedPair
+	// LegendRuleExemptYourLegendaryNamedPair is "If you control exactly two
+	// legendary permanents named <this card>, the "legend rule" doesn't
+	// apply to them" (Syr Joshua and Syr Saxon, S82 GAP7 f192, #6479):
+	// LegendRuleExemptYourNamedPair counting only the controller's
+	// LEGENDARY permanents with that name, so a nonlegendary one of the
+	// same name (which the legend rule never reaches) neither makes nor
+	// breaks the pair. Appended last so no existing value moves.
+	LegendRuleExemptYourLegendaryNamedPair
 )
 
 // LegendRuleExemption is one printed legend-rule exemption. Catalog data.
@@ -214,12 +222,13 @@ func (g *Game) legendRuleExemptControllersLocked() legendRuleExempt {
 					out.pairNames = map[string]bool{}
 				}
 				out.pairNames[name] = true
-			case LegendRuleExemptYourNamedPair:
+			case LegendRuleExemptYourNamedPair, LegendRuleExemptYourLegendaryNamedPair:
 				name := src.Effective().Name
 				if name == "" {
 					name = src.Name
 				}
-				if name == "" || g.controlledNameCountLocked(src.Controller, name) != 2 {
+				legendaryOnly := s.Whose == LegendRuleExemptYourLegendaryNamedPair
+				if name == "" || g.controlledNameCountLocked(src.Controller, name, legendaryOnly) != 2 {
 					continue
 				}
 				if out.controllerPairNames == nil {
@@ -285,11 +294,11 @@ func (g *Game) battlefieldNameCountLocked(name string) int {
 
 // controlledNameCountLocked counts the permanents `controller` controls whose
 // effective name is `name` (CR 201.2). Caller must hold g.mu.
-func (g *Game) controlledNameCountLocked(controller uuid.UUID, name string) int {
+func (g *Game) controlledNameCountLocked(controller uuid.UUID, name string, legendaryOnly bool) int {
 	n := 0
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.Controller != controller {
+		if c.Controller != controller || (legendaryOnly && !c.IsLegendary()) {
 			continue
 		}
 		got := c.Effective().Name
