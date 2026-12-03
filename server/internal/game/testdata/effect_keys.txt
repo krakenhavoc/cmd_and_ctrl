@@ -1214,6 +1214,11 @@ choose choose-cards/gap-b53-party-thrasher-play
 choose choose-cards/gap-b56-ral-exile-two
 choose choose-cards/gap-b56-tamiyo-investigate-twice-each
 choose choose-cards/gap-b98-exile-chosen-permanents
+choose choose-cards/gap7-f116-leonin-sanctifier-lifelink
+choose choose-cards/gap7-f116-longtusk-stalker-pump
+choose choose-cards/gap7-f116-mentor-of-evos-isle-flying
+choose choose-cards/gap7-f116-plaguecrafters-familiar-deathtouch
+choose choose-cards/gap7-f116-reckless-ringleader-haste
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -6412,6 +6417,7 @@ tail tail/gap-b213-intellect-devourer-hold
 tail tail/gap-b216-druid-emerald-grove-found
 tail tail/gap-b216-durnan-exiled
 tail tail/gap-b82-savage-order-indestructible
+tail tail/gap7-f116-managorger-phoenix-return
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
 tail tail/hide-in-plain-sight-rest
