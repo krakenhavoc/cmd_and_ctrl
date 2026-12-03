@@ -453,7 +453,7 @@ func (g *Game) boonSpentLocked(c Card) bool {
 		return false
 	}
 	for _, t := range def.Triggered {
-		if t.Key != "" && g.OnlyOnceTriggered[ObjectTallyKey(c.InstanceID, c.ObjectEpoch, t.Key)] > 0 {
+		if t.Key != "" && g.OnlyOnceTriggered[ObjectTallyKey(c.InstanceID, c.ObjectEpoch, t.Key)] >= max(t.OnlyTimes, 1) {
 			return true
 		}
 	}

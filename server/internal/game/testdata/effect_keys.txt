@@ -6829,6 +6829,7 @@ tail then/gyrus-waker-of-corpses-copy
 tail then/hadanas-climb-transform
 tail then/hall-of-gemstone-color-chosen
 tail then/harmonized-crescendo-type-chosen
+tail then/harrowing-swarm-grant-face-down
 tail then/harsh-mercy-type-chosen
 tail then/haunted-cadaver-discard-three
 tail then/haunting-voyage-type-chosen
