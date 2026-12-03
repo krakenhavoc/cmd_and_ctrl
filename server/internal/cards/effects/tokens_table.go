@@ -217,6 +217,7 @@ var TokenTable = map[string]game.Card{
 	"1/1 green Phyrexian Saproling":                                 {Name: "Phyrexian Saproling", TypeLine: "Token Creature — Phyrexian Saproling", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Saproling":                                           {Name: "Saproling", TypeLine: "Token Creature — Saproling", Power: 1, Toughness: 1, Colors: []string{"G"}},
 	"1/1 green Squirrel":                                            {Name: "Squirrel", TypeLine: "Token Creature — Squirrel", Power: 1, Toughness: 1, Colors: []string{"G"}},
+	"2/2 white Performer":                                           {Name: "Performer", TypeLine: "Token Creature — Performer", Power: 2, Toughness: 2, Colors: []string{"W"}},
 	"2/2 pink Teddy Bear":                                           {Name: "Teddy Bear", TypeLine: "Token Creature — Teddy Bear", Power: 2, Toughness: 2},                        // Push Your Luck (a pink token is colourless: pink is not a Magic colour)
 	"1/1 colorless Gamer":                                           {Name: "Gamer", TypeLine: "Token Creature — Gamer", Power: 1, Toughness: 1},                                  // MagicConsecrated Sphinx
 	"4/4 red Giant Bird":                                            {Name: "Giant Bird", TypeLine: "Token Creature — Giant Bird", Power: 4, Toughness: 4, Colors: []string{"R"}}, // Chicken Egg
