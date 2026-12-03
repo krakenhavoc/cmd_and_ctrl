@@ -624,6 +624,8 @@ var cardFields = plan(
 	// S7-04 (#6479): the card's other perpetual changes (perpetual.go).
 	"Perpetual", carried, "",
 	"Conjured", carried, "",
+	// S7-06 (#6479): not from its owner's starting deck.
+	"NotFromStartingDeck", carried, "",
 	// S26: the creature type named as the permanent entered. A
 	// player's choice, so nothing can rebuild it.
 	"NamedTribe", carried, "",
@@ -871,6 +873,10 @@ var playerFields = plan(
 	// board says what was noted during the draft.
 	"Draft", carried, "",
 	"CardPoolOutsideAtStart", carried, "",
+	// S7-06 (#6479): the starting deck was set, and the cards chosen to
+	// start in the opening hand while the deal waits.
+	"StartingDeckSet", carried, "",
+	"OpeningHandStarts", carried, "",
 	"CommanderDamage", carried, "",
 	"LifeHistory", carried, "",
 	// The seat-turn counter "until your next turn" durations end on

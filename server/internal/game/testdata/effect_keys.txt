@@ -3655,6 +3655,7 @@ option planechase/bottom-order
 option planechase/order-top-two
 option planechase/revealed-bottom-order
 option retarget/pinned-slot
+option starting-deck/start-in-opening-hand
 option sticker/choose-sticker
 option sticker/name-position
 option venture/dungeon

@@ -2291,6 +2291,12 @@ type Spec struct {
 	// read the cards back with game.DraftExiledWith.
 	DraftPregameExile *game.DraftPregameExile
 
+	// StartInOpeningHand is "Before drawing your hand, you may start the
+	// game with this in your opening hand. If you do, draw one fewer card.
+	// (Mulligans continue as normal.)" (Rift; S7-06): the owner is asked as
+	// the deal begins (game/starting_deck.go).
+	StartInOpeningHand bool
+
 	// StartingPlayer is a face-up conspiracy's "You are the starting player.
 	// If multiple players would be the starting player, one of those players
 	// is chosen at random." (Power Play, #5557): its owner takes the first
