@@ -142,6 +142,23 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "d8662ebb-068b-41d2-b504-4b5854e4d4aa",
+		"oracle_id": "ed206651-3d9b-4546-8d45-0682817192fd",
+		"name": "Bear Cub",
+		"layout": "normal",
+		"type_line": "Creature — Bear",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"power": "2",
+		"toughness": "2"
+	},
+	{
 		"id": "f5d24a5b-c950-4fd9-99e6-a4b979d915b3",
 		"oracle_id": "5089ec1a-f881-4d55-af14-5d996171203b",
 		"name": "Black Lotus",
@@ -1091,6 +1108,27 @@ const conjurableRecordsJSON = `[
 			"Living weapon"
 		],
 		"oracle_text": "Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +1/+1 for each artifact and/or enchantment you control.\nEquip {2}"
+	},
+	{
+		"id": "1be3000a-cad9-4173-8802-041f3fe5d38b",
+		"oracle_id": "3c8580b0-d0b2-478e-b4fa-3203c4579d23",
+		"name": "Nylea's Oracle",
+		"layout": "normal",
+		"type_line": "Creature — Centaur Druid",
+		"mana_cost": "{G}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Conjure"
+		],
+		"oracle_text": "When this creature enters, conjure X cards named Nylea's Oracle into your library, where X is your devotion to green, then shuffle. Then if there are more cards in your library than your starting deck, creatures you control get +X/+X and gain haste until end of turn.",
+		"power": "3",
+		"toughness": "1"
 	},
 	{
 		"id": "0196e010-71e1-4066-bec8-194830961916",
