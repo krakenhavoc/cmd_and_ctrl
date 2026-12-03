@@ -29,18 +29,25 @@ func ConjureDuplicates(ctx *Context, who uuid.UUID, zone game.ZoneKind, then gam
 
 // PerpetualOnDuplicates registers the keyed "then" of a duplicate
 // conjure whose text goes on "The duplicate perpetually <mods>" (Legion
-// Reconsecrator, Prototype X-8): every card that landed gets the mods,
-// attributed to the tail's source by name. Call it once, from a
-// package-level var; the key is on-disk (ledgered "tail <key>").
-func PerpetualOnDuplicates(key string, mods ...game.Mod) game.TailRef {
-	for _, m := range mods {
-		if !game.PerpetualModKindAllowed(m.Kind) {
-			panic("effects: PerpetualOnDuplicates " + key + ": " + string(m.Kind) + " is not a perpetual change")
-		}
-	}
+// Reconsecrator, Prototype X-8): every card that landed gets the mods
+// `mods` builds, attributed to the tail's source by name. The mods are
+// built as the tail runs, from its Context, so a colour or type word is
+// read through the source's text (ctx.TextColors, ctx.TextSubtypes; CR
+// 612.2). Call it once, from a package-level var; the key is on-disk
+// (ledgered "tail <key>").
+func PerpetualOnDuplicates(key string, mods func(ctx *Context) []game.Mod) game.TailRef {
 	return CardTail(key, func(ctx *Context, o game.TailOutcome) error {
+		if len(o.IDs) == 0 {
+			return nil
+		}
+		ms := mods(ctx)
+		for _, m := range ms {
+			if !game.PerpetualModKindAllowed(m.Kind) {
+				panic("effects: PerpetualOnDuplicates " + key + ": " + string(m.Kind) + " is not a perpetual change")
+			}
+		}
 		for _, id := range o.IDs {
-			if err := PerpetuallyModifyCard(ctx, id, mods...); err != nil {
+			if err := PerpetuallyModifyCard(ctx, id, ms...); err != nil {
 				return err
 			}
 		}

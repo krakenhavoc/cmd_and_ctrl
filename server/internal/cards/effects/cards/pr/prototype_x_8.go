@@ -65,5 +65,6 @@ func init() {
 
 // prototypeX8Robot is "The duplicate perpetually becomes a Robot artifact
 // in addition to its other types". An on-disk key.
-var prototypeX8Robot = effects.PerpetualOnDuplicates("s82-gap7-f185/prototype-x-8-robot",
-	game.AddTypesMod("Artifact"), game.AddSubtypesMod("Robot"))
+var prototypeX8Robot = effects.PerpetualOnDuplicates("s82-gap7-f185/prototype-x-8-robot", func(ctx *effects.Context) []game.Mod {
+	return []game.Mod{game.AddTypesMod("Artifact"), game.AddSubtypesMod(ctx.TextSubtypes("Robot")...)}
+})

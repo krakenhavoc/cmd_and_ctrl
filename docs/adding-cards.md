@@ -6530,9 +6530,10 @@ carried by the snapshot and the last-known record (CR 608.2h).
   ordinary entry). A token or a copy of a card duplicates nothing.
   `game.ConjureDuplicateOfCardsForEffect` takes card values instead of IDs
   (last-known information, or a card outside the game). "The duplicate
-  perpetually <mods>" is the `then` tail `PerpetualOnDuplicates(key, mods...)`
-  registers, so a duplicate whose battlefield entry paused still gets it
-  (Legion Reconsecrator, Prototype X-8).
+  perpetually <mods>" is the `then` tail `PerpetualOnDuplicates(key, func(ctx)
+  []game.Mod)` registers, so a duplicate whose battlefield entry paused still
+  gets it; build colour and type words with `ctx.TextColors` /
+  `ctx.TextSubtypes` (Legion Reconsecrator, Prototype X-8).
 
 ### A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)
 

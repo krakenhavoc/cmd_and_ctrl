@@ -64,5 +64,7 @@ var legionReconsecratorExiled = effects.CardTail("s82-gap7-f185/legion-reconsecr
 // legionReconsecratorSkeleton is "The duplicate perpetually becomes a
 // black Skeleton with base power and toughness 3/1 in addition to its
 // other colors and types". An on-disk key.
-var legionReconsecratorSkeleton = effects.PerpetualOnDuplicates("s82-gap7-f185/legion-reconsecrator-skeleton",
-	append([]game.Mod{game.AddColorsMod("B"), game.AddSubtypesMod("Skeleton")}, game.SetBasePTMods(3, 1)...)...)
+var legionReconsecratorSkeleton = effects.PerpetualOnDuplicates("s82-gap7-f185/legion-reconsecrator-skeleton", func(ctx *effects.Context) []game.Mod {
+	return append([]game.Mod{game.AddColorsMod(ctx.TextColors("B")...), game.AddSubtypesMod(ctx.TextSubtypes("Skeleton")...)},
+		game.SetBasePTMods(3, 1)...)
+})

@@ -43,6 +43,7 @@ func init() {
 		Name:            "Scalesoul Gnome",
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"trample", "haste"},
+		Discovers:       true,
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisDealsCombatDamageToAPlayer("Scalesoul Gnome — discover X, where X is that damage", func(g *game.Game, item *game.StackItem) error {
 				return effects.Discover{N: item.Trigger.Event.Amount}.Apply(effects.NewContext(g, item))
