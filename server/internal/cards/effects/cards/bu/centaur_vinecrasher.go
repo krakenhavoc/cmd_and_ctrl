@@ -1,8 +1,6 @@
 package cardsbu
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -22,7 +20,7 @@ import (
 // shape, its controller the card's owner): one per land card put there, by
 // whatever route — a death or sacrifice, a mill, a discard, a spell's
 // resolution — through the one event each route emits
-// (cmdrB9LandCardPutIntoAGraveyard). A land that arrives with the Vinecrasher
+// (effects.LandCardPutIntoAGraveyard). A land that arrives with the Vinecrasher
 // in the same event still triggers it, because the harvest finds the card
 // where it landed (the ruling). "You may pay" is the payment prompt of
 // Conspiracy Theorist; the return is Blessed Ghoul's.
@@ -41,7 +39,7 @@ func init() {
 		},
 		Triggered: []game.TriggeredAbility{
 			effects.InGraveyard(effects.OnAny([]game.EventKind{game.EventZoneMove, game.EventMill, game.EventDiscardCard},
-				cmdrB9LandCardPutIntoAGraveyard,
+				effects.LandCardPutIntoAGraveyard,
 				"Centaur Vinecrasher — you may pay {G}{G} to return it from your graveyard to your hand",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
@@ -69,17 +67,4 @@ func cmdrB9LandCardsInAllGraveyards(g *game.Game) int {
 		n += effects.B17LandCardsInGraveyard(g, s.ID)
 	}
 	return n
-}
-
-// cmdrB9LandCardPutIntoAGraveyard is "a land card is put into a graveyard
-// from anywhere": the move's destination is a graveyard it did not come
-// from, and the card is a land card (never a token, which is not a card).
-// The source's own arrival is not excluded: a land card is the only thing
-// that counts, and the Vinecrasher is not one.
-func cmdrB9LandCardPutIntoAGraveyard(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.NewZone != game.ZoneGraveyard || ev.OldZone == game.ZoneGraveyard || ev.CardID == uuid.Nil {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.IsLand() && !c.IsToken()
 }
