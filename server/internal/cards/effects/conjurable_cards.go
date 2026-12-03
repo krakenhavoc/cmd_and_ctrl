@@ -1311,27 +1311,6 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +1/+1 for each artifact and/or enchantment you control.\nEquip {2}"
 	},
 	{
-		"id": "1be3000a-cad9-4173-8802-041f3fe5d38b",
-		"oracle_id": "3c8580b0-d0b2-478e-b4fa-3203c4579d23",
-		"name": "Nylea's Oracle",
-		"layout": "normal",
-		"type_line": "Creature — Centaur Druid",
-		"mana_cost": "{G}{G}",
-		"cmc": 2.0,
-		"colors": [
-			"G"
-		],
-		"color_identity": [
-			"G"
-		],
-		"keywords": [
-			"Conjure"
-		],
-		"oracle_text": "When this creature enters, conjure X cards named Nylea's Oracle into your library, where X is your devotion to green, then shuffle. Then if there are more cards in your library than your starting deck, creatures you control get +X/+X and gain haste until end of turn.",
-		"power": "3",
-		"toughness": "1"
-	},
-	{
 		"id": "073438f2-0897-4226-b42a-4fd26d8f4e71",
 		"oracle_id": "1c6d4322-1588-4fc2-a60a-5b5e724638c5",
 		"name": "Numot, the Devastator",
@@ -1355,6 +1334,27 @@ const conjurableRecordsJSON = `[
 		"keywords": [
 			"Flying"
 		]
+	},
+	{
+		"id": "1be3000a-cad9-4173-8802-041f3fe5d38b",
+		"oracle_id": "3c8580b0-d0b2-478e-b4fa-3203c4579d23",
+		"name": "Nylea's Oracle",
+		"layout": "normal",
+		"type_line": "Creature — Centaur Druid",
+		"mana_cost": "{G}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Conjure"
+		],
+		"oracle_text": "When this creature enters, conjure X cards named Nylea's Oracle into your library, where X is your devotion to green, then shuffle. Then if there are more cards in your library than your starting deck, creatures you control get +X/+X and gain haste until end of turn.",
+		"power": "3",
+		"toughness": "1"
 	},
 	{
 		"id": "0196e010-71e1-4066-bec8-194830961916",
