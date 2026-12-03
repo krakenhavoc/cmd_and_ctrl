@@ -1292,6 +1292,7 @@ choose choose-cards/guild-summit-tap-gates
 choose choose-cards/gurmag-nightwatch-rest
 choose choose-cards/gut-copy-exiled-creature
 choose choose-cards/gyruda-reanimate
+choose choose-cards/hag-of-ceaseless-torment-punisher-discarded
 choose choose-cards/harald-unites-the-elves-reanimate
 choose choose-cards/harper-recruiter-take
 choose choose-cards/heart-shaped-herb-sacrifice
@@ -3372,6 +3373,7 @@ option option-pick/golem-artisan-keyword
 option option-pick/gollum-scheming-guide-guesser
 option option-pick/gray-merchant-of-alphabet-letter
 option option-pick/guided-passage-opponent
+option option-pick/hag-of-ceaseless-torment-punisher
 option option-pick/hand-of-vecna-creature
 option option-pick/hans-eriksson-attacks
 option option-pick/hecatomb-four-creatures-or-this
@@ -6827,6 +6829,7 @@ tail then/guided-passage-shuffle
 tail then/gut-sacrifice-at-your-next-end-step
 tail then/gyrus-waker-of-corpses-copy
 tail then/hadanas-climb-transform
+tail then/hag-of-ceaseless-torment-punisher-sacrificed
 tail then/hall-of-gemstone-color-chosen
 tail then/harmonized-crescendo-type-chosen
 tail then/harsh-mercy-type-chosen
