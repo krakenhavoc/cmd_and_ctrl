@@ -257,7 +257,29 @@ func MaxCommunalPlanarPhenomena(players int) int {
 // isPhenomenonCard reports whether a planar card is a phenomenon (CR
 // 312) rather than a plane, by its printed type line.
 func isPhenomenonCard(c *Card) bool {
-	return strings.HasPrefix(c.TypeLine, "Phenomenon")
+	return IsPhenomenonTypeLine(c.TypeLine)
+}
+
+// IsPhenomenonTypeLine reports whether a printed type line is a
+// phenomenon's (CR 312), read without regard to case: a Secret Lair
+// planar card spells its type line in mixed case (seam S7-02, #6479).
+func IsPhenomenonTypeLine(typeLine string) bool {
+	return hasFoldPrefix(typeLine, "Phenomenon")
+}
+
+// IsPlaneTypeLine reports whether a printed type line is a plane's (CR
+// 311), "Plane — <planar type>", read without regard to case and with a
+// leading Kindred supertype-like word allowed (S7-02: "pLAnE — sECreT
+// LaIR", "Kindred Plane — New Coopenna Pigeon").
+func IsPlaneTypeLine(typeLine string) bool {
+	if hasFoldPrefix(typeLine, "Kindred ") {
+		typeLine = typeLine[len("Kindred "):]
+	}
+	return hasFoldPrefix(typeLine, "Plane —") || hasFoldPrefix(typeLine, "Plane ")
+}
+
+func hasFoldPrefix(s, prefix string) bool {
+	return len(s) >= len(prefix) && strings.EqualFold(s[:len(prefix)], prefix)
 }
 
 // validateCommunalPlanarDeck is CR 901.15a, for a deck of these cards

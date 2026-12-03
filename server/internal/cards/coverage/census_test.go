@@ -375,7 +375,7 @@ func TestPlanarCardListIsWellFormed(t *testing.T) {
 		t.Fatal("planar_cards.txt has no rows")
 	}
 	for i, p := range rows {
-		if !strings.HasPrefix(p.TypeLine, "Plane ") && !strings.HasPrefix(p.TypeLine, "Phenomenon") {
+		if !game.IsPlaneTypeLine(p.TypeLine) && !game.IsPhenomenonTypeLine(p.TypeLine) {
 			t.Errorf("%s: %q is not a plane or a phenomenon", p.Name, p.TypeLine)
 		}
 		if i > 0 && rows[i-1].OracleID >= p.OracleID {
