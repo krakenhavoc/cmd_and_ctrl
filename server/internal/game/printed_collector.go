@@ -28,3 +28,15 @@ func CollectorNumberValue(p *PrintedFacts) (n int, ok bool) {
 // PrintedCollectorNumber is the number part of c's printing's collector
 // number (CollectorNumberValue); ok is false for a card with no printing.
 func (c *Card) PrintedCollectorNumber() (int, bool) { return CollectorNumberValue(c.Facts()) }
+
+// ProtectionFacts is the part of p that a protection quality reads of its
+// source (the border, the watermark and the collector number), as a new
+// PrintedFacts holding only those: what a departed permanent's last-known
+// record keeps, so the snapshot does not carry a whole printing for each. Nil
+// stays nil, and so does a printing with none of the three.
+func (p *PrintedFacts) ProtectionFacts() *PrintedFacts {
+	if p == nil || (p.BorderColor == "" && p.Watermark == "" && p.CollectorNumber == "") {
+		return nil
+	}
+	return &PrintedFacts{BorderColor: p.BorderColor, Watermark: p.Watermark, CollectorNumber: p.CollectorNumber}
+}
