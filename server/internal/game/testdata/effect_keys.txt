@@ -916,6 +916,7 @@ choose choose-cards/banon-the-returners-leader-draw
 choose choose-cards/barals-expertise-cast
 choose choose-cards/barrel-down-sokenzan-mountains
 choose choose-cards/barrowin-of-clan-undurr-return
+choose choose-cards/battle-myrsphere-tap
 choose choose-cards/battlefield-improvisation-equipment
 choose choose-cards/beamsplitter-mage-copy
 choose choose-cards/beatrix-loyal-general-attach
