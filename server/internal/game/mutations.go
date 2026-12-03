@@ -2859,6 +2859,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if KickedTimesPaid(card, params.OptionalCosts) > 0 {
 		tally.Kicked++
 	}
+	// Head of the Class's "first spell you cast that targets a creature".
+	if g.castTargetsACreatureLocked(params.Targets) {
+		tally.TargetingCreature++
+	}
 	// #5235: "if you haven't cast a spell from your hand this turn".
 	// src is the zone the card was found in before CR 601.2a moved it to
 	// the stack, the zone CastFromZone records on the item.
@@ -13465,4 +13469,22 @@ func (g *Game) sacrificedProducibleLocked(ids []uuid.UUID) []string {
 		out = append(out, types)
 	}
 	return out
+}
+
+// castTargetsACreatureLocked reports whether one of the targets a spell
+// was announced with (CR 601.2c) is a creature on the battlefield, the
+// reading Informed Inkwright's Repartee and Head of the Class share.
+// Caller must hold g.mu.
+func (g *Game) castTargetsACreatureLocked(targets []TargetRef) bool {
+	for _, t := range targets {
+		if t.Kind != TargetCard {
+			continue
+		}
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; c.InstanceID == t.ID && c.IsCreature() {
+				return true
+			}
+		}
+	}
+	return false
 }
