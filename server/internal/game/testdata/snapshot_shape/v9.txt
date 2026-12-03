@@ -45,6 +45,7 @@ battlefield.cards[].activatedAbilityCount	number:int
 battlefield.cards[].activeFace	number:int
 battlefield.cards[].alsoBlocking	array
 battlefield.cards[].alsoBlocking[]	custom(uuid.UUID)
+battlefield.cards[].artifactTextRef	number:uint8
 battlefield.cards[].astrotoriumBack	bool
 battlefield.cards[].attachedAt	number:int64
 battlefield.cards[].attachedEpoch	number:int
@@ -977,6 +978,7 @@ delayedTriggers[].copiesSpell.card.activatedAbilityCount	number:int
 delayedTriggers[].copiesSpell.card.activeFace	number:int
 delayedTriggers[].copiesSpell.card.alsoBlocking	array
 delayedTriggers[].copiesSpell.card.alsoBlocking[]	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.card.artifactTextRef	number:uint8
 delayedTriggers[].copiesSpell.card.astrotoriumBack	bool
 delayedTriggers[].copiesSpell.card.attachedAt	number:int64
 delayedTriggers[].copiesSpell.card.attachedEpoch	number:int
@@ -2325,6 +2327,7 @@ enteringTokens[].activatedAbilityCount	number:int
 enteringTokens[].activeFace	number:int
 enteringTokens[].alsoBlocking	array
 enteringTokens[].alsoBlocking[]	custom(uuid.UUID)
+enteringTokens[].artifactTextRef	number:uint8
 enteringTokens[].astrotoriumBack	bool
 enteringTokens[].attachedAt	number:int64
 enteringTokens[].attachedEpoch	number:int
@@ -3316,6 +3319,7 @@ exile.cards[].activatedAbilityCount	number:int
 exile.cards[].activeFace	number:int
 exile.cards[].alsoBlocking	array
 exile.cards[].alsoBlocking[]	custom(uuid.UUID)
+exile.cards[].artifactTextRef	number:uint8
 exile.cards[].astrotoriumBack	bool
 exile.cards[].attachedAt	number:int64
 exile.cards[].attachedEpoch	number:int
@@ -13069,6 +13073,7 @@ frozenEntries[].event.keywordActionTail.armyToken.activatedAbilityCount	number:i
 frozenEntries[].event.keywordActionTail.armyToken.activeFace	number:int
 frozenEntries[].event.keywordActionTail.armyToken.alsoBlocking	array
 frozenEntries[].event.keywordActionTail.armyToken.alsoBlocking[]	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.armyToken.artifactTextRef	number:uint8
 frozenEntries[].event.keywordActionTail.armyToken.astrotoriumBack	bool
 frozenEntries[].event.keywordActionTail.armyToken.attachedAt	number:int64
 frozenEntries[].event.keywordActionTail.armyToken.attachedEpoch	number:int
@@ -16321,6 +16326,7 @@ frozenEntries[].event.millTail.run.planned[].activatedAbilityCount	number:int
 frozenEntries[].event.millTail.run.planned[].activeFace	number:int
 frozenEntries[].event.millTail.run.planned[].alsoBlocking	array
 frozenEntries[].event.millTail.run.planned[].alsoBlocking[]	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.planned[].artifactTextRef	number:uint8
 frozenEntries[].event.millTail.run.planned[].astrotoriumBack	bool
 frozenEntries[].event.millTail.run.planned[].attachedAt	number:int64
 frozenEntries[].event.millTail.run.planned[].attachedEpoch	number:int
@@ -17183,6 +17189,7 @@ frozenEntries[].event.millTail.run.seen[].activatedAbilityCount	number:int
 frozenEntries[].event.millTail.run.seen[].activeFace	number:int
 frozenEntries[].event.millTail.run.seen[].alsoBlocking	array
 frozenEntries[].event.millTail.run.seen[].alsoBlocking[]	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.seen[].artifactTextRef	number:uint8
 frozenEntries[].event.millTail.run.seen[].astrotoriumBack	bool
 frozenEntries[].event.millTail.run.seen[].attachedAt	number:int64
 frozenEntries[].event.millTail.run.seen[].attachedEpoch	number:int
@@ -20446,6 +20453,7 @@ frozenEntries[].event.tokenGroups[].template.activatedAbilityCount	number:int
 frozenEntries[].event.tokenGroups[].template.activeFace	number:int
 frozenEntries[].event.tokenGroups[].template.alsoBlocking	array
 frozenEntries[].event.tokenGroups[].template.alsoBlocking[]	custom(uuid.UUID)
+frozenEntries[].event.tokenGroups[].template.artifactTextRef	number:uint8
 frozenEntries[].event.tokenGroups[].template.astrotoriumBack	bool
 frozenEntries[].event.tokenGroups[].template.attachedAt	number:int64
 frozenEntries[].event.tokenGroups[].template.attachedEpoch	number:int
@@ -22110,6 +22118,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.activatedAbilityCount	
 frozenEntries[].event.tokensAfterMove[].groups[].template.activeFace	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.alsoBlocking	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.alsoBlocking[]	custom(uuid.UUID)
+frozenEntries[].event.tokensAfterMove[].groups[].template.artifactTextRef	number:uint8
 frozenEntries[].event.tokensAfterMove[].groups[].template.astrotoriumBack	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.attachedAt	number:int64
 frozenEntries[].event.tokensAfterMove[].groups[].template.attachedEpoch	number:int
@@ -22986,6 +22995,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].activatedAbilityCount	n
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].activeFace	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].alsoBlocking	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].alsoBlocking[]	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].artifactTextRef	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].astrotoriumBack	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].attachedAt	number:int64
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].attachedEpoch	number:int
@@ -23848,6 +23858,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].activatedAbilityCount	numb
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].activeFace	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].alsoBlocking	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].alsoBlocking[]	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].artifactTextRef	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].astrotoriumBack	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].attachedAt	number:int64
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].attachedEpoch	number:int
@@ -28761,6 +28772,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].activatedAbilityCount	number:
 frozenEntries[].event.zoneRoute.simultaneousExit[].activeFace	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].alsoBlocking	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].alsoBlocking[]	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.simultaneousExit[].artifactTextRef	number:uint8
 frozenEntries[].event.zoneRoute.simultaneousExit[].astrotoriumBack	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].attachedAt	number:int64
 frozenEntries[].event.zoneRoute.simultaneousExit[].attachedEpoch	number:int
@@ -30914,6 +30926,7 @@ lastKnownStack[].card.activatedAbilityCount	number:int
 lastKnownStack[].card.activeFace	number:int
 lastKnownStack[].card.alsoBlocking	array
 lastKnownStack[].card.alsoBlocking[]	custom(uuid.UUID)
+lastKnownStack[].card.artifactTextRef	number:uint8
 lastKnownStack[].card.astrotoriumBack	bool
 lastKnownStack[].card.attachedAt	number:int64
 lastKnownStack[].card.attachedEpoch	number:int
@@ -32310,6 +32323,7 @@ match.decks[].fixed[].activatedAbilityCount	number:int
 match.decks[].fixed[].activeFace	number:int
 match.decks[].fixed[].alsoBlocking	array
 match.decks[].fixed[].alsoBlocking[]	custom(uuid.UUID)
+match.decks[].fixed[].artifactTextRef	number:uint8
 match.decks[].fixed[].astrotoriumBack	bool
 match.decks[].fixed[].attachedAt	number:int64
 match.decks[].fixed[].attachedEpoch	number:int
@@ -33170,6 +33184,7 @@ match.decks[].main[].activatedAbilityCount	number:int
 match.decks[].main[].activeFace	number:int
 match.decks[].main[].alsoBlocking	array
 match.decks[].main[].alsoBlocking[]	custom(uuid.UUID)
+match.decks[].main[].artifactTextRef	number:uint8
 match.decks[].main[].astrotoriumBack	bool
 match.decks[].main[].attachedAt	number:int64
 match.decks[].main[].attachedEpoch	number:int
@@ -34033,6 +34048,7 @@ match.decks[].side[].activatedAbilityCount	number:int
 match.decks[].side[].activeFace	number:int
 match.decks[].side[].alsoBlocking	array
 match.decks[].side[].alsoBlocking[]	custom(uuid.UUID)
+match.decks[].side[].artifactTextRef	number:uint8
 match.decks[].side[].astrotoriumBack	bool
 match.decks[].side[].attachedAt	number:int64
 match.decks[].side[].attachedEpoch	number:int
@@ -42691,6 +42707,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.activatedAbilityCount	number:i
 movesAwaitingTokens[].keywordActionTail.armyToken.activeFace	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.alsoBlocking	array
 movesAwaitingTokens[].keywordActionTail.armyToken.alsoBlocking[]	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.armyToken.artifactTextRef	number:uint8
 movesAwaitingTokens[].keywordActionTail.armyToken.astrotoriumBack	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.attachedAt	number:int64
 movesAwaitingTokens[].keywordActionTail.armyToken.attachedEpoch	number:int
@@ -45943,6 +45960,7 @@ movesAwaitingTokens[].millTail.run.planned[].activatedAbilityCount	number:int
 movesAwaitingTokens[].millTail.run.planned[].activeFace	number:int
 movesAwaitingTokens[].millTail.run.planned[].alsoBlocking	array
 movesAwaitingTokens[].millTail.run.planned[].alsoBlocking[]	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.planned[].artifactTextRef	number:uint8
 movesAwaitingTokens[].millTail.run.planned[].astrotoriumBack	bool
 movesAwaitingTokens[].millTail.run.planned[].attachedAt	number:int64
 movesAwaitingTokens[].millTail.run.planned[].attachedEpoch	number:int
@@ -46805,6 +46823,7 @@ movesAwaitingTokens[].millTail.run.seen[].activatedAbilityCount	number:int
 movesAwaitingTokens[].millTail.run.seen[].activeFace	number:int
 movesAwaitingTokens[].millTail.run.seen[].alsoBlocking	array
 movesAwaitingTokens[].millTail.run.seen[].alsoBlocking[]	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.seen[].artifactTextRef	number:uint8
 movesAwaitingTokens[].millTail.run.seen[].astrotoriumBack	bool
 movesAwaitingTokens[].millTail.run.seen[].attachedAt	number:int64
 movesAwaitingTokens[].millTail.run.seen[].attachedEpoch	number:int
@@ -50068,6 +50087,7 @@ movesAwaitingTokens[].tokenGroups[].template.activatedAbilityCount	number:int
 movesAwaitingTokens[].tokenGroups[].template.activeFace	number:int
 movesAwaitingTokens[].tokenGroups[].template.alsoBlocking	array
 movesAwaitingTokens[].tokenGroups[].template.alsoBlocking[]	custom(uuid.UUID)
+movesAwaitingTokens[].tokenGroups[].template.artifactTextRef	number:uint8
 movesAwaitingTokens[].tokenGroups[].template.astrotoriumBack	bool
 movesAwaitingTokens[].tokenGroups[].template.attachedAt	number:int64
 movesAwaitingTokens[].tokenGroups[].template.attachedEpoch	number:int
@@ -51732,6 +51752,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.activatedAbilityCount	
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.activeFace	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.alsoBlocking	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.alsoBlocking[]	custom(uuid.UUID)
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.artifactTextRef	number:uint8
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.astrotoriumBack	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.attachedAt	number:int64
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.attachedEpoch	number:int
@@ -52608,6 +52629,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].activatedAbilityCount	n
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].activeFace	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].alsoBlocking	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].alsoBlocking[]	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].artifactTextRef	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].astrotoriumBack	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].attachedAt	number:int64
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].attachedEpoch	number:int
@@ -53470,6 +53492,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].activatedAbilityCount	numb
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].activeFace	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].alsoBlocking	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].alsoBlocking[]	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].artifactTextRef	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].astrotoriumBack	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].attachedAt	number:int64
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].attachedEpoch	number:int
@@ -58383,6 +58406,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].activatedAbilityCount	number:
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].activeFace	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].alsoBlocking	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].alsoBlocking[]	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].artifactTextRef	number:uint8
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].astrotoriumBack	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].attachedAt	number:int64
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].attachedEpoch	number:int
@@ -60963,6 +60987,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.activatedAbilityCount	num
 pendingChoices[].attackSplit.settled.chosen[].template.activeFace	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.alsoBlocking	array
 pendingChoices[].attackSplit.settled.chosen[].template.alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.chosen[].template.artifactTextRef	number:uint8
 pendingChoices[].attackSplit.settled.chosen[].template.astrotoriumBack	bool
 pendingChoices[].attackSplit.settled.chosen[].template.attachedAt	number:int64
 pendingChoices[].attackSplit.settled.chosen[].template.attachedEpoch	number:int
@@ -61845,6 +61870,7 @@ pendingChoices[].attackSplit.settled.groups[].template.activatedAbilityCount	num
 pendingChoices[].attackSplit.settled.groups[].template.activeFace	number:int
 pendingChoices[].attackSplit.settled.groups[].template.alsoBlocking	array
 pendingChoices[].attackSplit.settled.groups[].template.alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.groups[].template.artifactTextRef	number:uint8
 pendingChoices[].attackSplit.settled.groups[].template.astrotoriumBack	bool
 pendingChoices[].attackSplit.settled.groups[].template.attachedAt	number:int64
 pendingChoices[].attackSplit.settled.groups[].template.attachedEpoch	number:int
@@ -63489,6 +63515,7 @@ pendingChoices[].attackSplit.template.activatedAbilityCount	number:int
 pendingChoices[].attackSplit.template.activeFace	number:int
 pendingChoices[].attackSplit.template.alsoBlocking	array
 pendingChoices[].attackSplit.template.alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].attackSplit.template.artifactTextRef	number:uint8
 pendingChoices[].attackSplit.template.astrotoriumBack	bool
 pendingChoices[].attackSplit.template.attachedAt	number:int64
 pendingChoices[].attackSplit.template.attachedEpoch	number:int
@@ -64804,6 +64831,7 @@ pendingChoices[].copyWalk.src.activatedAbilityCount	number:int
 pendingChoices[].copyWalk.src.activeFace	number:int
 pendingChoices[].copyWalk.src.alsoBlocking	array
 pendingChoices[].copyWalk.src.alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].copyWalk.src.artifactTextRef	number:uint8
 pendingChoices[].copyWalk.src.astrotoriumBack	bool
 pendingChoices[].copyWalk.src.attachedAt	number:int64
 pendingChoices[].copyWalk.src.attachedEpoch	number:int
@@ -80087,6 +80115,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.activatedAb
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.activeFace	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.alsoBlocking	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.artifactTextRef	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.astrotoriumBack	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.attachedAt	number:int64
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.attachedEpoch	number:int
@@ -83339,6 +83368,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].activatedAbility
 pendingChoices[].replacementResume.event.millTail.run.planned[].activeFace	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].alsoBlocking	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.planned[].artifactTextRef	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.planned[].astrotoriumBack	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].attachedAt	number:int64
 pendingChoices[].replacementResume.event.millTail.run.planned[].attachedEpoch	number:int
@@ -84201,6 +84231,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].activatedAbilityCou
 pendingChoices[].replacementResume.event.millTail.run.seen[].activeFace	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].alsoBlocking	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.seen[].artifactTextRef	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.seen[].astrotoriumBack	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].attachedAt	number:int64
 pendingChoices[].replacementResume.event.millTail.run.seen[].attachedEpoch	number:int
@@ -87464,6 +87495,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.activatedAbility
 pendingChoices[].replacementResume.event.tokenGroups[].template.activeFace	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.alsoBlocking	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenGroups[].template.artifactTextRef	number:uint8
 pendingChoices[].replacementResume.event.tokenGroups[].template.astrotoriumBack	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.attachedAt	number:int64
 pendingChoices[].replacementResume.event.tokenGroups[].template.attachedEpoch	number:int
@@ -89128,6 +89160,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.act
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.activeFace	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.alsoBlocking	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.artifactTextRef	number:uint8
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.astrotoriumBack	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.attachedAt	number:int64
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.attachedEpoch	number:int
@@ -90004,6 +90037,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].acti
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].activeFace	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].alsoBlocking	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].artifactTextRef	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].astrotoriumBack	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].attachedAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].attachedEpoch	number:int
@@ -90866,6 +90900,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].activat
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].activeFace	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].alsoBlocking	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].artifactTextRef	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].astrotoriumBack	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].attachedAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].attachedEpoch	number:int
@@ -95779,6 +95814,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].activatedA
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].activeFace	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].alsoBlocking	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].artifactTextRef	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].astrotoriumBack	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].attachedAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].attachedEpoch	number:int
@@ -99096,6 +99132,7 @@ pendingChoices[].targetWalk.frame.source.activatedAbilityCount	number:int
 pendingChoices[].targetWalk.frame.source.activeFace	number:int
 pendingChoices[].targetWalk.frame.source.alsoBlocking	array
 pendingChoices[].targetWalk.frame.source.alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].targetWalk.frame.source.artifactTextRef	number:uint8
 pendingChoices[].targetWalk.frame.source.astrotoriumBack	bool
 pendingChoices[].targetWalk.frame.source.attachedAt	number:int64
 pendingChoices[].targetWalk.frame.source.attachedEpoch	number:int
@@ -100548,6 +100585,7 @@ pendingChoices[].triggerFrame.source.activatedAbilityCount	number:int
 pendingChoices[].triggerFrame.source.activeFace	number:int
 pendingChoices[].triggerFrame.source.alsoBlocking	array
 pendingChoices[].triggerFrame.source.alsoBlocking[]	custom(uuid.UUID)
+pendingChoices[].triggerFrame.source.artifactTextRef	number:uint8
 pendingChoices[].triggerFrame.source.astrotoriumBack	bool
 pendingChoices[].triggerFrame.source.attachedAt	number:int64
 pendingChoices[].triggerFrame.source.attachedEpoch	number:int
@@ -102289,6 +102327,7 @@ phasedOut.cards[].activatedAbilityCount	number:int
 phasedOut.cards[].activeFace	number:int
 phasedOut.cards[].alsoBlocking	array
 phasedOut.cards[].alsoBlocking[]	custom(uuid.UUID)
+phasedOut.cards[].artifactTextRef	number:uint8
 phasedOut.cards[].astrotoriumBack	bool
 phasedOut.cards[].attachedAt	number:int64
 phasedOut.cards[].attachedEpoch	number:int
@@ -103157,6 +103196,7 @@ planechase.deck.cards[].activatedAbilityCount	number:int
 planechase.deck.cards[].activeFace	number:int
 planechase.deck.cards[].alsoBlocking	array
 planechase.deck.cards[].alsoBlocking[]	custom(uuid.UUID)
+planechase.deck.cards[].artifactTextRef	number:uint8
 planechase.deck.cards[].astrotoriumBack	bool
 planechase.deck.cards[].attachedAt	number:int64
 planechase.deck.cards[].attachedEpoch	number:int
@@ -104022,6 +104062,7 @@ planechase.faceUp.cards[].activatedAbilityCount	number:int
 planechase.faceUp.cards[].activeFace	number:int
 planechase.faceUp.cards[].alsoBlocking	array
 planechase.faceUp.cards[].alsoBlocking[]	custom(uuid.UUID)
+planechase.faceUp.cards[].artifactTextRef	number:uint8
 planechase.faceUp.cards[].astrotoriumBack	bool
 planechase.faceUp.cards[].attachedAt	number:int64
 planechase.faceUp.cards[].attachedEpoch	number:int
@@ -105150,6 +105191,7 @@ resolving.card.activatedAbilityCount	number:int
 resolving.card.activeFace	number:int
 resolving.card.alsoBlocking	array
 resolving.card.alsoBlocking[]	custom(uuid.UUID)
+resolving.card.artifactTextRef	number:uint8
 resolving.card.astrotoriumBack	bool
 resolving.card.attachedAt	number:int64
 resolving.card.attachedEpoch	number:int
@@ -106743,6 +106785,7 @@ seats[].attractionDeck.cards[].activatedAbilityCount	number:int
 seats[].attractionDeck.cards[].activeFace	number:int
 seats[].attractionDeck.cards[].alsoBlocking	array
 seats[].attractionDeck.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].attractionDeck.cards[].artifactTextRef	number:uint8
 seats[].attractionDeck.cards[].astrotoriumBack	bool
 seats[].attractionDeck.cards[].attachedAt	number:int64
 seats[].attractionDeck.cards[].attachedEpoch	number:int
@@ -107813,6 +107856,7 @@ seats[].command.cards[].activatedAbilityCount	number:int
 seats[].command.cards[].activeFace	number:int
 seats[].command.cards[].alsoBlocking	array
 seats[].command.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].command.cards[].artifactTextRef	number:uint8
 seats[].command.cards[].astrotoriumBack	bool
 seats[].command.cards[].attachedAt	number:int64
 seats[].command.cards[].attachedEpoch	number:int
@@ -108680,6 +108724,7 @@ seats[].companion.cards[].activatedAbilityCount	number:int
 seats[].companion.cards[].activeFace	number:int
 seats[].companion.cards[].alsoBlocking	array
 seats[].companion.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].companion.cards[].artifactTextRef	number:uint8
 seats[].companion.cards[].astrotoriumBack	bool
 seats[].companion.cards[].attachedAt	number:int64
 seats[].companion.cards[].attachedEpoch	number:int
@@ -109545,6 +109590,7 @@ seats[].contraptionDeck.cards[].activatedAbilityCount	number:int
 seats[].contraptionDeck.cards[].activeFace	number:int
 seats[].contraptionDeck.cards[].alsoBlocking	array
 seats[].contraptionDeck.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].contraptionDeck.cards[].artifactTextRef	number:uint8
 seats[].contraptionDeck.cards[].astrotoriumBack	bool
 seats[].contraptionDeck.cards[].attachedAt	number:int64
 seats[].contraptionDeck.cards[].attachedEpoch	number:int
@@ -110413,6 +110459,7 @@ seats[].departedPermanents[].source.activatedAbilityCount	number:int
 seats[].departedPermanents[].source.activeFace	number:int
 seats[].departedPermanents[].source.alsoBlocking	array
 seats[].departedPermanents[].source.alsoBlocking[]	custom(uuid.UUID)
+seats[].departedPermanents[].source.artifactTextRef	number:uint8
 seats[].departedPermanents[].source.astrotoriumBack	bool
 seats[].departedPermanents[].source.attachedAt	number:int64
 seats[].departedPermanents[].source.attachedEpoch	number:int
@@ -111303,6 +111350,7 @@ seats[].emblems.cards[].activatedAbilityCount	number:int
 seats[].emblems.cards[].activeFace	number:int
 seats[].emblems.cards[].alsoBlocking	array
 seats[].emblems.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].emblems.cards[].artifactTextRef	number:uint8
 seats[].emblems.cards[].astrotoriumBack	bool
 seats[].emblems.cards[].attachedAt	number:int64
 seats[].emblems.cards[].attachedEpoch	number:int
@@ -112266,6 +112314,7 @@ seats[].graveyard.cards[].activatedAbilityCount	number:int
 seats[].graveyard.cards[].activeFace	number:int
 seats[].graveyard.cards[].alsoBlocking	array
 seats[].graveyard.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].graveyard.cards[].artifactTextRef	number:uint8
 seats[].graveyard.cards[].astrotoriumBack	bool
 seats[].graveyard.cards[].attachedAt	number:int64
 seats[].graveyard.cards[].attachedEpoch	number:int
@@ -113129,6 +113178,7 @@ seats[].hand.cards[].activatedAbilityCount	number:int
 seats[].hand.cards[].activeFace	number:int
 seats[].hand.cards[].alsoBlocking	array
 seats[].hand.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].hand.cards[].artifactTextRef	number:uint8
 seats[].hand.cards[].astrotoriumBack	bool
 seats[].hand.cards[].attachedAt	number:int64
 seats[].hand.cards[].attachedEpoch	number:int
@@ -113997,6 +114047,7 @@ seats[].junkyard.cards[].activatedAbilityCount	number:int
 seats[].junkyard.cards[].activeFace	number:int
 seats[].junkyard.cards[].alsoBlocking	array
 seats[].junkyard.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].junkyard.cards[].artifactTextRef	number:uint8
 seats[].junkyard.cards[].astrotoriumBack	bool
 seats[].junkyard.cards[].attachedAt	number:int64
 seats[].junkyard.cards[].attachedEpoch	number:int
@@ -114890,6 +114941,7 @@ seats[].library.cards[].activatedAbilityCount	number:int
 seats[].library.cards[].activeFace	number:int
 seats[].library.cards[].alsoBlocking	array
 seats[].library.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].library.cards[].artifactTextRef	number:uint8
 seats[].library.cards[].astrotoriumBack	bool
 seats[].library.cards[].attachedAt	number:int64
 seats[].library.cards[].attachedEpoch	number:int
@@ -115801,6 +115853,7 @@ seats[].scrapheap.cards[].activatedAbilityCount	number:int
 seats[].scrapheap.cards[].activeFace	number:int
 seats[].scrapheap.cards[].alsoBlocking	array
 seats[].scrapheap.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].scrapheap.cards[].artifactTextRef	number:uint8
 seats[].scrapheap.cards[].astrotoriumBack	bool
 seats[].scrapheap.cards[].attachedAt	number:int64
 seats[].scrapheap.cards[].attachedEpoch	number:int
@@ -116665,6 +116718,7 @@ seats[].sideboard.cards[].activatedAbilityCount	number:int
 seats[].sideboard.cards[].activeFace	number:int
 seats[].sideboard.cards[].alsoBlocking	array
 seats[].sideboard.cards[].alsoBlocking[]	custom(uuid.UUID)
+seats[].sideboard.cards[].artifactTextRef	number:uint8
 seats[].sideboard.cards[].astrotoriumBack	bool
 seats[].sideboard.cards[].attachedAt	number:int64
 seats[].sideboard.cards[].attachedEpoch	number:int
@@ -117986,6 +118040,7 @@ stack.cards[].activatedAbilityCount	number:int
 stack.cards[].activeFace	number:int
 stack.cards[].alsoBlocking	array
 stack.cards[].alsoBlocking[]	custom(uuid.UUID)
+stack.cards[].artifactTextRef	number:uint8
 stack.cards[].astrotoriumBack	bool
 stack.cards[].attachedAt	number:int64
 stack.cards[].attachedEpoch	number:int
