@@ -349,6 +349,49 @@ var knownUnmatchedTokens = map[string]string{
 	// creature token". No Giant Bird token card is in the dump; the
 	// template follows the oracle text.
 	"4/4 red Giant Bird": "no Giant Bird token card was printed for Chicken Egg",
+	// Mystery Booster 2 playtest cards (S82 gap7 f039, #6479): no token cards were printed for
+	// Generated Horizons' Forest, Gorilla Tactics' Gorilla or Imaginary Friends' Spirit; the
+	// templates follow the oracle text.
+	"colorless Forest land":        "no token card was printed for Generated Horizons' Forest",
+	"2/2 green Gorilla":            "no token card was printed for Gorilla Tactics' Gorilla",
+	"0/0 white Spirit with flying": "no token card was printed for Imaginary Friends' Spirits",
+	// Smelt // Herd // Saw (Mystery Booster 2 playtest, S82 gap7 batch f042) creates "three 2/2 green Elk
+	// creature tokens". The only Elk token card in the dump is a 3/3 green one; no 2/2 was printed. The
+	// template follows the oracle text.
+	"2/2 green Elk": "Smelt // Herd // Saw: no printed 2/2 Elk token (the printed Elk is 3/3)",
+	// The same card's Saw creates "two 1/2 red Half creature tokens"; no Half token card is in the dump.
+	"1/2 red Half": "Smelt // Herd // Saw: no printed Half token card",
+	// gap7 f046 (#6479): Yuma, Plant Parent's Kirri, a legendary 4/2 green
+	// Plant Warrior; no token card was printed for it (the only 4/2 Plant
+	// Warrior token card is not legendary and not named Kirri).
+	"4/2 green Legendary Plant Warrior named Kirri": "no Kirri token card was printed for Yuma, Plant Parent",
+	// Uktabi Kong (Unhinged, S82 gap batch f050, #6479) creates "a 1/1 green Ape
+	// creature token". The only Ape token cards in the dump are 3/3 green ones
+	// (and the red Ape Villain); the template follows the oracle text.
+	"1/1 green Ape": "no 1/1 green Ape token card was printed for Uktabi Kong's Ape",
+	// 17-Year Cicadas (Unknown Event, S82 gap batch f050, #6479) creates "ten 1/1
+	// white Insect creature tokens with flying". The only white Insect token card
+	// in the dump is 2/1; the template follows the oracle text.
+	"1/1 white Insect with flying": "no 1/1 white Insect token card was printed for 17-Year Cicadas's Insects",
+	// Cat Oven (Unknown Event, S82 gap7 f053) creates "a 1/1 black Cat
+	// creature token". The Cat token cards in the dump are 2/1 black and 1/1
+	// green, white and so on; no 1/1 black one was printed. The template
+	// follows the oracle text.
+	"1/1 black Cat": "no 1/1 black Cat token card was printed for Cat Oven's Cat",
+	// Chatterstorm and Awaken the Woods (Unknown Event, S82 gap7 f054) creates
+	// "a 1/1 green Forest Dryad Squirrel land creature token". The Forest
+	// Dryad token cards in the dump have no Squirrel type; the template
+	// follows the oracle text.
+	"1/1 green Forest Dryad Squirrel": "no Forest Dryad Squirrel token card was printed for Chatterstorm and Awaken the Woods",
+	// Delve too Deep (Unknown Event, S82 gap7 f055) creates "a 7/7 black and
+	// red Demon creature token". The Demon token cards in the dump are black
+	// (5/5 and 6/6 with flying, 3/3, */*); none is black and red. The
+	// template follows the oracle text.
+	"7/7 black and red Demon": "no 7/7 black and red Demon token card was printed for Delve too Deep",
+	// Elemental, My Dear (Unknown Event, S82 gap7 f056) creates "an 0/0 Blue
+	// Elemental creature token". No 0/0 blue Elemental token card was printed;
+	// the template follows the oracle text.
+	"0/0 blue Elemental": "no 0/0 blue Elemental token card was printed for Elemental, My Dear",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

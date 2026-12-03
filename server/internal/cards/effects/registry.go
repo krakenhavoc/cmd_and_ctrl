@@ -1308,6 +1308,11 @@ func checkOffBattlefieldSelf(card string, self *game.OffBattlefieldSelf) {
 			creature = true
 		}
 	}
+	// A record of subtypes alone adds no type and sets no power or toughness:
+	// Nearby Planet's "every land type" (S82 gap batch f049).
+	if !creature && len(self.Types) == 0 && len(self.Subtypes) > 0 && self.Power == 0 && self.Toughness == 0 {
+		return
+	}
 	if !creature {
 		panic(fmt.Sprintf("effects.Register: %q declares OffBattlefield without the Creature type: the seam sets power and toughness, which only a creature card has (CR 208.3)", card))
 	}
@@ -2221,7 +2226,7 @@ func CheckFlatClauses(name string, spec *game.TargetSpec) {
 				panic(fmt.Sprintf("effects.Register: %q target clause %d must relate at most one pick", name, i))
 			}
 			switch r.Kind {
-			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetSharesNoCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType, game.TargetSharesPermanentType:
+			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetSharesNoCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType, game.TargetSharesPermanentType, game.TargetControlledByDefendingPlayerOfTarget:
 			case game.TargetInTargetPlayersGraveyard:
 				checkPlayersGraveyardRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
 			case game.TargetControlledByOpponentOfPlayer:

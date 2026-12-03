@@ -33,10 +33,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer {
-				return nil
-			}
-			return effects.GainLife{Player: item.Targets[0].ID, Amount: ctx.X()}.Apply(ctx)
+			return effects.TargetPlayerGainsLife(ctx.X())(item, ctx)
 		},
 	})
 }

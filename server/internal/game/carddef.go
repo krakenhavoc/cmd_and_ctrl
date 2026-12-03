@@ -481,6 +481,12 @@ type CardDef struct {
 	// folded in. Read from the battlefield through CatalogHandSize, keyed
 	// by CatalogAbilityKey; see max_hand_size.go.
 	HandSize []HandSizeStatic
+	// PoisonTolerance is this permanent's printed "Poison Tolerance +N"
+	// (Unknown Event; "It takes N additional poison counters for you to
+	// lose the game to poison"). Read from the battlefield through
+	// CatalogPoisonTolerance, keyed by CatalogAbilityKey; see
+	// poison_tolerance.go.
+	PoisonTolerance int
 	// ManaPool are this permanent's printed statics over a pool (Upwelling,
 	// Omnath, Kruphix; #2166), read through CatalogManaPool, mana_keep.go.
 	ManaPool []ManaPoolStatic
@@ -734,6 +740,24 @@ type CardDef struct {
 	// mutated permanent. mergeCatalogParts merges its replacement
 	// effects too, which no other granted part carries.
 	MergedComponent bool
+
+	// AugmentTrigger is an augment card's incomplete triggered ability
+	// (S7-09, augment.go): the trigger condition it prints with no
+	// effect ("Whenever you attack with two or more creatures,"). It is
+	// not an ability of the card by itself; combined with a host, it
+	// completes the host's "When this creature enters, [effect]" row
+	// (TriggeredAbility.HostEffect): it is handed a copy of that row and
+	// the combined row's label, and returns the row with the augment's
+	// condition (its Watches, AppliesTo and any intervening "if") in
+	// place of the host's. Nil on every card that is not an augment. A
+	// catalog field, never reachable from Game: the combined row is
+	// rebuilt from the two definitions by the derived part key.
+	AugmentTrigger func(host TriggeredAbility, label string) TriggeredAbility
+
+	// AugmentText is the augment's printed trigger condition, comma and
+	// all ("Whenever you attack with two or more creatures,"): the first
+	// half of the combined ability's label. Set with AugmentTrigger.
+	AugmentText string
 
 	// XMatters says everything the card does scales with the
 	// announced X, so X=0 does nothing at all. Read only by the
@@ -1434,6 +1458,12 @@ func init() {
 			return d.ManaPool
 		}
 		return nil
+	}
+	CatalogPoisonTolerance = func(key string) int {
+		if d := catalogDef(key); d != nil {
+			return d.PoisonTolerance
+		}
+		return 0
 	}
 	CatalogHandSize = func(key string) []HandSizeStatic {
 		if d := catalogDef(key); d != nil {

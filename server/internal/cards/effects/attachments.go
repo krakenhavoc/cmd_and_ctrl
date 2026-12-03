@@ -442,6 +442,7 @@ func ControlAttachedBySource() game.StaticAbility {
 			// assignment that decides the controller, so the winner of
 			// CR 613.7's timestamp sort is the one the event reports.
 			c.ControlSource = source.InstanceID
+			c.ControlEffectController = source.Controller
 		},
 	}
 }

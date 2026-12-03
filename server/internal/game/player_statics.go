@@ -80,6 +80,12 @@ const KeywordHexproof = "hexproof"
 // unlike for hexproof, does not ask who controls the source.
 const KeywordShroud = "shroud"
 
+// KeywordFlying is the token a player has while an effect says they
+// "gain flying" (Sarah's Wings, S82 gap7 batch f042, #6479). The rule it
+// carries is "players with flying can't be dealt damage by creatures without
+// flying" (playerFlyingPreventsDamageLocked); it is not a combat ability.
+const KeywordFlying = "flying"
+
 // PlayerStatic is ONE ability a player has, with the duration it has
 // it for. The player-level twin of ScopedEffect, and deliberately
 // much less: no closure, no layer, no timestamp.

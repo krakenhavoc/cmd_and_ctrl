@@ -161,6 +161,12 @@ type EmblemSpec struct {
 	// same budget a card's are (game.MaxCatalogReplacementSlots).
 	Replacements []game.ReplacementEffect
 
+	// GameActionReplacements are the emblem's "if you would <game action>,
+	// instead …" statics (S82 gap7 batch f041, #6479): Puresteel Angel's
+	// "If you would lose the game, instead …". The `Spec.GameActionReplacements`
+	// slot one zone over.
+	GameActionReplacements []game.GameActionReplacement
+
 	// HandSize are the emblem's maximum-hand-size statics, the
 	// `Spec.HandSize` slot one zone over: Wrenn and Seven's "You have no
 	// maximum hand size". Folded in CR 613.11's timestamp order with every
@@ -242,6 +248,7 @@ func buildEmblemDef(e EmblemSpec) *game.CardDef {
 		CastPermissions: standingCastPermissions(e.CastPermissions),
 		// #4192: read through CatalogReplacements by the gather's emblem walk.
 		Replacements:            e.Replacements,
+		GameActionReplacements:  e.GameActionReplacements,
 		HandSize:                e.HandSize,
 		GrantedAlternativeCosts: e.GrantedAlternativeCosts,
 		CostModifiers:           e.CostModifiers,
@@ -281,7 +288,7 @@ func CheckEmblemSpec(name string, e *EmblemSpec) {
 	if len(e.Static) == 0 && len(e.Triggered) == 0 && len(e.UntapStep) == 0 && len(e.DrawStep) == 0 &&
 		len(e.ActivationTimings) == 0 && len(e.CastRestrictions) == 0 && len(e.LandPlayRestrictions) == 0 &&
 		len(e.GameEndGates) == 0 && len(e.UntapCaps) == 0 && len(e.BlockRules) == 0 && len(e.CastPermissions) == 0 &&
-		len(e.Replacements) == 0 && len(e.HandSize) == 0 && len(e.GrantedAlternativeCosts) == 0 && len(e.CostModifiers) == 0 && len(e.Activated) == 0 {
+		len(e.Replacements) == 0 && len(e.GameActionReplacements) == 0 && len(e.HandSize) == 0 && len(e.GrantedAlternativeCosts) == 0 && len(e.CostModifiers) == 0 && len(e.Activated) == 0 {
 		panic("effects.Register: " + name + " declares an Emblem with no abilities — CR 114.1 says an emblem has nothing else")
 	}
 	if e.Boon {

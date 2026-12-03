@@ -1576,6 +1576,14 @@ const (
 	// not an entry (CR 730.2b).
 	EventMutate EventKind = "mutate"
 
+	// EventAugment — an augment card was combined with a host (S7-09,
+	// augment.go). CardID is the combined creature (the host's own
+	// object, which neither entered nor left), Source the augment card
+	// and Label its name, Actor the player who augmented. It is what
+	// "whenever you augment a creature" reads. Not a zone move and not
+	// an entry.
+	EventAugment EventKind = "augment"
+
 	// EventPhaseOut / EventPhaseIn — CardID phased out or in
 	// (CR 702.26). Actor is its controller; Source, on a phase-out, is
 	// the card whose effect said so (uuid.Nil for CR 502.1's
@@ -1843,6 +1851,13 @@ type Event struct {
 	// isn't tied to a specific source card (e.g. manual ChangeLife
 	// via the player header).
 	Source uuid.UUID `json:"source,omitempty"`
+
+	// EffectController is, on EventControlChanged, the controller of the
+	// effect that took control (the player whose spell or ability did it);
+	// zero when control reverted. A permanent a player's own effect gave
+	// away is a donation by that player (Elusen, the Giving, #6479).
+	// Additive within the snapshot version (#522).
+	EffectController uuid.UUID `json:"effectController,omitempty"`
 
 	// Target is the thing the event acts on: a player for life /
 	// damage events, a card for zone moves / counters / tap / ETB.

@@ -78,6 +78,7 @@ body arcbond/reflect-the-damage
 body archangel-avacyn/transform
 body argentum-masticore/destroy
 body armix-filigree-thrasher/shrink
+body arteeoh-dread-scavenger/copy
 body ascend/exile-listed-unless-citys-blessing
 body ashling-the-limitless/pay-wubrg-or-sacrifice
 body atraxas-skitterfang/grant
@@ -108,8 +109,10 @@ body breathkeeper-seraph/may-return-the-object
 body breeches/blast
 body breeches/copy-that-spell
 body bullseye-death-dealer/damage
+body burning-cinder-fury/give-control
 body caesar-legions-emperor/modes
 body cait-sith/boost
+body caldera-breaker/strike
 body calibrated-blast/damage
 body calim-djinn-emperor/return-tapped
 body campsite-cuisine/boost-attackers
@@ -123,10 +126,13 @@ body catalog/activated
 body catalog/triggered
 body cavalier-of-night/destroy
 body caveat-h2/vizkopa-guildmage-drain
+body celestine-cave-witch/curse
 body cemetery-desecrator/modes
 body chancellor-of-the-annex/first-spell-counter
 body chancellor-of-the-dross/first-upkeep-drain
 body chancellor-of-the-forge/first-upkeep-goblin
+body chancellor-of-the-mulligan/first-upkeep
+body chancellor-of-the-mulligan/mulligan
 body chancellor-of-the-spires/first-upkeep-mill
 body chancellor-of-the-tangle/first-main-mana
 body channel-harm/may-deal-that-much
@@ -140,6 +146,7 @@ body combat/untap-and-remove-the-payload
 body commander/return-listed-to-command-zone
 body conduit-of-emrakul/add-colorless
 body conduit-of-storms/add-red
+body conjure/mothlight-processionist-discard
 body conjure/sigardian-evangel-discard
 body conquerors-galleon/exile-and-return-transformed
 body conspire/copy
@@ -195,6 +202,8 @@ body destroy/the-object
 body destroy/the-object-unless-it-attacked
 body destroy/the-payload-permanent
 body devourer-of-destiny/first-upkeep-look
+body dialogue-tree/modes
+body dialogue-tree/return-to-hand
 body dies/controller-loses-life-equal-to-toughness
 body dies/exile-from-graveyard
 body dies/manifest-dread
@@ -552,6 +561,7 @@ body prevention/put-toughness-counters
 body prevention/red-damage-source-controller
 body prevention/remove-a-counter-from-this
 body prevention/remove-that-many-counters-from-this
+body prevention/remove-that-many-eyestalk-counters-or-sacrifice-this
 body prevention/ria-ivor-create-mites
 body prevention/s82-old-b592-sekki-counters-for-spirits
 body prevention/shield-gain-life-equal
@@ -1025,6 +1035,7 @@ choose choose-cards/charge-across-the-araba-plains
 choose choose-cards/charming-scoundrel-draw
 choose choose-cards/charnel-serenade-return
 choose choose-cards/charnel-troll-exile
+choose choose-cards/checks-and-balances-answer
 choose choose-cards/chief-montgomery-scott-put
 choose choose-cards/choco-seeker-of-paradise-take
 choose choose-cards/chrome-courier-take
@@ -1608,6 +1619,7 @@ choose choose-cards/mordor-on-the-march-exile
 choose choose-cards/mount-doom-keep
 choose choose-cards/msc-m1-romantic-rendezvous-draw
 choose choose-cards/mudslide-untap
+choose choose-cards/mulligan-bottom
 choose choose-cards/murk-strider-picked
 choose choose-cards/murmurs-from-beyond-chosen
 choose choose-cards/myr-battlesphere-tap
@@ -2056,6 +2068,7 @@ choose choose-cards/s82-old-d072-muse-vessel-play
 choose choose-cards/s82-old-f017-push-your-luck-bear
 choose choose-cards/s82-old-f018-tunnel-of-love-mine
 choose choose-cards/s82-old-f018-tunnel-of-love-theirs
+choose choose-cards/s82-old-f041-plane-merge-elf-landship
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -2128,6 +2141,7 @@ choose choose-cards/spm-black-cat-exile
 choose choose-cards/spry-and-mighty-two
 choose choose-cards/srams-expertise-cast
 choose choose-cards/ss-botany-bay-you-exile
+choose choose-cards/starlight-spectacular-pick
 choose choose-cards/starseer-mentor-punisher-discarded
 choose choose-cards/std-b15-keep-one-on-top-rest-graveyard
 choose choose-cards/std-b15-strongbox-raider-play
@@ -2262,6 +2276,7 @@ choose choose-cards/vohar-vodalian-desecrator-discarded
 choose choose-cards/vow-to-erebor-attach
 choose choose-cards/wake-to-slaughter-settle
 choose choose-cards/wall-of-mourning-pick
+choose choose-cards/war-of-the-spark-pick
 choose choose-cards/ward-discard-enchantment-instant-sorcery
 choose choose-cards/ward-sacrifice-a-creature
 choose choose-cards/ward-sacrifice-a-food
@@ -2555,6 +2570,7 @@ confirm confirm/arcane-endeavor-result
 confirm confirm/archghoul-of-thraben-take
 confirm confirm/archghoul-of-thraben-to-graveyard
 confirm confirm/armor-wars-draw
+confirm confirm/arteeoh-dread-scavenger-exchange
 confirm confirm/ashcoat-mill-four
 confirm confirm/astonishing-spider-man-discard-hand
 confirm confirm/awaken-the-sleeper-destroy-equipment
@@ -2646,6 +2662,7 @@ confirm confirm/galadriel-reveal
 confirm confirm/gap-b218-amber-gristle-discard-hand
 confirm confirm/gap-b56-powerbalance-reveal
 confirm confirm/gap-b98-matter-reshaper
+confirm confirm/gap7-f033-high-marshal-arguel-transform
 confirm confirm/gathering-stone-take
 confirm confirm/gathering-stone-to-graveyard
 confirm confirm/gaze-of-pain-damage
@@ -2928,6 +2945,7 @@ confirm confirm/witch-maw-nephilim-counters
 confirm confirm/zagorka-sanctum
 confirm confirm/zareth-san-reanimate
 confirm confirm/zealot-il-vec-damage
+confirm confirm/zinnia-born-for-the-stage-give
 confirm engine/mana-trigger-may-add
 confirm fin-b1/sidequest-catch-a-fish-take
 confirm harbor-guardian/draw
@@ -3219,6 +3237,7 @@ option option-pick/boreas-charger-search
 option option-pick/braids-arisen-nightmare-sacrifice-or-lose-life
 option option-pick/bribe-taker-counter
 option option-pick/bucolic-ranch-top-card
+option option-pick/burning-cinder-fury-chosen
 option option-pick/cabaretti-ascendancy-top-card
 option option-pick/catastrophe-lands-or-creatures
 option option-pick/celestial-toymaker-pile
@@ -3300,6 +3319,7 @@ option option-pick/gap-b82-indoraptor-answer
 option option-pick/gap-b82-owen-grady-counter
 option option-pick/gap-caves-of-androzani-counter
 option option-pick/gap5-d076-vigean-intuition-type
+option option-pick/gap7-f034-izzet-polarizer
 option option-pick/garth-one-eye-name
 option option-pick/ghostly-dancers-return-or-unlock
 option option-pick/gideon-blackblade-keyword
@@ -3488,6 +3508,7 @@ option option-pick/s82-old-b905-demonic-hordes-opponent
 option option-pick/s82-old-c021-spin-into-myth-fateseal
 option option-pick/s82-old-d049-risky-move-opponent
 option option-pick/s82-old-d063-dismantle-kind
+option option-pick/s82-old-f004-the-pit-token
 option option-pick/s82-old-f018-tunnel-of-love-opponent
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/s82-seam5-b-callous-oppressor-opponent
@@ -3495,6 +3516,7 @@ option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
 option option-pick/sacrifice-this-unless-you-sacrifice-a-mountain
 option option-pick/sacrifice-this-unless-you-sacrifice-a-pegasus
+option option-pick/sacrifice-this-unless-you-sacrifice-a-treasure-token
 option option-pick/sacrifice-this-unless-you-sacrifice-an-artifact
 option option-pick/sacrifice-this-unless-you-sacrifice-an-enchantment
 option option-pick/sanctuary-warden-remove-a-counter
@@ -4057,6 +4079,7 @@ payunless pay-unless/s82-old-b906-soul-net-gain-life
 payunless pay-unless/s82-old-c021-sludge-strider-drain
 payunless pay-unless/s82-old-d050-sigil-of-the-new-dawn-return
 payunless pay-unless/s82-old-d108-cut-the-tethers
+payunless pay-unless/s82-old-f004-the-aether-flues
 payunless pay-unless/s82-one-b06-proliferate
 payunless pay-unless/s82-rpr-b25-myrsmith-myr
 payunless pay-unless/s82-seam-gargantuan-gorilla
@@ -4168,6 +4191,7 @@ pick revealed-pick/deep-cavern-bat-return
 pick revealed-pick/dreams-of-steel-and-oil-graveyard
 pick revealed-pick/elite-spellbinder-exile
 pick revealed-pick/gap5-d074-rakdos-augermage-second-half
+pick revealed-pick/gap7-f033-boisterous-clique
 pick revealed-pick/juggernaut-peddler-conjure
 pick revealed-pick/nightsnare-discard-two
 pick revealed-pick/oildeep-gearhulk-draw
@@ -4290,6 +4314,7 @@ run prompt-run/canoptek-wraith-land
 run prompt-run/capital-punishment-discards
 run prompt-run/cataclysmic-gearhulk-keep
 run prompt-run/cavalier-of-night-sacrifice
+run prompt-run/celestine-cave-witch-sacrifice
 run prompt-run/chaos-defiler-destroy
 run prompt-run/chitterspitter-acorn
 run prompt-run/choking-miasma-counter
@@ -4574,6 +4599,7 @@ run prompt-run/s82-old-d049-risky-move-creature
 run prompt-run/s82-old-d052-strongarm-tactics-lose-life
 run prompt-run/s82-old-d062-warren-weirding-sacrificed
 run prompt-run/s82-old-d071-hit-damage
+run prompt-run/s82-old-f004-the-wilds-food
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
 run prompt-run/saw-sacrifice-draw
@@ -4665,6 +4691,7 @@ run prompt-run/vivien-on-the-hunt-sacrificed
 run prompt-run/vonas-hunger-sacrifice
 run prompt-run/voracious-fell-beast-food
 run prompt-run/vraska-golgari-queen-sacrifice
+run prompt-run/war-of-the-spark-sacrifice
 run prompt-run/way-of-the-deathbringer-beast
 run prompt-run/wedding-security-counter-draw
 run prompt-run/west-wind-avatar-gain-3
@@ -5023,7 +5050,9 @@ tail condemn/gain-life
 tail conflux/next-search
 tail conjure/boneyard-aberration-skeletons
 tail conjure/hangarback-assembler-counter
+tail conjure/infestation-minus-one-counters
 tail conjure/kari-zev-ragavan-attacks
+tail conjure/mothlight-processionist-discard-later
 tail conjure/sigardian-evangel-discard-later
 tail connive/change-of-plans
 tail connive/each
@@ -5168,8 +5197,11 @@ tail destroy-then/sylvan-primordial-forests
 tail destroy/nissas-defeat-draw-for-a-nissa
 tail destroy/old-b496-kalitas-vampire
 tail devastating-onslaught/haste-and-sacrifice-copies
+tail dialogue-tree/exiled
+tail dialogue-tree/scried
 tail diamond-city/take-one
 tail dice/aberrant-mind-sorcerer-table
+tail dice/adorable-kitten-life
 tail dice/ancient-brass-dragon-rolled
 tail dice/ancient-bronze-dragon-roll
 tail dice/ancient-copper-dragon-treasures
@@ -5220,6 +5252,7 @@ tail dice/herald-of-hadar-table
 tail dice/hoarding-ogre-treasures
 tail dice/inhumaniac
 tail dice/iron-mastiff-rolled
+tail dice/kharis-and-the-beholder-charisma-check
 tail dice/laezels-acrobatics-rolled
 tail dice/lightfoot-rogue-table
 tail dice/loathsome-troll-rolled
@@ -5314,6 +5347,7 @@ tail ecstatic-beauty/play-and-time-counters
 tail eerie-gravestone/after-mill
 tail eivor-wolf-kissed/after-mill
 tail elemental-mastery/exile-the-elementals
+tail elemental-my-dear/counters
 tail elemental-teachings/choose
 tail elkin-lair/may-play-exiled
 tail elspeth-conquers-death/counter-on-it
@@ -5817,6 +5851,7 @@ tail mistbreath-elder/after-bounce
 tail mister-negative/draw
 tail mistmoon-griffin/exiled
 tail model-of-unity/ask-next
+tail modo-the-gnarled-oracle/shuffle-the-rest
 tail moldgraf-monstrosity/after-exile
 tail mole-module/after-mill
 tail molten-duplication/haste-and-sacrifice-copy
@@ -6126,6 +6161,7 @@ tail s82-old-c012/grave-peril-destroy
 tail s82-old-c012/llanowar-empath-reveal
 tail s82-old-d071/ignorant-bliss-schedule
 tail s82-old-d110/iname-life-aspect-exiled-return-spirits
+tail s82-old-f004/the-western-cloud-treasures-deal
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
@@ -6144,6 +6180,7 @@ tail sacrificed-one/prompt-run/brawl-bash-ogre-sacrifice
 tail sacrificed-one/prompt-run/bristlebud-farmer-sacrifice
 tail sacrificed-one/prompt-run/caesar-legions-emperor-sacrifice
 tail sacrificed-one/prompt-run/cavalier-of-night-sacrifice
+tail sacrificed-one/prompt-run/celestine-cave-witch-sacrifice
 tail sacrificed-one/prompt-run/chitterspitter-acorn
 tail sacrificed-one/prompt-run/cmdr2-b09-foul-rebirth-token
 tail sacrificed-one/prompt-run/cmdr2-b09-promise-of-aclazotz-populate
@@ -6412,6 +6449,8 @@ tail tail/gap-b213-intellect-devourer-hold
 tail tail/gap-b216-druid-emerald-grove-found
 tail tail/gap-b216-durnan-exiled
 tail tail/gap-b82-savage-order-indestructible
+tail tail/gap7-f033-caldera-breaker-exiled
+tail tail/gap7-f033-high-marshal-arguel-landed
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
 tail tail/hide-in-plain-sight-rest
@@ -6578,6 +6617,7 @@ tail then/chain-lightning-offer-red-payment
 tail then/chain-of-acid-offer-copy
 tail then/chain-of-vapor-offer-chain
 tail then/chain-sacrificed-offer-copy
+tail then/chancellor-of-the-mulligan-shuffle-draw
 tail then/chandra-acolyte-of-flame-elementals
 tail then/chandra-pyromaster-exiled
 tail then/change-creature-type-word-replace
@@ -6753,6 +6793,7 @@ tail then/lim-duls-vault-looked
 tail then/living-lore-cast
 tail then/lobelia-treasures
 tail then/locke-treasure-hunter-mug-step
+tail then/loss-emblem-reset-shuffle
 tail then/loss-shuffle-all-draw-seven
 tail then/lost-legacy-named
 tail then/lumbering-battlement-exiled-one
@@ -6780,6 +6821,8 @@ tail then/mob-verdict-next-strike
 tail then/mondo-gecko-color-chosen
 tail then/morbid-bloom-saprolings
 tail then/mortal-obstinacy-destroy
+tail then/mulligan-next
+tail then/mulligan-shuffled
 tail then/murk-strider-then
 tail then/mystery-key-draw-three
 tail then/nahiri-heir-of-the-ancients-attach-equipment
@@ -6857,6 +6900,7 @@ tail then/player-protection-from-chosen-color-until-eot
 tail then/pollen-lullaby-clashed
 tail then/polygraph-orb-punisher-sacrificed
 tail then/precognitive-perception-draw
+tail then/preponderant-pearl-flooded-strand
 tail then/prevent-damage-from-chosen-color
 tail then/prize-pig-ribbon-check
 tail then/processing-plant-then
@@ -7276,6 +7320,7 @@ vote vote/emissary-green
 vote vote/expert-level-safe
 vote vote/expropriate
 vote vote/fateful-tempest
+vote vote/felothar-rights-and-wrongs
 vote vote/galadriel-elven-queen
 vote vote/lieutenants-of-the-guard
 vote vote/magister-of-worth

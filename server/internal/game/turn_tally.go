@@ -47,6 +47,16 @@ type PlayerTurnTally struct {
 	TappedLandForMana bool `json:"tappedLandForMana,omitempty"`
 	// LifeGained is the sum of positive life changes.
 	LifeGained int `json:"lifeGained,omitempty"`
+	// LifeGainCount is how many times this player gained life: one for each
+	// positive life change, however much (Rocco, Snack Supplier's "the
+	// number of times players have gained life this turn", #6479).
+	LifeGainCount int `json:"lifeGainCount,omitempty"`
+	// NonlandTapped counts the nonland permanents this player tapped: the
+	// player is the event's Actor (a cost or an attack), else the player
+	// whose effect instructed it (Event.TappedBy), else the permanent's
+	// controller (Burning Cinder Fury of Crimson Chaos Fire's "didn't tap
+	// any nonland permanents", #6479).
+	NonlandTapped int `json:"nonlandTapped,omitempty"`
 	// LifeLost is the sum of negative life changes plus the life that
 	// damage dealt to the player cost them (CR 119.2, CR 120.3a):
 	// damage from a source with infect, or to a player whose life
@@ -2552,6 +2562,7 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		g.bumpPlayerTally(ev.Target, func(p *PlayerTurnTally) {
 			if ev.Amount > 0 {
 				p.LifeGained += ev.Amount
+				p.LifeGainCount++
 			} else {
 				p.LifeLost -= ev.Amount
 			}
@@ -2675,6 +2686,16 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		// tapping a tapped permanent does nothing), so each one is a
 		// real change of state.
 		g.noteBecameTappedLocked(ev.CardID)
+		who := ev.Actor
+		if who == uuid.Nil {
+			who = ev.TappedBy
+		}
+		if c := findBattlefieldCard(g, ev.CardID); c != nil && !c.IsLand() {
+			if who == uuid.Nil {
+				who = c.Controller
+			}
+			g.bumpPlayerTally(who, func(p *PlayerTurnTally) { p.NonlandTapped++ })
+		}
 	case EventStepBegan:
 		// #5368: a new combat phase of the active player's turn.
 		if ev.Step == StepBeginCombat {
@@ -2687,6 +2708,9 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		// EventTapCard, so the attack is where the tap is counted.
 		if c := g.findCardByIDLocked(ev.CardID); c != nil && c.Tapped {
 			g.noteBecameTappedLocked(ev.CardID)
+			if !c.IsLand() {
+				g.bumpPlayerTally(ev.Actor, func(p *PlayerTurnTally) { p.NonlandTapped++ })
+			}
 		}
 		// #3192: what the attacker was as it was declared, for the
 		// conditional cast permissions ("during any turn you attacked with

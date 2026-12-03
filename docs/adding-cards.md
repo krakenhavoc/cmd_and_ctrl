@@ -6493,6 +6493,11 @@ carried by the snapshot and the last-known record (CR 608.2h).
   it to the dump), and must be a catalog card itself
   (`TestEveryConjurableIsACatalogCard`). The card is real: the conjuring player
   owns it, it enters through the ordinary entry, and `Card.Conjured` marks it.
+  The zone is `game.ZoneHand`, `ZoneLibrary`, `ZoneGraveyard` (a zone move from
+  no zone, so "put into your graveyard from anywhere" sees it; Propagator
+  Primordium) or `ZoneBattlefield`. A double-faced card's record carries its
+  `card_faces` (Arguel's Blood Fast, High Marshal Arguel), held to the dump face
+  by face.
 - **Perpetual.** "<target> perpetually gains <keyword>" is
   `PerpetuallyGainKeyword{Keyword}` (Pearl Collector). The keyword goes on the
   card itself (`Card.PerpetualKeywords`) and follows it through every zone.
@@ -17601,6 +17606,34 @@ trigger never joins a communal deck.
   `encounterPhenomenon` plays the real planeswalk to it and checks the
   encounter ability is waiting, controlled by the planar controller;
   `resolveEncounter` resolves it and checks the planeswalk away.
+
+### Host and augment (S7-09, #6479)
+
+Unstable's hosts and augments are on mutate's merged permanents (ADR 0223);
+the engine half is `game/augment.go`, the card half
+`cards/effects/s82_seam7_09_augment.go`. Neither is in the pinned
+Comprehensive Rules: the file header says what the engine reads from the
+cards' reminder text and the Unstable release notes.
+
+- **A host** declares its "When this creature enters, [effect]" row wrapped
+  in `HostETB(...)`. That is the only change: the row is an ordinary enters
+  trigger until an augment is combined with it. "Host" parses as a
+  supertype.
+- **An augment card** declares `Activated: []ActivatedAbility{Augment("{1}{B}")}`
+  (from the hand, reveal cost, sorcery speed, "target host"), and its
+  incomplete trigger as `AugmentTrigger` plus `AugmentText` (the printed
+  condition, comma included). Use `AugmentWhen(kinds, when)` for a plain
+  "Whenever …," or "At the beginning of …,"; `AugmentWhenYouAttackWithTwoOrMore()`
+  and `AugmentAtEachEndStepIfAnOpponentLost(n)` are the two shapes with more
+  to them. An augment has no `Triggered` rows of its own.
+- The combine writes the combined name (augment name + host name), P/T,
+  colors and types onto the host, which keeps its object, and adds one derived
+  part, `grant:augment:<augment>@<host>`: the catalog answers it with the
+  augment's abilities and the combined trigger (the augment's condition, the
+  host row's effect, targets and "may"), and the same part drops the host's
+  `HostETB` row. Nothing new to register per pair.
+- "Whenever you augment" reads `game.EventAugment`.
+
 
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 

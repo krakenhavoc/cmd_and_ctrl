@@ -126,6 +126,9 @@ type controlChange struct {
 	from   uuid.UUID
 	to     uuid.UUID
 	source uuid.UUID
+	// effectController is who controlled the effect that took it (the
+	// donor, for a gift), read from Characteristic.ControlEffectController.
+	effectController uuid.UUID
 }
 
 // emitControlChangesLocked emits one EventControlChanged per delta
@@ -154,11 +157,12 @@ func (g *Game) emitControlChangesLocked(changed []controlChange) {
 		// changes, even if the first controller has it back by then.
 		g.dropPhaseEffectMemberLocked(ch.card)
 		g.EmitEvent(Event{
-			Kind:   EventControlChanged,
-			Actor:  ch.to,
-			Target: ch.from,
-			CardID: ch.card,
-			Source: ch.source,
+			Kind:             EventControlChanged,
+			Actor:            ch.to,
+			Target:           ch.from,
+			CardID:           ch.card,
+			Source:           ch.source,
+			EffectController: ch.effectController,
 		})
 	}
 }

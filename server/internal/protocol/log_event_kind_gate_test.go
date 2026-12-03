@@ -70,6 +70,7 @@ var silentEventKinds = map[string]string{
 	"EventEarthbend":       "the animation and the counters are the lines (#5276, CR 701.66b); the event exists for \"whenever you earthbend\" (Avatar Aang), whose own LogTrigger line follows",
 	"EventFirebend":        "the firebending trigger's resolution and its mana are the lines (#5276, CR 702.189b); the event exists for \"whenever you firebend\" (Avatar Aang), whose own LogTrigger line follows",
 	"EventAirbend":         "the exiles themselves are the lines (#5276, CR 701.65b); the event exists for \"whenever you airbend\" (Avatar Aang), whose own LogTrigger line follows",
+	"EventAugment":         "the augment ability's own activation and resolution are the lines, and the combined creature's new name shows what it became (S7-09, #6479); the event exists for \"whenever you augment\" (Surgeon General Commander), whose own LogTrigger line follows",
 	"EventProliferate":     "the counters themselves are the lines (#5653, CR 701.34a); the event exists for \"whenever you proliferate\" (Ezuri, Stalker of Spheres; Scheming Aspirant), whose own LogTrigger line follows",
 	"EventCollectEvidence": "the exiles themselves are the lines (#5223, CR 701.59a); the event exists for \"whenever you collect evidence\" (Evidence Examiner, Surveillance Monitor), whose own LogTrigger line follows",
 	"EventEchoPaid":        "the payment itself is the line: the mana spent, the discard or the sacrifice (ADR 0108 §5); the event exists for Shah of Naar Isle's trigger, whose own line follows",

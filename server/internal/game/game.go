@@ -2300,6 +2300,12 @@ type CastTally struct {
 	// (CR 601.2f) before the spell is counted. Additive within the snapshot
 	// version.
 	DragonSpells int `json:"dragonSpells,omitempty"`
+	// MerfolkSpells counts the Merfolk spells the player cast this turn, read
+	// as each spell became cast like DragonSpells: Current Curriculum's "the
+	// first Merfolk spell you cast each turn has convoke" is decided while
+	// this is still 0, because the spell's costs are determined (CR 601.2f)
+	// before it is counted. Additive within the snapshot version.
+	MerfolkSpells int `json:"merfolkSpells,omitempty"`
 	// FaceDownCreatureSpells counts the creature spells the player cast face
 	// down this turn (CR 708.4), read as each spell became cast like
 	// DragonSpells: Kadena, Slinking Sorcerer's "the first face-down

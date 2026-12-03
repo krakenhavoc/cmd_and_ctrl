@@ -249,6 +249,14 @@ type Characteristic struct {
 	// the same assignment rather than re-derived.
 	ControlSource uuid.UUID
 
+	// ControlEffectController is the controller of the effect that wrote
+	// ControlSource: who the "you" of the spell or ability that took
+	// control was as it applied (a ScopedEffect's Controller; an Aura's
+	// controller). "Whenever a player donates a permanent to another
+	// player" (Elusen, the Giving, #6479) asks it: a donation is the
+	// loser's own effect. Read with ControlSource, zero with it.
+	ControlEffectController uuid.UUID
+
 	// PTDefined records that a layer 7a or 7b effect SET this
 	// object's power and toughness in this pass — a
 	// characteristic-defining ability (CR 613.4a, Tarmogoyf,
@@ -450,6 +458,14 @@ type Characteristic struct {
 	// permanent's abilities, and read by checkFlagbearerTargetsLocked.
 	// flagbearer.go.
 	FlagbearerTargetRule bool `json:",omitempty"`
+
+	// FlagbearerPlayer is "you are a Flagbearer" (Enroll in the Coalition,
+	// S82 gap7 f038, #6479): the controller of the permanent with it is a
+	// Flagbearer, so a spell or ability an opponent bound by a
+	// FlagbearerTargetRule casts or activates must choose that player as a
+	// target if it can (flagbearer.go). Written by a layer-6 self static, so
+	// it goes with the permanent's abilities.
+	FlagbearerPlayer bool `json:",omitempty"`
 
 	// CantTransform is "this permanent can't transform" (CR 101.2):
 	// Immerwolf's "Non-Human Werewolves you control can't transform"
@@ -1149,6 +1165,10 @@ func splitWords(s string) []string {
 func isSupertype(s string) bool {
 	switch s {
 	case "Legendary", "Basic", "Snow", "World", "Ongoing", "Token", "Tribal":
+		return true
+	case HostSupertype:
+		// Unstable's "Host" (S7-09, augment.go) sits left of the dash
+		// beside the card types; it is not a card type.
 		return true
 	}
 	return false

@@ -292,6 +292,11 @@ type PermissionFilter struct {
 	// a plain artifact or enchantment does not.
 	AuraOrEquipmentOnly bool `json:"auraOrEquipmentOnly,omitempty"`
 
+	// SecretLairOnly is Keeper of the Secret Lair's "Secret Lair spells"
+	// (S82 seam S7-10): the card's printing is from a Secret Lair product
+	// (Card.PrintedSecretLair). A card with no printing never qualifies.
+	SecretLairOnly bool `json:"secretLairOnly,omitempty"`
+
 	// ColorsAny is World War Hulk's "the next RED OR GREEN creature spell
 	// you cast": a card qualifies when it has AT LEAST ONE of the named
 	// colours (CR 105.1, CR 105.2). Colour letters in the card's own
@@ -621,6 +626,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.AuraOrEquipmentOnly && !c.HasSubtype("Aura") && !c.HasSubtype("Equipment") {
+		return false
+	}
+	if f.SecretLairOnly && !c.PrintedSecretLair() {
 		return false
 	}
 	if f.Subtype != "" && !c.HasSubtype(f.Subtype) {

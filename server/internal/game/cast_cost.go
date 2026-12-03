@@ -278,6 +278,7 @@ func (g *Game) priceCastLocked(playerID uuid.UUID, card Card, params CastSpellPa
 		return CastPrice{}, ErrInvalidFace
 	}
 	params.Face = face
+	params = withAlternativeCostX(card.OracleID, params)
 	card.SetFace(face)
 	// ADR 0103, CR 702.102c: a fused cast is priced as both halves.
 	if params.Fuse {

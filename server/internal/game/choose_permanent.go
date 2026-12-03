@@ -36,6 +36,20 @@ import "github.com/google/uuid"
 //
 // Caller must hold g.mu (an AsEnters hook does).
 func (g *Game) QueueChoosePermanentAsEntersForEffect(chooser, source uuid.UUID, question string, candidates []uuid.UUID) uuid.UUID {
+	return g.queueChoosePermanentAsEntersLocked(chooser, source, question, candidates, 0)
+}
+
+// QueueChooseRequiredPermanentAsEntersForEffect is the same for "As this
+// enters, choose a permanent …" (no "you may"): the chooser must pick one of
+// the candidates, and the prompt has no empty answer (Predatory Sludge).
+// Nothing is asked when there is no candidate.
+//
+// Caller must hold g.mu (an AsEnters hook does).
+func (g *Game) QueueChooseRequiredPermanentAsEntersForEffect(chooser, source uuid.UUID, question string, candidates []uuid.UUID) uuid.UUID {
+	return g.queueChoosePermanentAsEntersLocked(chooser, source, question, candidates, 1)
+}
+
+func (g *Game) queueChoosePermanentAsEntersLocked(chooser, source uuid.UUID, question string, candidates []uuid.UUID, floor int) uuid.UUID {
 	seen := make(map[uuid.UUID]bool, len(candidates))
 	ids := make([]uuid.UUID, 0, len(candidates))
 	epochs := make([]int, 0, len(candidates))
@@ -59,7 +73,7 @@ func (g *Game) QueueChoosePermanentAsEntersForEffect(chooser, source uuid.UUID, 
 		Source:    source,
 		Question:  question,
 		Cards:     ids,
-		Min:       0,
+		Min:       floor,
 		Max:       1,
 		LiveZone:  ZoneBattlefield,
 		ThenKey:   choosePermanentAsEntersThen,

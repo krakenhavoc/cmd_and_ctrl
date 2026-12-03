@@ -334,6 +334,12 @@ type Spec struct {
 	// Added in S19 sub-PR 1.
 	Triggered []game.TriggeredAbility
 
+	// AugmentTrigger and AugmentText are an augment card's incomplete
+	// triggered ability (S7-09, game/augment.go): declare both with
+	// AugmentWhen. Nil and empty on every other card.
+	AugmentTrigger func(host game.TriggeredAbility, label string) game.TriggeredAbility
+	AugmentText    string
+
 	// ManaTriggers are the CR 605.1b TRIGGERED MANA abilities: a
 	// trigger that fires when a permanent is TAPPED FOR MANA, adds
 	// mana, and therefore does not use the stack at all (CR 605.4a).
@@ -1279,6 +1285,12 @@ type Spec struct {
 	//		Effect: ...,
 	//	}},
 	Activated []ActivatedAbility
+
+	// PoisonTolerance is the printed "Poison Tolerance +N" (Burn the
+	// Phyresis, Drake with Set's Mechanic): while this permanent is on the
+	// battlefield its controller loses to poison counters N higher than the
+	// usual ten, and several add together (game/poison_tolerance.go).
+	PoisonTolerance int
 
 	// NoMaxHandSize declares the printed static "You have no maximum
 	// hand size" (Thought Vessel, Reliquary Tower, Spellbook,

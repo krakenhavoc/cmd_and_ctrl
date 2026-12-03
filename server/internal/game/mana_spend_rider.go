@@ -199,6 +199,16 @@ type ManaSpendRider struct {
 	// cast the spell with the mana (CR 611.2b). Additive within the
 	// snapshot version (#522).
 	UntilYourNextTurn bool `json:"untilYourNextTurn,omitempty"`
+	// SetBasePT is the other payload of a ManaRiderSpellGains rider:
+	// "creature spells you spend this mana to cast have their base power
+	// and toughness become 4/3" (Andrios, Roaming Explorer, #6479). A
+	// layer 7b effect on the spell (CR 613.4b) that the permanent keeps
+	// (CR 400.7a). BasePower and BaseToughness are its numbers; it
+	// composes with Keywords and the durations above. Additive within the
+	// snapshot version (#522).
+	SetBasePT     bool `json:"setBasePT,omitempty"`
+	BasePower     int  `json:"basePower,omitempty"`
+	BaseToughness int  `json:"baseToughness,omitempty"`
 
 	// Trigger is ManaRiderTrigger's registry key (RegisterManaSpendTrigger).
 	Trigger string `json:"trigger,omitempty"`
@@ -596,7 +606,7 @@ func (g *Game) dispatchTargetedManaSpendTriggerLocked(source uuid.UUID, paidFor 
 //
 // Caller must hold g.mu (write).
 func (g *Game) manaRiderSpellGainsLocked(source uuid.UUID, item *StackItem, paidFor Card, r ManaSpendRider) {
-	if item == nil || item.Kind != StackItemSpell || len(r.Keywords) == 0 {
+	if item == nil || item.Kind != StackItemSpell || (len(r.Keywords) == 0 && !r.SetBasePT) {
 		return
 	}
 	d := IndefiniteDuration()
@@ -606,8 +616,14 @@ func (g *Game) manaRiderSpellGainsLocked(source uuid.UUID, item *StackItem, paid
 	case r.UntilYourNextTurn:
 		d = g.UntilYourNextTurnDuration(item.Controller)
 	}
-	label := "that spell gains " + strings.Join(r.Keywords, ", ")
-	g.GrantKeywordsToSpellForEffect(source, paidFor.InstanceID, r.Keywords, d, label)
+	if len(r.Keywords) > 0 {
+		label := "that spell gains " + strings.Join(r.Keywords, ", ")
+		g.GrantKeywordsToSpellForEffect(source, paidFor.InstanceID, r.Keywords, d, label)
+	}
+	if r.SetBasePT {
+		g.SetSpellBasePTForEffect(source, paidFor.InstanceID, r.BasePower, r.BaseToughness, d,
+			fmt.Sprintf("that spell's base power and toughness become %d/%d", r.BasePower, r.BaseToughness))
+	}
 }
 
 // ridersApplied reports whether any token that paid for `item` carries an
