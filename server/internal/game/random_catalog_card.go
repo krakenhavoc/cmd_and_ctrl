@@ -71,7 +71,7 @@ func FactsOfCatalogCard(c Card) CatalogCardFacts {
 
 // Matches reports whether a card with these facts has the filter's quality.
 func (f CatalogCardFilter) Matches(c CatalogCardFacts) bool {
-	if c.OracleID == "" || c.TypeLine == "" {
+	if c.TypeLine == "" {
 		return false
 	}
 	if f.CardType != "" && !typeLineHas(c.TypeLine, f.CardType) {
