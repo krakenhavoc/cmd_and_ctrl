@@ -1460,6 +1460,15 @@ type Spec struct {
 	// Issue #2058.
 	DamageStaysThroughCleanup bool
 
+	// CreaturesKeepDamageThroughCleanup declares "Damage isn't removed
+	// from creatures during cleanup steps" (Case of the Market Melee) and
+	// OpponentsCreaturesKeepDamageThroughCleanup "...from creatures your
+	// opponents control" (Patient Zero): CR 514.2's sweep skips every
+	// creature the static covers, while its source keeps its abilities.
+	// Judged through CatalogAbilityKey like DamageStaysThroughCleanup.
+	CreaturesKeepDamageThroughCleanup          bool
+	OpponentsCreaturesKeepDamageThroughCleanup bool
+
 	// LoyaltyTwiceEachTurn declares the printed static "You may activate
 	// the loyalty abilities of <this> twice each turn rather than only
 	// once" (Urza, Planeswalker): CR 606.3's one-per-turn limit is two
