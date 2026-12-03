@@ -274,11 +274,12 @@ type PermanentInfo struct {
 	// begins. Additive.
 	CastThisTurn bool `json:"castThisTurn,omitempty"`
 
-	// Printed is the printing's facts as the permanent last had them
-	// (Card.Printed, S7-10): "protection from black borders" and its Unstable
-	// siblings read the printing of a source that has since left (S82 gap7
-	// f168). Additive; nil for a token and for a card the importer gave no
-	// printing. Shared, never mutated.
+	// Printed is the part of the printing's facts a protection quality reads
+	// (Card.Printed, S7-10: the border, the watermark and the collector
+	// number) as the permanent last had them: "protection from black borders"
+	// and its Unstable siblings ask about a source that has since left (S82
+	// gap7 f168). Additive and compact; nil for a token and for a card the
+	// importer gave no printing.
 	Printed *PrintedFacts `json:"printed,omitempty"`
 
 	// Goaded is whether it was goaded (CR 701.15), by the marker or by a
@@ -375,7 +376,7 @@ func permanentInfoOf(c *Card) PermanentInfo {
 		ManaValue:       c.ManaValue(),
 		RingBearer:      IsRingBearerOf(*c, c.Controller),
 		CastThisTurn:    c.Provenance.CastThisTurn,
-		Printed:         c.Printed,
+		Printed:         c.Printed.ProtectionFacts(),
 		Goaded:          c.Goaded(),
 		Suspected:       c.Suspected,
 		Renowned:        c.Renowned,
