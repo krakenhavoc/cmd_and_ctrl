@@ -31,6 +31,8 @@ var abilityRowFieldsNotRows = map[string]string{
 	"DraftPregameExile":          "a question asked before the game's shuffle (#6102, draft_pregame.go), not an ability row",
 	"StartInOpeningHand":         "a question asked before the opening hand is drawn (S7-06, starting_deck.go), not an ability row",
 	"BeginInGraveyard":           "a question asked before the game's shuffle (S7-12, un_one_offs.go), not an ability row",
+	"HasIntensity":               "a number the card's effects read (S7-14, intensity.go), not an ability row",
+	"StartingIntensity":          "a number the card's effects read (S7-14, intensity.go), not an ability row",
 	"StartingPlayer":             "Power Play's \"you are the starting player\", read once as the deal begins (starting_player_conspiracy.go), not an ability row",
 	"Pregame":                    "a conspiracy's start-of-game rules (starting hand size, extra hands, a number chosen before the deal), read as the deal begins (conspiracy_pregame.go), not an ability row",
 	"TargetMode":                 "the spell's target hint",

@@ -4455,6 +4455,13 @@ type CardView struct {
 	// and cleared by the non-knower redaction with the other chosen
 	// values (a face-down commander has no such ability, CR 708.2).
 	CommanderColor string `json:"commander_color,omitempty"`
+	// Intensity is the card's intensity (S82 GAP7 seam S7-14, #6479; an
+	// MTG Arena mechanic, game/intensity.go): present on a card that has
+	// one ("Starting intensity N", raised by every intensify), absent on
+	// every other card. 0 is a real value, hence the pointer. An
+	// attribute of the CARD, kept in every zone; cleared by the
+	// non-knower redaction like the rest of this family.
+	Intensity *int `json:"intensity,omitempty"`
 	// ManaCost is the printed casting cost as Scryfall returns it —
 	// "{1}{R}", "{W/U}", "{X}{B}{B}", etc. Empty for lands and for
 	// placeholder / demo-seed cards. Rendered by the client as a
@@ -14074,6 +14081,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.ChosenNumber = 0
 	out.Notes = nil
 	out.CommanderColor = ""
+	out.Intensity = nil
 	// ADR 0083: a token's printed text is public on a token the
 	// viewer can see, and a token is always known to every seat
 	// (mintTokenLocked adds every seat as a knower), so in practice
@@ -14408,13 +14416,15 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		Notes:        append([]string(nil), c.Notes...),
 		// CR 903.4b: an attribute of the card, kept in every zone.
 		CommanderColor: c.CommanderColor,
-		knowers:        knowers,
-		Layout:         c.Layout,
-		Faces:          viewOfFaces(c),
-		MeldedFrom:     viewOfMeldedFrom(c),
-		MergedFrom:     viewOfMergedFrom(c),
-		MeldsInto:      viewOfMeldsInto(c),
-		ActiveFace:     c.ActiveFace,
+		// S7-14: an attribute of the card, kept in every zone.
+		Intensity:  viewOfIntensity(c),
+		knowers:    knowers,
+		Layout:     c.Layout,
+		Faces:      viewOfFaces(c),
+		MeldedFrom: viewOfMeldedFrom(c),
+		MergedFrom: viewOfMergedFrom(c),
+		MeldsInto:  viewOfMeldsInto(c),
+		ActiveFace: c.ActiveFace,
 		// ADR 0083. A token has no printing behind it, so there is no
 		// oracle text for the client to fetch by scryfall_id and a
 		// token that prints an ability would otherwise reach the board
@@ -16720,4 +16730,14 @@ func altCostPayCardTypes(g *game.Game, caster uuid.UUID, ids []uuid.UUID) map[st
 		}
 	}
 	return out
+}
+
+// viewOfIntensity is CardView.Intensity: the card's intensity when it
+// has one (S7-14), nil otherwise.
+func viewOfIntensity(c *game.Card) *int {
+	n, ok := game.IntensityOf(c)
+	if !ok {
+		return nil
+	}
+	return &n
 }

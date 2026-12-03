@@ -377,6 +377,9 @@ func BuildDef(spec Spec) *game.CardDef {
 	d.DraftPregameExile = spec.DraftPregameExile
 	d.StartInOpeningHand = spec.StartInOpeningHand
 	d.BeginInGraveyard = spec.BeginInGraveyard
+	if spec.StartingIntensity != nil {
+		d.HasIntensity, d.StartingIntensity = true, *spec.StartingIntensity
+	}
 	d.StartingPlayer = spec.StartingPlayer
 	d.Pregame = spec.Pregame
 	// #659 / CR 702.62b: suspend's two triggered abilities are the

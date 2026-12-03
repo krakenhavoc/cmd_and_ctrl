@@ -6136,6 +6136,12 @@ export interface CardView extends CastSurfaceView {
   // revealed as the commander goes to the command zone); it is already
   // folded into `colors`. Rendered through `chosenValueChips`.
   commander_color?: string;
+  // S7-14 (#6479): the card's intensity, an MTG Arena mechanic
+  // ("Starting intensity N", raised by every intensify). Present on a
+  // card that has one, in every zone; absent on every other card. 0 is
+  // a real value. Cleared by the non-knower redaction like chosen_color.
+  // Rendered through `chosenValueChips`.
+  intensity?: number;
   // S15: raw Scryfall mana-cost string ("{1}{R}", "{W/U}", "{X}{B}"),
   // rendered as a read-only chip on hand-zone cards. Omitted for
   // lands and for placeholder / demo-seed cards. Also zeroed on the

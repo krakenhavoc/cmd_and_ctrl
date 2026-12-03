@@ -94,6 +94,12 @@ type CardDef struct {
 	// graveyard. If you do, you lose N life." (Buried Ogre;
 	// un_one_offs.go, S7-12). Nil for every other card.
 	BeginInGraveyard *BeginInGraveyard
+	// HasIntensity and StartingIntensity are "Starting intensity N" (an
+	// MTG Arena mechanic; S7-14, intensity.go): the card has an
+	// intensity, N until something intensifies it. Both zero for every
+	// other card.
+	HasIntensity      bool
+	StartingIntensity int
 
 	// TargetMode is the client hint: the structured clause's Mode
 	// when there is one, else the legacy free-form string.
