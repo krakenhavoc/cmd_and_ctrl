@@ -44,17 +44,6 @@ func F168PrintedRarityIs(c game.Card, option string) bool {
 	return r != "" && strings.EqualFold(r, option)
 }
 
-// F168ChooseAsEnters is an as-enters option pick with the question as the card
-// words it ("choose a number") rather than ChooseOptionAsEnters' "choose A or B
-// or ...", which reads badly over twenty-five rows.
-func F168ChooseAsEnters(question string, options []string) func(*game.Card, *Context) error {
-	rows := append([]string(nil), options...)
-	return func(card *game.Card, ctx *Context) error {
-		ctx.Game.QueueChooseOptionAsEntersForEffect(card.Controller, card.InstanceID, question, rows)
-		return nil
-	}
-}
-
 // F168IneffableEnters is Ineffable Blessing's trigger: "whenever a creature
 // you control with <the chosen thing> enters, draw a card". `matches` is given
 // the option chosen as the permanent entered and the creature that entered

@@ -23,7 +23,7 @@ func init() {
 		OracleID:     "32ee8291-d3f8-4e5f-95f0-ad139fb0200f",
 		Name:         "Ineffable Blessing",
 		Completeness: effects.CompletenessFull,
-		AsEnters:     effects.F168ChooseAsEnters("Ineffable Blessing — choose a rarity", effects.F168RarityOptions()),
+		AsEnters:     effects.ChooseOptionAsEntersAsking("Ineffable Blessing — choose a rarity", effects.F168RarityOptions()),
 		Triggered: []game.TriggeredAbility{
 			effects.F168IneffableEnters("Ineffable Blessing — draw a card (a creature with the chosen rarity entered)",
 				func(chosen string, c game.Card) bool { return effects.F168PrintedRarityIs(c, chosen) }),

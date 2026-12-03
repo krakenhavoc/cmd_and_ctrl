@@ -26,7 +26,7 @@ func init() {
 		OracleID:     "f876a190-8c4f-4dce-a603-f5b825e6be9d",
 		Name:         "Ineffable Blessing",
 		Completeness: effects.CompletenessFull,
-		AsEnters:     effects.F168ChooseAsEnters("Ineffable Blessing — choose a number", effects.F168NumberOptions()),
+		AsEnters:     effects.ChooseOptionAsEntersAsking("Ineffable Blessing — choose a number", effects.F168NumberOptions()),
 		Triggered: []game.TriggeredAbility{
 			effects.F168IneffableEnters("Ineffable Blessing — draw a card (a creature with exactly the chosen number of words in its name entered)",
 				func(chosen string, c game.Card) bool {
