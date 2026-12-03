@@ -140,6 +140,7 @@ body combat/untap-and-remove-the-payload
 body commander/return-listed-to-command-zone
 body conduit-of-emrakul/add-colorless
 body conduit-of-storms/add-red
+body conjure/mothlight-processionist-discard
 body conjure/sigardian-evangel-discard
 body conquerors-galleon/exile-and-return-transformed
 body conspire/copy
@@ -5029,6 +5030,8 @@ tail conflux/next-search
 tail conjure/boneyard-aberration-skeletons
 tail conjure/hangarback-assembler-counter
 tail conjure/kari-zev-ragavan-attacks
+tail conjure/infestation-minus-one-counters
+tail conjure/mothlight-processionist-discard-later
 tail conjure/sigardian-evangel-discard-later
 tail connive/change-of-plans
 tail connive/each
@@ -6864,6 +6867,7 @@ tail then/player-protection-from-chosen-color-until-eot
 tail then/pollen-lullaby-clashed
 tail then/polygraph-orb-punisher-sacrificed
 tail then/precognitive-perception-draw
+tail then/preponderant-pearl-flooded-strand
 tail then/prevent-damage-from-chosen-color
 tail then/prize-pig-ribbon-check
 tail then/processing-plant-then

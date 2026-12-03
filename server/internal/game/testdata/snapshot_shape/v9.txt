@@ -112774,6 +112774,7 @@ spellsCastThisTurn{}.manaSpent	number:int
 spellsCastThisTurn{}.manaSpentLast	number:int
 spellsCastThisTurn{}.manaValue	number:int
 spellsCastThisTurn{}.maxManaValue	number:int
+spellsCastThisTurn{}.merfolkSpells	number:int
 spellsCastThisTurn{}.nonPhyrexian	number:int
 spellsCastThisTurn{}.noncreatureCardTypes	string
 spellsCastThisTurn{}.notFromHand	number:int
