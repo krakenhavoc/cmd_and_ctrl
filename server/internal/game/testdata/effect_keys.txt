@@ -944,6 +944,7 @@ choose choose-cards/as-enters-permanent
 choose choose-cards/ashiok-nightmare-weaver-return
 choose choose-cards/ashiok-wicked-manipulator-take
 choose choose-cards/ashling-flame-dancer-then
+choose choose-cards/assemble-the-team-take
 choose choose-cards/assembly-hall-reveal
 choose choose-cards/assimilation-assessor-assimilate
 choose choose-cards/astor-bearer-of-blades-take
@@ -2159,6 +2160,7 @@ choose choose-cards/sacrifice-choice
 choose choose-cards/sadistic-shell-game-pick
 choose choose-cards/sage-of-days-rest-to-graveyard
 choose choose-cards/saheeli-filigree-master-tap-artifact
+choose choose-cards/saji-s-torrent-tap
 choose choose-cards/sakashimas-will-copy
 choose choose-cards/sakashimas-will-steal
 choose choose-cards/sample-collector-collect-evidence
