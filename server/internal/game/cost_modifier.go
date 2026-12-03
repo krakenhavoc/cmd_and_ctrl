@@ -828,10 +828,25 @@ func CostModifiersFor(oracleID string) []CostModifier {
 // what its own card costs and nobody else's, which is why it is a
 // separate slot from CostModifiersFor rather than a flag on it.
 func SelfCostModifiersFor(card Card) []CostModifier {
+	var own []CostModifier
 	if d := catalogDef(CatalogKey(card)); d != nil {
-		return d.SelfCostModifiers
+		own = d.SelfCostModifiers
 	}
-	return nil
+	// S82 GAP7 (#6479): "perpetually gains 'This spell costs {1} less to
+	// cast'" (Blooming Cactusfolk, Nightclub Bouncer). A perpetual grant is
+	// the card's own in every zone, and a bundle that carries
+	// SelfCostModifiers prices the card whenever it is cast.
+	for _, p := range card.Perpetual {
+		if p.Mod.Kind != ModGrantAbilities {
+			continue
+		}
+		for _, key := range p.Mod.Grants {
+			if d := catalogDef(key); d != nil && len(d.SelfCostModifiers) > 0 {
+				own = append(append([]CostModifier(nil), own...), d.SelfCostModifiers...)
+			}
+		}
+	}
+	return own
 }
 
 // TargetPricedCostClauses returns the printed clauses of the card's

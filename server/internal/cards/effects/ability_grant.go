@@ -206,8 +206,15 @@ type AbilityGrant struct {
 	// one's source.
 	UntapStepRestrictions []game.UntapStepRestriction
 
-	CostModifiers   []game.CostModifier
-	CastPermissions []game.CastPermission
+	CostModifiers []game.CostModifier
+
+	// SelfCostModifiers is a granted "This spell costs {1} less to cast"
+	// (S82 GAP7 #6479: Blooming Cactusfolk's and Nightclub Bouncer's
+	// perpetual grants). It prices the CARD that has the grant whenever it
+	// is cast, so it only means something on a perpetual grant, which stays
+	// with the card in every zone (game.SelfCostModifiersFor).
+	SelfCostModifiers []game.CostModifier
+	CastPermissions   []game.CastPermission
 
 	// Zone is where the bundle's RECIPIENTS are: empty is the battlefield,
 	// as for every bundle before #3233. A hand, graveyard or exile bundle
@@ -289,6 +296,7 @@ func BuildGrantDef(gr AbilityGrant) *game.CardDef {
 		AdditionalLandPlays: gr.AdditionalLandPlays,
 		CastPermissions:     standingCastPermissions(gr.CastPermissions),
 		CostModifiers:       gr.CostModifiers,
+		SelfCostModifiers:   gr.SelfCostModifiers,
 		GrantedReplacements: gr.Replacements,
 
 		UntapCounterRemovals:  gr.UntapCounterRemovals,
@@ -393,7 +401,7 @@ func CheckGrants(name string, grants []AbilityGrant) {
 			len(gr.BlockRules) == 0 && len(gr.DamageCantBePrevented) == 0 &&
 			len(gr.AttackTaxes) == 0 && len(gr.BlockTaxes) == 0 &&
 			len(gr.DealtDamageCantBeRegenerated) == 0 && len(gr.GameEndGates) == 0 && len(gr.TriggerDoublers) == 0 &&
-			gr.AdditionalLandPlays == 0 && len(gr.CastPermissions) == 0 && len(gr.CostModifiers) == 0 && len(gr.Replacements) == 0 && len(gr.UntapCounterRemovals) == 0 && len(gr.UntapStepRestrictions) == 0 && !gr.DamageStaysThroughCleanup && !gr.DamageStaysOnAllCreatures && gr.LibraryTopVisible == game.LibraryTopHidden {
+			gr.AdditionalLandPlays == 0 && len(gr.CastPermissions) == 0 && len(gr.CostModifiers) == 0 && len(gr.SelfCostModifiers) == 0 && len(gr.Replacements) == 0 && len(gr.UntapCounterRemovals) == 0 && len(gr.UntapStepRestrictions) == 0 && !gr.DamageStaysThroughCleanup && !gr.DamageStaysOnAllCreatures && gr.LibraryTopVisible == game.LibraryTopHidden {
 			panic("effects.Register: " + name + " declares the ability grant " + gr.Key + " with no abilities — a grant gives an ability or nothing")
 		}
 		if gr.Text == "" {
