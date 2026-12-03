@@ -42,6 +42,12 @@ type PrintedFacts struct {
 	PromoTypes      []string `json:"promoTypes,omitempty"`
 	Promo           bool     `json:"promo,omitempty"`
 	FullArt         bool     `json:"fullArt,omitempty"`
+	// ReminderText is whether the printing's rules text has reminder text,
+	// "any italicized text in parentheses that explains rules you already
+	// know" (Duh, Old Guard; S82 gap7 f158, #6479). Scryfall's oracle text
+	// keeps the parentheses, so the importer reads it with ReminderTextIn.
+	// Additive.
+	ReminderText bool `json:"reminderText,omitempty"`
 }
 
 // Clone returns a deep copy; nil stays nil.
@@ -61,7 +67,7 @@ func (p *PrintedFacts) Empty() bool {
 	return p == nil || (p.SetCode == "" && p.SetName == "" && p.CollectorNumber == "" &&
 		p.ReleasedAt == "" && p.Rarity == "" && p.Artist == "" && p.BorderColor == "" &&
 		p.SecurityStamp == "" && p.Watermark == "" && p.FlavorText == "" &&
-		len(p.FrameEffects) == 0 && len(p.PromoTypes) == 0 && !p.Promo && !p.FullArt)
+		len(p.FrameEffects) == 0 && len(p.PromoTypes) == 0 && !p.Promo && !p.FullArt && !p.ReminderText)
 }
 
 // Facts returns c's printed facts, or nil when it has none.
@@ -152,4 +158,24 @@ func (c *Card) PrintedFlavorText() string {
 // has none.
 func (c *Card) PrintedHasFlavorText() bool {
 	return strings.TrimSpace(c.PrintedFlavorText()) != ""
+}
+
+// ReminderTextIn reports whether any of the rules texts (a card's, or each of
+// its faces') holds reminder text: a parenthesised run, as Scryfall's oracle
+// text prints it.
+func ReminderTextIn(texts ...string) bool {
+	for _, t := range texts {
+		if open := strings.Index(t, "("); open >= 0 && strings.Contains(t[open:], ")") {
+			return true
+		}
+	}
+	return false
+}
+
+// PrintedHasReminderText reports whether c's printing shows reminder text.
+// A fact of the printing: a token, a copy and a card the importer gave no
+// printing have none.
+func (c *Card) PrintedHasReminderText() bool {
+	p := c.Facts()
+	return p != nil && p.ReminderText
 }

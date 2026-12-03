@@ -412,6 +412,13 @@ var canonicalKeywords = map[string]bool{
 	// printed, imported or granted flanking triggers and a creature
 	// that loses it does not. CUMULATIVE (CR 702.25b).
 	KeywordFlanking: true,
+	// alpha strike (Unfinity's Aardwolf's Advantage, S82 gap7 f158, #6479)
+	// is first strike for one combat pairing: a creature with it has first
+	// strike as long as it is blocking, or being blocked by, a creature
+	// that comes after it alphabetically (alpha_strike.go). It is read
+	// once, when the first combat damage step's participants are taken
+	// (firstStrikeStepParticipantSetLocked).
+	KeywordAlphaStrike: true,
 	// banding (CR 702.22) joins with #5723 (ADR 0224), in the same change
 	// that teaches the engine to honour it (banding.go): the attack
 	// declaration's bands (CR 702.22c-e), a blocker of one member
@@ -499,6 +506,10 @@ const KeywordPartner = "partner"
 // each instance is one engine trigger (flanking.go, #5784), and the
 // trigger reads it off the blocker (#5757).
 const KeywordFlanking = "flanking"
+
+// KeywordAlphaStrike is the canonical token for alpha strike, see the
+// canonicalKeywords entry.
+const KeywordAlphaStrike = "alpha strike"
 
 // CanBeTargetedBy reports whether the spell or ability `src`
 // describes may choose this card as a target, under the CR 702

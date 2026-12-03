@@ -687,6 +687,7 @@ battlefield.cards[].printed.promoTypes	array
 battlefield.cards[].printed.promoTypes[]	string
 battlefield.cards[].printed.rarity	string
 battlefield.cards[].printed.releasedAt	string
+battlefield.cards[].printed.reminderText	bool
 battlefield.cards[].printed.securityStamp	string
 battlefield.cards[].printed.set	string
 battlefield.cards[].printed.setName	string
@@ -1618,6 +1619,7 @@ delayedTriggers[].copiesSpell.card.printed.promoTypes	array
 delayedTriggers[].copiesSpell.card.printed.promoTypes[]	string
 delayedTriggers[].copiesSpell.card.printed.rarity	string
 delayedTriggers[].copiesSpell.card.printed.releasedAt	string
+delayedTriggers[].copiesSpell.card.printed.reminderText	bool
 delayedTriggers[].copiesSpell.card.printed.securityStamp	string
 delayedTriggers[].copiesSpell.card.printed.set	string
 delayedTriggers[].copiesSpell.card.printed.setName	string
@@ -2965,6 +2967,7 @@ enteringTokens[].printed.promoTypes	array
 enteringTokens[].printed.promoTypes[]	string
 enteringTokens[].printed.rarity	string
 enteringTokens[].printed.releasedAt	string
+enteringTokens[].printed.reminderText	bool
 enteringTokens[].printed.securityStamp	string
 enteringTokens[].printed.set	string
 enteringTokens[].printed.setName	string
@@ -3955,6 +3958,7 @@ exile.cards[].printed.promoTypes	array
 exile.cards[].printed.promoTypes[]	string
 exile.cards[].printed.rarity	string
 exile.cards[].printed.releasedAt	string
+exile.cards[].printed.reminderText	bool
 exile.cards[].printed.securityStamp	string
 exile.cards[].printed.set	string
 exile.cards[].printed.setName	string
@@ -13707,6 +13711,7 @@ frozenEntries[].event.keywordActionTail.armyToken.printed.promoTypes	array
 frozenEntries[].event.keywordActionTail.armyToken.printed.promoTypes[]	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.rarity	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.releasedAt	string
+frozenEntries[].event.keywordActionTail.armyToken.printed.reminderText	bool
 frozenEntries[].event.keywordActionTail.armyToken.printed.securityStamp	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.set	string
 frozenEntries[].event.keywordActionTail.armyToken.printed.setName	string
@@ -16958,6 +16963,7 @@ frozenEntries[].event.millTail.run.planned[].printed.promoTypes	array
 frozenEntries[].event.millTail.run.planned[].printed.promoTypes[]	string
 frozenEntries[].event.millTail.run.planned[].printed.rarity	string
 frozenEntries[].event.millTail.run.planned[].printed.releasedAt	string
+frozenEntries[].event.millTail.run.planned[].printed.reminderText	bool
 frozenEntries[].event.millTail.run.planned[].printed.securityStamp	string
 frozenEntries[].event.millTail.run.planned[].printed.set	string
 frozenEntries[].event.millTail.run.planned[].printed.setName	string
@@ -17819,6 +17825,7 @@ frozenEntries[].event.millTail.run.seen[].printed.promoTypes	array
 frozenEntries[].event.millTail.run.seen[].printed.promoTypes[]	string
 frozenEntries[].event.millTail.run.seen[].printed.rarity	string
 frozenEntries[].event.millTail.run.seen[].printed.releasedAt	string
+frozenEntries[].event.millTail.run.seen[].printed.reminderText	bool
 frozenEntries[].event.millTail.run.seen[].printed.securityStamp	string
 frozenEntries[].event.millTail.run.seen[].printed.set	string
 frozenEntries[].event.millTail.run.seen[].printed.setName	string
@@ -21081,6 +21088,7 @@ frozenEntries[].event.tokenGroups[].template.printed.promoTypes	array
 frozenEntries[].event.tokenGroups[].template.printed.promoTypes[]	string
 frozenEntries[].event.tokenGroups[].template.printed.rarity	string
 frozenEntries[].event.tokenGroups[].template.printed.releasedAt	string
+frozenEntries[].event.tokenGroups[].template.printed.reminderText	bool
 frozenEntries[].event.tokenGroups[].template.printed.securityStamp	string
 frozenEntries[].event.tokenGroups[].template.printed.set	string
 frozenEntries[].event.tokenGroups[].template.printed.setName	string
@@ -22744,6 +22752,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.printed.promoTypes	arr
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.promoTypes[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.rarity	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.releasedAt	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.printed.reminderText	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.securityStamp	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.set	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.printed.setName	string
@@ -23619,6 +23628,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes	arra
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.rarity	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.releasedAt	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.reminderText	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.securityStamp	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.set	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].printed.setName	string
@@ -24480,6 +24490,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.rarity	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.releasedAt	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.reminderText	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.securityStamp	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.set	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].printed.setName	string
@@ -29392,6 +29403,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].printed.promoTypes	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.promoTypes[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.rarity	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.releasedAt	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].printed.reminderText	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.securityStamp	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.set	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].printed.setName	string
@@ -31544,6 +31556,7 @@ lastKnownStack[].card.printed.promoTypes	array
 lastKnownStack[].card.printed.promoTypes[]	string
 lastKnownStack[].card.printed.rarity	string
 lastKnownStack[].card.printed.releasedAt	string
+lastKnownStack[].card.printed.reminderText	bool
 lastKnownStack[].card.printed.securityStamp	string
 lastKnownStack[].card.printed.set	string
 lastKnownStack[].card.printed.setName	string
@@ -32939,6 +32952,7 @@ match.decks[].fixed[].printed.promoTypes	array
 match.decks[].fixed[].printed.promoTypes[]	string
 match.decks[].fixed[].printed.rarity	string
 match.decks[].fixed[].printed.releasedAt	string
+match.decks[].fixed[].printed.reminderText	bool
 match.decks[].fixed[].printed.securityStamp	string
 match.decks[].fixed[].printed.set	string
 match.decks[].fixed[].printed.setName	string
@@ -33798,6 +33812,7 @@ match.decks[].main[].printed.promoTypes	array
 match.decks[].main[].printed.promoTypes[]	string
 match.decks[].main[].printed.rarity	string
 match.decks[].main[].printed.releasedAt	string
+match.decks[].main[].printed.reminderText	bool
 match.decks[].main[].printed.securityStamp	string
 match.decks[].main[].printed.set	string
 match.decks[].main[].printed.setName	string
@@ -34660,6 +34675,7 @@ match.decks[].side[].printed.promoTypes	array
 match.decks[].side[].printed.promoTypes[]	string
 match.decks[].side[].printed.rarity	string
 match.decks[].side[].printed.releasedAt	string
+match.decks[].side[].printed.reminderText	bool
 match.decks[].side[].printed.securityStamp	string
 match.decks[].side[].printed.set	string
 match.decks[].side[].printed.setName	string
@@ -43317,6 +43333,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.printed.promoTypes	array
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.promoTypes[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.rarity	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.releasedAt	string
+movesAwaitingTokens[].keywordActionTail.armyToken.printed.reminderText	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.securityStamp	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.set	string
 movesAwaitingTokens[].keywordActionTail.armyToken.printed.setName	string
@@ -46568,6 +46585,7 @@ movesAwaitingTokens[].millTail.run.planned[].printed.promoTypes	array
 movesAwaitingTokens[].millTail.run.planned[].printed.promoTypes[]	string
 movesAwaitingTokens[].millTail.run.planned[].printed.rarity	string
 movesAwaitingTokens[].millTail.run.planned[].printed.releasedAt	string
+movesAwaitingTokens[].millTail.run.planned[].printed.reminderText	bool
 movesAwaitingTokens[].millTail.run.planned[].printed.securityStamp	string
 movesAwaitingTokens[].millTail.run.planned[].printed.set	string
 movesAwaitingTokens[].millTail.run.planned[].printed.setName	string
@@ -47429,6 +47447,7 @@ movesAwaitingTokens[].millTail.run.seen[].printed.promoTypes	array
 movesAwaitingTokens[].millTail.run.seen[].printed.promoTypes[]	string
 movesAwaitingTokens[].millTail.run.seen[].printed.rarity	string
 movesAwaitingTokens[].millTail.run.seen[].printed.releasedAt	string
+movesAwaitingTokens[].millTail.run.seen[].printed.reminderText	bool
 movesAwaitingTokens[].millTail.run.seen[].printed.securityStamp	string
 movesAwaitingTokens[].millTail.run.seen[].printed.set	string
 movesAwaitingTokens[].millTail.run.seen[].printed.setName	string
@@ -50691,6 +50710,7 @@ movesAwaitingTokens[].tokenGroups[].template.printed.promoTypes	array
 movesAwaitingTokens[].tokenGroups[].template.printed.promoTypes[]	string
 movesAwaitingTokens[].tokenGroups[].template.printed.rarity	string
 movesAwaitingTokens[].tokenGroups[].template.printed.releasedAt	string
+movesAwaitingTokens[].tokenGroups[].template.printed.reminderText	bool
 movesAwaitingTokens[].tokenGroups[].template.printed.securityStamp	string
 movesAwaitingTokens[].tokenGroups[].template.printed.set	string
 movesAwaitingTokens[].tokenGroups[].template.printed.setName	string
@@ -52354,6 +52374,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.promoTypes	arr
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.promoTypes[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.rarity	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.releasedAt	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.reminderText	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.securityStamp	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.set	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.printed.setName	string
@@ -53229,6 +53250,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.promoTypes	arra
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.promoTypes[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.rarity	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.releasedAt	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.reminderText	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.securityStamp	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.set	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].printed.setName	string
@@ -54090,6 +54112,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.promoTypes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.promoTypes[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.rarity	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.releasedAt	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.reminderText	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.securityStamp	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.set	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].printed.setName	string
@@ -59002,6 +59025,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.promoTypes	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.promoTypes[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.rarity	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.releasedAt	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.reminderText	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.securityStamp	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.set	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].printed.setName	string
@@ -61581,6 +61605,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.printed.promoTypes	array
 pendingChoices[].attackSplit.settled.chosen[].template.printed.promoTypes[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.rarity	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.releasedAt	string
+pendingChoices[].attackSplit.settled.chosen[].template.printed.reminderText	bool
 pendingChoices[].attackSplit.settled.chosen[].template.printed.securityStamp	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.set	string
 pendingChoices[].attackSplit.settled.chosen[].template.printed.setName	string
@@ -62462,6 +62487,7 @@ pendingChoices[].attackSplit.settled.groups[].template.printed.promoTypes	array
 pendingChoices[].attackSplit.settled.groups[].template.printed.promoTypes[]	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.rarity	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.releasedAt	string
+pendingChoices[].attackSplit.settled.groups[].template.printed.reminderText	bool
 pendingChoices[].attackSplit.settled.groups[].template.printed.securityStamp	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.set	string
 pendingChoices[].attackSplit.settled.groups[].template.printed.setName	string
@@ -64105,6 +64131,7 @@ pendingChoices[].attackSplit.template.printed.promoTypes	array
 pendingChoices[].attackSplit.template.printed.promoTypes[]	string
 pendingChoices[].attackSplit.template.printed.rarity	string
 pendingChoices[].attackSplit.template.printed.releasedAt	string
+pendingChoices[].attackSplit.template.printed.reminderText	bool
 pendingChoices[].attackSplit.template.printed.securityStamp	string
 pendingChoices[].attackSplit.template.printed.set	string
 pendingChoices[].attackSplit.template.printed.setName	string
@@ -65419,6 +65446,7 @@ pendingChoices[].copyWalk.src.printed.promoTypes	array
 pendingChoices[].copyWalk.src.printed.promoTypes[]	string
 pendingChoices[].copyWalk.src.printed.rarity	string
 pendingChoices[].copyWalk.src.printed.releasedAt	string
+pendingChoices[].copyWalk.src.printed.reminderText	bool
 pendingChoices[].copyWalk.src.printed.securityStamp	string
 pendingChoices[].copyWalk.src.printed.set	string
 pendingChoices[].copyWalk.src.printed.setName	string
@@ -80701,6 +80729,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.pro
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.promoTypes[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.rarity	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.releasedAt	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.reminderText	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.securityStamp	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.set	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.printed.setName	string
@@ -83952,6 +83981,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].printed.promoTyp
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.promoTypes[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.rarity	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.releasedAt	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].printed.reminderText	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.securityStamp	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.set	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].printed.setName	string
@@ -84813,6 +84843,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].printed.promoTypes	
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.promoTypes[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.rarity	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.releasedAt	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].printed.reminderText	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.securityStamp	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.set	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].printed.setName	string
@@ -88075,6 +88106,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.printed.promoTyp
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.promoTypes[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.rarity	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.releasedAt	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.printed.reminderText	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.securityStamp	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.set	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.printed.setName	string
@@ -89738,6 +89770,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pri
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.promoTypes[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.rarity	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.releasedAt	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.reminderText	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.securityStamp	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.set	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.printed.setName	string
@@ -90613,6 +90646,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].prin
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.promoTypes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.rarity	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.releasedAt	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.reminderText	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.securityStamp	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.set	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].printed.setName	string
@@ -91474,6 +91508,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.promoTypes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.rarity	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.releasedAt	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.reminderText	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.securityStamp	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.set	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].printed.setName	string
@@ -96386,6 +96421,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.pr
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.promoTypes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.rarity	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.releasedAt	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.reminderText	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.securityStamp	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.set	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].printed.setName	string
@@ -99702,6 +99738,7 @@ pendingChoices[].targetWalk.frame.source.printed.promoTypes	array
 pendingChoices[].targetWalk.frame.source.printed.promoTypes[]	string
 pendingChoices[].targetWalk.frame.source.printed.rarity	string
 pendingChoices[].targetWalk.frame.source.printed.releasedAt	string
+pendingChoices[].targetWalk.frame.source.printed.reminderText	bool
 pendingChoices[].targetWalk.frame.source.printed.securityStamp	string
 pendingChoices[].targetWalk.frame.source.printed.set	string
 pendingChoices[].targetWalk.frame.source.printed.setName	string
@@ -101153,6 +101190,7 @@ pendingChoices[].triggerFrame.source.printed.promoTypes	array
 pendingChoices[].triggerFrame.source.printed.promoTypes[]	string
 pendingChoices[].triggerFrame.source.printed.rarity	string
 pendingChoices[].triggerFrame.source.printed.releasedAt	string
+pendingChoices[].triggerFrame.source.printed.reminderText	bool
 pendingChoices[].triggerFrame.source.printed.securityStamp	string
 pendingChoices[].triggerFrame.source.printed.set	string
 pendingChoices[].triggerFrame.source.printed.setName	string
@@ -102893,6 +102931,7 @@ phasedOut.cards[].printed.promoTypes	array
 phasedOut.cards[].printed.promoTypes[]	string
 phasedOut.cards[].printed.rarity	string
 phasedOut.cards[].printed.releasedAt	string
+phasedOut.cards[].printed.reminderText	bool
 phasedOut.cards[].printed.securityStamp	string
 phasedOut.cards[].printed.set	string
 phasedOut.cards[].printed.setName	string
@@ -103760,6 +103799,7 @@ planechase.deck.cards[].printed.promoTypes	array
 planechase.deck.cards[].printed.promoTypes[]	string
 planechase.deck.cards[].printed.rarity	string
 planechase.deck.cards[].printed.releasedAt	string
+planechase.deck.cards[].printed.reminderText	bool
 planechase.deck.cards[].printed.securityStamp	string
 planechase.deck.cards[].printed.set	string
 planechase.deck.cards[].printed.setName	string
@@ -104624,6 +104664,7 @@ planechase.faceUp.cards[].printed.promoTypes	array
 planechase.faceUp.cards[].printed.promoTypes[]	string
 planechase.faceUp.cards[].printed.rarity	string
 planechase.faceUp.cards[].printed.releasedAt	string
+planechase.faceUp.cards[].printed.reminderText	bool
 planechase.faceUp.cards[].printed.securityStamp	string
 planechase.faceUp.cards[].printed.set	string
 planechase.faceUp.cards[].printed.setName	string
@@ -105751,6 +105792,7 @@ resolving.card.printed.promoTypes	array
 resolving.card.printed.promoTypes[]	string
 resolving.card.printed.rarity	string
 resolving.card.printed.releasedAt	string
+resolving.card.printed.reminderText	bool
 resolving.card.printed.securityStamp	string
 resolving.card.printed.set	string
 resolving.card.printed.setName	string
@@ -107343,6 +107385,7 @@ seats[].attractionDeck.cards[].printed.promoTypes	array
 seats[].attractionDeck.cards[].printed.promoTypes[]	string
 seats[].attractionDeck.cards[].printed.rarity	string
 seats[].attractionDeck.cards[].printed.releasedAt	string
+seats[].attractionDeck.cards[].printed.reminderText	bool
 seats[].attractionDeck.cards[].printed.securityStamp	string
 seats[].attractionDeck.cards[].printed.set	string
 seats[].attractionDeck.cards[].printed.setName	string
@@ -108412,6 +108455,7 @@ seats[].command.cards[].printed.promoTypes	array
 seats[].command.cards[].printed.promoTypes[]	string
 seats[].command.cards[].printed.rarity	string
 seats[].command.cards[].printed.releasedAt	string
+seats[].command.cards[].printed.reminderText	bool
 seats[].command.cards[].printed.securityStamp	string
 seats[].command.cards[].printed.set	string
 seats[].command.cards[].printed.setName	string
@@ -109278,6 +109322,7 @@ seats[].companion.cards[].printed.promoTypes	array
 seats[].companion.cards[].printed.promoTypes[]	string
 seats[].companion.cards[].printed.rarity	string
 seats[].companion.cards[].printed.releasedAt	string
+seats[].companion.cards[].printed.reminderText	bool
 seats[].companion.cards[].printed.securityStamp	string
 seats[].companion.cards[].printed.set	string
 seats[].companion.cards[].printed.setName	string
@@ -111009,6 +111054,7 @@ seats[].departedPermanents[].source.printed.promoTypes	array
 seats[].departedPermanents[].source.printed.promoTypes[]	string
 seats[].departedPermanents[].source.printed.rarity	string
 seats[].departedPermanents[].source.printed.releasedAt	string
+seats[].departedPermanents[].source.printed.reminderText	bool
 seats[].departedPermanents[].source.printed.securityStamp	string
 seats[].departedPermanents[].source.printed.set	string
 seats[].departedPermanents[].source.printed.setName	string
@@ -111898,6 +111944,7 @@ seats[].emblems.cards[].printed.promoTypes	array
 seats[].emblems.cards[].printed.promoTypes[]	string
 seats[].emblems.cards[].printed.rarity	string
 seats[].emblems.cards[].printed.releasedAt	string
+seats[].emblems.cards[].printed.reminderText	bool
 seats[].emblems.cards[].printed.securityStamp	string
 seats[].emblems.cards[].printed.set	string
 seats[].emblems.cards[].printed.setName	string
@@ -112860,6 +112907,7 @@ seats[].graveyard.cards[].printed.promoTypes	array
 seats[].graveyard.cards[].printed.promoTypes[]	string
 seats[].graveyard.cards[].printed.rarity	string
 seats[].graveyard.cards[].printed.releasedAt	string
+seats[].graveyard.cards[].printed.reminderText	bool
 seats[].graveyard.cards[].printed.securityStamp	string
 seats[].graveyard.cards[].printed.set	string
 seats[].graveyard.cards[].printed.setName	string
@@ -113722,6 +113770,7 @@ seats[].hand.cards[].printed.promoTypes	array
 seats[].hand.cards[].printed.promoTypes[]	string
 seats[].hand.cards[].printed.rarity	string
 seats[].hand.cards[].printed.releasedAt	string
+seats[].hand.cards[].printed.reminderText	bool
 seats[].hand.cards[].printed.securityStamp	string
 seats[].hand.cards[].printed.set	string
 seats[].hand.cards[].printed.setName	string
@@ -114589,6 +114638,7 @@ seats[].junkyard.cards[].printed.promoTypes	array
 seats[].junkyard.cards[].printed.promoTypes[]	string
 seats[].junkyard.cards[].printed.rarity	string
 seats[].junkyard.cards[].printed.releasedAt	string
+seats[].junkyard.cards[].printed.reminderText	bool
 seats[].junkyard.cards[].printed.securityStamp	string
 seats[].junkyard.cards[].printed.set	string
 seats[].junkyard.cards[].printed.setName	string
@@ -115481,6 +115531,7 @@ seats[].library.cards[].printed.promoTypes	array
 seats[].library.cards[].printed.promoTypes[]	string
 seats[].library.cards[].printed.rarity	string
 seats[].library.cards[].printed.releasedAt	string
+seats[].library.cards[].printed.reminderText	bool
 seats[].library.cards[].printed.securityStamp	string
 seats[].library.cards[].printed.set	string
 seats[].library.cards[].printed.setName	string
@@ -117254,6 +117305,7 @@ seats[].sideboard.cards[].printed.promoTypes	array
 seats[].sideboard.cards[].printed.promoTypes[]	string
 seats[].sideboard.cards[].printed.rarity	string
 seats[].sideboard.cards[].printed.releasedAt	string
+seats[].sideboard.cards[].printed.reminderText	bool
 seats[].sideboard.cards[].printed.securityStamp	string
 seats[].sideboard.cards[].printed.set	string
 seats[].sideboard.cards[].printed.setName	string
@@ -118573,6 +118625,7 @@ stack.cards[].printed.promoTypes	array
 stack.cards[].printed.promoTypes[]	string
 stack.cards[].printed.rarity	string
 stack.cards[].printed.releasedAt	string
+stack.cards[].printed.reminderText	bool
 stack.cards[].printed.securityStamp	string
 stack.cards[].printed.set	string
 stack.cards[].printed.setName	string
