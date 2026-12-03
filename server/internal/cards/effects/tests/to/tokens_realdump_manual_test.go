@@ -395,6 +395,10 @@ var knownUnmatchedTokens = map[string]string{
 	// gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, "named Rabid Sheep"; the
 	// printed token card for it is named Sheep.
 	"2/2 green Sheep named Rabid Sheep": "Flock of Rabid Sheep names its Sheep Rabid Sheep; the printed token card is named Sheep",
+	// Tarkiran Towelsbane (Unknown Event, S82 gap7 f071) creates "five 1/1 red
+	// Human Rebel creature tokens". No Human Rebel token card was printed; the
+	// template follows the oracle text.
+	"1/1 red Human Rebel": "no 1/1 red Human Rebel token card was printed for Tarkiran Towelsbane",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
