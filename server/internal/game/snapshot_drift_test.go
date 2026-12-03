@@ -917,6 +917,7 @@ var playerFields = plan(
 	// #1997: Arboria's "cast a spell or put a nontoken permanent onto
 	// the battlefield during their last turn".
 	"LastTurnCastOrPut", carried, "",
+	"DrewLastTurn", carried, "",
 	// #5652: Marchesa, Resolute Monarch's "if you haven't been dealt
 	// combat damage since your last turn".
 	"CombatDamagedSinceLastTurn", carried, "",

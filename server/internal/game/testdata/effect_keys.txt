@@ -1341,6 +1341,8 @@ choose choose-cards/hollow-specter-reveal
 choose choose-cards/hungry-hungry-heifer-remove-counter
 choose choose-cards/hurkyl-master-wizard-card-type
 choose choose-cards/hypothesizzle-discarded
+choose choose-cards/i-am-duskmourn-if-you-do
+choose choose-cards/i-am-never-alone-commander
 choose choose-cards/ice-cauldron-exile
 choose choose-cards/ilharg-the-raze-boar-put
 choose choose-cards/ill-timed-explosion-discard
@@ -3881,6 +3883,7 @@ payunless pay-unless/ezio-auditore-lose
 payunless pay-unless/ezuri-stalker-of-spheres-proliferate-twice
 payunless pay-unless/faith-of-the-devoted-drain
 payunless pay-unless/farmstead-gain-life
+payunless pay-unless/fear-my-authority-abandon
 payunless pay-unless/felhide-spiritbinder-copy
 payunless pay-unless/filigree-racer-jump-start
 payunless pay-unless/fire-lord-sozin-reanimate

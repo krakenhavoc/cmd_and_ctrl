@@ -395,6 +395,13 @@ type Player struct {
 	// turn. Read through CastOrPutDuringLastTurnForEffect.
 	LastTurnCastOrPut bool
 
+	// DrewLastTurn is whether this player drew a card during the last
+	// turn taken, whoever's turn it was (Mine Is the Only Truth's "if
+	// you drew a card last turn", archenemy_sources_f215.go). Written for
+	// every seat as each turn ends, from that turn's DrawnThisTurn. Read
+	// through DrewACardLastTurnForEffect.
+	DrewLastTurn bool
+
 	// CombatDamagedSinceLastTurn is whether this player has been dealt
 	// combat damage since the last turn they took ended (#5652,
 	// since_last_turn.go): Marchesa, Resolute Monarch's "if you haven't

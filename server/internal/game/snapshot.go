@@ -993,6 +993,9 @@ type playerSnapshot struct {
 	// which reads as "did nothing last turn" until the player's next turn
 	// ends.
 	LastTurnCastOrPut bool `json:"lastTurnCastOrPut,omitempty"`
+	// DrewLastTurn is Player.DrewLastTurn (Mine Is the Only Truth).
+	// Additive within v9: absent is false, a turn with no draw.
+	DrewLastTurn bool `json:"drewLastTurn,omitempty"`
 	// CombatDamagedSinceLastTurn is Player.CombatDamagedSinceLastTurn
 	// (#5652, Marchesa, Resolute Monarch). Additive within v9: a file
 	// written before it restores with false, which reads as "not dealt
@@ -3656,6 +3659,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
+		DrewLastTurn:                p.DrewLastTurn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   string(p.LossCause),
@@ -4932,6 +4936,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
+		DrewLastTurn:                p.DrewLastTurn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   LossCause(p.LossCause),

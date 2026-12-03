@@ -111291,6 +111291,7 @@ seats[].draft.notes[].values	array
 seats[].draft.notes[].values[]	string
 seats[].draft.pregameAsked	bool
 seats[].draft.seat	number:int
+seats[].drewLastTurn	bool
 seats[].dungeon	object
 seats[].dungeon.id	custom(uuid.UUID)
 seats[].dungeon.key	string
