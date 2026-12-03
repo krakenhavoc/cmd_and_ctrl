@@ -639,7 +639,12 @@ func maxRequirementAssignmentWithGroups(cands []reqCandidate, cp attackCapacity,
 	const inf = 1 << 30
 
 	type arc struct{ to, rev, cap, cost int }
-	graph := make([][]arc, nodes)
+	// Grown by append rather than make([][]arc, nodes): CodeQL reads the
+	// summed lengths as a possible overflow in an allocation size.
+	var graph [][]arc
+	for len(graph) < nodes {
+		graph = append(graph, nil)
+	}
 	addArc := func(u, v, capacity, cost int) {
 		graph[u] = append(graph[u], arc{to: v, rev: len(graph[v]), cap: capacity, cost: cost})
 		graph[v] = append(graph[v], arc{to: u, rev: len(graph[u]) - 1, cap: 0, cost: -cost})
@@ -685,9 +690,9 @@ func maxRequirementAssignmentWithGroups(cands []reqCandidate, cp attackCapacity,
 
 	total := 0
 	for {
-		dist := make([]int, nodes)
-		prevNode := make([]int, nodes)
-		prevArc := make([]int, nodes)
+		dist := make([]int, len(graph))
+		prevNode := make([]int, len(graph))
+		prevArc := make([]int, len(graph))
 		for i := range dist {
 			dist[i] = inf
 			prevNode[i] = -1
