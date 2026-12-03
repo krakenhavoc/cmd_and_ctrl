@@ -619,6 +619,9 @@ func main() {
 		// from every nonland card the catalog implements (ADR 0099's
 		// 2026-11-30 amendment).
 		game.CatalogNonlandCardNames = col.CatalogNonlandCardNames
+		// S7-17 (#6479): "conjure a random creature card with mana value
+		// X" draws from the same catalog (the owner's answer to Q2).
+		game.CatalogCardPool = col
 	}
 	// Timed and logged unconditionally (#524): the strong hypothesis
 	// on #515 is that startup — not this restore pass — dominates the
