@@ -7,7 +7,7 @@ import (
 )
 
 // Forceful Cultivator — Creature — Snake Shaman {2}{G}{G}, 2/3 (Alchemy:
-// Neon Dynasty, S82 GAP7 f098, #6479):
+// Kamigawa, S82 GAP7 f098, #6479):
 //
 //	"This spell costs {2} less to cast if there are no land cards in your
 //	 hand.
