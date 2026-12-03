@@ -35,7 +35,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.HasSubtype("Dragon")
+				return ok && c.HasSubtype(source.TextSubtype("Dragon"))
 			}, "Darigaaz's Whelp — the Dragon card you drew perpetually gets +1/+1", func(g *game.Game, item *game.StackItem) error {
 				if item.Trigger == nil || item.Trigger.Event.CardID == uuid.Nil {
 					return nil
@@ -45,7 +45,7 @@ func init() {
 			effects.On(game.EventETB, effects.AllOf(effects.Self, effects.ThisKickedAtLeast(1)),
 				"Darigaaz's Whelp — seek a Dragon card; it and Darigaaz's Whelp each perpetually get +1/+1", func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					ids := effects.SeekPick(ctx, item.Controller, func(c game.Card) bool { return c.HasSubtype("Dragon") }, 1)
+					ids := effects.SeekPick(ctx, item.Controller, func(c game.Card) bool { return c.HasSubtype(ctx.TextSubtype("Dragon")) }, 1)
 					if len(ids) > 0 {
 						if err := g.TakeFromLibraryToHandKeyedForEffect(item.Controller, ids, game.KeyedTail{}); err != nil {
 							return err

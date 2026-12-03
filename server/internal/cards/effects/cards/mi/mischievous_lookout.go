@@ -23,7 +23,13 @@ import (
 // No simplification.
 var mischievousLookoutFollowUp = game.RegisterCastFollowUp("gap7-f121/mischievous-lookout-rat",
 	func(g *game.Game, f game.CastFollowUp) error {
-		mods := append(game.SetBasePTMods(2, 1), game.AddTypesMod("Creature"), game.AddSubtypesMod("Rat"))
+		// "Rat" is read through Mischievous Lookout's text (CR 612.2), from
+		// the permanent that gave the permission, or its last-known card.
+		rat := "Rat"
+		if src, ok := g.LookupCardForEffect(f.Source); ok {
+			rat = src.TextSubtype(rat)
+		}
+		mods := append(game.SetBasePTMods(2, 1), game.AddTypesMod("Creature"), game.AddSubtypesMod(rat))
 		return g.PerpetuallyModifyForEffect(f.Spell, "Mischievous Lookout", mods...)
 	})
 

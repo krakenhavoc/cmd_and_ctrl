@@ -25,7 +25,8 @@ var thoughtRattleThen = effects.RevealedPickThen("revealed-pick/gap7-f118-though
 	func(ctx *effects.Context, _ game.RevealedPick) error {
 		g := ctx.Game
 		me := ctx.Controller()
-		isRat := func(c game.Card) bool { return c.HasSubtype("Rat") }
+		rat := ctx.TextSubtype("Rat")
+		isRat := func(c game.Card) bool { return c.HasSubtype(rat) }
 		if effects.FraThresholdMet(g, me) {
 			ids := effects.SeekPick(ctx, me, isRat, 1)
 			if len(ids) > 0 {

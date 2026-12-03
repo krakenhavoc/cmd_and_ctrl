@@ -28,9 +28,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{effects.SelfEntersTapped()},
 		Activated: []effects.ActivatedAbility{{
-			Label:  "{T}, Pay 1 life: Choose a nonland card in your hand. It perpetually gains \"This spell costs {1} less to cast.\"",
-			Cost:   effects.Plus(effects.TapCost(), effects.PayLife(1)),
-			Effect: bloodsproutTalismanPick,
+			Label:   "{T}, Pay 1 life: Choose a nonland card in your hand. It perpetually gains \"This spell costs {1} less to cast.\"",
+			Cost:    effects.Plus(effects.TapCost(), effects.PayLife(1)),
+			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Effect:  bloodsproutTalismanPick,
 		}},
 	})
 }

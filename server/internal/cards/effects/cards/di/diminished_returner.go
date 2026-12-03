@@ -31,7 +31,9 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label: "{B}{B}: Diminished Returner perpetually gets -1/-1, then return it to the battlefield. Activate only if Diminished Returner is in your graveyard and its toughness is 2 or greater.",
 			Cost:  effects.ManaCost("{B}{B}"),
-			Zones: []game.ZoneKind{game.ZoneGraveyard},
+			// It returns tapped (it enters tapped): no blocker, nothing answered.
+			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Zones:   []game.ZoneKind{game.ZoneGraveyard},
 			Condition: func(g *game.Game, _ uuid.UUID, source uuid.UUID) bool {
 				c, ok := g.LookupCardForEffect(source)
 				z := g.FindCardZoneForEffect(source)

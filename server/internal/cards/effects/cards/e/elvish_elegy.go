@@ -40,7 +40,7 @@ var elvishElegyMilled = effects.CardTail("tail/gap7-f121-elvish-elegy-milled", f
 	var offer []uuid.UUID
 	for _, id := range o.IDs {
 		c, ok := g.LookupCardForEffect(id)
-		if !ok || !(c.IsLand() || c.HasSubtype("Elf")) {
+		if !ok || !(c.IsLand() || c.HasSubtype(ctx.TextSubtype("Elf"))) {
 			continue
 		}
 		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
