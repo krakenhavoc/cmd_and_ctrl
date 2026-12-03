@@ -403,6 +403,10 @@ var knownUnmatchedTokens = map[string]string{
 	// creature token". No -1/-1 Squid token card was printed (the dump's Squids
 	// are 1/1 with islandwalk); the template follows the oracle text.
 	"-1/-1 blue Squid": "no -1/-1 blue Squid token card was printed for Segovian Sword",
+	// Tarkiran Towelsbane (Unknown Event, S82 gap7 f071) creates "five 1/1 red
+	// Human Rebel creature tokens". No Human Rebel token card was printed; the
+	// template follows the oracle text.
+	"1/1 red Human Rebel": "no 1/1 red Human Rebel token card was printed for Tarkiran Towelsbane",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
