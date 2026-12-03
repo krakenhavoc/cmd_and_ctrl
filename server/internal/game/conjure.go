@@ -402,7 +402,9 @@ func (g *Game) GainKeywordPerpetuallyForEffect(cardID uuid.UUID, keyword string)
 	// perpetually is a timestamped layer-6 change of its own, so the
 	// earlier removal does not take it (CR 613.6) as it would one in the
 	// printed baseline (perpetual.go).
-	if c.hasPerpetualAbilityLoss() {
+	// S7-15: so is one gained after the card perpetually lost that
+	// keyword (double team), which a baseline keyword would not survive.
+	if c.hasPerpetualAbilityLoss() || c.perpetuallyLostKeyword(kw) {
 		return g.PerpetuallyModifyForEffect(cardID, "", AddKeywordsMod(kw))
 	}
 	for _, have := range c.PerpetualKeywords {

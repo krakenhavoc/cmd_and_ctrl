@@ -83,6 +83,7 @@ var perpetualModKinds = map[ModKind]bool{
 	ModSetColors:        true, // layer 5: "perpetually becomes <colour>"
 	ModAddColors:        true, // layer 5
 	ModAddKeywords:      true, // layer 6: a keyword gained after a perpetual "loses all abilities"
+	ModRemoveKeywords:   true, // layer 6: "perpetually loses <keyword>" (double team, S7-15)
 	ModLoseAllAbilities: true, // layer 6: "perpetually loses all abilities"
 	ModGrantAbilities:   true, // layer 6: "perpetually gains '<text ability>'"
 	ModSetBasePower:     true, // layer 7b: "perpetually has base power …"
@@ -267,6 +268,14 @@ func applyPerpetualOffBattlefield(c *Card, ch *Characteristic) {
 			for _, kw := range m.Keywords {
 				ch.Abilities = AppendKeywordAbility(ch.Abilities[:len(ch.Abilities):len(ch.Abilities)], kw)
 			}
+		case ModRemoveKeywords:
+			kept := make([]string, 0, len(ch.Abilities))
+			for _, a := range ch.Abilities {
+				if !slices.Contains(m.Keywords, a) {
+					kept = append(kept, a)
+				}
+			}
+			ch.Abilities = kept
 		case ModSetBasePower:
 			ch.Power = m.Power
 		case ModSetBaseToughness:
