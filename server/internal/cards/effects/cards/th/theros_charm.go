@@ -32,13 +32,7 @@ func init() {
 				}), game.Purpose{Tutors: 1}),
 			effects.ModeWithPurpose(effects.ModeDoing("Revoke Existence — Exile target artifact or enchantment.",
 				effects.TargetPermanent("target artifact or enchantment", effects.Or(effects.Artifact(), effects.Enchantment())),
-				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
-					t, ok := effects.ModeTarget(ctx, occ)
-					if !ok || t.Kind != game.TargetCard {
-						return nil
-					}
-					return effects.ExileTarget{Target: t.ID}.Apply(ctx)
-				}), game.Purpose{Answers: game.AnswerRemove}),
+				effects.ExileTheModesTarget), game.Purpose{Answers: game.AnswerRemove}),
 			effects.ModeWithPurpose(effects.ModeDoing("Reprisal — Destroy target creature with power 4 or greater. It can't be regenerated.",
 				effects.TargetCreature("target creature with power 4 or greater", effects.PowerGE(4)),
 				func(_ *game.StackItem, ctx *effects.Context, occ int) error {
