@@ -2372,6 +2372,7 @@ choose choose-cards/zurgo-and-ojutai-return
 choose choose-source/desperate-gambit
 choose choose-source/shield
 choose contraption/crank
+choose contraption/crank-move
 choose discard-then/old-d066-pulse-of-the-grid
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
@@ -3251,6 +3252,7 @@ option cipher/encode
 option conspiracy/keep-one-hand
 option conspiracy/pre-deal-number
 option contraption/assemble-sprocket
+option contraption/reassemble-sprocket
 option dice/ignore-roll
 option dice/order-replacements
 option meld/order
@@ -4642,6 +4644,7 @@ run prompt-run/roiling-regrowth-fetch
 run prompt-run/ruthless-lawbringer-sacrifice
 run prompt-run/ruthless-technomancer-treasures
 run prompt-run/s82-gap-b156-kuldotha-flamefiend-sacrifice
+run prompt-run/s82-gap7-f145-chipper-chopper
 run prompt-run/s82-neo-b18-echo-of-deaths-wail
 run prompt-run/s82-neo-sokenzan-smelter-construct
 run prompt-run/s82-old-b062-master-skald-exile
@@ -5368,6 +5371,7 @@ tail dice/recruitment-drive-table
 tail dice/revivify-result
 tail dice/roll-cost
 tail dice/roll-to-visit
+tail dice/s82-gap7-f145-boomflinger
 tail dice/s82-old-f020-chicken-egg
 tail dice/s82-old-f020-krazy-kow
 tail dice/s82-old-f020-mr-monopoly-loyalty
@@ -6366,6 +6370,7 @@ tail sacrificed-one/prompt-run/rhovanion-rampager-sacrifice
 tail sacrificed-one/prompt-run/ruthless-lawbringer-sacrifice
 tail sacrificed-one/prompt-run/ruthless-technomancer-treasures
 tail sacrificed-one/prompt-run/s82-gap-b156-kuldotha-flamefiend-sacrifice
+tail sacrificed-one/prompt-run/s82-gap7-f145-chipper-chopper
 tail sacrificed-one/prompt-run/s82-neo-b18-echo-of-deaths-wail
 tail sacrificed-one/prompt-run/s82-neo-sokenzan-smelter-construct
 tail sacrificed-one/prompt-run/s82-old-b064-surtland-flinger-sacrifice
