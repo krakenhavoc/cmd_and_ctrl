@@ -1,4 +1,4 @@
-package cardssh
+package cardss
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
