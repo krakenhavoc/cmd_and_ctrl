@@ -1128,6 +1128,7 @@ choose choose-cards/devout-invocation-tap
 choose choose-cards/dihada-binder-of-wills-take
 choose choose-cards/dimensional-breach-pick
 choose choose-cards/dimir-machinations-exile
+choose choose-cards/dina-flesh-sower-trample-and-grow
 choose choose-cards/dinosaur-headdress-copy
 choose choose-cards/discard-draw-and-add-red-kept
 choose choose-cards/discard-draw-as-many
@@ -5031,6 +5032,7 @@ tail caldera-pyremaw/damage
 tail call-a-surprise-witness/flying-spirit
 tail call-of-the-death-dweller/counters
 tail campfire/shuffle-graveyard
+tail candela/bounced-grows
 tail canoptek-wraith/sacrificed
 tail cant-stay-away/entered
 tail cantankerous-keepers/after-mill
@@ -5752,6 +5754,7 @@ tail kami-of-industry/entered
 tail kang-prime/time-counters
 tail kardum-patron-of-flames/discard-those-cards-next-turn
 tail kav-landseeker/sacrifice-the-lander-next-turn
+tail kavaron-consumed/entered
 tail kaya-geist-hunter/spirits
 tail kaya-ghost-assassin/schedule-upkeep-return
 tail kaya-intangible-slayer/ask-next
