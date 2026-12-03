@@ -26,12 +26,7 @@ func Gap7MayChooseInHand(key, question string, match func(c game.Card) bool, app
 }
 
 func gap7ChooseInHand(key, question string, minPicks int, match func(c game.Card) bool, apply func(g *game.Game, id uuid.UUID) error) Effect {
-	then := game.RegisterChooseCardsThen(key, func(g *game.Game, r game.CardsChosen) error {
-		if len(r.Picked) == 0 {
-			return nil
-		}
-		return apply(g, r.Picked[0])
-	})
+	then := Gap7FirstPickThen(key, apply)
 	return func(g *game.Game, item *game.StackItem) error {
 		var ids []uuid.UUID
 		if p := g.PlayerByIDForEffect(item.Controller); p != nil && p.Hand != nil {
