@@ -4867,6 +4867,7 @@ followUpParks[].then.permission.filter.landsOnly	bool
 followUpParks[].then.permission.filter.legendaryOnly	bool
 followUpParks[].then.permission.filter.milledThisTurn	bool
 followUpParks[].then.permission.filter.named	string
+followUpParks[].then.permission.filter.nonAuraOnly	bool
 followUpParks[].then.permission.filter.nonLandOnly	bool
 followUpParks[].then.permission.filter.nonLandPermanentOnly	bool
 followUpParks[].then.permission.filter.noncreatureOnly	bool
@@ -5681,6 +5682,7 @@ frozenEntries[].event.counterTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.counterTail.then.permission.filter.named	string
+frozenEntries[].event.counterTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.noncreatureOnly	bool
@@ -6471,6 +6473,7 @@ frozenEntries[].event.damageTail.each.each.permission.filter.landsOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.legendaryOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.milledThisTurn	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.named	string
+frozenEntries[].event.damageTail.each.each.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.nonLandOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.noncreatureOnly	bool
@@ -7252,6 +7255,7 @@ frozenEntries[].event.damageTail.each.then.permission.filter.landsOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.named	string
+frozenEntries[].event.damageTail.each.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.noncreatureOnly	bool
@@ -8422,6 +8426,7 @@ frozenEntries[].event.damageTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.damageTail.then.permission.filter.named	string
+frozenEntries[].event.damageTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.noncreatureOnly	bool
@@ -9358,6 +9363,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.landsO
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.named	string
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.noncreatureOnly	bool
@@ -10220,6 +10226,7 @@ frozenEntries[].event.entryTail.batch.then.permission.filter.landsOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.named	string
+frozenEntries[].event.entryTail.batch.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.noncreatureOnly	bool
@@ -11001,6 +11008,7 @@ frozenEntries[].event.entryTail.keyed.permission.filter.landsOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.legendaryOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.milledThisTurn	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.named	string
+frozenEntries[].event.entryTail.keyed.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.nonLandOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.noncreatureOnly	bool
@@ -11818,6 +11826,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.landsOnly
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.legendaryOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.milledThisTurn	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.named	string
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.nonLandOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.noncreatureOnly	bool
@@ -12621,6 +12630,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.filter.landsOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.named	string
+frozenEntries[].event.entryTail.tokens.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.noncreatureOnly	bool
@@ -14289,6 +14299,7 @@ frozenEntries[].event.keywordActionTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.named	string
+frozenEntries[].event.keywordActionTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.noncreatureOnly	bool
@@ -15099,6 +15110,7 @@ frozenEntries[].event.lifeTail.each.then.permission.filter.landsOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.named	string
+frozenEntries[].event.lifeTail.each.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.noncreatureOnly	bool
@@ -15883,6 +15895,7 @@ frozenEntries[].event.lifeTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.lifeTail.then.permission.filter.named	string
+frozenEntries[].event.lifeTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.noncreatureOnly	bool
@@ -18387,6 +18400,7 @@ frozenEntries[].event.millTail.run.then.permission.filter.landsOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.millTail.run.then.permission.filter.named	string
+frozenEntries[].event.millTail.run.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.noncreatureOnly	bool
@@ -19166,6 +19180,7 @@ frozenEntries[].event.millTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.millTail.then.permission.filter.named	string
+frozenEntries[].event.millTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.noncreatureOnly	bool
@@ -21645,6 +21660,7 @@ frozenEntries[].event.tokenTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.tokenTail.then.permission.filter.named	string
+frozenEntries[].event.tokenTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.noncreatureOnly	bool
@@ -25036,6 +25052,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.landsOnly	
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.named	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.noncreatureOnly	bool
@@ -25853,6 +25870,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.land
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.legendaryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.milledThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.named	string
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.nonLandOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.noncreatureOnly	bool
@@ -26632,6 +26650,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.landsOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.named	string
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.noncreatureOnly	bool
@@ -27431,6 +27450,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.landsOnly	boo
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.named	string
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.noncreatureOnly	bool
@@ -28301,6 +28321,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.landsOnly	bo
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.milledThisTurn	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.named	string
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.nonLandOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.nonLandPermanentOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.noncreatureOnly	bool
@@ -35242,6 +35263,7 @@ movesAwaitingTokens[].counterTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.named	string
+movesAwaitingTokens[].counterTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.noncreatureOnly	bool
@@ -36032,6 +36054,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.filter.landsOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.named	string
+movesAwaitingTokens[].damageTail.each.each.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.noncreatureOnly	bool
@@ -36813,6 +36836,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.named	string
+movesAwaitingTokens[].damageTail.each.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.noncreatureOnly	bool
@@ -37983,6 +38007,7 @@ movesAwaitingTokens[].damageTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.named	string
+movesAwaitingTokens[].damageTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.noncreatureOnly	bool
@@ -38919,6 +38944,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.landsO
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.named	string
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.noncreatureOnly	bool
@@ -39781,6 +39807,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.named	string
+movesAwaitingTokens[].entryTail.batch.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.noncreatureOnly	bool
@@ -40562,6 +40589,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.filter.landsOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.named	string
+movesAwaitingTokens[].entryTail.keyed.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.noncreatureOnly	bool
@@ -41379,6 +41407,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.landsOnly
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.named	string
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.noncreatureOnly	bool
@@ -42182,6 +42211,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.named	string
+movesAwaitingTokens[].entryTail.tokens.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.noncreatureOnly	bool
@@ -43850,6 +43880,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.named	string
+movesAwaitingTokens[].keywordActionTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.noncreatureOnly	bool
@@ -44660,6 +44691,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.named	string
+movesAwaitingTokens[].lifeTail.each.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.noncreatureOnly	bool
@@ -45444,6 +45476,7 @@ movesAwaitingTokens[].lifeTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.named	string
+movesAwaitingTokens[].lifeTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.noncreatureOnly	bool
@@ -47948,6 +47981,7 @@ movesAwaitingTokens[].millTail.run.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.named	string
+movesAwaitingTokens[].millTail.run.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.noncreatureOnly	bool
@@ -48727,6 +48761,7 @@ movesAwaitingTokens[].millTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].millTail.then.permission.filter.named	string
+movesAwaitingTokens[].millTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.noncreatureOnly	bool
@@ -51206,6 +51241,7 @@ movesAwaitingTokens[].tokenTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.named	string
+movesAwaitingTokens[].tokenTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.noncreatureOnly	bool
@@ -54597,6 +54633,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.landsOnly	
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.named	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.noncreatureOnly	bool
@@ -55414,6 +55451,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.land
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.named	string
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.noncreatureOnly	bool
@@ -56193,6 +56231,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.named	string
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.noncreatureOnly	bool
@@ -56992,6 +57031,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.landsOnly	boo
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.named	string
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.noncreatureOnly	bool
@@ -57862,6 +57902,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.landsOnly	bo
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.milledThisTurn	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.named	string
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.nonLandOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.nonLandPermanentOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.noncreatureOnly	bool
@@ -62963,6 +63004,7 @@ pendingChoices[].attackSplit.tail.permission.filter.landsOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.legendaryOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.milledThisTurn	bool
 pendingChoices[].attackSplit.tail.permission.filter.named	string
+pendingChoices[].attackSplit.tail.permission.filter.nonAuraOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.nonLandOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.noncreatureOnly	bool
@@ -66403,6 +66445,7 @@ pendingChoices[].diceRoll.then.permission.filter.landsOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.legendaryOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.milledThisTurn	bool
 pendingChoices[].diceRoll.then.permission.filter.named	string
+pendingChoices[].diceRoll.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.nonLandOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.noncreatureOnly	bool
@@ -68001,6 +68044,7 @@ pendingChoices[].divideShield.walk.each.permission.filter.landsOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.legendaryOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.milledThisTurn	bool
 pendingChoices[].divideShield.walk.each.permission.filter.named	string
+pendingChoices[].divideShield.walk.each.permission.filter.nonAuraOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.nonLandOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.noncreatureOnly	bool
@@ -68782,6 +68826,7 @@ pendingChoices[].divideShield.walk.then.permission.filter.landsOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.legendaryOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.milledThisTurn	bool
 pendingChoices[].divideShield.walk.then.permission.filter.named	string
+pendingChoices[].divideShield.walk.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.nonLandOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.noncreatureOnly	bool
@@ -69569,6 +69614,7 @@ pendingChoices[].libraryOrder.then.permission.filter.landsOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.legendaryOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.milledThisTurn	bool
 pendingChoices[].libraryOrder.then.permission.filter.named	string
+pendingChoices[].libraryOrder.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.nonLandOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.noncreatureOnly	bool
@@ -70415,6 +70461,7 @@ pendingChoices[].nameThen.permission.filter.landsOnly	bool
 pendingChoices[].nameThen.permission.filter.legendaryOnly	bool
 pendingChoices[].nameThen.permission.filter.milledThisTurn	bool
 pendingChoices[].nameThen.permission.filter.named	string
+pendingChoices[].nameThen.permission.filter.nonAuraOnly	bool
 pendingChoices[].nameThen.permission.filter.nonLandOnly	bool
 pendingChoices[].nameThen.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].nameThen.permission.filter.noncreatureOnly	bool
@@ -71741,6 +71788,7 @@ pendingChoices[].pickTail.permission.filter.landsOnly	bool
 pendingChoices[].pickTail.permission.filter.legendaryOnly	bool
 pendingChoices[].pickTail.permission.filter.milledThisTurn	bool
 pendingChoices[].pickTail.permission.filter.named	string
+pendingChoices[].pickTail.permission.filter.nonAuraOnly	bool
 pendingChoices[].pickTail.permission.filter.nonLandOnly	bool
 pendingChoices[].pickTail.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].pickTail.permission.filter.noncreatureOnly	bool
@@ -72570,6 +72618,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.filter.land
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.counterTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.noncreatureOnly	bool
@@ -73360,6 +73409,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.named	string
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.noncreatureOnly	bool
@@ -74141,6 +74191,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.noncreatureOnly	bool
@@ -75311,6 +75362,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.filter.lands
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.damageTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.noncreatureOnly	bool
@@ -76247,6 +76299,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.noncreatureOnly	bool
@@ -77109,6 +77162,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.noncreatureOnly	bool
@@ -77890,6 +77944,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.lands
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.named	string
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.noncreatureOnly	bool
@@ -78707,6 +78762,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.named	string
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.noncreatureOnly	bool
@@ -79510,6 +79566,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.noncreatureOnly	bool
@@ -81178,6 +81235,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filte
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.noncreatureOnly	bool
@@ -81988,6 +82046,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.la
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.noncreatureOnly	bool
@@ -82772,6 +82831,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.landsOn
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.noncreatureOnly	bool
@@ -85276,6 +85336,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.lan
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.noncreatureOnly	bool
@@ -86055,6 +86116,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.filter.landsOn
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.millTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.noncreatureOnly	bool
@@ -88534,6 +88596,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.landsO
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.noncreatureOnly	bool
@@ -91925,6 +91988,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.noncreatureOnly	bool
@@ -92742,6 +92806,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.named	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.noncreatureOnly	bool
@@ -93521,6 +93586,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fil
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.noncreatureOnly	bool
@@ -94320,6 +94386,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.f
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.noncreatureOnly	bool
@@ -95190,6 +95257,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.milledThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.named	string
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.nonLandOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.noncreatureOnly	bool
@@ -96862,6 +96930,7 @@ pendingChoices[].scryThen.permission.filter.landsOnly	bool
 pendingChoices[].scryThen.permission.filter.legendaryOnly	bool
 pendingChoices[].scryThen.permission.filter.milledThisTurn	bool
 pendingChoices[].scryThen.permission.filter.named	string
+pendingChoices[].scryThen.permission.filter.nonAuraOnly	bool
 pendingChoices[].scryThen.permission.filter.nonLandOnly	bool
 pendingChoices[].scryThen.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].scryThen.permission.filter.noncreatureOnly	bool
@@ -97695,6 +97764,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.filter.landsOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.legendaryOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.milledThisTurn	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.named	string
+pendingChoices[].searchPrompt.spec.thenTail.permission.filter.nonAuraOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.nonLandOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.nonLandPermanentOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.noncreatureOnly	bool
@@ -107497,6 +107567,7 @@ seats[].castPermissions[].filter.landsOnly	bool
 seats[].castPermissions[].filter.legendaryOnly	bool
 seats[].castPermissions[].filter.milledThisTurn	bool
 seats[].castPermissions[].filter.named	string
+seats[].castPermissions[].filter.nonAuraOnly	bool
 seats[].castPermissions[].filter.nonLandOnly	bool
 seats[].castPermissions[].filter.nonLandPermanentOnly	bool
 seats[].castPermissions[].filter.noncreatureOnly	bool
@@ -115613,6 +115684,7 @@ seats[].statics[].cantBeCountered.filter.landsOnly	bool
 seats[].statics[].cantBeCountered.filter.legendaryOnly	bool
 seats[].statics[].cantBeCountered.filter.milledThisTurn	bool
 seats[].statics[].cantBeCountered.filter.named	string
+seats[].statics[].cantBeCountered.filter.nonAuraOnly	bool
 seats[].statics[].cantBeCountered.filter.nonLandOnly	bool
 seats[].statics[].cantBeCountered.filter.nonLandPermanentOnly	bool
 seats[].statics[].cantBeCountered.filter.noncreatureOnly	bool
@@ -115677,6 +115749,7 @@ seats[].statics[].castBan.filter.landsOnly	bool
 seats[].statics[].castBan.filter.legendaryOnly	bool
 seats[].statics[].castBan.filter.milledThisTurn	bool
 seats[].statics[].castBan.filter.named	string
+seats[].statics[].castBan.filter.nonAuraOnly	bool
 seats[].statics[].castBan.filter.nonLandOnly	bool
 seats[].statics[].castBan.filter.nonLandPermanentOnly	bool
 seats[].statics[].castBan.filter.noncreatureOnly	bool
@@ -115799,6 +115872,7 @@ seats[].statics[].nextSpell.filter.landsOnly	bool
 seats[].statics[].nextSpell.filter.legendaryOnly	bool
 seats[].statics[].nextSpell.filter.milledThisTurn	bool
 seats[].statics[].nextSpell.filter.named	string
+seats[].statics[].nextSpell.filter.nonAuraOnly	bool
 seats[].statics[].nextSpell.filter.nonLandOnly	bool
 seats[].statics[].nextSpell.filter.nonLandPermanentOnly	bool
 seats[].statics[].nextSpell.filter.noncreatureOnly	bool
@@ -115875,6 +115949,7 @@ seats[].statics[].timing.filter.landsOnly	bool
 seats[].statics[].timing.filter.legendaryOnly	bool
 seats[].statics[].timing.filter.milledThisTurn	bool
 seats[].statics[].timing.filter.named	string
+seats[].statics[].timing.filter.nonAuraOnly	bool
 seats[].statics[].timing.filter.nonLandOnly	bool
 seats[].statics[].timing.filter.nonLandPermanentOnly	bool
 seats[].statics[].timing.filter.noncreatureOnly	bool
