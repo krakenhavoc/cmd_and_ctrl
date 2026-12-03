@@ -103,6 +103,11 @@ import (
 // exitPayoutAllowlist exempts one "<file>:<line>" finding, with the
 // reason it is not the bug.
 var exitPayoutAllowlist = map[string]string{
+	"disemvowel.go:41": "Disemvowel's `if loss <= 0` is Solitude's guard: \"that creature's controller loses 1 " +
+		"life for each unique vowel in the creature's name\" is an unconditional clause about a PLAYER, " +
+		"not gated on the creature dying, and the early return only avoids a life change of nothing. " +
+		"The name is read before the destroy because that is the last moment the card is guaranteed " +
+		"findable (CR 608.2h).",
 	"solitude.go:82": "Solitude's `if power <= 0` is a guard against gaining zero life, not a gate " +
 		"on the exile: \"its controller gains life equal to its power\" is an unconditional clause " +
 		"about a player, which ADR 0013 §5m item 5 declared ungated and §5t left ungated.",

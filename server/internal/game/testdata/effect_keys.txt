@@ -3370,6 +3370,7 @@ option option-pick/gluntch-the-bestower-second
 option option-pick/gluntch-the-bestower-third
 option option-pick/golem-artisan-keyword
 option option-pick/gollum-scheming-guide-guesser
+option option-pick/gray-merchant-of-alphabet-letter
 option option-pick/guided-passage-opponent
 option option-pick/hand-of-vecna-creature
 option option-pick/hans-eriksson-attacks
@@ -3406,6 +3407,8 @@ option option-pick/kinscaer-sentry-attacks
 option option-pick/land-mana-each
 option option-pick/lantern-of-revealing-bottom
 option option-pick/lavabrink-floodgates-doom
+option option-pick/leading-performance-first
+option option-pick/leading-performance-second
 option option-pick/leatherhead-remove-a-counter
 option option-pick/left-right-piles-label
 option option-pick/leori-sparktouched-hunter-planeswalker-type
