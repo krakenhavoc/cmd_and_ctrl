@@ -413,6 +413,11 @@ var knownUnmatchedTokens = map[string]string{
 	// templates follow the oracle text.
 	"1/1 green and blue Bird with flying": "no 1/1 green and blue Bird token card was printed for The Bird Champion",
 	"1/1 colorless Human":                 "no 1/1 colorless Human token card was printed for The Cookout Creator",
+	// Night Out in Vegas (Unknown Event, S82 gap7 f064) creates "two 2/2 white
+	// Performer creature tokens". No 2/2 white Performer token card was printed (the
+	// dump's only Performer tokens are Unfinity's blue Octopus Performers); the
+	// template follows the oracle text.
+	"2/2 white Performer": "no 2/2 white Performer token card was printed for Night Out in Vegas",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

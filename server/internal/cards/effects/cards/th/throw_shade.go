@@ -32,7 +32,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Tokens: 1, CreatureTokens: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			made, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), effects.F079ShadeToken(), 1, game.TokenEntryOptions{})
+			made, err := ctx.Game.CreateTokensForEffect(ctx.Controller(), ctx.TextToken(effects.F079ShadeToken()), 1, game.TokenEntryOptions{})
 			if err != nil || len(made) == 0 {
 				return err
 			}
