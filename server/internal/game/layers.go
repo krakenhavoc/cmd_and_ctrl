@@ -257,6 +257,16 @@ type StaticAbility struct {
 	// a granted bundle can't carry it (GrantedStaticProblem).
 	ReadsAbilities bool
 
+	// ReadsBasePT declares a layer 7b static whose AppliesTo or Apply reads
+	// the base power and toughness the object has by then — Andrios,
+	// Roaming Explorer's "tapped creatures you control with base power and
+	// toughness 4/3 have base power and toughness 16/9" (#6479). Such an
+	// effect depends on every other layer 7b effect that sets base power
+	// and toughness (CR 613.8a), so the bucket applies it after them
+	// whatever the timestamps (CR 613.8b). A bucket with no such static pays
+	// one type test per effect.
+	ReadsBasePT bool
+
 	// StartsAtCounters declares a static whose effect begins when its
 	// SOURCE gets its Nth counter of a kind — Idol of False Gods' "As
 	// long as this artifact has eight or more +1/+1 counters on it" —
@@ -1481,10 +1491,11 @@ func (g *Game) materialiseControlLocked() []controlChange {
 			continue
 		}
 		changed = append(changed, controlChange{
-			card:   c.InstanceID,
-			from:   c.Controller,
-			to:     c.effective.Controller,
-			source: c.effective.ControlSource,
+			card:             c.InstanceID,
+			from:             c.Controller,
+			to:               c.effective.Controller,
+			source:           c.effective.ControlSource,
+			effectController: c.effective.ControlEffectController,
 		})
 		c.Controller = c.effective.Controller
 		c.SummonedThisTurn = true

@@ -772,6 +772,8 @@ battlefield.cards[].provenance.mana[].forX	bool
 battlefield.cards[].provenance.mana[].riders	array
 battlefield.cards[].provenance.mana[].riders[]	object
 battlefield.cards[].provenance.mana[].riders[].applied	bool
+battlefield.cards[].provenance.mana[].riders[].basePower	number:int
+battlefield.cards[].provenance.mana[].riders[].baseToughness	number:int
 battlefield.cards[].provenance.mana[].riders[].count	string
 battlefield.cards[].provenance.mana[].riders[].counterKind	string
 battlefield.cards[].provenance.mana[].riders[].counters	number:int
@@ -779,6 +781,7 @@ battlefield.cards[].provenance.mana[].riders[].keywords	array
 battlefield.cards[].provenance.mana[].riders[].keywords[]	string
 battlefield.cards[].provenance.mana[].riders[].kind	string
 battlefield.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+battlefield.cards[].provenance.mana[].riders[].setBasePT	bool
 battlefield.cards[].provenance.mana[].riders[].trigger	string
 battlefield.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 battlefield.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -1648,6 +1651,8 @@ delayedTriggers[].copiesSpell.card.provenance.mana[].forX	bool
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders	array
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[]	object
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].applied	bool
+delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].basePower	number:int
+delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].baseToughness	number:int
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].count	string
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].counterKind	string
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].counters	number:int
@@ -1655,6 +1660,7 @@ delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].keywords	array
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].keywords[]	string
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].kind	string
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].production	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].setBasePT	bool
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].trigger	string
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].untilEndOfTurn	bool
 delayedTriggers[].copiesSpell.card.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -1796,6 +1802,8 @@ delayedTriggers[].copiesSpell.item.paid.Mana[].forX	bool
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders	array
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[]	object
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].applied	bool
+delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].basePower	number:int
+delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].baseToughness	number:int
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].count	string
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].counterKind	string
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].counters	number:int
@@ -1803,6 +1811,7 @@ delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].keywords	array
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].keywords[]	string
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].kind	string
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].production	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].setBasePT	bool
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].trigger	string
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].untilEndOfTurn	bool
 delayedTriggers[].copiesSpell.item.paid.Mana[].riders[].untilYourNextTurn	bool
@@ -2001,6 +2010,7 @@ delayedTriggers[].copiesSpell.item.trigger.Event.converted	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.crime_committed	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.damage_not_life_loss	number:int
 delayedTriggers[].copiesSpell.item.trigger.Event.discard_cause	string
+delayedTriggers[].copiesSpell.item.trigger.Event.effectController	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.trigger.Event.entered_from	string
 delayedTriggers[].copiesSpell.item.trigger.Event.entered_from_owner	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.trigger.Event.error_msg	string
@@ -2936,6 +2946,8 @@ enteringTokens[].provenance.mana[].forX	bool
 enteringTokens[].provenance.mana[].riders	array
 enteringTokens[].provenance.mana[].riders[]	object
 enteringTokens[].provenance.mana[].riders[].applied	bool
+enteringTokens[].provenance.mana[].riders[].basePower	number:int
+enteringTokens[].provenance.mana[].riders[].baseToughness	number:int
 enteringTokens[].provenance.mana[].riders[].count	string
 enteringTokens[].provenance.mana[].riders[].counterKind	string
 enteringTokens[].provenance.mana[].riders[].counters	number:int
@@ -2943,6 +2955,7 @@ enteringTokens[].provenance.mana[].riders[].keywords	array
 enteringTokens[].provenance.mana[].riders[].keywords[]	string
 enteringTokens[].provenance.mana[].riders[].kind	string
 enteringTokens[].provenance.mana[].riders[].production	custom(uuid.UUID)
+enteringTokens[].provenance.mana[].riders[].setBasePT	bool
 enteringTokens[].provenance.mana[].riders[].trigger	string
 enteringTokens[].provenance.mana[].riders[].untilEndOfTurn	bool
 enteringTokens[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -3053,6 +3066,7 @@ events[].converted	bool
 events[].crime_committed	bool
 events[].damage_not_life_loss	number:int
 events[].discard_cause	string
+events[].effectController	custom(uuid.UUID)
 events[].entered_from	string
 events[].entered_from_owner	custom(uuid.UUID)
 events[].error_msg	string
@@ -3870,6 +3884,8 @@ exile.cards[].provenance.mana[].forX	bool
 exile.cards[].provenance.mana[].riders	array
 exile.cards[].provenance.mana[].riders[]	object
 exile.cards[].provenance.mana[].riders[].applied	bool
+exile.cards[].provenance.mana[].riders[].basePower	number:int
+exile.cards[].provenance.mana[].riders[].baseToughness	number:int
 exile.cards[].provenance.mana[].riders[].count	string
 exile.cards[].provenance.mana[].riders[].counterKind	string
 exile.cards[].provenance.mana[].riders[].counters	number:int
@@ -3877,6 +3893,7 @@ exile.cards[].provenance.mana[].riders[].keywords	array
 exile.cards[].provenance.mana[].riders[].keywords[]	string
 exile.cards[].provenance.mana[].riders[].kind	string
 exile.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+exile.cards[].provenance.mana[].riders[].setBasePT	bool
 exile.cards[].provenance.mana[].riders[].trigger	string
 exile.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 exile.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -4339,6 +4356,7 @@ followUpParks[].then.asked.trigger.Event.converted	bool
 followUpParks[].then.asked.trigger.Event.crime_committed	bool
 followUpParks[].then.asked.trigger.Event.damage_not_life_loss	number:int
 followUpParks[].then.asked.trigger.Event.discard_cause	string
+followUpParks[].then.asked.trigger.Event.effectController	custom(uuid.UUID)
 followUpParks[].then.asked.trigger.Event.entered_from	string
 followUpParks[].then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 followUpParks[].then.asked.trigger.Event.error_msg	string
@@ -5148,6 +5166,7 @@ frozenEntries[].event.counterTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.counterTail.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.counterTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.asked.trigger.Event.error_msg	string
@@ -5933,6 +5952,7 @@ frozenEntries[].event.damageTail.each.each.asked.trigger.Event.converted	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.damageTail.each.each.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.entered_from	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.error_msg	string
@@ -6709,6 +6729,7 @@ frozenEntries[].event.damageTail.each.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.damageTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.error_msg	string
@@ -7716,6 +7737,7 @@ frozenEntries[].event.damageTail.sourceLki.CantTransform	bool
 frozenEntries[].event.damageTail.sourceLki.ColorlessDamageSourceColors	string
 frozenEntries[].event.damageTail.sourceLki.Colors	array
 frozenEntries[].event.damageTail.sourceLki.Colors[]	string
+frozenEntries[].event.damageTail.sourceLki.ControlEffectController	custom(uuid.UUID)
 frozenEntries[].event.damageTail.sourceLki.ControlSource	custom(uuid.UUID)
 frozenEntries[].event.damageTail.sourceLki.Controller	custom(uuid.UUID)
 frozenEntries[].event.damageTail.sourceLki.CostPower	array
@@ -7872,6 +7894,7 @@ frozenEntries[].event.damageTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.damageTail.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.damageTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.asked.trigger.Event.error_msg	string
@@ -8803,6 +8826,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.conv
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.error_msg	string
@@ -9660,6 +9684,7 @@ frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.error_msg	string
@@ -10436,6 +10461,7 @@ frozenEntries[].event.entryTail.keyed.asked.trigger.Event.converted	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.entryTail.keyed.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.entered_from	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.error_msg	string
@@ -11248,6 +11274,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.convert
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.entered_from	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.error_msg	string
@@ -12046,6 +12073,7 @@ frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.error_msg	string
@@ -13501,6 +13529,8 @@ frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].forX	bool
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders	array
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[]	object
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].applied	bool
+frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].basePower	number:int
+frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].baseToughness	number:int
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].count	string
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].counterKind	string
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].counters	number:int
@@ -13508,6 +13538,7 @@ frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].key
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].keywords[]	string
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].kind	string
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].production	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].setBasePT	bool
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].trigger	string
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].untilEndOfTurn	bool
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -13656,6 +13687,7 @@ frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.error_msg	string
@@ -14461,6 +14493,7 @@ frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.error_msg	string
@@ -15240,6 +15273,7 @@ frozenEntries[].event.lifeTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.lifeTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.error_msg	string
@@ -16679,6 +16713,8 @@ frozenEntries[].event.millTail.run.planned[].provenance.mana[].forX	bool
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders	array
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[]	object
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].applied	bool
+frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].basePower	number:int
+frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].baseToughness	number:int
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].count	string
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].counterKind	string
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].counters	number:int
@@ -16686,6 +16722,7 @@ frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].keywords
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].keywords[]	string
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].kind	string
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].production	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].setBasePT	bool
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].trigger	string
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].untilEndOfTurn	bool
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -17485,6 +17522,8 @@ frozenEntries[].event.millTail.run.seen[].provenance.mana[].forX	bool
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders	array
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[]	object
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].applied	bool
+frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].basePower	number:int
+frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].baseToughness	number:int
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].count	string
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].counterKind	string
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].counters	number:int
@@ -17492,6 +17531,7 @@ frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].keywords	ar
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].keywords[]	string
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].kind	string
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].production	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].setBasePT	bool
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].trigger	string
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].untilEndOfTurn	bool
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -17633,6 +17673,7 @@ frozenEntries[].event.millTail.run.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.millTail.run.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.error_msg	string
@@ -18407,6 +18448,7 @@ frozenEntries[].event.millTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.millTail.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.millTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.asked.trigger.Event.error_msg	string
@@ -19439,6 +19481,7 @@ frozenEntries[].event.sourceLki.CantTransform	bool
 frozenEntries[].event.sourceLki.ColorlessDamageSourceColors	string
 frozenEntries[].event.sourceLki.Colors	array
 frozenEntries[].event.sourceLki.Colors[]	string
+frozenEntries[].event.sourceLki.ControlEffectController	custom(uuid.UUID)
 frozenEntries[].event.sourceLki.ControlSource	custom(uuid.UUID)
 frozenEntries[].event.sourceLki.Controller	custom(uuid.UUID)
 frozenEntries[].event.sourceLki.CostPower	array
@@ -19594,6 +19637,8 @@ frozenEntries[].event.stackItem.paid.Mana[].forX	bool
 frozenEntries[].event.stackItem.paid.Mana[].riders	array
 frozenEntries[].event.stackItem.paid.Mana[].riders[]	object
 frozenEntries[].event.stackItem.paid.Mana[].riders[].applied	bool
+frozenEntries[].event.stackItem.paid.Mana[].riders[].basePower	number:int
+frozenEntries[].event.stackItem.paid.Mana[].riders[].baseToughness	number:int
 frozenEntries[].event.stackItem.paid.Mana[].riders[].count	string
 frozenEntries[].event.stackItem.paid.Mana[].riders[].counterKind	string
 frozenEntries[].event.stackItem.paid.Mana[].riders[].counters	number:int
@@ -19601,6 +19646,7 @@ frozenEntries[].event.stackItem.paid.Mana[].riders[].keywords	array
 frozenEntries[].event.stackItem.paid.Mana[].riders[].keywords[]	string
 frozenEntries[].event.stackItem.paid.Mana[].riders[].kind	string
 frozenEntries[].event.stackItem.paid.Mana[].riders[].production	custom(uuid.UUID)
+frozenEntries[].event.stackItem.paid.Mana[].riders[].setBasePT	bool
 frozenEntries[].event.stackItem.paid.Mana[].riders[].trigger	string
 frozenEntries[].event.stackItem.paid.Mana[].riders[].untilEndOfTurn	bool
 frozenEntries[].event.stackItem.paid.Mana[].riders[].untilYourNextTurn	bool
@@ -19799,6 +19845,7 @@ frozenEntries[].event.stackItem.trigger.Event.converted	bool
 frozenEntries[].event.stackItem.trigger.Event.crime_committed	bool
 frozenEntries[].event.stackItem.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.stackItem.trigger.Event.discard_cause	string
+frozenEntries[].event.stackItem.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.stackItem.trigger.Event.entered_from	string
 frozenEntries[].event.stackItem.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.stackItem.trigger.Event.error_msg	string
@@ -20673,6 +20720,8 @@ frozenEntries[].event.tokenGroups[].template.provenance.mana[].forX	bool
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders	array
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[]	object
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].applied	bool
+frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].basePower	number:int
+frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].baseToughness	number:int
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].count	string
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].counterKind	string
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].counters	number:int
@@ -20680,6 +20729,7 @@ frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].keywords
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].keywords[]	string
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].kind	string
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].production	custom(uuid.UUID)
+frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].setBasePT	bool
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].trigger	string
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].untilEndOfTurn	bool
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -20822,6 +20872,7 @@ frozenEntries[].event.tokenTail.then.asked.trigger.Event.converted	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.tokenTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.error_msg	string
@@ -22275,6 +22326,8 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].forX
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[]	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].applied	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].basePower	number:int
+frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].baseToughness	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].count	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].counterKind	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].counters	number:int
@@ -22282,6 +22335,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].ride
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].keywords[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].kind	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].production	custom(uuid.UUID)
+frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].setBasePT	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].trigger	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].untilEndOfTurn	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -23095,6 +23149,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].forX	
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].applied	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].basePower	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].baseToughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].count	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].counterKind	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].counters	number:int
@@ -23102,6 +23158,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].rider
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].keywords[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].kind	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].production	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].setBasePT	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].trigger	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].untilEndOfTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -23901,6 +23958,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].forX	boo
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].applied	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].basePower	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].baseToughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].count	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].counterKind	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].counters	number:int
@@ -23908,6 +23967,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[]
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].keywords[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].kind	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].production	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].setBasePT	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].trigger	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].untilEndOfTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -24049,6 +24109,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.converte
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.error_msg	string
@@ -24861,6 +24922,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.co
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.entered_from	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.error_msg	string
@@ -25635,6 +25697,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.converted	boo
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.error_msg	string
@@ -26429,6 +26492,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.converted	b
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.error_msg	string
@@ -27294,6 +27358,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.converted	
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.crime_committed	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.discard_cause	string
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.entered_from	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.error_msg	string
@@ -28728,6 +28793,8 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].forX	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[]	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].applied	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].basePower	number:int
+frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].baseToughness	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].count	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].counterKind	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].counters	number:int
@@ -28735,6 +28802,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].ke
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].keywords[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].kind	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].production	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].setBasePT	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].trigger	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].untilEndOfTurn	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -29120,6 +29188,7 @@ heldCombatDamage.answers[].frame.SourceLKI.CantTransform	bool
 heldCombatDamage.answers[].frame.SourceLKI.ColorlessDamageSourceColors	string
 heldCombatDamage.answers[].frame.SourceLKI.Colors	array
 heldCombatDamage.answers[].frame.SourceLKI.Colors[]	string
+heldCombatDamage.answers[].frame.SourceLKI.ControlEffectController	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.SourceLKI.ControlSource	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.SourceLKI.Controller	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.SourceLKI.CostPower	array
@@ -29514,6 +29583,7 @@ lastKnownBattlefield{}.CantTransform	bool
 lastKnownBattlefield{}.ColorlessDamageSourceColors	string
 lastKnownBattlefield{}.Colors	array
 lastKnownBattlefield{}.Colors[]	string
+lastKnownBattlefield{}.ControlEffectController	custom(uuid.UUID)
 lastKnownBattlefield{}.ControlSource	custom(uuid.UUID)
 lastKnownBattlefield{}.Controller	custom(uuid.UUID)
 lastKnownBattlefield{}.CostPower	array
@@ -29912,6 +29982,7 @@ lastKnownPermanents{}[].characteristic.CantTransform	bool
 lastKnownPermanents{}[].characteristic.ColorlessDamageSourceColors	string
 lastKnownPermanents{}[].characteristic.Colors	array
 lastKnownPermanents{}[].characteristic.Colors[]	string
+lastKnownPermanents{}[].characteristic.ControlEffectController	custom(uuid.UUID)
 lastKnownPermanents{}[].characteristic.ControlSource	custom(uuid.UUID)
 lastKnownPermanents{}[].characteristic.Controller	custom(uuid.UUID)
 lastKnownPermanents{}[].characteristic.CostPower	array
@@ -30816,6 +30887,8 @@ lastKnownStack[].card.provenance.mana[].forX	bool
 lastKnownStack[].card.provenance.mana[].riders	array
 lastKnownStack[].card.provenance.mana[].riders[]	object
 lastKnownStack[].card.provenance.mana[].riders[].applied	bool
+lastKnownStack[].card.provenance.mana[].riders[].basePower	number:int
+lastKnownStack[].card.provenance.mana[].riders[].baseToughness	number:int
 lastKnownStack[].card.provenance.mana[].riders[].count	string
 lastKnownStack[].card.provenance.mana[].riders[].counterKind	string
 lastKnownStack[].card.provenance.mana[].riders[].counters	number:int
@@ -30823,6 +30896,7 @@ lastKnownStack[].card.provenance.mana[].riders[].keywords	array
 lastKnownStack[].card.provenance.mana[].riders[].keywords[]	string
 lastKnownStack[].card.provenance.mana[].riders[].kind	string
 lastKnownStack[].card.provenance.mana[].riders[].production	custom(uuid.UUID)
+lastKnownStack[].card.provenance.mana[].riders[].setBasePT	bool
 lastKnownStack[].card.provenance.mana[].riders[].trigger	string
 lastKnownStack[].card.provenance.mana[].riders[].untilEndOfTurn	bool
 lastKnownStack[].card.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -30964,6 +31038,8 @@ lastKnownStack[].item.paid.Mana[].forX	bool
 lastKnownStack[].item.paid.Mana[].riders	array
 lastKnownStack[].item.paid.Mana[].riders[]	object
 lastKnownStack[].item.paid.Mana[].riders[].applied	bool
+lastKnownStack[].item.paid.Mana[].riders[].basePower	number:int
+lastKnownStack[].item.paid.Mana[].riders[].baseToughness	number:int
 lastKnownStack[].item.paid.Mana[].riders[].count	string
 lastKnownStack[].item.paid.Mana[].riders[].counterKind	string
 lastKnownStack[].item.paid.Mana[].riders[].counters	number:int
@@ -30971,6 +31047,7 @@ lastKnownStack[].item.paid.Mana[].riders[].keywords	array
 lastKnownStack[].item.paid.Mana[].riders[].keywords[]	string
 lastKnownStack[].item.paid.Mana[].riders[].kind	string
 lastKnownStack[].item.paid.Mana[].riders[].production	custom(uuid.UUID)
+lastKnownStack[].item.paid.Mana[].riders[].setBasePT	bool
 lastKnownStack[].item.paid.Mana[].riders[].trigger	string
 lastKnownStack[].item.paid.Mana[].riders[].untilEndOfTurn	bool
 lastKnownStack[].item.paid.Mana[].riders[].untilYourNextTurn	bool
@@ -31169,6 +31246,7 @@ lastKnownStack[].item.trigger.Event.converted	bool
 lastKnownStack[].item.trigger.Event.crime_committed	bool
 lastKnownStack[].item.trigger.Event.damage_not_life_loss	number:int
 lastKnownStack[].item.trigger.Event.discard_cause	string
+lastKnownStack[].item.trigger.Event.effectController	custom(uuid.UUID)
 lastKnownStack[].item.trigger.Event.entered_from	string
 lastKnownStack[].item.trigger.Event.entered_from_owner	custom(uuid.UUID)
 lastKnownStack[].item.trigger.Event.error_msg	string
@@ -32152,6 +32230,8 @@ match.decks[].fixed[].provenance.mana[].forX	bool
 match.decks[].fixed[].provenance.mana[].riders	array
 match.decks[].fixed[].provenance.mana[].riders[]	object
 match.decks[].fixed[].provenance.mana[].riders[].applied	bool
+match.decks[].fixed[].provenance.mana[].riders[].basePower	number:int
+match.decks[].fixed[].provenance.mana[].riders[].baseToughness	number:int
 match.decks[].fixed[].provenance.mana[].riders[].count	string
 match.decks[].fixed[].provenance.mana[].riders[].counterKind	string
 match.decks[].fixed[].provenance.mana[].riders[].counters	number:int
@@ -32159,6 +32239,7 @@ match.decks[].fixed[].provenance.mana[].riders[].keywords	array
 match.decks[].fixed[].provenance.mana[].riders[].keywords[]	string
 match.decks[].fixed[].provenance.mana[].riders[].kind	string
 match.decks[].fixed[].provenance.mana[].riders[].production	custom(uuid.UUID)
+match.decks[].fixed[].provenance.mana[].riders[].setBasePT	bool
 match.decks[].fixed[].provenance.mana[].riders[].trigger	string
 match.decks[].fixed[].provenance.mana[].riders[].untilEndOfTurn	bool
 match.decks[].fixed[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -32956,6 +33037,8 @@ match.decks[].main[].provenance.mana[].forX	bool
 match.decks[].main[].provenance.mana[].riders	array
 match.decks[].main[].provenance.mana[].riders[]	object
 match.decks[].main[].provenance.mana[].riders[].applied	bool
+match.decks[].main[].provenance.mana[].riders[].basePower	number:int
+match.decks[].main[].provenance.mana[].riders[].baseToughness	number:int
 match.decks[].main[].provenance.mana[].riders[].count	string
 match.decks[].main[].provenance.mana[].riders[].counterKind	string
 match.decks[].main[].provenance.mana[].riders[].counters	number:int
@@ -32963,6 +33046,7 @@ match.decks[].main[].provenance.mana[].riders[].keywords	array
 match.decks[].main[].provenance.mana[].riders[].keywords[]	string
 match.decks[].main[].provenance.mana[].riders[].kind	string
 match.decks[].main[].provenance.mana[].riders[].production	custom(uuid.UUID)
+match.decks[].main[].provenance.mana[].riders[].setBasePT	bool
 match.decks[].main[].provenance.mana[].riders[].trigger	string
 match.decks[].main[].provenance.mana[].riders[].untilEndOfTurn	bool
 match.decks[].main[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -33763,6 +33847,8 @@ match.decks[].side[].provenance.mana[].forX	bool
 match.decks[].side[].provenance.mana[].riders	array
 match.decks[].side[].provenance.mana[].riders[]	object
 match.decks[].side[].provenance.mana[].riders[].applied	bool
+match.decks[].side[].provenance.mana[].riders[].basePower	number:int
+match.decks[].side[].provenance.mana[].riders[].baseToughness	number:int
 match.decks[].side[].provenance.mana[].riders[].count	string
 match.decks[].side[].provenance.mana[].riders[].counterKind	string
 match.decks[].side[].provenance.mana[].riders[].counters	number:int
@@ -33770,6 +33856,7 @@ match.decks[].side[].provenance.mana[].riders[].keywords	array
 match.decks[].side[].provenance.mana[].riders[].keywords[]	string
 match.decks[].side[].provenance.mana[].riders[].kind	string
 match.decks[].side[].provenance.mana[].riders[].production	custom(uuid.UUID)
+match.decks[].side[].provenance.mana[].riders[].setBasePT	bool
 match.decks[].side[].provenance.mana[].riders[].trigger	string
 match.decks[].side[].provenance.mana[].riders[].untilEndOfTurn	bool
 match.decks[].side[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -33955,6 +34042,7 @@ movesAwaitingTokens[].counterTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].counterTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.error_msg	string
@@ -34740,6 +34828,7 @@ movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.error_msg	string
@@ -35516,6 +35605,7 @@ movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.error_msg	string
@@ -36523,6 +36613,7 @@ movesAwaitingTokens[].damageTail.sourceLki.CantTransform	bool
 movesAwaitingTokens[].damageTail.sourceLki.ColorlessDamageSourceColors	string
 movesAwaitingTokens[].damageTail.sourceLki.Colors	array
 movesAwaitingTokens[].damageTail.sourceLki.Colors[]	string
+movesAwaitingTokens[].damageTail.sourceLki.ControlEffectController	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.sourceLki.ControlSource	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.sourceLki.Controller	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.sourceLki.CostPower	array
@@ -36679,6 +36770,7 @@ movesAwaitingTokens[].damageTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].damageTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.error_msg	string
@@ -37610,6 +37702,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.conv
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.error_msg	string
@@ -38467,6 +38560,7 @@ movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.error_msg	string
@@ -39243,6 +39337,7 @@ movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.error_msg	string
@@ -40055,6 +40150,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.convert
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.error_msg	string
@@ -40853,6 +40949,7 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.error_msg	string
@@ -42308,6 +42405,8 @@ movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].forX	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders	array
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[]	object
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].applied	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].basePower	number:int
+movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].baseToughness	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].count	string
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].counterKind	string
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].counters	number:int
@@ -42315,6 +42414,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].key
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].keywords[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].kind	string
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].production	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].setBasePT	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].trigger	string
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].untilEndOfTurn	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -42463,6 +42563,7 @@ movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.error_msg	string
@@ -43268,6 +43369,7 @@ movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.error_msg	string
@@ -44047,6 +44149,7 @@ movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.error_msg	string
@@ -45486,6 +45589,8 @@ movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].forX	bool
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders	array
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[]	object
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].applied	bool
+movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].basePower	number:int
+movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].baseToughness	number:int
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].count	string
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].counterKind	string
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].counters	number:int
@@ -45493,6 +45598,7 @@ movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].keywords
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].keywords[]	string
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].kind	string
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].production	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].setBasePT	bool
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].trigger	string
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].untilEndOfTurn	bool
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -46292,6 +46398,8 @@ movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].forX	bool
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders	array
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[]	object
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].applied	bool
+movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].basePower	number:int
+movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].baseToughness	number:int
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].count	string
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].counterKind	string
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].counters	number:int
@@ -46299,6 +46407,7 @@ movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].keywords	ar
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].keywords[]	string
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].kind	string
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].production	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].setBasePT	bool
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].trigger	string
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].untilEndOfTurn	bool
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -46440,6 +46549,7 @@ movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.error_msg	string
@@ -47214,6 +47324,7 @@ movesAwaitingTokens[].millTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].millTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.error_msg	string
@@ -48246,6 +48357,7 @@ movesAwaitingTokens[].sourceLki.CantTransform	bool
 movesAwaitingTokens[].sourceLki.ColorlessDamageSourceColors	string
 movesAwaitingTokens[].sourceLki.Colors	array
 movesAwaitingTokens[].sourceLki.Colors[]	string
+movesAwaitingTokens[].sourceLki.ControlEffectController	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki.ControlSource	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki.Controller	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki.CostPower	array
@@ -48401,6 +48513,8 @@ movesAwaitingTokens[].stackItem.paid.Mana[].forX	bool
 movesAwaitingTokens[].stackItem.paid.Mana[].riders	array
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[]	object
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[].applied	bool
+movesAwaitingTokens[].stackItem.paid.Mana[].riders[].basePower	number:int
+movesAwaitingTokens[].stackItem.paid.Mana[].riders[].baseToughness	number:int
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[].count	string
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[].counterKind	string
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[].counters	number:int
@@ -48408,6 +48522,7 @@ movesAwaitingTokens[].stackItem.paid.Mana[].riders[].keywords	array
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[].keywords[]	string
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[].kind	string
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[].production	custom(uuid.UUID)
+movesAwaitingTokens[].stackItem.paid.Mana[].riders[].setBasePT	bool
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[].trigger	string
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[].untilEndOfTurn	bool
 movesAwaitingTokens[].stackItem.paid.Mana[].riders[].untilYourNextTurn	bool
@@ -48606,6 +48721,7 @@ movesAwaitingTokens[].stackItem.trigger.Event.converted	bool
 movesAwaitingTokens[].stackItem.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].stackItem.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].stackItem.trigger.Event.discard_cause	string
+movesAwaitingTokens[].stackItem.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.trigger.Event.entered_from	string
 movesAwaitingTokens[].stackItem.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.trigger.Event.error_msg	string
@@ -49480,6 +49596,8 @@ movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].forX	bool
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders	array
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[]	object
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].applied	bool
+movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].basePower	number:int
+movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].baseToughness	number:int
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].count	string
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].counterKind	string
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].counters	number:int
@@ -49487,6 +49605,7 @@ movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].keywords
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].keywords[]	string
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].kind	string
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].production	custom(uuid.UUID)
+movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].setBasePT	bool
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].trigger	string
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].untilEndOfTurn	bool
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -49629,6 +49748,7 @@ movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.converted	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.error_msg	string
@@ -51082,6 +51202,8 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].forX
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[]	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].applied	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].basePower	number:int
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].baseToughness	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].count	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].counterKind	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].counters	number:int
@@ -51089,6 +51211,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].ride
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].keywords[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].kind	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].production	custom(uuid.UUID)
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].setBasePT	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].trigger	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].untilEndOfTurn	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -51902,6 +52025,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].forX	
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].applied	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].basePower	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].baseToughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].count	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].counterKind	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].counters	number:int
@@ -51909,6 +52034,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].rider
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].keywords[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].kind	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].production	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].setBasePT	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].trigger	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].untilEndOfTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -52708,6 +52834,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].forX	boo
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].applied	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].basePower	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].baseToughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].count	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].counterKind	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].counters	number:int
@@ -52715,6 +52843,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[]
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].keywords[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].kind	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].production	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].setBasePT	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].trigger	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].untilEndOfTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -52856,6 +52985,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.converte
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.error_msg	string
@@ -53668,6 +53798,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.co
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.error_msg	string
@@ -54442,6 +54573,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.converted	boo
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.error_msg	string
@@ -55236,6 +55368,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.converted	b
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.error_msg	string
@@ -56101,6 +56234,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.converted	
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.crime_committed	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.discard_cause	string
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.entered_from	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.error_msg	string
@@ -57535,6 +57669,8 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].forX	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[]	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].applied	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].basePower	number:int
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].baseToughness	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].count	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].counterKind	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].counters	number:int
@@ -57542,6 +57678,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].ke
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].keywords[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].kind	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].production	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].setBasePT	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].trigger	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].untilEndOfTurn	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -57760,6 +57897,8 @@ pausedModeWalk.item.paid.Mana[].forX	bool
 pausedModeWalk.item.paid.Mana[].riders	array
 pausedModeWalk.item.paid.Mana[].riders[]	object
 pausedModeWalk.item.paid.Mana[].riders[].applied	bool
+pausedModeWalk.item.paid.Mana[].riders[].basePower	number:int
+pausedModeWalk.item.paid.Mana[].riders[].baseToughness	number:int
 pausedModeWalk.item.paid.Mana[].riders[].count	string
 pausedModeWalk.item.paid.Mana[].riders[].counterKind	string
 pausedModeWalk.item.paid.Mana[].riders[].counters	number:int
@@ -57767,6 +57906,7 @@ pausedModeWalk.item.paid.Mana[].riders[].keywords	array
 pausedModeWalk.item.paid.Mana[].riders[].keywords[]	string
 pausedModeWalk.item.paid.Mana[].riders[].kind	string
 pausedModeWalk.item.paid.Mana[].riders[].production	custom(uuid.UUID)
+pausedModeWalk.item.paid.Mana[].riders[].setBasePT	bool
 pausedModeWalk.item.paid.Mana[].riders[].trigger	string
 pausedModeWalk.item.paid.Mana[].riders[].untilEndOfTurn	bool
 pausedModeWalk.item.paid.Mana[].riders[].untilYourNextTurn	bool
@@ -57965,6 +58105,7 @@ pausedModeWalk.item.trigger.Event.converted	bool
 pausedModeWalk.item.trigger.Event.crime_committed	bool
 pausedModeWalk.item.trigger.Event.damage_not_life_loss	number:int
 pausedModeWalk.item.trigger.Event.discard_cause	string
+pausedModeWalk.item.trigger.Event.effectController	custom(uuid.UUID)
 pausedModeWalk.item.trigger.Event.entered_from	string
 pausedModeWalk.item.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pausedModeWalk.item.trigger.Event.error_msg	string
@@ -58163,6 +58304,8 @@ pausedResolutionTail.item.paid.Mana[].forX	bool
 pausedResolutionTail.item.paid.Mana[].riders	array
 pausedResolutionTail.item.paid.Mana[].riders[]	object
 pausedResolutionTail.item.paid.Mana[].riders[].applied	bool
+pausedResolutionTail.item.paid.Mana[].riders[].basePower	number:int
+pausedResolutionTail.item.paid.Mana[].riders[].baseToughness	number:int
 pausedResolutionTail.item.paid.Mana[].riders[].count	string
 pausedResolutionTail.item.paid.Mana[].riders[].counterKind	string
 pausedResolutionTail.item.paid.Mana[].riders[].counters	number:int
@@ -58170,6 +58313,7 @@ pausedResolutionTail.item.paid.Mana[].riders[].keywords	array
 pausedResolutionTail.item.paid.Mana[].riders[].keywords[]	string
 pausedResolutionTail.item.paid.Mana[].riders[].kind	string
 pausedResolutionTail.item.paid.Mana[].riders[].production	custom(uuid.UUID)
+pausedResolutionTail.item.paid.Mana[].riders[].setBasePT	bool
 pausedResolutionTail.item.paid.Mana[].riders[].trigger	string
 pausedResolutionTail.item.paid.Mana[].riders[].untilEndOfTurn	bool
 pausedResolutionTail.item.paid.Mana[].riders[].untilYourNextTurn	bool
@@ -58368,6 +58512,7 @@ pausedResolutionTail.item.trigger.Event.converted	bool
 pausedResolutionTail.item.trigger.Event.crime_committed	bool
 pausedResolutionTail.item.trigger.Event.damage_not_life_loss	number:int
 pausedResolutionTail.item.trigger.Event.discard_cause	string
+pausedResolutionTail.item.trigger.Event.effectController	custom(uuid.UUID)
 pausedResolutionTail.item.trigger.Event.entered_from	string
 pausedResolutionTail.item.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pausedResolutionTail.item.trigger.Event.error_msg	string
@@ -58560,6 +58705,8 @@ pausedStepWalk.item.paid.Mana[].forX	bool
 pausedStepWalk.item.paid.Mana[].riders	array
 pausedStepWalk.item.paid.Mana[].riders[]	object
 pausedStepWalk.item.paid.Mana[].riders[].applied	bool
+pausedStepWalk.item.paid.Mana[].riders[].basePower	number:int
+pausedStepWalk.item.paid.Mana[].riders[].baseToughness	number:int
 pausedStepWalk.item.paid.Mana[].riders[].count	string
 pausedStepWalk.item.paid.Mana[].riders[].counterKind	string
 pausedStepWalk.item.paid.Mana[].riders[].counters	number:int
@@ -58567,6 +58714,7 @@ pausedStepWalk.item.paid.Mana[].riders[].keywords	array
 pausedStepWalk.item.paid.Mana[].riders[].keywords[]	string
 pausedStepWalk.item.paid.Mana[].riders[].kind	string
 pausedStepWalk.item.paid.Mana[].riders[].production	custom(uuid.UUID)
+pausedStepWalk.item.paid.Mana[].riders[].setBasePT	bool
 pausedStepWalk.item.paid.Mana[].riders[].trigger	string
 pausedStepWalk.item.paid.Mana[].riders[].untilEndOfTurn	bool
 pausedStepWalk.item.paid.Mana[].riders[].untilYourNextTurn	bool
@@ -58765,6 +58913,7 @@ pausedStepWalk.item.trigger.Event.converted	bool
 pausedStepWalk.item.trigger.Event.crime_committed	bool
 pausedStepWalk.item.trigger.Event.damage_not_life_loss	number:int
 pausedStepWalk.item.trigger.Event.discard_cause	string
+pausedStepWalk.item.trigger.Event.effectController	custom(uuid.UUID)
 pausedStepWalk.item.trigger.Event.entered_from	string
 pausedStepWalk.item.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pausedStepWalk.item.trigger.Event.error_msg	string
@@ -58984,6 +59133,7 @@ pendingChoices[].asked.trigger.Event.converted	bool
 pendingChoices[].asked.trigger.Event.crime_committed	bool
 pendingChoices[].asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].asked.trigger.Event.discard_cause	string
+pendingChoices[].asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].asked.trigger.Event.entered_from	string
 pendingChoices[].asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].asked.trigger.Event.error_msg	string
@@ -60045,6 +60195,8 @@ pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].forX	bo
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders	array
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[]	object
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].applied	bool
+pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].basePower	number:int
+pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].count	string
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].counterKind	string
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].counters	number:int
@@ -60052,6 +60204,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].keywords[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].kind	string
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].trigger	string
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -60871,6 +61024,8 @@ pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].forX	bo
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders	array
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[]	object
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].applied	bool
+pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].basePower	number:int
+pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].count	string
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].counterKind	string
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].counters	number:int
@@ -60878,6 +61033,7 @@ pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].keywords[]	string
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].kind	string
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].trigger	string
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -61024,6 +61180,7 @@ pendingChoices[].attackSplit.tail.asked.trigger.Event.converted	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.crime_committed	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].attackSplit.tail.asked.trigger.Event.discard_cause	string
+pendingChoices[].attackSplit.tail.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.asked.trigger.Event.entered_from	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.asked.trigger.Event.error_msg	string
@@ -62453,6 +62610,8 @@ pendingChoices[].attackSplit.template.provenance.mana[].forX	bool
 pendingChoices[].attackSplit.template.provenance.mana[].riders	array
 pendingChoices[].attackSplit.template.provenance.mana[].riders[]	object
 pendingChoices[].attackSplit.template.provenance.mana[].riders[].applied	bool
+pendingChoices[].attackSplit.template.provenance.mana[].riders[].basePower	number:int
+pendingChoices[].attackSplit.template.provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].attackSplit.template.provenance.mana[].riders[].count	string
 pendingChoices[].attackSplit.template.provenance.mana[].riders[].counterKind	string
 pendingChoices[].attackSplit.template.provenance.mana[].riders[].counters	number:int
@@ -62460,6 +62619,7 @@ pendingChoices[].attackSplit.template.provenance.mana[].riders[].keywords	array
 pendingChoices[].attackSplit.template.provenance.mana[].riders[].keywords[]	string
 pendingChoices[].attackSplit.template.provenance.mana[].riders[].kind	string
 pendingChoices[].attackSplit.template.provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].attackSplit.template.provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].attackSplit.template.provenance.mana[].riders[].trigger	string
 pendingChoices[].attackSplit.template.provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].attackSplit.template.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -62641,6 +62801,8 @@ pendingChoices[].copyWalk.item.paid.Mana[].forX	bool
 pendingChoices[].copyWalk.item.paid.Mana[].riders	array
 pendingChoices[].copyWalk.item.paid.Mana[].riders[]	object
 pendingChoices[].copyWalk.item.paid.Mana[].riders[].applied	bool
+pendingChoices[].copyWalk.item.paid.Mana[].riders[].basePower	number:int
+pendingChoices[].copyWalk.item.paid.Mana[].riders[].baseToughness	number:int
 pendingChoices[].copyWalk.item.paid.Mana[].riders[].count	string
 pendingChoices[].copyWalk.item.paid.Mana[].riders[].counterKind	string
 pendingChoices[].copyWalk.item.paid.Mana[].riders[].counters	number:int
@@ -62648,6 +62810,7 @@ pendingChoices[].copyWalk.item.paid.Mana[].riders[].keywords	array
 pendingChoices[].copyWalk.item.paid.Mana[].riders[].keywords[]	string
 pendingChoices[].copyWalk.item.paid.Mana[].riders[].kind	string
 pendingChoices[].copyWalk.item.paid.Mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].copyWalk.item.paid.Mana[].riders[].setBasePT	bool
 pendingChoices[].copyWalk.item.paid.Mana[].riders[].trigger	string
 pendingChoices[].copyWalk.item.paid.Mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].copyWalk.item.paid.Mana[].riders[].untilYourNextTurn	bool
@@ -62846,6 +63009,7 @@ pendingChoices[].copyWalk.item.trigger.Event.converted	bool
 pendingChoices[].copyWalk.item.trigger.Event.crime_committed	bool
 pendingChoices[].copyWalk.item.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].copyWalk.item.trigger.Event.discard_cause	string
+pendingChoices[].copyWalk.item.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.trigger.Event.entered_from	string
 pendingChoices[].copyWalk.item.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.trigger.Event.error_msg	string
@@ -63708,6 +63872,8 @@ pendingChoices[].copyWalk.src.provenance.mana[].forX	bool
 pendingChoices[].copyWalk.src.provenance.mana[].riders	array
 pendingChoices[].copyWalk.src.provenance.mana[].riders[]	object
 pendingChoices[].copyWalk.src.provenance.mana[].riders[].applied	bool
+pendingChoices[].copyWalk.src.provenance.mana[].riders[].basePower	number:int
+pendingChoices[].copyWalk.src.provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].copyWalk.src.provenance.mana[].riders[].count	string
 pendingChoices[].copyWalk.src.provenance.mana[].riders[].counterKind	string
 pendingChoices[].copyWalk.src.provenance.mana[].riders[].counters	number:int
@@ -63715,6 +63881,7 @@ pendingChoices[].copyWalk.src.provenance.mana[].riders[].keywords	array
 pendingChoices[].copyWalk.src.provenance.mana[].riders[].keywords[]	string
 pendingChoices[].copyWalk.src.provenance.mana[].riders[].kind	string
 pendingChoices[].copyWalk.src.provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].copyWalk.src.provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].copyWalk.src.provenance.mana[].riders[].trigger	string
 pendingChoices[].copyWalk.src.provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].copyWalk.src.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -64166,6 +64333,7 @@ pendingChoices[].damageAssignment.SourceLKI.CantTransform	bool
 pendingChoices[].damageAssignment.SourceLKI.ColorlessDamageSourceColors	string
 pendingChoices[].damageAssignment.SourceLKI.Colors	array
 pendingChoices[].damageAssignment.SourceLKI.Colors[]	string
+pendingChoices[].damageAssignment.SourceLKI.ControlEffectController	custom(uuid.UUID)
 pendingChoices[].damageAssignment.SourceLKI.ControlSource	custom(uuid.UUID)
 pendingChoices[].damageAssignment.SourceLKI.Controller	custom(uuid.UUID)
 pendingChoices[].damageAssignment.SourceLKI.CostPower	array
@@ -64347,6 +64515,7 @@ pendingChoices[].diceRoll.then.asked.trigger.Event.converted	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].diceRoll.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].diceRoll.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.asked.trigger.Event.entered_from	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.asked.trigger.Event.error_msg	string
@@ -65391,6 +65560,7 @@ pendingChoices[].divideShield.staged[].lki.CantTransform	bool
 pendingChoices[].divideShield.staged[].lki.ColorlessDamageSourceColors	string
 pendingChoices[].divideShield.staged[].lki.Colors	array
 pendingChoices[].divideShield.staged[].lki.Colors[]	string
+pendingChoices[].divideShield.staged[].lki.ControlEffectController	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].lki.ControlSource	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].lki.Controller	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].lki.CostPower	array
@@ -65773,6 +65943,7 @@ pendingChoices[].divideShield.staged[].sourceLki.CantTransform	bool
 pendingChoices[].divideShield.staged[].sourceLki.ColorlessDamageSourceColors	string
 pendingChoices[].divideShield.staged[].sourceLki.Colors	array
 pendingChoices[].divideShield.staged[].sourceLki.Colors[]	string
+pendingChoices[].divideShield.staged[].sourceLki.ControlEffectController	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].sourceLki.ControlSource	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].sourceLki.Controller	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].sourceLki.CostPower	array
@@ -65936,6 +66107,7 @@ pendingChoices[].divideShield.walk.each.asked.trigger.Event.converted	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.crime_committed	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.discard_cause	string
+pendingChoices[].divideShield.walk.each.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.entered_from	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.error_msg	string
@@ -66712,6 +66884,7 @@ pendingChoices[].divideShield.walk.then.asked.trigger.Event.converted	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].divideShield.walk.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.entered_from	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.error_msg	string
@@ -67494,6 +67667,7 @@ pendingChoices[].libraryOrder.then.asked.trigger.Event.converted	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].libraryOrder.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].libraryOrder.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.asked.trigger.Event.entered_from	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.asked.trigger.Event.error_msg	string
@@ -68215,6 +68389,8 @@ pendingChoices[].manaRestrictions[]	string
 pendingChoices[].manaRiders	array
 pendingChoices[].manaRiders[]	object
 pendingChoices[].manaRiders[].applied	bool
+pendingChoices[].manaRiders[].basePower	number:int
+pendingChoices[].manaRiders[].baseToughness	number:int
 pendingChoices[].manaRiders[].count	string
 pendingChoices[].manaRiders[].counterKind	string
 pendingChoices[].manaRiders[].counters	number:int
@@ -68222,6 +68398,7 @@ pendingChoices[].manaRiders[].keywords	array
 pendingChoices[].manaRiders[].keywords[]	string
 pendingChoices[].manaRiders[].kind	string
 pendingChoices[].manaRiders[].production	custom(uuid.UUID)
+pendingChoices[].manaRiders[].setBasePT	bool
 pendingChoices[].manaRiders[].trigger	string
 pendingChoices[].manaRiders[].untilEndOfTurn	bool
 pendingChoices[].manaRiders[].untilYourNextTurn	bool
@@ -68332,6 +68509,7 @@ pendingChoices[].nameThen.asked.trigger.Event.converted	bool
 pendingChoices[].nameThen.asked.trigger.Event.crime_committed	bool
 pendingChoices[].nameThen.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].nameThen.asked.trigger.Event.discard_cause	string
+pendingChoices[].nameThen.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].nameThen.asked.trigger.Event.entered_from	string
 pendingChoices[].nameThen.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].nameThen.asked.trigger.Event.error_msg	string
@@ -69115,6 +69293,7 @@ pendingChoices[].ordered.asked.trigger.Event.converted	bool
 pendingChoices[].ordered.asked.trigger.Event.crime_committed	bool
 pendingChoices[].ordered.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].ordered.asked.trigger.Event.discard_cause	string
+pendingChoices[].ordered.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].ordered.asked.trigger.Event.entered_from	string
 pendingChoices[].ordered.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].ordered.asked.trigger.Event.error_msg	string
@@ -69652,6 +69831,7 @@ pendingChoices[].pickTail.asked.trigger.Event.converted	bool
 pendingChoices[].pickTail.asked.trigger.Event.crime_committed	bool
 pendingChoices[].pickTail.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].pickTail.asked.trigger.Event.discard_cause	string
+pendingChoices[].pickTail.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].pickTail.asked.trigger.Event.entered_from	string
 pendingChoices[].pickTail.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].pickTail.asked.trigger.Event.error_msg	string
@@ -70476,6 +70656,7 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.co
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.error_msg	string
@@ -71261,6 +71442,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.error_msg	string
@@ -72037,6 +72219,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.error_msg	string
@@ -73044,6 +73227,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.CantTransform	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.ColorlessDamageSourceColors	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Colors	array
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Colors[]	string
+pendingChoices[].replacementResume.event.damageTail.sourceLki.ControlEffectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.sourceLki.ControlSource	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.sourceLki.CostPower	array
@@ -73200,6 +73384,7 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.con
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.error_msg	string
@@ -74131,6 +74316,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.error_msg	string
@@ -74988,6 +75174,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Even
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.error_msg	string
@@ -75764,6 +75951,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.con
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.error_msg	string
@@ -76576,6 +76764,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.tr
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.error_msg	string
@@ -77374,6 +77563,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Eve
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.error_msg	string
@@ -78829,6 +79019,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[]	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].applied	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].basePower	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].count	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].counterKind	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].counters	number:int
@@ -78836,6 +79028,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].keywords[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].kind	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].trigger	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -78984,6 +79177,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Ev
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.error_msg	string
@@ -79789,6 +79983,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.error_msg	string
@@ -80568,6 +80763,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.conve
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.error_msg	string
@@ -82007,6 +82203,8 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[]	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].applied	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].basePower	number:int
+pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].count	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].counterKind	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].counters	number:int
@@ -82014,6 +82212,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].keywords[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].kind	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].trigger	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -82813,6 +83012,8 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].f
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[]	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].applied	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].basePower	number:int
+pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].count	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].counterKind	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].counters	number:int
@@ -82820,6 +83021,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].r
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].keywords[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].kind	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].trigger	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -82961,6 +83163,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.c
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.error_msg	string
@@ -83735,6 +83938,7 @@ pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.conve
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.error_msg	string
@@ -84767,6 +84971,7 @@ pendingChoices[].replacementResume.event.sourceLki.CantTransform	bool
 pendingChoices[].replacementResume.event.sourceLki.ColorlessDamageSourceColors	string
 pendingChoices[].replacementResume.event.sourceLki.Colors	array
 pendingChoices[].replacementResume.event.sourceLki.Colors[]	string
+pendingChoices[].replacementResume.event.sourceLki.ControlEffectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki.ControlSource	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki.Controller	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki.CostPower	array
@@ -84922,6 +85127,8 @@ pendingChoices[].replacementResume.event.stackItem.paid.Mana[].forX	bool
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders	array
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[]	object
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].applied	bool
+pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].basePower	number:int
+pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].baseToughness	number:int
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].count	string
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].counterKind	string
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].counters	number:int
@@ -84929,6 +85136,7 @@ pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].keywords
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].keywords[]	string
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].kind	string
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].setBasePT	bool
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].trigger	string
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].riders[].untilYourNextTurn	bool
@@ -85127,6 +85335,7 @@ pendingChoices[].replacementResume.event.stackItem.trigger.Event.converted	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.stackItem.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.error_msg	string
@@ -86001,6 +86210,8 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[]	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].applied	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].basePower	number:int
+pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].count	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].counterKind	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].counters	number:int
@@ -86008,6 +86219,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].keywords[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].kind	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].trigger	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -86150,6 +86362,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.conv
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.error_msg	string
@@ -87603,6 +87816,8 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pro
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[]	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].applied	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].basePower	number:int
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].count	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].counterKind	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].counters	number:int
@@ -87610,6 +87825,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pro
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].keywords[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].kind	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].trigger	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -88423,6 +88639,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].prov
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].applied	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].basePower	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].count	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].counterKind	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].counters	number:int
@@ -88430,6 +88648,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].prov
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].kind	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].trigger	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -89229,6 +89448,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provena
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].applied	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].basePower	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].count	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].counterKind	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].counters	number:int
@@ -89236,6 +89457,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provena
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].kind	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].trigger	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -89377,6 +89599,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tri
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.error_msg	string
@@ -90189,6 +90412,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.error_msg	string
@@ -90963,6 +91187,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.error_msg	string
@@ -91757,6 +91982,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigge
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.error_msg	string
@@ -92622,6 +92848,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigg
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.crime_committed	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.discard_cause	string
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.entered_from	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.error_msg	string
@@ -94056,6 +94283,8 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[]	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].applied	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].basePower	number:int
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].count	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].counterKind	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].counters	number:int
@@ -94063,6 +94292,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].kind	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].trigger	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -94236,6 +94466,7 @@ pendingChoices[].scryThen.asked.trigger.Event.converted	bool
 pendingChoices[].scryThen.asked.trigger.Event.crime_committed	bool
 pendingChoices[].scryThen.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].scryThen.asked.trigger.Event.discard_cause	string
+pendingChoices[].scryThen.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].scryThen.asked.trigger.Event.entered_from	string
 pendingChoices[].scryThen.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].scryThen.asked.trigger.Event.error_msg	string
@@ -95064,6 +95295,7 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.converted	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.crime_committed	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.discard_cause	string
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.entered_from	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.error_msg	string
@@ -96451,6 +96683,7 @@ pendingChoices[].targetWalk.frame.lki.CantTransform	bool
 pendingChoices[].targetWalk.frame.lki.ColorlessDamageSourceColors	string
 pendingChoices[].targetWalk.frame.lki.Colors	array
 pendingChoices[].targetWalk.frame.lki.Colors[]	string
+pendingChoices[].targetWalk.frame.lki.ControlEffectController	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.lki.ControlSource	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.lki.Controller	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.lki.CostPower	array
@@ -97302,6 +97535,8 @@ pendingChoices[].targetWalk.frame.source.provenance.mana[].forX	bool
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders	array
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[]	object
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].applied	bool
+pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].basePower	number:int
+pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].count	string
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].counterKind	string
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].counters	number:int
@@ -97309,6 +97544,7 @@ pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].keywords	arr
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].keywords[]	string
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].kind	string
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].trigger	string
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].targetWalk.frame.source.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -97417,6 +97653,7 @@ pendingChoices[].targetWalk.frame.trigger.Event.converted	bool
 pendingChoices[].targetWalk.frame.trigger.Event.crime_committed	bool
 pendingChoices[].targetWalk.frame.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].targetWalk.frame.trigger.Event.discard_cause	string
+pendingChoices[].targetWalk.frame.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.trigger.Event.entered_from	string
 pendingChoices[].targetWalk.frame.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.trigger.Event.error_msg	string
@@ -97843,6 +98080,7 @@ pendingChoices[].triggerFrame.lki.CantTransform	bool
 pendingChoices[].triggerFrame.lki.ColorlessDamageSourceColors	string
 pendingChoices[].triggerFrame.lki.Colors	array
 pendingChoices[].triggerFrame.lki.Colors[]	string
+pendingChoices[].triggerFrame.lki.ControlEffectController	custom(uuid.UUID)
 pendingChoices[].triggerFrame.lki.ControlSource	custom(uuid.UUID)
 pendingChoices[].triggerFrame.lki.Controller	custom(uuid.UUID)
 pendingChoices[].triggerFrame.lki.CostPower	array
@@ -98694,6 +98932,8 @@ pendingChoices[].triggerFrame.source.provenance.mana[].forX	bool
 pendingChoices[].triggerFrame.source.provenance.mana[].riders	array
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[]	object
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[].applied	bool
+pendingChoices[].triggerFrame.source.provenance.mana[].riders[].basePower	number:int
+pendingChoices[].triggerFrame.source.provenance.mana[].riders[].baseToughness	number:int
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[].count	string
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[].counterKind	string
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[].counters	number:int
@@ -98701,6 +98941,7 @@ pendingChoices[].triggerFrame.source.provenance.mana[].riders[].keywords	array
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[].keywords[]	string
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[].kind	string
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[].production	custom(uuid.UUID)
+pendingChoices[].triggerFrame.source.provenance.mana[].riders[].setBasePT	bool
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[].trigger	string
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[].untilEndOfTurn	bool
 pendingChoices[].triggerFrame.source.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -98809,6 +99050,7 @@ pendingChoices[].triggerFrame.trigger.Event.converted	bool
 pendingChoices[].triggerFrame.trigger.Event.crime_committed	bool
 pendingChoices[].triggerFrame.trigger.Event.damage_not_life_loss	number:int
 pendingChoices[].triggerFrame.trigger.Event.discard_cause	string
+pendingChoices[].triggerFrame.trigger.Event.effectController	custom(uuid.UUID)
 pendingChoices[].triggerFrame.trigger.Event.entered_from	string
 pendingChoices[].triggerFrame.trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingChoices[].triggerFrame.trigger.Event.error_msg	string
@@ -99010,6 +99252,8 @@ pendingTriggers[].paid.Mana[].forX	bool
 pendingTriggers[].paid.Mana[].riders	array
 pendingTriggers[].paid.Mana[].riders[]	object
 pendingTriggers[].paid.Mana[].riders[].applied	bool
+pendingTriggers[].paid.Mana[].riders[].basePower	number:int
+pendingTriggers[].paid.Mana[].riders[].baseToughness	number:int
 pendingTriggers[].paid.Mana[].riders[].count	string
 pendingTriggers[].paid.Mana[].riders[].counterKind	string
 pendingTriggers[].paid.Mana[].riders[].counters	number:int
@@ -99017,6 +99261,7 @@ pendingTriggers[].paid.Mana[].riders[].keywords	array
 pendingTriggers[].paid.Mana[].riders[].keywords[]	string
 pendingTriggers[].paid.Mana[].riders[].kind	string
 pendingTriggers[].paid.Mana[].riders[].production	custom(uuid.UUID)
+pendingTriggers[].paid.Mana[].riders[].setBasePT	bool
 pendingTriggers[].paid.Mana[].riders[].trigger	string
 pendingTriggers[].paid.Mana[].riders[].untilEndOfTurn	bool
 pendingTriggers[].paid.Mana[].riders[].untilYourNextTurn	bool
@@ -99215,6 +99460,7 @@ pendingTriggers[].trigger.Event.converted	bool
 pendingTriggers[].trigger.Event.crime_committed	bool
 pendingTriggers[].trigger.Event.damage_not_life_loss	number:int
 pendingTriggers[].trigger.Event.discard_cause	string
+pendingTriggers[].trigger.Event.effectController	custom(uuid.UUID)
 pendingTriggers[].trigger.Event.entered_from	string
 pendingTriggers[].trigger.Event.entered_from_owner	custom(uuid.UUID)
 pendingTriggers[].trigger.Event.error_msg	string
@@ -100371,6 +100617,8 @@ phasedOut.cards[].provenance.mana[].forX	bool
 phasedOut.cards[].provenance.mana[].riders	array
 phasedOut.cards[].provenance.mana[].riders[]	object
 phasedOut.cards[].provenance.mana[].riders[].applied	bool
+phasedOut.cards[].provenance.mana[].riders[].basePower	number:int
+phasedOut.cards[].provenance.mana[].riders[].baseToughness	number:int
 phasedOut.cards[].provenance.mana[].riders[].count	string
 phasedOut.cards[].provenance.mana[].riders[].counterKind	string
 phasedOut.cards[].provenance.mana[].riders[].counters	number:int
@@ -100378,6 +100626,7 @@ phasedOut.cards[].provenance.mana[].riders[].keywords	array
 phasedOut.cards[].provenance.mana[].riders[].keywords[]	string
 phasedOut.cards[].provenance.mana[].riders[].kind	string
 phasedOut.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+phasedOut.cards[].provenance.mana[].riders[].setBasePT	bool
 phasedOut.cards[].provenance.mana[].riders[].trigger	string
 phasedOut.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 phasedOut.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -101183,6 +101432,8 @@ planechase.deck.cards[].provenance.mana[].forX	bool
 planechase.deck.cards[].provenance.mana[].riders	array
 planechase.deck.cards[].provenance.mana[].riders[]	object
 planechase.deck.cards[].provenance.mana[].riders[].applied	bool
+planechase.deck.cards[].provenance.mana[].riders[].basePower	number:int
+planechase.deck.cards[].provenance.mana[].riders[].baseToughness	number:int
 planechase.deck.cards[].provenance.mana[].riders[].count	string
 planechase.deck.cards[].provenance.mana[].riders[].counterKind	string
 planechase.deck.cards[].provenance.mana[].riders[].counters	number:int
@@ -101190,6 +101441,7 @@ planechase.deck.cards[].provenance.mana[].riders[].keywords	array
 planechase.deck.cards[].provenance.mana[].riders[].keywords[]	string
 planechase.deck.cards[].provenance.mana[].riders[].kind	string
 planechase.deck.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+planechase.deck.cards[].provenance.mana[].riders[].setBasePT	bool
 planechase.deck.cards[].provenance.mana[].riders[].trigger	string
 planechase.deck.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 planechase.deck.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -101992,6 +102244,8 @@ planechase.faceUp.cards[].provenance.mana[].forX	bool
 planechase.faceUp.cards[].provenance.mana[].riders	array
 planechase.faceUp.cards[].provenance.mana[].riders[]	object
 planechase.faceUp.cards[].provenance.mana[].riders[].applied	bool
+planechase.faceUp.cards[].provenance.mana[].riders[].basePower	number:int
+planechase.faceUp.cards[].provenance.mana[].riders[].baseToughness	number:int
 planechase.faceUp.cards[].provenance.mana[].riders[].count	string
 planechase.faceUp.cards[].provenance.mana[].riders[].counterKind	string
 planechase.faceUp.cards[].provenance.mana[].riders[].counters	number:int
@@ -101999,6 +102253,7 @@ planechase.faceUp.cards[].provenance.mana[].riders[].keywords	array
 planechase.faceUp.cards[].provenance.mana[].riders[].keywords[]	string
 planechase.faceUp.cards[].provenance.mana[].riders[].kind	string
 planechase.faceUp.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+planechase.faceUp.cards[].provenance.mana[].riders[].setBasePT	bool
 planechase.faceUp.cards[].provenance.mana[].riders[].trigger	string
 planechase.faceUp.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 planechase.faceUp.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -102189,6 +102444,7 @@ promptRuns[].asked.trigger.Event.converted	bool
 promptRuns[].asked.trigger.Event.crime_committed	bool
 promptRuns[].asked.trigger.Event.damage_not_life_loss	number:int
 promptRuns[].asked.trigger.Event.discard_cause	string
+promptRuns[].asked.trigger.Event.effectController	custom(uuid.UUID)
 promptRuns[].asked.trigger.Event.entered_from	string
 promptRuns[].asked.trigger.Event.entered_from_owner	custom(uuid.UUID)
 promptRuns[].asked.trigger.Event.error_msg	string
@@ -103063,6 +103319,8 @@ resolving.card.provenance.mana[].forX	bool
 resolving.card.provenance.mana[].riders	array
 resolving.card.provenance.mana[].riders[]	object
 resolving.card.provenance.mana[].riders[].applied	bool
+resolving.card.provenance.mana[].riders[].basePower	number:int
+resolving.card.provenance.mana[].riders[].baseToughness	number:int
 resolving.card.provenance.mana[].riders[].count	string
 resolving.card.provenance.mana[].riders[].counterKind	string
 resolving.card.provenance.mana[].riders[].counters	number:int
@@ -103070,6 +103328,7 @@ resolving.card.provenance.mana[].riders[].keywords	array
 resolving.card.provenance.mana[].riders[].keywords[]	string
 resolving.card.provenance.mana[].riders[].kind	string
 resolving.card.provenance.mana[].riders[].production	custom(uuid.UUID)
+resolving.card.provenance.mana[].riders[].setBasePT	bool
 resolving.card.provenance.mana[].riders[].trigger	string
 resolving.card.provenance.mana[].riders[].untilEndOfTurn	bool
 resolving.card.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -103211,6 +103470,8 @@ resolving.item.paid.Mana[].forX	bool
 resolving.item.paid.Mana[].riders	array
 resolving.item.paid.Mana[].riders[]	object
 resolving.item.paid.Mana[].riders[].applied	bool
+resolving.item.paid.Mana[].riders[].basePower	number:int
+resolving.item.paid.Mana[].riders[].baseToughness	number:int
 resolving.item.paid.Mana[].riders[].count	string
 resolving.item.paid.Mana[].riders[].counterKind	string
 resolving.item.paid.Mana[].riders[].counters	number:int
@@ -103218,6 +103479,7 @@ resolving.item.paid.Mana[].riders[].keywords	array
 resolving.item.paid.Mana[].riders[].keywords[]	string
 resolving.item.paid.Mana[].riders[].kind	string
 resolving.item.paid.Mana[].riders[].production	custom(uuid.UUID)
+resolving.item.paid.Mana[].riders[].setBasePT	bool
 resolving.item.paid.Mana[].riders[].trigger	string
 resolving.item.paid.Mana[].riders[].untilEndOfTurn	bool
 resolving.item.paid.Mana[].riders[].untilYourNextTurn	bool
@@ -103416,6 +103678,7 @@ resolving.item.trigger.Event.converted	bool
 resolving.item.trigger.Event.crime_committed	bool
 resolving.item.trigger.Event.damage_not_life_loss	number:int
 resolving.item.trigger.Event.discard_cause	string
+resolving.item.trigger.Event.effectController	custom(uuid.UUID)
 resolving.item.trigger.Event.entered_from	string
 resolving.item.trigger.Event.entered_from_owner	custom(uuid.UUID)
 resolving.item.trigger.Event.error_msg	string
@@ -104593,6 +104856,8 @@ seats[].attractionDeck.cards[].provenance.mana[].forX	bool
 seats[].attractionDeck.cards[].provenance.mana[].riders	array
 seats[].attractionDeck.cards[].provenance.mana[].riders[]	object
 seats[].attractionDeck.cards[].provenance.mana[].riders[].applied	bool
+seats[].attractionDeck.cards[].provenance.mana[].riders[].basePower	number:int
+seats[].attractionDeck.cards[].provenance.mana[].riders[].baseToughness	number:int
 seats[].attractionDeck.cards[].provenance.mana[].riders[].count	string
 seats[].attractionDeck.cards[].provenance.mana[].riders[].counterKind	string
 seats[].attractionDeck.cards[].provenance.mana[].riders[].counters	number:int
@@ -104600,6 +104865,7 @@ seats[].attractionDeck.cards[].provenance.mana[].riders[].keywords	array
 seats[].attractionDeck.cards[].provenance.mana[].riders[].keywords[]	string
 seats[].attractionDeck.cards[].provenance.mana[].riders[].kind	string
 seats[].attractionDeck.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+seats[].attractionDeck.cards[].provenance.mana[].riders[].setBasePT	bool
 seats[].attractionDeck.cards[].provenance.mana[].riders[].trigger	string
 seats[].attractionDeck.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 seats[].attractionDeck.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -105604,6 +105870,8 @@ seats[].command.cards[].provenance.mana[].forX	bool
 seats[].command.cards[].provenance.mana[].riders	array
 seats[].command.cards[].provenance.mana[].riders[]	object
 seats[].command.cards[].provenance.mana[].riders[].applied	bool
+seats[].command.cards[].provenance.mana[].riders[].basePower	number:int
+seats[].command.cards[].provenance.mana[].riders[].baseToughness	number:int
 seats[].command.cards[].provenance.mana[].riders[].count	string
 seats[].command.cards[].provenance.mana[].riders[].counterKind	string
 seats[].command.cards[].provenance.mana[].riders[].counters	number:int
@@ -105611,6 +105879,7 @@ seats[].command.cards[].provenance.mana[].riders[].keywords	array
 seats[].command.cards[].provenance.mana[].riders[].keywords[]	string
 seats[].command.cards[].provenance.mana[].riders[].kind	string
 seats[].command.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+seats[].command.cards[].provenance.mana[].riders[].setBasePT	bool
 seats[].command.cards[].provenance.mana[].riders[].trigger	string
 seats[].command.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 seats[].command.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -106415,6 +106684,8 @@ seats[].companion.cards[].provenance.mana[].forX	bool
 seats[].companion.cards[].provenance.mana[].riders	array
 seats[].companion.cards[].provenance.mana[].riders[]	object
 seats[].companion.cards[].provenance.mana[].riders[].applied	bool
+seats[].companion.cards[].provenance.mana[].riders[].basePower	number:int
+seats[].companion.cards[].provenance.mana[].riders[].baseToughness	number:int
 seats[].companion.cards[].provenance.mana[].riders[].count	string
 seats[].companion.cards[].provenance.mana[].riders[].counterKind	string
 seats[].companion.cards[].provenance.mana[].riders[].counters	number:int
@@ -106422,6 +106693,7 @@ seats[].companion.cards[].provenance.mana[].riders[].keywords	array
 seats[].companion.cards[].provenance.mana[].riders[].keywords[]	string
 seats[].companion.cards[].provenance.mana[].riders[].kind	string
 seats[].companion.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+seats[].companion.cards[].provenance.mana[].riders[].setBasePT	bool
 seats[].companion.cards[].provenance.mana[].riders[].trigger	string
 seats[].companion.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 seats[].companion.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -107228,6 +107500,8 @@ seats[].departedPermanents[].source.provenance.mana[].forX	bool
 seats[].departedPermanents[].source.provenance.mana[].riders	array
 seats[].departedPermanents[].source.provenance.mana[].riders[]	object
 seats[].departedPermanents[].source.provenance.mana[].riders[].applied	bool
+seats[].departedPermanents[].source.provenance.mana[].riders[].basePower	number:int
+seats[].departedPermanents[].source.provenance.mana[].riders[].baseToughness	number:int
 seats[].departedPermanents[].source.provenance.mana[].riders[].count	string
 seats[].departedPermanents[].source.provenance.mana[].riders[].counterKind	string
 seats[].departedPermanents[].source.provenance.mana[].riders[].counters	number:int
@@ -107235,6 +107509,7 @@ seats[].departedPermanents[].source.provenance.mana[].riders[].keywords	array
 seats[].departedPermanents[].source.provenance.mana[].riders[].keywords[]	string
 seats[].departedPermanents[].source.provenance.mana[].riders[].kind	string
 seats[].departedPermanents[].source.provenance.mana[].riders[].production	custom(uuid.UUID)
+seats[].departedPermanents[].source.provenance.mana[].riders[].setBasePT	bool
 seats[].departedPermanents[].source.provenance.mana[].riders[].trigger	string
 seats[].departedPermanents[].source.provenance.mana[].riders[].untilEndOfTurn	bool
 seats[].departedPermanents[].source.provenance.mana[].riders[].untilYourNextTurn	bool
@@ -108062,6 +108337,8 @@ seats[].emblems.cards[].provenance.mana[].forX	bool
 seats[].emblems.cards[].provenance.mana[].riders	array
 seats[].emblems.cards[].provenance.mana[].riders[]	object
 seats[].emblems.cards[].provenance.mana[].riders[].applied	bool
+seats[].emblems.cards[].provenance.mana[].riders[].basePower	number:int
+seats[].emblems.cards[].provenance.mana[].riders[].baseToughness	number:int
 seats[].emblems.cards[].provenance.mana[].riders[].count	string
 seats[].emblems.cards[].provenance.mana[].riders[].counterKind	string
 seats[].emblems.cards[].provenance.mana[].riders[].counters	number:int
@@ -108069,6 +108346,7 @@ seats[].emblems.cards[].provenance.mana[].riders[].keywords	array
 seats[].emblems.cards[].provenance.mana[].riders[].keywords[]	string
 seats[].emblems.cards[].provenance.mana[].riders[].kind	string
 seats[].emblems.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+seats[].emblems.cards[].provenance.mana[].riders[].setBasePT	bool
 seats[].emblems.cards[].provenance.mana[].riders[].trigger	string
 seats[].emblems.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 seats[].emblems.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -108969,6 +109247,8 @@ seats[].graveyard.cards[].provenance.mana[].forX	bool
 seats[].graveyard.cards[].provenance.mana[].riders	array
 seats[].graveyard.cards[].provenance.mana[].riders[]	object
 seats[].graveyard.cards[].provenance.mana[].riders[].applied	bool
+seats[].graveyard.cards[].provenance.mana[].riders[].basePower	number:int
+seats[].graveyard.cards[].provenance.mana[].riders[].baseToughness	number:int
 seats[].graveyard.cards[].provenance.mana[].riders[].count	string
 seats[].graveyard.cards[].provenance.mana[].riders[].counterKind	string
 seats[].graveyard.cards[].provenance.mana[].riders[].counters	number:int
@@ -108976,6 +109256,7 @@ seats[].graveyard.cards[].provenance.mana[].riders[].keywords	array
 seats[].graveyard.cards[].provenance.mana[].riders[].keywords[]	string
 seats[].graveyard.cards[].provenance.mana[].riders[].kind	string
 seats[].graveyard.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+seats[].graveyard.cards[].provenance.mana[].riders[].setBasePT	bool
 seats[].graveyard.cards[].provenance.mana[].riders[].trigger	string
 seats[].graveyard.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 seats[].graveyard.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -109776,6 +110057,8 @@ seats[].hand.cards[].provenance.mana[].forX	bool
 seats[].hand.cards[].provenance.mana[].riders	array
 seats[].hand.cards[].provenance.mana[].riders[]	object
 seats[].hand.cards[].provenance.mana[].riders[].applied	bool
+seats[].hand.cards[].provenance.mana[].riders[].basePower	number:int
+seats[].hand.cards[].provenance.mana[].riders[].baseToughness	number:int
 seats[].hand.cards[].provenance.mana[].riders[].count	string
 seats[].hand.cards[].provenance.mana[].riders[].counterKind	string
 seats[].hand.cards[].provenance.mana[].riders[].counters	number:int
@@ -109783,6 +110066,7 @@ seats[].hand.cards[].provenance.mana[].riders[].keywords	array
 seats[].hand.cards[].provenance.mana[].riders[].keywords[]	string
 seats[].hand.cards[].provenance.mana[].riders[].kind	string
 seats[].hand.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+seats[].hand.cards[].provenance.mana[].riders[].setBasePT	bool
 seats[].hand.cards[].provenance.mana[].riders[].trigger	string
 seats[].hand.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 seats[].hand.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -110588,6 +110872,8 @@ seats[].junkyard.cards[].provenance.mana[].forX	bool
 seats[].junkyard.cards[].provenance.mana[].riders	array
 seats[].junkyard.cards[].provenance.mana[].riders[]	object
 seats[].junkyard.cards[].provenance.mana[].riders[].applied	bool
+seats[].junkyard.cards[].provenance.mana[].riders[].basePower	number:int
+seats[].junkyard.cards[].provenance.mana[].riders[].baseToughness	number:int
 seats[].junkyard.cards[].provenance.mana[].riders[].count	string
 seats[].junkyard.cards[].provenance.mana[].riders[].counterKind	string
 seats[].junkyard.cards[].provenance.mana[].riders[].counters	number:int
@@ -110595,6 +110881,7 @@ seats[].junkyard.cards[].provenance.mana[].riders[].keywords	array
 seats[].junkyard.cards[].provenance.mana[].riders[].keywords[]	string
 seats[].junkyard.cards[].provenance.mana[].riders[].kind	string
 seats[].junkyard.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+seats[].junkyard.cards[].provenance.mana[].riders[].setBasePT	bool
 seats[].junkyard.cards[].provenance.mana[].riders[].trigger	string
 seats[].junkyard.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 seats[].junkyard.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -111425,6 +111712,8 @@ seats[].library.cards[].provenance.mana[].forX	bool
 seats[].library.cards[].provenance.mana[].riders	array
 seats[].library.cards[].provenance.mana[].riders[]	object
 seats[].library.cards[].provenance.mana[].riders[].applied	bool
+seats[].library.cards[].provenance.mana[].riders[].basePower	number:int
+seats[].library.cards[].provenance.mana[].riders[].baseToughness	number:int
 seats[].library.cards[].provenance.mana[].riders[].count	string
 seats[].library.cards[].provenance.mana[].riders[].counterKind	string
 seats[].library.cards[].provenance.mana[].riders[].counters	number:int
@@ -111432,6 +111721,7 @@ seats[].library.cards[].provenance.mana[].riders[].keywords	array
 seats[].library.cards[].provenance.mana[].riders[].keywords[]	string
 seats[].library.cards[].provenance.mana[].riders[].kind	string
 seats[].library.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+seats[].library.cards[].provenance.mana[].riders[].setBasePT	bool
 seats[].library.cards[].provenance.mana[].riders[].trigger	string
 seats[].library.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 seats[].library.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -111520,6 +111810,8 @@ seats[].manaPool[].forX	bool
 seats[].manaPool[].riders	array
 seats[].manaPool[].riders[]	object
 seats[].manaPool[].riders[].applied	bool
+seats[].manaPool[].riders[].basePower	number:int
+seats[].manaPool[].riders[].baseToughness	number:int
 seats[].manaPool[].riders[].count	string
 seats[].manaPool[].riders[].counterKind	string
 seats[].manaPool[].riders[].counters	number:int
@@ -111527,6 +111819,7 @@ seats[].manaPool[].riders[].keywords	array
 seats[].manaPool[].riders[].keywords[]	string
 seats[].manaPool[].riders[].kind	string
 seats[].manaPool[].riders[].production	custom(uuid.UUID)
+seats[].manaPool[].riders[].setBasePT	bool
 seats[].manaPool[].riders[].trigger	string
 seats[].manaPool[].riders[].untilEndOfTurn	bool
 seats[].manaPool[].riders[].untilYourNextTurn	bool
@@ -112276,6 +112569,8 @@ seats[].sideboard.cards[].provenance.mana[].forX	bool
 seats[].sideboard.cards[].provenance.mana[].riders	array
 seats[].sideboard.cards[].provenance.mana[].riders[]	object
 seats[].sideboard.cards[].provenance.mana[].riders[].applied	bool
+seats[].sideboard.cards[].provenance.mana[].riders[].basePower	number:int
+seats[].sideboard.cards[].provenance.mana[].riders[].baseToughness	number:int
 seats[].sideboard.cards[].provenance.mana[].riders[].count	string
 seats[].sideboard.cards[].provenance.mana[].riders[].counterKind	string
 seats[].sideboard.cards[].provenance.mana[].riders[].counters	number:int
@@ -112283,6 +112578,7 @@ seats[].sideboard.cards[].provenance.mana[].riders[].keywords	array
 seats[].sideboard.cards[].provenance.mana[].riders[].keywords[]	string
 seats[].sideboard.cards[].provenance.mana[].riders[].kind	string
 seats[].sideboard.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+seats[].sideboard.cards[].provenance.mana[].riders[].setBasePT	bool
 seats[].sideboard.cards[].provenance.mana[].riders[].trigger	string
 seats[].sideboard.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 seats[].sideboard.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -113531,6 +113827,8 @@ stack.cards[].provenance.mana[].forX	bool
 stack.cards[].provenance.mana[].riders	array
 stack.cards[].provenance.mana[].riders[]	object
 stack.cards[].provenance.mana[].riders[].applied	bool
+stack.cards[].provenance.mana[].riders[].basePower	number:int
+stack.cards[].provenance.mana[].riders[].baseToughness	number:int
 stack.cards[].provenance.mana[].riders[].count	string
 stack.cards[].provenance.mana[].riders[].counterKind	string
 stack.cards[].provenance.mana[].riders[].counters	number:int
@@ -113538,6 +113836,7 @@ stack.cards[].provenance.mana[].riders[].keywords	array
 stack.cards[].provenance.mana[].riders[].keywords[]	string
 stack.cards[].provenance.mana[].riders[].kind	string
 stack.cards[].provenance.mana[].riders[].production	custom(uuid.UUID)
+stack.cards[].provenance.mana[].riders[].setBasePT	bool
 stack.cards[].provenance.mana[].riders[].trigger	string
 stack.cards[].provenance.mana[].riders[].untilEndOfTurn	bool
 stack.cards[].provenance.mana[].riders[].untilYourNextTurn	bool
@@ -113682,6 +113981,8 @@ stackMeta[].paid.Mana[].forX	bool
 stackMeta[].paid.Mana[].riders	array
 stackMeta[].paid.Mana[].riders[]	object
 stackMeta[].paid.Mana[].riders[].applied	bool
+stackMeta[].paid.Mana[].riders[].basePower	number:int
+stackMeta[].paid.Mana[].riders[].baseToughness	number:int
 stackMeta[].paid.Mana[].riders[].count	string
 stackMeta[].paid.Mana[].riders[].counterKind	string
 stackMeta[].paid.Mana[].riders[].counters	number:int
@@ -113689,6 +113990,7 @@ stackMeta[].paid.Mana[].riders[].keywords	array
 stackMeta[].paid.Mana[].riders[].keywords[]	string
 stackMeta[].paid.Mana[].riders[].kind	string
 stackMeta[].paid.Mana[].riders[].production	custom(uuid.UUID)
+stackMeta[].paid.Mana[].riders[].setBasePT	bool
 stackMeta[].paid.Mana[].riders[].trigger	string
 stackMeta[].paid.Mana[].riders[].untilEndOfTurn	bool
 stackMeta[].paid.Mana[].riders[].untilYourNextTurn	bool
@@ -113887,6 +114189,7 @@ stackMeta[].trigger.Event.converted	bool
 stackMeta[].trigger.Event.crime_committed	bool
 stackMeta[].trigger.Event.damage_not_life_loss	number:int
 stackMeta[].trigger.Event.discard_cause	string
+stackMeta[].trigger.Event.effectController	custom(uuid.UUID)
 stackMeta[].trigger.Event.entered_from	string
 stackMeta[].trigger.Event.entered_from_owner	custom(uuid.UUID)
 stackMeta[].trigger.Event.error_msg	string

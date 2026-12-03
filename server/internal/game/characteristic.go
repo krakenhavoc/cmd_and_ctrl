@@ -249,6 +249,14 @@ type Characteristic struct {
 	// the same assignment rather than re-derived.
 	ControlSource uuid.UUID
 
+	// ControlEffectController is the controller of the effect that wrote
+	// ControlSource: who the "you" of the spell or ability that took
+	// control was as it applied (a ScopedEffect's Controller; an Aura's
+	// controller). "Whenever a player donates a permanent to another
+	// player" (Elusen, the Giving, #6479) asks it: a donation is the
+	// loser's own effect. Read with ControlSource, zero with it.
+	ControlEffectController uuid.UUID
+
 	// PTDefined records that a layer 7a or 7b effect SET this
 	// object's power and toughness in this pass — a
 	// characteristic-defining ability (CR 613.4a, Tarmogoyf,

@@ -1852,6 +1852,13 @@ type Event struct {
 	// via the player header).
 	Source uuid.UUID `json:"source,omitempty"`
 
+	// EffectController is, on EventControlChanged, the controller of the
+	// effect that took control (the player whose spell or ability did it);
+	// zero when control reverted. A permanent a player's own effect gave
+	// away is a donation by that player (Elusen, the Giving, #6479).
+	// Additive within the snapshot version (#522).
+	EffectController uuid.UUID `json:"effectController,omitempty"`
+
 	// Target is the thing the event acts on: a player for life /
 	// damage events, a card for zone moves / counters / tap / ETB.
 	// Consumers key off of Kind to decide how to interpret.

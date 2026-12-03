@@ -2710,6 +2710,7 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 			// CR 613.7, and the control-change event names it.
 			if src != nil {
 				ch.ControlSource = src.InstanceID
+				ch.ControlEffectController = src.Controller
 			}
 		}
 	case ModAddTypes:
