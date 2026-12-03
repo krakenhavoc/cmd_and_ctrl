@@ -3304,6 +3304,7 @@ option option-pick/explosion-of-riches-draw
 option option-pick/extinction-event-parity
 option option-pick/extrapolate-the-impossible-opponent
 option option-pick/ezrim-agency-chief-keyword
+option option-pick/f158-decisions-consonant
 option option-pick/face-down-piles-curator-of-destinies
 option option-pick/face-down-piles-riddles-in-the-dark
 option option-pick/fact-or-fiction-splitter
@@ -5477,6 +5478,7 @@ tail extraction-family/after-exile
 tail extraction-family/after-exile-any-number
 tail extraction-specialist/cant-attack-or-block
 tail eye-of-jace/graveyard-check
+tail f158/decisions-taken
 tail fabled-passage/untap-that-land
 tail faerie-artisans/exile-other-tokens
 tail faerie-impostor/after-bounce

@@ -11620,7 +11620,7 @@ func (g *Game) firstStrikeStepParticipantSetLocked() map[uuid.UUID]bool {
 		if c.AttackingTarget == uuid.Nil && c.BlockingTarget == uuid.Nil {
 			continue
 		}
-		if !HasKeyword(c, "first strike") && !HasKeyword(c, "double strike") {
+		if !HasKeyword(c, "first strike") && !HasKeyword(c, "double strike") && !g.alphaStrikesLocked(c) {
 			continue
 		}
 		if out == nil {

@@ -1661,6 +1661,18 @@ var items = []Item{
 		Examples: []string{"Zhalfirin Crusader", "Knight of the Holy Nimbus", "Outrider en-Kor"},
 	},
 	{
+		// S82 gap7 f158, #6479: Unfinity's alpha strike (game/alpha_strike.go),
+		// first strike for one combat pairing, read as the first combat
+		// damage step's participants are taken. In no Comprehensive Rules
+		// edition C2 pins; the card's reminder text is the rule.
+		Slug: "alpha-strike", Name: "Alpha strike", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with alpha strike has first strike as long as it's blocking or being blocked by a creature that comes after it alphabetically.",
+		Rules:    []string{"702.7", "510.4"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordAlphaStrike},
+		Examples: []string{"Aardwolf's Advantage"},
+	},
+	{
 		// #5723 (ADR 0224): banding is the engine's (game/banding.go). The
 		// bands are announced on declare_attackers, the block lock-in
 		// widens a blocker of one member to the band, and the damage

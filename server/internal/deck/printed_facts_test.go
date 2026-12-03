@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // S82 seam S7-10: ToGameCard stamps the printing's facts on
@@ -47,5 +48,29 @@ func TestToGameCardStampsThePrintedFacts(t *testing.T) {
 
 	if got := toGameCard(cards.Card{Name: "Bare"}, false); got.Printed != nil {
 		t.Errorf("a record with no printing facts stamped %+v", got.Printed)
+	}
+}
+
+// S82 gap7 f158 (#6479): the printing's reminder text, read off the oracle
+// text of the card or any face; a card with none and no other fact still
+// stamps nil.
+func TestToGameCardStampsReminderText(t *testing.T) {
+	with := basicLegal("Serra Angel", "Creature")
+	with.OracleText = "Flying, vigilance (Flying means this creature can't be blocked except by creatures with flying or reach.)"
+	if p := toGameCard(with, false).Printed; p == nil || !p.ReminderText {
+		t.Errorf("a card with parenthesised rules text: Printed = %+v", p)
+	}
+	faced := basicLegal("Two Faces", "Creature")
+	faced.CardFaces = []cards.CardFace{{Name: "Front", OracleText: "Nothing."}, {Name: "Back", OracleText: "Menace (It can't be blocked except by two or more creatures.)"}}
+	if p := toGameCard(faced, false).Printed; p == nil || !p.ReminderText {
+		t.Errorf("reminder text on the back face: Printed = %+v", p)
+	}
+	without := basicLegal("Grizzly Bears", "Creature")
+	without.OracleText = "Just a bear."
+	if p := toGameCard(without, false).Printed; p != nil {
+		t.Errorf("a card with no reminder text and no other fact stamped %+v", p)
+	}
+	if game.ReminderTextIn("A ) b (") || !game.ReminderTextIn("x (y)") {
+		t.Error("ReminderTextIn wants an open parenthesis followed by a close one")
 	}
 }
