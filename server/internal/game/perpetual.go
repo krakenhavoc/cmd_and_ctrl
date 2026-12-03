@@ -80,6 +80,7 @@ type PerpetualMod struct {
 var perpetualModKinds = map[ModKind]bool{
 	ModAddTypes:         true, // layer 4: "perpetually becomes a <type> in addition to its other types"
 	ModAddSubtypes:      true, // layer 4
+	ModSetCreatureTypes: true, // layer 4: "perpetually becomes a Dragon" (the creature types are replaced)
 	ModSetColors:        true, // layer 5: "perpetually becomes <colour>"
 	ModAddColors:        true, // layer 5
 	ModAddKeywords:      true, // layer 6: a keyword gained after a perpetual "loses all abilities"
@@ -101,6 +102,9 @@ func perpetualModProblem(m Mod) string {
 	}
 	if m.Kind == ModGrantAbilities && len(m.Grants) == 0 {
 		return "a perpetual grant names no ability bundle"
+	}
+	if problem := setCreatureTypesModProblem(m); problem != "" {
+		return problem
 	}
 	return ""
 }
@@ -240,6 +244,8 @@ func applyPerpetualOffBattlefield(c *Card, ch *Characteristic) {
 			ch.Types = unionStrings(ch.Types, m.Types)
 		case ModAddSubtypes:
 			ch.Subtypes = unionStrings(ch.Subtypes, m.Subtypes)
+		case ModSetCreatureTypes:
+			ch.setCreatureTypes(m.Subtypes)
 		case ModSetColors:
 			ch.Colors = slices.Clone(m.Colors)
 		case ModAddColors:
