@@ -108,6 +108,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Skip that draw" (#5246, CR 614.1b)](#skip-that-draw-5246-cr-6141b)
   - ["This ability triggers only once" (#5245)](#this-ability-triggers-only-once-5245)
   - [Conjure, perpetual changes and boons (ADR 0099 amendment 2026-11-24, #5948)](#conjure-perpetual-changes-and-boons-adr-0099-amendment-2026-11-24-5948)
+  - [Starting-deck provenance, cards you own named X, start in the opening hand (S7-06, #6479)](#starting-deck-provenance-cards-you-own-named-x-start-in-the-opening-hand-s7-06-6479)
   - [A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)](#a-random-nonland-card-name-and-casting-a-copy-of-it-adr-0099-amendment-2026-11-30-5458)
   - [Attaching, and an ability whose source has gone (#812)](#attaching-and-an-ability-whose-source-has-gone-812)
   - ["Can be attached only to a legendary creature" (#5846)](#can-be-attached-only-to-a-legendary-creature-5846)
@@ -6525,6 +6526,28 @@ carried by the snapshot and the last-known record (CR 608.2h).
   number off its source's `ChosenNumber` as it triggers.
   `BoonCreatureSpellPerpetualPT` is the "When you cast a creature spell, it
   perpetually gets +P/+T" boon trigger.
+
+### Starting-deck provenance, cards you own named X, start in the opening hand (S7-06, #6479)
+
+- **"A spell that isn't from your starting deck"** (actualize, Ursine Guide) is
+  `WheneverYouCast(NotFromYourStartingDeck, …)`, over
+  `g.FromStartingDeckOf(card, player)` (`game/starting_deck.go`). A card is from
+  its owner's starting deck (CR 103.2a) unless `Card.NotFromStartingDeck` marks
+  it: the sideboard, the companion and the Attraction deck as the deal begins, a
+  conjured card, a card minted from the card database. The commander is from it
+  (CR 702.139b); a token, a copy of a card and another player's card never are;
+  a restart clears the mark (CR 727.2).
+- **"Cards you own named X"** in every zone of the game is
+  `OwnedCardsNamed(g, owner, name)`: battlefield, stack, exile and every
+  library, hand, graveyard and command zone; not outside the game, not a token.
+- **"Before drawing your hand, you may start the game with this in your opening
+  hand. If you do, draw one fewer card."** (Rift) is `Spec.StartInOpeningHand`.
+  The owner is asked as the deal begins, the deal waits, and a yes puts the card
+  in the hand after the shuffle with one card fewer drawn; mulligans are unchanged.
+- Not built yet: a starting life total or starting hand size set by a commander
+  ("If X is your commander, your starting life total is 30"). Sixteen catalog
+  readers use the table's `StartingLifeOf(g)`, and a per-player value has to
+  replace them together; the first card that needs it builds it.
 
 ### A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)
 

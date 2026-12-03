@@ -856,6 +856,8 @@ func clonePlayer(p *Player) *Player {
 		HasSideboard:                p.HasSideboard,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		StartingDeckSet:             p.StartingDeckSet,
+		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
 		Dungeon:                     cloneDungeonState(p.Dungeon),
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		FirstSpellCast:              p.FirstSpellCast,

@@ -196,6 +196,7 @@ func (g *Game) mintConjuredLocked(t Card, owner uuid.UUID) Card {
 	c.Tapped = false
 	c.KnownBy = nil
 	c.Conjured = true
+	c.NotFromStartingDeck = true
 	return c
 }
 

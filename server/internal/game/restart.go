@@ -438,6 +438,9 @@ func restartCards(c Card) []Card {
 		card.PutInGraveyardThisTurn = false
 		card.Surveilled = false
 		card.Milled = false
+		// S7-06: every card in the new game is in its new starting deck
+		// (CR 727.2).
+		card.NotFromStartingDeck = false
 		card.FaceDownListed = nil
 		card.effective = nil
 	}

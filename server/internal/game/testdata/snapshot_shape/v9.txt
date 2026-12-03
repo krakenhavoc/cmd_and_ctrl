@@ -372,6 +372,7 @@ battlefield.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 battlefield.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 battlefield.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 battlefield.cards[].noAbilitiesText	number:uint8
+battlefield.cards[].notFromStartingDeck	bool
 battlefield.cards[].notes	array
 battlefield.cards[].notes[]	string
 battlefield.cards[].objectEpoch	number:int
@@ -1253,6 +1254,7 @@ delayedTriggers[].copiesSpell.card.nextUntapSkips[].while.Source	custom(uuid.UUI
 delayedTriggers[].copiesSpell.card.nextUntapSkips[].while.SourceEnteredAt	number:int64
 delayedTriggers[].copiesSpell.card.nextUntapSkips[].while.SourceEpoch	number:int
 delayedTriggers[].copiesSpell.card.noAbilitiesText	number:uint8
+delayedTriggers[].copiesSpell.card.notFromStartingDeck	bool
 delayedTriggers[].copiesSpell.card.notes	array
 delayedTriggers[].copiesSpell.card.notes[]	string
 delayedTriggers[].copiesSpell.card.objectEpoch	number:int
@@ -2550,6 +2552,7 @@ enteringTokens[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 enteringTokens[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 enteringTokens[].nextUntapSkips[].while.SourceEpoch	number:int
 enteringTokens[].noAbilitiesText	number:uint8
+enteringTokens[].notFromStartingDeck	bool
 enteringTokens[].notes	array
 enteringTokens[].notes[]	string
 enteringTokens[].objectEpoch	number:int
@@ -3490,6 +3493,7 @@ exile.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 exile.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 exile.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 exile.cards[].noAbilitiesText	number:uint8
+exile.cards[].notFromStartingDeck	bool
 exile.cards[].notes	array
 exile.cards[].notes[]	string
 exile.cards[].objectEpoch	number:int
@@ -13160,6 +13164,7 @@ frozenEntries[].event.keywordActionTail.armyToken.nextUntapSkips[].while.Source	
 frozenEntries[].event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.keywordActionTail.armyToken.noAbilitiesText	number:uint8
+frozenEntries[].event.keywordActionTail.armyToken.notFromStartingDeck	bool
 frozenEntries[].event.keywordActionTail.armyToken.notes	array
 frozenEntries[].event.keywordActionTail.armyToken.notes[]	string
 frozenEntries[].event.keywordActionTail.armyToken.objectEpoch	number:int
@@ -16352,6 +16357,7 @@ frozenEntries[].event.millTail.run.planned[].nextUntapSkips[].while.Source	custo
 frozenEntries[].event.millTail.run.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.millTail.run.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.millTail.run.planned[].noAbilitiesText	number:uint8
+frozenEntries[].event.millTail.run.planned[].notFromStartingDeck	bool
 frozenEntries[].event.millTail.run.planned[].notes	array
 frozenEntries[].event.millTail.run.planned[].notes[]	string
 frozenEntries[].event.millTail.run.planned[].objectEpoch	number:int
@@ -17163,6 +17169,7 @@ frozenEntries[].event.millTail.run.seen[].nextUntapSkips[].while.Source	custom(u
 frozenEntries[].event.millTail.run.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.millTail.run.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.millTail.run.seen[].noAbilitiesText	number:uint8
+frozenEntries[].event.millTail.run.seen[].notFromStartingDeck	bool
 frozenEntries[].event.millTail.run.seen[].notes	array
 frozenEntries[].event.millTail.run.seen[].notes[]	string
 frozenEntries[].event.millTail.run.seen[].objectEpoch	number:int
@@ -20368,6 +20375,7 @@ frozenEntries[].event.tokenGroups[].template.nextUntapSkips[].while.Source	custo
 frozenEntries[].event.tokenGroups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.tokenGroups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.tokenGroups[].template.noAbilitiesText	number:uint8
+frozenEntries[].event.tokenGroups[].template.notFromStartingDeck	bool
 frozenEntries[].event.tokenGroups[].template.notes	array
 frozenEntries[].event.tokenGroups[].template.notes[]	string
 frozenEntries[].event.tokenGroups[].template.objectEpoch	number:int
@@ -21978,6 +21986,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.nextUntapSkips[].while
 frozenEntries[].event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.noAbilitiesText	number:uint8
+frozenEntries[].event.tokensAfterMove[].groups[].template.notFromStartingDeck	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.notes	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.notes[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.objectEpoch	number:int
@@ -22803,6 +22812,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].noAbilitiesText	number:uint8
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].notFromStartingDeck	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].notes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].notes[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].objectEpoch	number:int
@@ -23614,6 +23624,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.Sou
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].noAbilitiesText	number:uint8
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].notFromStartingDeck	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].notes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].notes[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].objectEpoch	number:int
@@ -28461,6 +28472,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.Source
 frozenEntries[].event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].noAbilitiesText	number:uint8
+frozenEntries[].event.zoneRoute.simultaneousExit[].notFromStartingDeck	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].notes	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].notes[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].objectEpoch	number:int
@@ -30560,6 +30572,7 @@ lastKnownStack[].card.nextUntapSkips[].while.Source	custom(uuid.UUID)
 lastKnownStack[].card.nextUntapSkips[].while.SourceEnteredAt	number:int64
 lastKnownStack[].card.nextUntapSkips[].while.SourceEpoch	number:int
 lastKnownStack[].card.noAbilitiesText	number:uint8
+lastKnownStack[].card.notFromStartingDeck	bool
 lastKnownStack[].card.notes	array
 lastKnownStack[].card.notes[]	string
 lastKnownStack[].card.objectEpoch	number:int
@@ -31905,6 +31918,7 @@ match.decks[].fixed[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 match.decks[].fixed[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 match.decks[].fixed[].nextUntapSkips[].while.SourceEpoch	number:int
 match.decks[].fixed[].noAbilitiesText	number:uint8
+match.decks[].fixed[].notFromStartingDeck	bool
 match.decks[].fixed[].notes	array
 match.decks[].fixed[].notes[]	string
 match.decks[].fixed[].objectEpoch	number:int
@@ -32714,6 +32728,7 @@ match.decks[].main[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 match.decks[].main[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 match.decks[].main[].nextUntapSkips[].while.SourceEpoch	number:int
 match.decks[].main[].noAbilitiesText	number:uint8
+match.decks[].main[].notFromStartingDeck	bool
 match.decks[].main[].notes	array
 match.decks[].main[].notes[]	string
 match.decks[].main[].objectEpoch	number:int
@@ -33526,6 +33541,7 @@ match.decks[].side[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 match.decks[].side[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 match.decks[].side[].nextUntapSkips[].while.SourceEpoch	number:int
 match.decks[].side[].noAbilitiesText	number:uint8
+match.decks[].side[].notFromStartingDeck	bool
 match.decks[].side[].notes	array
 match.decks[].side[].notes[]	string
 match.decks[].side[].objectEpoch	number:int
@@ -42105,6 +42121,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.nextUntapSkips[].while.Source	
 movesAwaitingTokens[].keywordActionTail.armyToken.nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].keywordActionTail.armyToken.nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.noAbilitiesText	number:uint8
+movesAwaitingTokens[].keywordActionTail.armyToken.notFromStartingDeck	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.notes	array
 movesAwaitingTokens[].keywordActionTail.armyToken.notes[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.objectEpoch	number:int
@@ -45297,6 +45314,7 @@ movesAwaitingTokens[].millTail.run.planned[].nextUntapSkips[].while.Source	custo
 movesAwaitingTokens[].millTail.run.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].millTail.run.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].millTail.run.planned[].notFromStartingDeck	bool
 movesAwaitingTokens[].millTail.run.planned[].notes	array
 movesAwaitingTokens[].millTail.run.planned[].notes[]	string
 movesAwaitingTokens[].millTail.run.planned[].objectEpoch	number:int
@@ -46108,6 +46126,7 @@ movesAwaitingTokens[].millTail.run.seen[].nextUntapSkips[].while.Source	custom(u
 movesAwaitingTokens[].millTail.run.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].millTail.run.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].millTail.run.seen[].notFromStartingDeck	bool
 movesAwaitingTokens[].millTail.run.seen[].notes	array
 movesAwaitingTokens[].millTail.run.seen[].notes[]	string
 movesAwaitingTokens[].millTail.run.seen[].objectEpoch	number:int
@@ -49313,6 +49332,7 @@ movesAwaitingTokens[].tokenGroups[].template.nextUntapSkips[].while.Source	custo
 movesAwaitingTokens[].tokenGroups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].tokenGroups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.noAbilitiesText	number:uint8
+movesAwaitingTokens[].tokenGroups[].template.notFromStartingDeck	bool
 movesAwaitingTokens[].tokenGroups[].template.notes	array
 movesAwaitingTokens[].tokenGroups[].template.notes[]	string
 movesAwaitingTokens[].tokenGroups[].template.objectEpoch	number:int
@@ -50923,6 +50943,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.nextUntapSkips[].while
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.noAbilitiesText	number:uint8
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.notFromStartingDeck	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.notes	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.notes[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.objectEpoch	number:int
@@ -51748,6 +51769,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].notFromStartingDeck	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].notes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].notes[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].objectEpoch	number:int
@@ -52559,6 +52581,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.Sou
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].notFromStartingDeck	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].notes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].notes[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].objectEpoch	number:int
@@ -57406,6 +57429,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].nextUntapSkips[].while.Source
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].notFromStartingDeck	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].notes	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].notes[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].objectEpoch	number:int
@@ -59934,6 +59958,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.nextUntapSkips[].while.So
 pendingChoices[].attackSplit.settled.chosen[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].attackSplit.settled.chosen[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.noAbilitiesText	number:uint8
+pendingChoices[].attackSplit.settled.chosen[].template.notFromStartingDeck	bool
 pendingChoices[].attackSplit.settled.chosen[].template.notes	array
 pendingChoices[].attackSplit.settled.chosen[].template.notes[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.objectEpoch	number:int
@@ -60765,6 +60790,7 @@ pendingChoices[].attackSplit.settled.groups[].template.nextUntapSkips[].while.So
 pendingChoices[].attackSplit.settled.groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].attackSplit.settled.groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].attackSplit.settled.groups[].template.noAbilitiesText	number:uint8
+pendingChoices[].attackSplit.settled.groups[].template.notFromStartingDeck	bool
 pendingChoices[].attackSplit.settled.groups[].template.notes	array
 pendingChoices[].attackSplit.settled.groups[].template.notes[]	string
 pendingChoices[].attackSplit.settled.groups[].template.objectEpoch	number:int
@@ -62355,6 +62381,7 @@ pendingChoices[].attackSplit.template.nextUntapSkips[].while.Source	custom(uuid.
 pendingChoices[].attackSplit.template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].attackSplit.template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].attackSplit.template.noAbilitiesText	number:uint8
+pendingChoices[].attackSplit.template.notFromStartingDeck	bool
 pendingChoices[].attackSplit.template.notes	array
 pendingChoices[].attackSplit.template.notes[]	string
 pendingChoices[].attackSplit.template.objectEpoch	number:int
@@ -63619,6 +63646,7 @@ pendingChoices[].copyWalk.src.nextUntapSkips[].while.Source	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].copyWalk.src.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].copyWalk.src.noAbilitiesText	number:uint8
+pendingChoices[].copyWalk.src.notFromStartingDeck	bool
 pendingChoices[].copyWalk.src.notes	array
 pendingChoices[].copyWalk.src.notes[]	string
 pendingChoices[].copyWalk.src.objectEpoch	number:int
@@ -78802,6 +78830,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.nextUntapSk
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.notes	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.notes[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.objectEpoch	number:int
@@ -81994,6 +82023,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].nextUntapSkips[]
 pendingChoices[].replacementResume.event.millTail.run.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.millTail.run.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.millTail.run.planned[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].notes	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].notes[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].objectEpoch	number:int
@@ -82805,6 +82835,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].nextUntapSkips[].wh
 pendingChoices[].replacementResume.event.millTail.run.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.millTail.run.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.millTail.run.seen[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].notes	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].notes[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].objectEpoch	number:int
@@ -86010,6 +86041,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.nextUntapSkips[]
 pendingChoices[].replacementResume.event.tokenGroups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.tokenGroups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.tokenGroups[].template.notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.notes	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.notes[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.objectEpoch	number:int
@@ -87620,6 +87652,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.nex
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.notes	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.notes[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.objectEpoch	number:int
@@ -88445,6 +88478,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].next
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].notes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].notes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].objectEpoch	number:int
@@ -89256,6 +89290,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].nextUnt
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].notes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].notes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].objectEpoch	number:int
@@ -94103,6 +94138,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].nextUntapS
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].notes	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].notes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].objectEpoch	number:int
@@ -97362,6 +97398,7 @@ pendingChoices[].targetWalk.frame.source.nextUntapSkips[].while.Source	custom(uu
 pendingChoices[].targetWalk.frame.source.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].targetWalk.frame.source.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].targetWalk.frame.source.noAbilitiesText	number:uint8
+pendingChoices[].targetWalk.frame.source.notFromStartingDeck	bool
 pendingChoices[].targetWalk.frame.source.notes	array
 pendingChoices[].targetWalk.frame.source.notes[]	string
 pendingChoices[].targetWalk.frame.source.objectEpoch	number:int
@@ -98762,6 +98799,7 @@ pendingChoices[].triggerFrame.source.nextUntapSkips[].while.Source	custom(uuid.U
 pendingChoices[].triggerFrame.source.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].triggerFrame.source.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].triggerFrame.source.noAbilitiesText	number:uint8
+pendingChoices[].triggerFrame.source.notFromStartingDeck	bool
 pendingChoices[].triggerFrame.source.notes	array
 pendingChoices[].triggerFrame.source.notes[]	string
 pendingChoices[].triggerFrame.source.objectEpoch	number:int
@@ -100451,6 +100489,7 @@ phasedOut.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 phasedOut.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 phasedOut.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 phasedOut.cards[].noAbilitiesText	number:uint8
+phasedOut.cards[].notFromStartingDeck	bool
 phasedOut.cards[].notes	array
 phasedOut.cards[].notes[]	string
 phasedOut.cards[].objectEpoch	number:int
@@ -101268,6 +101307,7 @@ planechase.deck.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 planechase.deck.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 planechase.deck.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 planechase.deck.cards[].noAbilitiesText	number:uint8
+planechase.deck.cards[].notFromStartingDeck	bool
 planechase.deck.cards[].notes	array
 planechase.deck.cards[].notes[]	string
 planechase.deck.cards[].objectEpoch	number:int
@@ -102082,6 +102122,7 @@ planechase.faceUp.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 planechase.faceUp.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 planechase.faceUp.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 planechase.faceUp.cards[].noAbilitiesText	number:uint8
+planechase.faceUp.cards[].notFromStartingDeck	bool
 planechase.faceUp.cards[].notes	array
 planechase.faceUp.cards[].notes[]	string
 planechase.faceUp.cards[].objectEpoch	number:int
@@ -103159,6 +103200,7 @@ resolving.card.nextUntapSkips[].while.Source	custom(uuid.UUID)
 resolving.card.nextUntapSkips[].while.SourceEnteredAt	number:int64
 resolving.card.nextUntapSkips[].while.SourceEpoch	number:int
 resolving.card.noAbilitiesText	number:uint8
+resolving.card.notFromStartingDeck	bool
 resolving.card.notes	array
 resolving.card.notes[]	string
 resolving.card.objectEpoch	number:int
@@ -104700,6 +104742,7 @@ seats[].attractionDeck.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].attractionDeck.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].attractionDeck.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].attractionDeck.cards[].noAbilitiesText	number:uint8
+seats[].attractionDeck.cards[].notFromStartingDeck	bool
 seats[].attractionDeck.cards[].notes	array
 seats[].attractionDeck.cards[].notes[]	string
 seats[].attractionDeck.cards[].objectEpoch	number:int
@@ -105716,6 +105759,7 @@ seats[].command.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].command.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].command.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].command.cards[].noAbilitiesText	number:uint8
+seats[].command.cards[].notFromStartingDeck	bool
 seats[].command.cards[].notes	array
 seats[].command.cards[].notes[]	string
 seats[].command.cards[].objectEpoch	number:int
@@ -106532,6 +106576,7 @@ seats[].companion.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].companion.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].companion.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].companion.cards[].noAbilitiesText	number:uint8
+seats[].companion.cards[].notFromStartingDeck	bool
 seats[].companion.cards[].notes	array
 seats[].companion.cards[].notes[]	string
 seats[].companion.cards[].objectEpoch	number:int
@@ -107350,6 +107395,7 @@ seats[].departedPermanents[].source.nextUntapSkips[].while.Source	custom(uuid.UU
 seats[].departedPermanents[].source.nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].departedPermanents[].source.nextUntapSkips[].while.SourceEpoch	number:int
 seats[].departedPermanents[].source.noAbilitiesText	number:uint8
+seats[].departedPermanents[].source.notFromStartingDeck	bool
 seats[].departedPermanents[].source.notes	array
 seats[].departedPermanents[].source.notes[]	string
 seats[].departedPermanents[].source.objectEpoch	number:int
@@ -108189,6 +108235,7 @@ seats[].emblems.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].emblems.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].emblems.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].emblems.cards[].noAbilitiesText	number:uint8
+seats[].emblems.cards[].notFromStartingDeck	bool
 seats[].emblems.cards[].notes	array
 seats[].emblems.cards[].notes[]	string
 seats[].emblems.cards[].objectEpoch	number:int
@@ -109101,6 +109148,7 @@ seats[].graveyard.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].graveyard.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].graveyard.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].graveyard.cards[].noAbilitiesText	number:uint8
+seats[].graveyard.cards[].notFromStartingDeck	bool
 seats[].graveyard.cards[].notes	array
 seats[].graveyard.cards[].notes[]	string
 seats[].graveyard.cards[].objectEpoch	number:int
@@ -109913,6 +109961,7 @@ seats[].hand.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].hand.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].hand.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].hand.cards[].noAbilitiesText	number:uint8
+seats[].hand.cards[].notFromStartingDeck	bool
 seats[].hand.cards[].notes	array
 seats[].hand.cards[].notes[]	string
 seats[].hand.cards[].objectEpoch	number:int
@@ -110730,6 +110779,7 @@ seats[].junkyard.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].junkyard.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].junkyard.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].junkyard.cards[].noAbilitiesText	number:uint8
+seats[].junkyard.cards[].notFromStartingDeck	bool
 seats[].junkyard.cards[].notes	array
 seats[].junkyard.cards[].notes[]	string
 seats[].junkyard.cards[].objectEpoch	number:int
@@ -111572,6 +111622,7 @@ seats[].library.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].library.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].library.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].library.cards[].noAbilitiesText	number:uint8
+seats[].library.cards[].notFromStartingDeck	bool
 seats[].library.cards[].notes	array
 seats[].library.cards[].notes[]	string
 seats[].library.cards[].objectEpoch	number:int
@@ -112093,6 +112144,8 @@ seats[].mulliganBottoming	bool
 seats[].mulliganDecided	bool
 seats[].mulligansTaken	number:int
 seats[].name	string
+seats[].openingHandStarts	array
+seats[].openingHandStarts[]	custom(uuid.UUID)
 seats[].poison	number:int
 seats[].removed	bool
 seats[].seat	number:int
@@ -112431,6 +112484,7 @@ seats[].sideboard.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].sideboard.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].sideboard.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].sideboard.cards[].noAbilitiesText	number:uint8
+seats[].sideboard.cards[].notFromStartingDeck	bool
 seats[].sideboard.cards[].notes	array
 seats[].sideboard.cards[].notes[]	string
 seats[].sideboard.cards[].objectEpoch	number:int
@@ -112909,6 +112963,7 @@ seats[].sideboard.cards[].warpText	number:uint8
 seats[].sideboard.kind	string
 seats[].sideboard.owner	custom(uuid.UUID)
 seats[].speed	number:int
+seats[].startingDeckSet	bool
 seats[].startingDeckSize	number:int
 seats[].statics	array
 seats[].statics[]	object
@@ -113691,6 +113746,7 @@ stack.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 stack.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 stack.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 stack.cards[].noAbilitiesText	number:uint8
+stack.cards[].notFromStartingDeck	bool
 stack.cards[].notes	array
 stack.cards[].notes[]	string
 stack.cards[].objectEpoch	number:int
