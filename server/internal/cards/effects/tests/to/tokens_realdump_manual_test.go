@@ -355,6 +355,12 @@ var knownUnmatchedTokens = map[string]string{
 	"colorless Forest land":        "no token card was printed for Generated Horizons' Forest",
 	"2/2 green Gorilla":            "no token card was printed for Gorilla Tactics' Gorilla",
 	"0/0 white Spirit with flying": "no token card was printed for Imaginary Friends' Spirits",
+	// Smelt // Herd // Saw (Mystery Booster 2 playtest, S82 gap7 batch f042) creates "three 2/2 green Elk
+	// creature tokens". The only Elk token card in the dump is a 3/3 green one; no 2/2 was printed. The
+	// template follows the oracle text.
+	"2/2 green Elk": "Smelt // Herd // Saw: no printed 2/2 Elk token (the printed Elk is 3/3)",
+	// The same card's Saw creates "two 1/2 red Half creature tokens"; no Half token card is in the dump.
+	"1/2 red Half": "Smelt // Herd // Saw: no printed Half token card",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
