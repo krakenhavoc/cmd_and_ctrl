@@ -3700,6 +3700,7 @@ option option-pick/thanos-destroy-parity
 option option-pick/the-black-gate-most-life
 option option-pick/the-cloning-of-shredder-copy
 option option-pick/the-duke-of-midrange-card
+option option-pick/the-fallen-apart-remove-a-body-part
 option option-pick/the-master-gallifreys-end-opponent
 option option-pick/the-night-of-the-doctor-counter
 option option-pick/the-third-doctor-token
