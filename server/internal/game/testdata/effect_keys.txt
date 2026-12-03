@@ -3016,6 +3016,7 @@ confirm confirm/uss-enterprise-c-discard-hand
 confirm confirm/valiant-endeavor-result
 confirm confirm/vaultguard-trooper-discard-hand
 confirm confirm/verazol-the-split-current-copy
+confirm confirm/very-cryptic-command-reveal
 confirm confirm/vhati-il-dal-base-pt
 confirm confirm/voidmage-husher-return
 confirm confirm/vrondiss-dragon-spirit
@@ -3190,6 +3191,7 @@ drawthen tezzeret-betrayer-of-flesh-discard
 drawthen the-ancient-one/discard
 drawthen the-theorist/counters-equal-to-hand
 drawthen trade-route-envoy-counter-unless-drew
+drawthen very-cryptic-command/drew
 drawthen wiretapping/after-draw
 drawthen yunas-decision/put
 keywordinstead eligeth-draw-instead-of-scry
@@ -3297,6 +3299,7 @@ option cipher/encode
 option conspiracy/keep-one-hand
 option conspiracy/pre-deal-number
 option contraption/assemble-sprocket
+option contraption/reassemble-sprocket
 option dice/ignore-roll
 option dice/order-replacements
 option meld/order
@@ -5461,6 +5464,7 @@ tail dice/sword-of-dungeons-and-dragons
 tail dice/sword-of-hours-double
 tail dice/sylvan-shepherd-life
 tail dice/the-deck-of-many-things-result
+tail dice/thud-for-duds-damage
 tail dice/thunderwave-rolled
 tail dice/time-out
 tail dice/treasure-chest-found
