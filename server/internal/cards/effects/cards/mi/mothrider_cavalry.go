@@ -7,7 +7,7 @@ import (
 )
 
 // Mothrider Cavalry — Creature — Human Samurai {2}{W}{W}, 2/2 (Alchemy: Kamigawa
-// Dynasty, S82 GAP7 f098, #6479):
+// S82 GAP7 f098, #6479):
 //
 //	"This spell costs {2} less to cast if you have no other creature cards in
 //	 hand or if the only other creature cards in your hand are named Mothrider

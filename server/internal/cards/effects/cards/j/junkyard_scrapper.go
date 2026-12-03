@@ -8,7 +8,7 @@ import (
 )
 
 // Junkyard Scrapper — Creature — Goblin Artificer {2}{R}, 3/3 (Alchemy: Kamigawa
-// Dynasty, S82 GAP7 f098, #6479):
+// S82 GAP7 f098, #6479):
 //
 //	"Whenever a nontoken artifact you control enters, exile a random nonland
 //	 artifact card with lesser mana value from your library. You may cast that
