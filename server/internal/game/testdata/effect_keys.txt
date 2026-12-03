@@ -152,6 +152,7 @@ body conjure/sigardian-evangel-discard
 body conquerors-galleon/exile-and-return-transformed
 body conspire/copy
 body construct-a-cosmic-cube/control
+body consumed-by-history/grant-unearth
 body copy/sea-gate-stormcaller-the-spell-just-cast
 body copy/surge-to-victory-exiled-card
 body copy/the-ability-you-just-activated
@@ -2146,6 +2147,7 @@ choose choose-cards/sigardian-zealot-pump
 choose choose-cards/silvan-reveler-discarded
 choose choose-cards/simic-guildmage-attach
 choose choose-cards/sink-into-takenuma-swamps
+choose choose-cards/skyline-savior-return
 choose choose-cards/skywarp-skaab-exile
 choose choose-cards/slaughter-the-strong-keep-leg
 choose choose-cards/sludge-titan-creature
@@ -2160,6 +2162,7 @@ choose choose-cards/sothera-exile-creature
 choose choose-cards/sothera-put-exiled-creature
 choose choose-cards/soul-of-windgrace-land
 choose choose-cards/soulcipher-board-put-one-into-graveyard
+choose choose-cards/sparas-bodyguard-shield
 choose choose-cards/sparring-dummy-milled-land
 choose choose-cards/spawnsire-of-ulamog-cast
 choose choose-cards/spear-of-leonidas-draw
@@ -2532,6 +2535,7 @@ condition damage/your-creatures-combat-damage-each-player
 condition departed/player-loses-with-counter
 condition dies/a-creature
 condition dies/a-creature-you-control
+condition dies/a-nontoken-creature
 condition dies/another-creature-than-the-source
 condition dies/each-creature
 condition dies/nontoken-creature-you-control-this-turn
@@ -6433,6 +6437,7 @@ tail sins-of-the-father/creature-cards-drain
 tail six/after-mill
 tail skullknocker-ogre/draw-if-discarded
 tail skyclave-invader/land-declined-into-hand
+tail skyline-savior/angelify
 tail skyserpent-seeker/rest-on-bottom-then-counter
 tail slip-on-the-ring/after-exile
 tail smile-at-death/plus-one-counters
