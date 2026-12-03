@@ -26,6 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
 			Label:     "You may forage during your turn.",
+			Purpose:   game.Purpose{Answers: game.AnswerValue},
 			Cost:      effects.Forage(),
 			Condition: effects.DuringYourTurn(),
 			Effect:    func(*game.Game, *game.StackItem) error { return nil },

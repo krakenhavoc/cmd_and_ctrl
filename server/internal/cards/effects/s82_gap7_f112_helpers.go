@@ -10,27 +10,6 @@ import (
 // seek cards of Tarkir: Dragonstorm, Wilds of Eldraine and Murders at
 // Karlov Manor (S82, #6479, seam S7-03).
 
-// S82F112SeekOnto is "seek N <quality> cards and put them onto the
-// battlefield" (or "and manifest it") with the entry's own options: the pick
-// is the seek's keyed random pick and the cards enter together straight from
-// the library as one simultaneous entry (CR 603.6a), never passing through
-// the hand.
-func S82F112SeekOnto(ctx *Context, match func(c game.Card) bool, n int, opts game.ZoneEntryOptions) error {
-	player := ctx.Controller()
-	ids := SeekPick(ctx, player, match, n)
-	if len(ids) == 0 {
-		return nil
-	}
-	entries := make([]game.BatchEntry, 0, len(ids))
-	for _, id := range ids {
-		entries = append(entries, game.BatchEntry{CardID: id, From: game.ZoneLibrary})
-	}
-	if opts.Controller == uuid.Nil {
-		opts.Controller = player
-	}
-	return ctx.Game.PutOntoBattlefieldTogetherKeyedForEffect(entries, opts, game.KeyedTail{})
-}
-
 // S82F112LandOrNonland is the quality "a card of the chosen kind": a land
 // card, or a nonland card.
 func S82F112LandOrNonland(land bool) func(c game.Card) bool {

@@ -126,7 +126,7 @@ func TestF157OddlyUneven(t *testing.T) {
 		for n, id := range ids {
 			alive[n] = effectstest.FindBattlefieldCardForTest(g, id) != nil
 		}
-		want := map[string]bool{}
+		var want map[string]bool
 		if mode == 0 { // odd destroyed: survivors are the even-worded ones
 			want = map[string]bool{"Half-Orc Warrior": true, "Phoebe, Head of S.N.E.A.K.": true, "Wall of Ice Bears": true}
 		} else { // even destroyed

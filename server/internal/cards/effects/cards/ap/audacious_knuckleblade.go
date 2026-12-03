@@ -31,7 +31,7 @@ func init() {
 				Cost:    effects.ManaCost("{2}{G}"),
 				Exhaust: true,
 				Effect: effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-					return effects.S82F112SeekOnto(ctx, func(c game.Card) bool { return c.Name == "Audacious Knuckleblade" }, 1, game.ZoneEntryOptions{Tapped: true})
+					return effects.S82F111SeekOnto(ctx, func(c game.Card) bool { return c.Name == "Audacious Knuckleblade" }, 1, game.ZoneEntryOptions{Tapped: true})
 				})),
 			},
 			{

@@ -33,7 +33,10 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label: "Sacrifice this enchantment: Remove each creature from combat and untap each creature that attacked this turn. " +
 				"There is an additional combat phase after this one. Activate only during combat before combat damage has been dealt.",
-			Cost: effects.SacrificeThis(),
+			// Removing every creature from combat keeps combat damage from
+			// being dealt, so it is held up against an attack.
+			Purpose: game.Purpose{Answers: game.AnswerPrevent},
+			Cost:    effects.SacrificeThis(),
 			Condition: func(g *game.Game, _, _ uuid.UUID) bool {
 				switch g.Turn.Step {
 				case game.StepBeginCombat, game.StepDeclareAttackers, game.StepDeclareBlockers:

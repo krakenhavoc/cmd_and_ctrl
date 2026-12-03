@@ -46,7 +46,7 @@ func init() {
 				}))),
 			effects.Landfall("Hamza, Might of the Yathan — seek a creature card and manifest it",
 				effects.Do(effects.Instruction(func(ctx *effects.Context) error {
-					return effects.S82F112SeekOnto(ctx, func(c game.Card) bool { return c.IsCreature() }, 1,
+					return effects.S82F111SeekOnto(ctx, func(c game.Card) bool { return c.IsCreature() }, 1,
 						game.ZoneEntryOptions{FaceDown: game.FaceDownManifested})
 				}))),
 		},
