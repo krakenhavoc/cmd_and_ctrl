@@ -24,14 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventBeginEndStep, effects.AnyPlayer, "Citadel of Pain — it deals damage to that player equal to the number of untapped lands they control",
-				func(g *game.Game, item *game.StackItem) error {
-					player := item.Trigger.Event.Actor
-					if p := g.PlayerByIDForEffect(player); p == nil || p.Eliminated {
-						return nil
-					}
-					n := effects.CountControlled(g, player, func(c game.Card) bool { return c.IsLand() && !c.Tapped })
-					return effects.DealDamage{Source: item.SourceCardID, Target: player, Amount: n}.Apply(effects.NewContext(g, item))
-				}),
+				effects.DamageToThatPlayerPerUntappedLand),
 		},
 	})
 }

@@ -467,6 +467,13 @@ type Characteristic struct {
 	// it goes with the permanent's abilities.
 	FlagbearerPlayer bool `json:",omitempty"`
 
+	// AnyNumberOfRoles is "any number of Role enchantments can be attached to
+	// this permanent" (Maeve, Wearer of Many Hats, S82 gap7 f062, #6479): the CR
+	// 704.5z limit of one Role per controller on a permanent does not apply to
+	// the host that has it. Written by a layer-6 self static, so it goes with the
+	// permanent's abilities, and read by attachmentSBALocked. attach.go.
+	AnyNumberOfRoles bool `json:",omitempty"`
+
 	// CantTransform is "this permanent can't transform" (CR 101.2):
 	// Immerwolf's "Non-Human Werewolves you control can't transform"
 	// (ADR 0132 amendment 2026-10-16, #4071). Written by an ordinary

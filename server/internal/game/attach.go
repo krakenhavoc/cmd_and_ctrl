@@ -723,6 +723,19 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 	return false
 }
 
+// hostTakesAnyNumberOfRolesLocked reports whether the permanent `host` has "any
+// number of Role enchantments can be attached to" it (Characteristic.
+// AnyNumberOfRoles, Maeve, Wearer of Many Hats), so CR 704.5z's one Role per
+// controller does not apply to it. Caller must hold g.mu.
+func (g *Game) hostTakesAnyNumberOfRolesLocked(host uuid.UUID) bool {
+	i := findCardOnBattlefield(g, host)
+	if i < 0 {
+		return false
+	}
+	c := &g.Battlefield.Cards[i]
+	return c.effective != nil && c.effective.AnyNumberOfRoles
+}
+
 // attachmentSBALocked is the CR 704.5m / 704.5n state-based action.
 // Returns true if it changed anything, which keeps the SBA loop
 // spinning for another pass.
@@ -779,7 +792,7 @@ func (g *Game) attachmentSBALocked() bool {
 	newest := map[roleKey]int{}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if doomedSet[c.InstanceID] || !c.IsRole() || c.AttachedTo.Kind != TargetCard {
+		if doomedSet[c.InstanceID] || !c.IsRole() || c.AttachedTo.Kind != TargetCard || g.hostTakesAnyNumberOfRolesLocked(c.AttachedTo.ID) {
 			continue
 		}
 		k := roleKey{c.AttachedTo.ID, c.Controller}
@@ -789,7 +802,7 @@ func (g *Game) attachmentSBALocked() bool {
 	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if doomedSet[c.InstanceID] || !c.IsRole() || c.AttachedTo.Kind != TargetCard {
+		if doomedSet[c.InstanceID] || !c.IsRole() || c.AttachedTo.Kind != TargetCard || g.hostTakesAnyNumberOfRolesLocked(c.AttachedTo.ID) {
 			continue
 		}
 		if newest[roleKey{c.AttachedTo.ID, c.Controller}] != i {
