@@ -487,6 +487,7 @@ body numa-joraga-chieftain/distribute
 body nyssa-of-traken/sonic-booster
 body ochre-jelly/split-token
 body offspring/granted-token
+body offspring/granted-token-not-legendary
 body ogre-battlecaster/pump
 body ogre-geargrabber/unattach-the-equipment
 body old-b036/mount-velus-manticore-strike
@@ -2818,6 +2819,7 @@ confirm confirm/raphaels-technique-may-wheel
 confirm confirm/ratchet-field-medic-convert
 confirm confirm/reactor-raid-sacrifice
 confirm confirm/reckless-endeavor-result
+confirm confirm/red-smothering-tithe-damage-or-treasure
 confirm confirm/requiem-monolith-ping
 confirm confirm/rhystic-study-draw
 confirm confirm/rona-tolarian-obliterator-land
@@ -6542,6 +6544,7 @@ tail tail/old-d119-struggle-for-sanity-exiled
 tail tail/phyrexian-incubator-incubate
 tail tail/praetors-grasp-play-it
 tail tail/pumpkin-bombs-after-fuse
+tail tail/rat-of-god-amass
 tail tail/reenact-the-crime-copy
 tail tail/rowdy-crew-counters
 tail tail/s82-mom-b12-guerrilla-after-mill
