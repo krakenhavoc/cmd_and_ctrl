@@ -40,7 +40,9 @@ func init() {
 var boneRattlerSkeletons = effects.CreateTokenCards{Name: "Reassembling Skeleton", N: 4, Zone: game.ZoneGraveyard}
 
 func boneRattlerExile(g *game.Game, item *game.StackItem) error {
-	if !effects.ThisCardStillInTheGraveyard(g, item) {
+	// SourceIsNewObject answers only for a permanent; the card here is
+	// judged by the graveyard object the trigger stamped.
+	if !effects.ThisCardStillInTheGraveyard(g, item) || effects.SourceIsNewObject(g, item) {
 		return nil
 	}
 	ctx := effects.NewContext(g, item)

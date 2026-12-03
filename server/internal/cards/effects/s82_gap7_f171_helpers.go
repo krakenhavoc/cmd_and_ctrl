@@ -1,6 +1,10 @@
 package effects
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // s82_gap7_f171_helpers.go — shared shapes of gap7 batch f171 (#6479). A
 // file of its own, so concurrent batches never collide.
@@ -48,4 +52,10 @@ func printedF171IncubatorDarkConfidantToken() TokenTemplate {
 // IncubatorDarkConfidantToken is Incubob's Incubator, front face up.
 func IncubatorDarkConfidantToken() game.Card {
 	return TokenFromCatalog(printedF171IncubatorDarkConfidantToken)
+}
+
+// ControlsACreature is "you control a creature" (Would You Have Done the
+// Same?'s cast condition), the same test fin_b7_helpers.go makes.
+func ControlsACreature(g *game.Game, controller uuid.UUID) bool {
+	return controllerHasCreature(g, controller)
 }

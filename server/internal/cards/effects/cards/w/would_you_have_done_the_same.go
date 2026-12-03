@@ -32,12 +32,7 @@ func init() {
 		Purpose:      game.Purpose{Answers: game.AnswerRemove},
 		Targets:      effects.TargetCreature("target creature"),
 		CastCondition: func(g *game.Game, controller uuid.UUID, _ game.Card) bool {
-			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.Controller == controller && c.IsCreature() {
-					return true
-				}
-			}
-			return false
+			return effects.ControlsACreature(g, controller)
 		},
 		CastConditionLabel: "Cast this spell only if you control a creature.",
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
@@ -94,7 +89,7 @@ var wouldYouArrestPick = game.RegisterChooseCardsThen("choose-cards/would-you-ha
 	if !ok || !effects.OnBattlefield(g, host.InstanceID) || host.Controller != r.Carry[0] || !host.IsCreature() {
 		return nil
 	}
-	_, err := g.CreateTokensForEffect(r.Chooser, effects.NamedCardToken("Arrest"), 1,
+	_, err := g.CreateTokensForEffect(r.Chooser, effects.CopiedToken(effects.NamedCardToken("Arrest")), 1,
 		game.TokenEntryOptions{AttachedTo: game.TargetRef{Kind: game.TargetCard, ID: host.InstanceID}})
 	return err
 })
