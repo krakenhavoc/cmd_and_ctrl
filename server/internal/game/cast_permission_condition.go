@@ -85,11 +85,16 @@ const (
 // parameters. Which parameters a key reads is its registration's
 // business; the rest are zero.
 type PermissionCondition struct {
-	Key         PermissionConditionKey `json:"key"`
-	Subtype     string                 `json:"subtype,omitempty"`
-	N           int                    `json:"n,omitempty"`
-	ObjectID    uuid.UUID              `json:"objectID,omitempty"`
-	ObjectEpoch int                    `json:"objectEpoch,omitempty"`
+	Key     PermissionConditionKey `json:"key"`
+	Subtype string                 `json:"subtype,omitempty"`
+	// OrSubtype is a second creature type for CondAttackedWithSubtype: the
+	// condition holds for either Subtype or OrSubtype ("a Wolf or
+	// Werewolf", Rahilda, Wanted Cutthroat). Additive, and a plain string
+	// so the condition stays comparable.
+	OrSubtype   string    `json:"orSubtype,omitempty"`
+	N           int       `json:"n,omitempty"`
+	ObjectID    uuid.UUID `json:"objectID,omitempty"`
+	ObjectEpoch int       `json:"objectEpoch,omitempty"`
 }
 
 // PermissionConditionSpec is what a registration supplies: the
@@ -190,10 +195,17 @@ func init() {
 	})
 	RegisterPermissionCondition(CondAttackedWithSubtype, PermissionConditionSpec{
 		Holds: func(g *Game, holder uuid.UUID, c *PermissionCondition) bool {
-			return c.Subtype != "" && g.AttackedWithSubtypeThisTurn(holder, c.Subtype) > 0
+			if c.Subtype != "" && g.AttackedWithSubtypeThisTurn(holder, c.Subtype) > 0 {
+				return true
+			}
+			return c.OrSubtype != "" && g.AttackedWithSubtypeThisTurn(holder, c.OrSubtype) > 0
 		},
 		Label: func(c *PermissionCondition) string {
-			return "during a turn you attacked with " + withArticle(c.Subtype)
+			label := "during a turn you attacked with " + withArticle(c.Subtype)
+			if c.OrSubtype != "" {
+				label += " or " + withArticle(c.OrSubtype)
+			}
+			return label
 		},
 	})
 	RegisterPermissionCondition(CondAttackedWithAtLeast, PermissionConditionSpec{

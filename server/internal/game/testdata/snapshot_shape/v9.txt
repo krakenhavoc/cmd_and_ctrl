@@ -4801,6 +4801,7 @@ followUpParks[].then.permission.condition.key	string
 followUpParks[].then.permission.condition.n	number:int
 followUpParks[].then.permission.condition.objectEpoch	number:int
 followUpParks[].then.permission.condition.objectID	custom(uuid.UUID)
+followUpParks[].then.permission.condition.orSubtype	string
 followUpParks[].then.permission.condition.subtype	string
 followUpParks[].then.permission.cost	string
 followUpParks[].then.permission.costLess	number:int
@@ -5616,6 +5617,7 @@ frozenEntries[].event.counterTail.then.permission.condition.key	string
 frozenEntries[].event.counterTail.then.permission.condition.n	number:int
 frozenEntries[].event.counterTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.counterTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.counterTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.counterTail.then.permission.condition.subtype	string
 frozenEntries[].event.counterTail.then.permission.cost	string
 frozenEntries[].event.counterTail.then.permission.costLess	number:int
@@ -6407,6 +6409,7 @@ frozenEntries[].event.damageTail.each.each.permission.condition.key	string
 frozenEntries[].event.damageTail.each.each.permission.condition.n	number:int
 frozenEntries[].event.damageTail.each.each.permission.condition.objectEpoch	number:int
 frozenEntries[].event.damageTail.each.each.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.each.permission.condition.orSubtype	string
 frozenEntries[].event.damageTail.each.each.permission.condition.subtype	string
 frozenEntries[].event.damageTail.each.each.permission.cost	string
 frozenEntries[].event.damageTail.each.each.permission.costLess	number:int
@@ -7189,6 +7192,7 @@ frozenEntries[].event.damageTail.each.then.permission.condition.key	string
 frozenEntries[].event.damageTail.each.then.permission.condition.n	number:int
 frozenEntries[].event.damageTail.each.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.damageTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.then.permission.condition.orSubtype	string
 frozenEntries[].event.damageTail.each.then.permission.condition.subtype	string
 frozenEntries[].event.damageTail.each.then.permission.cost	string
 frozenEntries[].event.damageTail.each.then.permission.costLess	number:int
@@ -8361,6 +8365,7 @@ frozenEntries[].event.damageTail.then.permission.condition.key	string
 frozenEntries[].event.damageTail.then.permission.condition.n	number:int
 frozenEntries[].event.damageTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.damageTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.damageTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.damageTail.then.permission.condition.subtype	string
 frozenEntries[].event.damageTail.then.permission.cost	string
 frozenEntries[].event.damageTail.then.permission.costLess	number:int
@@ -9298,6 +9303,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.key
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.n	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.orSubtype	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.condition.subtype	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.cost	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.costLess	number:int
@@ -10161,6 +10167,7 @@ frozenEntries[].event.entryTail.batch.then.permission.condition.key	string
 frozenEntries[].event.entryTail.batch.then.permission.condition.n	number:int
 frozenEntries[].event.entryTail.batch.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.entryTail.batch.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.then.permission.condition.orSubtype	string
 frozenEntries[].event.entryTail.batch.then.permission.condition.subtype	string
 frozenEntries[].event.entryTail.batch.then.permission.cost	string
 frozenEntries[].event.entryTail.batch.then.permission.costLess	number:int
@@ -10943,6 +10950,7 @@ frozenEntries[].event.entryTail.keyed.permission.condition.key	string
 frozenEntries[].event.entryTail.keyed.permission.condition.n	number:int
 frozenEntries[].event.entryTail.keyed.permission.condition.objectEpoch	number:int
 frozenEntries[].event.entryTail.keyed.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.entryTail.keyed.permission.condition.orSubtype	string
 frozenEntries[].event.entryTail.keyed.permission.condition.subtype	string
 frozenEntries[].event.entryTail.keyed.permission.cost	string
 frozenEntries[].event.entryTail.keyed.permission.costLess	number:int
@@ -11761,6 +11769,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.key	st
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.n	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.objectEpoch	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.orSubtype	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.condition.subtype	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.cost	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.costLess	number:int
@@ -12565,6 +12574,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.condition.key	string
 frozenEntries[].event.entryTail.tokens.then.permission.condition.n	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.entryTail.tokens.then.permission.condition.orSubtype	string
 frozenEntries[].event.entryTail.tokens.then.permission.condition.subtype	string
 frozenEntries[].event.entryTail.tokens.then.permission.cost	string
 frozenEntries[].event.entryTail.tokens.then.permission.costLess	number:int
@@ -14238,6 +14248,7 @@ frozenEntries[].event.keywordActionTail.then.permission.condition.key	string
 frozenEntries[].event.keywordActionTail.then.permission.condition.n	number:int
 frozenEntries[].event.keywordActionTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.keywordActionTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.keywordActionTail.then.permission.condition.subtype	string
 frozenEntries[].event.keywordActionTail.then.permission.cost	string
 frozenEntries[].event.keywordActionTail.then.permission.costLess	number:int
@@ -15049,6 +15060,7 @@ frozenEntries[].event.lifeTail.each.then.permission.condition.key	string
 frozenEntries[].event.lifeTail.each.then.permission.condition.n	number:int
 frozenEntries[].event.lifeTail.each.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.lifeTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.each.then.permission.condition.orSubtype	string
 frozenEntries[].event.lifeTail.each.then.permission.condition.subtype	string
 frozenEntries[].event.lifeTail.each.then.permission.cost	string
 frozenEntries[].event.lifeTail.each.then.permission.costLess	number:int
@@ -15834,6 +15846,7 @@ frozenEntries[].event.lifeTail.then.permission.condition.key	string
 frozenEntries[].event.lifeTail.then.permission.condition.n	number:int
 frozenEntries[].event.lifeTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.lifeTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.lifeTail.then.permission.condition.subtype	string
 frozenEntries[].event.lifeTail.then.permission.cost	string
 frozenEntries[].event.lifeTail.then.permission.costLess	number:int
@@ -18347,6 +18360,7 @@ frozenEntries[].event.millTail.run.then.permission.condition.key	string
 frozenEntries[].event.millTail.run.then.permission.condition.n	number:int
 frozenEntries[].event.millTail.run.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.millTail.run.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.then.permission.condition.orSubtype	string
 frozenEntries[].event.millTail.run.then.permission.condition.subtype	string
 frozenEntries[].event.millTail.run.then.permission.cost	string
 frozenEntries[].event.millTail.run.then.permission.costLess	number:int
@@ -19127,6 +19141,7 @@ frozenEntries[].event.millTail.then.permission.condition.key	string
 frozenEntries[].event.millTail.then.permission.condition.n	number:int
 frozenEntries[].event.millTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.millTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.millTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.millTail.then.permission.condition.subtype	string
 frozenEntries[].event.millTail.then.permission.cost	string
 frozenEntries[].event.millTail.then.permission.costLess	number:int
@@ -21612,6 +21627,7 @@ frozenEntries[].event.tokenTail.then.permission.condition.key	string
 frozenEntries[].event.tokenTail.then.permission.condition.n	number:int
 frozenEntries[].event.tokenTail.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.tokenTail.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.tokenTail.then.permission.condition.orSubtype	string
 frozenEntries[].event.tokenTail.then.permission.condition.subtype	string
 frozenEntries[].event.tokenTail.then.permission.cost	string
 frozenEntries[].event.tokenTail.then.permission.costLess	number:int
@@ -25016,6 +25032,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.key	str
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.n	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.orSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.condition.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.cost	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.costLess	number:int
@@ -25834,6 +25851,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.k
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.n	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.objectEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.orSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.condition.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.cost	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.costLess	number:int
@@ -26614,6 +26632,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.key	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.n	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.orSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.condition.subtype	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.cost	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.costLess	number:int
@@ -27414,6 +27433,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.key	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.n	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.orSubtype	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.condition.subtype	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.cost	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.costLess	number:int
@@ -28285,6 +28305,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.key	strin
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.n	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.objectEpoch	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.objectID	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.orSubtype	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.condition.subtype	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.cost	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.costLess	number:int
@@ -35250,6 +35271,7 @@ movesAwaitingTokens[].counterTail.then.permission.condition.key	string
 movesAwaitingTokens[].counterTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].counterTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].counterTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].counterTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].counterTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].counterTail.then.permission.cost	string
 movesAwaitingTokens[].counterTail.then.permission.costLess	number:int
@@ -36041,6 +36063,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.condition.key	string
 movesAwaitingTokens[].damageTail.each.each.permission.condition.n	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.each.permission.condition.orSubtype	string
 movesAwaitingTokens[].damageTail.each.each.permission.condition.subtype	string
 movesAwaitingTokens[].damageTail.each.each.permission.cost	string
 movesAwaitingTokens[].damageTail.each.each.permission.costLess	number:int
@@ -36823,6 +36846,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.condition.key	string
 movesAwaitingTokens[].damageTail.each.then.permission.condition.n	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].damageTail.each.then.permission.condition.subtype	string
 movesAwaitingTokens[].damageTail.each.then.permission.cost	string
 movesAwaitingTokens[].damageTail.each.then.permission.costLess	number:int
@@ -37995,6 +38019,7 @@ movesAwaitingTokens[].damageTail.then.permission.condition.key	string
 movesAwaitingTokens[].damageTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].damageTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].damageTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].damageTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].damageTail.then.permission.cost	string
 movesAwaitingTokens[].damageTail.then.permission.costLess	number:int
@@ -38932,6 +38957,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.key
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.n	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.condition.subtype	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.cost	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.costLess	number:int
@@ -39795,6 +39821,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.condition.key	string
 movesAwaitingTokens[].entryTail.batch.then.permission.condition.n	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].entryTail.batch.then.permission.condition.subtype	string
 movesAwaitingTokens[].entryTail.batch.then.permission.cost	string
 movesAwaitingTokens[].entryTail.batch.then.permission.costLess	number:int
@@ -40577,6 +40604,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.condition.key	string
 movesAwaitingTokens[].entryTail.keyed.permission.condition.n	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.keyed.permission.condition.orSubtype	string
 movesAwaitingTokens[].entryTail.keyed.permission.condition.subtype	string
 movesAwaitingTokens[].entryTail.keyed.permission.cost	string
 movesAwaitingTokens[].entryTail.keyed.permission.costLess	number:int
@@ -41395,6 +41423,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.key	st
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.n	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.orSubtype	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.condition.subtype	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.cost	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.costLess	number:int
@@ -42199,6 +42228,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.condition.key	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.condition.n	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.tokens.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.condition.subtype	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.cost	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.costLess	number:int
@@ -43872,6 +43902,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.condition.key	string
 movesAwaitingTokens[].keywordActionTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].keywordActionTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].keywordActionTail.then.permission.cost	string
 movesAwaitingTokens[].keywordActionTail.then.permission.costLess	number:int
@@ -44683,6 +44714,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.condition.key	string
 movesAwaitingTokens[].lifeTail.each.then.permission.condition.n	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.each.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].lifeTail.each.then.permission.condition.subtype	string
 movesAwaitingTokens[].lifeTail.each.then.permission.cost	string
 movesAwaitingTokens[].lifeTail.each.then.permission.costLess	number:int
@@ -45468,6 +45500,7 @@ movesAwaitingTokens[].lifeTail.then.permission.condition.key	string
 movesAwaitingTokens[].lifeTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].lifeTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].lifeTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].lifeTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].lifeTail.then.permission.cost	string
 movesAwaitingTokens[].lifeTail.then.permission.costLess	number:int
@@ -47981,6 +48014,7 @@ movesAwaitingTokens[].millTail.run.then.permission.condition.key	string
 movesAwaitingTokens[].millTail.run.then.permission.condition.n	number:int
 movesAwaitingTokens[].millTail.run.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].millTail.run.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].millTail.run.then.permission.condition.subtype	string
 movesAwaitingTokens[].millTail.run.then.permission.cost	string
 movesAwaitingTokens[].millTail.run.then.permission.costLess	number:int
@@ -48761,6 +48795,7 @@ movesAwaitingTokens[].millTail.then.permission.condition.key	string
 movesAwaitingTokens[].millTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].millTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].millTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].millTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].millTail.then.permission.cost	string
 movesAwaitingTokens[].millTail.then.permission.costLess	number:int
@@ -51246,6 +51281,7 @@ movesAwaitingTokens[].tokenTail.then.permission.condition.key	string
 movesAwaitingTokens[].tokenTail.then.permission.condition.n	number:int
 movesAwaitingTokens[].tokenTail.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].tokenTail.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].tokenTail.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].tokenTail.then.permission.condition.subtype	string
 movesAwaitingTokens[].tokenTail.then.permission.cost	string
 movesAwaitingTokens[].tokenTail.then.permission.costLess	number:int
@@ -54650,6 +54686,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.key	str
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.n	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.condition.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.cost	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.costLess	number:int
@@ -55468,6 +55505,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.k
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.n	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.orSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.condition.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.cost	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.costLess	number:int
@@ -56248,6 +56286,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.key	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.n	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.condition.subtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.cost	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.costLess	number:int
@@ -57048,6 +57087,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.key	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.n	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.condition.subtype	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.cost	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.costLess	number:int
@@ -57919,6 +57959,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.key	strin
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.n	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.objectEpoch	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.objectID	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.orSubtype	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.condition.subtype	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.cost	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.costLess	number:int
@@ -63033,6 +63074,7 @@ pendingChoices[].attackSplit.tail.permission.condition.key	string
 pendingChoices[].attackSplit.tail.permission.condition.n	number:int
 pendingChoices[].attackSplit.tail.permission.condition.objectEpoch	number:int
 pendingChoices[].attackSplit.tail.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].attackSplit.tail.permission.condition.orSubtype	string
 pendingChoices[].attackSplit.tail.permission.condition.subtype	string
 pendingChoices[].attackSplit.tail.permission.cost	string
 pendingChoices[].attackSplit.tail.permission.costLess	number:int
@@ -66483,6 +66525,7 @@ pendingChoices[].diceRoll.then.permission.condition.key	string
 pendingChoices[].diceRoll.then.permission.condition.n	number:int
 pendingChoices[].diceRoll.then.permission.condition.objectEpoch	number:int
 pendingChoices[].diceRoll.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].diceRoll.then.permission.condition.orSubtype	string
 pendingChoices[].diceRoll.then.permission.condition.subtype	string
 pendingChoices[].diceRoll.then.permission.cost	string
 pendingChoices[].diceRoll.then.permission.costLess	number:int
@@ -68084,6 +68127,7 @@ pendingChoices[].divideShield.walk.each.permission.condition.key	string
 pendingChoices[].divideShield.walk.each.permission.condition.n	number:int
 pendingChoices[].divideShield.walk.each.permission.condition.objectEpoch	number:int
 pendingChoices[].divideShield.walk.each.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.each.permission.condition.orSubtype	string
 pendingChoices[].divideShield.walk.each.permission.condition.subtype	string
 pendingChoices[].divideShield.walk.each.permission.cost	string
 pendingChoices[].divideShield.walk.each.permission.costLess	number:int
@@ -68866,6 +68910,7 @@ pendingChoices[].divideShield.walk.then.permission.condition.key	string
 pendingChoices[].divideShield.walk.then.permission.condition.n	number:int
 pendingChoices[].divideShield.walk.then.permission.condition.objectEpoch	number:int
 pendingChoices[].divideShield.walk.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.then.permission.condition.orSubtype	string
 pendingChoices[].divideShield.walk.then.permission.condition.subtype	string
 pendingChoices[].divideShield.walk.then.permission.cost	string
 pendingChoices[].divideShield.walk.then.permission.costLess	number:int
@@ -69654,6 +69699,7 @@ pendingChoices[].libraryOrder.then.permission.condition.key	string
 pendingChoices[].libraryOrder.then.permission.condition.n	number:int
 pendingChoices[].libraryOrder.then.permission.condition.objectEpoch	number:int
 pendingChoices[].libraryOrder.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].libraryOrder.then.permission.condition.orSubtype	string
 pendingChoices[].libraryOrder.then.permission.condition.subtype	string
 pendingChoices[].libraryOrder.then.permission.cost	string
 pendingChoices[].libraryOrder.then.permission.costLess	number:int
@@ -70501,6 +70547,7 @@ pendingChoices[].nameThen.permission.condition.key	string
 pendingChoices[].nameThen.permission.condition.n	number:int
 pendingChoices[].nameThen.permission.condition.objectEpoch	number:int
 pendingChoices[].nameThen.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].nameThen.permission.condition.orSubtype	string
 pendingChoices[].nameThen.permission.condition.subtype	string
 pendingChoices[].nameThen.permission.cost	string
 pendingChoices[].nameThen.permission.costLess	number:int
@@ -71828,6 +71875,7 @@ pendingChoices[].pickTail.permission.condition.key	string
 pendingChoices[].pickTail.permission.condition.n	number:int
 pendingChoices[].pickTail.permission.condition.objectEpoch	number:int
 pendingChoices[].pickTail.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].pickTail.permission.condition.orSubtype	string
 pendingChoices[].pickTail.permission.condition.subtype	string
 pendingChoices[].pickTail.permission.cost	string
 pendingChoices[].pickTail.permission.costLess	number:int
@@ -72658,6 +72706,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.condition.k
 pendingChoices[].replacementResume.event.counterTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.counterTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.costLess	number:int
@@ -73449,6 +73498,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.conditi
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.cost	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.costLess	number:int
@@ -74231,6 +74281,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.conditi
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.cost	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.costLess	number:int
@@ -75403,6 +75454,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.condition.ke
 pendingChoices[].replacementResume.event.damageTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.costLess	number:int
@@ -76340,6 +76392,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.cost	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.costLess	number:int
@@ -77203,6 +77256,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.conditi
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.cost	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.costLess	number:int
@@ -77985,6 +78039,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.ke
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.cost	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.costLess	number:int
@@ -78803,6 +78858,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.cost	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.costLess	number:int
@@ -79607,6 +79663,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condit
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.cost	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.costLess	number:int
@@ -81280,6 +81337,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condi
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.costLess	number:int
@@ -82091,6 +82149,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.cost	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.costLess	number:int
@@ -82876,6 +82935,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.key	
 pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.costLess	number:int
@@ -85389,6 +85449,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.
 pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.cost	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.costLess	number:int
@@ -86169,6 +86230,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.condition.key	
 pendingChoices[].replacementResume.event.millTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.millTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.millTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.millTail.then.permission.costLess	number:int
@@ -88654,6 +88716,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.key
 pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.cost	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.costLess	number:int
@@ -92058,6 +92121,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.cost	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.costLess	number:int
@@ -92876,6 +92940,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.cost	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.costLess	number:int
@@ -93656,6 +93721,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.con
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.cost	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.costLess	number:int
@@ -94456,6 +94522,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.c
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.cost	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.costLess	number:int
@@ -95327,6 +95394,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.condition.n	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.condition.objectEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.condition.orSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.condition.subtype	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.cost	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.costLess	number:int
@@ -97004,6 +97072,7 @@ pendingChoices[].scryThen.permission.condition.key	string
 pendingChoices[].scryThen.permission.condition.n	number:int
 pendingChoices[].scryThen.permission.condition.objectEpoch	number:int
 pendingChoices[].scryThen.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].scryThen.permission.condition.orSubtype	string
 pendingChoices[].scryThen.permission.condition.subtype	string
 pendingChoices[].scryThen.permission.cost	string
 pendingChoices[].scryThen.permission.costLess	number:int
@@ -97838,6 +97907,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.condition.key	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.condition.n	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.condition.objectEpoch	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.condition.objectID	custom(uuid.UUID)
+pendingChoices[].searchPrompt.spec.thenTail.permission.condition.orSubtype	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.condition.subtype	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.cost	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.costLess	number:int
@@ -107672,6 +107742,7 @@ seats[].castPermissions[].condition.key	string
 seats[].castPermissions[].condition.n	number:int
 seats[].castPermissions[].condition.objectEpoch	number:int
 seats[].castPermissions[].condition.objectID	custom(uuid.UUID)
+seats[].castPermissions[].condition.orSubtype	string
 seats[].castPermissions[].condition.subtype	string
 seats[].castPermissions[].cost	string
 seats[].castPermissions[].costLess	number:int

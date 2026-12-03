@@ -6101,6 +6101,7 @@ tail old-hob/token-haste-and-destroy
 tail old-rutstein/after-mill
 tail olorins-searing-light/mastery-damage
 tail omen-of-fire/sacrifice
+tail ominous-lockbox/sacrificed
 tail oona-queen-of-the-fae/after-mill
 tail orcus-prince-of-undeath/gain-haste-until-eot
 tail oriq-loremage/instant-or-sorcery-counter

@@ -12,7 +12,7 @@ import (
 //	 Damage isn't removed from creatures your opponents control during
 //	 cleanup steps."
 //
-// The static is Spec.OpponentCreaturesKeepDamage (game/cleanup_damage.go):
+// The static is Spec.OpponentsCreaturesKeepDamageThroughCleanup (game/cleanup_damage.go):
 // the CR 514.2 sweep skips every creature whose controller is not the Fury's
 // controller while the Fury is on the battlefield and has its abilities. The
 // kept damage is ordinary marked damage, so it counts toward lethal on later
@@ -23,10 +23,10 @@ import (
 // No simplification.
 func init() {
 	effects.Register(effects.Spec{
-		OracleID:                    "b859b50c-8a72-4cb9-be56-cc5153e3c1a1",
-		Name:                        "Uthgardt Fury",
-		Completeness:                effects.CompletenessFull,
-		OpponentCreaturesKeepDamage: true,
+		OracleID:     "b859b50c-8a72-4cb9-be56-cc5153e3c1a1",
+		Name:         "Uthgardt Fury",
+		Completeness: effects.CompletenessFull,
+		OpponentsCreaturesKeepDamageThroughCleanup: true,
 		Triggered: []game.TriggeredAbility{
 			effects.TriggerWithPurpose(effects.Targeting(effects.WhenThisEnters("Uthgardt Fury — 4 damage to any target", effects.SourceDealsDamageToEachLegalTarget(4)),
 				effects.TargetAny()), effects.ForTargets(effects.DamageToTarget(0, 4))),

@@ -1460,15 +1460,14 @@ type Spec struct {
 	// Issue #2058.
 	DamageStaysThroughCleanup bool
 
-	// OpponentCreaturesKeepDamage declares the printed static "Damage isn't
-	// removed from creatures your opponents control during cleanup steps"
-	// (CR 514.2 — Uthgardt Fury): while a permanent with it is on the
-	// battlefield, a creature controlled by anyone but that permanent's
-	// controller keeps its marked damage through the sweep. Judged through
-	// CatalogAbilityKey, so a permanent that lost its abilities gives
-	// nothing; a phased-out one never does (CR 702.26b). Regeneration and
-	// leaving the battlefield still clear the damage. S82 gap7 f090.
-	OpponentCreaturesKeepDamage bool
+	// CreaturesKeepDamageThroughCleanup declares "Damage isn't removed
+	// from creatures during cleanup steps" (Case of the Market Melee) and
+	// OpponentsCreaturesKeepDamageThroughCleanup "...from creatures your
+	// opponents control" (Patient Zero): CR 514.2's sweep skips every
+	// creature the static covers, while its source keeps its abilities.
+	// Judged through CatalogAbilityKey like DamageStaysThroughCleanup.
+	CreaturesKeepDamageThroughCleanup          bool
+	OpponentsCreaturesKeepDamageThroughCleanup bool
 
 	// LoyaltyTwiceEachTurn declares the printed static "You may activate
 	// the loyalty abilities of <this> twice each turn rather than only
