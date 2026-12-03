@@ -212,6 +212,12 @@ func TestEveryModKindAppliesInItsLayer(t *testing.T) {
 				t.Errorf("name = %q, want Everflame, Heroes' Legacy", c.Name)
 			}
 		}},
+		// S82 gap7 f179 (Fear of Forgetting Names): CR 612.8, the bear has no name.
+		{"loseName", []Mod{LoseNameMod()}, func(t *testing.T, _, c Characteristic, _ *Game) {
+			if c.Name != "" {
+				t.Errorf("name = %q, want none", c.Name)
+			}
+		}},
 		// #2562: CR 205.1a, a set: the Creature type goes, and with it
 		// the Bear (its creature type); the supertype is gained.
 		{"setTypes", []Mod{SetTypesMod([]string{"Artifact"}, []string{"Equipment"}, "Legendary")}, func(t *testing.T, _, c Characteristic, _ *Game) {
@@ -524,7 +530,7 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// illusion_of_choice_test.go.
 		ModVoteChooser: true,
 		// #2562: cases above.
-		ModSetName: true, ModSetTypes: true, ModAddSupertypes: true,
+		ModSetName: true, ModSetTypes: true, ModAddSupertypes: true, ModLoseName: true,
 		// #6199: cases in remove_supertypes_test.go.
 		ModRemoveSupertypes: true,
 		// #2144: case above.

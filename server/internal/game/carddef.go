@@ -501,6 +501,10 @@ type CardDef struct {
 	// CatalogPoisonTolerance, keyed by CatalogAbilityKey; see
 	// poison_tolerance.go.
 	PoisonTolerance int
+	// SpeedUncapped is this permanent's printed "Your speed can increase
+	// beyond 4" (Gomif, Fast Racer). Read from the battlefield through
+	// CatalogSpeedUncapped, keyed by CatalogAbilityKey; see speed_uncapped.go.
+	SpeedUncapped bool
 	// ManaPool are this permanent's printed statics over a pool (Upwelling,
 	// Omnath, Kruphix; #2166), read through CatalogManaPool, mana_keep.go.
 	ManaPool []ManaPoolStatic
@@ -1494,6 +1498,12 @@ func init() {
 			return d.PoisonTolerance
 		}
 		return 0
+	}
+	CatalogSpeedUncapped = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.SpeedUncapped
+		}
+		return false
 	}
 	CatalogHandSize = func(key string) []HandSizeStatic {
 		if d := catalogDef(key); d != nil {
