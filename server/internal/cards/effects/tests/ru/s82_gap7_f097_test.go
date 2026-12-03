@@ -17,11 +17,13 @@ const (
 	f097PatientZero = "d53ce3fd-5929-448b-90b4-ed90b3a9ca75"
 	f097Blast       = "794e1dcb-aa64-4824-8d7b-0c65fc3afa13"
 	f097Melee       = "d9233055-44d3-49ee-8926-ced8e042f043"
+	f097Rahilda     = "651a726b-2a2b-4a4e-bf80-72b3c6264687"
+	f097Lockbox     = "f9247a6e-2e2d-4125-986b-e03714601e1c"
 )
 
 func TestF097CardsAreRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
-		f097Citystalker: "Citystalker Connoisseur", f097PatientZero: "Patient Zero", f097Blast: "Electrostatic Blast", f097Melee: "Case of the Market Melee",
+		f097Citystalker: "Citystalker Connoisseur", f097PatientZero: "Patient Zero", f097Blast: "Electrostatic Blast", f097Melee: "Case of the Market Melee", f097Rahilda: "Rahilda, Wanted Cutthroat", f097Lockbox: "Ominous Lockbox",
 	} {
 		effectstest.StdRegisteredFull(t, oracle, name)
 	}
@@ -189,5 +191,98 @@ func TestF097MarketMeleePingsKeepsDamageAndSolvesWithThreeDamagedCreatures(t *te
 	effectstest.EndTurn(t, g)
 	if effectstest.Pr6Marked(g, c) != 1 || effectstest.Pr6Marked(g, a) != 1 {
 		t.Error("damage was removed from creatures during cleanup")
+	}
+}
+
+func TestF097RahildaExilesARandomNonlandCardAndGrantsAConditionalCast(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	rahilda := effectstest.B12Push(g, me.ID, "Rahilda, Wanted Cutthroat", "Legendary Creature — Human Werewolf", f097Rahilda, 2, 2)
+	ids := effectstest.GsSetLibrary(opp,
+		game.Card{Name: "Forest", TypeLine: "Basic Land — Forest"},
+		game.Card{Name: "Their Bolt", TypeLine: "Instant", ManaCost: "{R}"},
+		game.Card{Name: "Mountain", TypeLine: "Basic Land — Mountain"})
+	effectstest.DealCombatDamageToPlayer(g, rahilda, opp.ID, 2)
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g.Exile.Contains(ids[1]) {
+		t.Fatal("the only nonland card was not exiled")
+	}
+	if g.Exile.Contains(ids[0]) || g.Exile.Contains(ids[2]) {
+		t.Error("a land card was exiled")
+	}
+	perm := effectstest.ExiledPermission(g, ids[1])
+	if perm.Player != me.ID || !perm.CastOnly || !perm.AnyColor {
+		t.Fatalf("%+v: Rahilda's controller may CAST it, spending mana as any color", perm)
+	}
+	if effectstest.PermissionLive(g, perm, me.ID) {
+		t.Error("no Wolf or Werewolf attacked this turn and the card is open")
+	}
+}
+
+func TestF097RahildaWithOnlyLandsInTheLibraryExilesNothing(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	rahilda := effectstest.B12Push(g, me.ID, "Rahilda, Wanted Cutthroat", "Legendary Creature — Human Werewolf", f097Rahilda, 2, 2)
+	ids := effectstest.GsSetLibrary(opp, game.Card{Name: "Forest", TypeLine: "Basic Land — Forest"})
+	effectstest.DealCombatDamageToPlayer(g, rahilda, opp.ID, 2)
+	effectstest.PassPriorityAroundTable(t, g)
+	if g.Exile.Contains(ids[0]) {
+		t.Error("a land card was exiled")
+	}
+}
+
+// f097Lockbox puts a Lockbox on my side that secretly chose `number`, then
+// moves to the opponent's main phase.
+func f097SetUpLockbox(t *testing.T, g *game.Game, number int) uuid.UUID {
+	t.Helper()
+	me := g.Seats[0]
+	effectstest.AdvanceToMainOf(t, g, 0)
+	id := effectstest.CastCatalogSpell(t, g, "Ominous Lockbox", "Artifact — Clue", f097Lockbox, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerOptionPick(t, g, me.ID, number-1)
+	effectstest.AdvanceToMainOf(t, g, 1)
+	return id
+}
+
+func f097OppCasts(t *testing.T, g *game.Game, mv string, targets ...game.TargetRef) {
+	t.Helper()
+	opp := g.Seats[1]
+	id := uuid.New()
+	opp.Hand.PushTop(game.Card{InstanceID: id, Name: "Electrostatic Blast", TypeLine: "Instant", ManaCost: mv,
+		OracleID: f097Blast, Owner: opp.ID, Controller: opp.ID})
+	if err := g.CastSpell(opp.ID, id, game.CastSpellParams{Targets: targets}); err != nil {
+		t.Fatalf("cast: %v", err)
+	}
+}
+
+func TestF097LockboxSacrificesAndCopiesAnOpponentsSpellOfTheChosenValue(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	box := f097SetUpLockbox(t, g, 2)
+	myLife, oppLife := me.Life, opp.Life
+	f097OppCasts(t, g, "{1}{R}", game.TargetRef{Kind: game.TargetPlayer, ID: me.ID})
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PickTriggerTargetPlayer(t, g, me.ID, opp.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	if _, on := effectstest.BattlefieldCard(g, box); on {
+		t.Error("Lockbox was not sacrificed")
+	}
+	if me.Life != myLife-2 || opp.Life != oppLife-2 {
+		t.Errorf("life %d/%d, want the spell to hit me for 2 and its copy, retargeted, to hit the opponent for 2", me.Life, opp.Life)
+	}
+}
+
+func TestF097LockboxIgnoresASpellOfAnotherValue(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	box := f097SetUpLockbox(t, g, 5)
+	myLife := me.Life
+	f097OppCasts(t, g, "{1}{R}", game.TargetRef{Kind: game.TargetPlayer, ID: me.ID})
+	effectstest.PassPriorityAroundTable(t, g)
+	if _, on := effectstest.BattlefieldCard(g, box); !on {
+		t.Error("Lockbox was sacrificed for a spell of another mana value")
+	}
+	if me.Life != myLife-2 {
+		t.Errorf("life %d, want %d: no copy", me.Life, myLife-2)
 	}
 }
