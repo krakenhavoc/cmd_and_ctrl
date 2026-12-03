@@ -298,6 +298,7 @@ body forgehammer-centurion/cant-block
 body fortune-loyal-steed/end-of-combat
 body forum-filibuster/return-attached
 body fra-creature-c/lyra-draw-two
+body gain-life/s82-gap-f051-another-night-in-vegas
 body gap-b186/return-to-battlefield
 body gap-b187/return-died-tapped
 body gap-b215/ancient-bronze-dragon-counters

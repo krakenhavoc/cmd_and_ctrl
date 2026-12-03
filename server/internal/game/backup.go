@@ -36,3 +36,16 @@ func targeterKeyword(item *StackItem) string {
 	}
 	return row.Keyword
 }
+
+// HasBackup reports whether `c` has at least one backup ability right now,
+// printed or granted: Azorius Traffic Enforcement's "creature with backup".
+// Read from the object's triggered rows, as HasCumulativeUpkeep reads its own,
+// so a face-down permanent, which has no abilities, has none.
+func HasBackup(c Card) bool {
+	for _, t := range triggersOf(&c) {
+		if t.Keyword == KeywordBackup {
+			return true
+		}
+	}
+	return false
+}
