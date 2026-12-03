@@ -139,6 +139,14 @@ type AbilityGrant struct {
 	// pass its grant is.
 	DealtDamageCantBeRegenerated []game.DealtDamageCantBeRegenerated
 
+	// DamageStaysThroughCleanup is a granted "Damage isn't removed from this
+	// creature during cleanup steps" (CR 514.2; Switchgrass Grazer's
+	// perpetual grant). DamageStaysOnAllCreatures is "…from creatures"
+	// (Victory of the Pyrohammer's Saga). Read live off the composite key by
+	// the cleanup step (game/cleanup_damage.go).
+	DamageStaysThroughCleanup bool
+	DamageStaysOnAllCreatures bool
+
 	// GameEndGates is a granted "You can't lose the game and your
 	// opponents can't win the game." — the ability Cloudsteel Kirin
 	// gives the equipped creature (#3862, ADR 0093 amendment
@@ -278,6 +286,9 @@ func BuildGrantDef(gr AbilityGrant) *game.CardDef {
 
 		DealtDamageCantBeRegenerated: gr.DealtDamageCantBeRegenerated,
 
+		DamageStaysThroughCleanup: gr.DamageStaysThroughCleanup,
+		DamageStaysOnAllCreatures: gr.DamageStaysOnAllCreatures,
+
 		GameEndGates: gr.GameEndGates,
 
 		TriggerDoublers: gr.TriggerDoublers,
@@ -390,7 +401,7 @@ func CheckGrants(name string, grants []AbilityGrant) {
 			len(gr.BlockRules) == 0 && len(gr.DamageCantBePrevented) == 0 &&
 			len(gr.AttackTaxes) == 0 && len(gr.BlockTaxes) == 0 &&
 			len(gr.DealtDamageCantBeRegenerated) == 0 && len(gr.GameEndGates) == 0 && len(gr.TriggerDoublers) == 0 &&
-			gr.AdditionalLandPlays == 0 && len(gr.CastPermissions) == 0 && len(gr.CostModifiers) == 0 && len(gr.SelfCostModifiers) == 0 && len(gr.Replacements) == 0 && len(gr.UntapCounterRemovals) == 0 && len(gr.UntapStepRestrictions) == 0 && gr.LibraryTopVisible == game.LibraryTopHidden {
+			gr.AdditionalLandPlays == 0 && len(gr.CastPermissions) == 0 && len(gr.CostModifiers) == 0 && len(gr.SelfCostModifiers) == 0 && len(gr.Replacements) == 0 && len(gr.UntapCounterRemovals) == 0 && len(gr.UntapStepRestrictions) == 0 && !gr.DamageStaysThroughCleanup && !gr.DamageStaysOnAllCreatures && gr.LibraryTopVisible == game.LibraryTopHidden {
 			panic("effects.Register: " + name + " declares the ability grant " + gr.Key + " with no abilities — a grant gives an ability or nothing")
 		}
 		if gr.Text == "" {
