@@ -163,11 +163,33 @@ func TestLosingBandingLosesBandsWithOther(t *testing.T) {
 	}
 }
 
-func TestParseBandsWithOther(t *testing.T) {
-	if !IsBandsWithOther(BandsWithOtherLegendary) || !IsBandsWithOther(BandsWithOtherNamed("Wolves of the Hunt")) {
-		t.Error("the two qualities are not read")
+// Old Fogey's "bands with other Dinosaurs" (S82 gap7 f157): the quality is a
+// creature type, so Dinosaurs band with the anchor and a non-Dinosaur can't
+// join.
+func TestBandsWithOtherTypeBandsOnlyThatType(t *testing.T) {
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	kw := BandsWithOtherType("Dinosaur")
+	fogey := pushTypedCombatant(t, g, me, "Old Fogey", "Creature — Dinosaur", 7, 7, kw)
+	rex := pushTypedCombatant(t, g, me, "Rex", "Creature — Dinosaur", 4, 4)
+	if err := declareBand(t, g, fogey, rex); err != nil {
+		t.Fatalf("two Dinosaurs, one with bands with other Dinosaurs, were refused as a band: %v", err)
 	}
-	for _, tok := range []string{"bands with other", "bands with other dinosaurs", "bands with other creatures named ", "banding"} {
+
+	g2 := newActiveGame(t)
+	me2 := g2.Seats[0]
+	fogey2 := pushTypedCombatant(t, g2, me2, "Old Fogey", "Creature — Dinosaur", 7, 7, kw)
+	rex2 := pushTypedCombatant(t, g2, me2, "Rex", "Creature — Dinosaur", 4, 4)
+	bear := pushTypedCombatant(t, g2, me2, "Bear", "Creature — Bear", 2, 2)
+	other := pushTypedCombatant(t, g2, me2, "Other Bear", "Creature — Bear", 2, 2)
+	bandRefusal(t, declareBand(t, g2, fogey2, rex2, bear, other), BandRefusalTwoWithout)
+}
+
+func TestParseBandsWithOther(t *testing.T) {
+	if !IsBandsWithOther(BandsWithOtherLegendary) || !IsBandsWithOther(BandsWithOtherNamed("Wolves of the Hunt")) || !IsBandsWithOther(BandsWithOtherType("Dinosaur")) {
+		t.Error("the three qualities are not read")
+	}
+	for _, tok := range []string{"bands with other", "bands with other dinosaurs", "bands with other creatures named ", "bands with other creatures of type ", "banding"} {
 		if IsBandsWithOther(tok) {
 			t.Errorf("%q read as bands with other", tok)
 		}

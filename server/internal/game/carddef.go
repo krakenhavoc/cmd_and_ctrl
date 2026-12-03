@@ -86,6 +86,10 @@ type CardDef struct {
 	// drafted that isn't in your deck" (draft_pregame.go, #6102). Nil for
 	// every other card.
 	DraftPregameExile *DraftPregameExile
+	// StartInOpeningHand is "Before drawing your hand, you may start the
+	// game with this in your opening hand. If you do, draw one fewer
+	// card." (Rift; S7-06, starting_deck.go). False for every other card.
+	StartInOpeningHand bool
 
 	// TargetMode is the client hint: the structured clause's Mode
 	// when there is one, else the legacy free-form string.

@@ -36,6 +36,25 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "This spell can't be countered.\nDestroy target nonland permanent with mana value 3 or less."
 	},
 	{
+		"id": "38866a48-8ad0-4813-8c53-fbee3ac3bcf9",
+		"oracle_id": "a4d751e0-41c1-4e90-853d-512f385acd81",
+		"name": "All That Glitters",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 for each artifact and/or enchantment you control."
+	},
+	{
 		"id": "5d69f9e2-9673-42bc-b2b5-d1c271212cc7",
 		"oracle_id": "550c74d4-1fcb-406a-b02a-639a760a4380",
 		"name": "Ancestral Recall",

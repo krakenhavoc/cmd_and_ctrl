@@ -2397,6 +2397,14 @@ type Card struct {
 	// card is still the card that was conjured. Carried by the snapshot.
 	Conjured bool
 
+	// NotFromStartingDeck marks a card that did not begin the game in its
+	// owner's starting deck (CR 103.2a; S7-06, starting_deck.go): set
+	// aside outside the game as the deal began, conjured, or minted from
+	// the card database. Kept through zone changes, cleared by a restart
+	// (CR 727.2). Read through Game.FromStartingDeckOf. Carried by the
+	// snapshot.
+	NotFromStartingDeck bool
+
 	// PhaseInBarredWhileTapped changes the PhaseInBarredBy bar's condition
 	// from "you control ~" to "~ remains tapped" (The Pandorica, #6095):
 	// the source must be on the battlefield as the object

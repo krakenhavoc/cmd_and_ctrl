@@ -2484,7 +2484,12 @@ type SearchLibrarySpec struct {
 	// always searched (CR 701.23a), so EventSearchLibrary fires and an
 	// Opposition Agent sees it whatever is taken, and a take wholly out of
 	// the graveyard is still a library search. Ignored without
-	// AlsoGraveyard.
+	// AlsoGraveyard or AlsoHand.
+	//
+	// With AlsoHand and no AlsoGraveyard it is "search your hand AND
+	// library" (S82 #6479, Grizzled Huntmaster): both zones named, both
+	// searched, no zone question, the library always searched and
+	// shuffled (searchesLibraryAndHand).
 	BothZones bool
 
 	// HoldFound is "search ... and reveal them" where the found cards stay
@@ -2616,7 +2621,15 @@ func (spec SearchLibrarySpec) searchesHand() bool {
 // and/or library" (AlsoHand). "Graveyard, hand, and library" names all
 // three, so it asks nothing.
 func (spec SearchLibrarySpec) asksZones() bool {
-	return !spec.AlsoGraveyardAndHand && !spec.searchesLibraryAndGraveyard() && (spec.AlsoGraveyard || spec.AlsoHand)
+	return !spec.AlsoGraveyardAndHand && !spec.searchesLibraryAndGraveyard() && !spec.searchesLibraryAndHand() &&
+		(spec.AlsoGraveyard || spec.AlsoHand)
+}
+
+// searchesLibraryAndHand reports "search your hand and library" (BothZones
+// with AlsoHand, S82 #6479): both zones named, none asked, the library
+// always searched.
+func (spec SearchLibrarySpec) searchesLibraryAndHand() bool {
+	return spec.BothZones && spec.AlsoHand && !spec.AlsoGraveyard
 }
 
 // searchesLibraryAndGraveyard reports "search your library and graveyard"
@@ -2648,7 +2661,7 @@ func (spec SearchLibrarySpec) initialZones() searchZones {
 	if spec.asksZones() {
 		return searchZonesAsking
 	}
-	if spec.searchesLibraryAndGraveyard() {
+	if spec.searchesLibraryAndGraveyard() || spec.searchesLibraryAndHand() {
 		// #6156: both zones are named, so the library is searched, as if
 		// it had been chosen.
 		return searchZonesLibrary

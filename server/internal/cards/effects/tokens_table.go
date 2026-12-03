@@ -253,6 +253,7 @@ var TokenTable = map[string]game.Card{
 	"2/2 white Unicorn":                                                {Name: "Unicorn", TypeLine: "Token Creature — Unicorn", Power: 2, Toughness: 2, Colors: []string{"W"}},
 	"2/2 white Cat":                                                    {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 2, Toughness: 2, Colors: []string{"W"}},
 	"2/2 white Griffin with flying":                                    {Name: "Griffin", TypeLine: "Token Creature — Griffin", Power: 2, Toughness: 2, Colors: []string{"W"}, Keywords: []string{"flying"}},
+	"2/2 white Cat with flying":                                        {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 2, Toughness: 2, Colors: []string{"W"}, Keywords: []string{"flying"}},
 	"1/1 white Cat with lifelink":                                      {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"lifelink"}},
 	"1/1 white Halfling":                                               {Name: "Halfling", TypeLine: "Token Creature — Halfling", Power: 1, Toughness: 1, Colors: []string{"W"}},
 	"1/1 white Human Soldier":                                          {Name: "Human Soldier", TypeLine: "Token Creature — Human Soldier", Power: 1, Toughness: 1, Colors: []string{"W"}},
@@ -932,4 +933,8 @@ var TokenTable = map[string]game.Card{
 	"2/2 green Sheep named Rabid Sheep": {Name: "Rabid Sheep", TypeLine: "Token Creature — Sheep", Power: 2, Toughness: 2, Colors: []string{"G"}},
 	// S82 gap7 f048 (#6479): B.O.B. (Bevy of Beebles)'s Beeble.
 	"1/1 blue Beeble": {Name: "Beeble", TypeLine: "Token Creature — Beeble", Power: 1, Toughness: 1, Colors: []string{"U"}},
+	// S82 gap7 f068 (#6479): Sagrada Familiar's Stained Glass. No token card was
+	// printed for it (see knownUnmatchedTokens); the template follows the oracle
+	// text.
+	"1/1 white and blue and black and red and green Stained Glass artifact creature": {Name: "Stained Glass", TypeLine: "Token Artifact Creature — Stained Glass", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
 }

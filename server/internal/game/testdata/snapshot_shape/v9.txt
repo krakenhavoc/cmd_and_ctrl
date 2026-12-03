@@ -372,6 +372,7 @@ battlefield.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 battlefield.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 battlefield.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 battlefield.cards[].noAbilitiesText	number:uint8
+battlefield.cards[].notFromStartingDeck	bool
 battlefield.cards[].notes	array
 battlefield.cards[].notes[]	string
 battlefield.cards[].objectEpoch	number:int
@@ -1300,6 +1301,7 @@ delayedTriggers[].copiesSpell.card.nextUntapSkips[].while.Source	custom(uuid.UUI
 delayedTriggers[].copiesSpell.card.nextUntapSkips[].while.SourceEnteredAt	number:int64
 delayedTriggers[].copiesSpell.card.nextUntapSkips[].while.SourceEpoch	number:int
 delayedTriggers[].copiesSpell.card.noAbilitiesText	number:uint8
+delayedTriggers[].copiesSpell.card.notFromStartingDeck	bool
 delayedTriggers[].copiesSpell.card.notes	array
 delayedTriggers[].copiesSpell.card.notes[]	string
 delayedTriggers[].copiesSpell.card.objectEpoch	number:int
@@ -2644,6 +2646,7 @@ enteringTokens[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 enteringTokens[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 enteringTokens[].nextUntapSkips[].while.SourceEpoch	number:int
 enteringTokens[].noAbilitiesText	number:uint8
+enteringTokens[].notFromStartingDeck	bool
 enteringTokens[].notes	array
 enteringTokens[].notes[]	string
 enteringTokens[].objectEpoch	number:int
@@ -3631,6 +3634,7 @@ exile.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 exile.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 exile.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 exile.cards[].noAbilitiesText	number:uint8
+exile.cards[].notFromStartingDeck	bool
 exile.cards[].notes	array
 exile.cards[].notes[]	string
 exile.cards[].objectEpoch	number:int
@@ -4877,6 +4881,7 @@ followUpParks[].then.permission.filter.powerAtMost	number:int
 followUpParks[].then.permission.filter.powerCapped	bool
 followUpParks[].then.permission.filter.powerOrToughnessAtMost	number:int
 followUpParks[].then.permission.filter.powerOrToughnessCapped	bool
+followUpParks[].then.permission.filter.printedRarity	string
 followUpParks[].then.permission.filter.putInGraveyardThisTurn	bool
 followUpParks[].then.permission.filter.secretLairOnly	bool
 followUpParks[].then.permission.filter.snowOnly	bool
@@ -5690,6 +5695,7 @@ frozenEntries[].event.counterTail.then.permission.filter.powerAtMost	number:int
 frozenEntries[].event.counterTail.then.permission.filter.powerCapped	bool
 frozenEntries[].event.counterTail.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.counterTail.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.counterTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.counterTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.counterTail.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.snowOnly	bool
@@ -6479,6 +6485,7 @@ frozenEntries[].event.damageTail.each.each.permission.filter.powerAtMost	number:
 frozenEntries[].event.damageTail.each.each.permission.filter.powerCapped	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.damageTail.each.each.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.damageTail.each.each.permission.filter.printedRarity	string
 frozenEntries[].event.damageTail.each.each.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.secretLairOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.snowOnly	bool
@@ -7259,6 +7266,7 @@ frozenEntries[].event.damageTail.each.then.permission.filter.powerAtMost	number:
 frozenEntries[].event.damageTail.each.then.permission.filter.powerCapped	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.damageTail.each.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.damageTail.each.then.permission.filter.printedRarity	string
 frozenEntries[].event.damageTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.snowOnly	bool
@@ -8428,6 +8436,7 @@ frozenEntries[].event.damageTail.then.permission.filter.powerAtMost	number:int
 frozenEntries[].event.damageTail.then.permission.filter.powerCapped	bool
 frozenEntries[].event.damageTail.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.damageTail.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.damageTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.damageTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.damageTail.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.snowOnly	bool
@@ -9363,6 +9372,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.powerA
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.powerCapped	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.printedRarity	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.snowOnly	bool
@@ -10224,6 +10234,7 @@ frozenEntries[].event.entryTail.batch.then.permission.filter.powerAtMost	number:
 frozenEntries[].event.entryTail.batch.then.permission.filter.powerCapped	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.entryTail.batch.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.entryTail.batch.then.permission.filter.printedRarity	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.snowOnly	bool
@@ -11004,6 +11015,7 @@ frozenEntries[].event.entryTail.keyed.permission.filter.powerAtMost	number:int
 frozenEntries[].event.entryTail.keyed.permission.filter.powerCapped	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.entryTail.keyed.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.entryTail.keyed.permission.filter.printedRarity	string
 frozenEntries[].event.entryTail.keyed.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.secretLairOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.snowOnly	bool
@@ -11820,6 +11832,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.powerAtMo
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.powerCapped	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.printedRarity	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.secretLairOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.snowOnly	bool
@@ -12622,6 +12635,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.filter.powerAtMost	number
 frozenEntries[].event.entryTail.tokens.then.permission.filter.powerCapped	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.entryTail.tokens.then.permission.filter.printedRarity	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.snowOnly	bool
@@ -13359,6 +13373,7 @@ frozenEntries[].event.keywordActionTail.armyToken.nextUntapSkips[].while.Source	
 frozenEntries[].event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.keywordActionTail.armyToken.noAbilitiesText	number:uint8
+frozenEntries[].event.keywordActionTail.armyToken.notFromStartingDeck	bool
 frozenEntries[].event.keywordActionTail.armyToken.notes	array
 frozenEntries[].event.keywordActionTail.armyToken.notes[]	string
 frozenEntries[].event.keywordActionTail.armyToken.objectEpoch	number:int
@@ -14288,6 +14303,7 @@ frozenEntries[].event.keywordActionTail.then.permission.filter.powerAtMost	numbe
 frozenEntries[].event.keywordActionTail.then.permission.filter.powerCapped	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.keywordActionTail.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.keywordActionTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.snowOnly	bool
@@ -15097,6 +15113,7 @@ frozenEntries[].event.lifeTail.each.then.permission.filter.powerAtMost	number:in
 frozenEntries[].event.lifeTail.each.then.permission.filter.powerCapped	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.lifeTail.each.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.lifeTail.each.then.permission.filter.printedRarity	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.snowOnly	bool
@@ -15880,6 +15897,7 @@ frozenEntries[].event.lifeTail.then.permission.filter.powerAtMost	number:int
 frozenEntries[].event.lifeTail.then.permission.filter.powerCapped	bool
 frozenEntries[].event.lifeTail.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.lifeTail.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.lifeTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.lifeTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.lifeTail.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.snowOnly	bool
@@ -16601,6 +16619,7 @@ frozenEntries[].event.millTail.run.planned[].nextUntapSkips[].while.Source	custo
 frozenEntries[].event.millTail.run.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.millTail.run.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.millTail.run.planned[].noAbilitiesText	number:uint8
+frozenEntries[].event.millTail.run.planned[].notFromStartingDeck	bool
 frozenEntries[].event.millTail.run.planned[].notes	array
 frozenEntries[].event.millTail.run.planned[].notes[]	string
 frozenEntries[].event.millTail.run.planned[].objectEpoch	number:int
@@ -17459,6 +17478,7 @@ frozenEntries[].event.millTail.run.seen[].nextUntapSkips[].while.Source	custom(u
 frozenEntries[].event.millTail.run.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.millTail.run.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.millTail.run.seen[].noAbilitiesText	number:uint8
+frozenEntries[].event.millTail.run.seen[].notFromStartingDeck	bool
 frozenEntries[].event.millTail.run.seen[].notes	array
 frozenEntries[].event.millTail.run.seen[].notes[]	string
 frozenEntries[].event.millTail.run.seen[].objectEpoch	number:int
@@ -18381,6 +18401,7 @@ frozenEntries[].event.millTail.run.then.permission.filter.powerAtMost	number:int
 frozenEntries[].event.millTail.run.then.permission.filter.powerCapped	bool
 frozenEntries[].event.millTail.run.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.millTail.run.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.millTail.run.then.permission.filter.printedRarity	string
 frozenEntries[].event.millTail.run.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.millTail.run.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.snowOnly	bool
@@ -19159,6 +19180,7 @@ frozenEntries[].event.millTail.then.permission.filter.powerAtMost	number:int
 frozenEntries[].event.millTail.then.permission.filter.powerCapped	bool
 frozenEntries[].event.millTail.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.millTail.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.millTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.millTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.millTail.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.snowOnly	bool
@@ -20713,6 +20735,7 @@ frozenEntries[].event.tokenGroups[].template.nextUntapSkips[].while.Source	custo
 frozenEntries[].event.tokenGroups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.tokenGroups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.tokenGroups[].template.noAbilitiesText	number:uint8
+frozenEntries[].event.tokenGroups[].template.notFromStartingDeck	bool
 frozenEntries[].event.tokenGroups[].template.notes	array
 frozenEntries[].event.tokenGroups[].template.notes[]	string
 frozenEntries[].event.tokenGroups[].template.objectEpoch	number:int
@@ -21636,6 +21659,7 @@ frozenEntries[].event.tokenTail.then.permission.filter.powerAtMost	number:int
 frozenEntries[].event.tokenTail.then.permission.filter.powerCapped	bool
 frozenEntries[].event.tokenTail.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.tokenTail.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.tokenTail.then.permission.filter.printedRarity	string
 frozenEntries[].event.tokenTail.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.tokenTail.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.snowOnly	bool
@@ -22371,6 +22395,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.nextUntapSkips[].while
 frozenEntries[].event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.noAbilitiesText	number:uint8
+frozenEntries[].event.tokensAfterMove[].groups[].template.notFromStartingDeck	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.notes	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.notes[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.objectEpoch	number:int
@@ -23243,6 +23268,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].noAbilitiesText	number:uint8
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].notFromStartingDeck	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].notes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].notes[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].objectEpoch	number:int
@@ -24101,6 +24127,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.Sou
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].noAbilitiesText	number:uint8
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].notFromStartingDeck	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].notes	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].notes[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].objectEpoch	number:int
@@ -25023,6 +25050,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.powerAtMos
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.powerCapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.printedRarity	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.snowOnly	bool
@@ -25839,6 +25867,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.powe
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerCapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.printedRarity	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.secretLairOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.snowOnly	bool
@@ -26617,6 +26646,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.powerAtMost	num
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.powerCapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.printedRarity	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.snowOnly	bool
@@ -27415,6 +27445,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.powerAtMost	n
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.powerCapped	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.printedRarity	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.snowOnly	bool
@@ -28284,6 +28315,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.powerAtMost	
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.powerCapped	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.powerOrToughnessAtMost	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.powerOrToughnessCapped	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.printedRarity	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.putInGraveyardThisTurn	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.secretLairOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.snowOnly	bool
@@ -29000,6 +29032,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.Source
 frozenEntries[].event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 frozenEntries[].event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEpoch	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].noAbilitiesText	number:uint8
+frozenEntries[].event.zoneRoute.simultaneousExit[].notFromStartingDeck	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].notes	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].notes[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].objectEpoch	number:int
@@ -31146,6 +31179,7 @@ lastKnownStack[].card.nextUntapSkips[].while.Source	custom(uuid.UUID)
 lastKnownStack[].card.nextUntapSkips[].while.SourceEnteredAt	number:int64
 lastKnownStack[].card.nextUntapSkips[].while.SourceEpoch	number:int
 lastKnownStack[].card.noAbilitiesText	number:uint8
+lastKnownStack[].card.notFromStartingDeck	bool
 lastKnownStack[].card.notes	array
 lastKnownStack[].card.notes[]	string
 lastKnownStack[].card.objectEpoch	number:int
@@ -32538,6 +32572,7 @@ match.decks[].fixed[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 match.decks[].fixed[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 match.decks[].fixed[].nextUntapSkips[].while.SourceEpoch	number:int
 match.decks[].fixed[].noAbilitiesText	number:uint8
+match.decks[].fixed[].notFromStartingDeck	bool
 match.decks[].fixed[].notes	array
 match.decks[].fixed[].notes[]	string
 match.decks[].fixed[].objectEpoch	number:int
@@ -33394,6 +33429,7 @@ match.decks[].main[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 match.decks[].main[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 match.decks[].main[].nextUntapSkips[].while.SourceEpoch	number:int
 match.decks[].main[].noAbilitiesText	number:uint8
+match.decks[].main[].notFromStartingDeck	bool
 match.decks[].main[].notes	array
 match.decks[].main[].notes[]	string
 match.decks[].main[].objectEpoch	number:int
@@ -34253,6 +34289,7 @@ match.decks[].side[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 match.decks[].side[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 match.decks[].side[].nextUntapSkips[].while.SourceEpoch	number:int
 match.decks[].side[].noAbilitiesText	number:uint8
+match.decks[].side[].notFromStartingDeck	bool
 match.decks[].side[].notes	array
 match.decks[].side[].notes[]	string
 match.decks[].side[].objectEpoch	number:int
@@ -35219,6 +35256,7 @@ movesAwaitingTokens[].counterTail.then.permission.filter.powerAtMost	number:int
 movesAwaitingTokens[].counterTail.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].counterTail.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].counterTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].counterTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.snowOnly	bool
@@ -36008,6 +36046,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.filter.powerAtMost	number:
 movesAwaitingTokens[].damageTail.each.each.permission.filter.powerCapped	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].damageTail.each.each.permission.filter.printedRarity	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.snowOnly	bool
@@ -36788,6 +36827,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.filter.powerAtMost	number:
 movesAwaitingTokens[].damageTail.each.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].damageTail.each.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.snowOnly	bool
@@ -37957,6 +37997,7 @@ movesAwaitingTokens[].damageTail.then.permission.filter.powerAtMost	number:int
 movesAwaitingTokens[].damageTail.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].damageTail.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].damageTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].damageTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.snowOnly	bool
@@ -38892,6 +38933,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.powerA
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.snowOnly	bool
@@ -39753,6 +39795,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.filter.powerAtMost	number:
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].entryTail.batch.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.snowOnly	bool
@@ -40533,6 +40576,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.filter.powerAtMost	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.filter.powerCapped	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].entryTail.keyed.permission.filter.printedRarity	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.snowOnly	bool
@@ -41349,6 +41393,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.powerAtMo
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.powerCapped	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.printedRarity	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.snowOnly	bool
@@ -42151,6 +42196,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.filter.powerAtMost	number
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].entryTail.tokens.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.snowOnly	bool
@@ -42888,6 +42934,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.nextUntapSkips[].while.Source	
 movesAwaitingTokens[].keywordActionTail.armyToken.nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].keywordActionTail.armyToken.nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.noAbilitiesText	number:uint8
+movesAwaitingTokens[].keywordActionTail.armyToken.notFromStartingDeck	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.notes	array
 movesAwaitingTokens[].keywordActionTail.armyToken.notes[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.objectEpoch	number:int
@@ -43817,6 +43864,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.filter.powerAtMost	numbe
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].keywordActionTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.snowOnly	bool
@@ -44626,6 +44674,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.filter.powerAtMost	number:in
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].lifeTail.each.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.snowOnly	bool
@@ -45409,6 +45458,7 @@ movesAwaitingTokens[].lifeTail.then.permission.filter.powerAtMost	number:int
 movesAwaitingTokens[].lifeTail.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].lifeTail.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].lifeTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.snowOnly	bool
@@ -46130,6 +46180,7 @@ movesAwaitingTokens[].millTail.run.planned[].nextUntapSkips[].while.Source	custo
 movesAwaitingTokens[].millTail.run.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].millTail.run.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].millTail.run.planned[].notFromStartingDeck	bool
 movesAwaitingTokens[].millTail.run.planned[].notes	array
 movesAwaitingTokens[].millTail.run.planned[].notes[]	string
 movesAwaitingTokens[].millTail.run.planned[].objectEpoch	number:int
@@ -46988,6 +47039,7 @@ movesAwaitingTokens[].millTail.run.seen[].nextUntapSkips[].while.Source	custom(u
 movesAwaitingTokens[].millTail.run.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].millTail.run.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].millTail.run.seen[].notFromStartingDeck	bool
 movesAwaitingTokens[].millTail.run.seen[].notes	array
 movesAwaitingTokens[].millTail.run.seen[].notes[]	string
 movesAwaitingTokens[].millTail.run.seen[].objectEpoch	number:int
@@ -47910,6 +47962,7 @@ movesAwaitingTokens[].millTail.run.then.permission.filter.powerAtMost	number:int
 movesAwaitingTokens[].millTail.run.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].millTail.run.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].millTail.run.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.snowOnly	bool
@@ -48688,6 +48741,7 @@ movesAwaitingTokens[].millTail.then.permission.filter.powerAtMost	number:int
 movesAwaitingTokens[].millTail.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].millTail.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].millTail.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].millTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].millTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].millTail.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.snowOnly	bool
@@ -50242,6 +50296,7 @@ movesAwaitingTokens[].tokenGroups[].template.nextUntapSkips[].while.Source	custo
 movesAwaitingTokens[].tokenGroups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].tokenGroups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.noAbilitiesText	number:uint8
+movesAwaitingTokens[].tokenGroups[].template.notFromStartingDeck	bool
 movesAwaitingTokens[].tokenGroups[].template.notes	array
 movesAwaitingTokens[].tokenGroups[].template.notes[]	string
 movesAwaitingTokens[].tokenGroups[].template.objectEpoch	number:int
@@ -51165,6 +51220,7 @@ movesAwaitingTokens[].tokenTail.then.permission.filter.powerAtMost	number:int
 movesAwaitingTokens[].tokenTail.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].tokenTail.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].tokenTail.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.snowOnly	bool
@@ -51900,6 +51956,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.nextUntapSkips[].while
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.noAbilitiesText	number:uint8
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.notFromStartingDeck	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.notes	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.notes[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.objectEpoch	number:int
@@ -52772,6 +52829,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].notFromStartingDeck	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].notes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].notes[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].objectEpoch	number:int
@@ -53630,6 +53688,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.Sou
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].notFromStartingDeck	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].notes	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].notes[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].objectEpoch	number:int
@@ -54552,6 +54611,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.powerAtMos
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.snowOnly	bool
@@ -55368,6 +55428,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.powe
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.powerCapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.printedRarity	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.snowOnly	bool
@@ -56146,6 +56207,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.powerAtMost	num
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.snowOnly	bool
@@ -56944,6 +57006,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.powerAtMost	n
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.snowOnly	bool
@@ -57813,6 +57876,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.powerAtMost	
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.powerCapped	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.powerOrToughnessAtMost	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.powerOrToughnessCapped	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.printedRarity	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.putInGraveyardThisTurn	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.secretLairOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.snowOnly	bool
@@ -58529,6 +58593,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].nextUntapSkips[].while.Source
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEpoch	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].noAbilitiesText	number:uint8
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].notFromStartingDeck	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].notes	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].notes[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].objectEpoch	number:int
@@ -60741,6 +60806,7 @@ pendingChoices[].assist.spend.TurnFaceUpKind	string
 pendingChoices[].assist.spend.TurnFaceUpRoute	string
 pendingChoices[].assist.spend.Types	array
 pendingChoices[].assist.spend.Types[]	string
+pendingChoices[].assist.spend.WatermarkSpell	bool
 pendingChoices[].assist.spend.YourCommander	bool
 pendingChoices[].attackSplit	object
 pendingChoices[].attackSplit.controller	custom(uuid.UUID)
@@ -61104,6 +61170,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.nextUntapSkips[].while.So
 pendingChoices[].attackSplit.settled.chosen[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].attackSplit.settled.chosen[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.noAbilitiesText	number:uint8
+pendingChoices[].attackSplit.settled.chosen[].template.notFromStartingDeck	bool
 pendingChoices[].attackSplit.settled.chosen[].template.notes	array
 pendingChoices[].attackSplit.settled.chosen[].template.notes[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.objectEpoch	number:int
@@ -61982,6 +62049,7 @@ pendingChoices[].attackSplit.settled.groups[].template.nextUntapSkips[].while.So
 pendingChoices[].attackSplit.settled.groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].attackSplit.settled.groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].attackSplit.settled.groups[].template.noAbilitiesText	number:uint8
+pendingChoices[].attackSplit.settled.groups[].template.notFromStartingDeck	bool
 pendingChoices[].attackSplit.settled.groups[].template.notes	array
 pendingChoices[].attackSplit.settled.groups[].template.notes[]	string
 pendingChoices[].attackSplit.settled.groups[].template.objectEpoch	number:int
@@ -62909,6 +62977,7 @@ pendingChoices[].attackSplit.tail.permission.filter.powerAtMost	number:int
 pendingChoices[].attackSplit.tail.permission.filter.powerCapped	bool
 pendingChoices[].attackSplit.tail.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].attackSplit.tail.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].attackSplit.tail.permission.filter.printedRarity	string
 pendingChoices[].attackSplit.tail.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].attackSplit.tail.permission.filter.secretLairOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.snowOnly	bool
@@ -63620,6 +63689,7 @@ pendingChoices[].attackSplit.template.nextUntapSkips[].while.Source	custom(uuid.
 pendingChoices[].attackSplit.template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].attackSplit.template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].attackSplit.template.noAbilitiesText	number:uint8
+pendingChoices[].attackSplit.template.notFromStartingDeck	bool
 pendingChoices[].attackSplit.template.notes	array
 pendingChoices[].attackSplit.template.notes[]	string
 pendingChoices[].attackSplit.template.objectEpoch	number:int
@@ -64931,6 +65001,7 @@ pendingChoices[].copyWalk.src.nextUntapSkips[].while.Source	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].copyWalk.src.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].copyWalk.src.noAbilitiesText	number:uint8
+pendingChoices[].copyWalk.src.notFromStartingDeck	bool
 pendingChoices[].copyWalk.src.notes	array
 pendingChoices[].copyWalk.src.notes[]	string
 pendingChoices[].copyWalk.src.objectEpoch	number:int
@@ -66346,6 +66417,7 @@ pendingChoices[].diceRoll.then.permission.filter.powerAtMost	number:int
 pendingChoices[].diceRoll.then.permission.filter.powerCapped	bool
 pendingChoices[].diceRoll.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].diceRoll.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].diceRoll.then.permission.filter.printedRarity	string
 pendingChoices[].diceRoll.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].diceRoll.then.permission.filter.secretLairOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.snowOnly	bool
@@ -67943,6 +68015,7 @@ pendingChoices[].divideShield.walk.each.permission.filter.powerAtMost	number:int
 pendingChoices[].divideShield.walk.each.permission.filter.powerCapped	bool
 pendingChoices[].divideShield.walk.each.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].divideShield.walk.each.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].divideShield.walk.each.permission.filter.printedRarity	string
 pendingChoices[].divideShield.walk.each.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].divideShield.walk.each.permission.filter.secretLairOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.snowOnly	bool
@@ -68723,6 +68796,7 @@ pendingChoices[].divideShield.walk.then.permission.filter.powerAtMost	number:int
 pendingChoices[].divideShield.walk.then.permission.filter.powerCapped	bool
 pendingChoices[].divideShield.walk.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].divideShield.walk.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].divideShield.walk.then.permission.filter.printedRarity	string
 pendingChoices[].divideShield.walk.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].divideShield.walk.then.permission.filter.secretLairOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.snowOnly	bool
@@ -69509,6 +69583,7 @@ pendingChoices[].libraryOrder.then.permission.filter.powerAtMost	number:int
 pendingChoices[].libraryOrder.then.permission.filter.powerCapped	bool
 pendingChoices[].libraryOrder.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].libraryOrder.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].libraryOrder.then.permission.filter.printedRarity	string
 pendingChoices[].libraryOrder.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].libraryOrder.then.permission.filter.secretLairOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.snowOnly	bool
@@ -70354,6 +70429,7 @@ pendingChoices[].nameThen.permission.filter.powerAtMost	number:int
 pendingChoices[].nameThen.permission.filter.powerCapped	bool
 pendingChoices[].nameThen.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].nameThen.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].nameThen.permission.filter.printedRarity	string
 pendingChoices[].nameThen.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].nameThen.permission.filter.secretLairOnly	bool
 pendingChoices[].nameThen.permission.filter.snowOnly	bool
@@ -71679,6 +71755,7 @@ pendingChoices[].pickTail.permission.filter.powerAtMost	number:int
 pendingChoices[].pickTail.permission.filter.powerCapped	bool
 pendingChoices[].pickTail.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].pickTail.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].pickTail.permission.filter.printedRarity	string
 pendingChoices[].pickTail.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].pickTail.permission.filter.secretLairOnly	bool
 pendingChoices[].pickTail.permission.filter.snowOnly	bool
@@ -72507,6 +72584,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.filter.powe
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.counterTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.snowOnly	bool
@@ -73296,6 +73374,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.snowOnly	bool
@@ -74076,6 +74155,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.snowOnly	bool
@@ -75245,6 +75325,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.filter.power
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.damageTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.snowOnly	bool
@@ -76180,6 +76261,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.snowOnly	bool
@@ -77041,6 +77123,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.snowOnly	bool
@@ -77821,6 +77904,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.power
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.snowOnly	bool
@@ -78637,6 +78721,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.snowOnly	bool
@@ -79439,6 +79524,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.snowOnly	bool
@@ -80176,6 +80262,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.nextUntapSk
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.notes	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.notes[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.objectEpoch	number:int
@@ -81105,6 +81192,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filte
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.snowOnly	bool
@@ -81914,6 +82002,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.po
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.snowOnly	bool
@@ -82697,6 +82786,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.powerAt
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.snowOnly	bool
@@ -83418,6 +83508,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].nextUntapSkips[]
 pendingChoices[].replacementResume.event.millTail.run.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.millTail.run.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.millTail.run.planned[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].notes	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].notes[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].objectEpoch	number:int
@@ -84276,6 +84367,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].nextUntapSkips[].wh
 pendingChoices[].replacementResume.event.millTail.run.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.millTail.run.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.millTail.run.seen[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].notes	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].notes[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].objectEpoch	number:int
@@ -85198,6 +85290,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.pow
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.snowOnly	bool
@@ -85976,6 +86069,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.filter.powerAt
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.millTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.snowOnly	bool
@@ -87530,6 +87624,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.nextUntapSkips[]
 pendingChoices[].replacementResume.event.tokenGroups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.tokenGroups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.tokenGroups[].template.notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.notes	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.notes[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.objectEpoch	number:int
@@ -88453,6 +88548,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.powerA
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.snowOnly	bool
@@ -89188,6 +89284,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.nex
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.notes	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.notes[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.objectEpoch	number:int
@@ -90060,6 +90157,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].next
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].notes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].notes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].objectEpoch	number:int
@@ -90918,6 +91016,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].nextUnt
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].notes	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].notes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].objectEpoch	number:int
@@ -91840,6 +91939,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.snowOnly	bool
@@ -92656,6 +92756,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.snowOnly	bool
@@ -93434,6 +93535,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fil
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.snowOnly	bool
@@ -94232,6 +94334,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.f
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.snowOnly	bool
@@ -95101,6 +95204,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.powerCapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.printedRarity	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.secretLairOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.snowOnly	bool
@@ -95817,6 +95921,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].nextUntapS
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].noAbilitiesText	number:uint8
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].notFromStartingDeck	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].notes	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].notes[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].objectEpoch	number:int
@@ -96771,6 +96876,7 @@ pendingChoices[].scryThen.permission.filter.powerAtMost	number:int
 pendingChoices[].scryThen.permission.filter.powerCapped	bool
 pendingChoices[].scryThen.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].scryThen.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].scryThen.permission.filter.printedRarity	string
 pendingChoices[].scryThen.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].scryThen.permission.filter.secretLairOnly	bool
 pendingChoices[].scryThen.permission.filter.snowOnly	bool
@@ -97603,6 +97709,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.filter.powerAtMost	number
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.powerCapped	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.powerOrToughnessAtMost	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.powerOrToughnessCapped	bool
+pendingChoices[].searchPrompt.spec.thenTail.permission.filter.printedRarity	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.putInGraveyardThisTurn	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.secretLairOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.snowOnly	bool
@@ -99125,6 +99232,7 @@ pendingChoices[].targetWalk.frame.source.nextUntapSkips[].while.Source	custom(uu
 pendingChoices[].targetWalk.frame.source.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].targetWalk.frame.source.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].targetWalk.frame.source.noAbilitiesText	number:uint8
+pendingChoices[].targetWalk.frame.source.notFromStartingDeck	bool
 pendingChoices[].targetWalk.frame.source.notes	array
 pendingChoices[].targetWalk.frame.source.notes[]	string
 pendingChoices[].targetWalk.frame.source.objectEpoch	number:int
@@ -100572,6 +100680,7 @@ pendingChoices[].triggerFrame.source.nextUntapSkips[].while.Source	custom(uuid.U
 pendingChoices[].triggerFrame.source.nextUntapSkips[].while.SourceEnteredAt	number:int64
 pendingChoices[].triggerFrame.source.nextUntapSkips[].while.SourceEpoch	number:int
 pendingChoices[].triggerFrame.source.noAbilitiesText	number:uint8
+pendingChoices[].triggerFrame.source.notFromStartingDeck	bool
 pendingChoices[].triggerFrame.source.notes	array
 pendingChoices[].triggerFrame.source.notes[]	string
 pendingChoices[].triggerFrame.source.objectEpoch	number:int
@@ -102309,6 +102418,7 @@ phasedOut.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 phasedOut.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 phasedOut.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 phasedOut.cards[].noAbilitiesText	number:uint8
+phasedOut.cards[].notFromStartingDeck	bool
 phasedOut.cards[].notes	array
 phasedOut.cards[].notes[]	string
 phasedOut.cards[].objectEpoch	number:int
@@ -103173,6 +103283,7 @@ planechase.deck.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 planechase.deck.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 planechase.deck.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 planechase.deck.cards[].noAbilitiesText	number:uint8
+planechase.deck.cards[].notFromStartingDeck	bool
 planechase.deck.cards[].notes	array
 planechase.deck.cards[].notes[]	string
 planechase.deck.cards[].objectEpoch	number:int
@@ -104034,6 +104145,7 @@ planechase.faceUp.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 planechase.faceUp.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 planechase.faceUp.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 planechase.faceUp.cards[].noAbilitiesText	number:uint8
+planechase.faceUp.cards[].notFromStartingDeck	bool
 planechase.faceUp.cards[].notes	array
 planechase.faceUp.cards[].notes[]	string
 planechase.faceUp.cards[].objectEpoch	number:int
@@ -105158,6 +105270,7 @@ resolving.card.nextUntapSkips[].while.Source	custom(uuid.UUID)
 resolving.card.nextUntapSkips[].while.SourceEnteredAt	number:int64
 resolving.card.nextUntapSkips[].while.SourceEpoch	number:int
 resolving.card.noAbilitiesText	number:uint8
+resolving.card.notFromStartingDeck	bool
 resolving.card.notes	array
 resolving.card.notes[]	string
 resolving.card.objectEpoch	number:int
@@ -106747,6 +106860,7 @@ seats[].attractionDeck.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].attractionDeck.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].attractionDeck.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].attractionDeck.cards[].noAbilitiesText	number:uint8
+seats[].attractionDeck.cards[].notFromStartingDeck	bool
 seats[].attractionDeck.cards[].notes	array
 seats[].attractionDeck.cards[].notes[]	string
 seats[].attractionDeck.cards[].objectEpoch	number:int
@@ -107397,6 +107511,7 @@ seats[].castPermissions[].filter.powerAtMost	number:int
 seats[].castPermissions[].filter.powerCapped	bool
 seats[].castPermissions[].filter.powerOrToughnessAtMost	number:int
 seats[].castPermissions[].filter.powerOrToughnessCapped	bool
+seats[].castPermissions[].filter.printedRarity	string
 seats[].castPermissions[].filter.putInGraveyardThisTurn	bool
 seats[].castPermissions[].filter.secretLairOnly	bool
 seats[].castPermissions[].filter.snowOnly	bool
@@ -107810,6 +107925,7 @@ seats[].command.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].command.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].command.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].command.cards[].noAbilitiesText	number:uint8
+seats[].command.cards[].notFromStartingDeck	bool
 seats[].command.cards[].notes	array
 seats[].command.cards[].notes[]	string
 seats[].command.cards[].objectEpoch	number:int
@@ -108673,6 +108789,7 @@ seats[].companion.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].companion.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].companion.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].companion.cards[].noAbilitiesText	number:uint8
+seats[].companion.cards[].notFromStartingDeck	bool
 seats[].companion.cards[].notes	array
 seats[].companion.cards[].notes[]	string
 seats[].companion.cards[].objectEpoch	number:int
@@ -109538,6 +109655,7 @@ seats[].departedPermanents[].source.nextUntapSkips[].while.Source	custom(uuid.UU
 seats[].departedPermanents[].source.nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].departedPermanents[].source.nextUntapSkips[].while.SourceEpoch	number:int
 seats[].departedPermanents[].source.noAbilitiesText	number:uint8
+seats[].departedPermanents[].source.notFromStartingDeck	bool
 seats[].departedPermanents[].source.notes	array
 seats[].departedPermanents[].source.notes[]	string
 seats[].departedPermanents[].source.objectEpoch	number:int
@@ -110424,6 +110542,7 @@ seats[].emblems.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].emblems.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].emblems.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].emblems.cards[].noAbilitiesText	number:uint8
+seats[].emblems.cards[].notFromStartingDeck	bool
 seats[].emblems.cards[].notes	array
 seats[].emblems.cards[].notes[]	string
 seats[].emblems.cards[].objectEpoch	number:int
@@ -111383,6 +111502,7 @@ seats[].graveyard.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].graveyard.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].graveyard.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].graveyard.cards[].noAbilitiesText	number:uint8
+seats[].graveyard.cards[].notFromStartingDeck	bool
 seats[].graveyard.cards[].notes	array
 seats[].graveyard.cards[].notes[]	string
 seats[].graveyard.cards[].objectEpoch	number:int
@@ -112242,6 +112362,7 @@ seats[].hand.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].hand.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].hand.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].hand.cards[].noAbilitiesText	number:uint8
+seats[].hand.cards[].notFromStartingDeck	bool
 seats[].hand.cards[].notes	array
 seats[].hand.cards[].notes[]	string
 seats[].hand.cards[].objectEpoch	number:int
@@ -113106,6 +113227,7 @@ seats[].junkyard.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].junkyard.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].junkyard.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].junkyard.cards[].noAbilitiesText	number:uint8
+seats[].junkyard.cards[].notFromStartingDeck	bool
 seats[].junkyard.cards[].notes	array
 seats[].junkyard.cards[].notes[]	string
 seats[].junkyard.cards[].objectEpoch	number:int
@@ -113995,6 +114117,7 @@ seats[].library.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].library.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].library.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].library.cards[].noAbilitiesText	number:uint8
+seats[].library.cards[].notFromStartingDeck	bool
 seats[].library.cards[].notes	array
 seats[].library.cards[].notes[]	string
 seats[].library.cards[].objectEpoch	number:int
@@ -114563,6 +114686,8 @@ seats[].mulliganBottoming	bool
 seats[].mulliganDecided	bool
 seats[].mulligansTaken	number:int
 seats[].name	string
+seats[].openingHandStarts	array
+seats[].openingHandStarts[]	custom(uuid.UUID)
 seats[].poison	number:int
 seats[].removed	bool
 seats[].seat	number:int
@@ -114901,6 +115026,7 @@ seats[].sideboard.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 seats[].sideboard.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 seats[].sideboard.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 seats[].sideboard.cards[].noAbilitiesText	number:uint8
+seats[].sideboard.cards[].notFromStartingDeck	bool
 seats[].sideboard.cards[].notes	array
 seats[].sideboard.cards[].notes[]	string
 seats[].sideboard.cards[].objectEpoch	number:int
@@ -115426,6 +115552,7 @@ seats[].sideboard.cards[].warpText	number:uint8
 seats[].sideboard.kind	string
 seats[].sideboard.owner	custom(uuid.UUID)
 seats[].speed	number:int
+seats[].startingDeckSet	bool
 seats[].startingDeckSize	number:int
 seats[].statics	array
 seats[].statics[]	object
@@ -115500,6 +115627,7 @@ seats[].statics[].cantBeCountered.filter.powerAtMost	number:int
 seats[].statics[].cantBeCountered.filter.powerCapped	bool
 seats[].statics[].cantBeCountered.filter.powerOrToughnessAtMost	number:int
 seats[].statics[].cantBeCountered.filter.powerOrToughnessCapped	bool
+seats[].statics[].cantBeCountered.filter.printedRarity	string
 seats[].statics[].cantBeCountered.filter.putInGraveyardThisTurn	bool
 seats[].statics[].cantBeCountered.filter.secretLairOnly	bool
 seats[].statics[].cantBeCountered.filter.snowOnly	bool
@@ -115563,6 +115691,7 @@ seats[].statics[].castBan.filter.powerAtMost	number:int
 seats[].statics[].castBan.filter.powerCapped	bool
 seats[].statics[].castBan.filter.powerOrToughnessAtMost	number:int
 seats[].statics[].castBan.filter.powerOrToughnessCapped	bool
+seats[].statics[].castBan.filter.printedRarity	string
 seats[].statics[].castBan.filter.putInGraveyardThisTurn	bool
 seats[].statics[].castBan.filter.secretLairOnly	bool
 seats[].statics[].castBan.filter.snowOnly	bool
@@ -115684,6 +115813,7 @@ seats[].statics[].nextSpell.filter.powerAtMost	number:int
 seats[].statics[].nextSpell.filter.powerCapped	bool
 seats[].statics[].nextSpell.filter.powerOrToughnessAtMost	number:int
 seats[].statics[].nextSpell.filter.powerOrToughnessCapped	bool
+seats[].statics[].nextSpell.filter.printedRarity	string
 seats[].statics[].nextSpell.filter.putInGraveyardThisTurn	bool
 seats[].statics[].nextSpell.filter.secretLairOnly	bool
 seats[].statics[].nextSpell.filter.snowOnly	bool
@@ -115759,6 +115889,7 @@ seats[].statics[].timing.filter.powerAtMost	number:int
 seats[].statics[].timing.filter.powerCapped	bool
 seats[].statics[].timing.filter.powerOrToughnessAtMost	number:int
 seats[].statics[].timing.filter.powerOrToughnessCapped	bool
+seats[].statics[].timing.filter.printedRarity	string
 seats[].statics[].timing.filter.putInGraveyardThisTurn	bool
 seats[].statics[].timing.filter.secretLairOnly	bool
 seats[].statics[].timing.filter.snowOnly	bool
@@ -116208,6 +116339,7 @@ stack.cards[].nextUntapSkips[].while.Source	custom(uuid.UUID)
 stack.cards[].nextUntapSkips[].while.SourceEnteredAt	number:int64
 stack.cards[].nextUntapSkips[].while.SourceEpoch	number:int
 stack.cards[].noAbilitiesText	number:uint8
+stack.cards[].notFromStartingDeck	bool
 stack.cards[].notes	array
 stack.cards[].notes[]	string
 stack.cards[].objectEpoch	number:int

@@ -2112,6 +2112,11 @@ func warpExile(g *Game, it *StackItem, p EffectParams) error {
 		}); err != nil {
 			return err
 		}
+		// "Whenever a card is exiled because it was warped" (Frie, Displaced in
+		// Time): told only once the card is really in exile.
+		if z := g.findCardZoneLocked(t.ID); z != nil && z.Kind == ZoneExile {
+			g.EmitEvent(Event{Kind: EventWarpExiled, Actor: it.Controller, CardID: t.ID})
+		}
 	}
 	return nil
 }

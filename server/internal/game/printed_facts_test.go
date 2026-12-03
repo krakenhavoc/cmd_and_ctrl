@@ -128,3 +128,13 @@ func TestSecretLairOnlyFilterReadsThePrinting(t *testing.T) {
 		t.Error("the zero filter refused a card")
 	}
 }
+
+func TestPrintedRarityFilterReadsThePrinting(t *testing.T) {
+	f := PermissionFilter{PrintedRarity: "common"}
+	common := Card{TypeLine: "Instant", Printed: &PrintedFacts{Rarity: "common"}}
+	rare := Card{TypeLine: "Instant", Printed: &PrintedFacts{Rarity: "rare"}}
+	bare := Card{TypeLine: "Instant"}
+	if !f.Matches(common) || f.Matches(rare) || f.Matches(bare) {
+		t.Errorf("PrintedRarity: common %v rare %v bare %v", f.Matches(common), f.Matches(rare), f.Matches(bare))
+	}
+}

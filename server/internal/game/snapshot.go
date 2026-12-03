@@ -909,6 +909,13 @@ type playerSnapshot struct {
 	// without the key restores false, which is every file written before
 	// it, when no game could read it.
 	CardPoolOutsideAtStart bool `json:"cardPoolOutsideAtStart,omitempty"`
+	// StartingDeckSet and OpeningHandStarts are Player.StartingDeckSet and
+	// Player.OpeningHandStarts (S7-06, #6479). Additive within the
+	// version: a file without them is a game begun before the stamp,
+	// whose provenance is read from the older marks, or a deal with no
+	// card chosen to start in the opening hand.
+	StartingDeckSet   bool        `json:"startingDeckSet,omitempty"`
+	OpeningHandStarts []uuid.UUID `json:"openingHandStarts,omitempty"`
 	// CommanderDamage is keyed by commander card instance ID since
 	// S25 (#77). A snapshot written before that rekey restores with
 	// player-ID keys, which read as damage from commanders that do
@@ -1588,6 +1595,10 @@ type cardSnapshot struct {
 	// and came from a deck, which every card before them was.
 	PerpetualKeywords []string `json:"perpetualKeywords,omitempty"`
 	Conjured          bool     `json:"conjured,omitempty"`
+	// NotFromStartingDeck is Card.NotFromStartingDeck (S7-06, #6479).
+	// Additive: a file without it is a card from its starting deck, or a
+	// card of a game begun before the stamp (Player.StartingDeckSet).
+	NotFromStartingDeck bool `json:"notFromStartingDeck,omitempty"`
 	// Perpetual is Card.Perpetual (S7-04, #6479). Additive: a file
 	// without it is a card with no perpetual change beyond a keyword,
 	// which every card before it was. A kind or a bundle this binary
@@ -3513,6 +3524,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PerpetualKeywords:          append([]string(nil), c.PerpetualKeywords...),
 		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
+		NotFromStartingDeck:        c.NotFromStartingDeck,
 		RingBearer:                 c.RingBearer,
 		RingTemptations:            c.RingTemptations,
 		Unlocked:                   c.Unlocked,
@@ -3589,6 +3601,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		HasSideboard:                p.HasSideboard,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		StartingDeckSet:             p.StartingDeckSet,
+		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
 		CommanderDamage:             copyIntMap(p.CommanderDamage),
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
@@ -4746,6 +4760,7 @@ func restoreCard(c *cardSnapshot) Card {
 		PerpetualKeywords:          append([]string(nil), c.PerpetualKeywords...),
 		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
+		NotFromStartingDeck:        c.NotFromStartingDeck,
 		RingBearer:                 c.RingBearer,
 		RingTemptations:            c.RingTemptations,
 		Unlocked:                   c.Unlocked,
@@ -4855,6 +4870,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,
+		StartingDeckSet:             p.StartingDeckSet,
+		OpeningHandStarts:           append([]uuid.UUID(nil), p.OpeningHandStarts...),
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,

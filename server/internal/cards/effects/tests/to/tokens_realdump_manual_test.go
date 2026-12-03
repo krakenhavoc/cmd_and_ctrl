@@ -395,6 +395,10 @@ var knownUnmatchedTokens = map[string]string{
 	// gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, "named Rabid Sheep"; the
 	// printed token card for it is named Sheep.
 	"2/2 green Sheep named Rabid Sheep": "Flock of Rabid Sheep names its Sheep Rabid Sheep; the printed token card is named Sheep",
+	// Sagrada Familiar (Unknown Event, S82 gap7 f068, #6479) creates "1/1
+	// Stained Glass artifact creature tokens that are all colors". No token card was
+	// printed for it; the template follows the oracle text.
+	"1/1 white and blue and black and red and green Stained Glass artifact creature": "no Stained Glass token card was printed for Sagrada Familiar",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

@@ -455,11 +455,14 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	// dealIfAgendasChosenLocked comes back here with the same seat.
 	// Worldknit's question is asked before anything leaves the sideboard.
 	g.noteCardPoolAtStartLocked()
+	// S7-06: each starting deck is set (CR 103.2a) and a card that may
+	// start the game in the opening hand asks its owner (Rift).
+	opening := g.stampStartingDecksLocked()
 	// #6102: a drafted deck's "before you shuffle your deck" exiles are
 	// asked at the same time, and the deal waits for them too.
 	placed := g.placeConspiraciesLocked()
 	asked := g.placeDraftExilesLocked()
-	if placed || asked || g.dealWaitsLocked() {
+	if placed || asked || opening || g.dealWaitsLocked() {
 		seat := startingSeat
 		g.PendingDealSeat = &seat
 		return
@@ -488,7 +491,10 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 		// valid and tests can use small decks.
 		// CR 103.5: the starting hand size, which a conspiracy may
 		// change (Sovereign's Realm, conspiracy_pregame.go).
-		for i := g.dealScriptedLocked(p); i < g.startingHandSizeLocked(p); i++ {
+		// S7-06: a card its owner chose to start the game with (Rift)
+		// is in the hand first, and the draw is that many fewer.
+		started := g.openingHandStartsLocked(p)
+		for i := started + g.dealScriptedLocked(p); i < g.startingHandSizeLocked(p); i++ {
 			c, err := p.Library.PopTop()
 			if err != nil {
 				break

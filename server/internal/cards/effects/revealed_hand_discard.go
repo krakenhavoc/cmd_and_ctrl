@@ -64,6 +64,10 @@ type ChooseFromRevealedHand struct {
 	// Look is "Look at target opponent's hand": only you learn it
 	// (Word of Command). The default reveals it to everyone.
 	Look bool
+	// LookOnlyMatching, with Look, is "Look at all <kind> cards in target
+	// player's hand" (Bend Mortal Limits): the chooser learns only the
+	// cards Filter passes.
+	LookOnlyMatching bool
 	// Keep leaves the chosen card in the hand, for Then to use (Word of
 	// Command's forced play).
 	Keep bool
@@ -146,6 +150,7 @@ func (e ChooseFromRevealedHand) Apply(ctx *Context) error {
 		d.ExiledWith, _ = ctx.SourceRef()
 	}
 	d.Look = e.Look
+	d.LookOnlyMatching = e.LookOnlyMatching
 	d.Revealed = e.Revealed
 	if e.Measure != nil {
 		g, measure := ctx.Game, e.Measure

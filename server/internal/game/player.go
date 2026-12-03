@@ -225,6 +225,18 @@ type Player struct {
 	// (noteCardPoolAtStartLocked) and never again.
 	CardPoolOutsideAtStart bool
 
+	// StartingDeckSet says this game's starting deck was set as the deal
+	// began (S7-06, starting_deck.go): the cards outside the game were
+	// marked Card.NotFromStartingDeck and the "start the game with this
+	// in your opening hand" questions were asked. False for a game begun
+	// before the stamp, whose provenance is read from the older marks.
+	StartingDeckSet bool
+
+	// OpeningHandStarts are the cards the player chose to start the game
+	// with in their opening hand (Rift), waiting for the deal; the deal
+	// puts them in the hand and draws that many fewer, then clears it.
+	OpeningHandStarts []uuid.UUID
+
 	// Draft is what this player brings from the draft their deck was
 	// drafted in (CR 905.2b, draft_record.go): their draft seat and the
 	// values they noted. Nil for a deck that was not drafted, which

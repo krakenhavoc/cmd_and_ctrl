@@ -926,6 +926,10 @@ func (d *MatchDeck) gameCards() []Card {
 	out := make([]Card, 0, len(d.Fixed)+len(d.Main)+len(d.Side))
 	add := func(c Card, side bool) {
 		c.InstanceID = uuid.New()
+		// S7-06: a game of the match sets its own starting deck as its
+		// deal begins (stampStartingDecksLocked); the pool's card is
+		// unmarked.
+		c.NotFromStartingDeck = false
 		switch {
 		case !side:
 			c.IsSideboard, c.IsCompanion = false, false
@@ -938,6 +942,7 @@ func (d *MatchDeck) gameCards() []Card {
 	}
 	for _, c := range cardsOfPool(d.Fixed) {
 		c.InstanceID = uuid.New()
+		c.NotFromStartingDeck = false
 		out = append(out, c)
 	}
 	for _, c := range cardsOfPool(d.Main) {
