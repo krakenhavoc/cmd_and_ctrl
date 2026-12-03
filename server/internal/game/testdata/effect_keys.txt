@@ -2158,6 +2158,7 @@ choose choose-cards/sakashimas-will-copy
 choose choose-cards/sakashimas-will-steal
 choose choose-cards/sample-collector-collect-evidence
 choose choose-cards/sanar-innovative-first-year-exile
+choose choose-cards/sans-mercy-punisher-discarded
 choose choose-cards/sarkhan-dragon-ascendant-behold
 choose choose-cards/scavengers-talent-return
 choose choose-cards/scion-of-halaster-pick
@@ -3619,6 +3620,7 @@ option option-pick/sacrifice-this-unless-you-sacrifice-a-treasure-token
 option option-pick/sacrifice-this-unless-you-sacrifice-an-artifact
 option option-pick/sacrifice-this-unless-you-sacrifice-an-enchantment
 option option-pick/sanctuary-warden-remove-a-counter
+option option-pick/sans-mercy-punisher
 option option-pick/saurons-ransom-splitter
 option option-pick/scrying-sheets-top-card
 option option-pick/season-of-gathering-type
@@ -4644,6 +4646,7 @@ run prompt-run/osseous-sticktwister-sacrificed
 run prompt-run/phenomenon-investigators-return
 run prompt-run/pippins-bravery-sacrifice
 run prompt-run/pitiless-carnage-sacrifice
+run prompt-run/pizza-parlor-sacrifice
 run prompt-run/planar-engineering-search
 run prompt-run/planar-overlay-return
 run prompt-run/planetary-annihilation-keep-lands
@@ -4676,6 +4679,7 @@ run prompt-run/rise-of-the-witch-king-return
 run prompt-run/roiling-regrowth-fetch
 run prompt-run/ruthless-lawbringer-sacrifice
 run prompt-run/ruthless-technomancer-treasures
+run prompt-run/s702-each-player-chose-one-destroyed
 run prompt-run/s82-gap-b156-kuldotha-flamefiend-sacrifice
 run prompt-run/s82-gap7-f184-replicating-terror
 run prompt-run/s82-neo-b18-echo-of-deaths-wail
@@ -7208,6 +7212,7 @@ tail then/s82-rpr-b25-jace-architect-searched
 tail then/s82-rpr-b25-jace-architect-take
 tail then/s82-seam5-b-walking-desecration-attack
 tail then/sacrifice-choice-done
+tail then/sans-mercy-punisher-sacrificed
 tail then/sarkhan-the-mad-dragon
 tail then/sarkhan-the-mad-self-damage
 tail then/sauron-the-necromancer-wraith

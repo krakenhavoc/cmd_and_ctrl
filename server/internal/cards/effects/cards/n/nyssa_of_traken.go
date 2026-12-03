@@ -40,17 +40,9 @@ func init() {
 // nyssaAttack asks for the artifacts to sacrifice.
 func nyssaAttack(g *game.Game, item *game.StackItem) error {
 	return effects.ChoosePermanents{
-		Question: "Nyssa of Traken — sacrifice any number of artifacts",
-		Keyed:    nyssaSacrificed,
-		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-			var out []uuid.UUID
-			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.Controller == of && c.IsArtifact() {
-					out = append(out, c.InstanceID)
-				}
-			}
-			return out, 0, 0
-		},
+		Question:   "Nyssa of Traken — sacrifice any number of artifacts",
+		Keyed:      nyssaSacrificed,
+		Candidates: effects.ArtifactsOfPlayer,
 	}.Apply(effects.NewContext(g, item))
 }
 

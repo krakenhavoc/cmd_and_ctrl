@@ -104878,6 +104878,11 @@ planechase.faceUp.cards[].warpText	number:uint8
 planechase.faceUp.kind	string
 planechase.faceUp.owner	custom(uuid.UUID)
 planechase.mode	string
+planechase.rolled	array
+planechase.rolledTurnSeq	number:int
+planechase.rolled[]	object
+planechase.rolled[].n	number:int
+planechase.rolled[].player	custom(uuid.UUID)
 playerControls	array
 playerControls[]	object
 playerControls[].card	custom(uuid.UUID)

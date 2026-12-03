@@ -58,6 +58,11 @@ func collectible(c cards.Card) bool {
 	if !c.Playable() || c.Name == "" {
 		return false
 	}
+	// A planar card is never in a collection, however its type line is
+	// spelled ("Kindred Plane — …", a Rank, S7-02).
+	if c.Layout == "planar" {
+		return false
+	}
 	for _, p := range notInACollection {
 		if strings.HasPrefix(c.TypeLine, p) {
 			return false
@@ -202,17 +207,38 @@ var _ game.PlanarCardSource = (*Collection)(nil)
 
 // planarKindOf is the planar kind of a printing, or 0 for a card that
 // is not a playable plane or phenomenon.
+//
+// Seam S7-02 (#6479, owner answer Q1 (a)): the Unknown Event playtest
+// planes and the Secret Lair planes join the communal deck like any plane.
+// Two of their printings fail the ordinary tests, so the planar reader has
+// its own: a Secret Lair plane is printed only in a "memorabilia" set
+// (pssc), which Playable rejects for a deck card, and is kept here when its
+// layout is "planar"; and a type line is read without regard to case and
+// with a leading Kindred, so "pLAnE — sECreT LaIR" (sAnS mERcY) and
+// "Kindred Plane — New Coopenna Pigeon" (New Coopenna) are planes.
 func planarKindOf(c cards.Card) game.PlanarKinds {
-	if !c.Playable() || c.Name == "" || c.Layout != "planar" {
+	if c.Name == "" || c.Layout != "planar" || !planarPrintingPlayable(c) {
 		return 0
 	}
 	switch {
-	case strings.HasPrefix(c.TypeLine, "Plane —"), strings.HasPrefix(c.TypeLine, "Plane "):
+	case game.IsPlaneTypeLine(c.TypeLine):
 		return game.PlanarPlanes
-	case strings.HasPrefix(c.TypeLine, "Phenomenon"):
+	case game.IsPhenomenonTypeLine(c.TypeLine):
 		return game.PlanarPhenomena
 	}
 	return 0
+}
+
+// planarPrintingPlayable is Playable for a planar printing, which also
+// accepts a "memorabilia" set: the Secret Lair planes are printed nowhere
+// else (S7-02).
+func planarPrintingPlayable(c cards.Card) bool {
+	if c.Playable() {
+		return true
+	}
+	m := c
+	m.SetType = "expansion"
+	return c.SetType == "memorabilia" && m.Playable()
 }
 
 // IsNonlegendaryCreatureCardName reports whether name is the name of a
