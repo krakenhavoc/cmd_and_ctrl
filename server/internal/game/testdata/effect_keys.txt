@@ -5135,6 +5135,7 @@ tail cumulative-upkeep/mwonvuli-ooze-cumulative-upkeep-2
 tail cumulative-upkeep/mystic-might-cumulative-upkeep-1-u
 tail cumulative-upkeep/mystic-remora-cumulative-upkeep-1
 tail cumulative-upkeep/naked-singularity-cumulative-upkeep-3
+tail cumulative-upkeep/old-fogey-cumulative-upkeep-1
 tail cumulative-upkeep/phobian-phantasm-cumulative-upkeep-b
 tail cumulative-upkeep/phyrexian-etchings-cumulative-upkeep-b
 tail cumulative-upkeep/phyrexian-soulgorger-cumulative-upkeep-sacrifice-a-creature

@@ -301,6 +301,14 @@ const (
 	// (weaker than printed, never stronger). Combine it with
 	// ManaRestrictType("Creature") for the printed clause.
 	ManaRestrictSpellNoAbilities = "spell:no-abilities"
+	// ManaRestrictSpellWatermark permits the token only on a spell whose
+	// card's printing has a watermark (S82 gap7 f157, #6479, Unstable's
+	// Watermarket: "Spend this mana only to cast spells with watermarks").
+	// It asks about the printing the deck named (PrintedFacts.Watermark),
+	// so an activation never satisfies it, a face-down spell has none, and
+	// a card the importer gave no printing is not known to have one
+	// (weaker than printed, never stronger).
+	ManaRestrictSpellWatermark = "spell:watermark"
 	// ManaRestrictSpellFreerunning permits the token only on a spell that
 	// has freerunning (S82, CR 106.6, CR 702.173): Brotherhood
 	// Headquarters' "a spell that has freerunning". It asks about the
@@ -644,6 +652,11 @@ type ManaSpendContext struct {
 	// is not a cast.
 	NoAbilitiesSpell bool
 
+	// WatermarkSpell is set when the spell being cast is a card whose
+	// printing has a watermark: what ManaRestrictSpellWatermark reads. False
+	// for every payment that is not a cast.
+	WatermarkSpell bool
+
 	// FreerunningSpell is set when the spell being cast has freerunning
 	// (it offers a freerunning alternative cost): what
 	// ManaRestrictSpellFreerunning reads. False for every payment that
@@ -921,6 +934,7 @@ func ManaSpendForCast(c Card) ManaSpendContext {
 		ManaCostHasX:     strings.Contains(manaCostForValue(c), "{X}"),
 		FaceDownSpell:    c.FaceDown,
 		NoAbilitiesSpell: c.FaceDown || PrintsNoAbilities(c),
+		WatermarkSpell:   !c.FaceDown && c.PrintedWatermark() != "",
 		FreerunningSpell: !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "freerunning") != nil,
 		ForetellSpell:    (!c.FaceDown || CardIsForetold(c)) && CardHasForetell(c),
 		FlashbackSpell:   !c.FaceDown && AlternativeCostByKey(CatalogKey(c), "flashback") != nil,
@@ -1029,6 +1043,8 @@ func (ctx ManaSpendContext) matchesRestriction(r string) bool {
 		return ctx.Purpose == SpendPurposeCast && ctx.FaceDownSpell
 	case ManaRestrictSpellNoAbilities:
 		return ctx.Purpose == SpendPurposeCast && ctx.NoAbilitiesSpell
+	case ManaRestrictSpellWatermark:
+		return ctx.Purpose == SpendPurposeCast && ctx.WatermarkSpell
 	case ManaRestrictSpellFreerunning:
 		return ctx.Purpose == SpendPurposeCast && ctx.FreerunningSpell
 	case ManaRestrictKickedSpell:

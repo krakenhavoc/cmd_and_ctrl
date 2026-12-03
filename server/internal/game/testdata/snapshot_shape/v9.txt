@@ -59571,6 +59571,7 @@ pendingChoices[].assist.spend.TurnFaceUpKind	string
 pendingChoices[].assist.spend.TurnFaceUpRoute	string
 pendingChoices[].assist.spend.Types	array
 pendingChoices[].assist.spend.Types[]	string
+pendingChoices[].assist.spend.WatermarkSpell	bool
 pendingChoices[].assist.spend.YourCommander	bool
 pendingChoices[].attackSplit	object
 pendingChoices[].attackSplit.controller	custom(uuid.UUID)
