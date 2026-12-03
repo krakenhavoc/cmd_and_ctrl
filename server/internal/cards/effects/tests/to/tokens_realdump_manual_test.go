@@ -361,6 +361,10 @@ var knownUnmatchedTokens = map[string]string{
 	"2/2 green Elk": "Smelt // Herd // Saw: no printed 2/2 Elk token (the printed Elk is 3/3)",
 	// The same card's Saw creates "two 1/2 red Half creature tokens"; no Half token card is in the dump.
 	"1/2 red Half": "Smelt // Herd // Saw: no printed Half token card",
+	// gap7 f046 (#6479): Yuma, Plant Parent's Kirri, a legendary 4/2 green
+	// Plant Warrior; no token card was printed for it (the only 4/2 Plant
+	// Warrior token card is not legendary and not named Kirri).
+	"4/2 green Legendary Plant Warrior named Kirri": "no Kirri token card was printed for Yuma, Plant Parent",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

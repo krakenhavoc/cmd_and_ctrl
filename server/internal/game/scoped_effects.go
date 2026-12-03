@@ -872,6 +872,10 @@ type Mod struct {
 	Power             int              `json:"power,omitempty"`
 	Toughness         int              `json:"toughness,omitempty"`
 	Player            uuid.UUID        `json:"player,omitempty"`
+	// AnyOf is ModAttackPlayerIfAble's "attacks a player among these if
+	// able" (Felothar, Rights and Wrongs, #6479): obeyed by attacking any
+	// one of the players named. Additive within the snapshot version.
+	AnyOf []uuid.UUID `json:"anyOf,omitempty"`
 	// Grants is ModGrantAbilities' bundle keys, in GrantKey form.
 	Grants []string `json:"grants,omitempty"`
 	// Borrows is ModBorrowAbilities' lent rows, captured as the effect
@@ -1741,6 +1745,14 @@ func AddAttackRequirementMod(otherThan uuid.UUID) Mod {
 // refusal names the card.
 func AttackPlayerIfAbleMod(player uuid.UUID) Mod {
 	return Mod{Kind: ModAttackPlayerIfAble, Player: player}
+}
+
+// AttackAPlayerAmongIfAbleMod is "attacks a player who <did something>
+// this turn if able": an attack requirement obeyed by attacking any one of
+// `players` (Felothar, Rights and Wrongs). With no player named it binds
+// nothing; build no mod for an empty set.
+func AttackAPlayerAmongIfAbleMod(players ...uuid.UUID) Mod {
+	return Mod{Kind: ModAttackPlayerIfAble, AnyOf: append([]uuid.UUID(nil), players...)}
 }
 
 // AttackPlayerIfAbleAfterTurnMod is AttackPlayerIfAbleMod held back until
@@ -2883,8 +2895,13 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 		}
 	case ModAttackPlayerIfAble:
 		must, after := m.Player, m.AfterTurn
+		parts := make([]string, 0, len(m.AnyOf))
+		for _, id := range m.AnyOf {
+			parts = append(parts, id.String())
+		}
+		anyOf := strings.Join(parts, ",")
 		return func(ch *Characteristic, _ *Card, _ *Game, src *Card) {
-			r := AttackRequirement{MustAttack: must, AfterTurn: after}
+			r := AttackRequirement{MustAttack: must, MustAttackAnyOf: anyOf, AfterTurn: after}
 			if src != nil {
 				r.Source, r.SourceName = src.InstanceID, src.Name
 			}

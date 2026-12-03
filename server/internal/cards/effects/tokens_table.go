@@ -913,4 +913,8 @@ var TokenTable = map[string]game.Card{
 	"0/0 white Spirit with flying": {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 0, Toughness: 0, Colors: []string{"W"}, Keywords: []string{"flying"}, PrintedPTKnown: true},
 	"2/2 green Gorilla":            {Name: "Gorilla", TypeLine: "Token Creature — Gorilla", Power: 2, Toughness: 2, Colors: []string{"G"}},
 	"colorless Forest land":        {Name: "Forest", TypeLine: "Token Land — Forest"},
+	// S82 gap7 f046 (#6479): Yuma, Plant Parent's Kirri. No token card was
+	// printed for it (see knownUnmatchedTokens); the template follows the
+	// oracle text.
+	"4/2 green Legendary Plant Warrior named Kirri": {Name: "Kirri", TypeLine: "Token Legendary Creature — Plant Warrior", Power: 4, Toughness: 2, Colors: []string{"G"}},
 }

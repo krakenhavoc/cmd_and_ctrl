@@ -4003,6 +4003,8 @@ extraTurns[].effects[].mods[].allBut	number:int
 extraTurns[].effects[].mods[].amount	number:int
 extraTurns[].effects[].mods[].andDealtBy	bool
 extraTurns[].effects[].mods[].anyController	bool
+extraTurns[].effects[].mods[].anyOf	array
+extraTurns[].effects[].mods[].anyOf[]	custom(uuid.UUID)
 extraTurns[].effects[].mods[].borrows	array
 extraTurns[].effects[].mods[].borrows[]	object
 extraTurns[].effects[].mods[].borrows[].color	string
@@ -4781,6 +4783,8 @@ followUpParks[].then.records[].mods[].allBut	number:int
 followUpParks[].then.records[].mods[].amount	number:int
 followUpParks[].then.records[].mods[].andDealtBy	bool
 followUpParks[].then.records[].mods[].anyController	bool
+followUpParks[].then.records[].mods[].anyOf	array
+followUpParks[].then.records[].mods[].anyOf[]	custom(uuid.UUID)
 followUpParks[].then.records[].mods[].borrows	array
 followUpParks[].then.records[].mods[].borrows[]	object
 followUpParks[].then.records[].mods[].borrows[].color	string
@@ -5591,6 +5595,8 @@ frozenEntries[].event.counterTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.counterTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.counterTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.counterTail.then.records[].mods[].anyController	bool
+frozenEntries[].event.counterTail.then.records[].mods[].anyOf	array
+frozenEntries[].event.counterTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.records[].mods[].borrows	array
 frozenEntries[].event.counterTail.then.records[].mods[].borrows[]	object
 frozenEntries[].event.counterTail.then.records[].mods[].borrows[].color	string
@@ -6377,6 +6383,8 @@ frozenEntries[].event.damageTail.each.each.records[].mods[].allBut	number:int
 frozenEntries[].event.damageTail.each.each.records[].mods[].amount	number:int
 frozenEntries[].event.damageTail.each.each.records[].mods[].andDealtBy	bool
 frozenEntries[].event.damageTail.each.each.records[].mods[].anyController	bool
+frozenEntries[].event.damageTail.each.each.records[].mods[].anyOf	array
+frozenEntries[].event.damageTail.each.each.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.records[].mods[].borrows	array
 frozenEntries[].event.damageTail.each.each.records[].mods[].borrows[]	object
 frozenEntries[].event.damageTail.each.each.records[].mods[].borrows[].color	string
@@ -7154,6 +7162,8 @@ frozenEntries[].event.damageTail.each.then.records[].mods[].allBut	number:int
 frozenEntries[].event.damageTail.each.then.records[].mods[].amount	number:int
 frozenEntries[].event.damageTail.each.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.damageTail.each.then.records[].mods[].anyController	bool
+frozenEntries[].event.damageTail.each.then.records[].mods[].anyOf	array
+frozenEntries[].event.damageTail.each.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.records[].mods[].borrows	array
 frozenEntries[].event.damageTail.each.then.records[].mods[].borrows[]	object
 frozenEntries[].event.damageTail.each.then.records[].mods[].borrows[].color	string
@@ -7471,6 +7481,7 @@ frozenEntries[].event.damageTail.sourceLki.AttackRequirements[].MustAttackPerman
 frozenEntries[].event.damageTail.sourceLki.AttackRequirements[].OtherThan	custom(uuid.UUID)
 frozenEntries[].event.damageTail.sourceLki.AttackRequirements[].Source	custom(uuid.UUID)
 frozenEntries[].event.damageTail.sourceLki.AttackRequirements[].SourceName	string
+frozenEntries[].event.damageTail.sourceLki.AttackRequirements[].mustAttackAnyOf	string
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions	array
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[]	object
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -8319,6 +8330,8 @@ frozenEntries[].event.damageTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.damageTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.damageTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.damageTail.then.records[].mods[].anyController	bool
+frozenEntries[].event.damageTail.then.records[].mods[].anyOf	array
+frozenEntries[].event.damageTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.records[].mods[].borrows	array
 frozenEntries[].event.damageTail.then.records[].mods[].borrows[]	object
 frozenEntries[].event.damageTail.then.records[].mods[].borrows[].color	string
@@ -9251,6 +9264,8 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].allBut	
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].amount	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].anyController	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].anyOf	array
+frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].borrows	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].borrows[]	object
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].borrows[].color	string
@@ -10109,6 +10124,8 @@ frozenEntries[].event.entryTail.batch.then.records[].mods[].allBut	number:int
 frozenEntries[].event.entryTail.batch.then.records[].mods[].amount	number:int
 frozenEntries[].event.entryTail.batch.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.entryTail.batch.then.records[].mods[].anyController	bool
+frozenEntries[].event.entryTail.batch.then.records[].mods[].anyOf	array
+frozenEntries[].event.entryTail.batch.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.records[].mods[].borrows	array
 frozenEntries[].event.entryTail.batch.then.records[].mods[].borrows[]	object
 frozenEntries[].event.entryTail.batch.then.records[].mods[].borrows[].color	string
@@ -10886,6 +10903,8 @@ frozenEntries[].event.entryTail.keyed.records[].mods[].allBut	number:int
 frozenEntries[].event.entryTail.keyed.records[].mods[].amount	number:int
 frozenEntries[].event.entryTail.keyed.records[].mods[].andDealtBy	bool
 frozenEntries[].event.entryTail.keyed.records[].mods[].anyController	bool
+frozenEntries[].event.entryTail.keyed.records[].mods[].anyOf	array
+frozenEntries[].event.entryTail.keyed.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.records[].mods[].borrows	array
 frozenEntries[].event.entryTail.keyed.records[].mods[].borrows[]	object
 frozenEntries[].event.entryTail.keyed.records[].mods[].borrows[].color	string
@@ -11699,6 +11718,8 @@ frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].allBut	num
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].amount	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].andDealtBy	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].anyController	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].anyOf	array
+frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].borrows	array
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].borrows[]	object
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].borrows[].color	string
@@ -12498,6 +12519,8 @@ frozenEntries[].event.entryTail.tokens.then.records[].mods[].allBut	number:int
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].amount	number:int
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].anyController	bool
+frozenEntries[].event.entryTail.tokens.then.records[].mods[].anyOf	array
+frozenEntries[].event.entryTail.tokens.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].borrows	array
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].borrows[]	object
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].borrows[].color	string
@@ -14112,6 +14135,8 @@ frozenEntries[].event.keywordActionTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.keywordActionTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.keywordActionTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.keywordActionTail.then.records[].mods[].anyController	bool
+frozenEntries[].event.keywordActionTail.then.records[].mods[].anyOf	array
+frozenEntries[].event.keywordActionTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.records[].mods[].borrows	array
 frozenEntries[].event.keywordActionTail.then.records[].mods[].borrows[]	object
 frozenEntries[].event.keywordActionTail.then.records[].mods[].borrows[].color	string
@@ -14918,6 +14943,8 @@ frozenEntries[].event.lifeTail.each.then.records[].mods[].allBut	number:int
 frozenEntries[].event.lifeTail.each.then.records[].mods[].amount	number:int
 frozenEntries[].event.lifeTail.each.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.lifeTail.each.then.records[].mods[].anyController	bool
+frozenEntries[].event.lifeTail.each.then.records[].mods[].anyOf	array
+frozenEntries[].event.lifeTail.each.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.records[].mods[].borrows	array
 frozenEntries[].event.lifeTail.each.then.records[].mods[].borrows[]	object
 frozenEntries[].event.lifeTail.each.then.records[].mods[].borrows[].color	string
@@ -15698,6 +15725,8 @@ frozenEntries[].event.lifeTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.lifeTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.lifeTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.lifeTail.then.records[].mods[].anyController	bool
+frozenEntries[].event.lifeTail.then.records[].mods[].anyOf	array
+frozenEntries[].event.lifeTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.records[].mods[].borrows	array
 frozenEntries[].event.lifeTail.then.records[].mods[].borrows[]	object
 frozenEntries[].event.lifeTail.then.records[].mods[].borrows[].color	string
@@ -18098,6 +18127,8 @@ frozenEntries[].event.millTail.run.then.records[].mods[].allBut	number:int
 frozenEntries[].event.millTail.run.then.records[].mods[].amount	number:int
 frozenEntries[].event.millTail.run.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.millTail.run.then.records[].mods[].anyController	bool
+frozenEntries[].event.millTail.run.then.records[].mods[].anyOf	array
+frozenEntries[].event.millTail.run.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.records[].mods[].borrows	array
 frozenEntries[].event.millTail.run.then.records[].mods[].borrows[]	object
 frozenEntries[].event.millTail.run.then.records[].mods[].borrows[].color	string
@@ -18873,6 +18904,8 @@ frozenEntries[].event.millTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.millTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.millTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.millTail.then.records[].mods[].anyController	bool
+frozenEntries[].event.millTail.then.records[].mods[].anyOf	array
+frozenEntries[].event.millTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.records[].mods[].borrows	array
 frozenEntries[].event.millTail.then.records[].mods[].borrows[]	object
 frozenEntries[].event.millTail.then.records[].mods[].borrows[].color	string
@@ -19215,6 +19248,7 @@ frozenEntries[].event.sourceLki.AttackRequirements[].MustAttackPermanent.id	cust
 frozenEntries[].event.sourceLki.AttackRequirements[].OtherThan	custom(uuid.UUID)
 frozenEntries[].event.sourceLki.AttackRequirements[].Source	custom(uuid.UUID)
 frozenEntries[].event.sourceLki.AttackRequirements[].SourceName	string
+frozenEntries[].event.sourceLki.AttackRequirements[].mustAttackAnyOf	string
 frozenEntries[].event.sourceLki.AttackTargetRestrictions	array
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[]	object
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -21297,6 +21331,8 @@ frozenEntries[].event.tokenTail.then.records[].mods[].allBut	number:int
 frozenEntries[].event.tokenTail.then.records[].mods[].amount	number:int
 frozenEntries[].event.tokenTail.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.tokenTail.then.records[].mods[].anyController	bool
+frozenEntries[].event.tokenTail.then.records[].mods[].anyOf	array
+frozenEntries[].event.tokenTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.records[].mods[].borrows	array
 frozenEntries[].event.tokenTail.then.records[].mods[].borrows[]	object
 frozenEntries[].event.tokenTail.then.records[].mods[].borrows[].color	string
@@ -24534,6 +24570,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].allBut	numb
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].anyController	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].anyOf	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].borrows	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].borrows[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].borrows[].color	string
@@ -25347,6 +25385,8 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].allBu
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].andDealtBy	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].anyController	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].anyOf	array
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].borrows	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].borrows[]	object
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].borrows[].color	string
@@ -26122,6 +26162,8 @@ frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].allBut	number:in
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].anyController	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].anyOf	array
+frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].borrows	array
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].borrows[]	object
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].borrows[].color	string
@@ -26917,6 +26959,8 @@ frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].allBut	number:
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].amount	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].anyController	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].anyOf	array
+frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].borrows	array
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].borrows[]	object
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].borrows[].color	string
@@ -27783,6 +27827,8 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].allBut	number
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].amount	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].andDealtBy	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].anyController	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].anyOf	array
+frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].borrows	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].borrows[]	object
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].borrows[].color	string
@@ -28922,6 +28968,7 @@ heldCombatDamage.answers[].frame.SourceLKI.AttackRequirements[].MustAttackPerman
 heldCombatDamage.answers[].frame.SourceLKI.AttackRequirements[].OtherThan	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.SourceLKI.AttackRequirements[].Source	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.SourceLKI.AttackRequirements[].SourceName	string
+heldCombatDamage.answers[].frame.SourceLKI.AttackRequirements[].mustAttackAnyOf	string
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions	array
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[]	object
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -29317,6 +29364,7 @@ lastKnownBattlefield{}.AttackRequirements[].MustAttackPermanent.id	custom(uuid.U
 lastKnownBattlefield{}.AttackRequirements[].OtherThan	custom(uuid.UUID)
 lastKnownBattlefield{}.AttackRequirements[].Source	custom(uuid.UUID)
 lastKnownBattlefield{}.AttackRequirements[].SourceName	string
+lastKnownBattlefield{}.AttackRequirements[].mustAttackAnyOf	string
 lastKnownBattlefield{}.AttackTargetRestrictions	array
 lastKnownBattlefield{}.AttackTargetRestrictions[]	object
 lastKnownBattlefield{}.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -29716,6 +29764,7 @@ lastKnownPermanents{}[].characteristic.AttackRequirements[].MustAttackPermanent.
 lastKnownPermanents{}[].characteristic.AttackRequirements[].OtherThan	custom(uuid.UUID)
 lastKnownPermanents{}[].characteristic.AttackRequirements[].Source	custom(uuid.UUID)
 lastKnownPermanents{}[].characteristic.AttackRequirements[].SourceName	string
+lastKnownPermanents{}[].characteristic.AttackRequirements[].mustAttackAnyOf	string
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions	array
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[]	object
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -34467,6 +34516,8 @@ movesAwaitingTokens[].counterTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].counterTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].counterTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].counterTail.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].counterTail.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].counterTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.records[].mods[].borrows	array
 movesAwaitingTokens[].counterTail.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].counterTail.then.records[].mods[].borrows[].color	string
@@ -35253,6 +35304,8 @@ movesAwaitingTokens[].damageTail.each.each.records[].mods[].allBut	number:int
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].amount	number:int
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].anyController	bool
+movesAwaitingTokens[].damageTail.each.each.records[].mods[].anyOf	array
+movesAwaitingTokens[].damageTail.each.each.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].borrows	array
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].borrows[]	object
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].borrows[].color	string
@@ -36030,6 +36083,8 @@ movesAwaitingTokens[].damageTail.each.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].damageTail.each.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].damageTail.each.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].borrows	array
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].borrows[].color	string
@@ -36347,6 +36402,7 @@ movesAwaitingTokens[].damageTail.sourceLki.AttackRequirements[].MustAttackPerman
 movesAwaitingTokens[].damageTail.sourceLki.AttackRequirements[].OtherThan	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.sourceLki.AttackRequirements[].Source	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.sourceLki.AttackRequirements[].SourceName	string
+movesAwaitingTokens[].damageTail.sourceLki.AttackRequirements[].mustAttackAnyOf	string
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions	array
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[]	object
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -37195,6 +37251,8 @@ movesAwaitingTokens[].damageTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].damageTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].damageTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].damageTail.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].damageTail.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].damageTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.records[].mods[].borrows	array
 movesAwaitingTokens[].damageTail.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].damageTail.then.records[].mods[].borrows[].color	string
@@ -38127,6 +38185,8 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].allBut	
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].borrows	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].borrows[].color	string
@@ -38985,6 +39045,8 @@ movesAwaitingTokens[].entryTail.batch.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].entryTail.batch.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].entryTail.batch.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].borrows	array
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].borrows[].color	string
@@ -39762,6 +39824,8 @@ movesAwaitingTokens[].entryTail.keyed.records[].mods[].allBut	number:int
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].amount	number:int
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].anyController	bool
+movesAwaitingTokens[].entryTail.keyed.records[].mods[].anyOf	array
+movesAwaitingTokens[].entryTail.keyed.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].borrows	array
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].borrows[]	object
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].borrows[].color	string
@@ -40575,6 +40639,8 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].allBut	num
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].amount	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].anyController	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].anyOf	array
+movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].borrows	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].borrows[]	object
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].borrows[].color	string
@@ -41374,6 +41440,8 @@ movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].borrows	array
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].borrows[].color	string
@@ -42988,6 +43056,8 @@ movesAwaitingTokens[].keywordActionTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].keywordActionTail.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].keywordActionTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].borrows	array
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].borrows[].color	string
@@ -43794,6 +43864,8 @@ movesAwaitingTokens[].lifeTail.each.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].lifeTail.each.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].lifeTail.each.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].borrows	array
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].borrows[].color	string
@@ -44574,6 +44646,8 @@ movesAwaitingTokens[].lifeTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].lifeTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].lifeTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].lifeTail.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].lifeTail.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].lifeTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.records[].mods[].borrows	array
 movesAwaitingTokens[].lifeTail.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].lifeTail.then.records[].mods[].borrows[].color	string
@@ -46974,6 +47048,8 @@ movesAwaitingTokens[].millTail.run.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].millTail.run.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].millTail.run.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].millTail.run.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].millTail.run.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].millTail.run.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.records[].mods[].borrows	array
 movesAwaitingTokens[].millTail.run.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].millTail.run.then.records[].mods[].borrows[].color	string
@@ -47749,6 +47825,8 @@ movesAwaitingTokens[].millTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].millTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].millTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].millTail.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].millTail.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].millTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.records[].mods[].borrows	array
 movesAwaitingTokens[].millTail.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].millTail.then.records[].mods[].borrows[].color	string
@@ -48091,6 +48169,7 @@ movesAwaitingTokens[].sourceLki.AttackRequirements[].MustAttackPermanent.id	cust
 movesAwaitingTokens[].sourceLki.AttackRequirements[].OtherThan	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki.AttackRequirements[].Source	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki.AttackRequirements[].SourceName	string
+movesAwaitingTokens[].sourceLki.AttackRequirements[].mustAttackAnyOf	string
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions	array
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[]	object
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -50173,6 +50252,8 @@ movesAwaitingTokens[].tokenTail.then.records[].mods[].allBut	number:int
 movesAwaitingTokens[].tokenTail.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].tokenTail.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].tokenTail.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].tokenTail.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].tokenTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.records[].mods[].borrows	array
 movesAwaitingTokens[].tokenTail.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].tokenTail.then.records[].mods[].borrows[].color	string
@@ -53410,6 +53491,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].allBut	numb
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].borrows	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].borrows[].color	string
@@ -54223,6 +54306,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].allBu
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].anyController	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].anyOf	array
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].borrows	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].borrows[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].borrows[].color	string
@@ -54998,6 +55083,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].allBut	number:in
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].borrows	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].borrows[].color	string
@@ -55793,6 +55880,8 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].allBut	number:
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].borrows	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].borrows[].color	string
@@ -56659,6 +56748,8 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].allBut	number
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].amount	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].anyController	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].anyOf	array
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].borrows	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].borrows[]	object
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].borrows[].color	string
@@ -61605,6 +61696,8 @@ pendingChoices[].attackSplit.tail.records[].mods[].allBut	number:int
 pendingChoices[].attackSplit.tail.records[].mods[].amount	number:int
 pendingChoices[].attackSplit.tail.records[].mods[].andDealtBy	bool
 pendingChoices[].attackSplit.tail.records[].mods[].anyController	bool
+pendingChoices[].attackSplit.tail.records[].mods[].anyOf	array
+pendingChoices[].attackSplit.tail.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.records[].mods[].borrows	array
 pendingChoices[].attackSplit.tail.records[].mods[].borrows[]	object
 pendingChoices[].attackSplit.tail.records[].mods[].borrows[].color	string
@@ -64067,6 +64160,7 @@ pendingChoices[].damageAssignment.SourceLKI.AttackRequirements[].MustAttackPerma
 pendingChoices[].damageAssignment.SourceLKI.AttackRequirements[].OtherThan	custom(uuid.UUID)
 pendingChoices[].damageAssignment.SourceLKI.AttackRequirements[].Source	custom(uuid.UUID)
 pendingChoices[].damageAssignment.SourceLKI.AttackRequirements[].SourceName	string
+pendingChoices[].damageAssignment.SourceLKI.AttackRequirements[].mustAttackAnyOf	string
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions	array
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[]	object
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -64940,6 +65034,8 @@ pendingChoices[].diceRoll.then.records[].mods[].allBut	number:int
 pendingChoices[].diceRoll.then.records[].mods[].amount	number:int
 pendingChoices[].diceRoll.then.records[].mods[].andDealtBy	bool
 pendingChoices[].diceRoll.then.records[].mods[].anyController	bool
+pendingChoices[].diceRoll.then.records[].mods[].anyOf	array
+pendingChoices[].diceRoll.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.records[].mods[].borrows	array
 pendingChoices[].diceRoll.then.records[].mods[].borrows[]	object
 pendingChoices[].diceRoll.then.records[].mods[].borrows[].color	string
@@ -65294,6 +65390,7 @@ pendingChoices[].divideShield.staged[].lki.AttackRequirements[].MustAttackPerman
 pendingChoices[].divideShield.staged[].lki.AttackRequirements[].OtherThan	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].lki.AttackRequirements[].Source	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].lki.AttackRequirements[].SourceName	string
+pendingChoices[].divideShield.staged[].lki.AttackRequirements[].mustAttackAnyOf	string
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions	array
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[]	object
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -65677,6 +65774,7 @@ pendingChoices[].divideShield.staged[].sourceLki.AttackRequirements[].MustAttack
 pendingChoices[].divideShield.staged[].sourceLki.AttackRequirements[].OtherThan	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].sourceLki.AttackRequirements[].Source	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].sourceLki.AttackRequirements[].SourceName	string
+pendingChoices[].divideShield.staged[].sourceLki.AttackRequirements[].mustAttackAnyOf	string
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions	array
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[]	object
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -66532,6 +66630,8 @@ pendingChoices[].divideShield.walk.each.records[].mods[].allBut	number:int
 pendingChoices[].divideShield.walk.each.records[].mods[].amount	number:int
 pendingChoices[].divideShield.walk.each.records[].mods[].andDealtBy	bool
 pendingChoices[].divideShield.walk.each.records[].mods[].anyController	bool
+pendingChoices[].divideShield.walk.each.records[].mods[].anyOf	array
+pendingChoices[].divideShield.walk.each.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.records[].mods[].borrows	array
 pendingChoices[].divideShield.walk.each.records[].mods[].borrows[]	object
 pendingChoices[].divideShield.walk.each.records[].mods[].borrows[].color	string
@@ -67309,6 +67409,8 @@ pendingChoices[].divideShield.walk.then.records[].mods[].allBut	number:int
 pendingChoices[].divideShield.walk.then.records[].mods[].amount	number:int
 pendingChoices[].divideShield.walk.then.records[].mods[].andDealtBy	bool
 pendingChoices[].divideShield.walk.then.records[].mods[].anyController	bool
+pendingChoices[].divideShield.walk.then.records[].mods[].anyOf	array
+pendingChoices[].divideShield.walk.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.records[].mods[].borrows	array
 pendingChoices[].divideShield.walk.then.records[].mods[].borrows[]	object
 pendingChoices[].divideShield.walk.then.records[].mods[].borrows[].color	string
@@ -68092,6 +68194,8 @@ pendingChoices[].libraryOrder.then.records[].mods[].allBut	number:int
 pendingChoices[].libraryOrder.then.records[].mods[].amount	number:int
 pendingChoices[].libraryOrder.then.records[].mods[].andDealtBy	bool
 pendingChoices[].libraryOrder.then.records[].mods[].anyController	bool
+pendingChoices[].libraryOrder.then.records[].mods[].anyOf	array
+pendingChoices[].libraryOrder.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.records[].mods[].borrows	array
 pendingChoices[].libraryOrder.then.records[].mods[].borrows[]	object
 pendingChoices[].libraryOrder.then.records[].mods[].borrows[].color	string
@@ -68934,6 +69038,8 @@ pendingChoices[].nameThen.records[].mods[].allBut	number:int
 pendingChoices[].nameThen.records[].mods[].amount	number:int
 pendingChoices[].nameThen.records[].mods[].andDealtBy	bool
 pendingChoices[].nameThen.records[].mods[].anyController	bool
+pendingChoices[].nameThen.records[].mods[].anyOf	array
+pendingChoices[].nameThen.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].nameThen.records[].mods[].borrows	array
 pendingChoices[].nameThen.records[].mods[].borrows[]	object
 pendingChoices[].nameThen.records[].mods[].borrows[].color	string
@@ -70256,6 +70362,8 @@ pendingChoices[].pickTail.records[].mods[].allBut	number:int
 pendingChoices[].pickTail.records[].mods[].amount	number:int
 pendingChoices[].pickTail.records[].mods[].andDealtBy	bool
 pendingChoices[].pickTail.records[].mods[].anyController	bool
+pendingChoices[].pickTail.records[].mods[].anyOf	array
+pendingChoices[].pickTail.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].pickTail.records[].mods[].borrows	array
 pendingChoices[].pickTail.records[].mods[].borrows[]	object
 pendingChoices[].pickTail.records[].mods[].borrows[].color	string
@@ -71081,6 +71189,8 @@ pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].allBu
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].borrows[].color	string
@@ -71867,6 +71977,8 @@ pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].a
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].borrows[].color	string
@@ -72644,6 +72756,8 @@ pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].a
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].borrows[].color	string
@@ -72961,6 +73075,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackRequirements
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackRequirements[].OtherThan	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackRequirements[].Source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackRequirements[].SourceName	string
+pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackRequirements[].mustAttackAnyOf	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions	array
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[]	object
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -73809,6 +73924,8 @@ pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].allBut
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].borrows[].color	string
@@ -74741,6 +74858,8 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.recor
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].borrows[].color	string
@@ -75599,6 +75718,8 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].a
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].borrows[].color	string
@@ -76376,6 +76497,8 @@ pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].allBut
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].borrows[].color	string
@@ -77189,6 +77312,8 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].borrows[].color	string
@@ -77988,6 +78113,8 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].borrows[].color	string
@@ -79602,6 +79729,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[]
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].borrows[].color	string
@@ -80408,6 +80537,8 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].all
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].borrows[].color	string
@@ -81188,6 +81319,8 @@ pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].allBut	n
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].borrows[].color	string
@@ -83588,6 +83721,8 @@ pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].allB
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].borrows[].color	string
@@ -84363,6 +84498,8 @@ pendingChoices[].replacementResume.event.millTail.then.records[].mods[].allBut	n
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.millTail.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.millTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].borrows[].color	string
@@ -84705,6 +84842,7 @@ pendingChoices[].replacementResume.event.sourceLki.AttackRequirements[].MustAtta
 pendingChoices[].replacementResume.event.sourceLki.AttackRequirements[].OtherThan	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki.AttackRequirements[].Source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki.AttackRequirements[].SourceName	string
+pendingChoices[].replacementResume.event.sourceLki.AttackRequirements[].mustAttackAnyOf	string
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions	array
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[]	object
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -86787,6 +86925,8 @@ pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].allBut	
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].borrows[].color	string
@@ -90024,6 +90164,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[]
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].borrows[].color	string
@@ -90837,6 +90979,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.rec
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].borrows[].color	string
@@ -91612,6 +91756,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].borrows[].color	string
@@ -92407,6 +92553,8 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mo
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].borrows[].color	string
@@ -93273,6 +93421,8 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].m
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].anyController	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].anyOf	array
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].borrows	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].borrows[]	object
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].borrows[].color	string
@@ -94891,6 +95041,8 @@ pendingChoices[].scryThen.records[].mods[].allBut	number:int
 pendingChoices[].scryThen.records[].mods[].amount	number:int
 pendingChoices[].scryThen.records[].mods[].andDealtBy	bool
 pendingChoices[].scryThen.records[].mods[].anyController	bool
+pendingChoices[].scryThen.records[].mods[].anyOf	array
+pendingChoices[].scryThen.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].scryThen.records[].mods[].borrows	array
 pendingChoices[].scryThen.records[].mods[].borrows[]	object
 pendingChoices[].scryThen.records[].mods[].borrows[].color	string
@@ -95720,6 +95872,8 @@ pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].allBut	number:int
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].amount	number:int
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].andDealtBy	bool
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].anyController	bool
+pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].anyOf	array
+pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].anyOf[]	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].borrows	array
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].borrows[]	object
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].borrows[].color	string
@@ -96417,6 +96571,7 @@ pendingChoices[].targetWalk.frame.lki.AttackRequirements[].MustAttackPermanent.i
 pendingChoices[].targetWalk.frame.lki.AttackRequirements[].OtherThan	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.lki.AttackRequirements[].Source	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.lki.AttackRequirements[].SourceName	string
+pendingChoices[].targetWalk.frame.lki.AttackRequirements[].mustAttackAnyOf	string
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions	array
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[]	object
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -97814,6 +97969,7 @@ pendingChoices[].triggerFrame.lki.AttackRequirements[].MustAttackPermanent.id	cu
 pendingChoices[].triggerFrame.lki.AttackRequirements[].OtherThan	custom(uuid.UUID)
 pendingChoices[].triggerFrame.lki.AttackRequirements[].Source	custom(uuid.UUID)
 pendingChoices[].triggerFrame.lki.AttackRequirements[].SourceName	string
+pendingChoices[].triggerFrame.lki.AttackRequirements[].mustAttackAnyOf	string
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions	array
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[]	object
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].AnotherOnBattlefieldForbids	array
@@ -99615,6 +99771,8 @@ phaseEffects[].effect.mods[].allBut	number:int
 phaseEffects[].effect.mods[].amount	number:int
 phaseEffects[].effect.mods[].andDealtBy	bool
 phaseEffects[].effect.mods[].anyController	bool
+phaseEffects[].effect.mods[].anyOf	array
+phaseEffects[].effect.mods[].anyOf[]	custom(uuid.UUID)
 phaseEffects[].effect.mods[].borrows	array
 phaseEffects[].effect.mods[].borrows[]	object
 phaseEffects[].effect.mods[].borrows[].color	string
@@ -103853,6 +104011,8 @@ scopedEffects[].mods[].allBut	number:int
 scopedEffects[].mods[].amount	number:int
 scopedEffects[].mods[].andDealtBy	bool
 scopedEffects[].mods[].anyController	bool
+scopedEffects[].mods[].anyOf	array
+scopedEffects[].mods[].anyOf[]	custom(uuid.UUID)
 scopedEffects[].mods[].borrows	array
 scopedEffects[].mods[].borrows[]	object
 scopedEffects[].mods[].borrows[].color	string
@@ -114557,12 +114717,14 @@ turnTally.players{}.investigates	number:int
 turnTally.players{}.landsEntered	number:int
 turnTally.players{}.landsToGraveyard	number:int
 turnTally.players{}.librarySearches	number:int
+turnTally.players{}.lifeGainCount	number:int
 turnTally.players{}.lifeGained	number:int
 turnTally.players{}.lifeLost	number:int
 turnTally.players{}.lifeLow	number:int
 turnTally.players{}.lifeLowSet	bool
 turnTally.players{}.modifiedCreaturesDied	number:int
 turnTally.players{}.nonlandPermanentsEntered	number:int
+turnTally.players{}.nonlandTapped	number:int
 turnTally.players{}.nontokenCreaturesEntered	number:int
 turnTally.players{}.nontokenPermanentsPut	number:int
 turnTally.players{}.permanentsEnteredFaceDown	number:int
