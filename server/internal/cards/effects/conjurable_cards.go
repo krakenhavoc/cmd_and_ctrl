@@ -211,6 +211,22 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Target player draws X cards."
 	},
 	{
+		"id": "5feaed81-008e-4ec1-852d-907c0897dff6",
+		"oracle_id": "0f071f64-b69b-4fa0-999c-5028429e3cfb",
+		"name": "Bridge from Below",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{B}{B}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Whenever a nontoken creature is put into your graveyard from the battlefield, if this card is in your graveyard, create a 2/2 black Zombie creature token.\nWhen a creature is put into an opponent's graveyard from the battlefield, if this card is in your graveyard, exile this card."
+	},
+	{
 		"id": "669ffaf7-8b6d-46b4-a790-1715918e6e29",
 		"oracle_id": "7021aaad-549d-48be-996a-f3b439f5c10b",
 		"name": "Calim, Djinn Emperor",
@@ -251,6 +267,40 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "At the beginning of your upkeep, you may sacrifice a token. If you do, put an acorn counter on this artifact.\nSquirrels you control get +1/+1 for each acorn counter on this artifact.\n{G}, {T}: Create a 1/1 green Squirrel creature token."
 	},
 	{
+		"id": "325c5025-2f18-4085-b25a-52562be8cdae",
+		"oracle_id": "a2529491-7389-4cfa-92d2-145eda779603",
+		"name": "Darksteel Ingot",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"keywords": [
+			"Indestructible"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Indestructible (Effects that say \"destroy\" don't destroy this artifact.)\n{T}: Add one mana of any color."
+	},
+	{
+		"id": "5898f563-13d8-431d-aac7-19889ed89d89",
+		"oracle_id": "b5b4cf54-ed5e-42d0-9d98-5fec76b0b0b8",
+		"name": "Darksteel Plate",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"keywords": [
+			"Indestructible",
+			"Equip"
+		],
+		"oracle_text": "Indestructible\nEquipped creature has indestructible.\nEquip {2}"
+	},
+	{
 		"id": "a31ca907-a274-436e-8433-7f11b0303f75",
 		"oracle_id": "25895c28-23c1-439e-858b-5cb31fdc31de",
 		"name": "Death of a Thousand Stings",
@@ -265,6 +315,42 @@ const conjurableRecordsJSON = `[
 			"B"
 		],
 		"oracle_text": "Target player loses 1 life and you gain 1 life.\nAt the beginning of your upkeep, if you have more cards in hand than each opponent, you may return this card from your graveyard to your hand."
+	},
+	{
+		"id": "5b0b7242-df91-48cf-bf4e-b68306c9965f",
+		"oracle_id": "19a2f0a0-9e68-4982-a5f5-b77d805befd7",
+		"name": "Demonic Pact",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{2}{B}{B}",
+		"cmc": 4.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "At the beginning of your upkeep, choose one that hasn't been chosen —\n• This enchantment deals 4 damage to any target and you gain 4 life.\n• Target opponent discards two cards.\n• Draw two cards.\n• You lose the game."
+	},
+	{
+		"id": "902abe4d-5c19-4c96-b825-e6cd4d954a84",
+		"oracle_id": "144e3d90-8ed8-4c21-941d-fc59cec042a2",
+		"name": "Dig Up the Body",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Casualty",
+			"Mill"
+		],
+		"oracle_text": "Casualty 1 (As you cast this spell, you may sacrifice a creature with power 1 or greater. When you do, copy this spell.)\nMill two cards, then you may return a creature card from your graveyard to your hand. (To mill a card, put the top card of your library into your graveyard.)"
 	},
 	{
 		"id": "d95ce840-b583-4c48-8a58-b85a4e2b9b2f",
@@ -430,6 +516,27 @@ const conjurableRecordsJSON = `[
 			"Unearth",
 			"Conjure"
 		]
+	},
+	{
+		"id": "3f44f3ea-504e-4745-9716-cbe28ed7873d",
+		"oracle_id": "739621e6-e138-4ef9-87e8-c730b5a7f495",
+		"name": "Goblin Gaveleer",
+		"layout": "normal",
+		"type_line": "Creature — Goblin Warrior",
+		"mana_cost": "{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Trample"
+		],
+		"oracle_text": "Trample\nThis creature gets +2/+0 for each Equipment attached to it.",
+		"power": "1",
+		"toughness": "1"
 	},
 	{
 		"id": "cc387ccf-f746-4855-81e5-64f5a5e0fdda",
@@ -750,6 +857,26 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "{T}: Add {B}."
 	},
 	{
+		"id": "6a2dbb1a-4b83-47b6-92ca-145fa5c9c16b",
+		"oracle_id": "de2440de-e948-4811-903c-0bbe376ff64d",
+		"name": "Mox Opal",
+		"layout": "normal",
+		"type_line": "Legendary Artifact",
+		"mana_cost": "{0}",
+		"cmc": 0.0,
+		"keywords": [
+			"Metalcraft"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Metalcraft — {T}: Add one mana of any color. Activate only if you control three or more artifacts."
+	},
+	{
 		"id": "b3020358-9c59-45fb-bf74-9c69bc47580b",
 		"oracle_id": "824597b8-c89a-47ec-8526-7efc6e24ef0e",
 		"name": "Mox Pearl",
@@ -817,6 +944,20 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Destroy target artifact or enchantment."
 	},
 	{
+		"id": "91ef92af-de6b-4dc4-81ab-8e527cb96fdd",
+		"oracle_id": "04c7f4fe-2098-4311-866d-6733c08d5178",
+		"name": "Nettlecyst",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"keywords": [
+			"Equip",
+			"Living weapon"
+		],
+		"oracle_text": "Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +1/+1 for each artifact and/or enchantment you control.\nEquip {2}"
+	},
+	{
 		"id": "0196e010-71e1-4066-bec8-194830961916",
 		"oracle_id": "a3a98bc9-caa0-49b7-951c-fe4e4f54e4ba",
 		"name": "Ornithopter",
@@ -830,6 +971,21 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Flying",
 		"power": "0",
 		"toughness": "2"
+	},
+	{
+		"id": "9da3f953-c7c3-4856-8aec-f6a927637df5",
+		"oracle_id": "99b7f9d0-02fd-4391-8ef9-89179bff9ef6",
+		"name": "Phyrexian Scrapyard",
+		"layout": "normal",
+		"type_line": "Land",
+		"cmc": 0.0,
+		"keywords": [
+			"Conjure"
+		],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}.\n{1}, {T}, Discard a card: Conjure a card named Phyrexian Scrapyard into your hand.\n{2}, {T}, Sacrifice three lands named Phyrexian Scrapyard: Conjure a card named Soul of New Phyrexia onto the battlefield. Activate only as a sorcery."
 	},
 	{
 		"id": "0343ff6c-e50c-45d9-b78c-9d8bc7f2bafd",
@@ -1101,6 +1257,21 @@ const conjurableRecordsJSON = `[
 		"toughness": "4"
 	},
 	{
+		"id": "c3b6480a-9b25-42a2-b62c-1f375216b211",
+		"oracle_id": "add500e1-8eeb-45d7-a10d-2fae2cc69233",
+		"name": "Soul of New Phyrexia",
+		"layout": "normal",
+		"type_line": "Artifact Creature — Phyrexian Avatar",
+		"mana_cost": "{6}",
+		"cmc": 6.0,
+		"keywords": [
+			"Trample"
+		],
+		"oracle_text": "Trample\n{5}: Permanents you control gain indestructible until end of turn.\n{5}, Exile this card from your graveyard: Permanents you control gain indestructible until end of turn.",
+		"power": "6",
+		"toughness": "6"
+	},
+	{
 		"id": "0331d326-36b3-47fd-b6bd-c87a241f1995",
 		"oracle_id": "da42a37f-a930-4139-8dc2-2516308b1cad",
 		"name": "Spotlight Falcon",
@@ -1289,6 +1460,22 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Tarmogoyf's power is equal to the number of card types among cards in all graveyards and its toughness is equal to that number plus 1.",
 		"power": "*",
 		"toughness": "1+*"
+	},
+	{
+		"id": "81d14558-71ff-4945-84e5-e13e04e365ac",
+		"oracle_id": "e220138c-5fc6-487d-9fa9-f21b2fb1f12c",
+		"name": "Tempered Steel",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{1}{W}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Artifact creatures you control get +2/+2."
 	},
 	{
 		"id": "f8c2f285-141b-479b-aca6-ceacf60e3f6a",
