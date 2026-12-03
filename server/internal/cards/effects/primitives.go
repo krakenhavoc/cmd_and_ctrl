@@ -1215,6 +1215,11 @@ type SearchLibrary struct {
 	// search of the hand alone does not shuffle. See
 	// game.SearchLibrarySpec.AlsoHand.
 	AlsoHand bool
+	// BothZones, with AlsoHand, is "search your hand AND library" (Grizzled
+	// Huntmaster, S82 #6479): both zones are searched, no zone question is
+	// asked, and the library is always shuffled. See
+	// game.SearchLibrarySpec.BothZones.
+	BothZones bool
 	// TakeAll is "search … for ALL cards with the same name" on an
 	// AlsoGraveyardAndHand search (#4033, Eradicate and the rest of the
 	// extraction family): every graveyard match is found, a public zone
@@ -1292,6 +1297,7 @@ func (s SearchLibrary) Apply(ctx *Context) error {
 		AlsoGraveyard:        s.AlsoGraveyard,
 		AlsoGraveyardAndHand: s.AlsoGraveyardAndHand,
 		AlsoHand:             s.AlsoHand,
+		BothZones:            s.BothZones,
 		TakeAll:              s.TakeAll,
 		EntersAttachedTo:     s.EntersAttachedTo,
 		LinkTo:               s.LinkTo,

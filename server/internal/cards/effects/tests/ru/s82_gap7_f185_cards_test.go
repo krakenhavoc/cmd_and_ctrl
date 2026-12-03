@@ -452,3 +452,271 @@ func TestF185ScalesoulGnomeDiscoversAndDuplicatesPlaysFromExile(t *testing.T) {
 		t.Errorf("a spell cast from hand was duplicated")
 	}
 }
+
+const (
+	f185KithkinOracle    = "17cec832-4c13-49e3-bf50-b2f83b93dcd5"
+	f185CrawlerOracle    = "aa1d3608-675b-459b-a21b-7dd66ca13beb"
+	f185HuntmasterOracle = "d50cf74b-d72a-4b15-b759-a5b375c04860"
+)
+
+func TestF185SecondThreeAreRegisteredFull(t *testing.T) {
+	for oracle, name := range map[string]string{
+		f185KithkinOracle: "Kithkin Brinefarer", f185CrawlerOracle: "Chitinous Crawler", f185HuntmasterOracle: "Grizzled Huntmaster",
+	} {
+		spec, ok := effects.Lookup(oracle)
+		if !ok {
+			t.Errorf("%s is not registered", name)
+			continue
+		}
+		if spec.Name != name || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+			t.Errorf("%s: name %q, completeness %s, caveats %v", name, spec.Name, spec.Completeness, spec.Caveats)
+		}
+	}
+}
+
+// --- Kithkin Brinefarer --------------------------------------------------
+
+// Drawing a Kithkin card, or moving one from the library to the hand any
+// other way, conjures a duplicate of it into my hand; a non-Kithkin draw
+// does not.
+func TestF185KithkinBrinefarerDuplicatesKithkinFromTheLibrary(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.PushCatalogPermanent(g, me.ID, "Kithkin Brinefarer", "Creature — Kithkin Warrior Bard", f185KithkinOracle, false)
+	push := func(name, typeLine string) uuid.UUID {
+		id := uuid.New()
+		g.WithWriteLock(func() {
+			me.Library.PushTop(game.Card{InstanceID: id, Name: name, TypeLine: typeLine, Power: 1, Toughness: 1, Owner: me.ID, Controller: me.ID})
+		})
+		return id
+	}
+	push("Kinsbaile Skirmisher", "Creature — Kithkin Soldier")
+	if err := g.DrawCard(me.ID); err != nil {
+		t.Fatalf("draw: %v", err)
+	}
+	f185Settle(t, g, me.ID)
+	if n := len(f185Conjured(me.Hand, "Kinsbaile Skirmisher")); n != 1 {
+		t.Fatalf("%d duplicates after drawing a Kithkin, want 1", n)
+	}
+	push("Grizzly Bears", "Creature — Bear")
+	if err := g.DrawCard(me.ID); err != nil {
+		t.Fatalf("draw: %v", err)
+	}
+	f185Settle(t, g, me.ID)
+	if n := len(f185Conjured(me.Hand, "Grizzly Bears")); n != 0 {
+		t.Errorf("a non-Kithkin draw was duplicated")
+	}
+	tutored := push("Cenn's Tactician", "Creature — Kithkin Soldier")
+	g.RunStateChecksForTest()
+	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneLibrary, Owner: me.ID}, game.ZoneRef{Kind: game.ZoneHand, Owner: me.ID}, tutored); err != nil {
+		t.Fatalf("move: %v", err)
+	}
+	f185Settle(t, g, me.ID)
+	if n := len(f185Conjured(me.Hand, "Cenn's Tactician")); n != 1 {
+		t.Errorf("%d duplicates after a Kithkin was put into the hand from the library, want 1", n)
+	}
+}
+
+// Whenever I attack, the Kithkin creature cards in my hand perpetually get
+// +1/+1, and they keep it in another zone; other cards do not.
+func TestF185KithkinBrinefarerPumpsKithkinInHandOnAttack(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.PushDiesCreatureForTest(g, me.ID, "Kithkin Brinefarer", f185KithkinOracle, "Creature — Kithkin Warrior Bard", 3, 3)
+	attacker := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
+	kith, bear, spell := uuid.New(), uuid.New(), uuid.New()
+	g.WithWriteLock(func() {
+		me.Hand.PushTop(game.Card{InstanceID: kith, Name: "Kinsbaile Skirmisher", TypeLine: "Creature — Kithkin Soldier", Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID})
+		me.Hand.PushTop(game.Card{InstanceID: bear, Name: "Grizzly Bears", TypeLine: "Creature — Bear", Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID})
+		me.Hand.PushTop(game.Card{InstanceID: spell, Name: "Kithkin Rally", TypeLine: "Tribal Instant — Kithkin", Owner: me.ID, Controller: me.ID})
+	})
+	effectstest.DeclareAttack(t, g, opp.ID, attacker)
+	f185Settle(t, g, me.ID)
+	if c, _ := f185Card(g, kith); c.CurrentPower() != 3 || c.CurrentToughness() != 3 {
+		t.Errorf("the Kithkin creature card is %d/%d in hand, want 3/3", c.CurrentPower(), c.CurrentToughness())
+	}
+	if c, _ := f185Card(g, bear); c.CurrentPower() != 2 {
+		t.Errorf("the non-Kithkin creature card changed: power %d", c.CurrentPower())
+	}
+	if c, _ := f185Card(g, spell); len(c.Perpetual) != 0 {
+		t.Error("a Kithkin noncreature card got a perpetual change")
+	}
+}
+
+// --- Chitinous Crawler ---------------------------------------------------
+
+// At the beginning of combat on my turn, the targeted creature card in my
+// graveyard gets a duplicate there.
+func TestF185ChitinousCrawlerDuplicatesIntoTheGraveyard(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.PushCatalogPermanent(g, me.ID, "Chitinous Crawler", "Creature — Insect Horror", f185CrawlerOracle, false)
+	dead := effectstest.PushGraveyardPermanent(me, "Hill Giant", "Creature — Giant", "{3}{R}")
+	effectstest.PushGraveyardTyped(me, "Old Spell", "Sorcery")
+	effectstest.AdvanceTo(t, g, game.StepBeginCombat)
+	prompt := effectstest.LatestPickTarget(g, me.ID)
+	if prompt == nil {
+		t.Fatal("no target prompt for the combat trigger")
+	}
+	effectstest.PickCard(t, g, me.ID, dead)
+	f185Settle(t, g, me.ID)
+	if n := len(f185Conjured(me.Graveyard, "Hill Giant")); n != 1 {
+		t.Fatalf("%d duplicates in my graveyard, want 1", n)
+	}
+	if !me.Graveyard.Contains(dead) {
+		t.Error("the original left the graveyard")
+	}
+}
+
+func f185CrawlerTable(t *testing.T, permanents int) (*game.Game, *game.Player, uuid.UUID, uuid.UUID, uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	crawler := effectstest.PushCatalogPermanent(g, me.ID, "Chitinous Crawler", "Creature — Insect Horror", f185CrawlerOracle, false)
+	ox := effectstest.PushGraveyardPermanent(me, "Ox", "Creature — Ox", "{1}{G}")
+	forest := effectstest.PushGraveyardPermanent(me, "Forest", "Basic Land — Forest", "")
+	for i := 2; i < permanents; i++ {
+		effectstest.PushGraveyardPermanent(me, "Rock", "Artifact", "{1}")
+	}
+	effectstest.PushGraveyardTyped(me, "Old Spell", "Sorcery")
+	return g, me, crawler, ox, forest
+}
+
+// Descend 8: with eight permanent cards the exiled creature card may be
+// cast as the ability resolves, paying its cost; with seven the ability
+// can't be activated.
+func TestF185ChitinousCrawlerDescendCastsTheExiledCard(t *testing.T) {
+	g, me, crawler, ox, _ := f185CrawlerTable(t, 7)
+	if err := g.ActivateCatalogAbility(me.ID, crawler, 0, game.ActivateAbilityParams{ExileIDs: []uuid.UUID{ox}}); err == nil {
+		t.Fatal("activated with seven permanent cards in the graveyard")
+	}
+
+	g, me, crawler, ox, _ = f185CrawlerTable(t, 8)
+	if err := g.ActivateCatalogAbility(me.ID, crawler, 0, game.ActivateAbilityParams{ExileIDs: []uuid.UUID{ox}}); err != nil {
+		t.Fatalf("activate: %v", err)
+	}
+	if !g.Exile.Contains(ox) {
+		t.Fatal("the cost did not exile the card")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordPaidOrElse, ox)
+	effectstest.FloatForTest(g, me, "GG")
+	if err := effectstest.CastThroughResolutionCast(t, g, me.ID, ox, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast the exiled card: %v", err)
+	}
+	f185Settle(t, g, me.ID)
+	if !g.Battlefield.Contains(ox) {
+		t.Error("the exiled creature card was not cast")
+	}
+}
+
+// Declining leaves the card in exile; an exiled land is played as the
+// ability resolves when the player accepts.
+func TestF185ChitinousCrawlerDeclineAndPlayALand(t *testing.T) {
+	g, me, crawler, ox, _ := f185CrawlerTable(t, 8)
+	if err := g.ActivateCatalogAbility(me.ID, crawler, 0, game.ActivateAbilityParams{ExileIDs: []uuid.UUID{ox}}); err != nil {
+		t.Fatalf("activate: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.DeclineResolutionCast(t, g, me.ID)
+	f185Settle(t, g, me.ID)
+	if !g.Exile.Contains(ox) {
+		t.Error("a declined card left exile")
+	}
+
+	g, me, crawler, _, forest := f185CrawlerTable(t, 8)
+	if err := g.ActivateCatalogAbility(me.ID, crawler, 0, game.ActivateAbilityParams{ExileIDs: []uuid.UUID{forest}}); err != nil {
+		t.Fatalf("activate: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerMayCastPrompt(t, g, me.ID, true)
+	f185Settle(t, g, me.ID)
+	if !g.Battlefield.Contains(forest) {
+		t.Error("the exiled land was not played")
+	}
+}
+
+// --- Grizzled Huntmaster -------------------------------------------------
+
+// Exile an Elf from the hand, find the second Elf in the hand and the third
+// in the library: two cards left the hand, so two duplicates of the chosen
+// outside card are conjured, and the outside card stays outside.
+func TestF185GrizzledHuntmasterConjuresOnePerCardFromHand(t *testing.T) {
+	g := effectstest.NewSideboardCatalogGame(t, 2, effectstest.OutsideCard("Colossal Dreadmaw", "Creature — Dinosaur"), effectstest.OutsideCard("Lotus", "Artifact"))
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	elf1, elf2, elf3, other := uuid.New(), uuid.New(), uuid.New(), uuid.New()
+	g.WithWriteLock(func() {
+		me.Hand.PushTop(game.Card{InstanceID: elf1, Name: "Elvish Mystic", TypeLine: "Creature — Elf Druid", Power: 1, Toughness: 1, Owner: me.ID, Controller: me.ID})
+		me.Hand.PushTop(game.Card{InstanceID: elf2, Name: "Elvish Mystic", TypeLine: "Creature — Elf Druid", Power: 1, Toughness: 1, Owner: me.ID, Controller: me.ID})
+		me.Hand.PushTop(game.Card{InstanceID: other, Name: "Grizzly Bears", TypeLine: "Creature — Bear", Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID})
+		me.Library.PushTop(game.Card{InstanceID: elf3, Name: "Elvish Mystic", TypeLine: "Creature — Elf Druid", Power: 1, Toughness: 1, Owner: me.ID, Controller: me.ID})
+	})
+	effectstest.EnterFromHand(t, g, me.ID, "Grizzled Huntmaster", "Creature — Human Warrior", f185HuntmasterOracle)
+	effectstest.PassPriorityAroundTable(t, g)
+	pick := effectstest.OpenVariant(t, g)
+	if err := g.ResolvePendingChoice(pick.ID, me.ID, []uuid.UUID{elf1}); err != nil {
+		t.Fatalf("exile from hand: %v", err)
+	}
+	search := effectstest.SearchChoiceFor(g, me.ID)
+	if search == nil {
+		t.Fatal("no search of the hand and library")
+	}
+	if search.SearchZonesPending() {
+		t.Fatal("the hand-and-library search asked which zones to search")
+	}
+	effectstest.AnswerSearchByID(t, g, me.ID, elf2, elf3)
+	if !g.Exile.Contains(elf1) || !g.Exile.Contains(elf2) || !g.Exile.Contains(elf3) || !me.Hand.Contains(other) {
+		t.Fatal("the named cards were not all exiled, or another card was")
+	}
+	choose := effectstest.ChooseCardsChoiceFor(g, me.ID)
+	if choose == nil {
+		t.Fatal("no pick from outside the game")
+	}
+	var dreadmaw uuid.UUID
+	for _, id := range choose.ChooseCards {
+		c, ok := g.LookupOutsideCardForEffect(id)
+		if ok && c.Name == "Colossal Dreadmaw" {
+			dreadmaw = id
+		}
+		if ok && c.Name == "Lotus" {
+			t.Error("a noncreature card is offered from outside the game")
+		}
+	}
+	if dreadmaw == uuid.Nil {
+		t.Fatal("the creature card outside the game is not offered")
+	}
+	effectstest.AnswerChooseCards(t, g, me.ID, dreadmaw)
+	f185Settle(t, g, me.ID)
+	if n := len(f185Conjured(me.Hand, "Colossal Dreadmaw")); n != 2 {
+		t.Errorf("%d Dreadmaws conjured, want 2 (two cards left the hand)", n)
+	}
+	if _, ok := g.LookupOutsideCardForEffect(dreadmaw); !ok {
+		t.Error("the chosen card left the outside-the-game pool")
+	}
+}
+
+// Declining the first exile asks nothing more and conjures nothing.
+func TestF185GrizzledHuntmasterMayDecline(t *testing.T) {
+	g := effectstest.NewSideboardCatalogGame(t, 2, effectstest.OutsideCard("Colossal Dreadmaw", "Creature — Dinosaur"))
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	g.WithWriteLock(func() {
+		me.Hand.PushTop(game.Card{InstanceID: uuid.New(), Name: "Elvish Mystic", TypeLine: "Creature — Elf Druid", Power: 1, Toughness: 1, Owner: me.ID, Controller: me.ID})
+	})
+	effectstest.EnterFromHand(t, g, me.ID, "Grizzled Huntmaster", "Creature — Human Warrior", f185HuntmasterOracle)
+	effectstest.PassPriorityAroundTable(t, g)
+	pick := effectstest.OpenVariant(t, g)
+	if err := g.ResolvePendingChoice(pick.ID, me.ID, nil); err != nil {
+		t.Fatalf("decline: %v", err)
+	}
+	f185Settle(t, g, me.ID)
+	if effectstest.SearchChoiceFor(g, me.ID) != nil || effectstest.ChooseCardsChoiceFor(g, me.ID) != nil {
+		t.Error("declining still searched or asked for an outside card")
+	}
+	if n := len(f185Conjured(me.Hand, "Colossal Dreadmaw")); n != 0 {
+		t.Errorf("%d Dreadmaws conjured after declining", n)
+	}
+}
