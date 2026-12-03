@@ -548,6 +548,9 @@ var carriedFixture = map[string]any{
 // check, and TestCarriedExemptionsAreLiveAndExplained fails on one that
 // no longer names a real field.
 var carriedNotRoundTrippable = map[string]string{
+	"Game.WallTimers": "S7-27: a timer is carried as its running time, not its StartMS, because a restore " +
+		"starts a fresh table clock and rebases each timer on it (StartMS = -running time). Its round trip " +
+		"is pinned by TestAWallTimerSurvivesARestore.",
 	"Game.layerVersion": "restore ADVANCES it by one on purpose, so every restored Card recomputes " +
 		"its characteristics instead of serving the cache it dropped (restoreGame). " +
 		"TestSnapshotRoundTripIsExact asserts the bump, and TestSnapshotRoundTripKeepsGameUsable " +

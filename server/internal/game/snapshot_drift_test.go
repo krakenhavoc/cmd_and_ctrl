@@ -93,6 +93,11 @@ var gameFields = plan(
 	// process (724.1c onwards) has not run. Carried: a restore between
 	// the effect and its boundary must still skip to the cleanup step.
 	"TurnEndPending", carried, "",
+	// S7-27 (wall_clock.go): the real-time timers are carried, each as its
+	// running time so far; the table clock is not, because a restore starts
+	// a fresh one and rebases the timers on it.
+	"WallTimers", carried, "",
+	"wallClock", rebuilt, "NewGame starts a fresh table clock; restoreWallTimers rebases each carried timer on it, so only running time is carried",
 	// #3856, CR 727: a restart waiting on its resolution's boundary, and
 	// the new game's "then" waiting on its mulligans. Carried: a restore
 	// point taken in either gap must still finish the restart.

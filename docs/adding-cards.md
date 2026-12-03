@@ -208,6 +208,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
+  - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -17744,6 +17745,30 @@ trigger never joins a communal deck.
   `encounterPhenomenon` plays the real planeswalk to it and checks the
   encounter ability is waiting, controlled by the planar controller;
   `resolveEncounter` resolves it and checks the planeswalk away.
+
+### Wall-clock timers (S7-27, #6479)
+
+Owner answer Q11 (a): a card that measures real time ("start a 30-minute
+timer", "in the next ten seconds") reads the server's clock, standing still
+while the table is paused or a seat is disconnected. The engine half is
+`game/wall_clock.go`, the lobby half `lobby/wall_clock.go`.
+
+- **The table clock** is the wall time a game has spent running:
+  `g.WallClockElapsed()`. The lobby's away tick holds it
+  (`g.SetWallClockHeld`) while a seated person who is still in the game has no
+  connection (a hidden tab does not count) or the game is not active; it does
+  not exist while the server is down. An undo never gives real time back.
+- **A timer** is data: `g.StartWallTimerForEffect(controller, source, length)`
+  returns its ID; `g.WallTimerRemainingLocked(id)`,
+  `g.WallTimerEndedLocked(id)` and `g.StopWallTimerForEffect(id)` read and end
+  it. Undo takes back a timer the undone action started. The snapshot keeps
+  each timer's running time, so a restore resumes it where it stood.
+- **Nothing fires on its own when a timer ends**: the card reads the timer
+  when its own clause is checked. A timer the table should see needs a view
+  field (protocol.md) added with the first card that shows one.
+- **Tests** set the clock with `game.SetWallClockNowForTest`.
+- Dates and the hour of the day ("if it's December") are not part of this
+  seam.
 
 ### Host and augment (S7-09, #6479)
 
