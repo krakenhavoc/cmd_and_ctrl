@@ -932,4 +932,8 @@ var TokenTable = map[string]game.Card{
 	"2/2 green Sheep named Rabid Sheep": {Name: "Rabid Sheep", TypeLine: "Token Creature — Sheep", Power: 2, Toughness: 2, Colors: []string{"G"}},
 	// S82 gap7 f048 (#6479): B.O.B. (Bevy of Beebles)'s Beeble.
 	"1/1 blue Beeble": {Name: "Beeble", TypeLine: "Token Creature — Beeble", Power: 1, Toughness: 1, Colors: []string{"U"}},
+	// S82 gap7 f068 (#6479): Sagrada Familiar's Stained Glass. No token card was
+	// printed for it (see knownUnmatchedTokens); the template follows the oracle
+	// text.
+	"1/1 white and blue and black and red and green Stained Glass artifact creature": {Name: "Stained Glass", TypeLine: "Token Artifact Creature — Stained Glass", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
 }
