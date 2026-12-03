@@ -905,7 +905,9 @@ func (g *Game) harvestCastFromStack(pass *harvestPass) {
 			continue
 		}
 		lki := card.Effective()
-		for _, t := range triggersOf(card) {
+		// S82 GAP7 (#6479): and the cast triggers a perpetual grant gave it.
+		rows := append(triggersOf(card), perpetualFromStackTriggersOf(card)...)
+		for _, t := range rows {
 			if !t.FromStack || !triggerWatches(t.Watches, ev.Kind) {
 				continue
 			}
