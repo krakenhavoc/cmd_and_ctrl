@@ -1308,6 +1308,11 @@ func checkOffBattlefieldSelf(card string, self *game.OffBattlefieldSelf) {
 			creature = true
 		}
 	}
+	// A record of subtypes alone adds no type and sets no power or toughness:
+	// Nearby Planet's "every land type" (S82 gap batch f049).
+	if !creature && len(self.Types) == 0 && len(self.Subtypes) > 0 && self.Power == 0 && self.Toughness == 0 {
+		return
+	}
 	if !creature {
 		panic(fmt.Sprintf("effects.Register: %q declares OffBattlefield without the Creature type: the seam sets power and toughness, which only a creature card has (CR 208.3)", card))
 	}

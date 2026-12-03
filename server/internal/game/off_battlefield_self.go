@@ -167,9 +167,18 @@ func (o *OffBattlefieldSelf) hasSubtype(subtype string) bool {
 func (o *OffBattlefieldSelf) applyTo(ch *Characteristic) {
 	ch.Types = withAddedTypeWords(ch.Types, o.Types)
 	ch.Subtypes = withAddedTypeWords(ch.Subtypes, o.Subtypes)
-	ch.Power = o.Power
-	ch.Toughness = o.Toughness
+	// A record that adds subtypes alone (Nearby Planet's every land type, S82
+	// gap batch f049) leaves power and toughness as the card printed them.
+	if o.sets() {
+		ch.Power = o.Power
+		ch.Toughness = o.Toughness
+	}
 }
+
+// sets reports whether the record sets power and toughness: it makes the card
+// a creature (CR 613.4b), as every printed "it's a 1/1 Insect creature" does.
+// A subtypes-only record does not.
+func (o *OffBattlefieldSelf) sets() bool { return o.hasType("creature") }
 
 // withAddedTypeWords is `have` with each word of `add` it lacks, as a
 // new slice when anything was added.
