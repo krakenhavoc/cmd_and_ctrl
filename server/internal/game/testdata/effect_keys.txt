@@ -2640,6 +2640,7 @@ confirm confirm/breathkeeper-seraph-return
 confirm confirm/breeches-sacrifice
 confirm confirm/brightling-pump
 confirm confirm/bringer-of-the-black-dawn-search
+confirm confirm/bumbling-pangolin-destroy
 confirm confirm/byway-barterer-discard-hand
 confirm confirm/cacophony-scamp-sacrifice
 confirm confirm/cankerous-thirst-black
@@ -2767,6 +2768,7 @@ confirm confirm/magnanimous-magistrate-reprieve
 confirm confirm/mask-of-memory-loot
 confirm confirm/master-of-predicaments-guess
 confirm confirm/megatron-tyrant-convert
+confirm confirm/mer-man-draw
 confirm confirm/merciful-mandate-end-combat
 confirm confirm/mind-raker-confirm
 confirm confirm/mindleech-mass-look-and-cast
@@ -2809,6 +2811,7 @@ confirm confirm/opening-hand-offer
 confirm confirm/opening-hand-reveal
 confirm confirm/ophidian-draw
 confirm confirm/orcish-squatters-gain-control
+confirm confirm/ordinary-pony-flicker
 confirm confirm/overseer-of-vault-76-remove-three-quest-counters
 confirm confirm/painful-quandary-discard-or-lose-life
 confirm confirm/palantir-of-orthanc-draw-or-mill
@@ -4717,6 +4720,7 @@ run prompt-run/springbloom-druid-search
 run prompt-run/ss-botany-bay-opponents-exile
 run prompt-run/stick-together-keep
 run prompt-run/strefan-maurer-progenitor-put
+run prompt-run/strutting-turkey-host
 run prompt-run/summon-valefor-sonic-wings
 run prompt-run/sunder-the-gateway-transform
 run prompt-run/sundering-titan-destroy
@@ -5302,6 +5306,7 @@ tail dice/attempted-murder-rolled
 tail dice/bag-of-devouring-rolled
 tail dice/bag-of-tricks-reveal
 tail dice/berserkers-frenzy-result
+tail dice/big-boa-constrictor-life-loss
 tail dice/boing
 tail dice/box-of-free-range-goblins-tokens
 tail dice/bucknards-everfull-purse
@@ -5351,6 +5356,7 @@ tail dice/luck-bobblehead-results
 tail dice/mad-science-fair-project-mana
 tail dice/maddening-hex-burn-and-move
 tail dice/mathise-surge-channeler-rolled
+tail dice/mother-kangaroo-counters
 tail dice/myrkuls-edict-rolled
 tail dice/name-sticker-goblin-rolled
 tail dice/netherese-puzzle-ward-scry
@@ -6995,6 +7001,8 @@ tail then/one-ring-to-rule-them-all-mill
 tail then/oona-queen-of-the-fae-color-chosen
 tail then/optimus-prime-bolstered
 tail then/orcrist-type-chosen
+tail then/ordinary-pony-exiled
+tail then/ordinary-pony-returned
 tail then/outbreak-type-chosen
 tail then/packs-disdain-type-chosen
 tail then/pact-of-the-serpent-type-chosen
@@ -7198,6 +7206,7 @@ tail then/steam-augury-take
 tail then/stone-idol-trap-exile
 tail then/string-of-disappearances-offer-payment
 tail then/stronghold-arena-lose-life
+tail then/strutting-turkey-exiled
 tail then/sudden-demise-color-chosen
 tail then/sungold-sentinel-color-chosen
 tail then/surrounded-by-orcs-mill
