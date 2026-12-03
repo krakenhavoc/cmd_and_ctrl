@@ -1261,6 +1261,8 @@ choose choose-cards/gap7-f116-mentor-of-evos-isle-flying
 choose choose-cards/gap7-f116-plaguecrafters-familiar-deathtouch
 choose choose-cards/gap7-f116-reckless-ringleader-haste
 choose choose-cards/gap7-f117-veteran-charger-pump
+choose choose-cards/gap7-f118-argivian-welcome-flash
+choose choose-cards/gap7-f118-penregon-besieged-shrink
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -3871,6 +3873,7 @@ payunless pay-unless/gap-b54-volatile-stormdrake-sacrifice
 payunless pay-unless/gap-b55-voltstorm-angel
 payunless pay-unless/gap5-d075-squealing-devil-pump
 payunless pay-unless/gap7-f115-benalish-partisan-return
+payunless pay-unless/gap7-f118-hurkyls-prodigy
 payunless pay-unless/genesis-return-creature-card
 payunless pay-unless/giants-amulet-giant-and-attach
 payunless pay-unless/glint-sleeve-siphoner-draw-and-lose
@@ -4275,6 +4278,7 @@ pick revealed-pick/dreams-of-steel-and-oil-graveyard
 pick revealed-pick/elite-spellbinder-exile
 pick revealed-pick/gap5-d074-rakdos-augermage-second-half
 pick revealed-pick/gap7-f033-boisterous-clique
+pick revealed-pick/gap7-f118-thought-rattle
 pick revealed-pick/juggernaut-peddler-conjure
 pick revealed-pick/nightsnare-discard-two
 pick revealed-pick/oildeep-gearhulk-draw

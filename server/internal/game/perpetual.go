@@ -92,6 +92,10 @@ var perpetualModKinds = map[ModKind]bool{
 	// (intensity.go, S7-14). The layer gather and the off-battlefield
 	// fold skip it; IntensityOf reads it.
 	ModIntensify: true,
+	ModRemoveTypes:      true, // layer 4: "perpetually becomes an artifact" (it loses its other card types)
+
+	ModPerpetualCostLess: true, // read by the cast pricer: "perpetually gains 'This spell costs {N} less to cast'" (perpetual_cost.go)
+	ModPerpetualCostMore: true, // read by the cast pricer: "... costs {N} more to cast"
 }
 
 // PerpetualModKindAllowed reports whether a perpetual change may be the
@@ -245,6 +249,8 @@ func applyPerpetualOffBattlefield(c *Card, ch *Characteristic) {
 		switch m.Kind {
 		case ModAddTypes:
 			ch.Types = unionStrings(ch.Types, m.Types)
+		case ModRemoveTypes:
+			ch.Types = removeStrings(ch.Types, m.Types)
 		case ModAddSubtypes:
 			ch.Subtypes = unionStrings(ch.Subtypes, m.Subtypes)
 		case ModSetColors:
@@ -313,4 +319,15 @@ func (s *GameSnapshot) unknownPerpetualSnapshotKeys() []string {
 		}
 	}
 	return unknown
+}
+
+// removeStrings is a without the strings in b, as a new slice.
+func removeStrings(a, b []string) []string {
+	out := make([]string, 0, len(a))
+	for _, s := range a {
+		if !slices.Contains(b, s) {
+			out = append(out, s)
+		}
+	}
+	return out
 }

@@ -337,6 +337,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82 batch 206: Cheering Fanatic's named reduction; cases in
 		// scoped_cost_reduction_test.go and cards/effects.
 		ModNamedSpellsCostLess: true,
+		// S82 GAP7 f118: a card's own perpetual cost change, read by the cast pricer;
+		// its cases are in perpetual_cost_test.go.
+		ModPerpetualCostLess: true, ModPerpetualCostMore: true,
 		// S82 #5473: The Dining Car's activation reduction; cases in
 		// cards/effects (planes_seam5_d_dining_car_test.go).
 		ModArtifactTokenAbilitiesCostLess: true,
