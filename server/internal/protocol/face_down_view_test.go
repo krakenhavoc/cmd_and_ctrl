@@ -363,6 +363,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		ChosenNumber:   7,
 		Notes:          []string{"Number 3141592653"},
 		CommanderColor: "R",
+		Intensity:      &one,
 		ManaCost:       "{2}{U}",
 		ManaAbilities:  []ManaAbilityView{{Index: 0, Label: "Add {U}"}},
 		// ADR 0093: the granted-ability text list. Redacted with the

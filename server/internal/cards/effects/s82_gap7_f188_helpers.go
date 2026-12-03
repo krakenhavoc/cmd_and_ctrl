@@ -247,11 +247,16 @@ func f189LegionsChantAsk(ctx *Context, budget int, picked []uuid.UUID) {
 
 // f189LegionsChantPicked is one pick: it spends the card's mana value and
 // asks again, or, with none picked, returns what was chosen. An on-disk
-// key. Set in init: the pick asks again through itself.
+// key. It is set by the registration below rather than by its own
+// initializer, because the answer asks again under the same key and a
+// self-referencing initializer is an initialization cycle.
 var f189LegionsChantPicked game.ChooseCardsThen
 
-func init() {
+var _ = registerF189LegionsChantPicked()
+
+func registerF189LegionsChantPicked() bool {
 	f189LegionsChantPicked = AskedPick("choose-cards/s82-gap7-f189-legions-chant-return", f189LegionsChantAnswered)
+	return true
 }
 
 func f189LegionsChantAnswered(ctx *Context, r game.CardsChosen) error {

@@ -26,6 +26,7 @@ func init() {
 		Name:              name,
 		Completeness:      effects.CompletenessFull,
 		StartingIntensity: effects.Intensity(1),
+		Purpose:           game.Purpose{Draws: 1},
 		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
 			var err error
 			if effects.SourceIntensity(ctx) == 4 {
