@@ -1242,6 +1242,7 @@ choose choose-cards/gap-b53-party-thrasher-play
 choose choose-cards/gap-b56-ral-exile-two
 choose choose-cards/gap-b56-tamiyo-investigate-twice-each
 choose choose-cards/gap-b98-exile-chosen-permanents
+choose choose-cards/gap7-f058-hey-has-anyone-seen-garruk-pick
 choose choose-cards/gap7-f113-alora-thief-shrink
 choose choose-cards/gap7-f116-leonin-sanctifier-lifelink
 choose choose-cards/gap7-f116-longtusk-stalker-pump
@@ -1249,7 +1250,6 @@ choose choose-cards/gap7-f116-mentor-of-evos-isle-flying
 choose choose-cards/gap7-f116-plaguecrafters-familiar-deathtouch
 choose choose-cards/gap7-f116-reckless-ringleader-haste
 choose choose-cards/gap7-f117-veteran-charger-pump
-choose choose-cards/gap7-f058-hey-has-anyone-seen-garruk-pick
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -6181,13 +6181,13 @@ tail s82-gap-b21/anax-kynaios-land-then-draw
 tail s82-gap7-f109/inquisitor-captain-shuffle-other
 tail s82-gap7-f109/inquisitor-captain-sought
 tail s82-gap7-f110/phyrexian-harvester-sought
+tail s82-gap7-f111/choice-of-fortunes-sought
+tail s82-gap7-f112/song-of-seasons-entered
+tail s82-gap7-f112/song-of-seasons-sought
 tail s82-gap7-f185/grizzled-huntmaster-searched
 tail s82-gap7-f185/legion-reconsecrator-exiled
 tail s82-gap7-f185/legion-reconsecrator-skeleton
 tail s82-gap7-f185/prototype-x-8-robot
-tail s82-gap7-f111/choice-of-fortunes-sought
-tail s82-gap7-f112/song-of-seasons-entered
-tail s82-gap7-f112/song-of-seasons-sought
 tail s82-mom-b13/deeproot-wayfinder-after-surveil
 tail s82-old-b046/culmination-of-studies-exiled
 tail s82-old-b117/return-lesser-creature
