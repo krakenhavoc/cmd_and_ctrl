@@ -624,6 +624,7 @@ body s82-bns-b27/dinosaur-spell-gains-fight
 body s82-gap-b134/return-source-to-hand
 body s82-gap-b141/spinal-embrace-sacrifice
 body s82-gap-b145/dutiful-replicator-copy
+body s82-gap7-f110/phyrexian-harvester-discard
 body s82-mid-b14/lynde-return-curse
 body s82-mid/spirit-1-1-flying
 body s82-mom-b12/flitting-guerrilla-top
@@ -1889,6 +1890,7 @@ choose choose-cards/s82-gap-b144-planar-atlas-place
 choose choose-cards/s82-gap-b157-play-this-turn
 choose choose-cards/s82-gap5-d084-shrouded-lore-chosen
 choose choose-cards/s82-gap7-f109-inquisitor-captain-pick
+choose choose-cards/s82-gap7-f110-artillery-enthusiast-seek
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -2755,6 +2757,7 @@ confirm confirm/necroskitter-return
 confirm confirm/nether-shadow-return
 confirm confirm/nissa-of-shadowed-boughs-animate
 confirm confirm/niv-mizzet-ghost-counsel-pay-and-draw
+confirm confirm/norns-fetchling-seek-instead
 confirm confirm/nylea-keen-eyed-to-graveyard
 confirm confirm/oath-of-druids-reveal-until-creature
 confirm confirm/oath-of-mages-damage
@@ -3372,6 +3375,7 @@ option option-pick/itazura-lingering-wick-opponent
 option option-pick/jeweled-spirit-protection
 option option-pick/jhoiras-timebug-time-counter
 option option-pick/jodahs-avenger-keyword
+option option-pick/jukai-liberator-kind
 option option-pick/kaya-ghost-assassin-exile
 option option-pick/kharn-the-betrayer-opponent
 option option-pick/khorvaths-fury-friend-or-foe
@@ -6138,6 +6142,7 @@ tail s82-gap-b144/monkey-cage-tokens
 tail s82-gap-b21/anax-kynaios-land-then-draw
 tail s82-gap7-f109/inquisitor-captain-shuffle-other
 tail s82-gap7-f109/inquisitor-captain-sought
+tail s82-gap7-f110/phyrexian-harvester-sought
 tail s82-mom-b13/deeproot-wayfinder-after-surveil
 tail s82-old-b046/culmination-of-studies-exiled
 tail s82-old-b117/return-lesser-creature
@@ -6976,6 +6981,7 @@ tail then/s82-gap-b156-ib-halfheart-sacrificed
 tail then/s82-gap-b157-choose-one-play
 tail then/s82-gap5-d113-mindblaze-named
 tail then/s82-gap5-d116-reweave-sacrificed
+tail then/s82-gap7-f110-spawning-pod-phyrexian
 tail then/s82-mid-scry-n
 tail then/s82-old-b023-kogla-indestructible
 tail then/s82-old-b061-burning-rune-demon-found
