@@ -923,7 +923,7 @@ func (d *MatchDeck) gameCards() []Card {
 	for i := 0; registered && i < len(ids); i++ {
 		registered = ids[i] == d.Registered[i]
 	}
-	out := make([]Card, 0, len(d.Fixed)+len(d.Main)+len(d.Side))
+	out := make([]Card, 0, len(d.Main))
 	add := func(c Card, side bool) {
 		c.InstanceID = uuid.New()
 		// S7-06: a game of the match sets its own starting deck as its

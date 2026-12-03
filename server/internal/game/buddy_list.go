@@ -67,7 +67,7 @@ func (g *Game) WriteOnBuddyListForEffect(player, source uuid.UUID, word string) 
 	}
 	// Always replaced, never appended in place: a clone shares the
 	// backing array.
-	list := make([]string, 0, len(p.BuddyList)+1)
+	list := make([]string, 0, len(p.BuddyList))
 	p.BuddyList = append(append(list, p.BuddyList...), t)
 	g.EmitEvent(Event{Kind: EventCreatureTypeChosen, Actor: player, CardID: source, Label: t})
 	return true

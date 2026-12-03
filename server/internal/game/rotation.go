@@ -264,7 +264,7 @@ func (g *Game) chooseNextTurnExceptLocked(declined []uuid.UUID) (paused bool) {
 		// #6226: the extra turn waits on the offer, back on top of the
 		// queue for the resume to pop again (pauseForTurnSkipOrderLocked's
 		// fresh-slice rule).
-		queue := make([]ExtraTurn, len(g.ExtraTurns), len(g.ExtraTurns)+1)
+		queue := make([]ExtraTurn, len(g.ExtraTurns))
 		copy(queue, g.ExtraTurns)
 		g.ExtraTurns = append(queue, et)
 		return true
