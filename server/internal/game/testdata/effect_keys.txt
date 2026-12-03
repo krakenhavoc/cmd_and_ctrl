@@ -4764,6 +4764,7 @@ run prompt-run/witch-king-of-angmar-ring
 run prompt-run/witherbloom-charm-sacrifice-draw
 run prompt-run/xathrid-demon-sacrifice
 run prompt-run/yannik-scavenging-sentinel-chosen
+run prompt-run/yet-another-night-in-vegas-exile
 run prompt-run/yuma-proud-protector-sacrifice
 run prompt-run/yunas-decision-sacrificed
 run prompt-run/ziatora-the-incinerator-sacrifice
