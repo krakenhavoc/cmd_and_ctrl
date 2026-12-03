@@ -871,6 +871,10 @@ var playerFields = plan(
 	"ContraptionDeck", carried, "",
 	"Scrapheap", carried, "",
 	"CrankSprocket", carried, "",
+	// ADR 0231 §4: the archenemy and the scheme deck. Written only for
+	// the archenemy; a face-up scheme rides Emblems.
+	"Archenemy", carried, "",
+	"SchemeDeck", carried, "",
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",

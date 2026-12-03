@@ -6400,6 +6400,12 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	if g.phenomenonPlaneswalkSBALocked() {
 		fired = true
 	}
+	// CR 704.6e (ADR 0231 §5): a face-up non-ongoing scheme, with no
+	// scheme ability still to leave the stack, goes to the bottom of its
+	// owner's scheme deck. See archenemy.go.
+	if g.nonOngoingSchemeSBALocked() {
+		fired = true
+	}
 	// ADR 0091, CR 702.75a: the controller of a hideaway permanent may
 	// look at the card it hid. Not a state-based action and never
 	// "fired" — it keeps a knower set current as control moves.

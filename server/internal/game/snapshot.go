@@ -895,6 +895,12 @@ type playerSnapshot struct {
 	ContraptionDeck *zoneSnapshot `json:"contraptionDeck,omitempty"`
 	Scrapheap       *zoneSnapshot `json:"scrapheap,omitempty"`
 	CrankSprocket   int           `json:"crankSprocket,omitempty"`
+	// Archenemy and SchemeDeck are Player.Archenemy and Player.SchemeDeck
+	// (ADR 0231 §4). Written only for the archenemy. Additive within v9:
+	// absent means not the archenemy, which is right for every file
+	// written before the option existed. A face-up scheme rides Emblems.
+	Archenemy  bool          `json:"archenemy,omitempty"`
+	SchemeDeck *zoneSnapshot `json:"schemeDeck,omitempty"`
 	// StickerSheetPool and StickerSheets are Player.StickerSheetPool and
 	// Player.StickerSheets (ADR 0208 §2): the sheets the deck revealed
 	// and the three chosen, plain data. Additive within v9; absent means
@@ -1939,6 +1945,7 @@ func (s *GameSnapshot) AbilityShortfalls() []AbilityShortfall {
 		walk(p.Junkyard)
 		walk(p.ContraptionDeck)
 		walk(p.Scrapheap)
+		walk(p.SchemeDeck)
 	}
 	if s.Planechase != nil {
 		walk(s.Planechase.Deck)
@@ -3626,6 +3633,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		ContraptionDeck:             snapshotCompanionZone(p.ContraptionDeck, cen),
 		Scrapheap:                   snapshotCompanionZone(p.Scrapheap, cen),
 		CrankSprocket:               p.CrankSprocket,
+		Archenemy:                   p.Archenemy,
+		SchemeDeck:                  snapshotCompanionZone(p.SchemeDeck, cen),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard,
@@ -4901,6 +4910,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		ContraptionDeck:             restoreCommandPile(p.ContraptionDeck),
 		Scrapheap:                   restoreCommandPile(p.Scrapheap),
 		CrankSprocket:               p.CrankSprocket,
+		Archenemy:                   p.Archenemy,
+		SchemeDeck:                  restoreCommandPile(p.SchemeDeck),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,

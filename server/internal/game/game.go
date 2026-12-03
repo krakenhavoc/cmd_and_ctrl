@@ -1739,6 +1739,17 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 			return err
 		}
 	}
+	// ADR 0231 §3: and an Archenemy table its schemes, and the seat.
+	var schemes []Card
+	if g.Settings.Archenemy != 0 {
+		var err error
+		if schemes, err = schemeTemplates(); err != nil {
+			return err
+		}
+		if v := g.Settings.Archenemy; v > 0 && (v > len(g.Seats) || g.Seats[v-1] == nil) {
+			return ErrArchenemySeat
+		}
+	}
 
 	switch {
 	case key != nil:
@@ -1754,6 +1765,11 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	if g.Settings.Planechase {
 		g.installPlanarDeckLocked(planar)
 	}
+	if g.Settings.Archenemy != 0 {
+		if err := g.setUpArchenemyLocked(schemes); err != nil {
+			return err
+		}
+	}
 	// ADR 0222 §3: a format that plays matches has one from here, read
 	// from the decks as they were registered.
 	g.openMatchLocked()
@@ -1763,7 +1779,9 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	// mulligan window closes (KeepHand triggers them when MulligansOpen
 	// flips false). This keeps the lobby/keep-hand UX from auto-drawing
 	// before players have committed to their opening hand.
-	if mode == startSeatZero {
+	// CR 904.6: the archenemy takes the first turn, so an Archenemy
+	// table rolls for nothing (dealAndBeginLocked seats the archenemy).
+	if mode == startSeatZero || g.Settings.Archenemy != 0 {
 		g.dealAndBeginLocked(0)
 		return nil
 	}
@@ -1800,6 +1818,11 @@ func (g *Game) beginPregameLocked() {
 		}
 		p.UndosRemaining = g.Settings.UndoLimit
 		p.Life = g.Settings.StartingLife
+		// CR 904.13b (ADR 0231, owner answer Q4(c)): the archenemy
+		// starts with 60.
+		if p.Archenemy {
+			p.Life = ArchenemyStartingLife
+		}
 		// Command-zone cards are public — every seated player sees
 		// them per CR 400.2.
 		for i := range p.Command.Cards {
@@ -2928,6 +2951,11 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// it. The same turn-based-action boundary; the crank triggers
 		// are drained onto the stack with the visits'.
 		g.crankContraptionsForActiveSeatLocked()
+		// CR 904.9 (ADR 0231 §5): immediately after the precombat main
+		// phase begins, an active archenemy sets the top scheme of their
+		// scheme deck in motion. Its "when you set this scheme in motion"
+		// trigger is drained with the rest.
+		g.setSchemeInMotionForActiveSeatLocked()
 		// S30: announce the precombat main phase so "at the beginning
 		// of your precombat main phase" triggers auto-fire through
 		// the harvester. Same shape as the upkeep and end-step

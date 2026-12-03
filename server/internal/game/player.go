@@ -199,6 +199,18 @@ type Player struct {
 	// card out of it. Nil until the first card arrives.
 	Junkyard *Zone
 
+	// Archenemy marks this player as the archenemy of an Archenemy game
+	// (CR 904.2a, ADR 0231 §2): set at Start from TableSettings.Archenemy.
+	// Plain data, carried by Clone and the snapshot.
+	Archenemy bool
+
+	// SchemeDeck is the archenemy's scheme deck (CR 904.3, ADR 0231 §4):
+	// face down in the command zone, bottom first and top last, outside
+	// the card index like AttractionDeck, so nothing but archenemy.go
+	// moves a scheme (CR 314.2). A face-up scheme is in Emblems
+	// (IsScheme). Nil for every other player.
+	SchemeDeck *Zone
+
 	// ContraptionDeck is this player's supplementary Contraption deck
 	// (contraptions.go): face down, shuffled before the game begins, in
 	// the command zone, built exactly as AttractionDeck is (no ZoneRef

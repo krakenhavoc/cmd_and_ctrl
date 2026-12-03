@@ -145,6 +145,8 @@ const LOG_TONE: Record<LogKind, string> = {
   planeswalk: "tone-cast",
   chaos_ensues: "tone-cast",
   encounter: "tone-cast",
+  set_in_motion: "tone-cast",
+  abandon_scheme: "tone-cast",
   specialize: "tone-cast",
   unspecialize: "tone-cast",
   planar_reveal: "tone-cast",
