@@ -103,7 +103,7 @@ func CheckConjure(card string, c Conjure) Conjure {
 		}
 	}
 	switch c.Zone {
-	case game.ZoneHand, game.ZoneLibrary, game.ZoneBattlefield:
+	case game.ZoneHand, game.ZoneLibrary, game.ZoneGraveyard, game.ZoneBattlefield:
 	default:
 		panic(fmt.Sprintf("effects: %s conjures into %q", card, c.Zone))
 	}

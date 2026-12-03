@@ -108,7 +108,7 @@ type ConjureSpec struct {
 	// ("conjure four cards named Lightning Bolt" is four entries; "the
 	// Power Nine" is nine).
 	Names []string
-	// Zone is ZoneHand, ZoneLibrary or ZoneBattlefield.
+	// Zone is ZoneHand, ZoneLibrary, ZoneGraveyard or ZoneBattlefield.
 	Zone ZoneKind
 	// Reveal reveals each card conjured into a hand ("… into your hand
 	// and reveal it").
@@ -145,7 +145,7 @@ func (g *Game) ConjureForEffect(spec ConjureSpec) ([]uuid.UUID, error) {
 		templates = append(templates, t)
 	}
 	switch spec.Zone {
-	case ZoneHand, ZoneLibrary:
+	case ZoneHand, ZoneLibrary, ZoneGraveyard:
 		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
 	case ZoneBattlefield:
 		return g.conjureOntoBattlefieldLocked(p, spec, templates)
@@ -199,8 +199,11 @@ func (g *Game) emitConjuredLocked(spec ConjureSpec, name string) {
 
 func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates []Card) ([]uuid.UUID, error) {
 	dest := p.Hand
-	if spec.Zone == ZoneLibrary {
+	switch spec.Zone {
+	case ZoneLibrary:
 		dest = p.Library
+	case ZoneGraveyard:
+		dest = p.Graveyard
 	}
 	if dest == nil {
 		return nil, ErrPlayerNotFound
@@ -214,6 +217,11 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 		g.emitConjuredLocked(spec, t.Name)
 		dest.PushTop(c)
 		ids = append(ids, c.InstanceID)
+		if spec.Zone == ZoneGraveyard {
+			// A card conjured into a graveyard is put there from no zone
+			// (CR 400.7): "put into your graveyard from anywhere" sees it.
+			g.EmitEvent(Event{Kind: EventZoneMove, Actor: p.ID, CardID: c.InstanceID, OldZone: ZoneOutside, NewZone: ZoneGraveyard})
+		}
 	}
 	if spec.Zone == ZoneHand && spec.Reveal {
 		g.RevealForEffect(RevealSpec{Player: p.ID, Source: spec.Source, Cards: ids, Reason: "conjured"})
