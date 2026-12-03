@@ -1273,6 +1273,8 @@ choose choose-cards/gap7-f119-turbocharged-escape-vehicle
 choose choose-cards/gap7-f120-pull-of-the-mist-moon-grant
 choose choose-cards/gap7-f120-unsavory-kitchen-pump
 choose choose-cards/gap7-f121-elvish-elegy-take
+choose choose-cards/gap7-f124-angel-of-unity-pump
+choose choose-cards/gap7-f124-mycoid-resurrection-return
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
