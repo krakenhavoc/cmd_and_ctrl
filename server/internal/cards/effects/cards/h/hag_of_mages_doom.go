@@ -25,7 +25,7 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WardGranted(effects.WardLife(2), "Hag of Mage's Doom — Warlocks you control have ward, pay 2 life",
 				func(target *game.Card, _ *game.Game, source *game.Card) bool {
-					return target.IsCreature() && target.HasSubtype("Warlock") && target.Controller == source.Controller
+					return target.IsCreature() && target.HasSubtype(source.TextSubtype("Warlock")) && target.Controller == source.Controller
 				}),
 		},
 	})

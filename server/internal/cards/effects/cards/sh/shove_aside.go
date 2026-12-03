@@ -1,10 +1,7 @@
 package cardssh
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Shove Aside — Sorcery {R} (Alchemy: Murders at Karlov Manor, S82 GAP7 f098,
@@ -24,17 +21,9 @@ func init() {
 		OracleID:     "b7749034-08ae-420f-9259-f6927ef00226",
 		Name:         "Shove Aside",
 		Completeness: effects.CompletenessFull,
-		FlashIf:      effects.FlashIfYou("if you aren't the starting player", shoveAsideNotStartingPlayer),
+		FlashIf:      effects.FlashIfYou("if you aren't the starting player", effects.YouArentTheStartingPlayer),
 		Targets:      effects.TargetPermanent("target creature or planeswalker", effects.Or(effects.Creature(), effects.Planeswalker())),
 		Purpose:      effects.ForTargets(effects.DamageToTarget(0, 3)),
 		OnResolve:    effects.DamageToFirstTargetStep(3),
 	})
-}
-
-// shoveAsideNotStartingPlayer is "you aren't the starting player".
-func shoveAsideNotStartingPlayer(g *game.Game, you uuid.UUID) bool {
-	if g.StartingSeat < 0 || g.StartingSeat >= len(g.Seats) {
-		return true
-	}
-	return g.Seats[g.StartingSeat].ID != you
 }

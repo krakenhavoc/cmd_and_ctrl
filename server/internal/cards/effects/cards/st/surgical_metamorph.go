@@ -30,7 +30,7 @@ func init() {
 		SelfCostModifiers: []game.CostModifier{
 			effects.CostsLess(1, "This spell costs {1} less to cast if you weren't the starting player.",
 				func(q game.CostQuery) bool {
-					return q.Game != nil && surgicalMetamorphNotStarting(q.Game, q.Controller)
+					return q.Game != nil && effects.YouArentTheStartingPlayer(q.Game, q.Controller)
 				}),
 		},
 		Replacements: []game.ReplacementEffect{
@@ -43,12 +43,4 @@ func init() {
 				}),
 		},
 	})
-}
-
-// surgicalMetamorphNotStarting is "you weren't the starting player".
-func surgicalMetamorphNotStarting(g *game.Game, you uuid.UUID) bool {
-	if g.StartingSeat < 0 || g.StartingSeat >= len(g.Seats) {
-		return true
-	}
-	return g.Seats[g.StartingSeat].ID != you
 }

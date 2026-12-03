@@ -82,3 +82,13 @@ var greatestManaValueDiscarded = game.RegisterChooseCardsThen("choose-cards/disc
 	}
 	return g.DiscardCardsKeyedForEffect(r.Chooser, r.Picked, r.Source, game.KeyedTail{})
 })
+
+// YouArentTheStartingPlayer is "you aren't (weren't) the starting player"
+// (Shove Aside, Surgical Metamorph): g.StartingSeat is the seat that took the
+// game's first turn; with none recorded, nobody is the starting player.
+func YouArentTheStartingPlayer(g *game.Game, you uuid.UUID) bool {
+	if g.StartingSeat < 0 || g.StartingSeat >= len(g.Seats) {
+		return true
+	}
+	return g.Seats[g.StartingSeat].ID != you
+}

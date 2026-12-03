@@ -55,11 +55,7 @@ func init() {
 		return g.ExileCardWithPermissionForEffect(pick[0], perm)
 	})
 	trigger.Build = func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) *game.StackItem {
-		item := game.NewTriggeredItem(source, label)
-		if c, ok := g.LookupCardForEffect(ev.CardID); ok {
-			item.Params.Amount = c.ManaValue()
-		}
-		return item
+		return junkyardScrapperItem(ev, source, g, label)
 	}
 	effects.Register(effects.Spec{
 		OracleID:     "4e5b0a2a-8fe2-459a-a9c9-12f612679146",
@@ -67,4 +63,15 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{trigger},
 	})
+}
+
+// junkyardScrapperItem files the entering artifact's mana value on the
+// trigger as it triggers (Params.Amount), the "lesser mana value" the
+// resolution compares against.
+func junkyardScrapperItem(ev game.Event, source *game.Card, g *game.Game, label string) *game.StackItem {
+	item := game.NewTriggeredItem(source, label)
+	if c, ok := g.LookupCardForEffect(ev.CardID); ok {
+		item.Params.Amount = c.ManaValue()
+	}
+	return item
 }

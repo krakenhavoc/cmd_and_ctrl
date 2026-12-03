@@ -37,7 +37,7 @@ func init() {
 						Mods:     []game.Mod{game.SetBasicLandTypesMod(ctx.TextSubtypes(kind)...)},
 						Duration: g.PinnedTo(game.IndefiniteDuration(), c.InstanceID),
 						Label:    "Lydari Druid — becomes a " + kind,
-					}).Apply(ctx); err != nil {
+					}).Apply(ctx.AsGroupMember()); err != nil {
 						return err
 					}
 				}

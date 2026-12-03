@@ -103,6 +103,10 @@ import (
 // exitPayoutAllowlist exempts one "<file>:<line>" finding, with the
 // reason it is not the bug.
 var exitPayoutAllowlist = map[string]string{
+	"impose_hierarchy.go:43": "Impose Hierarchy's `if p == nil` reads the destroyed creature's controller " +
+		"before the destroy (CR 608.2h, its last-known controller): \"You gain 1 life for each creature card " +
+		"in its controller's hand\" is an unconditional clause about a player, not gated on the creature " +
+		"dying, so a regenerated or indestructible target still pays out (S82 gap7 f100).",
 	"disemvowel.go:41": "Disemvowel's `if loss <= 0` is Solitude's guard: \"that creature's controller loses 1 " +
 		"life for each unique vowel in the creature's name\" is an unconditional clause about a PLAYER, " +
 		"not gated on the creature dying, and the early return only avoids a life change of nothing. " +

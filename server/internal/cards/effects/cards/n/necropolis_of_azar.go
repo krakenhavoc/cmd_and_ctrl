@@ -28,14 +28,14 @@ func init() {
 		Name:         "Necropolis of Azar",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, func(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+			effects.On(game.EventLTB, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
 				dead, ok := effects.DiedCreature(ev, g)
-				return ok && !effects.LeftAsColor(ev, dead, "B")
+				return ok && !effects.LeftAsColor(ev, dead, source.TextColor("B"))
 			}, "Necropolis of Azar — put a husk counter on it", effects.Do(effects.CounterOnThis{Kind: "husk", N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{5}, Remove a husk counter from Necropolis of Azar: Put a Spawn of Azar token into play. Treat this token as a black creature with a random power and toughness, each no less than 1 and no greater than 3, that has swampwalk.",
-			Purpose: game.Purpose{Tokens: 1},
+			Purpose: game.Purpose{Tokens: 1, Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{5}"), effects.RemoveCountersFromThis("husk", 1)),
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
