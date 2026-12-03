@@ -1250,6 +1250,7 @@ choose choose-cards/gap7-f116-mentor-of-evos-isle-flying
 choose choose-cards/gap7-f116-plaguecrafters-familiar-deathtouch
 choose choose-cards/gap7-f116-reckless-ringleader-haste
 choose choose-cards/gap7-f117-veteran-charger-pump
+choose choose-cards/gap7-f125-ethereal-escort-lifelink
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
