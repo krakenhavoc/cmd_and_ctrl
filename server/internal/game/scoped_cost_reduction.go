@@ -49,13 +49,23 @@ const ModGraveyardSpellsCostLessForPlayer ModKind = "graveyardSpellsCostLessForP
 
 // ModNamedSpellsCostLess is "spells with the chosen name cost {Amount} less to
 // cast" for as long as the record lasts, whoever casts them (Cheering
-// Fanatic, S82 batch 206). The name rides Mod.Text; Player stays empty.
+// Fanatic, S82 batch 206). The name rides Mod.Text; Player is empty for
+// every caster, or names the one caster it is narrowed to.
 const ModNamedSpellsCostLess ModKind = "namedSpellsCostLess"
 
 // NamedSpellsCostLessMod is the record's mod: spells named `name` (any face,
 // CR 201.2b), cast by any player, cost `n` less.
 func NamedSpellsCostLessMod(name string, n int) Mod {
 	return Mod{Kind: ModNamedSpellsCostLess, Text: name, Amount: n}
+}
+
+// NamedSpellsCostLessForPlayerMod is the same record narrowed to one caster:
+// spells named `name` that `player` casts cost `n` less ("spells you cast
+// named Karlov's Crossbow cost {1} less", gap7 batch f061, #6479). A record
+// with no Player is the any-caster form above, so records already on disk
+// read as they did.
+func NamedSpellsCostLessForPlayerMod(player uuid.UUID, name string, n int) Mod {
+	return Mod{Kind: ModNamedSpellsCostLess, Player: player, Text: name, Amount: n}
 }
 
 // SpellsCostLessForPlayerMod is the record's mod: spells `player` casts
@@ -152,10 +162,12 @@ func (g *Game) appendScopedCostReductionLocked(out []boundCostModifier, q CostQu
 			if m.Kind == ModNamedSpellsCostLess {
 				name := m.Text
 				cm := CostModifier{
-					Kind:      CostReduction,
-					Label:     e.Label,
-					AppliesTo: func(q CostQuery) bool { return CardNameMatches(q.Card, name) },
-					Amount:    func(CostQuery) int { return n },
+					Kind:  CostReduction,
+					Label: e.Label,
+					AppliesTo: func(q CostQuery) bool {
+						return (player == uuid.Nil || q.Controller == player) && CardNameMatches(q.Card, name)
+					},
+					Amount: func(CostQuery) int { return n },
 				}
 				if cm.pricesAnnouncement(q) {
 					out = append(out, boundCostModifier{modifier: cm, source: Card{Controller: e.Controller, Name: e.Label}})
