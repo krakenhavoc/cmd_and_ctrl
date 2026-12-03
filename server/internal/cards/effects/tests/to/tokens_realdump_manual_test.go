@@ -340,6 +340,10 @@ var knownUnmatchedTokens = map[string]string{
 	// Monk creature token". The only Monk token cards in the dump are 1/1s
 	// with prowess; the template follows the oracle text.
 	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
+	// Elemental, My Dear (Unknown Event, S82 gap7 f056) creates "an 0/0 Blue
+	// Elemental creature token". No 0/0 blue Elemental token card was printed;
+	// the template follows the oracle text.
+	"0/0 blue Elemental": "no 0/0 blue Elemental token card was printed for Elemental, My Dear",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

@@ -1280,6 +1280,12 @@ type Spec struct {
 	//	}},
 	Activated []ActivatedAbility
 
+	// PoisonTolerance is the printed "Poison Tolerance +N" (Burn the
+	// Phyresis, Drake with Set's Mechanic): while this permanent is on the
+	// battlefield its controller loses to poison counters N higher than the
+	// usual ten, and several add together (game/poison_tolerance.go).
+	PoisonTolerance int
+
 	// NoMaxHandSize declares the printed static "You have no maximum
 	// hand size" (Thought Vessel, Reliquary Tower, Spellbook,
 	// Venser's Journal). True while the permanent is on the

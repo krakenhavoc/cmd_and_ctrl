@@ -5219,6 +5219,7 @@ tail ecstatic-beauty/play-and-time-counters
 tail eerie-gravestone/after-mill
 tail eivor-wolf-kissed/after-mill
 tail elemental-mastery/exile-the-elementals
+tail elemental-my-dear/counters
 tail elemental-teachings/choose
 tail elkin-lair/may-play-exiled
 tail elspeth-conquers-death/counter-on-it
