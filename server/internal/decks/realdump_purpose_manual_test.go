@@ -567,6 +567,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 gap7 batch f010 (#6479).
 	"The Hippodrome": "its chaos ability destroys one target creature, and only if its power is 0 or less: not a board",
+
+	// S82 gap7 batch f113 (#6479).
+	"Chaos Balor": "one of three modes deals 2 damage to the creatures of a single target player, never a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
