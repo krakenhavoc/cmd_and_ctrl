@@ -116,6 +116,14 @@ type Characteristic struct {
 	// protection check is made and never stored, and a departed permanent's
 	// record keeps its counters in PermanentInfo.Counters.
 	SourceCounters map[string]int `json:"-"`
+	// SourcePrinted is the printing's facts of the source card (Card.Printed,
+	// S7-10, PermanentInfo.Printed for a departed permanent): "protection from
+	// black borders", "from watermarks" and "from odd collector numbers"
+	// (Knight of the Kitchen Sink, S82 gap7 f168) read it. Written only by the
+	// source-snapshot builders, like the facts above; nil for a source with no
+	// printing (a token, a copy of a card, an ability of one), which matches
+	// none of those qualities. Never serialized and never mutated.
+	SourcePrinted *PrintedFacts `json:"-"`
 
 	// AbilitiesRemoved records that a CR 613.1f ability-removing
 	// continuous effect ("loses all abilities", "is a colorless
