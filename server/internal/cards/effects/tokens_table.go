@@ -905,4 +905,9 @@ var TokenTable = map[string]game.Card{
 	"1/1 red Balloon with flying": {Name: "Balloon", TypeLine: "Token Creature — Balloon", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
 	// S82 gap7 batch f038 (#6479): Evil Boros Charm's Spirit.
 	"1/1 colorless Spirit with lifelink and haste": {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 1, Toughness: 1, Keywords: []string{"lifelink", "haste"}},
+	// S82 gap7 batch f039 (#6479): Mystery Booster 2 playtest tokens. Imaginary Friends' Spirits,
+	// Gorilla Tactics' Gorillas and Generated Horizons' Forest; the templates follow the oracle text.
+	"0/0 white Spirit with flying": {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 0, Toughness: 0, Colors: []string{"W"}, Keywords: []string{"flying"}, PrintedPTKnown: true},
+	"2/2 green Gorilla":            {Name: "Gorilla", TypeLine: "Token Creature — Gorilla", Power: 2, Toughness: 2, Colors: []string{"G"}},
+	"colorless Forest land":        {Name: "Forest", TypeLine: "Token Land — Forest"},
 }

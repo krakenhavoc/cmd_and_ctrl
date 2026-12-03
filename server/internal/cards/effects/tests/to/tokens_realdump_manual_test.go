@@ -349,6 +349,12 @@ var knownUnmatchedTokens = map[string]string{
 	// creature token". No Giant Bird token card is in the dump; the
 	// template follows the oracle text.
 	"4/4 red Giant Bird": "no Giant Bird token card was printed for Chicken Egg",
+	// Mystery Booster 2 playtest cards (S82 gap7 f039, #6479): no token cards were printed for
+	// Generated Horizons' Forest, Gorilla Tactics' Gorilla or Imaginary Friends' Spirit; the
+	// templates follow the oracle text.
+	"colorless Forest land":        "no token card was printed for Generated Horizons' Forest",
+	"2/2 green Gorilla":            "no token card was printed for Gorilla Tactics' Gorilla",
+	"0/0 white Spirit with flying": "no token card was printed for Imaginary Friends' Spirits",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
