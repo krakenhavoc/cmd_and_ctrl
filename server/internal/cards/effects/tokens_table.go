@@ -954,4 +954,7 @@ var TokenTable = map[string]game.Card{
 	// printed for it (see knownUnmatchedTokens); the template follows the oracle
 	// text.
 	"3/3 colorless Dinosaur artifact creature": {Name: "Dinosaur", TypeLine: "Token Artifact Creature — Dinosaur", Power: 3, Toughness: 3},
+	// S82 gap7 f163 (#6479): Symbol Status's Expansion-Symbol. No token card was printed for
+	// it (see knownUnmatchedTokens); the template follows the oracle text.
+	"1/1 colorless Expansion-Symbol": {Name: "Expansion-Symbol", TypeLine: "Token Creature — Expansion-Symbol", Power: 1, Toughness: 1},
 }
