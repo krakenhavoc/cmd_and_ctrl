@@ -311,6 +311,35 @@ func TestF168KnightIsProtectedFromWatermarkedDamage(t *testing.T) {
 	}
 }
 
+func TestF168KnightIsProtectedFromADepartedBlackBorderedSource(t *testing.T) {
+	g, me, opp := f168Table(t)
+	knight := effectstest.PushCatalogPermanent(g, me.ID, "Knight of the Kitchen Sink", "Artifact Creature — Cyborg Knight", f168KnightBlack, false)
+	g.WithWriteLock(func() {
+		c := effectstest.FindBattlefieldCardForTest(g, knight)
+		c.Power, c.Toughness = 2, 2
+	})
+	src := f168SourceCreature(g, opp.ID, &game.PrintedFacts{BorderColor: "black", Artist: "Not Kept"})
+	effectstest.P1Destroy(t, g, src)
+	if _, ok := effectstest.BattlefieldCard(g, src); ok {
+		t.Fatal("the source did not die")
+	}
+	effectstest.Pr6Damage(t, g, src, knight, 1)
+	if effectstest.Pr6Marked(g, knight) != 0 {
+		t.Error("a black-bordered source that has since left dealt damage")
+	}
+}
+
+func TestF168ProtectionFactsKeepOnlyWhatAProtectionQualityReads(t *testing.T) {
+	var none *game.PrintedFacts
+	if none.ProtectionFacts() != nil || (&game.PrintedFacts{Artist: "A", Rarity: "rare"}).ProtectionFacts() != nil {
+		t.Error("a printing with none of the three facts kept something")
+	}
+	got := (&game.PrintedFacts{BorderColor: "black", Watermark: "orzhov", CollectorNumber: "12a", Artist: "A", FlavorText: "x"}).ProtectionFacts()
+	if got == nil || got.BorderColor != "black" || got.Watermark != "orzhov" || got.CollectorNumber != "12a" || got.Artist != "" || got.FlavorText != "" {
+		t.Errorf("kept %+v", got)
+	}
+}
+
 func TestF168KnightOddCollectorNumbers(t *testing.T) {
 	g, me, opp := f168Table(t)
 	knight := effectstest.PushCatalogPermanent(g, me.ID, "Knight of the Kitchen Sink", "Artifact Creature — Cyborg Knight", f168KnightOddNum, false)
