@@ -687,7 +687,7 @@ func InsertNameWord(name, word string, after int) string {
 			}
 		}
 	}
-	out := make([]string, 0, len(tokens)+1)
+	out := make([]string, 0, len(tokens))
 	out = append(out, tokens[:at]...)
 	out = append(out, word)
 	out = append(out, tokens[at:]...)
