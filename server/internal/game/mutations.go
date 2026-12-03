@@ -2527,9 +2527,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		//
 		// #5406: and the creature type a behold chose (CR 601.2b) —
 		// Celestial Reunion's "the revealed card is the chosen type".
-		Paid: paidWithBeholdType(paidWithAltCostObjects(paidWithBranchAndDiscards(
+		Paid: paidWithBeheld(paidWithBeholdType(paidWithAltCostObjects(paidWithBranchAndDiscards(
 			paidWithGift(paidWithExiledCards(paidWithExiledPermanents(paidWithSacrifices(paidWithOptionalCosts(paid, costPlan), g.sacrificeRefsLocked(params.SacrificeIDs)), params.ExilePermanentIDs, g.exiledRefsLocked(params.ExilePermanentIDs)), params.ExileIDs), params.GiftOpponent),
-			params.CostBranch, allDiscards), g.sacrificeRefsLocked(params.AltCostIDs)), planBeholdType(costPlan, params.BeholdType)),
+			params.CostBranch, allDiscards), g.sacrificeRefsLocked(params.AltCostIDs)), planBeholdType(costPlan, params.BeholdType)), planBeheldIDs(costPlan, params.RevealIDs)),
 		Seq: g.nextStackSeqLocked(),
 		// S20: remember the clause the targets were validated under so
 		// the resolution re-check and per-slot effect checks use it.

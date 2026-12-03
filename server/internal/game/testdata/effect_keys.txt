@@ -5196,6 +5196,7 @@ tail compelling-deterrence/discard
 tail condemn/gain-life
 tail conflux/next-search
 tail conjure/boneyard-aberration-skeletons
+tail conjure/gap7-f132-jewel-mine-overseer-dwarves
 tail conjure/hangarback-assembler-counter
 tail conjure/infestation-minus-one-counters
 tail conjure/kari-zev-ragavan-attacks
@@ -5624,6 +5625,7 @@ tail exile-until-nonland/grant-cast
 tail exile-until/record-event-return
 tail exile-until/record-return
 tail exile/calim-djinn-emperor-both-exiled
+tail exile/gap7-f132-hex-fetch-counter
 tail exile/grant-permission-over-landed
 tail exile/grant-permission-then-offer
 tail exile/kefka-dancing-mad-grant
@@ -6648,6 +6650,8 @@ tail tail/gap7-f033-high-marshal-arguel-landed
 tail tail/gap7-f116-managorger-phoenix-return
 tail tail/gap7-f120-housemeld-exiled
 tail tail/gap7-f121-elvish-elegy-milled
+tail tail/gap7-f132-paths-of-tuinvale-less
+tail tail/gap7-f132-paths-of-tuinvale-more
 tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed

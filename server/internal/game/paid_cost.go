@@ -380,6 +380,16 @@ type PaidCost struct {
 	// ctx.BeheldType; a CR 707.10 copy keeps it, as it keeps CostBranch.
 	BeholdType string `json:"beholdType,omitempty"`
 
+	// Beheld is the card the caster named to behold (CR 701.4a), a
+	// creature they control or a card in their hand, as it was when the
+	// spell was cast: Territorial Strike's "if a Dragon creature was
+	// beheld, it perpetually gets +2/+2" is that card. Empty when the
+	// announcement beheld nothing (an exiling behold exiles its card and
+	// records it as Exiled). Read through ctx.BeheldCards; a CR 707.10
+	// copy keeps it, as it keeps CostBranch. Additive within the
+	// snapshot version.
+	Beheld []uuid.UUID `json:"beheld,omitempty"`
+
 	// Discarded is the cards the additional cost discarded (ADR 0100,
 	// owner decision 6), in the order named — a branch's discard, a
 	// plain DiscardCost and a discarding optional cost alike. Nil for a
@@ -599,7 +609,7 @@ func (p PaidCost) IsZero() bool {
 		p.Sacrificed == 0 && len(p.SacrificedObjects) == 0 && len(p.SacrificedMana) == 0 && len(p.AltCostObjects) == 0 &&
 		p.ReturnedAttacking == uuid.Nil && len(p.ReturnedObjects) == 0 && len(p.OptionalCosts) == 0 &&
 		len(p.TappedOthers) == 0 && len(p.UntappedOthers) == 0 && len(p.Chosen) == 0 && len(p.Exiled) == 0 && len(p.Milled) == 0 && len(p.ExiledObjects) == 0 && len(p.Delved) == 0 &&
-		p.CostBranch == 0 && len(p.Discarded) == 0 && len(p.Convoked) == 0 &&
+		p.CostBranch == 0 && len(p.Discarded) == 0 && len(p.Beheld) == 0 && len(p.Convoked) == 0 &&
 		p.AssistedBy == uuid.Nil && p.AssistPaid == 0 && len(p.Rolled) == 0
 }
 
@@ -659,6 +669,9 @@ func clonePaidCost(p PaidCost) PaidCost {
 	}
 	if len(p.Discarded) > 0 {
 		out.Discarded = append([]uuid.UUID(nil), p.Discarded...)
+	}
+	if len(p.Beheld) > 0 {
+		out.Beheld = append([]uuid.UUID(nil), p.Beheld...)
 	}
 	if len(p.Rolled) > 0 {
 		out.Rolled = append([]int(nil), p.Rolled...)

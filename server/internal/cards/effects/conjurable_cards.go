@@ -1667,6 +1667,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Mill two cards. You may put a permanent card from among the milled cards into your hand. You gain 2 life. (To mill two cards, put the top two cards of your library into your graveyard.)"
 	},
 	{
+		"id": "c7195bb7-cd4a-4e05-935c-8f9094c67bfa",
+		"oracle_id": "526ca4a9-3f50-4f7a-8169-2bda95792401",
+		"name": "Seven Dwarves",
+		"layout": "normal",
+		"type_line": "Creature — Dwarf",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "This creature gets +1/+1 for each other creature named Seven Dwarves you control.\nA deck can have up to seven cards named Seven Dwarves.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
 		"id": "c68629ff-72b3-40a2-b578-cddb6ddb4ccf",
 		"oracle_id": "34f34409-326d-4994-a0ea-1a69aa278f03",
 		"name": "Sheoldred, the Apocalypse",
