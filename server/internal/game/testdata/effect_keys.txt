@@ -709,6 +709,7 @@ body searing-blood/3-to-its-controller
 body season-of-the-bold/damage
 body seasoned-cryomancer/tap-and-stun
 body seek-discard-later/discard-the-sought-cards
+body seer-of-the-bright-side/destroy
 body selfcraft-mechan/counter-and-draw
 body serum-core-chimera/damage
 body seven-of-nine-tertiary-adjunct/charge
@@ -3571,6 +3572,7 @@ option option-pick/s82-old-d049-risky-move-opponent
 option option-pick/s82-old-d063-dismantle-kind
 option option-pick/s82-old-f004-the-pit-token
 option option-pick/s82-old-f018-tunnel-of-love-opponent
+option option-pick/s82-old-f069-sawtooth-avenger-keyword
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/s82-seam5-b-callous-oppressor-opponent
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature

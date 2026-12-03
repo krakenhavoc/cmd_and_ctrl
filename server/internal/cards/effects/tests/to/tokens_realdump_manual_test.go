@@ -399,6 +399,10 @@ var knownUnmatchedTokens = map[string]string{
 	// Stained Glass artifact creature tokens that are all colors". No token card was
 	// printed for it; the template follows the oracle text.
 	"1/1 white and blue and black and red and green Stained Glass artifact creature": "no Stained Glass token card was printed for Sagrada Familiar",
+	// Segovian Sword (Unknown Event, S82 gap7 f069) creates "a -1/-1 blue Squid
+	// creature token". No -1/-1 Squid token card was printed (the dump's Squids
+	// are 1/1 with islandwalk); the template follows the oracle text.
+	"-1/-1 blue Squid": "no -1/-1 blue Squid token card was printed for Segovian Sword",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
