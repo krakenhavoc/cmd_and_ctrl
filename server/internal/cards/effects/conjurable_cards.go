@@ -1255,6 +1255,24 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "3dc95149-971f-4f36-b572-0463b49bf617",
+		"oracle_id": "e264ffe3-0252-49d6-b990-dbb3654325a5",
+		"name": "Regal Force",
+		"layout": "normal",
+		"type_line": "Creature — Elemental",
+		"mana_cost": "{4}{G}{G}{G}",
+		"cmc": 7.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, draw a card for each green creature you control.",
+		"power": "5",
+		"toughness": "5"
+	},
+	{
 		"id": "ace2d2c9-6af0-4728-9265-36730df50e83",
 		"oracle_id": "e6e4a8bd-5c40-4654-8de1-0da9afed90fd",
 		"name": "Regrowth",
