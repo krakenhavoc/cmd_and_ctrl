@@ -6247,6 +6247,9 @@ tail s82-gap7-f112/song-of-seasons-sought
 tail s82-gap7-f126/puppet-raiser-exiled
 tail s82-gap7-f127/gyox-conjured
 tail s82-gap7-f127/woodland-investigation-found
+tail s82-gap7-f183/ace-flockbringer-flying
+tail s82-gap7-f183/three-tree-battalion-base
+tail s82-gap7-f183/three-tree-battalion-duplicate
 tail s82-gap7-f185/grizzled-huntmaster-searched
 tail s82-gap7-f185/legion-reconsecrator-exiled
 tail s82-gap7-f185/legion-reconsecrator-skeleton
