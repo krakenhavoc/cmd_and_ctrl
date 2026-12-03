@@ -386,6 +386,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 
 	// The Crafter's Bling: an Equipment token with equip {1} (S82 gap7 f073).
 	printedBlingEquipmentToken,
+	// The Keeper of Four Scythes' Scythe: an Equipment token, +1/+1, equip {2} (S82 gap7 f075).
+	printedScytheEquipmentToken,
 
 	// Alien Invasion's Alien: haste, and it must attack each combat.
 	printedAlienToken,
