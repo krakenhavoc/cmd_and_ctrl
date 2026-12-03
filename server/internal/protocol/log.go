@@ -358,6 +358,16 @@ const (
 	// `planeswalk` "to" line for the same card. `Label` is the
 	// phenomenon's name and `card_id` the phenomenon.
 	LogEncounter LogKind = "encounter"
+	// LogSpecialize — a card specialized (S7-07, #6479; an MTG Arena
+	// keyword): "Alice's Alora, Rogue Companion specialized into Alora,
+	// Cheerful Thief". `card_id` is the card, which is the specialized
+	// card now; `label` is the name it had before; `choice` is the color
+	// letter it specialized by.
+	LogSpecialize LogKind = "specialize"
+	// LogUnspecialize — a card unspecialized (S7-07): "Lukamina, Bear Form
+	// unspecialized into Lukamina, Moon Druid". `card_id` is the card;
+	// `label` is the specialized name it had.
+	LogUnspecialize LogKind = "unspecialize"
 	// LogPlanarReveal — a card of the planar deck was revealed (ADR 0216
 	// slice 5: Interplanar Tunnel, Spatial Merging): "Alice revealed
 	// Lethe Lake from the planar deck". `Label` is the card's name,
@@ -2239,6 +2249,18 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Label = ev.PublicNames[ev.CardID]
 		return base, true
 
+	case game.EventSpecialize, game.EventUnspecialize:
+		base.Kind = LogSpecialize
+		if ev.Kind == game.EventUnspecialize {
+			base.Kind = LogUnspecialize
+		}
+		base.CardID = uuidStringOrEmpty(ev.CardID)
+		base.Label = ev.Label
+		if len(ev.Colors) == 1 {
+			base.Choice = ev.Colors[0]
+		}
+		return base, true
+
 	case game.EventChaosEnsues:
 		base.Kind = LogChaosEnsues
 		base.Label = ev.PublicNames[ev.Source]
@@ -3560,6 +3582,16 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return fmt.Sprintf("%s revealed %s from the planar deck", actor, nameOr(e.Label, "a planar card"))
 	case LogEncounter:
 		return fmt.Sprintf("%s encountered %s", actor, nameOr(e.Label, "a phenomenon"))
+	case LogSpecialize:
+		if e.Label == "" {
+			return fmt.Sprintf("%s specialized %s", actor, card)
+		}
+		return fmt.Sprintf("%s specialized %s into %s", actor, e.Label, card)
+	case LogUnspecialize:
+		if e.Label == "" {
+			return fmt.Sprintf("%s unspecialized", card)
+		}
+		return fmt.Sprintf("%s unspecialized into %s", e.Label, card)
 	case LogChaosEnsues:
 		if e.Label == "" {
 			return "Chaos ensues"

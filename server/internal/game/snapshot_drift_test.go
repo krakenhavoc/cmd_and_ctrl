@@ -606,6 +606,9 @@ var cardFields = plan(
 	// #6233: the printed values under a full-text overlay (CR 612.6).
 	// Carried for DurationCopyBase's reason.
 	"FullTextBase", carried, "",
+	// S7-07 (#6479): the card's own printed values from before it
+	// specialized. Carried for DurationCopyBase's reason.
+	"SpecializedFrom", carried, "",
 	// #665 / CR 707.9a: the ability bundles a copy effect's "except"
 	// clause granted. Carried, and carriable at all, because it holds
 	// catalog KEYS rather than closures — the abilities themselves

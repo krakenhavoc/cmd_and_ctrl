@@ -532,6 +532,10 @@ func unknownScopedEffectRecordKeys(records []ScopedEffect) []string {
 			if problem := skipNextUntapStepModProblem(m); problem != "" {
 				unknown = append(unknown, problem)
 			}
+			// S7-07: exileLinked on a kind other than exileIfWouldDie.
+			if problem := exileLinkedModProblem(m); problem != "" {
+				unknown = append(unknown, problem)
+			}
 			// S79 (#5075): a combat-phase skip naming no player.
 			if problem := skipCombatPhasesModProblem(m); problem != "" {
 				unknown = append(unknown, problem)

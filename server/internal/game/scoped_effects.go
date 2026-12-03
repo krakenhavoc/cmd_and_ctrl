@@ -1077,6 +1077,12 @@ type Mod struct {
 	// untap in Player's untap step, not only the ones Player controls.
 	// Refused on every other kind (skipNextUntapStepModProblem).
 	AnyController bool `json:"anyController,omitempty"`
+	// ExileLinked is ModExileIfWouldDie's "exile it instead" linked to
+	// the record's source object (CR 607.2a, S7-07): the card it exiles
+	// is "exiled with" that object (Gut, Fanatical Priestess and its
+	// specialized cards' "a creature card exiled with this creature").
+	// Refused on every other kind (exileLinkedModProblem).
+	ExileLinked bool `json:"exileLinked,omitempty"`
 }
 
 // AffectedObject is one member of a ScopedEffect's affected set: the
@@ -2219,6 +2225,9 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := skipNextUntapStepModProblem(m); problem != "" {
+			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+		}
+		if problem := exileLinkedModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := skipCombatPhasesModProblem(m); problem != "" {

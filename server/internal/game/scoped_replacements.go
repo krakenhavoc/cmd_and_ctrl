@@ -471,6 +471,39 @@ func (g *Game) ExileIfItWouldDieThisTurnForEffect(sourceID, cardID, controller u
 		label, timeNowUnixNano())
 }
 
+// ExileIfItWouldDieThisTurnLinkedForEffect is ExileIfItWouldDieThisTurnForEffect
+// with the exile linked to the source OBJECT `source` (CR 607.2a): "If the
+// creature you don't control would die this turn, exile it instead" on Gut,
+// Fanatical Priestess, whose specialized cards read "a creature card exiled
+// with this creature" (S7-07, #6479). The record's source is `source`, so
+// the card lands in exile with Card.ExiledWith naming that object. A
+// source that left and came back is a new object with no claim on the card
+// (CR 400.7).
+//
+// Caller must hold g.mu (write).
+func (g *Game) ExileIfItWouldDieThisTurnLinkedForEffect(source ObjectRef, cardID, controller uuid.UUID, label string) bool {
+	affected := g.PinnedObjectsLocked(cardID)
+	if len(affected) == 0 {
+		return false
+	}
+	e := g.buildScopedEffectLocked(source.ID, affected, ScopeNone, controller,
+		[]Mod{{Kind: ModExileIfWouldDie, ExileLinked: true}}, g.PinnedTo(g.UntilEndOfTurnDuration(), cardID),
+		label, timeNowUnixNano())
+	// The object the ability was of, not whatever has its ID now.
+	e.Source.Epoch = source.Epoch
+	g.appendBuiltScopedEffectLocked(e)
+	return true
+}
+
+// exileLinkedModProblem is the registration and restore check for
+// Mod.ExileLinked: only ModExileIfWouldDie reads it. "" when sound.
+func exileLinkedModProblem(m Mod) string {
+	if m.ExileLinked && m.Kind != ModExileIfWouldDie {
+		return fmt.Sprintf("a %s mod carries exileLinked, which only exileIfWouldDie reads", m.Kind)
+	}
+	return ""
+}
+
 // ExileIfCreaturesWouldDieThisTurnForEffect is "if a creature would die
 // this turn, exile it instead" over a live set (ADR 0108 §1; CR 611.2c:
 // the effect changes no characteristic, so it reaches a creature that
@@ -682,6 +715,12 @@ func (g *Game) gatherScopedReplacementsLocked(ev *ReplacementEvent, applied map[
 				// #792). The controller is left out on purpose — it
 				// changes nothing about the result.
 				a.identity = replacementIdentity{card: "scoped:" + string(m.Kind)}
+				// S7-07: a linked one exiles the card WITH its source, so
+				// two linked to different objects differ, and the CR 616
+				// order is asked.
+				if m.ExileLinked {
+					a.identity = replacementIdentity{card: "scoped:" + string(m.Kind) + ":" + e.Source.ID.String()}
+				}
 			}
 			out = append(out, a)
 		}
@@ -1021,6 +1060,10 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		// the engine's own path.
 		ev.NewZone = ZoneExile
 		ev.NewZoneOwner = uuid.Nil
+		// S7-07: "exiled with" the record's source object (CR 607.2a).
+		if m.ExileLinked && e.Source.ID != uuid.Nil {
+			ev.ExiledWith = PermissionCardRef(e.Source)
+		}
 	case ModShuffleInsteadOfEnteringFromExile:
 		// "Their owners shuffle them into their libraries instead": the
 		// card goes to its OWNER's library, which is then shuffled
