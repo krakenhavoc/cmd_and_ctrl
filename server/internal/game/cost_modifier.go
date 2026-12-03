@@ -828,10 +828,37 @@ func CostModifiersFor(oracleID string) []CostModifier {
 // what its own card costs and nobody else's, which is why it is a
 // separate slot from CostModifiersFor rather than a flag on it.
 func SelfCostModifiersFor(card Card) []CostModifier {
+	var out []CostModifier
 	if d := catalogDef(CatalogKey(card)); d != nil {
-		return d.SelfCostModifiers
+		out = d.SelfCostModifiers
 	}
-	return nil
+	return append(out[:len(out):len(out)], perpetualSelfCostModifiers(card)...)
+}
+
+// perpetualSelfCostModifiers are the "This spell costs {N} less / more to
+// cast" abilities the card perpetually gained (S7-04, "That card
+// perpetually gains 'This spell costs {1} less to cast.'"): each perpetual
+// grant's bundle may carry SelfCostModifiers, read wherever the card is
+// being cast from. A perpetual "loses all abilities" takes every grant
+// made before it (CR 613.6), so the walk starts over at one.
+func perpetualSelfCostModifiers(card Card) []CostModifier {
+	if len(card.Perpetual) == 0 {
+		return nil
+	}
+	var out []CostModifier
+	for _, p := range card.Perpetual {
+		switch p.Mod.Kind {
+		case ModLoseAllAbilities:
+			out = nil
+		case ModGrantAbilities:
+			for _, key := range p.Mod.Grants {
+				if d := catalogDef(key); d != nil {
+					out = append(out, d.SelfCostModifiers...)
+				}
+			}
+		}
+	}
+	return out
 }
 
 // TargetPricedCostClauses returns the printed clauses of the card's
