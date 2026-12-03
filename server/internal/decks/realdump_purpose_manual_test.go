@@ -570,6 +570,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 gap7 batch f033 (#6479).
 	"Caldera Breaker": "exiles only the Mountain cards in its controller's library and deals that much damage to one target: a single target, not a board",
+
+	// gap7 f047 (#6479).
+	"Gerrymandering": "exiles every land and deals the same number back at random to each player: the lands stay on the table, redistributed, not removed",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

@@ -927,4 +927,7 @@ var TokenTable = map[string]game.Card{
 	// S82 gap batch f050 (#6479): 17-Year Cicadas' Insect. No token card was printed
 	// for it (see knownUnmatchedTokens); the template follows the oracle text.
 	"1/1 white Insect with flying": {Name: "Insect", TypeLine: "Token Creature — Insect", Power: 1, Toughness: 1, Colors: []string{"W"}, Keywords: []string{"flying"}},
+	// S82 gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, which the card
+	// names "Rabid Sheep" (the printed token card is named Sheep).
+	"2/2 green Sheep named Rabid Sheep": {Name: "Rabid Sheep", TypeLine: "Token Creature — Sheep", Power: 2, Toughness: 2, Colors: []string{"G"}},
 }

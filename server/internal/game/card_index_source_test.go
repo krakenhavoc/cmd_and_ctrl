@@ -126,6 +126,9 @@ func TestZoneCardsAreWrittenOnlyAtKnownPoints(t *testing.T) {
 		// ADR 0145, meld.
 		"meldInExileLocked": "the carrier's exile slot becomes the melded object under the same instance ID; the other card was lifted out with Remove first",
 		"meldOrderChosen":   "CR 712.21a: swaps two cards' places within one graveyard or library",
+		// #6479: Mirror Mirror and Everythingamajig exchange two players' hands,
+		// libraries and graveyards.
+		"ExchangeHandsLibrariesAndGraveyardsForEffect": "swaps two players' hand, library and graveyard slices: every instance ID stays in exactly one zone",
 		// #6225: a reorder within the stack of a throwaway clone.
 		"spellWouldDestroyLocked": "moves one spell to the top of a clone's stack (land_destruction.go): the same instance IDs, in a new order within one zone of a game nothing else holds",
 		// #6194: a reorder within one zone.
