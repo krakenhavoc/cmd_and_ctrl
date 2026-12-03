@@ -31,13 +31,7 @@ func init() {
 		"Vampire Scrivener — you gained life during your turn: put a +1/+1 counter on it",
 		effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))
 	lose := effects.OnAny([]game.EventKind{game.EventChangeLife, game.EventDealDamage},
-		func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-			if !effects.IsYourTurn(g, source.Controller) {
-				return false
-			}
-			_, lost := effects.S22PlayerLostLife(ev, source.Controller, g)
-			return lost
-		},
+		effects.YouLostLifeOnYourTurn,
 		"Vampire Scrivener — you lost life during your turn: put a +1/+1 counter on it",
 		effects.Do(effects.CounterOnThis{Kind: game.CounterPlusOne, N: 1}))
 	effects.Register(effects.Spec{
