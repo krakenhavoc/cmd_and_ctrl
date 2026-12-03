@@ -328,6 +328,9 @@ func (g *Game) RevealedHandPickForEffect(d RevealedHandDiscard) (uuid.UUID, erro
 		// look, not CR 701.20a's reveal).
 		if p.Hand != nil {
 			for i := range p.Hand.Cards {
+				if d.LookOnlyMatching && d.Filter != nil && !d.Filter(p.Hand.Cards[i]) {
+					continue
+				}
 				p.Hand.Cards[i].AddKnower(d.Chooser)
 			}
 		}
