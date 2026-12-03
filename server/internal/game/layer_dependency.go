@@ -611,9 +611,11 @@ func sameCharacteristic(a, b Characteristic) bool {
 		slices.Equal(a.CostPower, b.CostPower) &&
 		a.CantBeAttacked == b.CantBeAttacked &&
 		a.CantBeSacrificed == b.CantBeSacrificed &&
+		a.NoDeathAtZeroToughness == b.NoDeathAtZeroToughness &&
 		a.CantTransform == b.CantTransform &&
 		a.AttackBlockPowerFloor == b.AttackBlockPowerFloor &&
 		a.AttackBlockNeedsOtherPower == b.AttackBlockNeedsOtherPower &&
+		a.AttackBlockPowerCeiling == b.AttackBlockPowerCeiling &&
 		slices.Equal(a.PowerGatedGoads, b.PowerGatedGoads) &&
 		sameStringSlice(a.CantAttackWithoutAnyOf, b.CantAttackWithoutAnyOf) &&
 		slices.Equal(a.AttackHasteFor, b.AttackHasteFor) &&

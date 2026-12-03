@@ -24,6 +24,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Recipe](#recipe)
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
+  - [Seek (S7-03, #6479)](#seek-s7-03-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -201,6 +202,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Stickers and ticket counters (ADR 0208, #2138)](#stickers-and-ticket-counters-adr-0208-2138)
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
+  - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -941,6 +943,25 @@ put the rest on top of your library in any order" is
 K come from `ChooseAtRandomForEffect` (the persisted pick stream), they are
 exiled as one keyed move, and the order prompt over the rest opens only
 once the exile has settled. Never draw randomness from anywhere else.
+
+### Seek (S7-03, #6479)
+
+Seek is an MTG Arena keyword action with no Comprehensive Rules entry: "seek
+a <quality> card" puts a card with that quality from the player's library
+into their hand, chosen at random, and does nothing when none matches.
+"Seek N" finds N different cards, fewer when fewer match. Nothing is
+searched, revealed or shuffled. Write it with `effects.Seek{N, Match, Dest}`
+([seek.go](../server/internal/cards/effects/seek.go)): `Match` reads the card
+in the library (`effects.SeekNonland` is "a nonland card"), and `Dest:
+game.ZoneBattlefield` is "put those cards onto the battlefield" (Verdant
+Rejuvenation). It is an Applier, so a `Do`, `ResolveSteps` or `ModeSteps`
+walk waits for its move before the next step ("then put a card from your
+hand on the bottom", Seek New Knowledge). "Seek … and exile that card" and
+"then exile them" (Kardum, Patron of Flames; Signature Spells) call
+`effects.SeekPick(ctx, player, match, n)` for the cards and exile them
+through the linked exile doors. The pick is `ChooseAtRandomForEffect`, the
+keyed pick stream, so an undo or a restore seeks the same card. A seek
+into the hand declares `Purpose{Tutors: n}`.
 
 ### Adding a mana ability (S15+)
 
@@ -6474,13 +6495,31 @@ carried by the snapshot and the last-known record (CR 608.2h).
   owns it, it enters through the ordinary entry, and `Card.Conjured` marks it.
 - **Perpetual.** "<target> perpetually gains <keyword>" is
   `PerpetuallyGainKeyword{Keyword}` (Pearl Collector). The keyword goes on the
-  card itself (`Card.PerpetualKeywords`) and follows it through every zone. A
-  perpetual change to anything but a keyword has no field yet.
+  card itself (`Card.PerpetualKeywords`) and follows it through every zone.
+  Every other perpetual change is `Card.Perpetual` (S7-04, #6479): one or more
+  `game.Mod`s of the kinds `game.PerpetualModKindAllowed` lists, recorded with
+  their timestamp by `PerpetuallyModify{Target, Mods}` (a target slot),
+  `PerpetuallyModifySelf{Mods}` (the item's own source) or
+  `PerpetuallyModifyCard(ctx, id, mods...)` (any card ID). "Gets +X/+Y" is
+  `game.ModifyPTMod`, "has base power and toughness" `game.SetBasePTMods`,
+  "loses all abilities" `game.LoseAllAbilitiesMod()`, "becomes a <type> in
+  addition" `game.AddTypesMod` / `AddSubtypesMod`, a colour `SetColorsMod` /
+  `AddColorsMod`, and "gains '<text ability>'" `game.GrantAbilitiesMod(key)` with
+  the ability registered in the card's `Spec.Grants` (ADR 0093; Sewer Plague,
+  Incessant Provocation). On the battlefield each mod is a continuous effect in
+  its own layer at its own timestamp; off it, the mods are folded onto the
+  baseline in layer order (`game/perpetual.go`). Perpetual costs ("costs {1}
+  less", incorporate) are not in the vocabulary yet.
 - **Boon.** "You get a one-time boon with '<trigger>'" is `CreateEmblem{}` on the
   ability and `Emblem: &EmblemSpec{Label: "<card> boon", Text: …, Boon: true,
   Triggered: […]}` on the Spec, with exactly one triggered ability (Tenacious
   Pup). The registry makes it trigger only once, and the boon is removed as soon
-  as it has triggered.
+  as it has triggered. A boon that reads a number the effect noted ("+X/+0, where
+  X is the noted number", Mephit's Enthusiasm) is created with
+  `g.CreateEmblemWithNumberForEffect(player, source, n)`; its trigger reads the
+  number off its source's `ChosenNumber` as it triggers.
+  `BoonCreatureSpellPerpetualPT` is the "When you cast a creature spell, it
+  perpetually gets +P/+T" boon trigger.
 
 ### A random nonland card name, and casting a copy of it (ADR 0099 amendment 2026-11-30, #5458)
 
@@ -17502,9 +17541,27 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
   more die, and the chooser picks one to ignore once they are rolled (the
   question Squid Fire Knight's sticker asks). Drop `RollPlanar` for a card
   that says it of any dice.
+- **"Until end of turn, whenever you tap a land for mana, add one mana of any
+  type that land produced"** (Selesnya Loft Gardens' chaos) is the Bubbling Muck
+  record read wide: `F003UntilEndOfTurnYourLandsAddOneManaOfAnyTypeProduced`
+  schedules a `DelayedTrigger` with `ManaTapSubtype: game.ManaTapAnyLand` and
+  `ManaAdds: game.ManaAddsOneOfTheTypesProduced` (game/turn_mana_any_land.go).
+  It is not tied to the plane.
+- **"Whenever you roll the planar die"** (Ten Wizards Mountain) is
+  `F003WheneverYouRollThePlanarDie`: any face, the planar controller's roll; an
+  effect's "chaos ensues" is not a roll.
 - **"The player to your left"** is `ControlledByThePlayerToYourLeft()`
   (`game.NearestOpponentForEffect(you, game.AttackDirectionLeft)`).
 - **Time travel** (CR 701.56a) is `Do(TimeTravel{})`.
+- **"Planeswalk to it, except don't planeswalk away from any plane"** (Norn's
+  Seedcore, S82 gap7 f002) is `g.PlaneswalkToRevealedPlaneForEffect(player)`
+  (`game/planeswalk_revealed.go`): reveal until a plane card, turn it face up
+  beside every face-up card (its "when you planeswalk to" triggers), and the
+  revealed phenomena go to the bottom in the player's order (a keyed pick).
+- **"It gains devour N"** (Jund, S82 gap7 f002) is
+  `ThatSpellGains{Keywords: []string{game.GrantedDevourToken(n)}}`: the entry
+  look-ahead turns a granted `devour N` token into devour's sacrifice choice
+  (`game/devour_keyword.go`). A printed devour stays `effects.Devour`.
 - **Tests** play the real entry on a Planechase table: `newPlaneGame(t,
   planeFixture{oracle, name, typeLine})` in `planes_harness_test.go` puts the
   plane face up at the turn-1 draw step with nothing of it triggered;
@@ -17517,6 +17574,33 @@ SplitSecondGrants: []game.SplitSecondGrant{{AllSpells: true, Label: "…"}}, // 
 - **Coverage.** A plane counts in the registry keys like any card, and the
   census's planar line ("planes and phenomena … N of M") counts it against
   `coverage/planar_cards.txt`. Generate only your planes' oracle fixtures.
+
+### Phenomenon cards (ADR 0216 slice 5, #6479)
+
+A phenomenon is registered like a plane (one file, one `init()`, keyed by its
+`oracle_id`). Its one ability is `effects.WhenYouEncounterThis(label, effect)`
+(CR 312.5); a playtest card that prints "whenever you planeswalk here" uses
+`WhenYouPlaneswalkToThis`. Never write "(Then planeswalk away from this
+phenomenon.)": the engine does it as a state-based action once no ability of
+the phenomenon is left to leave the stack (CR 704.6f), and it waits while a
+question the ability asked is open, so a phenomenon that asks each player in
+turn stays face up until the last answer. A phenomenon with no catalog
+trigger never joins a communal deck.
+
+- **Effects that outlive it** are stored rules, not statics, since the
+  phenomenon goes at once: `g.SetBlankPlanarRollsAreChaosForEffect()`
+  (Chaotic Aether), `g.PlanarDieWalksAreChaosUntilYourNextTurnForEffect`
+  (Fixed Point in Time), `g.EachRollOneMoreDieUntilYourNextTurnForEffect`
+  (Probability Flux).
+- **The planar deck**: `g.RevealPlanarCardsUntilPlanesForEffect(player, n)`
+  reveals (and logs by name) from the top, `effects.RevealedPlanes` keeps the
+  planes, `g.PutPlanarCardOnTopRestBottomRandomForEffect`,
+  `g.PlaneswalkToRevealedForEffect` and `g.PutPlanarCardsOnBottomForEffect`
+  move them (Interplanar Tunnel, Spatial Merging).
+- **Tests** live beside the plane tests (`tests/p/phenomena_s7_01_test.go`):
+  `encounterPhenomenon` plays the real planeswalk to it and checks the
+  encounter ability is waiting, controlled by the planar controller;
+  `resolveEncounter` resolves it and checks the planeswalk away.
 
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 

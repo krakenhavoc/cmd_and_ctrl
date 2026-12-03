@@ -108,8 +108,22 @@ type ConjureSpec struct {
 	// ("conjure four cards named Lightning Bolt" is four entries; "the
 	// Power Nine" is nine).
 	Names []string
-	// Zone is ZoneHand, ZoneLibrary or ZoneBattlefield.
+	// Zone is ZoneHand, ZoneLibrary, ZoneGraveyard or ZoneBattlefield.
 	Zone ZoneKind
+	// Tapped, for a battlefield conjure, enters each card tapped ("conjure
+	// a card named Mishra's Foundry onto the battlefield tapped").
+	Tapped bool
+	// FromTop, for a library conjure, puts each card that many cards down
+	// from the top ("conjure a card named X into your library seventh from
+	// the top": 7). Zero or one is the top.
+	FromTop int
+	// RandomTopN, for a library conjure, scatters the cards at random
+	// among the top N cards of the library ("conjure three cards named X
+	// into the top ten cards of your library at random": 10). The cards
+	// end up in N distinct positions drawn from the keyed pick stream, so
+	// a restore replays them. A library shorter than N takes the cards
+	// among all it has. Takes precedence over FromTop.
+	RandomTopN int
 	// Reveal reveals each card conjured into a hand ("… into your hand
 	// and reveal it").
 	Reveal bool
@@ -145,7 +159,7 @@ func (g *Game) ConjureForEffect(spec ConjureSpec) ([]uuid.UUID, error) {
 		templates = append(templates, t)
 	}
 	switch spec.Zone {
-	case ZoneHand, ZoneLibrary:
+	case ZoneHand, ZoneLibrary, ZoneGraveyard:
 		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
 	case ZoneBattlefield:
 		return g.conjureOntoBattlefieldLocked(p, spec, templates)
@@ -199,20 +213,42 @@ func (g *Game) emitConjuredLocked(spec ConjureSpec, name string) {
 
 func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates []Card) ([]uuid.UUID, error) {
 	dest := p.Hand
-	if spec.Zone == ZoneLibrary {
+	switch spec.Zone {
+	case ZoneLibrary:
 		dest = p.Library
+	case ZoneGraveyard:
+		dest = p.Graveyard
 	}
 	if dest == nil {
 		return nil, ErrPlayerNotFound
 	}
+	depths := g.conjureLibraryDepthsLocked(p, spec, len(templates))
 	ids := make([]uuid.UUID, 0, len(templates))
-	for _, t := range templates {
+	for i, t := range templates {
 		c := g.mintConjuredLocked(t, p.ID)
 		if spec.Zone == ZoneHand {
 			c.AddKnower(p.ID)
 		}
+		if spec.Zone == ZoneGraveyard {
+			// A graveyard is public, and the card arrived from no zone
+			// (Card.PutInGraveyardFrom, which "from anywhere other than
+			// the battlefield" reads).
+			for _, seat := range g.Seats {
+				if seat != nil {
+					c.AddKnower(seat.ID)
+				}
+			}
+			stampGraveyardArrival(&c, "", ZoneGraveyard)
+		}
 		g.emitConjuredLocked(spec, t.Name)
-		dest.PushTop(c)
+		if spec.Zone == ZoneLibrary && depths != nil {
+			dest.InsertFromTop(c, depths[i])
+		} else {
+			dest.PushTop(c)
+		}
+		if spec.Zone == ZoneGraveyard {
+			g.EmitEvent(Event{Kind: EventZoneMove, Actor: p.ID, CardID: c.InstanceID, NewZone: ZoneGraveyard})
+		}
 		ids = append(ids, c.InstanceID)
 	}
 	if spec.Zone == ZoneHand && spec.Reveal {
@@ -223,6 +259,40 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 	// announced the arrival.
 	g.layerVersion.Add(1)
 	return ids, g.runKeyedTailLocked(spec.Then, ids, 0)
+}
+
+// conjureLibraryDepthsLocked is where each of n cards conjured into a library
+// goes, as the depth InsertFromTop reads, in insertion order: nil for the
+// top (every card pushed on top), the card's FromTop for a fixed position, or
+// N distinct positions among the top RandomTopN drawn from the pick stream.
+// The random ones are inserted shallowest first, so a later, deeper
+// insertion never moves an earlier card out of the position it was given.
+func (g *Game) conjureLibraryDepthsLocked(p *Player, spec ConjureSpec, n int) []int {
+	if spec.Zone != ZoneLibrary || n == 0 {
+		return nil
+	}
+	if spec.RandomTopN > 0 {
+		span := min(spec.RandomTopN, p.Library.Size()+n)
+		if span < n {
+			span = n
+		}
+		r := g.randForLocked(rngStream{kind: rngStreamPick, player: p.ID, source: spec.Source})
+		perm := r.Perm(span)[:n]
+		sort.Ints(perm)
+		depths := make([]int, n)
+		for i, v := range perm {
+			depths[i] = v + 1
+		}
+		return depths
+	}
+	if spec.FromTop > 1 {
+		depths := make([]int, n)
+		for i := range depths {
+			depths[i] = spec.FromTop
+		}
+		return depths
+	}
+	return nil
 }
 
 func (g *Game) conjureOntoBattlefieldLocked(p *Player, spec ConjureSpec, templates []Card) ([]uuid.UUID, error) {
@@ -237,8 +307,11 @@ func (g *Game) conjureOntoBattlefieldLocked(p *Player, spec ConjureSpec, templat
 		g.emitConjuredLocked(spec, t.Name)
 		g.enteringTokens = append(g.enteringTokens, c)
 		step := tokenEntryStep{ID: c.InstanceID}
-		if i < len(spec.AttachTo) && spec.AttachTo[i] != (TargetRef{}) {
-			step.Entry = snapshotTokenEntry(TokenEntryOptions{AttachedTo: spec.AttachTo[i]})
+		if opts := (TokenEntryOptions{Tapped: spec.Tapped}); spec.Tapped || (i < len(spec.AttachTo) && spec.AttachTo[i] != (TargetRef{})) {
+			if i < len(spec.AttachTo) {
+				opts.AttachedTo = spec.AttachTo[i]
+			}
+			step.Entry = snapshotTokenEntry(opts)
 		}
 		steps = append(steps, step)
 	}
@@ -271,6 +344,13 @@ func (g *Game) GainKeywordPerpetuallyForEffect(cardID uuid.UUID, keyword string)
 	c := g.findCardByIDLocked(cardID)
 	if c == nil {
 		return nil
+	}
+	// S7-04: after a perpetual "loses all abilities", a keyword gained
+	// perpetually is a timestamped layer-6 change of its own, so the
+	// earlier removal does not take it (CR 613.6) as it would one in the
+	// printed baseline (perpetual.go).
+	if c.hasPerpetualAbilityLoss() {
+		return g.PerpetuallyModifyForEffect(cardID, "", AddKeywordsMod(kw))
 	}
 	for _, have := range c.PerpetualKeywords {
 		if have == kw {

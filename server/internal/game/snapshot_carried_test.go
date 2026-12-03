@@ -792,6 +792,7 @@ var (
 	permissionConditionType = reflect.TypeOf(PermissionCondition{})
 	timeType                = reflect.TypeOf(time.Time{})
 	castFollowUpKeyType     = reflect.TypeOf(CastFollowUpKey(""))
+	perpetualModType        = reflect.TypeOf(PerpetualMod{})
 )
 
 // planFor is the drift plan for a domain type, or nil for a type that
@@ -827,6 +828,13 @@ func generateNonZero(rt reflect.Type, seed string, depth int) (reflect.Value, er
 	switch rt {
 	case uuidType:
 		return reflect.ValueOf(uuid.NewSHA1(uuid.Nil, []byte(seed))), nil
+	case perpetualModType:
+		// S7-04: restore refuses a perpetual change whose kind is not one
+		// of the perpetual kinds, so an invented kind would fail the
+		// restore rather than test the carry. A readable one instead.
+		return reflect.ValueOf(PerpetualMod{
+			Mod: ModifyPTMod(4, 2), Timestamp: 4242, SourceName: "drift-" + seed,
+		}), nil
 	case timeType:
 		return reflect.ValueOf(time.Date(2026, time.September, 19, 12, 0, 0, 0, time.UTC)), nil
 	case riderType:

@@ -391,6 +391,15 @@ type Characteristic struct {
 	// leaves it where it is (CR 101.2).
 	CantBeSacrificed bool `json:",omitempty"`
 
+	// NoDeathAtZeroToughness is the last clause of "can't die" (Everlasting
+	// Lich: "doesn't go to the graveyard for having 0 toughness"): the
+	// toughness state-based action, CR 704.5f, does not apply to this
+	// creature. Written by an ordinary layer-6 static, so it goes with the
+	// permanent's abilities (CR 613.1f). Every other state-based action
+	// still applies (lethal damage destroys it unless it is indestructible).
+	// The state-based pass reads it where it reads the toughness.
+	NoDeathAtZeroToughness bool `json:",omitempty"`
+
 	// CantHaveCounters is "can't have counters put on it" (Blossombind's
 	// enchanted creature, #4692, CR 101.2). Written by an ordinary layer-6
 	// static of the restricting permanent, so this permanent losing its
@@ -469,6 +478,14 @@ type Characteristic struct {
 	// a layer-6 self static writes it and foldPowerFloorLocked reads it
 	// once every layer has run (CR 613.11). power_floor.go.
 	AttackBlockNeedsOtherPower int `json:",omitempty"`
+
+	// AttackBlockPowerCeiling, when above zero, is "creatures with power N
+	// or greater can't attack or block" (Hedron Fields of Agadeem, S82
+	// gap7 f001, CR 508.1c, 509.1b): AttackBlockPowerFloor's mirror. A
+	// layer-6 static writes it onto every creature and foldPowerFloorLocked
+	// reads it once every layer has run (CR 613.11), because the condition
+	// is the creature's FINISHED power. The lowest ceiling wins.
+	AttackBlockPowerCeiling int `json:",omitempty"`
 
 	// PowerGatedGoads are "creatures your opponents control with power
 	// less than ~'s power are goaded" (Baeloth Barrityl, Entertainer,
@@ -1036,6 +1053,9 @@ func effectiveOf(c *Card) Characteristic {
 	// ADR 0208, CR 123.6-123.8: and the stickers on a card in a public
 	// zone no layer pass reaches.
 	applyStickersOffBattlefield(c, &ch)
+	// S7-04: and the card's perpetual changes, which no layer pass
+	// reaches here either (perpetual.go).
+	applyPerpetualOffBattlefield(c, &ch)
 	return ch
 }
 

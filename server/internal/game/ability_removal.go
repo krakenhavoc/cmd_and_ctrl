@@ -175,5 +175,11 @@ func (c Card) HasLostAllAbilities() bool { return c.lostAllAbilities() }
 // lostAllAbilities is HasLostAllAbilities on a pointer receiver, for the
 // reason faceDownPermanent gives (#1498).
 func (c *Card) lostAllAbilities() bool {
-	return c.effective != nil && c.effective.AbilitiesRemoved
+	if c.effective == nil {
+		// S7-04: off the battlefield, a card that perpetually lost all
+		// its abilities has none in any zone (perpetual.go) — no
+		// cycling, no flashback, no "from your graveyard".
+		return len(c.Perpetual) > 0 && c.hasPerpetualAbilityLoss()
+	}
+	return c.effective.AbilitiesRemoved
 }

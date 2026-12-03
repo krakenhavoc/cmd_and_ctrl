@@ -64,3 +64,20 @@ func WhenYouPlaneswalkAwayFromThis(label string, effect func(*game.Game, *game.S
 func UntilYouPlaneswalkAway(g *game.Game, plane uuid.UUID) (game.Duration, bool) {
 	return g.UntilPlaneswalkAwayDuration(plane)
 }
+
+// WhenYouEncounterThis is a phenomenon's "When you encounter <this
+// phenomenon>, <effect>" (CR 312.5: "When you move this card off a planar
+// deck and turn it face up", ADR 0216 slice 5): the source was just turned
+// face up by a planeswalk. Its controller is the planar controller (CR
+// 312.4). Once it has left the stack the planar controller planeswalks
+// away from the phenomenon (CR 704.6f), so a card file never writes that
+// "(Then planeswalk away from this phenomenon.)".
+func WhenYouEncounterThis(label string, effect func(*game.Game, *game.StackItem) error) game.TriggeredAbility {
+	return game.TriggeredAbility{
+		Watches: []game.EventKind{game.EventEncounter}, Key: label,
+		AppliesTo: func(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+			return ev.CardID == source.InstanceID
+		},
+		Effect: effect,
+	}
+}

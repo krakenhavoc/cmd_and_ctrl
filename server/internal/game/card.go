@@ -243,6 +243,16 @@ type Card struct {
 	// card's. Carried by the snapshot.
 	PerpetualKeywords []string
 
+	// Perpetual are the CARD's other perpetual changes (S7-04, #6479):
+	// "perpetually gets +X/+Y", "perpetually loses all abilities",
+	// "perpetually gains '<text ability>'", types, colours and base
+	// power and toughness, each a Mod from the scoped-effect vocabulary
+	// with its timestamp (perpetual.go). Like PerpetualKeywords it
+	// follows the card into every zone, is not a copiable value and is
+	// carried by the snapshot. Replaced, never written through, so Clone
+	// shares nothing it could change.
+	Perpetual []PerpetualMod
+
 	// TextBox is the text box this permanent has when it is not its own
 	// (CR 612.5, ADR 0160): the result of the textBox records, written
 	// by materialiseTextBoxesLocked and read by catalogKeyOf and the

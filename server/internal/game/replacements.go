@@ -1509,6 +1509,10 @@ type ReplacementEvent struct {
 	// lowest rolls are ignored. Set only through
 	// RollOneMoreAndIgnoreLowest.
 	rollIgnoreLowest int
+	// rollModifier is what the applied "increase the result of each die
+	// you roll by N" replacements (Squirrel-Powered Scheme) add to every
+	// die of the roll. Set only through RollIncreaseEachResult.
+	rollModifier int
 
 	// mustSettleNow marks an event that CANNOT pause: the pipeline
 	// must reach a settled answer before applyReplacementsLocked

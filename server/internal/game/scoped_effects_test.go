@@ -331,6 +331,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// cases are in scoped_cost_reduction_test.go here and in
 		// cards/effects.
 		ModSpellsCostLessForPlayer: true, ModExiledSpellsCostLessForPlayer: true,
+		// Gap7 f030: Shellfish Scholar's from-graveyard twin; cases in
+		// cards/effects (s82_old_f030_test.go).
+		ModGraveyardSpellsCostLessForPlayer: true,
 		// S82 batch 206: Cheering Fanatic's named reduction; cases in
 		// scoped_cost_reduction_test.go and cards/effects.
 		ModNamedSpellsCostLess: true,
@@ -601,6 +604,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82 ATQ (Titania's Song): a departed source's static rows; cases
 		// in static_outlives_source_test.go.
 		ModContinueStatic: true,
+		// ADR 0216 slice 5 (GAP7 S7-01): Fixed Point in Time's and
+		// Probability Flux's stored rules; cases in phenomena_test.go.
+		ModPlanarDieWalkIsChaos:      true,
+		ModEachRollExtraDieIgnoreOne: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

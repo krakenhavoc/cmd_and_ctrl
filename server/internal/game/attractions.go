@@ -87,6 +87,24 @@ const EventRollToVisit EventKind = "roll_to_visit"
 // Attraction". Public.
 const EventVisitAttraction EventKind = "visit_attraction"
 
+// EventClaimPrize — a player claimed the prize of an Attraction (CR
+// 702.159b): they performed the actions listed after the long dash of
+// its visit ability. Actor is the player, CardID and Source the
+// Attraction. Announced after the prize's actions, so a "whenever you
+// claim the prize of an Attraction" trigger (The Most Dangerous Gamer)
+// goes on the stack above nothing the prize itself left pending. Public.
+const EventClaimPrize EventKind = "claim_prize"
+
+// ClaimPrizeForEffect announces that `player` claimed the prize of the
+// Attraction `attraction` (CR 702.159b). The card has already performed
+// the prize's actions; this is only the announcement a "whenever you
+// claim the prize" ability watches.
+//
+// Caller must hold g.mu.
+func (g *Game) ClaimPrizeForEffect(player, attraction uuid.UUID) {
+	g.EmitEvent(Event{Kind: EventClaimPrize, Actor: player, CardID: attraction, Source: attraction})
+}
+
 // HasAstrotoriumBack reports whether this object is a card with the
 // Astrotorium back (CR 717.1, 717.6). A token is not a card (CR 108.2)
 // and has no back, whatever it is a copy of.

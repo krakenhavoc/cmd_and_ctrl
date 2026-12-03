@@ -1,8 +1,6 @@
 package cardsst
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -23,14 +21,7 @@ func init() {
 		Name:         "Supply Caravan",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.InterveningIfYou("you control a tapped creature", func(g *game.Game, you uuid.UUID) bool {
-				for _, c := range g.BattlefieldCardsForEffect() {
-					if c.Controller == you && c.IsCreature() && c.Tapped {
-						return true
-					}
-				}
-				return false
-			}, effects.WhenThisEnters("Supply Caravan — create a 1/1 white Warrior with vigilance",
+			effects.InterveningIfYou("you control a tapped creature", effects.YouControlATappedCreature, effects.WhenThisEnters("Supply Caravan — create a 1/1 white Warrior with vigilance",
 				effects.Do(effects.CreateToken{Template: effects.TokenCard("1/1 white Warrior with vigilance"), N: 1}))),
 		},
 	})

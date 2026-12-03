@@ -6170,7 +6170,11 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 				// its owner's graveyard; it does not destroy it, so
 				// indestructible deliberately does not save it here. A
 				// 2/2 with indestructible under two -1/-1 counters dies.
-				if curT <= 0 {
+				//
+				// "Can't die" (Everlasting Lich) says this rule does not
+				// apply to the creature: it stays at toughness 0 or less,
+				// and the damage rules below still read it.
+				if curT <= 0 && !c.Effective().NoDeathAtZeroToughness {
 					doom, destruction = true, false
 				} else {
 					// S25 (#77): the two damage-driven creature SBAs
@@ -6374,6 +6378,12 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	// bottommost room with no room ability of it still waiting to
 	// leave the stack completes the dungeon. See dungeon.go.
 	if g.dungeonCompletionSBALocked() {
+		fired = true
+	}
+	// CR 704.6f (312.7, ADR 0216 slice 5): a face-up phenomenon with no
+	// ability of it still to leave the stack makes the planar
+	// controller planeswalk. See phenomena.go.
+	if g.phenomenonPlaneswalkSBALocked() {
 		fired = true
 	}
 	// ADR 0091, CR 702.75a: the controller of a hideaway permanent may

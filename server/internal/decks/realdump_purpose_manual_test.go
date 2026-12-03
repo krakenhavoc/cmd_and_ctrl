@@ -564,6 +564,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 OLD gap batch d116 (#5603).
 	"Part the Veil": "returns only its caster's own creatures to hand, not a board",
+
+	// S82 gap7 batch f010 (#6479).
+	"The Hippodrome": "its chaos ability destroys one target creature, and only if its power is 0 or less: not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

@@ -263,7 +263,7 @@ func (g *Game) GrantAdditionalLandPlayForEffect(playerID uuid.UUID, n int) {
 //
 // Caller must hold g.mu.
 func (g *Game) planarChoiceLandPlaysLocked(player uuid.UUID) int {
-	if g.PlanarFaceUp == nil || CatalogConditionalLandPlays == nil {
+	if g.PlanarFaceUp == nil {
 		return 0
 	}
 	n := 0
@@ -271,6 +271,14 @@ func (g *Game) planarChoiceLandPlaysLocked(player uuid.UUID) int {
 		c := &g.PlanarFaceUp.Cards[i]
 		key := catalogKeyOf(c)
 		if key == "" {
+			continue
+		}
+		// "You may play any number of lands on each of your turns" on a plane
+		// (Naya): its controller is the planar controller (CR 901.6).
+		if CatalogAdditionalLandPlays != nil && c.Controller == player {
+			n += CatalogAdditionalLandPlays(key)
+		}
+		if CatalogConditionalLandPlays == nil {
 			continue
 		}
 		if cp := CatalogConditionalLandPlays(key); cp.PlanarChoice != "" && PlanarChoiceOf(c, player) == cp.PlanarChoice {

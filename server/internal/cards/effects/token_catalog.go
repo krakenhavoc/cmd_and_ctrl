@@ -438,6 +438,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// Synapse Necromage's Fungus: can't block (The Lost Caverns of
 	// Ixalan, #4470).
 	printedFungusCantBlockToken,
+	// Shy Town's Warrior: haste, Cowards can't block Warriors (Unknown Event, S82 gap7 f013, #6479).
+	printedShyTownWarriorToken,
 	// Hold the Perimeter's Goblin: can't block (Conspiracy: Take the Crown, S82 OLD b267, #5540).
 	printedS82OldB267GoblinToken,
 	// Streets of New Capenna's Fish: 1/1 blue, can't be blocked (S82 SNC b07, #5491).
@@ -668,6 +670,12 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedOldD091SparkElementalToken,
 	// S82 OLD gap batch d088: Llanowar Mentor's Llanowar Elves (#5594).
 	printedOldD088LlanowarElvesToken,
+
+	// GAP7 seam S7-01 (#6479): Omenpath Instability's Entropy and
+	// Omenpath, colorless enchantments whose sacrifice makes chaos ensue
+	// or planeswalks (s82_gap7_f102_helpers.go).
+	printedEntropyToken,
+	printedOmenpathToken,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init
