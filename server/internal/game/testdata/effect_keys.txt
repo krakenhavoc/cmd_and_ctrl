@@ -598,6 +598,7 @@ body reckless-blaze/add-red
 body red-hulk/damage
 body redirection/that-much-to-the-sources-controller
 body rediscover-the-way/double-strike
+body reflexive/gap7-f119-richlau-headmaster
 body regenerations-restored/extra-turn
 body remnant-of-the-rising-star/counters
 body renown/grow
@@ -1244,6 +1245,8 @@ choose choose-cards/gap7-f116-mentor-of-evos-isle-flying
 choose choose-cards/gap7-f116-plaguecrafters-familiar-deathtouch
 choose choose-cards/gap7-f116-reckless-ringleader-haste
 choose choose-cards/gap7-f117-veteran-charger-pump
+choose choose-cards/gap7-f119-bloodsprout-talisman-cost
+choose choose-cards/gap7-f119-turbocharged-escape-vehicle
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -3827,6 +3830,8 @@ payunless pay-unless/gap-b54-volatile-stormdrake-sacrifice
 payunless pay-unless/gap-b55-voltstorm-angel
 payunless pay-unless/gap5-d075-squealing-devil-pump
 payunless pay-unless/gap7-f115-benalish-partisan-return
+payunless pay-unless/gap7-f119-richlau-headmaster
+payunless pay-unless/gap7-f119-tomakul-phoenix-return
 payunless pay-unless/genesis-return-creature-card
 payunless pay-unless/giants-amulet-giant-and-attach
 payunless pay-unless/glint-sleeve-siphoner-draw-and-lose
