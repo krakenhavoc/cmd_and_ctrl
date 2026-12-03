@@ -88,6 +88,10 @@ var perpetualModKinds = map[ModKind]bool{
 	ModSetBasePower:     true, // layer 7b: "perpetually has base power …"
 	ModSetBaseToughness: true, // layer 7b
 	ModModifyPT:         true, // layer 7c: "perpetually gets +X/+Y"
+	// ModIntensify is not a layer kind: "<card> intensifies by N"
+	// (intensity.go, S7-14). The layer gather and the off-battlefield
+	// fold skip it; IntensityOf reads it.
+	ModIntensify: true,
 }
 
 // PerpetualModKindAllowed reports whether a perpetual change may be the
@@ -197,6 +201,9 @@ func (g *Game) perpetualContinuousEffectsLocked() []ContinuousEffect {
 			continue
 		}
 		for _, p := range c.Perpetual {
+			if p.Mod.Kind == ModIntensify {
+				continue // not a layer kind (intensity.go)
+			}
 			records = append(records, ScopedEffect{
 				Affected:   []AffectedObject{{ID: c.InstanceID}},
 				Mods:       []Mod{p.Mod},

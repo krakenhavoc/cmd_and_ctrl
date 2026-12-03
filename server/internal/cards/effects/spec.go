@@ -2297,6 +2297,12 @@ type Spec struct {
 	// the deal begins (game/starting_deck.go).
 	StartInOpeningHand bool
 
+	// StartingIntensity is "Starting intensity N" (an MTG Arena mechanic;
+	// S7-14, game/intensity.go): the card has an intensity, N until
+	// something intensifies it. Build it with Intensity(n), since 0 is a
+	// legal start. Nil for every other card.
+	StartingIntensity *int
+
 	// StartingPlayer is a face-up conspiracy's "You are the starting player.
 	// If multiple players would be the starting player, one of those players
 	// is chosen at random." (Power Play, #5557): its owner takes the first
