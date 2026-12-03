@@ -229,6 +229,12 @@ type PermissionFilter struct {
 	// noncreature spells as though they had flash" card wants.
 	NoncreatureOnly bool `json:"noncreatureOnly,omitempty"`
 
+	// NonAuraOnly is "non-Aura": a card with the Aura subtype does not
+	// qualify (Mischievous Lookout's "a noncreature, non-Aura permanent
+	// spell from your graveyard", S82 GAP7 f121). Additive within a
+	// snapshot version: false is every permission written before it.
+	NonAuraOnly bool `json:"nonAuraOnly,omitempty"`
+
 	// CardType is a card type a qualifying card must have, lowercase
 	// ("artifact", "instant") — Apex Observatory's "the next spell you
 	// cast this turn of the chosen type" (#2709). Empty constrains
@@ -603,6 +609,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.NoncreatureOnly && c.IsCreature() {
+		return false
+	}
+	if f.NonAuraOnly && c.HasSubtype("Aura") {
 		return false
 	}
 	if f.CardType != "" && !c.HasCardType(strings.ToLower(f.CardType)) {

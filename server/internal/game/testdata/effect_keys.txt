@@ -868,6 +868,7 @@ castfollowup discord-lord-of-disharmony/copy-ability
 castfollowup emet-selch-of-the-third-seat-once-each-turn
 castfollowup finale-of-promise/copy-twice
 castfollowup fires-of-mount-doom-played
+castfollowup gap7-f121/mischievous-lookout-rat
 castfollowup ian-malcolm-chaotician-cast
 castfollowup kaervek-the-punisher-lose-2
 castfollowup kefka-dancing-mad-life-loss
@@ -1269,6 +1270,7 @@ choose choose-cards/gap7-f119-bloodsprout-talisman-cost
 choose choose-cards/gap7-f119-turbocharged-escape-vehicle
 choose choose-cards/gap7-f120-pull-of-the-mist-moon-grant
 choose choose-cards/gap7-f120-unsavory-kitchen-pump
+choose choose-cards/gap7-f121-elvish-elegy-take
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -6582,6 +6584,7 @@ tail tail/gap7-f033-caldera-breaker-exiled
 tail tail/gap7-f033-high-marshal-arguel-landed
 tail tail/gap7-f116-managorger-phoenix-return
 tail tail/gap7-f120-housemeld-exiled
+tail tail/gap7-f121-elvish-elegy-milled
 tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
