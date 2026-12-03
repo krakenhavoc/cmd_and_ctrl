@@ -2856,6 +2856,11 @@ func hasCardType(c *Card, lowerType string) bool {
 		if c.faceDownPermanent() {
 			return typeListHas(faceDownCharacteristic(*c).Types, lowerType)
 		}
+		// S7-04: a type a perpetual change added ("perpetually becomes a
+		// creature") is part of the card in every zone (perpetual.go).
+		if perpetualChangesTypes(c) {
+			return typeListHas(effectiveOf(c).Types, lowerType)
+		}
 		// ADR 0141, CR 702.103b: a bestowed spell is an Aura
 		// enchantment and not a creature (bestow.go).
 		if c.Bestowed {
@@ -2909,6 +2914,13 @@ func hasSubtype(c *Card, subtype string) bool {
 			return typeListHas(c.effective.Subtypes, subtype)
 		}
 		return typeListHas(faceDownCharacteristic(*c).Subtypes, subtype)
+	}
+	if c.effective == nil && perpetualChangesTypes(c) {
+		// S7-04: a subtype a perpetual change added is part of the card in
+		// every zone (perpetual.go).
+		if typeListHas(effectiveOf(c).Subtypes, subtype) {
+			return true
+		}
 	}
 	if c.effective == nil {
 		// ADR 0141, CR 702.103b: a bestowed spell is an Aura and has no

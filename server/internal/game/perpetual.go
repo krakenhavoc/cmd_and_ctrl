@@ -307,3 +307,15 @@ func (s *GameSnapshot) unknownPerpetualSnapshotKeys() []string {
 	}
 	return unknown
 }
+
+// perpetualChangesTypes reports whether the card carries a perpetual
+// change to its types or subtypes, so a type read off the battlefield has
+// to go through the fold (applyPerpetualOffBattlefield) and not the type line.
+func perpetualChangesTypes(c *Card) bool {
+	for i := range c.Perpetual {
+		if k := c.Perpetual[i].Mod.Kind; k == ModAddTypes || k == ModAddSubtypes {
+			return true
+		}
+	}
+	return false
+}
