@@ -19,12 +19,13 @@ const (
 	f126PursuitOracle    = "c28ffe4e-671d-41f0-b1cf-f3c8e5ac4c03"
 	f126RimewallOracle   = "e5349833-6187-4639-b347-76c6493b17c2"
 	f126PuppetRaiserOrcl = "e15e9024-0f84-4200-8105-c0863b2bfd45"
+	f126ScourOracle      = "6c7d857c-25cc-4970-9cbc-c05f5e40a35a"
 )
 
 func TestF126EveryCardIsRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
 		f126SapOracle: "Sap Vitality", f126PursuitOracle: "Ravenous Pursuit",
-		f126RimewallOracle: "Rimewall Protector", f126PuppetRaiserOrcl: "Puppet Raiser",
+		f126RimewallOracle: "Rimewall Protector", f126PuppetRaiserOrcl: "Puppet Raiser", f126ScourOracle: "Scour the Scene",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -206,5 +207,49 @@ func TestF126PuppetRaiserFindsNothingWhenNoCardMatches(t *testing.T) {
 	f126Settle(t, g, me.ID)
 	if !g.Exile.Contains(dead) || me.Hand.Contains(four) {
 		t.Error("the exile did not happen, or a card of the wrong mana value was sought")
+	}
+}
+
+// --- Scour the Scene -----------------------------------------------------
+
+// The enter trigger makes a 2/2 white and blue Detective; each artifact I
+// sacrifice lets me pick a creature card in hand or a creature I control
+// (not an opponent's), which perpetually gets +1/+0.
+func TestF126ScourTheSceneMakesADetectiveAndPumpsOnArtifactSacrifice(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	scour := effectstest.PushCatalogPermanent(g, me.ID, "Scour the Scene", "Enchantment", f126ScourOracle, false)
+	g.WithWriteLock(func() { g.EmitEvent(game.Event{Kind: game.EventETB, CardID: scour}) })
+	f126Settle(t, g, me.ID)
+	detectives := 0
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == me.ID && c.IsToken() && c.Power == 2 && c.Toughness == 2 && slices.Contains(c.Colors, "W") && slices.Contains(c.Colors, "U") {
+			detectives++
+		}
+	}
+	if detectives != 1 {
+		t.Fatalf("%d white and blue 2/2 tokens, want 1", detectives)
+	}
+
+	mine := effectstest.B12Creature(g, me.ID, "My Bear", "Creature — Bear", 2, 2)
+	theirs := effectstest.B12Creature(g, opp.ID, "Their Bear", "Creature — Bear", 2, 2)
+	handBear := f126HandCreature(me, "Hand Bear", 2, 2)
+	relic := effectstest.B12Permanent(g, me.ID, "Relic", "Artifact")
+	g.WithWriteLock(func() {
+		if err := g.SacrificePermanentForEffect(relic); err != nil {
+			t.Fatalf("sacrifice: %v", err)
+		}
+	})
+	g.RunStateChecksForTest()
+	effectstest.PassPriorityAroundTable(t, g)
+	p := effectstest.LatestChooseCards(g, me.ID)
+	if p == nil || slices.Contains(p.ChooseCards, theirs) || !slices.Contains(p.ChooseCards, mine) || !slices.Contains(p.ChooseCards, handBear) {
+		t.Fatalf("prompt %+v; want my creatures and my hand's creature card, not the opponent's", p)
+	}
+	effectstest.AnswerChooseCards(t, g, me.ID, handBear)
+	f126Settle(t, g, me.ID)
+	if c := f126Card(g, handBear); c.CurrentPower() != 3 || c.CurrentToughness() != 2 {
+		t.Errorf("the chosen card is %d/%d, want 3/2", c.CurrentPower(), c.CurrentToughness())
 	}
 }

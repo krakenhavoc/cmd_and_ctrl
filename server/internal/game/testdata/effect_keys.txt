@@ -1252,6 +1252,7 @@ choose choose-cards/gap7-f116-reckless-ringleader-haste
 choose choose-cards/gap7-f117-veteran-charger-pump
 choose choose-cards/gap7-f126-ravenous-pursuit
 choose choose-cards/gap7-f126-sap-vitality-pump
+choose choose-cards/gap7-f126-scour-the-scene
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
