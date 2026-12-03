@@ -3006,6 +3006,7 @@ confirm confirm/territory-culler-take
 confirm confirm/territory-culler-to-graveyard
 confirm confirm/thalakos-deceiver-sacrifice
 confirm confirm/the-celestus-loot
+confirm confirm/the-countess-of-counterspells-counter
 confirm confirm/the-day-of-the-doctor-exile-others
 confirm confirm/the-everforger-copy
 confirm confirm/the-falcon-sacrifice
@@ -4833,6 +4834,7 @@ run prompt-run/the-master-formed-anew-body-thief
 run prompt-run/the-meep-base-power-and-toughness
 run prompt-run/the-promise-of-kahless-sacrifice-return
 run prompt-run/the-sackville-bagginses-sacrifice
+run prompt-run/the-underworld-fantasy-queen-sacrifice
 run prompt-run/the-war-games-exile
 run prompt-run/thomil-the-destroyer-add-bbb
 run prompt-run/three-dog-sacrificed-aura
@@ -6510,6 +6512,7 @@ tail sacrificed-one/prompt-run/the-huntsmans-redemption-sacrificed
 tail sacrificed-one/prompt-run/the-meep-base-power-and-toughness
 tail sacrificed-one/prompt-run/the-promise-of-kahless-sacrifice-return
 tail sacrificed-one/prompt-run/the-sackville-bagginses-sacrifice
+tail sacrificed-one/prompt-run/the-underworld-fantasy-queen-sacrifice
 tail sacrificed-one/prompt-run/thomil-the-destroyer-add-bbb
 tail sacrificed-one/prompt-run/three-dog-sacrificed-aura
 tail sacrificed-one/prompt-run/tiger-tribe-hunter-sacrifice
@@ -6971,6 +6974,7 @@ tail then/gap-b07-soul-separator-tokens
 tail then/gap-b56-charitable-levy
 tail then/gap-b92-shuffle-then-investigate
 tail then/gap5-d076-swift-silence-counter-next
+tail then/gap7-f180-countess-nail-copy
 tail then/get-energy
 tail then/ghastly-conscription-exiled
 tail then/ghastly-death-tyrant-lose-life
