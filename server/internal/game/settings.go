@@ -91,6 +91,8 @@ const (
 	SettingFreeMulligans   = "free_mulligans"
 	SettingAwayAfter       = "away_after"
 	SettingPlanechase      = "planechase"
+	// SettingVanguard is the Vanguard option (ADR 0232).
+	SettingVanguard = "vanguard"
 	// SettingFormat is declared in format.go.
 )
 
@@ -140,6 +142,11 @@ type TableSettings struct {
 	// Start builds the planar deck. omitempty keeps every snapshot of a
 	// table without it byte-identical.
 	Planechase bool `json:"planechase,omitempty"`
+	// Vanguard plays the game with a vanguard card in each player's
+	// command zone (CR 902, ADR 0232, vanguard.go). Fixed once the game
+	// is active: Start deals the vanguards. omitempty keeps every
+	// snapshot of a table without it byte-identical.
+	Vanguard bool `json:"vanguard,omitempty"`
 	// Format is the table's format (ADR 0222 §1, format.go). Read it
 	// only through EffectiveFormat or FormatSpec: the stored zero value
 	// is Commander, which is what a snapshot written before the field
@@ -201,6 +208,8 @@ type SettingsPatch struct {
 	AwayAfter *int `json:"away_after,omitempty"`
 	// Planechase is refused after Start (ErrPlanechaseLocked).
 	Planechase *bool `json:"planechase,omitempty"`
+	// Vanguard is refused after Start (ErrVanguardLocked).
+	Vanguard *bool `json:"vanguard,omitempty"`
 	// Format is refused after Start (ErrFormatLocked), and when more
 	// seats are taken than the format has (ErrFormatSeats). A change
 	// with no StartingLife beside it also sets the format's own
@@ -306,6 +315,9 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.Planechase != nil && *patch.Planechase != g.Settings.Planechase && g.State != StateLobby {
 		return ErrPlanechaseLocked
 	}
+	if patch.Vanguard != nil && *patch.Vanguard != g.Settings.Vanguard && g.State != StateLobby {
+		return ErrVanguardLocked
+	}
 	old := g.Settings
 	next := old
 	if patch.Format != nil {
@@ -366,6 +378,9 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.Planechase != nil {
 		next.Planechase = *patch.Planechase
 	}
+	if patch.Vanguard != nil {
+		next.Vanguard = *patch.Vanguard
+	}
 	if patch.AwayAfter != nil {
 		next.AwayAfter = *patch.AwayAfter
 		if next.AwayAfter == 0 {
@@ -414,6 +429,7 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	emit(SettingFreeMulligans, strconv.Itoa(old.EffectiveFreeMulligans()), strconv.Itoa(next.EffectiveFreeMulligans()))
 	emit(SettingAwayAfter, strconv.Itoa(old.EffectiveAwayAfter()), strconv.Itoa(next.EffectiveAwayAfter()))
 	emit(SettingPlanechase, strconv.FormatBool(old.Planechase), strconv.FormatBool(next.Planechase))
+	emit(SettingVanguard, strconv.FormatBool(old.Vanguard), strconv.FormatBool(next.Vanguard))
 	return nil
 }
 

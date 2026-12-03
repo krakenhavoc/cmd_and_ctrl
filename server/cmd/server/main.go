@@ -609,6 +609,8 @@ func main() {
 		col := deck.NewCollection(cardIdx)
 		game.OutsideCollection = col
 		game.PlanarCards = col
+		// ADR 0232 §5: and the Vanguard option's vanguards.
+		game.VanguardCards = col
 		// #6257: Spy Kit's "all names of nonlegendary creature cards"
 		// asks the same database which names those are.
 		game.NonlegendaryCreatureCardName = col.IsNonlegendaryCreatureCardName

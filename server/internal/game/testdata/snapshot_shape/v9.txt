@@ -281,6 +281,7 @@ battlefield.cards[].goads[].expiresAtTurnsBegun	number:int
 battlefield.cards[].goads[].forRestOfGame	bool
 battlefield.cards[].grantedAbilities	array
 battlefield.cards[].grantedAbilities[]	string
+battlefield.cards[].handModifier	number:int
 battlefield.cards[].harnessed	bool
 battlefield.cards[].hauntedEpoch	number:int
 battlefield.cards[].hauntedId	custom(uuid.UUID)
@@ -297,6 +298,7 @@ battlefield.cards[].keywords[]	string
 battlefield.cards[].knownBy	map:array
 battlefield.cards[].knownBy{}	bool
 battlefield.cards[].layout	string
+battlefield.cards[].lifeModifier	number:int
 battlefield.cards[].linkedPermanent	object
 battlefield.cards[].linkedPermanent.epoch	number:int
 battlefield.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -1213,6 +1215,7 @@ delayedTriggers[].copiesSpell.card.goads[].expiresAtTurnsBegun	number:int
 delayedTriggers[].copiesSpell.card.goads[].forRestOfGame	bool
 delayedTriggers[].copiesSpell.card.grantedAbilities	array
 delayedTriggers[].copiesSpell.card.grantedAbilities[]	string
+delayedTriggers[].copiesSpell.card.handModifier	number:int
 delayedTriggers[].copiesSpell.card.harnessed	bool
 delayedTriggers[].copiesSpell.card.hauntedEpoch	number:int
 delayedTriggers[].copiesSpell.card.hauntedId	custom(uuid.UUID)
@@ -1229,6 +1232,7 @@ delayedTriggers[].copiesSpell.card.keywords[]	string
 delayedTriggers[].copiesSpell.card.knownBy	map:array
 delayedTriggers[].copiesSpell.card.knownBy{}	bool
 delayedTriggers[].copiesSpell.card.layout	string
+delayedTriggers[].copiesSpell.card.lifeModifier	number:int
 delayedTriggers[].copiesSpell.card.linkedPermanent	object
 delayedTriggers[].copiesSpell.card.linkedPermanent.epoch	number:int
 delayedTriggers[].copiesSpell.card.linkedPermanent.id	custom(uuid.UUID)
@@ -2561,6 +2565,7 @@ enteringTokens[].goads[].expiresAtTurnsBegun	number:int
 enteringTokens[].goads[].forRestOfGame	bool
 enteringTokens[].grantedAbilities	array
 enteringTokens[].grantedAbilities[]	string
+enteringTokens[].handModifier	number:int
 enteringTokens[].harnessed	bool
 enteringTokens[].hauntedEpoch	number:int
 enteringTokens[].hauntedId	custom(uuid.UUID)
@@ -2577,6 +2582,7 @@ enteringTokens[].keywords[]	string
 enteringTokens[].knownBy	map:array
 enteringTokens[].knownBy{}	bool
 enteringTokens[].layout	string
+enteringTokens[].lifeModifier	number:int
 enteringTokens[].linkedPermanent	object
 enteringTokens[].linkedPermanent.epoch	number:int
 enteringTokens[].linkedPermanent.id	custom(uuid.UUID)
@@ -3552,6 +3558,7 @@ exile.cards[].goads[].expiresAtTurnsBegun	number:int
 exile.cards[].goads[].forRestOfGame	bool
 exile.cards[].grantedAbilities	array
 exile.cards[].grantedAbilities[]	string
+exile.cards[].handModifier	number:int
 exile.cards[].harnessed	bool
 exile.cards[].hauntedEpoch	number:int
 exile.cards[].hauntedId	custom(uuid.UUID)
@@ -3568,6 +3575,7 @@ exile.cards[].keywords[]	string
 exile.cards[].knownBy	map:array
 exile.cards[].knownBy{}	bool
 exile.cards[].layout	string
+exile.cards[].lifeModifier	number:int
 exile.cards[].linkedPermanent	object
 exile.cards[].linkedPermanent.epoch	number:int
 exile.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -13305,6 +13313,7 @@ frozenEntries[].event.keywordActionTail.armyToken.goads[].expiresAtTurnsBegun	nu
 frozenEntries[].event.keywordActionTail.armyToken.goads[].forRestOfGame	bool
 frozenEntries[].event.keywordActionTail.armyToken.grantedAbilities	array
 frozenEntries[].event.keywordActionTail.armyToken.grantedAbilities[]	string
+frozenEntries[].event.keywordActionTail.armyToken.handModifier	number:int
 frozenEntries[].event.keywordActionTail.armyToken.harnessed	bool
 frozenEntries[].event.keywordActionTail.armyToken.hauntedEpoch	number:int
 frozenEntries[].event.keywordActionTail.armyToken.hauntedId	custom(uuid.UUID)
@@ -13321,6 +13330,7 @@ frozenEntries[].event.keywordActionTail.armyToken.keywords[]	string
 frozenEntries[].event.keywordActionTail.armyToken.knownBy	map:array
 frozenEntries[].event.keywordActionTail.armyToken.knownBy{}	bool
 frozenEntries[].event.keywordActionTail.armyToken.layout	string
+frozenEntries[].event.keywordActionTail.armyToken.lifeModifier	number:int
 frozenEntries[].event.keywordActionTail.armyToken.linkedPermanent	object
 frozenEntries[].event.keywordActionTail.armyToken.linkedPermanent.epoch	number:int
 frozenEntries[].event.keywordActionTail.armyToken.linkedPermanent.id	custom(uuid.UUID)
@@ -16557,6 +16567,7 @@ frozenEntries[].event.millTail.run.planned[].goads[].expiresAtTurnsBegun	number:
 frozenEntries[].event.millTail.run.planned[].goads[].forRestOfGame	bool
 frozenEntries[].event.millTail.run.planned[].grantedAbilities	array
 frozenEntries[].event.millTail.run.planned[].grantedAbilities[]	string
+frozenEntries[].event.millTail.run.planned[].handModifier	number:int
 frozenEntries[].event.millTail.run.planned[].harnessed	bool
 frozenEntries[].event.millTail.run.planned[].hauntedEpoch	number:int
 frozenEntries[].event.millTail.run.planned[].hauntedId	custom(uuid.UUID)
@@ -16573,6 +16584,7 @@ frozenEntries[].event.millTail.run.planned[].keywords[]	string
 frozenEntries[].event.millTail.run.planned[].knownBy	map:array
 frozenEntries[].event.millTail.run.planned[].knownBy{}	bool
 frozenEntries[].event.millTail.run.planned[].layout	string
+frozenEntries[].event.millTail.run.planned[].lifeModifier	number:int
 frozenEntries[].event.millTail.run.planned[].linkedPermanent	object
 frozenEntries[].event.millTail.run.planned[].linkedPermanent.epoch	number:int
 frozenEntries[].event.millTail.run.planned[].linkedPermanent.id	custom(uuid.UUID)
@@ -17419,6 +17431,7 @@ frozenEntries[].event.millTail.run.seen[].goads[].expiresAtTurnsBegun	number:int
 frozenEntries[].event.millTail.run.seen[].goads[].forRestOfGame	bool
 frozenEntries[].event.millTail.run.seen[].grantedAbilities	array
 frozenEntries[].event.millTail.run.seen[].grantedAbilities[]	string
+frozenEntries[].event.millTail.run.seen[].handModifier	number:int
 frozenEntries[].event.millTail.run.seen[].harnessed	bool
 frozenEntries[].event.millTail.run.seen[].hauntedEpoch	number:int
 frozenEntries[].event.millTail.run.seen[].hauntedId	custom(uuid.UUID)
@@ -17435,6 +17448,7 @@ frozenEntries[].event.millTail.run.seen[].keywords[]	string
 frozenEntries[].event.millTail.run.seen[].knownBy	map:array
 frozenEntries[].event.millTail.run.seen[].knownBy{}	bool
 frozenEntries[].event.millTail.run.seen[].layout	string
+frozenEntries[].event.millTail.run.seen[].lifeModifier	number:int
 frozenEntries[].event.millTail.run.seen[].linkedPermanent	object
 frozenEntries[].event.millTail.run.seen[].linkedPermanent.epoch	number:int
 frozenEntries[].event.millTail.run.seen[].linkedPermanent.id	custom(uuid.UUID)
@@ -20682,6 +20696,7 @@ frozenEntries[].event.tokenGroups[].template.goads[].expiresAtTurnsBegun	number:
 frozenEntries[].event.tokenGroups[].template.goads[].forRestOfGame	bool
 frozenEntries[].event.tokenGroups[].template.grantedAbilities	array
 frozenEntries[].event.tokenGroups[].template.grantedAbilities[]	string
+frozenEntries[].event.tokenGroups[].template.handModifier	number:int
 frozenEntries[].event.tokenGroups[].template.harnessed	bool
 frozenEntries[].event.tokenGroups[].template.hauntedEpoch	number:int
 frozenEntries[].event.tokenGroups[].template.hauntedId	custom(uuid.UUID)
@@ -20698,6 +20713,7 @@ frozenEntries[].event.tokenGroups[].template.keywords[]	string
 frozenEntries[].event.tokenGroups[].template.knownBy	map:array
 frozenEntries[].event.tokenGroups[].template.knownBy{}	bool
 frozenEntries[].event.tokenGroups[].template.layout	string
+frozenEntries[].event.tokenGroups[].template.lifeModifier	number:int
 frozenEntries[].event.tokenGroups[].template.linkedPermanent	object
 frozenEntries[].event.tokenGroups[].template.linkedPermanent.epoch	number:int
 frozenEntries[].event.tokenGroups[].template.linkedPermanent.id	custom(uuid.UUID)
@@ -22346,6 +22362,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.goads[].expiresAtTurns
 frozenEntries[].event.tokensAfterMove[].groups[].template.goads[].forRestOfGame	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.grantedAbilities	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.grantedAbilities[]	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.handModifier	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.harnessed	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.hauntedEpoch	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.hauntedId	custom(uuid.UUID)
@@ -22362,6 +22379,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.keywords[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.knownBy	map:array
 frozenEntries[].event.tokensAfterMove[].groups[].template.knownBy{}	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.layout	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.lifeModifier	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.linkedPermanent	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.linkedPermanent.epoch	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.linkedPermanent.id	custom(uuid.UUID)
@@ -23222,6 +23240,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].goads[].expiresAtTurnsB
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].goads[].forRestOfGame	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].grantedAbilities	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].grantedAbilities[]	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].handModifier	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].harnessed	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].hauntedEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].hauntedId	custom(uuid.UUID)
@@ -23238,6 +23257,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].keywords[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].knownBy	map:array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].knownBy{}	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].layout	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].lifeModifier	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].linkedPermanent	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].linkedPermanent.epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].linkedPermanent.id	custom(uuid.UUID)
@@ -24084,6 +24104,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].goads[].expiresAtTurnsBegu
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].goads[].forRestOfGame	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].grantedAbilities	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].grantedAbilities[]	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].handModifier	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].harnessed	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].hauntedEpoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].hauntedId	custom(uuid.UUID)
@@ -24100,6 +24121,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].keywords[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].knownBy	map:array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].knownBy{}	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].layout	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].lifeModifier	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].linkedPermanent	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].linkedPermanent.epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].linkedPermanent.id	custom(uuid.UUID)
@@ -28997,6 +29019,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].goads[].expiresAtTurnsBegun	n
 frozenEntries[].event.zoneRoute.simultaneousExit[].goads[].forRestOfGame	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].grantedAbilities	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].grantedAbilities[]	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].handModifier	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].harnessed	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].hauntedEpoch	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].hauntedId	custom(uuid.UUID)
@@ -29013,6 +29036,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].keywords[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].knownBy	map:array
 frozenEntries[].event.zoneRoute.simultaneousExit[].knownBy{}	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].layout	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].lifeModifier	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].linkedPermanent	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].linkedPermanent.epoch	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].linkedPermanent.id	custom(uuid.UUID)
@@ -31150,6 +31174,7 @@ lastKnownStack[].card.goads[].expiresAtTurnsBegun	number:int
 lastKnownStack[].card.goads[].forRestOfGame	bool
 lastKnownStack[].card.grantedAbilities	array
 lastKnownStack[].card.grantedAbilities[]	string
+lastKnownStack[].card.handModifier	number:int
 lastKnownStack[].card.harnessed	bool
 lastKnownStack[].card.hauntedEpoch	number:int
 lastKnownStack[].card.hauntedId	custom(uuid.UUID)
@@ -31166,6 +31191,7 @@ lastKnownStack[].card.keywords[]	string
 lastKnownStack[].card.knownBy	map:array
 lastKnownStack[].card.knownBy{}	bool
 lastKnownStack[].card.layout	string
+lastKnownStack[].card.lifeModifier	number:int
 lastKnownStack[].card.linkedPermanent	object
 lastKnownStack[].card.linkedPermanent.epoch	number:int
 lastKnownStack[].card.linkedPermanent.id	custom(uuid.UUID)
@@ -32546,6 +32572,7 @@ match.decks[].fixed[].goads[].expiresAtTurnsBegun	number:int
 match.decks[].fixed[].goads[].forRestOfGame	bool
 match.decks[].fixed[].grantedAbilities	array
 match.decks[].fixed[].grantedAbilities[]	string
+match.decks[].fixed[].handModifier	number:int
 match.decks[].fixed[].harnessed	bool
 match.decks[].fixed[].hauntedEpoch	number:int
 match.decks[].fixed[].hauntedId	custom(uuid.UUID)
@@ -32562,6 +32589,7 @@ match.decks[].fixed[].keywords[]	string
 match.decks[].fixed[].knownBy	map:array
 match.decks[].fixed[].knownBy{}	bool
 match.decks[].fixed[].layout	string
+match.decks[].fixed[].lifeModifier	number:int
 match.decks[].fixed[].linkedPermanent	object
 match.decks[].fixed[].linkedPermanent.epoch	number:int
 match.decks[].fixed[].linkedPermanent.id	custom(uuid.UUID)
@@ -33406,6 +33434,7 @@ match.decks[].main[].goads[].expiresAtTurnsBegun	number:int
 match.decks[].main[].goads[].forRestOfGame	bool
 match.decks[].main[].grantedAbilities	array
 match.decks[].main[].grantedAbilities[]	string
+match.decks[].main[].handModifier	number:int
 match.decks[].main[].harnessed	bool
 match.decks[].main[].hauntedEpoch	number:int
 match.decks[].main[].hauntedId	custom(uuid.UUID)
@@ -33422,6 +33451,7 @@ match.decks[].main[].keywords[]	string
 match.decks[].main[].knownBy	map:array
 match.decks[].main[].knownBy{}	bool
 match.decks[].main[].layout	string
+match.decks[].main[].lifeModifier	number:int
 match.decks[].main[].linkedPermanent	object
 match.decks[].main[].linkedPermanent.epoch	number:int
 match.decks[].main[].linkedPermanent.id	custom(uuid.UUID)
@@ -34269,6 +34299,7 @@ match.decks[].side[].goads[].expiresAtTurnsBegun	number:int
 match.decks[].side[].goads[].forRestOfGame	bool
 match.decks[].side[].grantedAbilities	array
 match.decks[].side[].grantedAbilities[]	string
+match.decks[].side[].handModifier	number:int
 match.decks[].side[].harnessed	bool
 match.decks[].side[].hauntedEpoch	number:int
 match.decks[].side[].hauntedId	custom(uuid.UUID)
@@ -34285,6 +34316,7 @@ match.decks[].side[].keywords[]	string
 match.decks[].side[].knownBy	map:array
 match.decks[].side[].knownBy{}	bool
 match.decks[].side[].layout	string
+match.decks[].side[].lifeModifier	number:int
 match.decks[].side[].linkedPermanent	object
 match.decks[].side[].linkedPermanent.epoch	number:int
 match.decks[].side[].linkedPermanent.id	custom(uuid.UUID)
@@ -42927,6 +42959,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.goads[].expiresAtTurnsBegun	nu
 movesAwaitingTokens[].keywordActionTail.armyToken.goads[].forRestOfGame	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.grantedAbilities	array
 movesAwaitingTokens[].keywordActionTail.armyToken.grantedAbilities[]	string
+movesAwaitingTokens[].keywordActionTail.armyToken.handModifier	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.harnessed	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.hauntedEpoch	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.hauntedId	custom(uuid.UUID)
@@ -42943,6 +42976,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.keywords[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.knownBy	map:array
 movesAwaitingTokens[].keywordActionTail.armyToken.knownBy{}	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.layout	string
+movesAwaitingTokens[].keywordActionTail.armyToken.lifeModifier	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.linkedPermanent	object
 movesAwaitingTokens[].keywordActionTail.armyToken.linkedPermanent.epoch	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.linkedPermanent.id	custom(uuid.UUID)
@@ -46179,6 +46213,7 @@ movesAwaitingTokens[].millTail.run.planned[].goads[].expiresAtTurnsBegun	number:
 movesAwaitingTokens[].millTail.run.planned[].goads[].forRestOfGame	bool
 movesAwaitingTokens[].millTail.run.planned[].grantedAbilities	array
 movesAwaitingTokens[].millTail.run.planned[].grantedAbilities[]	string
+movesAwaitingTokens[].millTail.run.planned[].handModifier	number:int
 movesAwaitingTokens[].millTail.run.planned[].harnessed	bool
 movesAwaitingTokens[].millTail.run.planned[].hauntedEpoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].hauntedId	custom(uuid.UUID)
@@ -46195,6 +46230,7 @@ movesAwaitingTokens[].millTail.run.planned[].keywords[]	string
 movesAwaitingTokens[].millTail.run.planned[].knownBy	map:array
 movesAwaitingTokens[].millTail.run.planned[].knownBy{}	bool
 movesAwaitingTokens[].millTail.run.planned[].layout	string
+movesAwaitingTokens[].millTail.run.planned[].lifeModifier	number:int
 movesAwaitingTokens[].millTail.run.planned[].linkedPermanent	object
 movesAwaitingTokens[].millTail.run.planned[].linkedPermanent.epoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].linkedPermanent.id	custom(uuid.UUID)
@@ -47041,6 +47077,7 @@ movesAwaitingTokens[].millTail.run.seen[].goads[].expiresAtTurnsBegun	number:int
 movesAwaitingTokens[].millTail.run.seen[].goads[].forRestOfGame	bool
 movesAwaitingTokens[].millTail.run.seen[].grantedAbilities	array
 movesAwaitingTokens[].millTail.run.seen[].grantedAbilities[]	string
+movesAwaitingTokens[].millTail.run.seen[].handModifier	number:int
 movesAwaitingTokens[].millTail.run.seen[].harnessed	bool
 movesAwaitingTokens[].millTail.run.seen[].hauntedEpoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].hauntedId	custom(uuid.UUID)
@@ -47057,6 +47094,7 @@ movesAwaitingTokens[].millTail.run.seen[].keywords[]	string
 movesAwaitingTokens[].millTail.run.seen[].knownBy	map:array
 movesAwaitingTokens[].millTail.run.seen[].knownBy{}	bool
 movesAwaitingTokens[].millTail.run.seen[].layout	string
+movesAwaitingTokens[].millTail.run.seen[].lifeModifier	number:int
 movesAwaitingTokens[].millTail.run.seen[].linkedPermanent	object
 movesAwaitingTokens[].millTail.run.seen[].linkedPermanent.epoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].linkedPermanent.id	custom(uuid.UUID)
@@ -50304,6 +50342,7 @@ movesAwaitingTokens[].tokenGroups[].template.goads[].expiresAtTurnsBegun	number:
 movesAwaitingTokens[].tokenGroups[].template.goads[].forRestOfGame	bool
 movesAwaitingTokens[].tokenGroups[].template.grantedAbilities	array
 movesAwaitingTokens[].tokenGroups[].template.grantedAbilities[]	string
+movesAwaitingTokens[].tokenGroups[].template.handModifier	number:int
 movesAwaitingTokens[].tokenGroups[].template.harnessed	bool
 movesAwaitingTokens[].tokenGroups[].template.hauntedEpoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.hauntedId	custom(uuid.UUID)
@@ -50320,6 +50359,7 @@ movesAwaitingTokens[].tokenGroups[].template.keywords[]	string
 movesAwaitingTokens[].tokenGroups[].template.knownBy	map:array
 movesAwaitingTokens[].tokenGroups[].template.knownBy{}	bool
 movesAwaitingTokens[].tokenGroups[].template.layout	string
+movesAwaitingTokens[].tokenGroups[].template.lifeModifier	number:int
 movesAwaitingTokens[].tokenGroups[].template.linkedPermanent	object
 movesAwaitingTokens[].tokenGroups[].template.linkedPermanent.epoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.linkedPermanent.id	custom(uuid.UUID)
@@ -51968,6 +52008,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.goads[].expiresAtTurns
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.goads[].forRestOfGame	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.grantedAbilities	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.grantedAbilities[]	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.handModifier	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.harnessed	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.hauntedEpoch	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.hauntedId	custom(uuid.UUID)
@@ -51984,6 +52025,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.keywords[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.knownBy	map:array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.knownBy{}	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.layout	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.lifeModifier	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.linkedPermanent	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.linkedPermanent.epoch	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.linkedPermanent.id	custom(uuid.UUID)
@@ -52844,6 +52886,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].goads[].expiresAtTurnsB
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].goads[].forRestOfGame	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].grantedAbilities	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].grantedAbilities[]	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].handModifier	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].harnessed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].hauntedEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].hauntedId	custom(uuid.UUID)
@@ -52860,6 +52903,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].keywords[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].knownBy	map:array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].knownBy{}	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].layout	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].lifeModifier	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].linkedPermanent	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].linkedPermanent.epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].linkedPermanent.id	custom(uuid.UUID)
@@ -53706,6 +53750,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].goads[].expiresAtTurnsBegu
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].goads[].forRestOfGame	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].grantedAbilities	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].grantedAbilities[]	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].handModifier	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].harnessed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].hauntedEpoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].hauntedId	custom(uuid.UUID)
@@ -53722,6 +53767,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].keywords[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].knownBy	map:array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].knownBy{}	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].layout	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].lifeModifier	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].linkedPermanent	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].linkedPermanent.epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].linkedPermanent.id	custom(uuid.UUID)
@@ -58619,6 +58665,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].goads[].expiresAtTurnsBegun	n
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].goads[].forRestOfGame	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].grantedAbilities	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].grantedAbilities[]	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].handModifier	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].harnessed	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].hauntedEpoch	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].hauntedId	custom(uuid.UUID)
@@ -58635,6 +58682,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].keywords[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].knownBy	map:array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].knownBy{}	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].layout	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].lifeModifier	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].linkedPermanent	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].linkedPermanent.epoch	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].linkedPermanent.id	custom(uuid.UUID)
@@ -61199,6 +61247,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.goads[].expiresAtTurnsBeg
 pendingChoices[].attackSplit.settled.chosen[].template.goads[].forRestOfGame	bool
 pendingChoices[].attackSplit.settled.chosen[].template.grantedAbilities	array
 pendingChoices[].attackSplit.settled.chosen[].template.grantedAbilities[]	string
+pendingChoices[].attackSplit.settled.chosen[].template.handModifier	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.harnessed	bool
 pendingChoices[].attackSplit.settled.chosen[].template.hauntedEpoch	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.hauntedId	custom(uuid.UUID)
@@ -61215,6 +61264,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.keywords[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.knownBy	map:array
 pendingChoices[].attackSplit.settled.chosen[].template.knownBy{}	bool
 pendingChoices[].attackSplit.settled.chosen[].template.layout	string
+pendingChoices[].attackSplit.settled.chosen[].template.lifeModifier	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.linkedPermanent	object
 pendingChoices[].attackSplit.settled.chosen[].template.linkedPermanent.epoch	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.linkedPermanent.id	custom(uuid.UUID)
@@ -62081,6 +62131,7 @@ pendingChoices[].attackSplit.settled.groups[].template.goads[].expiresAtTurnsBeg
 pendingChoices[].attackSplit.settled.groups[].template.goads[].forRestOfGame	bool
 pendingChoices[].attackSplit.settled.groups[].template.grantedAbilities	array
 pendingChoices[].attackSplit.settled.groups[].template.grantedAbilities[]	string
+pendingChoices[].attackSplit.settled.groups[].template.handModifier	number:int
 pendingChoices[].attackSplit.settled.groups[].template.harnessed	bool
 pendingChoices[].attackSplit.settled.groups[].template.hauntedEpoch	number:int
 pendingChoices[].attackSplit.settled.groups[].template.hauntedId	custom(uuid.UUID)
@@ -62097,6 +62148,7 @@ pendingChoices[].attackSplit.settled.groups[].template.keywords[]	string
 pendingChoices[].attackSplit.settled.groups[].template.knownBy	map:array
 pendingChoices[].attackSplit.settled.groups[].template.knownBy{}	bool
 pendingChoices[].attackSplit.settled.groups[].template.layout	string
+pendingChoices[].attackSplit.settled.groups[].template.lifeModifier	number:int
 pendingChoices[].attackSplit.settled.groups[].template.linkedPermanent	object
 pendingChoices[].attackSplit.settled.groups[].template.linkedPermanent.epoch	number:int
 pendingChoices[].attackSplit.settled.groups[].template.linkedPermanent.id	custom(uuid.UUID)
@@ -63725,6 +63777,7 @@ pendingChoices[].attackSplit.template.goads[].expiresAtTurnsBegun	number:int
 pendingChoices[].attackSplit.template.goads[].forRestOfGame	bool
 pendingChoices[].attackSplit.template.grantedAbilities	array
 pendingChoices[].attackSplit.template.grantedAbilities[]	string
+pendingChoices[].attackSplit.template.handModifier	number:int
 pendingChoices[].attackSplit.template.harnessed	bool
 pendingChoices[].attackSplit.template.hauntedEpoch	number:int
 pendingChoices[].attackSplit.template.hauntedId	custom(uuid.UUID)
@@ -63741,6 +63794,7 @@ pendingChoices[].attackSplit.template.keywords[]	string
 pendingChoices[].attackSplit.template.knownBy	map:array
 pendingChoices[].attackSplit.template.knownBy{}	bool
 pendingChoices[].attackSplit.template.layout	string
+pendingChoices[].attackSplit.template.lifeModifier	number:int
 pendingChoices[].attackSplit.template.linkedPermanent	object
 pendingChoices[].attackSplit.template.linkedPermanent.epoch	number:int
 pendingChoices[].attackSplit.template.linkedPermanent.id	custom(uuid.UUID)
@@ -65040,6 +65094,7 @@ pendingChoices[].copyWalk.src.goads[].expiresAtTurnsBegun	number:int
 pendingChoices[].copyWalk.src.goads[].forRestOfGame	bool
 pendingChoices[].copyWalk.src.grantedAbilities	array
 pendingChoices[].copyWalk.src.grantedAbilities[]	string
+pendingChoices[].copyWalk.src.handModifier	number:int
 pendingChoices[].copyWalk.src.harnessed	bool
 pendingChoices[].copyWalk.src.hauntedEpoch	number:int
 pendingChoices[].copyWalk.src.hauntedId	custom(uuid.UUID)
@@ -65056,6 +65111,7 @@ pendingChoices[].copyWalk.src.keywords[]	string
 pendingChoices[].copyWalk.src.knownBy	map:array
 pendingChoices[].copyWalk.src.knownBy{}	bool
 pendingChoices[].copyWalk.src.layout	string
+pendingChoices[].copyWalk.src.lifeModifier	number:int
 pendingChoices[].copyWalk.src.linkedPermanent	object
 pendingChoices[].copyWalk.src.linkedPermanent.epoch	number:int
 pendingChoices[].copyWalk.src.linkedPermanent.id	custom(uuid.UUID)
@@ -80323,6 +80379,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.goads[].exp
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.goads[].forRestOfGame	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.grantedAbilities	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.grantedAbilities[]	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.handModifier	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.harnessed	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.hauntedEpoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.hauntedId	custom(uuid.UUID)
@@ -80339,6 +80396,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.keywords[]	
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.knownBy	map:array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.knownBy{}	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.layout	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.lifeModifier	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.linkedPermanent	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.linkedPermanent.epoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.linkedPermanent.id	custom(uuid.UUID)
@@ -83575,6 +83633,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].goads[].expiresA
 pendingChoices[].replacementResume.event.millTail.run.planned[].goads[].forRestOfGame	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].grantedAbilities	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].grantedAbilities[]	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].handModifier	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].harnessed	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].hauntedEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].hauntedId	custom(uuid.UUID)
@@ -83591,6 +83650,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].keywords[]	strin
 pendingChoices[].replacementResume.event.millTail.run.planned[].knownBy	map:array
 pendingChoices[].replacementResume.event.millTail.run.planned[].knownBy{}	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].layout	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].lifeModifier	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].linkedPermanent	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].linkedPermanent.epoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].linkedPermanent.id	custom(uuid.UUID)
@@ -84437,6 +84497,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].goads[].expiresAtTu
 pendingChoices[].replacementResume.event.millTail.run.seen[].goads[].forRestOfGame	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].grantedAbilities	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].grantedAbilities[]	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].handModifier	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].harnessed	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].hauntedEpoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].hauntedId	custom(uuid.UUID)
@@ -84453,6 +84514,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].keywords[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].knownBy	map:array
 pendingChoices[].replacementResume.event.millTail.run.seen[].knownBy{}	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].layout	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].lifeModifier	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].linkedPermanent	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].linkedPermanent.epoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].linkedPermanent.id	custom(uuid.UUID)
@@ -87700,6 +87762,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.goads[].expiresA
 pendingChoices[].replacementResume.event.tokenGroups[].template.goads[].forRestOfGame	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.grantedAbilities	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.grantedAbilities[]	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.handModifier	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.harnessed	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.hauntedEpoch	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.hauntedId	custom(uuid.UUID)
@@ -87716,6 +87779,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.keywords[]	strin
 pendingChoices[].replacementResume.event.tokenGroups[].template.knownBy	map:array
 pendingChoices[].replacementResume.event.tokenGroups[].template.knownBy{}	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.layout	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.lifeModifier	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.linkedPermanent	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.linkedPermanent.epoch	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.linkedPermanent.id	custom(uuid.UUID)
@@ -89364,6 +89428,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.goa
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.goads[].forRestOfGame	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.grantedAbilities	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.grantedAbilities[]	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.handModifier	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.harnessed	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.hauntedEpoch	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.hauntedId	custom(uuid.UUID)
@@ -89380,6 +89445,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.key
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.knownBy	map:array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.knownBy{}	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.layout	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.lifeModifier	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.linkedPermanent	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.linkedPermanent.epoch	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.linkedPermanent.id	custom(uuid.UUID)
@@ -90240,6 +90306,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].goad
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].goads[].forRestOfGame	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].grantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].grantedAbilities[]	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].handModifier	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].harnessed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].hauntedEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].hauntedId	custom(uuid.UUID)
@@ -90256,6 +90323,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].keyw
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].knownBy	map:array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].knownBy{}	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].layout	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].lifeModifier	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].linkedPermanent	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].linkedPermanent.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].linkedPermanent.id	custom(uuid.UUID)
@@ -91102,6 +91170,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].goads[]
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].goads[].forRestOfGame	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].grantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].grantedAbilities[]	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].handModifier	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].harnessed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].hauntedEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].hauntedId	custom(uuid.UUID)
@@ -91118,6 +91187,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].keyword
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].knownBy	map:array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].knownBy{}	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].layout	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].lifeModifier	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].linkedPermanent	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].linkedPermanent.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].linkedPermanent.id	custom(uuid.UUID)
@@ -96015,6 +96085,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].goads[].ex
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].goads[].forRestOfGame	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].grantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].grantedAbilities[]	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].handModifier	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].harnessed	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].hauntedEpoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].hauntedId	custom(uuid.UUID)
@@ -96031,6 +96102,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].keywords[]
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].knownBy	map:array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].knownBy{}	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].layout	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].lifeModifier	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].linkedPermanent	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].linkedPermanent.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].linkedPermanent.id	custom(uuid.UUID)
@@ -99332,6 +99404,7 @@ pendingChoices[].targetWalk.frame.source.goads[].expiresAtTurnsBegun	number:int
 pendingChoices[].targetWalk.frame.source.goads[].forRestOfGame	bool
 pendingChoices[].targetWalk.frame.source.grantedAbilities	array
 pendingChoices[].targetWalk.frame.source.grantedAbilities[]	string
+pendingChoices[].targetWalk.frame.source.handModifier	number:int
 pendingChoices[].targetWalk.frame.source.harnessed	bool
 pendingChoices[].targetWalk.frame.source.hauntedEpoch	number:int
 pendingChoices[].targetWalk.frame.source.hauntedId	custom(uuid.UUID)
@@ -99348,6 +99421,7 @@ pendingChoices[].targetWalk.frame.source.keywords[]	string
 pendingChoices[].targetWalk.frame.source.knownBy	map:array
 pendingChoices[].targetWalk.frame.source.knownBy{}	bool
 pendingChoices[].targetWalk.frame.source.layout	string
+pendingChoices[].targetWalk.frame.source.lifeModifier	number:int
 pendingChoices[].targetWalk.frame.source.linkedPermanent	object
 pendingChoices[].targetWalk.frame.source.linkedPermanent.epoch	number:int
 pendingChoices[].targetWalk.frame.source.linkedPermanent.id	custom(uuid.UUID)
@@ -100784,6 +100858,7 @@ pendingChoices[].triggerFrame.source.goads[].expiresAtTurnsBegun	number:int
 pendingChoices[].triggerFrame.source.goads[].forRestOfGame	bool
 pendingChoices[].triggerFrame.source.grantedAbilities	array
 pendingChoices[].triggerFrame.source.grantedAbilities[]	string
+pendingChoices[].triggerFrame.source.handModifier	number:int
 pendingChoices[].triggerFrame.source.harnessed	bool
 pendingChoices[].triggerFrame.source.hauntedEpoch	number:int
 pendingChoices[].triggerFrame.source.hauntedId	custom(uuid.UUID)
@@ -100800,6 +100875,7 @@ pendingChoices[].triggerFrame.source.keywords[]	string
 pendingChoices[].triggerFrame.source.knownBy	map:array
 pendingChoices[].triggerFrame.source.knownBy{}	bool
 pendingChoices[].triggerFrame.source.layout	string
+pendingChoices[].triggerFrame.source.lifeModifier	number:int
 pendingChoices[].triggerFrame.source.linkedPermanent	object
 pendingChoices[].triggerFrame.source.linkedPermanent.epoch	number:int
 pendingChoices[].triggerFrame.source.linkedPermanent.id	custom(uuid.UUID)
@@ -102525,6 +102601,7 @@ phasedOut.cards[].goads[].expiresAtTurnsBegun	number:int
 phasedOut.cards[].goads[].forRestOfGame	bool
 phasedOut.cards[].grantedAbilities	array
 phasedOut.cards[].grantedAbilities[]	string
+phasedOut.cards[].handModifier	number:int
 phasedOut.cards[].harnessed	bool
 phasedOut.cards[].hauntedEpoch	number:int
 phasedOut.cards[].hauntedId	custom(uuid.UUID)
@@ -102541,6 +102618,7 @@ phasedOut.cards[].keywords[]	string
 phasedOut.cards[].knownBy	map:array
 phasedOut.cards[].knownBy{}	bool
 phasedOut.cards[].layout	string
+phasedOut.cards[].lifeModifier	number:int
 phasedOut.cards[].linkedPermanent	object
 phasedOut.cards[].linkedPermanent.epoch	number:int
 phasedOut.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -103393,6 +103471,7 @@ planechase.deck.cards[].goads[].expiresAtTurnsBegun	number:int
 planechase.deck.cards[].goads[].forRestOfGame	bool
 planechase.deck.cards[].grantedAbilities	array
 planechase.deck.cards[].grantedAbilities[]	string
+planechase.deck.cards[].handModifier	number:int
 planechase.deck.cards[].harnessed	bool
 planechase.deck.cards[].hauntedEpoch	number:int
 planechase.deck.cards[].hauntedId	custom(uuid.UUID)
@@ -103409,6 +103488,7 @@ planechase.deck.cards[].keywords[]	string
 planechase.deck.cards[].knownBy	map:array
 planechase.deck.cards[].knownBy{}	bool
 planechase.deck.cards[].layout	string
+planechase.deck.cards[].lifeModifier	number:int
 planechase.deck.cards[].linkedPermanent	object
 planechase.deck.cards[].linkedPermanent.epoch	number:int
 planechase.deck.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -104258,6 +104338,7 @@ planechase.faceUp.cards[].goads[].expiresAtTurnsBegun	number:int
 planechase.faceUp.cards[].goads[].forRestOfGame	bool
 planechase.faceUp.cards[].grantedAbilities	array
 planechase.faceUp.cards[].grantedAbilities[]	string
+planechase.faceUp.cards[].handModifier	number:int
 planechase.faceUp.cards[].harnessed	bool
 planechase.faceUp.cards[].hauntedEpoch	number:int
 planechase.faceUp.cards[].hauntedId	custom(uuid.UUID)
@@ -104274,6 +104355,7 @@ planechase.faceUp.cards[].keywords[]	string
 planechase.faceUp.cards[].knownBy	map:array
 planechase.faceUp.cards[].knownBy{}	bool
 planechase.faceUp.cards[].layout	string
+planechase.faceUp.cards[].lifeModifier	number:int
 planechase.faceUp.cards[].linkedPermanent	object
 planechase.faceUp.cards[].linkedPermanent.epoch	number:int
 planechase.faceUp.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -105386,6 +105468,7 @@ resolving.card.goads[].expiresAtTurnsBegun	number:int
 resolving.card.goads[].forRestOfGame	bool
 resolving.card.grantedAbilities	array
 resolving.card.grantedAbilities[]	string
+resolving.card.handModifier	number:int
 resolving.card.harnessed	bool
 resolving.card.hauntedEpoch	number:int
 resolving.card.hauntedId	custom(uuid.UUID)
@@ -105402,6 +105485,7 @@ resolving.card.keywords[]	string
 resolving.card.knownBy	map:array
 resolving.card.knownBy{}	bool
 resolving.card.layout	string
+resolving.card.lifeModifier	number:int
 resolving.card.linkedPermanent	object
 resolving.card.linkedPermanent.epoch	number:int
 resolving.card.linkedPermanent.id	custom(uuid.UUID)
@@ -106979,6 +107063,7 @@ seats[].attractionDeck.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].attractionDeck.cards[].goads[].forRestOfGame	bool
 seats[].attractionDeck.cards[].grantedAbilities	array
 seats[].attractionDeck.cards[].grantedAbilities[]	string
+seats[].attractionDeck.cards[].handModifier	number:int
 seats[].attractionDeck.cards[].harnessed	bool
 seats[].attractionDeck.cards[].hauntedEpoch	number:int
 seats[].attractionDeck.cards[].hauntedId	custom(uuid.UUID)
@@ -106995,6 +107080,7 @@ seats[].attractionDeck.cards[].keywords[]	string
 seats[].attractionDeck.cards[].knownBy	map:array
 seats[].attractionDeck.cards[].knownBy{}	bool
 seats[].attractionDeck.cards[].layout	string
+seats[].attractionDeck.cards[].lifeModifier	number:int
 seats[].attractionDeck.cards[].linkedPermanent	object
 seats[].attractionDeck.cards[].linkedPermanent.epoch	number:int
 seats[].attractionDeck.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -108049,6 +108135,7 @@ seats[].command.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].command.cards[].goads[].forRestOfGame	bool
 seats[].command.cards[].grantedAbilities	array
 seats[].command.cards[].grantedAbilities[]	string
+seats[].command.cards[].handModifier	number:int
 seats[].command.cards[].harnessed	bool
 seats[].command.cards[].hauntedEpoch	number:int
 seats[].command.cards[].hauntedId	custom(uuid.UUID)
@@ -108065,6 +108152,7 @@ seats[].command.cards[].keywords[]	string
 seats[].command.cards[].knownBy	map:array
 seats[].command.cards[].knownBy{}	bool
 seats[].command.cards[].layout	string
+seats[].command.cards[].lifeModifier	number:int
 seats[].command.cards[].linkedPermanent	object
 seats[].command.cards[].linkedPermanent.epoch	number:int
 seats[].command.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -108916,6 +109004,7 @@ seats[].companion.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].companion.cards[].goads[].forRestOfGame	bool
 seats[].companion.cards[].grantedAbilities	array
 seats[].companion.cards[].grantedAbilities[]	string
+seats[].companion.cards[].handModifier	number:int
 seats[].companion.cards[].harnessed	bool
 seats[].companion.cards[].hauntedEpoch	number:int
 seats[].companion.cards[].hauntedId	custom(uuid.UUID)
@@ -108932,6 +109021,7 @@ seats[].companion.cards[].keywords[]	string
 seats[].companion.cards[].knownBy	map:array
 seats[].companion.cards[].knownBy{}	bool
 seats[].companion.cards[].layout	string
+seats[].companion.cards[].lifeModifier	number:int
 seats[].companion.cards[].linkedPermanent	object
 seats[].companion.cards[].linkedPermanent.epoch	number:int
 seats[].companion.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -109781,6 +109871,7 @@ seats[].contraptionDeck.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].contraptionDeck.cards[].goads[].forRestOfGame	bool
 seats[].contraptionDeck.cards[].grantedAbilities	array
 seats[].contraptionDeck.cards[].grantedAbilities[]	string
+seats[].contraptionDeck.cards[].handModifier	number:int
 seats[].contraptionDeck.cards[].harnessed	bool
 seats[].contraptionDeck.cards[].hauntedEpoch	number:int
 seats[].contraptionDeck.cards[].hauntedId	custom(uuid.UUID)
@@ -109797,6 +109888,7 @@ seats[].contraptionDeck.cards[].keywords[]	string
 seats[].contraptionDeck.cards[].knownBy	map:array
 seats[].contraptionDeck.cards[].knownBy{}	bool
 seats[].contraptionDeck.cards[].layout	string
+seats[].contraptionDeck.cards[].lifeModifier	number:int
 seats[].contraptionDeck.cards[].linkedPermanent	object
 seats[].contraptionDeck.cards[].linkedPermanent.epoch	number:int
 seats[].contraptionDeck.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -110649,6 +110741,7 @@ seats[].departedPermanents[].source.goads[].expiresAtTurnsBegun	number:int
 seats[].departedPermanents[].source.goads[].forRestOfGame	bool
 seats[].departedPermanents[].source.grantedAbilities	array
 seats[].departedPermanents[].source.grantedAbilities[]	string
+seats[].departedPermanents[].source.handModifier	number:int
 seats[].departedPermanents[].source.harnessed	bool
 seats[].departedPermanents[].source.hauntedEpoch	number:int
 seats[].departedPermanents[].source.hauntedId	custom(uuid.UUID)
@@ -110665,6 +110758,7 @@ seats[].departedPermanents[].source.keywords[]	string
 seats[].departedPermanents[].source.knownBy	map:array
 seats[].departedPermanents[].source.knownBy{}	bool
 seats[].departedPermanents[].source.layout	string
+seats[].departedPermanents[].source.lifeModifier	number:int
 seats[].departedPermanents[].source.linkedPermanent	object
 seats[].departedPermanents[].source.linkedPermanent.epoch	number:int
 seats[].departedPermanents[].source.linkedPermanent.id	custom(uuid.UUID)
@@ -111539,6 +111633,7 @@ seats[].emblems.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].emblems.cards[].goads[].forRestOfGame	bool
 seats[].emblems.cards[].grantedAbilities	array
 seats[].emblems.cards[].grantedAbilities[]	string
+seats[].emblems.cards[].handModifier	number:int
 seats[].emblems.cards[].harnessed	bool
 seats[].emblems.cards[].hauntedEpoch	number:int
 seats[].emblems.cards[].hauntedId	custom(uuid.UUID)
@@ -111555,6 +111650,7 @@ seats[].emblems.cards[].keywords[]	string
 seats[].emblems.cards[].knownBy	map:array
 seats[].emblems.cards[].knownBy{}	bool
 seats[].emblems.cards[].layout	string
+seats[].emblems.cards[].lifeModifier	number:int
 seats[].emblems.cards[].linkedPermanent	object
 seats[].emblems.cards[].linkedPermanent.epoch	number:int
 seats[].emblems.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -112502,6 +112598,7 @@ seats[].graveyard.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].graveyard.cards[].goads[].forRestOfGame	bool
 seats[].graveyard.cards[].grantedAbilities	array
 seats[].graveyard.cards[].grantedAbilities[]	string
+seats[].graveyard.cards[].handModifier	number:int
 seats[].graveyard.cards[].harnessed	bool
 seats[].graveyard.cards[].hauntedEpoch	number:int
 seats[].graveyard.cards[].hauntedId	custom(uuid.UUID)
@@ -112518,6 +112615,7 @@ seats[].graveyard.cards[].keywords[]	string
 seats[].graveyard.cards[].knownBy	map:array
 seats[].graveyard.cards[].knownBy{}	bool
 seats[].graveyard.cards[].layout	string
+seats[].graveyard.cards[].lifeModifier	number:int
 seats[].graveyard.cards[].linkedPermanent	object
 seats[].graveyard.cards[].linkedPermanent.epoch	number:int
 seats[].graveyard.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -113365,6 +113463,7 @@ seats[].hand.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].hand.cards[].goads[].forRestOfGame	bool
 seats[].hand.cards[].grantedAbilities	array
 seats[].hand.cards[].grantedAbilities[]	string
+seats[].hand.cards[].handModifier	number:int
 seats[].hand.cards[].harnessed	bool
 seats[].hand.cards[].hauntedEpoch	number:int
 seats[].hand.cards[].hauntedId	custom(uuid.UUID)
@@ -113381,6 +113480,7 @@ seats[].hand.cards[].keywords[]	string
 seats[].hand.cards[].knownBy	map:array
 seats[].hand.cards[].knownBy{}	bool
 seats[].hand.cards[].layout	string
+seats[].hand.cards[].lifeModifier	number:int
 seats[].hand.cards[].linkedPermanent	object
 seats[].hand.cards[].linkedPermanent.epoch	number:int
 seats[].hand.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -114233,6 +114333,7 @@ seats[].junkyard.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].junkyard.cards[].goads[].forRestOfGame	bool
 seats[].junkyard.cards[].grantedAbilities	array
 seats[].junkyard.cards[].grantedAbilities[]	string
+seats[].junkyard.cards[].handModifier	number:int
 seats[].junkyard.cards[].harnessed	bool
 seats[].junkyard.cards[].hauntedEpoch	number:int
 seats[].junkyard.cards[].hauntedId	custom(uuid.UUID)
@@ -114249,6 +114350,7 @@ seats[].junkyard.cards[].keywords[]	string
 seats[].junkyard.cards[].knownBy	map:array
 seats[].junkyard.cards[].knownBy{}	bool
 seats[].junkyard.cards[].layout	string
+seats[].junkyard.cards[].lifeModifier	number:int
 seats[].junkyard.cards[].linkedPermanent	object
 seats[].junkyard.cards[].linkedPermanent.epoch	number:int
 seats[].junkyard.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -115126,6 +115228,7 @@ seats[].library.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].library.cards[].goads[].forRestOfGame	bool
 seats[].library.cards[].grantedAbilities	array
 seats[].library.cards[].grantedAbilities[]	string
+seats[].library.cards[].handModifier	number:int
 seats[].library.cards[].harnessed	bool
 seats[].library.cards[].hauntedEpoch	number:int
 seats[].library.cards[].hauntedId	custom(uuid.UUID)
@@ -115142,6 +115245,7 @@ seats[].library.cards[].keywords[]	string
 seats[].library.cards[].knownBy	map:array
 seats[].library.cards[].knownBy{}	bool
 seats[].library.cards[].layout	string
+seats[].library.cards[].lifeModifier	number:int
 seats[].library.cards[].linkedPermanent	object
 seats[].library.cards[].linkedPermanent.epoch	number:int
 seats[].library.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -116037,6 +116141,7 @@ seats[].scrapheap.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].scrapheap.cards[].goads[].forRestOfGame	bool
 seats[].scrapheap.cards[].grantedAbilities	array
 seats[].scrapheap.cards[].grantedAbilities[]	string
+seats[].scrapheap.cards[].handModifier	number:int
 seats[].scrapheap.cards[].harnessed	bool
 seats[].scrapheap.cards[].hauntedEpoch	number:int
 seats[].scrapheap.cards[].hauntedId	custom(uuid.UUID)
@@ -116053,6 +116158,7 @@ seats[].scrapheap.cards[].keywords[]	string
 seats[].scrapheap.cards[].knownBy	map:array
 seats[].scrapheap.cards[].knownBy{}	bool
 seats[].scrapheap.cards[].layout	string
+seats[].scrapheap.cards[].lifeModifier	number:int
 seats[].scrapheap.cards[].linkedPermanent	object
 seats[].scrapheap.cards[].linkedPermanent.epoch	number:int
 seats[].scrapheap.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -116901,6 +117007,7 @@ seats[].sideboard.cards[].goads[].expiresAtTurnsBegun	number:int
 seats[].sideboard.cards[].goads[].forRestOfGame	bool
 seats[].sideboard.cards[].grantedAbilities	array
 seats[].sideboard.cards[].grantedAbilities[]	string
+seats[].sideboard.cards[].handModifier	number:int
 seats[].sideboard.cards[].harnessed	bool
 seats[].sideboard.cards[].hauntedEpoch	number:int
 seats[].sideboard.cards[].hauntedId	custom(uuid.UUID)
@@ -116917,6 +117024,7 @@ seats[].sideboard.cards[].keywords[]	string
 seats[].sideboard.cards[].knownBy	map:array
 seats[].sideboard.cards[].knownBy{}	bool
 seats[].sideboard.cards[].layout	string
+seats[].sideboard.cards[].lifeModifier	number:int
 seats[].sideboard.cards[].linkedPermanent	object
 seats[].sideboard.cards[].linkedPermanent.epoch	number:int
 seats[].sideboard.cards[].linkedPermanent.id	custom(uuid.UUID)
@@ -117931,6 +118039,7 @@ settings.planechase	bool
 settings.startingLife	number:int
 settings.undoLimit	number:int
 settings.undoScope	string
+settings.vanguard	bool
 shieldDivisions	array
 shieldDivisions[]	object
 shieldDivisions[].amount	number:int
@@ -118222,6 +118331,7 @@ stack.cards[].goads[].expiresAtTurnsBegun	number:int
 stack.cards[].goads[].forRestOfGame	bool
 stack.cards[].grantedAbilities	array
 stack.cards[].grantedAbilities[]	string
+stack.cards[].handModifier	number:int
 stack.cards[].harnessed	bool
 stack.cards[].hauntedEpoch	number:int
 stack.cards[].hauntedId	custom(uuid.UUID)
@@ -118238,6 +118348,7 @@ stack.cards[].keywords[]	string
 stack.cards[].knownBy	map:array
 stack.cards[].knownBy{}	bool
 stack.cards[].layout	string
+stack.cards[].lifeModifier	number:int
 stack.cards[].linkedPermanent	object
 stack.cards[].linkedPermanent.epoch	number:int
 stack.cards[].linkedPermanent.id	custom(uuid.UUID)

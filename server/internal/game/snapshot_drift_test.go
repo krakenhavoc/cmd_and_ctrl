@@ -462,6 +462,8 @@ var cardFields = plan(
 	"AstrotoriumBack", carried, "",
 	"AttractionLights", carried, "",
 	"Printed", carried, "",
+	"HandModifier", carried, "",
+	"LifeModifier", carried, "",
 	"ContraptionBack", carried, "",
 	"Sprocket", carried, "",
 	// ADR 0208: the stickers on the object, plain data.

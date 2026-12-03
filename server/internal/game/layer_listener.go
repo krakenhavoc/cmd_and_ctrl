@@ -622,13 +622,35 @@ func spellsCastStaticIsLiveLocked(g *Game) bool {
 }
 
 // staticOnBattlefieldLocked reports whether any permanent on the
-// battlefield declares a static ability the predicate accepts. The
+// battlefield, or any command-zone source, declares a static ability
+// the predicate accepts. The
 // shared walk under the two invalidation hints, so a third hint is a
 // one-line function rather than a third copy of the loop.
 //
 // Caller must hold g.mu.
 func staticOnBattlefieldLocked(g *Game, want func(StaticAbility) bool) bool {
-	if g.Battlefield == nil || CatalogStaticAbilities == nil {
+	if CatalogStaticAbilities == nil {
+		return false
+	}
+	// A command-zone source's statics join the layer pass too (an
+	// emblem, a face-up plane, a conspiracy, a vanguard: ADR 0064, 0216,
+	// 0227, 0232), so their hints count as a permanent's do. Goblin
+	// Warchief Avatar's "Attacking creatures you control get +1/+0" is
+	// the card that made it matter.
+	found := false
+	g.forEachCommandSourceLocked(func(src *Card) bool {
+		for _, ab := range staticAbilitiesOf(src) {
+			if want(ab) {
+				found = true
+				return false
+			}
+		}
+		return true
+	})
+	if found {
+		return true
+	}
+	if g.Battlefield == nil {
 		return false
 	}
 	for i := range g.Battlefield.Cards {

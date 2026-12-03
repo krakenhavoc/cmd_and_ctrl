@@ -5070,6 +5070,8 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		errors.Is(err, game.ErrNoPlanarCards),
 		errors.Is(err, game.ErrPlanarDeckTooSmall),
 		errors.Is(err, game.ErrPlanarDeckIllegal),
+		// ADR 0232 §2: a Vanguard table with no vanguard to deal.
+		errors.Is(err, game.ErrNoVanguardCards),
 		errors.Is(err, game.ErrGameAlreadyStarted),
 		errors.Is(err, game.ErrGameNotInLobby):
 		status = http.StatusConflict
@@ -5109,7 +5111,7 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 		errors.Is(err, game.ErrBestOfFormat):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),
-		errors.Is(err, game.ErrPlanechaseLocked),
+		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrVanguardLocked),
 		// ADR 0222 §1: a format change the table's state refuses.
 		errors.Is(err, game.ErrFormatLocked), errors.Is(err, game.ErrFormatSeats),
 		errors.Is(err, game.ErrBestOfLocked),

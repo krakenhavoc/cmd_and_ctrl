@@ -90,6 +90,12 @@ type Card struct {
 	// game.Card. Added in S08.
 	Power     string `json:"power"`
 	Toughness string `json:"toughness"`
+	// HandModifier and LifeModifier are a vanguard card's printed hand
+	// and life modifiers ("+1", "-3", "+0"; CR 313.6, 313.7), empty on
+	// every other card. The deck importer parses them to ints when
+	// stamping game.Card (S82 seam S7-20, ADR 0232).
+	HandModifier string `json:"hand_modifier,omitempty"`
+	LifeModifier string `json:"life_modifier,omitempty"`
 	// Loyalty is Scryfall's printed starting loyalty for a
 	// planeswalker, as a string for the same reason Power is —
 	// some walkers print "X" (Nicol Bolas, the Ravager's back face

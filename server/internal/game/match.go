@@ -878,12 +878,17 @@ func (g *Game) beginNextMatchGameLocked() {
 		}
 	}
 
+	// ADR 0232: each seat keeps its vanguard in the match's next game.
+	vanguards := g.vanguardsBySeatLocked()
 	g.RestoreFrom(ng)
 	g.resetTransientsForNewGameLocked()
 	if g.Settings.Planechase {
 		if err := g.setUpPlanechaseLocked(); err != nil {
 			g.EmitEvent(Event{Kind: EventEffectError, Actor: b.Chooser, ErrorMsg: err.Error()})
 		}
+	}
+	if err := g.setUpVanguardsLocked(vanguards); err != nil {
+		g.EmitEvent(Event{Kind: EventEffectError, Actor: b.Chooser, ErrorMsg: err.Error()})
 	}
 	g.beginPregameLocked()
 	choice := MatchChosePlay
