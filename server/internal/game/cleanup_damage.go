@@ -16,6 +16,28 @@ package game
 // effects.Spec.DamageStaysThroughCleanup. A nil hook exempts nothing.
 var CatalogDamageStaysThroughCleanup func(oracleID string) bool
 
+// CatalogDamageStaysOnAllCreatures reports whether a permanent with this
+// catalog key makes every creature keep its marked damage through the
+// CR 514.2 sweep ("Damage isn't removed from creatures during cleanup
+// steps", granted to Victory of the Pyrohammer's Saga). A nil hook
+// exempts nothing.
+var CatalogDamageStaysOnAllCreatures func(key string) bool
+
+// anyDamageStaysOnAllCreaturesLocked reports whether a battlefield
+// permanent currently has that ability. Like keepsDamageThroughCleanup it
+// reads the layered key, so a permanent that lost its abilities does not.
+func (g *Game) anyDamageStaysOnAllCreaturesLocked() bool {
+	if CatalogDamageStaysOnAllCreatures == nil || g.Battlefield == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		if key := catalogAbilityKeyOf(&g.Battlefield.Cards[i]); key != "" && CatalogDamageStaysOnAllCreatures(key) {
+			return true
+		}
+	}
+	return false
+}
+
 // keepsDamageThroughCleanup answers the exemption for one permanent.
 //
 // It reads CatalogAbilityKey, so a permanent that has lost its

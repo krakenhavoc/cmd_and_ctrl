@@ -532,6 +532,12 @@ type CardDef struct {
 	// Ancient Adamantoise). Read from the battlefield through
 	// CatalogAbilityKey; see cleanup_damage.go.
 	DamageStaysThroughCleanup bool
+	// DamageStaysOnAllCreatures is a granted "Damage isn't removed from
+	// creatures during cleanup steps" (CR 514.2 — Victory of the
+	// Pyrohammer's Saga): while a permanent has it, no creature has its
+	// damage removed. Read from the battlefield through CatalogAbilityKey;
+	// see cleanup_damage.go. S82 GAP7 f101 (#6479).
+	DamageStaysOnAllCreatures bool
 	// LoyaltyTwiceEachTurn is this permanent's printed "You may activate
 	// the loyalty abilities of <this> twice each turn rather than only
 	// once" (CR 606.3, Urza, Planeswalker). Read from the battlefield
@@ -1502,6 +1508,10 @@ func init() {
 	CatalogDamageStaysThroughCleanup = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.DamageStaysThroughCleanup
+	}
+	CatalogDamageStaysOnAllCreatures = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.DamageStaysOnAllCreatures
 	}
 	CatalogLoyaltyTwiceEachTurn = func(key string) bool {
 		d := catalogDef(key)

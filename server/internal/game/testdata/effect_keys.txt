@@ -1161,6 +1161,7 @@ choose choose-cards/drekavac-discard
 choose choose-cards/dubious-challenge-choose
 choose choose-cards/dubious-challenge-exile
 choose choose-cards/duelists-flame-exile
+choose choose-cards/dunbarrow-revivalist-boon-host
 choose choose-cards/duskmantle-seer-take
 choose choose-cards/dyadrine-remove-two-counters
 choose choose-cards/each-player-reanimates-one
@@ -5245,6 +5246,7 @@ tail daxos-of-meletis/gain-life
 tail deathgorge-scavenger/exiled-card-riders
 tail deathrender/attach-to-it
 tail deaths-caress/gain-life
+tail dedicated-dollmaker/after-exile
 tail defy-death/two-counters-if-angel
 tail delayed/gap7-f113-alora-scout-return/tail
 tail delayed/gap7-f113-alora-thief-return/tail
