@@ -26,6 +26,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Seek (S7-03, #6479)](#seek-s7-03-6479)
   - [Heist (S7-05, #6479)](#heist-s7-05-6479)
+  - [Actualize and empower Jace (S7-16, #6479)](#actualize-and-empower-jace-s7-16-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
@@ -987,6 +988,17 @@ stream. "Whenever you cast a spell you don't own" is
 alternative cost limited to spells the caster does not own sets
 `Spells: game.PermissionFilter{NotOwnedByHolder: true}` (Grenzo, Crooked
 Jailer).
+
+### Actualize and empower Jace (S7-16, #6479)
+
+"Actualize — Whenever you cast a spell that isn't from your starting deck, ..."
+is `effects.Actualize(label, effect)` in `Triggered` (`actualize.go`). Actualize
+is an Arena ability word with no rules meaning (CR 207.2c); the condition is
+S7-06's `NotFromYourStartingDeck`, so a conjured card, a heisted or stolen card
+and a cast copy all match. "Empower Jace N" is CR 701.71a, `effects.EmpowerJace{N: n}`
+(`empower_jace.go`), not a perpetual change. A Saga chapter "This Saga gains
+"..."" is `effects.SagaGainsItself(key, label)` over a bundle in `Grants`
+(Jace's Saga, as Urza's Saga does it).
 
 ### Specialize (S7-07, #6479)
 
