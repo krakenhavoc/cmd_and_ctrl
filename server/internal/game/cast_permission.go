@@ -297,6 +297,11 @@ type PermissionFilter struct {
 	// (Card.PrintedSecretLair). A card with no printing never qualifies.
 	SecretLairOnly bool `json:"secretLairOnly,omitempty"`
 
+	// PrintedRarity is Lila, Hospitality Hostess's "common spells" (S82
+	// seam S7-10): the rarity its printing shows, in Scryfall's spelling
+	// ("common"). A card with no printing never qualifies. Additive.
+	PrintedRarity string `json:"printedRarity,omitempty"`
+
 	// ColorsAny is World War Hulk's "the next RED OR GREEN creature spell
 	// you cast": a card qualifies when it has AT LEAST ONE of the named
 	// colours (CR 105.1, CR 105.2). Colour letters in the card's own
@@ -629,6 +634,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.SecretLairOnly && !c.PrintedSecretLair() {
+		return false
+	}
+	if f.PrintedRarity != "" && !strings.EqualFold(c.PrintedRarity(), f.PrintedRarity) {
 		return false
 	}
 	if f.Subtype != "" && !c.HasSubtype(f.Subtype) {
