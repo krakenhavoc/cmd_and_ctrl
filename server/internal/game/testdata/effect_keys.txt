@@ -840,6 +840,7 @@ body weapons-vendor/attach
 body weeping-angel/owner-shuffles-it-in
 body wicks-patrol/shrink
 body wildborn-preserver/counters
+body windmill-slam/damage
 body winter-tormented-loner/edict
 body wishing-well/free-cast
 body wolf-in-blank-clothing/shrink
@@ -2111,6 +2112,7 @@ choose choose-cards/s82-old-f018-tunnel-of-love-mine
 choose choose-cards/s82-old-f018-tunnel-of-love-theirs
 choose choose-cards/s82-old-f041-plane-merge-elf-landship
 choose choose-cards/s82-old-f044-gifts-given-chosen
+choose choose-cards/s82-old-f080-ulgrotha-charm-discarded
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -2990,6 +2992,7 @@ confirm confirm/wernog-riders-chaplain
 confirm confirm/wheel-of-potential-exile-hand
 confirm confirm/whirlpool-whelm-top-or-hand
 confirm confirm/whispering-specter-sacrifice
+confirm confirm/white-rhystic-study-draw
 confirm confirm/wild-endeavor-result
 confirm confirm/will-of-the-jeskai-may-wheel
 confirm confirm/willie-lumpkin-postman-draw
@@ -4245,6 +4248,7 @@ payunless pay-unless/weakstones-subjugation-tap
 payunless pay-unless/weapons-vendor-attach
 payunless pay-unless/well-of-lost-dreams-draw
 payunless pay-unless/wharf-infiltrator-eldrazi-horror
+payunless pay-unless/white-rhystic-study-may-draw
 payunless pay-unless/widespread-thieving-play
 payunless pay-unless/wildborn-preserver-counters
 payunless pay-unless/withdraw-return-to-hand
@@ -7391,6 +7395,7 @@ tail wilfred-mott/rest-to-bottom
 tail will-of-the-sultai/after-mill
 tail will-of-the-sultai/counters-and-trample
 tail will-riker/rest-on-bottom-then-sacrifice-those-lands
+tail windmill-slam/token-made
 tail winota/entered-indestructible
 tail winter-soldier-icy-assassin/attach
 tail wishclaw-talisman/hand-it-over
