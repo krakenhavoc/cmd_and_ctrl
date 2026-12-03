@@ -340,6 +340,10 @@ var knownUnmatchedTokens = map[string]string{
 	// Monk creature token". The only Monk token cards in the dump are 1/1s
 	// with prowess; the template follows the oracle text.
 	"2/2 white Monk": "no 2/2 white Monk token card was printed for Friarball's Monk",
+	// gap7 f046 (#6479): Yuma, Plant Parent's Kirri, a legendary 4/2 green
+	// Plant Warrior; no token card was printed for it (the only 4/2 Plant
+	// Warrior token card is not legendary and not named Kirri).
+	"4/2 green Legendary Plant Warrior named Kirri": "no Kirri token card was printed for Yuma, Plant Parent",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.

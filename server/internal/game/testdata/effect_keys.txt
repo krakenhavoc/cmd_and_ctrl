@@ -105,6 +105,7 @@ body breathkeeper-seraph/may-return-the-object
 body breeches/blast
 body breeches/copy-that-spell
 body bullseye-death-dealer/damage
+body burning-cinder-fury/give-control
 body caesar-legions-emperor/modes
 body cait-sith/boost
 body calibrated-blast/damage
@@ -1015,6 +1016,7 @@ choose choose-cards/charge-across-the-araba-plains
 choose choose-cards/charming-scoundrel-draw
 choose choose-cards/charnel-serenade-return
 choose choose-cards/charnel-troll-exile
+choose choose-cards/checks-and-balances-answer
 choose choose-cards/chief-montgomery-scott-put
 choose choose-cards/choco-seeker-of-paradise-take
 choose choose-cards/chrome-courier-take
@@ -2890,6 +2892,7 @@ confirm confirm/witch-maw-nephilim-counters
 confirm confirm/zagorka-sanctum
 confirm confirm/zareth-san-reanimate
 confirm confirm/zealot-il-vec-damage
+confirm confirm/zinnia-born-for-the-stage-give
 confirm engine/mana-trigger-may-add
 confirm fin-b1/sidequest-catch-a-fish-take
 confirm harbor-guardian/draw
@@ -3180,6 +3183,7 @@ option option-pick/boreas-charger-search
 option option-pick/braids-arisen-nightmare-sacrifice-or-lose-life
 option option-pick/bribe-taker-counter
 option option-pick/bucolic-ranch-top-card
+option option-pick/burning-cinder-fury-chosen
 option option-pick/cabaretti-ascendancy-top-card
 option option-pick/catastrophe-lands-or-creatures
 option option-pick/celestial-toymaker-pile
@@ -7165,6 +7169,7 @@ vote vote/emissary-green
 vote vote/expert-level-safe
 vote vote/expropriate
 vote vote/fateful-tempest
+vote vote/felothar-rights-and-wrongs
 vote vote/galadriel-elven-queen
 vote vote/lieutenants-of-the-guard
 vote vote/magister-of-worth
