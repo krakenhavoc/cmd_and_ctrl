@@ -903,4 +903,6 @@ var TokenTable = map[string]game.Card{
 	// Unfinity (S82 gap7 f015, f016, #6479): Balloon Stand's and Gift Shop's Balloon.
 	// Gift Shop's Teddy Bear is Push Your Luck's "2/2 pink Teddy Bear" row above.
 	"1/1 red Balloon with flying": {Name: "Balloon", TypeLine: "Token Creature — Balloon", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
+	// S82 gap7 batch f038 (#6479): Evil Boros Charm's Spirit.
+	"1/1 colorless Spirit with lifelink and haste": {Name: "Spirit", TypeLine: "Token Creature — Spirit", Power: 1, Toughness: 1, Keywords: []string{"lifelink", "haste"}},
 }

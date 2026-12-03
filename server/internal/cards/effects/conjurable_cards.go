@@ -973,6 +973,25 @@ const conjurableRecordsJSON = `[
 		"toughness": "2"
 	},
 	{
+		"id": "433eed50-81af-4a59-b624-57b6f5f1bb0f",
+		"oracle_id": "5f5e0b10-c8cf-450c-bfd3-bcb0528ec330",
+		"name": "Pacifism",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature can't attack or block."
+	},
+	{
 		"id": "9da3f953-c7c3-4856-8aec-f6a927637df5",
 		"oracle_id": "99b7f9d0-02fd-4391-8ef9-89179bff9ef6",
 		"name": "Phyrexian Scrapyard",

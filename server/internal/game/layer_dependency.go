@@ -599,6 +599,7 @@ func sameCharacteristic(a, b Characteristic) bool {
 		a.CantHavePlusOneCounters == b.CantHavePlusOneCounters &&
 		a.CantBeBeamedUp == b.CantBeBeamedUp &&
 		a.FlagbearerTargetRule == b.FlagbearerTargetRule &&
+		a.FlagbearerPlayer == b.FlagbearerPlayer &&
 		a.AdditionalBlocks == b.AdditionalBlocks &&
 		a.BlocksAnyNumber == b.BlocksAnyNumber &&
 		a.DamageByToughness == b.DamageByToughness &&

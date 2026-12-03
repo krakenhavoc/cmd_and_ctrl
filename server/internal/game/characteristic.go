@@ -451,6 +451,14 @@ type Characteristic struct {
 	// flagbearer.go.
 	FlagbearerTargetRule bool `json:",omitempty"`
 
+	// FlagbearerPlayer is "you are a Flagbearer" (Enroll in the Coalition,
+	// S82 gap7 f038, #6479): the controller of the permanent with it is a
+	// Flagbearer, so a spell or ability an opponent bound by a
+	// FlagbearerTargetRule casts or activates must choose that player as a
+	// target if it can (flagbearer.go). Written by a layer-6 self static, so
+	// it goes with the permanent's abilities.
+	FlagbearerPlayer bool `json:",omitempty"`
+
 	// CantTransform is "this permanent can't transform" (CR 101.2):
 	// Immerwolf's "Non-Human Werewolves you control can't transform"
 	// (ADR 0132 amendment 2026-10-16, #4071). Written by an ordinary
