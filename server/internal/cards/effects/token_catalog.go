@@ -384,6 +384,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// Iron Hills Blacksmith's Axe: an Equipment token with equip {2}.
 	printedAxeEquipmentToken,
 
+	// The Crafter's Bling: an Equipment token with equip {1} (S82 gap7 f073).
+	printedBlingEquipmentToken,
+
 	// Alien Invasion's Alien: haste, and it must attack each combat.
 	printedAlienToken,
 

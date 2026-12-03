@@ -1834,6 +1834,22 @@ const conjurableRecordsJSON = `[
 		]
 	},
 	{
+		"id": "a1e6beeb-a72a-48fa-9c69-75510773f446",
+		"oracle_id": "edd8d1e8-be43-4c38-bb3a-83081fbaf0b5",
+		"name": "Thoughtseize",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{B}",
+		"cmc": 1.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Target player reveals their hand. You choose a nonland card from it. That player discards that card. You lose 2 life."
+	},
+	{
 		"id": "8e9ab027-120f-4bf3-a281-51d7cbb23604",
 		"oracle_id": "d0209d3f-3f7e-4fd5-bce5-10bce6f29c86",
 		"name": "Time Walk",
