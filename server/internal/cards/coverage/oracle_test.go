@@ -27,6 +27,10 @@ var knownOracleMismatches = map[string]string{
 	// inside a quoted granted ability ("it enters with ... \"Pay 3 life:
 	// ...\""), which the line parser deliberately does not read as a
 	// cost line. The ability is real and gated on the linked kicker.
+	// Learned Learner's {T}: Draw a card. is printed only inside a quoted
+	// granted ability ("has \"{T}: Draw a card.\""), usable while the maximum
+	// hand size is not 7; the ability is its own, gated by a live condition.
+	"Learned Learner | cost not printed | {t}":   "granted ability printed inside quotes in an as-long-as clause",
 	"Anavolver | cost not printed | pay 3 life":  "granted ability printed inside quotes in an enters-with clause",
 	"Degavolver | cost not printed | pay 3 life": "granted ability printed inside quotes in an enters-with clause",
 
