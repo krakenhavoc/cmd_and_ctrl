@@ -395,6 +395,12 @@ var knownUnmatchedTokens = map[string]string{
 	// gap7 f047 (#6479): Flock of Rabid Sheep's Sheep, "named Rabid Sheep"; the
 	// printed token card for it is named Sheep.
 	"2/2 green Sheep named Rabid Sheep": "Flock of Rabid Sheep names its Sheep Rabid Sheep; the printed token card is named Sheep",
+	// The Bird Champion and The Cookout Creator (Unknown Event, S82 gap7 f072)
+	// create "a 1/1 green and blue Bird creature token with flying" and "a 1/1
+	// colorless Human creature token". Neither token card was printed; the
+	// templates follow the oracle text.
+	"1/1 green and blue Bird with flying": "no 1/1 green and blue Bird token card was printed for The Bird Champion",
+	"1/1 colorless Human":                 "no 1/1 colorless Human token card was printed for The Cookout Creator",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
