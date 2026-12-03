@@ -77,6 +77,13 @@ const (
 	// d135, #5465).
 	ReplaceLoseGameExileReturnTransformed GameActionReplacementKind = "lose-game/exile-return-transformed"
 
+	// ReplaceLoseGameResetLifeShuffleGraveyardNoPoisonLoseEmblem is "If you
+	// would lose the game, instead your life total becomes N, shuffle your
+	// graveyard into your library, you lose all poison counters, and you lose
+	// this emblem" (Puresteel Angel's emblem, N = 20; S82 gap7 batch f041,
+	// #6479). Life is the N. Hosted by an emblem, whose owner is the "you".
+	ReplaceLoseGameResetLifeShuffleGraveyardNoPoisonLoseEmblem GameActionReplacementKind = "lose-game/reset-life-shuffle-graveyard-no-poison-lose-emblem"
+
 	// ReplacePlaneswalkOrderTopTwo is "If you would planeswalk, instead
 	// look at the top two cards of your planar deck, put one on the bottom
 	// of your planar deck and the other on top, then planeswalk" (Susan
@@ -140,6 +147,24 @@ func (g *Game) gameActionReplacementSourcesLocked(p *Player, kind GameActionRepl
 			}
 		}
 	}
+	// An emblem's rows (CR 114.3): the owner's command-zone objects are read
+	// after the battlefield, in the order they were created. Only the
+	// emblem-hosted kind is read there.
+	if p.Emblems != nil && kind == ReplaceLoseGameResetLifeShuffleGraveyardNoPoisonLoseEmblem {
+		for i := range p.Emblems.Cards {
+			key := catalogAbilityKeyOf(&p.Emblems.Cards[i])
+			if key == "" {
+				continue
+			}
+			for _, r := range CatalogGameActionReplacements(key) {
+				if r.Kind == kind {
+					ids = append(ids, p.Emblems.Cards[i].InstanceID)
+					rows = append(rows, r)
+					break
+				}
+			}
+		}
+	}
 	return ids, rows
 }
 
@@ -159,6 +184,9 @@ func (g *Game) replaceLossLocked(p *Player, cause LossCause) bool {
 		return true
 	}
 	if g.replaceLossShuffleAllLocked(p, cause) {
+		return true
+	}
+	if g.replaceLossEmblemResetLocked(p, cause) {
 		return true
 	}
 	ids, rows := g.gameActionReplacementSourcesLocked(p, ReplaceLoseGameExileThisLifeBecomes)
@@ -331,6 +359,8 @@ func gameActionReplacementRows(v reflect.Value) []string {
 			out = append(out, "If you would lose the game, instead shuffle your hand, your graveyard, and all permanents you own into your library, then draw seven cards and your life total becomes "+strconv.Itoa(r.Life)+".")
 		case ReplaceLoseGameExileReturnTransformed:
 			out = append(out, "If you would lose the game, instead exile this, then return it to the battlefield transformed under your control.")
+		case ReplaceLoseGameResetLifeShuffleGraveyardNoPoisonLoseEmblem:
+			out = append(out, "If you would lose the game, instead your life total becomes "+strconv.Itoa(r.Life)+", shuffle your graveyard into your library, you lose all poison counters, and you lose this emblem.")
 		case ReplacePlaneswalkOrderTopTwo:
 			out = append(out, "If you would planeswalk, instead look at the top two cards of your planar deck, put one on the bottom and the other on top, then planeswalk.")
 		default:

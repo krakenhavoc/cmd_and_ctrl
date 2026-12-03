@@ -2059,6 +2059,7 @@ choose choose-cards/s82-old-d072-muse-vessel-play
 choose choose-cards/s82-old-f017-push-your-luck-bear
 choose choose-cards/s82-old-f018-tunnel-of-love-mine
 choose choose-cards/s82-old-f018-tunnel-of-love-theirs
+choose choose-cards/s82-old-f041-plane-merge-elf-landship
 choose choose-cards/s82-rpr-b30-delver-reveal
 choose choose-cards/s82-rpr-b30-urge-to-feed-tap
 choose choose-cards/s82-seam-glyph-of-reincarnation
@@ -6772,6 +6773,7 @@ tail then/lim-duls-vault-looked
 tail then/living-lore-cast
 tail then/lobelia-treasures
 tail then/locke-treasure-hunter-mug-step
+tail then/loss-emblem-reset-shuffle
 tail then/loss-shuffle-all-draw-seven
 tail then/lost-legacy-named
 tail then/lumbering-battlement-exiled-one
