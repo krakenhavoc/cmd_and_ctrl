@@ -388,6 +388,8 @@ battlefield.cards[].perpetual[].mod.allBut	number:int
 battlefield.cards[].perpetual[].mod.amount	number:int
 battlefield.cards[].perpetual[].mod.andDealtBy	bool
 battlefield.cards[].perpetual[].mod.anyController	bool
+battlefield.cards[].perpetual[].mod.anyOf	array
+battlefield.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 battlefield.cards[].perpetual[].mod.borrows	array
 battlefield.cards[].perpetual[].mod.borrows[]	object
 battlefield.cards[].perpetual[].mod.borrows[].color	string
@@ -1267,6 +1269,8 @@ delayedTriggers[].copiesSpell.card.perpetual[].mod.allBut	number:int
 delayedTriggers[].copiesSpell.card.perpetual[].mod.amount	number:int
 delayedTriggers[].copiesSpell.card.perpetual[].mod.andDealtBy	bool
 delayedTriggers[].copiesSpell.card.perpetual[].mod.anyController	bool
+delayedTriggers[].copiesSpell.card.perpetual[].mod.anyOf	array
+delayedTriggers[].copiesSpell.card.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.perpetual[].mod.borrows	array
 delayedTriggers[].copiesSpell.card.perpetual[].mod.borrows[]	object
 delayedTriggers[].copiesSpell.card.perpetual[].mod.borrows[].color	string
@@ -2562,6 +2566,8 @@ enteringTokens[].perpetual[].mod.allBut	number:int
 enteringTokens[].perpetual[].mod.amount	number:int
 enteringTokens[].perpetual[].mod.andDealtBy	bool
 enteringTokens[].perpetual[].mod.anyController	bool
+enteringTokens[].perpetual[].mod.anyOf	array
+enteringTokens[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 enteringTokens[].perpetual[].mod.borrows	array
 enteringTokens[].perpetual[].mod.borrows[]	object
 enteringTokens[].perpetual[].mod.borrows[].color	string
@@ -3500,6 +3506,8 @@ exile.cards[].perpetual[].mod.allBut	number:int
 exile.cards[].perpetual[].mod.amount	number:int
 exile.cards[].perpetual[].mod.andDealtBy	bool
 exile.cards[].perpetual[].mod.anyController	bool
+exile.cards[].perpetual[].mod.anyOf	array
+exile.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 exile.cards[].perpetual[].mod.borrows	array
 exile.cards[].perpetual[].mod.borrows[]	object
 exile.cards[].perpetual[].mod.borrows[].color	string
@@ -13168,6 +13176,8 @@ frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.allBut	number:
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.amount	number:int
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.andDealtBy	bool
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.anyController	bool
+frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.anyOf	array
+frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.borrows	array
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.borrows[]	object
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.borrows[].color	string
@@ -16358,6 +16368,8 @@ frozenEntries[].event.millTail.run.planned[].perpetual[].mod.allBut	number:int
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.amount	number:int
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.andDealtBy	bool
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.anyController	bool
+frozenEntries[].event.millTail.run.planned[].perpetual[].mod.anyOf	array
+frozenEntries[].event.millTail.run.planned[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.borrows	array
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.borrows[]	object
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.borrows[].color	string
@@ -17167,6 +17179,8 @@ frozenEntries[].event.millTail.run.seen[].perpetual[].mod.allBut	number:int
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.amount	number:int
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.andDealtBy	bool
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.anyController	bool
+frozenEntries[].event.millTail.run.seen[].perpetual[].mod.anyOf	array
+frozenEntries[].event.millTail.run.seen[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.borrows	array
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.borrows[]	object
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.borrows[].color	string
@@ -20370,6 +20384,8 @@ frozenEntries[].event.tokenGroups[].template.perpetual[].mod.allBut	number:int
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.amount	number:int
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.andDealtBy	bool
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.anyController	bool
+frozenEntries[].event.tokenGroups[].template.perpetual[].mod.anyOf	array
+frozenEntries[].event.tokenGroups[].template.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.borrows	array
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.borrows[]	object
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.borrows[].color	string
@@ -21978,6 +21994,8 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.allBut
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.amount	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.andDealtBy	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.anyController	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.anyOf	array
+frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.borrows	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.borrows[]	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.borrows[].color	string
@@ -22801,6 +22819,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.allBut	
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.andDealtBy	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.anyController	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.anyOf	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.borrows	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.borrows[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.borrows[].color	string
@@ -23610,6 +23630,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.allBut	num
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.andDealtBy	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.anyController	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.anyOf	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.borrows	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.borrows[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.borrows[].color	string
@@ -28455,6 +28477,8 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.allBut	number
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.amount	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.andDealtBy	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.anyController	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.anyOf	array
+frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.borrows	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.borrows[]	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.borrows[].color	string
@@ -30552,6 +30576,8 @@ lastKnownStack[].card.perpetual[].mod.allBut	number:int
 lastKnownStack[].card.perpetual[].mod.amount	number:int
 lastKnownStack[].card.perpetual[].mod.andDealtBy	bool
 lastKnownStack[].card.perpetual[].mod.anyController	bool
+lastKnownStack[].card.perpetual[].mod.anyOf	array
+lastKnownStack[].card.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 lastKnownStack[].card.perpetual[].mod.borrows	array
 lastKnownStack[].card.perpetual[].mod.borrows[]	object
 lastKnownStack[].card.perpetual[].mod.borrows[].color	string
@@ -31895,6 +31921,8 @@ match.decks[].fixed[].perpetual[].mod.allBut	number:int
 match.decks[].fixed[].perpetual[].mod.amount	number:int
 match.decks[].fixed[].perpetual[].mod.andDealtBy	bool
 match.decks[].fixed[].perpetual[].mod.anyController	bool
+match.decks[].fixed[].perpetual[].mod.anyOf	array
+match.decks[].fixed[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 match.decks[].fixed[].perpetual[].mod.borrows	array
 match.decks[].fixed[].perpetual[].mod.borrows[]	object
 match.decks[].fixed[].perpetual[].mod.borrows[].color	string
@@ -32702,6 +32730,8 @@ match.decks[].main[].perpetual[].mod.allBut	number:int
 match.decks[].main[].perpetual[].mod.amount	number:int
 match.decks[].main[].perpetual[].mod.andDealtBy	bool
 match.decks[].main[].perpetual[].mod.anyController	bool
+match.decks[].main[].perpetual[].mod.anyOf	array
+match.decks[].main[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 match.decks[].main[].perpetual[].mod.borrows	array
 match.decks[].main[].perpetual[].mod.borrows[]	object
 match.decks[].main[].perpetual[].mod.borrows[].color	string
@@ -33512,6 +33542,8 @@ match.decks[].side[].perpetual[].mod.allBut	number:int
 match.decks[].side[].perpetual[].mod.amount	number:int
 match.decks[].side[].perpetual[].mod.andDealtBy	bool
 match.decks[].side[].perpetual[].mod.anyController	bool
+match.decks[].side[].perpetual[].mod.anyOf	array
+match.decks[].side[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 match.decks[].side[].perpetual[].mod.borrows	array
 match.decks[].side[].perpetual[].mod.borrows[]	object
 match.decks[].side[].perpetual[].mod.borrows[].color	string
@@ -42089,6 +42121,8 @@ movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.allBut	number:
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.amount	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.andDealtBy	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.anyController	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.anyOf	array
+movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.borrows	array
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.borrows[]	object
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.borrows[].color	string
@@ -45279,6 +45313,8 @@ movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.allBut	number:int
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.amount	number:int
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.andDealtBy	bool
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.anyController	bool
+movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.anyOf	array
+movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.borrows	array
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.borrows[]	object
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.borrows[].color	string
@@ -46088,6 +46124,8 @@ movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.allBut	number:int
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.amount	number:int
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.andDealtBy	bool
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.anyController	bool
+movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.anyOf	array
+movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.borrows	array
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.borrows[]	object
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.borrows[].color	string
@@ -49291,6 +49329,8 @@ movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.allBut	number:int
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.amount	number:int
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.andDealtBy	bool
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.anyController	bool
+movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.anyOf	array
+movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.borrows	array
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.borrows[]	object
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.borrows[].color	string
@@ -50899,6 +50939,8 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.allBut
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.amount	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.andDealtBy	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.anyController	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.anyOf	array
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.borrows	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.borrows[]	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.borrows[].color	string
@@ -51722,6 +51764,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.allBut	
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.anyController	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.anyOf	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.borrows	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.borrows[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.borrows[].color	string
@@ -52531,6 +52575,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.allBut	num
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.anyController	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.anyOf	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.borrows	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.borrows[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.borrows[].color	string
@@ -57376,6 +57422,8 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.allBut	number
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.amount	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.andDealtBy	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.anyController	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.anyOf	array
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.borrows	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.borrows[]	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.borrows[].color	string
@@ -59902,6 +59950,8 @@ pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.allBut	nu
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.amount	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.andDealtBy	bool
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.anyController	bool
+pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.anyOf	array
+pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.borrows	array
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.borrows[]	object
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.borrows[].color	string
@@ -60731,6 +60781,8 @@ pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.allBut	nu
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.amount	number:int
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.andDealtBy	bool
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.anyController	bool
+pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.anyOf	array
+pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.borrows	array
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.borrows[]	object
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.borrows[].color	string
@@ -62319,6 +62371,8 @@ pendingChoices[].attackSplit.template.perpetual[].mod.allBut	number:int
 pendingChoices[].attackSplit.template.perpetual[].mod.amount	number:int
 pendingChoices[].attackSplit.template.perpetual[].mod.andDealtBy	bool
 pendingChoices[].attackSplit.template.perpetual[].mod.anyController	bool
+pendingChoices[].attackSplit.template.perpetual[].mod.anyOf	array
+pendingChoices[].attackSplit.template.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.perpetual[].mod.borrows	array
 pendingChoices[].attackSplit.template.perpetual[].mod.borrows[]	object
 pendingChoices[].attackSplit.template.perpetual[].mod.borrows[].color	string
@@ -63581,6 +63635,8 @@ pendingChoices[].copyWalk.src.perpetual[].mod.allBut	number:int
 pendingChoices[].copyWalk.src.perpetual[].mod.amount	number:int
 pendingChoices[].copyWalk.src.perpetual[].mod.andDealtBy	bool
 pendingChoices[].copyWalk.src.perpetual[].mod.anyController	bool
+pendingChoices[].copyWalk.src.perpetual[].mod.anyOf	array
+pendingChoices[].copyWalk.src.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.perpetual[].mod.borrows	array
 pendingChoices[].copyWalk.src.perpetual[].mod.borrows[]	object
 pendingChoices[].copyWalk.src.perpetual[].mod.borrows[].color	string
@@ -78762,6 +78818,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[]
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.amount	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.andDealtBy	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.anyController	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.anyOf	array
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.borrows	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.borrows[]	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.borrows[].color	string
@@ -81952,6 +82010,8 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.amount	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.andDealtBy	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.anyController	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.anyOf	array
+pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.borrows	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.borrows[]	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.borrows[].color	string
@@ -82761,6 +82821,8 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.all
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.amount	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.andDealtBy	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.anyController	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.anyOf	array
+pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.borrows	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.borrows[]	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.borrows[].color	string
@@ -85964,6 +86026,8 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.amount	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.andDealtBy	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.anyController	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.anyOf	array
+pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.borrows	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.borrows[]	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.borrows[].color	string
@@ -87572,6 +87636,8 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.per
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.amount	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.andDealtBy	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.anyController	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.anyOf	array
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.borrows	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.borrows[]	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.borrows[].color	string
@@ -88395,6 +88461,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perp
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.anyController	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.anyOf	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.borrows	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.borrows[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.borrows[].color	string
@@ -89204,6 +89272,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetu
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.anyController	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.anyOf	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.borrows	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.borrows[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.borrows[].color	string
@@ -94049,6 +94119,8 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.andDealtBy	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.anyController	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.anyOf	array
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.borrows	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.borrows[]	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.borrows[].color	string
@@ -97306,6 +97378,8 @@ pendingChoices[].targetWalk.frame.source.perpetual[].mod.allBut	number:int
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.amount	number:int
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.andDealtBy	bool
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.anyController	bool
+pendingChoices[].targetWalk.frame.source.perpetual[].mod.anyOf	array
+pendingChoices[].targetWalk.frame.source.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.borrows	array
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.borrows[]	object
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.borrows[].color	string
@@ -98704,6 +98778,8 @@ pendingChoices[].triggerFrame.source.perpetual[].mod.allBut	number:int
 pendingChoices[].triggerFrame.source.perpetual[].mod.amount	number:int
 pendingChoices[].triggerFrame.source.perpetual[].mod.andDealtBy	bool
 pendingChoices[].triggerFrame.source.perpetual[].mod.anyController	bool
+pendingChoices[].triggerFrame.source.perpetual[].mod.anyOf	array
+pendingChoices[].triggerFrame.source.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.perpetual[].mod.borrows	array
 pendingChoices[].triggerFrame.source.perpetual[].mod.borrows[]	object
 pendingChoices[].triggerFrame.source.perpetual[].mod.borrows[].color	string
@@ -100391,6 +100467,8 @@ phasedOut.cards[].perpetual[].mod.allBut	number:int
 phasedOut.cards[].perpetual[].mod.amount	number:int
 phasedOut.cards[].perpetual[].mod.andDealtBy	bool
 phasedOut.cards[].perpetual[].mod.anyController	bool
+phasedOut.cards[].perpetual[].mod.anyOf	array
+phasedOut.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 phasedOut.cards[].perpetual[].mod.borrows	array
 phasedOut.cards[].perpetual[].mod.borrows[]	object
 phasedOut.cards[].perpetual[].mod.borrows[].color	string
@@ -101206,6 +101284,8 @@ planechase.deck.cards[].perpetual[].mod.allBut	number:int
 planechase.deck.cards[].perpetual[].mod.amount	number:int
 planechase.deck.cards[].perpetual[].mod.andDealtBy	bool
 planechase.deck.cards[].perpetual[].mod.anyController	bool
+planechase.deck.cards[].perpetual[].mod.anyOf	array
+planechase.deck.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 planechase.deck.cards[].perpetual[].mod.borrows	array
 planechase.deck.cards[].perpetual[].mod.borrows[]	object
 planechase.deck.cards[].perpetual[].mod.borrows[].color	string
@@ -102018,6 +102098,8 @@ planechase.faceUp.cards[].perpetual[].mod.allBut	number:int
 planechase.faceUp.cards[].perpetual[].mod.amount	number:int
 planechase.faceUp.cards[].perpetual[].mod.andDealtBy	bool
 planechase.faceUp.cards[].perpetual[].mod.anyController	bool
+planechase.faceUp.cards[].perpetual[].mod.anyOf	array
+planechase.faceUp.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 planechase.faceUp.cards[].perpetual[].mod.borrows	array
 planechase.faceUp.cards[].perpetual[].mod.borrows[]	object
 planechase.faceUp.cards[].perpetual[].mod.borrows[].color	string
@@ -103093,6 +103175,8 @@ resolving.card.perpetual[].mod.allBut	number:int
 resolving.card.perpetual[].mod.amount	number:int
 resolving.card.perpetual[].mod.andDealtBy	bool
 resolving.card.perpetual[].mod.anyController	bool
+resolving.card.perpetual[].mod.anyOf	array
+resolving.card.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 resolving.card.perpetual[].mod.borrows	array
 resolving.card.perpetual[].mod.borrows[]	object
 resolving.card.perpetual[].mod.borrows[].color	string
@@ -104632,6 +104716,8 @@ seats[].attractionDeck.cards[].perpetual[].mod.allBut	number:int
 seats[].attractionDeck.cards[].perpetual[].mod.amount	number:int
 seats[].attractionDeck.cards[].perpetual[].mod.andDealtBy	bool
 seats[].attractionDeck.cards[].perpetual[].mod.anyController	bool
+seats[].attractionDeck.cards[].perpetual[].mod.anyOf	array
+seats[].attractionDeck.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 seats[].attractionDeck.cards[].perpetual[].mod.borrows	array
 seats[].attractionDeck.cards[].perpetual[].mod.borrows[]	object
 seats[].attractionDeck.cards[].perpetual[].mod.borrows[].color	string
@@ -105646,6 +105732,8 @@ seats[].command.cards[].perpetual[].mod.allBut	number:int
 seats[].command.cards[].perpetual[].mod.amount	number:int
 seats[].command.cards[].perpetual[].mod.andDealtBy	bool
 seats[].command.cards[].perpetual[].mod.anyController	bool
+seats[].command.cards[].perpetual[].mod.anyOf	array
+seats[].command.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 seats[].command.cards[].perpetual[].mod.borrows	array
 seats[].command.cards[].perpetual[].mod.borrows[]	object
 seats[].command.cards[].perpetual[].mod.borrows[].color	string
@@ -106460,6 +106548,8 @@ seats[].companion.cards[].perpetual[].mod.allBut	number:int
 seats[].companion.cards[].perpetual[].mod.amount	number:int
 seats[].companion.cards[].perpetual[].mod.andDealtBy	bool
 seats[].companion.cards[].perpetual[].mod.anyController	bool
+seats[].companion.cards[].perpetual[].mod.anyOf	array
+seats[].companion.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 seats[].companion.cards[].perpetual[].mod.borrows	array
 seats[].companion.cards[].perpetual[].mod.borrows[]	object
 seats[].companion.cards[].perpetual[].mod.borrows[].color	string
@@ -107276,6 +107366,8 @@ seats[].departedPermanents[].source.perpetual[].mod.allBut	number:int
 seats[].departedPermanents[].source.perpetual[].mod.amount	number:int
 seats[].departedPermanents[].source.perpetual[].mod.andDealtBy	bool
 seats[].departedPermanents[].source.perpetual[].mod.anyController	bool
+seats[].departedPermanents[].source.perpetual[].mod.anyOf	array
+seats[].departedPermanents[].source.perpetual[].mod.anyOf[]	custom(uuid.UUID)
 seats[].departedPermanents[].source.perpetual[].mod.borrows	array
 seats[].departedPermanents[].source.perpetual[].mod.borrows[]	object
 seats[].departedPermanents[].source.perpetual[].mod.borrows[].color	string
@@ -108113,6 +108205,8 @@ seats[].emblems.cards[].perpetual[].mod.allBut	number:int
 seats[].emblems.cards[].perpetual[].mod.amount	number:int
 seats[].emblems.cards[].perpetual[].mod.andDealtBy	bool
 seats[].emblems.cards[].perpetual[].mod.anyController	bool
+seats[].emblems.cards[].perpetual[].mod.anyOf	array
+seats[].emblems.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 seats[].emblems.cards[].perpetual[].mod.borrows	array
 seats[].emblems.cards[].perpetual[].mod.borrows[]	object
 seats[].emblems.cards[].perpetual[].mod.borrows[].color	string
@@ -109023,6 +109117,8 @@ seats[].graveyard.cards[].perpetual[].mod.allBut	number:int
 seats[].graveyard.cards[].perpetual[].mod.amount	number:int
 seats[].graveyard.cards[].perpetual[].mod.andDealtBy	bool
 seats[].graveyard.cards[].perpetual[].mod.anyController	bool
+seats[].graveyard.cards[].perpetual[].mod.anyOf	array
+seats[].graveyard.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 seats[].graveyard.cards[].perpetual[].mod.borrows	array
 seats[].graveyard.cards[].perpetual[].mod.borrows[]	object
 seats[].graveyard.cards[].perpetual[].mod.borrows[].color	string
@@ -109833,6 +109929,8 @@ seats[].hand.cards[].perpetual[].mod.allBut	number:int
 seats[].hand.cards[].perpetual[].mod.amount	number:int
 seats[].hand.cards[].perpetual[].mod.andDealtBy	bool
 seats[].hand.cards[].perpetual[].mod.anyController	bool
+seats[].hand.cards[].perpetual[].mod.anyOf	array
+seats[].hand.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 seats[].hand.cards[].perpetual[].mod.borrows	array
 seats[].hand.cards[].perpetual[].mod.borrows[]	object
 seats[].hand.cards[].perpetual[].mod.borrows[].color	string
@@ -110648,6 +110746,8 @@ seats[].junkyard.cards[].perpetual[].mod.allBut	number:int
 seats[].junkyard.cards[].perpetual[].mod.amount	number:int
 seats[].junkyard.cards[].perpetual[].mod.andDealtBy	bool
 seats[].junkyard.cards[].perpetual[].mod.anyController	bool
+seats[].junkyard.cards[].perpetual[].mod.anyOf	array
+seats[].junkyard.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 seats[].junkyard.cards[].perpetual[].mod.borrows	array
 seats[].junkyard.cards[].perpetual[].mod.borrows[]	object
 seats[].junkyard.cards[].perpetual[].mod.borrows[].color	string
@@ -111488,6 +111588,8 @@ seats[].library.cards[].perpetual[].mod.allBut	number:int
 seats[].library.cards[].perpetual[].mod.amount	number:int
 seats[].library.cards[].perpetual[].mod.andDealtBy	bool
 seats[].library.cards[].perpetual[].mod.anyController	bool
+seats[].library.cards[].perpetual[].mod.anyOf	array
+seats[].library.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 seats[].library.cards[].perpetual[].mod.borrows	array
 seats[].library.cards[].perpetual[].mod.borrows[]	object
 seats[].library.cards[].perpetual[].mod.borrows[].color	string
@@ -112345,6 +112447,8 @@ seats[].sideboard.cards[].perpetual[].mod.allBut	number:int
 seats[].sideboard.cards[].perpetual[].mod.amount	number:int
 seats[].sideboard.cards[].perpetual[].mod.andDealtBy	bool
 seats[].sideboard.cards[].perpetual[].mod.anyController	bool
+seats[].sideboard.cards[].perpetual[].mod.anyOf	array
+seats[].sideboard.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 seats[].sideboard.cards[].perpetual[].mod.borrows	array
 seats[].sideboard.cards[].perpetual[].mod.borrows[]	object
 seats[].sideboard.cards[].perpetual[].mod.borrows[].color	string
@@ -113603,6 +113707,8 @@ stack.cards[].perpetual[].mod.allBut	number:int
 stack.cards[].perpetual[].mod.amount	number:int
 stack.cards[].perpetual[].mod.andDealtBy	bool
 stack.cards[].perpetual[].mod.anyController	bool
+stack.cards[].perpetual[].mod.anyOf	array
+stack.cards[].perpetual[].mod.anyOf[]	custom(uuid.UUID)
 stack.cards[].perpetual[].mod.borrows	array
 stack.cards[].perpetual[].mod.borrows[]	object
 stack.cards[].perpetual[].mod.borrows[].color	string
