@@ -1203,6 +1203,11 @@ type Spec struct {
 	// spell's price is the empty cost, so the pool is never charged. Additive.
 	CantSpendManaToCast bool
 
+	// CantBecomeNight is the printed "It can't become night" (Angel of
+	// Eternal Dawn): while this permanent is on the battlefield the game
+	// does not become night.
+	CantBecomeNight bool
+
 	// SpecialActions are the CR 116.2 special actions this card
 	// offers from its owner's hand — foretell (CR 702.143) and
 	// suspend (CR 702.62). A special action does NOT use the stack

@@ -148,6 +148,12 @@ type EmblemSpec struct {
 	// guard makes the trigger OnlyOnce for the card file.
 	Boon bool
 
+	// BoonTimes makes the boon an N-time boon: "You get a twelve-time boon
+	// with '…'" (Mangled Soulrager, S82 GAP7 f094, #6479). Its one trigger
+	// triggers N times and the boon is gone once it has. Zero and one are
+	// the one-time boon. Only with Boon.
+	BoonTimes int
+
 	// Replacements are the emblem's replacement and prevention effects
 	// (#4192, CR 114.3, CR 614, CR 615): the `Spec.Replacements` slot one
 	// zone over, built with the same constructors. The replacement gather
@@ -274,6 +280,9 @@ func boonTriggers(e EmblemSpec) []game.TriggeredAbility {
 	out := make([]game.TriggeredAbility, len(e.Triggered))
 	for i, t := range e.Triggered {
 		out[i] = TriggersOnlyOnce(t)
+		if e.BoonTimes > 1 {
+			out[i].OnlyTimes = e.BoonTimes
+		}
 	}
 	return out
 }
@@ -296,6 +305,9 @@ func CheckEmblemSpec(name string, e *EmblemSpec) {
 		len(e.GameEndGates) == 0 && len(e.UntapCaps) == 0 && len(e.BlockRules) == 0 && len(e.CastPermissions) == 0 &&
 		len(e.Replacements) == 0 && len(e.GameActionReplacements) == 0 && e.HandsRevealed == game.HandRevealNone && len(e.HandSize) == 0 && len(e.GrantedAlternativeCosts) == 0 && len(e.CostModifiers) == 0 && len(e.Activated) == 0 {
 		panic("effects.Register: " + name + " declares an Emblem with no abilities — CR 114.1 says an emblem has nothing else")
+	}
+	if e.BoonTimes != 0 && (!e.Boon || e.BoonTimes < 1) {
+		panic("effects.Register: " + name + " declares BoonTimes without a Boon, or below 1")
 	}
 	if e.Boon {
 		// A boon is one triggered ability and nothing else (Alchemy's

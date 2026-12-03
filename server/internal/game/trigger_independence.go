@@ -165,6 +165,11 @@ const (
 	// initiative; only an item with no footprint can, and such an item
 	// already conflicts with everything.
 	FootprintCondInitiative FootprintCond = "initiative"
+	// FootprintCondNotStartingPlayer: the item's controller was not the
+	// starting player (Radiant Smite, S82 GAP7 f096). The starting seat is
+	// fixed before the first turn and nothing on the stack changes it, so
+	// the read conflicts with nothing.
+	FootprintCondNotStartingPlayer FootprintCond = "not_starting_player"
 	// FootprintCondSource: a fact about the item's source object, such as
 	// its counters (Runaway Steam-Kin's "fewer than three").
 	FootprintCondSource FootprintCond = "source"
@@ -887,6 +892,8 @@ func (g *Game) addConditionReadLocked(a *triggerAccess, t *StackItem, s Footprin
 		a.monarchRead = true
 	case FootprintCondInitiative:
 		// Nothing a footprinted step does moves the initiative.
+	case FootprintCondNotStartingPlayer:
+		// The starting seat is fixed before the game's first turn.
 	case FootprintCondSource:
 		a.reads[t.SourceCardID] = true
 	case FootprintCondBoard:
@@ -1806,7 +1813,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"CostModifiers": defFieldInert, "SelfCostModifiers": defFieldInert,
 	"ExhaustPermissions": defFieldInert, "BoastLimits": defFieldInert, "PowerUpExtras": defFieldInert,
 	"AttackTaxes": defFieldInert, "BlockTaxes": defFieldInert, "EquipCostAlternatives": defFieldInert, "CyclingCostAlternatives": defFieldInert, "TargetTaxes": defFieldInert, "ImposedSacrifices": defFieldInert, "LifePerTarget": defFieldInert, "BlockRules": defFieldInert, "AttackLimits": defFieldInert,
-	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "CantSpendManaToCast": defFieldInert,
+	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
 	"SpecialActions": defFieldInert, "SpecialActionGrants": defFieldInert,
 	"UntapStep": defFieldInert, "UntapStepRestrictions": defFieldInert, "ForetellOnAnyTurn": defFieldInert, "UntapCounterRemovals": defFieldInert,
 	"CounterRemovalLocks": defFieldInert, "UntapCaps": defFieldInert,

@@ -266,6 +266,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		CastsOnlyFromGraveyard:              spec.CastsOnlyFromGraveyard,
 		CastWhileSearchingLibrary:           spec.CastWhileSearchingLibrary,
 		CantSpendManaToCast:                 spec.CantSpendManaToCast,
+		CantBecomeNight:                     spec.CantBecomeNight,
 		SpecialActions:                      spec.SpecialActions,
 		SpecialActionGrants:                 spec.SpecialActionGrants,
 		UntapStep:                           spec.UntapStep,
