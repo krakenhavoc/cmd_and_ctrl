@@ -576,6 +576,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 gap batch f052 (#6479).
 	"Bob the Claymore": "gives -5/-5 only to the creatures blocking its equipped creature, after a block: removal on one combat, not a board",
+
+	// S82 gap7 batch f113 (#6479).
+	"Chaos Balor": "one of three modes deals 2 damage to the creatures of a single target player, never a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

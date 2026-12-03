@@ -186,6 +186,8 @@ body decayed/schedule
 body delayed/biolume-egg-return-transformed
 body delayed/daretti-scrap-savant-return
 body delayed/dimensional-breach-return
+body delayed/gap7-f113-alora-scout-return
+body delayed/gap7-f113-alora-thief-return
 body delayed/old-b443-return-this-card-transformed
 body delayed/old-b846-seraph-return
 body delayed/s82-old-b905-cyclopean-tomb-upkeep
@@ -1235,6 +1237,7 @@ choose choose-cards/gap-b53-party-thrasher-play
 choose choose-cards/gap-b56-ral-exile-two
 choose choose-cards/gap-b56-tamiyo-investigate-twice-each
 choose choose-cards/gap-b98-exile-chosen-permanents
+choose choose-cards/gap7-f113-alora-thief-shrink
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
 choose choose-cards/gerrards-verdict-life
@@ -5215,6 +5218,8 @@ tail deathgorge-scavenger/exiled-card-riders
 tail deathrender/attach-to-it
 tail deaths-caress/gain-life
 tail defy-death/two-counters-if-angel
+tail delayed/gap7-f113-alora-scout-return/tail
+tail delayed/gap7-f113-alora-thief-return/tail
 tail deliver-from-chaos/after-exile
 tail demilich/copy-exiled
 tail demonic-consultation/after-mill
@@ -6092,6 +6097,7 @@ tail recipient/cant-be-regenerated-if-dealt-damage
 tail recipient/create-a-mutagen-if-dealt-damage
 tail recipient/drain-life-gain-up-to
 tail recipient/exile-if-dealt-damage-would-die
+tail recipient/gap7-f113-chaos-balor-pump
 tail recipient/loses-indestructible-if-dealt-damage
 tail recipient/marauding-raptor-dinosaur-pump
 tail recipient/old-b516-skeletonize-watch-death
