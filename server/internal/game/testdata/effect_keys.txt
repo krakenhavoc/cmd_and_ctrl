@@ -1141,6 +1141,7 @@ choose choose-cards/currency-converter-put-away
 choose choose-cards/curse-of-oblivion-exile
 choose choose-cards/cyclonus-connive-discarded
 choose choose-cards/cytoshape-copy
+choose choose-cards/dance-pathetic-marionette-picked
 choose choose-cards/danitha-benalias-hope-attach
 choose choose-cards/danse-macabre-return
 choose choose-cards/dark-bargain-take
@@ -2422,6 +2423,8 @@ choose choose-cards/yggdrasil-return
 choose choose-cards/yorion-sky-nomad-exile
 choose choose-cards/yotia-declares-war-tap
 choose choose-cards/young-necromancer-exile-two
+choose choose-cards/your-mistake-is-my-triumph-reanimate
+choose choose-cards/your-nightmares-are-delicious-discarded
 choose choose-cards/yue-the-moon-spirit-cast
 choose choose-cards/yuffie-materia-hunter-attach
 choose choose-cards/yunas-decision-put
@@ -6803,6 +6806,8 @@ tail tail/warp-world-enchantments
 tail tail/warp-world-shuffled
 tail tail/winter-cynical-opportunist-exiled
 tail tail/yarus-turn-face-up
+tail tail/your-mistake-is-my-triumph-milled
+tail tail/your-own-face-mocks-you-shortfall
 tail tainted-pact/after-mill
 tail take/each-moved
 tail take/moved
@@ -6968,6 +6973,7 @@ tail then/elder-brain-draw
 tail then/elesh-norn-argent-etchings-flicker
 tail then/elminster-exiled
 tail then/elven-farsight-after-scry
+tail then/embrace-my-diabolical-vision-shuffle-next
 tail then/empty-the-laboratory-reveal
 tail then/end-blaze-epiphany-choose
 tail then/epharas-dispersal-surveil

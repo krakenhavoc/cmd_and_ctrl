@@ -387,6 +387,10 @@ func (g *Game) SetSchemeInMotionForEffect(player uuid.UUID) bool {
 	if p == nil || !p.Archenemy || p.Eliminated || p.SchemeDeck == nil {
 		return false
 	}
+	// "Schemes can't be set in motion this turn" (All in Good Time).
+	if g.schemesCantBeSetInMotionLocked() {
+		return false
+	}
 	c, err := p.SchemeDeck.PopTop()
 	if err != nil {
 		return false
