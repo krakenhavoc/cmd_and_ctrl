@@ -1949,6 +1949,7 @@ choose choose-cards/rottenmouth-viper-punisher-discarded
 choose choose-cards/rowans-grim-search-pick
 choose choose-cards/rpr-primal-empathy-counter
 choose choose-cards/run-leg
+choose choose-cards/running-is-useless-destroy
 choose choose-cards/ruthless-negotiation-exile
 choose choose-cards/s82-afr-b04-interrogate-play
 choose choose-cards/s82-afr-b08-holy-avenger-aura
@@ -2913,6 +2914,7 @@ confirm confirm/rampant-frogantua-mill
 confirm confirm/raphaels-technique-may-wheel
 confirm confirm/ratchet-field-medic-convert
 confirm confirm/reactor-raid-sacrifice
+confirm confirm/reality-is-mine-to-control-abandon
 confirm confirm/reckless-endeavor-result
 confirm confirm/red-smothering-tithe-damage-or-treasure
 confirm confirm/requiem-monolith-ping
@@ -6760,6 +6762,7 @@ tail tail/praetors-grasp-play-it
 tail tail/pumpkin-bombs-after-fuse
 tail tail/rat-of-god-amass
 tail tail/reenact-the-crime-copy
+tail tail/rot-like-the-scum-you-are-counters
 tail tail/rowdy-crew-counters
 tail tail/s82-mom-b12-guerrilla-after-mill
 tail tail/s82-mom-b12-guerrilla-exiled
@@ -6801,6 +6804,7 @@ tail tail/verdant-crescendo-nissa
 tail tail/warp-world-bottom
 tail tail/warp-world-enchantments
 tail tail/warp-world-shuffled
+tail tail/when-will-you-learn-cast
 tail tail/winter-cynical-opportunist-exiled
 tail tail/yarus-turn-face-up
 tail tainted-pact/after-mill
