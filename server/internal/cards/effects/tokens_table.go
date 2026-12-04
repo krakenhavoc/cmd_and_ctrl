@@ -950,4 +950,8 @@ var TokenTable = map[string]game.Card{
 	// card names "Colossal Dreadmaw". No token card was printed for it (see
 	// knownUnmatchedTokens); the template follows the oracle text.
 	"6/6 green Dinosaur with trample named Colossal Dreadmaw": {Name: "Colossal Dreadmaw", TypeLine: "Token Creature — Dinosaur", Power: 6, Toughness: 6, Colors: []string{"G"}, Keywords: []string{"trample"}},
+	// S82 gap7 f221 (#6479): the Archenemy schemes' Horror (Delight in the Hunt, For Each of You,
+	// a Gift, My Forces Are Innumerable, There Is No Refuge) and Golem (The Iron Guardian Stirs).
+	"3/3 black Horror":                      {Name: "Horror", TypeLine: "Token Creature — Horror", Power: 3, Toughness: 3, Colors: []string{"B"}},
+	"4/6 colorless Golem artifact creature": {Name: "Golem", TypeLine: "Token Artifact Creature — Golem", Power: 4, Toughness: 6},
 }

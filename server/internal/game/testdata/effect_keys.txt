@@ -3706,6 +3706,7 @@ option option-pick/steam-augury-chooser
 option option-pick/steel-seraph-keyword
 option option-pick/step-between-worlds-shuffle
 option option-pick/strefan-maurer-progenitor-attacks
+option option-pick/surrender-your-thoughts-answer
 option option-pick/swiftspears-teachings-keyword
 option option-pick/sylvan-offering-elves
 option option-pick/sylvan-offering-treefolk
@@ -3719,6 +3720,7 @@ option option-pick/thanos-destroy-parity
 option option-pick/the-black-gate-most-life
 option option-pick/the-cloning-of-shredder-copy
 option option-pick/the-duke-of-midrange-card
+option option-pick/the-fate-of-the-flammable-answer
 option option-pick/the-master-gallifreys-end-opponent
 option option-pick/the-night-of-the-doctor-counter
 option option-pick/the-third-doctor-token
@@ -4707,6 +4709,7 @@ run prompt-run/old-d055-words-of-waste
 run prompt-run/old-d055-words-of-wind-return
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
+run prompt-run/only-blood-ends-your-nightmares-discard
 run prompt-run/opponent-takes-control-picked
 run prompt-run/osseous-sticktwister-discarded
 run prompt-run/osseous-sticktwister-sacrificed
@@ -6585,6 +6588,7 @@ tail saprazzan-breaker/after-mill
 tail saruman-of-many-colors/after-mill
 tail saruman-of-many-colors/copy-exiled
 tail sauron-lord-of-the-rings/mill-then-return
+tail scheme/f221-bind-tokens-to-their-opponent
 tail scholar-of-new-horizons/battlefield-or-hand
 tail scholar-of-new-horizons/rest-into-hand
 tail scout-the-city/after-mill
