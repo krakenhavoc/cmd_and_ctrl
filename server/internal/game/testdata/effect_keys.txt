@@ -3720,6 +3720,7 @@ option option-pick/the-black-gate-most-life
 option option-pick/the-cloning-of-shredder-copy
 option option-pick/the-duke-of-midrange-card
 option option-pick/the-master-gallifreys-end-opponent
+option option-pick/the-mighty-will-fall-opponent
 option option-pick/the-night-of-the-doctor-counter
 option option-pick/the-third-doctor-token
 option option-pick/the-unluckiest-planeswalker-attach
@@ -4073,6 +4074,7 @@ payunless pay-unless/mtenda-lion-prevent-combat-damage
 payunless pay-unless/mudslide-untap
 payunless pay-unless/murasa-ranger-counters
 payunless pay-unless/musician-destroy
+payunless pay-unless/my-forces-are-innumerable-abandon
 payunless pay-unless/mystic-remora-may-draw
 payunless pay-unless/nadir-kraken-grow-and-tentacle
 payunless pay-unless/natural-unity-counter
@@ -4557,6 +4559,7 @@ run prompt-run/entrapment-maneuver-soldiers
 run prompt-run/entrust-the-spark-search
 run prompt-run/eumidian-wastewaker-sacrifice
 run prompt-run/euru-acorn-scrounger-acorns
+run prompt-run/every-dream-a-nightmare-draw
 run prompt-run/excavating-anurid-sacrifice
 run prompt-run/exploit-colonel-autumn
 run prompt-run/exploit-diver-skaab
@@ -4689,6 +4692,7 @@ run prompt-run/nahiris-lithoforming-sacrifice
 run prompt-run/namazu-trader-surveil
 run prompt-run/necrotic-hex-zombies
 run prompt-run/neo-invoke-despair-after
+run prompt-run/no-one-will-hear-your-cries-sacrifice
 run prompt-run/nyssa-of-traken-sacrifice
 run prompt-run/old-b178-consume-gain-power
 run prompt-run/old-b516-archdemon-of-unx-zombie
@@ -4710,6 +4714,7 @@ run prompt-run/olorins-searing-light-exile
 run prompt-run/opponent-takes-control-picked
 run prompt-run/osseous-sticktwister-discarded
 run prompt-run/osseous-sticktwister-sacrificed
+run prompt-run/pay-tribute-to-me-second-edict
 run prompt-run/phenomenon-investigators-return
 run prompt-run/pippins-bravery-sacrifice
 run prompt-run/pitiless-carnage-sacrifice
@@ -6585,6 +6590,7 @@ tail saprazzan-breaker/after-mill
 tail saruman-of-many-colors/after-mill
 tail saruman-of-many-colors/copy-exiled
 tail sauron-lord-of-the-rings/mill-then-return
+tail scheme/f221-bind-tokens-to-their-opponent
 tail scholar-of-new-horizons/battlefield-or-hand
 tail scholar-of-new-horizons/rest-into-hand
 tail scout-the-city/after-mill
@@ -7088,6 +7094,7 @@ tail then/lost-legacy-named
 tail then/lumbering-battlement-exiled-one
 tail then/luminescent-rain-type-chosen
 tail then/make-an-example-chosen-pile
+tail then/make-yourself-useful-gain-life
 tail then/manabond-discard-hand
 tail then/manhole-missile-draw-if-tucked
 tail then/manifest-dread
