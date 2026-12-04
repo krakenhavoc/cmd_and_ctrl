@@ -42,6 +42,13 @@ func schemeTemplate(oracle, name string, ongoing bool) game.Card {
 // the game and the archenemy. Nothing has been set in motion yet.
 func NewSchemeGame(t *testing.T, scheme SchemeFixture) (*game.Game, *game.Player) {
 	t.Helper()
+	return NewSchemeGameDeck(t, scheme)
+}
+
+// NewSchemeGameDeck is NewSchemeGame with several schemes on top of the
+// scheme deck, the first on top, then the ten fillers.
+func NewSchemeGameDeck(t *testing.T, top ...SchemeFixture) (*game.Game, *game.Player) {
+	t.Helper()
 	g := game.NewGame()
 	for i := range 4 {
 		deck := make([]game.Card, 20)
@@ -70,7 +77,10 @@ func NewSchemeGame(t *testing.T, scheme SchemeFixture) (*game.Game, *game.Player
 		}
 	}
 	arch := g.Seats[g.Turn.ActiveSeat]
-	cards := []game.Card{schemeTemplate(scheme.Oracle, scheme.Name, scheme.Ongoing)}
+	var cards []game.Card
+	for _, fx := range top {
+		cards = append(cards, schemeTemplate(fx.Oracle, fx.Name, fx.Ongoing))
+	}
 	for i := range 10 {
 		name := fmt.Sprintf("Filler Scheme %02d", i+1)
 		cards = append(cards, schemeTemplate(uuid.NewSHA1(uuid.NameSpaceOID, []byte(name)).String(), name, false))

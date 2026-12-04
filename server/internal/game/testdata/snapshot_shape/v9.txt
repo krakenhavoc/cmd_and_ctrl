@@ -116916,6 +116916,8 @@ seats[].schemeDeck.cards[].variableToughness	bool
 seats[].schemeDeck.cards[].warpText	number:uint8
 seats[].schemeDeck.kind	string
 seats[].schemeDeck.owner	custom(uuid.UUID)
+seats[].schemesInMotionInstead	array
+seats[].schemesInMotionInstead[]	number:int
 seats[].scrapheap	object
 seats[].scrapheap.cards	array
 seats[].scrapheap.cards[]	object

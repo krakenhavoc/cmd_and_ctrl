@@ -444,6 +444,9 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// ADR 0231: the new game's archenemy is chosen and dealt a scheme
 		// deck afresh (setUpArchenemyLocked).
 		"Archenemy": true, "SchemeDeck": true,
+		// S7-23: a pending "set N schemes in motion instead" is the old
+		// game's; the new one starts with none.
+		"SchemesInMotionInstead": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

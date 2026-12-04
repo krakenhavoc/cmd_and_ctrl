@@ -901,6 +901,10 @@ type playerSnapshot struct {
 	// written before the option existed. A face-up scheme rides Emblems.
 	Archenemy  bool          `json:"archenemy,omitempty"`
 	SchemeDeck *zoneSnapshot `json:"schemeDeck,omitempty"`
+	// SchemesInMotionInstead is Player.SchemesInMotionInstead (GAP7 seam
+	// S7-23, Plots That Span Centuries). Additive within v9: absent is
+	// no pending replacement, right for every file written before it.
+	SchemesInMotionInstead []int `json:"schemesInMotionInstead,omitempty"`
 	// StickerSheetPool and StickerSheets are Player.StickerSheetPool and
 	// Player.StickerSheets (ADR 0208 §2): the sheets the deck revealed
 	// and the three chosen, plain data. Additive within v9; absent means
@@ -3663,6 +3667,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CrankSprocket:               p.CrankSprocket,
 		Archenemy:                   p.Archenemy,
 		SchemeDeck:                  snapshotCompanionZone(p.SchemeDeck, cen),
+		SchemesInMotionInstead:      append([]int(nil), p.SchemesInMotionInstead...),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard,
@@ -4945,6 +4950,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		CrankSprocket:               p.CrankSprocket,
 		Archenemy:                   p.Archenemy,
 		SchemeDeck:                  restoreCommandPile(p.SchemeDeck),
+		SchemesInMotionInstead:      append([]int(nil), p.SchemesInMotionInstead...),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
