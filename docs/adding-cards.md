@@ -17946,6 +17946,12 @@ above. Their rows are in `coverage/planar_cards.txt`.
   `UpToNCardsInYourGraveyard`, `PlayersTiedForLeastLife`,
   `EachPlayerChoosesOneThenDestroy`, and the Pizza and Li'l Giri tokens.
 - **Tests** are `tests/p/planes_s7_02_test.go` and `planes_s7_02_b_test.go`.
+- **Batch f196** (`tests/p/planes_gap7_f196_test.go`): a plane's "clash with
+  target opponent" is `Targeting(..., TargetPlayer("target opponent",
+  Opponent()))` over `Clash{Opponent}`, and "whenever you win a clash" is
+  `On(EventClashWon, YouWonAClash)` (Lorwyn Arena). "Reveals until a creature card,
+  puts it onto the battlefield, the rest on the bottom" for another player is
+  `RevealUntilThenPutOntoBattlefieldFor` (Jalira's Showroom).
 
 ### Host and augment (S7-09, #6479)
 
