@@ -70,12 +70,13 @@ func pregameOf(c Card) *ConspiracyPregame {
 	return nil
 }
 
-// startingHandSizeLocked is p's starting hand size (CR 103.5): seven, or
-// the smallest a face-up conspiracy of theirs sets.
+// startingHandSizeLocked is p's starting hand size (CR 103.5): seven, as
+// modified by the hand modifier of p's vanguard (CR 103.5a, 902.5, ADR
+// 0232), or the smallest a face-up conspiracy of theirs sets.
 //
 // Caller must hold g.mu.
 func (g *Game) startingHandSizeLocked(p *Player) int {
-	size := OpeningHandSize
+	size := vanguardHandSize(p)
 	if p == nil || p.Emblems == nil {
 		return size
 	}

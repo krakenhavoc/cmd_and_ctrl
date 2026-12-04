@@ -126,6 +126,8 @@ func (g *Game) finishRestartLocked() {
 	if req == nil || g.State != StateActive {
 		return
 	}
+	// ADR 0232: each seat keeps its vanguard in the new game.
+	vanguards := g.vanguardsBySeatLocked()
 	ng, exempt := g.buildRestartedGameLocked(req)
 	g.RestoreFrom(ng)
 	// RestoreFrom adopts what an undo adopts. These are the transient
@@ -144,6 +146,9 @@ func (g *Game) finishRestartLocked() {
 		if err := g.setUpPlanechaseLocked(); err != nil {
 			g.EmitEvent(Event{Kind: EventEffectError, Actor: req.Restarter, ErrorMsg: err.Error()})
 		}
+	}
+	if err := g.setUpVanguardsLocked(vanguards); err != nil {
+		g.EmitEvent(Event{Kind: EventEffectError, Actor: req.Restarter, ErrorMsg: err.Error()})
 	}
 	// ADR 0231: and an Archenemy table's archenemy a fresh scheme deck.
 	if g.Settings.Archenemy != 0 {
@@ -397,6 +402,9 @@ func restartedPlayer(p *Player) *Player {
 	np.BotDeck = p.BotDeck
 	np.Agent = p.Agent
 	np.AgentClient = p.AgentClient
+	// The history before the table started does not change (S7-30); a
+	// game of this match that ends is read from Match.Games instead.
+	np.LostToSinceLastWin = copyIntMap(p.LostToSinceLastWin)
 	np.TriggerOrder = p.TriggerOrder
 	np.AutoAnswers = copyAutoAnswers(p.AutoAnswers)
 	// Outside the game is outside every game (CR 400.11): a companion

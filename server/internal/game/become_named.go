@@ -97,6 +97,15 @@ func (c *Characteristic) addSupertypes(supertypes []string) {
 	c.Supertypes = super
 }
 
+// ModLoseName is "loses its name" (layer 3, CR 612.8: a name-changing effect
+// works in the text-changing layer): the object has no name. Fear of Forgetting
+// Names (Unknown Event). The object's abilities are keyed by its catalog row
+// and are untouched.
+const ModLoseName ModKind = "loseName"
+
+// LoseNameMod is "loses its name" (layer 3).
+func LoseNameMod() Mod { return Mod{Kind: ModLoseName} }
+
 // SetNameMod is "named <name>" (layer 3, CR 612.8).
 func SetNameMod(name string) Mod { return Mod{Kind: ModSetName, Text: name} }
 

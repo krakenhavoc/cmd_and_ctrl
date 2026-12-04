@@ -507,6 +507,10 @@ type CardDef struct {
 	// CatalogPoisonTolerance, keyed by CatalogAbilityKey; see
 	// poison_tolerance.go.
 	PoisonTolerance int
+	// SpeedUncapped is this permanent's printed "Your speed can increase
+	// beyond 4" (Gomif, Fast Racer). Read from the battlefield through
+	// CatalogSpeedUncapped, keyed by CatalogAbilityKey; see speed_uncapped.go.
+	SpeedUncapped bool
 	// ManaPool are this permanent's printed statics over a pool (Upwelling,
 	// Omnath, Kruphix; #2166), read through CatalogManaPool, mana_keep.go.
 	ManaPool []ManaPoolStatic
@@ -801,6 +805,13 @@ type CardDef struct {
 	// cost an additional [+N] to activate" (Carth the Lion, #6148), read
 	// through LoyaltyAdjustedCostForEffect.
 	LoyaltyCostAdd int
+	// LoyaltyCostAddSubtype narrows LoyaltyCostAdd to planeswalkers with
+	// this subtype ("Ral planeswalkers' loyalty abilities", S7-22).
+	LoyaltyCostAddSubtype string
+	// PromotesCommanderPartner is a commander whose text promotes the
+	// other commander to legendary (S7-22), read through
+	// CatalogPromotesCommanderPartner as the starting decks are set.
+	PromotesCommanderPartner bool
 	// CommanderTaxInLife is "Rather than pay {2} for each previous time
 	// you've cast this spell from the command zone this game, pay 2 life
 	// that many times" (#6151), read through CommanderTaxInLifeFor.
@@ -1509,6 +1520,12 @@ func init() {
 		}
 		return 0
 	}
+	CatalogSpeedUncapped = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.SpeedUncapped
+		}
+		return false
+	}
 	CatalogHandSize = func(key string) []HandSizeStatic {
 		if d := catalogDef(key); d != nil {
 			return d.HandSize
@@ -1737,6 +1754,16 @@ func init() {
 			return d.LoyaltyCostAdd
 		}
 		return 0
+	}
+	CatalogLoyaltyCostAddSubtype = func(key string) string {
+		if d := catalogDef(key); d != nil {
+			return d.LoyaltyCostAddSubtype
+		}
+		return ""
+	}
+	CatalogPromotesCommanderPartner = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.PromotesCommanderPartner
 	}
 	CatalogCommanderTaxInLife = func(key string) bool {
 		d := catalogDef(key)

@@ -146,6 +146,9 @@ func (p TakeFromLibraryToHand) applyKeyed(ctx *Context, player, source uuid.UUID
 	// holds the set rule: the prompt carries the looked-at cards.
 	prompt.Zone = ""
 	prompt.LiveZone = game.ZoneLibrary
+	if p.LibraryOwner != uuid.Nil {
+		prompt.FromPlayer = p.LibraryOwner
+	}
 	prompt.ThenKey = e.pick
 	prompt.Carry = append([]uuid.UUID(nil), p.Cards...)
 	ctx.Game.QueueChooseCardsForEffect(*prompt)

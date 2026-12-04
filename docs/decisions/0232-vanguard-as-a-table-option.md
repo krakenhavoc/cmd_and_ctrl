@@ -1,0 +1,41 @@
+# ADR 0232 — Vanguard as a table option (CR 902)
+
+**Status:** Accepted · 2026-12-03 · S82 — Card coverage: sets outside Standard, newest first ([#6479](https://github.com/krakenhavoc/cmd_and_ctrl/issues/6479), seam S7-20). Drafted in `s82/GAP7PLAN.md` on `work/s82-cards`; the owner answered its four questions as **Q5** on 2026-12-02: (a) build it; (b) the life modifier is added to Commander's 40; (c) the MTGO avatars are in the pool; (d) a deck list naming a vanguard is a later option.
+**Numbering:** checked on 2026-12-03 after `git fetch` of every head, with the loop in [README.md](README.md#picking-a-number) over `docs/decisions/` on all 1,881 remote branches. `develop` ends at 0230 and `feat/s82-seam7-19-archenemy` holds 0231 (Archenemy), so this is **0232**.
+**Builds on:** [ADR 0064](0064-emblems.md) (the second command-zone container), [ADR 0140](0140-eminence-statics-from-the-command-zone.md) (abilities that work from the command zone), [ADR 0168](0168-the-london-mulligan.md) (the London mulligan; a vanguard's hand modifier is its starting hand size), [ADR 0216](0216-planechase-as-a-table-option.md) (a lobby-only table option and a card source installed by `main.go`), [ADR 0227](0227-conspiracies-in-the-command-zone-and-hidden-agenda.md) (a card that starts the game in the command zone, and the starting-hand-size hook), [ADR 0075](0075-table-settings-and-host-controls.md) (table settings), ADR 0041 P3 (the closure ratchet) and #522 (snapshots additive within a version).
+
+---
+
+## Context
+
+107 vanguard cards (the 1997–2002 Vanguard sets, the 74 MTGO avatars and one Mystery Booster 2 card) were uncatalogued, and `cards.isPlayablePrint` drops set type `vanguard`, so no deck or wish can name one. The rules, from the pinned text:
+
+- **CR 313.2.** Vanguard cards remain in the command zone throughout the game. They're not permanents. They can't be cast. If a vanguard card would leave the command zone, it remains there.
+- **CR 313.4, 902.7.** As long as a vanguard is in the command zone, its static abilities affect the game, its triggered abilities may trigger and its activated abilities may be activated.
+- **CR 313.5, 902.6.** Its owner is the player who started the game with it in the command zone, and its controller is its owner.
+- **CR 313.6, 902.5, 902.5a, 902.5b.** Its hand modifier is applied to its owner's starting hand size (the opening hand and every mulligan's new hand) and maximum hand size, both normally seven.
+- **CR 313.7, 103.4b, 902.4.** Its life modifier is applied to its owner's starting life total. CR 902.4 is written for 20; owner answer Q5(b) puts it on top of Commander's 40.
+- **CR 902.3.** Each player has one vanguard, face up, before the game begins.
+
+## Decision
+
+1. **The option.** `TableSettings.Vanguard bool` (`vanguard` on the wire and in `SettingsPatch`), lobby-only: a change after Start is refused with `ErrVanguardLocked`, as Planechase's is. `omitempty`, so a table without it has the snapshot and wire it had.
+2. **Which vanguard.** Each seat is dealt one at random at Start from the **pool**: every vanguard card the card database has (`game.VanguardCards`, installed by `main.go` from `deck.Collection.VanguardCards`, the vanguard twin of `PlanarCards`) whose rules the catalog implements. A vanguard the catalog does not run would be a card whose text does nothing, so it is not dealt. The deal is one permutation on its own keyed stream (`vanguard_deal`), so the option moves no library's shuffle and a seeded game deals the same vanguards; no two seats share one while the pool lasts. A table whose pool is empty does not start (`ErrNoVanguardCards`, HTTP 409). A restart (CR 727) and a match's next game keep each seat's vanguard. Choosing a vanguard in the lobby, and naming one in a deck list (Q5(d)), are later slices.
+3. **Where it is.** In `Player.Emblems`, the container ADR 0064 made "the rest of this player's command zone" and ADR 0227 already shares with conspiracies. No `ZoneRef` resolves to it and the card index does not cover it, so nothing can move, cast or target a vanguard: CR 313.2 is the container. Its statics already join the layer pass, its triggers the harvester, its cost modifiers and granted alternative costs the CR 601.2f pass, and its activated abilities (declared with `Zones: {ZoneCommand}`) the activation verb (#5868). So a vanguard needs **no new walk, no new container and no new route from `Game` to a func**: the closure census does not move. CR 800.4a's sweep of a leaving player's emblems takes their vanguard with them. `EmblemsForPlayer` leaves vanguards out, as it leaves out conspiracies.
+4. **The modifiers.** `Card.HandModifier` and `Card.LifeModifier` (ints), stamped by the deck importer from Scryfall's `hand_modifier` / `life_modifier` (new optional fields on `cards.Card`), carried by the snapshot (`handModifier`, `lifeModifier`, additive within v9). Starting life is the table's starting life plus the life modifier (`beginPregameLocked`). The starting hand size, which the deal and every London mulligan read through `startingHandSizeLocked` (ADR 0227's hook), is seven plus the hand modifier, never below zero; a conspiracy that sets a smaller one still wins. The maximum hand size folds the hand modifier in as a modify entry at the vanguard's timestamp, which is the game's start, so it applies before every other effect (CR 613.7).
+5. **The index.** `isPlayablePrint` is not changed: the vanguard printings stay out of decks, wishes and the outside-the-game pool. The collection's vanguard reader selects exactly the records whose type line is `Vanguard`, from any set, which includes the MTGO avatars (Q5(c)).
+6. **Wire and client.** `PlayerView.vanguard` is `{ card, hand_modifier, life_modifier }`, public; the card's `zone_abilities` (what its owner may activate from the command zone) are the owner's alone, as a conspiracy's are. `TableSettingsView.vanguard` carries the option, and the log says "turned on Vanguard". `client/src/lib/protocol.ts` has the types; drawing the vanguard beside the commander and the lobby toggle are the client slice.
+7. **Bot.** The legal-move enumerator walks the seat's vanguard as a command-zone ability source, so the bot plays its activated abilities through the ordinary activation search.
+
+A command-zone source's static now also counts for the layer-cache invalidation hints (`staticOnBattlefieldLocked`): Goblin Warchief Avatar's "attacking creatures you control get +1/+0" declares `DependsOnAttackingStatus`, and before this an emblem or plane with such a hint never invalidated the cache.
+
+## Consequences
+
+- The vanguards of batches f226–f227 are catalogued on this shape, each one file in its shard with no zone declaration except `effects.VanguardZone` on an activated ability. The rest of the 107 follow the same recipe.
+- Figure of Destiny Avatar needed a fourth X-bounded target statistic, `TargetSpec.PlusOneCountersLessThanX` ("with fewer than X +1/+1 counters on it"), a data flag beside `PowerEqualsX`; the wire ships no values for it, so a client shows the superset and the engine refuses an illegal pick, at announce and at the CR 608.2b re-check.
+- Rank cards (S7-21, Q6) build on this shape.
+
+## What this does not decide
+
+- A lobby pick of a vanguard, and a deck list that names one (Q5(d)).
+- "You begin the game with …" clauses (Elvish Champion Avatar): a start-of-game action from a vanguard is not built.

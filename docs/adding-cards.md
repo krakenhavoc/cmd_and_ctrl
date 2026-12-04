@@ -25,10 +25,14 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Random effects (#744)](#random-effects-744)
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Seek (S7-03, #6479)](#seek-s7-03-6479)
+  - [Other games: C2's own game history (S7-30, #6479)](#other-games-c2s-own-game-history-s7-30-6479)
   - [A random card from the catalog (S7-17, #6479)](#a-random-card-from-the-catalog-s7-17-6479)
   - [Heist (S7-05, #6479)](#heist-s7-05-6479)
   - [Actualize and empower Jace (S7-16, #6479)](#actualize-and-empower-jace-s7-16-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
+  - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
+  - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
+  - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -210,6 +214,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
+  - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
@@ -971,6 +976,52 @@ through the linked exile doors. The pick is `ChooseAtRandomForEffect`, the
 keyed pick stream, so an undo or a restore seeks the same card. A seek
 into the hand declares `Purpose{Tutors: n}`.
 
+### Spellbooks (S7-18, #6479)
+
+"Draft a card from <card>'s spellbook" is an MTG Arena keyword action with no
+Comprehensive Rules entry: three different cards of the card's spellbook are
+chosen at random, the player keeps one, and it is conjured into the hand
+(or the zone the card names). The lists are not in the Scryfall data; the
+owner's answer (Q3 of `s82/GAP7PLAN.md`) is to check in the NAMES only, in
+[spellbooks.go](../server/internal/cards/effects/spellbooks.go), with every
+card's printed record in `spellbook_cards.go` (or `conjurable_cards.go`) and
+every name a catalog card (`TestF210EverySpellbookCardIsACatalogCard`). A
+double-faced card is named by its front face. Add the owner's list when you
+build its card, and only from a published list.
+
+Write the draft as `effects.DraftFromSpellbook{Book: effects.CheckSpellbook("<owner>")}`
+(the boot guard panics on a missing list or record). `Zone` and `Tapped`
+change the destination; `ThenTail` runs on the drafted card's ID ("then exile
+it", "then discard a card"), and `Carry`/`N` ride on that tail (Relics of the
+Rubblebelt's second draft carries the first). "Conjure a card of your choice
+from <card>'s spellbook" is `effects.ConjureFromSpellbookOfYourChoice`;
+"a card with mana value N from <card>'s spellbook" is
+`effects.SpellbookCardsWithManaValue`. The random names come from the keyed
+pick stream and the pick is a keyed option pick, so a table waiting on a
+draft is a restore point.
+
+### Other games: C2's own game history (S7-30, #6479)
+
+A few Un cards read games other than the one in play. The owner's answer
+to Q14 was (a): read C2's own game history for games won or lost, and
+leave "this match", "your next game" and banking a card to a later game
+out (skip such a card with Q14). As a table starts, the lobby reads the
+signed-in people's finished games together (`gamestats.PriorGames`,
+folded by `gamestats.LostToSinceLastWin`, each game of a best-of-three
+counted on its own) and stamps each seat with `game.SetPriorGames`: plain
+data on `Player.LostToSinceLastWin`, by opponent player ID, carried by
+the snapshot, `Clone` and a restart. A card reads it with
+`g.GamesLostToSinceLastWinLocked(player, opponent)`, which also folds the
+finished games of this table's own match (`Match.Games`). A guest, bot or
+agent seat, and a server with no database, read zero. "Since you last
+won a game against them" means a game both people played that this one
+won; a draw, or a game a third player won, changes nothing.
+
+"A card from outside the game" is not this seam: it is the sideboard
+(ADR 0191, ADR 0198, `game/cast_outside.go`). "You may play one basic
+<type> card from outside the game" is
+`g.GrantOutsidePlayOneBasicLandOfTypeForEffect` (Frontier Explorer).
+
 ### A random card from the catalog (S7-17, #6479)
 
 "Conjure a random creature card with mana value X", "conjure a random
@@ -1046,6 +1097,71 @@ creature specializes" is `effects.WhenThisSpecializes(label, effect)`;
 specialized card reads as "exiled with this creature" is
 `g.ExileIfItWouldDieThisTurnLinkedForEffect(ref, …)` (Gut, Fanatical
 Priestess).
+
+### Vanguard cards (S7-20, #6479)
+
+[ADR 0232](decisions/0232-vanguard-as-a-table-option.md): on a table with the
+Vanguard option each seat is dealt a vanguard at Start, which sits in its
+owner's command zone in the emblem container (`game/vanguard.go`). Its hand
+and life modifiers are printed data (`Card.HandModifier`, `LifeModifier`, from
+Scryfall) and need nothing in the card file. Write the abilities as a
+permanent's: a static, a trigger or a cost modifier needs no zone
+declaration (they work from the emblem container, as a conspiracy's do), and
+"you" is the vanguard's owner. An activated ability declares
+`Zones: effects.VanguardZone`. Only a catalogued vanguard is dealt, so a
+vanguard file is what puts the card in the pool. In a test,
+`effectstest.GiveVanguard(t, g, p, oracle, hand, life)` puts it in a seat's
+command zone and returns its instance ID, which `ActivateCatalogAbility`
+takes. "You begin the game with …" has no hook yet.
+
+### Commander-rule variants (S7-22, #6479)
+
+Playtest cards that change the commander rules are built as each card says
+(owner answer Q7 (a)). The deck half reads the oracle text, as "can be your
+commander" is read (`deck/commander_variants.go`): "If she is, a Nissa card
+can also be your commander" (and "If <name> is your commander, a Ral card
+…"), "You may have Kynaios as your commander alongside Tiro", "Legendary
+partner", "Precious" and "Create a Character" each pair two commanders, and
+the first, the Legendary partner and Create a Character also make the second
+eligible whatever its type line. A sentence the file does not recognise
+grants nothing. Legality at a table (Scryfall calls these cards not legal) is
+the table's rule, not this one.
+
+The game half is data on the card (`game/commander_variants.go`): the
+designation is `Card.IsCommander`. "That creature becomes your commander. Any
+other commanders you have are no longer your commander" is
+`effects.BecomeOnlyCommander`; "It's also your commander" from a hand is
+`g.PutFromHandIntoCommandZoneAsCommanderForEffect`; both start the tax at {0}.
+"Its partner" and "your Precious" are the owner's other commander
+(`effects.PartnerOnBattlefield`, and `effects.OtherCommanderInPlay` inside a
+static's `Apply`). "The other one is promoted to legendary" is
+`Spec.PromotesCommanderPartner`: as the starting decks are set, each other
+commander that is not legendary gets a perpetual `ModAddSupertypes` record.
+"Ral planeswalkers' loyalty abilities you activate cost an additional +1" is
+`LoyaltyCostAdd` with `LoyaltyCostAddSubtype: "Ral"`. "If all your commanders
+have been revealed" is `g.CommandersAllRevealedForEffect`: commanders begin
+face up (CR 903.6), so it holds for every player in the game.
+
+### What a card's art shows (S7-31, #6479)
+
+"If there's a tree in its art", "nothing with an open mouth in its artwork":
+the owner chose (GAP7 plan, Q15 (b)) to answer these from Scryfall Tagger's
+illustration tags, checked in as `server/internal/cards/art_tags.json` (tags
+only), and to leave out any card whose tag set is missing. The deck importer
+stamps the printing's `IllustrationID`, `ArtTagged` and `ArtTags` on
+`game.PrintedFacts`; `Card.PrintedArtShows(tag)` returns `(shows, known)`,
+and the card predicates are `effects.ArtShows(tag)` and `effects.ArtLacks(tag)`.
+An artwork the file does not list is unknown and matches neither, and so does
+a token, a copy or a card with no printing: never read an unknown artwork as
+"no tree".
+
+The file's `vocabulary` is the Tagger slugs some catalog card reads; add your
+card's slug there, and every illustration it is asked about must be listed
+(with its tags, or with `[]` when Tagger has tagged it and it shows none of
+the vocabulary). A card is Full only when every artwork its question can
+reach is listed: Selfie Preservation asks about every basic land printing a
+deck can name. A card asked about an object the file cannot cover (a token's
+art, a plane's provenance) stays out.
 
 ### Adding a mana ability (S15+)
 
@@ -4808,6 +4924,7 @@ declaration locks in), dealing or being dealt damage (every damage event),
 or assigning combat damage; only its card's own morph or disguise turns it
 up otherwise (CR 708.7). "Activate only as a sorcery" is the ability's own
 timing.
+
 ### "Exiles it with X delay counters … puts it onto the stack as a copy" (#6221, CR 707.10)
 
 Ertai's Meddling's resolution is one call on the target spell:
@@ -6232,6 +6349,7 @@ and it says "type", so colourless is replaced too (CR 106.1b): a Wastes
 makes {U}. The amount is kept, and the auto-tap planner already prices
 the new type. For "color" (colourless left alone) use Hall of Gemstone's
 or False Dawn's record above.
+
 ### "As long as this is on the stack" (ADR 0048 amendment 2026-11-25, #6222)
 
 A spell's ability that functions while the spell is on the stack (CR
@@ -17781,6 +17899,30 @@ trigger never joins a communal deck.
   `encounterPhenomenon` plays the real planeswalk to it and checks the
   encounter ability is waiting, controlled by the planar controller;
   `resolveEncounter` resolves it and checks the planeswalk away.
+
+### Wall-clock timers (S7-27, #6479)
+
+Owner answer Q11 (a): a card that measures real time ("start a 30-minute
+timer", "in the next ten seconds") reads the server's clock, standing still
+while the table is paused or a seat is disconnected. The engine half is
+`game/wall_clock.go`, the lobby half `lobby/wall_clock.go`.
+
+- **The table clock** is the wall time a game has spent running:
+  `g.WallClockElapsed()`. The lobby's away tick holds it
+  (`g.SetWallClockHeld`) while a seated person who is still in the game has no
+  connection (a hidden tab does not count) or the game is not active; it does
+  not exist while the server is down. An undo never gives real time back.
+- **A timer** is data: `g.StartWallTimerForEffect(controller, source, length)`
+  returns its ID; `g.WallTimerRemainingLocked(id)`,
+  `g.WallTimerEndedLocked(id)` and `g.StopWallTimerForEffect(id)` read and end
+  it. Undo takes back a timer the undone action started. The snapshot keeps
+  each timer's running time, so a restore resumes it where it stood.
+- **Nothing fires on its own when a timer ends**: the card reads the timer
+  when its own clause is checked. A timer the table should see needs a view
+  field (protocol.md) added with the first card that shows one.
+- **Tests** set the clock with `game.SetWallClockNowForTest`.
+- Dates and the hour of the day ("if it's December") are not part of this
+  seam.
 
 ### Playtest and Secret Lair planes (S7-02, #6479)
 

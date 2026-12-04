@@ -1538,6 +1538,8 @@ func (l *Lobby) StartWithoutHeld(id uuid.UUID) (GameMeta, error) {
 }
 
 func (l *Lobby) start(id uuid.UUID, dropHolds bool) (GameMeta, error) {
+	// S7-30: the people's game history, read before l.mu is taken.
+	history := l.priorGamesFor(id)
 	// Registered before the lock defer so it runs after l.mu is
 	// released — see applyLocked.
 	var broadcast func()
@@ -1584,6 +1586,7 @@ func (l *Lobby) start(id uuid.UUID, dropHolds bool) (GameMeta, error) {
 	// dealt. The practice table rolls the same way (ADR 0125 §5.2,
 	// practice.go).
 	if broadcast, err = l.applyLocked(id, entry, func() error {
+		stampPriorGames(entry.room.Game, history)
 		return entry.room.Game.StartWithOpeningRoll(nil)
 	}); err != nil {
 		// Most likely ErrNotEnoughPlayers — surface as-is; the HTTP

@@ -45,16 +45,7 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenYouCastThisSpell("Osgood, Operation Double — create a token that's a copy of it, except it isn't legendary",
-				func(g *game.Game, item *game.StackItem) error {
-					return effects.CreateTokenCopy{
-						Controller: item.Controller,
-						Copy:       item.SourceCardID,
-						N:          1,
-						Except: func(t *game.Card) {
-							t.TypeLine = effects.RemoveLegendaryFromTypeLine(t.TypeLine)
-						},
-					}.Apply(effects.NewContext(g, item))
-				}),
+				effects.CreateNonlegendaryTokenCopyOfThisSpell),
 			effects.On(game.EventCast, effects.GapB89YouCastNotFromHand,
 				"Osgood, Operation Double — investigate", effects.Do(effects.Investigate{N: 1})),
 		},

@@ -22,6 +22,11 @@ func SpliceOntoInstantOrSorcery(manaCost string) *game.SpliceAbility {
 	return &game.SpliceAbility{Onto: game.SpliceOntoInstantOrSorcery, ManaCost: manaCost}
 }
 
+// SpliceOntoAnything is "Splice onto Anything [cost]" (Nevermind).
+func SpliceOntoAnything(manaCost string) *game.SpliceAbility {
+	return &game.SpliceAbility{Onto: game.SpliceOntoAnything, ManaCost: manaCost}
+}
+
 // SpliceOntoArcaneCost is "Splice onto Arcane—[cost]" for a cost that is not
 // mana (#4055): Veil of Secrecy, Horobi's Whisper, Roar of Jukai,
 // Hundred-Talon Strike and Torrent of Stone.
@@ -104,7 +109,7 @@ func checkSplice(spec Spec) {
 		return
 	}
 	switch sa.Onto {
-	case game.SpliceOntoArcane, game.SpliceOntoInstantOrSorcery:
+	case game.SpliceOntoArcane, game.SpliceOntoInstantOrSorcery, game.SpliceOntoAnything:
 	default:
 		panic(fmt.Sprintf("effects.Register: %q splices onto an unknown quality %q", spec.Name, sa.Onto))
 	}

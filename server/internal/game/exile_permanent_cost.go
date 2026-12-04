@@ -218,6 +218,14 @@ type ExilePermanentsCost struct {
 	// read from a stored cost.
 	Nontoken bool
 
+	// Watermark is "with a <name> watermark": a material whose printing has
+	// that watermark (PrintedFacts.Watermark, Scryfall's spelling,
+	// case-insensitive). "Rumors of My Death . . ."'s "Exile a permanent you
+	// control with a League of Dastardly Doom watermark" (S82 gap7 f167).
+	// A card with no printing, as a token has none, is never a material.
+	// Additive, never read from a stored cost.
+	Watermark string
+
 	// Label is the clause as printed, without the verb — "a creature
 	// you control" — shown above the client's picker.
 	Label string
@@ -390,6 +398,9 @@ func (c *ExilePermanentsCost) matches(text *TextWords, card *Card) bool {
 		return false
 	}
 	if c.Nontoken && card.IsToken() {
+		return false
+	}
+	if c.Watermark != "" && !strings.EqualFold(card.PrintedWatermark(), c.Watermark) {
 		return false
 	}
 	if c.WithActivatedAbilities && !hasActivatedAbility(card) {

@@ -31,11 +31,20 @@ import "github.com/google/uuid"
 // carddef.go's init wires it. Nil (no catalog) means none does.
 var CatalogLoyaltyCostAdd func(oracleID string) int
 
-// loyaltyCostAddLocked is the loyalty every loyalty ability `activator`
-// activates costs in addition: the sum of CardDef.LoyaltyCostAdd over the
-// permanents they control (a phased-out one is not on g.Battlefield, CR
-// 702.26b; one that lost its abilities, CR 613.1f, adds nothing). Caller must hold g.mu.
-func (g *Game) loyaltyCostAddLocked(activator uuid.UUID) int {
+// CatalogLoyaltyCostAddSubtype is the catalog hook for the planeswalker
+// subtype an addition is limited to ("Ral planeswalkers' loyalty abilities
+// you activate cost an additional +1", Tomik, Devoted to Chaos, S7-22); ""
+// for an addition that applies to every planeswalker.
+var CatalogLoyaltyCostAddSubtype func(oracleID string) string
+
+// loyaltyCostAddLocked is the loyalty a loyalty ability of `source` that
+// `activator` activates costs in addition: the sum of CardDef.LoyaltyCostAdd
+// over the permanents they control (a phased-out one is not on
+// g.Battlefield, CR 702.26b; one that lost its abilities, CR 613.1f, adds
+// nothing). An addition limited to a planeswalker subtype
+// (CardDef.LoyaltyCostAddSubtype) counts only when `source` has that
+// subtype now. Caller must hold g.mu.
+func (g *Game) loyaltyCostAddLocked(activator uuid.UUID, source Card) int {
 	if g == nil || g.Battlefield == nil || CatalogLoyaltyCostAdd == nil {
 		return 0
 	}
@@ -45,23 +54,34 @@ func (g *Game) loyaltyCostAddLocked(activator uuid.UUID) int {
 		if c.Controller != activator {
 			continue
 		}
-		if key := catalogAbilityKeyOf(c); key != "" {
-			n += CatalogLoyaltyCostAdd(key)
+		key := catalogAbilityKeyOf(c)
+		if key == "" {
+			continue
 		}
+		add := CatalogLoyaltyCostAdd(key)
+		if add == 0 {
+			continue
+		}
+		if CatalogLoyaltyCostAddSubtype != nil {
+			if sub := CatalogLoyaltyCostAddSubtype(key); sub != "" && !(source.IsPlaneswalker() && source.HasSubtype(sub)) {
+				continue
+			}
+		}
+		n += add
 	}
 	return n
 }
 
-// LoyaltyAdjustedCostForEffect is `cost` as `activator` pays it: for a
-// loyalty ability, the printed loyalty symbol combined with every addition
-// on the board (CR 606.5) into one Loyalty; every other cost unchanged. The
-// returned cost's Loyalty is a fresh pointer, never the catalog's. Caller
-// must hold g.mu.
-func (g *Game) LoyaltyAdjustedCostForEffect(activator uuid.UUID, cost AbilityCost) AbilityCost {
+// LoyaltyAdjustedCostForEffect is `cost` of an ability of `source` as
+// `activator` pays it: for a loyalty ability, the printed loyalty symbol
+// combined with every addition on the board (CR 606.5) into one Loyalty;
+// every other cost unchanged. The returned cost's Loyalty is a fresh
+// pointer, never the catalog's. Caller must hold g.mu.
+func (g *Game) LoyaltyAdjustedCostForEffect(activator uuid.UUID, source Card, cost AbilityCost) AbilityCost {
 	if cost.Loyalty == nil {
 		return cost
 	}
-	add := g.loyaltyCostAddLocked(activator)
+	add := g.loyaltyCostAddLocked(activator, source)
 	if add == 0 {
 		return cost
 	}

@@ -86,6 +86,8 @@ var abilityRowFieldsNotRows = map[string]string{
 	"MadnessLife":                "the life a madness cost charges, read when pricing the cast",
 	"LoyaltyCostAdd":             "a loyalty-cost addition, read when an ability's cost is determined (#6148); its row is the printed static text",
 	"CommanderTaxInLife":         "a commander tax paid in life, read when pricing the cast (#6151)",
+	"LoyaltyCostAddSubtype":      "narrows LoyaltyCostAdd to one planeswalker subtype (S7-22); its row is LoyaltyCostAdd's printed static text",
+	"PromotesCommanderPartner":   "a deck-construction rule applied as the game begins (S7-22, CR 903.3a), not an ability of the permanent",
 	"XCeiling":                   "a bound on a spell's announced X, read at cast",
 	"DefinedX":                   "the X values a spell may announce (one opponent's count), read at cast",
 	"XFloor":                     "a floor on a spell's announced X, read at cast",

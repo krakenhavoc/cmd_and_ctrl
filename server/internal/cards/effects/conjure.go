@@ -31,11 +31,15 @@ var registerConjurables = sync.OnceFunc(func() {
 // ConjurableRecords are the printed records conjure builds its cards
 // from, for the audit that holds them to the dump.
 func ConjurableRecords() []cards.Card {
-	var recs []cards.Card
+	var recs, book []cards.Card
 	if err := json.Unmarshal([]byte(conjurableRecordsJSON), &recs); err != nil {
 		panic("effects: conjurable_cards.go does not parse: " + err.Error())
 	}
-	return recs
+	// The spellbook cards (S7-18) are conjured the same way.
+	if err := json.Unmarshal([]byte(spellbookRecordsJSON), &book); err != nil {
+		panic("effects: spellbook_cards.go does not parse: " + err.Error())
+	}
+	return append(recs, book...)
 }
 
 // Conjure is "conjure a card named <name> into your hand / into your

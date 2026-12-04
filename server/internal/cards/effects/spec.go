@@ -1264,6 +1264,21 @@ type Spec struct {
 	// loyalty combined into the printed loyalty cost of every loyalty
 	// ability its controller activates (CR 606.5).
 	LoyaltyCostAdd int
+	// LoyaltyCostAddSubtype narrows LoyaltyCostAdd to the loyalty
+	// abilities of planeswalkers with this subtype: Tomik, Devoted to
+	// Chaos's "Ral planeswalkers' loyalty abilities you activate cost an
+	// additional +1 to activate" is `LoyaltyCostAdd: 1,
+	// LoyaltyCostAddSubtype: "Ral"` (S7-22). Empty for every planeswalker.
+	LoyaltyCostAddSubtype string
+
+	// PromotesCommanderPartner is "Legendary partner (... The other one
+	// is promoted to legendary.)" and "Create a Character (... It becomes
+	// legendary and can be your commander.)" (S7-22): when this card is
+	// one of a player's commanders, each other commander of theirs that
+	// is not legendary becomes legendary as the game begins. The deck
+	// checker reads the pairing off the oracle text
+	// (deck/commander_variants.go); this is the game half.
+	PromotesCommanderPartner bool
 
 	// CommanderTaxInLife is "Rather than pay {2} for each previous time
 	// you've cast this spell from the command zone this game, pay 2 life
@@ -1296,6 +1311,11 @@ type Spec struct {
 	// battlefield its controller loses to poison counters N higher than the
 	// usual ten, and several add together (game/poison_tolerance.go).
 	PoisonTolerance int
+
+	// SpeedUncapped is the printed "Your speed can increase beyond 4"
+	// (Gomif, Fast Racer): while this permanent is on the battlefield its
+	// controller's speed is not capped at 4 (game/speed_uncapped.go).
+	SpeedUncapped bool
 
 	// NoMaxHandSize declares the printed static "You have no maximum
 	// hand size" (Thought Vessel, Reliquary Tower, Spellbook,

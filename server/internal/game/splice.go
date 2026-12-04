@@ -56,6 +56,9 @@ const (
 	// SpliceOntoInstantOrSorcery is "Splice onto instant or sorcery"
 	// (Modern Horizons 2, Everdream, Fell Beast's Shriek).
 	SpliceOntoInstantOrSorcery SpliceOnto = "instant_or_sorcery"
+	// SpliceOntoAnything is "Splice onto Anything" (Nevermind, Unknown
+	// Event): any spell, a permanent spell included.
+	SpliceOntoAnything SpliceOnto = "anything"
 )
 
 // Accepts reports whether a spell, as it is being cast (the face
@@ -66,6 +69,8 @@ func (o SpliceOnto) Accepts(spell Card) bool {
 		return spell.HasSubtype("Arcane")
 	case SpliceOntoInstantOrSorcery:
 		return spell.IsInstant() || spell.IsSorcery()
+	case SpliceOntoAnything:
+		return true
 	}
 	return false
 }
@@ -77,6 +82,8 @@ func (o SpliceOnto) Words() string {
 		return "Arcane"
 	case SpliceOntoInstantOrSorcery:
 		return "instant or sorcery"
+	case SpliceOntoAnything:
+		return "Anything"
 	}
 	return string(o)
 }

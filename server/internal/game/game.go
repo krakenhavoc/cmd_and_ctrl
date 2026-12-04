@@ -85,6 +85,13 @@ type Game struct {
 	// Plain data, carried by Clone and the snapshot.
 	TurnEndPending bool
 
+	// wallClock is the table clock and WallTimers the real-time timers
+	// cards started (S7-27, wall_clock.go). The clock is live state an
+	// undo keeps; the timers are carried by Clone and the snapshot (as
+	// running time, so a restore rebases them on a fresh clock).
+	wallClock  wallClock
+	WallTimers []WallTimer
+
 	// RestartPending is a restart of the game an effect asked for (CR
 	// 727, #3856, restart.go): Karn Liberated's −14 has resolved, and
 	// the resolution's CR 704.3 boundary ends this game and begins the
@@ -1434,6 +1441,7 @@ func NewGame() *Game {
 		Exile:       newZone(ZoneExile, uuid.Nil),
 		PhasedOut:   newZone(ZonePhasedOut, uuid.Nil),
 		Settings:    DefaultTableSettings(),
+		wallClock:   startWallClock(wallNow()),
 	}
 	// S16 sub-PR 2: install the layer-engine invalidation listener.
 	// Bumps g.layerVersion on the events that change which static
@@ -1739,6 +1747,14 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 			return err
 		}
 	}
+	// ADR 0232 §2: and a Vanguard table checks it has vanguards to deal.
+	var vanguards []Card
+	if g.Settings.Vanguard {
+		var err error
+		if vanguards, err = vanguardTemplates(); err != nil {
+			return err
+		}
+	}
 	// ADR 0231 §3: and an Archenemy table its schemes, and the seat.
 	var schemes []Card
 	if g.Settings.Archenemy != 0 {
@@ -1764,6 +1780,9 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	// a table that wants no undos.
 	if g.Settings.Planechase {
 		g.installPlanarDeckLocked(planar)
+	}
+	if g.Settings.Vanguard {
+		g.dealVanguardsLocked(vanguards, nil)
 	}
 	if g.Settings.Archenemy != 0 {
 		if err := g.setUpArchenemyLocked(schemes); err != nil {
@@ -1817,12 +1836,14 @@ func (g *Game) beginPregameLocked() {
 			continue
 		}
 		p.UndosRemaining = g.Settings.UndoLimit
-		p.Life = g.Settings.StartingLife
-		// CR 904.13b (ADR 0231, owner answer Q4(c)): the archenemy
-		// starts with 60.
+		// CR 103.4b / 902.4 (ADR 0232): plus a vanguard's life modifier,
+		// on top of the archenemy's 60 (CR 904.13b, ADR 0231, owner answer
+		// Q4(c)) for the archenemy.
+		base := g.Settings.StartingLife
 		if p.Archenemy {
-			p.Life = ArchenemyStartingLife
+			base = ArchenemyStartingLife
 		}
+		p.Life = vanguardStartingLife(p, base)
 		// Command-zone cards are public — every seated player sees
 		// them per CR 400.2.
 		for i := range p.Command.Cards {

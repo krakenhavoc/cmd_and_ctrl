@@ -235,6 +235,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0228 | [What a spell would do, read by resolving it on a copy of the game](0228-what-a-spell-would-do-read-on-a-copy.md) | Accepted |
 | 0229 | [Exchanging ownership of two cards](0229-exchanging-ownership-of-two-cards.md) | Accepted |
 | 0231 | [Archenemy as a table option (CR 904)](0231-archenemy-as-a-table-option.md) | Accepted |
+| 0232 | [Vanguard as a table option (CR 902)](0232-vanguard-as-a-table-option.md) | Accepted |
 
 ## Picking a number
 

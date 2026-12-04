@@ -1339,7 +1339,9 @@ export type LogKind =
   | "ring_tempted"
   // ADR 0146: `seat` cast a vote (CR 701.38). `choice` is the option as
   // the card prints it (a word, or the name of the permanent or player
-  // voted for) and `card_id` the card that called the vote.
+  // voted for) and `card_id` the card that called the vote. With `cause`
+  // "agreement" (S7-28, #6479) it is an answer to a table agreement:
+  // `choice` is "Agree" or "Decline".
   | "vote"
   // ADR 0180: `seat` cast a ballot in a secret vote; the line says
   // nothing about what they voted for. `card_id` is the card.
@@ -2911,6 +2913,10 @@ export interface CouncilVoteView {
   // rounds: a number, a creature pick, a guess). A round's number is
   // asked on a pay_amount prompt that carries this view.
   choice?: boolean;
+  // S7-28 (#6479): a table agreement, "if each player agrees". The
+  // options are "Agree" and "Decline", asked openly in turn order;
+  // `choice` is set with it, since it is not a vote.
+  agreement?: boolean;
   // ADR 0180: the "vote for nothing" option of a vote for up to one.
   abstain?: string;
   // ADR 0180, a bot hint: a voter wants the option naming themselves.
@@ -3270,6 +3276,11 @@ export interface PlayerView {
   // reveal row (kind "reveal_agenda") for the owner only, which sends
   // `special_action { card_id, kind: "reveal_agenda" }`.
   conspiracies?: CardView[];
+  // ADR 0232 §6: this seat's vanguard card in the command zone (CR 313,
+  // CR 902), on a Vanguard table only. Public. Its card's
+  // `zone_abilities` are the abilities its owner may activate from the
+  // command zone, present for the owner only.
+  vanguard?: VanguardView;
   // ADR 0191 §7: the cards this seat owns outside the game, its deck's
   // sideboard. OWNER ONLY: present on your own seat and absent on every
   // other, for a spectator and for the controller of your turn. Only an
@@ -6885,6 +6896,9 @@ export interface TableSettingsView {
   // ADR 0216 §1: a Planechase table (a communal planar deck and the
   // planar die). Absent is off. Fixed once the game is active.
   planechase?: boolean;
+  // ADR 0232 §1: a Vanguard table (each seat is dealt a vanguard card).
+  // Absent is off. Fixed once the game is active.
+  vanguard?: boolean;
   // ADR 0231: the Archenemy option. Absent is off; -1 is an archenemy
   // chosen at random as the game starts; 1..n the seat the host chose.
   // Fixed once the game is active.
@@ -7003,4 +7017,14 @@ export interface DraftNoteView {
   name?: string;
   values?: string[];
   right?: boolean;
+}
+
+// ADR 0232 §6: PlayerView.vanguard, a seat's vanguard card and its printed
+// modifiers (CR 313.6, 313.7).
+export interface VanguardView {
+  card: CardView;
+  // Added to the owner's starting and maximum hand size of seven.
+  hand_modifier: number;
+  // Added to the owner's starting life.
+  life_modifier: number;
 }

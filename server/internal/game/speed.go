@@ -71,12 +71,12 @@ func (g *Game) HasMaxSpeed(player uuid.UUID) bool {
 }
 
 // setSpeedLocked is the one write to Player.Speed. A value outside
-// 0..MaxSpeed is refused, a value equal to the current one is nothing,
+// 0..speedCapLocked (MaxSpeed unless a Gomif lifts it) is refused, a value equal to the current one is nothing,
 // and every real change emits EventSpeedChanged.
 //
 // Caller must hold g.mu in write mode.
 func (g *Game) setSpeedLocked(player uuid.UUID, speed int) {
-	if speed < 0 || speed > MaxSpeed {
+	if speed < 0 || speed > g.speedCapLocked(player) {
 		return
 	}
 	p := g.playerByIDLocked(player)
@@ -109,7 +109,7 @@ func (g *Game) SetSpeedForTest(player uuid.UUID, speed int) {
 // Caller must hold g.mu in write mode.
 func (g *Game) increaseSpeedLocked(player uuid.UUID) {
 	cur := g.SpeedOf(player)
-	if cur >= MaxSpeed {
+	if cur >= g.speedCapLocked(player) {
 		return
 	}
 	g.setSpeedLocked(player, cur+1)

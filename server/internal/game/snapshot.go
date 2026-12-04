@@ -368,6 +368,11 @@ type GameSnapshot struct {
 	// with nobody on priority until the next AdvanceStep, which is
 	// weaker than the card and never stronger.
 	TurnEndPending bool `json:"turnEndPending,omitempty"`
+	// WallTimers are S7-27's real-time timers, each with its running time
+	// so far rather than a clock reading (wall_clock.go). omitempty, so no
+	// schema bump; an older binary drops them, and a card that asks after
+	// a timer it cannot find treats it as never started.
+	WallTimers []wallTimerSnapshot `json:"wallTimers,omitempty"`
 	// RestartPending and RestartTail are CR 727's deferred halves
 	// (#3856, ADR 0201): a restart waiting on its resolution's boundary,
 	// and the new game's "then" waiting on the mulligans. Additive in
@@ -1052,10 +1057,14 @@ type playerSnapshot struct {
 	IsBot             bool                  `json:"isBot,omitempty"`
 	BotTier           string                `json:"botTier,omitempty"`
 	BotDeck           string                `json:"botDeck,omitempty"`
-	Agent             bool                  `json:"isAgent,omitempty"`       // ADR 0122 §7, additive in schema 7
-	AgentClient       string                `json:"agentClient,omitempty"`   // ADR 0122 §7, additive in schema 7
-	CitysBlessing     bool                  `json:"citysBlessing,omitempty"` // CR 702.131c, #2696, additive in schema 7
-	EnduringStory     bool                  `json:"enduringStory,omitempty"` // CR 702.195b, #4475, additive in schema 9
+	Agent             bool                  `json:"isAgent,omitempty"`     // ADR 0122 §7, additive in schema 7
+	AgentClient       string                `json:"agentClient,omitempty"` // ADR 0122 §7, additive in schema 7
+	// LostToSinceLastWin is Player.LostToSinceLastWin (S7-30, Q14).
+	// Additive within v9: absent restores as no history, which is what
+	// every file written before it was read means.
+	LostToSinceLastWin map[uuid.UUID]int `json:"lostToSinceLastWin,omitempty"`
+	CitysBlessing      bool              `json:"citysBlessing,omitempty"` // CR 702.131c, #2696, additive in schema 7
+	EnduringStory      bool              `json:"enduringStory,omitempty"` // CR 702.195b, #4475, additive in schema 9
 	// Dungeon is the player's dungeon card and venture marker (CR
 	// 309.4, ADR 0203); CompletedDungeons the dungeons they completed
 	// (CR 309.7), by key. Additive within v8: a file without them
@@ -1258,6 +1267,12 @@ type cardSnapshot struct {
 	// absent means none, which every card in an older file and every
 	// token is. An older binary drops it and loses nothing it read.
 	Printed *PrintedFacts `json:"printed,omitempty"`
+	// HandModifier and LifeModifier are Card.HandModifier and
+	// Card.LifeModifier (S82 seam S7-20, ADR 0232): a vanguard's printed
+	// modifiers. Additive within v9; absent means zero, which every card
+	// in an older file is.
+	HandModifier int `json:"handModifier,omitempty"`
+	LifeModifier int `json:"lifeModifier,omitempty"`
 	// ContraptionBack and Sprocket are Card.ContraptionBack and
 	// Card.Sprocket (contraptions.go). Additive within v9; absent means
 	// an ordinary card on no sprocket, which every card in an older file
@@ -2938,6 +2953,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 		ActiveSeatLeftPending: g.ActiveSeatLeftPending,
 		TurnChangePending:     g.TurnChangePending,
 		TurnEndPending:        g.TurnEndPending,
+		WallTimers:            snapshotWallTimers(g.wallClock, g.WallTimers, wallNow()),
 		RestartPending:        cloneGameRestart(g.RestartPending),
 		RestartTail:           cloneGameRestart(g.RestartTail),
 		Match:                 cloneMatch(g.Match),
@@ -3490,6 +3506,8 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
 		Printed:                    c.Printed.Clone(),
+		HandModifier:               c.HandModifier,
+		LifeModifier:               c.LifeModifier,
 		ContraptionBack:            c.ContraptionBack,
 		Sprocket:                   c.Sprocket,
 		Stickers:                   append([]PlacedSticker(nil), c.Stickers...),
@@ -3709,6 +3727,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		BotDeck:                     p.BotDeck,
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
+		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		Dungeon:                     cloneDungeonState(p.Dungeon),
@@ -4318,6 +4337,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.ActiveSeatLeftPending = s.ActiveSeatLeftPending
 	g.TurnChangePending = s.TurnChangePending
 	g.TurnEndPending = s.TurnEndPending
+	g.WallTimers = restoreWallTimers(g.wallClock, s.WallTimers, wallNow())
 	g.RestartPending = cloneGameRestart(s.RestartPending)
 	g.RestartTail = cloneGameRestart(s.RestartTail)
 	g.Match = cloneMatch(s.Match)
@@ -4740,6 +4760,8 @@ func restoreCard(c *cardSnapshot) Card {
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
 		Printed:                    c.Printed.Clone(),
+		HandModifier:               c.HandModifier,
+		LifeModifier:               c.LifeModifier,
 		ContraptionBack:            c.ContraptionBack,
 		Sprocket:                   c.Sprocket,
 		Stickers:                   append([]PlacedSticker(nil), c.Stickers...),
@@ -4989,6 +5011,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		BotDeck:                     p.BotDeck,
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
+		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		Dungeon:                     cloneDungeonState(p.Dungeon),

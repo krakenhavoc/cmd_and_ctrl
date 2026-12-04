@@ -282,7 +282,39 @@ const (
 	// Value is the canonical creature type. Appended last so every earlier
 	// kind keeps its value.
 	ProtectionQualityNonSubtype
+	// ProtectionQualityBlackBordered is "protection from black borders"
+	// (Knight of the Kitchen Sink, S82 gap7 f168): the source card's printing
+	// has a black border (PrintedFacts.BorderColor, S7-10). Unstable's reading
+	// of "nothing with a black border": a token, a copy of a card and an
+	// ability of a source with no printing have no border. Appended last so
+	// every earlier kind keeps its value.
+	ProtectionQualityBlackBordered
+	// ProtectionQualityWatermarked is "protection from watermarks": the
+	// source card's printing has a watermark of any kind.
+	ProtectionQualityWatermarked
+	// ProtectionQualityCollectorOdd and ProtectionQualityCollectorEven are
+	// "protection from odd collector numbers" / "from even collector
+	// numbers": the source card's printing has a collector number whose
+	// number part, its leading digits ("12a" is 12), is odd or even. A
+	// collector number with no digits is neither.
+	ProtectionQualityCollectorOdd
+	ProtectionQualityCollectorEven
+	// ProtectionQualityTwoWordNames is "protection from two-word names": the
+	// source has exactly two words in its name, a hyphenated word counting as
+	// one (Unstable). Read off the source's name as the layers give it.
+	ProtectionQualityTwoWordNames
+	// ProtectionQualityNamelessCreatures is "protection from creatures with no
+	// names" (CR 702.16a, Fear of Forgetting Names, S82 gap7 f179): the source
+	// is a creature, a creature spell included (CR 702.16a's exception to
+	// CR 109.2), whose name as the layers leave it is empty: one that lost its
+	// name, or a face-down one (CR 708.2). Appended last so every earlier kind
+	// keeps its value.
+	ProtectionQualityNamelessCreatures
 )
+
+// ProtectionFromNamelessCreatures is the token for "protection from creatures
+// with no names" (Fear of Forgetting Names).
+const ProtectionFromNamelessCreatures = protectionPrefix + "creatures with no names"
 
 // ProtectionFromEnemyColoredMulticolored is the token for "protection from
 // enemy-colored multicolored" (Frenemy of the Guildpact).
@@ -404,6 +436,18 @@ func (k ProtectionQualityKind) String() string {
 		return "snow"
 	case ProtectionQualityNonSubtype:
 		return "non_subtype"
+	case ProtectionQualityBlackBordered:
+		return "black_bordered"
+	case ProtectionQualityWatermarked:
+		return "watermarked"
+	case ProtectionQualityCollectorOdd:
+		return "collector_number_odd"
+	case ProtectionQualityCollectorEven:
+		return "collector_number_even"
+	case ProtectionQualityTwoWordNames:
+		return "two_word_names"
+	case ProtectionQualityNamelessCreatures:
+		return "nameless_creatures"
 	}
 	return ""
 }
@@ -716,8 +760,20 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityPermanentsCastThisTurn, Printed: printed}, true
 	case "legendary creatures":
 		return ProtectionQuality{Kind: ProtectionQualityLegendaryCreatures, Printed: printed}, true
+	case "creatures with no names":
+		return ProtectionQuality{Kind: ProtectionQualityNamelessCreatures, Printed: printed}, true
 	case "snow":
 		return ProtectionQuality{Kind: ProtectionQualitySnow, Printed: printed}, true
+	case "black borders":
+		return ProtectionQuality{Kind: ProtectionQualityBlackBordered, Printed: printed}, true
+	case "watermarks":
+		return ProtectionQuality{Kind: ProtectionQualityWatermarked, Printed: printed}, true
+	case "odd collector numbers":
+		return ProtectionQuality{Kind: ProtectionQualityCollectorOdd, Printed: printed}, true
+	case "even collector numbers":
+		return ProtectionQuality{Kind: ProtectionQualityCollectorEven, Printed: printed}, true
+	case "two-word names":
+		return ProtectionQuality{Kind: ProtectionQualityTwoWordNames, Printed: printed}, true
 	case protectionColorless:
 		return ProtectionQuality{Kind: ProtectionQualityColorless, Printed: printed}, true
 	}
@@ -1211,6 +1267,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return src.SourceIsPermanent && !src.SourceIsSpell && src.SourceCastThisTurn
 	case ProtectionQualityLegendaryCreatures:
 		return typeListHas(src.Types, "creature") && typeListHas(src.Supertypes, "legendary")
+	case ProtectionQualityNamelessCreatures:
+		return typeListHas(src.Types, "creature") && strings.TrimSpace(src.Name) == ""
 	case ProtectionQualitySnow:
 		return typeListHas(src.Supertypes, "snow")
 	case ProtectionQualityOpponentsCreatures:
@@ -1220,6 +1278,18 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return typeListHas(src.Types, "creature") && !src.AllCreatureTypes && !typeListHas(src.Subtypes, q.Value)
 	case ProtectionQualityNonSubtype:
 		return !src.AllCreatureTypes && !typeListHas(src.Subtypes, q.Value)
+	case ProtectionQualityBlackBordered:
+		return src.SourcePrinted != nil && strings.EqualFold(src.SourcePrinted.BorderColor, "black")
+	case ProtectionQualityWatermarked:
+		return src.SourcePrinted != nil && src.SourcePrinted.Watermark != ""
+	case ProtectionQualityCollectorOdd:
+		n, ok := CollectorNumberValue(src.SourcePrinted)
+		return ok && n%2 == 1
+	case ProtectionQualityCollectorEven:
+		n, ok := CollectorNumberValue(src.SourcePrinted)
+		return ok && n%2 == 0
+	case ProtectionQualityTwoWordNames:
+		return len(strings.Fields(src.Name)) == 2
 	case ProtectionQualityColorless:
 		// CR 105.2c. The snapshot's colours are the post-layer ones, so
 		// an artifact an effect made red is not colourless and a
@@ -1386,4 +1456,7 @@ func stampSourceFacts(ch *Characteristic, c *Card, x int) {
 	// The counters on the source (#6149). Only a permanent's are read
 	// (ProtectionQualityPermanentsWithCounter asks SourceIsPermanent too).
 	ch.SourceCounters = copyCounterMap(c.Counters)
+	// The printing's facts (S7-10): the border, watermark and collector
+	// number qualities of S82 gap7 f168.
+	ch.SourcePrinted = c.Printed
 }

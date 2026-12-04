@@ -258,7 +258,9 @@ func validateCommander(list *List, casual bool) error {
 	// Background is a legendary enchantment, so it passes here and
 	// the pair rule above decides whether it may be a commander.
 	for _, cmd := range list.Commanders {
-		if !isLegalCommander(cmd, casual) {
+		// S7-22: the other commander's variant clause may make this one
+		// eligible whatever its type line (commander_variants.go).
+		if !isLegalCommander(cmd, casual) && (cmd.Legalities["commander"] != "legal" || !variantEligible(list.Commanders, cmd)) {
 			vs = append(vs, Violation{
 				Code:    CodeNotLegalCommander,
 				Card:    cmd.Name,

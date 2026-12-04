@@ -231,14 +231,13 @@ func (g *Game) EmblemsForPlayer(playerID uuid.UUID) []EmblemView {
 	if p == nil || p.Emblems == nil || len(p.Emblems.Cards) == 0 {
 		return nil
 	}
-	if len(g.ConspiraciesOf(playerID))+len(g.SchemesOf(playerID)) == len(p.Emblems.Cards) {
-		return nil
-	}
-	out := make([]EmblemView, 0, len(p.Emblems.Cards))
+	var out []EmblemView
 	for _, c := range p.Emblems.Cards {
 		// ADR 0227: a conspiracy shares the container and is not an
 		// emblem; ConspiraciesOf reads it.
-		if IsConspiracy(c) || IsScheme(c) {
+		// ADR 0231 / 0232: nor is a scheme (SchemesOf) or a vanguard
+		// (VanguardOf).
+		if IsConspiracy(c) || IsScheme(c) || IsVanguard(c) {
 			continue
 		}
 		v := EmblemView{InstanceID: c.InstanceID, Label: c.Name, Level: c.RingTemptations}

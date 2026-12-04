@@ -757,6 +757,11 @@ const (
 	LogStickerPlaced LogKind = "sticker_placed"
 )
 
+// LogVoteCauseAgreement is a LogVote's Cause when the line is an answer
+// to a table agreement (S7-28, #6479), not a vote: `Choice` is "Agree" or
+// "Decline" and the text reads "agreed" or "declined".
+const LogVoteCauseAgreement = "agreement"
+
 // The three choose-a-value kinds are separate rather than one "chose
 // something" kind with a discriminator, because the discriminator
 // would BE the kind: a client tones, filters and (one day) icons a log
@@ -2151,6 +2156,16 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Kind = LogVote
 		base.CardID = uuidStringOrEmpty(ev.Source)
 		base.Choice = ev.Label
+		return base, true
+
+	case game.EventAgreementAnswered:
+		// S7-28 (#6479): Actor agreed or declined to what Source asked.
+		// A vote line with Cause "agreement", so it reads "agreed" or
+		// "declined" and never "voted for".
+		base.Kind = LogVote
+		base.CardID = uuidStringOrEmpty(ev.Source)
+		base.Choice = ev.Label
+		base.Cause = LogVoteCauseAgreement
 		return base, true
 
 	case game.EventSecretVoteCast:
@@ -3562,6 +3577,12 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 	case LogClashWon:
 		return fmt.Sprintf("%s won the clash with %s (%s)", actor, target, card)
 	case LogVote:
+		if e.Cause == LogVoteCauseAgreement {
+			if e.Choice == game.AgreeLabel {
+				return fmt.Sprintf("%s agreed (%s)", actor, card)
+			}
+			return fmt.Sprintf("%s declined (%s)", actor, card)
+		}
 		return fmt.Sprintf("%s voted for %s (%s)", actor, nameOr(e.Choice, "an option"), card)
 	case LogVoteSecret:
 		if e.Cause == game.SecretChoiceLabel {
@@ -3956,6 +3977,12 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Planechase", who)
 		}
 		return fmt.Sprintf("%s turned off Planechase", who)
+	case game.SettingVanguard:
+		// ADR 0232 §1.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Vanguard", who)
+		}
+		return fmt.Sprintf("%s turned off Vanguard", who)
 	case game.SettingCasual:
 		// Seam S7-32.
 		if e.Choice == "true" {
