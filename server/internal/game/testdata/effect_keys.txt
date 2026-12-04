@@ -5724,6 +5724,7 @@ tail extraction-family/after-exile-any-number
 tail extraction-specialist/cant-attack-or-block
 tail eye-of-jace/graveyard-check
 tail f158/decisions-taken
+tail f195/orchard-land-then-next-player
 tail fabled-passage/untap-that-land
 tail faerie-artisans/exile-other-tokens
 tail faerie-impostor/after-bounce
@@ -6276,6 +6277,7 @@ tail put-from-library/aspiring-champion-shuffle-then-demon-damage
 tail put-from-library/call-to-the-kindred-bottom
 tail put-from-library/cmdr2-shuffle-the-rest
 tail put-from-library/divergent-transformations-shuffle
+tail put-from-library/gravitational-capture-bottom
 tail put-from-library/guild-feud-opponent
 tail put-from-library/guild-feud-you
 tail put-from-library/hei-bai-forest-guardian-shuffle

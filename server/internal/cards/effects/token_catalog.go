@@ -598,6 +598,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedGapB05LordOfThePitToken,
 	// S82 gap7 seam S7-02: That's Enough Slices' Pizza.
 	printedS702PizzaToken,
+	// S82 gap7 batch f195: Grachtengordel's Rondvaartboot Vehicle.
+	printedRondvaartbootToken,
 	// S82 GAP batch 3: Selenia, the Cursed Heart's Selenia's Curse.
 	printedSeleniasCurseToken,
 	// S82 GAP batch 3: Zagorka, Mother of Sanctum's Sanctum.
