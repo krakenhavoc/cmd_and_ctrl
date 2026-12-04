@@ -2,7 +2,6 @@ package effects
 
 import (
 	"strings"
-	"unicode"
 
 	"github.com/google/uuid"
 
@@ -38,26 +37,12 @@ func F167ExileAPermanentYouControlWithWatermark(label, watermark string) game.Ab
 	}}
 }
 
-// F167NameWords is a name's words: runs of characters between spaces, each
-// stripped of the punctuation at its ends and lower-cased. Unstable counts a
-// hyphenated word as one word ("Half-Orc" is one), and a comma stays out of
-// the word it follows ("Phoebe," is "phoebe").
-func F167NameWords(name string) []string {
-	var out []string
-	for _, w := range strings.Fields(name) {
-		w = strings.ToLower(strings.TrimFunc(w, func(r rune) bool { return !unicode.IsLetter(r) && !unicode.IsDigit(r) }))
-		if w != "" {
-			out = append(out, w)
-		}
-	}
-	return out
-}
-
 // F167SharesAWord is "shares a complete word in its name with" another
-// name: some whole word, as F167NameWords reads them, is in both.
+// name: some whole word, as NameWords (s82_old_f163_helpers.go) reads them, is
+// in both. Unstable counts a hyphenated word as one word ("Half-Orc").
 func F167SharesAWord(a, b string) bool {
-	bw := F167NameWords(b)
-	for _, w := range F167NameWords(a) {
+	bw := NameWords(b)
+	for _, w := range NameWords(a) {
 		for _, x := range bw {
 			if w == x {
 				return true

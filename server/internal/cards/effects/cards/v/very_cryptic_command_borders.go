@@ -32,7 +32,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Modes: effects.ChooseN("Choose two", 2, 2,
 			effects.ModeDoing("Counter target black-bordered spell.",
-				effects.TargetSpell("target black-bordered spell", effects.F169Bordered("black")),
+				effects.TargetSpell("target black-bordered spell", effects.F167Bordered("black")),
 				effects.CounterTheModesTarget),
 			effects.ModeDoing("Return target creature to its owner's hand.",
 				effects.TargetCreature("target creature"),

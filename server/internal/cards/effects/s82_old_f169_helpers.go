@@ -148,16 +148,6 @@ func F169PowerAndToughnessEqualToWatermarksAmongPermanentsYouControl(name, water
 	}
 }
 
-// F169Bordered matches a card whose printing has the border `color`
-// (Scryfall's spelling: "black", "white", "silver", ...). A card with no
-// printing has no border.
-func F169Bordered(color string) CardPredicate {
-	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool {
-		p := c.Facts()
-		return p != nil && p.BorderColor != "" && strings.EqualFold(p.BorderColor, color)
-	}
-}
-
 // F169TheTopCardTake is S.N.E.A.K. Dispatcher's registered take: the "rest" of
 // the look is the card on top when it is not taken. A card without the Agents of
 // S.N.E.A.K. watermark was never offered, so it goes on its owner's choice of the
