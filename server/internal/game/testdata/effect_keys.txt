@@ -477,7 +477,9 @@ body monarch/become
 body monarch/crown
 body monarch/draw
 body msc-m5/origin-of-thor-counter
+body my-undead-horde-awakens/abandon
 body narset-of-the-ancient-way/damage
+body nature-shields-its-own/abandon
 body necropotence/deliver-exiled
 body nefarious-lich/exile-that-many
 body nemata-primeval-warden/saproling
@@ -1723,6 +1725,7 @@ choose choose-cards/nahiris-resolve-exile
 choose choose-cards/nantuko-cultivator-discard
 choose choose-cards/narset-of-the-ancient-way-discarded
 choose choose-cards/narset-transcendent-take
+choose choose-cards/nature-demands-an-offering-chosen
 choose choose-cards/nautiloid-ship-return
 choose choose-cards/necrobloom-dredge-pick
 choose choose-cards/necromantic-selection-pick
@@ -2644,6 +2647,7 @@ condition girl-in-the-fireplace/creature-combat-damage-to-player
 condition good-king-mog/you-cast-a-noncreature-spell
 condition graveyard/card-into-an-opponents
 condition havengul-lich/you-cast-it
+condition leaves/the-linked-creature
 condition loki-laufeyson/next-cast
 condition lose-control-of-that/lost-control
 condition ltb/acidic-dagger-creature-left
@@ -2865,6 +2869,7 @@ confirm confirm/msh-a6-nick-fury-transform
 confirm confirm/msh-a8-kingpin-pay-life
 confirm confirm/multiform-wonder-pump
 confirm confirm/murk-strider-confirm
+confirm confirm/my-undead-horde-awakens-put
 confirm confirm/myr-custodian-scry
 confirm confirm/myriad-copy
 confirm confirm/mystic-remora-draw
@@ -3541,6 +3546,7 @@ option option-pick/mana-vortex-sacrifice-or-counter
 option option-pick/manifold-mouse-keyword
 option option-pick/master-of-ceremonies-answer
 option option-pick/master-of-winds-base-pt
+option option-pick/may-civilization-collapse-self-or-others
 option option-pick/may-the-mana-be-with-you-shockland
 option option-pick/me-the-immortal-counter
 option option-pick/meandered-towershell-attacks
@@ -4088,6 +4094,7 @@ payunless pay-unless/mtenda-lion-prevent-combat-damage
 payunless pay-unless/mudslide-untap
 payunless pay-unless/murasa-ranger-counters
 payunless pay-unless/musician-destroy
+payunless pay-unless/my-genius-knows-no-bounds-gain-and-draw
 payunless pay-unless/mystic-remora-may-draw
 payunless pay-unless/nadir-kraken-grow-and-tentacle
 payunless pay-unless/natural-unity-counter
@@ -7150,6 +7157,7 @@ tail then/nahiri-the-harbinger-fetched
 tail then/nahiri-the-lithomancer-attach-equipment
 tail then/nahiri-the-unforgiving-copy
 tail then/nahiris-lithoforming-draw
+tail then/nature-demands-an-offering-tucked
 tail then/necromancers-covenant-zombies
 tail then/necromentia-named
 tail then/neera-wild-mage-tucked
