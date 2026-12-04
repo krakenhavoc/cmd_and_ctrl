@@ -31040,6 +31040,9 @@ lastKnownPermanents{}[].playerNotes[].note	string
 lastKnownPermanents{}[].playerNotes[].player	custom(uuid.UUID)
 lastKnownPermanents{}[].power	number:int
 lastKnownPermanents{}[].printed	object
+lastKnownPermanents{}[].printed.artTagged	bool
+lastKnownPermanents{}[].printed.artTags	array
+lastKnownPermanents{}[].printed.artTags[]	string
 lastKnownPermanents{}[].printed.artist	string
 lastKnownPermanents{}[].printed.borderColor	string
 lastKnownPermanents{}[].printed.collectorNumber	string
@@ -31047,11 +31050,15 @@ lastKnownPermanents{}[].printed.flavorText	string
 lastKnownPermanents{}[].printed.frameEffects	array
 lastKnownPermanents{}[].printed.frameEffects[]	string
 lastKnownPermanents{}[].printed.fullArt	bool
+lastKnownPermanents{}[].printed.illustrationId	string
+lastKnownPermanents{}[].printed.originalSet	string
+lastKnownPermanents{}[].printed.printingSets	number:int
 lastKnownPermanents{}[].printed.promo	bool
 lastKnownPermanents{}[].printed.promoTypes	array
 lastKnownPermanents{}[].printed.promoTypes[]	string
 lastKnownPermanents{}[].printed.rarity	string
 lastKnownPermanents{}[].printed.releasedAt	string
+lastKnownPermanents{}[].printed.reminderText	bool
 lastKnownPermanents{}[].printed.securityStamp	string
 lastKnownPermanents{}[].printed.set	string
 lastKnownPermanents{}[].printed.setName	string
@@ -110749,6 +110756,8 @@ seats[].contraptionDeck.cards[].printed.frameEffects	array
 seats[].contraptionDeck.cards[].printed.frameEffects[]	string
 seats[].contraptionDeck.cards[].printed.fullArt	bool
 seats[].contraptionDeck.cards[].printed.illustrationId	string
+seats[].contraptionDeck.cards[].printed.originalSet	string
+seats[].contraptionDeck.cards[].printed.printingSets	number:int
 seats[].contraptionDeck.cards[].printed.promo	bool
 seats[].contraptionDeck.cards[].printed.promoTypes	array
 seats[].contraptionDeck.cards[].printed.promoTypes[]	string
@@ -117075,6 +117084,8 @@ seats[].scrapheap.cards[].printed.frameEffects	array
 seats[].scrapheap.cards[].printed.frameEffects[]	string
 seats[].scrapheap.cards[].printed.fullArt	bool
 seats[].scrapheap.cards[].printed.illustrationId	string
+seats[].scrapheap.cards[].printed.originalSet	string
+seats[].scrapheap.cards[].printed.printingSets	number:int
 seats[].scrapheap.cards[].printed.promo	bool
 seats[].scrapheap.cards[].printed.promoTypes	array
 seats[].scrapheap.cards[].printed.promoTypes[]	string
