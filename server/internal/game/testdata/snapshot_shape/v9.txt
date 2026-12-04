@@ -116902,7 +116902,9 @@ seats[].schemeDeck.cards[].suspectedAt	number:int64
 seats[].schemeDeck.cards[].suspendGranted	bool
 seats[].schemeDeck.cards[].tapOnPhaseIn	bool
 seats[].schemeDeck.cards[].tapped	bool
+seats[].schemeDeck.cards[].timesAttacked	number:int
 seats[].schemeDeck.cards[].tokenArtOnly	bool
+seats[].schemeDeck.cards[].tokenCard	bool
 seats[].schemeDeck.cards[].tokenKey	string
 seats[].schemeDeck.cards[].toughness	number:int
 seats[].schemeDeck.cards[].tributePaid	bool
