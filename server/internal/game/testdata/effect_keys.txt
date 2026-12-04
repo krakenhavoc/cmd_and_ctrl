@@ -4593,6 +4593,7 @@ run prompt-run/fall-of-the-first-civilization-keep
 run prompt-run/fall-of-the-impostor-exile
 run prompt-run/fanatic-of-the-harrowing-draw
 run prompt-run/fatal-grudge-draw
+run prompt-run/fear-of-change-chosen
 run prompt-run/feed-the-pack-wolves
 run prompt-run/felothar-sacrifice
 run prompt-run/final-showdown-indestructible
@@ -5673,6 +5674,7 @@ tail exile-from-hand-and-plot/plot
 tail exile-pile/praesidium-protectiva-back-on-top
 tail exile-then-token-copy/anikthea-hand-of-erebos
 tail exile-then-token-copy/ardyn-the-usurper
+tail exile-then-token-copy/fear-of-ridicule
 tail exile-then-token-copy/lazotep-quarry
 tail exile-then-token-copy/restore-relic
 tail exile-then-token-copy/the-scarab-god
@@ -5708,6 +5710,7 @@ tail faerie-artisans/exile-other-tokens
 tail faerie-impostor/after-bounce
 tail fang-rokus-companion/spirit
 tail fated-return/entered
+tail fear-of-change/exiled
 tail fecund-greenshell/land-declined-into-hand
 tail feldon-of-the-third-path/haste-and-sacrifice-copy
 tail felhide-spiritbinder/haste-and-exile-copy
