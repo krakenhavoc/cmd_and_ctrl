@@ -240,6 +240,9 @@ func (g *Game) removeObjectsOwnedByLocked(playerID uuid.UUID) int {
 		// And its Contraption deck and scrapheap (contraptions.go).
 		sweep(p.ContraptionDeck)
 		sweep(p.Scrapheap)
+		// ADR 0231: and an archenemy's scheme deck (its face-up schemes
+		// went with Emblems above).
+		sweep(p.SchemeDeck)
 	}
 	if removed > 0 {
 		g.recomputeSplitSecondLocked()

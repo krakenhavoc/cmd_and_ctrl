@@ -3558,9 +3558,10 @@ func detectDeckFormat(source string) string {
 // `written` is true the handler has already answered the request (a
 // 422 with the violation list) and the caller must return nil.
 //
-// table is the format of the table the deck is for (ADR 0222 §2): the
-// deck is checked against that format's rules, Commander's when empty.
-func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, table game.Format, format, source string) (*deck.List, []deck.Violation, bool, error) {
+// table is the table the deck is for: the deck is checked against its
+// format's rules (ADR 0222 §2), Commander's when empty, and a Casual
+// table (seam S7-32) accepts any card.
+func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, table deck.Table, format, source string) (*deck.List, []deck.Violation, bool, error) {
 	if format == "" {
 		format = detectDeckFormat(source)
 	}
@@ -3615,7 +3616,7 @@ func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, tab
 
 	// ADR 0222 §2: a constructed list's unheaded last block is its
 	// sideboard, not the commander a Commander export puts there.
-	entries = deck.EntriesFor(table, entries)
+	entries = deck.EntriesFor(table.Format, entries)
 
 	list, err := deck.Resolve(c.Cards, deckName, entries)
 	if err != nil {
@@ -3649,7 +3650,7 @@ func resolveDeckSource(ctx context.Context, c Config, w http.ResponseWriter, tab
 			Code:    "dev_skip_validation",
 			Message: "CMDCTRL_DEV_SKIP_DECK_VALIDATION is set; deck validation was bypassed",
 		})
-	} else if verr := deck.Validate(list, table); verr != nil {
+	} else if verr := deck.ValidateAt(list, table); verr != nil {
 		var ve *deck.ValidationError
 		if errors.As(verr, &ve) {
 			for _, v := range ve.Violations {
@@ -3764,12 +3765,12 @@ func uploadDeck(c Config, w http.ResponseWriter, r *http.Request) error {
 		}
 	}
 
-	table, err := c.Lobby.Format(id)
+	table, err := c.Lobby.DeckTable(id)
 	if err != nil {
 		return err
 	}
 	if deckID != "" {
-		if err := prebuiltFitsTable(deckID, table); err != nil {
+		if err := prebuiltFitsTable(deckID, table.Format); err != nil {
 			return err
 		}
 	}
@@ -3800,7 +3801,7 @@ func uploadDeck(c Config, w http.ResponseWriter, r *http.Request) error {
 	// Save to the caller's deck library (ADR 0051 decision 7, S34
 	// sub-PR 5) — see saveToLibrary for exactly when this does
 	// something and the seats.deck_id it leaves behind.
-	libraryDeckID, libraryErr := saveToLibrary(r.Context(), c, p, id, body.PlayerID, table, deckID, format, source, list, commanders)
+	libraryDeckID, libraryErr := saveToLibrary(r.Context(), c, p, id, body.PlayerID, table.Format, deckID, format, source, list, commanders)
 	libraryNote := ""
 	if errors.Is(libraryErr, decklibrary.ErrLibraryFull) {
 		libraryNote = fmt.Sprintf("Your deck library is full (%d decks), so this deck was seated but not saved. Delete one on the Decks page to make room.", decklibrary.MaxDecks)
@@ -4037,13 +4038,13 @@ func seatLibraryDeck(c Config, w http.ResponseWriter, r *http.Request) error {
 		return httpError(http.StatusForbidden, "not your deck")
 	}
 
-	table, err := c.Lobby.Format(id)
+	table, err := c.Lobby.DeckTable(id)
 	if err != nil {
 		return err
 	}
 	// ADR 0222 §2: a saved deck is offered at tables of its format.
-	if f := libraryDeckFormat(saved); f != table {
-		return wrongFormatError(saved.Name, f, table)
+	if f := libraryDeckFormat(saved); f != table.Format {
+		return wrongFormatError(saved.Name, f, table.Format)
 	}
 	list, warnings, written, err := resolveDeckSource(r.Context(), c, w, table, saved.SourceFormat, saved.SourceText)
 	if written || err != nil {
@@ -4712,12 +4713,12 @@ func addBot(c Config, w http.ResponseWriter, r *http.Request) error {
 	if err != nil {
 		return err
 	}
-	table, err := c.Lobby.Format(id)
+	table, err := c.Lobby.DeckTable(id)
 	if err != nil {
 		return err
 	}
 	if deckID != "" {
-		if err := botDeckFitsTable(c, deckID, table); err != nil {
+		if err := botDeckFitsTable(c, deckID, table.Format); err != nil {
 			return err
 		}
 	}
@@ -5108,14 +5109,16 @@ func writeLobbyError(w http.ResponseWriter, err error) {
 	// rejection and the one a client is expected to pre-empt by
 	// disabling the control.
 	case errors.Is(err, game.ErrInvalidSetting), errors.Is(err, game.ErrPlanechaseNotOffered),
-		errors.Is(err, game.ErrBestOfFormat):
+		errors.Is(err, game.ErrArchenemyNotOffered), errors.Is(err, game.ErrBestOfFormat):
 		status = http.StatusBadRequest
 	case errors.Is(err, game.ErrStartingLifeLocked), errors.Is(err, game.ErrFreeMulliganLocked),
-		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrVanguardLocked),
+		errors.Is(err, game.ErrPlanechaseLocked), errors.Is(err, game.ErrVanguardLocked), errors.Is(err, game.ErrArchenemyLocked),
 		// ADR 0222 §1: a format change the table's state refuses.
 		errors.Is(err, game.ErrFormatLocked), errors.Is(err, game.ErrFormatSeats),
 		errors.Is(err, game.ErrBestOfLocked),
-		errors.Is(err, ErrFormatDecksLoaded), errors.Is(err, ErrDeckWrongFormat):
+		errors.Is(err, ErrFormatDecksLoaded), errors.Is(err, ErrDeckWrongFormat),
+		// Seam S7-32.
+		errors.Is(err, game.ErrCasualLocked), errors.Is(err, ErrCasualDecksLoaded):
 		status = http.StatusUnprocessableEntity
 	case errors.Is(err, ErrGameNotActiveForSpawn):
 		status = http.StatusConflict

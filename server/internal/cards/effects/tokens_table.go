@@ -310,6 +310,7 @@ var TokenTable = map[string]game.Card{
 	"1/1 white and black Inkling with flying":                          {Name: "Inkling", TypeLine: "Token Creature — Inkling", Power: 1, Toughness: 1, Colors: []string{"W", "B"}, Keywords: []string{"flying"}}, // Secrets of Strixhaven (#4456)
 	"2/2 black Phyrexian":                                              {Name: "Phyrexian", TypeLine: "Token Creature — Phyrexian", Power: 2, Toughness: 2, Colors: []string{"B"}},
 	"2/2 black Rogue":                                                  {Name: "Rogue", TypeLine: "Token Creature — Rogue", Power: 2, Toughness: 2, Colors: []string{"B"}},
+	"2/2 black Rogue with menace":                                      {Name: "Rogue", TypeLine: "Token Creature — Rogue", Power: 2, Toughness: 2, Colors: []string{"B"}, Keywords: []string{"menace"}}, // Dispatch Dispensary (S82 GAP7 f145)
 	"2/2 colorless Wizard Soldier named Cadet":                         {Name: "Cadet", TypeLine: "Token Creature — Wizard Soldier", Power: 2, Toughness: 2},
 	"2/2 black Zombie":                                                 {Name: "Zombie", TypeLine: "Token Creature — Zombie", Power: 2, Toughness: 2, Colors: []string{"B"}},
 	"2/2 black Phyrexian Zombie":                                       {Name: "Phyrexian Zombie", TypeLine: "Token Creature — Phyrexian Zombie", Power: 2, Toughness: 2, Colors: []string{"B"}},
@@ -942,6 +943,9 @@ var TokenTable = map[string]game.Card{
 	// printed for it (see knownUnmatchedTokens); the template follows the oracle
 	// text.
 	"1/1 white and blue and black and red and green Stained Glass artifact creature": {Name: "Stained Glass", TypeLine: "Token Artifact Creature — Stained Glass", Power: 1, Toughness: 1, Colors: []string{"W", "U", "B", "R", "G"}},
+	// S82 gap7 f215 (#6479): I Am Untouchable's and Kneel Before My Legions'
+	// Scarecrow (Duskmourn Commander).
+	"4/4 colorless Scarecrow artifact with vigilance": {Name: "Scarecrow", TypeLine: "Token Artifact Creature — Scarecrow", Power: 4, Toughness: 4, Keywords: []string{"vigilance"}},
 	// S82 gap7 f171 (#6479): Then, Dreadmaws Ate Everyone's Dinosaurs, which the
 	// card names "Colossal Dreadmaw". No token card was printed for it (see
 	// knownUnmatchedTokens); the template follows the oracle text.

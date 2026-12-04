@@ -26,7 +26,9 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["Draw two cards, then discard one of them" and "exile four of them at random" (#5458)](#draw-two-cards-then-discard-one-of-them-and-exile-four-of-them-at-random-5458)
   - [Seek (S7-03, #6479)](#seek-s7-03-6479)
   - [Other games: C2's own game history (S7-30, #6479)](#other-games-c2s-own-game-history-s7-30-6479)
+  - [A random card from the catalog (S7-17, #6479)](#a-random-card-from-the-catalog-s7-17-6479)
   - [Heist (S7-05, #6479)](#heist-s7-05-6479)
+  - [Actualize and empower Jace (S7-16, #6479)](#actualize-and-empower-jace-s7-16-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
@@ -213,6 +215,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
+  - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -1019,6 +1022,25 @@ won; a draw, or a game a third player won, changes nothing.
 <type> card from outside the game" is
 `g.GrantOutsidePlayOneBasicLandOfTypeForEffect` (Frontier Explorer).
 
+### A random card from the catalog (S7-17, #6479)
+
+"Conjure a random creature card with mana value X", "conjure a random
+artifact card with that mana value": Arena draws these from its own pool;
+C2 draws them from the C2 catalog (the owner's answer to the GAP7 plan's
+Q2, as for Discord, Lord of Disharmony), so the card can always be played.
+Write it with `effects.ConjureRandomCard{Filter, ManaValueIsX, Zone,
+Tapped}` or, for several cards or a computed mana value,
+`effects.ConjureRandomCardFor(ctx, who, zone, tapped, filters...)`
+([random_catalog_card.go](../server/internal/cards/effects/random_catalog_card.go)).
+The quality is data, `game.CatalogCardFilter{CardType, Subtype, NonLand,
+ManaValue, HasManaValue}`; the pick is the keyed pick stream; the card
+lands through conjure's own doors. The pool is the package hook
+`game.CatalogCardPool` that `main.go` wires from the card database
+(`deck.Collection`); a test installs its own. With no pool, or no catalog
+card of the quality, nothing is conjured. "A random <quality> card from your
+library / in your hand" is not this seam: pick it with
+`effects.RandomLibraryCards` or `effects.RandomHandCard`.
+
 ### Heist (S7-05, #6479)
 
 Heist is an MTG Arena keyword action with no Comprehensive Rules entry:
@@ -1038,6 +1060,17 @@ stream. "Whenever you cast a spell you don't own" is
 alternative cost limited to spells the caster does not own sets
 `Spells: game.PermissionFilter{NotOwnedByHolder: true}` (Grenzo, Crooked
 Jailer).
+
+### Actualize and empower Jace (S7-16, #6479)
+
+"Actualize — Whenever you cast a spell that isn't from your starting deck, ..."
+is `effects.Actualize(label, effect)` in `Triggered` (`actualize.go`). Actualize
+is an Arena ability word with no rules meaning (CR 207.2c); the condition is
+S7-06's `NotFromYourStartingDeck`, so a conjured card, a heisted or stolen card
+and a cast copy all match. "Empower Jace N" is CR 701.71a, `effects.EmpowerJace{N: n}`
+(`empower_jace.go`), not a perpetual change. A Saga chapter "This Saga gains
+"..."" is `effects.SagaGainsItself(key, label)` over a bundle in `Grants`
+(Jace's Saga, as Urza's Saga does it).
 
 ### Specialize (S7-07, #6479)
 
@@ -2040,6 +2073,10 @@ says only what it prints, with `cards/effects/contraptions.go`:
 - A Contraption's "Whenever you crank this Contraption, …" is
   `effects.WheneverYouCrankThis(name, effect)`, wrapped in
   `effects.Targeting` when it targets.
+- "Reassembles target Contraption" (Suspicious Nanny) is
+  `effects.ReassembleTargetContraption` over `g.ReassembleContraptionForEffect(controller, source, target)`: you choose a
+  sprocket, gain control of the Contraption indefinitely and it sits on that
+  sprocket. It is not assembling: no card leaves a Contraption deck.
 - Tests drive the real flow: give the seat a `ContraptionDeck`, answer the
   sprocket `option_pick`, and for a crank put the Contraption on sprocket 1
   and walk to the precombat main phase, then answer the `choose_cards` pick
@@ -17886,6 +17923,29 @@ while the table is paused or a seat is disconnected. The engine half is
 - **Tests** set the clock with `game.SetWallClockNowForTest`.
 - Dates and the hour of the day ("if it's December") are not part of this
   seam.
+
+### Playtest and Secret Lair planes (S7-02, #6479)
+
+The Unknown Event playtest planes and phenomena and the Secret Lair planes are
+ordinary plane and phenomenon cards (owner answer Q1 (a)): register them as
+above. Their rows are in `coverage/planar_cards.txt`.
+
+- **The planar readers** are `game.IsPlaneTypeLine` and
+  `game.IsPhenomenonTypeLine`: case-insensitive, and a plane may be
+  `Kindred Plane — …` ("pLAnE — sECreT LaIR", sAnS mERcY). The planar source
+  (`deck.Collection.PlanarCards`) keeps a planar printing from a
+  `memorabilia` set, where the Secret Lair planes are printed; a planar card
+  is never in the outside-the-game pool.
+- **"The number of times you've rolled the planar die this turn"** is
+  `g.PlanarDieRolledThisTurnByForEffect(player)`: every planar roll by that
+  player this turn, the special action and an effect's roll alike
+  (`PlanechaseState.Rolled`). The special action's cost count
+  (`DieRolls`) leaves an effect's roll out.
+- **Shared shapes** are in `cards/effects/s82_seam7_02_helpers.go`:
+  `PutCounterOnEachMatching`, `TriggeringPlayerCreates` ("that player creates"),
+  `UpToNCardsInYourGraveyard`, `PlayersTiedForLeastLife`,
+  `EachPlayerChoosesOneThenDestroy`, and the Pizza and Li'l Giri tokens.
+- **Tests** are `tests/p/planes_s7_02_test.go` and `planes_s7_02_b_test.go`.
 
 ### Host and augment (S7-09, #6479)
 

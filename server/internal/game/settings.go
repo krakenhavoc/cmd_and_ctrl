@@ -93,6 +93,7 @@ const (
 	SettingPlanechase      = "planechase"
 	// SettingVanguard is the Vanguard option (ADR 0232).
 	SettingVanguard = "vanguard"
+	// SettingArchenemy is declared in archenemy.go.
 	// SettingFormat is declared in format.go.
 )
 
@@ -147,6 +148,12 @@ type TableSettings struct {
 	// is active: Start deals the vanguards. omitempty keeps every
 	// snapshot of a table without it byte-identical.
 	Vanguard bool `json:"vanguard,omitempty"`
+	// Archenemy plays the game as an Archenemy Commander game (CR 904,
+	// ADR 0231): 0 off, ArchenemyRandom (-1) for an archenemy chosen at
+	// random as the game starts, or the 1-based seat the host chose.
+	// Fixed once the game is active: Start deals the scheme deck.
+	// omitempty keeps every other table's snapshot byte-identical.
+	Archenemy int `json:"archenemy,omitempty"`
 	// Format is the table's format (ADR 0222 §1, format.go). Read it
 	// only through EffectiveFormat or FormatSpec: the stored zero value
 	// is Commander, which is what a snapshot written before the field
@@ -159,6 +166,11 @@ type TableSettings struct {
 	// plays matches. omitempty keeps every other table's snapshot
 	// byte-identical. Fixed once the game is active.
 	BestOf int `json:"bestOf,omitempty"`
+	// Casual is the "Casual: any card" option (seam S7-32, casual.go):
+	// the deck check accepts cards Scryfall marks not legal or banned
+	// in the table's format. Fixed once the game is active. omitempty
+	// keeps every other table's snapshot byte-identical.
+	Casual bool `json:"casual,omitempty"`
 }
 
 // EffectiveAwayAfter is the away time in minutes, 0 for never.
@@ -210,6 +222,8 @@ type SettingsPatch struct {
 	Planechase *bool `json:"planechase,omitempty"`
 	// Vanguard is refused after Start (ErrVanguardLocked).
 	Vanguard *bool `json:"vanguard,omitempty"`
+	// Archenemy is refused after Start (ErrArchenemyLocked).
+	Archenemy *int `json:"archenemy,omitempty"`
 	// Format is refused after Start (ErrFormatLocked), and when more
 	// seats are taken than the format has (ErrFormatSeats). A change
 	// with no StartingLife beside it also sets the format's own
@@ -219,6 +233,8 @@ type SettingsPatch struct {
 	// is refused in a format that plays no matches (ErrBestOfFormat).
 	// A change of format to one that plays none sets it back to 1.
 	BestOf *int `json:"best_of,omitempty"`
+	// Casual is refused after Start (ErrCasualLocked).
+	Casual *bool `json:"casual,omitempty"`
 }
 
 // Validate range-checks every present field. It does not know the
@@ -258,6 +274,11 @@ func (p SettingsPatch) Validate() error {
 		return fmt.Errorf("%w: %s %d (want 0 for never, or 1..%d minutes)",
 			ErrInvalidSetting, SettingAwayAfter, *p.AwayAfter, MaxAwayAfter)
 	}
+	if p.Archenemy != nil {
+		if err := validateArchenemySetting(*p.Archenemy); err != nil {
+			return err
+		}
+	}
 	if p.Format != nil {
 		if err := validateFormat(*p.Format); err != nil {
 			return err
@@ -280,7 +301,8 @@ func (p SettingsPatch) Validate() error {
 // with one bad field changes nothing. A StartingLife change after
 // Start is refused with ErrStartingLifeLocked, a FreeMulligans
 // change with ErrFreeMulliganLocked, a Planechase change with
-// ErrPlanechaseLocked and a Format change with ErrFormatLocked; a
+// ErrPlanechaseLocked, a Casual change with ErrCasualLocked and a
+// Format change with ErrFormatLocked; a
 // StartingLife in the
 // lobby also resets every already-seated player's life, because that
 // is the value Start would otherwise have stamped.
@@ -317,6 +339,12 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	}
 	if patch.Vanguard != nil && *patch.Vanguard != g.Settings.Vanguard && g.State != StateLobby {
 		return ErrVanguardLocked
+	}
+	if patch.Casual != nil && *patch.Casual != g.Settings.Casual && g.State != StateLobby {
+		return ErrCasualLocked
+	}
+	if patch.Archenemy != nil && *patch.Archenemy != g.Settings.Archenemy && g.State != StateLobby {
+		return ErrArchenemyLocked
 	}
 	old := g.Settings
 	next := old
@@ -381,6 +409,12 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.Vanguard != nil {
 		next.Vanguard = *patch.Vanguard
 	}
+	if patch.Casual != nil {
+		next.Casual = *patch.Casual
+	}
+	if patch.Archenemy != nil {
+		next.Archenemy = *patch.Archenemy
+	}
 	if patch.AwayAfter != nil {
 		next.AwayAfter = *patch.AwayAfter
 		if next.AwayAfter == 0 {
@@ -430,6 +464,8 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	emit(SettingAwayAfter, strconv.Itoa(old.EffectiveAwayAfter()), strconv.Itoa(next.EffectiveAwayAfter()))
 	emit(SettingPlanechase, strconv.FormatBool(old.Planechase), strconv.FormatBool(next.Planechase))
 	emit(SettingVanguard, strconv.FormatBool(old.Vanguard), strconv.FormatBool(next.Vanguard))
+	emit(SettingCasual, strconv.FormatBool(old.Casual), strconv.FormatBool(next.Casual))
+	emit(SettingArchenemy, strconv.Itoa(old.Archenemy), strconv.Itoa(next.Archenemy))
 	return nil
 }
 

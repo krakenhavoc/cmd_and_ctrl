@@ -348,6 +348,12 @@ type CardDef struct {
 	// cantSpendManaToCastLocked: the spell can be cast only when convoke,
 	// delve and the other non-mana payments settle its whole cost.
 	CantSpendManaToCast bool
+	// CantBecomeNight is "It can't become night" (Angel of Eternal Dawn,
+	// S82 GAP7 f096, #6479; Spec.CantBecomeNight): while a permanent with it
+	// is on the battlefield the game does not become night, however the
+	// change is asked for (becomeDayNightLocked). Read through
+	// CatalogCantBecomeNight.
+	CantBecomeNight bool
 
 	// SpecialActions are the CR 116.2 special actions the card offers
 	// from its owner's hand — foretell (CR 702.143a) and suspend
@@ -947,6 +953,15 @@ type CardDef struct {
 	// CatalogLibraryTopVisibleWhen.
 	LibraryTopVisibleWhen Designation
 
+	// LibraryTopVisibleIf gates LibraryTopVisible by the top card itself:
+	// "As long as the top card of your library is a Faerie or instant
+	// card, you may look at it any time" (Oura, the Imitator, S82 GAP7
+	// f095, #6479). The clause counts only while the controller's top
+	// library card passes it (LibraryTopVisibilityLocked); a library with
+	// no card has no top card and shows nothing. Nil is no gate. Catalog
+	// data, never state. Read through CatalogLibraryTopVisibleIf.
+	LibraryTopVisibleIf func(top Card) bool
+
 	// HandsRevealed is whose hands this permanent's static reveals:
 	// "your opponents play with their hands revealed" (Telepathy) is
 	// HandRevealOpponents, "players play with their hands revealed"
@@ -1334,6 +1349,12 @@ func init() {
 	CatalogCastsOnlyFromGraveyard = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.CastsOnlyFromGraveyard
+		}
+		return false
+	}
+	CatalogCantBecomeNight = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.CantBecomeNight
 		}
 		return false
 	}
@@ -1831,6 +1852,12 @@ func init() {
 			return d.LibraryTopVisibleWhen
 		}
 		return Designation{}
+	}
+	CatalogLibraryTopVisibleIf = func(key string) func(Card) bool {
+		if d := catalogDef(key); d != nil {
+			return d.LibraryTopVisibleIf
+		}
+		return nil
 	}
 	CatalogLibraryTopVisible = func(key string) LibraryTopVisibility {
 		if d := catalogDef(key); d != nil {

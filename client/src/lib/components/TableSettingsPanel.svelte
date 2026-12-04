@@ -405,6 +405,29 @@
     </section>
   {/if}
 
+  <!-- Seam S7-32: chosen in the lobby, fixed once the game starts. -->
+  <section class="tsp-field" data-field="casual" class:locked={lifeLocked}>
+    <div class="tsp-row">
+      <label class="tsp-label" for="tsp-casual">{L.casualSetting}</label>
+      <span class="tsp-control">
+        <input
+          id="tsp-casual"
+          type="checkbox"
+          disabled={disabled || lifeLocked}
+          checked={settings.casual === true}
+          onchange={(e) => apply({ casual: e.currentTarget.checked })}
+        />
+      </span>
+    </div>
+    <p class="tsp-hint">
+      {#if lifeLocked}
+        Fixed — the decks were checked when the game started.
+      {:else}
+        Decks may hold cards not legal in the format: Un, playtest, Alchemy and banned cards.
+      {/if}
+    </p>
+  </section>
+
   <!-- ADR 0177 §7: changeable at any time, and it applies to the clocks
        already running. -->
   <section class="tsp-field" data-field="away_after">

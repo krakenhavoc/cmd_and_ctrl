@@ -66,6 +66,7 @@
 # 2026-11-05 (#4522, ADR 0178 amendment): a move parked behind its declared token creation (Game.movesAwaitingTokens, keyed: the creation's tail names it, GameSnapshot.MovesAwaitingTokens writes it) and the declared creation's token templates (rebuilt, as ReplacementEvent.TokenGroups). No counter moves.
 # 2026-11-25 (#6123): Player.DepartedPermanents, a departed player's permanents as copy sources, and DepartedPermanent.Source to rebuilt, as Card.MeldedFrom: written through the card snapshot and restored by restoreCard. No counter moves.
 # 2026-12-02 (#6479 S7-08, ADR 0207 amendment): Player.ContraptionDeck and Player.Scrapheap, the Contraption deck and the scrapheap, to census:IntrinsicAbilityCards like Player.AttractionDeck and Player.Junkyard. census:IntrinsicAbilityCards 76 → 78, the +2 GAP7PLAN.md S7-08 names as this seam's one owner decision, approved by the owner on 2026-12-03.
+# 2026-12-03 (#6479 S7-19, ADR 0231): Player.SchemeDeck, an archenemy's scheme deck, to census:IntrinsicAbilityCards like Player.AttractionDeck and Player.ContraptionDeck (a face-up scheme rides Player.Emblems, no new route). census:IntrinsicAbilityCards 78 → 79, the +1 owner answer Q4(e) in GAP7PLAN.md allows (2026-12-02).
 #
 # Regenerate (keeps classifications, marks new routes unclassified):
 #   go test ./internal/game -run TestClosureFieldsReachableFromGame -args -update-closure-fields
@@ -155,6 +156,7 @@ Player.Graveyard                             census:IntrinsicAbilityCards       
 Player.Hand                                  census:IntrinsicAbilityCards       # Game.Seats.Hand
 Player.Junkyard                              census:IntrinsicAbilityCards       # Game.Seats.Junkyard
 Player.Library                               census:IntrinsicAbilityCards       # Game.Seats.Library
+Player.SchemeDeck                            census:IntrinsicAbilityCards       # Game.Seats.SchemeDeck
 Player.Scrapheap                             census:IntrinsicAbilityCards       # Game.Seats.Scrapheap
 Player.Sideboard                             census:IntrinsicAbilityCards       # Game.Seats.Sideboard
 ProjectionCache.v                            rebuilt                            # Game.logProjection.v

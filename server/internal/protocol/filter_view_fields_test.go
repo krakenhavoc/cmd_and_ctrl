@@ -109,6 +109,9 @@ func everyFieldGameView(ownerID, oppID string) GameView {
 		}},
 		Planechase: &PlanechaseView{PlanarController: ownerID, DeckCount: 74,
 			FaceUp: []CardView{{InstanceID: "plane-1", Name: "Test Plane", Layout: "planar", KnownByYou: true}}},
+		// ADR 0231 §7: the face-up schemes are public.
+		Archenemy: &ArchenemyView{Archenemy: ownerID, DeckCount: 19,
+			Schemes: []CardView{{InstanceID: "scheme-1", Name: "Test Scheme", Layout: "scheme", KnownByYou: true}}},
 		// ADR 0222 §3: the score is public; the pool is its owner's.
 		Match: &MatchView{BestOf: 3, Game: 1, Wins: []int{1, 0}, Sideboarding: &SideboardingView{
 			Deadline: "2026-11-11T00:00:00Z", Ready: []int{}, DeckMin: 60, SideboardMax: 15,

@@ -63,3 +63,14 @@ func (g *Game) ExtraTurnsBegunForEffect(player uuid.UUID) int {
 	}
 	return 0
 }
+
+// LifeGainedThisGameForEffect is how much life `player` has gained this game
+// (Player.LifeGainedThisGame): "for every 3 life you gained this game".
+//
+// Caller must hold g.mu.
+func (g *Game) LifeGainedThisGameForEffect(player uuid.UUID) int {
+	if p := g.playerByIDLocked(player); p != nil {
+		return p.LifeGainedThisGame
+	}
+	return 0
+}

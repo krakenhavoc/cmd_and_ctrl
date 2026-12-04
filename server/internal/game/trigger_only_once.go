@@ -42,11 +42,14 @@ import "github.com/google/uuid"
 // ability `key` of `source` may trigger now, and records that it has when
 // it may. False when this object has already triggered it.
 //
+// `times` is how many triggers the object gets in all (TriggeredAbility.
+// OnlyTimes); zero and one are once.
+//
 // The epoch is the one on the harvested value copy, which is the object
 // the event saw. Caller must hold g.mu in write mode.
-func (g *Game) claimTriggerOnlyOnceLocked(source *Card, key string) bool {
+func (g *Game) claimTriggerOnlyOnceLocked(source *Card, key string, times int) bool {
 	k := ObjectTallyKey(source.InstanceID, source.ObjectEpoch, key)
-	if g.OnlyOnceTriggered[k] > 0 {
+	if g.OnlyOnceTriggered[k] >= max(times, 1) {
 		return false
 	}
 	if g.OnlyOnceTriggered == nil {

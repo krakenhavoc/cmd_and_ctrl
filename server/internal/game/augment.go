@@ -233,7 +233,7 @@ func augmentedTypeLine(host, aug string) string {
 }
 
 // CombineAugmentForEffect combines the augment card `augmentID`, in its
-// owner's hand, with the host `hostID` on the battlefield, for `actor`
+// owner's hand (or in exile: Strutting Turkey), with the host `hostID` on the battlefield, for `actor`
 // (the player who augmented). Reports whether it combined: false, and
 // nothing changes, when the card is no longer in that hand, is not an
 // augment card, or the host is gone or no longer a host.
@@ -254,6 +254,11 @@ func (g *Game) CombineAugmentForEffect(actor, augmentID, hostID uuid.UUID) bool 
 			hand = p.Hand
 			break
 		}
+	}
+	if hand == nil && g.Exile != nil && g.Exile.Contains(augmentID) {
+		// An exiled augment card combines too (Strutting Turkey): the
+		// zone it is combined from is a hand or the exile zone.
+		hand = g.Exile
 	}
 	if hand == nil {
 		return false

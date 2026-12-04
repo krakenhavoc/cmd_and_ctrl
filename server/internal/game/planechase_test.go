@@ -7,6 +7,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strings"
 	"testing"
@@ -429,7 +430,7 @@ func TestPlanarStateSurvivesASnapshotAndAClone(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Restore: %v", err)
 	}
-	if r.Planechase == nil || *r.Planechase != *g.Planechase {
+	if r.Planechase == nil || !reflect.DeepEqual(*r.Planechase, *g.Planechase) {
 		t.Fatalf("restored state %+v, want %+v", r.Planechase, g.Planechase)
 	}
 	if !slices.Equal(planarOrder(r), planarOrder(g)) {

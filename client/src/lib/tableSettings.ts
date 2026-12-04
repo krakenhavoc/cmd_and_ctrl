@@ -209,6 +209,8 @@ export function settingsSummary(s: TableSettingsView): string {
   if (s.bot_pace !== d.bot_pace) rest.push(`${s.bot_pace} pace`);
   if (s.allow_spawn) rest.push("spawning on");
   if (s.planechase) rest.push("Planechase");
+  // Seam S7-32.
+  if (s.casual) rest.push("casual: any card");
   // ADR 0222 §3.
   if (s.best_of === 3) rest.push("best of three");
   // ADR 0222 §1: another format leads with its name, and has no
@@ -352,6 +354,10 @@ export function settingsPatchError(
   // fixed from then on, like free mulligans.
   if (patch.planechase !== undefined && startingLifeLocked(state)) {
     return "The game has already started, so Planechase is fixed.";
+  }
+  // Seam S7-32: the decks were checked against it at Start.
+  if (patch.casual !== undefined && startingLifeLocked(state)) {
+    return "The game has already started, so Casual is fixed.";
   }
   // ADR 0222 §3: the match length is fixed once its first game starts.
   if (patch.best_of !== undefined) {

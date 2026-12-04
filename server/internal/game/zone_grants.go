@@ -257,13 +257,18 @@ func abilityGrantsOf(c *Card) []GrantedAbility {
 	if c.effective != nil {
 		return c.effective.GrantedAbilities
 	}
-	if len(c.ExileGrants) == 0 {
+	// S82 GAP7 (#6479): a card's perpetual ability grants are its own in
+	// every zone (perpetual.go), so a granted activated ability that works
+	// from a graveyard is on offer there (Effluence Devourer's).
+	perpetual := perpetualGrantedAbilitiesOf(c)
+	if len(c.ExileGrants) == 0 && len(perpetual) == 0 {
 		return c.zoneGranted
 	}
-	if len(c.zoneGranted) == 0 {
+	if len(c.zoneGranted) == 0 && len(perpetual) == 0 {
 		return c.ExileGrants
 	}
-	out := make([]GrantedAbility, 0, len(c.zoneGranted)+len(c.ExileGrants))
+	out := make([]GrantedAbility, 0, len(c.zoneGranted)+len(c.ExileGrants)+len(perpetual))
 	out = append(out, c.zoneGranted...)
-	return append(out, c.ExileGrants...)
+	out = append(out, c.ExileGrants...)
+	return append(out, perpetual...)
 }

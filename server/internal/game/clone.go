@@ -826,6 +826,7 @@ func clonePlayer(p *Player) *Player {
 		Energy:                      p.Energy,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
+		LifeGainedThisGame:          p.LifeGainedThisGame,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
@@ -836,6 +837,7 @@ func clonePlayer(p *Player) *Player {
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
+		DrewLastTurn:                p.DrewLastTurn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   p.LossCause,
@@ -871,6 +873,7 @@ func clonePlayer(p *Player) *Player {
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		FirstSpellCast:              p.FirstSpellCast,
 		CrankSprocket:               p.CrankSprocket,
+		Archenemy:                   p.Archenemy,
 	}
 	out.Library = cloneZone(p.Library)
 	out.Hand = cloneZone(p.Hand)
@@ -885,6 +888,7 @@ func clonePlayer(p *Player) *Player {
 	out.StickerSheets = cloneStickerSheets(p.StickerSheets)
 	out.Junkyard = cloneZone(p.Junkyard)
 	out.ContraptionDeck = cloneZone(p.ContraptionDeck)
+	out.SchemeDeck = cloneZone(p.SchemeDeck)
 	out.Scrapheap = cloneZone(p.Scrapheap)
 	// ADR 0018's eighth amendment: game state, cloned with the seat.
 	out.TriggerOrderMemory = copyTriggerOrderMemory(p.TriggerOrderMemory)

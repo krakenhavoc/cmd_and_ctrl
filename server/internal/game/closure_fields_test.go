@@ -243,7 +243,13 @@ var closureClassCeilings = map[string]int{
 	// +2 as the seam's one owner decision, "the same kind of approval
 	// given for #4361 and ADR 0216"; it is NOT yet recorded, so this
 	// raise waits on the owner before the branch merges.
-	"census:IntrinsicAbilityCards": 78,
+	//
+	// 79 (2026-12-03, #6479 S7-19, ADR 0231): + Player.SchemeDeck, an
+	// archenemy's scheme deck, built and counted as Player.AttractionDeck
+	// is. A face-up scheme rides Player.Emblems (ADR 0227's container), so
+	// it adds no route. Owner answer Q4(e) in GAP7PLAN.md (2026-12-02)
+	// allows +1 or +2 for Archenemy; this is +1.
+	"census:IntrinsicAbilityCards": 79,
 	"transient":                    1,
 }
 

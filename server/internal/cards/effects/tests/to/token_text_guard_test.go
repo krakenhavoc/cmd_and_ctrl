@@ -82,6 +82,7 @@ var permissionFilterDerived = map[string]string{
 	"sigarda_font_of_blessings.go":    "standing cast permission (stampStandingPermissionLocked)",
 	"breath_of_the_sleepless.go":      "standing cast timing (castTimingVerdictLocked)",
 	"rattlechains.go":                 "standing cast timing (castTimingVerdictLocked)",
+	"oura_the_imitator.go":            "standing cast permission and timing (stampStandingPermissionLocked, castTimingVerdictLocked)",
 	"hunting_velociraptor.go":         "granted prowl (grantedAlternativeCostsLocked)",
 	"quick_sliver.go":                 "standing cast timing (castTimingVerdictLocked)",
 	"korlessa_scale_singer.go":        "standing cast permission (stampStandingPermissionLocked)",

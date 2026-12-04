@@ -17,6 +17,7 @@ import (
 //
 //	Assemble{N: 1}                     "assemble a Contraption"
 //	Assemble{X: true}                  "Assemble X Contraptions."
+//	Assemble{X: true, Plus: 1}         "Assemble X plus one Contraptions."
 //	Assemble{PerContraption: true}     "assembles a Contraption for each Contraption you control"
 //	Assemble{ByThis: true}             "this creature assembles …" (a Rigger's own assemble)
 //	WheneverYouCrankThis(name, effect) a Contraption's "Whenever you crank this Contraption, …"
@@ -48,13 +49,16 @@ type Assemble struct {
 	X              bool
 	PerContraption bool
 	ByThis         bool
+	// Plus is added to the spell's X when X is set: "Assemble X plus one
+	// Contraptions" (Midlife Upgrade). Ignored otherwise.
+	Plus int
 }
 
 func (a Assemble) Apply(ctx *Context) error {
 	n := max(a.N, 1)
 	switch {
 	case a.X:
-		n = ctx.X()
+		n = ctx.X() + a.Plus
 	case a.PerContraption:
 		n = CountYouControl(ctx, Contraption())
 	}
@@ -129,4 +133,18 @@ func FirstCardTargetOf(ctx *Context) uuid.UUID {
 		return ref.ID
 	}
 	return uuid.Nil
+}
+
+// ReassembleTargetContraption is the body of "reassemble target
+// Contraption" (Cogmentor: one you control; Suspicious Nanny: one that
+// player controls): the resolving item's controller reassembles its first
+// target (game.ReassembleContraptionForEffect). A target that is gone does
+// nothing.
+func ReassembleTargetContraption(g *game.Game, item *game.StackItem) error {
+	ctx := NewContext(g, item)
+	t, ok := ctx.ClauseTarget(0)
+	if !ok {
+		return nil
+	}
+	return g.ReassembleContraptionForEffect(ctx.Controller(), ctx.Source(), t.ID)
 }

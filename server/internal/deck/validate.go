@@ -153,15 +153,39 @@ func (e *ValidationError) Error() string {
 // unchanged; any other format's is validateConstructed (format.go),
 // driven by the format's game.DeckRules row.
 func Validate(list *List, format game.Format) error {
+	return ValidateAt(list, Table{Format: format})
+}
+
+// Table is what a deck is checked against: the table's format and
+// whether it is a Casual table (game.TableSettings.Casual, seam S7-32).
+type Table struct {
+	// Format is the table's format; the empty format is Commander.
+	Format game.Format
+	// Casual is the table's "Casual: any card" option: the card-pool
+	// check (Scryfall's legalities: Un, acorn, playtest, Alchemy and
+	// banned cards) is not made, so any card the catalog has may be
+	// played. The deck's shape (size, copies, commander, colour
+	// identity) is still the format's.
+	Casual bool
+}
+
+// TableOf is the Table a game's settings describe.
+func TableOf(s game.TableSettings) Table {
+	return Table{Format: s.EffectiveFormat(), Casual: s.Casual}
+}
+
+// ValidateAt is Validate at a table: a Casual table accepts any card
+// (Table.Casual).
+func ValidateAt(list *List, t Table) error {
 	if list == nil {
 		return fmt.Errorf("deck: nil list")
 	}
-	spec, ok := game.LookupFormat(format)
+	spec, ok := game.LookupFormat(t.Format)
 	if !ok {
-		return fmt.Errorf("deck: unknown format %q", format)
+		return fmt.Errorf("deck: unknown format %q", t.Format)
 	}
 	if spec.Format == game.FormatCommander {
-		return validateCommander(list)
+		return validateCommander(list, t.Casual)
 	}
 	if spec.Deck.FromPool {
 		// A limited deck is legal against a card pool, which a list
@@ -171,7 +195,7 @@ func Validate(list *List, format game.Format) error {
 			Message: fmt.Sprintf("a %s deck is built from a drafted card pool, inside its draft", spec.Name),
 		}}}
 	}
-	return validateConstructed(list, spec)
+	return validateConstructed(list, spec, t.Casual)
 }
 
 // validateCommander enforces Commander-format rules on a resolved List. At S05
@@ -198,7 +222,7 @@ func Validate(list *List, format game.Format) error {
 // Sideboard cards are surfaced as a warning, not an error — Commander
 // doesn't use a sideboard but "I accidentally pasted a Standard deck"
 // is a recoverable mistake that shouldn't reject the whole upload.
-func validateCommander(list *List) error {
+func validateCommander(list *List, casual bool) error {
 	if list == nil {
 		return fmt.Errorf("deck: nil list")
 	}
@@ -236,7 +260,7 @@ func validateCommander(list *List) error {
 	for _, cmd := range list.Commanders {
 		// S7-22: the other commander's variant clause may make this one
 		// eligible whatever its type line (commander_variants.go).
-		if !isLegalCommander(cmd) && (cmd.Legalities["commander"] != "legal" || !variantEligible(list.Commanders, cmd)) {
+		if !isLegalCommander(cmd, casual) && (cmd.Legalities["commander"] != "legal" || !variantEligible(list.Commanders, cmd)) {
 			vs = append(vs, Violation{
 				Code:    CodeNotLegalCommander,
 				Card:    cmd.Name,
@@ -304,15 +328,10 @@ func validateCommander(list *List) error {
 
 	// Format legality: every card must be commander-legal.
 	for _, c := range allCards(list) {
-		legal, ok := c.Legalities["commander"]
 		// Missing entry — treat as unknown / not_legal. Data quality
 		// issues in the Scryfall dump shouldn't silently pass.
-		if !ok || legal == "not_legal" || legal == "banned" {
-			vs = append(vs, Violation{
-				Code:    CodeNotLegalInFormat,
-				Card:    c.Name,
-				Message: fmt.Sprintf("%q is not legal in the commander format (status: %q)", c.Name, legal),
-			})
+		if v := commanderPoolViolation(c, casual); v != nil {
+			vs = append(vs, *v)
 		}
 	}
 
@@ -357,13 +376,8 @@ func validateCommander(list *List) error {
 	// acorn Attractions are not legal); the deck as a whole to CR
 	// 717.2a, and an illegal one is said and not seated.
 	for _, c := range list.Attractions {
-		legal, ok := c.Legalities["commander"]
-		if !ok || legal == "not_legal" || legal == "banned" {
-			vs = append(vs, Violation{
-				Code:    CodeNotLegalInFormat,
-				Card:    c.Name,
-				Message: fmt.Sprintf("%q is not legal in the commander format (status: %q)", c.Name, legal),
-			})
+		if v := commanderPoolViolation(c, casual); v != nil {
+			vs = append(vs, *v)
 		}
 	}
 	if n := len(list.Attractions); n > 0 && !attractionDeckLegal(list.Attractions) {
@@ -379,13 +393,8 @@ func validateCommander(list *List) error {
 	// held to the format's legality; the pool to CR 123.2a, and an
 	// illegal one is said and not seated.
 	for _, c := range list.StickerSheets {
-		legal, ok := c.Legalities["commander"]
-		if !ok || legal == "not_legal" || legal == "banned" {
-			vs = append(vs, Violation{
-				Code:    CodeNotLegalInFormat,
-				Card:    c.Name,
-				Message: fmt.Sprintf("%q is not legal in the commander format (status: %q)", c.Name, legal),
-			})
+		if v := commanderPoolViolation(c, casual); v != nil {
+			vs = append(vs, *v)
 		}
 	}
 	if n := len(list.StickerSheets); n > 0 && !stickerSheetsLegal(list.StickerSheets) {
@@ -411,7 +420,7 @@ func validateCommander(list *List) error {
 
 	// ADR 0172: the companion, judged on its own. It is not one of
 	// the 100, so none of the checks above saw it.
-	vs = append(vs, companionViolations(list, game.FormatCommander.Spec())...)
+	vs = append(vs, companionViolations(list, game.FormatCommander.Spec(), casual)...)
 
 	if len(vs) == 0 {
 		return nil
@@ -425,8 +434,12 @@ func validateCommander(list *List) error {
 // "can be your commander". Walks every face so DFC/MDFC legendary
 // commanders (e.g. Esika, God of the Tree // The Prismatic Bridge)
 // aren't rejected when their top-level TypeLine concatenates oddly.
-func isLegalCommander(c cards.Card) bool {
-	if c.Legalities["commander"] != "legal" {
+//
+// At a Casual table (seam S7-32) the legality entry is not read: an Un
+// or Alchemy legendary creature may lead the deck, but it must still
+// be one a commander can be.
+func isLegalCommander(c cards.Card, casual bool) bool {
+	if !casual && c.Legalities["commander"] != "legal" {
 		return false
 	}
 	if commanderOnFace(c.TypeLine, c.OracleText) {
@@ -449,6 +462,29 @@ func commanderOnFace(typeLine, oracleText string) bool {
 		return true
 	}
 	return strings.Contains(oracleText, "can be your commander")
+}
+
+// casualHint ends a not-legal message at a table without the Casual
+// option, so the player is told the way to play the card (seam S7-32).
+const casualHint = "; only a table with the Casual: any card option accepts it"
+
+// commanderPoolViolation is a card's Commander card-pool check: a card
+// is refused when Scryfall marks it not_legal or banned in Commander,
+// or has no entry, unless the table is Casual (seam S7-32), which
+// accepts any card.
+func commanderPoolViolation(c cards.Card, casual bool) *Violation {
+	if casual {
+		return nil
+	}
+	legal, ok := c.Legalities["commander"]
+	if ok && legal != "not_legal" && legal != "banned" {
+		return nil
+	}
+	return &Violation{
+		Code:    CodeNotLegalInFormat,
+		Card:    c.Name,
+		Message: fmt.Sprintf("%q is not legal in the commander format (status: %q)%s", c.Name, legal, casualHint),
+	}
 }
 
 // isBasicLand returns true for basic-land printings, which are

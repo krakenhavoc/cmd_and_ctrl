@@ -1203,6 +1203,11 @@ type Spec struct {
 	// spell's price is the empty cost, so the pool is never charged. Additive.
 	CantSpendManaToCast bool
 
+	// CantBecomeNight is the printed "It can't become night" (Angel of
+	// Eternal Dawn): while this permanent is on the battlefield the game
+	// does not become night.
+	CantBecomeNight bool
+
 	// SpecialActions are the CR 116.2 special actions this card
 	// offers from its owner's hand — foretell (CR 702.143) and
 	// suspend (CR 702.62). A special action does NOT use the stack
@@ -2100,6 +2105,11 @@ type Spec struct {
 	// "Solved — You may look at the top card of your library any time"
 	// (Case of the Locked Hothouse). The zero value is no gate.
 	LibraryTopVisibleWhen game.Designation
+
+	// LibraryTopVisibleIf gates LibraryTopVisible by the top card itself:
+	// "As long as the top card of your library is a Faerie or instant card,
+	// you may look at it any time" (Oura, the Imitator). Nil is no gate.
+	LibraryTopVisibleIf func(top game.Card) bool
 
 	// HandsRevealed declares "your opponents play with their hands
 	// revealed" (game.HandRevealOpponents, Telepathy) or "players play

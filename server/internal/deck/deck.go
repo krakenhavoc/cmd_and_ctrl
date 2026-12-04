@@ -871,6 +871,16 @@ func isSentenceLine(line string, parts []string) bool {
 // transform / modal card has null at the top level and text on each
 // face — so the union is the whole of the card's printed rules
 // without the caller having to know which shape it got.
+// ownNames is the card's own names: its name and each face's.
+func ownNames(c cards.Card) []string {
+	out := make([]string, 0, 1+len(c.CardFaces))
+	out = append(out, c.Name)
+	for _, f := range c.CardFaces {
+		out = append(out, f.Name)
+	}
+	return out
+}
+
 func oracleTexts(c cards.Card) []string {
 	out := make([]string, 0, 1+len(c.CardFaces))
 	out = append(out, c.OracleText)
@@ -1028,6 +1038,10 @@ func toGameCard(c cards.Card, isCommander bool) game.Card {
 		// "a card with flashback or disturb" (Phantom Carriage) on a card
 		// the catalog does not run.
 		FlashbackText: game.PrintedFactOf(game.FlashbackInText(oracleTexts(c)...)),
+		// S82 GAP7 f147: whether the printed rules text uses the word
+		// artifact or Contraption, for Kindly Cognician's "spells that
+		// refer to artifacts or Contraptions in their rules text".
+		ArtifactTextRef: game.PrintedFactOf(game.ArtifactTextRefInText(ownNames(c), oracleTexts(c)...)),
 		// #4464: whether the printed text is empty, for "a creature card
 		// with no abilities" (Fang-Druid Summoner, Rise from the Wreck).
 		NoAbilitiesText: game.PrintedFactOf(game.NoAbilitiesInText(oracleTexts(c)...)),
