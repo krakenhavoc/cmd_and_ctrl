@@ -867,6 +867,7 @@ func clonePlayer(p *Player) *Player {
 		Dungeon:                     cloneDungeonState(p.Dungeon),
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		FirstSpellCast:              p.FirstSpellCast,
+		NonDeckSpellsCast:           p.NonDeckSpellsCast,
 		CrankSprocket:               p.CrankSprocket,
 		Archenemy:                   p.Archenemy,
 	}

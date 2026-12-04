@@ -1346,6 +1346,22 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "{T}: Add {U}."
 	},
 	{
+		"id": "6b7e945f-5f0b-47c9-9a91-9e93ca58b7be",
+		"oracle_id": "e6eff050-f1f6-49ce-a92e-1d1e13e51084",
+		"name": "Muraganda Petroglyphs",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{3}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Creatures with no abilities get +2/+2."
+	},
+	{
 		"id": "717a07df-2259-4bbe-8e6a-04de1ca7bcdc",
 		"oracle_id": "bdb3ca68-ec1f-4e16-81cc-d23f8f52c728",
 		"name": "Naturalize",

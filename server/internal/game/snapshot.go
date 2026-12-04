@@ -1085,6 +1085,10 @@ type playerSnapshot struct {
 	// the version: a file without it restores a player who has cast no
 	// spell yet.
 	FirstSpellCast *ObjectRef `json:"firstSpellCast,omitempty"`
+	// NonDeckSpellsCast is Player.NonDeckSpellsCast
+	// (S82 GAP7 batch f191, Echogoyfs). Additive within the version: a file
+	// without it restores 0, the count of a player who has cast none.
+	NonDeckSpellsCast int `json:"nonDeckSpellsCast,omitempty"`
 	// LandDropsPerTurn is the player's base land-play allowance
 	// (#500). Absent from every pre-#500 snapshot, which would
 	// restore as 0 — "may never play a land" — so restorePlayer maps
@@ -3727,6 +3731,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		first := p.FirstSpellCast
 		out.FirstSpellCast = &first
 	}
+	out.NonDeckSpellsCast = p.NonDeckSpellsCast
 	// ADR 0018's eighth amendment (#3016): the remembered trigger orders.
 	out.TriggerOrderMemory = copyTriggerOrderMemory(p.TriggerOrderMemory)
 	if len(p.LifeHistory) > 0 {
@@ -5007,6 +5012,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 	if p.FirstSpellCast != nil {
 		out.FirstSpellCast = *p.FirstSpellCast
 	}
+	out.NonDeckSpellsCast = p.NonDeckSpellsCast
 	// #500: a snapshot written before the field existed carries no
 	// value for it, and restoring 0 would seat a player who may never
 	// play a land again. Nothing in the catalog sets an allowance of

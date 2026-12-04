@@ -186,3 +186,13 @@ func (g *Game) OwnedCardsNamedForEffect(owner uuid.UUID, name string) []uuid.UUI
 	})
 	return out
 }
+
+// SpellsNotFromStartingDeckCastForEffect is how many spells `player` has
+// cast this game that were not from their starting deck (Echogoyfs'
+// actualize count, S82 GAP7 batch f191). Caller must hold g.mu.
+func (g *Game) SpellsNotFromStartingDeckCastForEffect(player uuid.UUID) int {
+	if p := g.playerByIDLocked(player); p != nil {
+		return p.NonDeckSpellsCast
+	}
+	return 0
+}

@@ -977,6 +977,8 @@ var playerFields = plan(
 	"CommanderCasts", carried, "",
 	// #4973: the first spell cast this game (First Contact).
 	"FirstSpellCast", carried, "",
+	// S82 GAP7 f191: spells cast this game not from the starting deck (Echogoyfs).
+	"NonDeckSpellsCast", carried, "",
 	"Counters", carried, "",
 	"MaxHandSize", carried, "",
 	// ADR 0113 §3: the grant's timestamp, for CR 613.11's order.
