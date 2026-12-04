@@ -614,6 +614,10 @@ func (g *Game) activeUntapStepRestrictionsLocked() []boundUntapRestriction {
 			sources = append(sources, &g.PlanarFaceUp.Cards[i])
 		}
 	}
+	// And the face-up schemes (CR 314.4, ADR 0231): Imprison This
+	// Insolent Wretch's "Permanents the chosen player controls don't
+	// untap during their untap step".
+	sources = append(sources, g.faceUpSchemesLocked()...)
 	for _, source := range sources {
 		key := catalogAbilityKeyOf(source)
 		if key == "" {

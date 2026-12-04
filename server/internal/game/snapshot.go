@@ -895,6 +895,12 @@ type playerSnapshot struct {
 	ContraptionDeck *zoneSnapshot `json:"contraptionDeck,omitempty"`
 	Scrapheap       *zoneSnapshot `json:"scrapheap,omitempty"`
 	CrankSprocket   int           `json:"crankSprocket,omitempty"`
+	// Archenemy and SchemeDeck are Player.Archenemy and Player.SchemeDeck
+	// (ADR 0231 §4). Written only for the archenemy. Additive within v9:
+	// absent means not the archenemy, which is right for every file
+	// written before the option existed. A face-up scheme rides Emblems.
+	Archenemy  bool          `json:"archenemy,omitempty"`
+	SchemeDeck *zoneSnapshot `json:"schemeDeck,omitempty"`
 	// StickerSheetPool and StickerSheets are Player.StickerSheetPool and
 	// Player.StickerSheets (ADR 0208 §2): the sheets the deck revealed
 	// and the three chosen, plain data. Additive within v9; absent means
@@ -949,6 +955,9 @@ type playerSnapshot struct {
 	// v9: a file written before it restores with 0, which reads as "has
 	// begun no extra turn this game".
 	ExtraTurnsBegun int `json:"extraTurnsBegun,omitempty"`
+	// LifeGainedThisGame is Player.LifeGainedThisGame (S82 GAP7 f095,
+	// #6479). Additive within the version.
+	LifeGainedThisGame int `json:"lifeGainedThisGame,omitempty"`
 	// LifeAsTurnBegan and LifeAsTurnBeganSeq are Player's (#6164): the
 	// life total as the turn began and the turn it was taken on. Additive
 	// within v9: a file written before them restores with seq 0, which
@@ -987,6 +996,9 @@ type playerSnapshot struct {
 	// which reads as "did nothing last turn" until the player's next turn
 	// ends.
 	LastTurnCastOrPut bool `json:"lastTurnCastOrPut,omitempty"`
+	// DrewLastTurn is Player.DrewLastTurn (Mine Is the Only Truth).
+	// Additive within v9: absent is false, a turn with no draw.
+	DrewLastTurn bool `json:"drewLastTurn,omitempty"`
 	// CombatDamagedSinceLastTurn is Player.CombatDamagedSinceLastTurn
 	// (#5652, Marchesa, Resolute Monarch). Additive within v9: a file
 	// written before it restores with false, which reads as "not dealt
@@ -1194,6 +1206,9 @@ type cardSnapshot struct {
 	// PrintedUnknown, which is what every older file says, and
 	// HasFlashback then asks the catalog.
 	FlashbackText PrintedFact `json:"flashbackText,omitempty"`
+	// ArtifactTextRef is Card.ArtifactTextRef (S82 GAP7 f147). Additive;
+	// absent means PrintedUnknown, which is what every older file says.
+	ArtifactTextRef PrintedFact `json:"artifactTextRef,omitempty"`
 	// NoAbilitiesText is Card.NoAbilitiesText (#4464). Additive; absent
 	// means PrintedUnknown, which is what every older file says.
 	NoAbilitiesText PrintedFact         `json:"noAbilitiesText,omitempty"`
@@ -1946,6 +1961,7 @@ func (s *GameSnapshot) AbilityShortfalls() []AbilityShortfall {
 		walk(p.Junkyard)
 		walk(p.ContraptionDeck)
 		walk(p.Scrapheap)
+		walk(p.SchemeDeck)
 	}
 	if s.Planechase != nil {
 		walk(s.Planechase.Deck)
@@ -3280,6 +3296,10 @@ type planechaseSnapshot struct {
 	// BlankIsChaos is PlanechaseState.BlankIsChaos (ADR 0216 slice 5,
 	// Chaotic Aether). omitempty: additive.
 	BlankIsChaos bool `json:"blankIsChaos,omitempty"`
+	// RolledTurnSeq and Rolled are PlanechaseState's planar die rolls
+	// this turn by roller (seam S7-02). omitempty: additive.
+	RolledTurnSeq int               `json:"rolledTurnSeq,omitempty"`
+	Rolled        []PlanarRollCount `json:"rolled,omitempty"`
 }
 
 // snapshotPlanechase captures the planar state, nil for a table that
@@ -3298,6 +3318,8 @@ func snapshotPlanechase(g *Game, cen *ContinuationCensus) *planechaseSnapshot {
 		out.DieTurnSeq = ps.DieTurnSeq
 		out.DieRolls = ps.DieRolls
 		out.BlankIsChaos = ps.BlankIsChaos
+		out.RolledTurnSeq = ps.RolledTurnSeq
+		out.Rolled = append([]PlanarRollCount(nil), ps.Rolled...)
 	}
 	return out
 }
@@ -3316,6 +3338,9 @@ func (s *planechaseSnapshot) restoreInto(g *Game) {
 		DieTurnSeq:   s.DieTurnSeq,
 		DieRolls:     s.DieRolls,
 		BlankIsChaos: s.BlankIsChaos,
+
+		RolledTurnSeq: s.RolledTurnSeq,
+		Rolled:        append([]PlanarRollCount(nil), s.Rolled...),
 	}
 	g.PlanarDeck = restoreCommandPile(s.Deck)
 	g.PlanarFaceUp = restoreCommandPile(s.FaceUp)
@@ -3448,6 +3473,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		NoAbilitiesText:            c.NoAbilitiesText,
 		WarpText:                   c.WarpText,
 		FlashbackText:              c.FlashbackText,
+		ArtifactTextRef:            c.ArtifactTextRef,
 		Owner:                      c.Owner,
 		Controller:                 c.Controller,
 		Tapped:                     c.Tapped,
@@ -3635,6 +3661,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		ContraptionDeck:             snapshotCompanionZone(p.ContraptionDeck, cen),
 		Scrapheap:                   snapshotCompanionZone(p.Scrapheap, cen),
 		CrankSprocket:               p.CrankSprocket,
+		Archenemy:                   p.Archenemy,
+		SchemeDeck:                  snapshotCompanionZone(p.SchemeDeck, cen),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard,
@@ -3646,6 +3674,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CommanderDamage:             copyIntMap(p.CommanderDamage),
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
+		LifeGainedThisGame:          p.LifeGainedThisGame,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
@@ -3656,6 +3685,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
+		DrewLastTurn:                p.DrewLastTurn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   string(p.LossCause),
@@ -4693,6 +4723,7 @@ func restoreCard(c *cardSnapshot) Card {
 		NoAbilitiesText:            c.NoAbilitiesText,
 		WarpText:                   c.WarpText,
 		FlashbackText:              c.FlashbackText,
+		ArtifactTextRef:            c.ArtifactTextRef,
 		Owner:                      c.Owner,
 		Controller:                 c.Controller,
 		Tapped:                     c.Tapped,
@@ -4912,6 +4943,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		ContraptionDeck:             restoreCommandPile(p.ContraptionDeck),
 		Scrapheap:                   restoreCommandPile(p.Scrapheap),
 		CrankSprocket:               p.CrankSprocket,
+		Archenemy:                   p.Archenemy,
+		SchemeDeck:                  restoreCommandPile(p.SchemeDeck),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
@@ -4922,6 +4955,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		BeginInGraveyardAsked:       p.BeginInGraveyardAsked,
 		TurnsBegun:                  p.TurnsBegun,
 		ExtraTurnsBegun:             p.ExtraTurnsBegun,
+		LifeGainedThisGame:          p.LifeGainedThisGame,
 		LifeAsTurnBegan:             p.LifeAsTurnBegan,
 		LifeAsTurnBeganSeq:          p.LifeAsTurnBeganSeq,
 		UntappedLandsAsTurnBegan:    p.UntappedLandsAsTurnBegan,
@@ -4932,6 +4966,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
+		DrewLastTurn:                p.DrewLastTurn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   LossCause(p.LossCause),

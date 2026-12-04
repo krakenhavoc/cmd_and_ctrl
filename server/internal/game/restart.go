@@ -145,6 +145,12 @@ func (g *Game) finishRestartLocked() {
 			g.EmitEvent(Event{Kind: EventEffectError, Actor: req.Restarter, ErrorMsg: err.Error()})
 		}
 	}
+	// ADR 0231: and an Archenemy table's archenemy a fresh scheme deck.
+	if g.Settings.Archenemy != 0 {
+		if err := g.setUpArchenemyLocked(nil); err != nil {
+			g.EmitEvent(Event{Kind: EventEffectError, Actor: req.Restarter, ErrorMsg: err.Error()})
+		}
+	}
 	g.beginPregameLocked()
 	ev := Event{
 		Kind:   EventGameRestarted,

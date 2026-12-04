@@ -472,6 +472,13 @@ type TriggeredAbility struct {
 	// trigger_only_once.go.
 	OnlyOnce bool
 
+	// OnlyTimes widens OnlyOnce to "this ability triggers only N times"
+	// (Alchemy's N-time boons, Mangled Soulrager's twelve-time boon, S82
+	// GAP7 f094, #6479): with OnlyOnce set, the object may trigger it this
+	// many times in all, the same record counting up. Zero and one mean
+	// once. Plain data.
+	OnlyTimes int
+
 	// NotPutByThisAbility is the intervening "if it wasn't put onto the
 	// battlefield with this ability" (#3933, CR 603.4: Kodama of the East
 	// Tree). An EventETB whose entry this very ability made — the event's
@@ -905,7 +912,9 @@ func (g *Game) harvestCastFromStack(pass *harvestPass) {
 			continue
 		}
 		lki := card.Effective()
-		for _, t := range triggersOf(card) {
+		// S82 GAP7 (#6479): and the cast triggers a perpetual grant gave it.
+		rows := append(triggersOf(card), perpetualFromStackTriggersOf(card)...)
+		for _, t := range rows {
 			if !t.FromStack || !triggerWatches(t.Watches, ev.Kind) {
 				continue
 			}
@@ -992,7 +1001,7 @@ func (g *Game) harvestMatchLocked(pass *harvestPass, source Card, lki Characteri
 	// #5245: "This ability triggers only once." One instance, the
 	// first time only, and no doubler's extra (trigger_only_once.go).
 	if t.OnlyOnce {
-		if !g.claimTriggerOnlyOnceLocked(&source, t.Key) {
+		if !g.claimTriggerOnlyOnceLocked(&source, t.Key, t.OnlyTimes) {
 			return
 		}
 		g.dispatchTriggerInstanceLocked(pass.ev, source, lki, t, doublerRef{})

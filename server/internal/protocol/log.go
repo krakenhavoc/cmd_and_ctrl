@@ -358,6 +358,14 @@ const (
 	// `planeswalk` "to" line for the same card. `Label` is the
 	// phenomenon's name and `card_id` the phenomenon.
 	LogEncounter LogKind = "encounter"
+	// LogSetInMotion — the archenemy set a scheme in motion (CR 701.32,
+	// ADR 0231): "Alice set I Call for Slaughter in motion". `Label` is
+	// the scheme's name and `card_id` the scheme.
+	LogSetInMotion LogKind = "set_in_motion"
+	// LogAbandonScheme — an ongoing scheme was abandoned (CR 701.33, ADR
+	// 0231): "Alice abandoned Fear My Authority". `Label` is the scheme's
+	// name and `card_id` the scheme.
+	LogAbandonScheme LogKind = "abandon_scheme"
 	// LogSpecialize — a card specialized (S7-07, #6479; an MTG Arena
 	// keyword): "Alice's Alora, Rogue Companion specialized into Alora,
 	// Cheerful Thief". `card_id` is the card, which is the specialized
@@ -2254,6 +2262,15 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Label = ev.PublicNames[ev.CardID]
 		return base, true
 
+	case game.EventSetInMotion, game.EventAbandonScheme:
+		base.Kind = LogSetInMotion
+		if ev.Kind == game.EventAbandonScheme {
+			base.Kind = LogAbandonScheme
+		}
+		base.CardID = uuidStringOrEmpty(ev.CardID)
+		base.Label = ev.PublicNames[ev.CardID]
+		return base, true
+
 	case game.EventSpecialize, game.EventUnspecialize:
 		base.Kind = LogSpecialize
 		if ev.Kind == game.EventUnspecialize {
@@ -3597,6 +3614,10 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return fmt.Sprintf("%s revealed %s from the planar deck", actor, nameOr(e.Label, "a planar card"))
 	case LogEncounter:
 		return fmt.Sprintf("%s encountered %s", actor, nameOr(e.Label, "a phenomenon"))
+	case LogSetInMotion:
+		return fmt.Sprintf("%s set %s in motion", actor, nameOr(e.Label, "a scheme"))
+	case LogAbandonScheme:
+		return fmt.Sprintf("%s abandoned %s", actor, nameOr(e.Label, "a scheme"))
 	case LogSpecialize:
 		if e.Label == "" {
 			return fmt.Sprintf("%s specialized %s", actor, card)
@@ -3935,6 +3956,12 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Planechase", who)
 		}
 		return fmt.Sprintf("%s turned off Planechase", who)
+	case game.SettingCasual:
+		// Seam S7-32.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s made the table Casual: any card", who)
+		}
+		return fmt.Sprintf("%s turned off Casual: any card", who)
 	case game.SettingFormat:
 		// ADR 0222 §1.
 		return fmt.Sprintf("%s set the format to %s", who, game.Format(e.Choice).Spec().Name)

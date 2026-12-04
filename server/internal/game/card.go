@@ -1839,6 +1839,8 @@ type Card struct {
 	// for WarpText's reason.
 	FlashbackText PrintedFact
 
+	// ArtifactTextRef lives in the one-byte block at the end of Card, for alignment.
+
 	// ColorCDADropped records that a CR 707.9d copy exception gave
 	// this object a colour, so the copy did not take the copied
 	// object's colour-defining ability (devoid) at all. A copiable
@@ -2460,6 +2462,17 @@ type Card struct {
 	// it (HasContraptionBack). It seats the card in its owner's
 	// Contraption deck and drives the scrapheap replacement.
 	ContraptionBack bool
+
+	// ArtifactTextRef records whether the card's printed rules text
+	// uses the word artifact or Contraption, per ArtifactTextRefInText
+	// (S82 GAP7 f147, #6479). Stamped by the deck importer beside
+	// FlashbackText, for the same reason: game.Card carries no oracle
+	// text. PrintedUnknown (the zero value) on a card that was never
+	// imported. Re-derived from the face that is up by SetFace. Read
+	// through RefersToArtifactsOrContraptions, for Kindly Cognician's
+	// "spells you cast that refer to artifacts or Contraptions in their
+	// rules text". Not a copiable value, for WarpText's reason.
+	ArtifactTextRef PrintedFact
 }
 
 // AddKnower marks `viewerID` as having seen this card. No-op for

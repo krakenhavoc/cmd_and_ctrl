@@ -33,7 +33,7 @@ import (
 // 702.139a: "from outside the game", which in constructed play is the
 // sideboard, CR 100.4), so it counts toward the sideboard's size and
 // toward its name's copies.
-func validateConstructed(list *List, spec game.FormatSpec) error {
+func validateConstructed(list *List, spec game.FormatSpec, casual bool) error {
 	rules := spec.Deck
 	var vs []Violation
 
@@ -118,6 +118,10 @@ func validateConstructed(list *List, spec game.FormatSpec) error {
 	// companionViolations, which says the same of it once.
 	reported := map[string]bool{}
 	legality := func(cs []cards.Card) {
+		if casual {
+			// A Casual table accepts any card (seam S7-32).
+			return
+		}
 		for _, c := range cs {
 			if reported[c.Name] {
 				continue
@@ -127,7 +131,7 @@ func validateConstructed(list *List, spec game.FormatSpec) error {
 				vs = append(vs, Violation{
 					Code:    CodeNotLegalInFormat,
 					Card:    c.Name,
-					Message: fmt.Sprintf("%q is not legal in the %s format (status: %q)", c.Name, rules.Legality, legal),
+					Message: fmt.Sprintf("%q is not legal in the %s format (status: %q)%s", c.Name, rules.Legality, legal, casualHint),
 				})
 			}
 		}
@@ -143,7 +147,7 @@ func validateConstructed(list *List, spec game.FormatSpec) error {
 
 	vs = append(vs, unsupportedLayoutViolations(list)...)
 	vs = append(vs, meldBackFaceViolations(list)...)
-	vs = append(vs, companionViolations(list, spec)...)
+	vs = append(vs, companionViolations(list, spec, casual)...)
 
 	if len(vs) == 0 {
 		return nil

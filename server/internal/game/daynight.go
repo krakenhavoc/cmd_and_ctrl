@@ -178,6 +178,9 @@ func (g *Game) becomeDayNightLocked(to DayNightDesignation) {
 	if to == DesignationNeither || from == to {
 		return
 	}
+	if to == DesignationNight && g.cantBecomeNightLocked() {
+		return
+	}
 	g.DayNight.Designation = to
 	flipped := 0
 	if from != DesignationNeither {
@@ -385,4 +388,24 @@ func (g *Game) dayNightEntryLocked(cardID uuid.UUID) {
 	card.SetFace(1)
 	card.effective = nil
 	g.layerVersion.Add(1)
+}
+
+// CatalogCantBecomeNight is the catalog hook for Spec.CantBecomeNight
+// (Angel of Eternal Dawn). Nil is false.
+var CatalogCantBecomeNight func(key string) bool
+
+// cantBecomeNightLocked reports whether a permanent on the battlefield says
+// "It can't become night", read through the ability key it has now (a
+// permanent that lost its abilities, CR 613.1f, says nothing). Caller must
+// hold g.mu.
+func (g *Game) cantBecomeNightLocked() bool {
+	if g.Battlefield == nil || CatalogCantBecomeNight == nil {
+		return false
+	}
+	for i := range g.Battlefield.Cards {
+		if key := catalogAbilityKeyOf(&g.Battlefield.Cards[i]); key != "" && CatalogCantBecomeNight(key) {
+			return true
+		}
+	}
+	return false
 }

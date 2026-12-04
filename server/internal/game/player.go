@@ -199,6 +199,18 @@ type Player struct {
 	// card out of it. Nil until the first card arrives.
 	Junkyard *Zone
 
+	// Archenemy marks this player as the archenemy of an Archenemy game
+	// (CR 904.2a, ADR 0231 §2): set at Start from TableSettings.Archenemy.
+	// Plain data, carried by Clone and the snapshot.
+	Archenemy bool
+
+	// SchemeDeck is the archenemy's scheme deck (CR 904.3, ADR 0231 §4):
+	// face down in the command zone, bottom first and top last, outside
+	// the card index like AttractionDeck, so nothing but archenemy.go
+	// moves a scheme (CR 314.2). A face-up scheme is in Emblems
+	// (IsScheme). Nil for every other player.
+	SchemeDeck *Zone
+
 	// ContraptionDeck is this player's supplementary Contraption deck
 	// (contraptions.go): face down, shuffled before the game begins, in
 	// the command zone, built exactly as AttractionDeck is (no ZoneRef
@@ -316,6 +328,13 @@ type Player struct {
 	// over after leaving the game began nothing.
 	ExtraTurnsBegun int
 
+	// LifeGainedThisGame is the total life this player has gained over the
+	// whole game (CR 119.3): every positive change of their life total,
+	// summed by the turn-tally listener as it happens. Flourishing Forces'
+	// "for every 3 life you gained this game" (S82 GAP7 f095, #6479). Never
+	// reset; additive in the snapshot.
+	LifeGainedThisGame int
+
 	// LifeAsTurnBegan is this player's life total as the current turn
 	// began (#6164, Sengir, the Dark Baron's "that player's life total as
 	// the turn began"), and LifeAsTurnBeganSeq the Turn.Seq it was taken
@@ -382,6 +401,13 @@ type Player struct {
 	// and kept until their next turn ends. False before their first
 	// turn. Read through CastOrPutDuringLastTurnForEffect.
 	LastTurnCastOrPut bool
+
+	// DrewLastTurn is whether this player drew a card during the last
+	// turn taken, whoever's turn it was (Mine Is the Only Truth's "if
+	// you drew a card last turn", archenemy_sources_f215.go). Written for
+	// every seat as each turn ends, from that turn's DrawnThisTurn. Read
+	// through DrewACardLastTurnForEffect.
+	DrewLastTurn bool
 
 	// CombatDamagedSinceLastTurn is whether this player has been dealt
 	// combat damage since the last turn they took ended (#5652,

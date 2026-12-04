@@ -462,6 +462,18 @@ export interface PlanechaseView {
   die_cost: string;
 }
 
+/** GameView.archenemy (ADR 0231 §7). */
+export interface ArchenemyView {
+  // The archenemy's player ID (CR 904.2a).
+  archenemy: string;
+  // The scheme deck's size. Its cards are on nobody's wire.
+  deck_count: number;
+  // The face-up schemes, in the order set in motion: ordinary CardViews
+  // with layout "scheme". A non-ongoing one stays only until its "when
+  // you set this scheme in motion" ability has left the stack.
+  schemes: CardView[];
+}
+
 export interface OpeningRollView {
   rounds: OpeningRollRoundView[];
   chooser?: number;
@@ -628,6 +640,9 @@ export interface GameView {
   // ADR 0216 §9: a Planechase table's planar state. Absent unless the
   // table plays Planechase. Public to every viewer.
   planechase?: PlanechaseView;
+  // ADR 0231 §7: an Archenemy table's scheme state. Absent unless the
+  // table plays Archenemy. Public to every viewer.
+  archenemy?: ArchenemyView;
   // ADR 0222 §3: the table's match, absent at a table with no match,
   // which is every Commander table. Read it through match.ts.
   match?: MatchView;
@@ -1368,6 +1383,12 @@ export type LogKind =
   // Follows the `planeswalk` "to" line for the same card; `label` is the
   // phenomenon's name and `card_id` the phenomenon.
   | "encounter"
+  // ADR 0231: the archenemy set a scheme in motion (CR 701.32). `label`
+  // is the scheme's name and `card_id` the scheme.
+  | "set_in_motion"
+  // ADR 0231: an ongoing scheme was abandoned (CR 701.33). `label` is
+  // the scheme's name and `card_id` the scheme.
+  | "abandon_scheme"
   // S7-07 (#6479): a card specialized (an MTG Arena keyword). `card_id`
   // is the card, the specialized card now; `label` the name it had
   // before; `choice` the colour letter it specialized by.
@@ -6864,6 +6885,10 @@ export interface TableSettingsView {
   // ADR 0216 §1: a Planechase table (a communal planar deck and the
   // planar die). Absent is off. Fixed once the game is active.
   planechase?: boolean;
+  // ADR 0231: the Archenemy option. Absent is off; -1 is an archenemy
+  // chosen at random as the game starts; 1..n the seat the host chose.
+  // Fixed once the game is active.
+  archenemy?: number;
   // ADR 0222 §1: the table's format, "standard", or absent for
   // Commander, the default. Chosen when the table is made; read it
   // through formatOf (formats.ts).
@@ -6871,6 +6896,11 @@ export interface TableSettingsView {
   // ADR 0222 §3: the length of the table's match, 3, or absent for a
   // best-of-one and for a table with no match.
   best_of?: number;
+  // Seam S7-32: the "Casual: any card" option. The deck check accepts
+  // cards not legal in the table's format (Un, playtest, Alchemy,
+  // banned). Absent is off. Fixed once the game is active, and not
+  // turned off while a seat has a deck.
+  casual?: boolean;
 }
 
 // ADR 0127: why a prompt with a standing answer is asked by hand.

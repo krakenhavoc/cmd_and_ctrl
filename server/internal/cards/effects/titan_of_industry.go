@@ -44,7 +44,7 @@ func init() {
 			TitanOfIndustryDestroy),
 		ModeWithPurpose(ModeDoing("Target player gains 5 life.",
 			TargetPlayer("target player"),
-			titanOfIndustryGainLife), ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 5})),
+			TitanOfIndustryGainLife), ForTargets(game.TargetPurpose{Slot: 0, LifeGain: 5})),
 		ModeWithPurpose(ModeDoing("Create a 4/4 green Rhino Warrior creature token.",
 			nil,
 			func(_ *game.StackItem, ctx *Context, _ int) error {
@@ -91,9 +91,10 @@ func TitanOfIndustryDestroy(_ *game.StackItem, ctx *Context, occ int) error {
 	return DestroyTarget{Target: t.ID}.Apply(ctx)
 }
 
-// titanOfIndustryGainLife is the second bullet: the target player, who
+// TitanOfIndustryGainLife is "target player gains 5 life" as a mode body
+// (Titan of Industry's second bullet, I Will Savor Your Agony): the target player, who
 // may be anyone, gains 5.
-func titanOfIndustryGainLife(_ *game.StackItem, ctx *Context, occ int) error {
+func TitanOfIndustryGainLife(_ *game.StackItem, ctx *Context, occ int) error {
 	t, ok := ModeTarget(ctx, occ)
 	if !ok || t.Kind != game.TargetPlayer {
 		return nil

@@ -55,6 +55,28 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 for each artifact and/or enchantment you control."
 	},
 	{
+		"id": "37f9be6b-ae6e-4708-9749-83bebd351102",
+		"oracle_id": "8957f7c2-040c-4048-9f21-efa7c97682b7",
+		"name": "Ambush Viper",
+		"layout": "normal",
+		"type_line": "Creature — Snake",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Flash",
+			"Deathtouch"
+		],
+		"oracle_text": "Flash\nDeathtouch",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
 		"id": "5d69f9e2-9673-42bc-b2b5-d1c271212cc7",
 		"oracle_id": "550c74d4-1fcb-406a-b02a-639a760a4380",
 		"name": "Ancestral Recall",
@@ -897,6 +919,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Counter target spell. Ionize deals 2 damage to that spell's controller."
 	},
 	{
+		"id": "9131361b-ec1e-4390-82c9-b9b9f77792a8",
+		"oracle_id": "bfd2ef5d-618d-4062-9cb2-9dbef5432865",
+		"name": "Jace's Sentinel",
+		"layout": "normal",
+		"type_line": "Creature — Merfolk Warrior",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "As long as you control a Jace planeswalker, this creature gets +1/+0 and can't be blocked.",
+		"power": "1",
+		"toughness": "3"
+	},
+	{
 		"id": "8c395a69-b60d-4510-b04b-86b59ed2b158",
 		"oracle_id": "f5daadc1-98ff-480a-82bb-fe7bfaa7b60e",
 		"name": "Jin-Gitaxias, Progress Tyrant",
@@ -1051,6 +1091,31 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Whenever another Elf you control enters, put a +1/+1 counter on Marwyn.\n{T}: Add an amount of {G} equal to Marwyn's power.",
 		"power": "1",
 		"toughness": "1"
+	},
+	{
+		"id": "ed7fd74d-f543-4d9a-9cd8-c84c202bdc1e",
+		"oracle_id": "36979d7e-81fd-4e23-ac7f-8411524e417a",
+		"name": "Mephidross Slime",
+		"layout": "normal",
+		"type_line": "Creature — Phyrexian Ooze",
+		"mana_cost": "{1}{B}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"B",
+			"G"
+		],
+		"color_identity": [
+			"B",
+			"G"
+		],
+		"keywords": [
+			"Trample",
+			"Double",
+			"Conjure"
+		],
+		"oracle_text": "Trample\nWhen Mephidross Slime dies, conjure a card named Mephidross Slime into your graveyard. Perpetually double the power and toughness of Mephidross Slime and that card, then shuffle them into their owner's library.",
+		"power": "3",
+		"toughness": "3"
 	},
 	{
 		"id": "abb424b6-741e-40ef-937f-e01536cf7479",

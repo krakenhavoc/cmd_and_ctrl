@@ -439,6 +439,7 @@ var cardFields = plan(
 	"NoAbilitiesText", carried, "",
 	"WarpText", carried, "",
 	"FlashbackText", carried, "",
+	"ArtifactTextRef", carried, "",
 	"Owner", carried, "",
 	"Controller", carried, "",
 	"Tapped", carried, "",
@@ -876,6 +877,10 @@ var playerFields = plan(
 	"ContraptionDeck", carried, "",
 	"Scrapheap", carried, "",
 	"CrankSprocket", carried, "",
+	// ADR 0231 §4: the archenemy and the scheme deck. Written only for
+	// the archenemy; a face-up scheme rides Emblems.
+	"Archenemy", carried, "",
+	"SchemeDeck", carried, "",
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",
@@ -898,6 +903,9 @@ var playerFields = plan(
 	// #4973: the extra turns this player has begun this game (H.M.S.
 	// Bounty). Carried: not derivable from the board.
 	"ExtraTurnsBegun", carried, "",
+	// S82 GAP7 f095: every point of life this player gained this game
+	// (Flourishing Forces). Carried: not derivable from the board.
+	"LifeGainedThisGame", carried, "",
 	// #6164: each player's life as the turn began (Sengir, the Dark
 	// Baron). Carried: the life has moved since.
 	"LifeAsTurnBegan", carried, "",
@@ -918,6 +926,7 @@ var playerFields = plan(
 	// #1997: Arboria's "cast a spell or put a nontoken permanent onto
 	// the battlefield during their last turn".
 	"LastTurnCastOrPut", carried, "",
+	"DrewLastTurn", carried, "",
 	// #5652: Marchesa, Resolute Monarch's "if you haven't been dealt
 	// combat damage since your last turn".
 	"CombatDamagedSinceLastTurn", carried, "",

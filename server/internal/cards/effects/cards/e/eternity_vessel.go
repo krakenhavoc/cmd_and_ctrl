@@ -24,12 +24,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Replacements: []game.ReplacementEffect{
 			effects.B19EntersWithCountersCounted("charge",
-				func(g *game.Game, src *game.Card) int {
-					if p := g.PlayerByIDForEffect(src.Controller); p != nil && p.Life > 0 {
-						return p.Life
-					}
-					return 0
-				},
+				effects.ControllersLifeTotal,
 				"Eternity Vessel enters with X charge counters on it, where X is your life total"),
 		},
 		Triggered: []game.TriggeredAbility{

@@ -67,6 +67,7 @@ func DuplicateTemplateOf(src Card) (Card, bool) {
 		PrintsManaAbility: own.PrintsManaAbility,
 		WarpText:          own.WarpText,
 		FlashbackText:     own.FlashbackText,
+		ArtifactTextRef:   own.ArtifactTextRef,
 	}
 	if own.Meld != nil {
 		m := *own.Meld

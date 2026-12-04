@@ -308,22 +308,34 @@ func (g *Game) crankContraptionsForActiveSeatLocked() {
 	if active.ContraptionDeck == nil && active.Scrapheap == nil && !g.ControlsContraptionLocked(active.ID) {
 		return
 	}
-	active.CrankSprocket = active.CrankSprocket%ContraptionSprockets + 1
-	cands := g.contraptionsOnSprocketLocked(active.ID, active.CrankSprocket)
+	g.crankNextSprocketLocked(active, uuid.Nil, crankChosen)
+}
+
+// crankNextSprocketLocked moves the player's crank counter to their next
+// sprocket and asks which of the Contraptions they control on it to crank
+// (any number). A turn-based action has no source object (source is
+// uuid.Nil): the prompt then names the first Contraption as its source, a
+// pick with one being the shape every seat (the bot's included) knows how
+// to answer.
+//
+// Caller must hold g.mu.
+func (g *Game) crankNextSprocketLocked(p *Player, source uuid.UUID, then ChooseCardsThen) {
+	p.CrankSprocket = p.CrankSprocket%ContraptionSprockets + 1
+	cands := g.contraptionsOnSprocketLocked(p.ID, p.CrankSprocket)
 	if len(cands) == 0 {
 		return
 	}
-	// The prompt names the first of them as its source: a turn-based
-	// action has no source object, and a pick with one is the shape every
-	// seat (the bot's included) knows how to answer.
+	if source == uuid.Nil {
+		source = cands[0]
+	}
 	g.QueueChooseCardsForEffect(ChooseCardsPrompt{
-		Chooser:  active.ID,
-		Source:   cands[0],
-		Question: fmt.Sprintf("Crank any number of your Contraptions on sprocket %d", active.CrankSprocket),
+		Chooser:  p.ID,
+		Source:   source,
+		Question: fmt.Sprintf("Crank any number of your Contraptions on sprocket %d", p.CrankSprocket),
 		Cards:    cands,
 		Min:      0,
 		Max:      len(cands),
-		ThenKey:  crankChosen,
+		ThenKey:  then,
 		LiveZone: ZoneBattlefield,
 	})
 }
