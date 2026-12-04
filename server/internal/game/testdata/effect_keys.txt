@@ -333,6 +333,7 @@ body gap-b215/ancient-bronze-dragon-counters
 body gap-b220-swashbuckler-extraordinaire/double-strike
 body gap-b55-voltstorm-angel/modes
 body gap-b82/land-damages-creature
+body gap7-f202/princess-snowfall-dwarves
 body garruk-curse-breaker/attacker-gets-plus-two-and-trample
 body gastal-blockbuster/destroy
 body gaze-of-pain/damage-equal-to-its-power
@@ -5770,6 +5771,7 @@ tail gap-b75/aetherplasm-returned
 tail gap-b88/ryan-sinclair-exiled
 tail gap-b88/suspended-with-time-counters
 tail gap7-f058-goblin-savant/exiled
+tail gap7-f202/princess-snowfall-created
 tail gardens-of-tranquil-repose/its-controller-scries
 tail garruk-apex-predator/gain-life
 tail gemstone-mine/sacrifice-if-empty
