@@ -856,6 +856,7 @@ func clonePlayer(p *Player) *Player {
 		AgentClient:                 p.AgentClient,
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
+		TokensAreCards:              p.TokensAreCards,
 		HasSideboard:                p.HasSideboard,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,

@@ -118107,6 +118107,7 @@ seats[].stickerSheets[].stickers[].power	number:int
 seats[].stickerSheets[].stickers[].text	string
 seats[].stickerSheets[].stickers[].ticketCost	number:int
 seats[].stickerSheets[].stickers[].toughness	number:int
+seats[].tokensAreCards	bool
 seats[].triggerOrder	string
 seats[].triggerOrderAlwaysAsk	bool
 seats[].triggerOrderMemory	map:string
