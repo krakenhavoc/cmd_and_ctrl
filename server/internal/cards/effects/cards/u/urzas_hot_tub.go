@@ -29,7 +29,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{2}, Discard a card: Search your library for a card that shares a complete word in its name with the discarded card, reveal it, put it into your hand, then shuffle.",
 			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.DiscardACard()),
-			Purpose: game.Purpose{Tutors: 1},
+			Purpose: game.Purpose{Answers: game.AnswerValue, Tutors: 1},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				discarded, ok := ctx.DiscardedCard()

@@ -27,8 +27,9 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Purpose:      game.Purpose{Sweep: game.Sweep{Matches: game.SweepAllPermanents, How: game.SweepExile, Partial: true}},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{5}, Sacrifice this artifact: Choose a Magic set. Exile all permanents with that set's expansion symbol except for basic lands.",
-			Cost:  effects.Plus(effects.ManaCost("{5}"), effects.SacrificeThis()),
+			Label:   "{5}, Sacrifice this artifact: Choose a Magic set. Exile all permanents with that set's expansion symbol except for basic lands.",
+			Cost:    effects.Plus(effects.ManaCost("{5}"), effects.SacrificeThis()),
+			Purpose: game.Purpose{Answers: game.AnswerRemove},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				var options []game.ChoiceOption
 				seen := map[string]bool{}
