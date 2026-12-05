@@ -55,6 +55,28 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Enchant creature\nEnchanted creature gets +1/+1 for each artifact and/or enchantment you control."
 	},
 	{
+		"id": "37f9be6b-ae6e-4708-9749-83bebd351102",
+		"oracle_id": "8957f7c2-040c-4048-9f21-efa7c97682b7",
+		"name": "Ambush Viper",
+		"layout": "normal",
+		"type_line": "Creature — Snake",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Flash",
+			"Deathtouch"
+		],
+		"oracle_text": "Flash\nDeathtouch",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
 		"id": "5d69f9e2-9673-42bc-b2b5-d1c271212cc7",
 		"oracle_id": "550c74d4-1fcb-406a-b02a-639a760a4380",
 		"name": "Ancestral Recall",
@@ -118,6 +140,25 @@ const conjurableRecordsJSON = `[
 			"R"
 		],
 		"oracle_text": "When this enchantment enters, each opponent gains 10 life.\nWhenever you cast an instant or sorcery spell, put a verse counter on this enchantment, then it deals damage equal to the number of verse counters on it to target player or planeswalker."
+	},
+	{
+		"id": "2f6b9897-a473-4c47-994a-a6d7e9e81ef2",
+		"oracle_id": "81728b98-8cf9-4734-a318-69184bb4d15c",
+		"name": "Arrest",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature can't attack or block, and its activated abilities can't be activated.",
+		"keywords": [
+			"Enchant"
+		]
 	},
 	{
 		"id": "5f27dbf0-6818-40ea-832d-10686b4c2900",
@@ -213,6 +254,25 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "1b7eb998-3ec0-4cbc-a416-5a1e3e5a7316",
+		"oracle_id": "43985bbc-a0f6-4812-984e-392bc8562633",
+		"name": "Blood Crypt",
+		"layout": "normal",
+		"type_line": "Land — Swamp Mountain",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"B",
+			"R"
+		],
+		"color_identity": [
+			"B",
+			"R"
+		],
+		"oracle_text": "({T}: Add {B} or {R}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+	},
+	{
 		"id": "bb6a56ec-4b16-46d4-a1fc-4688e7a89574",
 		"oracle_id": "3f0c9466-5ab9-4205-a84f-b4b27b5a678e",
 		"name": "Bloodbraid Elf",
@@ -282,6 +342,25 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Equipped creature gets +2/+2 and has trample. (It can deal excess combat damage to the player or planeswalker it's attacking.)\nEquip {4} ({4}: Attach to target creature you control. Equip only as a sorcery.)"
 	},
 	{
+		"id": "638731af-512e-42bd-813a-d540a36c8ead",
+		"oracle_id": "20283c4a-f1f0-42f0-bc08-6da87474426b",
+		"name": "Breeding Pool",
+		"layout": "normal",
+		"type_line": "Land — Forest Island",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"G",
+			"U"
+		],
+		"color_identity": [
+			"G",
+			"U"
+		],
+		"oracle_text": "({T}: Add {G} or {U}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+	},
+	{
 		"id": "5feaed81-008e-4ec1-852d-907c0897dff6",
 		"oracle_id": "0f071f64-b69b-4fa0-999c-5028429e3cfb",
 		"name": "Bridge from Below",
@@ -296,6 +375,39 @@ const conjurableRecordsJSON = `[
 			"B"
 		],
 		"oracle_text": "Whenever a nontoken creature is put into your graveyard from the battlefield, if this card is in your graveyard, create a 2/2 black Zombie creature token.\nWhen a creature is put into an opponent's graveyard from the battlefield, if this card is in your graveyard, exile this card."
+	},
+	{
+		"id": "a02c466f-1a85-49a1-9151-aae2b58f699e",
+		"oracle_id": "b7a16caa-96e0-40c5-8fcb-81e06d26f92a",
+		"name": "Brute Strength",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Target creature gets +3/+1 and gains trample until end of turn. (It can deal excess combat damage to the player or planeswalker it's attacking.)"
+	},
+	{
+		"id": "363cb43a-e358-4380-a42f-9b095ca522c6",
+		"oracle_id": "bc64e396-7fa1-4a4e-a528-352737714a9c",
+		"name": "Brute Suit",
+		"layout": "normal",
+		"type_line": "Artifact — Vehicle",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"oracle_text": "Vigilance\nCrew 1 (Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)",
+		"power": "4",
+		"toughness": "3",
+		"keywords": [
+			"Vigilance",
+			"Crew"
+		]
 	},
 	{
 		"id": "669ffaf7-8b6d-46b4-a790-1715918e6e29",
@@ -357,6 +469,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
 		"power": "6",
 		"toughness": "6"
+	},
+	{
+		"id": "2520ab23-a068-4462-b261-2754409b4108",
+		"oracle_id": "2068185c-1b50-47d0-aa3f-bf505d199428",
+		"name": "Dark Confidant",
+		"layout": "normal",
+		"type_line": "Creature — Human Wizard",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "At the beginning of your upkeep, reveal the top card of your library and put that card into your hand. You lose life equal to its mana value.",
+		"power": "2",
+		"toughness": "1"
 	},
 	{
 		"id": "325c5025-2f18-4085-b25a-52562be8cdae",
@@ -481,6 +611,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Flying\nCrew 1 (Tap any number of creatures you control with total power 1 or more: This Vehicle becomes an artifact creature until end of turn.)",
 		"power": "3",
 		"toughness": "2"
+	},
+	{
+		"id": "7f991430-73e2-4da9-b878-10d684dfeafd",
+		"oracle_id": "f6de5bd7-7704-4a0c-a27a-9e565e49f5e9",
+		"name": "Dragonstorm Globe",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Each Dragon you control enters with an additional +1/+1 counter on it.\n{T}: Add one mana of any color."
 	},
 	{
 		"id": "40451f7a-692a-422d-99d3-d93a4d9315e0",
@@ -673,6 +821,44 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "2a540ef6-ba54-4729-9642-fada37843292",
+		"oracle_id": "73864fcc-1bde-4bc0-831e-2b93e546e417",
+		"name": "Godless Shrine",
+		"layout": "normal",
+		"type_line": "Land — Plains Swamp",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"B",
+			"W"
+		],
+		"color_identity": [
+			"B",
+			"W"
+		],
+		"oracle_text": "({T}: Add {W} or {B}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+	},
+	{
+		"id": "8868a343-2e57-45a8-9e53-971211fe5cc9",
+		"oracle_id": "f1750962-a87c-49f6-b731-02ae971ac6ea",
+		"name": "Hallowed Fountain",
+		"layout": "normal",
+		"type_line": "Land — Plains Island",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"U",
+			"W"
+		],
+		"color_identity": [
+			"U",
+			"W"
+		],
+		"oracle_text": "({T}: Add {W} or {U}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+	},
+	{
 		"id": "cc387ccf-f746-4855-81e5-64f5a5e0fdda",
 		"oracle_id": "dde55256-5259-44e7-a267-fca45a7f0d04",
 		"name": "Hangarback Walker",
@@ -733,6 +919,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Counter target spell. Ionize deals 2 damage to that spell's controller."
 	},
 	{
+		"id": "9131361b-ec1e-4390-82c9-b9b9f77792a8",
+		"oracle_id": "bfd2ef5d-618d-4062-9cb2-9dbef5432865",
+		"name": "Jace's Sentinel",
+		"layout": "normal",
+		"type_line": "Creature — Merfolk Warrior",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "As long as you control a Jace planeswalker, this creature gets +1/+0 and can't be blocked.",
+		"power": "1",
+		"toughness": "3"
+	},
+	{
 		"id": "8c395a69-b60d-4510-b04b-86b59ed2b158",
 		"oracle_id": "f5daadc1-98ff-480a-82bb-fe7bfaa7b60e",
 		"name": "Jin-Gitaxias, Progress Tyrant",
@@ -780,6 +984,22 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "",
 		"power": "0",
 		"toughness": "4"
+	},
+	{
+		"id": "90db206e-b254-476c-b2f3-1cd56bb5297d",
+		"oracle_id": "0a265cb5-47c7-4e06-9030-602e17bedae5",
+		"name": "Leeches",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{1}{W}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Target player loses all poison counters. Leeches deals that much damage to that player."
 	},
 	{
 		"id": "bd7a7363-03ba-466e-9d61-2dc5ecdcc630",
@@ -871,6 +1091,31 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Whenever another Elf you control enters, put a +1/+1 counter on Marwyn.\n{T}: Add an amount of {G} equal to Marwyn's power.",
 		"power": "1",
 		"toughness": "1"
+	},
+	{
+		"id": "ed7fd74d-f543-4d9a-9cd8-c84c202bdc1e",
+		"oracle_id": "36979d7e-81fd-4e23-ac7f-8411524e417a",
+		"name": "Mephidross Slime",
+		"layout": "normal",
+		"type_line": "Creature — Phyrexian Ooze",
+		"mana_cost": "{1}{B}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"B",
+			"G"
+		],
+		"color_identity": [
+			"B",
+			"G"
+		],
+		"keywords": [
+			"Trample",
+			"Double",
+			"Conjure"
+		],
+		"oracle_text": "Trample\nWhen Mephidross Slime dies, conjure a card named Mephidross Slime into your graveyard. Perpetually double the power and toughness of Mephidross Slime and that card, then shuffle them into their owner's library.",
+		"power": "3",
+		"toughness": "3"
 	},
 	{
 		"id": "abb424b6-741e-40ef-937f-e01536cf7479",
@@ -1131,6 +1376,31 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Living weapon (When this Equipment enters, create a 0/0 black Phyrexian Germ creature token, then attach this to it.)\nEquipped creature gets +1/+1 for each artifact and/or enchantment you control.\nEquip {2}"
 	},
 	{
+		"id": "073438f2-0897-4226-b42a-4fd26d8f4e71",
+		"oracle_id": "1c6d4322-1588-4fc2-a60a-5b5e724638c5",
+		"name": "Numot, the Devastator",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Dragon",
+		"mana_cost": "{3}{U}{R}{W}",
+		"cmc": 6.0,
+		"colors": [
+			"R",
+			"U",
+			"W"
+		],
+		"color_identity": [
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Flying\nWhenever Numot deals combat damage to a player, you may pay {2}{R}. If you do, destroy up to two target lands.",
+		"power": "6",
+		"toughness": "6",
+		"keywords": [
+			"Flying"
+		]
+	},
+	{
 		"id": "1be3000a-cad9-4173-8802-041f3fe5d38b",
 		"oracle_id": "3c8580b0-d0b2-478e-b4fa-3203c4579d23",
 		"name": "Nylea's Oracle",
@@ -1165,6 +1435,25 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Flying",
 		"power": "0",
 		"toughness": "2"
+	},
+	{
+		"id": "732fe13b-eddc-4e75-88f8-e079e30a7dc4",
+		"oracle_id": "975ec9a3-6f20-4177-8211-82526e092538",
+		"name": "Overgrown Tomb",
+		"layout": "normal",
+		"type_line": "Land — Swamp Forest",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"B",
+			"G"
+		],
+		"color_identity": [
+			"B",
+			"G"
+		],
+		"oracle_text": "({T}: Add {B} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
 	},
 	{
 		"id": "433eed50-81af-4a59-b624-57b6f5f1bb0f",
@@ -1386,6 +1675,25 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Add {R}{R}, then add {R} for each card named Rite of Flame in each graveyard."
 	},
 	{
+		"id": "1ff8510e-bec2-401b-8e6e-cc350f805574",
+		"oracle_id": "45181cb8-2090-4471-ba90-e5a8f04d525f",
+		"name": "Sacred Foundry",
+		"layout": "normal",
+		"type_line": "Land — Mountain Plains",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"R",
+			"W"
+		],
+		"color_identity": [
+			"R",
+			"W"
+		],
+		"oracle_text": "({T}: Add {R} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+	},
+	{
 		"id": "541dc998-abdd-42dc-8dc5-a373e500961c",
 		"oracle_id": "2ecda58d-9aa9-4857-bdc5-b6b7b70a79c0",
 		"name": "Savage Stomp",
@@ -1422,6 +1730,24 @@ const conjurableRecordsJSON = `[
 			"Mill"
 		],
 		"oracle_text": "Mill two cards. You may put a permanent card from among the milled cards into your hand. You gain 2 life. (To mill two cards, put the top two cards of your library into your graveyard.)"
+	},
+	{
+		"id": "c7195bb7-cd4a-4e05-935c-8f9094c67bfa",
+		"oracle_id": "526ca4a9-3f50-4f7a-8169-2bda95792401",
+		"name": "Seven Dwarves",
+		"layout": "normal",
+		"type_line": "Creature — Dwarf",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "This creature gets +1/+1 for each other creature named Seven Dwarves you control.\nA deck can have up to seven cards named Seven Dwarves.",
+		"power": "2",
+		"toughness": "2"
 	},
 	{
 		"id": "c68629ff-72b3-40a2-b578-cddb6ddb4ccf",
@@ -1608,6 +1934,25 @@ const conjurableRecordsJSON = `[
 		]
 	},
 	{
+		"id": "a3f14044-9835-4d78-8c1a-adf6e2c67d85",
+		"oracle_id": "17039058-822d-409f-938c-b727a366ba63",
+		"name": "Steam Vents",
+		"layout": "normal",
+		"type_line": "Land — Island Mountain",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"R",
+			"U"
+		],
+		"color_identity": [
+			"R",
+			"U"
+		],
+		"oracle_text": "({T}: Add {U} or {R}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+	},
+	{
 		"id": "cafcf909-d726-4bc2-adf6-c12ca242f0c1",
 		"oracle_id": "bfe06fb5-83b5-4212-86f8-947dfba15b26",
 		"name": "Steelclaw Lance",
@@ -1646,6 +1991,25 @@ const conjurableRecordsJSON = `[
 			"Cycling"
 		],
 		"oracle_text": "Put three -1/-1 counters on target creature with flying.\nCycling {2} ({2}, Discard this card: Draw a card.)"
+	},
+	{
+		"id": "1ee8255a-44f6-4faa-9843-15432bf751ea",
+		"oracle_id": "16052b52-ade1-406f-a06b-ce7ea607fb63",
+		"name": "Stomping Ground",
+		"layout": "normal",
+		"type_line": "Land — Mountain Forest",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"G",
+			"R"
+		],
+		"color_identity": [
+			"G",
+			"R"
+		],
+		"oracle_text": "({T}: Add {R} or {G}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
 	},
 	{
 		"id": "16f83052-78d4-46d2-a0fa-72c198f9aa0b",
@@ -1816,6 +2180,25 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Artifact creatures you control get +2/+2."
 	},
 	{
+		"id": "8d003daf-df0b-41d3-bbd1-70b73431bf77",
+		"oracle_id": "f413a83d-a40d-434c-b20a-4c707c0527fa",
+		"name": "Temple Garden",
+		"layout": "normal",
+		"type_line": "Land — Forest Plains",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"G",
+			"W"
+		],
+		"color_identity": [
+			"G",
+			"W"
+		],
+		"oracle_text": "({T}: Add {G} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+	},
+	{
 		"id": "f8c2f285-141b-479b-aca6-ceacf60e3f6a",
 		"oracle_id": "b81f041d-98db-4408-9472-c483e4a502bc",
 		"name": "Terror",
@@ -1830,6 +2213,26 @@ const conjurableRecordsJSON = `[
 			"B"
 		],
 		"oracle_text": "Destroy target nonartifact, nonblack creature. It can't be regenerated."
+	},
+	{
+		"id": "d3ded8fa-facf-4196-8964-56ebc6424be1",
+		"oracle_id": "99587b7a-cbd0-4ade-b517-50aaf0635fb1",
+		"name": "The Brute",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Enchant creature\nEnchanted creature gets +1/+0.\n{R}{R}{R}: Regenerate enchanted creature.",
+		"keywords": [
+			"Regenerate",
+			"Enchant"
+		]
 	},
 	{
 		"id": "1f9a1760-d681-471d-b3a2-ca5051b8bed3",
@@ -2123,5 +2526,24 @@ const conjurableRecordsJSON = `[
 			"C"
 		],
 		"oracle_text": "{T}: Add {C}."
+	},
+	{
+		"id": "5525d6a6-e532-4047-9da4-bfae7927fecc",
+		"oracle_id": "fc9ec820-4245-4a96-b009-5308a818ca58",
+		"name": "Watery Grave",
+		"layout": "normal",
+		"type_line": "Land — Island Swamp",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"produced_mana": [
+			"B",
+			"U"
+		],
+		"color_identity": [
+			"B",
+			"U"
+		],
+		"oracle_text": "({T}: Add {U} or {B}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
 	}
 ]`

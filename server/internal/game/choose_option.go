@@ -156,6 +156,21 @@ func (g *Game) setChosenOptionLocked(source, chooser uuid.UUID, option string) e
 	return nil
 }
 
+// SetChosenOptionForEffect sets the option `option` on the battlefield permanent
+// `source` outside a prompt, as the card's own text says it changes (the seasons
+// of The Underworld Fantasy Queen, gap7 f180): the word is logged as a choice made
+// by `chooser` and the layers re-run. Nothing happens for a permanent that has
+// left the battlefield.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) SetChosenOptionForEffect(source, chooser uuid.UUID, option string) {
+	if findCardOnBattlefield(g, source) < 0 {
+		return
+	}
+	_ = g.setChosenOptionLocked(source, chooser, option)
+	g.layerVersion.Add(1)
+}
+
 // ChosenOptionOf returns the named option chosen for the permanent
 // `sourceID` currently on the battlefield, or "" when none has been
 // chosen (or the permanent is gone).

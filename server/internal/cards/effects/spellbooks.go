@@ -1,0 +1,313 @@
+package effects
+
+import (
+	"fmt"
+	"slices"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// spellbooks.go — "draft a card from <card>'s spellbook" and "conjure a
+// card … from <card>'s spellbook" (S7-18, #6479; owner answer Q3 of
+// s82/GAP7PLAN.md, 2026-12-02).
+//
+// A spellbook is an Alchemy card's fixed list of other cards. The lists
+// are published by Wizards (each Alchemy card image gallery prints them)
+// but are not in the Scryfall bulk data: `all_parts` is empty on every
+// spellbook card. The owner's answer (Q3 (a)) is to check in the NAMES
+// only, transcribed from those published lists; every card's data still
+// comes from Scryfall, through the printed records conjure already builds
+// its cards from (spellbook_cards.go beside conjurable_cards.go, held to
+// the dump by TestConjurableRecordsMatchTheDump). Each name must also be
+// a catalog card (TestEverySpellbookCardIsACatalogCard), or the card
+// drafted would do nothing.
+//
+// The Comprehensive Rules do not define drafting from a spellbook (it is
+// an Arena keyword action, like conjure); the cards' reminder text and
+// Arena's rules for it do: three different cards are chosen at random
+// from the spellbook, the player picks one of them, and it is conjured
+// (a new card, not a token) into the named zone — the hand unless the
+// card says otherwise.
+//
+// # Shape
+//
+// Data and keys only, nothing reachable from Game: the lists are a
+// package-level map here, the three random names come from the keyed pick
+// stream (Game.ConjureRandomNameForEffect, so a restore replays them),
+// the pick is an ordinary keyed option pick (option_pick_keyed.go) whose
+// prompt carries the offered names and the destination as words, and the
+// chosen card is conjured through game.ConjureForEffect with the card's
+// own keyed tail as its Then. A table waiting on a draft is a restore
+// point. No wire change: an option's Label is the card name.
+
+// spellbooks maps a spellbook's owner (the card whose text names it) to
+// its cards, by name, in the published order. A double-faced card is
+// named by its full name, as its conjurable record is. Add an owner when
+// its card is built; never change a published list without a source.
+var spellbooks = map[string][]string{
+	"Bladehold Cleaver": {
+		"Accorder Paladin", "Ardent Recruit", "Auriok Sunchaser", "Barbed Batterfist",
+		"Blade-Tribe Berserkers", "Bladehold War-Whip", "Dragonwing Glider", "Goblin Gaveleer",
+		"Hero of Bladehold", "Hero of Oxid Ridge", "Jor Kadeen, the Prevailer", "Mirran Crusader",
+		"Oxidda Finisher", "Oxidda Scrapmelter", "Sunspear Shikari",
+	},
+	"Boseiju Pathlighter": {
+		"Bonders' Enclave", "Boseiju, Who Endures", "Emergence Zone", "Field of Ruin",
+		"Gingerbread Cabin", "Hall of Oracles", "Khalni Garden", "Memorial to Unity",
+		"Mobilized District", "Radiant Fountain", "Roadside Reliquary", "Scavenger Grounds",
+		"Secluded Courtyard", "Thriving Grove", "Treasure Vault",
+	},
+	"Contagion Dispenser": {
+		"Bloom Hulk", "Cankerbloom", "Contagion Clasp", "Contagion Engine",
+		"Contentious Plan", "Evolution Sage", "Flux Channeler", "Inexorable Tide",
+		"Merfolk Skydiver", "Pollenbright Druid", "Roalesk, Apex Hybrid", "Smell Fear",
+		"Sword of Truth and Justice", "Tezzeret's Gambit", "Thrummingbird",
+	},
+	"Cursebound Witch": {
+		"Black Cat", "Bloodhunter Bat", "Cauldron Familiar", "Cruel Reality",
+		"Curse of Leeches", "Expanded Anatomy", "Sorcerer's Broom", "Torment of Scarabs",
+		"Trespasser's Curse", "Unwilling Ingredient", "Witch's Cauldron", "Witch's Cottage",
+		"Witch's Familiar", "Witch's Oven", "Witch's Vengeance",
+	},
+	"Emmara, Voice of the Conclave": {
+		"Ancient Imperiosaur", "Conclave Tribunal", "Knight-Errant of Eos", "Loxodon Restorer",
+		"March of the Multitudes", "Nissa's Expedition", "Overwhelm", "Triplicate Spirits",
+		"Venerated Loxodon",
+	},
+	"Experimental Pilot": {
+		"Bomat Bazaar Barge", "Cultivator's Caravan", "Daredevil Dragster", "Demolition Stomper",
+		"Futurist Sentinel", "High-Speed Hoverbike", "Mechtitan Core", "Mindlink Mech",
+		"Mobile Garrison", "Ovalchase Dragster", "Raiders' Karve", "Reckoner Bankbuster",
+		"Silent Submersible", "Thundering Chariot", "Untethered Express",
+	},
+	"Faithful Disciple": {
+		"All That Glitters", "Angelic Exaltation", "Angelic Gift", "Anointed Procession",
+		"Authority of the Consuls", "Banishing Light", "Cathars' Crusade", "Cleric Class",
+		"Divine Visitation", "Duelist's Heritage", "Gauntlets of Light", "Glorious Anthem",
+		"Sigil of the Empty Throne", "Spectral Steel", "Teleportation Circle",
+	},
+	"Imperial Blademaster": {
+		"Adamant Will", "Akki Ronin", "Ancestral Katana", "Asari Captain",
+		"Eater of Virtue", "Eiganjo Exemplar", "Eiganjo Uprising", "Heiko Yamazaki, the General",
+		"Imperial Subduer", "Norika Yamazaki, the Poet", "Peerless Samurai", "Reinforced Ronin",
+		"Selfless Samurai", "Sunblade Samurai", "Tempered in Solitude",
+	},
+	"Ishkanah, Broodmother": {
+		"Arachnoform", "Brood Weaver", "Drider", "Glowstone Recluse",
+		"Gnottvold Recluse", "Hatchery Spider", "Mammoth Spider", "Netcaster Spider",
+		"Prey Upon", "Sentinel Spider", "Snarespinner", "Spider Spawning",
+		"Spidery Grasp", "Sporecap Spider", "Twin-Silk Spider",
+	},
+	"Key to the Archive": {
+		"Approach of the Second Sun", "Claim the Firstborn", "Counterspell", "Day of Judgment",
+		"Demonic Tutor", "Despark", "Doom Blade", "Electrolyze",
+		"Growth Spiral", "Krosan Grip", "Lightning Bolt", "Lightning Helix",
+		"Putrefy", "Regrowth", "Time Warp",
+	},
+	"March Toward Perfection": {
+		"Archfiend of the Dross", "Bilious Skulldweller", "Diminished Returner", "Entomber Exarch",
+		"Myr Convert", "Phyrexian Fleshgorger", "Phyrexian Gargantua", "Phyrexian Obliterator",
+		"Phyrexian Rager", "Phyrexian Revoker", "Scrapwork Rager", "Soulless Jailer",
+		"Toxic Abomination", "Vault Skirge", "Zenith Chronicler",
+	},
+	"Relics of the Rubblebelt": {
+		"Azorius Signet", "Boros Signet", "Dimir Signet", "Golgari Signet", "Gruul Signet",
+		"Izzet Signet", "Orzhov Signet", "Rakdos Signet", "Selesnya Signet", "Simic Signet",
+	},
+	"Saint Elenda": {
+		"Faith's Fetters", "Inspiring Cleric", "Invoke the Divine", "Ritual of Rejuvenation",
+	},
+	"Slayer's Bounty": {
+		"Bound in Gold", "Bounty Agent", "Bring to Trial", "Collar the Culprit",
+		"Compulsory Rest", "Expel", "Fairgrounds Warden", "Glass Casket",
+		"Iron Verdict", "Luminous Bonds", "Outflank", "Raise the Alarm",
+		"Reprobation", "Seal Away", "Summary Judgment",
+	},
+	"Tajic, Legion's Valor": {
+		"Aurelia, the Law Above", "Boros Recruit", "Skyknight Legionnaire", "Spark Trooper",
+		"Swiftblade Vindicator",
+	},
+	"Tibalt, Wicked Tormentor": {
+		"Brimstone Vandal", "Chained Brute", "Charmbreaker Devils", "Devil's Play",
+		"Festival Crasher", "Forge Devil", "Frenzied Devils", "Havoc Jester",
+		"Hellrider", "Hobblefiend", "Pitchburn Devils", "Sin Prodder",
+		"Spiteful Prankster", "Tibalt's Rager", "Torch Fiend",
+	},
+	"Tireless Angler": {
+		"Archipelagore", "Fleet Swallower", "Moat Piranhas", "Mystic Skyfish",
+		"Nadir Kraken", "Pouncing Shoreshark", "Riptide Turtle", "Ruin Crab",
+		"Sea-Dasher Octopus", "Serpent of Yawning Depths", "Sigiled Starfish", "Spined Megalodon",
+		"Stinging Lionfish", "Voracious Greatshark", "Wormhole Serpent",
+	},
+}
+
+// SpellbookDraftSize is how many cards a draft offers: "three random
+// cards from the spellbook; you choose one".
+const SpellbookDraftSize = 3
+
+// Spellbook is the named owner's spellbook, a fresh copy; nil when no
+// list is checked in.
+func Spellbook(owner string) []string {
+	return slices.Clone(spellbooks[owner])
+}
+
+// SpellbookOwners lists every owner with a checked-in spellbook, sorted.
+func SpellbookOwners() []string {
+	out := make([]string, 0, len(spellbooks))
+	for k := range spellbooks {
+		out = append(out, k)
+	}
+	slices.Sort(out)
+	return out
+}
+
+// CheckSpellbook is the boot guard for a card that names a spellbook:
+// the list must be checked in, and every name in it must have a printed
+// record to conjure from. It returns owner, so a card writes
+// `Book: CheckSpellbook("Cursebound Witch")`.
+func CheckSpellbook(owner string) string {
+	registerConjurables()
+	names, ok := spellbooks[owner]
+	if !ok || len(names) == 0 {
+		panic(fmt.Sprintf("effects: no spellbook is checked in for %q (spellbooks.go)", owner))
+	}
+	for _, n := range names {
+		if _, ok := game.ConjurableTemplate(n); !ok {
+			panic(fmt.Sprintf("effects: %s's spellbook names %q, which has no printed record (spellbook_cards.go)", owner, n))
+		}
+	}
+	return owner
+}
+
+// DraftFromSpellbook is "draft a card from <Book>'s spellbook": three
+// different cards are chosen at random from the list, the effect's
+// controller picks one, and that card is conjured into Zone (the hand
+// when zero). Tapped enters a battlefield draft tapped. ThenTail, when
+// set, runs once the card has landed, with its ID as the outcome's only
+// ID ("then exile it", "it perpetually becomes …", "then discard a
+// card"), as a keyed tail carrying the effect's controller and source.
+type DraftFromSpellbook struct {
+	Book     string
+	Zone     game.ZoneKind
+	Tapped   bool
+	ThenTail game.TailRef
+	// Carry and N ride on the ThenTail's KeyedTail, for a tail that needs
+	// more than the card it is handed (Relics of the Rubblebelt's second
+	// draft carries the first card).
+	Carry []uuid.UUID
+	N     int
+}
+
+func (d DraftFromSpellbook) Apply(ctx *Context) error {
+	var then game.KeyedTail
+	if d.ThenTail != (game.TailRef{}) {
+		then = ctx.Tail(d.ThenTail)
+		then.Carry = slices.Clone(d.Carry)
+		then.N = d.N
+	}
+	names := DrawFromSpellbook(ctx, d.Book, SpellbookDraftSize)
+	return offerSpellbookCards(ctx, "Draft a card from "+d.Book+"'s spellbook", names, d.Zone, d.Tapped, then)
+}
+
+// ConjureFromSpellbookOfYourChoice is "conjure a card of your choice from
+// <Book>'s spellbook into <Zone>" (Saint Elenda): the whole list is
+// offered, the controller picks one, and it is conjured. ThenTail as for
+// DraftFromSpellbook.
+type ConjureFromSpellbookOfYourChoice struct {
+	Book     string
+	Zone     game.ZoneKind
+	ThenTail game.TailRef
+}
+
+func (c ConjureFromSpellbookOfYourChoice) Apply(ctx *Context) error {
+	var then game.KeyedTail
+	if c.ThenTail != (game.TailRef{}) {
+		then = ctx.Tail(c.ThenTail)
+	}
+	return offerSpellbookCards(ctx, "Conjure a card of your choice from "+c.Book+"'s spellbook", Spellbook(c.Book), c.Zone, false, then)
+}
+
+// SpellbookCardsWithManaValue lists the cards of `owner`'s spellbook whose
+// mana value is mv, read from their printed records ("a card with mana
+// value N from Tajic, Legion's Valor's spellbook").
+func SpellbookCardsWithManaValue(owner string, mv int) []string {
+	var out []string
+	for _, n := range spellbooks[owner] {
+		if t, ok := game.ConjurableTemplate(n); ok && t.ManaValue() == mv {
+			out = append(out, n)
+		}
+	}
+	return out
+}
+
+// DrawFromSpellbook chooses up to n different names from `owner`'s
+// spellbook at random, on the keyed pick stream (a restore replays it).
+// Caller holds g.mu.
+func DrawFromSpellbook(ctx *Context, owner string, n int) []string {
+	pool := Spellbook(owner)
+	var out []string
+	for len(out) < n && len(pool) > 0 {
+		name := ctx.Game.ConjureRandomNameForEffect(ctx.Controller(), ctx.Source(), pool)
+		out = append(out, name)
+		pool = slices.DeleteFunc(pool, func(s string) bool { return s == name })
+	}
+	return out
+}
+
+// spellbookPickZone is the zone a pick conjures into when the card
+// names none.
+func spellbookPickZone(z game.ZoneKind) game.ZoneKind {
+	if z == "" {
+		return game.ZoneHand
+	}
+	return z
+}
+
+// offerSpellbookCards asks the controller to pick one of names and
+// conjures it. The prompt's Words are the destination zone, "tapped" or
+// "", then the offered names, which is everything the keyed answer reads.
+func offerSpellbookCards(ctx *Context, question string, names []string, zone game.ZoneKind, tapped bool, then game.KeyedTail) error {
+	if len(names) == 0 {
+		return nil
+	}
+	tappedWord := ""
+	if tapped {
+		tappedWord = "tapped"
+	}
+	opts := make([]game.ChoiceOption, len(names))
+	for i, n := range names {
+		opts[i] = game.ChoiceOption{Label: n}
+	}
+	words := append([]string{string(spellbookPickZone(zone)), tappedWord}, names...)
+	return PickOption{
+		Question: question,
+		Options:  opts,
+		ThenKey:  spellbookPicked,
+		Words:    words,
+		Tail:     then,
+	}.Apply(ctx)
+}
+
+// spellbookPicked conjures the picked card. Nobody picking (the chooser
+// left the game) conjures nothing. An on-disk key: never renamed, never
+// reused.
+var spellbookPicked = OptionPickThen("option-pick/spellbook-draft", func(ctx *Context, r game.OptionPicked) error {
+	if r.Option == nil || len(r.Words) < 2 {
+		return nil
+	}
+	name := r.Option.Label
+	if !slices.Contains(r.Words[2:], name) {
+		return fmt.Errorf("%w: spellbook pick %q was not offered", game.ErrInvalidParam, name)
+	}
+	_, err := ctx.Game.ConjureForEffect(game.ConjureSpec{
+		Player: ctx.Controller(),
+		Source: ctx.Source(),
+		Names:  []string{name},
+		Zone:   game.ZoneKind(r.Words[0]),
+		Tapped: r.Words[1] == "tapped",
+		Then:   r.Tail,
+	})
+	return err
+})

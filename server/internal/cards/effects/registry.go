@@ -2262,7 +2262,7 @@ func CheckFlatClauses(name string, spec *game.TargetSpec) {
 		// nothing without one.
 		c := spec.Clause(i)
 		stats := 0
-		for _, set := range []bool{c.ManaValueAtMostX || c.ManaValueEqualsX, c.PowerAtMostX || c.PowerEqualsX, c.ToughnessAtMostX} {
+		for _, set := range []bool{c.ManaValueAtMostX || c.ManaValueEqualsX, c.PowerAtMostX || c.PowerEqualsX, c.ToughnessAtMostX, c.PlusOneCountersLessThanX} {
 			if set {
 				stats++
 			}
@@ -2456,7 +2456,7 @@ func checkNoDivideX(name, owner string, spec *game.TargetSpec) {
 func checkNoXBound(name, owner string, spec *game.TargetSpec, xAvailable, countersAvailable bool) {
 	for i := 0; i < spec.ClauseCount(); i++ {
 		c := spec.Clause(i)
-		if !c.ManaValueAtMostX && !c.ManaValueEqualsX && !c.PowerAtMostX && !c.PowerEqualsX && !c.ToughnessAtMostX {
+		if !c.ManaValueAtMostX && !c.ManaValueEqualsX && !c.PowerAtMostX && !c.PowerEqualsX && !c.ToughnessAtMostX && !c.PlusOneCountersLessThanX {
 			continue
 		}
 		if c.BoundByCountersRemoved {

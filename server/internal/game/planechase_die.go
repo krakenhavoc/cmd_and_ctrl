@@ -184,6 +184,7 @@ func (g *Game) performPlanarDieLocked(p *Player, cardID uuid.UUID, params Specia
 //
 // Caller must hold g.mu (write).
 func (g *Game) rollPlanarDieLocked(player, source uuid.UUID) error {
+	g.notePlanarDieRolledLocked(player)
 	return g.RollDiceThenForEffect(DiceRoll{Player: player, Source: source, Sides: 6, N: 1, Planar: true})
 }
 

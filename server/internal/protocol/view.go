@@ -128,6 +128,11 @@ type GameView struct {
 	// identical for every viewer: the command zone is public, and the
 	// planar deck's cards are on nobody's wire, only its size.
 	Planechase *PlanechaseView `json:"planechase,omitempty"`
+	// Archenemy is an Archenemy table's scheme state (CR 904, ADR 0231
+	// §7). Absent at every other table. Public: the face-up schemes are in
+	// the command zone, and the scheme deck's cards are on nobody's wire,
+	// only its size.
+	Archenemy *ArchenemyView `json:"archenemy,omitempty"`
 	// Match is the table's match (ADR 0222 §3, match_view.go): its
 	// score and, between two of its games, the sideboarding window.
 	// Absent at a table with no match, which is every Commander table.
@@ -1168,6 +1173,10 @@ type CouncilVoteView struct {
 	// number is asked on a pay_amount prompt that carries this view, and
 	// its ballot is Option -3 with the number in Number.
 	Choice bool `json:"choice,omitempty"`
+	// Agreement marks a table agreement (S7-28, #6479): "if each player
+	// agrees". The options are "Agree" and "Decline", asked openly in
+	// turn order; Choice is set with it, since it is not a vote.
+	Agreement bool `json:"agreement,omitempty"`
 	// secretBallots are a secret vote's ballots, kept off the wire:
 	// FilterViewFor copies the viewer's own into Ballots, and nothing
 	// else reads them.
@@ -3301,6 +3310,13 @@ type PlayerView struct {
 	// 702.106e), everyone sees the card and its `chosen_name`. Its
 	// `special_actions` (reveal_agenda) are the owner's.
 	Conspiracies []CardView `json:"conspiracies,omitempty"`
+
+	// Vanguard is this seat's vanguard card in the command zone (CR 313,
+	// CR 902, ADR 0232 §6), on a Vanguard table only; absent otherwise.
+	// Public: it is face up from the start (CR 902.3). Its
+	// `zone_abilities` (the abilities it lets its owner activate from the
+	// command zone, CR 902.7) are the owner's alone.
+	Vanguard *VanguardView `json:"vanguard,omitempty"`
 
 	// Sideboard is the cards this seat owns outside the game (ADR 0191
 	// §7): the deck's sideboard, which only an effect that brings a card
@@ -6876,6 +6892,7 @@ func ViewOfGame(g *game.Game) GameView {
 			StartingSeat:          g.StartingSeat,
 			OpeningRoll:           viewOfOpeningRoll(g.OpeningRoll),
 			Planechase:            viewOfPlanechase(g, ids),
+			Archenemy:             viewOfArchenemy(g),
 			Match:                 viewOfMatch(g, ids),
 			NoCommanders:          !g.HasCommanderLocked(),
 			StackItems:            viewOfStackItemsInStackOrder(g),
@@ -10444,6 +10461,7 @@ func stampZoneAbilities(g *game.Game, seats []PlayerView, exile *ZoneView) {
 		stampLibraryTopSpecialActions(g, &seat.Library, owner)
 		stampCompanionSpecialActions(g, seat, owner)
 		stampConspiracySpecialActions(g, seat, owner)
+		stampVanguardAbilities(g, seat, owner)
 		stampZoneAbilitiesInPile(g, &seat.Graveyard, game.ZoneGraveyard, owner, restricted)
 		stampZoneAbilitiesInPile(g, &seat.Command, game.ZoneCommand, owner, restricted)
 	}
@@ -10634,6 +10652,32 @@ func stampConspiracySpecialActions(g *game.Game, seat *PlayerView, owner uuid.UU
 			}
 		}
 	}
+}
+
+// stampVanguardAbilities puts the activated abilities of the seat's
+// vanguard on its view (ADR 0232 §6, CR 902.7): activated from the
+// command zone as an emblem's are (#5868). FilterViewFor keeps them for
+// the owner alone.
+//
+// Runs under the read lock ViewOfGame already holds.
+func stampVanguardAbilities(g *game.Game, seat *PlayerView, owner uuid.UUID) {
+	if seat.Vanguard == nil {
+		return
+	}
+	if c, ok := g.VanguardOf(owner); ok {
+		seat.Vanguard.Card.ZoneAbilities = viewOfActivatedAbilities(g, c, owner, game.ZoneCommand, g.AnyActivationRestrictionsForEffect())
+	}
+}
+
+// VanguardView is PlayerView.vanguard (ADR 0232 §6): the vanguard card
+// and its printed modifiers (CR 313.6, 313.7).
+type VanguardView struct {
+	Card CardView `json:"card"`
+	// HandModifier is added to its owner's starting and maximum hand
+	// size of seven (CR 902.5).
+	HandModifier int `json:"hand_modifier"`
+	// LifeModifier is added to its owner's starting life (CR 902.4).
+	LifeModifier int `json:"life_modifier"`
 }
 
 // viewOfSpecialActions projects the CR 116.2 special actions a card
@@ -12495,6 +12539,11 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 	for _, c := range g.ConspiraciesOf(p.ID) {
 		conspiracies = append(conspiracies, viewOfCard(c))
 	}
+	// ADR 0232 §6: the vanguard, public.
+	var vanguard *VanguardView
+	if c, ok := g.VanguardOf(p.ID); ok {
+		vanguard = &VanguardView{Card: viewOfCard(c), HandModifier: c.HandModifier, LifeModifier: c.LifeModifier}
+	}
 	// ADR 0191 §7: the sideboard. FilterViewFor keeps the cards for the
 	// owner alone; the count is public.
 	var sideboard []CardView
@@ -12565,6 +12614,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Emblems:              emblems,
 		Companion:            companion,
 		Conspiracies:         conspiracies,
+		Vanguard:             vanguard,
 		Sideboard:            sideboard,
 		SideboardCount:       len(sideboard),
 		AttractionDeckCount:  len(p.AttractionDeckCards()),
@@ -12791,6 +12841,7 @@ func viewOfCouncilVote(v *game.CouncilVote, offered []game.ChoiceOption) *Counci
 		ForOpponents:  append([]int(nil), v.ForOpponents...),
 		Secret:        v.Secret,
 		Choice:        v.Choice,
+		Agreement:     v.Agreement,
 		Abstain:       v.Abstain,
 		SelfBest:      v.SelfBest,
 	}
@@ -13075,6 +13126,16 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 			}
 			out.Conspiracies = cs
 		}
+		// ADR 0232 §6: the vanguard is public; its activations are its
+		// owner's (or the controller's of the owner's whole turn).
+		if p.Vanguard != nil {
+			v := *p.Vanguard
+			if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
+				v.Card.ZoneAbilities = nil
+				v.Card.SpecialActions = nil
+			}
+			out.Vanguard = &v
+		}
 		// ADR 0191 §7: the sideboard is its owner's to read and nobody
 		// else's: not an opponent, not a spectator, not the admin view,
 		// and not the controller of the owner's turn (CR 723.4).
@@ -13178,6 +13239,8 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		OpeningRoll: v.OpeningRoll,
 		// ADR 0216 §9: the face-up planar cards are public.
 		Planechase: filterPlanechaseFor(v.Planechase, isKnower),
+		// ADR 0231 §7: the face-up schemes are public.
+		Archenemy: filterArchenemyFor(v.Archenemy, isKnower),
 		// ADR 0222 §3: a pool is its owner's, and so is the choice of
 		// who plays first until the window closes.
 		Match:                 filterMatchFor(v.Match, viewerID),
@@ -15120,7 +15183,7 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 	for k, a := range rows {
 		// #6148, CR 606.5: the loyalty cost the controller would pay,
 		// combined with every addition on the board (Carth the Lion).
-		a.Cost = g.LoyaltyAdjustedCostForEffect(c.Controller, a.Cost)
+		a.Cost = g.LoyaltyAdjustedCostForEffect(c.Controller, c, a.Cost)
 		// #6205: and every sacrifice the board imposes on it (Drought,
 		// Brutal Suppression), folded as the activation folds it, so
 		// the picker asks for the Swamps too.
@@ -16241,6 +16304,13 @@ type TableSettingsView struct {
 	// Planechase plays the game with a communal planar deck and the
 	// planar die (ADR 0216). Fixed once the game is active.
 	Planechase bool `json:"planechase,omitempty"`
+	// Vanguard deals each player a vanguard card (ADR 0232). Fixed once
+	// the game is active.
+	Vanguard bool `json:"vanguard,omitempty"`
+	// Archenemy is the Archenemy option (ADR 0231): omitted when off, -1
+	// for an archenemy chosen at random as the game starts, or the
+	// 1-based seat the host chose. Fixed once the game is active.
+	Archenemy int `json:"archenemy,omitempty"`
 	// Format is the table's format (ADR 0222 §1): "standard", or
 	// omitted for Commander, the default, so a Commander table's wire
 	// is what it was. Fixed once the game is active.
@@ -16249,6 +16319,10 @@ type TableSettingsView struct {
 	// omitted for best-of-one and for a table with no match. Fixed once
 	// the game is active.
 	BestOf int `json:"best_of,omitempty"`
+	// Casual is the "Casual: any card" option (seam S7-32): the deck
+	// check accepts cards not legal in the table's format. Omitted when
+	// off. Fixed once the game is active.
+	Casual bool `json:"casual,omitempty"`
 }
 
 // PlanechaseView is GameView.planechase (ADR 0216 §9).
@@ -16335,8 +16409,11 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		FreeMulligans: s.EffectiveFreeMulligans(),
 		AwayAfter:     s.EffectiveAwayAfter(),
 		Planechase:    s.Planechase,
+		Vanguard:      s.Vanguard,
+		Archenemy:     s.Archenemy,
 		Format:        string(storedFormatOf(s)),
 		BestOf:        storedBestOfOf(s),
+		Casual:        s.Casual,
 	}
 }
 
@@ -16740,4 +16817,51 @@ func viewOfIntensity(c *game.Card) *int {
 		return nil
 	}
 	return &n
+}
+
+// ArchenemyView is GameView.archenemy (ADR 0231 §7).
+type ArchenemyView struct {
+	// Archenemy is the archenemy's player ID (CR 904.2a).
+	Archenemy string `json:"archenemy"`
+	// DeckCount is how many cards are in the scheme deck, public like a
+	// library's size.
+	DeckCount int `json:"deck_count"`
+	// Schemes is the face-up schemes, in the order they were set in
+	// motion: ordinary CardViews with layout "scheme". A non-ongoing one
+	// is here only until its "when you set this scheme in motion" ability
+	// has left the stack (CR 704.6e).
+	Schemes []CardView `json:"schemes"`
+}
+
+// viewOfArchenemy projects the scheme state, nil when the table is not
+// playing Archenemy.
+func viewOfArchenemy(g *game.Game) *ArchenemyView {
+	id := g.ArchenemyLocked()
+	if id == uuid.Nil {
+		return nil
+	}
+	out := &ArchenemyView{Archenemy: id.String(), Schemes: []CardView{}}
+	for _, p := range g.Seats {
+		if p != nil && p.ID == id {
+			out.DeckCount = len(p.SchemeDeckCards())
+		}
+	}
+	for _, c := range g.SchemesOf(id) {
+		out.Schemes = append(out.Schemes, viewOfCard(c))
+	}
+	return out
+}
+
+// filterArchenemyFor is the scheme state for one viewer: the face-up
+// schemes are public, so this only redacts what no viewer knows.
+func filterArchenemyFor(v *ArchenemyView, isKnower func(CardView) bool) *ArchenemyView {
+	if v == nil {
+		return nil
+	}
+	out := *v
+	out.Schemes = redactZone(ZoneView{Cards: v.Schemes}, isKnower).Cards
+	if out.Schemes == nil {
+		out.Schemes = []CardView{}
+	}
+	return &out
 }

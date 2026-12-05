@@ -297,12 +297,15 @@ var staticRowSlots = []staticRowSlot{
 	{field: "SpellsCantBeCountered", fallback: "Spells can't be countered", ownLabel: true},
 	{field: "HandSize", label: handSizeRows},
 	{field: "PoisonTolerance", label: poisonToleranceRows},
+	{field: "SpeedUncapped", label: speedUncappedRows},
 	{field: "ManaPool", label: manaPoolRows},
 	{field: "PlayerKeywords", label: playerKeywordRows},
 	{field: "PlayerKeywordsIf", fallback: "Gives you an ability some of the time", ownLabel: true},
 	{field: "PlayerLifeTotalLocked", label: boolRow("Your life total can't change.")},
 	{field: "PlayerLifeFloorOne", label: boolRow("Damage that would reduce your life total to less than 1 reduces it to 1 instead.")},
 	{field: "PlayerLifeFloorOneIfCreature", label: boolRow("If you control a creature, damage that would reduce your life total to less than 1 reduces it to 1 instead.")},
+	{field: "CreaturesKeepDamageThroughCleanup", label: boolRow("Damage isn't removed from creatures during cleanup steps.")},
+	{field: "OpponentsCreaturesKeepDamageThroughCleanup", label: boolRow("Damage isn't removed from creatures your opponents control during cleanup steps.")},
 	{field: "DamageStaysThroughCleanup", label: boolRow("Damage isn't removed from this creature during cleanup steps.")},
 	{field: "LoyaltyTwiceEachTurn", label: boolRow("You may activate its loyalty abilities twice each turn rather than only once.")},
 	{field: "YourPlaneswalkersLoyaltyTwiceEachTurn", label: boolRow("You may activate the loyalty abilities of planeswalkers you control twice each turn rather than only once.")},
@@ -463,6 +466,14 @@ func searchTopNRows(v reflect.Value) []string {
 func poisonToleranceRows(v reflect.Value) []string {
 	if n := v.Int(); n > 0 {
 		return []string{fmt.Sprintf("Poison Tolerance +%d (It takes %d additional poison counters for you to lose the game to poison.)", n, n)}
+	}
+	return nil
+}
+
+// speedUncappedRows is the SpeedUncapped slot's row (Gomif, Fast Racer).
+func speedUncappedRows(v reflect.Value) []string {
+	if v.Bool() {
+		return []string{"Your speed can increase beyond 4. (You're still at max speed at 4 or greater.)"}
 	}
 	return nil
 }

@@ -90,6 +90,11 @@ var CatalogLibraryTopVisible func(oracleID string) LibraryTopVisibility
 // the zero Designation is no gate. Populated at init.
 var CatalogLibraryTopVisibleWhen func(oracleID string) Designation
 
+// CatalogLibraryTopVisibleIf returns the top-card gate of a permanent's
+// LibraryTopVisible clause (CardDef.LibraryTopVisibleIf), nil for none.
+// Populated at init.
+var CatalogLibraryTopVisibleIf func(oracleID string) func(Card) bool
+
 // LibraryTopVisibilityLocked returns how far playerID's top library
 // card is currently visible: the most permissive clause among the
 // permanents they control.
@@ -125,6 +130,13 @@ func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibili
 				// "Solved — you may look at the top card" and its kin: the
 				// clause is off until the permanent's designation holds.
 				v = LibraryTopHidden
+			}
+			if v != LibraryTopHidden && c.Controller == playerID && CatalogLibraryTopVisibleIf != nil {
+				if gate := CatalogLibraryTopVisibleIf(key); gate != nil && !g.topOfLibraryPassesLocked(playerID, gate) {
+					// "As long as the top card of your library is a …, you may
+					// look at it": nothing to look at while it is not.
+					v = LibraryTopHidden
+				}
 			}
 		}
 		// A bundle a layer-6 effect gave the permanent says it too: Glowcap
@@ -280,4 +292,18 @@ func (g *Game) LibraryTopKnowersLocked(playerID uuid.UUID) ([]uuid.UUID, uuid.UU
 		return nil, uuid.Nil
 	}
 	return out, top
+}
+
+// topOfLibraryPassesLocked reports whether playerID's library has a top card
+// and it passes gate (LibraryTopVisibleIf).
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) topOfLibraryPassesLocked(playerID uuid.UUID, gate func(Card) bool) bool {
+	for _, p := range g.Seats {
+		if p == nil || p.ID != playerID || p.Library == nil || len(p.Library.Cards) == 0 {
+			continue
+		}
+		return gate(p.Library.Cards[len(p.Library.Cards)-1])
+	}
+	return false
 }

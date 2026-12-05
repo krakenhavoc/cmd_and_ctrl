@@ -238,6 +238,7 @@ func (g *Game) NameOutsideCardToPlay(player uuid.UUID) error {
 		Max:         1,
 		Destination: ChoosePlayFromOutside,
 		Keyed:       outsideNamingPick(right),
+		MatchArg:    outsideNamingArg(right),
 	}) {
 		return ErrNoPlayPermission
 	}
@@ -252,7 +253,25 @@ func outsideNamingPick(right *CastPermission) OutsidePick {
 	if right.Filter.PermanentOnly {
 		return outsidePickPermanent
 	}
+	if isBasicLandOfTypeFilter(right.Filter) {
+		return outsidePickBasicLandOfType
+	}
 	return OutsidePick{}
+}
+
+// outsideNamingArg is the word outsideNamingPick's filter reads: the basic
+// land type of a right that opens only that type (Frontier Explorer).
+func outsideNamingArg(right *CastPermission) string {
+	if isBasicLandOfTypeFilter(right.Filter) {
+		return right.Filter.Subtype
+	}
+	return ""
+}
+
+// isBasicLandOfTypeFilter is OutsidePlayOneBasicLandOfTypePermission's
+// filter, exactly.
+func isBasicLandOfTypeFilter(f PermissionFilter) bool {
+	return f == PermissionFilter{LandsOnly: true, BasicOnly: true, Subtype: f.Subtype} && f.Subtype != ""
 }
 
 // grantOutsideCastLocked is GrantCastPermissionOverCardForEffect for a

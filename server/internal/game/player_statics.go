@@ -485,8 +485,15 @@ func (g *Game) playerAbilityTokensLocked(p *Player, fn func(token string) bool) 
 		return
 	}
 	if (CatalogPlayerKeywords != nil || CatalogPlayerKeywordsIf != nil) && g.Battlefield != nil {
+		// The battlefield's permanents, then p's face-up schemes, whose
+		// statics function from the command zone (CR 314.4): I Am
+		// Untouchable's "You ... have hexproof".
+		sources := make([]*Card, 0, len(g.Battlefield.Cards))
 		for i := range g.Battlefield.Cards {
-			c := &g.Battlefield.Cards[i]
+			sources = append(sources, &g.Battlefield.Cards[i])
+		}
+		sources = append(sources, g.faceUpSchemeSourcesLocked(p)...)
+		for _, c := range sources {
 			if c.Controller != p.ID {
 				continue
 			}

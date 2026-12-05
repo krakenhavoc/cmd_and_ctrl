@@ -198,6 +198,15 @@ type Card struct {
 	// share it, never write through it.
 	Printed *PrintedFacts
 
+	// HandModifier and LifeModifier are a vanguard card's printed hand
+	// and life modifiers (CR 313.6, 313.7; S82 seam S7-20, ADR 0232),
+	// stamped by the deck importer from Scryfall's hand_modifier and
+	// life_modifier. They are characteristics (CR 109.3) that no effect
+	// changes, read only off a vanguard in its owner's command zone
+	// (vanguard.go). Zero on every other card.
+	HandModifier int
+	LifeModifier int
+
 	// Stickers are the stickers on this object (CR 123, ADR 0208), in
 	// the order they were put on. Plain data the layer pass reads
 	// (sticker.go). Kept on a move between public zones and dropped on
@@ -1080,6 +1089,15 @@ type Card struct {
 	// PermanentInfo.ChosenNumber once the permanent has gone.
 	ChosenNumber int
 
+	// TimesAttacked is how many times this OBJECT has been declared as an
+	// attacker this game (Rampaging Ursaguana's "+2/+2 for each time this
+	// creature attacked this game", S82 GAP7 f098). Counted once per attack
+	// declaration as the attack is recorded, per instance, carried by the
+	// snapshot and by clone, and cleared when the permanent leaves the
+	// battlefield (CR 400.7). NOT a copiable value. Additive within the
+	// snapshot version; read through TimesAttackedThisGame.
+	TimesAttacked int
+
 	// ChosenPermanent is the PERMANENT chosen for this permanent as it
 	// entered (CR 614.12): Scheming Fence's "As this creature enters, you
 	// may choose a nonland permanent", read back by "activated abilities
@@ -1830,6 +1848,8 @@ type Card struct {
 	// for WarpText's reason.
 	FlashbackText PrintedFact
 
+	// ArtifactTextRef lives in the one-byte block at the end of Card, for alignment.
+
 	// ColorCDADropped records that a CR 707.9d copy exception gave
 	// this object a colour, so the copy did not take the copied
 	// object's colour-defining ability (devoid) at all. A copiable
@@ -2415,6 +2435,14 @@ type Card struct {
 	// snapshot.
 	NotFromStartingDeck bool
 
+	// TokenCard marks a "token card" (S7-11, token_card.go): a card made
+	// from nothing by a "create … token cards and put them into <zone>"
+	// instruction. Off the battlefield it is a card; on the battlefield it
+	// is a token, which MoveCard stamps on its type line as it arrives and
+	// takes off as it leaves (Card.syncTokenCardStatus). Kept through zone
+	// changes. Carried by the snapshot.
+	TokenCard bool
+
 	// PhaseInBarredWhileTapped changes the PhaseInBarredBy bar's condition
 	// from "you control ~" to "~ remains tapped" (The Pandorica, #6095):
 	// the source must be on the battlefield as the object
@@ -2443,6 +2471,17 @@ type Card struct {
 	// it (HasContraptionBack). It seats the card in its owner's
 	// Contraption deck and drives the scrapheap replacement.
 	ContraptionBack bool
+
+	// ArtifactTextRef records whether the card's printed rules text
+	// uses the word artifact or Contraption, per ArtifactTextRefInText
+	// (S82 GAP7 f147, #6479). Stamped by the deck importer beside
+	// FlashbackText, for the same reason: game.Card carries no oracle
+	// text. PrintedUnknown (the zero value) on a card that was never
+	// imported. Re-derived from the face that is up by SetFace. Read
+	// through RefersToArtifactsOrContraptions, for Kindly Cognician's
+	// "spells you cast that refer to artifacts or Contraptions in their
+	// rules text". Not a copiable value, for WarpText's reason.
+	ArtifactTextRef PrintedFact
 }
 
 // AddKnower marks `viewerID` as having seen this card. No-op for
@@ -2989,6 +3028,11 @@ func (c Card) HasSupertype(supertype string) bool {
 		// copies of the same legend can coexist.
 		if c.FaceDownIsPermanent() {
 			return false
+		}
+		// S7-22: a commander promoted to legendary is legendary in
+		// every zone (perpetual.go).
+		if perpetualChangesSupertypes(&c) {
+			return typeListHas(effectiveOf(&c).Supertypes, supertype)
 		}
 		super, _, _ := printedTypeParts(&c)
 		return typeListHas(super, supertype)

@@ -623,7 +623,7 @@ func (s *GameSnapshot) cardNameOf(id uuid.UUID) string {
 	}
 	for i := range s.Seats {
 		p := &s.Seats[i]
-		for _, z := range []*zoneSnapshot{p.Library, p.Hand, p.Graveyard, p.Command, p.Emblems, p.Companion, p.Sideboard, p.AttractionDeck, p.Junkyard, p.ContraptionDeck, p.Scrapheap} {
+		for _, z := range []*zoneSnapshot{p.Library, p.Hand, p.Graveyard, p.Command, p.Emblems, p.Companion, p.Sideboard, p.AttractionDeck, p.Junkyard, p.ContraptionDeck, p.Scrapheap, p.SchemeDeck} {
 			if n, ok := find(z); ok {
 				return n
 			}

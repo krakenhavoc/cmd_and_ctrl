@@ -77,6 +77,12 @@ type OpeningHandAction struct {
 	// owner's hand and the three riders above are not read
 	// (opening_hand_reveal.go).
 	Reveal *OpeningHandReveal
+
+	// Exile is the third CR 103.6 shape: "If this card is in your opening
+	// hand, you may exile it. If you do, …" (Time Sidewalk, S82 gap7 f171,
+	// opening_hand_exile.go). When it is set the action is an exile and
+	// not an entry, and the riders above are not read.
+	Exile *OpeningHandExile
 }
 
 // CatalogOpeningHand returns a card's opening-hand action, or nil when
@@ -120,6 +126,10 @@ func (g *Game) offerOpeningHandActionsLocked() {
 		for _, o := range offers {
 			if o.action.Reveal != nil {
 				g.queueOpeningHandRevealOfferLocked(seat.ID, o.id, o.name)
+				continue
+			}
+			if o.action.Exile != nil {
+				g.queueOpeningHandExileOfferLocked(seat.ID, o.id, o.name)
 				continue
 			}
 			g.queueOpeningHandOfferLocked(seat.ID, o.id, o.name, o.action)

@@ -61,6 +61,12 @@ var textWordLiteralAllowed = map[string]string{
 	// board with no source object to read a changed word through, and a
 	// text-changing effect on the spell is not on it before it is cast.
 	"erase_not_the_urzas_legacy_one.go": "alternative-cost condition with no source object",
+	// "As long as the top card of your library is a Faerie or instant card":
+	// the gate reads a library card, which no text-changing effect reaches
+	// (a change lives on a permanent or a spell, CR 612.2), and its
+	// predicate is handed the top card alone, with no source to read a word
+	// through.
+	"oura_the_imitator.go": "a library-card gate",
 
 	// "You may cast this card from your graveyard as long as you control
 	// a black or green permanent": the clause works from the graveyard,

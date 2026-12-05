@@ -399,12 +399,14 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// ADR 0208: the sticker sheets the deck revealed are outside
 		// the game too (CR 123.2).
 		"StickerSheetPool": true,
+		// S7-30: C2's game history from before the table started.
+		"LostToSinceLastWin": true,
 	}
 	reset := map[string]bool{
 		"Life": true, "Poison": true, "Energy": true, "Speed": true,
 		"Library": true, "Hand": true, "Graveyard": true, "Command": true, "Emblems": true,
-		"CommanderDamage": true, "LifeHistory": true, "TurnsBegun": true, "UpkeepsBegun": true, "ExtraTurnsBegun": true,
-		"EndStepTurn": true, "LastTurnAttacks": true, "CombatAttacks": true, "LastCombatAttacks": true, "LastTurnCastOrPut": true, "CombatDamagedSinceLastTurn": true, "Eliminated": true, "Removed": true,
+		"CommanderDamage": true, "LifeHistory": true, "TurnsBegun": true, "UpkeepsBegun": true, "ExtraTurnsBegun": true, "LifeGainedThisGame": true,
+		"EndStepTurn": true, "LastTurnAttacks": true, "CombatAttacks": true, "LastCombatAttacks": true, "LastTurnCastOrPut": true, "DrewLastTurn": true, "CombatDamagedSinceLastTurn": true, "Eliminated": true, "Removed": true,
 		"LossCause":          true, // #4879: why they left goes with Eliminated.
 		"FinalBoard":         true, // #4912: what they had when they left, too.
 		"DepartedPermanents": true, // #6123: what they controlled when they left, too.
@@ -441,6 +443,9 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"Coolness": true,
 		// #5465: a new game starts every buddy list empty.
 		"BuddyList": true,
+		// ADR 0231: the new game's archenemy is chosen and dealt a scheme
+		// deck afresh (setUpArchenemyLocked).
+		"Archenemy": true, "SchemeDeck": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

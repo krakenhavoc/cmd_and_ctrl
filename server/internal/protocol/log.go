@@ -358,6 +358,14 @@ const (
 	// `planeswalk` "to" line for the same card. `Label` is the
 	// phenomenon's name and `card_id` the phenomenon.
 	LogEncounter LogKind = "encounter"
+	// LogSetInMotion — the archenemy set a scheme in motion (CR 701.32,
+	// ADR 0231): "Alice set I Call for Slaughter in motion". `Label` is
+	// the scheme's name and `card_id` the scheme.
+	LogSetInMotion LogKind = "set_in_motion"
+	// LogAbandonScheme — an ongoing scheme was abandoned (CR 701.33, ADR
+	// 0231): "Alice abandoned Fear My Authority". `Label` is the scheme's
+	// name and `card_id` the scheme.
+	LogAbandonScheme LogKind = "abandon_scheme"
 	// LogSpecialize — a card specialized (S7-07, #6479; an MTG Arena
 	// keyword): "Alice's Alora, Rogue Companion specialized into Alora,
 	// Cheerful Thief". `card_id` is the card, which is the specialized
@@ -515,6 +523,11 @@ const (
 	// conjured (and owns) it. A conjure into a hand or a library names
 	// the zone and not the card, as a spawn does.
 	LogConjure LogKind = "conjure"
+	// LogTokenCard — a card's effect created a "token card" and put it
+	// into a hand, a library or a graveyard (S7-11, #6479). `Label` is the
+	// card's name, which the ability that made it names in public,
+	// `NewZone` the zone and `TargetSeat` whose zone it was.
+	LogTokenCard LogKind = "token_card"
 	// LogTransform — a permanent was turned over to its other face
 	// (CR 701.27a). `Label` is the name of the face it turned FROM,
 	// which is the only place that name survives: the card's own name
@@ -743,6 +756,11 @@ const (
 	// "pt", "art") and `amount` the tickets it cost.
 	LogStickerPlaced LogKind = "sticker_placed"
 )
+
+// LogVoteCauseAgreement is a LogVote's Cause when the line is an answer
+// to a table agreement (S7-28, #6479), not a vote: `Choice` is "Agree" or
+// "Decline" and the text reads "agreed" or "declined".
+const LogVoteCauseAgreement = "agreement"
 
 // The three choose-a-value kinds are separate rather than one "chose
 // something" kind with a discriminator, because the discriminator
@@ -2140,6 +2158,16 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Choice = ev.Label
 		return base, true
 
+	case game.EventAgreementAnswered:
+		// S7-28 (#6479): Actor agreed or declined to what Source asked.
+		// A vote line with Cause "agreement", so it reads "agreed" or
+		// "declined" and never "voted for".
+		base.Kind = LogVote
+		base.CardID = uuidStringOrEmpty(ev.Source)
+		base.Choice = ev.Label
+		base.Cause = LogVoteCauseAgreement
+		return base, true
+
 	case game.EventSecretVoteCast:
 		// ADR 0180. Actor voted in secret; the event carries no option,
 		// and neither does the line.
@@ -2249,6 +2277,15 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		base.Label = ev.PublicNames[ev.CardID]
 		return base, true
 
+	case game.EventSetInMotion, game.EventAbandonScheme:
+		base.Kind = LogSetInMotion
+		if ev.Kind == game.EventAbandonScheme {
+			base.Kind = LogAbandonScheme
+		}
+		base.CardID = uuidStringOrEmpty(ev.CardID)
+		base.Label = ev.PublicNames[ev.CardID]
+		return base, true
+
 	case game.EventSpecialize, game.EventUnspecialize:
 		base.Kind = LogSpecialize
 		if ev.Kind == game.EventUnspecialize {
@@ -2295,6 +2332,16 @@ func projectEvent(ev game.Event, seatOf func(uuid.UUID) int, turn *int, step *st
 		// information, dropped here for everyone, as for a spawn.
 		if !hiddenZone(ev.NewZone) {
 			base.Label = ev.Label
+		}
+		return base, true
+
+	case game.EventTokenCardCreated:
+		base.Kind = LogTokenCard
+		base.Amount = ev.Amount
+		base.NewZone = string(ev.NewZone)
+		base.Label = ev.Label
+		if seat := seatOf(ev.Target); seat != NoSeat {
+			base.TargetSeat = &seat
 		}
 		return base, true
 
@@ -3530,6 +3577,12 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 	case LogClashWon:
 		return fmt.Sprintf("%s won the clash with %s (%s)", actor, target, card)
 	case LogVote:
+		if e.Cause == LogVoteCauseAgreement {
+			if e.Choice == game.AgreeLabel {
+				return fmt.Sprintf("%s agreed (%s)", actor, card)
+			}
+			return fmt.Sprintf("%s declined (%s)", actor, card)
+		}
 		return fmt.Sprintf("%s voted for %s (%s)", actor, nameOr(e.Choice, "an option"), card)
 	case LogVoteSecret:
 		if e.Cause == game.SecretChoiceLabel {
@@ -3582,6 +3635,10 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return fmt.Sprintf("%s revealed %s from the planar deck", actor, nameOr(e.Label, "a planar card"))
 	case LogEncounter:
 		return fmt.Sprintf("%s encountered %s", actor, nameOr(e.Label, "a phenomenon"))
+	case LogSetInMotion:
+		return fmt.Sprintf("%s set %s in motion", actor, nameOr(e.Label, "a scheme"))
+	case LogAbandonScheme:
+		return fmt.Sprintf("%s abandoned %s", actor, nameOr(e.Label, "a scheme"))
 	case LogSpecialize:
 		if e.Label == "" {
 			return fmt.Sprintf("%s specialized %s", actor, card)
@@ -3679,6 +3736,8 @@ func renderLogTextOf(e *LogEvent, cardName, targetName string) string {
 		return renderSpawnText(*e, target)
 	case LogConjure:
 		return renderConjureText(*e, actor)
+	case LogTokenCard:
+		return renderTokenCardText(*e, actor, target)
 	case LogStorm:
 		// "Grapeshot — storm count 3". The em dash is the separator
 		// every storm-shaped stack label in the catalog already uses,
@@ -3918,6 +3977,18 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Planechase", who)
 		}
 		return fmt.Sprintf("%s turned off Planechase", who)
+	case game.SettingVanguard:
+		// ADR 0232 §1.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Vanguard", who)
+		}
+		return fmt.Sprintf("%s turned off Vanguard", who)
+	case game.SettingCasual:
+		// Seam S7-32.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s made the table Casual: any card", who)
+		}
+		return fmt.Sprintf("%s turned off Casual: any card", who)
 	case game.SettingFormat:
 		// ADR 0222 §1.
 		return fmt.Sprintf("%s set the format to %s", who, game.Format(e.Choice).Spec().Name)
@@ -4041,6 +4112,21 @@ func renderConjureText(e LogEvent, actor string) string {
 		return fmt.Sprintf("%s conjured %s onto the battlefield", actor, what)
 	}
 	return fmt.Sprintf("%s conjured %s into their %s", actor, what, spawnZoneWord(e.NewZone))
+}
+
+// renderTokenCardText is a LogTokenCard line: "Ana created a Gunk token
+// card in Bea's library", "Ana created a Leeches token card in their
+// hand".
+func renderTokenCardText(e LogEvent, actor, target string) string {
+	what := "a token card"
+	if e.Label != "" {
+		what = "a " + e.Label + " token card"
+	}
+	whose := "their"
+	if e.TargetSeat != nil && e.Seat != *e.TargetSeat {
+		whose = target + "'s"
+	}
+	return fmt.Sprintf("%s created %s in %s %s", actor, what, whose, spawnZoneWord(e.NewZone))
 }
 
 // spawnZoneWord is prettyZone without the article, because a spawn

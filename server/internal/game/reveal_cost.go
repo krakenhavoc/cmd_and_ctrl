@@ -569,3 +569,20 @@ func (g *Game) payChosenLocked(castID, chosen uuid.UUID) {
 	}
 	item.Paid.TappedOthers = paidTapsFrom([]Card{c})
 }
+
+// planBeheldIDs is the card a validated announcement beheld (CR 701.4a):
+// the one id named on reveal_ids when the plan's reveal is a behold that
+// does not exile it, nil otherwise. The record PaidCost.Beheld keeps.
+func planBeheldIDs(plan []costPayment, ids []uuid.UUID) []uuid.UUID {
+	rc := planReveal(plan)
+	if rc == nil || !rc.Behold || rc.Exile || len(ids) == 0 {
+		return nil
+	}
+	return append([]uuid.UUID(nil), ids...)
+}
+
+// paidWithBeheld folds the beheld card into the record.
+func paidWithBeheld(paid PaidCost, ids []uuid.UUID) PaidCost {
+	paid.Beheld = ids
+	return paid
+}

@@ -1,5 +1,7 @@
 package game
 
+import "github.com/google/uuid"
+
 // cleanup_damage.go — "damage isn't removed from this creature during
 // cleanup steps" (Ancient Adamantoise, #2058).
 //
@@ -29,4 +31,54 @@ func (c *Card) keepsDamageThroughCleanup() bool {
 	}
 	key := catalogAbilityKeyOf(c)
 	return key != "" && CatalogDamageStaysThroughCleanup(key)
+}
+
+// CatalogDamageStaysScope reports the two table-wide forms of the same
+// exemption a battlefield permanent with this catalog key carries:
+// "damage isn't removed from creatures" (all) and "...from creatures your
+// opponents control" (opponents). Populated by the cards/effects package.
+var CatalogDamageStaysScope func(oracleID string) (all, opponents bool)
+
+// cleanupDamageScopesLocked reads the battlefield once for the sweep: all
+// is true when any permanent exempts every creature, and keepFor holds the
+// controllers whose opponents' creatures are exempted (CR 514.2; the
+// source's own layered ability key, so a permanent that lost its abilities
+// exempts nothing).
+func (g *Game) cleanupDamageScopesLocked() (all bool, keepFor []uuid.UUID) {
+	if CatalogDamageStaysScope == nil {
+		return false, nil
+	}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		key := catalogAbilityKeyOf(c)
+		if key == "" {
+			continue
+		}
+		a, o := CatalogDamageStaysScope(key)
+		all = all || a
+		if o {
+			keepFor = append(keepFor, c.Controller)
+		}
+	}
+	return all, keepFor
+}
+
+// keepsDamageBySomeoneElse reports whether another permanent's static
+// exempts this creature from the cleanup sweep.
+func keepsDamageBySomeoneElse(c *Card, all bool, keepFor []uuid.UUID) bool {
+	if !all && len(keepFor) == 0 {
+		return false
+	}
+	if !c.IsCreature() {
+		return false
+	}
+	if all {
+		return true
+	}
+	for _, p := range keepFor {
+		if c.Controller != p {
+			return true
+		}
+	}
+	return false
 }

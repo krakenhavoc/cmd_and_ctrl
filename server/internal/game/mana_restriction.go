@@ -746,7 +746,24 @@ type ManaSpendContext struct {
 	// read while the cast is being paid for, never stored, so a stored
 	// AssistPrompt.Spend reads without it, the weaker direction.
 	spellCard uuid.UUID
+
+	// spellWatermark is the watermark of the printing of the card being cast,
+	// for ManaRestrictSpellWatermarkIs (Secret Base, S82 gap7 f169). Unexported
+	// like spellName: read while the cast is being paid for and never stored, so
+	// a stored AssistPrompt.Spend reads without it, the weaker direction. Empty
+	// for a face-down spell and for a card with no printing or no watermark.
+	spellWatermark string
 }
+
+// ManaRestrictSpellWatermarkIs permits the token only on a spell whose card's
+// printing has the watermark w (Scryfall's spelling, case-insensitive): Secret
+// Base's "Spend this mana only to cast a spell that shares a watermark with
+// this land", whose restriction is computed from the land's own watermark as
+// the mana is made. An empty w matches nothing, so a source with no watermark
+// makes unspendable mana, never free mana.
+func ManaRestrictSpellWatermarkIs(w string) string { return spellWatermarkKey + ":" + w }
+
+const spellWatermarkKey = "watermark"
 
 // ManaRestrictSpellCard permits the token only on the cast of one card: "Spend
 // this mana only to cast the last card exiled with this artifact". The card
@@ -754,6 +771,15 @@ type ManaSpendContext struct {
 func ManaRestrictSpellCard(id uuid.UUID) string { return spellCardKey + ":" + id.String() }
 
 const spellCardKey = "castcard"
+
+// spellWatermarkForSpend is the watermark a cast's payment context carries: the
+// printing's, and none for a face-down spell.
+func spellWatermarkForSpend(c Card) string {
+	if c.FaceDown {
+		return ""
+	}
+	return c.PrintedWatermark()
+}
 
 // spellNameForSpend is the name a cast's payment context carries.
 func spellNameForSpend(c Card) string {
@@ -942,6 +968,7 @@ func ManaSpendForCast(c Card) ManaSpendContext {
 		SpellOwner:       c.Owner,
 		spellName:        spellNameForSpend(c),
 		spellCard:        c.InstanceID,
+		spellWatermark:   spellWatermarkForSpend(c),
 		wish:             newSpendWish(c),
 	}.withCastManaValue(c)
 }
@@ -1179,6 +1206,9 @@ func (ctx ManaSpendContext) matchesKeyed(key, value string) bool {
 	case spellCardKey:
 		// #5636: a clause about which card is being cast.
 		return ctx.Purpose == SpendPurposeCast && ctx.spellCard != uuid.Nil && ctx.spellCard.String() == value
+	case spellWatermarkKey:
+		// S82 gap7 f169: a clause about the watermark of the card being cast.
+		return ctx.Purpose == SpendPurposeCast && value != "" && strings.EqualFold(ctx.spellWatermark, value)
 	case altCostKey:
 		// #5680: a clause about the cost a spell is cast for.
 		return ctx.Purpose == SpendPurposeCast && ctx.AltCost == value

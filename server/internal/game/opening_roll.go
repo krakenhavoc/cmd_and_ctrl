@@ -475,6 +475,8 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	// Power Play (#5557): a face-up conspiracy that says its owner is the
 	// starting player overrides the roll's choice.
 	startingSeat = g.conspiracyStartingSeatLocked(startingSeat)
+	// CR 904.6 (ADR 0231): the archenemy takes the first turn.
+	startingSeat = g.archenemyStartingSeatLocked(startingSeat)
 	// CR 103.2b: companions are revealed once the starting player is
 	// known, before the libraries are shuffled and hands drawn (ADR
 	// 0172 §5).

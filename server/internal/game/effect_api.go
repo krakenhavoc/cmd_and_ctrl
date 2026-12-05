@@ -179,6 +179,12 @@ type DiscardPrompt struct {
 	// "discards half the cards in their hand"). N is ignored. Plain data,
 	// so a run over several seats gives each its own count.
 	HalfHand bool
+	// NonlandGreatestManaValue narrows the pick to "a nonland card with
+	// the greatest mana value among cards in their hand" (Citystalker
+	// Connoisseur): the discarding player still chooses, among the
+	// nonland cards whose mana value ties for the hand's greatest. Plain
+	// data. A hand with no such card discards nothing.
+	NonlandGreatestManaValue bool
 	// HalfHandUp is HalfHand rounded UP (Fraying Omnipotence's "discards
 	// half the cards in their hand ... Round up each time"). N is ignored.
 	// Plain data, like HalfHand.
@@ -350,6 +356,16 @@ func (g *Game) queueDiscardPromptLocked(p DiscardPrompt, run uuid.UUID) uuid.UUI
 	hand := make([]uuid.UUID, 0, player.Hand.Size())
 	for _, c := range player.Hand.Cards {
 		hand = append(hand, c.InstanceID)
+	}
+	if p.NonlandGreatestManaValue {
+		hand = nonlandGreatestManaValueIDs(player.Hand.Cards)
+		if n > len(hand) {
+			n = len(hand)
+		}
+		if n <= 0 {
+			g.runLegTailLocked(p.runThen, p.Player, p.Source, nil, p.carry)
+			return uuid.Nil
+		}
 	}
 	lo := n
 	if p.UpTo {
@@ -4548,4 +4564,20 @@ func copyCounterMap(m map[string]int) map[string]int {
 		out[k] = v
 	}
 	return out
+}
+
+// nonlandGreatestManaValueIDs is the hand's nonland cards whose mana value
+// equals the greatest mana value among ALL the cards in it.
+func nonlandGreatestManaValueIDs(cards []Card) []uuid.UUID {
+	most := 0
+	for i := range cards {
+		most = max(most, cards[i].ManaValue())
+	}
+	var ids []uuid.UUID
+	for i := range cards {
+		if !cards[i].IsLand() && cards[i].ManaValue() == most {
+			ids = append(ids, cards[i].InstanceID)
+		}
+	}
+	return ids
 }

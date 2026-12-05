@@ -22,6 +22,7 @@ package lobby
 import (
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/deck"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -55,6 +56,11 @@ func (l *Lobby) UpdateSettings(id, actor uuid.UUID, patch game.SettingsPatch) (g
 	if patch.TurnsOnPlanechase() && !l.PlanechaseOffered() {
 		return game.TableSettings{}, game.ErrPlanechaseNotOffered
 	}
+	// ADR 0231: the Archenemy option is built in the engine but not
+	// offered at a table until its team map and client slices land.
+	if patch.TurnsOnArchenemy() {
+		return game.TableSettings{}, game.ErrArchenemyNotOffered
+	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
 
@@ -70,6 +76,17 @@ func (l *Lobby) UpdateSettings(id, actor uuid.UUID, patch game.SettingsPatch) (g
 		for _, seat := range entry.meta.Players {
 			if seat.DeckUploaded {
 				return game.TableSettings{}, ErrFormatDecksLoaded
+			}
+		}
+	}
+
+	// Seam S7-32: a seated deck may hold cards only a Casual table
+	// accepts, so the option is not turned off under it. Turning it on
+	// is always allowed: every deck legal without it is legal with it.
+	if patch.Casual != nil && !*patch.Casual && entry.room.Game.TableSettingsSnapshot().Casual {
+		for _, seat := range entry.meta.Players {
+			if seat.DeckUploaded {
+				return game.TableSettings{}, ErrCasualDecksLoaded
 			}
 		}
 	}
@@ -130,6 +147,17 @@ func syncFormatLocked(entry *gameEntry) {
 	if spec.MaxSeats != game.MaxPlayers {
 		entry.meta.MaxSeats = spec.MaxSeats
 	}
+}
+
+// DeckTable is what a deck seated at the table is checked against: its
+// format (ADR 0222 §2) and its Casual option (seam S7-32). Every deck
+// route reads it, a bot seat's included.
+func (l *Lobby) DeckTable(id uuid.UUID) (deck.Table, error) {
+	s, err := l.Settings(id)
+	if err != nil {
+		return deck.Table{}, err
+	}
+	return deck.TableOf(s), nil
 }
 
 // Format is the table's format, for the deck routes: a deck is checked

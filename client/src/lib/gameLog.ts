@@ -145,6 +145,8 @@ const LOG_TONE: Record<LogKind, string> = {
   planeswalk: "tone-cast",
   chaos_ensues: "tone-cast",
   encounter: "tone-cast",
+  set_in_motion: "tone-cast",
+  abandon_scheme: "tone-cast",
   specialize: "tone-cast",
   unspecialize: "tone-cast",
   planar_reveal: "tone-cast",
@@ -214,6 +216,8 @@ const LOG_TONE: Record<LogKind, string> = {
   spawn: "tone-cast",
   // #5948: a conjured card arrives as part of the ability that made it.
   conjure: "tone-quiet",
+  // S7-11: a token card arrives as part of the ability that made it.
+  token_card: "tone-quiet",
   // ADR 0086 (#1238). A storm count is the announcement that N copies
   // of the spell above it are on their way, so it is toned like the
   // cast it belongs to rather than like a whisper: the copies each

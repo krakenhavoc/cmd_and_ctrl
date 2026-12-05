@@ -85,6 +85,13 @@ type Game struct {
 	// Plain data, carried by Clone and the snapshot.
 	TurnEndPending bool
 
+	// wallClock is the table clock and WallTimers the real-time timers
+	// cards started (S7-27, wall_clock.go). The clock is live state an
+	// undo keeps; the timers are carried by Clone and the snapshot (as
+	// running time, so a restore rebases them on a fresh clock).
+	wallClock  wallClock
+	WallTimers []WallTimer
+
 	// RestartPending is a restart of the game an effect asked for (CR
 	// 727, #3856, restart.go): Karn Liberated's −14 has resolved, and
 	// the resolution's CR 704.3 boundary ends this game and begins the
@@ -1434,6 +1441,7 @@ func NewGame() *Game {
 		Exile:       newZone(ZoneExile, uuid.Nil),
 		PhasedOut:   newZone(ZonePhasedOut, uuid.Nil),
 		Settings:    DefaultTableSettings(),
+		wallClock:   startWallClock(wallNow()),
 	}
 	// S16 sub-PR 2: install the layer-engine invalidation listener.
 	// Bumps g.layerVersion on the events that change which static
@@ -1739,6 +1747,25 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 			return err
 		}
 	}
+	// ADR 0232 §2: and a Vanguard table checks it has vanguards to deal.
+	var vanguards []Card
+	if g.Settings.Vanguard {
+		var err error
+		if vanguards, err = vanguardTemplates(); err != nil {
+			return err
+		}
+	}
+	// ADR 0231 §3: and an Archenemy table its schemes, and the seat.
+	var schemes []Card
+	if g.Settings.Archenemy != 0 {
+		var err error
+		if schemes, err = schemeTemplates(); err != nil {
+			return err
+		}
+		if v := g.Settings.Archenemy; v > 0 && (v > len(g.Seats) || g.Seats[v-1] == nil) {
+			return ErrArchenemySeat
+		}
+	}
 
 	switch {
 	case key != nil:
@@ -1754,6 +1781,14 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	if g.Settings.Planechase {
 		g.installPlanarDeckLocked(planar)
 	}
+	if g.Settings.Vanguard {
+		g.dealVanguardsLocked(vanguards, nil)
+	}
+	if g.Settings.Archenemy != 0 {
+		if err := g.setUpArchenemyLocked(schemes); err != nil {
+			return err
+		}
+	}
 	// ADR 0222 §3: a format that plays matches has one from here, read
 	// from the decks as they were registered.
 	g.openMatchLocked()
@@ -1763,7 +1798,9 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	// mulligan window closes (KeepHand triggers them when MulligansOpen
 	// flips false). This keeps the lobby/keep-hand UX from auto-drawing
 	// before players have committed to their opening hand.
-	if mode == startSeatZero {
+	// CR 904.6: the archenemy takes the first turn, so an Archenemy
+	// table rolls for nothing (dealAndBeginLocked seats the archenemy).
+	if mode == startSeatZero || g.Settings.Archenemy != 0 {
 		g.dealAndBeginLocked(0)
 		return nil
 	}
@@ -1799,7 +1836,14 @@ func (g *Game) beginPregameLocked() {
 			continue
 		}
 		p.UndosRemaining = g.Settings.UndoLimit
-		p.Life = g.Settings.StartingLife
+		// CR 103.4b / 902.4 (ADR 0232): plus a vanguard's life modifier,
+		// on top of the archenemy's 60 (CR 904.13b, ADR 0231, owner answer
+		// Q4(c)) for the archenemy.
+		base := g.Settings.StartingLife
+		if p.Archenemy {
+			base = ArchenemyStartingLife
+		}
+		p.Life = vanguardStartingLife(p, base)
 		// Command-zone cards are public — every seated player sees
 		// them per CR 400.2.
 		for i := range p.Command.Cards {
@@ -2311,6 +2355,13 @@ type CastTally struct {
 	// (CR 601.2f) before the spell is counted. Additive within the snapshot
 	// version.
 	DragonSpells int `json:"dragonSpells,omitempty"`
+	// TargetingCreature counts the spells the player cast this turn that
+	// target a creature on the battlefield, read from the targets the spell
+	// was announced with (CR 601.2c) as it became cast like DragonSpells:
+	// Head of the Class's "the first spell you cast during each of your
+	// turns that targets a creature costs {W}{B} less" prices a spell
+	// while this is still 0. Additive within the snapshot version.
+	TargetingCreature int `json:"targetingCreature,omitempty"`
 	// MerfolkSpells counts the Merfolk spells the player cast this turn, read
 	// as each spell became cast like DragonSpells: Current Curriculum's "the
 	// first Merfolk spell you cast each turn has convoke" is decided while
@@ -2928,6 +2979,11 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// it. The same turn-based-action boundary; the crank triggers
 		// are drained onto the stack with the visits'.
 		g.crankContraptionsForActiveSeatLocked()
+		// CR 904.9 (ADR 0231 §5): immediately after the precombat main
+		// phase begins, an active archenemy sets the top scheme of their
+		// scheme deck in motion. Its "when you set this scheme in motion"
+		// trigger is drained with the rest.
+		g.setSchemeInMotionForActiveSeatLocked()
 		// S30: announce the precombat main phase so "at the beginning
 		// of your precombat main phase" triggers auto-fire through
 		// the harvester. Same shape as the upkeep and end-step

@@ -348,6 +348,12 @@ type CardDef struct {
 	// cantSpendManaToCastLocked: the spell can be cast only when convoke,
 	// delve and the other non-mana payments settle its whole cost.
 	CantSpendManaToCast bool
+	// CantBecomeNight is "It can't become night" (Angel of Eternal Dawn,
+	// S82 GAP7 f096, #6479; Spec.CantBecomeNight): while a permanent with it
+	// is on the battlefield the game does not become night, however the
+	// change is asked for (becomeDayNightLocked). Read through
+	// CatalogCantBecomeNight.
+	CantBecomeNight bool
 
 	// SpecialActions are the CR 116.2 special actions the card offers
 	// from its owner's hand — foretell (CR 702.143a) and suspend
@@ -501,6 +507,10 @@ type CardDef struct {
 	// CatalogPoisonTolerance, keyed by CatalogAbilityKey; see
 	// poison_tolerance.go.
 	PoisonTolerance int
+	// SpeedUncapped is this permanent's printed "Your speed can increase
+	// beyond 4" (Gomif, Fast Racer). Read from the battlefield through
+	// CatalogSpeedUncapped, keyed by CatalogAbilityKey; see speed_uncapped.go.
+	SpeedUncapped bool
 	// ManaPool are this permanent's printed statics over a pool (Upwelling,
 	// Omnath, Kruphix; #2166), read through CatalogManaPool, mana_keep.go.
 	ManaPool []ManaPoolStatic
@@ -542,6 +552,15 @@ type CardDef struct {
 	// Ancient Adamantoise). Read from the battlefield through
 	// CatalogAbilityKey; see cleanup_damage.go.
 	DamageStaysThroughCleanup bool
+	// CreaturesKeepDamageThroughCleanup is "Damage isn't removed from
+	// creatures during cleanup steps" (Case of the Market Melee) and
+	// OpponentsCreaturesKeepDamageThroughCleanup is "...from creatures
+	// your opponents control" (Patient Zero): the same CR 514.2
+	// exemption as DamageStaysThroughCleanup, over other permanents.
+	// Read from the battlefield through CatalogAbilityKey; see
+	// cleanup_damage.go (S82 #6479, batch f097).
+	CreaturesKeepDamageThroughCleanup          bool
+	OpponentsCreaturesKeepDamageThroughCleanup bool
 	// LoyaltyTwiceEachTurn is this permanent's printed "You may activate
 	// the loyalty abilities of <this> twice each turn rather than only
 	// once" (CR 606.3, Urza, Planeswalker). Read from the battlefield
@@ -786,6 +805,13 @@ type CardDef struct {
 	// cost an additional [+N] to activate" (Carth the Lion, #6148), read
 	// through LoyaltyAdjustedCostForEffect.
 	LoyaltyCostAdd int
+	// LoyaltyCostAddSubtype narrows LoyaltyCostAdd to planeswalkers with
+	// this subtype ("Ral planeswalkers' loyalty abilities", S7-22).
+	LoyaltyCostAddSubtype string
+	// PromotesCommanderPartner is a commander whose text promotes the
+	// other commander to legendary (S7-22), read through
+	// CatalogPromotesCommanderPartner as the starting decks are set.
+	PromotesCommanderPartner bool
 	// CommanderTaxInLife is "Rather than pay {2} for each previous time
 	// you've cast this spell from the command zone this game, pay 2 life
 	// that many times" (#6151), read through CommanderTaxInLifeFor.
@@ -926,6 +952,15 @@ type CardDef struct {
 	// (LibraryTopVisibilityLocked). Read through
 	// CatalogLibraryTopVisibleWhen.
 	LibraryTopVisibleWhen Designation
+
+	// LibraryTopVisibleIf gates LibraryTopVisible by the top card itself:
+	// "As long as the top card of your library is a Faerie or instant
+	// card, you may look at it any time" (Oura, the Imitator, S82 GAP7
+	// f095, #6479). The clause counts only while the controller's top
+	// library card passes it (LibraryTopVisibilityLocked); a library with
+	// no card has no top card and shows nothing. Nil is no gate. Catalog
+	// data, never state. Read through CatalogLibraryTopVisibleIf.
+	LibraryTopVisibleIf func(top Card) bool
 
 	// HandsRevealed is whose hands this permanent's static reveals:
 	// "your opponents play with their hands revealed" (Telepathy) is
@@ -1317,6 +1352,12 @@ func init() {
 		}
 		return false
 	}
+	CatalogCantBecomeNight = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.CantBecomeNight
+		}
+		return false
+	}
 	CatalogCantSpendManaToCast = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.CantSpendManaToCast
@@ -1479,6 +1520,12 @@ func init() {
 		}
 		return 0
 	}
+	CatalogSpeedUncapped = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.SpeedUncapped
+		}
+		return false
+	}
 	CatalogHandSize = func(key string) []HandSizeStatic {
 		if d := catalogDef(key); d != nil {
 			return d.HandSize
@@ -1512,6 +1559,13 @@ func init() {
 	CatalogDamageStaysThroughCleanup = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.DamageStaysThroughCleanup
+	}
+	CatalogDamageStaysScope = func(key string) (all, opponents bool) {
+		d := catalogDef(key)
+		if d == nil {
+			return false, false
+		}
+		return d.CreaturesKeepDamageThroughCleanup, d.OpponentsCreaturesKeepDamageThroughCleanup
 	}
 	CatalogLoyaltyTwiceEachTurn = func(key string) bool {
 		d := catalogDef(key)
@@ -1701,6 +1755,16 @@ func init() {
 		}
 		return 0
 	}
+	CatalogLoyaltyCostAddSubtype = func(key string) string {
+		if d := catalogDef(key); d != nil {
+			return d.LoyaltyCostAddSubtype
+		}
+		return ""
+	}
+	CatalogPromotesCommanderPartner = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.PromotesCommanderPartner
+	}
 	CatalogCommanderTaxInLife = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.CommanderTaxInLife
@@ -1788,6 +1852,12 @@ func init() {
 			return d.LibraryTopVisibleWhen
 		}
 		return Designation{}
+	}
+	CatalogLibraryTopVisibleIf = func(key string) func(Card) bool {
+		if d := catalogDef(key); d != nil {
+			return d.LibraryTopVisibleIf
+		}
+		return nil
 	}
 	CatalogLibraryTopVisible = func(key string) LibraryTopVisibility {
 		if d := catalogDef(key); d != nil {

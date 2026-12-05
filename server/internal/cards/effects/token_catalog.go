@@ -596,6 +596,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// S82 GAP batch 05: Arzakon's Black Lotus and Thomil's Lord of the Pit.
 	printedGapB05BlackLotusToken,
 	printedGapB05LordOfThePitToken,
+	// S82 gap7 seam S7-02: That's Enough Slices' Pizza.
+	printedS702PizzaToken,
 	// S82 GAP batch 3: Selenia, the Cursed Heart's Selenia's Curse.
 	printedSeleniasCurseToken,
 	// S82 GAP batch 3: Zagorka, Mother of Sanctum's Sanctum.
@@ -674,6 +676,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	PrintedOldB560SoundTheCallWolf,
 	// Splintering Wind's Splinter (S82 OLD batch 818, #5634).
 	PrintedOldB818Splinter,
+	// Faerie Aerie's Faerie Spy (S82 GAP7 f146, #6479).
+	PrintedGap7F146FaerieSpy,
 
 	// Tetravus's Tetravite: flying and "This token can't be enchanted." (S82 OLD batch 888, #5640).
 	PrintedOldB888Tetravite,
@@ -696,6 +700,13 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedOmenpathToken,
 	// S82 gap7 batch f037: Celestine Cave Witch's Curse (#6479).
 	printedF037CurseToken,
+	// S82 gap7 batch f171: Incubob's Incubator that transforms into Dark
+	// Confidant (#6479, s82_gap7_f171_helpers.go).
+	printedF171IncubatorDarkConfidantToken,
+	// S82 gap7 batch f238 (#6479): Huatli's and Saheeli's Notes
+	// (s82_gap7_f238_notes.go).
+	PrintedF238HuatliNote,
+	PrintedF238SaheeliNote,
 }
 
 // tokenTemplatesBySlug indexes the list above. Written once by init

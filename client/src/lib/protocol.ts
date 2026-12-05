@@ -462,6 +462,18 @@ export interface PlanechaseView {
   die_cost: string;
 }
 
+/** GameView.archenemy (ADR 0231 §7). */
+export interface ArchenemyView {
+  // The archenemy's player ID (CR 904.2a).
+  archenemy: string;
+  // The scheme deck's size. Its cards are on nobody's wire.
+  deck_count: number;
+  // The face-up schemes, in the order set in motion: ordinary CardViews
+  // with layout "scheme". A non-ongoing one stays only until its "when
+  // you set this scheme in motion" ability has left the stack.
+  schemes: CardView[];
+}
+
 export interface OpeningRollView {
   rounds: OpeningRollRoundView[];
   chooser?: number;
@@ -628,6 +640,9 @@ export interface GameView {
   // ADR 0216 §9: a Planechase table's planar state. Absent unless the
   // table plays Planechase. Public to every viewer.
   planechase?: PlanechaseView;
+  // ADR 0231 §7: an Archenemy table's scheme state. Absent unless the
+  // table plays Archenemy. Public to every viewer.
+  archenemy?: ArchenemyView;
   // ADR 0222 §3: the table's match, absent at a table with no match,
   // which is every Commander table. Read it through match.ts.
   match?: MatchView;
@@ -1324,7 +1339,9 @@ export type LogKind =
   | "ring_tempted"
   // ADR 0146: `seat` cast a vote (CR 701.38). `choice` is the option as
   // the card prints it (a word, or the name of the permanent or player
-  // voted for) and `card_id` the card that called the vote.
+  // voted for) and `card_id` the card that called the vote. With `cause`
+  // "agreement" (S7-28, #6479) it is an answer to a table agreement:
+  // `choice` is "Agree" or "Decline".
   | "vote"
   // ADR 0180: `seat` cast a ballot in a secret vote; the line says
   // nothing about what they voted for. `card_id` is the card.
@@ -1368,6 +1385,12 @@ export type LogKind =
   // Follows the `planeswalk` "to" line for the same card; `label` is the
   // phenomenon's name and `card_id` the phenomenon.
   | "encounter"
+  // ADR 0231: the archenemy set a scheme in motion (CR 701.32). `label`
+  // is the scheme's name and `card_id` the scheme.
+  | "set_in_motion"
+  // ADR 0231: an ongoing scheme was abandoned (CR 701.33). `label` is
+  // the scheme's name and `card_id` the scheme.
+  | "abandon_scheme"
   // S7-07 (#6479): a card specialized (an MTG Arena keyword). `card_id`
   // is the card, the specialized card now; `label` the name it had
   // before; `choice` the colour letter it specialized by.
@@ -1445,6 +1468,11 @@ export type LogKind =
   // `new_zone` where it went and `seat` who conjured (and owns) it. A
   // conjure into a hand or a library names the zone and NOT the card.
   | "conjure"
+  // S7-11 (#6479): a card's effect created a "token card" and put it
+  // into a hand, a library or a graveyard. `label` is its name (the
+  // ability that made it names it in public), `new_zone` the zone,
+  // `seat` who made it and `target_seat` whose zone it went to.
+  | "token_card"
   // ADR 0086 (#1238): a storm trigger settled on its count
   // (CR 702.40a). `card_id` is the storm spell and `amount` the
   // number of OTHER spells cast before it this turn, which is how
@@ -2885,6 +2913,10 @@ export interface CouncilVoteView {
   // rounds: a number, a creature pick, a guess). A round's number is
   // asked on a pay_amount prompt that carries this view.
   choice?: boolean;
+  // S7-28 (#6479): a table agreement, "if each player agrees". The
+  // options are "Agree" and "Decline", asked openly in turn order;
+  // `choice` is set with it, since it is not a vote.
+  agreement?: boolean;
   // ADR 0180: the "vote for nothing" option of a vote for up to one.
   abstain?: string;
   // ADR 0180, a bot hint: a voter wants the option naming themselves.
@@ -3244,6 +3276,11 @@ export interface PlayerView {
   // reveal row (kind "reveal_agenda") for the owner only, which sends
   // `special_action { card_id, kind: "reveal_agenda" }`.
   conspiracies?: CardView[];
+  // ADR 0232 §6: this seat's vanguard card in the command zone (CR 313,
+  // CR 902), on a Vanguard table only. Public. Its card's
+  // `zone_abilities` are the abilities its owner may activate from the
+  // command zone, present for the owner only.
+  vanguard?: VanguardView;
   // ADR 0191 §7: the cards this seat owns outside the game, its deck's
   // sideboard. OWNER ONLY: present on your own seat and absent on every
   // other, for a spectator and for the controller of your turn. Only an
@@ -6859,6 +6896,13 @@ export interface TableSettingsView {
   // ADR 0216 §1: a Planechase table (a communal planar deck and the
   // planar die). Absent is off. Fixed once the game is active.
   planechase?: boolean;
+  // ADR 0232 §1: a Vanguard table (each seat is dealt a vanguard card).
+  // Absent is off. Fixed once the game is active.
+  vanguard?: boolean;
+  // ADR 0231: the Archenemy option. Absent is off; -1 is an archenemy
+  // chosen at random as the game starts; 1..n the seat the host chose.
+  // Fixed once the game is active.
+  archenemy?: number;
   // ADR 0222 §1: the table's format, "standard", or absent for
   // Commander, the default. Chosen when the table is made; read it
   // through formatOf (formats.ts).
@@ -6866,6 +6910,11 @@ export interface TableSettingsView {
   // ADR 0222 §3: the length of the table's match, 3, or absent for a
   // best-of-one and for a table with no match.
   best_of?: number;
+  // Seam S7-32: the "Casual: any card" option. The deck check accepts
+  // cards not legal in the table's format (Un, playtest, Alchemy,
+  // banned). Absent is off. Fixed once the game is active, and not
+  // turned off while a seat has a deck.
+  casual?: boolean;
 }
 
 // ADR 0127: why a prompt with a standing answer is asked by hand.
@@ -6968,4 +7017,14 @@ export interface DraftNoteView {
   name?: string;
   values?: string[];
   right?: boolean;
+}
+
+// ADR 0232 §6: PlayerView.vanguard, a seat's vanguard card and its printed
+// modifiers (CR 313.6, 313.7).
+export interface VanguardView {
+  card: CardView;
+  // Added to the owner's starting and maximum hand size of seven.
+  hand_modifier: number;
+  // Added to the owner's starting life.
+  life_modifier: number;
 }

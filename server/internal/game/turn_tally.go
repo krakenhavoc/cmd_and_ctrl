@@ -2559,6 +2559,11 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		if ev.Target == uuid.Nil {
 			return
 		}
+		if ev.Amount > 0 {
+			if pl := g.playerByIDLocked(ev.Target); pl != nil {
+				pl.LifeGainedThisGame += ev.Amount
+			}
+		}
 		g.bumpPlayerTally(ev.Target, func(p *PlayerTurnTally) {
 			if ev.Amount > 0 {
 				p.LifeGained += ev.Amount
@@ -2757,6 +2762,10 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 			attacks := make([]AttackRecord, len(g.TurnTally.Attacks))
 			copy(attacks, g.TurnTally.Attacks)
 			g.TurnTally.Attacks = append(attacks, rec)
+			// The game-long count of this object's attacks.
+			if i := findCardOnBattlefield(g, ev.CardID); i >= 0 {
+				g.Battlefield.Cards[i].TimesAttacked++
+			}
 			// #5368: and under the combat phase in progress.
 			g.recordCombatAttackLocked(rec)
 		}

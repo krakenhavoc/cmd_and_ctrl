@@ -871,6 +871,16 @@ func isSentenceLine(line string, parts []string) bool {
 // transform / modal card has null at the top level and text on each
 // face — so the union is the whole of the card's printed rules
 // without the caller having to know which shape it got.
+// ownNames is the card's own names: its name and each face's.
+func ownNames(c cards.Card) []string {
+	out := make([]string, 0, 1+len(c.CardFaces))
+	out = append(out, c.Name)
+	for _, f := range c.CardFaces {
+		out = append(out, f.Name)
+	}
+	return out
+}
+
 func oracleTexts(c cards.Card) []string {
 	out := make([]string, 0, 1+len(c.CardFaces))
 	out = append(out, c.OracleText)
@@ -976,6 +986,9 @@ func toGameCard(c cards.Card, isCommander bool) game.Card {
 		TypeLine:   c.TypeLine,
 		Power:      power,
 		Toughness:  toughness,
+		// CR 313.6, 313.7 (ADR 0232): a vanguard's printed modifiers.
+		HandModifier: printedModifier(c.HandModifier),
+		LifeModifier: printedModifier(c.LifeModifier),
 		// #683: the toughness SBA keeps skipping a `*` creature's
 		// stand-in 0 after it loses its last counter, where a
 		// printed 0/0 dies.
@@ -1025,6 +1038,10 @@ func toGameCard(c cards.Card, isCommander bool) game.Card {
 		// "a card with flashback or disturb" (Phantom Carriage) on a card
 		// the catalog does not run.
 		FlashbackText: game.PrintedFactOf(game.FlashbackInText(oracleTexts(c)...)),
+		// S82 GAP7 f147: whether the printed rules text uses the word
+		// artifact or Contraption, for Kindly Cognician's "spells that
+		// refer to artifacts or Contraptions in their rules text".
+		ArtifactTextRef: game.PrintedFactOf(game.ArtifactTextRefInText(ownNames(c), oracleTexts(c)...)),
 		// #4464: whether the printed text is empty, for "a creature card
 		// with no abilities" (Fang-Druid Summoner, Rise from the Wreck).
 		NoAbilitiesText: game.PrintedFactOf(game.NoAbilitiesInText(oracleTexts(c)...)),
@@ -1097,7 +1114,13 @@ func printedFacts(c cards.Card) *game.PrintedFacts {
 		Promo:           c.Promo,
 		FullArt:         c.FullArt,
 		ReminderText:    game.ReminderTextIn(oracleTexts(c)...),
+		IllustrationID:  c.PrintedIllustrationID(),
+		OriginalSet:     c.OriginalSetCode,
+		PrintingSets:    c.PrintingSets,
 	}
+	// S82 seam S7-31: the artwork's Scryfall Tagger tags, when the
+	// checked-in file knows them (owner answer Q15).
+	p.ArtTags, p.ArtTagged = cards.ArtTagsOf(p.IllustrationID)
 	if p.Empty() {
 		return nil
 	}
@@ -1245,4 +1268,15 @@ func parsePrintingID(s string) uuid.UUID {
 		return uuid.Nil
 	}
 	return id
+}
+
+// printedModifier parses a vanguard's printed hand or life modifier
+// ("+1", "-3", "+0"; CR 313.6, 313.7). Anything else, empty included,
+// is 0.
+func printedModifier(s string) int {
+	n, err := strconv.Atoi(strings.TrimPrefix(strings.TrimSpace(s), "+"))
+	if err != nil {
+		return 0
+	}
+	return n
 }

@@ -128,6 +128,7 @@ func TestZoneCardsAreWrittenOnlyAtKnownPoints(t *testing.T) {
 		"meldOrderChosen":   "CR 712.21a: swaps two cards' places within one graveyard or library",
 		// #6479: Mirror Mirror and Everythingamajig exchange two players' hands,
 		// libraries and graveyards.
+		"PassLibrariesForEffect":                       "moves each passing player's library slice to the next player's library: every instance ID stays in exactly one zone",
 		"ExchangeHandsLibrariesAndGraveyardsForEffect": "swaps two players' hand, library and graveyard slices: every instance ID stays in exactly one zone",
 		// #6225: a reorder within the stack of a throwaway clone.
 		"spellWouldDestroyLocked": "moves one spell to the top of a clone's stack (land_destruction.go): the same instance IDs, in a new order within one zone of a game nothing else holds",

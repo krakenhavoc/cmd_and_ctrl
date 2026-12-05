@@ -163,6 +163,13 @@ func (e *enumerator) activatedMoves() {
 			e.abilityMovesForSource(src, zone.kind, restricted)
 		}
 	}
+	// ADR 0232 §7, CR 902.7: the seat's vanguard, whose activated
+	// abilities function from the command zone. It is in the emblem
+	// container, which no ZoneRef names, so it is walked on its own; the
+	// activation verb finds it the way it finds an emblem (#5868).
+	if v, ok := g.VanguardOf(e.seat); ok {
+		e.abilityMovesForSource(&v, game.ZoneCommand, restricted)
+	}
 	// CR 113.6 / ADR 0106 §1 amendment 2026-10-16 (#1865): an ability of
 	// a SPELL that functions while it is on the stack (Lightning Storm).
 	// A spell has a controller (CR 112.2), so the walk is the
@@ -271,7 +278,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		row, ab, costBranch, unattach, blight := er.row, er.ab, er.branch, er.unattach, er.blight
 		// #6148, CR 606.5: the loyalty cost as the engine charges it,
 		// combined with every addition on the board (Carth the Lion).
-		ab.Cost = g.LoyaltyAdjustedCostForEffect(e.seat, ab.Cost)
+		ab.Cost = g.LoyaltyAdjustedCostForEffect(e.seat, *source, ab.Cost)
 		// #6205: and every sacrifice the board imposes on it (Drought),
 		// folded as the activation folds it. A cost the fold can't join
 		// can't be activated now.

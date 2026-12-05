@@ -90,6 +90,12 @@ type Card struct {
 	// game.Card. Added in S08.
 	Power     string `json:"power"`
 	Toughness string `json:"toughness"`
+	// HandModifier and LifeModifier are a vanguard card's printed hand
+	// and life modifiers ("+1", "-3", "+0"; CR 313.6, 313.7), empty on
+	// every other card. The deck importer parses them to ints when
+	// stamping game.Card (S82 seam S7-20, ADR 0232).
+	HandModifier string `json:"hand_modifier,omitempty"`
+	LifeModifier string `json:"life_modifier,omitempty"`
 	// Loyalty is Scryfall's printed starting loyalty for a
 	// planeswalker, as a string for the same reason Power is —
 	// some walkers print "X" (Nicol Bolas, the Ravager's back face
@@ -210,6 +216,14 @@ type Card struct {
 	FullArt   bool `json:"full_art,omitempty"`
 	Digital   bool `json:"digital,omitempty"`
 	Oversized bool `json:"oversized,omitempty"`
+	// OriginalSetCode and PrintingSets are derived by Load from every
+	// printing of the same oracle ID, never read from the record (S82 gap7
+	// f164): the set of the card's earliest printing, and how many different
+	// sets it was printed in (English printings of paper sets). They answer
+	// "originally printed in" and "printed in at least N different releases".
+	// Zero on a card built by hand and on a record the dump holds only once.
+	OriginalSetCode string `json:"-"`
+	PrintingSets    int    `json:"-"`
 	// FrameEffects is Scryfall's frame_effects list ("showcase",
 	// "extendedart", "legendary", ...).
 	FrameEffects []string `json:"frame_effects,omitempty"`
@@ -234,6 +248,12 @@ type Card struct {
 	Watermark     string `json:"watermark,omitempty"`
 	SecurityStamp string `json:"security_stamp,omitempty"`
 	FlavorText    string `json:"flavor_text,omitempty"`
+	// IllustrationID is Scryfall's illustration_id: the artwork, shared by
+	// every printing that reuses it. The deck importer looks it up in the
+	// checked-in Scryfall Tagger file (art_tags.json) and stamps the
+	// art's tags on game.Card.Printed (S82 seam S7-31) for the Un cards
+	// that ask what a card's art shows. Omitted on the wire when empty.
+	IllustrationID string `json:"illustration_id,omitempty"`
 	// AllParts is Scryfall's all_parts list, KEPT ONLY for its meld
 	// entries (component "meld_part" / "meld_result"): Load drops every
 	// other related card (tokens, combo pieces) as it decodes, so the
@@ -356,6 +376,11 @@ type CardFace struct {
 	// Animist) would resolve with no loyalty at all. The importer
 	// falls back to the first face that prints one.
 	Loyalty string `json:"loyalty"`
+
+	// IllustrationID is this face's artwork (Scryfall puts it on the
+	// faces, not the card, for double-faced layouts). S82 seam S7-31.
+	IllustrationID string `json:"illustration_id,omitempty"`
+
 	// Defense is the FACE's printed defense (CR 310.4). This is
 	// where every printed battle's number actually lives: the
 	// layout is `transform`, the top-level `defense` is null, and
@@ -615,6 +640,11 @@ func (i *Index) Load(path string) (int, error) {
 	}
 
 	attachMeldResults(loaded, byName, byOracle)
+	hist := printHistories(loaded)
+	patchPrintHistory(loaded, hist)
+	patchPrintHistory(byName, hist)
+	patchPrintHistory(byAlias, hist)
+	patchPrintHistory(byOracle, hist)
 
 	i.mu.Lock()
 	i.byID = loaded
@@ -1194,4 +1224,52 @@ func ImageURIForFace(c Card, size string, face int) string {
 		return pick(c.CardFaces[face].ImageURIs)
 	}
 	return ""
+}
+
+// printHistory is what every printing of one oracle ID says about the card's
+// release history (S82 gap7 f164).
+type printHistory struct {
+	original string
+	released string
+	sets     map[string]struct{}
+}
+
+// historyExcludedSetTypes are the set types whose printings are not releases of
+// the card: tokens, art cards and the like.
+var historyExcludedSetTypes = map[string]bool{
+	"token": true, "memorabilia": true, "minigame": true, "art_series": true,
+}
+
+// printHistories reads the original set (the earliest release; the lowest set
+// code on a tie, so the answer never depends on map order) and the different
+// sets of every oracle ID among the English, non-token printings.
+func printHistories(all map[uuid.UUID]Card) map[uuid.UUID]*printHistory {
+	out := make(map[uuid.UUID]*printHistory, len(all)/2)
+	for _, c := range all {
+		if c.OracleID == uuid.Nil || c.SetCode == "" || c.ReleasedAt == "" || c.Digital ||
+			(c.Lang != "" && c.Lang != "en") || c.Layout == "token" || c.Layout == "double_faced_token" ||
+			c.Layout == "art_series" || historyExcludedSetTypes[c.SetType] {
+			continue
+		}
+		h := out[c.OracleID]
+		if h == nil {
+			h = &printHistory{sets: map[string]struct{}{}}
+			out[c.OracleID] = h
+		}
+		h.sets[c.SetCode] = struct{}{}
+		if h.original == "" || c.ReleasedAt < h.released || (c.ReleasedAt == h.released && c.SetCode < h.original) {
+			h.original, h.released = c.SetCode, c.ReleasedAt
+		}
+	}
+	return out
+}
+
+// patchPrintHistory stamps each card in m with its oracle ID's history.
+func patchPrintHistory[K comparable](m map[K]Card, hist map[uuid.UUID]*printHistory) {
+	for k, c := range m {
+		if h := hist[c.OracleID]; h != nil {
+			c.OriginalSetCode, c.PrintingSets = h.original, len(h.sets)
+			m[k] = c
+		}
+	}
 }

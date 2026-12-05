@@ -880,6 +880,12 @@ export function councilVoteRequest(
       secretMine: mine,
     });
   }
+  if (v.agreement) {
+    // S7-28 (#6479): "if each player agrees", asked openly in turn order.
+    // Not a vote: the line says who is answering, and the tally counts
+    // the agrees and declines so far.
+    detail = `${voter} is answering`;
+  }
   return voteRequest({
     vote: {
       id: c.id,
@@ -891,7 +897,7 @@ export function councilVoteRequest(
     viewerID,
     seats,
     tally: v.tally,
-    label: "vote",
+    label: v.agreement ? "table vote" : "vote",
     detail,
   });
 }

@@ -93,6 +93,11 @@ var gameFields = plan(
 	// process (724.1c onwards) has not run. Carried: a restore between
 	// the effect and its boundary must still skip to the cleanup step.
 	"TurnEndPending", carried, "",
+	// S7-27 (wall_clock.go): the real-time timers are carried, each as its
+	// running time so far; the table clock is not, because a restore starts
+	// a fresh one and rebases the timers on it.
+	"WallTimers", carried, "",
+	"wallClock", rebuilt, "NewGame starts a fresh table clock; restoreWallTimers rebases each carried timer on it, so only running time is carried",
 	// #3856, CR 727: a restart waiting on its resolution's boundary, and
 	// the new game's "then" waiting on its mulligans. Carried: a restore
 	// point taken in either gap must still finish the restart.
@@ -439,6 +444,7 @@ var cardFields = plan(
 	"NoAbilitiesText", carried, "",
 	"WarpText", carried, "",
 	"FlashbackText", carried, "",
+	"ArtifactTextRef", carried, "",
 	"Owner", carried, "",
 	"Controller", carried, "",
 	"Tapped", carried, "",
@@ -462,6 +468,8 @@ var cardFields = plan(
 	"AstrotoriumBack", carried, "",
 	"AttractionLights", carried, "",
 	"Printed", carried, "",
+	"HandModifier", carried, "",
+	"LifeModifier", carried, "",
 	"ContraptionBack", carried, "",
 	"Sprocket", carried, "",
 	// ADR 0208: the stickers on the object, plain data.
@@ -628,6 +636,8 @@ var cardFields = plan(
 	"Conjured", carried, "",
 	// S7-06 (#6479): not from its owner's starting deck.
 	"NotFromStartingDeck", carried, "",
+	// S7-11 (#6479): a token card, carried as snapshotCard.TokenCard.
+	"TokenCard", carried, "",
 	// S26: the creature type named as the permanent entered. A
 	// player's choice, so nothing can rebuild it.
 	"NamedTribe", carried, "",
@@ -662,6 +672,9 @@ var cardFields = plan(
 	// (Phyrexian Processor's life paid). A player's choice, so nothing
 	// can rebuild it — and it is the size of every token it makes.
 	"ChosenNumber", carried, "",
+	// S82 GAP7 f098: how many times the object has attacked this game
+	// (Rampaging Ursaguana). Nothing can rebuild it.
+	"TimesAttacked", carried, "",
 	// ADR 0155 §8 (#3202): the permanent chosen as it entered (Scheming
 	// Fence's). A player's choice, so nothing can rebuild it.
 	"ChosenPermanent", carried, "",
@@ -871,6 +884,10 @@ var playerFields = plan(
 	"ContraptionDeck", carried, "",
 	"Scrapheap", carried, "",
 	"CrankSprocket", carried, "",
+	// ADR 0231 §4: the archenemy and the scheme deck. Written only for
+	// the archenemy; a face-up scheme rides Emblems.
+	"Archenemy", carried, "",
+	"SchemeDeck", carried, "",
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",
@@ -893,6 +910,9 @@ var playerFields = plan(
 	// #4973: the extra turns this player has begun this game (H.M.S.
 	// Bounty). Carried: not derivable from the board.
 	"ExtraTurnsBegun", carried, "",
+	// S82 GAP7 f095: every point of life this player gained this game
+	// (Flourishing Forces). Carried: not derivable from the board.
+	"LifeGainedThisGame", carried, "",
 	// #6164: each player's life as the turn began (Sengir, the Dark
 	// Baron). Carried: the life has moved since.
 	"LifeAsTurnBegan", carried, "",
@@ -913,6 +933,7 @@ var playerFields = plan(
 	// #1997: Arboria's "cast a spell or put a nontoken permanent onto
 	// the battlefield during their last turn".
 	"LastTurnCastOrPut", carried, "",
+	"DrewLastTurn", carried, "",
 	// #5652: Marchesa, Resolute Monarch's "if you haven't been dealt
 	// combat damage since your last turn".
 	"CombatDamagedSinceLastTurn", carried, "",
@@ -954,6 +975,7 @@ var playerFields = plan(
 	"BotDeck", carried, "",
 	"Agent", carried, "",
 	"AgentClient", carried, "",
+	"LostToSinceLastWin", carried, "",
 	"CitysBlessing", carried, "",
 	"EnduringStory", carried, "",
 	// ADR 0203: the venture marker and the completed dungeons.

@@ -172,3 +172,18 @@ describe("Planechase setting", () => {
     expect(settingsSummary(DEFAULT_TABLE_SETTINGS)).not.toContain("Planechase");
   });
 });
+
+// Seam S7-32: Casual is chosen in the lobby and fixed at Start.
+describe("Casual setting", () => {
+  it("is refused once the game has started, and allowed in the lobby", () => {
+    expect(settingsPatchError({ casual: true }, "lobby")).toBeNull();
+    expect(settingsPatchError({ casual: false }, "active")).toMatch(/Casual is fixed/);
+  });
+
+  it("joins the settings summary when on", () => {
+    expect(settingsSummary({ ...DEFAULT_TABLE_SETTINGS, casual: true })).toContain(
+      "casual: any card",
+    );
+    expect(settingsSummary(DEFAULT_TABLE_SETTINGS)).not.toContain("casual");
+  });
+});

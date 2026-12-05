@@ -1365,6 +1365,13 @@ func (c *Client) handleAction(frame protocol.Frame) {
 			c.sendError(frame.ID, protocol.CodeBadRequest, "the format is chosen when the table is made")
 			return
 		}
+		// Seam S7-32: likewise turning Casual off in the lobby, which
+		// the lobby's door refuses once a seat has a deck; this door has
+		// no seat list to ask. After Start the engine refuses any change.
+		if room.Game.CurrentState() == game.StateLobby && turnsOffCasual(room.Game.TableSettingsSnapshot(), action) {
+			c.sendError(frame.ID, protocol.CodeBadRequest, "Casual is turned off in the lobby's table settings")
+			return
+		}
 		// …and NOT through Apply: a settings change is not a play, so
 		// it mints no undo entry. Otherwise lowering the undo limit
 		// could be taken back with the undo it was meant to stop, and
@@ -1555,6 +1562,20 @@ func changesFormat(current game.TableSettings, action actions.Action) bool {
 		return false
 	}
 	return p.Format.Spec().Format != current.EffectiveFormat()
+}
+
+// turnsOffCasual reports whether a table-settings action turns the
+// Casual option off at a table that has it (seam S7-32). A patch that
+// does not parse is left to Dispatch to refuse.
+func turnsOffCasual(current game.TableSettings, action actions.Action) bool {
+	if action.Type != actions.TypeSetTableSettings || !current.Casual {
+		return false
+	}
+	var p game.SettingsPatch
+	if err := json.Unmarshal(action.Params, &p); err != nil || p.Casual == nil {
+		return false
+	}
+	return !*p.Casual
 }
 
 // classifyActionError maps a dispatch-time error from the game or
