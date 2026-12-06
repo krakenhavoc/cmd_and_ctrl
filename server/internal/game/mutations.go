@@ -7783,6 +7783,15 @@ func (g *Game) battlefieldWatchesLocked(kind EventKind) bool {
 			}
 		}
 	}
+	// A face-up scheme's abilities function from the command zone (CR 314.4,
+	// ADR 0231): Nature Shields Its Own watches the unblocked-attacker event.
+	for _, scheme := range g.faceUpSchemesLocked() {
+		for _, t := range triggersOf(scheme) {
+			if triggerWatches(t.Watches, kind) && TriggerWatchesFromZone(t, ZoneBattlefield) {
+				return true
+			}
+		}
+	}
 	return false
 }
 
