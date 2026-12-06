@@ -3059,6 +3059,7 @@ confirm confirm/verazol-the-split-current-copy
 confirm confirm/very-cryptic-command-reveal
 confirm confirm/vhati-il-dal-base-pt
 confirm confirm/voidmage-husher-return
+confirm confirm/volrath-vanguard-top-of-library
 confirm confirm/vrondiss-dragon-spirit
 confirm confirm/vrondiss-self-damage
 confirm confirm/wandering-archaic-copy
