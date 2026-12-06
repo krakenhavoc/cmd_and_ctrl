@@ -1112,7 +1112,13 @@ declaration (they work from the emblem container, as a conspiracy's do), and
 vanguard file is what puts the card in the pool. In a test,
 `effectstest.GiveVanguard(t, g, p, oracle, hand, life)` puts it in a seat's
 command zone and returns its instance ID, which `ActivateCatalogAbility`
-takes. "You begin the game with …" has no hook yet.
+takes. "You begin the game with …" has no hook yet. A printed "Requirement —"
+line is `Spec.VanguardRequirement` (a closed key in
+`game/vanguard_requirement.go`): a seat whose starting deck does not meet it is
+not dealt the card. "Draw an additional card" for a spell of yours is a
+`DrawInstructionExtra` replacement that reads
+`g.ResolvingSpellKindForEffect()`. "Return a creature with mana value X" as a
+cost sets `ManaValueEqualsX` on the `ReturnToHandCost` filter.
 
 ### Commander-rule variants (S7-22, #6479)
 

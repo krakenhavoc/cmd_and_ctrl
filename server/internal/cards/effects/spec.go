@@ -2335,6 +2335,10 @@ type Spec struct {
 	// (Mulligans continue as normal.)" (Rift; S7-06): the owner is asked as
 	// the deal begins (game/starting_deck.go).
 	StartInOpeningHand bool
+	// VanguardRequirement is a vanguard's printed "Requirement —" line
+	// (CR 313 has none; the card's own text is the rule): a seat whose
+	// starting deck does not meet it is not dealt the vanguard.
+	VanguardRequirement game.VanguardRequirement
 	// BeginInGraveyard is "You may begin the game with this card in your
 	// graveyard. If you do, you lose N life." (Buried Ogre, S7-12): the
 	// engine asks its owner before the libraries are shuffled

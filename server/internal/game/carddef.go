@@ -90,6 +90,12 @@ type CardDef struct {
 	// game with this in your opening hand. If you do, draw one fewer
 	// card." (Rift; S7-06, starting_deck.go). False for every other card.
 	StartInOpeningHand bool
+	// VanguardRequirement is a vanguard's printed "Requirement —" line
+	// as a closed key (ral's Vanguard: only instants, sorceries and
+	// lands in the starting deck). A seat whose deck does not meet it
+	// is not dealt that vanguard (vanguard_requirement.go). Empty for
+	// every other card.
+	VanguardRequirement VanguardRequirement
 	// BeginInGraveyard is "You may begin the game with this card in your
 	// graveyard. If you do, you lose N life." (Buried Ogre;
 	// un_one_offs.go, S7-12). Nil for every other card.
