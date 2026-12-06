@@ -4977,6 +4977,7 @@ steps then-steps/braids-arisen-nightmare-consequence
 steps then-steps/cease-gain-and-draw
 steps then-steps/cirdan-the-shipwright-draws
 steps then-steps/court-of-ambition-loss
+steps then-steps/crime-scene
 steps then-steps/cyclonus-connive-draw-and-discard
 steps then-steps/cyclonus-connive-rest
 steps then-steps/damocles-base-lose-and-draw
@@ -7663,6 +7664,7 @@ vote vote/cirdan-the-shipwright
 vote vote/coercive-portal
 vote vote/council-guardian
 vote vote/councils-judgment
+vote vote/crime-scene
 vote vote/custodi-squire
 vote vote/elrond-of-the-white-council
 vote vote/emissary-green

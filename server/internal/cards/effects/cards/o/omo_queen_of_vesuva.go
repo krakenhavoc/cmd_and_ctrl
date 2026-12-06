@@ -1,8 +1,6 @@
 package cardso
 
 import (
-	"slices"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -51,29 +49,6 @@ func init() {
 		Name:         name,
 		Completeness: effects.CompletenessFull,
 		Triggered:    []game.TriggeredAbility{trigger},
-		Static: []game.StaticAbility{
-			{
-				Label: "Each land with an everything counter on it is every land type in addition to its other types.",
-				Layer: game.Layer4Type,
-				AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
-					return target.IsLand() && target.Counters[kind] > 0
-				},
-				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-					for _, t := range game.LandTypes {
-						if !slices.Contains(c.Subtypes, t) {
-							c.Subtypes = append(c.Subtypes, t)
-						}
-					}
-				},
-			},
-			{
-				Label: "Each nonland creature with an everything counter on it is every creature type.",
-				Layer: game.Layer4Type,
-				AppliesTo: func(target *game.Card, _ *game.Game, _ *game.Card) bool {
-					return target.IsCreature() && !target.IsLand() && target.Counters[kind] > 0
-				},
-				Apply: effects.ApplyAllCreatureTypes,
-			},
-		},
+		Static:       effects.EverythingCounterStatics(),
 	})
 }

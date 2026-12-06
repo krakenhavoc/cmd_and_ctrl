@@ -17946,6 +17946,17 @@ above. Their rows are in `coverage/planar_cards.txt`.
   `UpToNCardsInYourGraveyard`, `PlayersTiedForLeastLife`,
   `EachPlayerChoosesOneThenDestroy`, and the Pizza and Li'l Giri tokens.
 - **Tests** are `tests/p/planes_s7_02_test.go` and `planes_s7_02_b_test.go`.
+- **Batch f194** (`tests/p/planes_gap7_f194_test.go`): a plane may print
+  *While voting, you may vote an additional time* (`ExtraVote:
+  game.ExtraVoteYouMay`, Crime Scene): the vote reads the face-up plane's
+  static for the planar controller. A plane may grant a spell an alternative
+  cost (`GrantedAlternativeCosts`, Flamekin Village Square's evoke at the mana
+  cost less {3}: `EvokeForCreatureSpellsYouCastReducedBy`). **Bottle**
+  (Cola Bottling Plant) is `BottleTopCard`: impulse exile linked to the plane,
+  read back with `BottledCards`, each moved with
+  `g.PutCardIntoGraveyardForEffect`. A combined "when you planeswalk here and
+  whenever chaos ensues" ability is `WhenYouPlaneswalkToThisAndWheneverChaosEnsues`
+  (`s82_gap7_f194_helpers.go`).
 
 ### Host and augment (S7-09, #6479)
 
