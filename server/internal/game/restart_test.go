@@ -427,6 +427,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// #4973: a restarted game is a new game, so no spell has been
 		// cast in it yet (First Contact).
 		"FirstSpellCast": true,
+		// S82 GAP7 f191: and none of them was outside the starting deck.
+		"NonDeckSpellsCast": true,
 		// #6164: the new game records its own turns' life totals.
 		"LifeAsTurnBegan": true, "LifeAsTurnBeganSeq": true,
 		// S82 OLD b900: and the untapped lands each turn began with.

@@ -116489,6 +116489,7 @@ seats[].mulliganBottoming	bool
 seats[].mulliganDecided	bool
 seats[].mulligansTaken	number:int
 seats[].name	string
+seats[].nonDeckSpellsCast	number:int
 seats[].openingHandStarts	array
 seats[].openingHandStarts[]	custom(uuid.UUID)
 seats[].poison	number:int

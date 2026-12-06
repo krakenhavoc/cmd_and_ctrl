@@ -2844,6 +2844,12 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			}
 		}
 	}
+	// S7-16 / f191: the spells this player has cast this game that were
+	// not from their starting deck (Echogoyfs).
+	if !g.FromStartingDeckOf(card, playerID) {
+		p.NonDeckSpellsCast++
+		g.layerVersion.Add(1)
+	}
 	// S19 sub-PR 6: per-turn cast tally, bumped BEFORE EventCast so
 	// "first noncreature spell each turn" predicates see this spell
 	// counted (Noncreature == 1 means "this is the first").

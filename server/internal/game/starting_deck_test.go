@@ -306,3 +306,20 @@ func TestStartInOpeningHandSurvivesSnapshot(t *testing.T) {
 		t.Fatal("the restored answer did not start Rift in the hand")
 	}
 }
+
+// Echogoyfs' count (S82 GAP7 batch f191) survives a snapshot and a clone, and
+// reads as zero for a player who has cast nothing.
+func TestSpellsNotFromStartingDeckCastSurvivesSnapshotAndClone(t *testing.T) {
+	g, me, _ := startingDeckTable(t)
+	if n := g.SpellsNotFromStartingDeckCastForEffect(me.ID); n != 0 {
+		t.Fatalf("a player who cast nothing has count %d", n)
+	}
+	me.NonDeckSpellsCast = 3
+	_, restored := roundTrip(t, g)
+	if n := restored.SpellsNotFromStartingDeckCastForEffect(restored.Seats[0].ID); n != 3 {
+		t.Errorf("the restored count is %d, want 3", n)
+	}
+	if n := g.SpellsNotFromStartingDeckCastForEffect(uuid.New()); n != 0 {
+		t.Errorf("an unknown player has count %d", n)
+	}
+}

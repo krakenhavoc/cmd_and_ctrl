@@ -618,6 +618,17 @@ type Player struct {
 	// cast yet". Additive within the snapshot version (#4973).
 	FirstSpellCast ObjectRef
 
+	// NonDeckSpellsCast is how many spells this player has
+	// cast this game that were not from their starting deck (S82 GAP7
+	// batch f191, #6479; Echogoyfs' actualize: "the number of spells
+	// you've cast this game that weren't from your starting deck").
+	// Counted once as each cast completes (CR 601.2i), by the
+	// provenance of S7-06 (FromStartingDeckOf): a conjured card, a card
+	// brought in from outside the game and another player's card
+	// count; a copy is not cast (CR 707.10). It only climbs.
+	// Additive within the snapshot version.
+	NonDeckSpellsCast int
+
 	// Counters is the per-player named counter map (S13.2 — poison,
 	// energy, experience, rad, plus any homebrew). Distinct from the
 	// per-card Card.Counters map. The legacy single-int Player.Poison
