@@ -3386,6 +3386,7 @@ option option-pick/braids-arisen-nightmare-sacrifice-or-lose-life
 option option-pick/bribe-taker-counter
 option option-pick/bucolic-ranch-top-card
 option option-pick/burning-cinder-fury-chosen
+option option-pick/buzzing-whack-a-doodle-opponent
 option option-pick/cabaretti-ascendancy-top-card
 option option-pick/catastrophe-lands-or-creatures
 option option-pick/celestial-toymaker-pile
@@ -7636,6 +7637,7 @@ tail zombie-apocalypse/destroy-humans
 tail zukos-exile/after-exile
 tail zurs-weirding/card-to-graveyard
 tapcost waterbend
+vote secret/buzzing-whack-a-doodle
 vote secret/call-to-the-void
 vote secret/cunning-azurescale
 vote secret/divining-dive

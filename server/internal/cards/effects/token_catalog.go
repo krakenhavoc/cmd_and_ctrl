@@ -390,6 +390,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedBlingEquipmentToken,
 	// The Keeper of Four Scythes' Scythe: an Equipment token, +1/+1, equip {2} (S82 gap7 f075).
 	printedScytheEquipmentToken,
+	// The Keeper of the Yellow Hat's Yellow Hat: a legendary Equipment token, +4/+4 and lifelink, equip {2} (S82 gap7 f263).
+	printedYellowHatEquipmentToken,
 
 	// Alien Invasion's Alien: haste, and it must attack each combat.
 	printedAlienToken,
