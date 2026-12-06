@@ -2998,6 +2998,7 @@ confirm confirm/sporogenesis-fungus-counter
 confirm confirm/staff-room-face-up-or-counter
 confirm confirm/star-athlete-sacrifice-or-damage
 confirm confirm/stardew-valley-gain-control
+confirm confirm/starke-vanguard-draw-and-bottom
 confirm confirm/start-the-tardis-planeswalk
 confirm confirm/stensia-uprising-sacrifice
 confirm confirm/stromgald-spy-reveal-hand
