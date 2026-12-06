@@ -4114,8 +4114,8 @@ payunless pay-unless/mtenda-lion-prevent-combat-damage
 payunless pay-unless/mudslide-untap
 payunless pay-unless/murasa-ranger-counters
 payunless pay-unless/musician-destroy
-payunless pay-unless/my-genius-knows-no-bounds-gain-and-draw
 payunless pay-unless/my-forces-are-innumerable-abandon
+payunless pay-unless/my-genius-knows-no-bounds-gain-and-draw
 payunless pay-unless/mystic-remora-may-draw
 payunless pay-unless/nadir-kraken-grow-and-tentacle
 payunless pay-unless/natural-unity-counter
