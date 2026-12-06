@@ -3479,6 +3479,7 @@ option option-pick/fandaniel-telophoroi-ascian-sacrifice-or-lose-life
 option option-pick/faramir-prince-of-ithilien-opponent
 option option-pick/fateful-handoff-opponent
 option option-pick/favored-enemy-opponent
+option option-pick/feed-the-machine-self-or-others
 option option-pick/fertile-imagination-card-type
 option option-pick/fervent-mastery-opponent
 option option-pick/flicker-return-under-an-opponent
@@ -3961,6 +3962,7 @@ payunless pay-unless/esper-sentinel-draw
 payunless pay-unless/estwald-shieldbasher-indestructible
 payunless pay-unless/eternal-taskmaster-return
 payunless pay-unless/euru-acorn-scrounger-conjure
+payunless pay-unless/every-last-vestige-shall-rot-bottom
 payunless pay-unless/excise-exile
 payunless pay-unless/extort-drain
 payunless pay-unless/eye-of-vecna-draw-and-lose
