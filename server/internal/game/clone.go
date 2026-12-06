@@ -889,6 +889,7 @@ func clonePlayer(p *Player) *Player {
 	out.Junkyard = cloneZone(p.Junkyard)
 	out.ContraptionDeck = cloneZone(p.ContraptionDeck)
 	out.SchemeDeck = cloneZone(p.SchemeDeck)
+	out.SchemesInMotionInstead = append([]int(nil), p.SchemesInMotionInstead...)
 	out.Scrapheap = cloneZone(p.Scrapheap)
 	// ADR 0018's eighth amendment: game state, cloned with the seat.
 	out.TriggerOrderMemory = copyTriggerOrderMemory(p.TriggerOrderMemory)

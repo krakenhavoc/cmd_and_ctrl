@@ -211,6 +211,13 @@ type Player struct {
 	// (IsScheme). Nil for every other player.
 	SchemeDeck *Zone
 
+	// SchemesInMotionInstead is the archenemy's pending "the next time
+	// you would set a scheme in motion, set N schemes in motion instead"
+	// replacements (Plots That Span Centuries; GAP7 seam S7-23,
+	// archenemy_cross_mode.go), N each, oldest first. Each is used up
+	// by the first set in motion it replaces (CR 614.5). Plain data.
+	SchemesInMotionInstead []int
+
 	// ContraptionDeck is this player's supplementary Contraption deck
 	// (contraptions.go): face down, shuffled before the game begins, in
 	// the command zone, built exactly as AttractionDeck is (no ZoneRef

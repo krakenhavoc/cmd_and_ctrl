@@ -888,6 +888,8 @@ var playerFields = plan(
 	// the archenemy; a face-up scheme rides Emblems.
 	"Archenemy", carried, "",
 	"SchemeDeck", carried, "",
+	// S7-23: Plots That Span Centuries' pending replacement.
+	"SchemesInMotionInstead", carried, "",
 	"StickerSheetPool", carried, "",
 	"StickerSheets", carried, "",
 	"HasSideboard", carried, "",

@@ -1713,6 +1713,9 @@ choose choose-cards/mudslide-untap
 choose choose-cards/mulligan-bottom
 choose choose-cards/murk-strider-picked
 choose choose-cards/murmurs-from-beyond-chosen
+choose choose-cards/my-followers-ascend-creature
+choose choose-cards/my-will-is-irresistible-archenemy
+choose choose-cards/my-will-is-irresistible-opponent
 choose choose-cards/myr-battlesphere-tap
 choose choose-cards/mystic-meditation-discard-two-unless-creature
 choose choose-cards/nael-avizoa-aeronaut-arranged
@@ -1746,6 +1749,7 @@ choose choose-cards/nihiloor-tap-for-opponent
 choose choose-cards/ninjas-blades-loot
 choose choose-cards/nissa-of-shadowed-boughs-put
 choose choose-cards/niv-mizzet-reborn-color-pair
+choose choose-cards/no-secret-is-hidden-from-me-repeat
 choose choose-cards/north-wind-avatar-take
 choose choose-cards/northampton-farm-return
 choose choose-cards/nothing
@@ -1824,6 +1828,7 @@ choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
 choose choose-cards/one-last-job-host
+choose choose-cards/only-i-know-what-awaits-type
 choose choose-cards/opening-hand-exile
 choose choose-cards/oracle-of-bones-cast
 choose choose-cards/ordered-pick-leg
@@ -1863,6 +1868,8 @@ choose choose-cards/polygraph-orb-punisher-discarded
 choose choose-cards/populate
 choose choose-cards/port-of-karfell-return
 choose choose-cards/portent-of-calamity-card-type
+choose choose-cards/power-without-equal-second
+choose choose-cards/power-without-equal-third
 choose choose-cards/prairie-survivalist-pump
 choose choose-cards/precursor-golem-copy-order
 choose choose-cards/preeminent-captain-put
@@ -5708,6 +5715,7 @@ tail exile-then/trystan-penitent-culler
 tail exile-then/tymaret-calls-the-dead-zombie
 tail exile-then/venom-deadly-devourer-counters
 tail exile-until-nonland/grant-cast
+tail exile-until-nonland/no-secret-is-hidden-from-me
 tail exile-until/record-event-return
 tail exile-until/record-return
 tail exile/calim-djinn-emperor-both-exiled
