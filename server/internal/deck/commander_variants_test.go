@@ -141,3 +141,17 @@ func TestVariantEligibilityKeepsTheLegalityCheck(t *testing.T) {
 		t.Fatalf("a not_legal promoted commander was accepted")
 	}
 }
+
+func TestReadyToRunPairsNeedTheWordOnBoth(t *testing.T) {
+	runner := func(name string) cards.Card {
+		return variantCard(name, "Legendary Creature — Cat Gamer",
+			"Flying\nReady to run (You can have two commanders if both have ready to run.)", "G")
+	}
+	plain := variantCard("Isamaru, Hound of Konda", "Legendary Creature — Dog", "First strike", "G")
+	if vs := commanderViolations(t, runner("The Milling Runner"), runner("The Bus Runner")); len(vs) != 0 {
+		t.Errorf("two Runners refused: %+v", vs)
+	}
+	if vs := commanderViolations(t, runner("The Milling Runner"), plain); len(vs) == 0 {
+		t.Error("a Runner paired with a card that lacks ready to run")
+	}
+}
