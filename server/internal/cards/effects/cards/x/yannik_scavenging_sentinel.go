@@ -51,21 +51,11 @@ func yannikChoose(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	return effects.ChoosePermanents{
-		Question: "Yannik, Scavenging Sentinel — exile another creature you control until Yannik leaves the battlefield",
-		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-			ids := effects.PermanentsControlledByMatching(g, of,
-				effects.And(effects.Creature(), effects.NotSelf(src)))
-			// #6099: a creature token The Master, Multiplied protects
-			// from this trigger is not a legal choice.
-			ids = effects.ExileableByTrigger(g, ids)
-			if len(ids) == 0 {
-				return nil, 0, 0
-			}
-			return ids, 1, 1
-		},
-		Keyed: yannikChosen,
-		Carry: []uuid.UUID{ref.ID},
-		Nums:  []int{ref.Epoch},
+		Question:   "Yannik, Scavenging Sentinel — exile another creature you control until Yannik leaves the battlefield",
+		Candidates: effects.OtherCreaturesYouControlToExile(src),
+		Keyed:      yannikChosen,
+		Carry:      []uuid.UUID{ref.ID},
+		Nums:       []int{ref.Epoch},
 	}.Apply(ctx)
 }
 
