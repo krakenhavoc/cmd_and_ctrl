@@ -166,6 +166,9 @@ func (g *Game) EffectiveLandDropsLocked(p *Player) int {
 		}
 	}
 	n += g.planarChoiceLandPlaysLocked(p.ID)
+	// CR 314.4: a face-up scheme's "you may play an additional land on
+	// each of your turns" (archenemy_sources_f216.go).
+	n += g.schemeLandPlaysLocked(p)
 	n += g.ExtraLandDropsThisTurn[p.ID]
 	if n < 0 {
 		return 0

@@ -17946,6 +17946,34 @@ above. Their rows are in `coverage/planar_cards.txt`.
   `UpToNCardsInYourGraveyard`, `PlayersTiedForLeastLife`,
   `EachPlayerChoosesOneThenDestroy`, and the Pizza and Li'l Giri tokens.
 - **Tests** are `tests/p/planes_s7_02_test.go` and `planes_s7_02_b_test.go`.
+- **Batch f194** (`tests/p/planes_gap7_f194_test.go`): a plane may print
+  *While voting, you may vote an additional time* (`ExtraVote:
+  game.ExtraVoteYouMay`, Crime Scene): the vote reads the face-up plane's
+  static for the planar controller. A plane may grant a spell an alternative
+  cost (`GrantedAlternativeCosts`, Flamekin Village Square's evoke at the mana
+  cost less {3}: `EvokeForCreatureSpellsYouCastReducedBy`). **Bottle**
+  (Cola Bottling Plant) is `BottleTopCard`: impulse exile linked to the plane,
+  read back with `BottledCards`, each moved with
+  `g.PutCardIntoGraveyardForEffect`. A combined "when you planeswalk here and
+  whenever chaos ensues" ability is `WhenYouPlaneswalkToThisAndWheneverChaosEnsues`
+  (`s82_gap7_f194_helpers.go`).
+- **Batch f195** (`tests/p/planes_gap7_f195_test.go`): a plane's cost modifier
+  reaches every player's spells (`CostsLess` with a name predicate, Georgia
+  Technical Institute; letters via `NameHasLetter` and
+  `LettersInNamesOfPermanentsYouControl`). A plane grants a bundle to a type of
+  permanent like Besieged Viking Village (`GrantAbilities` over Vehicles,
+  Grachtengordel, with the `RondvaartbootToken`). "Each player may put a land
+  card from their hand" in turn order is `F195EachPlayerMayPutALandFromHand`; a
+  non-mana "whenever you tap a nonbasic land for mana" watches
+  `EventManaAbilityActivated` with `B20LandTappedForMana`. A phenomenon that
+  puts another player's revealed card under a third player's control uses
+  `PutFromLibraryOntoBattlefield{Player, LibraryOwner}` (Gravitational Capture).
+- **Batch f196** (`tests/p/planes_gap7_f196_test.go`): a plane's "clash with
+  target opponent" is `Targeting(..., TargetPlayer("target opponent",
+  Opponent()))` over `Clash{Opponent}`, and "whenever you win a clash" is
+  `On(EventClashWon, YouWonAClash)` (Lorwyn Arena). "Reveals until a creature card,
+  puts it onto the battlefield, the rest on the bottom" for another player is
+  `RevealUntilThenPutOntoBattlefieldFor` (Jalira's Showroom).
 
 ### Host and augment (S7-09, #6479)
 

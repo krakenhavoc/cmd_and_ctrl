@@ -318,6 +318,7 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		ModCantBeBlockedByTokens:       true, // Legion Loyalist, cases in scoped_block_rules_tokens_test.go
 		ModCantBeBlockedByObject:       true, // #4307, cases in scoped_block_rules_object_test.go
 		ModCantBeBlockedByMoreThan:     true, // cases in scoped_block_rules_max_test.go
+		ModSchemesCantBeSetInMotion:    true, // GAP7 f218 (All in Good Time), cases in cards/effects/tests/s82v/schemes_gap7_f218_test.go
 		// #1651: cantHaveKeywords has a case above; waiveHexproof is read
 		// by targeting, not a layer, and its cases are in
 		// cant_have_1651_test.go here and in cards/effects.

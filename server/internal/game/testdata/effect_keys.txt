@@ -333,6 +333,7 @@ body gap-b215/ancient-bronze-dragon-counters
 body gap-b220-swashbuckler-extraordinaire/double-strike
 body gap-b55-voltstorm-angel/modes
 body gap-b82/land-damages-creature
+body gap7-f202/princess-snowfall-dwarves
 body garruk-curse-breaker/attacker-gets-plus-two-and-trample
 body gastal-blockbuster/destroy
 body gaze-of-pain/damage-equal-to-its-power
@@ -477,7 +478,9 @@ body monarch/become
 body monarch/crown
 body monarch/draw
 body msc-m5/origin-of-thor-counter
+body my-undead-horde-awakens/abandon
 body narset-of-the-ancient-way/damage
+body nature-shields-its-own/abandon
 body necropotence/deliver-exiled
 body nefarious-lich/exile-that-many
 body nemata-primeval-warden/saproling
@@ -1093,6 +1096,7 @@ choose choose-cards/chomping-mastasaur-discard-then-seek
 choose choose-cards/chrome-courier-take
 choose choose-cards/cirdan-the-shipwright-put
 choose choose-cards/civil-servant-tap
+choose choose-cards/claire-dloon-token-from-graveyard-or-hand
 choose choose-cards/clarion-ultimatum-five-permanents
 choose choose-cards/cloak-a-card-from-your-hand
 choose choose-cards/cmdr2-b09-florian-exile
@@ -1141,6 +1145,7 @@ choose choose-cards/currency-converter-put-away
 choose choose-cards/curse-of-oblivion-exile
 choose choose-cards/cyclonus-connive-discarded
 choose choose-cards/cytoshape-copy
+choose choose-cards/dance-pathetic-marionette-picked
 choose choose-cards/danitha-benalias-hope-attach
 choose choose-cards/danse-macabre-return
 choose choose-cards/dark-bargain-take
@@ -1521,6 +1526,7 @@ choose choose-cards/loamcrafter-faun-discard
 choose choose-cards/london-mulligan-bottom
 choose choose-cards/lord-of-the-void-creature
 choose choose-cards/lord-windgrace-draw
+choose choose-cards/lorwyn-arena-cast
 choose choose-cards/lost-monarch-of-ifnir-return-creature
 choose choose-cards/ludevic-olag-copy
 choose choose-cards/lumbering-battlement-exile
@@ -1713,6 +1719,9 @@ choose choose-cards/mudslide-untap
 choose choose-cards/mulligan-bottom
 choose choose-cards/murk-strider-picked
 choose choose-cards/murmurs-from-beyond-chosen
+choose choose-cards/my-followers-ascend-creature
+choose choose-cards/my-will-is-irresistible-archenemy
+choose choose-cards/my-will-is-irresistible-opponent
 choose choose-cards/myr-battlesphere-tap
 choose choose-cards/mystic-meditation-discard-two-unless-creature
 choose choose-cards/nael-avizoa-aeronaut-arranged
@@ -1723,6 +1732,7 @@ choose choose-cards/nahiris-resolve-exile
 choose choose-cards/nantuko-cultivator-discard
 choose choose-cards/narset-of-the-ancient-way-discarded
 choose choose-cards/narset-transcendent-take
+choose choose-cards/nature-demands-an-offering-chosen
 choose choose-cards/nautiloid-ship-return
 choose choose-cards/necrobloom-dredge-pick
 choose choose-cards/necromantic-selection-pick
@@ -1746,6 +1756,7 @@ choose choose-cards/nihiloor-tap-for-opponent
 choose choose-cards/ninjas-blades-loot
 choose choose-cards/nissa-of-shadowed-boughs-put
 choose choose-cards/niv-mizzet-reborn-color-pair
+choose choose-cards/no-secret-is-hidden-from-me-repeat
 choose choose-cards/north-wind-avatar-take
 choose choose-cards/northampton-farm-return
 choose choose-cards/nothing
@@ -1824,6 +1835,7 @@ choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
 choose choose-cards/omnispell-adept-cast
 choose choose-cards/one-last-job-host
+choose choose-cards/only-i-know-what-awaits-type
 choose choose-cards/opening-hand-exile
 choose choose-cards/oracle-of-bones-cast
 choose choose-cards/ordered-pick-leg
@@ -1863,6 +1875,8 @@ choose choose-cards/polygraph-orb-punisher-discarded
 choose choose-cards/populate
 choose choose-cards/port-of-karfell-return
 choose choose-cards/portent-of-calamity-card-type
+choose choose-cards/power-without-equal-second
+choose choose-cards/power-without-equal-third
 choose choose-cards/prairie-survivalist-pump
 choose choose-cards/precursor-golem-copy-order
 choose choose-cards/preeminent-captain-put
@@ -1954,6 +1968,7 @@ choose choose-cards/rottenmouth-viper-punisher-discarded
 choose choose-cards/rowans-grim-search-pick
 choose choose-cards/rpr-primal-empathy-counter
 choose choose-cards/run-leg
+choose choose-cards/running-is-useless-destroy
 choose choose-cards/ruthless-negotiation-exile
 choose choose-cards/s82-afr-b04-interrogate-play
 choose choose-cards/s82-afr-b08-holy-avenger-aura
@@ -2427,6 +2442,8 @@ choose choose-cards/yggdrasil-return
 choose choose-cards/yorion-sky-nomad-exile
 choose choose-cards/yotia-declares-war-tap
 choose choose-cards/young-necromancer-exile-two
+choose choose-cards/your-mistake-is-my-triumph-reanimate
+choose choose-cards/your-nightmares-are-delicious-discarded
 choose choose-cards/yue-the-moon-spirit-cast
 choose choose-cards/yuffie-materia-hunter-attach
 choose choose-cards/yunas-decision-put
@@ -2644,6 +2661,7 @@ condition girl-in-the-fireplace/creature-combat-damage-to-player
 condition good-king-mog/you-cast-a-noncreature-spell
 condition graveyard/card-into-an-opponents
 condition havengul-lich/you-cast-it
+condition leaves/the-linked-creature
 condition loki-laufeyson/next-cast
 condition lose-control-of-that/lost-control
 condition ltb/acidic-dagger-creature-left
@@ -2865,6 +2883,7 @@ confirm confirm/msh-a6-nick-fury-transform
 confirm confirm/msh-a8-kingpin-pay-life
 confirm confirm/multiform-wonder-pump
 confirm confirm/murk-strider-confirm
+confirm confirm/my-undead-horde-awakens-put
 confirm confirm/myr-custodian-scry
 confirm confirm/myriad-copy
 confirm confirm/mystic-remora-draw
@@ -2922,6 +2941,7 @@ confirm confirm/rampant-frogantua-mill
 confirm confirm/raphaels-technique-may-wheel
 confirm confirm/ratchet-field-medic-convert
 confirm confirm/reactor-raid-sacrifice
+confirm confirm/reality-is-mine-to-control-abandon
 confirm confirm/reckless-endeavor-result
 confirm confirm/red-smothering-tithe-damage-or-treasure
 confirm confirm/requiem-monolith-ping
@@ -3464,6 +3484,7 @@ option option-pick/fandaniel-telophoroi-ascian-sacrifice-or-lose-life
 option option-pick/faramir-prince-of-ithilien-opponent
 option option-pick/fateful-handoff-opponent
 option option-pick/favored-enemy-opponent
+option option-pick/feed-the-machine-self-or-others
 option option-pick/fertile-imagination-card-type
 option option-pick/fervent-mastery-opponent
 option option-pick/flicker-return-under-an-opponent
@@ -3541,6 +3562,7 @@ option option-pick/mana-vortex-sacrifice-or-counter
 option option-pick/manifold-mouse-keyword
 option option-pick/master-of-ceremonies-answer
 option option-pick/master-of-winds-base-pt
+option option-pick/may-civilization-collapse-self-or-others
 option option-pick/may-the-mana-be-with-you-shockland
 option option-pick/me-the-immortal-counter
 option option-pick/meandered-towershell-attacks
@@ -3718,6 +3740,7 @@ option option-pick/steam-augury-chooser
 option option-pick/steel-seraph-keyword
 option option-pick/step-between-worlds-shuffle
 option option-pick/strefan-maurer-progenitor-attacks
+option option-pick/surrender-your-thoughts-answer
 option option-pick/swiftspears-teachings-keyword
 option option-pick/sylvan-offering-elves
 option option-pick/sylvan-offering-treefolk
@@ -3732,7 +3755,9 @@ option option-pick/the-black-gate-most-life
 option option-pick/the-cloning-of-shredder-copy
 option option-pick/the-duke-of-midrange-card
 option option-pick/the-fallen-apart-remove-a-body-part
+option option-pick/the-fate-of-the-flammable-answer
 option option-pick/the-master-gallifreys-end-opponent
+option option-pick/the-mighty-will-fall-opponent
 option option-pick/the-night-of-the-doctor-counter
 option option-pick/the-third-doctor-token
 option option-pick/the-unluckiest-planeswalker-attach
@@ -3946,6 +3971,7 @@ payunless pay-unless/esper-sentinel-draw
 payunless pay-unless/estwald-shieldbasher-indestructible
 payunless pay-unless/eternal-taskmaster-return
 payunless pay-unless/euru-acorn-scrounger-conjure
+payunless pay-unless/every-last-vestige-shall-rot-bottom
 payunless pay-unless/excise-exile
 payunless pay-unless/extort-drain
 payunless pay-unless/eye-of-vecna-draw-and-lose
@@ -4088,6 +4114,8 @@ payunless pay-unless/mtenda-lion-prevent-combat-damage
 payunless pay-unless/mudslide-untap
 payunless pay-unless/murasa-ranger-counters
 payunless pay-unless/musician-destroy
+payunless pay-unless/my-forces-are-innumerable-abandon
+payunless pay-unless/my-genius-knows-no-bounds-gain-and-draw
 payunless pay-unless/mystic-remora-may-draw
 payunless pay-unless/nadir-kraken-grow-and-tentacle
 payunless pay-unless/natural-unity-counter
@@ -4367,6 +4395,7 @@ payunless pay-unless/weakstones-subjugation-tap
 payunless pay-unless/weapons-vendor-attach
 payunless pay-unless/well-of-lost-dreams-draw
 payunless pay-unless/wharf-infiltrator-eldrazi-horror
+payunless pay-unless/which-of-you-burns-brightest-x-damage
 payunless pay-unless/white-rhystic-study-may-draw
 payunless pay-unless/widespread-thieving-play
 payunless pay-unless/wildborn-preserver-counters
@@ -4573,6 +4602,7 @@ run prompt-run/entrapment-maneuver-soldiers
 run prompt-run/entrust-the-spark-search
 run prompt-run/eumidian-wastewaker-sacrifice
 run prompt-run/euru-acorn-scrounger-acorns
+run prompt-run/every-dream-a-nightmare-draw
 run prompt-run/excavating-anurid-sacrifice
 run prompt-run/exploit-colonel-autumn
 run prompt-run/exploit-diver-skaab
@@ -4611,6 +4641,7 @@ run prompt-run/fall-of-the-first-civilization-keep
 run prompt-run/fall-of-the-impostor-exile
 run prompt-run/fanatic-of-the-harrowing-draw
 run prompt-run/fatal-grudge-draw
+run prompt-run/fear-of-change-chosen
 run prompt-run/feed-the-pack-wolves
 run prompt-run/felothar-sacrifice
 run prompt-run/final-showdown-indestructible
@@ -4707,6 +4738,7 @@ run prompt-run/nahiris-lithoforming-sacrifice
 run prompt-run/namazu-trader-surveil
 run prompt-run/necrotic-hex-zombies
 run prompt-run/neo-invoke-despair-after
+run prompt-run/no-one-will-hear-your-cries-sacrifice
 run prompt-run/nyssa-of-traken-sacrifice
 run prompt-run/old-b178-consume-gain-power
 run prompt-run/old-b516-archdemon-of-unx-zombie
@@ -4725,9 +4757,11 @@ run prompt-run/old-d055-words-of-waste
 run prompt-run/old-d055-words-of-wind-return
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
+run prompt-run/only-blood-ends-your-nightmares-discard
 run prompt-run/opponent-takes-control-picked
 run prompt-run/osseous-sticktwister-discarded
 run prompt-run/osseous-sticktwister-sacrificed
+run prompt-run/pay-tribute-to-me-second-edict
 run prompt-run/phenomenon-investigators-return
 run prompt-run/pippins-bravery-sacrifice
 run prompt-run/pitiless-carnage-sacrifice
@@ -4969,6 +5003,7 @@ steps then-steps/braids-arisen-nightmare-consequence
 steps then-steps/cease-gain-and-draw
 steps then-steps/cirdan-the-shipwright-draws
 steps then-steps/court-of-ambition-loss
+steps then-steps/crime-scene
 steps then-steps/cyclonus-connive-draw-and-discard
 steps then-steps/cyclonus-connive-rest
 steps then-steps/damocles-base-lose-and-draw
@@ -5424,6 +5459,7 @@ tail demilich/copy-exiled
 tail demonic-consultation/after-mill
 tail demonic-consultation/taken
 tail demonlord-belzenlok/put-into-hand
+tail denied/named
 tail descent-into-madness/exile
 tail destroy-then/smashing-success-treasure
 tail destroy-then/sylvan-primordial-forests
@@ -5694,6 +5730,7 @@ tail exile-from-hand-and-plot/plot
 tail exile-pile/praesidium-protectiva-back-on-top
 tail exile-then-token-copy/anikthea-hand-of-erebos
 tail exile-then-token-copy/ardyn-the-usurper
+tail exile-then-token-copy/fear-of-ridicule
 tail exile-then-token-copy/lazotep-quarry
 tail exile-then-token-copy/restore-relic
 tail exile-then-token-copy/the-scarab-god
@@ -5708,6 +5745,7 @@ tail exile-then/trystan-penitent-culler
 tail exile-then/tymaret-calls-the-dead-zombie
 tail exile-then/venom-deadly-devourer-counters
 tail exile-until-nonland/grant-cast
+tail exile-until-nonland/no-secret-is-hidden-from-me
 tail exile-until/record-event-return
 tail exile-until/record-return
 tail exile/calim-djinn-emperor-both-exiled
@@ -5724,11 +5762,13 @@ tail extraction-family/after-exile-any-number
 tail extraction-specialist/cant-attack-or-block
 tail eye-of-jace/graveyard-check
 tail f158/decisions-taken
+tail f195/orchard-land-then-next-player
 tail fabled-passage/untap-that-land
 tail faerie-artisans/exile-other-tokens
 tail faerie-impostor/after-bounce
 tail fang-rokus-companion/spirit
 tail fated-return/entered
+tail fear-of-change/exiled
 tail fecund-greenshell/land-declined-into-hand
 tail feldon-of-the-third-path/haste-and-sacrifice-copy
 tail felhide-spiritbinder/haste-and-exile-copy
@@ -5791,6 +5831,7 @@ tail gap-b75/aetherplasm-returned
 tail gap-b88/ryan-sinclair-exiled
 tail gap-b88/suspended-with-time-counters
 tail gap7-f058-goblin-savant/exiled
+tail gap7-f202/princess-snowfall-created
 tail gardens-of-tranquil-repose/its-controller-scries
 tail garruk-apex-predator/gain-life
 tail gemstone-mine/sacrifice-if-empty
@@ -6276,6 +6317,7 @@ tail put-from-library/aspiring-champion-shuffle-then-demon-damage
 tail put-from-library/call-to-the-kindred-bottom
 tail put-from-library/cmdr2-shuffle-the-rest
 tail put-from-library/divergent-transformations-shuffle
+tail put-from-library/gravitational-capture-bottom
 tail put-from-library/guild-feud-opponent
 tail put-from-library/guild-feud-you
 tail put-from-library/hei-bai-forest-guardian-shuffle
@@ -6608,6 +6650,8 @@ tail saprazzan-breaker/after-mill
 tail saruman-of-many-colors/after-mill
 tail saruman-of-many-colors/copy-exiled
 tail sauron-lord-of-the-rings/mill-then-return
+tail scheme/f221-bind-tokens-to-their-opponent
+tail scheme/f222-revealed-rest-to-hand
 tail scholar-of-new-horizons/battlefield-or-hand
 tail scholar-of-new-horizons/rest-into-hand
 tail scout-the-city/after-mill
@@ -6731,6 +6775,7 @@ tail tail/anzrags-rampage-entered
 tail tail/anzrags-rampage-exiled
 tail tail/arcanum-things-enter
 tail tail/avenger-en-dal-gains-toughness
+tail tail/awol-remove-forever
 tail tail/blood-for-bones-after-first
 tail tail/boreas-charger-put
 tail tail/bottled-cloister-draw
@@ -6790,6 +6835,7 @@ tail tail/praetors-grasp-play-it
 tail tail/pumpkin-bombs-after-fuse
 tail tail/rat-of-god-amass
 tail tail/reenact-the-crime-copy
+tail tail/rot-like-the-scum-you-are-counters
 tail tail/rowdy-crew-counters
 tail tail/s82-mom-b12-guerrilla-after-mill
 tail tail/s82-mom-b12-guerrilla-exiled
@@ -6831,8 +6877,11 @@ tail tail/verdant-crescendo-nissa
 tail tail/warp-world-bottom
 tail tail/warp-world-enchantments
 tail tail/warp-world-shuffled
+tail tail/when-will-you-learn-cast
 tail tail/winter-cynical-opportunist-exiled
 tail tail/yarus-turn-face-up
+tail tail/your-mistake-is-my-triumph-milled
+tail tail/your-own-face-mocks-you-shortfall
 tail tainted-pact/after-mill
 tail take/each-moved
 tail take/moved
@@ -6998,6 +7047,7 @@ tail then/elder-brain-draw
 tail then/elesh-norn-argent-etchings-flicker
 tail then/elminster-exiled
 tail then/elven-farsight-after-scry
+tail then/embrace-my-diabolical-vision-shuffle-next
 tail then/empty-the-laboratory-reveal
 tail then/end-blaze-epiphany-choose
 tail then/epharas-dispersal-surveil
@@ -7119,6 +7169,7 @@ tail then/lost-legacy-named
 tail then/lumbering-battlement-exiled-one
 tail then/luminescent-rain-type-chosen
 tail then/make-an-example-chosen-pile
+tail then/make-yourself-useful-gain-life
 tail then/manabond-discard-hand
 tail then/manhole-missile-draw-if-tucked
 tail then/manifest-dread
@@ -7150,6 +7201,7 @@ tail then/nahiri-the-harbinger-fetched
 tail then/nahiri-the-lithomancer-attach-equipment
 tail then/nahiri-the-unforgiving-copy
 tail then/nahiris-lithoforming-draw
+tail then/nature-demands-an-offering-tucked
 tail then/necromancers-covenant-zombies
 tail then/necromentia-named
 tail then/neera-wild-mage-tucked
@@ -7653,6 +7705,7 @@ vote vote/cirdan-the-shipwright
 vote vote/coercive-portal
 vote vote/council-guardian
 vote vote/councils-judgment
+vote vote/crime-scene
 vote vote/custodi-squire
 vote vote/elrond-of-the-white-council
 vote vote/emissary-green

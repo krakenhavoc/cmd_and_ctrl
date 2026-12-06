@@ -414,7 +414,7 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"mulliganBottoming": true, "UndosRemaining": true, "AttemptedEmptyDraw": true,
 		"CommanderCasts": true, "Counters": true, "MaxHandSize": true, "MaxHandSizeAt": true,
 		"LandDropsPerTurn": true, "ManaPool": true, "CastPermissions": true, "Statics": true,
-		"CitysBlessing": true, "EnduringStory": true, "Dungeon": true, "CompletedDungeons": true,
+		"CitysBlessing": true, "EnduringStory": true, "TokensAreCards": true, "Dungeon": true, "CompletedDungeons": true,
 		// ADR 0207: rebuilt by the restart from every Attraction card the
 		// player owns (CR 727.2), so neither pile is carried as it was.
 		"AttractionDeck": true, "Junkyard": true,
@@ -427,6 +427,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// #4973: a restarted game is a new game, so no spell has been
 		// cast in it yet (First Contact).
 		"FirstSpellCast": true,
+		// S82 GAP7 f191: and none of them was outside the starting deck.
+		"NonDeckSpellsCast": true,
 		// #6164: the new game records its own turns' life totals.
 		"LifeAsTurnBegan": true, "LifeAsTurnBeganSeq": true,
 		// S82 OLD b900: and the untapped lands each turn began with.
@@ -446,6 +448,9 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		// ADR 0231: the new game's archenemy is chosen and dealt a scheme
 		// deck afresh (setUpArchenemyLocked).
 		"Archenemy": true, "SchemeDeck": true,
+		// S7-23: a pending "set N schemes in motion instead" is the old
+		// game's; the new one starts with none.
+		"SchemesInMotionInstead": true,
 	}
 	typ := reflect.TypeOf(Player{})
 	for i := 0; i < typ.NumField(); i++ {

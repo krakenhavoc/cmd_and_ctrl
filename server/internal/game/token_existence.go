@@ -60,10 +60,21 @@ func (g *Game) tokenCeaseToExistSBALocked() bool {
 		if z == nil {
 			return
 		}
-		for _, c := range z.Cards {
-			if c.IsToken() {
-				doomed = append(doomed, departure{id: c.InstanceID, from: z.Kind, actor: actor})
+		for i := range z.Cards {
+			c := &z.Cards[i]
+			if !c.IsToken() {
+				continue
 			}
+			// Claire D'Loon: this player's tokens are cards that are
+			// still tokens, so one off the battlefield becomes a token
+			// card (token_card.go) instead of ceasing to exist. Not on
+			// the stack, where a token is never legitimately found.
+			if z.Kind != ZoneStack && g.tokenIsOwnedByTokenCardPlayerLocked(c, actor) {
+				c.TokenCard = true
+				c.syncTokenCardStatus(false)
+				continue
+			}
+			doomed = append(doomed, departure{id: c.InstanceID, from: z.Kind, actor: actor})
 		}
 	}
 	collect(g.Stack, uuid.Nil)

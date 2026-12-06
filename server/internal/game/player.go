@@ -211,6 +211,13 @@ type Player struct {
 	// (IsScheme). Nil for every other player.
 	SchemeDeck *Zone
 
+	// SchemesInMotionInstead is the archenemy's pending "the next time
+	// you would set a scheme in motion, set N schemes in motion instead"
+	// replacements (Plots That Span Centuries; GAP7 seam S7-23,
+	// archenemy_cross_mode.go), N each, oldest first. Each is used up
+	// by the first set in motion it replaces (CR 614.5). Plain data.
+	SchemesInMotionInstead []int
+
 	// ContraptionDeck is this player's supplementary Contraption deck
 	// (contraptions.go): face down, shuffled before the game begins, in
 	// the command zone, built exactly as AttractionDeck is (no ZoneRef
@@ -611,6 +618,17 @@ type Player struct {
 	// cast yet". Additive within the snapshot version (#4973).
 	FirstSpellCast ObjectRef
 
+	// NonDeckSpellsCast is how many spells this player has
+	// cast this game that were not from their starting deck (S82 GAP7
+	// batch f191, #6479; Echogoyfs' actualize: "the number of spells
+	// you've cast this game that weren't from your starting deck").
+	// Counted once as each cast completes (CR 601.2i), by the
+	// provenance of S7-06 (FromStartingDeckOf): a conjured card, a card
+	// brought in from outside the game and another player's card
+	// count; a copy is not cast (CR 707.10). It only climbs.
+	// Additive within the snapshot version.
+	NonDeckSpellsCast int
+
 	// Counters is the per-player named counter map (S13.2 — poison,
 	// energy, experience, rad, plus any homebrew). Distinct from the
 	// per-card Card.Counters map. The legacy single-int Player.Poison
@@ -716,6 +734,13 @@ type Player struct {
 	// amendment, #4475). Carried by Clone, the snapshot and undo, and
 	// public on the wire.
 	EnduringStory bool
+
+	// TokensAreCards is Claire D'Loon's "for the rest of the game, tokens you
+	// own become cards that are still tokens" (token_card_owner.go, S82 GAP7
+	// f177, #6479). A token this player owns that is in a zone other than the
+	// battlefield is then made a token card instead of ceasing to exist
+	// (CR 704.5d). Carried by Clone, the snapshot and undo.
+	TokensAreCards bool
 
 	// Dungeon is the dungeon card this player owns in the command zone
 	// and the room their venture marker is in (CR 309.4), nil when they

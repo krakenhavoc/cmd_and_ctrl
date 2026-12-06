@@ -459,23 +459,34 @@ func (g *Game) votersFromLocked(start uuid.UUID) []uuid.UUID {
 // them (CR 701.38d): `must` they get, `may` they may cast. A permanent
 // that has lost its abilities gives none. Caller must hold g.mu.
 func (g *Game) extraVotesLocked(voter uuid.UUID) (must, may int) {
-	if CatalogExtraVote == nil || g.Battlefield == nil {
+	if CatalogExtraVote == nil {
 		return 0, 0
 	}
-	for i := range g.Battlefield.Cards {
-		c := &g.Battlefield.Cards[i]
-		if c.Controller != voter {
-			continue
-		}
+	count := func(c *Card) {
 		key := catalogAbilityKeyOf(c)
 		if key == "" {
-			continue
+			return
 		}
 		switch CatalogExtraVote(key) {
 		case ExtraVoteYouGet:
 			must++
 		case ExtraVoteYouMay:
 			may++
+		}
+	}
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			if c := &g.Battlefield.Cards[i]; c.Controller == voter {
+				count(c)
+			}
+		}
+	}
+	// A face-up plane's static functions from the command zone (CR 901.7),
+	// and its controller is the planar controller (CR 901.6): Crime Scene's
+	// "While voting, you may vote an additional time" (S82 GAP7 batch f194).
+	if g.Planechase != nil && g.PlanarFaceUp != nil && g.Planechase.Controller == voter {
+		for i := range g.PlanarFaceUp.Cards {
+			count(&g.PlanarFaceUp.Cards[i])
 		}
 	}
 	return must, may

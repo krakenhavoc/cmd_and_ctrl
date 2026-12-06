@@ -906,6 +906,10 @@ type playerSnapshot struct {
 	// written before the option existed. A face-up scheme rides Emblems.
 	Archenemy  bool          `json:"archenemy,omitempty"`
 	SchemeDeck *zoneSnapshot `json:"schemeDeck,omitempty"`
+	// SchemesInMotionInstead is Player.SchemesInMotionInstead (GAP7 seam
+	// S7-23, Plots That Span Centuries). Additive within v9: absent is
+	// no pending replacement, right for every file written before it.
+	SchemesInMotionInstead []int `json:"schemesInMotionInstead,omitempty"`
 	// StickerSheetPool and StickerSheets are Player.StickerSheetPool and
 	// Player.StickerSheets (ADR 0208 §2): the sheets the deck revealed
 	// and the three chosen, plain data. Additive within v9; absent means
@@ -1063,8 +1067,9 @@ type playerSnapshot struct {
 	// Additive within v9: absent restores as no history, which is what
 	// every file written before it was read means.
 	LostToSinceLastWin map[uuid.UUID]int `json:"lostToSinceLastWin,omitempty"`
-	CitysBlessing      bool              `json:"citysBlessing,omitempty"` // CR 702.131c, #2696, additive in schema 7
-	EnduringStory      bool              `json:"enduringStory,omitempty"` // CR 702.195b, #4475, additive in schema 9
+	CitysBlessing      bool              `json:"citysBlessing,omitempty"`  // CR 702.131c, #2696, additive in schema 7
+	EnduringStory      bool              `json:"enduringStory,omitempty"`  // CR 702.195b, #4475, additive in schema 9
+	TokensAreCards     bool              `json:"tokensAreCards,omitempty"` // Claire D'Loon, S82 GAP7 f177, #6479, additive
 	// Dungeon is the player's dungeon card and venture marker (CR
 	// 309.4, ADR 0203); CompletedDungeons the dungeons they completed
 	// (CR 309.7), by key. Additive within v8: a file without them
@@ -1094,6 +1099,10 @@ type playerSnapshot struct {
 	// the version: a file without it restores a player who has cast no
 	// spell yet.
 	FirstSpellCast *ObjectRef `json:"firstSpellCast,omitempty"`
+	// NonDeckSpellsCast is Player.NonDeckSpellsCast
+	// (S82 GAP7 batch f191, Echogoyfs). Additive within the version: a file
+	// without it restores 0, the count of a player who has cast none.
+	NonDeckSpellsCast int `json:"nonDeckSpellsCast,omitempty"`
 	// LandDropsPerTurn is the player's base land-play allowance
 	// (#500). Absent from every pre-#500 snapshot, which would
 	// restore as 0 — "may never play a land" — so restorePlayer maps
@@ -3681,6 +3690,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		CrankSprocket:               p.CrankSprocket,
 		Archenemy:                   p.Archenemy,
 		SchemeDeck:                  snapshotCompanionZone(p.SchemeDeck, cen),
+		SchemesInMotionInstead:      append([]int(nil), p.SchemesInMotionInstead...),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard,
@@ -3730,6 +3740,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
+		TokensAreCards:              p.TokensAreCards,
 		Dungeon:                     cloneDungeonState(p.Dungeon),
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		AttemptedEmptyDraw:          p.AttemptedEmptyDraw,
@@ -3746,6 +3757,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		first := p.FirstSpellCast
 		out.FirstSpellCast = &first
 	}
+	out.NonDeckSpellsCast = p.NonDeckSpellsCast
 	// ADR 0018's eighth amendment (#3016): the remembered trigger orders.
 	out.TriggerOrderMemory = copyTriggerOrderMemory(p.TriggerOrderMemory)
 	if len(p.LifeHistory) > 0 {
@@ -4967,6 +4979,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		CrankSprocket:               p.CrankSprocket,
 		Archenemy:                   p.Archenemy,
 		SchemeDeck:                  restoreCommandPile(p.SchemeDeck),
+		SchemesInMotionInstead:      append([]int(nil), p.SchemesInMotionInstead...),
 		StickerSheetPool:            cloneStickerSheets(p.StickerSheetPool),
 		StickerSheets:               cloneStickerSheets(p.StickerSheets),
 		HasSideboard:                p.HasSideboard || p.Sideboard != nil,
@@ -5014,6 +5027,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
+		TokensAreCards:              p.TokensAreCards,
 		Dungeon:                     cloneDungeonState(p.Dungeon),
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		AttemptedEmptyDraw:          p.AttemptedEmptyDraw,
@@ -5030,6 +5044,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 	if p.FirstSpellCast != nil {
 		out.FirstSpellCast = *p.FirstSpellCast
 	}
+	out.NonDeckSpellsCast = p.NonDeckSpellsCast
 	// #500: a snapshot written before the field existed carries no
 	// value for it, and restoring 0 would seat a player who may never
 	// play a land again. Nothing in the catalog sets an allowance of

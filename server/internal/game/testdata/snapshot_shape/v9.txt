@@ -116489,6 +116489,7 @@ seats[].mulliganBottoming	bool
 seats[].mulliganDecided	bool
 seats[].mulligansTaken	number:int
 seats[].name	string
+seats[].nonDeckSpellsCast	number:int
 seats[].openingHandStarts	array
 seats[].openingHandStarts[]	custom(uuid.UUID)
 seats[].poison	number:int
@@ -117367,6 +117368,8 @@ seats[].schemeDeck.cards[].variableToughness	bool
 seats[].schemeDeck.cards[].warpText	number:uint8
 seats[].schemeDeck.kind	string
 seats[].schemeDeck.owner	custom(uuid.UUID)
+seats[].schemesInMotionInstead	array
+seats[].schemesInMotionInstead[]	number:int
 seats[].scrapheap	object
 seats[].scrapheap.cards	array
 seats[].scrapheap.cards[]	object
@@ -119502,6 +119505,7 @@ seats[].stickerSheets[].stickers[].power	number:int
 seats[].stickerSheets[].stickers[].text	string
 seats[].stickerSheets[].stickers[].ticketCost	number:int
 seats[].stickerSheets[].stickers[].toughness	number:int
+seats[].tokensAreCards	bool
 seats[].triggerOrder	string
 seats[].triggerOrderAlwaysAsk	bool
 seats[].triggerOrderMemory	map:string

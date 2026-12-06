@@ -2844,6 +2844,12 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			}
 		}
 	}
+	// S7-16 / f191: the spells this player has cast this game that were
+	// not from their starting deck (Echogoyfs).
+	if !g.FromStartingDeckOf(card, playerID) {
+		p.NonDeckSpellsCast++
+		g.layerVersion.Add(1)
+	}
 	// S19 sub-PR 6: per-turn cast tally, bumped BEFORE EventCast so
 	// "first noncreature spell each turn" predicates see this spell
 	// counted (Noncreature == 1 means "this is the first").
@@ -7772,6 +7778,15 @@ func (g *Game) battlefieldWatchesLocked(kind EventKind) bool {
 	}
 	for i := range g.Battlefield.Cards {
 		for _, t := range triggersOf(&g.Battlefield.Cards[i]) {
+			if triggerWatches(t.Watches, kind) && TriggerWatchesFromZone(t, ZoneBattlefield) {
+				return true
+			}
+		}
+	}
+	// A face-up scheme's abilities function from the command zone (CR 314.4,
+	// ADR 0231): Nature Shields Its Own watches the unblocked-attacker event.
+	for _, scheme := range g.faceUpSchemesLocked() {
+		for _, t := range triggersOf(scheme) {
 			if triggerWatches(t.Watches, kind) && TriggerWatchesFromZone(t, ZoneBattlefield) {
 				return true
 			}
