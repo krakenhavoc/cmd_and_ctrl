@@ -1067,8 +1067,9 @@ type playerSnapshot struct {
 	// Additive within v9: absent restores as no history, which is what
 	// every file written before it was read means.
 	LostToSinceLastWin map[uuid.UUID]int `json:"lostToSinceLastWin,omitempty"`
-	CitysBlessing      bool              `json:"citysBlessing,omitempty"` // CR 702.131c, #2696, additive in schema 7
-	EnduringStory      bool              `json:"enduringStory,omitempty"` // CR 702.195b, #4475, additive in schema 9
+	CitysBlessing      bool              `json:"citysBlessing,omitempty"`  // CR 702.131c, #2696, additive in schema 7
+	EnduringStory      bool              `json:"enduringStory,omitempty"`  // CR 702.195b, #4475, additive in schema 9
+	TokensAreCards     bool              `json:"tokensAreCards,omitempty"` // Claire D'Loon, S82 GAP7 f177, #6479, additive
 	// Dungeon is the player's dungeon card and venture marker (CR
 	// 309.4, ADR 0203); CompletedDungeons the dungeons they completed
 	// (CR 309.7), by key. Additive within v8: a file without them
@@ -3735,6 +3736,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
+		TokensAreCards:              p.TokensAreCards,
 		Dungeon:                     cloneDungeonState(p.Dungeon),
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		AttemptedEmptyDraw:          p.AttemptedEmptyDraw,
@@ -5020,6 +5022,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
+		TokensAreCards:              p.TokensAreCards,
 		Dungeon:                     cloneDungeonState(p.Dungeon),
 		CompletedDungeons:           append([]string(nil), p.CompletedDungeons...),
 		AttemptedEmptyDraw:          p.AttemptedEmptyDraw,

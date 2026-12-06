@@ -724,6 +724,13 @@ type Player struct {
 	// public on the wire.
 	EnduringStory bool
 
+	// TokensAreCards is Claire D'Loon's "for the rest of the game, tokens you
+	// own become cards that are still tokens" (token_card_owner.go, S82 GAP7
+	// f177, #6479). A token this player owns that is in a zone other than the
+	// battlefield is then made a token card instead of ceasing to exist
+	// (CR 704.5d). Carried by Clone, the snapshot and undo.
+	TokensAreCards bool
+
 	// Dungeon is the dungeon card this player owns in the command zone
 	// and the room their venture marker is in (CR 309.4), nil when they
 	// own none. Written only by dungeon.go (enterDungeonLocked,

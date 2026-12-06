@@ -863,6 +863,7 @@ func clonePlayer(p *Player) *Player {
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
+		TokensAreCards:              p.TokensAreCards,
 		HasSideboard:                p.HasSideboard,
 		Draft:                       cloneDraftRecord(p.Draft),
 		CardPoolOutsideAtStart:      p.CardPoolOutsideAtStart,

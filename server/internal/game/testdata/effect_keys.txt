@@ -1093,6 +1093,7 @@ choose choose-cards/chomping-mastasaur-discard-then-seek
 choose choose-cards/chrome-courier-take
 choose choose-cards/cirdan-the-shipwright-put
 choose choose-cards/civil-servant-tap
+choose choose-cards/claire-dloon-token-from-graveyard-or-hand
 choose choose-cards/clarion-ultimatum-five-permanents
 choose choose-cards/cloak-a-card-from-your-hand
 choose choose-cards/cmdr2-b09-florian-exile
@@ -6739,6 +6740,7 @@ tail tail/anzrags-rampage-entered
 tail tail/anzrags-rampage-exiled
 tail tail/arcanum-things-enter
 tail tail/avenger-en-dal-gains-toughness
+tail tail/awol-remove-forever
 tail tail/blood-for-bones-after-first
 tail tail/boreas-charger-put
 tail tail/bottled-cloister-draw

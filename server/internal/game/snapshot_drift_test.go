@@ -980,6 +980,7 @@ var playerFields = plan(
 	"LostToSinceLastWin", carried, "",
 	"CitysBlessing", carried, "",
 	"EnduringStory", carried, "",
+	"TokensAreCards", carried, "",
 	// ADR 0203: the venture marker and the completed dungeons.
 	"Dungeon", carried, "",
 	"CompletedDungeons", carried, "",
