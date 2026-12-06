@@ -964,4 +964,8 @@ var TokenTable = map[string]game.Card{
 	// S82 gap7 f219 (#6479): Evil Comes to Fruition's Elemental. No token card was
 	// printed for it (see knownUnmatchedTokens); the template follows the oracle text.
 	"3/3 green Elemental": {Name: "Elemental", TypeLine: "Token Creature — Elemental", Power: 3, Toughness: 3, Colors: []string{"G"}},
+	// S82 gap7 f221 (#6479): the Archenemy schemes' Horror (Delight in the Hunt, For Each of You,
+	// a Gift, My Forces Are Innumerable, There Is No Refuge) and Golem (The Iron Guardian Stirs).
+	"3/3 black Horror":                      {Name: "Horror", TypeLine: "Token Creature — Horror", Power: 3, Toughness: 3, Colors: []string{"B"}},
+	"4/6 colorless Golem artifact creature": {Name: "Golem", TypeLine: "Token Artifact Creature — Golem", Power: 4, Toughness: 6},
 }
