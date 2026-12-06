@@ -17968,6 +17968,12 @@ above. Their rows are in `coverage/planar_cards.txt`.
   `EventManaAbilityActivated` with `B20LandTappedForMana`. A phenomenon that
   puts another player's revealed card under a third player's control uses
   `PutFromLibraryOntoBattlefield{Player, LibraryOwner}` (Gravitational Capture).
+- **Batch f196** (`tests/p/planes_gap7_f196_test.go`): a plane's "clash with
+  target opponent" is `Targeting(..., TargetPlayer("target opponent",
+  Opponent()))` over `Clash{Opponent}`, and "whenever you win a clash" is
+  `On(EventClashWon, YouWonAClash)` (Lorwyn Arena). "Reveals until a creature card,
+  puts it onto the battlefield, the rest on the bottom" for another player is
+  `RevealUntilThenPutOntoBattlefieldFor` (Jalira's Showroom).
 
 ### Host and augment (S7-09, #6479)
 

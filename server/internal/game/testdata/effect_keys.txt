@@ -1522,6 +1522,7 @@ choose choose-cards/loamcrafter-faun-discard
 choose choose-cards/london-mulligan-bottom
 choose choose-cards/lord-of-the-void-creature
 choose choose-cards/lord-windgrace-draw
+choose choose-cards/lorwyn-arena-cast
 choose choose-cards/lost-monarch-of-ifnir-return-creature
 choose choose-cards/ludevic-olag-copy
 choose choose-cards/lumbering-battlement-exile
