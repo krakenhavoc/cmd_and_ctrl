@@ -3754,11 +3754,8 @@ option option-pick/thanos-destroy-parity
 option option-pick/the-black-gate-most-life
 option option-pick/the-cloning-of-shredder-copy
 option option-pick/the-duke-of-midrange-card
-<<<<<<< HEAD
 option option-pick/the-fallen-apart-remove-a-body-part
-=======
 option option-pick/the-fate-of-the-flammable-answer
->>>>>>> origin/feat/s82-old-f221
 option option-pick/the-master-gallifreys-end-opponent
 option option-pick/the-night-of-the-doctor-counter
 option option-pick/the-third-doctor-token
@@ -4396,6 +4393,7 @@ payunless pay-unless/weakstones-subjugation-tap
 payunless pay-unless/weapons-vendor-attach
 payunless pay-unless/well-of-lost-dreams-draw
 payunless pay-unless/wharf-infiltrator-eldrazi-horror
+payunless pay-unless/which-of-you-burns-brightest-x-damage
 payunless pay-unless/white-rhystic-study-may-draw
 payunless pay-unless/widespread-thieving-play
 payunless pay-unless/wildborn-preserver-counters
@@ -6648,6 +6646,7 @@ tail saruman-of-many-colors/after-mill
 tail saruman-of-many-colors/copy-exiled
 tail sauron-lord-of-the-rings/mill-then-return
 tail scheme/f221-bind-tokens-to-their-opponent
+tail scheme/f222-revealed-rest-to-hand
 tail scholar-of-new-horizons/battlefield-or-hand
 tail scholar-of-new-horizons/rest-into-hand
 tail scout-the-city/after-mill
