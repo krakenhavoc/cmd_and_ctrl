@@ -1481,6 +1481,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// planeswalk as a result of rolling the planar die, chaos ensues
 	// instead" (phenomena.go).
 	ModPlanarDieWalkIsChaos: {reader: readerRule},
+	// GAP7 f218 (ADR 0231): "schemes can't be set in motion this turn"
+	// (archenemy_no_schemes.go).
+	ModSchemesCantBeSetInMotion: {reader: readerRule},
 	// ADR 0146 amendment (#2928): who casts each player's ballot.
 	ModVoteChooser: {reader: readerRule},
 	// ADR 0108 §2 (#1887): the regeneration gate.

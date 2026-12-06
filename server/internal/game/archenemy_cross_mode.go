@@ -116,6 +116,10 @@ func (g *Game) SetThatSchemeInMotionAgainForEffect(player, scheme uuid.UUID) boo
 	if (c == nil || owner != p) && !inDeck {
 		return false
 	}
+	// "Schemes can't be set in motion this turn" (All in Good Time).
+	if g.schemesCantBeSetInMotionLocked() {
+		return false
+	}
 	if replaced, set := g.replaceSetInMotionLocked(p); replaced {
 		return set
 	}
