@@ -438,6 +438,10 @@ var knownUnmatchedTokens = map[string]string{
 	// creates "seven 3/3 green Elemental creature tokens". No such token card was
 	// printed; the template follows the oracle text.
 	"3/3 green Elemental": "no 3/3 green Elemental token card was printed for Evil Comes to Fruition",
+	// The Iron Guardian Stirs (Archenemy, S82 gap7 f221, #6479) creates "a 4/6
+	// colorless Golem artifact creature token". No 4/6 Golem token card was
+	// printed (the Golem tokens are 4/4); the template follows the oracle text.
+	"4/6 colorless Golem artifact creature": "no 4/6 Golem token card was printed for The Iron Guardian Stirs",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
