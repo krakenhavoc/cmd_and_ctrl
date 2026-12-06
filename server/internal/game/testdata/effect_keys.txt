@@ -4726,6 +4726,7 @@ run prompt-run/old-d055-words-of-wind-return
 run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
 run prompt-run/opponent-takes-control-picked
+run prompt-run/organ-harvest-sacrifice
 run prompt-run/osseous-sticktwister-discarded
 run prompt-run/osseous-sticktwister-sacrificed
 run prompt-run/phenomenon-investigators-return
@@ -7006,6 +7007,7 @@ tail then/expose-the-culprit-cloak
 tail then/expressive-iteration-exile
 tail then/extinction-type-chosen
 tail then/f155-combine-found-augment
+tail then/f269-shuffle-hand-next
 tail then/face-down-piles-to-hand
 tail then/fact-or-fiction-take
 tail then/faiths-shield-fateful-hour-protection
