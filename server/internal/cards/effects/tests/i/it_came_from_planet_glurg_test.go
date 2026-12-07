@@ -139,7 +139,7 @@ func TestS818GlurgWithXOneCopiesOneCreature(t *testing.T) {
 }
 
 func TestS818GlurgWithTooFewCreaturesOrADeclineEntersAsItself(t *testing.T) {
-	g, me, angel, _ := s818GlurgBoard(t)
+	g, me, _, _ := s818GlurgBoard(t)
 	id := s818CastGlurg(t, g, me, 3)
 	if c := s818PassUntilCopyPrompt(t, g); c != nil {
 		t.Fatal("asked to copy three different creatures with two on the battlefield")
@@ -148,7 +148,7 @@ func TestS818GlurgWithTooFewCreaturesOrADeclineEntersAsItself(t *testing.T) {
 		t.Error("the 0/0 Glurg survived (CR 704.5f)")
 	}
 
-	g, me, angel, _ = s818GlurgBoard(t)
+	g, me, angel, _ := s818GlurgBoard(t)
 	id = s818CastGlurg(t, g, me, 2)
 	c := s818PassUntilCopyPrompt(t, g)
 	if err := g.ResolveCopyTarget(c.ID, c.Chooser, angel); err != nil {
