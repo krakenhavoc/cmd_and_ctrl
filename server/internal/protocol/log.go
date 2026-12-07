@@ -4264,6 +4264,9 @@ func combatStepSuffix(step string) string {
 		return " (first strike)"
 	case game.CombatStepRegular:
 		return " (regular damage)"
+	case game.CombatStepLastStrike:
+		// S8-17: the step after regular damage.
+		return " (last strike)"
 	}
 	return ""
 }

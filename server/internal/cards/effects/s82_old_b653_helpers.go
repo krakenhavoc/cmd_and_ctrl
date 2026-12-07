@@ -13,7 +13,7 @@ import (
 // is "after blockers are declared".
 func DuringCombatAfterBlockers(g *game.Game, _ uuid.UUID, _ game.Card) bool {
 	switch g.Turn.Step {
-	case game.StepDeclareBlockers, game.StepCombatDamage, game.StepFirstStrikeDamage, game.StepEndCombat:
+	case game.StepDeclareBlockers, game.StepCombatDamage, game.StepFirstStrikeDamage, game.StepLastStrikeDamage, game.StepEndCombat:
 		return true
 	}
 	return false

@@ -123,7 +123,7 @@
   {:else if step === "declare_blockers"}
     <!-- Shield. -->
     <path d="M8 1.2 L14 3.4 V8 Q14 12.4 8 14.8 Q2 12.4 2 8 V3.4 Z" />
-  {:else if step === "first_strike_damage"}
+  {:else if step === "first_strike_damage" || step === "last_strike_damage"}
     <!-- Lightning: the damage that lands first (CR 510.4). -->
     <path d="M10 0.8 L3.2 9.2 H7.4 L5.8 15.2 L12.8 6.6 H8.6 Z" />
   {:else if step === "combat_damage"}

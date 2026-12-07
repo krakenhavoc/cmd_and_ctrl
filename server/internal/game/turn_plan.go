@@ -112,7 +112,7 @@ func phaseKindSteps(k PhaseKind) []Step {
 		return []Step{StepPostcombatMain}
 	case PhaseKindCombat:
 		return []Step{StepBeginCombat, StepDeclareAttackers, StepDeclareBlockers,
-			StepFirstStrikeDamage, StepCombatDamage, StepEndCombat}
+			StepFirstStrikeDamage, StepCombatDamage, StepLastStrikeDamage, StepEndCombat}
 	case PhaseKindEnding:
 		return []Step{StepEnd, StepCleanup}
 	}
@@ -280,7 +280,7 @@ func (g *Game) derivePrePlanOrdinalsLocked() {
 	t.PhasesBegun = map[PhaseKind]int{}
 	t.PhaseStarted = 0
 	for i, step := range turnSequence[:idx+1] {
-		if step == StepFirstStrikeDamage && i != idx {
+		if (step == StepFirstStrikeDamage || step == StepLastStrikeDamage) && i != idx {
 			continue
 		}
 		if i != idx && !g.stepExistsLocked(step) {

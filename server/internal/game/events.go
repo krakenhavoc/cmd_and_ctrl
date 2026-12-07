@@ -2680,6 +2680,10 @@ const (
 	// (CR 510.4). The engine reads the keywords as the second pass
 	// begins instead — that gap is #716, not this tag's concern.
 	CombatStepRegular = "regular"
+	// CombatStepLastStrike is the combat damage step after the regular
+	// one (S8-17): creatures with last strike or triple strike deal
+	// theirs.
+	CombatStepLastStrike = "last_strike"
 )
 
 // emitBecameTargetLocked fans one EventBecomesTarget out per target

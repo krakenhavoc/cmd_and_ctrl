@@ -51,11 +51,22 @@ const (
 	// SECOND one when StepFirstStrikeDamage happened, and the only
 	// one when it did not. Its name and wire value are unchanged:
 	// every combat still has this step.
-	StepCombatDamage   Step = "combat_damage"
-	StepEndCombat      Step = "end_combat"
-	StepPostcombatMain Step = "postcombat_main"
-	StepEnd            Step = "end"
-	StepCleanup        Step = "cleanup"
+	StepCombatDamage Step = "combat_damage"
+
+	// StepLastStrikeDamage is the combat damage step after the regular
+	// one, for last strike and triple strike (S8-17, #6479; Unstable
+	// and Unfinity: "Last strike (This creature deals combat damage
+	// after creatures without last strike.)", "Triple strike (This
+	// creature deals first-strike, regular, and last-strike combat
+	// damage.)"). Like the first-strike step it exists only when a
+	// combatant had one of the two keywords as the first combat damage
+	// step began (Game.lastStrikeStepParticipants); otherwise the cursor
+	// walks through it, so every other combat is unchanged.
+	StepLastStrikeDamage Step = "last_strike_damage"
+	StepEndCombat        Step = "end_combat"
+	StepPostcombatMain   Step = "postcombat_main"
+	StepEnd              Step = "end"
+	StepCleanup          Step = "cleanup"
 )
 
 // turnSequence is the canonical order in which steps occur within a
@@ -71,6 +82,7 @@ var turnSequence = []Step{
 	StepDeclareBlockers,
 	StepFirstStrikeDamage,
 	StepCombatDamage,
+	StepLastStrikeDamage,
 	StepEndCombat,
 	StepPostcombatMain,
 	StepEnd,
@@ -96,6 +108,7 @@ var stepPhase = map[Step]Phase{
 	StepDeclareBlockers:   PhaseCombat,
 	StepFirstStrikeDamage: PhaseCombat,
 	StepCombatDamage:      PhaseCombat,
+	StepLastStrikeDamage:  PhaseCombat,
 	StepEndCombat:         PhaseCombat,
 	StepPostcombatMain:    PhasePostcombatMain,
 	StepEnd:               PhaseEnding,

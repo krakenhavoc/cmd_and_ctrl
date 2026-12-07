@@ -160,7 +160,7 @@ func (g *Game) unmaskForDamageLocked(ev *ReplacementEvent) {
 // unmaskCombatantsLocked turns face up every masked combatant that would
 // assign combat damage in this step (CR 510.1), before what each assigns
 // is read. Caller must hold g.mu (write).
-func (g *Game) unmaskCombatantsLocked(firstStrike bool) {
+func (g *Game) unmaskCombatantsLocked(step string) {
 	var ids []uuid.UUID
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
@@ -170,7 +170,7 @@ func (g *Game) unmaskCombatantsLocked(firstStrike bool) {
 		if c.AttackingTarget == uuid.Nil && c.BlockingTarget == uuid.Nil {
 			continue
 		}
-		if !g.participatesInStepLocked(c, firstStrike) || g.permanentAssignsNoCombatDamageLocked(c) || c.combatDamagePower() <= 0 {
+		if !g.participatesInStepLocked(c, step) || g.permanentAssignsNoCombatDamageLocked(c) || c.combatDamagePower() <= 0 {
 			continue
 		}
 		ids = append(ids, c.InstanceID)
