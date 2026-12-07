@@ -73,6 +73,11 @@ var TokenTable = map[string]game.Card{
 	// the Sun describe in their own text (SelfDefinedTokens). No token card was printed.
 	"1/1 red Performer with flying":           {Name: "Performer", TypeLine: "Token Creature — Performer", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
 	"1/1 red Performer with flying and haste": {Name: "Performer", TypeLine: "Token Creature — Performer", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying", "haste"}},
+	// S82 seam S8-36: Grek the Ogre's Donkey, Ogre Noble and Swamp, described in its own
+	// text (SelfDefinedTokens). No token card was printed for them.
+	"1/1 green Donkey":     {Name: "Donkey", TypeLine: "Token Creature — Donkey", Power: 1, Toughness: 1, Colors: []string{"G"}},
+	"3/3 green Ogre Noble": {Name: "Ogre Noble", TypeLine: "Token Creature — Ogre Noble", Power: 3, Toughness: 3, Colors: []string{"G"}},
+	"colorless Swamp land": {Name: "Swamp", TypeLine: "Token Land — Swamp"},
 	// Sword of Dungeons & Dragons (The List, S82 gap7 batch f021): the printed token is colorless (its "gold" is the frame).
 	"4/4 colorless Dragon with flying": {Name: "Dragon", TypeLine: "Token Creature — Dragon", Power: 4, Toughness: 4, Keywords: []string{"flying"}},
 	// Smelt // Herd // Saw and Start // Fire (S82 gap7 batch f042, #6479). No printed token card is in the dump.
