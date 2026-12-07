@@ -1890,6 +1890,28 @@ const conjurableRecordsJSON = `[
 		"toughness": "4"
 	},
 	{
+		"id": "e228fc29-fb05-46a3-83dd-5046f2cf3357",
+		"oracle_id": "84d5269b-6d5d-4d0d-bd12-207f359fe48c",
+		"name": "Soldiers of the Watch",
+		"layout": "normal",
+		"type_line": "Creature — Human Soldier",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Double team",
+			"Conjure"
+		],
+		"oracle_text": "Double team (When this creature attacks, conjure a duplicate into your hand, then both of them perpetually lose double team.)",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
 		"id": "c3b6480a-9b25-42a2-b62c-1f375216b211",
 		"oracle_id": "add500e1-8eeb-45d7-a10d-2fae2cc69233",
 		"name": "Soul of New Phyrexia",
