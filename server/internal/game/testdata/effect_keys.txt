@@ -3684,6 +3684,7 @@ option option-pick/pile-split-take
 option option-pick/pippin-guard-of-the-citadel-card-type
 option option-pick/plague-boiler-put-or-remove
 option option-pick/plargg-and-nassari-opponent
+option option-pick/pledge-join-guild
 option option-pick/polygraph-orb-punisher
 option option-pick/polymorphous-rush-model
 option option-pick/practiced-offense-keyword
