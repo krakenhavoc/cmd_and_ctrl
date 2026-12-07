@@ -648,7 +648,7 @@ type TargetSpec struct {
 
 	// Zones lists the card zones a card target may live in
 	// (ZoneBattlefield, ZoneStack, ZoneGraveyard, ZoneExile, and since
-	// S9-02 ZoneCommand). Empty means no card targets.
+	// S9-04 ZoneCommand and ZoneHand). Empty means no card targets.
 	Zones []ZoneKind
 
 	// FollowsCommander marks an Aura's enchant clause as a Commander
