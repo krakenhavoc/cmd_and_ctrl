@@ -2451,6 +2451,7 @@ choose choose-cards/wake-to-slaughter-settle
 choose choose-cards/wall-of-mourning-pick
 choose choose-cards/war-of-the-spark-pick
 choose choose-cards/ward-discard-enchantment-instant-sorcery
+choose choose-cards/ward-sacrifice-a-blood-artifact
 choose choose-cards/ward-sacrifice-a-creature
 choose choose-cards/ward-sacrifice-a-food
 choose choose-cards/ward-sacrifice-a-legendary-artifact-or-legendary-creature
@@ -3152,6 +3153,7 @@ confirm confirm/wandering-archaic-copy
 confirm confirm/ward-discard
 confirm confirm/ward-get-poison
 confirm confirm/ward-pay-life
+confirm confirm/ward-sacrifice-a-blood-artifact
 confirm confirm/ward-sacrifice-a-creature
 confirm confirm/ward-sacrifice-a-food
 confirm confirm/ward-sacrifice-a-legendary-artifact-or-legendary-creature
