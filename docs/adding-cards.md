@@ -35,6 +35,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
+  - [Tokens defined only by a card's own text (S8-36, #6479)](#tokens-defined-only-by-a-cards-own-text-s8-36-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -1282,6 +1283,33 @@ the vocabulary). A card is Full only when every artwork its question can
 reach is listed: Selfie Preservation asks about every basic land printing a
 deck can name. A card asked about an object the file cannot cover (a token's
 art, a plane's provenance) stays out.
+
+### Tokens defined only by a card's own text (S8-36, #6479)
+
+Owner answer Q18 (a) (GAP8 plan): a token no printed token card stands behind
+is allowed when the card that makes it describes it in full in its own text
+(Jalira's Show's "1/1 red Performer creature token with flying", Gunk Slug's
+reminder-text Gunk, Item Crate's four). A token the text only *names*
+(Wurmcoil Broodmother's "Wurmcoil Engine token", Fleem) stays out.
+
+- **The exemption is data**: `effects.SelfDefinedTokens` maps the token (a
+  `TokenTable` key, or a token's or token card's name) to the oracle ID of the
+  card whose text defines it. `TestRealDumpEveryTokenTemplateMatchesAPrintedToken`
+  skips exactly these keys, and `TestSelfDefinedTokensAreDefinedByTheirCard`
+  (cards/coverage) checks each one's defining card is in the dump and its
+  Oracle text names the token. Never add such a row to `knownUnmatchedTokens`.
+- **A plain token**: add the row to `tokens_table.go` and take it with
+  `effects.SelfDefinedTokenRow(key, oracle)` in the card's `init`.
+- **A token with abilities**: `effects.RegisterSelfDefinedToken(oracle,
+  TokenTemplate{...})` files its abilities under `game.TokenKey(slug)` and
+  returns the template (Item Crate). `effects.ManaShapes` converts a
+  `ManaAbility` so its riders survive.
+- **A token card** (a card off the battlefield, a token on it):
+  `effects.RegisterSelfDefinedTokenCard(oracle, TokenTemplate{...})` files it as
+  a conjurable record with its abilities under its token key, so
+  `CreateTokenCards` and `ConjureSpec{TokenCard: true}` build it like a printed
+  one. Gunk is `effects.DefineGunk(oracle)`; `effects.ShuffleGunkInto` shuffles N
+  into a player's library.
 
 ### Adding a mana ability (S15+)
 
