@@ -399,6 +399,18 @@ decides where all of these cards may be played. The new questions continue the n
   **Recommended.** (b) Leave it out.
 
 
+## Owner answers
+
+Recorded 2026-12-07 (the owner, through the question prompt):
+
+- **Q16:** (a). Transcribe the definitions Wizards published (prismatic, covercast, Davriel's offers and conditions, Enter the Eternities' ability draft) into a checked-in data file with sources. The lead fetches the text locally and commits it to this branch, because the cloud sandbox cannot reach magic.wizards.com. Faerie Dragon and Whimsy stay out. Until that file lands, g060–g062 wait.
+- **Q17:** (a). A typeahead prompt over closed vocabularies from Scryfall data (artists, card names, creature types) and a letters-only word prompt matched case-insensitively against Oracle text. Trivia Contest (x6) and Goblin Cruciverbalist stay out.
+- **Q18:** (a). A token row defined by the card's own text when that text gives every characteristic. Tokens the text only names (Wurmcoil Broodmother, Fleem) stay out.
+- **Q19:** (a). Left out; recorded as skipped with Q19.
+- **Q20:** (a). Left out; recorded as skipped with Q20.
+- **Q21:** (c). A foil mark on deck entries (Moxfield and Archidekt exports carry it) so Topdeck the Halls, Super Secret Tech and Secret Lair can read "premium" or "shiny". The other 12 stay out.
+- **Q22:** (a). Build Witty Demon reading the real starting library; the minimum is the format's deck size minus the commanders.
+
 ## Batches
 
 Batches are in `gap8.json` (`batches`), grouped by seam in plan order. A batch's `after` lists the seams that must land first (its own seam and anything a card in it also needs). `needs_owner: true` batches wait for the answer to be recorded below.
