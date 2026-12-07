@@ -475,6 +475,9 @@ type SpecialActionParams struct {
 //
 // Caller must hold g.mu.
 func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind SpecialActionKind) bool {
+	if isCastAsKind(kind) {
+		return g.castAsTimingOKLocked(playerID, card, kind)
+	}
 	switch kind {
 	case SpecialActionForetell:
 		// CR 702.143a: "during your turn". Priority is the caller's
@@ -680,6 +683,14 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	// CR 901.9 (ADR 0216 §4): the planar die is taken on no card.
 	if kind == SpecialActionPlanarDie {
 		return g.performPlanarDieLocked(p, cardID, params)
+	}
+	// S8-25: a declaration to cast a card as another card costs nothing
+	// and is no CR 116.2 special action (cast_as.go).
+	if isCastAsKind(kind) {
+		if params.Cost != "" || params.Door != DoorNone || params.Route != "" {
+			return ErrInvalidParam
+		}
+		return g.performCastAsLocked(p, cardID, kind)
 	}
 	// S82: a sacrifice and an attach are named only for turn_face_up
 	// (Gift of Doom); ignore_effect, which also names a sacrifice, has
@@ -897,6 +908,12 @@ func specialActionPerformer(kind SpecialActionKind) func(*Game, *Player, uuid.UU
 		return (*Game).discardSpecialActionLocked
 	case SpecialActionEndEffect:
 		return (*Game).endEffectLocked
+	case SpecialActionCastAs, SpecialActionCastAsChosen, SpecialActionPlayAsBasicLand:
+		// S8-25: PerformSpecialAction routes these before the generic
+		// path; this entry is what marks them built.
+		return func(g *Game, p *Player, cardID uuid.UUID, sa SpecialAction) error {
+			return g.performCastAsLocked(p, cardID, sa.Kind)
+		}
 	}
 	return nil
 }

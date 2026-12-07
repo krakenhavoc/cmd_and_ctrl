@@ -1371,6 +1371,22 @@ type Card struct {
 	// was.
 	SpecializedFrom *PrintedValues
 
+	// CastAs is set while this card is cast as though it were another
+	// card (S82 GAP8 seam S8-25, cast_as.go): its own printed values, put
+	// back when the object ends (CR 400.7), the permission's source and
+	// whether it is still only declared in hand. nil on every other card.
+	// Carried by the snapshot and deep-copied by clone.go for
+	// PrintedSelf's reason: nothing else remembers what the card was.
+	CastAs *CastAsRecord
+
+	// CastAsChosen and CastAsTurn are a cast-as permission's memory on
+	// its SOURCE object (S8-25): the oracle IDs of the cards chosen so far
+	// ("you can't choose the same card twice") and the turn (Turn.Seq) of
+	// the last cast this way ("once per turn"). Both belong to the object
+	// and end with it (CR 400.7, MoveCard). Zero on every other card.
+	CastAsChosen []string
+	CastAsTurn   int
+
 	// FaceDownListed is the CR 708.2 body an effect LISTED for this
 	// face-down object — Cyber Conversion's "It's a 2/2 Cyberman
 	// artifact creature", Yedora's "It's a Forest land". nil is

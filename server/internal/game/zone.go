@@ -249,6 +249,17 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// of a bestowed spell seeds it afresh (bestow.go), and a countered
 	// or bounced one is an ordinary creature card in its new zone.
 	c.Bestowed = false
+	// S8-25 / CR 400.7: a card cast as though it were another card is
+	// that card only as the cast, the spell and the permanent it becomes
+	// (cast_as.go); every other move ends it. The memory of a cast-as
+	// permission belongs to its source object.
+	if dst != nil {
+		c.castAsAfterMove(src.Kind, dst.Kind, true)
+	} else {
+		c.castAsAfterMove(src.Kind, "", false)
+	}
+	c.CastAsChosen = nil
+	c.CastAsTurn = 0
 	// #4455 / CR 400.7: suspend an effect gave an exiled card belonged to
 	// that object. The card in its new zone has only what it prints.
 	c.SuspendGranted = false

@@ -751,6 +751,10 @@ func deepenCard(out *Card) {
 	// S7-07: the card's printed values from before it specialized, for
 	// the same reason.
 	out.SpecializedFrom = copyPrintedValues(out.SpecializedFrom)
+	// S8-25: the cast-as record holds the card's own values, for the
+	// same reason; the source's chosen list is a slice.
+	out.CastAs = out.CastAs.clone()
+	out.CastAsChosen = append([]string(nil), out.CastAsChosen...)
 	// #1270: the listed face-down body is a pointer too. Never
 	// mutated through, but copied for PrintedSelf's reason — an undo
 	// snapshot must not share anything with the live card.
