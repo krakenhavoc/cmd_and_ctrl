@@ -3129,6 +3129,12 @@ type PlayerView struct {
 	// and Lethal Vapors' "skip your next turn". Omitted at zero. Public
 	// and identical for every viewer: the effect that wrote it was.
 	TurnSkips int `json:"turn_skips,omitempty"`
+	// Timers are this player's real-time timers a card started (S8-20,
+	// owner answer Q11 (a)): Noyd, Keeper of the Void's 30 minutes. Each
+	// says how much of the table clock is left as the frame was made and
+	// whether it is counting down; the client counts down from it
+	// locally. Public and identical for every viewer. Omitted when none.
+	Timers []WallTimerView `json:"timers,omitempty"`
 	// CitysBlessing is the city's blessing (CR 702.131c): a player
 	// designation ascend gives, kept for the rest of the game. Public
 	// and identical for every viewer, like the monarch. #2696.
@@ -3601,9 +3607,15 @@ type OutcomeView struct {
 	Kind       string `json:"kind"`
 	Winner     string `json:"winner,omitempty"`
 	WinnerSeat *int   `json:"winner_seat,omitempty"`
-	Cause      string `json:"cause"`
-	Source     string `json:"source,omitempty"`
-	SourceName string `json:"source_name,omitempty"`
+	// Winners and WinnerSeats name every winner of a game several
+	// players won at once (S8-16: Princess Twilight Sparkle, Team-Up!),
+	// in seat order; Winner and WinnerSeat are then absent. Omitted for
+	// a game with one winner and for a draw.
+	Winners     []string `json:"winners,omitempty"`
+	WinnerSeats []int    `json:"winner_seats,omitempty"`
+	Cause       string   `json:"cause"`
+	Source      string   `json:"source,omitempty"`
+	SourceName  string   `json:"source_name,omitempty"`
 }
 
 // EmblemView is one emblem on the wire (CR 114). Label is what the
@@ -4706,6 +4718,13 @@ type CardView struct {
 	// this is what the hover panel lists, and what the cards will be
 	// when it leaves. Absent on every other card.
 	MergedFrom []CardFaceView `json:"merged_from,omitempty"`
+
+	// Combined marks a COMBINED creature (S8-18): several cards combined
+	// into one (Monster Mash-Up, The Meld Hound), a copy of several
+	// creatures at once (It Came from Planet Glurg), or a host an augment
+	// card was combined with (S7-09). Its merged_from, when present, are
+	// the cards it is made of, each as itself. Absent on every other card.
+	Combined bool `json:"combined,omitempty"`
 
 	// MeldsInto is a meld card's combined back face (CR 712.4): the
 	// permanent this card and its partner become when they meld, for
@@ -6596,7 +6615,9 @@ type TurnView struct {
 	// steps effects have added. Empty at cleanup. Public: the turn's
 	// structure is public information. `first_strike_damage` is listed
 	// in every combat and walked through when no combatant has first or
-	// double strike as it would begin (#717).
+	// double strike as it would begin (#717). `last_strike_damage`
+	// (S8-17) is listed only in a combat that has it: it is added after
+	// the regular step as the first combat damage step begins.
 	Upcoming []PlannedStepView `json:"upcoming,omitempty"`
 	// BlockDecisionSeats lists the seat indices that owe a
 	// declare-blockers decision right now — under attack, with at
@@ -12177,7 +12198,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 			// those, and says so, so the picker can search the card
 			// database for the rest (GET /games/{id}/creature-names).
 			v.CreatureCardName = c.CreatureCardName
-			if c.NotBasicLandName || c.CreatureCardName {
+			if c.NotBasicLandName || c.CreatureCardName || c.NonlandCardName {
 				kept := v.NameOptions[:0]
 				for _, n := range v.NameOptions {
 					if game.CardNameChoiceAccepts(c, n) {
@@ -12669,6 +12690,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Dungeon:               dungeonView(p.Dungeon),
 		CompletedDungeons:     completedDungeonNames(p.CompletedDungeons),
 		TurnSkips:             g.TurnSkipsForLocked(p.ID),
+		Timers:                viewOfWallTimers(g.WallTimersForLocked(p.ID)),
 		CommanderCasts:        cmdrCasts,
 		Counters:              cloneStringIntMap(p.Counters),
 		MaxHandSize:           g.EffectiveMaxHandSizeLocked(p),
@@ -12779,6 +12801,15 @@ func viewOfOutcome(o *game.GameOutcome, v *GameView) *OutcomeView {
 			if v.Seats[i].ID == out.Winner {
 				seat := v.Seats[i].Seat
 				out.WinnerSeat = &seat
+				break
+			}
+		}
+	}
+	for _, seat := range o.WinnerSeatList() {
+		for i := range v.Seats {
+			if v.Seats[i].Seat == seat {
+				out.Winners = append(out.Winners, v.Seats[i].ID)
+				out.WinnerSeats = append(out.WinnerSeats, seat)
 				break
 			}
 		}
@@ -14108,6 +14139,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.MeldedFrom = nil
 	out.MeldsInto = nil
 	out.MergedFrom = nil
+	out.Combined = false
 	// #95: everything below is read off the card's own text or type
 	// line — the catalog entry, its abilities, its target prompt — and
 	// so names it as surely as the fields above. A face-down Forest
@@ -14564,6 +14596,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		Faces:      viewOfFaces(c),
 		MeldedFrom: viewOfMeldedFrom(c),
 		MergedFrom: viewOfMergedFrom(c),
+		Combined:   game.IsCombinedPtr(c),
 		MeldsInto:  viewOfMeldsInto(c),
 		ActiveFace: c.ActiveFace,
 		// ADR 0083. A token has no printing behind it, so there is no
@@ -16143,6 +16176,13 @@ func viewOfMergedFrom(c *game.Card) []CardFaceView {
 	}
 	out := make([]CardFaceView, 0, len(c.MergedFrom))
 	for _, part := range c.MergedFrom {
+		// S8-18: a combined permanent's own entry records the combined
+		// values; the card it is when the cards separate is its own.
+		if part.InstanceID == c.InstanceID && part.Combined && c.PrintedSelf != nil {
+			self := *c.PrintedSelf
+			part.Name, part.TypeLine, part.ManaCost = self.Name, self.TypeLine, self.ManaCost
+			part.Power, part.Toughness, part.ScryfallID = self.Power, self.Toughness, self.ScryfallID
+		}
 		v := CardFaceView{
 			Name:      part.Name,
 			TypeLine:  part.TypeLine,
@@ -16949,6 +16989,38 @@ func filterArchenemyFor(v *ArchenemyView, isKnower func(CardView) bool) *Archene
 		out.Schemes = []CardView{}
 	}
 	return &out
+}
+
+// WallTimerView is one real-time timer on the wire (S8-20).
+type WallTimerView struct {
+	ID string `json:"id"`
+	// SourceName is the card that started it, as it was then. Empty when
+	// it was not public.
+	SourceName  string `json:"source_name,omitempty"`
+	LengthMS    int64  `json:"length_ms"`
+	RemainingMS int64  `json:"remaining_ms"`
+	// Running is true while it counts down: false once it has ended and
+	// while the table clock is held (a seat disconnected, the table
+	// paused).
+	Running bool `json:"running,omitempty"`
+}
+
+// viewOfWallTimers projects a player's timers (S8-20). nil for none.
+func viewOfWallTimers(in []game.WallTimerStatus) []WallTimerView {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]WallTimerView, 0, len(in))
+	for _, t := range in {
+		out = append(out, WallTimerView{
+			ID:          t.ID.String(),
+			SourceName:  t.SourceName,
+			LengthMS:    t.LengthMS,
+			RemainingMS: t.RemainingMS,
+			Running:     t.Running,
+		})
+	}
+	return out
 }
 
 // AffiliationView is one plane affiliation of a player (S82 seam S8-13):

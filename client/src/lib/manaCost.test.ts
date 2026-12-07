@@ -57,6 +57,11 @@ describe("costPips", () => {
       ["L", "legendary"],
     ]);
     expect(costWords("{2}{L}")).toBe("2 generic and 1 legendary");
+    expect(costPips("{1}{Z}").map((p) => [p.symbol, p.kind])).toEqual([
+      ["1", "generic"],
+      ["Z", "rainbow"],
+    ]);
+    expect(costWords("{4}{Z}")).toBe("4 generic and 1 rainbow");
     expect(run("{0}")).toEqual(["0"]);
     expect(run("{0}{R}")).toEqual(["R"]);
   });

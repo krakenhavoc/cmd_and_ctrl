@@ -268,37 +268,83 @@ func (g *Game) landMeldPassengersLocked(moved Card, src ZoneKind, dst *Zone, act
 		if !dst.Contains(id) {
 			continue
 		}
-		if dst.Kind == ZoneLibrary {
-			for i := range dst.Cards {
-				if dst.Cards[i].InstanceID == id {
-					dst.Cards[i].ClearKnown()
+		// S8-18, CR 400.3: a combined object's cards can have different
+		// owners, and each goes to its own owner's graveyard, hand or
+		// library.
+		in := g.ownersZoneForPassengerLocked(dst, id)
+		if in.Kind == ZoneLibrary {
+			for i := range in.Cards {
+				if in.Cards[i].InstanceID == id {
+					in.Cards[i].ClearKnown()
 					break
 				}
 			}
 			if toBottom || depth > 1 {
-				if c, err := dst.Remove(id); err == nil {
+				if c, err := in.Remove(id); err == nil {
 					if toBottom {
-						dst.PushBottom(c)
+						in.PushBottom(c)
 					} else {
-						dst.InsertFromTop(c, depth)
+						in.InsertFromTop(c, depth)
 					}
 				}
 			}
 		} else {
-			g.markCardKnownInZoneLocked(dst, id)
+			g.markCardKnownInZoneLocked(in, id)
 		}
 		move := Event{
 			Kind:    EventZoneMove,
 			Actor:   actor,
 			CardID:  id,
 			OldZone: src,
-			NewZone: dst.Kind,
+			NewZone: in.Kind,
 		}
 		// #4395: the passenger left the battlefield for the same reason
 		// as its carrier. A zero mark (a move from elsewhere) stamps nothing.
 		mark.stamp(&move)
 		g.EmitEvent(move)
 	}
+}
+
+// ownersZoneForPassengerLocked moves the passenger `id`, just pushed into
+// the owned zone `dst`, on to its own owner's zone of that kind when its
+// owner is someone else (CR 400.3), and returns the zone it is in. A
+// melded or mutated permanent's cards share one owner, so only a combined
+// object's (S8-18) ever move.
+//
+// Caller must hold g.mu.
+func (g *Game) ownersZoneForPassengerLocked(dst *Zone, id uuid.UUID) *Zone {
+	if dst.Kind != ZoneGraveyard && dst.Kind != ZoneHand && dst.Kind != ZoneLibrary {
+		return dst
+	}
+	var owner uuid.UUID
+	for i := range dst.Cards {
+		if dst.Cards[i].InstanceID == id {
+			owner = dst.Cards[i].Owner
+		}
+	}
+	if owner == uuid.Nil || owner == dst.Owner {
+		return dst
+	}
+	p := g.playerByIDLocked(owner)
+	if p == nil {
+		return dst
+	}
+	to := p.Graveyard
+	switch dst.Kind {
+	case ZoneHand:
+		to = p.Hand
+	case ZoneLibrary:
+		to = p.Library
+	}
+	if to == nil {
+		return dst
+	}
+	c, err := dst.Remove(id)
+	if err != nil {
+		return dst
+	}
+	to.PushTop(c)
+	return to
 }
 
 // sendMeldPassengersOnLocked is CR 903.9c: a melded commander whose
