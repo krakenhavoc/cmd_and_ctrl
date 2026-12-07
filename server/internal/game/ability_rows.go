@@ -325,6 +325,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "DrawsFromBottom", label: boolRow("You draw cards from the bottom of your library rather than the top.")},
 	{field: "DamageCantBePrevented", label: unpreventableDamageRows},
 	{field: "CantGainLife", fallback: "Life can't be gained", ownLabel: true},
+	{field: "PlayersCantBecomeMonarch", label: boolRow("Players can't become the monarch.")},
 	{field: "DrawLimits", fallback: "Limits how many cards players draw", ownLabel: true},
 	{field: "VentureLimits", fallback: "Limits how often opponents venture into the dungeon", ownLabel: true},
 	{field: "DamageAsThough", fallback: "Changes how damage is dealt", ownLabel: true},

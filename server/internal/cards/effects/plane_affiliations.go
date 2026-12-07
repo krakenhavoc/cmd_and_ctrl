@@ -62,23 +62,31 @@ type PlaneAffiliationChoice struct {
 	Question string
 }
 
-// planeAffiliationVote is the secret round's end: every revealed answer
-// becomes its voter's affiliation. Keyed per kind; on-disk keys, never
-// renamed or reused.
-var planeAffiliationVote = map[string]game.VoteThen{}
-
-// planeAffiliationPick is the open chain's step: the answer becomes the
-// chooser's affiliation, and the next player is asked. Keyed per kind.
-var planeAffiliationPick = map[string]game.OptionPickThen{}
-
 // planeAffiliationValues is each kind's options, for the open chain's next
 // question.
-var planeAffiliationValues = map[string][]string{}
+var planeAffiliationValues = map[string][]string{
+	game.AffiliationClan:    TarkirClans,
+	game.AffiliationCollege: {"Lorehold", "Prismari", "Quandrix", "Silverquill", "Witherbloom"},
+	game.AffiliationSuper:   {SuperHero, SuperVillain},
+}
 
-func init() {
-	register := func(kind string, values []string) {
-		planeAffiliationValues[kind] = values
-		planeAffiliationVote[kind] = game.RegisterVoteThen("vote/s82-seam8-13-plane-affiliation-"+kind, func(g *game.Game, r game.VoteResult) error {
+// planeAffiliationVote is the secret round's end, keyed per kind: every
+// revealed answer becomes its voter's affiliation. planeAffiliationPick is
+// the open chain's step, keyed per kind: the answer becomes the chooser's
+// affiliation, and the next player is asked. On-disk keys, never renamed or
+// reused.
+var (
+	planeAffiliationVote = map[string]game.VoteThen{}
+	planeAffiliationPick = map[string]game.OptionPickThen{}
+	_                    = registerPlaneAffiliations()
+)
+
+// registerPlaneAffiliations fills both maps; it runs once, as the package
+// is initialised.
+func registerPlaneAffiliations() bool {
+	votes, picks := planeAffiliationVote, planeAffiliationPick
+	for _, kind := range []string{game.AffiliationClan, game.AffiliationCollege, game.AffiliationSuper} {
+		votes[kind] = game.RegisterVoteThen("vote/s82-seam8-13-plane-affiliation-"+kind, func(g *game.Game, r game.VoteResult) error {
 			if len(r.Carry) == 0 {
 				return nil
 			}
@@ -89,7 +97,7 @@ func init() {
 			}
 			return nil
 		})
-		planeAffiliationPick[kind] = game.RegisterOptionPickThen("option-pick/s82-seam8-13-plane-affiliation-"+kind, func(g *game.Game, r game.OptionPicked) error {
+		picks[kind] = game.RegisterOptionPickThen("option-pick/s82-seam8-13-plane-affiliation-"+kind, func(g *game.Game, r game.OptionPicked) error {
 			if len(r.Carry) == 0 {
 				return nil
 			}
@@ -101,13 +109,7 @@ func init() {
 			return nil
 		})
 	}
-	register(game.AffiliationClan, TarkirClans)
-	colleges := make([]string, 0, len(StrixhavenColleges))
-	for _, c := range StrixhavenColleges {
-		colleges = append(colleges, c.Name)
-	}
-	register(game.AffiliationCollege, colleges)
-	register(game.AffiliationSuper, []string{SuperHero, SuperVillain})
+	return true
 }
 
 // askPlaneAffiliationLocked asks the first of `players` still in the game
