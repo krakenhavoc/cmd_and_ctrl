@@ -16,6 +16,7 @@ const (
 	g4Gitrog   = "04ea8ccf-e565-4f4e-b842-56e7fac5679f"
 	g4Thorna   = "302be741-0bf0-4fe7-817f-6a3f3511c28e"
 	g4Pep      = "355ed68c-1b8f-4f30-acab-1d214ccd86d8"
+	g4Kiln     = "324e1f46-8c1b-41a8-9b7b-7914487d1825"
 )
 
 func g4SeatIndex(g *game.Game, id uuid.UUID) int {
@@ -43,6 +44,7 @@ func TestG004CardsAreFullWithNoCaveats(t *testing.T) {
 		g4Gitrog:   "Gitrog, Horror of Zhava",
 		g4Thorna:   "Thorna and Twigtooth",
 		g4Pep:      "Pep, Raucous Raider",
+		g4Kiln:     "Tend to the Kiln",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -418,5 +420,102 @@ func TestG004PepSacrificesAnArtifactForThreeManaOfOneColor(t *testing.T) {
 	}
 	if g.Battlefield.Contains(rock) {
 		t.Error("the artifact was not sacrificed")
+	}
+}
+
+func g4HasType(c game.Card, want string) bool {
+	for _, ty := range c.Effective().Types {
+		if ty == want {
+			return true
+		}
+	}
+	return false
+}
+
+func g4HasSubtype(c game.Card, want string) bool {
+	for _, st := range c.Effective().Subtypes {
+		if st == want {
+			return true
+		}
+	}
+	return false
+}
+
+func TestG004TendToTheKilnMakesYourNonElementalInstantsAndSorceriesElementalKindreds(t *testing.T) {
+	g, me, opp := effectstest.EoTable(t)
+	mk := func(p *game.Player, z *game.Zone, name, typeLine string) uuid.UUID {
+		id := uuid.New()
+		z.PushTop(game.Card{InstanceID: id, Name: name, TypeLine: typeLine, Owner: p.ID, Controller: p.ID})
+		return id
+	}
+	hand := mk(me, me.Hand, "Hand Bolt", "Instant")
+	lib := mk(me, me.Library, "Library Wish", "Sorcery")
+	grave := mk(me, me.Graveyard, "Grave Sorcery", "Sorcery")
+	exiled := mk(me, g.Exile, "Exiled Bolt", "Instant")
+	already := mk(me, me.Hand, "Already", "Kindred Instant — Elemental")
+	creature := mk(me, me.Hand, "Bear", "Creature — Bear")
+	theirs := mk(opp, opp.Hand, "Their Bolt", "Instant")
+	g4Enter(t, g, me, game.Card{Name: "Tend to the Kiln", TypeLine: "Enchantment", OracleID: g4Kiln, ManaCost: "{1}{R}"})
+	effectstest.PassPriorityAroundTable(t, g)
+	for name, id := range map[string]uuid.UUID{"hand": hand, "library": lib, "graveyard": grave, "exile": exiled} {
+		c := g4Find(g, id)
+		if !g4HasType(c, "Kindred") || !g4HasSubtype(c, "Elemental") {
+			t.Errorf("%s: %s is %v — %v, want an Elemental kindred", name, c.Name, c.Effective().Types, c.Effective().Subtypes)
+		}
+		if !c.IsInstant() && !c.IsSorcery() {
+			t.Errorf("%s: %s stopped being an instant or sorcery", name, c.Name)
+		}
+	}
+	if n := len(g4Find(g, already).Perpetual); n != 0 {
+		t.Errorf("an Elemental card got %d perpetual changes", n)
+	}
+	for name, id := range map[string]uuid.UUID{"creature": creature, "theirs": theirs} {
+		if c := g4Find(g, id); g4HasType(c, "Kindred") || len(c.Perpetual) != 0 {
+			t.Errorf("%s was changed: %+v", name, c.Perpetual)
+		}
+	}
+}
+
+func TestG004TendToTheKilnConjuresAHastyShortLivedFlamebraiderOnTheThirdElementalSpell(t *testing.T) {
+	g, me, _ := effectstest.EoTable(t)
+	kiln := effectstest.PushCatalogPermanent(g, me.ID, "Tend to the Kiln", "Enchantment", g4Kiln, false)
+	effectstest.AdvanceToMainOf(t, g, g4SeatIndex(g, me.ID))
+	cast := func(name, typeLine string) {
+		effectstest.CastCatalogSpell(t, g, name, typeLine, "", nil)
+		effectstest.PassPriorityAroundTable(t, g)
+	}
+	cast("Plain", "Instant")
+	cast("Spark One", "Instant — Elemental")
+	cast("Spark Two", "Kindred Sorcery — Elemental")
+	if n := effectstest.CounterCountOf(t, g, kiln, "flame"); n != 2 {
+		t.Fatalf("%d flame counters after two Elemental spells, want 2", n)
+	}
+	cast("Spark Three", "Instant — Elemental")
+	if n := effectstest.CounterCountOf(t, g, kiln, "flame"); n != 0 {
+		t.Errorf("%d flame counters after the third, want them removed", n)
+	}
+	var braider game.Card
+	for _, c := range g.Battlefield.Cards {
+		if c.Name == "Flamebraider" && c.Controller == me.ID {
+			braider = c
+		}
+	}
+	if braider.InstanceID == uuid.Nil {
+		t.Fatal("no Flamebraider was conjured onto the battlefield")
+	}
+	if !braider.Conjured {
+		t.Error("the Flamebraider is not marked as conjured")
+	}
+	if !effectstest.HasKeywordOf(g, braider.InstanceID, "haste") {
+		t.Error("the Flamebraider has no haste")
+	}
+	for i := 0; i < 40 && g.Battlefield.Contains(braider.InstanceID); i++ {
+		if _, err := g.AdvanceStep(); err != nil {
+			t.Fatalf("AdvanceStep: %v", err)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+	}
+	if g.Battlefield.Contains(braider.InstanceID) {
+		t.Error("the Flamebraider was not sacrificed at the beginning of the end step")
 	}
 }

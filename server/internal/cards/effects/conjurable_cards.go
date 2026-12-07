@@ -729,6 +729,24 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "b8aa428c-5a77-444f-b75e-a113e46fe4e0",
+		"oracle_id": "c552bd73-ce75-40fd-9d80-9e90b6f45274",
+		"name": "Flamebraider",
+		"layout": "normal",
+		"type_line": "Creature — Elemental Bard",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "{T}: Add two mana in any combination of colors. Spend this mana only to cast Elemental spells or activate abilities of Elemental sources.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
 		"id": "431eca69-ba8c-47c8-a325-22a844f83e80",
 		"oracle_id": "f3c7af78-a77d-4134-82a2-a5ce84285a84",
 		"name": "Flooded Strand",
