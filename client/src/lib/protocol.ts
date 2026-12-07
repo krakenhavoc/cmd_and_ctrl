@@ -3031,6 +3031,17 @@ export interface PayToCancelView {
   at: string;
 }
 
+// RansomView is a ransomed card the seat owns in exile (S9-12; Frogkin
+// Kidnapper's "Ransom that card. (Exile it. Its owner may pay {3} at any
+// time to return it to their hand.)"): a button on the seat's own panel
+// that sends `special_action { kind: "ransom", card_id: id, strict: true,
+// auto_tap: true }` while the seat has priority.
+export interface RansomView {
+  id: string;
+  name: string;
+  cost: string;
+}
+
 // PayToPreventView is Guardian Angel's "until end of turn, you may pay {1}
 // any time you could cast an instant. If you do, prevent the next 1 damage
 // that would be dealt to that permanent or player this turn" (S82, #5458):
@@ -3395,6 +3406,11 @@ export interface PlayerView {
   // `special_action { kind: "pay_to_cancel", card_id: id, strict: true,
   // auto_tap: true }`; live while the seat's legal_moves carry that move.
   pay_to_cancel?: PayToCancelView[];
+  // S9-12: the cards this seat owns in exile with a ransom on them. Its
+  // own frame only. Each row is a button that sends `special_action {
+  // kind: "ransom", card_id: id, strict: true, auto_tap: true }`; live
+  // while the seat's legal_moves carry that move.
+  ransoms?: RansomView[];
   // S82 (#5458): Guardian Angel's pay-{1} shields this seat may buy until
   // end of turn. Its own frame only. Each row is a button that sends
   // `special_action { kind: "pay_to_prevent", card_id: target, strict:

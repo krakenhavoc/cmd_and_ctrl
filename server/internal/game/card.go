@@ -1482,6 +1482,15 @@ type Card struct {
 	// gone or unprepared. Carried by the snapshot.
 	PreparedBy PermissionCardRef
 
+	// Ransom is the cost (brace notation, "{3}") its owner may pay at any
+	// time to return this card from exile to their hand (S9-12, Frogkin
+	// Kidnapper's "Ransom that card. (Exile it. Its owner may pay {3} at
+	// any time to return it to their hand.)"). Set as the card is exiled
+	// by RansomExiledCardForEffect; MoveCard clears it on every move, so
+	// it names the card only as it sits in that exile. Carried by the
+	// snapshot. Empty on every other card. See ransom.go.
+	Ransom string `json:"ransom,omitempty"`
+
 	// HiddenBy is set on a card exiled face down by HIDEAWAY (CR
 	// 702.75a, ADR 0091): the permanent OBJECT — instance and CR 400.7
 	// epoch — whose hideaway exiled it. Two rules read it:

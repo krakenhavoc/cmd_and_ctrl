@@ -3508,6 +3508,14 @@ type PlayerView struct {
 	// for almost every seat.
 	PayToPrevent []PayToPreventView `json:"pay_to_prevent,omitempty"`
 
+	// Ransoms are the cards this player owns that sit in exile ransomed
+	// (S9-12, Frogkin Kidnapper's "Its owner may pay {3} at any time to
+	// return it to their hand"): each a button on the seat's own panel
+	// that sends `special_action {kind: "ransom", card_id: id, strict:
+	// true, auto_tap: true}` while they have priority. The seat's own (and
+	// its controller's), as pay_to_cancel is. Empty for almost every seat.
+	Ransoms []RansomView `json:"ransoms,omitempty"`
+
 	// HandRevealed names why this player plays with their hand revealed
 	// right now ("Telepathy", "Stromgald Spy"), or is empty (ADR 0199,
 	// #3953). Public: the cards themselves reach every seat through the
@@ -12739,6 +12747,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		IgnorableEffects:     viewOfIgnorableEffects(g, p.ID),
 		PayToCancel:          viewOfPayToCancel(g, p.ID),
 		PayToPrevent:         viewOfPayToPrevent(g, p.ID),
+		Ransoms:              viewOfRansoms(g, p.ID),
 		HandRevealed:         g.HandRevealedLocked(p.ID),
 		CantLose:             lossCauseStrings(g.CantLoseCausesForEffect(p)),
 		CantWin:              g.CantWinForEffect(p),
@@ -13164,6 +13173,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 			out.IgnorableEffects = nil
 			out.PayToCancel = nil
 			out.PayToPrevent = nil
+			out.Ransoms = nil
 		}
 		// #5868: an emblem's ability rows are its owner's (or the
 		// controller's of the owner's whole turn), for the reason a

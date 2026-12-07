@@ -813,6 +813,7 @@ battlefield.cards[].provenance.phyrexianLife	number:int
 battlefield.cards[].provenance.x	number:int
 battlefield.cards[].putInGraveyardFrom	string
 battlefield.cards[].putInGraveyardThisTurn	bool
+battlefield.cards[].ransom	string
 battlefield.cards[].regenerationCounterShields	number:int
 battlefield.cards[].regenerationDrawers	array
 battlefield.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -1758,6 +1759,7 @@ delayedTriggers[].copiesSpell.card.provenance.phyrexianLife	number:int
 delayedTriggers[].copiesSpell.card.provenance.x	number:int
 delayedTriggers[].copiesSpell.card.putInGraveyardFrom	string
 delayedTriggers[].copiesSpell.card.putInGraveyardThisTurn	bool
+delayedTriggers[].copiesSpell.card.ransom	string
 delayedTriggers[].copiesSpell.card.regenerationCounterShields	number:int
 delayedTriggers[].copiesSpell.card.regenerationDrawers	array
 delayedTriggers[].copiesSpell.card.regenerationDrawers[]	custom(uuid.UUID)
@@ -3121,6 +3123,7 @@ enteringTokens[].provenance.phyrexianLife	number:int
 enteringTokens[].provenance.x	number:int
 enteringTokens[].putInGraveyardFrom	string
 enteringTokens[].putInGraveyardThisTurn	bool
+enteringTokens[].ransom	string
 enteringTokens[].regenerationCounterShields	number:int
 enteringTokens[].regenerationDrawers	array
 enteringTokens[].regenerationDrawers[]	custom(uuid.UUID)
@@ -4125,6 +4128,7 @@ exile.cards[].provenance.phyrexianLife	number:int
 exile.cards[].provenance.x	number:int
 exile.cards[].putInGraveyardFrom	string
 exile.cards[].putInGraveyardThisTurn	bool
+exile.cards[].ransom	string
 exile.cards[].regenerationCounterShields	number:int
 exile.cards[].regenerationDrawers	array
 exile.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -13916,6 +13920,7 @@ frozenEntries[].event.keywordActionTail.armyToken.provenance.phyrexianLife	numbe
 frozenEntries[].event.keywordActionTail.armyToken.provenance.x	number:int
 frozenEntries[].event.keywordActionTail.armyToken.putInGraveyardFrom	string
 frozenEntries[].event.keywordActionTail.armyToken.putInGraveyardThisTurn	bool
+frozenEntries[].event.keywordActionTail.armyToken.ransom	string
 frozenEntries[].event.keywordActionTail.armyToken.regenerationCounterShields	number:int
 frozenEntries[].event.keywordActionTail.armyToken.regenerationDrawers	array
 frozenEntries[].event.keywordActionTail.armyToken.regenerationDrawers[]	custom(uuid.UUID)
@@ -17187,6 +17192,7 @@ frozenEntries[].event.millTail.run.planned[].provenance.phyrexianLife	number:int
 frozenEntries[].event.millTail.run.planned[].provenance.x	number:int
 frozenEntries[].event.millTail.run.planned[].putInGraveyardFrom	string
 frozenEntries[].event.millTail.run.planned[].putInGraveyardThisTurn	bool
+frozenEntries[].event.millTail.run.planned[].ransom	string
 frozenEntries[].event.millTail.run.planned[].regenerationCounterShields	number:int
 frozenEntries[].event.millTail.run.planned[].regenerationDrawers	array
 frozenEntries[].event.millTail.run.planned[].regenerationDrawers[]	custom(uuid.UUID)
@@ -18062,6 +18068,7 @@ frozenEntries[].event.millTail.run.seen[].provenance.phyrexianLife	number:int
 frozenEntries[].event.millTail.run.seen[].provenance.x	number:int
 frozenEntries[].event.millTail.run.seen[].putInGraveyardFrom	string
 frozenEntries[].event.millTail.run.seen[].putInGraveyardThisTurn	bool
+frozenEntries[].event.millTail.run.seen[].ransom	string
 frozenEntries[].event.millTail.run.seen[].regenerationCounterShields	number:int
 frozenEntries[].event.millTail.run.seen[].regenerationDrawers	array
 frozenEntries[].event.millTail.run.seen[].regenerationDrawers[]	custom(uuid.UUID)
@@ -21348,6 +21355,7 @@ frozenEntries[].event.tokenGroups[].template.provenance.phyrexianLife	number:int
 frozenEntries[].event.tokenGroups[].template.provenance.x	number:int
 frozenEntries[].event.tokenGroups[].template.putInGraveyardFrom	string
 frozenEntries[].event.tokenGroups[].template.putInGraveyardThisTurn	bool
+frozenEntries[].event.tokenGroups[].template.ransom	string
 frozenEntries[].event.tokenGroups[].template.regenerationCounterShields	number:int
 frozenEntries[].event.tokenGroups[].template.regenerationDrawers	array
 frozenEntries[].event.tokenGroups[].template.regenerationDrawers[]	custom(uuid.UUID)
@@ -23027,6 +23035,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.phyrexianLi
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.x	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.putInGraveyardFrom	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.putInGraveyardThisTurn	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.ransom	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.regenerationCounterShields	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.regenerationDrawers	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.regenerationDrawers[]	custom(uuid.UUID)
@@ -23916,6 +23925,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.phyrexianLif
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.x	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].putInGraveyardFrom	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].putInGraveyardThisTurn	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].ransom	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].regenerationCounterShields	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].regenerationDrawers	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].regenerationDrawers[]	custom(uuid.UUID)
@@ -24791,6 +24801,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.phyrexianLife	n
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.x	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].putInGraveyardFrom	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].putInGraveyardThisTurn	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].ransom	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].regenerationCounterShields	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].regenerationDrawers	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].regenerationDrawers[]	custom(uuid.UUID)
@@ -29727,6 +29738,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.phyrexianLife	numb
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.x	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].putInGraveyardFrom	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].putInGraveyardThisTurn	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].ransom	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].regenerationCounterShields	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].regenerationDrawers	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].regenerationDrawers[]	custom(uuid.UUID)
@@ -31929,6 +31941,7 @@ lastKnownStack[].card.provenance.phyrexianLife	number:int
 lastKnownStack[].card.provenance.x	number:int
 lastKnownStack[].card.putInGraveyardFrom	string
 lastKnownStack[].card.putInGraveyardThisTurn	bool
+lastKnownStack[].card.ransom	string
 lastKnownStack[].card.regenerationCounterShields	number:int
 lastKnownStack[].card.regenerationDrawers	array
 lastKnownStack[].card.regenerationDrawers[]	custom(uuid.UUID)
@@ -33340,6 +33353,7 @@ match.decks[].fixed[].provenance.phyrexianLife	number:int
 match.decks[].fixed[].provenance.x	number:int
 match.decks[].fixed[].putInGraveyardFrom	string
 match.decks[].fixed[].putInGraveyardThisTurn	bool
+match.decks[].fixed[].ransom	string
 match.decks[].fixed[].regenerationCounterShields	number:int
 match.decks[].fixed[].regenerationDrawers	array
 match.decks[].fixed[].regenerationDrawers[]	custom(uuid.UUID)
@@ -34213,6 +34227,7 @@ match.decks[].main[].provenance.phyrexianLife	number:int
 match.decks[].main[].provenance.x	number:int
 match.decks[].main[].putInGraveyardFrom	string
 match.decks[].main[].putInGraveyardThisTurn	bool
+match.decks[].main[].ransom	string
 match.decks[].main[].regenerationCounterShields	number:int
 match.decks[].main[].regenerationDrawers	array
 match.decks[].main[].regenerationDrawers[]	custom(uuid.UUID)
@@ -35089,6 +35104,7 @@ match.decks[].side[].provenance.phyrexianLife	number:int
 match.decks[].side[].provenance.x	number:int
 match.decks[].side[].putInGraveyardFrom	string
 match.decks[].side[].putInGraveyardThisTurn	bool
+match.decks[].side[].ransom	string
 match.decks[].side[].regenerationCounterShields	number:int
 match.decks[].side[].regenerationDrawers	array
 match.decks[].side[].regenerationDrawers[]	custom(uuid.UUID)
@@ -43784,6 +43800,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.provenance.phyrexianLife	numbe
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.x	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.putInGraveyardFrom	string
 movesAwaitingTokens[].keywordActionTail.armyToken.putInGraveyardThisTurn	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.ransom	string
 movesAwaitingTokens[].keywordActionTail.armyToken.regenerationCounterShields	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.regenerationDrawers	array
 movesAwaitingTokens[].keywordActionTail.armyToken.regenerationDrawers[]	custom(uuid.UUID)
@@ -47055,6 +47072,7 @@ movesAwaitingTokens[].millTail.run.planned[].provenance.phyrexianLife	number:int
 movesAwaitingTokens[].millTail.run.planned[].provenance.x	number:int
 movesAwaitingTokens[].millTail.run.planned[].putInGraveyardFrom	string
 movesAwaitingTokens[].millTail.run.planned[].putInGraveyardThisTurn	bool
+movesAwaitingTokens[].millTail.run.planned[].ransom	string
 movesAwaitingTokens[].millTail.run.planned[].regenerationCounterShields	number:int
 movesAwaitingTokens[].millTail.run.planned[].regenerationDrawers	array
 movesAwaitingTokens[].millTail.run.planned[].regenerationDrawers[]	custom(uuid.UUID)
@@ -47930,6 +47948,7 @@ movesAwaitingTokens[].millTail.run.seen[].provenance.phyrexianLife	number:int
 movesAwaitingTokens[].millTail.run.seen[].provenance.x	number:int
 movesAwaitingTokens[].millTail.run.seen[].putInGraveyardFrom	string
 movesAwaitingTokens[].millTail.run.seen[].putInGraveyardThisTurn	bool
+movesAwaitingTokens[].millTail.run.seen[].ransom	string
 movesAwaitingTokens[].millTail.run.seen[].regenerationCounterShields	number:int
 movesAwaitingTokens[].millTail.run.seen[].regenerationDrawers	array
 movesAwaitingTokens[].millTail.run.seen[].regenerationDrawers[]	custom(uuid.UUID)
@@ -51216,6 +51235,7 @@ movesAwaitingTokens[].tokenGroups[].template.provenance.phyrexianLife	number:int
 movesAwaitingTokens[].tokenGroups[].template.provenance.x	number:int
 movesAwaitingTokens[].tokenGroups[].template.putInGraveyardFrom	string
 movesAwaitingTokens[].tokenGroups[].template.putInGraveyardThisTurn	bool
+movesAwaitingTokens[].tokenGroups[].template.ransom	string
 movesAwaitingTokens[].tokenGroups[].template.regenerationCounterShields	number:int
 movesAwaitingTokens[].tokenGroups[].template.regenerationDrawers	array
 movesAwaitingTokens[].tokenGroups[].template.regenerationDrawers[]	custom(uuid.UUID)
@@ -52895,6 +52915,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.phyrexianLi
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.x	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.putInGraveyardFrom	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.putInGraveyardThisTurn	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.ransom	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.regenerationCounterShields	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.regenerationDrawers	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.regenerationDrawers[]	custom(uuid.UUID)
@@ -53784,6 +53805,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.phyrexianLif
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.x	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].putInGraveyardFrom	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].putInGraveyardThisTurn	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].ransom	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].regenerationCounterShields	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].regenerationDrawers	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].regenerationDrawers[]	custom(uuid.UUID)
@@ -54659,6 +54681,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.phyrexianLife	n
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.x	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].putInGraveyardFrom	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].putInGraveyardThisTurn	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].ransom	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].regenerationCounterShields	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].regenerationDrawers	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].regenerationDrawers[]	custom(uuid.UUID)
@@ -59595,6 +59618,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.phyrexianLife	numb
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.x	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].putInGraveyardFrom	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].putInGraveyardThisTurn	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].ransom	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].regenerationCounterShields	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].regenerationDrawers	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].regenerationDrawers[]	custom(uuid.UUID)
@@ -61320,6 +61344,7 @@ pendingChoices[].assist.announce.params.Targets[].splice	number:int
 pendingChoices[].assist.announce.params.TeamworkIDs	array
 pendingChoices[].assist.announce.params.TeamworkIDs[]	custom(uuid.UUID)
 pendingChoices[].assist.announce.params.XValue	number:int
+pendingChoices[].assist.announce.params.reductionColor	string
 pendingChoices[].assist.announce.params.targetsStamped	bool
 pendingChoices[].assist.announce.spliced	array
 pendingChoices[].assist.announce.spliced[]	object
@@ -62195,6 +62220,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.provenance.phyrexianLife	
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.x	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.putInGraveyardFrom	string
 pendingChoices[].attackSplit.settled.chosen[].template.putInGraveyardThisTurn	bool
+pendingChoices[].attackSplit.settled.chosen[].template.ransom	string
 pendingChoices[].attackSplit.settled.chosen[].template.regenerationCounterShields	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.regenerationDrawers	array
 pendingChoices[].attackSplit.settled.chosen[].template.regenerationDrawers[]	custom(uuid.UUID)
@@ -63090,6 +63116,7 @@ pendingChoices[].attackSplit.settled.groups[].template.provenance.phyrexianLife	
 pendingChoices[].attackSplit.settled.groups[].template.provenance.x	number:int
 pendingChoices[].attackSplit.settled.groups[].template.putInGraveyardFrom	string
 pendingChoices[].attackSplit.settled.groups[].template.putInGraveyardThisTurn	bool
+pendingChoices[].attackSplit.settled.groups[].template.ransom	string
 pendingChoices[].attackSplit.settled.groups[].template.regenerationCounterShields	number:int
 pendingChoices[].attackSplit.settled.groups[].template.regenerationDrawers	array
 pendingChoices[].attackSplit.settled.groups[].template.regenerationDrawers[]	custom(uuid.UUID)
@@ -64749,6 +64776,7 @@ pendingChoices[].attackSplit.template.provenance.phyrexianLife	number:int
 pendingChoices[].attackSplit.template.provenance.x	number:int
 pendingChoices[].attackSplit.template.putInGraveyardFrom	string
 pendingChoices[].attackSplit.template.putInGraveyardThisTurn	bool
+pendingChoices[].attackSplit.template.ransom	string
 pendingChoices[].attackSplit.template.regenerationCounterShields	number:int
 pendingChoices[].attackSplit.template.regenerationDrawers	array
 pendingChoices[].attackSplit.template.regenerationDrawers[]	custom(uuid.UUID)
@@ -66079,6 +66107,7 @@ pendingChoices[].copyWalk.src.provenance.phyrexianLife	number:int
 pendingChoices[].copyWalk.src.provenance.x	number:int
 pendingChoices[].copyWalk.src.putInGraveyardFrom	string
 pendingChoices[].copyWalk.src.putInGraveyardThisTurn	bool
+pendingChoices[].copyWalk.src.ransom	string
 pendingChoices[].copyWalk.src.regenerationCounterShields	number:int
 pendingChoices[].copyWalk.src.regenerationDrawers	array
 pendingChoices[].copyWalk.src.regenerationDrawers[]	custom(uuid.UUID)
@@ -71943,6 +71972,7 @@ pendingChoices[].parked.cast.params.Targets[].splice	number:int
 pendingChoices[].parked.cast.params.TeamworkIDs	array
 pendingChoices[].parked.cast.params.TeamworkIDs[]	custom(uuid.UUID)
 pendingChoices[].parked.cast.params.XValue	number:int
+pendingChoices[].parked.cast.params.reductionColor	string
 pendingChoices[].parked.cast.params.targetsStamped	bool
 pendingChoices[].parked.cast.spliced	array
 pendingChoices[].parked.cast.spliced[]	object
@@ -81433,6 +81463,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.x	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.putInGraveyardFrom	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.putInGraveyardThisTurn	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.ransom	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.regenerationCounterShields	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.regenerationDrawers	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.regenerationDrawers[]	custom(uuid.UUID)
@@ -84704,6 +84735,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.phyre
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.x	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].putInGraveyardFrom	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].putInGraveyardThisTurn	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].ransom	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].regenerationCounterShields	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].regenerationDrawers	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].regenerationDrawers[]	custom(uuid.UUID)
@@ -85579,6 +85611,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.phyrexia
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.x	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].putInGraveyardFrom	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].putInGraveyardThisTurn	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].ransom	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].regenerationCounterShields	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].regenerationDrawers	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].regenerationDrawers[]	custom(uuid.UUID)
@@ -88865,6 +88898,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.phyre
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.x	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.putInGraveyardFrom	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.putInGraveyardThisTurn	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.ransom	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.regenerationCounterShields	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.regenerationDrawers	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.regenerationDrawers[]	custom(uuid.UUID)
@@ -90544,6 +90578,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pro
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.x	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.putInGraveyardFrom	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.putInGraveyardThisTurn	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.ransom	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.regenerationCounterShields	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.regenerationDrawers	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.regenerationDrawers[]	custom(uuid.UUID)
@@ -91433,6 +91468,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].prov
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.x	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].putInGraveyardFrom	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].putInGraveyardThisTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].ransom	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].regenerationCounterShields	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].regenerationDrawers	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].regenerationDrawers[]	custom(uuid.UUID)
@@ -92308,6 +92344,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provena
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.x	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].putInGraveyardFrom	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].putInGraveyardThisTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].ransom	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].regenerationCounterShields	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].regenerationDrawers	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].regenerationDrawers[]	custom(uuid.UUID)
@@ -97244,6 +97281,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.x	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].putInGraveyardFrom	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].putInGraveyardThisTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].ransom	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].regenerationCounterShields	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].regenerationDrawers	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].regenerationDrawers[]	custom(uuid.UUID)
@@ -100582,6 +100620,7 @@ pendingChoices[].targetWalk.frame.source.provenance.phyrexianLife	number:int
 pendingChoices[].targetWalk.frame.source.provenance.x	number:int
 pendingChoices[].targetWalk.frame.source.putInGraveyardFrom	string
 pendingChoices[].targetWalk.frame.source.putInGraveyardThisTurn	bool
+pendingChoices[].targetWalk.frame.source.ransom	string
 pendingChoices[].targetWalk.frame.source.regenerationCounterShields	number:int
 pendingChoices[].targetWalk.frame.source.regenerationDrawers	array
 pendingChoices[].targetWalk.frame.source.regenerationDrawers[]	custom(uuid.UUID)
@@ -102051,6 +102090,7 @@ pendingChoices[].triggerFrame.source.provenance.phyrexianLife	number:int
 pendingChoices[].triggerFrame.source.provenance.x	number:int
 pendingChoices[].triggerFrame.source.putInGraveyardFrom	string
 pendingChoices[].triggerFrame.source.putInGraveyardThisTurn	bool
+pendingChoices[].triggerFrame.source.ransom	string
 pendingChoices[].triggerFrame.source.regenerationCounterShields	number:int
 pendingChoices[].triggerFrame.source.regenerationDrawers	array
 pendingChoices[].triggerFrame.source.regenerationDrawers[]	custom(uuid.UUID)
@@ -103807,6 +103847,7 @@ phasedOut.cards[].provenance.phyrexianLife	number:int
 phasedOut.cards[].provenance.x	number:int
 phasedOut.cards[].putInGraveyardFrom	string
 phasedOut.cards[].putInGraveyardThisTurn	bool
+phasedOut.cards[].ransom	string
 phasedOut.cards[].regenerationCounterShields	number:int
 phasedOut.cards[].regenerationDrawers	array
 phasedOut.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -104688,6 +104729,7 @@ planechase.deck.cards[].provenance.phyrexianLife	number:int
 planechase.deck.cards[].provenance.x	number:int
 planechase.deck.cards[].putInGraveyardFrom	string
 planechase.deck.cards[].putInGraveyardThisTurn	bool
+planechase.deck.cards[].ransom	string
 planechase.deck.cards[].regenerationCounterShields	number:int
 planechase.deck.cards[].regenerationDrawers	array
 planechase.deck.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -105566,6 +105608,7 @@ planechase.faceUp.cards[].provenance.phyrexianLife	number:int
 planechase.faceUp.cards[].provenance.x	number:int
 planechase.faceUp.cards[].putInGraveyardFrom	string
 planechase.faceUp.cards[].putInGraveyardThisTurn	bool
+planechase.faceUp.cards[].ransom	string
 planechase.faceUp.cards[].regenerationCounterShields	number:int
 planechase.faceUp.cards[].regenerationDrawers	array
 planechase.faceUp.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -106712,6 +106755,7 @@ resolving.card.provenance.phyrexianLife	number:int
 resolving.card.provenance.x	number:int
 resolving.card.putInGraveyardFrom	string
 resolving.card.putInGraveyardThisTurn	bool
+resolving.card.ransom	string
 resolving.card.regenerationCounterShields	number:int
 resolving.card.regenerationDrawers	array
 resolving.card.regenerationDrawers[]	custom(uuid.UUID)
@@ -108321,6 +108365,7 @@ seats[].attractionDeck.cards[].provenance.phyrexianLife	number:int
 seats[].attractionDeck.cards[].provenance.x	number:int
 seats[].attractionDeck.cards[].putInGraveyardFrom	string
 seats[].attractionDeck.cards[].putInGraveyardThisTurn	bool
+seats[].attractionDeck.cards[].ransom	string
 seats[].attractionDeck.cards[].regenerationCounterShields	number:int
 seats[].attractionDeck.cards[].regenerationDrawers	array
 seats[].attractionDeck.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -109409,6 +109454,7 @@ seats[].command.cards[].provenance.phyrexianLife	number:int
 seats[].command.cards[].provenance.x	number:int
 seats[].command.cards[].putInGraveyardFrom	string
 seats[].command.cards[].putInGraveyardThisTurn	bool
+seats[].command.cards[].ransom	string
 seats[].command.cards[].regenerationCounterShields	number:int
 seats[].command.cards[].regenerationDrawers	array
 seats[].command.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -110289,6 +110335,7 @@ seats[].companion.cards[].provenance.phyrexianLife	number:int
 seats[].companion.cards[].provenance.x	number:int
 seats[].companion.cards[].putInGraveyardFrom	string
 seats[].companion.cards[].putInGraveyardThisTurn	bool
+seats[].companion.cards[].ransom	string
 seats[].companion.cards[].regenerationCounterShields	number:int
 seats[].companion.cards[].regenerationDrawers	array
 seats[].companion.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -111167,6 +111214,7 @@ seats[].contraptionDeck.cards[].provenance.phyrexianLife	number:int
 seats[].contraptionDeck.cards[].provenance.x	number:int
 seats[].contraptionDeck.cards[].putInGraveyardFrom	string
 seats[].contraptionDeck.cards[].putInGraveyardThisTurn	bool
+seats[].contraptionDeck.cards[].ransom	string
 seats[].contraptionDeck.cards[].regenerationCounterShields	number:int
 seats[].contraptionDeck.cards[].regenerationDrawers	array
 seats[].contraptionDeck.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -112048,6 +112096,7 @@ seats[].departedPermanents[].source.provenance.phyrexianLife	number:int
 seats[].departedPermanents[].source.provenance.x	number:int
 seats[].departedPermanents[].source.putInGraveyardFrom	string
 seats[].departedPermanents[].source.putInGraveyardThisTurn	bool
+seats[].departedPermanents[].source.ransom	string
 seats[].departedPermanents[].source.regenerationCounterShields	number:int
 seats[].departedPermanents[].source.regenerationDrawers	array
 seats[].departedPermanents[].source.regenerationDrawers[]	custom(uuid.UUID)
@@ -112952,6 +113001,7 @@ seats[].emblems.cards[].provenance.phyrexianLife	number:int
 seats[].emblems.cards[].provenance.x	number:int
 seats[].emblems.cards[].putInGraveyardFrom	string
 seats[].emblems.cards[].putInGraveyardThisTurn	bool
+seats[].emblems.cards[].ransom	string
 seats[].emblems.cards[].regenerationCounterShields	number:int
 seats[].emblems.cards[].regenerationDrawers	array
 seats[].emblems.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -113930,6 +113980,7 @@ seats[].graveyard.cards[].provenance.phyrexianLife	number:int
 seats[].graveyard.cards[].provenance.x	number:int
 seats[].graveyard.cards[].putInGraveyardFrom	string
 seats[].graveyard.cards[].putInGraveyardThisTurn	bool
+seats[].graveyard.cards[].ransom	string
 seats[].graveyard.cards[].regenerationCounterShields	number:int
 seats[].graveyard.cards[].regenerationDrawers	array
 seats[].graveyard.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -114806,6 +114857,7 @@ seats[].hand.cards[].provenance.phyrexianLife	number:int
 seats[].hand.cards[].provenance.x	number:int
 seats[].hand.cards[].putInGraveyardFrom	string
 seats[].hand.cards[].putInGraveyardThisTurn	bool
+seats[].hand.cards[].ransom	string
 seats[].hand.cards[].regenerationCounterShields	number:int
 seats[].hand.cards[].regenerationDrawers	array
 seats[].hand.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -115687,6 +115739,7 @@ seats[].junkyard.cards[].provenance.phyrexianLife	number:int
 seats[].junkyard.cards[].provenance.x	number:int
 seats[].junkyard.cards[].putInGraveyardFrom	string
 seats[].junkyard.cards[].putInGraveyardThisTurn	bool
+seats[].junkyard.cards[].ransom	string
 seats[].junkyard.cards[].regenerationCounterShields	number:int
 seats[].junkyard.cards[].regenerationDrawers	array
 seats[].junkyard.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -116598,6 +116651,7 @@ seats[].library.cards[].provenance.phyrexianLife	number:int
 seats[].library.cards[].provenance.x	number:int
 seats[].library.cards[].putInGraveyardFrom	string
 seats[].library.cards[].putInGraveyardThisTurn	bool
+seats[].library.cards[].ransom	string
 seats[].library.cards[].regenerationCounterShields	number:int
 seats[].library.cards[].regenerationDrawers	array
 seats[].library.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -117526,6 +117580,7 @@ seats[].schemeDeck.cards[].provenance.phyrexianLife	number:int
 seats[].schemeDeck.cards[].provenance.x	number:int
 seats[].schemeDeck.cards[].putInGraveyardFrom	string
 seats[].schemeDeck.cards[].putInGraveyardThisTurn	bool
+seats[].schemeDeck.cards[].ransom	string
 seats[].schemeDeck.cards[].regenerationCounterShields	number:int
 seats[].schemeDeck.cards[].regenerationDrawers	array
 seats[].schemeDeck.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -118404,6 +118459,7 @@ seats[].scrapheap.cards[].provenance.phyrexianLife	number:int
 seats[].scrapheap.cards[].provenance.x	number:int
 seats[].scrapheap.cards[].putInGraveyardFrom	string
 seats[].scrapheap.cards[].putInGraveyardThisTurn	bool
+seats[].scrapheap.cards[].ransom	string
 seats[].scrapheap.cards[].regenerationCounterShields	number:int
 seats[].scrapheap.cards[].regenerationDrawers	array
 seats[].scrapheap.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -119281,6 +119337,7 @@ seats[].sideboard.cards[].provenance.phyrexianLife	number:int
 seats[].sideboard.cards[].provenance.x	number:int
 seats[].sideboard.cards[].putInGraveyardFrom	string
 seats[].sideboard.cards[].putInGraveyardThisTurn	bool
+seats[].sideboard.cards[].ransom	string
 seats[].sideboard.cards[].regenerationCounterShields	number:int
 seats[].sideboard.cards[].regenerationDrawers	array
 seats[].sideboard.cards[].regenerationDrawers[]	custom(uuid.UUID)
@@ -120622,6 +120679,7 @@ stack.cards[].provenance.phyrexianLife	number:int
 stack.cards[].provenance.x	number:int
 stack.cards[].putInGraveyardFrom	string
 stack.cards[].putInGraveyardThisTurn	bool
+stack.cards[].ransom	string
 stack.cards[].regenerationCounterShields	number:int
 stack.cards[].regenerationDrawers	array
 stack.cards[].regenerationDrawers[]	custom(uuid.UUID)

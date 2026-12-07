@@ -550,6 +550,9 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// the link is dropped on every move, unconditionally, and a copy
 	// that came back to exile by some route names nothing.
 	c.PreparedBy = PermissionCardRef{}
+	// S9-12: a ransom is on the card as it sits in exile; any move ends
+	// that object, and a card that comes back to exile was not ransomed.
+	c.Ransom = ""
 	// ADR 0091, CR 400.7: the hideaway link names the card as it sat in
 	// exile. Any move ends that object, and a card that comes back to
 	// exile by some other route was not exiled by the hideaway.
