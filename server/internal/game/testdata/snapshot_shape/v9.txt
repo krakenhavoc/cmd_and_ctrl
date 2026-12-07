@@ -71345,6 +71345,7 @@ pendingChoices[].nameThen.words	array
 pendingChoices[].nameThen.words[]	string
 pendingChoices[].noGain	bool
 pendingChoices[].noLegalTarget	bool
+pendingChoices[].nonlandCardName	bool
 pendingChoices[].notBasicLandName	bool
 pendingChoices[].optionCarry	array
 pendingChoices[].optionCarry[]	custom(uuid.UUID)

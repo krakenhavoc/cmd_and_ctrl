@@ -107,6 +107,10 @@ type CardNamePrompt struct {
 	// be a creature card's name in the card database
 	// (CanonicalCreatureCardName), stored in its spelling.
 	CreatureCardName bool
+	// NonlandCardName is "a nonland card name" (Mise, S82 seam S8-12): a
+	// land card's name, as the card database knows it, is refused
+	// (NonlandCardNameOK).
+	NonlandCardName bool
 }
 
 // QueueCardNamePromptForEffect queues a CardNamePrompt and returns the
@@ -125,6 +129,7 @@ func (g *Game) QueueCardNamePromptForEffect(p CardNamePrompt) uuid.UUID {
 		SecondName:       p.SecondName,
 		NotBasicLandName: p.NotBasicLandName,
 		CreatureCardName: p.CreatureCardName,
+		NonlandCardName:  p.NonlandCardName,
 	})
 }
 
@@ -249,6 +254,16 @@ func (g *Game) ResolveCardNameChoice(choiceID, chooserID uuid.UUID, name string)
 		canonical, ok := CanonicalCreatureCardName(chosen)
 		if !ok {
 			return fmt.Errorf("%w: %q is not the name of a creature card", ErrInvalidParam, chosen)
+		}
+		chosen = canonical
+	}
+	if choice.NonlandCardName {
+		// S8-12: "a nonland card name" (CR 201.4b-d), checked against the
+		// card database. A land card's name is refused and the prompt
+		// stays open.
+		canonical, ok := NonlandCardNameOK(chosen)
+		if !ok {
+			return fmt.Errorf("%w: %q is not the name of a nonland card", ErrInvalidParam, chosen)
 		}
 		chosen = canonical
 	}

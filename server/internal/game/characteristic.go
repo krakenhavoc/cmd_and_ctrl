@@ -124,6 +124,14 @@ type Characteristic struct {
 	// printing (a token, a copy of a card, an ability of one), which matches
 	// none of those qualities. Never serialized and never mutated.
 	SourcePrinted *PrintedFacts `json:"-"`
+	// SourceRollsDie says the source's rules text lets a player roll a die
+	// (OracleFacts.RollsDie, S8-12): "protection from die rolls" (Proper
+	// Laboratory Attire) reads it. SourceHybridCost says its mana cost has
+	// a hybrid symbol (CR 107.4e): "protection from hybrid mana" (Tinfoil
+	// Helm). Written only by the source-snapshot builders, like the facts
+	// above; never serialized.
+	SourceRollsDie   bool `json:"-"`
+	SourceHybridCost bool `json:"-"`
 
 	// AbilitiesRemoved records that a CR 613.1f ability-removing
 	// continuous effect ("loses all abilities", "is a colorless

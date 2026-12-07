@@ -310,6 +310,19 @@ const (
 	// name, or a face-down one (CR 708.2). Appended last so every earlier kind
 	// keeps its value.
 	ProtectionQualityNamelessCreatures
+	// ProtectionQualityDieRolls is "protection from die rolls" (Proper
+	// Laboratory Attire, S82 seam S8-12): "Nothing that lets a player roll a
+	// die can block, target, deal damage to, or attach to" the holder. The
+	// source's rules text instructs a player to roll a die (CR 706.1;
+	// OracleFacts.RollsDie, read through its oracle ID, so a copy is judged
+	// by the text it copied). A source whose text is not known matches
+	// nothing. Appended last so every earlier kind keeps its value.
+	ProtectionQualityDieRolls
+	// ProtectionQualityHybridMana is "protection from hybrid mana" (Tinfoil
+	// Helm, S8-12): the source's mana cost has a hybrid mana symbol (CR
+	// 107.4e, ManaCostHasHybrid). Appended last so every earlier kind keeps
+	// its value.
+	ProtectionQualityHybridMana
 )
 
 // ProtectionFromNamelessCreatures is the token for "protection from creatures
@@ -448,6 +461,10 @@ func (k ProtectionQualityKind) String() string {
 		return "two_word_names"
 	case ProtectionQualityNamelessCreatures:
 		return "nameless_creatures"
+	case ProtectionQualityDieRolls:
+		return "die_rolls"
+	case ProtectionQualityHybridMana:
+		return "hybrid_mana"
 	}
 	return ""
 }
@@ -774,6 +791,10 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityCollectorEven, Printed: printed}, true
 	case "two-word names":
 		return ProtectionQuality{Kind: ProtectionQualityTwoWordNames, Printed: printed}, true
+	case "die rolls":
+		return ProtectionQuality{Kind: ProtectionQualityDieRolls, Printed: printed}, true
+	case "hybrid mana":
+		return ProtectionQuality{Kind: ProtectionQualityHybridMana, Printed: printed}, true
 	case protectionColorless:
 		return ProtectionQuality{Kind: ProtectionQualityColorless, Printed: printed}, true
 	}
@@ -1290,6 +1311,10 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return ok && n%2 == 0
 	case ProtectionQualityTwoWordNames:
 		return len(strings.Fields(src.Name)) == 2
+	case ProtectionQualityDieRolls:
+		return src.SourceRollsDie
+	case ProtectionQualityHybridMana:
+		return src.SourceHybridCost
 	case ProtectionQualityColorless:
 		// CR 105.2c. The snapshot's colours are the post-layer ones, so
 		// an artifact an effect made red is not colourless and a
@@ -1459,4 +1484,23 @@ func stampSourceFacts(ch *Characteristic, c *Card, x int) {
 	// The printing's facts (S7-10): the border, watermark and collector
 	// number qualities of S82 gap7 f168.
 	ch.SourcePrinted = c.Printed
+	// S8-12: the die-roll and hybrid-mana qualities. A face-down object
+	// has neither text nor mana cost (CR 708.2a).
+	f, _ := CardOracleFacts(*c)
+	ch.SourceRollsDie = f.RollsDie
+	ch.SourceHybridCost = !c.FaceDown && ManaCostHasHybrid(manaCostForValue(*c))
+}
+
+// stampLastKnownOracleFacts writes the S8-12 source facts of a departed
+// permanent from its last copiable values (CR 707.2): what its text and its
+// mana cost were as it left.
+func stampLastKnownOracleFacts(ch *Characteristic, copiable *PrintedValues) {
+	if copiable == nil {
+		return
+	}
+	if copiable.OracleID != "" && OracleTextFacts != nil {
+		f, _ := OracleTextFacts.OracleFacts(copiable.OracleID, -1)
+		ch.SourceRollsDie = f.RollsDie
+	}
+	ch.SourceHybridCost = ManaCostHasHybrid(copiable.ManaCost)
 }

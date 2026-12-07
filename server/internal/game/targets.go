@@ -577,6 +577,7 @@ func lastKnownSourceCharacteristics(rec PermanentInfo) *Characteristic {
 	ch.SourceCastThisTurn = rec.CastThisTurn
 	ch.SourceCounters = copyCounterMap(rec.Counters)
 	ch.SourcePrinted = rec.Printed
+	stampLastKnownOracleFacts(ch, rec.Copiable)
 	return ch
 }
 
