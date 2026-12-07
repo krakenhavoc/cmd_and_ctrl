@@ -1,6 +1,8 @@
 package effects
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -46,4 +48,28 @@ func Seam831TapAllCreaturesWithCounter(kind string) func(*game.Game, *game.Stack
 		}
 		return TapEach(ctx, ids)
 	}
+}
+
+// Seam831HasAffinity is "with affinity": the card has an affinity ability
+// (CR 702.41a), which the catalog declares as a self cost modifier built by
+// AffinityFor, so its label is the printed "Affinity for …" line. A
+// perpetual grant of one counts (SelfCostModifiersFor reads both), and a
+// permanent that has lost all its abilities, or a face-down one (no
+// catalog key, CR 708.2a), has none. Sojourner's Enforcermite's "Affinity
+// for Affinity" and its affinitycycling search read it.
+func Seam831HasAffinity(c game.Card) bool {
+	if c.HasLostAllAbilities() {
+		return false
+	}
+	for _, m := range game.SelfCostModifiersFor(c) {
+		if strings.HasPrefix(m.Label, "Affinity for ") {
+			return true
+		}
+	}
+	return false
+}
+
+// Seam831WithAffinity is Seam831HasAffinity as a CardPredicate.
+func Seam831WithAffinity() CardPredicate {
+	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return Seam831HasAffinity(c) }
 }

@@ -3,6 +3,8 @@ package testss82v
 import (
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
@@ -13,7 +15,9 @@ import (
 // through the engine.
 
 const (
-	s831SnowMercy = "768ae935-3a06-4317-aee4-22ccc2ab84b8"
+	s831SnowMercy    = "768ae935-3a06-4317-aee4-22ccc2ab84b8"
+	s831Enforcermite = "b00d4b1a-bd7a-438c-9986-bd02282cb9f0"
+	s831MyrEnforcer  = "2d8e1054-654f-42e8-8c29-12c3cf13a3eb"
 )
 
 func s831RegisteredFull(t *testing.T, name, oracle string) {
@@ -79,5 +83,61 @@ func TestS831SnowMercyGlobesDamagersAndTapsThroughFiveSymbols(t *testing.T) {
 	}
 	if effectstest.PermanentTapped(g, bystander) {
 		t.Error("a creature with no globe counter was tapped")
+	}
+}
+
+func TestS831EnforcermiteCountsPermanentsWithAffinity(t *testing.T) {
+	s831RegisteredFull(t, "Sojourner's Enforcermite", s831Enforcermite)
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	effectstest.PushCatalogPermanent(g, me.ID, "Myr Enforcer", "Artifact Creature — Myr", s831MyrEnforcer, false)
+	effectstest.PushCatalogPermanent(g, me.ID, "Myr Enforcer", "Artifact Creature — Myr", s831MyrEnforcer, false)
+	// Neither an artifact without affinity nor an opponent's permanent
+	// with it counts.
+	effectstest.B12Permanent(g, me.ID, "Plain Relic", "Artifact")
+	effectstest.PushCatalogPermanent(g, opp.ID, "Myr Enforcer", "Artifact Creature — Myr", s831MyrEnforcer, false)
+	id := effectstest.HandCardFull(me, "Sojourner's Enforcermite", "Artifact Creature — Frog Myr Salamander", "{6}", s831Enforcermite, nil)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.FillPoolColored(me, "C", 3)
+	if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true}); err == nil {
+		t.Fatal("cast for {3} with two permanents with affinity; want {4}")
+	}
+	effectstest.FillPoolColored(me, "C", 1)
+	if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("cast for {4}: %v", err)
+	}
+}
+
+func TestS831AffinitycyclingFindsACardWithAffinity(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	effectstest.SeedSearchLibrary(me,
+		game.Card{Name: "Ornithopter", TypeLine: "Artifact Creature — Thopter"},
+		game.Card{Name: "Myr Enforcer", TypeLine: "Artifact Creature — Myr", OracleID: s831MyrEnforcer},
+	)
+	id := effectstest.PushCatalogHandCard(me, "Sojourner's Enforcermite", "Artifact Creature — Frog Myr Salamander", s831Enforcermite)
+	effectstest.FillPoolColored(me, "C", 2)
+	if err := g.ActivateCatalogAbility(me.ID, id, 0, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("affinitycycle: %v", err)
+	}
+	if !me.Graveyard.Contains(id) {
+		t.Fatal("Sojourner's Enforcermite was not discarded")
+	}
+	if got := effectstest.AcCountEvents(g, game.EventCycle); got != 1 {
+		t.Errorf("%d cycle events, want 1 (affinitycycling is cycling)", got)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	c := effectstest.SearchChoiceFor(g, me.ID)
+	if c == nil {
+		t.Fatal("no search prompt")
+	}
+	if effectstest.SearchOptionNamed(g, c, "Ornithopter") != uuid.Nil {
+		t.Error("a card without affinity was offered")
+	}
+	effectstest.AnswerSearchNamed(t, g, me.ID, "Myr Enforcer")
+	if !effectstest.B02bHandHasNamed(me, "Myr Enforcer") {
+		t.Error("Myr Enforcer did not reach the hand")
 	}
 }
