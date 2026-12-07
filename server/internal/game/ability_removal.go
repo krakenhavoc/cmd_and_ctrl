@@ -176,6 +176,12 @@ func (c Card) HasLostAllAbilities() bool { return c.lostAllAbilities() }
 // reason faceDownPermanent gives (#1498).
 func (c *Card) lostAllAbilities() bool {
 	if c.effective == nil {
+		// S9-16: off the battlefield, a static's CR 613.1f removal over
+		// the card's zone (Yixlid Jailer), stamped by the zone layer
+		// step (zone_layers.go).
+		if z := c.zoneLayered; z != nil && z.AbilitiesRemoved {
+			return true
+		}
 		// S7-04: off the battlefield, a card that perpetually lost all
 		// its abilities has none in any zone (perpetual.go) — no
 		// cycling, no flashback, no "from your graveyard".

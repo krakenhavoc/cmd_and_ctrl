@@ -462,6 +462,10 @@ func (g *Game) gatherGraveyardReplacementsLocked(ev *ReplacementEvent, applied m
 func (g *Game) gatherOneGraveyardReplacementsLocked(gy *Zone, ev *ReplacementEvent, applied map[ReplacementEffectID]bool, serials *replacementSerialMinter, out []activeReplacement) []activeReplacement {
 	for cardIdx := range gy.Cards {
 		card := &gy.Cards[cardIdx]
+		// S9-16: Yixlid Jailer's graveyards (zone_ability_removal.go).
+		if g.zoneAbilitiesRemovedLocked(card, ZoneGraveyard) {
+			continue
+		}
 		key := catalogAbilityKeyOf(card)
 		reps := CatalogReplacements(key)
 		serial := -1
