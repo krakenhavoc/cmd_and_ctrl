@@ -5561,6 +5561,7 @@ tail dice/comet-stellar-pup-roll
 tail dice/component-pouch-counters
 tail dice/cone-of-cold-rolled
 tail dice/contact-other-plane-table
+tail dice/contested-lowest
 tail dice/contraband-livestock-rolled
 tail dice/danse-macabre-result
 tail dice/delina-rolled
@@ -5614,6 +5615,7 @@ tail dice/reckless-endeavor-rolled
 tail dice/recruitment-drive-table
 tail dice/reroll-stored-rolled
 tail dice/revivify-result
+tail dice/ricochet-retarget
 tail dice/roll-cost
 tail dice/roll-to-visit
 tail dice/s82-gap7-f145-boomflinger

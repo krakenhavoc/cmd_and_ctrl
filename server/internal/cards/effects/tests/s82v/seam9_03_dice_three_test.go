@@ -17,11 +17,13 @@ import (
 // through the prompt a player would see.
 
 const (
-	s903BigIdea  = "976fb4c7-f330-4b8b-8f87-e6839d9a2880"
-	s903Centaur  = "d9590455-974f-4b7c-a1ec-fd52e3ba0618"
-	s903Sprock   = "c1b73bc0-770d-4b58-b077-b47cc82d2438"
-	s903Whacker  = "af1779f8-790e-4606-a02d-9eb4589d58cf"
-	s903Boarding = "68a9565e-0000-49c9-8036-bc242d6d465e"
+	s903BigIdea   = "976fb4c7-f330-4b8b-8f87-e6839d9a2880"
+	s903Centaur   = "d9590455-974f-4b7c-a1ec-fd52e3ba0618"
+	s903Sprock    = "c1b73bc0-770d-4b58-b077-b47cc82d2438"
+	s903Whacker   = "af1779f8-790e-4606-a02d-9eb4589d58cf"
+	s903Boarding  = "68a9565e-0000-49c9-8036-bc242d6d465e"
+	s903Ricochet  = "6fef4204-8fa8-4225-96c7-2394ed3a9ed5"
+	s903LavaSpike = "2837888c-bfa8-4955-9334-0605ad409f7e"
 )
 
 func TestSeam9_03CardsAreRegisteredFull(t *testing.T) {
@@ -31,6 +33,7 @@ func TestSeam9_03CardsAreRegisteredFull(t *testing.T) {
 		s903Sprock:   "Socketed Sprocketer",
 		s903Whacker:  "Vedalken Squirrel-Whacker",
 		s903Boarding: "Priority Boarding",
+		s903Ricochet: "Ricochet",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -610,5 +613,90 @@ func TestPriorityBoardingLeavesAGreaterCard(t *testing.T) {
 	}
 	if z := effectstest.ZoneOfCard(g, big); z != game.ZoneLibrary {
 		t.Fatalf("the card is in %s", z)
+	}
+}
+
+// --- Ricochet ---------------------------------------------------------------
+
+// s903ExpectedLowest replays a contest from its announced dice: the first
+// round is every roller in order, each later round the players tied for the
+// lowest. It returns the winner and how many dice the contest used.
+func s903ExpectedLowest(t *testing.T, rolls []game.Event, n int) (uuid.UUID, int) {
+	t.Helper()
+	used := 0
+	for round := 0; round < 50; round++ {
+		if used+n > len(rolls) {
+			t.Fatalf("the contest ran out of dice: %d used of %d, round of %d", used, len(rolls), n)
+		}
+		low := rolls[used].RollResult()
+		for _, ev := range rolls[used : used+n] {
+			low = min(low, ev.RollResult())
+		}
+		var tied []uuid.UUID
+		for _, ev := range rolls[used : used+n] {
+			if ev.RollResult() == low {
+				tied = append(tied, ev.Actor)
+			}
+		}
+		used += n
+		if len(tied) == 1 {
+			return tied[0], used
+		}
+		n = len(tied)
+	}
+	t.Fatal("no winner in fifty rounds")
+	return uuid.Nil, 0
+}
+
+// A spell that targets a single player has its target changed to the
+// player with the lowest d6, ties rerolled among the tied.
+func TestRicochetRetargetsToTheLowestRoll(t *testing.T) {
+	for trial := 0; trial < 6; trial++ {
+		g := effectstest.InMainPhase(t)
+		me := g.Seats[g.Turn.ActiveSeat]
+		them := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+		effectstest.PushCatalogPermanent(g, them.ID, "Ricochet", "Enchantment", s903Ricochet, false)
+		from := len(g.Events)
+		spike := effectstest.CastCatalogSpell(t, g, "Lava Spike", "Sorcery — Arcane", s903LavaSpike, []game.TargetRef{{Kind: game.TargetPlayer, ID: them.ID}})
+		var stack int
+		g.ReadSnapshot(func() { stack = len(g.StackMeta) })
+		if stack != 2 {
+			t.Fatalf("%d items on the stack, want the spell and Ricochet's trigger", stack)
+		}
+		// Resolve only the trigger.
+		effectstest.ResolveTopOfStack(t, g)
+		rolls := s903Rolls(g, from)
+		if len(rolls) < len(g.Seats) {
+			t.Fatalf("%d dice for %d players", len(rolls), len(g.Seats))
+		}
+		for i, ev := range rolls[:len(g.Seats)] {
+			want := g.Seats[(g.Turn.ActiveSeat+i)%len(g.Seats)].ID
+			if ev.Actor != want || ev.Sides != 6 {
+				t.Fatalf("die %d %+v, want a d6 by seat %d in turn order", i, ev, i)
+			}
+		}
+		winner, used := s903ExpectedLowest(t, rolls, len(g.Seats))
+		if used != len(rolls) {
+			t.Fatalf("%d dice rolled, the contest used %d", len(rolls), used)
+		}
+		var sole game.TargetRef
+		g.ReadSnapshot(func() { sole, _ = g.StackItemSoleTargetForEffect(spike) })
+		if sole.Kind != game.TargetPlayer || sole.ID != winner {
+			t.Fatalf("the spell targets %+v, want the lowest roller %s", sole, winner)
+		}
+		_ = me
+	}
+}
+
+// A spell with no player target does not trigger it.
+func TestRicochetIgnoresASpellWithoutAPlayerTarget(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.PushCatalogPermanent(g, me.ID, "Ricochet", "Enchantment", s903Ricochet, false)
+	effectstest.CastFromHandForTest(t, g, me, "Centaur of Attention", "Creature — Centaur Performer", "{3}{G}{G}", s903Centaur, game.CastSpellParams{})
+	var stack int
+	g.ReadSnapshot(func() { stack = len(g.StackMeta) })
+	if stack != 1 {
+		t.Fatalf("%d items on the stack, want only the creature spell", stack)
 	}
 }

@@ -97,3 +97,64 @@ func TestRollTwoSummedIsOneRollUnderAnIgnoreQuestion(t *testing.T) {
 		t.Fatalf("announced %v, want the kept total %d", got, total)
 	}
 }
+
+var (
+	contestTestWinner uuid.UUID
+	contestTestTold   = RegisterTail("test/s903-contest-winner", func(_ *Game, o TailOutcome) error {
+		if len(o.IDs) == 1 {
+			contestTestWinner = o.IDs[0]
+		}
+		return nil
+	})
+)
+
+// The contest pauses on a player's dice question, survives a restore there,
+// and goes on to tell the tail the lowest roller.
+func TestRollEachPlayerForLowestPausesAndRestores(t *testing.T) {
+	g := newActiveGame(t)
+	roller, chooser := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	g.WithWriteLock(func() { g.RollExtraDieNextTimeForEffect(uuid.Nil, chooser.ID, roller.ID, "sticker") })
+	contestTestWinner = uuid.Nil
+	from := len(g.Events)
+	g.WithWriteLock(func() {
+		if err := g.RollEachPlayerForLowestForEffect(uuid.Nil, 6, KeyedTail{Ref: contestTestTold}); err != nil {
+			t.Fatalf("contest: %v", err)
+		}
+	})
+	c := diceIgnorePrompt(g)
+	if c == nil || c.Chooser != chooser.ID {
+		t.Fatalf("question %+v, want the sticker's chooser asked about the first roll", c)
+	}
+	_, g = roundTrip(t, g)
+	c = diceIgnorePrompt(g)
+	if c == nil {
+		t.Fatal("the question did not survive the restore")
+	}
+	if err := g.ResolveOptionPick(c.ID, chooser.ID, 0); err != nil {
+		t.Fatalf("answer: %v", err)
+	}
+	var rolls []Event
+	g.ReadSnapshot(func() {
+		for _, ev := range g.Events[from:] {
+			if ev.Kind == EventRollDie {
+				rolls = append(rolls, ev)
+			}
+		}
+	})
+	if len(rolls) < len(g.Seats) || rolls[0].Actor != roller.ID {
+		t.Fatalf("rolled %+v", rolls)
+	}
+	if contestTestWinner == uuid.Nil {
+		t.Fatal("the tail was not told a winner")
+	}
+	// The winner's first-round die is the lowest of the first round.
+	first := map[uuid.UUID]int{}
+	for _, ev := range rolls[:len(g.Seats)] {
+		first[ev.Actor] = ev.RollResult()
+	}
+	for who, v := range first {
+		if v < first[contestTestWinner] {
+			t.Fatalf("%s won with %d in the first round but %s rolled %d", contestTestWinner, first[contestTestWinner], who, v)
+		}
+	}
+}
