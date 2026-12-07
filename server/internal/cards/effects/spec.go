@@ -2242,6 +2242,11 @@ type Spec struct {
 	// game.CardDef.PowerPerShorterCreature).
 	PowerPerShorterCreature int
 
+	// OpponentsCantRemovePoisonCounters declares "your opponents can't
+	// remove poison counters" (Quest Compleated Beast, S9-21;
+	// game.CardDef.OpponentsCantRemovePoisonCounters).
+	OpponentsCantRemovePoisonCounters bool
+
 	// DiscardByOpponent declares what "if a spell or ability an
 	// opponent controls causes you to discard this card" does for this
 	// card while it sits in a hand: game.DiscardByOpponentBattlefield

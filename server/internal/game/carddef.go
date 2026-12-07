@@ -1079,6 +1079,12 @@ type CardDef struct {
 	// (height_power.go). Zero for every other card.
 	PowerPerShorterCreature int
 
+	// OpponentsCantRemovePoisonCounters is "Your opponent can't ... remove
+	// poison counters" (Quest Compleated Beast, S9-21): no effect removes a
+	// poison counter from an opponent of the permanent's controller while
+	// it is on the battlefield with its abilities (poison_removal_gate.go).
+	OpponentsCantRemovePoisonCounters bool
+
 	// DiscardByOpponent and DiscardByOpponentForHand are what the card
 	// declares about "if a spell or ability an opponent controls causes
 	// you to discard" (ADR 0153 §5): its own shape while it sits in a
