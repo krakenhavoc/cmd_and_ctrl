@@ -427,10 +427,16 @@
   // ADR 0154 (#1780): an Aura enchanting a card in a graveyard (Animate
   // Dead while its enters trigger waits) has no host on the battlefield
   // either, and gets the same badge naming the card and whose graveyard
-  // it is in.
+  // it is in. S9-04: and a Commander enchantment whose commander is in a
+  // command zone, in exile or on the stack.
   const curseTargets = $derived.by(() => {
     const names = new Map((view.seats ?? []).map((s) => [s.id, s.name]));
-    const out: Record<string, string> = graveyardHostLabels(view.battlefield?.cards, view.seats);
+    const out: Record<string, string> = graveyardHostLabels(
+      view.battlefield?.cards,
+      view.seats,
+      view.exile?.cards,
+      view.stack?.cards,
+    );
     for (const c of view.battlefield?.cards ?? []) {
       if (c.attached_to?.kind !== "player" || !c.attached_to.id) continue;
       out[c.instance_id] = names.get(c.attached_to.id) ?? "a player";
@@ -1307,6 +1313,7 @@
         onDragCast={isSelf ? (c) => onPlayCard(c, undefined, undefined, !isLand(c)) : undefined}
         onActivateAbility={isSelf ? onActivateAbility : undefined}
         onActivateManaAbility={activateManaAbility}
+        onTargetCard={isSelf ? onTargetCard : undefined}
         {sorcerySpeedBlocked}
         snap={view}
         {viewerID}

@@ -223,6 +223,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
   - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
   - [Planar zone II: a plane's activated abilities and granted suspend (S9-02, #6479)](#planar-zone-ii-a-planes-activated-abilities-and-granted-suspend-s9-02-6479)
+  - [Auras on a card off the battlefield II: Commander enchantments and a card in hand (S9-04, #6479)](#auras-on-a-card-off-the-battlefield-ii-commander-enchantments-and-a-card-in-hand-s9-04-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
   - [Targets and picks made by another player (S8-08, #6479)](#targets-and-picks-made-by-another-player-s8-08-6479)
@@ -18290,6 +18291,23 @@ The engine half is `game/planechase_slice6.go`; the card shapes are in
   plane and "do its chaos ensues effect" (Polis the Planeshifter); a library
   card as a Food artifact with an ability activated from the top of the library,
   and playing cards from the top of the library (Stroopwafel Cafe).
+### Auras on a card off the battlefield II: Commander enchantments and a card in hand (S9-04, #6479)
+
+- **Commander enchantment** (the Taught by cycle) is
+  `effects.Register(effects.CommanderEnchantmentSpec(oracleID, name, statics...))`:
+  the clause `EnchantCommanderCreature()` (a commander creature on the
+  battlefield, or a commander in your own command zone), the cast trigger "When
+  you cast ~, draw a card", and the card's "enchanted creature" statics. The Aura
+  follows the commander across the face-up zones (`TargetSpec.FollowsCommander`,
+  `game/attach_commander.go`, ADR 0154's 2026-12-07 amendment). Append a ward
+  trigger with `WardAttached` (Taught by Narset).
+- **"Enchant card in your hand"** is a clause with `Zones: {ZoneHand}` and an
+  owner check (Don't Worry About It): the link is pinned to the card, so it falls
+  off when the card leaves the hand. "Enchanted card costs {1} less" is a
+  `CostsLess` whose predicate compares `q.Source.AttachedTo.ID` with
+  `q.Card.InstanceID`; "When you cast enchanted card" is an `EventCast` trigger
+  on `ev.CardID == source.AttachedTo.ID`.
+- `"protection from Oxen"` parses (the irregular plural joined `singulars`).
 
 ### Wall-clock timers (S7-27, #6479)
 
