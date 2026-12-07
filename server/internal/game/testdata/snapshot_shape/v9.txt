@@ -2061,6 +2061,7 @@ delayedTriggers[].copiesSpell.item.payload[].epoch	number:int
 delayedTriggers[].copiesSpell.item.payload[].splice	number:int
 delayedTriggers[].copiesSpell.item.promisedCounters	array
 delayedTriggers[].copiesSpell.item.promisedCounters[]	object
+delayedTriggers[].copiesSpell.item.promisedCounters[].choose	string
 delayedTriggers[].copiesSpell.item.promisedCounters[].count	number:int
 delayedTriggers[].copiesSpell.item.promisedCounters[].ifOpponentDealtDamage	bool
 delayedTriggers[].copiesSpell.item.promisedCounters[].kind	string
@@ -20355,6 +20356,7 @@ frozenEntries[].event.stackItem.payload[].epoch	number:int
 frozenEntries[].event.stackItem.payload[].splice	number:int
 frozenEntries[].event.stackItem.promisedCounters	array
 frozenEntries[].event.stackItem.promisedCounters[]	object
+frozenEntries[].event.stackItem.promisedCounters[].choose	string
 frozenEntries[].event.stackItem.promisedCounters[].count	number:int
 frozenEntries[].event.stackItem.promisedCounters[].ifOpponentDealtDamage	bool
 frozenEntries[].event.stackItem.promisedCounters[].kind	string
@@ -32245,6 +32247,7 @@ lastKnownStack[].item.payload[].epoch	number:int
 lastKnownStack[].item.payload[].splice	number:int
 lastKnownStack[].item.promisedCounters	array
 lastKnownStack[].item.promisedCounters[]	object
+lastKnownStack[].item.promisedCounters[].choose	string
 lastKnownStack[].item.promisedCounters[].count	number:int
 lastKnownStack[].item.promisedCounters[].ifOpponentDealtDamage	bool
 lastKnownStack[].item.promisedCounters[].kind	string
@@ -50237,6 +50240,7 @@ movesAwaitingTokens[].stackItem.payload[].epoch	number:int
 movesAwaitingTokens[].stackItem.payload[].splice	number:int
 movesAwaitingTokens[].stackItem.promisedCounters	array
 movesAwaitingTokens[].stackItem.promisedCounters[]	object
+movesAwaitingTokens[].stackItem.promisedCounters[].choose	string
 movesAwaitingTokens[].stackItem.promisedCounters[].count	number:int
 movesAwaitingTokens[].stackItem.promisedCounters[].ifOpponentDealtDamage	bool
 movesAwaitingTokens[].stackItem.promisedCounters[].kind	string
@@ -60001,6 +60005,7 @@ pausedModeWalk.item.payload[].epoch	number:int
 pausedModeWalk.item.payload[].splice	number:int
 pausedModeWalk.item.promisedCounters	array
 pausedModeWalk.item.promisedCounters[]	object
+pausedModeWalk.item.promisedCounters[].choose	string
 pausedModeWalk.item.promisedCounters[].count	number:int
 pausedModeWalk.item.promisedCounters[].ifOpponentDealtDamage	bool
 pausedModeWalk.item.promisedCounters[].kind	string
@@ -60411,6 +60416,7 @@ pausedResolutionTail.item.payload[].epoch	number:int
 pausedResolutionTail.item.payload[].splice	number:int
 pausedResolutionTail.item.promisedCounters	array
 pausedResolutionTail.item.promisedCounters[]	object
+pausedResolutionTail.item.promisedCounters[].choose	string
 pausedResolutionTail.item.promisedCounters[].count	number:int
 pausedResolutionTail.item.promisedCounters[].ifOpponentDealtDamage	bool
 pausedResolutionTail.item.promisedCounters[].kind	string
@@ -60815,6 +60821,7 @@ pausedStepWalk.item.payload[].epoch	number:int
 pausedStepWalk.item.payload[].splice	number:int
 pausedStepWalk.item.promisedCounters	array
 pausedStepWalk.item.promisedCounters[]	object
+pausedStepWalk.item.promisedCounters[].choose	string
 pausedStepWalk.item.promisedCounters[].count	number:int
 pausedStepWalk.item.promisedCounters[].ifOpponentDealtDamage	bool
 pausedStepWalk.item.promisedCounters[].kind	string
@@ -65124,6 +65131,7 @@ pendingChoices[].copyWalk.item.payload[].epoch	number:int
 pendingChoices[].copyWalk.item.payload[].splice	number:int
 pendingChoices[].copyWalk.item.promisedCounters	array
 pendingChoices[].copyWalk.item.promisedCounters[]	object
+pendingChoices[].copyWalk.item.promisedCounters[].choose	string
 pendingChoices[].copyWalk.item.promisedCounters[].count	number:int
 pendingChoices[].copyWalk.item.promisedCounters[].ifOpponentDealtDamage	bool
 pendingChoices[].copyWalk.item.promisedCounters[].kind	string
@@ -87903,6 +87911,7 @@ pendingChoices[].replacementResume.event.stackItem.payload[].epoch	number:int
 pendingChoices[].replacementResume.event.stackItem.payload[].splice	number:int
 pendingChoices[].replacementResume.event.stackItem.promisedCounters	array
 pendingChoices[].replacementResume.event.stackItem.promisedCounters[]	object
+pendingChoices[].replacementResume.event.stackItem.promisedCounters[].choose	string
 pendingChoices[].replacementResume.event.stackItem.promisedCounters[].count	number:int
 pendingChoices[].replacementResume.event.stackItem.promisedCounters[].ifOpponentDealtDamage	bool
 pendingChoices[].replacementResume.event.stackItem.promisedCounters[].kind	string
@@ -102568,6 +102577,7 @@ pendingTriggers[].payload[].epoch	number:int
 pendingTriggers[].payload[].splice	number:int
 pendingTriggers[].promisedCounters	array
 pendingTriggers[].promisedCounters[]	object
+pendingTriggers[].promisedCounters[].choose	string
 pendingTriggers[].promisedCounters[].count	number:int
 pendingTriggers[].promisedCounters[].ifOpponentDealtDamage	bool
 pendingTriggers[].promisedCounters[].kind	string
@@ -107065,6 +107075,7 @@ resolving.item.payload[].epoch	number:int
 resolving.item.payload[].splice	number:int
 resolving.item.promisedCounters	array
 resolving.item.promisedCounters[]	object
+resolving.item.promisedCounters[].choose	string
 resolving.item.promisedCounters[].count	number:int
 resolving.item.promisedCounters[].ifOpponentDealtDamage	bool
 resolving.item.promisedCounters[].kind	string
@@ -120993,6 +121004,7 @@ stackMeta[].payload[].epoch	number:int
 stackMeta[].payload[].splice	number:int
 stackMeta[].promisedCounters	array
 stackMeta[].promisedCounters[]	object
+stackMeta[].promisedCounters[].choose	string
 stackMeta[].promisedCounters[].count	number:int
 stackMeta[].promisedCounters[].ifOpponentDealtDamage	bool
 stackMeta[].promisedCounters[].kind	string

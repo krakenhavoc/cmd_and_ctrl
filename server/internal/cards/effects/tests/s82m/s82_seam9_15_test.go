@@ -19,6 +19,7 @@ const (
 	s915RunnerOracle    = "c1d8b17f-7a21-479f-9907-2276a035e289"
 	s915BloodrageOracle = "fde9e060-68ae-469f-9ab4-25fccac78568"
 	s915LupineOracle    = "a0494d84-06c8-4a79-a9bc-ff4e16bbc68e"
+	s915ChampionsOracle = "628c2561-8464-49b1-bdaf-5d19f639bbd3"
 )
 
 func s915Active(g *game.Game) (*game.Player, *game.Player) {
@@ -332,5 +333,72 @@ func TestS915LupineHarbingersCountsTurnsSinceItWasForetold(t *testing.T) {
 	s915Settle(t, g, me.ID)
 	if n := effectstest.CounterCount(g, hand, game.CounterPlusOne); n != 0 {
 		t.Fatalf("%d +1/+1 counters on one cast from hand, want 0", n)
+	}
+}
+
+// --- Champions of Tyr ----------------------------------------------------
+
+func TestS915ChampionsOfTyrIsRegisteredFull(t *testing.T) {
+	s915RegisteredFull(t, s915ChampionsOracle, "Champions of Tyr")
+}
+
+func s915CastCreature(t *testing.T, g *game.Game, p *game.Player, name string, power, toughness int) uuid.UUID {
+	t.Helper()
+	id := uuid.New()
+	g.WithWriteLock(func() {
+		p.Hand.PushTop(game.Card{InstanceID: id, Name: name, TypeLine: "Creature — Bear", ManaCost: "{1}{G}",
+			Power: power, Toughness: toughness, Owner: p.ID, Controller: p.ID})
+	})
+	if err := g.CastSpell(p.ID, id, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast %s: %v", name, err)
+	}
+	return id
+}
+
+// The boon marks the next creature spell; as it enters its controller picks
+// the counter (lifelink here), and the boon is used up: the creature after it
+// gets no choice.
+func TestS915ChampionsOfTyrBoonCounterIsChosenAsItEnters(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, _ := s915Active(g)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.CastFromHandForTest(t, g, me, "Champions of Tyr", "Creature — Angel Knight", "{2}{W}{W}", s915ChampionsOracle, game.CastSpellParams{})
+	s915Settle(t, g, me.ID)
+	var has bool
+	g.ReadSnapshot(func() { has = g.PlayerHasBoonForEffect(me.ID) })
+	if !has {
+		t.Fatal("no boon after Champions of Tyr entered")
+	}
+	bear := s915CastCreature(t, g, me, "Bear One", 2, 2)
+	var pick *game.PendingChoice
+	for i := 0; i < 8 && pick == nil; i++ {
+		effectstest.PassPriorityAroundTable(t, g)
+		pick = effectstest.LatestOptionPickFor(g, me.ID)
+	}
+	if pick == nil {
+		t.Fatal("no counter choice as the creature entered")
+	}
+	if !g.Battlefield.Contains(bear) {
+		t.Fatal("the choice was asked before the creature entered")
+	}
+	if len(pick.PickOptions) != 3 {
+		t.Fatalf("%d options, want 3 (+1/+1, flying, lifelink)", len(pick.PickOptions))
+	}
+	effectstest.AnswerOptionPick(t, g, me.ID, 2)
+	s915Settle(t, g, me.ID)
+	if n := effectstest.CounterCount(g, bear, game.CounterLifelink); n != 1 {
+		t.Fatalf("%d lifelink counters, want 1", n)
+	}
+	if effectstest.CounterCount(g, bear, game.CounterPlusOne) != 0 || effectstest.CounterCount(g, bear, game.CounterFlying) != 0 {
+		t.Error("a counter that was not chosen was put on")
+	}
+	g.ReadSnapshot(func() { has = g.PlayerHasBoonForEffect(me.ID) })
+	if has {
+		t.Fatal("the boon was not used up")
+	}
+	second := s915CastCreature(t, g, me, "Bear Two", 2, 2)
+	s915Settle(t, g, me.ID)
+	if !g.Battlefield.Contains(second) || effectstest.LatestOptionPickFor(g, me.ID) != nil {
+		t.Fatal("a second creature was offered a counter")
 	}
 }
