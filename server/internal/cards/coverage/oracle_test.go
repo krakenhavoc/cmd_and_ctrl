@@ -50,6 +50,13 @@ var knownOracleMismatches = map[string]string{
 	"Tidal Control | cost not printed | {2}":                             "one choice of cost written as two rows; this is the mana row",
 	"Tidal Control | printed ability not registered | pay 2 life or {2}": "registered as two rows, one per cost",
 
+	// Jack-in-the-Mox's "{T}: Roll a six-sided die. This ability has the
+	// indicated effect." is a mana ability (CR 605.1a: its faces add mana),
+	// registered as a ManaAbilities row with a die table (S8-06,
+	// game.ManaRandom). Its line never says "Add", so the audit reads it as
+	// an activated ability with nothing registered.
+	"Jack-in-the-Mox | printed ability not registered | {t}": "a mana ability registered as a ManaAbilities row (S8-06)",
+
 	// Crystal Shard prints one ability with a choice of cost, "{3}, {T}
 	// or {U}, {T}", written as two rows for Tidal Control's reason. Each
 	// row's label names the cost it charges, so neither is the printed

@@ -596,7 +596,7 @@ func queriesMatchCharacteristic(qs []PermanentQuery, ch *Characteristic) bool {
 // never matches here, and neither does a power bound: a snapshot of a
 // Characteristic has no counters, so it can't say the permanent's power.
 func (q PermanentQuery) matchesCharacteristic(ch *Characteristic) bool {
-	if ch == nil || q.Enchanted || q.boundsPower() {
+	if ch == nil || q.Enchanted || q.Nontoken || q.boundsPower() {
 		return false
 	}
 	fold := func(have []string) func(string) bool {

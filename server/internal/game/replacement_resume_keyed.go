@@ -469,6 +469,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"DrawPlayer":  repFieldCarried,
 	"DrawCount":   repFieldCarried,
 	"DrawCycled":  repFieldCarried,
+	"DrawFrom":    repFieldCarried,
 	"drawPending": repFieldCarried,
 	// The synthetic whole-instruction event (draw_instruction.go) is asked
 	// read-only and never pauses, so no frame holds it: if one ever did,
@@ -537,6 +538,8 @@ var replacementEventFields = map[string]replacementEventField{
 	"putByEntering":             repFieldCarried,
 	"EntersWithCounters":        repFieldCarried,
 	"entryResumable":            repFieldCarried,
+	"entryRollWaits":            repFieldCarried, // S8-05 (entry_roll.go)
+	"entryRolls":                repFieldGate,    // S8-05: set only inside one offer, never at a capture point
 	"entryTail":                 repFieldCarried, // its data half; see replacementFrameKeyable
 	"landPlay":                  repFieldCarried,
 	"landPlayer":                repFieldCarried,
@@ -831,6 +834,7 @@ type replacementEventSnapshot struct {
 	DrawPlayer     *uuid.UUID            `json:"drawPlayer,omitempty"`
 	DrawCount      int                   `json:"drawCount,omitempty"`
 	DrawCycled     *uuid.UUID            `json:"drawCycled,omitempty"`
+	DrawFrom       *uuid.UUID            `json:"drawFrom,omitempty"`
 	DrawPending    []pendingDrawSnapshot `json:"drawPending,omitempty"`
 	DrawInstead    *insteadRunSnapshot   `json:"drawInstead,omitempty"`
 	DrawAfter      []insteadRunSnapshot  `json:"drawAfter,omitempty"`
@@ -887,6 +891,7 @@ type replacementEventSnapshot struct {
 	PutByEntering             bool                `json:"putByEntering,omitempty"`
 	EntersWithCounters        map[string]int      `json:"entersWithCounters,omitempty"`
 	EntryResumable            bool                `json:"entryResumable,omitempty"`
+	EntryRollWaits            bool                `json:"entryRollWaits,omitempty"`
 	EntryTail                 *entryTailSnapshot  `json:"entryTail,omitempty"`
 	LandPlay                  bool                `json:"landPlay,omitempty"`
 	LandPlayer                *uuid.UUID          `json:"landPlayer,omitempty"`
@@ -1359,6 +1364,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		DrawPlayer:                uuidPtrOrNil(ev.DrawPlayer),
 		DrawCount:                 ev.DrawCount,
 		DrawCycled:                uuidPtrOrNil(ev.DrawCycled),
+		DrawFrom:                  uuidPtrOrNil(ev.DrawFrom),
 		DrawInstead:               drawInsteadSnapshotOrNil(ev.drawInstead),
 		DrawAfter:                 snapshotDrawAfterRuns(ev.drawAfter),
 		DrawTail:                  ev.drawTail,
@@ -1408,6 +1414,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		PutByEntering:             ev.putByEntering,
 		EntersWithCounters:        copyStringIntMap(ev.EntersWithCounters),
 		EntryResumable:            ev.entryResumable,
+		EntryRollWaits:            ev.entryRollWaits,
 		LandPlay:                  ev.landPlay,
 		LandPlayer:                uuidPtrOrNil(ev.landPlayer),
 		LandGainsKeywords:         append([]string(nil), ev.landGains.keywords...),
@@ -1560,6 +1567,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		DrawPlayer:                uuidOrNil(s.DrawPlayer),
 		DrawCount:                 s.DrawCount,
 		DrawCycled:                uuidOrNil(s.DrawCycled),
+		DrawFrom:                  uuidOrNil(s.DrawFrom),
 		drawTail:                  s.DrawTail,
 		KeywordAction:             s.KeywordAction,
 		KeywordActionCount:        s.KeywordActionCount,
@@ -1606,6 +1614,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		putByEntering:             s.PutByEntering,
 		EntersWithCounters:        copyStringIntMap(s.EntersWithCounters),
 		entryResumable:            s.EntryResumable,
+		entryRollWaits:            s.EntryRollWaits,
 		landPlay:                  s.LandPlay,
 		landPlayer:                uuidOrNil(s.LandPlayer),
 		landGains:                 permissionCastGains{keywords: s.LandGainsKeywords, abilities: s.LandGainsAbilities, label: s.LandGainsLabel, exileInsteadOfLeaving: s.LandGainsExileInsteadOf},

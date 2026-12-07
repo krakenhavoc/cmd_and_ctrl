@@ -932,6 +932,17 @@ type PendingChoice struct {
 	WordMin        int
 	WordMax        int
 	WordExclude    []string
+	// NameVocabulary, when not empty, is the closed set a
+	// PendingChoiceCardName may be answered with (S82 GAP8 seam S8-03,
+	// #6479): "choose a creature card name with an identical mana cost"
+	// (Killer Cosplay) and "choose a legendary creature card name with the
+	// same mana value" (Gallery of Legends), read from the catalog card
+	// pool as the prompt is queued (CatalogCardNamesForEffect), so the card
+	// named is one whose copy can be made (the owner's Q2 a). The resolver
+	// refuses any other name and stores the vocabulary's spelling; the
+	// wire's name_options are exactly these names. Nil on every other
+	// prompt.
+	NameVocabulary []string
 
 	// ScryCards is the set of cards a PendingChoiceScry's chooser is
 	// looking at, in top-to-bottom library order (so the first entry
@@ -1792,6 +1803,9 @@ type DamageAssignmentFrame struct {
 	SourceInfect bool `json:",omitempty"`
 	SourceWither bool `json:",omitempty"`
 	SourceToxic  int  `json:",omitempty"`
+	// SourceProliferatelink is the attacker's proliferatelink, cached for
+	// the same reason (S82 GAP6). Additive.
+	SourceProliferatelink bool `json:",omitempty"`
 }
 
 // replacementResumeFrame is the unexported per-prompt continuation
@@ -3564,6 +3578,12 @@ type RevealedHandDiscard struct {
 	// Mortal Limits, S82 #6479). The chooser learns those cards and no
 	// other. Read when the pick is raised; never stored.
 	LookOnlyMatching bool
+	// RevealOnlyMatching narrows the reveal to the cards Filter passes:
+	// "target opponent reveals each nonland card in their hand" (Cackling
+	// Observer, S8-33 #6479). Every player learns those cards and no
+	// other; the rest of the hand stays hidden. Ignored with Look or
+	// Revealed. Read when the pick is raised; never stored.
+	RevealOnlyMatching bool
 	// FromGraveyard is "or a card from their graveyard" (Agonizing
 	// Remorse): every card in FromPlayer's graveyard is a candidate as
 	// well as the hand's matches. Filter applies to the hand only.
@@ -4062,6 +4082,7 @@ func (g *Game) queuePickTargetLocked(tc TriggerContext, source Card, lki Charact
 	lkiCopy := lki
 	g.bindDivideAmountsLocked(steps, DivideAmountArgs{
 		Controller: source.Controller, Source: source.InstanceID, SourceLKI: &lkiCopy,
+		TriggerObject: tc.Object,
 	})
 	g.queuePickTargetStepLocked(&pickTargetFrame{
 		tc:        tc,

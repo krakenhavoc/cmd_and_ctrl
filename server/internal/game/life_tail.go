@@ -88,6 +88,15 @@ func (g *Game) changeLifeThroughReplacementsLocked(ev *ReplacementEvent) (paused
 	if ev == nil {
 		return false, nil
 	}
+	if ev.Kind == RepEventLife && ev.LifeDelta > 0 {
+		// max_life.go: a gain is only what the player's maximum life
+		// total leaves room for, and a gain of 0 life is no life gain
+		// event (CR 119.9, 119.10), so no replacement sees it.
+		g.capLifeGainLocked(ev)
+		if ev.LifeDelta == 0 {
+			return false, g.runLifeTailLocked(ev, 0)
+		}
+	}
 	if g.lifeChangeForbiddenLocked(ev) {
 		// CR 119.7 (ADR 0107 §5): the player can't gain life, so there
 		// is no gain for an "if you would gain life" replacement to
@@ -165,6 +174,9 @@ func (g *Game) applyResolvedLifeChangeLocked(ev *ReplacementEvent) error {
 		}
 		return gone
 	}
+	// max_life.go: a replacement (a doubler) may have grown the gain past
+	// the player's maximum life total since the window opened.
+	g.capLifeGainLocked(ev)
 	if ev.LifeDelta == 0 {
 		// A payment a replacement turned into something else (exiling
 		// cards from the library instead, Ashiok, Wicked Manipulator) is

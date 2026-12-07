@@ -275,7 +275,8 @@ func (g *Game) grantedMiracleCardLocked(source *Card, ev Event, cost string) *Ca
 }
 
 // firstGrantedMiracleSourceLocked is the first permanent `playerID`
-// controls, in battlefield order, whose static grants the cards in their
+// controls, in battlefield order (then the face-up planes they control),
+// whose static grants the cards in their
 // hand miracle at `cost` and reaches `card` (its filter, its gate), or
 // uuid.Nil. It is what keeps a granted-miracle trigger its own
 // permanent's: one permanent's static never fires another's reveal, and a
@@ -283,29 +284,50 @@ func (g *Game) grantedMiracleCardLocked(source *Card, ev Event, cost string) *Ca
 //
 // Caller must hold g.mu.
 func (g *Game) firstGrantedMiracleSourceLocked(playerID uuid.UUID, card Card, cost string) uuid.UUID {
-	if CatalogGrantedAlternativeCosts == nil || g.Battlefield == nil || card.IsLand() {
+	if CatalogGrantedAlternativeCosts == nil || card.IsLand() {
 		return uuid.Nil
 	}
-	for i := range g.Battlefield.Cards {
-		src := &g.Battlefield.Cards[i]
-		if src.Controller != playerID {
-			continue
-		}
-		key := catalogAbilityKeyOf(src)
-		if key == "" {
-			continue
-		}
-		for _, gr := range CatalogGrantedAlternativeCosts(key) {
-			if gr.Offer.Key != AltCostKeyGrantedMiracle || gr.Offer.ManaCost != cost {
-				continue
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			src := &g.Battlefield.Cards[i]
+			if src.Controller == playerID && g.grantsMiracleLocked(src, catalogAbilityKeyOf(src), playerID, card, cost) {
+				return src.InstanceID
 			}
-			gr.Spells = gr.Spells.ThroughTextOf(src)
-			if gr.reaches(ZoneHand) && gr.covers(g, playerID, card) && gr.gatedOn(g, playerID, src) {
+		}
+	}
+	// Then the face-up planar cards' (CR 901.7: a face-up plane's static
+	// functions from the command zone, and its controller is the planar
+	// controller, CR 901.6): Terminus, End of the Line's "Each card in your
+	// hand has miracle" (S82 seam S8-09). grantedAlternativeCostsLocked
+	// already reads a plane's offer; this is the reveal trigger's half.
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			src := &g.PlanarFaceUp.Cards[i]
+			if src.Controller == playerID && g.grantsMiracleLocked(src, CatalogKey(*src), playerID, card, cost) {
 				return src.InstanceID
 			}
 		}
 	}
 	return uuid.Nil
+}
+
+// grantsMiracleLocked reports whether `src`, whose catalog ability key is
+// `key`, has a static granting the cards in `playerID`'s hand miracle at
+// `cost` that reaches `card` (its filter, its gate). Caller must hold g.mu.
+func (g *Game) grantsMiracleLocked(src *Card, key string, playerID uuid.UUID, card Card, cost string) bool {
+	if key == "" {
+		return false
+	}
+	for _, gr := range CatalogGrantedAlternativeCosts(key) {
+		if gr.Offer.Key != AltCostKeyGrantedMiracle || gr.Offer.ManaCost != cost {
+			continue
+		}
+		gr.Spells = gr.Spells.ThroughTextOf(src)
+		if gr.reaches(ZoneHand) && gr.covers(g, playerID, card) && gr.gatedOn(g, playerID, src) {
+			return true
+		}
+	}
+	return false
 }
 
 // miracleGrantedOfferBody is "miracle/granted-offer": a granted miracle

@@ -37,17 +37,27 @@ type drawRevealSource struct {
 // hold g.mu.
 func (g *Game) drawRevealSourcesLocked(player uuid.UUID) []drawRevealSource {
 	var out []drawRevealSource
+	if player == uuid.Nil {
+		return nil
+	}
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
-		if c.ChosenPlayer != player || player == uuid.Nil {
-			continue
-		}
 		d := catalogDef(catalogAbilityKeyOf(c))
-		if d == nil || !d.RevealsChosenPlayersDraws {
+		if d == nil || !(d.RevealsEveryPlayersDraws || d.RevealsChosenPlayersDraws && c.ChosenPlayer == player) {
 			continue
 		}
 		out = append(out, drawRevealSource{id: c.InstanceID, name: EffectiveOf(c).Name})
 	}
+	// "Players reveal each card they draw" on a face-up plane (Sea of
+	// Sand, S8-32): a plane's static works from the command zone (CR
+	// 901.7), so the command sources are walked for the every-player
+	// clause too. A chosen player belongs to a permanent's choice only.
+	g.forEachCommandSourceLocked(func(src *Card) bool {
+		if d := catalogDef(catalogAbilityKeyOf(src)); d != nil && d.RevealsEveryPlayersDraws {
+			out = append(out, drawRevealSource{id: src.InstanceID, name: EffectiveOf(src).Name})
+		}
+		return true
+	})
 	return out
 }
 

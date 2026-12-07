@@ -15,6 +15,13 @@ import (
 // in parentheses and does not match.
 var castFromExileLine = regexp.MustCompile(`(?im)^you may cast this card from (?:your graveyard or from )?exile\.$`)
 
+// flashforwardLine is the flashforward keyword (Boltfire, a Mystery Booster 2
+// playtest card): "Flashforward {4}{R} (You may cast this card from exile
+// for its flashforward cost. …)". The keyword is the card's own text letting
+// it be cast from exile, so it counts as the clause (ADR 0066 amendment
+// 2026-12-02).
+var flashforwardLine = regexp.MustCompile(`(?im)^flashforward \{`)
+
 // TestEveryExileCastableCardPrintsTheClause holds Spec.CastsItselfFromExile
 // to the printed text (ADR 0066, amendment of 2026-11-05). The marker is
 // the only thing that lets a card list ZoneExile in CastableZones, so a
@@ -34,7 +41,7 @@ func TestEveryExileCastableCardPrintsTheClause(t *testing.T) {
 			continue
 		}
 		faces := oc.AllFaces()
-		prints := face < len(faces) && castFromExileLine.MatchString(faces[face].Text)
+		prints := face < len(faces) && (castFromExileLine.MatchString(faces[face].Text) || flashforwardLine.MatchString(faces[face].Text))
 		switch {
 		case prints && !s.CastsItselfFromExile:
 			t.Errorf("%s prints \"You may cast this card from exile.\" and does not declare it: list game.ZoneExile in CastableZones and set CastsItselfFromExile", s.Name)

@@ -104,16 +104,10 @@ func S82OldB432SunkenHopeBounce(g *game.Game, item *game.StackItem) error {
 		return nil
 	}
 	return ChoosePermanents{
-		Player:   player,
-		Question: "Sunken Hope — return a creature you control to its owner's hand",
-		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-			ids := PermanentsControlledByMatching(g, of, Creature())
-			if len(ids) == 0 {
-				return nil, 0, 0
-			}
-			return ids, 1, 1
-		},
-		Keyed: s82OldB432SunkenHopePick,
+		Player:     player,
+		Question:   "Sunken Hope — return a creature you control to its owner's hand",
+		Candidates: OneCreatureTheyControl,
+		Keyed:      s82OldB432SunkenHopePick,
 	}.Apply(ctx)
 }
 

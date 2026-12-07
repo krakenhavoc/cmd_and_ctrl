@@ -399,7 +399,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			if g.LoyaltySpentLocked(source.InstanceID) {
 				continue
 			}
-			if n := *ab.Cost.Loyalty; n < 0 && source.Counters[game.CounterLoyalty] < -n {
+			if n := *ab.Cost.Loyalty; n < 0 && source.Counters[ab.Cost.LoyaltyCounter()] < -n {
 				continue
 			}
 			// #4692: a +N cost can't be paid on a permanent that can't
@@ -410,7 +410,7 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 		}
 		// #1944: a −X loyalty cost bounds X by the loyalty there
 		// (CR 606.6). -1 for every other ability.
-		loyaltyCeiling := loyaltyXCeiling(ab.Cost, source.Counters[game.CounterLoyalty], e.opts.MaxX)
+		loyaltyCeiling := loyaltyXCeiling(ab.Cost, source.Counters[ab.Cost.LoyaltyCounter()], e.opts.MaxX)
 		loyaltyFloor := enumeratedXFloor(game.CatalogAbilityKey(*source), ab.Cost.FloorX())
 		if ab.Cost.LoyaltyX && loyaltyCeiling < loyaltyFloor {
 			continue
@@ -423,6 +423,10 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			// refuses with, so an "as though those creatures had
 			// haste" static (#3928) opens the same rows here.
 			if g.ActivationSummoningSickLocked(source, e.seat) {
+				continue
+			}
+			// S8-31: the "{Q}, {T}" pairs after the {T} (Snow Mercy).
+			if !g.TapUntapPairsPayableLocked(source, ab.Cost) {
 				continue
 			}
 		}

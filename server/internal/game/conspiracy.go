@@ -220,6 +220,9 @@ func (g *Game) placeConspiraciesLocked() bool {
 				// choose 1, 2, or 3." The deal waits for it too.
 				g.queuePregameNumberLocked(c, pg.ChooseNumber)
 				waiting = true
+			} else if pg != nil && len(pg.SecretMission) > 0 {
+				g.queueSecretMissionLocked(c, pg.SecretMission)
+				waiting = true
 			}
 		}
 	}
@@ -294,7 +297,9 @@ func (g *Game) ConspiraciesOf(playerID uuid.UUID) []Card {
 // RevealAgendaOffer is the reveal_agenda special action a card offers: a
 // face-down conspiracy, and nothing else. Free (CR 702.106c).
 func RevealAgendaOffer(c Card) *SpecialAction {
-	if !c.FaceDown || c.FaceDownKind != FaceDownConspiracy {
+	if !c.FaceDown || c.FaceDownKind != FaceDownConspiracy || agendaNamesFor(faceUpCopy(c)) == 0 {
+		// CR 702.106c is hidden agenda's: a completed Secret Mission
+		// turned face down (conspiracy_secret_mission.go) stays down.
 		return nil
 	}
 	label := "Reveal hidden agenda"
@@ -309,7 +314,7 @@ func RevealAgendaOffer(c Card) *SpecialAction {
 // begin to function (CR 315.5).
 func (g *Game) revealAgendaLocked(p *Player, cardID uuid.UUID, _ SpecialAction) error {
 	c := g.conspiracyByIDLocked(cardID)
-	if c == nil || c.Owner != p.ID || !c.FaceDown {
+	if c == nil || c.Owner != p.ID || RevealAgendaOffer(*c) == nil {
 		return ErrSpecialActionNotOffered
 	}
 	c.ClearFaceDown()

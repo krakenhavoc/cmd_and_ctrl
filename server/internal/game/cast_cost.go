@@ -59,7 +59,9 @@ type CastCost struct {
 // AltCostKey has already become `alt`, so only a FLAT price (airbend's
 // "{2}", cascade's "{0}") is read here.
 func CastCostFor(card Card, alt *AlternativeCost, grant *CastPermission) CastCost {
-	paid := card.ManaCost
+	// S8-01: the cost a card's perpetual changes gave it (perpetual_mana_cost.go).
+	printed := card.CurrentManaCost()
+	paid := printed
 	altX := false
 	if alt != nil {
 		paid = alt.ManaCost
@@ -77,7 +79,7 @@ func CastCostFor(card Card, alt *AlternativeCost, grant *CastPermission) CastCos
 		// TapPermanentsCostForGrantLocked hands the cast.
 		paid, altX = WaterbendManaValueCost(card), false
 	}
-	return CastCost{Printed: card.ManaCost, Paid: paid, AltIncludesX: altX}
+	return CastCost{Printed: printed, Paid: paid, AltIncludesX: altX}
 }
 
 // LocksXAtZero reports whether CR 107.3b fixes X at 0 for this cast:
