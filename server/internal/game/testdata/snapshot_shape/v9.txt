@@ -120936,6 +120936,12 @@ turnTally.combatBlocks[].blocker	object
 turnTally.combatBlocks[].blocker.epoch	number:int
 turnTally.combatBlocks[].blocker.id	custom(uuid.UUID)
 turnTally.combatBlocks[].phaseId	number:int
+turnTally.combatDamageByPhase	array
+turnTally.combatDamageByPhase[]	object
+turnTally.combatDamageByPhase[].epoch	number:int
+turnTally.combatDamageByPhase[].phase	number:int
+turnTally.combatDamageByPhase[].source	custom(uuid.UUID)
+turnTally.combatDamageByPhase[].victim	custom(uuid.UUID)
 turnTally.combatDamagedPlayers	map:string
 turnTally.combatDamagedPlayers{}	number:int
 turnTally.couldAttack	array

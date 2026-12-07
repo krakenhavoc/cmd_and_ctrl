@@ -17,6 +17,7 @@ var (
 	PlaneGrandOssuary = effectstest.PlaneFixture{Oracle: "fb9651f5-1aec-4812-a044-3c1b60e6651f", Name: "Grand Ossuary", TypeLine: "Plane — Ravnica"}
 	PlaneOrzhova      = effectstest.PlaneFixture{Oracle: "c7241e4b-d2c7-4801-96a3-91bb998953a1", Name: "Orzhova", TypeLine: "Plane — Ravnica"}
 	PlaneIzzetMaze    = effectstest.PlaneFixture{Oracle: "e5f8b2bb-e9bb-4a0a-aa88-7fa0299f52a9", Name: "Izzet Steam Maze", TypeLine: "Plane — Ravnica"}
+	PlaneGlenElendra  = effectstest.PlaneFixture{Oracle: "662e5245-73e4-49ba-aece-c73f1bea7b6a", Name: "Glen Elendra", TypeLine: "Plane — Lorwyn"}
 	PlaneImmersturm   = effectstest.PlaneFixture{Oracle: "ece3b5ed-3c07-4586-bf99-72bc1aa6ccef", Name: "Immersturm", TypeLine: "Plane — Valla"}
 )
 
@@ -381,5 +382,118 @@ func TestIzzetSteamMazeChaosMakesYourInstantsAndSorceriesCostThreeLessThisTurn(t
 	spell := effectstest.TrekB39Hand(g, me, "Ponder Later", "Sorcery", "{3}{U}", "", 0, 0)
 	if err := g.CastSpell(me.ID, spell, game.CastSpellParams{Strict: true}); err != nil {
 		t.Errorf("the sorcery did not cost {3} less this turn after planeswalking away: %v", err)
+	}
+}
+
+// s808ToEndOfCombat attacks `defender` with `attacker` and walks to the end
+// of combat step, unblocked.
+func s808ToEndOfCombat(t *testing.T, g *game.Game, attacker, defender uuid.UUID) {
+	t.Helper()
+	effectstest.AttackWith(t, g, defender, attacker)
+	for i := 0; i < 20 && g.Turn.Step != game.StepEndCombat; i++ {
+		if len(g.StackMeta) > 0 {
+			effectstest.PassPriorityAroundTable(t, g)
+			continue
+		}
+		if _, err := g.AdvanceStep(); err != nil {
+			t.Fatalf("AdvanceStep: %v", err)
+		}
+	}
+	if g.Turn.Step != game.StepEndCombat {
+		t.Fatalf("never reached end of combat (at %s)", g.Turn.Step)
+	}
+}
+
+func TestGlenElendraExchangesTheHitterForACreatureOfThePlayerItHit(t *testing.T) {
+	requirePlaneRegisteredFull(t, PlaneGlenElendra)
+	for _, yes := range []bool{true, false} {
+		g, _ := effectstest.NewPlaneGame(t, PlaneGlenElendra)
+		effectstest.AdvanceToMain(t, g)
+		me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+		third := g.Seats[(g.Turn.ActiveSeat+2)%len(g.Seats)]
+		hitter := effectstest.B12Creature(g, me.ID, "My Hitter", "Creature — Giant", 3, 3)
+		idle := effectstest.B12Creature(g, me.ID, "My Idle Bear", "Creature — Bear", 2, 2)
+		theirs := effectstest.B12Creature(g, opp.ID, "Their Elk", "Creature — Elk", 2, 2)
+		stranger := effectstest.B12Creature(g, third.ID, "Third Elk", "Creature — Elk", 2, 2)
+		life := opp.Life
+		s808ToEndOfCombat(t, g, hitter, opp.ID)
+		if opp.Life != life-3 {
+			t.Fatalf("the hitter dealt %d, want 3", life-opp.Life)
+		}
+		ch := effectstest.PickTargetPrompt(t, g)
+		if err := g.ResolvePickTarget(ch.ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: idle}); err == nil {
+			t.Fatal("a creature that dealt no combat damage was accepted")
+		}
+		if err := g.ResolvePickTarget(ch.ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: hitter}); err != nil {
+			t.Fatalf("pick the hitter: %v", err)
+		}
+		ch = effectstest.PickTargetPrompt(t, g)
+		if err := g.ResolvePickTarget(ch.ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: stranger}); err == nil {
+			t.Fatal("a creature of a player the hitter did not hit was accepted")
+		}
+		if err := g.ResolvePickTarget(ch.ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: theirs}); err != nil {
+			t.Fatalf("pick theirs: %v", err)
+		}
+		effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, yes)
+		effectstest.PassPriorityAroundTable(t, g)
+		h, th := effectstest.TmtB1Card(t, g, hitter), effectstest.TmtB1Card(t, g, theirs)
+		if yes && (h.Controller != opp.ID || th.Controller != me.ID) {
+			t.Errorf("after the exchange: hitter under %s, theirs under %s", h.Controller, th.Controller)
+		}
+		if !yes && (h.Controller != me.ID || th.Controller != opp.ID) {
+			t.Error("declining still exchanged")
+		}
+	}
+}
+
+func TestGlenElendraDoesNotTriggerWithoutAHitThisCombat(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, PlaneGlenElendra)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	attacker := effectstest.B12Creature(g, me.ID, "My Hitter", "Creature — Giant", 3, 3)
+	effectstest.B12Creature(g, opp.ID, "Their Elk", "Creature — Elk", 2, 2)
+	// A hit recorded for an earlier combat phase of the turn does not count.
+	epoch := effectstest.TmtB1Card(t, g, attacker).ObjectEpoch
+	g.WithWriteLock(func() {
+		g.TurnTally.CombatDamageByPhase = append(g.TurnTally.CombatDamageByPhase, game.CombatDamagePhaseRecord{
+			Source: attacker, Epoch: epoch, Victim: opp.ID, Phase: -1,
+		})
+	})
+	effectstest.AdvanceTo(t, g, game.StepEndCombat)
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Kind == game.PendingChoicePickTarget {
+			t.Fatal("the trigger asked for targets with no creature that dealt combat damage this combat")
+		}
+	}
+}
+
+func TestGlenElendraChaosTakesBackACreatureYouOwn(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, PlaneGlenElendra)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	mine := effectstest.B12Creature(g, me.ID, "My Bear", "Creature — Bear", 2, 2)
+	theirs := effectstest.B12Creature(g, opp.ID, "Their Bear", "Creature — Bear", 2, 2)
+	g.WithWriteLock(func() {
+		for i := range g.Battlefield.Cards {
+			if g.Battlefield.Cards[i].InstanceID == mine {
+				g.Battlefield.Cards[i].Controller = opp.ID
+			}
+		}
+	})
+	rollChaos(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	ch := effectstest.PickTargetPrompt(t, g)
+	if err := g.ResolvePickTarget(ch.ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: theirs}); err == nil {
+		t.Fatal("a creature you don't own was accepted")
+	}
+	if err := g.ResolvePickTarget(ch.ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: mine}); err != nil {
+		t.Fatalf("pick: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	g.WithWriteLock(func() { _ = g.PlaneswalkForEffect(me.ID) })
+	effectstest.ToNextUpkeep(t, g)
+	g.BumpLayerVersionForTest()
+	if c := effectstest.TmtB1Card(t, g, mine); c.Controller != me.ID {
+		t.Errorf("the creature is under %s, want its owner %s for good", c.Controller, me.ID)
 	}
 }

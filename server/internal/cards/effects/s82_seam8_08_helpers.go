@@ -127,3 +127,21 @@ func ThatPlayerCopiesIt(g *game.Game, item *game.StackItem) error {
 	}
 	return CopySpell{StackID: spell, Controller: caster, ChooseNewTargets: true, FromLastKnown: true}.Apply(NewContext(g, item))
 }
+
+// DealtCombatDamageToAPlayerThisCombat is "that dealt combat damage to a
+// player this combat" (Glen Elendra): the creature, as the object it is now
+// (CR 400.7), dealt combat damage to a player in the combat phase in
+// progress.
+func DealtCombatDamageToAPlayerThisCombat() CardPredicate {
+	return func(g *game.Game, _ uuid.UUID, c game.Card) bool {
+		return len(g.PlayersDealtCombatDamageThisCombatForEffect(c.InstanceID)) > 0
+	}
+}
+
+// ControlledByThePlayerItDamagedThisCombat is "… that player controls", where
+// that player is the one the creature picked for clause `slot` dealt combat
+// damage to this combat (game.TargetControlledByPlayerTargetDamagedThisCombat).
+func ControlledByThePlayerItDamagedThisCombat(slot int, spec *game.TargetSpec) *game.TargetSpec {
+	spec.Relation = &game.TargetRelation{Slot: slot, Kind: game.TargetControlledByPlayerTargetDamagedThisCombat}
+	return spec
+}
