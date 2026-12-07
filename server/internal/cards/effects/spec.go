@@ -2316,6 +2316,13 @@ type Spec struct {
 	// reach the harvester. See emblem.go and ADR 0064.
 	Emblem *EmblemSpec
 
+	// MoreEmblems are the further emblems this card's abilities create,
+	// for the rare card with more than one (Kaya, Ghost Haunter's −1 and
+	// −2, S82 S9-20). The i-th is filed under game.EmblemVariantKey(OracleID,
+	// i+2) and made by CreateEmblem{Variant: i+2}. Needs Emblem. Nil for
+	// every other card.
+	MoreEmblems []EmblemSpec
+
 	// Grants are the ability bundles this card's COPY effect can give
 	// the copy — "except … it has '<ability>'" (CR 707.9a). Nil for
 	// every card that grants none, which is nearly all of them.
