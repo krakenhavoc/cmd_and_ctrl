@@ -7570,6 +7570,7 @@ tail vaevictis-asmadi/sacrificed
 tail valduk-keeper-of-the-flame/exile-the-elementals
 tail valgavoths-onslaught/manifest-again
 tail valkyries-call/angel
+tail vanguard/pre-deal-creature-type
 tail vanille-cheerful-lcie/after-mill
 tail vanish-into-memory/entered
 tail vault-101/entered

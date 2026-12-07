@@ -155,8 +155,8 @@ func (s zoneLayerSource) covers(zone ZoneKind) bool {
 	return false
 }
 
-// zoneLayerSourcesLocked gathers the battlefield statics over objects
-// off the battlefield, in layer and then timestamp order. Nil on a board
+// zoneLayerSourcesLocked gathers the battlefield statics (and those of a
+// command zone's cards, CR 902.7) over objects off the battlefield, in layer and then timestamp order. Nil on a board
 // with none, which is nearly every board. A source whose abilities the
 // battlefield pass just removed contributes nothing.
 //
@@ -167,10 +167,9 @@ func (g *Game) zoneLayerSourcesLocked() []zoneLayerSource {
 		return nil
 	}
 	var out []zoneLayerSource
-	for i := range g.Battlefield.Cards {
-		src := &g.Battlefield.Cards[i]
+	gather := func(src *Card) {
 		if !declaresZoneLayers(catalogKeyOf(src)) || src.HasLostAllAbilities() {
-			continue
+			return
 		}
 		for _, ab := range staticAbilitiesOf(src) {
 			if len(ab.AffectsZones) == 0 || ab.AppliesTo == nil || ab.Apply == nil {
@@ -184,6 +183,16 @@ func (g *Game) zoneLayerSourcesLocked() []zoneLayerSource {
 			})
 		}
 	}
+	for i := range g.Battlefield.Cards {
+		gather(&g.Battlefield.Cards[i])
+	}
+	// A card in a command zone works from there too (a vanguard's statics,
+	// CR 902.7, ADR 0232: Seshiro the Anointed Avatar's chosen type for
+	// creature spells and creature cards).
+	g.forEachEmblemLocked(func(src *Card) bool {
+		gather(src)
+		return true
+	})
 	sort.SliceStable(out, func(i, j int) bool {
 		if out[i].layer != out[j].layer {
 			return out[i].layer < out[j].layer
@@ -303,7 +312,8 @@ func (g *Game) forEachObjectOffBattlefieldLocked(fn func(c *Card, zone ZoneKind)
 }
 
 // zoneLayerStaticIsLiveLocked reports whether any permanent on the
-// battlefield has a static over objects off the battlefield: the gate
+// battlefield (or card in a command zone) has a static over objects off the
+// battlefield: the gate
 // on the layer-version bumps for a card changing zones off the
 // battlefield and for a cast (layerVersionBump).
 //
@@ -320,5 +330,11 @@ func zoneLayerStaticIsLiveLocked(g *Game) bool {
 			return true
 		}
 	}
-	return false
+	// A card in a command zone has such statics too (a vanguard's, CR 902.7).
+	live := false
+	g.forEachEmblemLocked(func(src *Card) bool {
+		live = declaresZoneLayers(catalogKeyOf(src))
+		return !live
+	})
+	return live
 }

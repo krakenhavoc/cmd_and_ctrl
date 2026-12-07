@@ -172,6 +172,12 @@ func (g *Game) setUpVanguardsLocked(keep map[int]Card) error {
 	if err != nil && len(keep) == 0 {
 		return err
 	}
+	// A creature type chosen at the beginning of the last game is chosen afresh
+	// at this one (vanguard_pregame.go).
+	for seat, c := range keep {
+		c.NamedTribe = ""
+		keep[seat] = c
+	}
 	g.dealVanguardsLocked(pool, keep)
 	return nil
 }

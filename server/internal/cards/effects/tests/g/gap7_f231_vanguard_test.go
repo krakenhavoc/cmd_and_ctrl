@@ -1,6 +1,7 @@
 package testsg
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -12,13 +13,13 @@ import (
 
 // gap7_f231_vanguard_test.go — the vanguards of GAP7 batch f231 (S82 #6479,
 // seam S7-20, ADR 0232), each played from its real catalog entry while it
-// sits in its owner's command zone. Seshiro the Anointed Avatar is not built:
-// see the batch's commit message.
+// sits in its owner's command zone.
 
 const (
 	f231Slum       = "7a56659d-51ad-4f01-a4f9-1bd5f76f364c"
 	f231Sakashima  = "513a27a0-1fcf-4c39-b2a9-587afd2e6cba"
 	f231Serra      = "4d9defdb-0a88-4dbb-ba3b-f5e05966ac62"
+	f231Seshiro    = "f516b9cc-3e9f-4ddf-a139-f9fdf4eef722"
 	f231Sisters    = "0415bb62-819c-4c42-bc76-b9cfa9f5bb51"
 	f231Sliver     = "fa019b10-ccbd-45d5-9dcf-b2cf5cdee928"
 	f231Squee      = "78225f7c-c56b-464a-9e91-e1d798e3e678"
@@ -30,7 +31,7 @@ const (
 func TestF231VanguardsAreRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
 		f231Slum: "Rumbling Slum Avatar", f231Sakashima: "Sakashima the Impostor Avatar",
-		f231Serra: "Serra Angel Avatar", f231Sisters: "Sisters of Stone Death Avatar",
+		f231Serra: "Serra Angel Avatar", f231Seshiro: "Seshiro the Anointed Avatar", f231Sisters: "Sisters of Stone Death Avatar",
 		f231Sliver: "Sliver Queen Avatar", f231Squee: "Squee, Goblin Nabob Avatar",
 		f231Tiger: "Stalking Tiger Avatar", f231Stonehewer: "Stonehewer Giant Avatar",
 		f231Stuffy: "Stuffy Doll Avatar",
@@ -456,5 +457,76 @@ func TestF231StuffyDollAvatarReflectsHalfTheDamage(t *testing.T) {
 	effectstest.AdvanceToUpkeepOf(t, g, 0)
 	if err := g.ActivateCatalogAbility(me.ID, v, 0, params); err != nil {
 		t.Errorf("not available the next turn: %v", err)
+	}
+}
+
+// "At the beginning of the game, choose a creature type. Creatures you control,
+// creature spells you control, and creature cards you own in any zone other than
+// the battlefield or the stack have the chosen type in addition to their other
+// types." — the choice itself is made before the deal (game's
+// TestAVanguardsStartOfGameTypeChoiceHoldsTheDealAndIsStored); here the type is
+// the vanguard's, and it reaches my creatures, my creature spells and my creature
+// cards off the battlefield, and nothing else.
+func TestF231SeshiroTheAnointedAvatarAddsTheChosenType(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	g.GiveVanguardForTest(me.ID, game.Card{Name: "Seshiro the Anointed Avatar", TypeLine: "Vanguard", OracleID: f231Seshiro, LifeModifier: -1, NamedTribe: "Goblin"})
+	mine := effectstest.B12Creature(g, me.ID, "My Bear", "Creature — Bear", 2, 2)
+	theirs := effectstest.B12Creature(g, opp.ID, "Their Bear", "Creature — Bear", 2, 2)
+	rock := effectstest.PushPermanentForTest(g, me.ID, "Rock", "", "Artifact")
+	inHand := effectstest.HandCardForTest(me, "Hand Bear", "Creature — Bear", "")
+	spellInHand := effectstest.HandCardForTest(me, "Hand Shock", "Instant", "")
+	theirHand := effectstest.HandCardForTest(opp, "Their Hand Bear", "Creature — Bear", "")
+	inLibrary := effectstest.SeedLibraryTop(me, "Library Bear", "Creature — Bear", "{1}{G}")
+	g.WithWriteLock(func() { me.Library.Cards[0].TypeLine = "Creature — Bear"; g.RecomputeLayersIfStaleLocked() })
+	g.BumpLayerVersionForTest()
+	has := func(id uuid.UUID) (got bool) {
+		g.WithWriteLock(func() {
+			g.RecomputeLayersIfStaleLocked()
+			if c, ok := g.LookupCardForEffect(id); ok {
+				got = slices.Contains(c.Effective().Subtypes, "Goblin")
+			}
+			for _, c := range g.Stack.Cards {
+				if c.InstanceID == id {
+					got = slices.Contains(c.Effective().Subtypes, "Goblin")
+				}
+			}
+		})
+		return got
+	}
+	for name, id := range map[string]uuid.UUID{"my creature": mine, "my creature card in hand": inHand, "my creature card in my library": inLibrary} {
+		if !has(id) {
+			t.Errorf("%s lacks the chosen type", name)
+		}
+	}
+	for name, id := range map[string]uuid.UUID{"an opponent's creature": theirs, "an opponent's creature card in hand": theirHand, "an artifact": rock, "a noncreature card in hand": spellInHand} {
+		if has(id) {
+			t.Errorf("%s has the chosen type", name)
+		}
+	}
+	// A creature spell I cast is a Goblin on the stack.
+	effectstest.AdvanceToMainOf(t, g, 0)
+	spell := uuid.New()
+	if err := effectstest.SocB19CastWithPool(g, me, game.Card{InstanceID: spell, Name: "Cast Bear", TypeLine: "Creature — Bear", ManaCost: "{G}", Colors: []string{"G"}, Power: 2, Toughness: 2}, "G", 1, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast: %v", err)
+	}
+	if !has(spell) {
+		t.Error("my creature spell lacks the chosen type on the stack")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if !has(spell) || !g.Battlefield.Contains(spell) {
+		t.Error("the creature lacks the chosen type on the battlefield")
+	}
+}
+
+// With no type chosen yet the statics add nothing.
+func TestF231SeshiroTheAnointedAvatarAddsNothingBeforeAType(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.GiveVanguard(t, g, me, f231Seshiro, 0, -1)
+	mine := effectstest.B12Creature(g, me.ID, "My Bear", "Creature — Bear", 2, 2)
+	g.WithWriteLock(func() { g.RecomputeLayersIfStaleLocked() })
+	if c := effectstest.FindBattlefieldCardForTest(g, mine); len(c.Effective().Subtypes) != 1 {
+		t.Errorf("subtypes %v, want just Bear", c.Effective().Subtypes)
 	}
 }
