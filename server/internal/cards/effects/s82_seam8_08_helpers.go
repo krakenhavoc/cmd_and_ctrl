@@ -93,3 +93,16 @@ func AnyCreatureDied(ev game.Event, _ *game.Card, _ game.Characteristic, g *game
 	_, ok := DiedCreature(ev, g)
 	return ok
 }
+
+// EachPlayerReturnsAllCreatureCardsFromTheirGraveyard is "each player returns
+// all creature cards from their graveyard to the battlefield" (Twilight's
+// Call's sentence, on Orzhova's planeswalk-away trigger): one simultaneous
+// event, each card under its owner's control.
+func EachPlayerReturnsAllCreatureCardsFromTheirGraveyard(g *game.Game, item *game.StackItem) error {
+	ctx := NewContext(g, item)
+	var ids []uuid.UUID
+	for _, p := range ApnapPlayers(g) {
+		ids = append(ids, GraveyardCardIDs(ctx, p, game.Card.IsCreature)...)
+	}
+	return ReturnFromGraveyardTogether{Targets: ids}.Apply(ctx)
+}

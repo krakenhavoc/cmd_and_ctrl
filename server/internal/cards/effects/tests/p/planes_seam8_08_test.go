@@ -15,6 +15,7 @@ import (
 var (
 	PlaneJacesCapenna = effectstest.PlaneFixture{Oracle: "ac410778-30be-4f32-9731-0df2e066871a", Name: "Jace's Capenna", TypeLine: "Plane — New Capenna"}
 	PlaneGrandOssuary = effectstest.PlaneFixture{Oracle: "fb9651f5-1aec-4812-a044-3c1b60e6651f", Name: "Grand Ossuary", TypeLine: "Plane — Ravnica"}
+	PlaneOrzhova      = effectstest.PlaneFixture{Oracle: "c7241e4b-d2c7-4801-96a3-91bb998953a1", Name: "Orzhova", TypeLine: "Plane — Ravnica"}
 	PlaneImmersturm   = effectstest.PlaneFixture{Oracle: "ece3b5ed-3c07-4586-bf99-72bc1aa6ccef", Name: "Immersturm", TypeLine: "Plane — Valla"}
 )
 
@@ -229,5 +230,92 @@ func TestGrandOssuaryChaosTradesEachPlayersCreaturesForSaprolingsThenPlaneswalks
 	}
 	if _, ok := effectstest.FaceUpPlane(g, PlaneGrandOssuary.Oracle); ok {
 		t.Error("the planar controller did not planeswalk away")
+	}
+}
+
+func TestOrzhovaChaosExilesUpToOneCreatureCardFromEachOpponentsGraveyard(t *testing.T) {
+	requirePlaneRegisteredFull(t, PlaneOrzhova)
+	g, _ := effectstest.NewPlaneGame(t, PlaneOrzhova)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	third := g.Seats[(g.Turn.ActiveSeat+2)%len(g.Seats)]
+	var mine, theirs, theirs2, other, spell uuid.UUID
+	g.WithWriteLock(func() {
+		mine = effectstest.PushGraveyardCardTyped(me, "My Dead Bear", "Creature — Bear")
+		theirs = effectstest.PushGraveyardCardTyped(opp, "Their Dead Bear", "Creature — Bear")
+		theirs2 = effectstest.PushGraveyardCardTyped(opp, "Their Dead Elf", "Creature — Elf")
+		spell = effectstest.PushGraveyardCardTyped(opp, "Their Spell", "Sorcery")
+		other = effectstest.PushGraveyardCardTyped(third, "Third Dead Bear", "Creature — Bear")
+	})
+	rollChaos(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	picked := map[uuid.UUID]bool{}
+	for range 4 {
+		var ch *game.PendingChoice
+		for _, c := range g.PendingChoices {
+			if c != nil && c.Kind == game.PendingChoicePickTarget {
+				ch = c
+			}
+		}
+		if ch == nil {
+			break
+		}
+		if ch.Chooser != me.ID {
+			t.Fatalf("the prompt is for %s, want the planar controller", ch.Chooser)
+		}
+		for _, bad := range []uuid.UUID{mine, spell} {
+			if err := g.ResolvePickTarget(ch.ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: bad}); err == nil {
+				t.Fatal("a card outside an opponent's creature cards was accepted")
+			}
+		}
+		// The opponent's clause takes one card; the second is refused.
+		if err := g.ResolvePickTargets(ch.ID, me.ID, []game.TargetRef{{Kind: game.TargetCard, ID: theirs}, {Kind: game.TargetCard, ID: theirs2}}); err == nil {
+			t.Fatal("two cards from one opponent's graveyard were accepted")
+		}
+		for _, id := range []uuid.UUID{theirs, other} {
+			if picked[id] {
+				continue
+			}
+			if err := g.ResolvePickTarget(ch.ID, me.ID, game.TargetRef{Kind: game.TargetCard, ID: id}); err == nil {
+				picked[id] = true
+				break
+			}
+		}
+	}
+	if !picked[theirs] || !picked[other] {
+		t.Fatalf("picked %v, want one card from each opponent with one", picked)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if opp.Graveyard.Contains(theirs) || third.Graveyard.Contains(other) {
+		t.Error("a chosen card was not exiled")
+	}
+	if !opp.Graveyard.Contains(theirs2) || !me.Graveyard.Contains(mine) {
+		t.Error("an unchosen card left its graveyard")
+	}
+}
+
+func TestOrzhovaPlaneswalkingAwayReturnsEveryCreatureCardToItsOwner(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, PlaneOrzhova)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	var mine, theirs, spell uuid.UUID
+	g.WithWriteLock(func() {
+		mine = effectstest.PushGraveyardCardTyped(me, "My Dead Bear", "Creature — Bear")
+		theirs = effectstest.PushGraveyardCardTyped(opp, "Their Dead Bear", "Creature — Bear")
+		spell = effectstest.PushGraveyardCardTyped(opp, "Their Spell", "Sorcery")
+	})
+	g.WithWriteLock(func() { _ = g.PlaneswalkForEffect(me.ID) })
+	effectstest.PassPriorityAroundTable(t, g)
+	for id, owner := range map[uuid.UUID]uuid.UUID{mine: me.ID, theirs: opp.ID} {
+		if !g.Battlefield.Contains(id) {
+			t.Errorf("a creature card did not return")
+			continue
+		}
+		if c := effectstest.TmtB1Card(t, g, id); c.Controller != owner {
+			t.Errorf("a creature returned under %s, want its owner %s", c.Controller, owner)
+		}
+	}
+	if !opp.Graveyard.Contains(spell) {
+		t.Error("a noncreature card left the graveyard")
 	}
 }
