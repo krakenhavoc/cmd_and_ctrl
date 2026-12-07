@@ -10527,6 +10527,11 @@ func stampZoneAbilitiesInPile(g *game.Game, zone *ZoneView, kind game.ZoneKind, 
 		if kind == game.ZoneCommand {
 			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
 		}
+		// S8-25: a graveyard or exile card a cast permission opens may be
+		// declared as another card (game/cast_as.go), by its owner.
+		if (kind == game.ZoneGraveyard || kind == game.ZoneExile) && g.HasCastAsPermissionLocked(you) {
+			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
+		}
 	}
 }
 

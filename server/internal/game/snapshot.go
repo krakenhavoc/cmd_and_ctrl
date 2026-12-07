@@ -1233,7 +1233,7 @@ type cardSnapshot struct {
 	CastAs       *CastAsRecord `json:"castAs,omitempty"`
 	CastAsChosen []string      `json:"castAsChosen,omitempty"`
 	CastAsTurn   int           `json:"castAsTurn,omitempty"`
-	NeedsEffect     bool           `json:"needsEffect"`
+	NeedsEffect  bool          `json:"needsEffect"`
 	// PrintsManaAbility is Card.PrintsManaAbility (#2258). Additive;
 	// absent means false, which is what every older file says.
 	PrintsManaAbility bool `json:"printsManaAbility,omitempty"`

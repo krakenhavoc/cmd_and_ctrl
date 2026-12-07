@@ -711,6 +711,11 @@ type CardDef struct {
 	// Chromatic Orrery, Mycosynth Lattice, Oath of Nissa. Read from the
 	// battlefield through CatalogAnyColorSpend; see spend_any_color.go.
 	AnyColorSpend []AnyColorSpendStatic
+	// CastAs are this card's printed "you may cast <cards> as though they
+	// were <another card>" permissions (S82 GAP8 seam S8-25, cast_as.go):
+	// Form of the Mulldrifter, Richard Garfield, Ph.D. Read from the
+	// battlefield and the command zone through CatalogCastAs.
+	CastAs []CastAsPermission
 	// LifeForMana are this permanent's printed "for each {B} in a cost,
 	// you may pay 2 life rather than pay that mana" statics (CR 107.4f,
 	// ADR 0131) — K'rrik, Son of Yawgmoth. Read from the battlefield
@@ -1729,6 +1734,12 @@ func init() {
 	CatalogAnyColorSpend = func(key string) []AnyColorSpendStatic {
 		if d := catalogDef(key); d != nil {
 			return d.AnyColorSpend
+		}
+		return nil
+	}
+	CatalogCastAs = func(key string) []CastAsPermission {
+		if d := catalogDef(key); d != nil {
+			return d.CastAs
 		}
 		return nil
 	}

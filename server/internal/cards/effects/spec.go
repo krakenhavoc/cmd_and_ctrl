@@ -1737,6 +1737,13 @@ type Spec struct {
 	// impulse exile) is CastPermission.AnyColor, not this.
 	AnyColorSpend []game.AnyColorSpendStatic
 
+	// CastAs declares this card's "you may cast <cards> as though they
+	// were <another card>" (S82 GAP8 seam S8-25, game/cast_as.go): Form of
+	// the Mulldrifter, Richard Garfield, Ph.D., Fourth Stage of Magic
+	// Design, Dakkon Blackblade Avatar. Pure data; read from the
+	// battlefield and the command zone through game.CatalogCastAs.
+	CastAs []game.CastAsPermission
+
 	// LifeForMana declares this permanent's printed "for each {B} in a
 	// cost, you may pay 2 life rather than pay that mana" static
 	// (CR 107.4f, ADR 0131):

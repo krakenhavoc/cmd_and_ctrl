@@ -125,6 +125,11 @@ type CastAsPermission struct {
 	Lands   bool
 	// Colored is "any colored card" (Dakkon).
 	Colored bool
+	// FromHand is "from your hand": only a card in its caster's hand is
+	// reached. Without it a card is reached wherever its caster may cast
+	// or play it from: the hand, the command zone (a commander), and a
+	// library, graveyard or exile card a stored cast permission opens.
+	FromHand bool
 	// LegalIn narrows the cards it may be cast as to those legal in one
 	// of these formats (Scryfall's legality keys); empty is any.
 	LegalIn []string
@@ -149,10 +154,12 @@ var CatalogCastAs func(key string) []CastAsPermission
 // object and the slot of the permission it was declared under, and
 // whether it is still only declared (in hand, not yet cast).
 type CastAsRecord struct {
-	Own      PrintedValues `json:"own"`
-	Source   ObjectRef     `json:"source"`
-	Slot     int           `json:"slot"`
-	Declared bool          `json:"declared,omitempty"`
+	Own    PrintedValues `json:"own"`
+	Source ObjectRef     `json:"source"`
+	Slot   int           `json:"slot"`
+	// By is the player who declared it, who alone may cast it so.
+	By       uuid.UUID `json:"by"`
+	Declared bool      `json:"declared,omitempty"`
 }
 
 func (r *CastAsRecord) clone() *CastAsRecord {
@@ -275,7 +282,7 @@ func castAsOwnValues(card Card) PrintedValues {
 // castAsReaches is whether a permission reaches this card (its own values)
 // in this zone, and whether the source's per-turn limit is unspent.
 func (g *Game) castAsReaches(gr castAsGrant, own PrintedValues, zone ZoneKind) bool {
-	if zone != ZoneHand {
+	if gr.perm.FromHand && zone != ZoneHand {
 		return false
 	}
 	types := own.TypeLine
@@ -360,7 +367,7 @@ func sameCardTypes(a, b string) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) castAsOffersLocked(actor uuid.UUID, card Card, zone ZoneKind) []SpecialAction {
-	if zone != ZoneHand || card.CastAs != nil || card.Owner != actor {
+	if card.CastAs != nil || !g.castAsZoneOpenLocked(actor, card, zone) {
 		return nil
 	}
 	own := printedValuesOf(card)
@@ -370,12 +377,36 @@ func (g *Game) castAsOffersLocked(actor uuid.UUID, card Card, zone ZoneKind) []S
 		if kind == "" || !g.castAsReaches(gr, own, zone) {
 			continue
 		}
-		if slices.ContainsFunc(out, func(sa SpecialAction) bool { return sa.Kind == kind && (kind != SpecialActionCastAs || sa.Label == gr.perm.Label) }) {
+		if slices.ContainsFunc(out, func(sa SpecialAction) bool {
+			return sa.Kind == kind && (kind != SpecialActionCastAs || sa.Label == gr.perm.Label)
+		}) {
 			continue
 		}
 		out = append(out, SpecialAction{Kind: kind, Label: gr.perm.Label, Zone: zone})
 	}
 	return out
+}
+
+// castAsZoneOpenLocked is whether `actor` may begin to cast or play `card`
+// from `zone` at all, which a declaration needs before it is offered: their
+// own hand; their own commander in the command zone (CR 903.8); a library,
+// graveyard or exile card a stored cast permission of theirs opens. A card
+// whose OWN text lets it be cast from a graveyard (flashback, escape) is
+// not reached: cast as another card it does not have that text.
+func (g *Game) castAsZoneOpenLocked(actor uuid.UUID, card Card, zone ZoneKind) bool {
+	p := g.playerByIDLocked(actor)
+	if p == nil || CatalogCastAs == nil {
+		return false
+	}
+	switch zone {
+	case ZoneHand:
+		return card.Owner == actor && p.Hand != nil && p.Hand.Contains(card.InstanceID)
+	case ZoneCommand:
+		return card.Owner == actor && card.IsCommander && p.Command != nil && p.Command.Contains(card.InstanceID)
+	case ZoneLibrary, ZoneGraveyard, ZoneExile:
+		return g.CastPermissionForFaceLocked(actor, card, zone, "", 0) != nil
+	}
+	return false
 }
 
 // castAsTimingOKLocked is when a declaration may be taken: whenever the
@@ -392,20 +423,12 @@ func (g *Game) castAsTimingOKLocked(playerID uuid.UUID, card Card, kind SpecialA
 //
 // Caller must hold g.mu (write).
 func (g *Game) performCastAsLocked(p *Player, cardID uuid.UUID, kind SpecialActionKind) error {
-	if p.Hand == nil {
+	ptr, zone := g.castAsCardLocked(cardID)
+	if ptr == nil {
 		return ErrCardNotFound
 	}
-	idx := -1
-	for i := range p.Hand.Cards {
-		if p.Hand.Cards[i].InstanceID == cardID {
-			idx = i
-		}
-	}
-	if idx < 0 {
-		return ErrCardNotFound
-	}
-	card := p.Hand.Cards[idx]
-	if card.CastAs != nil {
+	card := *ptr
+	if card.CastAs != nil || !g.castAsZoneOpenLocked(p.ID, card, zone) {
 		return ErrSpecialActionNotOffered
 	}
 	if !g.castAsTimingOKLocked(p.ID, card, kind) {
@@ -414,7 +437,7 @@ func (g *Game) performCastAsLocked(p *Player, cardID uuid.UUID, kind SpecialActi
 	own := printedValuesOf(card)
 	var grants []castAsGrant
 	for _, gr := range g.castAsGrantsLocked(p.ID) {
-		if castAsKindFor(gr.perm.To) == kind && g.castAsReaches(gr, own, ZoneHand) {
+		if castAsKindFor(gr.perm.To) == kind && g.castAsReaches(gr, own, zone) {
 			grants = append(grants, gr)
 		}
 	}
@@ -425,7 +448,7 @@ func (g *Game) performCastAsLocked(p *Player, cardID uuid.UUID, kind SpecialActi
 	case SpecialActionCastAs:
 		for _, gr := range grants {
 			if t, ok := CatalogCardPool.CatalogCardTemplate(gr.perm.Card); ok {
-				g.declareCastAsLocked(&p.Hand.Cards[idx], t, gr)
+				g.declareCastAsLocked(ptr, p.ID, t, gr)
 				return nil
 			}
 		}
@@ -447,7 +470,7 @@ func (g *Game) performCastAsLocked(p *Player, cardID uuid.UUID, kind SpecialActi
 		g.QueueChoiceForEffect(c)
 		return nil
 	case SpecialActionPlayAsBasicLand:
-		return g.playAsRandomBasicLandLocked(p, &p.Hand.Cards[idx], grants[0])
+		return g.playAsRandomBasicLandLocked(p, ptr, grants[0])
 	}
 	return ErrSpecialActionNotOffered
 }
@@ -480,43 +503,61 @@ func (g *Game) castAsVocabularyLocked(grants []castAsGrant, own PrintedValues) [
 // longer, declares nothing. An on-disk key: never renamed, never reused.
 var castAsChosenTail = RegisterTail("cast-as/chosen", func(g *Game, o TailOutcome) error {
 	p := g.playerByIDLocked(o.Tail.Player)
-	if p == nil || p.Hand == nil || CatalogCardPool == nil {
+	if p == nil || CatalogCardPool == nil {
 		return nil
 	}
-	for i := range p.Hand.Cards {
-		card := &p.Hand.Cards[i]
-		if card.InstanceID != o.Tail.Source || card.CastAs != nil {
+	card, zone := g.castAsCardLocked(o.Tail.Source)
+	if card == nil || card.CastAs != nil || !g.castAsZoneOpenLocked(p.ID, *card, zone) {
+		return nil
+	}
+	own := printedValuesOf(*card)
+	want := strings.ToLower(strings.TrimSpace(o.Tail.Word))
+	for _, gr := range g.castAsGrantsLocked(p.ID) {
+		if castAsKindFor(gr.perm.To) != SpecialActionCastAsChosen || !g.castAsReaches(gr, own, zone) {
 			continue
 		}
-		own := printedValuesOf(*card)
-		want := strings.ToLower(strings.TrimSpace(o.Tail.Word))
-		for _, gr := range g.castAsGrantsLocked(p.ID) {
-			if castAsKindFor(gr.perm.To) != SpecialActionCastAsChosen || !g.castAsReaches(gr, own, ZoneHand) {
+		for _, f := range CatalogCardPool.CatalogCardFacts() {
+			if strings.ToLower(strings.TrimSpace(f.Name)) != want || !castAsTargetAllowed(gr, own, f) {
 				continue
 			}
-			for _, f := range CatalogCardPool.CatalogCardFacts() {
-				if strings.ToLower(strings.TrimSpace(f.Name)) != want || !castAsTargetAllowed(gr, own, f) {
-					continue
-				}
-				if t, ok := CatalogCardPool.CatalogCardTemplate(f.OracleID); ok {
-					g.declareCastAsLocked(card, t, gr)
-					return nil
-				}
+			if t, ok := CatalogCardPool.CatalogCardTemplate(f.OracleID); ok {
+				g.declareCastAsLocked(card, p.ID, t, gr)
+				return nil
 			}
 		}
-		return nil
 	}
 	return nil
 })
 
+// castAsCardLocked finds a card a declaration may name, in place: in a
+// hand, a command zone, a library, a graveyard or exile.
+func (g *Game) castAsCardLocked(cardID uuid.UUID) (*Card, ZoneKind) {
+	z := g.FindCardZoneForEffect(cardID)
+	if z == nil {
+		return nil, ""
+	}
+	switch z.Kind {
+	case ZoneHand, ZoneCommand, ZoneLibrary, ZoneGraveyard, ZoneExile:
+	default:
+		return nil, ""
+	}
+	for i := range z.Cards {
+		if z.Cards[i].InstanceID == cardID {
+			return &z.Cards[i], z.Kind
+		}
+	}
+	return nil, ""
+}
+
 // declareCastAsLocked stamps `card` (in its owner's hand) as the catalog
 // card `t` under `gr`.
-func (g *Game) declareCastAsLocked(card *Card, t Card, gr castAsGrant) {
+func (g *Game) declareCastAsLocked(card *Card, by uuid.UUID, t Card, gr castAsGrant) {
 	own := printedValuesOf(*card)
 	card.CastAs = &CastAsRecord{
 		Own:      own,
 		Source:   ObjectRef{ID: gr.source.InstanceID, Epoch: gr.source.ObjectEpoch},
 		Slot:     gr.slot,
+		By:       by,
 		Declared: true,
 	}
 	card.setPrintedValues(CopiableValuesOf(t))
@@ -546,7 +587,7 @@ func (c *Card) castAsAfterMove(from, to ZoneKind, toKnown bool) {
 		return
 	}
 	switch {
-	case c.CastAs.Declared && from == ZoneHand && toKnown && (to == ZoneStack || to == ZoneBattlefield):
+	case c.CastAs.Declared && toKnown && (to == ZoneStack || to == ZoneBattlefield):
 		c.CastAs.Declared = false
 	case !c.CastAs.Declared && from == ZoneStack && toKnown && to == ZoneBattlefield:
 	default:
@@ -558,7 +599,7 @@ func (c *Card) castAsAfterMove(from, to ZoneKind, toKnown bool) {
 // another whose permission no longer allows it, undoing the declaration.
 // Nil for every other card.
 func (g *Game) checkCastAsDeclarationLocked(playerID, cardID uuid.UUID, src *Zone) error {
-	if src == nil || src.Kind != ZoneHand {
+	if src == nil {
 		return nil
 	}
 	for i := range src.Cards {
@@ -566,7 +607,7 @@ func (g *Game) checkCastAsDeclarationLocked(playerID, cardID uuid.UUID, src *Zon
 		if card.InstanceID != cardID || card.CastAs == nil || !card.CastAs.Declared {
 			continue
 		}
-		if g.castAsStillAllowedLocked(playerID, *card) {
+		if card.CastAs.By == playerID && g.castAsStillAllowedLocked(playerID, *card, src.Kind) {
 			return nil
 		}
 		card.restoreCastAs()
@@ -576,7 +617,7 @@ func (g *Game) checkCastAsDeclarationLocked(playerID, cardID uuid.UUID, src *Zon
 	return nil
 }
 
-func (g *Game) castAsStillAllowedLocked(playerID uuid.UUID, card Card) bool {
+func (g *Game) castAsStillAllowedLocked(playerID uuid.UUID, card Card, zone ZoneKind) bool {
 	rec := card.CastAs
 	src := g.castAsSourceLocked(rec.Source)
 	if src == nil || CatalogCastAs == nil {
@@ -590,7 +631,7 @@ func (g *Game) castAsStillAllowedLocked(playerID uuid.UUID, card Card) bool {
 	if gr.perm.Who == CastAsYou && src.Controller != playerID {
 		return false
 	}
-	if !g.castAsReaches(gr, rec.Own, ZoneHand) {
+	if !g.castAsReaches(gr, rec.Own, zone) {
 		return false
 	}
 	if gr.perm.To == CastAsRandomBasicLand {
@@ -635,20 +676,30 @@ func (g *Game) noteCastAsCastLocked(rec *CastAsRecord, castAs string) {
 // revertCastAsDeclarationsLocked undoes every declaration still only
 // declared in `player`'s hand: they pass priority without casting it.
 func (g *Game) revertCastAsDeclarationsLocked(player uuid.UUID) {
-	p := g.playerByIDLocked(player)
-	if p == nil || p.Hand == nil {
-		return
-	}
 	changed := false
-	for i := range p.Hand.Cards {
-		if c := &p.Hand.Cards[i]; c.CastAs != nil && c.CastAs.Declared {
-			c.restoreCastAs()
-			changed = true
+	for _, z := range g.castAsZonesLocked() {
+		for i := range z.Cards {
+			if c := &z.Cards[i]; c.CastAs != nil && c.CastAs.Declared && c.CastAs.By == player {
+				c.restoreCastAs()
+				changed = true
+			}
 		}
 	}
 	if changed {
 		g.layerVersion.Add(1)
 	}
+}
+
+// castAsZonesLocked are the zones a declared card can sit in.
+func (g *Game) castAsZonesLocked() []*Zone {
+	var out []*Zone
+	for _, p := range g.Seats {
+		if p != nil {
+			out = append(out, p.Hand, p.Command, p.Library, p.Graveyard)
+		}
+	}
+	out = append(out, g.Exile)
+	return slices.DeleteFunc(out, func(z *Zone) bool { return z == nil })
 }
 
 // playAsRandomBasicLandLocked is Dakkon Blackblade Avatar's play: a basic
@@ -683,7 +734,7 @@ func (g *Game) playAsRandomBasicLandLocked(p *Player, card *Card, gr castAsGrant
 		return ErrSpecialActionNotOffered
 	}
 	cardID := card.InstanceID
-	g.declareCastAsLocked(card, t, gr)
+	g.declareCastAsLocked(card, p.ID, t, gr)
 	if err := g.castSpellLocked(p.ID, cardID, CastSpellParams{}); err != nil {
 		g.revertCastAsDeclarationsLocked(p.ID)
 		return err
@@ -704,4 +755,13 @@ func basicLandColors(t Card) []string {
 		}
 	}
 	return out
+}
+
+// HasCastAsPermissionLocked reports whether any cast-as permission is in
+// force for `player`: the enumerator and the view walk a graveyard and
+// exile for declaration rows only then.
+//
+// Caller must hold g.mu.
+func (g *Game) HasCastAsPermissionLocked(player uuid.UUID) bool {
+	return len(g.castAsGrantsLocked(player)) > 0
 }
