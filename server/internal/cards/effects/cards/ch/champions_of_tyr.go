@@ -48,7 +48,9 @@ func init() {
 		PrintedKeywords: []string{"flying", game.KeywordDoubleTeam},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Champions of Tyr — you get a one-time boon",
-				func(g *game.Game, item *game.StackItem) error { return effects.CreateEmblem{}.Apply(effects.NewContext(g, item)) }),
+				func(g *game.Game, item *game.StackItem) error {
+					return effects.CreateEmblem{}.Apply(effects.NewContext(g, item))
+				}),
 		},
 		Emblem: &effects.EmblemSpec{
 			Label:     "Champions of Tyr boon",
