@@ -1,0 +1,1232 @@
+{
+ "source": "Scryfall search, spellbook:\"<card name>\" (https://api.scryfall.com/cards/search), fetched 2026-12-06 by the coordinator because the cloud sandbox cannot reach scryfall.com, magic.wizards.com or mtg.fandom.com. Scryfall transcribes Wizards' published Alchemy spellbook lists. Each entry keeps its exact query URL; cite it above the list in spellbooks.go.",
+ "cards": {
+  "Follow the Tracks": {
+   "batch": "f207",
+   "oracle_id": "f1c260ea-5b9a-4925-b352-312762fba32f",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Follow+the+Tracks%22&unique=cards&order=name",
+   "spellbook": [
+    "Gate of the Black Dragon",
+    "Gate to Manorborn",
+    "Gate to Seatower",
+    "Gate to the Citadel",
+    "Gate to Tumbledown"
+   ]
+  },
+  "Oyaminartok, Polar Werebear": {
+   "batch": "f207",
+   "oracle_id": "acd99f6d-31af-44d6-b176-235117227cae",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Oyaminartok%2C+Polar+Werebear%22&unique=cards&order=name",
+   "spellbook": [
+    "Archipelagore",
+    "Junk Winder",
+    "Moat Piranhas",
+    "Mystic Skyfish",
+    "Nadir Kraken",
+    "Nezahal, Primal Tide",
+    "Pouncing Shoreshark",
+    "Pursued Whale",
+    "Riptide Turtle",
+    "Ruin Crab",
+    "Sea-Dasher Octopus",
+    "Sigiled Starfish",
+    "Spined Megalodon",
+    "Stinging Lionfish",
+    "Voracious Greatshark"
+   ]
+  },
+  "The Hourglass Coven": {
+   "batch": "f207",
+   "oracle_id": "f40def64-c010-4267-a1ab-de60323d912d",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22The+Hourglass+Coven%22&unique=cards&order=name",
+   "spellbook": [
+    "Hag of Ceaseless Torment",
+    "Hag of Dark Duress",
+    "Hag of Death's Legion",
+    "Hag of Inner Weakness",
+    "Hag of Mage's Doom",
+    "Hag of Noxious Nightmares",
+    "Hag of Scoured Thoughts",
+    "Hag of Syphoned Breath",
+    "Hag of Twisted Visions"
+   ]
+  },
+  "Tome of the Infinite": {
+   "batch": "f207",
+   "oracle_id": "a8455d49-867d-4282-92d4-34c2bc7f69e4",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Tome+of+the+Infinite%22&unique=cards&order=name",
+   "spellbook": [
+    "Assault Strobe",
+    "Dark Ritual",
+    "Duress",
+    "Fog",
+    "Force Spike",
+    "Giant Growth",
+    "Lightning Bolt",
+    "Light of Hope",
+    "Ponder",
+    "Swords to Plowshares"
+   ]
+  },
+  "Charged Conjuration": {
+   "batch": "f207",
+   "oracle_id": "c235c226-815d-491b-8cfb-d2053349a5cb",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Charged+Conjuration%22&unique=cards&order=name",
+   "spellbook": [
+    "Empty the Warrens",
+    "Galvanic Relay",
+    "Grapeshot"
+   ]
+  },
+  "Dazzling Flameweaver": {
+   "batch": "f207",
+   "oracle_id": "109b2fba-6477-4fc6-8e25-4aff574ae6bd",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Dazzling+Flameweaver%22&unique=cards&order=name",
+   "spellbook": [
+    "Blade Juggler",
+    "Body Count",
+    "Dead Revels",
+    "Drill Bit",
+    "Hackrobat",
+    "Light Up the Stage",
+    "Rafter Demon",
+    "Rix Maadi Reveler",
+    "Skewer the Critics",
+    "Spawn of Mayhem",
+    "Spikewheel Acrobat"
+   ]
+  },
+  "Recruit Instructor": {
+   "batch": "f207",
+   "oracle_id": "48bd3ae8-02b8-48d5-8d68-2689e595d0ef",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Recruit+Instructor%22&unique=cards&order=name",
+   "spellbook": [
+    "Angelfire Ignition",
+    "Barge In",
+    "Become Brutes",
+    "Boon of Safety",
+    "Cheeky House-Mouse // Squeak By",
+    "Crumb and Get It",
+    "Defiant Strike",
+    "Embercleave",
+    "Feather of Flight",
+    "Mabel's Mettle",
+    "Might of the Meek",
+    "Moment of Heroism",
+    "Unleash Fury",
+    "War Squeak"
+   ]
+  },
+  "Kayla's Kindling": {
+   "batch": "f207",
+   "oracle_id": "86795a55-0a22-435b-9d40-a468fddc1768",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Kayla%27s+Kindling%22&unique=cards&order=name",
+   "spellbook": [
+    "Abrade",
+    "Banefire",
+    "Cleansing Wildfire",
+    "Crackle with Power",
+    "Dualcaster Mage",
+    "Electrodominance",
+    "Explosive Singularity",
+    "Guttersnipe",
+    "Lightning Bolt",
+    "Seasoned Pyromancer",
+    "Siege-Gang Commander",
+    "Terror of the Peaks",
+    "Unexpected Windfall",
+    "Volcanic Fallout",
+    "Young Pyromancer"
+   ]
+  },
+  "Raddic, Tal Zealot": {
+   "batch": "f207",
+   "oracle_id": "260ddd54-715f-4bbe-8065-466d1f825a76",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Raddic%2C+Tal+Zealot%22&unique=cards&order=name",
+   "spellbook": [
+    "Acclaimed Contender",
+    "Benalish Marshal",
+    "Blacklance Paragon",
+    "Cavalier of Dawn",
+    "Cavalier of Night",
+    "Dauntless Bodyguard",
+    "Guardian of Faith",
+    "History of Benalia",
+    "Knight of the Ebon Legion",
+    "Midnight Reaper",
+    "Murderous Rider // Swift End",
+    "Order of Midnight // Alter Fate",
+    "Smitten Swordmaster // Curry Favor",
+    "The Circle of Loyalty",
+    "Valiant Knight"
+   ]
+  },
+  "Masterpiece Vault": {
+   "batch": "f207",
+   "oracle_id": "4d057a7d-1c66-4e39-acd5-91d68ef1ceae",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Masterpiece+Vault%22&unique=cards&order=name",
+   "spellbook": [
+    "Champion's Helm",
+    "Lightning Greaves",
+    "Sword of Body and Mind",
+    "Sword of Feast and Famine",
+    "Sword of Fire and Ice",
+    "Sword of Light and Shadow",
+    "Sword of War and Peace"
+   ]
+  },
+  "Support Skyforge": {
+   "batch": "f208",
+   "oracle_id": "8f2edf05-2783-450b-9a64-1f012de200b1",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Support+Skyforge%22&unique=cards&order=name",
+   "spellbook": [
+    "Aethersphere Harvester",
+    "Air Response Unit",
+    "Heart of Kiran",
+    "High-Speed Hoverbike",
+    "Hulldrifter",
+    "Sky Skiff",
+    "Skysovereign, Consul Flagship",
+    "Smuggler's Copter"
+   ]
+  },
+  "Darigaaz, Shivan Champion": {
+   "batch": "f208",
+   "oracle_id": "c10723bf-e007-4ae9-9db1-a9fc6a824a26",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Darigaaz%2C+Shivan+Champion%22&unique=cards&order=name",
+   "spellbook": [
+    "Black Dragon",
+    "Bone Dragon",
+    "Demanding Dragon",
+    "Immersturm Predator",
+    "Leyline Tyrant",
+    "Manaform Hellkite",
+    "Moonveil Regent",
+    "Red Dragon",
+    "Shivan Dragon",
+    "Skarrgan Hellkite",
+    "Skyship Stalker",
+    "Terror of the Peaks",
+    "Thunderbreak Regent"
+   ]
+  },
+  "Goblin Influx Array": {
+   "batch": "f208",
+   "oracle_id": "ac50acc1-b1dd-45a0-905b-785562488d38",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Goblin+Influx+Array%22&unique=cards&order=name",
+   "spellbook": [
+    "Battle Cry Goblin",
+    "Beetleback Chief",
+    "Brash Taunter",
+    "Ember Hauler",
+    "Fanatical Firebrand",
+    "Goblin Arsonist",
+    "Goblin Chieftain",
+    "Goblin Instigator",
+    "Goblin Trashmaster",
+    "Goblin Warchief",
+    "Legion Warboss",
+    "Reckless Ringleader",
+    "Relic Robber",
+    "Skirk Prospector",
+    "Wily Goblin"
+   ]
+  },
+  "Protean War Engine": {
+   "batch": "f208",
+   "oracle_id": "b9e5f1dc-359f-4767-9d71-90766d2420b4",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Protean+War+Engine%22&unique=cards&order=name",
+   "spellbook": [
+    "Benalish Marshal",
+    "Blade Historian",
+    "Captivating Crew",
+    "Duelcraft Trainer",
+    "Falconer Adept",
+    "Manaform Hellkite",
+    "Moonveil Regent",
+    "Ogre Battledriver",
+    "Resplendent Angel",
+    "Seraph of Dawn",
+    "Serra Angel",
+    "Serra Paragon",
+    "Skyship Stalker",
+    "Star-Crowned Stag",
+    "Steel-Plume Marshal"
+   ]
+  },
+  "Skywriter Djinn": {
+   "batch": "f208",
+   "oracle_id": "873f362b-1307-4464-980d-8f064b9382f0",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Skywriter+Djinn%22&unique=cards&order=name",
+   "spellbook": [
+    "Befuddle",
+    "Bury in Books",
+    "Choking Tethers",
+    "Contentious Plan",
+    "Flood of Recollection",
+    "Ghostform",
+    "Hampering Snare",
+    "Hard Evidence",
+    "Keep Safe",
+    "Majestic Metamorphosis",
+    "See the Truth",
+    "Startle",
+    "Stifle",
+    "Suit Up",
+    "Teferi's Time Twist"
+   ]
+  },
+  "Slimefoot, Thallid Transplant": {
+   "batch": "f208",
+   "oracle_id": "71186adb-cb2a-489d-aef8-b4e60942b9fe",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Slimefoot%2C+Thallid+Transplant%22&unique=cards&order=name",
+   "spellbook": [
+    "Deathbloom Thallid",
+    "Deathbonnet Sprout // Deathbonnet Hulk",
+    "Fungal Plots",
+    "Rhizome Lurcher",
+    "Saproling Migration",
+    "Spore Crawler",
+    "Sporecrown Thallid",
+    "Sporemound",
+    "Spore Swarm",
+    "Swarm Shambler",
+    "Thallid Omnivore",
+    "Thallid Soothsayer",
+    "Verdant Embrace",
+    "Verdant Force",
+    "Yavimaya Sapherd"
+   ]
+  },
+  "Glimmer Hoarder": {
+   "batch": "f208",
+   "oracle_id": "a7536283-e209-4add-a640-e52b072b2cd7",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Glimmer+Hoarder%22&unique=cards&order=name",
+   "spellbook": [
+    "Angel of Suffering",
+    "Balemurk Leech",
+    "Chitinous Crawler",
+    "Defiler of Flesh",
+    "Gravebreaker Lamia",
+    "Mindwrack Harpy",
+    "Puppet Raiser",
+    "Starving Revenant"
+   ]
+  },
+  "Razor Demon": {
+   "batch": "f208",
+   "oracle_id": "5bacbb8c-80d2-4127-93fe-e4d71e27a21d",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Razor+Demon%22&unique=cards&order=name",
+   "spellbook": [
+    "Demonic Bargain",
+    "Demonic Pact",
+    "Ever After"
+   ]
+  },
+  "Adaptive Armorer": {
+   "batch": "f208",
+   "oracle_id": "2c4a0410-0dfc-461f-8dd5-2a91cf85ffef",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Adaptive+Armorer%22&unique=cards&order=name",
+   "spellbook": [
+    "Amorphous Axe",
+    "Citizen's Crowbar",
+    "Cloudsteel Kirin",
+    "Conqueror's Flail",
+    "Fireshrieker",
+    "Fishing Pole",
+    "Krovod Haunch",
+    "Leech Gauntlet",
+    "Lion Sash",
+    "Mace of the Valiant",
+    "Maul of the Skyclaves",
+    "Shield of the Realm",
+    "Sigiled Sword of Valeron",
+    "Thran Power Suit",
+    "Thunder Lasso"
+   ]
+  },
+  "Thoughtsteal Sprites": {
+   "batch": "f208",
+   "oracle_id": "62d11a21-849c-46f4-9cdb-d92be00082a9",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Thoughtsteal+Sprites%22&unique=cards&order=name",
+   "spellbook": [
+    "Bitterblossom",
+    "Brazen Borrower // Petty Theft",
+    "Faebloom Trick",
+    "Faerie Fencing",
+    "Faerie Mastermind",
+    "Flitterwing Nuisance",
+    "Glen Elendra Guardian",
+    "High Fae Prankster",
+    "Hypnotic Sprite // Mesmeric Glare",
+    "Likeness Looter",
+    "Pestermite",
+    "Picklock Prankster // Free the Fae",
+    "Spell Stutter",
+    "Vendilion Clique",
+    "Voracious Tome-Skimmer"
+   ]
+  },
+  "Brood Astronomer": {
+   "batch": "f209",
+   "oracle_id": "7a56bdd4-f70e-4abf-9cb7-1624be3288ce",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Brood+Astronomer%22&unique=cards&order=name",
+   "spellbook": [
+    "Adagia, Windswept Bastion",
+    "Evendo, Waking Haven",
+    "Kavaron, Memorial World",
+    "Susur Secundi, Void Altar",
+    "Uthros, Titanic Godcore"
+   ]
+  },
+  "Eumidian Lifeseed": {
+   "batch": "f209",
+   "oracle_id": "8b1a28aa-cb07-4fe0-976b-c8d267c1c56d",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Eumidian+Lifeseed%22&unique=cards&order=name",
+   "spellbook": [
+    "Adagia, Windswept Bastion",
+    "Blast Zone",
+    "Cascading Cataracts",
+    "Contested War Zone",
+    "Deserted Temple",
+    "Dust Bowl",
+    "Evendo, Waking Haven",
+    "Kavaron, Memorial World",
+    "Mutavault",
+    "Nesting Grounds",
+    "Plaza of Heroes",
+    "Sunken Citadel",
+    "Susur Secundi, Void Altar",
+    "Terrain Generator",
+    "Uthros, Titanic Godcore"
+   ]
+  },
+  "Sliver Weftwinder": {
+   "batch": "f209",
+   "oracle_id": "2313b5f6-c6e0-4a99-acf6-62b227449bfc",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Sliver+Weftwinder%22&unique=cards&order=name",
+   "spellbook": [
+    "Belligerent Sliver",
+    "Bladeback Sliver",
+    "Blur Sliver",
+    "Bonescythe Sliver",
+    "Cleaving Sliver",
+    "Cloudshredder Sliver",
+    "Diffusion Sliver",
+    "Dregscape Sliver",
+    "Enduring Sliver",
+    "First Sliver's Chosen",
+    "Hollowhead Sliver",
+    "Lancer Sliver",
+    "Lavabelly Sliver",
+    "Leeching Sliver",
+    "Manaweft Sliver",
+    "Predatory Sliver",
+    "Scuttling Sliver",
+    "Sentinel Sliver",
+    "Sliver Hivelord",
+    "Spiteful Sliver",
+    "Steelform Sliver",
+    "Striking Sliver",
+    "Tempered Sliver",
+    "The First Sliver"
+   ]
+  },
+  "Volatile Orbit": {
+   "batch": "f209",
+   "oracle_id": "171166dd-a2c5-4219-b6b8-fa3c9efdbece",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Volatile+Orbit%22&unique=cards&order=name",
+   "spellbook": [
+    "Adagia, Windswept Bastion",
+    "Evendo, Waking Haven",
+    "Kavaron, Memorial World",
+    "Susur Secundi, Void Altar",
+    "Uthros, Titanic Godcore"
+   ]
+  },
+  "Vv'viza, Orbital Overseer": {
+   "batch": "f209",
+   "oracle_id": "eef3d87e-82b6-4f3c-af1a-38e67133baa1",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Vv%27viza%2C+Orbital+Overseer%22&unique=cards&order=name",
+   "spellbook": [
+    "Adagia, Windswept Bastion",
+    "Evendo, Waking Haven",
+    "Kavaron, Memorial World",
+    "Susur Secundi, Void Altar",
+    "Uthros, Titanic Godcore"
+   ]
+  },
+  "Remnants of Beleren": {
+   "batch": "f209",
+   "oracle_id": "39979a38-49c2-4cb7-bb31-9c31a8ca1ed1",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Remnants+of+Beleren%22&unique=cards&order=name",
+   "spellbook": [
+    "Jace, Arcane Strategist",
+    "Jace, Architect of Thought",
+    "Jace Beleren",
+    "Jace, Ingenious Mind-Mage",
+    "Jace, Memory Adept",
+    "Jace, Mirror Mage",
+    "Jace, Reality Sculptor",
+    "Jace Reawakened",
+    "Jace, the Living Guildpact",
+    "Jace, the Mind Sculptor",
+    "Jace, the Perfected Mind",
+    "Jace, Unraveler of Secrets",
+    "Jace, Vryn's Prodigy // Jace, Telepath Unbound",
+    "Jace, Wielder of Mysteries",
+    "The Theorist, Jace Beleren"
+   ]
+  },
+  "Brazen Boarding": {
+   "batch": "f209",
+   "oracle_id": "123d002c-0004-4e0e-80f3-f0f9555201ac",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Brazen+Boarding%22&unique=cards&order=name",
+   "spellbook": [
+    "Admiral Beckett Brass",
+    "Corsair Captain",
+    "Spyglass Siren",
+    "Staunch Crewmate"
+   ]
+  },
+  "Scalespeaker Shepherd": {
+   "batch": "f209",
+   "oracle_id": "f05ded1d-23f1-4451-b62f-5a19a2b9c75e",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Scalespeaker+Shepherd%22&unique=cards&order=name",
+   "spellbook": [
+    "Ancient Imperiosaur",
+    "Burning Sun's Avatar",
+    "Carnage Tyrant",
+    "Charging Monstrosaur",
+    "Etali, Primal Conqueror // Etali, Primal Sickness",
+    "Ghalta, Primal Hunger",
+    "Gishath, Sun's Avatar",
+    "Quartzwood Crasher",
+    "Regisaur Alpha",
+    "Ripjaw Raptor",
+    "Shifting Ceratops",
+    "Territorial Allosaurus",
+    "Tranquil Frillback",
+    "Verdant Sun's Avatar",
+    "Zacama, Primal Calamity"
+   ]
+  },
+  "Arms Scavenger": {
+   "batch": "f209",
+   "oracle_id": "9a884415-caa2-40bc-b935-b00e5ab6779e",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Arms+Scavenger%22&unique=cards&order=name",
+   "spellbook": [
+    "Boots of Speed",
+    "Ceremonial Knife",
+    "Cliffhaven Kitesail",
+    "Colossus Hammer",
+    "Dueling Rapier",
+    "Goldvein Pick",
+    "Jousting Lance",
+    "Mask of Immolation",
+    "Mirror Shield",
+    "Relic Axe",
+    "Rogue's Gloves",
+    "Scavenged Blade",
+    "Shield of the Realm",
+    "Spare Dagger",
+    "Tormentor's Helm"
+   ]
+  },
+  "Break Expectations": {
+   "batch": "f209",
+   "oracle_id": "4d778e20-2c68-4bdf-8a87-d210c66716d2",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Break+Expectations%22&unique=cards&order=name",
+   "spellbook": [
+    "Colossal Plow",
+    "Fifty Feet of Rope",
+    "Gingerbrute",
+    "Leather Armor",
+    "Magistrate's Scepter",
+    "Millstone",
+    "Orazca Relic",
+    "Pyre of Heroes",
+    "Raiders' Karve",
+    "Relic Amulet",
+    "Replicating Ring",
+    "Spiked Pit Trap",
+    "Treasure Chest",
+    "Weapon Rack",
+    "Whirlermaker"
+   ]
+  },
+  "Cursebound Witch": {
+   "batch": "f210",
+   "oracle_id": "263d9b81-22ac-443a-a43a-3363652d554d",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Cursebound+Witch%22&unique=cards&order=name",
+   "spellbook": [
+    "Black Cat",
+    "Bloodhunter Bat",
+    "Cauldron Familiar",
+    "Cruel Reality",
+    "Curse of Leeches // Leeching Lurker",
+    "Expanded Anatomy",
+    "Sorcerer's Broom",
+    "Torment of Scarabs",
+    "Trespasser's Curse",
+    "Unwilling Ingredient",
+    "Witch's Cauldron",
+    "Witch's Cottage",
+    "Witch's Familiar",
+    "Witch's Oven",
+    "Witch's Vengeance"
+   ]
+  },
+  "Faithful Disciple": {
+   "batch": "f210",
+   "oracle_id": "e5391540-78e3-4ca8-a207-37c606722065",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Faithful+Disciple%22&unique=cards&order=name",
+   "spellbook": [
+    "All That Glitters",
+    "Angelic Exaltation",
+    "Angelic Gift",
+    "Anointed Procession",
+    "Authority of the Consuls",
+    "Banishing Light",
+    "Cathars' Crusade",
+    "Cleric Class",
+    "Divine Visitation",
+    "Duelist's Heritage",
+    "Gauntlets of Light",
+    "Glorious Anthem",
+    "Sigil of the Empty Throne",
+    "Spectral Steel",
+    "Teleportation Circle"
+   ]
+  },
+  "Garruk, Wrath of the Wilds": {
+   "batch": "f210",
+   "oracle_id": "5967ced4-fd2b-4434-8747-7335c2bec201",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Garruk%2C+Wrath+of+the+Wilds%22&unique=cards&order=name",
+   "spellbook": [
+    "Barkhide Troll",
+    "Dawntreader Elk",
+    "Dire Wolf Prowler",
+    "Ferocious Pup",
+    "Mosscoat Goriak",
+    "Murasa Rootgrazer",
+    "Nessian Hornbeetle",
+    "Pestilent Wolf",
+    "Scurrid Colony",
+    "Sylvan Brushstrider",
+    "Territorial Scythecat",
+    "Trufflesnout",
+    "Underdark Basilisk",
+    "Wary Okapi"
+   ]
+  },
+  "Hinterland Chef": {
+   "batch": "f210",
+   "oracle_id": "b4616040-d450-40c6-b1ca-0fa9ed6a00a7",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Hinterland+Chef%22&unique=cards&order=name",
+   "spellbook": [
+    "Almighty Brushwagg",
+    "Brushstrider",
+    "Deathbonnet Sprout // Deathbonnet Hulk",
+    "Frilled Sandwalla",
+    "Gilded Goose",
+    "Highland Game",
+    "Ironshell Beetle",
+    "Kazandu Nectarpot",
+    "Lotus Cobra",
+    "Moldgraf Millipede",
+    "Moss Viper",
+    "Nessian Hornbeetle",
+    "Scurrid Colony",
+    "Spore Crawler",
+    "Territorial Boar"
+   ]
+  },
+  "Ishkanah, Broodmother": {
+   "batch": "f210",
+   "oracle_id": "c9be8101-899a-495c-8130-ccfef072455e",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Ishkanah%2C+Broodmother%22&unique=cards&order=name",
+   "spellbook": [
+    "Arachnoform",
+    "Brood Weaver",
+    "Drider",
+    "Glowstone Recluse",
+    "Gnottvold Recluse",
+    "Hatchery Spider",
+    "Mammoth Spider",
+    "Netcaster Spider",
+    "Prey Upon",
+    "Sentinel Spider",
+    "Snarespinner",
+    "Spider Spawning",
+    "Spidery Grasp",
+    "Sporecap Spider",
+    "Twin-Silk Spider"
+   ]
+  },
+  "Key to the Archive": {
+   "batch": "f210",
+   "oracle_id": "16cdfb7f-43af-4561-bfff-1c8477c73990",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Key+to+the+Archive%22&unique=cards&order=name",
+   "spellbook": [
+    "Approach of the Second Sun",
+    "Claim the Firstborn",
+    "Counterspell",
+    "Day of Judgment",
+    "Demonic Tutor",
+    "Despark",
+    "Doom Blade",
+    "Electrolyze",
+    "Growth Spiral",
+    "Krosan Grip",
+    "Lightning Bolt",
+    "Lightning Helix",
+    "Putrefy",
+    "Regrowth",
+    "Time Warp"
+   ]
+  },
+  "Ominous Traveler": {
+   "batch": "f210",
+   "oracle_id": "52c768a0-0ac6-48df-95f5-1b6e5308caa4",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Ominous+Traveler%22&unique=cards&order=name",
+   "spellbook": [
+    "Archghoul of Thraben",
+    "Bladestitched Skaab",
+    "Champion of the Perished",
+    "Dominating Vampire",
+    "Falkenrath Pit Fighter",
+    "Headless Rider",
+    "Heron-Blessed Geist",
+    "Howlpack Piper // Wildsong Howler",
+    "Patrician Geist",
+    "Shipwreck Sifters",
+    "Steelclad Spirit",
+    "Stromkirk Bloodthief",
+    "Tovolar, Dire Overlord // Tovolar, the Midnight Scourge",
+    "Vampire Socialite",
+    "Wolfkin Outcast // Wedding Crasher"
+   ]
+  },
+  "Slayer's Bounty": {
+   "batch": "f210",
+   "oracle_id": "8936390b-fd33-4ef0-a044-fd1bbcce82c7",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Slayer%27s+Bounty%22&unique=cards&order=name",
+   "spellbook": [
+    "Bound in Gold",
+    "Bounty Agent",
+    "Bring to Trial",
+    "Collar the Culprit",
+    "Compulsory Rest",
+    "Expel",
+    "Fairgrounds Warden",
+    "Glass Casket",
+    "Iron Verdict",
+    "Luminous Bonds",
+    "Outflank",
+    "Raise the Alarm",
+    "Reprobation",
+    "Seal Away",
+    "Summary Judgment"
+   ]
+  },
+  "Tibalt, Wicked Tormentor": {
+   "batch": "f210",
+   "oracle_id": "91fbc00a-0a2b-4351-8717-5228c72fd825",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Tibalt%2C+Wicked+Tormentor%22&unique=cards&order=name",
+   "spellbook": [
+    "Brimstone Vandal",
+    "Chained Brute",
+    "Charmbreaker Devils",
+    "Devil's Play",
+    "Festival Crasher",
+    "Forge Devil",
+    "Frenzied Devils",
+    "Havoc Jester",
+    "Hellrider",
+    "Hobblefiend",
+    "Pitchburn Devils",
+    "Sin Prodder",
+    "Spiteful Prankster",
+    "Tibalt's Rager",
+    "Torch Fiend"
+   ]
+  },
+  "Tireless Angler": {
+   "batch": "f210",
+   "oracle_id": "bbcd0ff4-c3bf-462c-8334-da9c1786bdf2",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Tireless+Angler%22&unique=cards&order=name",
+   "spellbook": [
+    "Archipelagore",
+    "Fleet Swallower",
+    "Moat Piranhas",
+    "Mystic Skyfish",
+    "Nadir Kraken",
+    "Pouncing Shoreshark",
+    "Riptide Turtle",
+    "Ruin Crab",
+    "Sea-Dasher Octopus",
+    "Serpent of Yawning Depths",
+    "Sigiled Starfish",
+    "Spined Megalodon",
+    "Stinging Lionfish",
+    "Voracious Greatshark",
+    "Wormhole Serpent"
+   ]
+  },
+  "Emmara, Voice of the Conclave": {
+   "batch": "f211",
+   "oracle_id": "257191d7-6216-4353-bb34-0587c91bae2a",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Emmara%2C+Voice+of+the+Conclave%22&unique=cards&order=name",
+   "spellbook": [
+    "Ancient Imperiosaur",
+    "Conclave Tribunal",
+    "Knight-Errant of Eos",
+    "Loxodon Restorer",
+    "March of the Multitudes",
+    "Nissa's Expedition",
+    "Overwhelm",
+    "Triplicate Spirits",
+    "Venerated Loxodon"
+   ]
+  },
+  "Relics of the Rubblebelt": {
+   "batch": "f211",
+   "oracle_id": "015dd954-f82f-40e9-9dcc-f9efa8c6ec9a",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Relics+of+the+Rubblebelt%22&unique=cards&order=name",
+   "spellbook": [
+    "Azorius Signet",
+    "Boros Signet",
+    "Dimir Signet",
+    "Golgari Signet",
+    "Gruul Signet",
+    "Izzet Signet",
+    "Orzhov Signet",
+    "Rakdos Signet",
+    "Selesnya Signet",
+    "Simic Signet"
+   ]
+  },
+  "Tajic, Legion's Valor": {
+   "batch": "f211",
+   "oracle_id": "da9c8b15-cfa1-443f-857e-06ce50c7b3b1",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Tajic%2C+Legion%27s+Valor%22&unique=cards&order=name",
+   "spellbook": [
+    "Aurelia, the Law Above",
+    "Boros Recruit",
+    "Skyknight Legionnaire",
+    "Spark Trooper",
+    "Swiftblade Vindicator"
+   ]
+  },
+  "Boseiju Pathlighter": {
+   "batch": "f211",
+   "oracle_id": "92add7ef-7083-42f4-a4e7-c8648806b809",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Boseiju+Pathlighter%22&unique=cards&order=name",
+   "spellbook": [
+    "Bonders' Enclave",
+    "Boseiju, Who Endures",
+    "Emergence Zone",
+    "Field of Ruin",
+    "Gingerbread Cabin",
+    "Hall of Oracles",
+    "Khalni Garden",
+    "Memorial to Unity",
+    "Mobilized District",
+    "Radiant Fountain",
+    "Roadside Reliquary",
+    "Scavenger Grounds",
+    "Secluded Courtyard",
+    "Thriving Grove",
+    "Treasure Vault"
+   ]
+  },
+  "Experimental Pilot": {
+   "batch": "f211",
+   "oracle_id": "2b7422a2-badf-4ef2-80ff-c28e20d5387b",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Experimental+Pilot%22&unique=cards&order=name",
+   "spellbook": [
+    "Bomat Bazaar Barge",
+    "Cultivator's Caravan",
+    "Daredevil Dragster",
+    "Demolition Stomper",
+    "Futurist Sentinel",
+    "High-Speed Hoverbike",
+    "Mechtitan Core",
+    "Mindlink Mech",
+    "Mobile Garrison",
+    "Ovalchase Dragster",
+    "Raiders' Karve",
+    "Reckoner Bankbuster",
+    "Silent Submersible",
+    "Thundering Chariot",
+    "Untethered Express"
+   ]
+  },
+  "Imperial Blademaster": {
+   "batch": "f211",
+   "oracle_id": "af33a600-f014-4388-b7c4-3773dcfeda2f",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Imperial+Blademaster%22&unique=cards&order=name",
+   "spellbook": [
+    "Adamant Will",
+    "Akki Ronin",
+    "Ancestral Katana",
+    "Asari Captain",
+    "Eater of Virtue",
+    "Eiganjo Exemplar",
+    "Eiganjo Uprising",
+    "Heiko Yamazaki, the General",
+    "Imperial Subduer",
+    "Norika Yamazaki, the Poet",
+    "Peerless Samurai",
+    "Reinforced Ronin",
+    "Selfless Samurai",
+    "Sunblade Samurai",
+    "Tempered in Solitude"
+   ]
+  },
+  "Bladehold Cleaver": {
+   "batch": "f211",
+   "oracle_id": "36b86a7c-fcd3-4636-9118-0d07da210fdd",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Bladehold+Cleaver%22&unique=cards&order=name",
+   "spellbook": [
+    "Accorder Paladin",
+    "Ardent Recruit",
+    "Auriok Sunchaser",
+    "Barbed Batterfist",
+    "Bladehold War-Whip",
+    "Blade-Tribe Berserkers",
+    "Dragonwing Glider",
+    "Goblin Gaveleer",
+    "Hero of Bladehold",
+    "Hero of Oxid Ridge",
+    "Jor Kadeen, the Prevailer",
+    "Mirran Crusader",
+    "Oxidda Finisher",
+    "Oxidda Scrapmelter",
+    "Sunspear Shikari"
+   ]
+  },
+  "Contagion Dispenser": {
+   "batch": "f211",
+   "oracle_id": "d66af7be-8d59-4e4a-985a-e6d6ee078587",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Contagion+Dispenser%22&unique=cards&order=name",
+   "spellbook": [
+    "Bloom Hulk",
+    "Cankerbloom",
+    "Contagion Clasp",
+    "Contagion Engine",
+    "Contentious Plan",
+    "Evolution Sage",
+    "Flux Channeler",
+    "Inexorable Tide",
+    "Merfolk Skydiver",
+    "Pollenbright Druid",
+    "Roalesk, Apex Hybrid",
+    "Smell Fear",
+    "Sword of Truth and Justice",
+    "Tezzeret's Gambit",
+    "Thrummingbird"
+   ]
+  },
+  "March Toward Perfection": {
+   "batch": "f211",
+   "oracle_id": "f1761d24-a19e-43ea-bbb3-a987b5a2941b",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22March+Toward+Perfection%22&unique=cards&order=name",
+   "spellbook": [
+    "Archfiend of the Dross",
+    "Bilious Skulldweller",
+    "Diminished Returner",
+    "Entomber Exarch",
+    "Myr Convert",
+    "Phyrexian Fleshgorger",
+    "Phyrexian Gargantua",
+    "Phyrexian Obliterator",
+    "Phyrexian Rager",
+    "Phyrexian Revoker",
+    "Scrapwork Rager",
+    "Soulless Jailer",
+    "Toxic Abomination",
+    "Vault Skirge",
+    "Zenith Chronicler"
+   ]
+  },
+  "Saint Elenda": {
+   "batch": "f211",
+   "oracle_id": "8aad5f6d-45f8-4e03-adab-6b8edbfafd95",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Saint+Elenda%22&unique=cards&order=name",
+   "spellbook": [
+    "Faith's Fetters",
+    "Inspiring Cleric",
+    "Invoke the Divine",
+    "Ritual of Rejuvenation"
+   ]
+  },
+  "Big Spender": {
+   "batch": "f212",
+   "oracle_id": "86a9954a-ff82-4194-a192-e13cb88b93d0",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Big+Spender%22&unique=cards&order=name",
+   "spellbook": [
+    "Arcane Encyclopedia",
+    "Daredevil Dragster",
+    "Diamond Mare",
+    "Filigree Familiar",
+    "Fountain of Renewal",
+    "Gilded Lotus",
+    "Golden Egg",
+    "Guild Globe",
+    "Heraldic Banner",
+    "Honored Heirloom",
+    "Key to the City",
+    "Prophetic Prism",
+    "Stuffed Bear",
+    "Treasure Vault",
+    "Zephyr Boots"
+   ]
+  },
+  "Bind to Secrecy": {
+   "batch": "f212",
+   "oracle_id": "d93fef14-c821-4a65-9e84-f268f777737f",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Bind+to+Secrecy%22&unique=cards&order=name",
+   "spellbook": [
+    "Corpse Churn",
+    "Corpse Hauler",
+    "Courier Bat",
+    "Durable Coilbug",
+    "Fear of Death",
+    "Gorging Vulture",
+    "Liliana's Elite",
+    "Locked in the Cemetery",
+    "Naga Oracle",
+    "Necrotic Wound",
+    "Obsessive Stitcher",
+    "Reassembling Skeleton",
+    "Strategic Planning",
+    "Unmarked Grave",
+    "Wonder"
+   ]
+  },
+  "Celestial Vault": {
+   "batch": "f212",
+   "oracle_id": "2ec81b8c-5b9b-4fa6-8bcb-122624b444a3",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Celestial+Vault%22&unique=cards&order=name",
+   "spellbook": [
+    "Angel of Destiny",
+    "Angel of Invention",
+    "Angel of Sanctions",
+    "Angel of Vitality",
+    "Emancipation Angel",
+    "Enduring Angel // Angelic Enforcer",
+    "Resplendent Angel",
+    "Resplendent Marshal",
+    "Righteous Valkyrie",
+    "Segovian Angel",
+    "Serra Angel",
+    "Sigardian Savior",
+    "Stalwart Valkyrie",
+    "Valkyrie Harbinger",
+    "Youthful Valkyrie"
+   ]
+  },
+  "Loose in the Park": {
+   "batch": "f212",
+   "oracle_id": "5c944bd7-0478-4002-a8dd-f9f03bd56ee7",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Loose+in+the+Park%22&unique=cards&order=name",
+   "spellbook": [
+    "Bristling Boar",
+    "Enraged Ceratok",
+    "Exuberant Wolfbear",
+    "Gaea's Protector",
+    "Master Symmetrist",
+    "Ornery Dilophosaur",
+    "Overgrown Armasaur",
+    "Predatory Wurm",
+    "Prized Unicorn",
+    "Sabertooth Mauler",
+    "Spike-Tailed Ceratops",
+    "Spore Crawler",
+    "Thrashing Brontodon",
+    "Wardscale Crocodile",
+    "World Shaper"
+   ]
+  },
+  "Xander's Wake": {
+   "batch": "f212",
+   "oracle_id": "a085fea3-ea32-4c84-9276-eab164c03cc5",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Xander%27s+Wake%22&unique=cards&order=name",
+   "spellbook": [
+    "Acquisitions Expert",
+    "Asylum Visitor",
+    "Blade Juggler",
+    "Bloodthirsty Aerialist",
+    "Boneclad Necromancer",
+    "Hoard Robber",
+    "Malakir Blood-Priest",
+    "Malakir Cullblade",
+    "Morbid Opportunist",
+    "Slaughter Specialist",
+    "Tavern Swindler",
+    "Thieves' Guild Enforcer",
+    "Tithebearer Giant",
+    "Vengeful Warchief",
+    "Yuan-Ti Fang-Blade"
+   ]
+  },
+  "Blood Age Muster": {
+   "batch": "f212",
+   "oracle_id": "1d7c3f12-3c8f-4e54-beb2-481247a6a750",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Blood+Age+Muster%22&unique=cards&order=name",
+   "spellbook": [
+    "Blood Age General",
+    "Charging Strifeknight",
+    "Fuming Effigy",
+    "Pillardrop Warden",
+    "Spirit Mascot",
+    "Stonebinder's Familiar",
+    "Stonebound Mentor",
+    "Stone Docent",
+    "Stonerise Spirit",
+    "Summoned Dromedary"
+   ]
+  },
+  "Paradigm Shifter": {
+   "batch": "f212",
+   "oracle_id": "21fdc935-a7e7-4f86-a530-dce41b684448",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Paradigm+Shifter%22&unique=cards&order=name",
+   "spellbook": [
+    "Decorum Dissertation",
+    "Echocasting Symposium",
+    "Germination Practicum",
+    "Improvisation Capstone",
+    "Restoration Seminar"
+   ]
+  },
+  "The Mystical Archive": {
+   "batch": "f212",
+   "oracle_id": "195f0d16-691c-4a0c-979b-7c23add615cc",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22The+Mystical+Archive%22&unique=cards&order=name",
+   "spellbook": [
+    "Abrade",
+    "Ad Nauseam",
+    "Armageddon",
+    "Berserk",
+    "Big Score",
+    "Bulk Up",
+    "Crackle with Power",
+    "Deduce",
+    "Disdainful Stroke",
+    "Empty the Warrens",
+    "Force of Will",
+    "Giant Growth",
+    "Hop to It",
+    "Knockout Maneuver",
+    "Pick Your Poison",
+    "Pongify",
+    "Prismatic Ending",
+    "Reprieve",
+    "Requisition Raid",
+    "Shamanic Revelation",
+    "Sheoldred's Edict",
+    "Smallpox",
+    "Stargaze",
+    "Stock Up",
+    "Zombify"
+   ]
+  },
+  "Dragon Typhoon": {
+   "batch": "f212",
+   "oracle_id": "db79b170-743d-4c86-87bb-e1e7e90b63fa",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Dragon+Typhoon%22&unique=cards&order=name",
+   "spellbook": [
+    "Boltwing Marauder",
+    "Caldera Pyremaw",
+    "Magmatic Hellkite",
+    "Neriv, Heart of the Storm",
+    "Stormscale Scion",
+    "Thunderbreak Regent",
+    "Thundermane Dragon"
+   ]
+  },
+  "Dragonweave Tapestry": {
+   "batch": "f212",
+   "oracle_id": "471d5eea-5c20-4d7e-92b3-7c6fde69fa69",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Dragonweave+Tapestry%22&unique=cards&order=name",
+   "spellbook": [
+    "Disruptive Stormbrood // Petty Revenge",
+    "Purging Stormbrood // Absorb Essence",
+    "Runescale Stormbrood // Chilling Screech",
+    "Twinmaw Stormbrood // Charring Bite",
+    "Whirlwing Stormbrood // Dynamic Soar"
+   ]
+  },
+  "Drover of the Swine": {
+   "batch": "f213",
+   "oracle_id": "b46b282a-5cb1-4ef2-8a07-6af922cf09c2",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Drover+of+the+Swine%22&unique=cards&order=name",
+   "spellbook": [
+    "First Little Pig",
+    "Second Little Pig",
+    "Third Little Pig"
+   ]
+  },
+  "Porcine Portent // Lend a Ham": {
+   "batch": "f213",
+   "oracle_id": "1e85ed89-da61-4ab2-8616-eb2456724268",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Porcine+Portent+%2F%2F+Lend+a+Ham%22&unique=cards&order=name",
+   "spellbook": [
+    "First Little Pig",
+    "Second Little Pig",
+    "Third Little Pig"
+   ]
+  },
+  "Stormkeld Curator // Giant Secrets": {
+   "batch": "f213",
+   "oracle_id": "fa642294-f654-461a-834e-1d654365cb6c",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Stormkeld+Curator+%2F%2F+Giant+Secrets%22&unique=cards&order=name",
+   "spellbook": [
+    "Aether Tunnel",
+    "All That Glitters",
+    "Celestial Mantle",
+    "Curator's Ward",
+    "Curiosity",
+    "Ethereal Armor",
+    "Face of Divinity",
+    "Knightly Valor",
+    "Metamorphic Alteration",
+    "On Serra's Wings",
+    "Rousing Read",
+    "Staggering Insight",
+    "Take Flight"
+   ]
+  },
+  "Swine Rebellion": {
+   "batch": "f213",
+   "oracle_id": "39e84302-785f-40d4-8ac7-8bb0ee6857cb",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Swine+Rebellion%22&unique=cards&order=name",
+   "spellbook": [
+    "First Little Pig",
+    "Second Little Pig",
+    "Third Little Pig"
+   ]
+  },
+  "Tome of Gadwick": {
+   "batch": "f213",
+   "oracle_id": "4ea06221-47aa-4e16-8630-7b8039608436",
+   "source": "https://api.scryfall.com/cards/search?q=spellbook%3A%22Tome+of+Gadwick%22&unique=cards&order=name",
+   "spellbook": [
+    "Brainstorm",
+    "Consider",
+    "Obsessive Search",
+    "Opt",
+    "Peek",
+    "Piece It Together",
+    "Ponder",
+    "Preordain",
+    "Quicken",
+    "Serum Visions",
+    "Sleight of Hand",
+    "Thought Scour"
+   ]
+  }
+ }
+}
