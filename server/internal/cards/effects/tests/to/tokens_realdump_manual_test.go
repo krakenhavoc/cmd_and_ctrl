@@ -454,6 +454,10 @@ var knownUnmatchedTokens = map[string]string{
 	// token named Cobra Coil": no token card was printed for it, and the
 	// card's own text gives every characteristic (owner answer Q18 a).
 	"1/1 blue Serpent named Cobra Coil": "The Cobra King: a token its own text defines (Q18 a)",
+	// The Big Idea (Unstable, S82 S9-03, #6479) creates "1/1 red Brainiac
+	// creature tokens". Its only token card (tust) is silver-bordered, which
+	// the ADR 0078 pool leaves out; the template matches that card.
+	"1/1 red Brainiac": "The Big Idea: the Brainiac token card is silver-bordered (tust)",
 }
 
 // printedToken is the slice of a Scryfall record this match needs.
