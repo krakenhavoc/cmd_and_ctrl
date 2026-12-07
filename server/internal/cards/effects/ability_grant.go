@@ -229,6 +229,13 @@ type AbilityGrant struct {
 	SelfAlternativeCosts []game.GrantedAlternativeCost
 	SelfOptionalCosts    []game.AdditionalCost
 
+	// ManaTriggers are triggered mana abilities (CR 605.1b) the recipient
+	// has while it has the grant: "Whenever this land is tapped for mana,
+	// add an additional {G}" given perpetually (S8-02, Vigorous Farming).
+	// Merged by the composite definition (game.mergeCatalogParts), so the
+	// recipient is each one's source.
+	ManaTriggers []game.ManaTrigger
+
 	// Zone is where the bundle's RECIPIENTS are: empty is the battlefield,
 	// as for every bundle before #3233. A hand, graveyard or exile bundle
 	// ("each creature card in your hand has ninjutsu {2}{U}{B}") is given
@@ -313,6 +320,7 @@ func BuildGrantDef(gr AbilityGrant) *game.CardDef {
 
 		SelfAlternativeCosts: gr.SelfAlternativeCosts,
 		SelfOptionalCosts:    gr.SelfOptionalCosts,
+		ManaTriggers:         gr.ManaTriggers,
 		GrantedReplacements:  gr.Replacements,
 
 		UntapCounterRemovals:  gr.UntapCounterRemovals,
@@ -417,7 +425,7 @@ func CheckGrants(name string, grants []AbilityGrant) {
 			len(gr.BlockRules) == 0 && len(gr.DamageCantBePrevented) == 0 &&
 			len(gr.AttackTaxes) == 0 && len(gr.BlockTaxes) == 0 &&
 			len(gr.DealtDamageCantBeRegenerated) == 0 && len(gr.GameEndGates) == 0 && len(gr.TriggerDoublers) == 0 &&
-			gr.AdditionalLandPlays == 0 && len(gr.CastPermissions) == 0 && len(gr.CostModifiers) == 0 && len(gr.SelfCostModifiers) == 0 && len(gr.SelfAlternativeCosts) == 0 && len(gr.SelfOptionalCosts) == 0 && len(gr.Replacements) == 0 && len(gr.UntapCounterRemovals) == 0 && len(gr.UntapStepRestrictions) == 0 && !gr.DamageStaysThroughCleanup && !gr.DamageStaysOnAllCreatures && gr.LibraryTopVisible == game.LibraryTopHidden {
+			gr.AdditionalLandPlays == 0 && len(gr.CastPermissions) == 0 && len(gr.CostModifiers) == 0 && len(gr.SelfCostModifiers) == 0 && len(gr.SelfAlternativeCosts) == 0 && len(gr.SelfOptionalCosts) == 0 && len(gr.ManaTriggers) == 0 && len(gr.Replacements) == 0 && len(gr.UntapCounterRemovals) == 0 && len(gr.UntapStepRestrictions) == 0 && !gr.DamageStaysThroughCleanup && !gr.DamageStaysOnAllCreatures && gr.LibraryTopVisible == game.LibraryTopHidden {
 			panic("effects.Register: " + name + " declares the ability grant " + gr.Key + " with no abilities — a grant gives an ability or nothing")
 		}
 		if gr.Text == "" {
@@ -573,7 +581,7 @@ func checkZoneGrantBundle(name string, gr AbilityGrant, where func(kind string, 
 		}
 		checkTriggeredPurpose(name, fmt.Sprintf("ability grant %s trigger %d", gr.Key, i), t)
 	}
-	if len(gr.Static) > 0 || len(gr.Mana) > 0 || len(gr.LegendRuleExempt) > 0 || len(gr.AttackLimits) > 0 ||
+	if len(gr.Static) > 0 || len(gr.Mana) > 0 || len(gr.ManaTriggers) > 0 || len(gr.LegendRuleExempt) > 0 || len(gr.AttackLimits) > 0 ||
 		len(gr.BlockRules) > 0 || len(gr.DamageCantBePrevented) > 0 ||
 		len(gr.AttackTaxes) > 0 || len(gr.BlockTaxes) > 0 ||
 		len(gr.DealtDamageCantBeRegenerated) > 0 || len(gr.GameEndGates) > 0 || len(gr.TriggerDoublers) > 0 {

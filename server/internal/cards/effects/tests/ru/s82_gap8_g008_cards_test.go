@@ -251,3 +251,76 @@ func g008ConfirmOpen(g *game.Game, chooser uuid.UUID) bool {
 	}
 	return false
 }
+
+const (
+	g008BrittleOracle = "4c095e91-b6ab-417f-94f3-684e64259f97"
+	g008FarmingOracle = "4c3ff272-5b0b-40dc-a585-9d52598c1e1b"
+)
+
+func TestG008BrittleAndFarmingAreRegisteredFull(t *testing.T) {
+	for oracle, name := range map[string]string{g008BrittleOracle: "Brittle Blast", g008FarmingOracle: "Vigorous Farming"} {
+		spec, ok := effects.Lookup(oracle)
+		if !ok || spec.Name != name || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+			t.Errorf("%s: registered %v", name, ok)
+		}
+	}
+}
+
+func TestG008BrittleBlastExilesWhatWouldDieOnTheOpponentsSide(t *testing.T) {
+	g, me, opp := effectstest.EoTable(t)
+	ogre := effectstest.PushVanillaCreature(g, opp.ID, "Ogre", 4, 4)
+	other := effectstest.PushVanillaCreature(g, opp.ID, "Other", 2, 2)
+	mine := effectstest.PushVanillaCreature(g, me.ID, "Mine", 2, 2)
+	effectstest.CastCatalogSpell(t, g, "Brittle Blast", "Instant", g008BrittleOracle, []game.TargetRef{{Kind: game.TargetCard, ID: ogre}})
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g.Exile.Contains(ogre) {
+		t.Error("the target died instead of being exiled")
+	}
+	if g006Grants(g, other) != 1 || g006Grants(g, mine) != 0 {
+		t.Errorf("grants: other %d, mine %d; want 1, 0", g006Grants(g, other), g006Grants(g, mine))
+	}
+	g008Kill(t, g, other)
+	if !g.Exile.Contains(other) {
+		t.Error("the other creature died instead of being exiled")
+	}
+	g008Kill(t, g, mine)
+	if !me.Graveyard.Contains(mine) {
+		t.Error("my creature did not die normally")
+	}
+}
+
+func TestG008VigorousFarmingGivesTheTopLandAnExtraGreen(t *testing.T) {
+	g, me, _ := effectstest.EoTable(t)
+	effectstest.PushCatalogPermanent(g, me.ID, "Vigorous Farming", "Enchantment", g008FarmingOracle, false)
+	deep := game.Card{InstanceID: uuid.New(), Name: "Deep Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID}
+	top := game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: me.ID, Controller: me.ID}
+	me.Library.PushTop(deep)
+	me.Library.PushTop(top)
+	me.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Spell", TypeLine: "Sorcery", Owner: me.ID, Controller: me.ID})
+	effectstest.AdvanceTo(t, g, game.StepEnd)
+	effectstest.PassPriorityAroundTable(t, g)
+	if g006Grants(g, top.InstanceID) != 1 || g006Grants(g, deep.InstanceID) != 0 {
+		t.Fatalf("grants: top land %d, deeper land %d; want 1, 0", g006Grants(g, top.InstanceID), g006Grants(g, deep.InstanceID))
+	}
+	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneLibrary, Owner: me.ID}, game.ZoneRef{Kind: game.ZoneBattlefield}, top.InstanceID); err != nil {
+		t.Fatal(err)
+	}
+	effectstest.TapForMana(t, g, me.ID, top.InstanceID)
+	if n := effectstest.PoolSize(g, me.ID); n != 2 {
+		t.Errorf("the land made %d mana, want 2", n)
+	}
+}
+
+func TestG008VigorousFarmingMakesYourLandsEnterUntapped(t *testing.T) {
+	g, me, _ := effectstest.EoTable(t)
+	effectstest.PushCatalogPermanent(g, me.ID, "Vigorous Farming", "Enchantment", g008FarmingOracle, false)
+	land := game.Card{InstanceID: uuid.New(), Name: "Tapland", TypeLine: "Land", OracleID: "", Owner: me.ID, Controller: me.ID}
+	land.Perpetual = []game.PerpetualMod{{Mod: game.GrantAbilitiesMod("boareskyr-tollkeeper/enters-tapped"), Timestamp: 1}}
+	me.Hand.PushTop(land)
+	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneHand, Owner: me.ID}, game.ZoneRef{Kind: game.ZoneBattlefield}, land.InstanceID); err != nil {
+		t.Fatal(err)
+	}
+	if c, _ := effectstest.BattlefieldCard(g, land.InstanceID); c.Tapped {
+		t.Error("my land entered tapped")
+	}
+}
