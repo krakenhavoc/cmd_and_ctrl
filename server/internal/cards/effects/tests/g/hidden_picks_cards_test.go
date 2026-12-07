@@ -20,6 +20,7 @@ const (
 	hiddenSixy    = "b40202ff-8c51-4ca5-a641-61bc5c21ba79"
 	hiddenPLA     = "13e13155-93b1-49ee-9f18-4dd0d2b3dd06"
 	hiddenWarlock = "5c15e4dd-6529-43aa-a58c-31ea8dd83ae9"
+	hiddenTrivia  = "e33aaabf-5720-4326-bafd-1220c37c51cf"
 )
 
 func TestHiddenPickCardsAreRegisteredFull(t *testing.T) {
@@ -28,6 +29,7 @@ func TestHiddenPickCardsAreRegisteredFull(t *testing.T) {
 		hiddenSixy:    "Six-y Beast",
 		hiddenPLA:     "Power Level Analyzer",
 		hiddenWarlock: "The River Warlock",
+		hiddenTrivia:  "The Trivia Mastermind",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -316,4 +318,111 @@ func TestTheRiverWarlockLowerDiscardDoesNothing(t *testing.T) {
 	if effectstest.ZoneOfCard(g, keep) != game.ZoneHand {
 		t.Errorf("the card left the hand")
 	}
+}
+
+// --- The Trivia Mastermind ---------------------------------------------
+
+// triviaBoard puts three known cards on top of the controller's library
+// (a 3/2 creature costing {2}{G} on top) and activates the Mastermind,
+// then picks that creature and names `opp` as the guesser.
+func triviaBoard(t *testing.T) (*game.Game, *game.Player, *game.Player, uuid.UUID, []uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
+	mm := effectstest.B12Push(g, me.ID, "The Trivia Mastermind", "Legendary Creature — Human Gamer", hiddenTrivia, 1, 4)
+	var looked []uuid.UUID
+	for _, c := range []game.Card{
+		{Name: "Bottom Land", TypeLine: "Basic Land — Forest"},
+		{Name: "Middle Spell", TypeLine: "Instant", ManaCost: "{U}"},
+		{Name: "Top Bear", TypeLine: "Creature — Bear", ManaCost: "{2}{G}", Power: 3, Toughness: 2},
+	} {
+		c.InstanceID, c.Owner, c.Controller = uuid.New(), me.ID, me.ID
+		me.Library.PushTop(c)
+		looked = append([]uuid.UUID{c.InstanceID}, looked...)
+	}
+	effectstest.AddPool(t, g, me.ID, "{C}")
+	effectstest.ApaActivate(t, g, me, mm, 0, game.ActivateAbilityParams{})
+	pick := effectstest.LatestChooseCards(g, me.ID)
+	if pick == nil {
+		t.Fatalf("no pick among the top three: %+v", g.PendingChoices)
+	}
+	if err := g.ResolveChooseCards(pick.ID, me.ID, []uuid.UUID{looked[0]}); err != nil {
+		t.Fatal(err)
+	}
+	named := false
+	for _, ev := range g.Events {
+		if ev.Kind == game.EventCardNameChosen && ev.Label == "Top Bear" {
+			named = true
+		}
+	}
+	if !named {
+		t.Error("the chosen card's name was not said")
+	}
+	effectstest.AnswerChoosePlayer(t, g, me.ID, opp)
+	return g, me, opp, mm, looked
+}
+
+func triviaFinish(t *testing.T, g *game.Game, me *game.Player) {
+	t.Helper()
+	effectstest.PassPriorityAroundTable(t, g)
+	if order := effectstest.PutInLibraryChoiceFor(g, me.ID); order != nil {
+		if err := g.ResolvePutInLibrary(order.ID, me.ID, order.ScryCards, nil); err != nil {
+			t.Fatalf("ResolvePutInLibrary: %v", err)
+		}
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+}
+
+func TestTheTriviaMastermindWrongGuessPutsTheCardIntoYourHand(t *testing.T) {
+	g, me, opp, _, looked := triviaBoard(t)
+	pickLabel(t, g, me.ID, "power")
+	effectstest.AnswerNumber(t, g, opp.ID, 2)
+	triviaFinish(t, g, me)
+	if !me.Hand.Contains(looked[0]) {
+		t.Fatalf("a wrong guess of 2 for power 3 did not put the card into the hand (zone %v)", effectstest.ZoneOfCard(g, looked[0]))
+	}
+	bottom := effectstest.LibraryBottomIDs(me, 2)
+	for _, id := range looked[1:] {
+		if bottom[0] != id && bottom[1] != id {
+			t.Errorf("a looked-at card is not on the bottom: %v", bottom)
+		}
+	}
+}
+
+func TestTheTriviaMastermindRightGuessSendsItToTheBottom(t *testing.T) {
+	g, me, opp, _, looked := triviaBoard(t)
+	pickLabel(t, g, me.ID, "mana value")
+	effectstest.AnswerNumber(t, g, opp.ID, 3)
+	triviaFinish(t, g, me)
+	if me.Hand.Contains(looked[0]) {
+		t.Fatal("a right guess put the card into the hand")
+	}
+	bottom := effectstest.LibraryBottomIDs(me, 3)
+	for _, id := range looked {
+		found := false
+		for _, b := range bottom {
+			found = found || b == id
+		}
+		if !found {
+			t.Errorf("%v is not among the bottom three %v", id, bottom)
+		}
+	}
+}
+
+func pickLabel(t *testing.T, g *game.Game, chooser uuid.UUID, label string) {
+	t.Helper()
+	c := effectstest.LatestOptionPickFor(g, chooser)
+	if c == nil {
+		t.Fatalf("no option pick for %s: %+v", chooser, g.PendingChoices)
+	}
+	for i, o := range c.PickOptions {
+		if o.Label == label {
+			if err := g.ResolveOptionPick(c.ID, chooser, i); err != nil {
+				t.Fatal(err)
+			}
+			return
+		}
+	}
+	t.Fatalf("%q is not offered: %+v", label, c.PickOptions)
 }
