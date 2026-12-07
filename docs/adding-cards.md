@@ -3404,6 +3404,23 @@ any `reveal_pick`.
   is `WheneverThisIsDealtCombatDamage`, once per batch. See
   `azra_matchthrower.go`.
 
+### S9-19 counter one-offs (S82 #6479)
+
+- **"The number of <kind> counters that were on it"** for a permanent that
+  came from exile, directly or cast from there (Vamping Vampire's stall
+  counters gathered while plotted), is `CountersItHadInExile(g, id, kind)`:
+  counters stay behind when a card changes zones (CR 400.7), so it is read
+  off the log, the count when the card last left exile, zero when it came
+  from anywhere else. A trigger that gathers them while the card is exiled
+  sets `Zones: []game.ZoneKind{game.ZoneExile}`. See `vamping_vampire.go`.
+- **A long "each player … then … then …" chain** (Largepox) is one keyed
+  step per clause: `EachPlayerDiscardsThenKeyedForEffect`, a chain of
+  `EachPlayerSacrifices` (one edict per listed type, so one permanent stands
+  for one type, as Oubliette reads its list), a keyed choose_cards run for
+  the graveyard pick and the permanent with counters, `MillEachPlayerInTurn`,
+  and a `PickOption` for the counter kind. "Tribal permanent" is
+  `Kindred()`. See `largepox.go`.
+
 ### "Players can't pay life to cast spells or to activate abilities" (#5660)
 
 "Players can't pay life to cast spells or to activate abilities that
