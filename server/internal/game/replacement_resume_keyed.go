@@ -469,6 +469,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"DrawPlayer":  repFieldCarried,
 	"DrawCount":   repFieldCarried,
 	"DrawCycled":  repFieldCarried,
+	"DrawFrom":    repFieldCarried,
 	"drawPending": repFieldCarried,
 	// The synthetic whole-instruction event (draw_instruction.go) is asked
 	// read-only and never pauses, so no frame holds it: if one ever did,
@@ -831,6 +832,7 @@ type replacementEventSnapshot struct {
 	DrawPlayer     *uuid.UUID            `json:"drawPlayer,omitempty"`
 	DrawCount      int                   `json:"drawCount,omitempty"`
 	DrawCycled     *uuid.UUID            `json:"drawCycled,omitempty"`
+	DrawFrom       *uuid.UUID            `json:"drawFrom,omitempty"`
 	DrawPending    []pendingDrawSnapshot `json:"drawPending,omitempty"`
 	DrawInstead    *insteadRunSnapshot   `json:"drawInstead,omitempty"`
 	DrawAfter      []insteadRunSnapshot  `json:"drawAfter,omitempty"`
@@ -1359,6 +1361,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		DrawPlayer:                uuidPtrOrNil(ev.DrawPlayer),
 		DrawCount:                 ev.DrawCount,
 		DrawCycled:                uuidPtrOrNil(ev.DrawCycled),
+		DrawFrom:                  uuidPtrOrNil(ev.DrawFrom),
 		DrawInstead:               drawInsteadSnapshotOrNil(ev.drawInstead),
 		DrawAfter:                 snapshotDrawAfterRuns(ev.drawAfter),
 		DrawTail:                  ev.drawTail,
@@ -1560,6 +1563,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		DrawPlayer:                uuidOrNil(s.DrawPlayer),
 		DrawCount:                 s.DrawCount,
 		DrawCycled:                uuidOrNil(s.DrawCycled),
+		DrawFrom:                  uuidOrNil(s.DrawFrom),
 		drawTail:                  s.DrawTail,
 		KeywordAction:             s.KeywordAction,
 		KeywordActionCount:        s.KeywordActionCount,

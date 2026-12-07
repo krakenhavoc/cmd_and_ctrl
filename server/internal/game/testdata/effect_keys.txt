@@ -3214,6 +3214,7 @@ drawthen arm-mounted-anchor-discard-two-unless-pirate
 drawthen bonny-pall-clearcutter/put-land
 drawthen brainstorm-put-back
 drawthen brainsurge-put-back
+drawthen centrifuge/next-draw
 drawthen cmdr2-b01-brainstone-put-back
 drawthen development-after-draw
 drawthen discard-two-unless-artifact
@@ -3821,6 +3822,7 @@ option option-pick/ultra-magnus-tactician-attacks
 option option-pick/unlock-a-locked-door-of-a-room-you-control
 option option-pick/urborg-loses
 option option-pick/verdant-mastery-opponent
+option option-pick/very-cryptic-command-draw-from-opponent
 option option-pick/vial-smasher-the-fierce-recipient
 option option-pick/villainous-damocles-base
 option option-pick/villainous-davros-dalek-creator

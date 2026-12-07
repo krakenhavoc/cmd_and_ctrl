@@ -152,12 +152,15 @@ func (g *Game) drawCardLocked(playerID uuid.UUID) error {
 // answer.
 //
 // Caller must hold g.mu.
-func (g *Game) actuallyDrawCardsLocked(playerID uuid.UUID, n int) error {
+//
+// `from` is the library the cards come from (ReplacementEvent.DrawFrom,
+// seam S8-10): uuid.Nil for the drawer's own.
+func (g *Game) actuallyDrawCardsLocked(playerID, from uuid.UUID, n int) error {
 	if n <= 0 {
 		n = 1
 	}
 	for i := 0; i < n; i++ {
-		if err := g.actuallyDrawCardLocked(playerID); err != nil {
+		if err := g.actuallyDrawCardLocked(playerID, from); err != nil {
 			return err
 		}
 	}
@@ -170,13 +173,31 @@ func (g *Game) actuallyDrawCardsLocked(playerID uuid.UUID, n int) error {
 // resume path (ResolveReplacementOrder → applyResolvedReplacementEventLocked)
 // runs the same logic as the inline non-paused path. Caller must
 // hold g.mu.
-func (g *Game) actuallyDrawCardLocked(playerID uuid.UUID) error {
+//
+// Seam S8-10: `from` is the library the card comes from
+// (ReplacementEvent.DrawFrom), the drawer's own when uuid.Nil or the drawer.
+// The drawer draws: the card goes to their hand, the draw is theirs in every
+// record and event, and an empty library is their attempted draw (CR 121.4).
+// The card is the top card of that library; a drawer's draw-from-the-bottom
+// static is about their own library and is not read for another's.
+func (g *Game) actuallyDrawCardLocked(playerID, from uuid.UUID) error {
 	p := g.playerByIDLocked(playerID)
 	if p == nil {
 		return ErrPlayerNotFound
 	}
-	// #6089: River Song draws from the bottom (draw_from_bottom.go).
-	c, err := g.popDrawnCardLocked(p)
+	var c Card
+	var err error
+	if from != uuid.Nil && from != playerID {
+		lib := g.playerByIDLocked(from)
+		if lib == nil || lib.Library == nil {
+			err = ErrZoneEmpty
+		} else {
+			c, err = lib.Library.PopTop()
+		}
+	} else {
+		// #6089: River Song draws from the bottom (draw_from_bottom.go).
+		c, err = g.popDrawnCardLocked(p)
+	}
 	if err != nil {
 		if err == ErrZoneEmpty {
 			p.AttemptedEmptyDraw = true
