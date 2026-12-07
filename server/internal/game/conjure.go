@@ -114,6 +114,10 @@ type ConjureSpec struct {
 	// Tapped, for a battlefield conjure, enters each card tapped ("conjure
 	// a card named Mishra's Foundry onto the battlefield tapped").
 	Tapped bool
+	// Counters, for a battlefield conjure, are the counters each card enters
+	// with ("conjure a card … onto the battlefield tapped with eight charge
+	// counters on it", CR 122.6): placed as it enters, not after.
+	Counters map[string]int
 	// FromTop, for a library conjure, puts each card that many cards down
 	// from the top ("conjure a card named X into your library seventh from
 	// the top": 7). Zero or one is the top.
@@ -367,7 +371,7 @@ func (g *Game) conjureOntoBattlefieldLocked(p *Player, spec ConjureSpec, templat
 		}
 		g.enteringTokens = append(g.enteringTokens, c)
 		step := tokenEntryStep{ID: c.InstanceID}
-		if opts := (TokenEntryOptions{Tapped: spec.Tapped}); spec.Tapped || (i < len(spec.AttachTo) && spec.AttachTo[i] != (TargetRef{})) {
+		if opts := (TokenEntryOptions{Tapped: spec.Tapped, Counters: spec.Counters}); spec.Tapped || len(spec.Counters) > 0 || (i < len(spec.AttachTo) && spec.AttachTo[i] != (TargetRef{})) {
 			if i < len(spec.AttachTo) {
 				opts.AttachedTo = spec.AttachTo[i]
 			}

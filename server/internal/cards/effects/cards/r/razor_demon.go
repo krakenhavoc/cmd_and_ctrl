@@ -38,7 +38,7 @@ func init() {
 						return nil
 					}
 					return effects.DraftFromSpellbook{
-						Book: effects.CheckSpellbook("Razor Demon"), For: opp,
+						Book: effects.CheckSpellbook("Razor Demon"), Player: opp,
 						ThenTail: razorDemonCast, Carry: []uuid.UUID{opp},
 					}.Apply(ctx)
 				}), effects.TargetPlayer("target opponent", effects.Opponent())),
