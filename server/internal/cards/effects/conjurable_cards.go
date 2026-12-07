@@ -1072,6 +1072,24 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "8cd64ea6-ac09-4b38-bebf-f67fb16b817d",
+		"oracle_id": "5230d0fc-2688-495d-9fd0-0d71ac27c811",
+		"name": "Lumbering Lightshield",
+		"layout": "normal",
+		"type_line": "Creature — Illusion",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "When Lumbering Lightshield enters, target opponent reveals a nonland card at random from their hand. It perpetually gains \"This spell costs {1} more to cast.\"",
+		"power": "1",
+		"toughness": "4"
+	},
+	{
 		"id": "9b1718d4-c5cd-43ae-af09-d28ff1c9803e",
 		"oracle_id": "ee35de1c-aef1-4bd4-85fd-fe77bc927790",
 		"name": "Marwyn, the Nurturer",
