@@ -1,0 +1,6103 @@
+{
+"source": "Scryfall default-cards bulk 2026-12-07: illustration_id of every basic land printing",
+"illustrations": {
+"005a8bd6-e482-4cae-ac90-44d46e5adfe6": [
+"Swamp"
+],
+"00784647-d887-43e7-ace5-ace26e0cbd55": [
+"Mountain"
+],
+"00a6cf11-b9b7-4cf4-a34c-27d99b8e9c98": [
+"Plains"
+],
+"00ca450f-62d1-4514-8a17-82eccd386ccc": [
+"Forest"
+],
+"012e3e9c-95c4-4058-be0b-498ca3a743ec": [
+"Mountain"
+],
+"013a4b12-9a79-4d4f-a8fb-f4c2e005c5dc": [
+"Plains"
+],
+"0151eabc-dc5a-4eff-8b0d-334099a2ce11": [
+"Island"
+],
+"0186a143-cbca-4836-a7d4-fd230510f43d": [
+"Mountain"
+],
+"018b3560-1910-472c-b3e4-203e3246c696": [
+"Forest"
+],
+"0195f73b-3748-4ed2-a807-d0849cd32c67": [
+"Snow-Covered Wastes"
+],
+"019ca460-fdc4-434d-b5ff-5ef81b61515f": [
+"Plains"
+],
+"01ceb819-648a-4d13-b947-c4bed5236a7a": [
+"Plains"
+],
+"01e078b6-cb79-4878-8e0b-39f5f26849a4": [
+"Island"
+],
+"01e70e2b-3739-4668-af5d-ba01500304a9": [
+"Forest"
+],
+"01f1040f-4705-464a-b22b-2f0c4f8b17c8": [
+"Forest"
+],
+"021b5832-a803-4130-9aa7-f4fcf99515f8": [
+"Swamp"
+],
+"02341914-828a-44fd-bac5-2868951ca2fd": [
+"Mountain"
+],
+"0284fd29-e77d-436f-9bae-bb86de72b108": [
+"Mountain"
+],
+"02867b2c-f4f7-456c-aba2-17d5a43df628": [
+"Plains"
+],
+"0290472d-a712-46b1-8e01-df9e2798ca14": [
+"Forest"
+],
+"02d2a82d-46c9-4228-9432-8eb63482d30b": [
+"Mountain"
+],
+"02f65b80-99d2-438b-aa5a-04511d5c432b": [
+"Swamp"
+],
+"03002192-3e14-4130-93ce-4183ecd7ab3a": [
+"Mountain"
+],
+"03141016-eaa7-40a6-986b-3ea77bc2db32": [
+"Forest"
+],
+"032a5da9-44e4-4178-bc75-df624d39284a": [
+"Forest"
+],
+"03501c94-ec85-4d9f-a3be-8da0bf2e06ef": [
+"Island"
+],
+"03aa9974-3941-4fee-95fe-b773bf900ce5": [
+"Mountain"
+],
+"03bb3921-9cb4-4a4d-a43d-203f80349168": [
+"Swamp"
+],
+"03fc91db-db60-45f2-a6c8-0ac77a5c072f": [
+"Island"
+],
+"040a50cc-b422-40e6-9fa6-844810e5416d": [
+"Swamp"
+],
+"040d6fb0-1e17-49a3-849a-50c8380ec9d6": [
+"Mountain"
+],
+"04149765-eb4a-4f8d-8beb-c62a68303e20": [
+"Swamp"
+],
+"041d27b5-cc48-4587-b137-a7d4bf9e3eca": [
+"Forest"
+],
+"0462b601-3dec-43b0-bcfb-d2efa502ba61": [
+"Island"
+],
+"04a67045-0749-4511-b4d3-a3ddb60b99cc": [
+"Swamp"
+],
+"04b63e1c-7468-4701-aad7-9d2aedf3d66c": [
+"Swamp"
+],
+"04c5a968-2605-4406-84f5-615217664e23": [
+"Swamp"
+],
+"050bd577-d628-4f7e-92de-0c5af25d860f": [
+"Island"
+],
+"05204f75-0940-456d-8ab7-7f838cc8e773": [
+"Island"
+],
+"054cb181-16a1-45f4-9709-73c1575dff4a": [
+"Forest"
+],
+"0574e38b-f23f-488a-b498-1b0761c50240": [
+"Swamp"
+],
+"057d4d18-1068-402e-bfff-91cd8f8f4832": [
+"Mountain"
+],
+"05b2e3eb-ae40-45b2-8c5e-d5475ebe9490": [
+"Plains"
+],
+"05bfa8eb-e530-4e84-8e0f-62f807fbd157": [
+"Swamp"
+],
+"05c5a2bd-229c-4bee-9b47-34bd756b2c73": [
+"Swamp"
+],
+"05efb6d3-7596-489d-9746-ddddba467f38": [
+"Mountain"
+],
+"05fc3f61-a676-45ab-a061-57b46c003c1a": [
+"Swamp"
+],
+"0646428d-23b7-4eaf-a2c1-e848cfa94ee2": [
+"Forest"
+],
+"066ec7de-d9cc-463a-ba9a-f2a9834e81e9": [
+"Island"
+],
+"0691dd69-2213-4235-8611-87aca68c1003": [
+"Swamp"
+],
+"06c3fe97-7fb4-4c7b-8f45-6de4b1145601": [
+"Forest"
+],
+"06ddd66b-ebfa-45de-849e-eb17e63bdef4": [
+"Plains"
+],
+"06df7105-a543-4efc-8553-fcab08b87ff5": [
+"Plains"
+],
+"06fa3efc-7da6-4cfc-a754-95a057edbc80": [
+"Forest"
+],
+"070bd347-c4b8-49dc-9152-0e16ad820ea8": [
+"Plains"
+],
+"073c8160-9589-44e6-984f-4ca29a3b33fb": [
+"Plains"
+],
+"07441ad9-acd0-422d-af5e-84f515a344c5": [
+"Swamp"
+],
+"074fb489-bd33-4752-960f-53454d62c001": [
+"Plains"
+],
+"075f0503-8e63-4ebb-b9a3-e4d7efe3db89": [
+"Plains"
+],
+"0771ff26-2f4f-4393-8321-621faab10d33": [
+"Forest"
+],
+"078f7a3f-077e-469b-951c-9cfead34303d": [
+"Mountain"
+],
+"07afa725-8aec-4adc-915e-a9a3cba475b3": [
+"Swamp"
+],
+"07bad93b-3904-4700-8634-a11cfdb6ae69": [
+"Forest"
+],
+"07eeee37-313d-40ed-957c-69d9ab560420": [
+"Swamp"
+],
+"085c71a0-2a58-45d5-9eaf-70734fceb716": [
+"Island"
+],
+"08600f06-b03a-42ed-9acd-669d99d05187": [
+"Island"
+],
+"087b956b-9524-480f-bc3d-8f80e7af9fb6": [
+"Island"
+],
+"08a00b03-c5b1-4b4e-be2e-1567c5b85158": [
+"Plains"
+],
+"08acb85b-cabb-4abf-abe3-353c27b78f93": [
+"Plains"
+],
+"08b3655e-acd8-41a0-a318-6246ce4931aa": [
+"Forest"
+],
+"08c01072-6cb7-4dd3-ba4a-6bc0f386e3b6": [
+"Swamp"
+],
+"08c505d6-a0ea-4a42-bb39-f379276671ef": [
+"Plains"
+],
+"08dbbed4-898a-4362-b071-c0cb2abd1d7c": [
+"Snow-Covered Forest"
+],
+"08e34c7d-0e89-4d81-be5a-21bb266f4ccf": [
+"Swamp"
+],
+"08e7c5e0-d486-4ebc-a8d6-880f375b8777": [
+"Plains"
+],
+"08f8670d-fb6e-40be-bf7f-798756ca8b6c": [
+"Mountain"
+],
+"0927c68f-824a-4acd-900c-c6367291d83a": [
+"Forest"
+],
+"09341145-d362-4510-8575-d1bc2f40ae27": [
+"Forest"
+],
+"0944cf28-fade-446b-ab01-f7497337b4e7": [
+"Forest"
+],
+"094f4d4c-d189-4bcb-9b9b-fc714ead4265": [
+"Island"
+],
+"095de962-8f6b-4b9e-9dc7-cb4d313e4fc6": [
+"Forest"
+],
+"095efad9-a30b-4449-9d84-8277876e58d5": [
+"Forest"
+],
+"0965367a-6e1a-47a3-9feb-95132ed8045f": [
+"Plains"
+],
+"097e2136-c891-4770-8591-d3ad8a0f5a6d": [
+"Forest"
+],
+"0999f87d-d59b-4e0a-b848-f93dbbd56d27": [
+"Forest"
+],
+"09cc434a-b0da-42d3-866c-11dccf658628": [
+"Plains"
+],
+"09db9b96-292d-4656-9c28-4b8b86655eef": [
+"Swamp"
+],
+"09dccc7d-bf96-44d9-8c27-92f9a5aa35a1": [
+"Plains"
+],
+"09e8d420-4f88-4659-9ad6-c6dd1fbb372d": [
+"Forest"
+],
+"09f7b097-52f4-447e-a68b-aa4a757f8504": [
+"Plains"
+],
+"0a1e1398-5dc3-40da-a99d-29b0f53fbee7": [
+"Forest"
+],
+"0a949ebf-4862-4717-b9ff-1505f21c4f3a": [
+"Forest"
+],
+"0aa1d584-4fde-4537-a060-30b265ddf650": [
+"Swamp"
+],
+"0ab40e52-7a3b-4900-ba2c-396b1d3870c8": [
+"Island"
+],
+"0ab4218a-b89f-4016-a57c-9c6e309e0a25": [
+"Island"
+],
+"0acda86f-250e-48f5-abfc-3c79c4d1746b": [
+"Swamp"
+],
+"0ad95d96-e991-486e-b943-ea582d7a6cff": [
+"Plains"
+],
+"0b33dd86-0598-4ea8-b8af-f2d432b1573b": [
+"Island"
+],
+"0b60df74-f3ad-4573-9a88-7bf8858e4d6f": [
+"Swamp"
+],
+"0b728fae-8529-4f09-9121-b68367f83951": [
+"Plains"
+],
+"0b8a392e-9ec1-4adc-8f5f-e997a607a06d": [
+"Island"
+],
+"0b9d6ed8-f7d4-4b9d-887a-569e4d537b15": [
+"Mountain"
+],
+"0bc41f23-da88-4123-9577-b143b61792e2": [
+"Plains"
+],
+"0beacf45-5070-45bb-ae71-57a98e688534": [
+"Island"
+],
+"0beeb81c-179f-4010-be42-f587e65aca0e": [
+"Mountain"
+],
+"0bf23548-2408-4db4-a23f-8245a7eda49f": [
+"Swamp"
+],
+"0c152dd9-b6ff-4646-8df2-7bd806c3471a": [
+"Forest"
+],
+"0c1936b0-cb2d-45a7-ada7-3cd96071417b": [
+"Wastes"
+],
+"0c1f1282-bb60-492e-b0e9-6339185ab779": [
+"Swamp"
+],
+"0c3d7c3b-4aad-44f9-8708-902624245db0": [
+"Swamp"
+],
+"0c43984c-72d0-46a7-ba63-b0a42c6ff378": [
+"Forest"
+],
+"0c98f219-6b0d-46b6-99cc-0186a56e95fc": [
+"Island"
+],
+"0ca8060b-17c5-496f-94e1-acef5fd1808b": [
+"Forest"
+],
+"0cc18fb0-fb45-42c1-9bf7-25b21938fc31": [
+"Island"
+],
+"0ce89c5f-0e3a-4f8d-94d0-f8533b0a212a": [
+"Swamp"
+],
+"0ced5b1a-3cfc-4c7d-99f7-b883ad49d918": [
+"Mountain"
+],
+"0d04bc51-7ff8-46d3-a6f0-80f8bb9c8dbb": [
+"Forest"
+],
+"0d494d8b-b863-470a-8f2b-6a1b5cae4a06": [
+"Mountain"
+],
+"0d6e1475-adc3-4824-877e-7f03cfdf43f1": [
+"Mountain"
+],
+"0d70bee0-2139-4180-afe9-a11eb23c8e22": [
+"Plains"
+],
+"0d90a935-0fcc-497a-bd7c-b99ae5aa86de": [
+"Island"
+],
+"0d9e365a-8cb6-4c1a-9d88-dc38594fe73c": [
+"Plains"
+],
+"0da34dc9-8a25-47f1-89e1-d764396c5747": [
+"Forest"
+],
+"0dc30c1f-de9d-4650-ac00-7776b9e0f90a": [
+"Plains"
+],
+"0dfc3c48-191c-4dec-ae58-78b7be3b35f8": [
+"Forest",
+"Plains"
+],
+"0e2d643a-1539-4137-b9fb-8cabfcdafd98": [
+"Island"
+],
+"0e414acb-6128-4a51-9466-ef105514e86b": [
+"Forest"
+],
+"0e4167bd-b5ab-452a-956d-885ef40e2354": [
+"Island"
+],
+"0e4ba51b-b7d7-49d8-a370-b4262eea2086": [
+"Mountain"
+],
+"0e9f717f-5b6c-47a6-a21b-86040217e1b6": [
+"Snow-Covered Island"
+],
+"0ebf33bf-ac8e-4705-b884-0390e9a08143": [
+"Mountain"
+],
+"0ed93f9f-a8dd-405a-9f12-b584e13c9671": [
+"Forest"
+],
+"0f059d26-b60e-4856-b543-56eb211e6937": [
+"Swamp"
+],
+"0f0decac-46f4-4eeb-af2a-e5ba5aef86ad": [
+"Island"
+],
+"0f0fc19c-8f0e-41b2-a564-ac4d992453d0": [
+"Snow-Covered Mountain"
+],
+"0f4812cf-f947-49a2-a14b-26812338f925": [
+"Swamp"
+],
+"0f5edf15-99a6-48ca-a29c-437a6fa03009": [
+"Swamp"
+],
+"0fb5e5e8-dd63-4ef0-ae05-7c9e4173c4e5": [
+"Swamp"
+],
+"0fbc414d-89f2-4c29-b85f-8d17d32b2cd6": [
+"Swamp"
+],
+"0fee6fbe-69af-4c80-8a81-a72cbc9c189a": [
+"Island"
+],
+"0ffc9c9f-3beb-455c-be91-807159640033": [
+"Swamp"
+],
+"10339d5d-6413-4bcc-bcb6-d7263dd94c80": [
+"Swamp"
+],
+"10438f82-cd41-458d-9d19-4e2e056f4c02": [
+"Plains"
+],
+"104bfe85-3468-45fc-bd41-53f4190827bc": [
+"Swamp"
+],
+"1079313a-3aa6-43a7-96dc-e938a241d72a": [
+"Forest"
+],
+"10ae9045-d8b7-4764-bbf0-4dce926940e5": [
+"Island"
+],
+"10c31eb3-e009-453b-881e-11707c732984": [
+"Swamp"
+],
+"10e82ff4-2aa1-43f9-88a7-6cb980210486": [
+"Forest"
+],
+"111302d3-8d2a-4c27-ad57-9d41636829dd": [
+"Forest"
+],
+"112ca719-6d1a-4af7-8067-9fc0830c6ca9": [
+"Mountain"
+],
+"11430893-02b5-427e-b614-653815105a44": [
+"Swamp"
+],
+"11690791-5c06-47ae-8631-220d51016bec": [
+"Swamp"
+],
+"1171e31c-76a6-4cd4-a2d1-2b54f2b54114": [
+"Mountain"
+],
+"11ce9f45-c0be-4bcb-888a-d2592fadec06": [
+"Mountain"
+],
+"11e8f75b-2d51-4368-a279-d16f2d2465a8": [
+"Plains"
+],
+"126c2f39-2309-4e82-a2f6-395858577048": [
+"Swamp"
+],
+"127ebf4c-09ae-46aa-a0fa-b44ff685850a": [
+"Swamp"
+],
+"12860611-ae7e-42af-bd81-510a09cd3451": [
+"Island"
+],
+"129fbd55-1648-4a84-bcc6-64f4fc5ddfe3": [
+"Mountain"
+],
+"12a67680-9716-4389-b55d-45f88b6efdee": [
+"Forest"
+],
+"12ad349e-f724-4073-af7b-8dcbb6b3daec": [
+"Plains"
+],
+"12b4ec3a-6f78-4a10-8b19-3f80c04f2247": [
+"Mountain"
+],
+"12c2f70b-7a22-4a7d-8a1b-1411a176cbb3": [
+"Swamp"
+],
+"12da7369-0b67-4d50-bbfc-ec6f31669cec": [
+"Island"
+],
+"12f6ff4b-f2ed-4e4e-adcd-b94d73d05954": [
+"Plains"
+],
+"1303e126-ed46-457e-a806-0b7e7cfb4377": [
+"Island"
+],
+"1311f4de-4acc-4a6e-98bb-1f716e31a480": [
+"Island"
+],
+"132834b7-9ca7-4973-be81-d41ef4512a9d": [
+"Swamp"
+],
+"134a9ef4-e082-4518-8903-b2aaf47748f1": [
+"Snow-Covered Wastes"
+],
+"135c7ed4-82c2-4081-84b4-7c2ebb5340ff": [
+"Mountain"
+],
+"13687f76-5762-4a70-a8bd-e4d60521f603": [
+"Forest"
+],
+"13a99345-a15d-4b65-b9db-d330203d95ce": [
+"Island"
+],
+"13aca180-37c3-43aa-b2e2-d37a4b5ea775": [
+"Mountain"
+],
+"13dd9e1a-a378-4947-ae4e-0ee4f1d63716": [
+"Plains"
+],
+"13f5dc83-869b-4474-8fb6-7e7778c08b46": [
+"Swamp"
+],
+"14209661-14c7-4ba0-97d8-bd595df3b9b5": [
+"Forest"
+],
+"1426ddd5-9b71-4505-a4a2-25f9d41769b7": [
+"Mountain"
+],
+"145071b4-5241-4f52-ada0-7cbe1d19d11e": [
+"Island"
+],
+"1457f06d-c121-4416-9acb-07442faa2a51": [
+"Forest"
+],
+"145da60f-d850-4fff-be4d-f7ae84c11940": [
+"Plains"
+],
+"147d809f-3ce8-4992-be66-c0e214be33f7": [
+"Island"
+],
+"1496a51e-1844-4a92-bba2-c1212ba697dd": [
+"Mountain"
+],
+"1498d761-11f8-4893-8287-388b6ecdf045": [
+"Plains"
+],
+"14cb530f-3783-485c-8ccd-c6eccd680f1c": [
+"Forest"
+],
+"14cecf23-1ca8-4096-86e4-c66e1ddbed7c": [
+"Swamp"
+],
+"14f3c05f-a907-42ac-b8d2-6948ada9bcc2": [
+"Swamp"
+],
+"14f535ee-7ec0-4b11-8ffe-7c67493e77e9": [
+"Island"
+],
+"1532ef81-bab4-4498-aa6f-e7b9dcefec98": [
+"Swamp"
+],
+"1551c344-7414-44f7-8b8b-343b9aaeeab1": [
+"Swamp"
+],
+"157dfb2c-428b-41a6-aead-f8809291957d": [
+"Island"
+],
+"1580b8b7-d192-4ff7-9efc-7b19bed8d573": [
+"Swamp"
+],
+"159bad9a-e1cd-44a4-a2ad-1f6db940cd66": [
+"Island"
+],
+"15d6e2da-6052-45bb-b763-111d96889239": [
+"Mountain"
+],
+"15e26674-6016-4851-ba02-51c7e390ddea": [
+"Swamp"
+],
+"15fff07f-f6f4-4f6e-9fda-0a18fa46a54c": [
+"Forest"
+],
+"160e4a5b-76a1-4bfb-9f61-10436a2d6acf": [
+"Swamp"
+],
+"1615e4b0-0e10-4475-9579-e8361228e594": [
+"Mountain"
+],
+"162fe8ad-fee8-4bae-a53e-12dd15ffb20d": [
+"Island"
+],
+"1645de80-d71f-42eb-a8e7-d5e419284252": [
+"Swamp"
+],
+"1646c495-9af8-4fd1-8d16-e11b2b93e1d8": [
+"Plains"
+],
+"164a6458-3626-423f-a0b2-5c7659873159": [
+"Mountain"
+],
+"16ac0399-6542-4ab7-9eb8-89bb0408d406": [
+"Swamp"
+],
+"16f953f0-ff4c-4a58-a753-668698444640": [
+"Mountain"
+],
+"1736f924-8205-4ff4-95ce-c9094bca26cd": [
+"Plains"
+],
+"17763e60-6dc4-42d7-bd11-1a06c87dca06": [
+"Swamp"
+],
+"179204fd-6560-4aa2-8ee8-14ea04ddc501": [
+"Island"
+],
+"17bd8159-311b-47e1-868f-25a915cc59eb": [
+"Snow-Covered Swamp"
+],
+"17d07b72-e64b-48fa-90c7-29afb731558d": [
+"Plains"
+],
+"17d9d2b6-6df3-4d83-a54f-9ae4ed8d9145": [
+"Snow-Covered Mountain"
+],
+"17ddde5d-dc78-443e-a3dd-4fedcd953603": [
+"Plains"
+],
+"17e68ea7-c90a-4b3c-b230-2aee77879521": [
+"Swamp"
+],
+"180b47cc-0477-4291-bfb8-0e8448e48968": [
+"Swamp"
+],
+"187af99e-44c4-4dbe-8cf1-e8e1da427a54": [
+"Mountain"
+],
+"18a8544f-8797-4390-a9e8-f1ccb41f27c1": [
+"Mountain"
+],
+"18ae0b7d-93bd-4beb-b9d5-a78194f690d8": [
+"Mountain"
+],
+"18df2f0d-5740-48cc-8eb6-e068dcab00b6": [
+"Swamp"
+],
+"18e17284-34d7-4f8e-a788-d694773a882b": [
+"Mountain"
+],
+"1905bb50-ec9b-41a3-b06c-10f934cdf184": [
+"Plains"
+],
+"1929137a-387a-4593-89d4-c00e5cbcf8b1": [
+"Plains"
+],
+"192c1b5a-5fff-4c38-8cd1-e085dca31823": [
+"Forest"
+],
+"1930c957-67d6-49a4-9092-1252ca42fdcb": [
+"Island"
+],
+"193b50cf-7fec-4cbb-b7fd-dc3b4530e647": [
+"Swamp"
+],
+"194d8c02-c021-4e75-b869-fa5338ff26be": [
+"Plains"
+],
+"196331c7-d826-48a2-9d39-198e0b1822b8": [
+"Swamp"
+],
+"198617c1-c372-443e-8884-94ed5583f9cb": [
+"Swamp"
+],
+"1997f84f-2af1-46fe-8851-72c0109024c2": [
+"Forest"
+],
+"19af3951-7a2c-417c-ae0d-997042fcc7ee": [
+"Island"
+],
+"19f35fcd-204a-4413-9905-02b43977a1d3": [
+"Wastes"
+],
+"1a18d2c0-a247-4632-8507-95315cba96bc": [
+"Forest"
+],
+"1a201700-373d-4a13-8139-84a31257c97e": [
+"Island"
+],
+"1a3e67ce-bf34-4646-867b-0ffac26f79ec": [
+"Mountain"
+],
+"1a558590-bf56-4992-9dd6-ffa28e3786e8": [
+"Forest"
+],
+"1a7b8439-0377-46c3-a487-5c08b5c2e0ef": [
+"Island"
+],
+"1a8fd770-95b6-4468-bbe9-5ad4d432cee0": [
+"Plains"
+],
+"1ac20639-253b-4a3d-847a-a642f3d14c2a": [
+"Forest"
+],
+"1ad82961-4668-4628-ae2b-f74d78f03c7b": [
+"Mountain"
+],
+"1ada636c-c3b8-41fb-8300-d92018113def": [
+"Mountain"
+],
+"1ae22766-9292-48fb-b426-aab926a943b1": [
+"Island"
+],
+"1b089b79-62d5-4d07-b717-569411cd160c": [
+"Mountain"
+],
+"1b1ad60f-3cb2-4a95-832d-c1d5c98d45de": [
+"Forest"
+],
+"1b1d05ed-0a26-4f9d-b5ae-66dc2e3c8f13": [
+"Plains"
+],
+"1b1fc20e-b185-41f0-98df-1197fdb87161": [
+"Swamp"
+],
+"1b372b0d-b6aa-4e1d-842e-4cb61a87bf4b": [
+"Plains"
+],
+"1b3a0eb7-0e0c-4228-9d65-94acb6cc5929": [
+"Mountain"
+],
+"1b3d0103-80ff-4a8b-a299-b66b535aa230": [
+"Island"
+],
+"1b5de565-ab52-475d-91d5-8aa0b37f7739": [
+"Swamp"
+],
+"1b80fc72-1c51-4a06-ae9e-029f8791c3bb": [
+"Swamp"
+],
+"1b874b36-1041-47b4-addc-c619319b3f34": [
+"Mountain"
+],
+"1b9cc763-2480-428c-bdca-2998220bd566": [
+"Swamp"
+],
+"1bc9c108-d2db-415c-a8f6-8cbbba53c257": [
+"Island"
+],
+"1bd3c124-c4c5-43cc-9de0-89ec6cb2ba58": [
+"Forest"
+],
+"1be4f1ed-e406-4665-8840-d8d8c99802e6": [
+"Island"
+],
+"1bf273f7-1d7d-4fc5-bc54-7fe45801d999": [
+"Mountain"
+],
+"1c0858dd-779a-43d6-9294-de41411ce235": [
+"Plains"
+],
+"1c444222-e945-46a3-a5ad-de7ff6f69b42": [
+"Island"
+],
+"1c47feac-4e8a-432d-884e-f9afa051a97f": [
+"Forest"
+],
+"1c591b29-582f-4f53-92e7-8b7eda7b5d6f": [
+"Swamp"
+],
+"1c5f382e-dbb2-4681-a110-22fcd56703dd": [
+"Plains"
+],
+"1c720f00-44a6-431c-8d4a-ab565f6d936c": [
+"Plains"
+],
+"1c8fb466-ea54-43aa-a062-dffde229c2f3": [
+"Plains"
+],
+"1ca5e16d-d445-48d8-9bc6-eca64759dfe5": [
+"Island"
+],
+"1ca6d813-2440-4f54-8d40-b623a7334339": [
+"Mountain"
+],
+"1ca7a75d-4ad0-470c-844c-079339879989": [
+"Plains"
+],
+"1cabc6af-906d-44b8-b55f-a8a1c6309639": [
+"Plains"
+],
+"1caf8dab-a9e0-451b-a4ca-31012d507bb0": [
+"Forest"
+],
+"1cbb3cd9-6ff0-4356-b5d8-db445e6235cd": [
+"Mountain"
+],
+"1cbd1383-d95c-4330-ba83-4ec39f373867": [
+"Swamp"
+],
+"1cc89281-1c88-4232-a2f9-33e8d97fc7c6": [
+"Island"
+],
+"1cc91151-3fd6-4991-9328-a9aae7195dd6": [
+"Mountain"
+],
+"1cf78e68-adcb-4a5c-a121-13784eeb42c2": [
+"Island"
+],
+"1d9834d6-21c0-4d02-a459-17eb4aea7051": [
+"Mountain"
+],
+"1db8d892-6665-412a-978d-6db9d4d8c098": [
+"Forest"
+],
+"1dc3b722-ef5e-4756-87f8-3b2df4da4be0": [
+"Mountain"
+],
+"1df44650-acb3-40b0-ac36-b7107167ce67": [
+"Plains"
+],
+"1e2a3add-9ab5-4ef0-b719-269fa029b59d": [
+"Forest"
+],
+"1e2ed418-d421-48ef-8700-16916979e3f9": [
+"Swamp"
+],
+"1e332f39-e8e6-4b47-95d4-ef14a22bc183": [
+"Forest"
+],
+"1e5bb877-8887-4a3e-b39c-5abbd0187995": [
+"Forest"
+],
+"1e980cb2-d146-4724-a4f6-7f8a516ec280": [
+"Forest"
+],
+"1ea473cd-9212-4e6f-9e5f-5d778aad6ad4": [
+"Forest"
+],
+"1ea546d6-fcc1-4f2c-81ac-4c526750996f": [
+"Swamp"
+],
+"1eae052e-b4ba-47c2-9c05-a2d406410abe": [
+"Mountain"
+],
+"1eafb8be-1426-4fa1-8095-c4250b55f55e": [
+"Forest"
+],
+"1ec43d98-97b4-4379-be13-2f68662fb301": [
+"Forest"
+],
+"1ec6847b-bf28-4674-936b-abda05e800f7": [
+"Plains"
+],
+"1ed0994b-0294-44cf-8314-cb024eb9866a": [
+"Forest"
+],
+"1eda9108-8ac0-4439-a260-c99a3ef62516": [
+"Mountain"
+],
+"1eed94fe-6f16-4f60-b60b-b78f7799ffa3": [
+"Plains"
+],
+"1f4a00f4-d9ae-428e-b8be-257e7185c836": [
+"Island"
+],
+"1f75b2cf-f476-4d5c-9dfb-5ce01665716b": [
+"Forest"
+],
+"1f7db66c-5472-4bd9-ac46-77cb379a3d06": [
+"Swamp"
+],
+"1f8aef9e-08be-42b7-a533-499960d1c685": [
+"Island"
+],
+"1f96347b-4854-404c-939c-1c2b7758073d": [
+"Mountain"
+],
+"1f9c2643-31f6-4be4-8eda-f4dda7ad4447": [
+"Island"
+],
+"1fcd0b72-5466-4661-8456-20103468b50e": [
+"Forest"
+],
+"1fddc066-adfc-4388-a72a-6a18862c17aa": [
+"Forest"
+],
+"1fe21ee8-6c12-4d5a-98ea-8bbd46a7983e": [
+"Island"
+],
+"1ff49643-cdce-4458-b3ba-e8d5926f33ca": [
+"Forest"
+],
+"1fff95c6-f79a-48ab-8e5e-227361ba1d0f": [
+"Forest"
+],
+"2008868e-1a64-4a97-8feb-213605060055": [
+"Swamp"
+],
+"2035e318-fa98-4f92-a9e5-c8e3422f6bae": [
+"Island"
+],
+"20925b57-5bb2-414e-a7e3-57503abc933e": [
+"Forest"
+],
+"20a27f44-5c4f-4f71-9ab2-0c83b13decee": [
+"Island"
+],
+"20daddd7-e808-45b6-8964-84c87a705f6d": [
+"Swamp"
+],
+"212c4c76-cf41-480c-8a8c-5cae4633e019": [
+"Swamp"
+],
+"21333127-96b9-4638-85fd-60e3d1f1fc55": [
+"Swamp"
+],
+"2135bc5d-1b6a-4b0e-a6e7-f1db6a1dee0e": [
+"Plains"
+],
+"213a00c5-fa4c-408d-9272-ee24ab597c29": [
+"Mountain"
+],
+"2155a639-b85a-4a74-976b-55fee2855990": [
+"Mountain"
+],
+"215c9637-c316-4d3d-80d1-af217ca6e08c": [
+"Mountain"
+],
+"217e7562-a3bb-4bbb-90e3-2ff6fd107e14": [
+"Plains"
+],
+"21885c56-b5c0-4bf1-9c65-d403d3baff18": [
+"Swamp"
+],
+"21983348-8460-4ca8-b131-cd3e977291c3": [
+"Plains"
+],
+"21aa6248-c64f-4c02-bd38-e58e533701a1": [
+"Forest"
+],
+"21eddce9-2cc3-441a-81aa-01d46ce53f65": [
+"Island"
+],
+"2223dc4f-8e46-449d-868e-b6e62c7e4084": [
+"Swamp"
+],
+"22794a3b-3d56-494a-9780-c1451e7835d4": [
+"Swamp"
+],
+"22c6aae3-5439-481d-a449-76820c1b7ad6": [
+"Swamp"
+],
+"22cf5e61-86f6-4833-8346-c649ac1a3579": [
+"Plains"
+],
+"2346e481-8833-4337-96f4-c9e97cce3bb3": [
+"Island"
+],
+"23fa6bf4-b597-43b0-9d3b-3a93da2364b9": [
+"Mountain"
+],
+"24132847-d398-4363-8d90-4fa63fc23c4d": [
+"Forest"
+],
+"241c1610-41fa-4a25-b8b1-6b3dbfcfda10": [
+"Island"
+],
+"2423be19-0122-41c5-ae2b-8ff952e8e3cd": [
+"Swamp"
+],
+"244535a5-6c62-4e09-8af2-b644ef8a8663": [
+"Forest"
+],
+"244cc122-153b-4f7e-b4d9-11081a7544f1": [
+"Mountain"
+],
+"24702544-694a-4d6b-b6ff-c4aa62dbe474": [
+"Plains"
+],
+"2475e50f-9b7d-4b38-aea6-c3aa30553199": [
+"Mountain"
+],
+"24827d5e-615f-447d-9c56-04ab65d797e6": [
+"Forest"
+],
+"248ee71c-d3f5-4f5e-b120-996cdf979751": [
+"Plains"
+],
+"24aa3d37-4b4f-4c60-aaa4-4aff78d4da70": [
+"Forest"
+],
+"24dc00de-6e29-4502-ad4c-6bb0c43aa5df": [
+"Plains"
+],
+"24de664b-0ae4-4a03-bb83-dbc2364ef357": [
+"Forest"
+],
+"25000902-e3bc-44e8-b149-e27ef03cd085": [
+"Swamp"
+],
+"250047c3-ef33-4ab7-ad83-d357e150240c": [
+"Forest"
+],
+"25044b3f-f779-4fec-b4b6-6cceed3e2286": [
+"Plains"
+],
+"2571a349-db59-4356-b78f-b61279293db3": [
+"Plains"
+],
+"259ddb22-1a70-4c87-a269-4fc5215b2e18": [
+"Swamp"
+],
+"25e35b1f-53a3-4bfe-951d-4f53ac9a3d22": [
+"Mountain"
+],
+"25ec1c45-068b-47ec-a387-35ac522a20d2": [
+"Island"
+],
+"260690b6-8ab7-4f70-a262-6b62741df800": [
+"Swamp"
+],
+"26928a72-f75b-4552-aa07-d9ec5d6266ba": [
+"Forest"
+],
+"26a58e0e-f708-42d3-b122-0808975071bb": [
+"Island"
+],
+"274123bb-8342-4b1d-8efd-618cbe5b7de9": [
+"Swamp"
+],
+"27777a6f-cf59-4515-bcc4-8a6020d0d865": [
+"Wastes"
+],
+"27844319-cdf9-4afd-87c8-d48a66188b13": [
+"Island"
+],
+"27997b26-499d-44dc-be20-aee6ae913482": [
+"Island"
+],
+"28019106-d357-483f-8058-bed44ebc8a7f": [
+"Swamp"
+],
+"280ec473-f4f2-4a9a-9c21-a19174557e18": [
+"Plains"
+],
+"281cef0b-2b69-439d-8811-682b9179400c": [
+"Snow-Covered Forest"
+],
+"2825fe88-d871-4d64-946f-458ade996d5b": [
+"Plains"
+],
+"28543065-5c21-4a9f-87fd-b3fa68afb3cc": [
+"Island"
+],
+"285587a6-0fcb-42b1-b330-160944433970": [
+"Snow-Covered Mountain"
+],
+"287bdf4f-f9e6-437e-871d-47cf5e1a27b4": [
+"Plains"
+],
+"28a0b5a2-9405-4ec0-89ab-1bcdae8128e7": [
+"Forest"
+],
+"28a51d44-fa26-4c74-a63a-09948cfe934a": [
+"Mountain"
+],
+"28b5b508-f0c3-47a4-b6b1-c61063adb12d": [
+"Plains"
+],
+"28c3ad99-1fd2-4c62-831a-157f8f555032": [
+"Mountain"
+],
+"295387e8-4cef-4848-a319-3fc3f1263756": [
+"Plains"
+],
+"2960868f-40ee-4ecc-b74a-c120151147cd": [
+"Island"
+],
+"2962b685-9f11-47e2-81c5-8abb636e5cfd": [
+"Forest"
+],
+"299ce572-f4c3-479c-b237-c9c2d4da205a": [
+"Plains"
+],
+"29a6c3d6-464e-40f0-b5b0-3138f0c21120": [
+"Plains"
+],
+"29addaa5-241b-40d0-a2fb-2fb9cb105183": [
+"Mountain"
+],
+"2a1aefe3-7a61-4ed6-9af9-721331a840d3": [
+"Swamp"
+],
+"2a565a06-34d8-40e9-a402-51cef473a437": [
+"Swamp"
+],
+"2a574bec-6ef4-4e0b-8743-4471297621ba": [
+"Mountain"
+],
+"2a616df5-c1b4-4df8-8634-86bc865cd4de": [
+"Plains"
+],
+"2aa1ac16-1cf0-428c-91ae-200c284c9bf9": [
+"Forest"
+],
+"2abee333-02e4-4c1c-a836-29c2c346de43": [
+"Mountain"
+],
+"2acf0423-3fa1-4043-883e-0fd9d9cf69b7": [
+"Island"
+],
+"2b2f7010-4ddf-401e-93f7-7e646392cd78": [
+"Island"
+],
+"2b3c763b-c89f-4830-b1dc-85cf109353ba": [
+"Plains"
+],
+"2b435731-8e33-46e3-9533-400bca7715cf": [
+"Forest"
+],
+"2b5a9d4d-699d-4990-8d2f-c1b61876f119": [
+"Island"
+],
+"2b9aac9f-f59c-4962-8f7c-9f1a8eb7ba43": [
+"Forest"
+],
+"2bc02fbf-daae-4248-921a-1fce2115c951": [
+"Mountain"
+],
+"2bcc5936-de37-4e86-9f1c-7e20d312b470": [
+"Snow-Covered Plains"
+],
+"2c1e9dcd-a55e-40b7-80e4-6741e3f16ae0": [
+"Island"
+],
+"2c8ff54d-bb17-4de7-b5f1-5e54b12e187f": [
+"Mountain"
+],
+"2cae5351-9e06-4277-a843-f330a80eab00": [
+"Plains"
+],
+"2cf4e34e-115f-4ee1-870c-2b38c8a0efa0": [
+"Mountain"
+],
+"2cffff14-3a3e-44bb-85f3-e88c3e60c457": [
+"Swamp"
+],
+"2d247794-7845-4aa9-a143-f50ddc37dca3": [
+"Plains"
+],
+"2d2bb114-c095-4d3b-8e6e-3a0502947d40": [
+"Mountain"
+],
+"2d5fa04e-4d5b-4a32-91e6-8521b6265d32": [
+"Plains"
+],
+"2d63c6f3-ef02-460f-80c5-6461bdf898c5": [
+"Forest"
+],
+"2d7dbcf9-a586-4dc3-8daf-5119d098bc41": [
+"Forest"
+],
+"2d8ecfc1-0384-4f7a-9012-fd305f15e96d": [
+"Mountain"
+],
+"2db8fd83-1ebf-4808-924c-623ab86a6fb8": [
+"Forest"
+],
+"2dde90ec-2c93-40ab-aec1-1ca220504b18": [
+"Island"
+],
+"2df014dd-87f0-401c-b09e-54a7b53f6459": [
+"Swamp"
+],
+"2e0975c1-edcb-4402-b65d-be56b06ec2a2": [
+"Mountain"
+],
+"2e2b7445-0845-4a6b-9c17-1c16e2386af9": [
+"Mountain"
+],
+"2e4df6cb-ef49-4002-bf10-7670a5a926b7": [
+"Plains"
+],
+"2e53fbdb-0331-48f0-8082-2e762d78a8fe": [
+"Plains"
+],
+"2e698978-b674-4537-9ff5-78f65c8dc6b7": [
+"Plains"
+],
+"2e6a6bf6-ce4b-45f6-a407-69e1f9082c37": [
+"Plains"
+],
+"2e7578bc-3e5a-4d15-b9af-bcbeef0bb4d9": [
+"Mountain"
+],
+"2ee5ad87-a750-4da8-9f93-9fae1c7323f0": [
+"Island"
+],
+"2ee67ed3-77e7-4869-ae86-6df137f4f69d": [
+"Plains"
+],
+"2efac44a-5b68-4073-b2ab-b7868182adb3": [
+"Mountain"
+],
+"2f7b5131-44d4-4ece-8f66-0c8e3dc5268f": [
+"Swamp"
+],
+"2f865fb6-9abb-444b-8a21-b90dde76d8ae": [
+"Forest"
+],
+"2f8ae9d3-84a7-43cb-97e7-2b92449a413f": [
+"Plains"
+],
+"30024c45-2f3a-4d2a-a331-b379c9514a05": [
+"Island"
+],
+"3007a973-18e0-4ff0-a691-002e12d94760": [
+"Island"
+],
+"30221e06-8ad9-4018-b03e-6ca96a793a9c": [
+"Swamp"
+],
+"30375e8a-abff-4969-9616-9eec72ec5167": [
+"Plains"
+],
+"309062b8-38f0-4fcd-8c32-8882c7cfc897": [
+"Swamp"
+],
+"30949f8d-d6ab-483f-9aa2-a889b8a53a48": [
+"Island"
+],
+"30d77aa8-3ab9-457e-9adf-102d8307091f": [
+"Swamp"
+],
+"30f5bdb0-ece5-433e-9aa3-0bf06d7b460c": [
+"Forest"
+],
+"3135b617-9fcf-4f06-97ae-43c5fdea9ce3": [
+"Forest"
+],
+"319ab1ef-532f-4069-b924-506877396684": [
+"Mountain"
+],
+"31ab1efb-e656-4bf5-8bbe-f95aa4de5d9e": [
+"Mountain"
+],
+"320c1fef-7444-4b4f-9daa-10b37a1b9486": [
+"Forest"
+],
+"3216ffd5-663a-4b43-9d76-e8bf423c104c": [
+"Forest"
+],
+"321b1338-4f98-45b0-87f2-f1cbb20c5f82": [
+"Swamp"
+],
+"329254cd-a7d1-4ed4-a94c-873ba2169349": [
+"Island"
+],
+"32c850a8-bb9f-49fb-a0a8-46483438b201": [
+"Plains"
+],
+"33176076-a362-4314-afe8-0b26b3c2d18e": [
+"Plains"
+],
+"331c7c10-2957-42ca-8edd-efd5993f24f5": [
+"Mountain"
+],
+"3347d974-eeab-412a-89f2-7e79225f8a13": [
+"Forest"
+],
+"334b9278-1330-4667-af6f-d010152c2526": [
+"Swamp"
+],
+"3370821a-3d76-44a0-8fc7-74f2fceea0ad": [
+"Mountain"
+],
+"33924594-69b9-4803-8c29-a1e1bb8191c9": [
+"Swamp"
+],
+"33ade4df-de30-46a9-b97e-b3e76dd2b137": [
+"Mountain"
+],
+"33ec736a-920c-4944-b28f-09b1f5d00fd4": [
+"Swamp"
+],
+"343cea67-8bca-46d9-bca0-673aea1dac61": [
+"Island"
+],
+"34631512-5899-44c0-bfce-361e8dbfef70": [
+"Plains"
+],
+"346a9b6a-f43e-4680-80fd-05acf07cb247": [
+"Plains"
+],
+"34813ab6-763a-4543-8283-e5daab546e48": [
+"Swamp"
+],
+"34939352-81cb-4eb6-b3f3-2551a003d269": [
+"Mountain"
+],
+"34982580-6429-469c-ac73-8509be21ae36": [
+"Plains"
+],
+"34aea880-cca2-4357-9c00-bcf8a2a2a823": [
+"Mountain"
+],
+"34b3c997-f4c7-45d3-b737-a45e58802098": [
+"Forest"
+],
+"34fc90c2-8ae3-409f-875f-5a438ea3c2bc": [
+"Swamp"
+],
+"352cba36-a964-4154-8ae8-b17806970374": [
+"Mountain"
+],
+"35785161-0cf1-4bb6-991d-b07c6146163b": [
+"Plains"
+],
+"358509a7-f892-4933-aaa9-e00f40100ff0": [
+"Plains"
+],
+"359ddb7d-9a39-4530-b560-e48c7662a8e5": [
+"Swamp"
+],
+"35b61c6b-d86f-4edd-8b11-1fa8d49cd2f4": [
+"Island"
+],
+"35c0caf8-d167-4a18-bf6e-b7e248b05d06": [
+"Swamp"
+],
+"35c3d75b-7b6f-4d98-a394-057a30d9ff0f": [
+"Swamp"
+],
+"35c811ec-b429-4fc2-bba1-94125e91e8a1": [
+"Mountain"
+],
+"35d6df51-8250-4790-bce6-c3716d5ca5b6": [
+"Mountain"
+],
+"35f40865-a772-4085-bf2e-790098b98e6e": [
+"Mountain"
+],
+"35f561cb-5b41-44ff-bd09-9ce7111cad18": [
+"Island"
+],
+"360d0e37-93c5-4884-9265-834d3b51df44": [
+"Mountain"
+],
+"365fc600-5413-497c-9898-672bc0a574b4": [
+"Swamp"
+],
+"36b157d9-b1ca-4ea6-a090-f29e5b190f1e": [
+"Swamp"
+],
+"36ba09fa-2407-433a-b343-74cfa85a95df": [
+"Forest"
+],
+"36bdceac-81c7-4112-9723-ebd91ee663b6": [
+"Island"
+],
+"36be5145-be6d-4a67-bfec-ab4606b78b71": [
+"Swamp"
+],
+"36c30cf4-2888-4942-b554-c3ce63d6da27": [
+"Island"
+],
+"37075ef1-d9f6-4f46-8b04-949f0fc2227f": [
+"Swamp"
+],
+"3715381f-5117-41d4-b627-789a6d1ad03a": [
+"Plains"
+],
+"371fa65e-e901-45a5-8e8d-eb2a61e8497f": [
+"Forest"
+],
+"3727afb9-dff3-43da-9457-112e0887a5e4": [
+"Island"
+],
+"373e1871-4787-42c2-bc57-c02d7f1f1ae3": [
+"Forest"
+],
+"373e1973-8bed-4d7b-a6bd-e319a3391517": [
+"Swamp"
+],
+"37ae787d-5883-4d19-a651-a5151cf4cf0d": [
+"Swamp"
+],
+"37ba7594-ad90-4022-b5c4-cb9c62d7971d": [
+"Island"
+],
+"3811ac18-cd8e-458c-83d5-8bb1f08ab46a": [
+"Mountain"
+],
+"381a8778-bcab-4847-95df-8eabf7dd858d": [
+"Plains"
+],
+"38245465-e0b7-42c0-b40d-568c1a24e3bd": [
+"Plains"
+],
+"38652364-622b-494d-8580-eb9b843026bb": [
+"Mountain"
+],
+"38e02028-4006-4631-a62d-affaa3bc8e24": [
+"Island"
+],
+"38e365f1-fa5d-4fd9-a11d-097f667a035d": [
+"Swamp"
+],
+"38ecaea1-854b-445c-a23b-aa53b3ea2cb6": [
+"Forest"
+],
+"38ffbe48-6e1b-4c12-9b42-90a97a9ff76c": [
+"Mountain"
+],
+"39194c54-d232-4a95-aa90-3007e031254e": [
+"Island"
+],
+"395a8d71-37ee-4876-8b44-0970ad3a56c8": [
+"Swamp"
+],
+"39778ad6-3ab9-4472-9e90-8d990f281037": [
+"Mountain"
+],
+"397e77af-52f4-4652-b68e-11698c3745be": [
+"Island"
+],
+"398729d3-09de-4a7b-b847-28331b9074b0": [
+"Forest"
+],
+"39b3cdc9-259b-40ab-8a8c-5ecd8c879fd0": [
+"Island"
+],
+"39d4466f-39b2-4871-a24f-2f1817cad8c5": [
+"Mountain"
+],
+"39e1e741-9287-497b-a859-90f339365e5a": [
+"Forest"
+],
+"39e6f47b-1e36-4c15-bb65-fd99e6dfc20c": [
+"Plains"
+],
+"3a4dcd0d-b372-471a-a383-9866754fd56d": [
+"Plains"
+],
+"3a9e1620-72d8-42ae-b01e-bf5eb337a23d": [
+"Island"
+],
+"3abda20d-268c-4463-ac7f-85c0f492c6b6": [
+"Mountain"
+],
+"3abe1129-91b6-483f-ae4a-643e9233dd9e": [
+"Island"
+],
+"3ac9c8be-e709-4fe8-aed3-ae9ac390782b": [
+"Forest"
+],
+"3ae6edae-75d2-4cdb-8a97-f4d6c94a9988": [
+"Swamp"
+],
+"3afd9cbb-f9a1-46e5-ac1f-5381ac9d0410": [
+"Plains"
+],
+"3b022529-b95d-4338-b4be-0d26fc37f2df": [
+"Forest"
+],
+"3b1a2830-e080-494f-b476-5217395885d0": [
+"Plains"
+],
+"3b312d0e-cd9d-4f2d-aeb8-e512c1bdc972": [
+"Island"
+],
+"3b3277ea-cd80-4df0-ae6f-a6a8efe82bc4": [
+"Island"
+],
+"3b6bfcc2-75e3-40ac-be3f-7b0acdbb85df": [
+"Snow-Covered Island"
+],
+"3b6d5669-f95b-4aba-9f9b-8eaa93b5e9e7": [
+"Mountain"
+],
+"3c18c13f-2ebb-4a2f-8ea2-8b25e4acf81d": [
+"Mountain"
+],
+"3c218177-de05-419b-89b2-4dbf77ed4e52": [
+"Mountain"
+],
+"3c3b6777-10af-49c8-8f7d-1a8dff2ddf31": [
+"Plains"
+],
+"3c5904cc-c600-4c2d-b382-2c29ea3fb16f": [
+"Swamp"
+],
+"3c5967b7-d58c-4419-8767-ea36664d006f": [
+"Swamp"
+],
+"3c673130-6c43-41d6-9690-5c731fcec928": [
+"Swamp"
+],
+"3c74d459-1fd6-4d75-be8c-dc210431dbcf": [
+"Forest"
+],
+"3c9a3a06-91a1-4480-bb05-c545d1e2020d": [
+"Island"
+],
+"3cc48b6b-1262-4b33-b086-94d775ad359d": [
+"Swamp"
+],
+"3ced13c8-fd55-4621-b05d-83ea7643d88f": [
+"Plains"
+],
+"3d5ac0b4-2149-47d9-b196-f1c5c40471a7": [
+"Forest"
+],
+"3d60d703-ca45-4610-837a-826e8d1e8d11": [
+"Island"
+],
+"3d6f0b33-7a96-494b-af9e-92aee5814fa7": [
+"Swamp"
+],
+"3d77eb81-87e3-47be-b924-b46d075c6c38": [
+"Mountain"
+],
+"3d8e115c-a320-4f28-a189-c5b1e8a17b78": [
+"Forest"
+],
+"3dac89df-a5ab-418f-9416-96bfd75f96bc": [
+"Mountain"
+],
+"3db7d7b1-6975-48ea-8554-98c6be7d3f67": [
+"Swamp"
+],
+"3de6ac31-aa28-4376-a12c-4cb240b7312f": [
+"Plains"
+],
+"3e119878-25cd-4df4-b008-d9e185279c61": [
+"Plains"
+],
+"3e4423e5-9ea6-42d8-9360-01fcb5a33b98": [
+"Island",
+"Snow-Covered Island"
+],
+"3e6bd375-f637-4655-bf54-b96405e36d15": [
+"Island"
+],
+"3e93e425-4948-40b2-bf62-d0025d111f65": [
+"Mountain"
+],
+"3e99a5b2-941e-4edd-84ad-b13039388367": [
+"Plains"
+],
+"3eb0a91e-924b-42d4-9146-11ad35ac01e7": [
+"Island"
+],
+"3eb5ff0d-17d8-4954-acc6-d55313830b1d": [
+"Swamp"
+],
+"3ec4d97f-22e7-453c-ae42-de05cd59410f": [
+"Forest"
+],
+"3ecf19d2-7502-4a64-bfb9-2eb91f668e4f": [
+"Forest"
+],
+"3efd5c74-fa2d-4610-bf7a-c19f220e7d8e": [
+"Forest"
+],
+"3f120784-e573-4048-a364-d69e7a3a93ac": [
+"Island"
+],
+"3f3ea771-ca49-449a-95cf-2bbe5c2010d7": [
+"Mountain"
+],
+"3f513165-89f7-4d39-a00c-3d927a3835f3": [
+"Plains"
+],
+"3fa0e6f6-ca35-4f37-bcb3-4935273b6da2": [
+"Swamp"
+],
+"3fb82e07-d9ed-4fe9-b478-3dca5169b0ad": [
+"Island"
+],
+"3fca7031-9b20-4421-81c7-eb6d21c1b343": [
+"Mountain"
+],
+"3fdf7908-fbfd-45bf-acec-76d84f82f319": [
+"Island"
+],
+"400eed7f-5ac4-4cd6-8c2d-d1b422ddf0af": [
+"Mountain"
+],
+"405bde2d-9e67-4768-9c51-cad69b84a84d": [
+"Swamp"
+],
+"405d4971-d4d1-4aeb-82b2-63a2076c8a53": [
+"Plains"
+],
+"40603d2f-3af5-48e1-9c13-ea637f3412fc": [
+"Swamp"
+],
+"409213f9-3f69-4025-acbd-40b8f0dc8445": [
+"Snow-Covered Plains"
+],
+"4096f8f7-94d1-4f7a-a15b-a35ce04d1a93": [
+"Swamp"
+],
+"40a5c317-c5f4-4381-8d22-2ec39566cb64": [
+"Plains"
+],
+"40b173d4-026a-4bcc-aeac-d02ff9f1d18d": [
+"Island"
+],
+"40b4f949-6037-4d84-bef8-703a51b06ef9": [
+"Island"
+],
+"40b7caf5-f1c6-4a38-8d5d-29f7206c7b93": [
+"Mountain"
+],
+"40bd2cbf-68f6-4ae8-bf79-9cae8a805b76": [
+"Forest"
+],
+"40c5d2a9-3764-4d1b-8597-114b9d3fa4c9": [
+"Mountain"
+],
+"40d1bd27-0a9d-47be-bc7e-3295fc32a20e": [
+"Swamp"
+],
+"40e03e7a-3bf9-4357-b86a-057578dc46e5": [
+"Mountain"
+],
+"4109fde8-77d8-4a03-ac7b-5d32d3100bf6": [
+"Island"
+],
+"41192e55-c32f-4d2d-996c-2982a1aade56": [
+"Mountain"
+],
+"4156c87b-7f9c-47bf-9910-1b465339c8a7": [
+"Forest"
+],
+"4163506c-13cc-441c-89fc-9a683c10165a": [
+"Forest"
+],
+"416b718e-c3f7-4b72-afe9-2ed1ecf72a3e": [
+"Mountain"
+],
+"4170b7e1-e6c2-429b-b8d2-6f3fc4d92099": [
+"Plains"
+],
+"41b13e1e-6a1c-45fb-bf9c-81c1254bfedc": [
+"Forest"
+],
+"41bd32ff-bcce-4d0f-ab35-82ba39d2ec3e": [
+"Forest"
+],
+"41c34d48-c309-4a5d-a9a1-5209134ca748": [
+"Forest"
+],
+"41cc8fb1-5820-456b-a840-f1035a40b2a1": [
+"Mountain"
+],
+"41f4ff78-cb20-4763-b4fe-a98d3d5cdc41": [
+"Swamp"
+],
+"4207d218-2401-4bfc-80c8-19908035f56e": [
+"Mountain"
+],
+"420d057f-4cba-4907-8a0f-6cd9ea8d89db": [
+"Swamp"
+],
+"4264a5a1-1328-42b3-b6bd-0007d06ee01c": [
+"Plains"
+],
+"42b320a2-708e-4ff6-a248-5a9ec2e243ed": [
+"Plains"
+],
+"42cfae93-6ab9-4214-b7e6-21bfc158eb9d": [
+"Wastes"
+],
+"42dedeae-a566-4574-b035-1a848cd5247e": [
+"Island"
+],
+"42f39945-b04d-4704-b858-e6ff27673fdf": [
+"Island"
+],
+"4364fa94-f40d-446a-a701-56d14b3d8962": [
+"Plains"
+],
+"436cd602-5b1f-43f5-b543-98e53383c298": [
+"Plains"
+],
+"43744bc1-648a-47ff-9e44-e042a4fa35d2": [
+"Forest"
+],
+"43838d3b-dab2-4c31-9987-26f57ed5681f": [
+"Island"
+],
+"4397b2e6-586d-4bd7-ab5d-30377b77e4e4": [
+"Forest"
+],
+"43a51a36-ed54-437a-b38d-340b4c247e0e": [
+"Island"
+],
+"43b192c5-396f-41b2-913c-b8a204ce5e58": [
+"Plains"
+],
+"43d9f55e-3b01-427b-a516-4ad6855e9e1c": [
+"Mountain"
+],
+"43ef091b-5943-4fd8-8853-3e00b568c727": [
+"Forest"
+],
+"442ebc06-ec49-4f82-b089-d7060865b735": [
+"Swamp"
+],
+"444473c1-7d7b-465c-87a9-5a8e745ece99": [
+"Plains"
+],
+"448ed0e4-aaed-47e6-96a8-b89773dcdd2e": [
+"Swamp"
+],
+"44bc832d-08e5-45a3-9f4e-3790a21c8d3d": [
+"Island"
+],
+"44bd2f77-8f1a-400b-941f-70d3712f4dfe": [
+"Forest"
+],
+"450629be-412f-4fc3-ac9a-6bd1daf95c0f": [
+"Island"
+],
+"45063e2e-a835-4110-961a-b30b9a9c1679": [
+"Plains"
+],
+"45075a4d-8344-448f-9f93-0348bbd8c969": [
+"Mountain"
+],
+"454bbe67-c5ed-45f7-9a34-3da0cb2d5561": [
+"Plains"
+],
+"45a0e760-2c7f-473f-a50b-9bfe0726406d": [
+"Forest"
+],
+"45af52ad-f75a-4273-a4d1-3156659fe388": [
+"Mountain"
+],
+"45be4e62-ce07-4f59-96ac-e6593c7b5a41": [
+"Forest"
+],
+"45d14931-becd-4d6a-b036-5c8f1768fb1b": [
+"Mountain"
+],
+"4625e9cd-8ee3-494d-b400-77a4023bec34": [
+"Island"
+],
+"4628d08c-cc51-4c6a-9258-6b5f12513281": [
+"Swamp"
+],
+"4659bf62-d266-457a-925c-b1eed8563033": [
+"Swamp"
+],
+"46a54a63-cef3-4edb-ad93-bd980439d82f": [
+"Forest"
+],
+"46b18a0a-c710-4341-910b-cf2ea34f184f": [
+"Island"
+],
+"46d1c5f2-9f74-4908-8a8c-4d3bd09fe9e9": [
+"Swamp"
+],
+"46ddb144-fabe-4c0b-8604-e730d41545af": [
+"Swamp"
+],
+"46e9fbed-77d7-4712-a44f-691c4e98c3f0": [
+"Forest"
+],
+"472c077d-d852-4b3a-b439-2dca473b5bb6": [
+"Forest"
+],
+"473e4829-e910-492d-a672-dd3682c080a0": [
+"Island"
+],
+"479c404a-39f9-4df5-9040-1e9a45844b89": [
+"Island"
+],
+"47ba030d-98a0-498c-a509-b5cf81477b65": [
+"Plains"
+],
+"47efa4f8-bf7e-46e4-b1c3-7ffdcb8f1c16": [
+"Plains"
+],
+"47f2a00e-3295-4df3-9294-bab8ea8f688a": [
+"Mountain"
+],
+"48282f02-4fc1-4ad0-a676-e37a53b3ad32": [
+"Forest"
+],
+"483272eb-d80c-4918-9e73-37ba25cc9236": [
+"Island"
+],
+"4874ec1e-2e4a-4375-a3b7-891618d4b52c": [
+"Island"
+],
+"48962fe7-2d40-4d79-8240-d37e57f7b705": [
+"Island"
+],
+"489cb2e6-8f16-4318-9039-34e1921d8d95": [
+"Island"
+],
+"48c97321-ca54-4ad8-ad64-cb6fc77a1eff": [
+"Island"
+],
+"48dfe1ee-3559-41ca-bdad-629a7005199c": [
+"Plains"
+],
+"49226cc5-ddf8-424b-9de7-afbf586530e9": [
+"Plains"
+],
+"498089b8-e751-451d-9f97-9f43f1d3da82": [
+"Forest"
+],
+"499656fd-04ae-4bd3-a5be-67eedf7d280c": [
+"Island"
+],
+"49e42a5f-3347-4aa4-a600-dad810304420": [
+"Swamp"
+],
+"4a1ff863-53cc-4b37-85a5-4ed5169010af": [
+"Swamp"
+],
+"4a338392-ade4-479f-8cda-671d5d737169": [
+"Swamp"
+],
+"4abfa642-f397-416e-9d9e-36d2ef567b94": [
+"Forest"
+],
+"4addd110-60a1-451c-9b6e-990a0a5096a0": [
+"Swamp"
+],
+"4af31c04-7677-43d3-8cb8-9f9f0e3b1b69": [
+"Island"
+],
+"4b213f78-9df3-450f-92c3-604b5739ab2d": [
+"Forest"
+],
+"4b299e6f-c680-4c22-9a16-5b0f9ec3e2f7": [
+"Forest"
+],
+"4b6a6eb6-5136-4026-9dfd-bd4ffef4eee0": [
+"Plains"
+],
+"4bea397c-61aa-4e69-80ec-2e08b8663eba": [
+"Swamp"
+],
+"4c14d7c1-6157-4424-878a-3d8f3fee80b2": [
+"Plains"
+],
+"4c350f7b-98c5-4694-a1a5-1f885ff121d8": [
+"Swamp"
+],
+"4c53fed9-d725-4024-8a70-6d7409d902cb": [
+"Mountain"
+],
+"4cb738c2-f7eb-43a0-9543-23346e60a0e2": [
+"Island"
+],
+"4ceccdfe-2bc6-4133-a6d5-79a2dd112483": [
+"Mountain"
+],
+"4cfaf5dc-8620-4c88-90df-5a441d385507": [
+"Island"
+],
+"4d00ba87-73f6-40bf-ab47-755854042bd1": [
+"Island"
+],
+"4d14e617-f05f-46a7-a171-40a304ee4e96": [
+"Mountain"
+],
+"4d3e246d-9dce-45b2-a4c5-e3d1ef039669": [
+"Mountain"
+],
+"4d749ab1-ff52-429c-aac1-391a00922f81": [
+"Island"
+],
+"4d85465b-8dc6-4014-8270-172150d6b13d": [
+"Swamp"
+],
+"4d9c38ff-7214-4e6f-a6d9-479c1d323457": [
+"Island"
+],
+"4d9c3dfa-0bb5-43a4-b367-b8e4a9fbffe9": [
+"Mountain"
+],
+"4db37e74-9d18-4e13-82f0-9943ca5faeca": [
+"Plains"
+],
+"4dbe1360-8917-4937-b0c1-22a25d7239ef": [
+"Swamp"
+],
+"4dfa79f4-1c84-45ff-9e97-de176a501e0b": [
+"Island"
+],
+"4e09bbd1-de2b-47ae-b704-c8c24f4eecf8": [
+"Swamp"
+],
+"4e20b017-82fe-4aa3-90e0-34eac17082b4": [
+"Island"
+],
+"4e695a6f-295a-46db-8a70-5228be43d3d3": [
+"Mountain"
+],
+"4e73a4f6-0012-47f2-a9ac-8079a838acdc": [
+"Swamp"
+],
+"4e796899-39a3-4ba0-b300-5ae650de1483": [
+"Plains"
+],
+"4eaad250-19ec-49cf-ab4a-891ec8b9f645": [
+"Island"
+],
+"4eab1d3a-370f-4611-84a8-83b422d772f9": [
+"Forest"
+],
+"4ec79b24-0eb5-4696-b469-f2b1dadb4433": [
+"Forest"
+],
+"4f02665c-8099-4c98-905f-37e7763faf21": [
+"Island"
+],
+"4f3763d1-2108-4a03-9021-e8aba6bdac7a": [
+"Plains"
+],
+"4f3bd71b-bf11-4063-8718-c25975660b11": [
+"Mountain"
+],
+"4f8d0727-1808-44a5-b4e2-ec9cd578971a": [
+"Mountain"
+],
+"4f9f8110-0420-4350-9343-f50c4c892186": [
+"Island"
+],
+"4fb5296e-ec0f-4451-ba77-5295019d28d3": [
+"Swamp"
+],
+"50416b62-6def-4fd5-99b2-5f208eb14db1": [
+"Island"
+],
+"5046ec57-d2d7-4005-b09f-7774654da77f": [
+"Island"
+],
+"504bec61-0732-49f4-9f1f-dedffdd27b3b": [
+"Mountain"
+],
+"50538a79-0bb1-4cae-bb01-8ed023572b1e": [
+"Swamp"
+],
+"50d925af-12ab-40c0-bd56-37b03c1887ce": [
+"Forest"
+],
+"50f7b91c-0f9b-43cd-bec0-a4508cb3f12f": [
+"Plains"
+],
+"510e97c0-0977-4a72-af05-f1e83c043506": [
+"Forest"
+],
+"512415c0-c591-4448-b731-acb878c5747c": [
+"Swamp"
+],
+"5135fae1-7fc9-4635-b166-b30433811017": [
+"Mountain"
+],
+"516a4304-248c-4610-b326-88d6333a9eb2": [
+"Island"
+],
+"516f0ac6-de70-4e72-8761-208e8e3e46d0": [
+"Island"
+],
+"51760f20-39b1-4f54-9e0d-f424a7bede15": [
+"Island"
+],
+"517afb01-3031-4d13-82dd-243a2cf8fdc0": [
+"Mountain"
+],
+"51ce55dc-a25b-4a9a-9d0e-dd61c1d573e8": [
+"Plains"
+],
+"5207b29b-8984-4bb8-a113-21f752c14d0b": [
+"Mountain"
+],
+"52581971-1ae7-4a03-a816-f6f537106d85": [
+"Forest"
+],
+"525d9efc-a58c-4bcc-bc36-28f1753c40e3": [
+"Mountain"
+],
+"526d9331-a283-4d62-9b87-0b3e7e43df47": [
+"Island"
+],
+"52759a22-0440-4b28-b239-42242acc3580": [
+"Forest"
+],
+"527a4a9a-1fe9-44e0-bdae-5f812e7bd318": [
+"Forest"
+],
+"528668ee-7a94-4cca-be92-f9bc35caa3f2": [
+"Forest"
+],
+"52b46017-e064-49a6-80e3-577d6882e5ea": [
+"Swamp"
+],
+"52b82222-b428-4967-b086-5c3a8f9c10b0": [
+"Plains"
+],
+"52cbc529-e384-4de6-8f03-89539df9484f": [
+"Plains"
+],
+"53277333-c500-4eee-ab2e-a6a59df2ad8d": [
+"Island"
+],
+"53787f70-075b-4d63-a972-d36c84190063": [
+"Island"
+],
+"538136cb-2d53-446d-97c5-4a6a52281d3b": [
+"Plains"
+],
+"53849002-c032-40ed-b3f4-96c9634b5ecd": [
+"Plains"
+],
+"5397aedc-9f5a-4931-a717-fa22f2c70ab0": [
+"Island"
+],
+"53de17cf-a9a3-42f7-b68b-f6055457856c": [
+"Plains"
+],
+"53fecfcc-4d5a-41df-b290-254fb89faaa2": [
+"Island"
+],
+"541be22b-2e3d-479b-8bb7-c8c4c8764bd9": [
+"Mountain"
+],
+"543e9579-2a94-43e1-9d5c-f43874725839": [
+"Plains"
+],
+"54598a62-041e-47c6-bea6-7385e845fdef": [
+"Forest"
+],
+"5486b9b5-521e-4d4d-9177-7e3bae956c45": [
+"Swamp"
+],
+"548b914c-ad17-4f01-b521-5e37315d5413": [
+"Forest"
+],
+"54cea436-0c58-40db-9aae-f1cb90e366b6": [
+"Island"
+],
+"54d35b1c-07c6-4692-a00a-24ee56649391": [
+"Mountain"
+],
+"54ea7add-a4e6-4e87-97fe-b5d5b33df90f": [
+"Snow-Covered Mountain"
+],
+"55068432-c289-4467-b7b4-f40639340297": [
+"Island"
+],
+"555bfa08-599b-4d78-8ac5-bc5894fb2202": [
+"Mountain"
+],
+"55768170-10d0-49ba-89a2-2bdc9ecd1817": [
+"Forest"
+],
+"5588ba98-4d59-4f11-b317-9de705fd74a8": [
+"Forest"
+],
+"558f7922-7b95-45dd-8d45-a7126b6b1586": [
+"Island"
+],
+"55b93630-ff8e-48f5-a17d-d87384b32363": [
+"Plains"
+],
+"55d7e484-a076-4fc8-b77d-f2edeabc4377": [
+"Plains"
+],
+"55da14e2-9025-46da-ade8-e16f632dbb66": [
+"Plains"
+],
+"561944f5-dbc0-4474-9dd4-ed218ad1270a": [
+"Forest"
+],
+"5630e2cd-465f-4e33-be14-c3031ac28196": [
+"Mountain"
+],
+"5636599e-b9c7-4436-a377-eddf2318109d": [
+"Island"
+],
+"5655cb0d-7446-4ada-b22f-d5ded8ee659f": [
+"Forest"
+],
+"565bee81-e23b-4902-900d-236f192f5976": [
+"Swamp"
+],
+"56c62581-e03e-4a21-8fa6-ac8a3b4ff698": [
+"Swamp"
+],
+"571852a3-ef21-4714-b120-b4dd68e2c05d": [
+"Swamp"
+],
+"5734ef0d-cf34-429d-87cc-0d3052fc6c08": [
+"Mountain"
+],
+"5764780d-f0cf-446b-af26-d1b69859930c": [
+"Mountain"
+],
+"576835fc-e672-45f0-b910-017e63a01ad1": [
+"Swamp"
+],
+"57bc180e-901e-4ce3-84a7-3fa9c265d328": [
+"Swamp"
+],
+"582b0691-a086-4eb0-b8f2-75fc2dbea0b0": [
+"Island"
+],
+"58381307-0fed-44da-bad6-0ce9c9896642": [
+"Plains"
+],
+"58574b12-535d-44a4-b0e0-3283a9720cae": [
+"Island"
+],
+"58b105a5-1239-4d97-971b-d1a9ceeb88bb": [
+"Forest"
+],
+"58c72dd5-4605-40f6-ae5e-1809fc4351ec": [
+"Island"
+],
+"590fb57e-835d-471a-b032-1a2c3b7ad67f": [
+"Plains"
+],
+"5910ff5e-bf6c-4ff6-a3fd-0caeffbb5b92": [
+"Forest"
+],
+"592fb33d-f02f-482e-abb5-18d19f3e4da1": [
+"Island"
+],
+"593584cd-d5a0-4f60-89dd-1fdf2b1b44c9": [
+"Island"
+],
+"5961d3bd-a091-40cb-93cf-8575e484da16": [
+"Mountain"
+],
+"59727e97-73c1-4aed-b64c-15470e1b05e5": [
+"Plains"
+],
+"597d7a74-b41a-4be8-a05d-03083b7591de": [
+"Island"
+],
+"59cfd27d-8049-4503-b33a-d1fa0c931fe7": [
+"Forest"
+],
+"5a186e79-8371-4a63-9ba8-8660ec930f91": [
+"Forest"
+],
+"5a6bbfa9-4075-48e4-b06a-78e31477bd3f": [
+"Forest"
+],
+"5a803c8c-9fe3-4346-8ef7-6b4ab31f0c03": [
+"Island"
+],
+"5a90ca31-c07c-40de-b8d6-d8858f6c16d4": [
+"Forest"
+],
+"5a98b083-c23a-4df4-93ac-ec45d2876e28": [
+"Forest"
+],
+"5abbd403-6a2a-4cd0-ab41-0351404f5696": [
+"Mountain"
+],
+"5ac62682-6910-4bf4-a223-1e1edb659399": [
+"Island"
+],
+"5ad3ac61-8296-40b5-8716-70f449e2f37b": [
+"Forest"
+],
+"5b06cf9e-f2ae-4574-9d04-e6b39ffcedcd": [
+"Swamp"
+],
+"5b568f25-52bb-474b-aac2-881489e4e7ea": [
+"Plains"
+],
+"5b5ae95f-abb8-49c5-87bc-b6f32f25d6de": [
+"Swamp"
+],
+"5b876ba8-65b3-469d-b24a-396c15519744": [
+"Forest"
+],
+"5b909299-0670-4125-a347-96f07378ac95": [
+"Mountain"
+],
+"5bd12959-480f-448b-93e9-d8f11ce27134": [
+"Island"
+],
+"5bdfad80-5f4a-426f-a5ac-ca58e2a5da5a": [
+"Plains"
+],
+"5bf4068d-7d4d-4e24-9372-38bc39085174": [
+"Snow-Covered Plains"
+],
+"5c30e5c1-10db-4bdf-9a13-5540f67cafa1": [
+"Mountain"
+],
+"5c42ed98-11dd-467e-806f-79a5e8f8991a": [
+"Swamp"
+],
+"5c51ed69-003c-4ba2-9509-d1f9e4917e4b": [
+"Swamp"
+],
+"5c71d8f0-6361-4936-9886-e4309c5116f9": [
+"Plains"
+],
+"5c93aded-8d83-4043-9d2c-f0277782d0c4": [
+"Island"
+],
+"5ca703d5-ed74-4f6a-a020-dacfd9e12af8": [
+"Island"
+],
+"5cdf3574-527a-438b-beb6-25bc4058788f": [
+"Mountain"
+],
+"5ce562b8-4e85-4542-8014-d9ada61b13ee": [
+"Island"
+],
+"5cf06f55-517f-4ff7-8145-ceafc47d331e": [
+"Swamp"
+],
+"5cfdfb8d-c509-4888-af75-6fd51b671c89": [
+"Mountain"
+],
+"5d2f2c40-20d0-4845-8ba8-22e02a7e4b46": [
+"Swamp"
+],
+"5d34ef39-f0a1-488a-8d66-96de22ce423f": [
+"Swamp"
+],
+"5d35879b-64ea-44f0-aa21-8e836815f5b5": [
+"Island"
+],
+"5d696658-c5b7-4580-ba9b-1a5fc4b699db": [
+"Swamp"
+],
+"5e0655e2-750f-41e8-bccd-f664a70f464e": [
+"Plains"
+],
+"5e4644bd-3bfb-4ebf-845a-771683f2d298": [
+"Swamp"
+],
+"5e5e4359-ccec-4601-aba7-653a5e988e0b": [
+"Swamp"
+],
+"5e6189f0-2a64-4f4e-90de-b33d88805095": [
+"Plains"
+],
+"5e67a7d5-e408-4f3a-9ab2-bf4872b21a1f": [
+"Forest"
+],
+"5e6e547a-7b56-4355-a4fa-62e3b4b4d2ce": [
+"Swamp"
+],
+"5e74b3dc-9ee0-41e3-8805-000759c0e9bf": [
+"Plains"
+],
+"5e8b557d-1073-43db-a79c-7e7fe7b4c4a8": [
+"Mountain"
+],
+"5e8d6ec3-9b7c-4c93-b121-8b8e6e683989": [
+"Forest"
+],
+"5e95e517-82dd-48e8-90ee-41ca1ffbeb82": [
+"Swamp"
+],
+"5ea1c0dc-ad75-4239-aea5-72e92855dd4b": [
+"Plains"
+],
+"5ea4cc0a-9068-4920-9284-0a0c7d4df07f": [
+"Forest"
+],
+"5ea75aee-783b-4b14-b36e-df112ff35f0e": [
+"Plains"
+],
+"5ef38ead-e4f0-4175-9535-efa47880c7b5": [
+"Mountain"
+],
+"5f054538-7ef5-4fb3-8eea-7f4fe4f49632": [
+"Plains"
+],
+"5f0d8de0-db00-4611-909b-3ae8fec06e28": [
+"Mountain"
+],
+"5f1b43a6-4148-4dca-9326-3173fd6c4b2e": [
+"Forest"
+],
+"5f46014a-fd97-4fb0-a7d4-de58c9e63f18": [
+"Mountain"
+],
+"5f468e94-5fbb-411a-bfcd-9aec03754514": [
+"Swamp"
+],
+"5f4e0d84-5389-4f50-85cd-9e00fb7fe660": [
+"Mountain"
+],
+"5f57a100-940d-4e38-9b00-41c41cc96cde": [
+"Plains"
+],
+"5f65b651-c9ee-4394-a2b2-e9465712018f": [
+"Plains"
+],
+"6007fdf7-c9db-4c33-8415-1836b051bf22": [
+"Plains"
+],
+"6008239f-139a-4715-9c31-7039533b98de": [
+"Mountain"
+],
+"600b0406-5a5b-4bc3-8cf4-7eebbf2705a7": [
+"Forest"
+],
+"607e5d2e-f2ad-4170-8061-6f154be3ec25": [
+"Island"
+],
+"60ba0c0f-cf8e-47bc-8202-25f807f214c0": [
+"Mountain"
+],
+"60c5ed82-500a-4942-8028-4de2cc017cd7": [
+"Mountain"
+],
+"60d01e63-19fa-4255-89ab-cb46db873d2e": [
+"Swamp"
+],
+"6104e473-0a2b-4d1e-aa96-965433dd1ed7": [
+"Mountain"
+],
+"6149612b-32cf-4344-bcbf-8d7569d6db67": [
+"Swamp"
+],
+"614efe45-f359-46a5-8d73-e10b8630ea80": [
+"Island"
+],
+"6186512c-471d-4222-826d-4f39c45b48f7": [
+"Swamp"
+],
+"61baa2ab-b508-46f4-b63a-ab89892312c8": [
+"Forest"
+],
+"61d8d3ab-aef5-4729-b80e-94e6148aa506": [
+"Mountain"
+],
+"61faca91-ef66-410c-adf1-26a56bb444e5": [
+"Mountain"
+],
+"62176e1d-21aa-409b-b9f9-6fcabda6177a": [
+"Island"
+],
+"623077d7-96c1-4053-9368-5b4eb4f115bf": [
+"Mountain"
+],
+"62721e8e-068d-4778-a164-ce9fb399031b": [
+"Swamp"
+],
+"62a80fbe-bc9b-4ea4-bef0-be4077cb1b87": [
+"Swamp"
+],
+"62c0c131-6752-42a9-8945-c8e0603cfb23": [
+"Mountain"
+],
+"62c2f93a-2af5-4084-b285-395c88f32144": [
+"Plains"
+],
+"63052cd6-079a-420b-bcf9-8903aa6e001f": [
+"Swamp"
+],
+"6342dfdf-5456-4c6c-b8e4-89454158707c": [
+"Swamp"
+],
+"6381b868-f669-47c7-b50e-43c1312ecd7c": [
+"Forest"
+],
+"6385c5be-05bc-4e83-9b84-46f03f5789e9": [
+"Snow-Covered Swamp"
+],
+"63865b1f-f9dc-4648-a6d8-b2415abd25b4": [
+"Island"
+],
+"638e91e5-d2d1-4b48-9f05-fd3959545ba3": [
+"Mountain"
+],
+"63f48999-d09c-4915-98a4-454333047699": [
+"Swamp"
+],
+"6420ee0c-1e77-43fa-8d33-d11180b3cdf6": [
+"Swamp"
+],
+"6423a81f-929e-401c-8c04-1c9193311d94": [
+"Forest"
+],
+"644e78aa-0eed-4190-9b2e-044c71e67dad": [
+"Snow-Covered Forest"
+],
+"6476770e-2124-4acf-a52d-b8ee061433da": [
+"Forest"
+],
+"64eb5c94-fd08-46e0-8f90-908cebcfcdca": [
+"Mountain"
+],
+"651a27f9-3fce-436d-9450-ed7f851d6802": [
+"Plains"
+],
+"651eedc4-4298-46f7-8609-124e24c0fead": [
+"Mountain"
+],
+"65240737-1d17-4f16-b433-b1625f13a1d0": [
+"Swamp"
+],
+"654e7336-f064-4faf-9528-87a5ed8feec0": [
+"Swamp"
+],
+"658fbf88-4d3d-412c-b047-470e2a374e55": [
+"Island"
+],
+"659a68ef-4621-4dab-9bb8-054359f21227": [
+"Swamp"
+],
+"65a5d256-b377-4a19-8a3a-158463390682": [
+"Plains"
+],
+"65ae37b2-27ae-4680-865c-bc9a4e3156e9": [
+"Forest"
+],
+"65bc9106-530f-467c-b43a-7f831fb295cf": [
+"Island"
+],
+"65ce2454-8fee-4436-811f-5eed8d5194fc": [
+"Forest"
+],
+"65d672b3-a62e-4609-91ce-f0be7c9f4169": [
+"Plains"
+],
+"6639cd2d-04ad-47d1-8455-9dba5ec11142": [
+"Island"
+],
+"6644f9a5-35e2-4d6b-a945-dc168c2be2a7": [
+"Plains"
+],
+"6653c43b-5370-443b-a213-465e235f65ac": [
+"Island"
+],
+"66940c9f-fc0a-4b58-bd47-3ea041431825": [
+"Plains"
+],
+"66b748b5-585d-4f95-aaf9-293b4f1f333d": [
+"Mountain"
+],
+"66c1e5df-38cd-4fe9-9cb2-958736eb7d13": [
+"Plains"
+],
+"66e7888a-cc6c-4f24-b52c-df7c615172e0": [
+"Plains"
+],
+"66e86f36-cab9-44d5-bc9c-44929b332ce8": [
+"Island"
+],
+"66f2f013-61a0-40dc-81f5-5159eb434802": [
+"Forest"
+],
+"66fac116-8f95-4605-9cd2-ca39ca5f6969": [
+"Swamp"
+],
+"67255d03-fdd9-46a0-ba25-67105a83ebf5": [
+"Forest"
+],
+"67553254-b082-4aab-ac9f-8a23b52d2135": [
+"Mountain"
+],
+"67aeb4b9-3695-4742-9bc7-53b548882a50": [
+"Swamp"
+],
+"67b525ed-547d-488d-bd75-4195707aed3a": [
+"Mountain"
+],
+"6827e6c1-d06c-476c-a2e4-480f48da6fbf": [
+"Mountain"
+],
+"6886f262-7cb5-45c3-b0f9-e282e2706df4": [
+"Plains"
+],
+"68b7ebc7-64d8-4078-8837-23140e4f09e8": [
+"Island"
+],
+"68bc9936-fc2a-4f55-b34b-40bc201bd672": [
+"Forest"
+],
+"68e5cfa7-a725-4f8a-b821-4f40a672fd55": [
+"Plains"
+],
+"68eb7ddd-04c3-46a1-a5ac-7af2850117eb": [
+"Forest"
+],
+"68f371eb-0282-4250-beba-78b73f1f22a2": [
+"Forest"
+],
+"6911d6b7-2580-4afc-86ab-4e75d5ae594a": [
+"Swamp"
+],
+"69329b7c-bf81-41b4-9f54-0c73df5b6384": [
+"Forest"
+],
+"693a8e3f-4440-4e67-91b1-42d10fc8a5a9": [
+"Mountain"
+],
+"697371e7-c0c7-4e67-a077-44c6e918a564": [
+"Mountain"
+],
+"69a8b075-7213-46ff-a199-ef7225537a8b": [
+"Island"
+],
+"69c80f22-bb1c-4991-b244-2ba08b43165e": [
+"Island"
+],
+"69e3e203-a928-423a-bc6e-b0139707f4cd": [
+"Swamp"
+],
+"6a42c831-d188-4ba6-a12b-a2ba74d19cb7": [
+"Mountain"
+],
+"6a77b840-dd6f-40b6-974a-9a9fca6e0637": [
+"Forest"
+],
+"6a97076f-c96f-4162-84b5-2ffafaf89dce": [
+"Plains"
+],
+"6ab8bf27-98b9-4f30-809a-2668d5c9aa67": [
+"Mountain"
+],
+"6addb616-fada-4e62-a628-6c5aabfbc047": [
+"Snow-Covered Island"
+],
+"6afba23b-2a74-4166-a234-80e42be85a76": [
+"Mountain"
+],
+"6b07ca0f-0cde-4798-b8f0-429f2fba450d": [
+"Swamp"
+],
+"6b40041a-a1e2-4385-bfbe-a61af2348279": [
+"Plains"
+],
+"6b7320cb-e6a1-4ce4-b42b-dde2c8b64e83": [
+"Plains"
+],
+"6b792c68-98a7-4403-8c99-5dc6f1c49fe5": [
+"Island"
+],
+"6bba618d-31bf-435b-8438-7f1ee0ac8a53": [
+"Forest"
+],
+"6be2c30d-5972-40a0-9dbf-c16f2a099183": [
+"Forest"
+],
+"6bf1e4bb-411e-4122-a6e6-d7b85891c4dd": [
+"Plains"
+],
+"6c053c5d-dacf-48ff-a9ce-3a53d08e3b7c": [
+"Island"
+],
+"6c3957bd-2dd1-410f-9c87-440ce2780f52": [
+"Island"
+],
+"6c3cfee6-02f2-4433-9d4e-f37e685911f8": [
+"Swamp"
+],
+"6c46950a-0671-4fa9-ae8b-2a60eb53b338": [
+"Mountain"
+],
+"6c770e78-5d00-4047-ac0e-fd4effef20b9": [
+"Mountain"
+],
+"6cf26d4b-895e-4506-b583-a2a70432ed3a": [
+"Island"
+],
+"6d376359-885d-4c65-aa94-910142e9e580": [
+"Island"
+],
+"6d3f6db4-74d4-41df-9a1f-a6c0bb29cade": [
+"Forest"
+],
+"6d4b72a2-6708-48ea-acb3-d81144fa7f34": [
+"Island"
+],
+"6d581ef4-c714-4198-8a82-f31fb236f4f3": [
+"Plains"
+],
+"6d63e820-e900-4ffb-b2df-7884c074ef8c": [
+"Island"
+],
+"6dabf048-1dc0-405a-be93-05ea1c34c38c": [
+"Swamp"
+],
+"6dad8d73-854e-474e-9901-99e1e876e566": [
+"Island"
+],
+"6db40ce2-3f22-4988-981c-ddedc4a7c5f4": [
+"Swamp"
+],
+"6dc8f98b-5adb-43e7-ad8e-4875c86c5938": [
+"Mountain"
+],
+"6dfb3a71-de1b-4f11-87a3-a20d5f0c5c41": [
+"Mountain"
+],
+"6dfd3d5f-bf07-4756-bb03-fb0aee0ec615": [
+"Snow-Covered Swamp"
+],
+"6e003467-ea65-4220-86b9-a0f321824955": [
+"Island"
+],
+"6e087143-8985-4a8d-bbba-3b2b64dd852e": [
+"Plains"
+],
+"6e390668-77e5-4ac0-867e-6a2bf77c36ef": [
+"Swamp"
+],
+"6e65b901-8d59-4d70-8f33-12a6651df9b1": [
+"Forest"
+],
+"6e91cea2-53be-4f2e-881e-9710291f6e92": [
+"Mountain"
+],
+"6ea80f3a-93ae-4c2e-9f7e-53f58f1500e4": [
+"Swamp"
+],
+"6eb1b231-e722-4a79-a738-4ed52e2c8a31": [
+"Mountain"
+],
+"6ee212d6-cabf-416c-8551-4b64b8caa668": [
+"Swamp"
+],
+"6f048c9e-6c82-4a8f-bb3b-8bfbf0c825fa": [
+"Island"
+],
+"6f3fccfc-9b5e-40fa-92ae-8580a05620ba": [
+"Forest"
+],
+"6f51dcea-1372-426c-a11a-4cc8f8fee895": [
+"Forest"
+],
+"6f568b3c-2309-483f-9e3d-cb04485c00c1": [
+"Forest"
+],
+"6f57a59b-fe05-432e-9af2-6f0b9682321e": [
+"Mountain"
+],
+"6f7f4d4d-711a-4d22-ae1d-5dd263876bbf": [
+"Forest"
+],
+"6fa3ffd2-e3b6-4ab6-a004-4c43cb94fc13": [
+"Plains"
+],
+"6fa7b89a-d118-4a1f-93e2-7463086d51da": [
+"Forest"
+],
+"6fc93054-ab11-4d80-8213-d7ad971d06f6": [
+"Barry's Land"
+],
+"6fcb699b-3713-4c55-9136-70a66577c0f5": [
+"Island"
+],
+"6fd95b7d-48fe-46ce-9678-c6f50acaf06f": [
+"Forest"
+],
+"6fe22850-5911-492c-9b84-f15864d4ca50": [
+"Island"
+],
+"7016acf1-7679-4c32-aa5c-9c5eaaccd328": [
+"Forest"
+],
+"704e6644-b68d-431a-8925-d2e1bca8e7ba": [
+"Island"
+],
+"705a7a75-8237-488d-9b24-9f404d17c576": [
+"Swamp"
+],
+"706a1094-253a-47a5-91b4-b0993f9f0849": [
+"Plains"
+],
+"707eb08c-a2c5-454d-90a1-06e1227c1773": [
+"Mountain"
+],
+"70aea0b8-0613-4dd2-8e4b-474cb7f2b1d7": [
+"Mountain"
+],
+"70b49b80-3402-468c-b3f1-39229689b3e0": [
+"Snow-Covered Swamp"
+],
+"70e73572-7698-4bcb-96fe-b524ed5c8f0c": [
+"Island"
+],
+"70f70157-c105-4026-aec8-e3e9761e7c1d": [
+"Forest"
+],
+"710b2034-bf96-4b23-b96e-c274b962428e": [
+"Swamp"
+],
+"710def64-d569-49de-a67d-85f9e30e2445": [
+"Plains"
+],
+"7137c2c0-493a-4f4f-9de1-6dee44d5c9ab": [
+"Swamp"
+],
+"7146c1e2-30af-487e-86a0-84d524fedd3c": [
+"Forest"
+],
+"7171921b-4528-45cb-940f-8f93730ab876": [
+"Forest"
+],
+"719c2434-e4f3-447d-80bf-29a990674676": [
+"Island"
+],
+"71cf05a2-12fa-4bb1-9b89-e416aecc4e51": [
+"Island"
+],
+"71ddbe98-ac5f-490f-bc89-26a4b6b80830": [
+"Island"
+],
+"71e86d12-22aa-485b-90e4-d16cae93f07a": [
+"Forest"
+],
+"724a9766-d488-439a-abad-b10d459cffe5": [
+"Forest"
+],
+"72852944-ce71-4aea-b465-e8c99de513f8": [
+"Mountain"
+],
+"729259a2-0cf6-484a-90e8-0a1a52327e2a": [
+"Forest"
+],
+"72d9aac3-470c-47b4-9c24-6594cf89b306": [
+"Island"
+],
+"72e7d7be-73cd-4ebe-ab80-90f0209cb3b2": [
+"Forest"
+],
+"72f629cf-78d4-4910-bc95-1d15a497d70c": [
+"Mountain"
+],
+"73219577-d809-4e1d-88b4-2372f01365d2": [
+"Forest"
+],
+"7347a677-4a60-420e-867f-7828027ef7a5": [
+"Forest"
+],
+"73724267-d909-4b24-af80-915facee7adf": [
+"Forest"
+],
+"737adc52-899a-4a97-91a5-efa5cf63559b": [
+"Swamp"
+],
+"73ce05e1-14cf-4488-985a-f86b686ceebc": [
+"Plains"
+],
+"73d86eff-e368-4b7d-905d-01bab1406b7f": [
+"Plains"
+],
+"73eb1de9-69b1-4981-ac5c-43f0b74f9f14": [
+"Mountain"
+],
+"7424f694-d6b7-42e9-bc4f-77fc37985134": [
+"Swamp"
+],
+"745d2b2c-d448-452e-9f2f-6ffcc7ccddbf": [
+"Mountain"
+],
+"74659dc5-59be-4058-97d5-0d684348c7a2": [
+"Swamp"
+],
+"7470bdb7-7f71-4e46-befa-652bfe72c8d2": [
+"Forest"
+],
+"74980bb4-4270-404b-a441-1dd53bdb4682": [
+"Forest"
+],
+"74fcf3dd-609a-4080-a0ce-ac6379fc8003": [
+"Plains"
+],
+"7504f9bc-c462-4af1-b64f-453e92a3b3c8": [
+"Mountain"
+],
+"7521611a-2d18-4ffc-8ec3-e5c803cf9650": [
+"Plains"
+],
+"756d03a5-01dc-4896-8a5a-9737a685301d": [
+"Mountain"
+],
+"75896438-b1da-4b86-9960-e2db9fd6c75d": [
+"Mountain"
+],
+"7597ab98-c038-4546-9121-4822d8a12a23": [
+"Mountain"
+],
+"759b1b38-ea43-4144-8762-87e2753c6b2c": [
+"Mountain"
+],
+"75bd58f2-e446-4241-9826-6513dbc862ae": [
+"Forest"
+],
+"75d6a98c-83c3-4ba0-ba4d-81a660340d06": [
+"Plains"
+],
+"75e8d577-478e-4e72-8421-5e8b9c2200b2": [
+"Island"
+],
+"75e9d1f1-f907-4ad9-b07c-54c3b73b3110": [
+"Forest"
+],
+"75f1d82b-97d0-400c-9611-763949c8a821": [
+"Swamp"
+],
+"75fa53a9-6b64-4c5c-a3b7-c1a1df542a04": [
+"Island"
+],
+"761757ff-d26d-4aee-910e-1bc597a82569": [
+"Forest"
+],
+"761ee7a2-d349-47f5-8338-670d05d272f7": [
+"Island"
+],
+"7621875b-eb74-415d-b052-c3720b96199c": [
+"Swamp"
+],
+"76919fb1-4ce2-41c0-bdcb-91a55c5dbec4": [
+"Plains"
+],
+"7697f44a-82e0-4ba3-9629-eb53a38f8a60": [
+"Plains"
+],
+"76af841d-97df-4165-969f-cc4af41f4c42": [
+"Plains"
+],
+"76be69ff-2a06-4ed7-a372-45f2d83211f4": [
+"Plains"
+],
+"7700ea7b-b2b4-4e91-b27f-94af92d80b23": [
+"Mountain"
+],
+"778d5041-e01e-45b6-b796-a83c32348428": [
+"Island"
+],
+"77bcc81e-c71f-4864-9501-ec5592750d3d": [
+"Mountain"
+],
+"77d2bc6e-e3f1-490c-853f-a1437c2806f6": [
+"Island"
+],
+"77d2dcc5-054b-42d9-8e43-d96fe0d773ad": [
+"Forest"
+],
+"77de74f2-2828-4fc0-b03f-a8cdaa4cc90d": [
+"Forest"
+],
+"77e075d9-35d4-48e1-b344-52b9b655fb8a": [
+"Mountain"
+],
+"78034c44-88d3-47ab-8cc5-2c211c5ded76": [
+"Swamp"
+],
+"7803b74b-f9a3-4f7e-8a40-c9b5d286c9ef": [
+"Mountain"
+],
+"7832053e-3f25-44c3-ad9b-e3d0dc3a7161": [
+"Mountain"
+],
+"78514e5f-15f3-43ac-9a82-64afa91c7612": [
+"Swamp"
+],
+"786abc66-7cef-4644-b724-9e9e3aff5f91": [
+"Forest"
+],
+"78a65da6-2704-4f30-8f1e-13ad0995688d": [
+"Forest"
+],
+"78c62331-ac1a-4b86-b1f7-9d05abfb8958": [
+"Mountain"
+],
+"78ce19d5-7f20-452d-98fa-9a3f2eeb887f": [
+"Swamp"
+],
+"78d79490-a7bf-4e9d-8fa9-3b65e3ca62b7": [
+"Island"
+],
+"78e08256-4a14-49f5-9e1f-7c9cdd96ffbd": [
+"Plains"
+],
+"78ed830f-c35f-4e98-b7f0-c4d96e8d033a": [
+"Plains"
+],
+"78f84d17-540e-459b-80fd-0f0343c3536e": [
+"Mountain"
+],
+"791a42a5-2f3a-4e3c-b3c5-250fd74134d6": [
+"Swamp"
+],
+"795d06fe-4ab6-40f2-a20e-c2ea8d191f9e": [
+"Swamp"
+],
+"7964f019-a2be-4a10-b028-46d0bbf9829a": [
+"Forest"
+],
+"7981cc01-4d1a-4c3c-8d5f-2ba898946af5": [
+"Plains"
+],
+"79a416f1-96d6-45cf-bb0d-e3b22c012a99": [
+"Mountain"
+],
+"79ad4eb9-18f2-4588-ab1b-8bb8a10257ee": [
+"Plains"
+],
+"79d5665e-aee1-45bc-8677-d58fdff2189a": [
+"Island"
+],
+"79dce3ed-ef8a-4d06-be9f-9b9f1e8e4198": [
+"Wastes"
+],
+"79e534e6-719f-47db-a492-bc65b594671a": [
+"Snow-Covered Plains"
+],
+"79f6f5bf-d540-45f9-b25c-b755ac27acb1": [
+"Plains"
+],
+"7a576500-599a-436c-82ff-818e0ab56b68": [
+"Plains"
+],
+"7a76d93e-bd64-47d1-86a7-50912bbfb3ca": [
+"Forest"
+],
+"7ac8f56f-98ad-4039-8b9a-5db8c8853965": [
+"Plains"
+],
+"7acf57bd-1708-44c3-8208-7f53a6ce2000": [
+"Swamp"
+],
+"7ae0303c-99fb-4d73-99d4-d123496416e2": [
+"Mountain"
+],
+"7aedb090-b181-4081-824d-9f4082a5b9d8": [
+"Swamp"
+],
+"7b4a57af-05ac-4254-999a-878595ff4ae5": [
+"Island"
+],
+"7b5952b7-cc02-4858-b38b-85ad70176f56": [
+"Island"
+],
+"7b7269b7-fd0c-404e-a5db-91bd5acf6848": [
+"Forest"
+],
+"7b7afa61-e54f-4033-8bd9-47d20271a501": [
+"Swamp"
+],
+"7bdb31a5-bfa8-42fd-bc44-cbdd227538f7": [
+"Swamp"
+],
+"7bdb7e0a-9ea0-409c-82ed-5e559e3d77f2": [
+"Mountain"
+],
+"7bf4a375-5f86-4d42-8db1-4d0e0ef1501c": [
+"Forest"
+],
+"7c20f42b-f637-42df-a918-755c61457fdc": [
+"Island"
+],
+"7c3656e6-6ca1-4ed2-9d5e-ee40db2e8230": [
+"Plains"
+],
+"7c36ba45-a86a-4760-b654-fae1b83b6fe8": [
+"Mountain"
+],
+"7c5290a3-9ebf-4366-8fe0-3febb5957251": [
+"Snow-Covered Island"
+],
+"7c58cc33-929d-4d27-9f73-632a23ead033": [
+"Island"
+],
+"7c7bfd4a-e661-4f57-8c2d-ea5eb7e21b48": [
+"Island"
+],
+"7caa8591-04bf-4b03-9f8d-8e51e83fd121": [
+"Plains"
+],
+"7cde1905-c266-4a6c-acac-3c10c6647419": [
+"Plains"
+],
+"7ce6f5f8-d4b0-4e7a-9313-d603b7e42bae": [
+"Swamp"
+],
+"7d167ba6-4d4d-46e4-94c3-6055dc1b4a76": [
+"Island"
+],
+"7d19f458-27a9-408b-b9a6-fb64e41a33ae": [
+"Plains"
+],
+"7d1a06f9-77c1-4200-ab77-0fe0ca7dcb55": [
+"Plains"
+],
+"7d2c3e28-de6e-4d45-86b3-71422404096a": [
+"Forest"
+],
+"7d622c79-28ef-4f4e-8573-d1694bde67e7": [
+"Swamp"
+],
+"7d7fafec-dcde-4d80-a808-6fe6ced3f65f": [
+"Island"
+],
+"7dd90704-bfe4-48b3-b99f-ba77eba29e2e": [
+"Mountain"
+],
+"7e3f330a-8df3-4f4e-8f8c-5a29913dacf4": [
+"Mountain"
+],
+"7e456a08-defe-4034-a7ff-782231d6f8c1": [
+"Mountain"
+],
+"7e5cd3c9-2c46-496a-be2c-bbaa74c4a1c6": [
+"Mountain"
+],
+"7e71b8dc-a105-4853-a19b-cbe4bb84cae9": [
+"Mountain"
+],
+"7e8892a1-6b64-45b2-a609-bd1d680a3bb0": [
+"Mountain"
+],
+"7e8d120a-291f-4dbc-9280-8ce2b8c5644a": [
+"Swamp"
+],
+"7e915f23-1f20-4c67-adfc-2f4e7e7d94d7": [
+"Island"
+],
+"7ea4c214-c33c-459e-aaf6-2d02097f275b": [
+"Plains"
+],
+"7f1db43f-ea06-49f1-a464-bcef4c7ee646": [
+"Mountain"
+],
+"7f2a9310-409a-4577-a877-c4a2c8047310": [
+"Forest"
+],
+"7f4d9e16-457b-4aab-8bac-f55fad90cbb6": [
+"Mountain"
+],
+"7f64a584-3ebd-4e7e-873c-e110c8bf3686": [
+"Island"
+],
+"7f8d5fb1-1193-4451-b9e5-eaecbde6e21c": [
+"Swamp"
+],
+"7f941536-31b8-4d22-951c-bff737a90db0": [
+"Mountain"
+],
+"7fb5fd7c-ace7-415c-bb37-71f86319fb1e": [
+"Plains"
+],
+"7fc07c30-fea2-4973-8a42-1621d049c163": [
+"Swamp"
+],
+"7ff928db-4c67-4b80-8e3d-d2809ff12bc7": [
+"Plains"
+],
+"800ec66b-98ae-4448-9a30-4de65a5b4ba4": [
+"Plains"
+],
+"8053b944-f9cb-4751-b77f-6e6b87f2af1b": [
+"Island"
+],
+"805559c9-990d-4e6f-9b18-74aad1ddf931": [
+"Mountain"
+],
+"805d871f-3f38-4382-8ef7-bc8a2df1e923": [
+"Forest"
+],
+"8086e6e8-c707-4f29-9c08-210d3a5d3dec": [
+"Plains"
+],
+"80895648-c39c-4bba-b515-53fabc288e58": [
+"Swamp"
+],
+"808cd616-2511-45b5-add0-a308e563cbe4": [
+"Mountain"
+],
+"80bb041c-c34f-4654-b5a2-f31c23431852": [
+"Island"
+],
+"80bfb9d8-e7f4-4a60-9327-4a75bbce94a6": [
+"Mountain"
+],
+"80d9c686-f1c1-49ba-b5e7-df4bd1ead5e0": [
+"Forest"
+],
+"80f2b9f6-1f23-4c0f-be36-34b48394c5ed": [
+"Mountain"
+],
+"8121d80d-a269-4a99-abac-3bf809cea7dd": [
+"Island"
+],
+"812f9e2a-007e-4973-bd79-48e3217dc9d9": [
+"Plains"
+],
+"81769227-0e40-4677-b523-49377d89b832": [
+"Island"
+],
+"81961d02-1ae2-4efd-90f9-a95350ca5f9f": [
+"Island"
+],
+"81bbce03-2e1b-413f-a99a-95d01318f62d": [
+"Plains"
+],
+"81d2b60f-a6da-4344-bbbe-3d7d67d53493": [
+"Plains"
+],
+"81d8dbae-f633-4130-9270-a74e50a38f2a": [
+"Island"
+],
+"81f50710-6213-472f-9351-0e75a6d0c9a6": [
+"Mountain"
+],
+"8200f73c-c94a-4735-a535-fb54ac3de22d": [
+"Mountain"
+],
+"8214387e-3a78-42a5-a4fa-91f20a8e6410": [
+"Forest"
+],
+"8257a642-c33f-4926-b2b1-0617a2ef48c2": [
+"Forest"
+],
+"82615bdf-1bc8-4e9b-9302-37aa5c511ffa": [
+"Plains"
+],
+"826ef990-5437-4c63-b0f3-3d21bdda7591": [
+"Mountain"
+],
+"827b945b-0e27-4e52-8a32-ea683acdd58b": [
+"Swamp"
+],
+"827d07a2-4054-4be1-9e09-69efa40fb3a3": [
+"Island"
+],
+"82889250-9f76-4716-b98a-38488e6d9dd5": [
+"Plains"
+],
+"82983a19-74fd-499f-87b2-f5ad77f627bb": [
+"Forest"
+],
+"82a66e1b-4c9c-4b78-b1b3-0dd6c1f40573": [
+"Island"
+],
+"82a9058f-c430-4644-a259-d9fcccef43b1": [
+"Plains"
+],
+"82ab6911-ca23-4756-b6a7-354de316f112": [
+"Mountain"
+],
+"82b9ec32-048b-4e1e-b75b-50ce7014aa9b": [
+"Plains"
+],
+"833e7e84-ed04-429a-a460-21cde1d20307": [
+"Mountain"
+],
+"834b5225-a808-4891-9bfc-ee0c660faff6": [
+"Mountain"
+],
+"83564e1e-13d7-4853-8e57-45737d1904c8": [
+"Mountain"
+],
+"839d25cf-298b-4364-a763-b5c45f120699": [
+"Island"
+],
+"83d0a567-4c90-4957-bf8d-3b4b85629853": [
+"Plains"
+],
+"8405a137-f18c-435e-8af6-c5657acbeeed": [
+"Island"
+],
+"8413f801-8d13-4aad-9742-f1630af89807": [
+"Forest"
+],
+"841730ec-dec8-4dcd-8f88-687515817e35": [
+"Forest"
+],
+"843081a7-1577-45e8-904c-c2de63286b8a": [
+"Plains"
+],
+"843ce9ac-67b9-4677-a614-a1f484ca0751": [
+"Forest"
+],
+"8455bb69-9c10-4e09-8b40-3f263ce0969f": [
+"Swamp"
+],
+"84562ad4-0b79-439e-93cc-99d6fefcfc5f": [
+"Forest"
+],
+"8465ec5a-e1ef-41aa-8dc3-f500033abafd": [
+"Wastes"
+],
+"84d1a5f2-ba0a-4507-9885-f3ee9c53b4ea": [
+"Plains"
+],
+"850503ae-5d4b-41e8-a962-0699180f02f7": [
+"Island"
+],
+"858ead33-fb11-4224-a6fa-4b5158fd814c": [
+"Island"
+],
+"85ad1c38-6491-468e-b4be-813a953775c4": [
+"Snow-Covered Mountain"
+],
+"85caae16-dbd6-46c5-9144-720da6b78800": [
+"Plains"
+],
+"85e5e602-f282-44a7-9038-12a84ac70c49": [
+"Swamp"
+],
+"85f80888-e516-48a6-81c5-28631517c198": [
+"Forest"
+],
+"8613058f-6d3c-41d7-913a-d88eda3b2840": [
+"Mountain"
+],
+"862de2c7-cdb3-483d-a501-15f76e4f09b7": [
+"Mountain"
+],
+"864641e4-44ae-4508-8512-728aeff18423": [
+"Forest"
+],
+"868c24be-a09d-458d-b9c3-cdd8d73b6387": [
+"Plains"
+],
+"869d5b97-d699-455b-86ab-caf56665ed25": [
+"Swamp"
+],
+"86db0f64-a68f-4fa8-89b0-48df8b426bb8": [
+"Swamp"
+],
+"86e0a21d-4c0d-4d61-900d-362cf9131ef0": [
+"Plains"
+],
+"86ee329e-06a6-466d-a6ec-2e3cb7ef13d6": [
+"Plains"
+],
+"86f92a49-cf79-47a7-84ba-fc81ad637d6d": [
+"Mountain"
+],
+"871151db-2e99-4307-8b18-6e7e431c03b6": [
+"Forest"
+],
+"8716a4c0-822d-40e6-9467-db3756e16c93": [
+"Plains"
+],
+"87279c0d-8779-412f-904c-7ca0379f38d1": [
+"Forest"
+],
+"873042c2-2ba8-43e1-bee8-90ac744399be": [
+"Plains"
+],
+"874e2400-ec01-43be-a3a2-4d2059bbb4f3": [
+"Island"
+],
+"876ceba1-d806-4879-b4db-d1c10eddb94a": [
+"Forest"
+],
+"8796b04a-9840-4e29-9f84-d785893da220": [
+"Swamp"
+],
+"879ca7f5-9950-4b39-bec5-946ff3cc19c1": [
+"Forest"
+],
+"87a12206-3597-466d-a752-bacb24d73fdb": [
+"Swamp"
+],
+"87b5007c-0387-4bd3-8380-0764b175913f": [
+"Mountain"
+],
+"87d2f60e-224e-4f82-b782-317f6e331e1e": [
+"Swamp"
+],
+"87deaef0-f7cf-4c38-a2ab-353a36390935": [
+"Mountain"
+],
+"880be5ef-25e4-4652-97f7-3dc01285e2aa": [
+"Swamp"
+],
+"88163022-96d8-4ce0-85d8-69824b2511d8": [
+"Swamp"
+],
+"8823040b-8a36-4f9f-8335-5bac35802e96": [
+"Mountain"
+],
+"88412282-de99-4ae3-9497-3d0a319542d4": [
+"Plains"
+],
+"884fe678-c1e8-4276-85c3-37057b6e859d": [
+"Island"
+],
+"88579556-88ec-49c2-901b-2da07a899b7b": [
+"Island"
+],
+"88686028-b7d2-4418-a07c-27f51ed24fd5": [
+"Mountain"
+],
+"886e8d8a-25bb-4b70-85ba-4860886fa1a0": [
+"Forest"
+],
+"8877694e-5dfd-4390-b326-7b81701a3ce1": [
+"Plains"
+],
+"8878953a-8250-444d-8fb3-19111a3456b7": [
+"Forest"
+],
+"88989a51-b465-499f-bc55-47a63899a2f0": [
+"Island"
+],
+"88a40f1a-2fb4-419e-866b-63b6a81af193": [
+"Snow-Covered Plains"
+],
+"88bd3fa5-a94b-4d2b-88a8-3373e240b3e7": [
+"Swamp"
+],
+"88bdb43e-5927-4f7e-871e-839a72b2fbbc": [
+"Mountain"
+],
+"88f73e36-940e-4616-821e-fff9b58fd5dd": [
+"Forest"
+],
+"892e7852-3478-4dcc-80c1-439d0665f72f": [
+"Plains"
+],
+"89498ea4-dcdd-4415-b0ba-5906f1defb79": [
+"Swamp"
+],
+"89549c3b-1ce0-4c8b-88d5-8fc0931d1c10": [
+"Island"
+],
+"898f1570-2125-40a1-9c68-e06798ebf973": [
+"Swamp"
+],
+"89e99eb0-1729-4bf2-9d65-3b1631c9839c": [
+"Swamp"
+],
+"8a14c933-91f6-4900-acf9-8b6e6e653bef": [
+"Mountain"
+],
+"8a2def5a-39e8-411d-a175-3e7e45499ce9": [
+"Island"
+],
+"8a48d1c0-dcd9-4ee5-b498-7db0a628633d": [
+"Island"
+],
+"8a75d604-9c5d-4ea9-a27a-e8aef632d2b3": [
+"Plains"
+],
+"8a799449-2c2f-4693-b635-36624c7948ae": [
+"Plains"
+],
+"8abad0cd-c316-487d-813f-4e5de10c7106": [
+"Island"
+],
+"8aee7e7c-0287-46ad-90cd-4b63db072e63": [
+"Forest"
+],
+"8b026544-0a84-4972-8f5c-70793818739b": [
+"Plains"
+],
+"8b1f166f-fbc9-42da-8dcd-5a5ea38652c3": [
+"Wastes"
+],
+"8b1f9caa-ada2-4a8f-9a6e-5eac82b2bfc9": [
+"Forest"
+],
+"8b77caa4-17ac-4b45-a396-51e73492f2e8": [
+"Island"
+],
+"8b80a5ed-3a28-4648-8a2b-aeb77b465f47": [
+"Mountain"
+],
+"8b83ceed-e4f6-4491-a037-1ecadf23998a": [
+"Forest"
+],
+"8ba1ec6f-3822-474e-a261-6e6a6c33f31b": [
+"Plains"
+],
+"8ba272dd-92b4-455d-b982-5bcdaa133e71": [
+"Forest"
+],
+"8bdd4ec0-0a3a-4a98-bf8b-0a0410e93ae5": [
+"Mountain"
+],
+"8bf31d7d-f62b-4eab-bfb5-14a3f1eac9d6": [
+"Forest"
+],
+"8bf8a6e8-eac2-4afa-ad0f-69e8462063a3": [
+"Plains"
+],
+"8c227269-21e8-499b-bb7c-3f3ef841dd21": [
+"Mountain"
+],
+"8c25964c-2813-4bcf-b6b7-968fc29003f9": [
+"Island"
+],
+"8c654ba9-fe8e-405b-b067-572aecfbd3d2": [
+"Plains"
+],
+"8cac531e-f5fc-48ee-86e7-1deacd656981": [
+"Island"
+],
+"8cf86c70-c18a-4b99-af34-e5b429f7c92f": [
+"Mountain"
+],
+"8d091d2c-9cb8-4f8b-849b-59392cea4071": [
+"Island"
+],
+"8d19c892-3d72-441c-9f1f-00da7bef4e07": [
+"Forest"
+],
+"8d1d7249-a4d3-4f12-853b-133fc310da47": [
+"Island"
+],
+"8d2175ad-abe2-40a5-8ed6-bdeaa2998a37": [
+"Swamp"
+],
+"8d235f7f-7336-40b1-a9d6-e5b300461209": [
+"Mountain"
+],
+"8d4980b9-9b2a-407e-a108-5d30cf79e779": [
+"Island"
+],
+"8d87e85e-0c98-4acd-8828-b338cbbf9db8": [
+"Mountain"
+],
+"8d9bd6ed-2ba7-48e0-807d-1e1005b2478d": [
+"Forest"
+],
+"8da1313a-b43b-4039-8e8b-d0d5721c8037": [
+"Swamp"
+],
+"8da14a22-5d65-4ef8-bbaa-335862b0054c": [
+"Mountain"
+],
+"8e08b31e-1662-4c17-bb40-f966c414cf1a": [
+"Mountain"
+],
+"8e40e418-5853-4a0c-b46b-1825af8945c8": [
+"Forest"
+],
+"8e5eb63e-3acd-484d-8373-6eda59fc0546": [
+"Island"
+],
+"8e6d4542-fa09-4ef9-a500-1aeb96b27f79": [
+"Island"
+],
+"8e7b8696-fbc2-4076-bf59-faea696bc271": [
+"Forest"
+],
+"8ead17cf-5e98-455a-b393-09f2ea678bfe": [
+"Plains"
+],
+"8f32b8b3-f853-4d0b-87ad-92e9069cfc71": [
+"Swamp"
+],
+"8f4d0375-fed4-4b5c-91d6-b2a29cf16c36": [
+"Plains"
+],
+"8f4d301c-f596-4ef6-9a6a-6b7941c51ba6": [
+"Mountain"
+],
+"8f7df8a6-718d-4b3a-b907-4e0ed2be2e8c": [
+"Plains"
+],
+"8f7fdb67-6f93-4ec0-8749-3dc5410e0154": [
+"Plains"
+],
+"8f89feaa-1cb9-4e8f-9800-cde13e1e8704": [
+"Plains"
+],
+"8fa7c52f-ce6b-433b-b0ad-32734b9ab91a": [
+"Mountain"
+],
+"8fd0c86e-e7ed-4586-b824-120f819e702d": [
+"Forest"
+],
+"8fdee993-effd-41ef-8d17-6822e5fb199e": [
+"Island"
+],
+"8ff5e367-e07e-4134-8f24-af3c690c4cb7": [
+"Forest"
+],
+"9022d76e-7841-4f25-bf2f-96150d70936b": [
+"Swamp"
+],
+"902549f9-1e6f-4f5a-b091-7301959c4708": [
+"Mountain"
+],
+"902a62f8-1127-42cd-b27f-3ec4f27fca1c": [
+"Island"
+],
+"90333107-bd96-40fb-a0be-a120062e378f": [
+"Swamp"
+],
+"906a9c9a-3ee1-4b95-81ec-4d35b77a9496": [
+"Forest"
+],
+"908653a2-cefd-41d8-9fa2-4bf829c38888": [
+"Mountain"
+],
+"908f55b2-35cf-428c-9902-0a26bc5c7176": [
+"Mountain"
+],
+"909e8161-05b6-4704-967c-ab946243beb7": [
+"Plains"
+],
+"90a8d782-93ee-4686-a080-e3c39b4457de": [
+"Forest"
+],
+"90cfff4a-3365-444f-8828-7575c68d5727": [
+"Forest"
+],
+"91529067-52a6-4f3a-998f-18bd4eb9d661": [
+"Island"
+],
+"91ccadb5-802f-487d-a081-e143e8bbce62": [
+"Mountain"
+],
+"91d174c1-2715-4cde-9985-ec0891ea6251": [
+"Island"
+],
+"91db30c8-fa4f-4f2d-b58a-58c15d82e7c2": [
+"Swamp"
+],
+"91f56607-777d-4e73-8400-a78c950794e6": [
+"Swamp"
+],
+"9200394e-5c1d-4b3e-9756-87cb07c02395": [
+"Plains"
+],
+"9243ae11-4ffc-49ea-bcdf-82000bc71044": [
+"Swamp"
+],
+"9249f907-ba78-4dd1-8ec5-5a6e350dc8c7": [
+"Plains"
+],
+"927b14ed-5441-44c6-baee-17194b0898a9": [
+"Forest"
+],
+"928d6aac-442b-4fd6-a02f-a415d71c4f80": [
+"Mountain"
+],
+"92ba2c82-daec-4e83-8900-96685f45a27b": [
+"Mountain"
+],
+"93482671-1aec-481a-8fe9-d72529c21061": [
+"Plains"
+],
+"938c998f-2c09-439b-883c-c3243c938f44": [
+"Mountain"
+],
+"939841e9-864b-4b20-8b18-0b2fd18d3fb5": [
+"Mountain"
+],
+"93af99e4-1375-4348-86fa-f84e6380dc4a": [
+"Mountain"
+],
+"93b21610-cedb-4edc-8d84-aa88f5d708b2": [
+"Swamp"
+],
+"93d24c98-0c70-4ffb-aed3-65e6ed9fc55a": [
+"Plains"
+],
+"93da8734-0251-4db7-a00e-b290003d5b31": [
+"Mountain"
+],
+"94218241-8430-4fa0-b3a1-75230503009c": [
+"Forest"
+],
+"94327d4d-18a9-4dc8-8929-dae59144f697": [
+"Swamp"
+],
+"94493829-bccb-4067-972e-65d0583cc32e": [
+"Swamp"
+],
+"94726b77-e58b-459c-9d74-e0f850ed3713": [
+"Plains"
+],
+"9496e654-b1b9-429e-872d-ea2d3e3a2ae6": [
+"Swamp"
+],
+"94b08063-e001-4c6b-adb9-302cc03a4efe": [
+"Forest"
+],
+"94b18948-8afa-466a-958f-53916f02aa47": [
+"Forest"
+],
+"94c7afad-e193-427d-8858-2d6ca49b2e42": [
+"Plains"
+],
+"950c849d-ecf7-4448-976f-a716e35d9473": [
+"Swamp"
+],
+"958d45cc-f343-4931-850e-e307ca76bb7a": [
+"Plains"
+],
+"95c9be4d-bca5-4d01-9afa-5b8dfcce6ef6": [
+"Swamp"
+],
+"9643bb00-7f77-47b0-af6d-0c7cc64edefe": [
+"Island"
+],
+"9677c8ce-6fa0-4190-8827-6d4620ca1bb4": [
+"Mountain"
+],
+"9689724b-bc90-411b-8b96-4e5afa8621a2": [
+"Plains"
+],
+"96c71f24-77a4-484d-a1c9-7634b55fdfdb": [
+"Swamp"
+],
+"96e781d5-8de6-48dd-85b6-d3b2f06c4431": [
+"Swamp"
+],
+"96ee789a-3bf0-476e-8749-b90d739dc86d": [
+"Mountain"
+],
+"96f7021b-b37e-4df3-996a-ac25915a2af1": [
+"Mountain"
+],
+"96fda2e9-cdd3-40f9-b106-e7fdae117fca": [
+"Swamp"
+],
+"9713cff5-4a9c-4ca5-b20a-981b1cea257d": [
+"Island"
+],
+"97210419-b709-4008-b4bd-c7f7e3e62c48": [
+"Swamp"
+],
+"97b4cea0-285c-4666-b9b3-8eb9e7e567f2": [
+"Mountain"
+],
+"97cba6d3-91aa-4eec-a211-fe571ccfe7a0": [
+"Forest"
+],
+"97ec2a1a-30c6-4773-bf85-55ee08e56bcc": [
+"Plains"
+],
+"98162554-99bd-4d45-a021-f3361d6d63f3": [
+"Mountain"
+],
+"9833b0b5-f27a-4594-b0dd-cdfe0a45bf06": [
+"Plains"
+],
+"983edb10-3862-4f44-982a-b4aa3e5c688d": [
+"Plains"
+],
+"9846bef0-b99d-46c9-9fbb-c64002c3f7eb": [
+"Plains"
+],
+"985a068e-8724-42bf-ae1d-447062760586": [
+"Forest"
+],
+"989760e1-966d-42f4-90b4-248b42f35cc3": [
+"Plains"
+],
+"98cf0a05-e20a-4725-b537-c0c32e9c425a": [
+"Forest"
+],
+"9944c958-b155-4952-8913-e457491f3dfd": [
+"Plains"
+],
+"994bf38d-bde0-49df-be4f-3598a65f6c31": [
+"Mountain"
+],
+"995046ae-2f0d-4b43-a6e4-b4fb24859ed8": [
+"Mountain"
+],
+"99509da0-bb66-4602-abf8-57166f751112": [
+"Mountain"
+],
+"99784fc5-a0b5-4b53-844a-4df47df08a89": [
+"Plains"
+],
+"997d7f12-d568-4e06-a932-dccf85209c70": [
+"Plains"
+],
+"998b0185-72ca-4886-9bf6-bd1cd58c5935": [
+"Plains"
+],
+"99b7d56a-547e-4e04-b2aa-1e2f7eb4fef2": [
+"Island"
+],
+"99cf3937-e565-44e9-af68-c50acc497c67": [
+"Mountain"
+],
+"99ec22a8-14d4-41af-80d9-2a20161388c1": [
+"Mountain"
+],
+"99fd4f5b-3ae5-4ba4-b2b8-e2c605ca4eb9": [
+"Plains"
+],
+"9a1c0d40-b87f-4deb-9713-d8c75523ffc1": [
+"Island"
+],
+"9a289875-054b-4fdc-87a4-8e54bd3a2dd5": [
+"Forest"
+],
+"9a3f3e60-a444-4696-a16b-0aa507ee09da": [
+"Island"
+],
+"9b08f762-fc18-4696-9ade-c78e6bd36e50": [
+"Plains"
+],
+"9b3cb52d-3812-4070-846c-eb8239ad2724": [
+"Mountain"
+],
+"9b5f3940-aa23-453b-a181-b598a7e12da1": [
+"Island"
+],
+"9b648102-f258-44f3-9b52-e5fcedee9e89": [
+"Mountain"
+],
+"9b911ec4-491c-4ccd-b056-fa2bb8a3e6b7": [
+"Mountain"
+],
+"9bb0e405-1c7c-4120-b565-4cf16cb77819": [
+"Plains"
+],
+"9bc8b404-41a6-480d-9ff1-7a84a39af35f": [
+"Mountain"
+],
+"9bef7d05-d334-4c84-bf6c-33cb3a5165bc": [
+"Swamp"
+],
+"9c31af35-5d83-498e-9b28-0262ecb07cd2": [
+"Mountain"
+],
+"9c35ae54-f7b0-430f-be89-a7eb16ae9bf8": [
+"Forest"
+],
+"9c8df5b4-d446-4f1f-b184-b797c96cf218": [
+"Island"
+],
+"9cc92201-169a-4777-8934-a61bcb0cbee9": [
+"Plains"
+],
+"9d00d8a3-bac3-48ee-b0a7-f15bb33b341d": [
+"Snow-Covered Plains"
+],
+"9d08133a-d738-4e93-ae03-5d93736a7a80": [
+"Plains"
+],
+"9d17cb33-2b0b-4ff7-9041-fadd4920c025": [
+"Plains"
+],
+"9d279875-8b8e-44da-b7e2-7699c8aa38ea": [
+"Plains"
+],
+"9d5f826d-f06c-4b75-90e6-6cc62db9b39d": [
+"Island"
+],
+"9d7cec11-33d6-4158-8f10-c4703e9642e9": [
+"Swamp"
+],
+"9d8d1329-0e61-41a4-abc2-2d7e334e1188": [
+"Forest"
+],
+"9e1a1503-fd08-45a6-a79d-0d5c7a87dad5": [
+"Swamp"
+],
+"9e336548-16d1-4cd8-a12e-8d8869d7ef34": [
+"Forest"
+],
+"9e352be0-fae5-4bdf-b679-15f8b998d97e": [
+"Forest"
+],
+"9e3b72b1-5f94-428e-9d90-b6782ce7f735": [
+"Swamp"
+],
+"9eb18746-7bed-4262-962f-a047018a66bb": [
+"Island"
+],
+"9ed4142c-5bce-4730-a004-019c9999116b": [
+"Swamp"
+],
+"9ed9fdf8-43ca-4703-8971-7fb828e24324": [
+"Plains"
+],
+"9ef0ac3e-dc8f-4193-9ba5-b96c68b93635": [
+"Mountain"
+],
+"9ef97ec1-9cbf-4542-a5b4-8e005a7e6a39": [
+"Snow-Covered Forest"
+],
+"9f20a620-3369-46eb-8467-ff2ca5878eb8": [
+"Mountain"
+],
+"9f365577-7fae-41cd-9b00-80c9d5026753": [
+"Mountain"
+],
+"9f657c70-8286-41d6-a38e-f723fcec637e": [
+"Plains"
+],
+"a008404e-decd-462e-a94b-d70c7f1217c5": [
+"Forest"
+],
+"a041f3fb-e716-4953-bcb3-68a3c01922db": [
+"Island"
+],
+"a0520885-d6f5-4195-ab17-ba812dc2636b": [
+"Swamp"
+],
+"a0568748-d92b-46c8-895d-66c1fd4552f3": [
+"Island"
+],
+"a0676472-319f-489b-b7a2-4bb87ce052ac": [
+"Plains"
+],
+"a078a5c3-1aa5-4299-b90e-0b0917eec79c": [
+"Island"
+],
+"a07f0cd8-fc30-4734-b4ed-2db60cebddd3": [
+"Swamp"
+],
+"a08d4ecd-659a-4d26-8c5e-6f97e56469fa": [
+"Island"
+],
+"a09550e5-83d8-442b-ab86-3ccf2ffe19ba": [
+"Mountain"
+],
+"a0963f7d-4631-49ad-815e-244130314ad9": [
+"Forest"
+],
+"a0b3dde9-737b-416e-9122-7bfd243035d2": [
+"Mountain"
+],
+"a0fdb286-690e-421b-933c-5165e1a8c20b": [
+"Island"
+],
+"a0fde83b-a010-4f34-bc95-3779e9a97bee": [
+"Plains"
+],
+"a0fdf148-e331-493c-a5f4-73820d49d994": [
+"Forest"
+],
+"a0fef900-34ca-4a4d-a108-fe55fc241e35": [
+"Forest"
+],
+"a12ea5e1-1f6b-4552-a248-8a58f6b6ef9b": [
+"Mountain"
+],
+"a134151b-7334-4eae-a7ab-77ffbd3b1c36": [
+"Plains"
+],
+"a13b2961-fe6e-4536-b003-96d43113ccf2": [
+"Forest"
+],
+"a1403b1f-b0e0-4059-8ff0-12b9115eaa30": [
+"Forest"
+],
+"a154a1ed-f20f-45ec-82b9-11f23a8f9ec6": [
+"Forest"
+],
+"a1a24f4f-9745-43cb-99ae-21c2e5cbd43d": [
+"Forest"
+],
+"a1aab266-349a-44ce-85cf-5a59894b78a8": [
+"Forest"
+],
+"a1c1bc6a-cc22-4509-9a53-6fea6ecd4378": [
+"Plains"
+],
+"a1ce0e40-dcd1-4712-b07a-171d77ec25d4": [
+"Forest"
+],
+"a20b53a9-a1f2-4c7b-9205-48eb64f06c16": [
+"Forest"
+],
+"a24cf589-bb5c-4d34-9aa0-b9640846416c": [
+"Mountain"
+],
+"a24f2810-3778-432e-8d0f-961d63f1cf43": [
+"Island"
+],
+"a264d3df-7fd0-4999-afa1-cebea07e7bad": [
+"Plains"
+],
+"a29ebec7-996d-4433-8b23-aa03faa3edb4": [
+"Plains"
+],
+"a2c328e8-f885-45d2-ad37-7dfaf9a89dff": [
+"Island"
+],
+"a320eec8-7669-4b9a-a48e-67d173447007": [
+"Plains"
+],
+"a3504b4e-9e7e-42ac-8137-81e69a84ba35": [
+"Plains"
+],
+"a356c041-b6c3-432f-8cc0-aa5a511b07a4": [
+"Island"
+],
+"a3a202c2-13bd-408f-bf62-22efad46cb40": [
+"Forest"
+],
+"a3bc65d4-3879-407f-ad25-fdc15c1a4e3c": [
+"Mountain"
+],
+"a3c7f063-3b45-4b31-9660-b37c3d7f8058": [
+"Plains"
+],
+"a3d3c01c-cd00-4a90-a0ee-9e4a63d01bc8": [
+"Mountain"
+],
+"a3d8bbe5-e342-429d-b79a-9409829677c6": [
+"Mountain"
+],
+"a40ac7c1-4b69-42fe-92fe-059651544f03": [
+"Island"
+],
+"a41bba16-a336-4331-a6a6-2ad16b4d10cf": [
+"Mountain"
+],
+"a4437da7-3417-4183-a052-58e67e993e63": [
+"Plains"
+],
+"a449504a-69df-4ea8-b65e-3a812c8373e4": [
+"Island"
+],
+"a45b5ba6-2aa6-4e37-86b2-f05da1217ce7": [
+"Forest"
+],
+"a4a71f3d-beb2-4935-94dc-64ec76b81804": [
+"Plains"
+],
+"a4c5e30a-ca60-448e-b2b5-395c77c41aa8": [
+"Mountain"
+],
+"a4ca9d19-18ed-42fb-869d-046c4dd7b8db": [
+"Swamp"
+],
+"a4cf9278-d466-49a4-9315-4eb4625e616e": [
+"Swamp"
+],
+"a50d9055-de0c-4a6c-8b0b-277ad068e788": [
+"Swamp"
+],
+"a52c3b3c-241d-4298-8a10-aa73b47e4632": [
+"Plains"
+],
+"a55d82e7-ff1d-4d3d-8b51-25d80973e45a": [
+"Plains"
+],
+"a5785ab2-b9f7-422f-a587-91e71c07e7a6": [
+"Plains"
+],
+"a5823d7a-ef05-444f-8dab-f5323a631ea5": [
+"Mountain"
+],
+"a5b0e4ce-4ec8-4d33-978b-4efa4d384f13": [
+"Island"
+],
+"a5dceffa-4f04-42ca-a649-44e100d65be9": [
+"Swamp"
+],
+"a5ebf25a-2c6e-4f83-98d4-99a922701347": [
+"Island"
+],
+"a64e4cda-7f79-4487-bfc3-7dbb6df99d50": [
+"Swamp"
+],
+"a65460f1-5185-4bae-94bd-ed49a330d505": [
+"Forest"
+],
+"a6b6d9d2-cd1f-4632-a968-102a93d351d9": [
+"Island"
+],
+"a719ba4a-0ca1-401c-b766-7c810870b275": [
+"Forest"
+],
+"a71caea8-a688-402b-84ca-6f628d75e917": [
+"Mountain"
+],
+"a726d605-a6d1-4002-8d84-4b771e475db4": [
+"Forest"
+],
+"a7452510-406a-46c3-a9dc-5c18624ad50f": [
+"Island"
+],
+"a745dae2-2f9c-4649-b5b8-a7501ad1eb6c": [
+"Mountain"
+],
+"a74d9e22-a2e2-4aa7-b39f-04d68f2232c6": [
+"Snow-Covered Forest"
+],
+"a77505d5-a081-4338-8037-8a44afba8b78": [
+"Mountain"
+],
+"a775aa4a-26d8-479a-a105-15e11270fd7b": [
+"Forest"
+],
+"a7c2ce3e-eb38-4e3e-ab10-6e3ab5ee3dc6": [
+"Island"
+],
+"a7e0b076-51e5-4298-8d6f-3e278b8bcc9b": [
+"Swamp"
+],
+"a7fe033a-eece-4cf9-8ae0-6c345e9d39b7": [
+"Swamp"
+],
+"a81c4774-fefb-4774-b9a1-b52617ee4b5d": [
+"Swamp"
+],
+"a87f58e0-bfdd-493d-ba77-81299cb89661": [
+"Plains"
+],
+"a895a2e2-ba64-4286-8105-1b21c423e507": [
+"Mountain"
+],
+"a8a87b4d-7747-433b-ab53-8f5178d4a7fa": [
+"Snow-Covered Island"
+],
+"a8a91e4f-0ea9-46ed-b1f2-24ed528b2b1a": [
+"Plains"
+],
+"a8b58b0c-1fef-4064-a35d-1ad1dfe74d83": [
+"Plains"
+],
+"a8e371a9-a3c6-4ec4-a7f8-f351a3a115d5": [
+"Forest"
+],
+"a9063d8a-83c7-44c4-9b25-74da4e7d8c99": [
+"Mountain"
+],
+"a90e81d6-b44a-4cae-92a3-b5c59d49ab66": [
+"Swamp"
+],
+"a91547b8-3267-4309-92d1-0a22956df2aa": [
+"Swamp"
+],
+"a94166ce-ebc8-4aa9-b04d-0f69c36c7f91": [
+"Swamp"
+],
+"a9599034-73e0-4b2b-ba52-07897498fd83": [
+"Plains"
+],
+"a9aebde4-2661-4fdd-9265-0b26951518f8": [
+"Swamp"
+],
+"a9b1b887-9682-4793-b66c-54ea69821a34": [
+"Forest"
+],
+"a9cc2ec5-4f30-49f5-83e0-ee8a01cff05b": [
+"Forest"
+],
+"a9f660ea-65e1-4025-a26a-6f93189c471c": [
+"Forest"
+],
+"a9f7dd42-2e63-441b-a01b-6a2fcd241a4d": [
+"Plains"
+],
+"aa04b7db-ce6f-458c-a83c-c128a9adff07": [
+"Swamp"
+],
+"aa19ae56-5847-49c8-aeb0-286fb2adf97b": [
+"Mountain"
+],
+"aa3afd9c-3ba5-4062-9afa-8fe07dbad993": [
+"Swamp"
+],
+"aa49e81a-04c8-45c6-87cf-011db0265b77": [
+"Plains"
+],
+"aa541d9a-c6f1-4529-b94f-707e77b86c3f": [
+"Forest"
+],
+"aa5c5795-2bf0-474b-ba47-c72bd0a87e83": [
+"Forest"
+],
+"ab04e19e-b733-4060-9f3e-27193d1f66db": [
+"Forest"
+],
+"ab06a505-f5fb-4a01-a9d7-f81d36ae726e": [
+"Island"
+],
+"ab081ee8-c4ee-4c61-90fd-1a671c53f6e2": [
+"Snow-Covered Swamp"
+],
+"ab0d0293-b8ef-4f75-91a9-f1e1878be7f0": [
+"Mountain"
+],
+"ab1b6108-c856-4ca9-a309-6784d7b082d4": [
+"Forest"
+],
+"ab54a293-cfa5-4def-ab02-42078abe818c": [
+"Mountain"
+],
+"ab752bab-e271-453c-94ca-7df6ecb4954e": [
+"Forest"
+],
+"ab8e1c7a-b397-493c-88ea-2ea62c51dbaa": [
+"Island"
+],
+"abe5bf86-bd42-40af-861c-e9fa0c47fe13": [
+"Island"
+],
+"ac2ef3a3-44ca-485c-9135-4fcb56342e66": [
+"Mountain"
+],
+"ac4e650b-a2fc-447e-afa5-9df8baae5fd6": [
+"Forest"
+],
+"ac4e86b1-b6b5-4047-b53c-27adaaad6566": [
+"Mountain"
+],
+"ac566057-561f-44dc-9375-ea6b23cd5d0d": [
+"Swamp"
+],
+"ac5cbe20-56b1-41a2-be16-66e966c7ac96": [
+"Mountain"
+],
+"ac603bdc-c1e0-40b2-a7eb-56f9daa265ac": [
+"Plains"
+],
+"ac6bed10-f1ae-4539-8027-4ee62ed8f3f2": [
+"Forest"
+],
+"ac90f456-b468-431f-b0dc-604f4e007386": [
+"Plains"
+],
+"acc0a284-0ef4-4708-8243-38e043663552": [
+"Swamp"
+],
+"ad02503b-ddff-4eb9-a089-9412f5841453": [
+"Island"
+],
+"ad275a68-61cb-4159-91aa-80f12003ea10": [
+"Swamp"
+],
+"ad48e548-45d6-4c2a-8b72-7f4c9072cc4c": [
+"Island"
+],
+"ad653d39-16ef-4d79-b528-58ee83852015": [
+"Swamp"
+],
+"ad82674a-2474-45bd-8935-02ffad492002": [
+"Plains"
+],
+"ada7359a-2a0c-4931-aae7-ba26b06c0093": [
+"Mountain"
+],
+"adca9f75-9c74-4f15-84b9-0cf56e4a9987": [
+"Forest"
+],
+"add8347e-d574-4c33-a1c8-1307faf92bea": [
+"Mountain"
+],
+"addea8cb-ca34-4f49-bb7f-8bc1aaa4841e": [
+"Mountain"
+],
+"adef3579-6499-49a4-b55f-edb920c916db": [
+"Mountain"
+],
+"ae208c88-3e1e-434c-a6d1-4ae513d13842": [
+"Mountain"
+],
+"ae220e61-398c-4d1a-84ea-50dd6bc52ba6": [
+"Island"
+],
+"ae3d4a71-09a5-4dd3-9609-2b039c6802e5": [
+"Forest"
+],
+"aeccbef6-d8d9-4d4f-80fd-c5f72ec3e4f9": [
+"Plains"
+],
+"aee348bc-27a6-4f64-a8b7-05e5475be3e7": [
+"Swamp"
+],
+"af057c5a-46a2-4ead-8379-d8928efc5bef": [
+"Forest"
+],
+"af0b892a-1a61-4293-b942-12c934600e49": [
+"Swamp"
+],
+"af0fa739-df08-426a-bdb9-9936b939cdf7": [
+"Swamp"
+],
+"af142818-eed3-4aa1-8c4a-c41bfbabbca4": [
+"Plains"
+],
+"af195bb6-dff3-42ec-a1d0-4942797288a0": [
+"Forest"
+],
+"af2f19b8-53e6-4105-8df9-36e40e04bb30": [
+"Mountain"
+],
+"af331df1-f4b5-4da2-bf20-4fbf4d722dc4": [
+"Swamp"
+],
+"af5b00db-8832-4c24-9656-b85fb88a7530": [
+"Plains"
+],
+"af7d201f-8b05-428f-89a1-e0159ec17835": [
+"Island"
+],
+"af8772f5-9686-4a6f-a2ba-033bb7fccbdc": [
+"Island"
+],
+"afcd5367-3927-4fc4-a7a2-c06fe713e4a4": [
+"Mountain"
+],
+"afd632a4-8466-4880-8de4-e2bcca19b1c1": [
+"Swamp"
+],
+"b0013c0f-f576-4803-a295-6f86688d637b": [
+"Forest"
+],
+"b0075fb0-476f-437a-8d69-d5f42cedab0f": [
+"Plains"
+],
+"b01092da-8817-4326-8a48-a3a5e6f60058": [
+"Island"
+],
+"b01d04c8-106d-4305-95a5-8db0c874b649": [
+"Swamp"
+],
+"b02ecc9b-bc35-453d-889e-256299f904db": [
+"Swamp"
+],
+"b0384603-c03c-4f19-be47-0423f779bc2b": [
+"Mountain"
+],
+"b0614ad3-8f62-4775-9668-6a2cd625479f": [
+"Mountain"
+],
+"b06b018a-ac1a-4d74-9725-6dd08013444e": [
+"Island"
+],
+"b083a286-61f7-4f70-bac6-60eb430495b0": [
+"Swamp"
+],
+"b09b2676-2cd5-477c-9ce7-415d5573dd33": [
+"Snow-Covered Swamp"
+],
+"b0c1118e-9503-4cc0-ad38-eac890951ed8": [
+"Island"
+],
+"b0d92eee-47f5-4e71-92c7-83497ac2234a": [
+"Swamp"
+],
+"b0f747f4-c12b-46b0-93d8-92d0c4e261a9": [
+"Forest"
+],
+"b13d6b5e-1495-453f-8447-72d07fed6cb4": [
+"Mountain"
+],
+"b1938ffb-8f8d-43d4-ab33-27ce3ab1f470": [
+"Plains"
+],
+"b194d3fd-e232-4b84-b0ac-6ad3d746389e": [
+"Swamp"
+],
+"b1e5e1d3-0ba8-4ee8-9ee1-b3ad270032c1": [
+"Plains"
+],
+"b1f5fd34-7a31-40cb-83f2-a259eafca1b4": [
+"Mountain"
+],
+"b1fd08c9-d97c-4e0d-a8db-e72e07202a75": [
+"Forest"
+],
+"b23f5fc3-4379-44e8-ad94-fd74fcaa09b0": [
+"Snow-Covered Mountain"
+],
+"b24c2138-8482-4b39-9523-038701dad098": [
+"Plains"
+],
+"b2668644-a882-4a62-9821-e0e3773f42b8": [
+"Island"
+],
+"b26aa8b1-3a39-4b01-b415-bf83ab1589ac": [
+"Mountain"
+],
+"b2abc06f-2da0-4686-95ef-abb9efdd344d": [
+"Swamp"
+],
+"b2c0df28-f8f4-4653-ba69-129e858204ea": [
+"Forest"
+],
+"b2dc3373-91e9-4310-8f0f-4047d4b62b1e": [
+"Forest"
+],
+"b35e4a76-2d94-4002-8dfc-4eb517f8a19f": [
+"Forest"
+],
+"b3617a3b-a13d-4c34-926f-2a3cc76a4ae7": [
+"Forest"
+],
+"b3828d5f-8faf-4c89-a555-56f2acfc824f": [
+"Plains"
+],
+"b38ddee2-0e33-4de9-9ca5-1c80782a8ba0": [
+"Swamp"
+],
+"b3bd789f-f1fa-4778-a67a-5e0cb834f5e9": [
+"Forest"
+],
+"b3c7bb1b-5ac1-4b73-bec1-4fbe510c6729": [
+"Plains"
+],
+"b3d1f460-fc99-4856-b9c8-8e7aad1fae59": [
+"Forest"
+],
+"b3d40bf0-8773-4f35-b970-7f60104506c3": [
+"Plains"
+],
+"b4096607-dfe5-4f64-861c-8ec1422ba7e3": [
+"Plains"
+],
+"b4345afd-540d-4f5b-8f2a-2125a9f7cfdc": [
+"Forest"
+],
+"b465608b-c68c-4f8f-b346-81619b25324d": [
+"Plains"
+],
+"b4710cf8-7f69-4c9d-a083-295d43cef9fd": [
+"Forest"
+],
+"b489a023-03d0-4e24-bb25-40cd918fafd9": [
+"Forest"
+],
+"b4bd8b81-e2d1-47a4-8cea-cc60d2196d2a": [
+"Swamp"
+],
+"b4c8eda2-fd3d-4cac-8c37-86db19f9e485": [
+"Mountain"
+],
+"b4dbde00-a24b-4be2-9773-acdab1e27d85": [
+"Forest"
+],
+"b5240268-b107-4543-933f-3291f82dface": [
+"Swamp"
+],
+"b5270394-6321-468a-ac1c-610f1150192c": [
+"Plains"
+],
+"b52a83d3-67e0-47b3-9f80-351b3ae96abd": [
+"Island"
+],
+"b53f79a0-bd23-4fa7-b6aa-6e7619b0fe84": [
+"Swamp"
+],
+"b56ab7c0-2aa6-4d48-acab-1dfbad177abd": [
+"Mountain"
+],
+"b5a1511e-ba99-4512-aacb-a53e1bcf8480": [
+"Plains"
+],
+"b5b523c6-adab-46b3-a103-a67611732d09": [
+"Mountain"
+],
+"b5dea45b-12f3-4ce8-9371-0936e62f18d6": [
+"Island"
+],
+"b5e83184-8545-4907-b1f5-e50f1847fbde": [
+"Mountain"
+],
+"b5f89add-f38e-4db1-939d-fe8a2a6445c6": [
+"Plains"
+],
+"b5fd31d1-6906-4b37-a1c2-37ae78c7b12f": [
+"Plains"
+],
+"b6236242-1b58-486c-b97a-0b43a2e47bd5": [
+"Mountain"
+],
+"b62722b1-af1b-49bb-b8e2-d7f1788606aa": [
+"Island"
+],
+"b64facc7-5cd9-4f63-a89c-600eb3710b60": [
+"Plains"
+],
+"b65c5dfb-fc5b-4ca9-b937-eae7ba395b34": [
+"Snow-Covered Forest"
+],
+"b6e7fbf9-b8c1-4372-b4ef-1afa0767d04c": [
+"Swamp"
+],
+"b6efb1bb-c4b4-48a1-938a-7ed86db1e8fa": [
+"Swamp"
+],
+"b719b07d-8aaa-4d6d-bd68-edb343820395": [
+"Forest"
+],
+"b74cf095-8534-4d86-9187-bfebafa17e8b": [
+"Swamp"
+],
+"b7531514-c17d-462e-9eb9-d7c5d6eccb25": [
+"Plains"
+],
+"b766ea9b-fa86-4a32-b68d-8188ca23d9fe": [
+"Island"
+],
+"b7847776-cae4-493e-862c-a72687b31032": [
+"Mountain"
+],
+"b788584b-8e15-4ebd-aad3-bafd8991065f": [
+"Swamp"
+],
+"b7abe93b-c3a3-4001-b3e2-0786b2fc035f": [
+"Mountain"
+],
+"b7b66146-f6bd-4c04-aafa-88efc1c747a2": [
+"Swamp"
+],
+"b7df26d1-66c8-48cf-8c8d-99a12ae50a90": [
+"Island"
+],
+"b816b5fa-6745-46da-9e0a-289b9192e83d": [
+"Forest"
+],
+"b83738ed-338b-4d3d-b672-040bc3a4e99a": [
+"Plains"
+],
+"b850c978-a3ea-4cca-98d7-f386e6bdacfc": [
+"Island"
+],
+"b87c90d0-535b-45e5-8197-ff82ca729de6": [
+"Mountain"
+],
+"b88644d2-3743-49b0-85c5-44ec8c168faa": [
+"Swamp"
+],
+"b888c083-98c5-4ff5-81b1-cf98c79ed9c8": [
+"Plains"
+],
+"b8b47178-8dfd-4c43-b147-9c6f5e28b902": [
+"Snow-Covered Mountain"
+],
+"b91521e6-933f-4f6d-9e21-c7877a4c205b": [
+"Plains"
+],
+"b922ed11-8450-4c1a-a9f0-a0e901f6bee6": [
+"Plains"
+],
+"b956e9af-d037-4ddc-9dd4-25a9ae95e552": [
+"Forest"
+],
+"b95839e8-d743-4d4e-aa09-453c45779338": [
+"Swamp"
+],
+"b9aa17de-a31a-4ce7-ac53-a535527e4e24": [
+"Forest"
+],
+"b9b6a654-85f4-4a7a-ad5e-7e5ef7266388": [
+"Snow-Covered Plains"
+],
+"ba3ffb42-dc8c-420e-a819-4f6cd52748f8": [
+"Forest"
+],
+"ba507b90-fe97-4bcf-88ae-4aa75eb2fdde": [
+"Plains"
+],
+"ba68c099-4581-466c-818e-7da84b0b8f37": [
+"Island"
+],
+"ba8be743-ff42-4121-a7d8-dacd0bfd251b": [
+"Plains"
+],
+"baa646e2-41a4-4e26-b2c8-ac6acbe7b061": [
+"Mountain"
+],
+"bac55884-97e9-4b68-833e-75f693cf9d81": [
+"Plains"
+],
+"bae90068-d2ab-4560-904e-b90aa83b2229": [
+"Mountain"
+],
+"baed98e5-13f1-473e-b533-af3dccb06f07": [
+"Forest"
+],
+"baf083eb-2ef1-4acc-b082-22781bcb183a": [
+"Mountain"
+],
+"bb254838-aff8-468f-b74f-4058025f3602": [
+"Island"
+],
+"bb45c1d5-f698-4a39-80f9-d242a070c2e7": [
+"Mountain"
+],
+"bba64c21-7405-4478-a99e-d0fb236253a2": [
+"Swamp"
+],
+"bbbbed20-f096-4c94-8c0c-4a35fbd91d05": [
+"Swamp"
+],
+"bbe99663-e25e-4a57-9f43-21ec8f312b20": [
+"Forest"
+],
+"bc0fe3d8-872a-4374-b28c-b4047a5f1832": [
+"Mountain"
+],
+"bc14371f-66c5-4c67-921a-e76eeea344ae": [
+"Swamp"
+],
+"bc220f48-6a97-44da-ab32-2f0e578be7d8": [
+"Island"
+],
+"bc226022-2f23-4eb2-8b3b-b1371362cbc8": [
+"Forest"
+],
+"bc26a608-0fc9-4f73-b6b6-bdc6884a7580": [
+"Plains"
+],
+"bc4a48fd-4de1-4380-82cc-9a53099866d9": [
+"Swamp"
+],
+"bc53286e-ca38-4f6e-b768-0a8f48e3bbc5": [
+"Swamp"
+],
+"bc77b7df-2b70-4b88-94f3-f748e5e77f82": [
+"Swamp"
+],
+"bc8336e8-449b-4df3-b17e-2de94989f58a": [
+"Forest"
+],
+"bc85eca6-4539-4e14-ad3c-edaa85344e24": [
+"Island"
+],
+"bc89f4bc-c1f9-415c-b197-74ca9608dcb0": [
+"Island"
+],
+"bc9ca096-642b-485a-a176-3cf4efe9b76b": [
+"Mountain"
+],
+"bcd0d5be-fab1-4fc2-addd-f5ac9d2e4c8f": [
+"Forest"
+],
+"bcdc8ece-ad78-4418-827b-35f6ac25a27c": [
+"Plains"
+],
+"bd11fd40-c765-42c1-8a5a-04aa866ee826": [
+"Swamp"
+],
+"bd47b124-ae6d-414b-8005-ea34ae5aaea9": [
+"Swamp"
+],
+"bd7e0eb9-32c1-4abe-a062-fbdfa99b5b40": [
+"Island"
+],
+"bdb9d57c-e45d-4020-ad81-cac30b565a2a": [
+"Mountain"
+],
+"bdbfbcb5-44d5-41f2-a846-ac8dcef21e7a": [
+"Mountain"
+],
+"bdd053eb-abf2-41ef-9454-820f3eadac55": [
+"Swamp"
+],
+"be13fe24-0522-49b8-ae7d-98fa0f62a68f": [
+"Forest"
+],
+"be316e18-fc6a-43e4-9aff-bb094444f34a": [
+"Island"
+],
+"be49d515-a47d-4250-9a38-5f399230cf1c": [
+"Forest"
+],
+"be617b06-fa71-4a68-bd29-0ea75685e16b": [
+"Swamp"
+],
+"be9064e9-1231-493e-8e0d-093d7c215a53": [
+"Mountain"
+],
+"be969edf-98e3-4df0-9108-2b21b05114cb": [
+"Swamp"
+],
+"bea4a586-26f2-4270-a6d9-e94a97447f32": [
+"Plains"
+],
+"bece1696-3947-4138-8c38-3e5a20273379": [
+"Plains"
+],
+"bf0358e4-fbbd-47a1-b961-02c7cc2be299": [
+"Swamp"
+],
+"bf03fdb4-3e5b-49fb-88d2-308dc2dd4026": [
+"Island"
+],
+"bf106e9f-8b9b-42d8-81df-450431cd6c61": [
+"Swamp"
+],
+"bf15950f-cff4-442c-ab48-96f2042d49a2": [
+"Swamp"
+],
+"bf487c28-5fde-474c-ae74-72f7d9018a09": [
+"Plains"
+],
+"bf4ee68b-6866-46b5-a807-6c23ef05367a": [
+"Island"
+],
+"bf54bd0c-1d2d-41b2-87af-ef924f19bcfc": [
+"Plains"
+],
+"bf6ca6a3-1581-4b3b-839f-47431d44a99e": [
+"Swamp"
+],
+"bfb514f5-a5d2-4c34-ac63-1cfaf7d82212": [
+"Plains"
+],
+"bfcc7db7-b0ad-4774-ab41-2f8725db05a6": [
+"Swamp"
+],
+"c02e36bc-4cf0-4c23-9b2a-6d761edcdda0": [
+"Mountain"
+],
+"c047de9a-6d0b-42f7-8e72-cdff9e220419": [
+"Plains"
+],
+"c0567ec3-4085-4415-9647-0b5503a9c19c": [
+"Plains"
+],
+"c0675583-b5c8-40ab-ab0a-585396f156b5": [
+"Plains"
+],
+"c070ced7-22af-4965-988a-b3cb9c0e5395": [
+"Forest"
+],
+"c0729bf4-3281-46a5-98a4-786610dadbe8": [
+"Swamp"
+],
+"c0a34238-eecf-4014-981d-0da2893b174b": [
+"Forest"
+],
+"c0dbedef-5b58-4cff-b244-eababea85de3": [
+"Swamp"
+],
+"c0fca6f1-2f14-4d4a-9395-ece36384e630": [
+"Forest"
+],
+"c10e4dd9-3224-4dfc-b43e-a08859983440": [
+"Swamp"
+],
+"c1154416-9890-4625-b40c-97017b917fe0": [
+"Island"
+],
+"c1273b36-f3e0-463f-aaea-f2315b22fb5b": [
+"Forest"
+],
+"c12aec3e-809e-4c80-aca1-fb5a97c4263c": [
+"Plains"
+],
+"c13463b6-1aaf-4fc3-a39f-cfd1f68f2ebc": [
+"Plains"
+],
+"c1937564-71a9-49eb-b927-7945071635f3": [
+"Mountain"
+],
+"c19f2873-67a9-4bd2-91be-b6e6d23fbecd": [
+"Island"
+],
+"c1aec13f-6304-46f1-a7a1-b54fc3d4e3c4": [
+"Swamp"
+],
+"c1c4118e-54e4-4a88-829c-65692e0f7bab": [
+"Plains"
+],
+"c23176a6-33e1-47af-82f2-568c675d28ba": [
+"Mountain"
+],
+"c262c65f-d38a-49fd-a657-da657038b5a9": [
+"Swamp"
+],
+"c26ac768-4205-46e9-b0f2-ae272520271c": [
+"Island"
+],
+"c27766cd-f09d-43bc-a3ca-07836b065980": [
+"Plains"
+],
+"c3121119-f196-4638-aed9-e8a8f0cb588c": [
+"Island"
+],
+"c34126e3-b2f8-4e68-b03b-6c43a7d29464": [
+"Island"
+],
+"c3534428-417a-4dc6-bb20-58a0f066c28b": [
+"Island"
+],
+"c3620454-bccf-4702-a700-51b2de280025": [
+"Forest"
+],
+"c39cb5b4-9e03-4968-8ca6-0a18db3733a8": [
+"Mountain"
+],
+"c3e73e98-5cff-499e-900e-5aa3a56b2a15": [
+"Island"
+],
+"c40eb205-fa10-4315-8375-bf66a651c9e7": [
+"Swamp"
+],
+"c422245c-8f7d-4b46-91a5-5782bf068c2b": [
+"Island"
+],
+"c425cb19-c258-486e-8aea-27d533ef3a99": [
+"Forest"
+],
+"c44aeb8c-9035-43a9-bd6d-4170ba8206b0": [
+"Island"
+],
+"c44e0392-71f1-4516-a0f7-f561f34cebb0": [
+"Mountain"
+],
+"c454ea20-3484-4468-b0b1-46ad2488eb80": [
+"Island"
+],
+"c4673414-8d95-4031-952e-26006b4fdd2d": [
+"Island"
+],
+"c476dba7-6913-4efa-8ca3-45693951b3a5": [
+"Forest"
+],
+"c4b18086-176a-4f39-a68f-90a097dac8e1": [
+"Island"
+],
+"c4c1484d-336e-4978-94fa-c5842c81f10e": [
+"Mountain"
+],
+"c4dcad55-3f8c-4d85-aed9-684fcc374a3a": [
+"Plains"
+],
+"c55d30ad-e967-4ddb-a1cc-909a6ce7b0d9": [
+"Island"
+],
+"c56e40f0-137d-44ba-ae03-62421bbf40ea": [
+"Plains"
+],
+"c56e51f6-6f57-43a0-9345-0c914e7dc4c3": [
+"Forest"
+],
+"c577234b-7a16-494b-a55b-08dfb7773dda": [
+"Mountain"
+],
+"c59c9df4-b99c-4721-8e3a-dcc8297af51f": [
+"Plains"
+],
+"c5b72944-6421-44ce-bf0e-88552ce30a7d": [
+"Mountain"
+],
+"c5f1e328-4385-4fc3-a50c-b6608adbe092": [
+"Plains"
+],
+"c62ec907-f252-42c0-9d35-947cde811496": [
+"Forest"
+],
+"c6459625-ca08-4275-bb95-912cebb70adf": [
+"Forest"
+],
+"c65e9d87-2e8b-4267-9be4-deee28daafca": [
+"Swamp"
+],
+"c69cce1d-4a7f-40a2-b454-922f4c9419db": [
+"Mountain"
+],
+"c6a8c5bc-f813-483d-936f-b87558b35a4c": [
+"Island"
+],
+"c6de6934-56a5-4a99-99e1-5c931d9c80b2": [
+"Forest"
+],
+"c72e3eb2-6c65-4641-a132-7acd9844c15d": [
+"Swamp"
+],
+"c7340831-f045-45f3-9674-94d4b429f34f": [
+"Forest"
+],
+"c79270c7-fbf6-49fc-b848-d8c504e43893": [
+"Island"
+],
+"c7938cdf-2f65-4309-b40b-0245d56d0f4d": [
+"Island"
+],
+"c7960d71-1f49-4341-91ee-600548e8b177": [
+"Forest"
+],
+"c7be2143-24ca-45c1-831f-c6fd961a0bb1": [
+"Swamp"
+],
+"c7e09a92-67ab-477e-a444-9e1258f041cb": [
+"Forest"
+],
+"c81b637d-68b9-4c91-a0d3-f2484fd2426c": [
+"Mountain"
+],
+"c824464d-9dab-4e0e-8958-f5e37d865b20": [
+"Forest"
+],
+"c83309c0-ea46-4571-a197-32fcc039472b": [
+"Mountain"
+],
+"c880b181-cad9-4d4c-b472-19aae9982cfd": [
+"Island"
+],
+"c8eee05b-31a6-4bf8-b0b8-c8b4db5de96a": [
+"Snow-Covered Forest"
+],
+"c8f29310-717f-4b42-85df-d2abbcec92c9": [
+"Mountain"
+],
+"c9226298-503d-4ee2-9984-ec4e55bc49b6": [
+"Plains"
+],
+"c954b7bb-1021-4bcf-9a19-7ce944b08e74": [
+"Swamp"
+],
+"c9826a02-8a62-459f-86a7-ae5033c75e2f": [
+"Mountain"
+],
+"c98feb84-c9a6-428e-ac9f-0ed1b5b69312": [
+"Snow-Covered Swamp"
+],
+"c9a53303-98f9-49b8-a76b-8ad21b6119f9": [
+"Island"
+],
+"c9a79699-f689-40ee-af4b-8ca26e694c33": [
+"Island"
+],
+"c9c26eaf-f266-40e8-8689-1565d5cb5b0e": [
+"Plains"
+],
+"ca2a0017-0bd1-44ba-893b-7c2c5780bfc1": [
+"Island"
+],
+"ca2a618e-3698-44c6-af7f-acb480755fa1": [
+"Island"
+],
+"ca318edc-806c-4253-bc2f-cf477f389381": [
+"Mountain"
+],
+"ca4704c8-602e-4a66-9ec6-c4a27de7bf35": [
+"Forest"
+],
+"ca6fb389-75dd-46f6-a4a3-0329e803569b": [
+"Snow-Covered Forest"
+],
+"ca8a9e5b-8c52-4b7c-b284-13bbceb7b743": [
+"Mountain"
+],
+"cac04892-5e8c-4868-903c-65fe3d7095af": [
+"Plains"
+],
+"cac8f01f-14a4-4a28-901a-f0a602bcb17e": [
+"Plains"
+],
+"caeb7726-b845-41bb-8463-f87dc4d77435": [
+"Plains"
+],
+"cb0be5af-04f1-48a4-afdd-ccf5968b95c2": [
+"Swamp"
+],
+"cb16be03-591b-48ef-92e1-95ceef3bbd0f": [
+"Forest"
+],
+"cb2e1e3c-29e5-420f-9819-3d6bfbacc342": [
+"Snow-Covered Swamp"
+],
+"cb54ee1a-8722-424c-b561-6e54dd46d31b": [
+"Forest"
+],
+"cb8f442a-c728-4f2f-abb2-993e0b176fef": [
+"Plains"
+],
+"cbac5c27-075f-4762-ba98-4376bf3b2807": [
+"Mountain"
+],
+"cbbba785-54ed-46bd-8088-d2b445434ba1": [
+"Swamp"
+],
+"cbe131cf-fd46-4347-a2fa-8b2a1536294c": [
+"Island"
+],
+"cbff1353-9bf5-43e6-8d96-db818a8e8206": [
+"Island"
+],
+"cc0adc92-270e-407c-873b-8aec34231c55": [
+"Plains"
+],
+"cc8676ed-e7f4-425a-83b2-dc699bb92193": [
+"Plains"
+],
+"cc8a5086-4c69-4dca-a356-dabde73a8008": [
+"Mountain"
+],
+"cc9e147c-3604-4ca3-99eb-8d1eaf48afdf": [
+"Forest"
+],
+"cca19fb6-6067-4bc6-9d7f-cc5c3d2fa7ff": [
+"Plains"
+],
+"cca31521-c1ba-4618-9047-d9e794d8ecd2": [
+"Mountain"
+],
+"cced85cf-435e-4eb5-bf36-28981f03c4f7": [
+"Mountain"
+],
+"ccfbf9a3-e9d5-427f-887a-d96d1467f929": [
+"Forest"
+],
+"cd11991e-d946-41bd-9875-356f02135554": [
+"Forest"
+],
+"cd15598e-bc90-4450-b2eb-8655bf4a783a": [
+"Forest"
+],
+"cd1fe374-f40b-4d37-b87b-b5a2e962cf62": [
+"Island"
+],
+"cd37bbee-fda6-4c75-ace3-df81cdb7b9c6": [
+"Forest"
+],
+"cd6a22a9-ed0d-4961-810e-f12924919fb6": [
+"Swamp"
+],
+"cd6ceee0-5eb3-4322-945a-89c0151bf4be": [
+"Island"
+],
+"cd6f64d4-1b8b-48ca-a453-9cf29c6957a7": [
+"Island"
+],
+"cd851e6e-0d45-4f25-a726-6f6e20da8b13": [
+"Island"
+],
+"cda3d20f-bfdb-4590-9517-86d9cf544a80": [
+"Swamp"
+],
+"cda99d33-4106-4e9b-b15c-d5c994e2a9e9": [
+"Forest"
+],
+"cdc07731-cec7-4821-becc-8f3c72ea2edc": [
+"Swamp"
+],
+"cddda788-9019-485b-9ce4-3eac340e6be4": [
+"Forest"
+],
+"cdf058fc-f213-49c9-9d95-82f659d989d6": [
+"Forest"
+],
+"ce0cdc3a-5a40-4d56-a230-f033b95161cc": [
+"Swamp"
+],
+"ce1531fd-b698-44d2-b407-39c3ede11d70": [
+"Island"
+],
+"ceb4dd1e-91ae-4d1b-84b7-83eec248ba91": [
+"Swamp"
+],
+"cee7fc00-b2e9-4a64-b655-fb93d720aa97": [
+"Island"
+],
+"cf0e10d2-1afa-4674-a254-247ee2c62997": [
+"Island"
+],
+"cf1d5e4d-0792-449a-b396-173aec6e9767": [
+"Island"
+],
+"cf225aab-6188-4b0b-ae05-7f805eaecc0b": [
+"Mountain"
+],
+"cf4fc7d2-a3c2-40e9-b87b-b96928ec4258": [
+"Mountain"
+],
+"cf86869e-5d8e-4971-94ed-442f4b5eacf0": [
+"Swamp"
+],
+"cf90e5d6-819c-4b3a-82c5-4ebe4121f174": [
+"Swamp"
+],
+"cfb1f6e8-bd21-47a3-8e5b-c8c661810274": [
+"Swamp"
+],
+"cfc021d5-8833-4bb1-85cd-b9a491a05e2a": [
+"Island"
+],
+"cfc12554-d1b7-42bb-b4d7-594eee37dcf2": [
+"Swamp"
+],
+"cfc231cf-41cd-4228-93b5-1bbe14ff6a69": [
+"Mountain"
+],
+"cfcd56b6-ced0-40cf-955e-4a328de4c32e": [
+"Swamp"
+],
+"d01aa017-69b3-46ad-831d-9ec54a267735": [
+"Island"
+],
+"d0a063bd-d0db-4050-8f3e-45e895a22fbe": [
+"Mountain"
+],
+"d0c138aa-62c4-4cc3-b3f1-cbcc98f75bb8": [
+"Swamp"
+],
+"d11673bc-b9ac-409b-a230-e1caf7bdd461": [
+"Forest"
+],
+"d132efa4-bc0a-4c7c-a81c-df9f75e9d123": [
+"Mountain"
+],
+"d14ba750-1e89-4872-a9fb-9b58c2a6c990": [
+"Island"
+],
+"d1abdd33-77c6-4262-a77a-34d3af0189f2": [
+"Forest"
+],
+"d1c9007c-4f0b-4bd4-aa24-93e8a7c7439d": [
+"Plains"
+],
+"d1d3abcf-d163-4aa2-8d7f-d7ce41e7adea": [
+"Forest"
+],
+"d1dca8db-8aff-4d44-9545-5302e28b6a54": [
+"Island"
+],
+"d20960c4-700b-4fdd-bca5-b96ce9cb52c9": [
+"Island"
+],
+"d21e40be-ed1b-44d8-9cb9-fd2ad4f1d66e": [
+"Island"
+],
+"d239362c-0384-4d34-9985-3e0dbfa03ee1": [
+"Mountain"
+],
+"d2408d45-e345-47a5-99f9-3fcc98a66b22": [
+"Island"
+],
+"d271662a-1541-4327-b3b5-03de2f52bfc6": [
+"Island"
+],
+"d2d3d2ad-d3e1-4a71-9173-2f912db80392": [
+"Forest"
+],
+"d2fb9331-74a4-4f2e-a186-bca29eb3728a": [
+"Island"
+],
+"d31579d9-851b-492d-aa68-4032bb1aab1c": [
+"Island"
+],
+"d325fa69-4811-49a8-baf4-d20b666c2f94": [
+"Mountain"
+],
+"d3c32449-eaa7-4b30-afd0-d138e7342af9": [
+"Island"
+],
+"d3cf50c3-fb92-4883-bcf0-d8e08c8809f8": [
+"Plains"
+],
+"d3e344eb-be17-4231-9b89-44e69e2b9c87": [
+"Island"
+],
+"d3e62b24-2e95-40a0-8d2a-cefee0376968": [
+"Forest"
+],
+"d44ca229-f3ad-4368-a75d-71bff0b322d9": [
+"Plains"
+],
+"d4772370-4a10-4506-a90c-f3a343655fa5": [
+"Swamp"
+],
+"d47c225e-744f-4623-b4b9-69dd745d2ba5": [
+"Mountain"
+],
+"d4f8c92b-c40f-4697-adff-c8470caf9b4b": [
+"Forest"
+],
+"d5148d1d-da3c-4e07-b281-b6263e44ce4f": [
+"Island"
+],
+"d53f0590-7541-4be6-b283-2657f3e8f29c": [
+"Swamp"
+],
+"d578327d-a765-4878-9d65-06a94c8ad639": [
+"Swamp"
+],
+"d59ae923-760f-481c-b6d3-55f06845dceb": [
+"Swamp"
+],
+"d5cd84a4-aab5-4e09-9268-0faa3fee0ed4": [
+"Island"
+],
+"d5ec401e-7c90-4bb7-8681-6d232575772d": [
+"Mountain"
+],
+"d60fa2ce-aebc-452e-9cc6-5ddd79f64d9e": [
+"Forest"
+],
+"d612e386-9c29-4f6b-9c81-b03bc777735c": [
+"Plains"
+],
+"d63ecf05-e0f2-4afa-ae24-d3840ceac258": [
+"Plains"
+],
+"d6557a46-375f-4b6a-a753-5249905e8f03": [
+"Plains"
+],
+"d663c265-fc2c-4cf3-a715-d63726439961": [
+"Mountain"
+],
+"d669ec80-d3eb-4f4e-9ec4-cba97156f6b0": [
+"Island"
+],
+"d6804513-a3df-4b32-a276-c14b2fc9965d": [
+"Swamp"
+],
+"d6ab047b-4f47-4220-878c-b54cebc182c8": [
+"Mountain"
+],
+"d6b83493-3d11-4ac6-b6ed-5fad5488c694": [
+"Mountain"
+],
+"d6c1a125-7f93-4b61-b7c6-f149f3b8f308": [
+"Mountain"
+],
+"d6cd953c-341e-4fba-8edd-d74f8a772b99": [
+"Island"
+],
+"d6ceb96f-1153-44eb-b6e0-2807011c1a3c": [
+"Swamp"
+],
+"d6d585e4-c62d-4b66-b65b-41679891cc5c": [
+"Mountain"
+],
+"d7005ecc-4bc2-4c76-9b36-e5b28317c253": [
+"Mountain"
+],
+"d70f2e83-6c95-476e-b3d9-c6ce83b5c51c": [
+"Plains"
+],
+"d7182a56-1bcc-4df6-aca8-083d2db16203": [
+"Plains"
+],
+"d7223365-80db-4ce6-867a-cf49c660b78b": [
+"Island"
+],
+"d73d1555-682a-4db4-9d3e-20e3cdba42e7": [
+"Forest"
+],
+"d75a5b53-523f-47d7-a887-c9f320740f8f": [
+"Island"
+],
+"d75d422c-ecda-40eb-8284-716535861c1c": [
+"Wastes"
+],
+"d7632d1a-9f60-42ef-88c8-77c9d8c12d5a": [
+"Mountain"
+],
+"d7aa4f97-a930-483c-89db-1e9f08f08d90": [
+"Mountain"
+],
+"d7ab614d-4caa-4a8e-924c-75caa48777e9": [
+"Plains"
+],
+"d7e80461-057b-4a45-9f03-fa57650f5b3e": [
+"Swamp"
+],
+"d81f3a5f-9207-4d7a-bece-5dd4d1f43e6d": [
+"Forest"
+],
+"d82c8bf4-17d9-4eea-8dc9-ca1c85b9d6b8": [
+"Mountain"
+],
+"d82ef23f-b523-4ba9-a101-65f752e327d4": [
+"Island"
+],
+"d85ee544-6004-403b-8829-79d59da95d37": [
+"Mountain"
+],
+"d8640a98-8396-4f64-a407-ae875f27cc22": [
+"Mountain"
+],
+"d867265e-0f44-4e1d-bd90-8db0d4456a1c": [
+"Swamp"
+],
+"d8684d46-2947-4d6c-9d0a-0a0b138df880": [
+"Swamp"
+],
+"d8e987c2-82cb-4522-b288-a22b35581ce1": [
+"Island"
+],
+"d95292d0-9cae-4322-9cb7-7c2a0b82bc88": [
+"Island"
+],
+"d95ff359-e5e1-4fe3-9107-7c2423a0afd9": [
+"Forest"
+],
+"d974ef21-fe5c-4006-93b5-73a339d755d4": [
+"Island"
+],
+"d986ee4e-b718-41a6-a093-42e27ec498c9": [
+"Swamp"
+],
+"d9908594-24b6-47da-919e-08285c3993f5": [
+"Island"
+],
+"d99999bb-5ce6-43e5-9932-385bb17c9484": [
+"Island"
+],
+"d9c7e79c-4487-486c-ab69-c1ae283407fa": [
+"Island"
+],
+"d9fb7976-f5ac-43c0-a210-8ec456fdb714": [
+"Mountain"
+],
+"da458658-e582-43da-91fb-5cf9e2248b63": [
+"Island"
+],
+"da89d624-3e4d-41fc-a635-6e36c32b6dbf": [
+"Swamp"
+],
+"da901449-c269-4475-88d4-743814784890": [
+"Forest"
+],
+"dac0a0bf-3d8e-426a-bdae-f9a54c2d7a0f": [
+"Swamp"
+],
+"dacce15c-9494-45f8-87d8-d0a5cbb57908": [
+"Island"
+],
+"dadff389-6edc-4eba-8dd5-810f56674b65": [
+"Plains"
+],
+"db1cffc9-290b-4318-98b6-87f5c0639da4": [
+"Mountain"
+],
+"db3ccb63-3fc7-48fb-b4bc-e763b7121615": [
+"Forest"
+],
+"db4a595c-1c9d-4a08-8865-7463f84098db": [
+"Mountain"
+],
+"db53b4c5-8d63-4161-994f-565aaaa920ce": [
+"Island"
+],
+"db53c7b8-aa99-4cb7-9d85-e42d3a07cc9f": [
+"Forest"
+],
+"db5d17f8-e387-4601-b608-29038857f8d1": [
+"Mountain"
+],
+"dbf8ca0b-47db-4780-a8b5-d9af36515b92": [
+"Island"
+],
+"dca6b993-7b06-45bd-b975-3167ece48ed0": [
+"Plains"
+],
+"dcc1aa69-f01d-4f76-b522-f3a6ec5bc175": [
+"Plains"
+],
+"dcef75b0-bbd6-40c0-ac7f-2e0ae9a0cadc": [
+"Swamp"
+],
+"dd2c5c8c-46fd-479c-8057-4f76b6abdcf1": [
+"Forest"
+],
+"dd459888-4906-4f17-9f8f-fc4f3a6a3d9c": [
+"Swamp"
+],
+"dd577493-a211-4506-b0ab-45847cfc2675": [
+"Plains"
+],
+"dd717706-5e99-4b5c-bfa1-7cd7d7c74467": [
+"Island"
+],
+"dd88d72b-e83f-4b74-97c0-7bbabc4d79df": [
+"Forest"
+],
+"dd941e28-eb5e-47c2-b730-be6986bb1d9f": [
+"Swamp"
+],
+"ddb01bb8-3ee2-4365-a5f8-bdf4a7c34848": [
+"Island"
+],
+"dde82d64-7fa6-4b4d-9131-67b8d333f515": [
+"Forest"
+],
+"ddf7d107-6583-43ab-a79c-aaef023b7c00": [
+"Island"
+],
+"de075db2-e997-4d86-97fc-934a568203ac": [
+"Plains"
+],
+"de252969-17b9-4a63-9a91-c66973befef3": [
+"Forest"
+],
+"de2c0b21-128e-4a1b-9c28-a26cdef49ce6": [
+"Island"
+],
+"de34f1ca-9199-4564-99a8-60fb01078156": [
+"Forest"
+],
+"de5e1fbf-e921-4a17-9522-364ade0c7a37": [
+"Mountain"
+],
+"de802e02-c4b1-4385-8f24-e84cd006061c": [
+"Plains"
+],
+"de92a83b-b096-435a-8d5c-3ed0365157ed": [
+"Forest"
+],
+"de93067e-eef2-4e30-9b57-d284eb14e89f": [
+"Swamp"
+],
+"decff1d0-bcbb-42aa-b48a-d90c0843f798": [
+"Forest"
+],
+"ded9601b-a039-4521-8609-8c26ad69cc7e": [
+"Forest"
+],
+"dedc209a-167f-4b26-b63a-93f71e8a75ad": [
+"Mountain"
+],
+"def18f7f-62e1-4a25-8f4c-e55bff97aea4": [
+"Plains"
+],
+"df48bb95-cee1-454b-8638-629d4183e41e": [
+"Wastes"
+],
+"df97fc40-c551-492c-973f-5605b4c162d5": [
+"Swamp"
+],
+"dfab0f1c-1e70-4847-8663-bae051a80336": [
+"Swamp"
+],
+"dfcef723-4833-4689-ac3a-f39580669032": [
+"Island"
+],
+"dfcf77f9-8351-4d85-8c1f-627d0a4c3948": [
+"Mountain"
+],
+"dff3c5ac-c0a4-4b7e-9c7a-b8cbda8e990e": [
+"Forest"
+],
+"e0035fb5-e37b-4a0e-bcca-2e79021c6366": [
+"Snow-Covered Island"
+],
+"e012f549-5d3c-4107-ae2d-4e48bcbbaf42": [
+"Forest"
+],
+"e0345920-67b8-4a05-978f-dfb48cc7d5e9": [
+"Island"
+],
+"e03dc6ff-5af0-4ff8-b4eb-0db1d1649fc5": [
+"Swamp"
+],
+"e046d632-e6d5-4598-8f60-fb4b28cce14e": [
+"Island"
+],
+"e06bab6b-a4d8-4bce-abe1-13a9052280af": [
+"Mountain"
+],
+"e0711e1b-a045-4187-985d-5837e8bf6253": [
+"Island"
+],
+"e0a3c78c-3458-4aaa-b6e4-0583a8a06436": [
+"Island"
+],
+"e0c4531a-84f2-4a8c-a2b5-bf651f6698a9": [
+"Plains"
+],
+"e0cdfc83-7e85-42c6-9e78-bce1b7b69bd2": [
+"Mountain"
+],
+"e0e0074b-4226-49ee-986a-9e2218bcf740": [
+"Mountain"
+],
+"e120a545-3406-4bca-9436-2f027d48ef6a": [
+"Plains"
+],
+"e12679d8-24ed-4ea9-a378-25cdfc35d762": [
+"Swamp"
+],
+"e1305e40-5ae1-40c0-ac26-d4f19ba9ef8f": [
+"Mountain"
+],
+"e149b206-1e32-461a-9595-94c1b659d702": [
+"Island"
+],
+"e1558cdc-1f0f-4108-a2f6-53101b0fbf9f": [
+"Mountain"
+],
+"e168266c-f9a3-4594-8fb2-0ea02d28d273": [
+"Island"
+],
+"e17e4536-a0a8-442d-a9d3-6d715edbb473": [
+"Forest"
+],
+"e1831ee7-5a83-443b-a547-7e7739827232": [
+"Mountain"
+],
+"e19a83c1-275d-4756-adb5-a310298432ef": [
+"Island"
+],
+"e1cccc04-7f39-4872-9eff-2e958621326f": [
+"Forest"
+],
+"e2150df0-a916-4bb8-b56e-a6caea1baf39": [
+"Island"
+],
+"e216b2a5-f495-44ec-a9d9-e6b48fe8585d": [
+"Plains"
+],
+"e2778788-50a4-4168-b2f5-08eb708d0b21": [
+"Forest"
+],
+"e2a80727-b824-4fee-aec5-f513593670c2": [
+"Mountain"
+],
+"e3001bcb-0ad7-4def-ab0c-86dd20926047": [
+"Plains"
+],
+"e329fb85-5db8-4c67-b861-8904ce73e818": [
+"Swamp"
+],
+"e32b4aa1-e6e6-401c-a067-398d2acac50c": [
+"Plains"
+],
+"e343f2c5-31f4-4828-9af0-164e287a035f": [
+"Swamp"
+],
+"e344af0e-36e4-4899-b0ca-07298d1a1102": [
+"Plains"
+],
+"e38b17ce-4621-4158-8179-bd957cab15de": [
+"Swamp"
+],
+"e401da94-a24e-461d-8d7d-86d903bbf407": [
+"Swamp"
+],
+"e40ec951-8778-4068-a22a-c7ec55a2d712": [
+"Forest"
+],
+"e40eeb4d-3c0a-482f-a059-73c0da4654ad": [
+"Forest"
+],
+"e434e795-5a3e-406d-9fbd-484aa8cc42f6": [
+"Plains"
+],
+"e43a8210-40eb-4948-841d-37c97da34289": [
+"Forest"
+],
+"e43d5be4-db8f-4b26-a9e1-3688ec101c6a": [
+"Swamp"
+],
+"e451ef72-5232-4986-aa72-67780d0e161c": [
+"Mountain"
+],
+"e45a7573-ed46-44ab-8e13-a49038bb0aea": [
+"Mountain"
+],
+"e480eb84-3e3c-4cf0-b162-89fb613bbf96": [
+"Forest"
+],
+"e48fd5e1-201e-45df-bbc8-ce37cf72fdba": [
+"Island"
+],
+"e4917e75-dd3d-4e88-8418-f56d06bb4126": [
+"Island"
+],
+"e4a3d5b5-8c6f-4fa1-b646-17e99b25e2fc": [
+"Forest"
+],
+"e4a92569-9fff-49d0-8000-be993a79f4f2": [
+"Mountain"
+],
+"e5431b88-ca61-4b58-bfc8-bde5953947ee": [
+"Forest"
+],
+"e5583d6b-77db-42d5-bf76-72c712fbd986": [
+"Plains"
+],
+"e566c654-d523-41cc-bb5d-c97b52b59cde": [
+"Mountain"
+],
+"e575d219-f85e-4703-9222-ebaa62aa1bd2": [
+"Forest"
+],
+"e583242b-e5c0-4140-b3ec-93b61ce4cdd9": [
+"Mountain"
+],
+"e5a60318-3ecf-4e18-83cb-dc5dac68c708": [
+"Island"
+],
+"e5ae7a3a-b326-476b-888e-a6bc3c2b842b": [
+"Forest"
+],
+"e5b0797e-2739-4bdd-a09e-3a3893ef8420": [
+"Forest"
+],
+"e5d0c3bd-0ad3-4846-9d18-6ab73ff0d44a": [
+"Mountain"
+],
+"e5ea02d1-be07-4d86-805e-3d362e851167": [
+"Swamp"
+],
+"e5fb57f2-8627-449e-8907-3b9368d3cbd6": [
+"Island"
+],
+"e61c0759-a211-4605-b2c4-e096e56f449a": [
+"Plains"
+],
+"e63f53e7-c839-4904-83f6-cc4c6cebbb2a": [
+"Forest"
+],
+"e6639997-9ee8-44fd-85be-c2cf5ded4e60": [
+"Island"
+],
+"e66f514c-dca6-445b-b709-cae076d0cf77": [
+"Mountain"
+],
+"e6981af1-0a23-46e3-bd2b-3b61d59d43f4": [
+"Plains"
+],
+"e6e70d64-0a82-40da-8633-41cc23d7426c": [
+"Plains"
+],
+"e73f554b-d0c0-453d-870d-bdc09ee01b40": [
+"Plains"
+],
+"e747c3c3-8dcd-43ad-90e5-a7ce78786895": [
+"Mountain"
+],
+"e768418c-dcfe-42b5-955e-e9fc4a2428aa": [
+"Swamp"
+],
+"e7ada928-da4d-4fe1-9140-93d51e0c11bc": [
+"Swamp"
+],
+"e7c8e8fb-1cca-44a1-ad80-dc90e1cbe07d": [
+"Mountain"
+],
+"e7ddc127-861f-4219-a685-6f08e2091802": [
+"Forest"
+],
+"e7e7a627-2665-427d-96b6-1268f860c898": [
+"Swamp"
+],
+"e7f07714-c163-4452-9ee2-9279c101c941": [
+"Forest"
+],
+"e8062b2d-dc24-41e2-ba5f-bbb5b2af7932": [
+"Mountain"
+],
+"e879c5a8-2707-4858-aafd-f0ac293782ad": [
+"Mountain"
+],
+"e8bb1e16-2d6b-4b98-91e6-c25a3dce6aad": [
+"Swamp"
+],
+"e8d7a3d8-a8cd-449b-a12e-da8d2753cc20": [
+"Mountain"
+],
+"e922876a-64dc-42db-980a-296f97ea2884": [
+"Island"
+],
+"e947fccc-349f-4add-8a32-5f601710bf19": [
+"Mountain"
+],
+"e9658cfc-eb16-452a-bad5-41431058172b": [
+"Mountain"
+],
+"e9769e33-50a1-4a65-a938-201debf7da7c": [
+"Mountain"
+],
+"e992744d-4518-4348-a645-495210d94064": [
+"Forest"
+],
+"ea24daf3-b0be-465c-9e4d-7a241f919eba": [
+"Plains"
+],
+"ea28a1b3-a49b-4fd4-a053-6cec0a83314b": [
+"Forest"
+],
+"ea2fa482-b997-45a8-b0b1-99ea5b9c84fd": [
+"Island"
+],
+"ea441c75-c735-495d-9e3c-c9affc88b525": [
+"Mountain"
+],
+"ea69d01c-44b4-42fd-bea3-f270571a366b": [
+"Swamp"
+],
+"ea87bafb-d278-488d-9de4-6b3529e7b1cb": [
+"Forest"
+],
+"ea99a664-9003-4c9e-a24c-7767a3ed91c7": [
+"Forest"
+],
+"eaa6ccd7-2b27-4bd0-82a2-e2c39f83aa5d": [
+"Forest"
+],
+"eab20f77-b832-49c0-8d2f-46e1f5dca3e4": [
+"Mountain"
+],
+"eab423be-dc0e-488b-ba86-38a703ece219": [
+"Island"
+],
+"eabf3f1f-cd65-4051-b97f-cf752ba89f96": [
+"Forest"
+],
+"eacd88eb-e9f6-4772-81d3-887e94e4034e": [
+"Plains"
+],
+"eae60acb-d9f9-45ee-a02b-73115a2942c2": [
+"Island"
+],
+"eaf672b5-5e25-4a65-8325-bd390b747cbe": [
+"Island"
+],
+"eb64f08e-45b9-4ec3-8c28-332ae1412191": [
+"Mountain"
+],
+"eb95e552-f5bb-48cd-80e2-f5ac5780886d": [
+"Mountain"
+],
+"eb964440-bead-45d5-b8ad-9c1bb5f47960": [
+"Plains"
+],
+"ebb9a680-b10a-4f50-9331-78e74f237141": [
+"Swamp"
+],
+"ebba3b32-77b3-4678-8149-0e239aa8b486": [
+"Forest"
+],
+"ebbdee92-f675-4753-87c0-bb380c9bf6b4": [
+"Plains"
+],
+"ebfde05e-48e0-42e0-97af-6e0a4151649f": [
+"Mountain"
+],
+"ec289896-eb5c-49bb-ba26-7a0b1bc27b19": [
+"Mountain"
+],
+"ec6570c0-7d21-4f63-aa2d-f4114fa2fdb9": [
+"Mountain"
+],
+"ec657eeb-c52d-4430-af76-d5de5a851dfb": [
+"Snow-Covered Plains"
+],
+"ec6785a9-6fad-4f8f-89dc-b50e326b4cd5": [
+"Island"
+],
+"ec6ed72d-2700-4d1e-860c-810a80262916": [
+"Island"
+],
+"ec8b0d36-ccf0-455d-9243-d256b290aa02": [
+"Island"
+],
+"ec9601f0-93c8-468a-8108-95d3f064cb69": [
+"Island"
+],
+"ec9e6f7b-77d9-4d66-bb4a-4b663ef73a51": [
+"Island"
+],
+"ecab96b4-ad75-495d-91ff-8b6ff344bbf1": [
+"Swamp"
+],
+"ecb44686-4fd5-4c71-a2fa-6a1e1fb7925a": [
+"Island"
+],
+"ecf8e281-ba53-4eec-837e-609361955390": [
+"Forest"
+],
+"ed2040bb-08df-487d-89b5-18a017f2776a": [
+"Swamp"
+],
+"ed508dfa-0507-46a4-8be5-b5f92ad040f5": [
+"Forest"
+],
+"ed63480f-23fb-4985-b5ad-55f27e055c4b": [
+"Swamp"
+],
+"ed82d835-596c-4402-bfb9-fa7d4acd8aee": [
+"Mountain"
+],
+"edddb294-98c3-4019-baff-916e18f87fbb": [
+"Plains"
+],
+"edffc51e-2358-4897-8b0c-0811d87b8c8d": [
+"Island"
+],
+"ee08e97b-434b-4728-85b3-be5249883021": [
+"Swamp"
+],
+"ee11e8b5-4a09-4ff5-a9a2-36e7ab30df43": [
+"Plains"
+],
+"ee52023f-c0cb-456d-b3a4-43495c78d8ee": [
+"Plains"
+],
+"ee6412d7-6e8e-488f-8f37-98a496eb33dc": [
+"Swamp"
+],
+"ee83d7a0-43b9-4098-9dbe-c44ea0078972": [
+"Plains"
+],
+"ee8d0fd0-a8cd-48a5-81b2-c1d7e02b5858": [
+"Island"
+],
+"ee9c2b1c-c119-4586-9621-74b258b8a163": [
+"Plains"
+],
+"eea2a72b-3548-45a5-93ce-0679ad50c51b": [
+"Forest"
+],
+"eee100bc-5479-4226-800b-76d52a83976f": [
+"Plains"
+],
+"eeeac161-5795-4fe2-8b70-2f52331ebfba": [
+"Swamp"
+],
+"eef61f8e-1fdb-43b0-ae75-99a8fa05e522": [
+"Plains"
+],
+"eefc51fe-8e64-4f63-a44c-bd849fc00e0e": [
+"Island"
+],
+"ef017772-50fc-4bca-abfe-05e168279e5c": [
+"Plains"
+],
+"ef2d036a-fc0a-4dbc-b523-c73dcedbfc9c": [
+"Plains"
+],
+"ef5800f1-1b39-4387-968c-a9f6cba3feea": [
+"Plains"
+],
+"ef8fbfed-8c7b-4983-bce2-0f527725968c": [
+"Swamp"
+],
+"efa66c57-75ae-4ca2-a306-268523663386": [
+"Island"
+],
+"f0111e3d-d0a0-4f42-8c6a-2568bc1806b0": [
+"Swamp"
+],
+"f04d55be-9919-47d7-bae3-83b73afba109": [
+"Island"
+],
+"f0532388-5e90-4a95-b1a3-21075531bb90": [
+"Mountain"
+],
+"f058bccf-6770-463d-abdb-d2bbb91da333": [
+"Mountain"
+],
+"f06cb2ec-43a8-42ea-8a75-d8c60dc20505": [
+"Plains"
+],
+"f0859feb-9165-4164-ac7f-0ee9d86c1fd0": [
+"Island"
+],
+"f0eccbc2-ef34-4488-96d5-ecbcaffcb259": [
+"Mountain"
+],
+"f0f777f0-1821-4c6a-bce5-a936585a608d": [
+"Island"
+],
+"f0f89111-4a6d-4d34-a9f4-a6ea0b7a8ade": [
+"Mountain"
+],
+"f102dc6d-e5c9-4822-ada1-c11d76a20534": [
+"Mountain"
+],
+"f1742e6b-d92a-46cc-b8d5-207c1a2e4480": [
+"Mountain"
+],
+"f1948040-0036-4761-90d5-674cfa4a1b5e": [
+"Plains"
+],
+"f1b7c37a-001b-4cc3-9b4f-a60d8f346aa2": [
+"Swamp"
+],
+"f1ba86a0-7cf7-48e8-a9b7-f77ea9945d38": [
+"Plains"
+],
+"f1e0de75-941f-4ddb-9fd9-2fdd3630feab": [
+"Plains"
+],
+"f223b67b-1ea5-44eb-836f-267ab3ad2f51": [
+"Island"
+],
+"f24bd3a1-ccbd-4b11-bf45-873bfe349643": [
+"Swamp"
+],
+"f25506f7-c4fb-4328-aee5-4665df8f64f3": [
+"Mountain"
+],
+"f28e3724-5b22-4fe2-8f52-af90938759d5": [
+"Snow-Covered Mountain"
+],
+"f2ac0a73-ec5f-46b6-ac0e-2c602e145bca": [
+"Plains"
+],
+"f2bd5b2c-9f49-4c0d-955d-8e90ce6fc802": [
+"Swamp"
+],
+"f30be314-4217-4099-8d71-fcda5cda16ab": [
+"Forest"
+],
+"f3185c1e-c926-4d13-afa5-6063ba4f6621": [
+"Island"
+],
+"f326bf8a-b85f-40b0-8395-35f2f202069d": [
+"Snow-Covered Island"
+],
+"f33593fe-fb5a-4f23-b853-3729816e3633": [
+"Swamp"
+],
+"f360ec3e-e9c2-4ea0-a7f1-b9abd34ade72": [
+"Forest"
+],
+"f3b9365f-535f-412f-b35d-285ed4a644bc": [
+"Mountain"
+],
+"f3e0c87d-e13d-46e5-b40e-aae9f8352a12": [
+"Plains"
+],
+"f3eb8669-03d6-4623-9ab7-92025282c37c": [
+"Plains"
+],
+"f3f091ee-2335-409d-acdc-0ea14435b64a": [
+"Plains"
+],
+"f417fb07-b6cb-43c6-86af-d35c7d9ba910": [
+"Forest"
+],
+"f41ef4b7-4691-48b4-ae2b-dda219100497": [
+"Mountain"
+],
+"f42fc062-99b9-40a6-8a93-b2d00e8546a6": [
+"Mountain"
+],
+"f43e9275-3d5d-40f6-bf72-9fa446925ef5": [
+"Mountain"
+],
+"f4416054-2999-4655-8b85-1633eb2ca550": [
+"Mountain"
+],
+"f487a500-eb20-46f7-b29f-42dc55ade62b": [
+"Forest"
+],
+"f4a916cb-80a1-4e4d-9942-0c4ab6107c3a": [
+"Forest"
+],
+"f4bbf064-9655-420e-8b38-4c072f24eabf": [
+"Plains"
+],
+"f4f6348b-4a84-4b7f-9b26-27ebfd70bfaf": [
+"Swamp"
+],
+"f52de449-38ef-4a05-87de-c433b315982d": [
+"Swamp"
+],
+"f5461ff1-16a6-4d5c-90bc-6e5792db3a8a": [
+"Plains"
+],
+"f57af5fd-1135-4584-bd83-fff6675d639c": [
+"Forest"
+],
+"f5864fdd-f036-4385-8ae4-791cfa46eb7f": [
+"Island"
+],
+"f5a8ac23-b054-4755-9f14-a2d23c60f6f6": [
+"Swamp"
+],
+"f64510a9-d282-4e40-b3cd-8eb5bafe42ef": [
+"Island"
+],
+"f6b8fb92-0421-4221-8c81-1cf8a180a095": [
+"Mountain"
+],
+"f6bc17f9-6eea-4ed2-8742-e923451b0b88": [
+"Plains"
+],
+"f6d7ad35-4782-4d16-a71e-356bb0501a8f": [
+"Mountain"
+],
+"f727cc43-9c29-47ea-83e8-e7eadcc6d0ee": [
+"Island"
+],
+"f729d688-6e38-4da2-9d94-8a15182ce8df": [
+"Forest"
+],
+"f75c3c1c-b237-457c-b211-e393a05ec181": [
+"Swamp"
+],
+"f779eb28-b3b0-4fdd-9d9e-822038e1d2a2": [
+"Plains"
+],
+"f78c4e70-d738-4ec5-96a3-4a385e28e089": [
+"Plains"
+],
+"f78fa35f-695d-4a61-a6a7-f5f53e45605d": [
+"Island"
+],
+"f7a70fdf-5ff1-44e8-8727-5748e4c9acb7": [
+"Island"
+],
+"f7ac16bb-e20f-49d0-8eae-76c3418aece7": [
+"Forest"
+],
+"f7b71110-cf9a-4111-a356-509530554237": [
+"Swamp"
+],
+"f7c40436-9c54-489a-a002-f4a87636ccc1": [
+"Mountain"
+],
+"f81d7464-0d4b-4aea-a73c-c24d456ccf3c": [
+"Plains"
+],
+"f84a8f1c-745c-41a4-913f-c21d37aa84b3": [
+"Plains"
+],
+"f8501b9a-7cf8-4c37-bbfc-80fd39db95a2": [
+"Swamp"
+],
+"f8531332-960f-4549-a4c6-e4c1ac65258d": [
+"Mountain"
+],
+"f8956d56-8672-483f-9fc4-02f1871f609b": [
+"Island"
+],
+"f89e65c7-2349-406d-82e8-3d5d4605b961": [
+"Swamp"
+],
+"f8b7c304-3b2d-4412-8144-074b7f412abe": [
+"Mountain"
+],
+"f8e18486-d554-4d70-8b48-c39f6604e0ee": [
+"Swamp"
+],
+"f8e57eee-38db-4ad4-85cd-637d8f1478a3": [
+"Island"
+],
+"f92157a1-768c-44ac-960f-5bfabd351858": [
+"Forest"
+],
+"f94f3c60-557c-48fa-919b-28ccd25e0251": [
+"Island"
+],
+"f964fb4c-8544-4557-bf3c-4646358c49ac": [
+"Island"
+],
+"f989d490-7ebb-417d-bb24-ed455160414e": [
+"Forest"
+],
+"f9a58cdb-09b8-4e52-b423-bdf09e578a8d": [
+"Forest"
+],
+"f9ae6d2e-044c-436f-8991-bf2a38da5470": [
+"Swamp"
+],
+"f9e2fecf-b53f-4901-851e-4ea1d7dc4da5": [
+"Island"
+],
+"f9eb200a-c4d3-404f-a2dc-d45b58409af9": [
+"Island"
+],
+"fa127533-51e2-4998-b0e7-d81b980bd7ae": [
+"Island"
+],
+"fa22785f-b981-4217-8518-bf952353451d": [
+"Forest"
+],
+"fa3f2fb2-9cee-49dc-888e-3d71f476ec3f": [
+"Mountain"
+],
+"fa517842-1aa7-4d70-8551-da6db61a6b0d": [
+"Island"
+],
+"fa8ea6b7-4949-40fa-bdcb-8c6c1c916438": [
+"Mountain"
+],
+"fa9d175b-226e-4c18-9a92-b1e42529f126": [
+"Plains"
+],
+"fa9fe096-f6d2-4f57-b9b0-eae619cb32a9": [
+"Plains"
+],
+"fab453c0-fb63-4813-9e46-3bc56382e8b7": [
+"Swamp"
+],
+"fb2b1ca2-7440-48c2-81c8-84da0a45a626": [
+"Forest"
+],
+"fb2f18c2-8b80-4b5c-a085-41c72f607cd2": [
+"Swamp"
+],
+"fb80e990-cd56-4355-9ae4-5e6523fb9812": [
+"Plains"
+],
+"fb82df5d-4c8d-46ca-a040-b9e53816fc3d": [
+"Swamp"
+],
+"fb842c85-7cfb-4c3b-93fa-0a97f7ac138a": [
+"Plains"
+],
+"fc0f376a-6968-4636-a548-6debd48ba0eb": [
+"Forest"
+],
+"fc17305a-c58b-4c4a-ba35-5857726707a6": [
+"Mountain"
+],
+"fc2bdbc1-3222-498b-a64a-9dba6c92697e": [
+"Swamp"
+],
+"fc401f46-8ffa-4e9c-9864-e12b2812d509": [
+"Plains"
+],
+"fc4c7912-57f1-4fac-91d7-8f96d8f70d05": [
+"Swamp"
+],
+"fc6bfc9c-e812-42a5-b2e8-13ae5c47890c": [
+"Island"
+],
+"fc9e97c2-d841-4d30-af8b-c545ec03b089": [
+"Plains"
+],
+"fcb3a9f0-fd24-433f-9f29-06ea3a5912b7": [
+"Swamp"
+],
+"fccfb7f4-4ccb-4bae-836a-1b88202d2259": [
+"Island"
+],
+"fce80f14-95a6-49d8-a753-769d5679f20f": [
+"Swamp"
+],
+"fcfc4174-2f46-48cc-9277-89fd0cb1f516": [
+"Plains"
+],
+"fd095deb-305a-4ebe-ad13-b053d8d160bf": [
+"Mountain"
+],
+"fd0acb5b-d7cb-4206-a385-9cbc5dcda1f8": [
+"Swamp"
+],
+"fd39c058-d740-4c53-a969-853e081b9704": [
+"Swamp"
+],
+"fd5f84aa-3e78-433f-b23c-3d57a0d28944": [
+"Plains"
+],
+"fdb36b3a-5dc0-4949-94d5-d5374bbaf34c": [
+"Plains"
+],
+"fdda4748-95f8-4fd5-9b23-5955ace7b629": [
+"Forest"
+],
+"fe270f11-ab05-4c6d-9bc8-76b1ddcdb976": [
+"Plains"
+],
+"fe564ebc-7400-4c3a-a0bc-acc879b21e33": [
+"Plains"
+],
+"fe7186c8-fee1-4386-9b21-c35adb8c2b74": [
+"Forest"
+],
+"fe759456-003e-4a2f-9396-ab254a8c8443": [
+"Swamp"
+],
+"fea4bc03-897a-4a38-8b36-a4f925ba01b4": [
+"Plains"
+],
+"fed19ab1-bc63-4306-83c1-faa6cf47ea10": [
+"Forest"
+],
+"fefb6cef-492d-420c-b316-a991ffce8b55": [
+"Mountain"
+],
+"ff064891-c173-42e7-87ff-777e54cd2ed0": [
+"Forest"
+],
+"ff3117ec-45a8-4646-beeb-29dd17de8195": [
+"Plains"
+],
+"ff5d7170-40ea-4f8e-b559-af2ecc3a26b0": [
+"Plains"
+],
+"ff5e1094-63d6-4d44-86a1-aac38f757448": [
+"Plains"
+],
+"ff612b56-996c-4057-bcca-c71f2ee0a012": [
+"Mountain"
+],
+"ff6ecff8-4b29-41e4-8815-eed2ef8e7658": [
+"Island"
+],
+"ffee21ee-58f9-4713-888c-a3dfdc96dda3": [
+"Forest"
+]
+}
+}
