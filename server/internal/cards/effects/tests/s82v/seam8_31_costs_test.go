@@ -628,3 +628,93 @@ func TestS831ShadowmoorDrawSpellUntapsCreaturesToPay(t *testing.T) {
 		t.Errorf("hand %d -> %d, want two cards drawn", hand, me.Hand.Size())
 	}
 }
+
+const (
+	s831Prophet    = "25bd2d7a-1134-443e-99c4-fe75c87265ad"
+	s831TestWalker = "test-s831-walker"
+)
+
+func s831RegisterTestWalker(t *testing.T) {
+	t.Helper()
+	nothing := func(*game.Game, *game.StackItem) error { return nil }
+	effectstest.RegisterForTest(t, effects.Spec{
+		OracleID: s831TestWalker, Name: "S831 Walker", Completeness: effects.CompletenessFull, StartingLoyalty: 3,
+		Activated: []effects.ActivatedAbility{
+			{Label: "+1: Nothing.", Cost: effects.LoyaltyCost(1), Effect: nothing},
+			{Label: "−3: Nothing.", Cost: effects.LoyaltyCost(-3), Effect: nothing},
+		},
+	})
+}
+
+func TestS831ProphetBeholdsAPlaneswalkerWhoseLoyaltyCostsRise(t *testing.T) {
+	s831RegisteredFull(t, "Prophet of the Planeswalker", s831Prophet)
+	s831RegisterTestWalker(t)
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	walker := uuid.New()
+	g.Battlefield.PushTop(game.Card{InstanceID: walker, Name: "S831 Walker", TypeLine: "Legendary Planeswalker — Test",
+		OracleID: s831TestWalker, Owner: me.ID, Controller: me.ID, Counters: map[string]int{game.CounterLoyalty: 2}})
+	// Before the Prophet, a −3 needs three loyalty (CR 606.6).
+	if err := g.Clone().ActivateCatalogAbility(me.ID, walker, 1, game.ActivateAbilityParams{Strict: true}); err == nil {
+		t.Fatal("a −3 was activated at two loyalty before the Prophet")
+	}
+	effectstest.EnterCard(t, g, me.ID, game.Card{Name: "Prophet of the Planeswalker", TypeLine: "Creature — Human Cleric",
+		OracleID: s831Prophet, ManaCost: "{1}{W}", Power: 1, Toughness: 4})
+	effectstest.PassPriorityAroundTable(t, g)
+	c := effectstest.ChooseCardsChoiceFor(g, me.ID)
+	if c == nil {
+		t.Fatal("no behold prompt")
+	}
+	effectstest.AnswerChooseCards(t, g, me.ID, walker)
+	// −3 is now −2 (CR 606.5), payable at two.
+	if err := g.ActivateCatalogAbility(me.ID, walker, 1, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("the −3 (now −2) at two loyalty: %v", err)
+	}
+	if got := effectstest.CountersOn(g, walker, game.CounterLoyalty); got != 0 {
+		t.Errorf("%d loyalty after the −2, want 0", got)
+	}
+}
+
+func TestS831ProphetBeholdsFromHandAndTheChangeIsPerpetual(t *testing.T) {
+	s831RegisterTestWalker(t)
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	inHand := uuid.New()
+	me.Hand.PushTop(game.Card{InstanceID: inHand, Name: "S831 Walker", TypeLine: "Legendary Planeswalker — Test",
+		OracleID: s831TestWalker, Owner: me.ID, Controller: me.ID})
+	effectstest.EnterCard(t, g, me.ID, game.Card{Name: "Prophet of the Planeswalker", TypeLine: "Creature — Human Cleric",
+		OracleID: s831Prophet, ManaCost: "{1}{W}", Power: 1, Toughness: 4})
+	effectstest.PassPriorityAroundTable(t, g)
+	from := len(g.Events)
+	effectstest.AnswerChooseCards(t, g, me.ID, inHand)
+	if effectstest.CountCatalogEvents(g, game.EventRevealCards, from) == 0 {
+		t.Error("the planeswalker card beheld from the hand was not revealed")
+	}
+	found := false
+	for _, c := range me.Hand.Cards {
+		if c.InstanceID != inHand {
+			continue
+		}
+		for _, p := range c.Perpetual {
+			if p.Mod.Kind == game.ModPerpetualLoyaltyCostAdd && p.Mod.Amount == 1 {
+				found = true
+			}
+		}
+	}
+	if !found {
+		t.Fatal("the beheld card did not perpetually gain the loyalty cost addition")
+	}
+	// On the battlefield its +1 is a +2.
+	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneHand, Owner: me.ID}, game.ZoneRef{Kind: game.ZoneBattlefield}, inHand); err != nil {
+		t.Fatalf("move the beheld card onto the battlefield: %v", err)
+	}
+	onField := s831OnlyNamed(t, g, "S831 Walker") // enters with three loyalty
+	if err := g.ActivateCatalogAbility(me.ID, onField, 0, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("activate +1: %v", err)
+	}
+	if got := effectstest.CountersOn(g, onField, game.CounterLoyalty); got != 5 {
+		t.Errorf("%d loyalty after the +1 (now +2), want 5", got)
+	}
+}

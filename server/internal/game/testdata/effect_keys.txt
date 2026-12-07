@@ -1891,6 +1891,7 @@ choose choose-cards/processing-plant-picked
 choose choose-cards/professor-onyx-discard-or-lose
 choose choose-cards/professor-onyx-take
 choose choose-cards/proliferate
+choose choose-cards/prophet-of-the-planeswalker-behold
 choose choose-cards/pulsar-squadron-ace-take
 choose choose-cards/put-from-hand-on-top-in-any-order
 choose choose-cards/put-from-hand-onto-battlefield
