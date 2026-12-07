@@ -375,6 +375,7 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// #3767: the first Vehicle tokens, with crew.
 	printedBlackjackToken,
 	printedVehicleCrew1Token,
+	printedBearForceVehicleToken, // GAP7 f241
 
 	// #2090: Awaken the Blood Avatar's Avatar, with an attack trigger.
 	printedBloodAvatarToken,
