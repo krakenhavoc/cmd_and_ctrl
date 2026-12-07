@@ -2300,6 +2300,7 @@ choose choose-cards/stillness-in-motion-restack
 choose choose-cards/stitcher-geralf-exile
 choose choose-cards/stonehewer-giant-attach
 choose choose-cards/storm-herald-auras
+choose choose-cards/stormkeld-curator-auras
 choose choose-cards/strategic-betrayal-exile
 choose choose-cards/strefan-maurer-progenitor-put
 choose choose-cards/stroke-of-luck-pick

@@ -191,6 +191,17 @@ var spellbooks = map[string][]string{
 		"Scurrid Colony", "Sylvan Brushstrider", "Territorial Scythecat", "Trufflesnout",
 		"Underdark Basilisk", "Wary Okapi",
 	},
+	// Giant Secrets (S9-23, #6479; owner answer Q3 (a)): Wizards' Alchemy: Eldraine
+	// card image gallery, "Spellbooks" > "Giant Secrets" (s82/data/spellbooks_s9_23.json
+	// on work/s82-cards, lead fetch 2026-12-07),
+	// https://magic.wizards.com/en/news/mtg-arena/alchemy-eldraine-card-image-gallery
+	// The book Stormkeld Curator's adventure, Giant Secrets, names.
+	"Giant Secrets": {
+		"All That Glitters", "Ethereal Armor", "Curiosity", "Staggering Insight",
+		"On Serra's Wings", "Curator's Ward", "Celestial Mantle", "Metamorphic Alteration",
+		"Aether Tunnel", "Face of Divinity", "Rousing Read", "Take Flight",
+		"Knightly Valor",
+	},
 	// Glimmer Hoarder: Scryfall search of the published list,
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Glimmer+Hoarder%22&unique=cards&order=name
 	"Glimmer Hoarder": {
@@ -390,6 +401,16 @@ var spellbooks = map[string][]string{
 		"Nadir Kraken", "Pouncing Shoreshark", "Riptide Turtle", "Ruin Crab",
 		"Sea-Dasher Octopus", "Serpent of Yawning Depths", "Sigiled Starfish", "Spined Megalodon",
 		"Stinging Lionfish", "Voracious Greatshark", "Wormhole Serpent",
+	},
+	// Tome of Gadwick (S9-23, #6479; owner answer Q3 (a)): Wizards' Alchemy: Eldraine
+	// card image gallery, "Spellbooks" > "Tome of Gadwick" (s82/data/spellbooks_s9_23.json
+	// on work/s82-cards, lead fetch 2026-12-07),
+	// https://magic.wizards.com/en/news/mtg-arena/alchemy-eldraine-card-image-gallery
+	// Its cards are cantrips.
+	"Tome of Gadwick": {
+		"Preordain", "Ponder", "Opt", "Consider", "Serum Visions", "Brainstorm",
+		"Thought Scour", "Sleight of Hand", "Peek", "Quicken", "Obsessive Search",
+		"Piece It Together",
 	},
 	// Tome of the Infinite: Scryfall search of the published list,
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Tome+of+the+Infinite%22&unique=cards&order=name
