@@ -78,6 +78,31 @@ func TestDeckChoiceMarkerAfterAPrinting(t *testing.T) {
 	}
 }
 
+// A row can carry both S8-39's foil mark and a deck-building choice:
+// ParseText reads both, in either order, and Text writes them back.
+func TestDeckChoiceMarkerBesideAFoilMark(t *testing.T) {
+	spires := withText(basicLegal("Cryptic Spires", "Land"), spiresText)
+	spires.OracleID = uuid.New()
+	idx := choiceIndex(spires)
+	for _, line := range []string{"1 Cryptic Spires *F* {choice: W, U}", "1 Cryptic Spires {choice: W, U} *F*"} {
+		entries, err := ParseText(line + "\n")
+		if err != nil {
+			t.Fatal(err)
+		}
+		e := entries[0]
+		if e.Name != "Cryptic Spires" || !e.Foil || !e.HasChoice || e.Choice != "W, U" {
+			t.Fatalf("%q: entry %+v", line, e)
+		}
+		list, err := Resolve(idx, "", entries)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(list.Text(), "1 Cryptic Spires *F* {choice: W, U}\n") {
+			t.Errorf("%q: Text() lost the foil mark or the choice:\n%s", line, list.Text())
+		}
+	}
+}
+
 func TestDeckChoiceRefusals(t *testing.T) {
 	spires := withText(basicLegal("Cryptic Spires", "Land"), spiresText)
 	shores := withText(basicLegal("Unknown Event Shores", "Land"), shoresText)
