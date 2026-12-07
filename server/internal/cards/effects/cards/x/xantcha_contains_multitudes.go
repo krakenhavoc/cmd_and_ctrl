@@ -41,29 +41,8 @@ func init() {
 			return nil
 		},
 		Static: []game.StaticAbility{
-			{
-				Label:     "She has the chosen name.",
-				Layer:     game.Layer3Text,
-				AppliesTo: effects.ThisPermanent,
-				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
-					if source == nil || source.ChosenName == "" {
-						return
-					}
-					c.Name = source.ChosenName
-					c.AllNonlegendaryCreatureNames = false
-				},
-			},
-			{
-				Label:     "She is the chosen type.",
-				Layer:     game.Layer4Type,
-				AppliesTo: effects.ThisPermanent,
-				Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
-					if source == nil || source.NamedTribe == "" {
-						return
-					}
-					c.SetCreatureTypes([]string{source.NamedTribe})
-				},
-			},
+			effects.HasTheChosenNameStatic("She has the chosen name.", effects.ThisPermanent),
+			effects.IsTheChosenCreatureTypeStatic("She is the chosen type.", effects.ThisPermanent),
 		},
 		Activated: []effects.ActivatedAbility{{
 			Label:   "{B/R}{B/R}: Choose a name. Creatures you control with the chosen name get +1/+1 and gain your choice of deathtouch, menace, or haste until end of turn.",
