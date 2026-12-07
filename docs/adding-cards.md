@@ -222,6 +222,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
+  - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -18643,3 +18644,29 @@ else is needed for that sentence.
   zone, and the card is that colour (a CDA in the printed colour baseline) and
   that colour joins its commander's colour identity.
 - A card that is not the commander, or a copy of one, is colourless.
+
+### Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)
+
+- **"Players reveal each card they draw"** is `RevealsEveryPlayersDraws: true`
+  on the `Spec` (Sea of Sand); it works on a permanent and on a face-up plane.
+- **"Players play with the top card of their libraries revealed"** on a plane
+  is `LibraryTopVisible: game.LibraryTopRevealedEachPlayer`, as on a
+  permanent (Skybreen).
+- **A plane's damage and its counters.** A planar card is outside the card
+  index; the damage pipeline and a trigger's snapshot find it in the planar
+  zones, so a shield's `Queries` read a plane's name and types, and a "when
+  you planeswalk away from ~" ability reads the counters it left with through
+  `ctx.Trigger().Object.Counters` (Mount Keralia).
+- **"Can't be anything other than N/M"** is `game.LockPTMod(n, m)` in a scoped
+  record: a 7b set held over the rest of layer 7 and the counters (CR 101.2,
+  `game/pt_lock.go`; Just a Li'l Guy).
+- **"Lose all abilities and can't gain abilities"** is a `RemovesAbilities`
+  static that also sets `CantGainAbilities`: it sorts after every grant in the
+  layer-6 bucket (Margle, Cousin of Yargle).
+- **"It becomes a black Zombie Knight" said of a spell** is
+  `g.ModifySpellForEffect(source, spell, mods, d, label)`: colours, keywords
+  and creature types apply on the stack, and the record goes with the spell to
+  the permanent it becomes (Haakon, Stromgald Scourge Avatar).
+- **"That creature gains ward {2}" with no duration** is a granted bundle in a
+  scoped record pinned to the creature with `game.IndefiniteDuration()`
+  (Tasha, Unholy Archmage).

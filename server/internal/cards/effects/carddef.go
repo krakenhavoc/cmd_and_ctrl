@@ -362,6 +362,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		LibraryTopVisibleIf:                        spec.LibraryTopVisibleIf,
 		HandsRevealed:                              spec.HandsRevealed,
 		RevealsChosenPlayersDraws:                  spec.RevealsChosenPlayersDraws,
+		RevealsEveryPlayersDraws:                   spec.RevealsEveryPlayersDraws,
 		AttackOnlyNearestOpponentInChosenDirection: spec.AttackOnlyNearestOpponentInChosenDirection,
 		LooksAtFaceDownCreatures:                   spec.LooksAtFaceDownCreatures,
 		DiscardByOpponent:                          spec.DiscardByOpponent,

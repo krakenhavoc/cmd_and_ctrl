@@ -1021,6 +1021,12 @@ type CardDef struct {
 	// abilities. Read in the draw path (draw_reveal.go).
 	RevealsChosenPlayersDraws bool
 
+	// RevealsEveryPlayersDraws is "Players reveal each card they draw"
+	// (Sea of Sand, S8-32): every card any player draws is revealed as
+	// it is drawn (CR 701.20a), from a permanent with its abilities or a
+	// face-up plane (CR 901.7). Read in the draw path (draw_reveal.go).
+	RevealsEveryPlayersDraws bool
+
 	// AttackOnlyNearestOpponentInChosenDirection is "each player may
 	// attack only the nearest opponent in the chosen direction and
 	// planeswalkers controlled by that opponent" (Pramikon, Sky

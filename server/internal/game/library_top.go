@@ -216,6 +216,16 @@ func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibili
 		}
 		return true
 	})
+	// A face-up plane says it of every library: "Players play with the
+	// top card of their libraries revealed" (Skybreen, S8-32) works from
+	// the command zone (CR 901.7), whoever the planar controller is.
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			if key := catalogAbilityKeyOf(&g.PlanarFaceUp.Cards[i]); key != "" && CatalogLibraryTopVisible(key) == LibraryTopRevealedEachPlayer {
+				return LibraryTopRevealed
+			}
+		}
+	}
 	return out
 }
 
