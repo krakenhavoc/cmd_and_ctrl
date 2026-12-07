@@ -347,6 +347,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "LibraryTopVisible", label: libraryTopRows},
 	{field: "HandsRevealed", label: handsRevealedRows},
 	{field: "RevealsChosenPlayersDraws", label: revealsChosenPlayersDrawsRows},
+	{field: "RevealsEveryPlayersDraws", label: revealsEveryPlayersDrawsRows},
 	{field: "AttackOnlyNearestOpponentInChosenDirection", label: boolRow("Each player may attack only the nearest opponent in the chosen direction and planeswalkers controlled by that opponent.")},
 	{field: "LooksAtFaceDownCreatures", label: boolRow("You may look at face-down creatures your opponents control any time.")},
 }
@@ -560,6 +561,14 @@ func handsRevealedRows(v reflect.Value) []string {
 func revealsChosenPlayersDrawsRows(v reflect.Value) []string {
 	if on, _ := v.Interface().(bool); on {
 		return []string{"The chosen player reveals each card they draw."}
+	}
+	return nil
+}
+
+// revealsEveryPlayersDrawsRows is Sea of Sand's static (S8-32).
+func revealsEveryPlayersDrawsRows(v reflect.Value) []string {
+	if on, _ := v.Interface().(bool); on {
+		return []string{"Players reveal each card they draw."}
 	}
 	return nil
 }

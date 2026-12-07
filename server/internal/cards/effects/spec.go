@@ -2126,6 +2126,10 @@ type Spec struct {
 	// its "as this enters, choose an opponent" stored.
 	RevealsChosenPlayersDraws bool
 
+	// RevealsEveryPlayersDraws declares "Players reveal each card they
+	// draw" (Sea of Sand, S8-32; game.CardDef.RevealsEveryPlayersDraws).
+	RevealsEveryPlayersDraws bool
+
 	// AttackOnlyNearestOpponentInChosenDirection declares "each player
 	// may attack only the nearest opponent in the chosen direction and
 	// planeswalkers controlled by that opponent" (Pramikon, Sky

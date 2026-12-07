@@ -1,0 +1,149 @@
+package testsp
+
+import (
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// Planechase Anthology plane cards, S82 gap8 batch g053 (S8-32, #6479).
+
+var (
+	PlaneSeaOfSand = effectstest.PlaneFixture{Oracle: "edd21d18-98d2-4e3f-8da1-1ba645b8f69c", Name: "Sea of Sand", TypeLine: "Plane — Rabiah"}
+	PlaneSkybreen  = effectstest.PlaneFixture{Oracle: "61006acf-de38-420b-ab7a-685fbd64141c", Name: "Skybreen", TypeLine: "Plane — Kaldheim"}
+)
+
+// g053Draw puts a card of `typeLine` on top of p's library and draws it.
+func g053Draw(t *testing.T, g *game.Game, p *game.Player, name, typeLine string) uuid.UUID {
+	t.Helper()
+	ids := effectstest.SetLibraryTopFirst(p, game.Card{Name: name, TypeLine: typeLine})
+	if err := g.DrawCard(p.ID); err != nil {
+		t.Fatalf("DrawCard: %v", err)
+	}
+	return ids[0]
+}
+
+func g053Revealed(g *game.Game, card uuid.UUID) bool {
+	for _, ev := range g.Events {
+		if ev.Kind == game.EventRevealCards && ev.CardID == card {
+			return true
+		}
+	}
+	return false
+}
+
+func TestSeaOfSandRevealsEveryDrawAndChangesTheDrawersLife(t *testing.T) {
+	requirePlaneRegisteredFull(t, PlaneSeaOfSand)
+	g, _ := effectstest.NewPlaneGame(t, PlaneSeaOfSand)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+
+	myLife, oppLife := me.Life, opp.Life
+	land := g053Draw(t, g, opp, "Island", "Basic Land — Island")
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g053Revealed(g, land) {
+		t.Error("an opponent's drawn land was not revealed")
+	}
+	if opp.Life != oppLife+3 || me.Life != myLife {
+		t.Errorf("after a land draw: drawer %d (want %d), planar controller %d (want %d)", opp.Life, oppLife+3, me.Life, myLife)
+	}
+
+	spell := g053Draw(t, g, me, "Shock", "Instant")
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g053Revealed(g, spell) {
+		t.Error("the planar controller's drawn spell was not revealed")
+	}
+	if me.Life != myLife-3 || opp.Life != oppLife+3 {
+		t.Errorf("after a nonland draw: drawer %d (want %d), other %d", me.Life, myLife-3, opp.Life)
+	}
+
+	// Planeswalked away, nothing is revealed and nothing triggers.
+	g.WithWriteLock(func() { _ = g.PlaneswalkForEffect(me.ID) })
+	effectstest.PassPriorityAroundTable(t, g)
+	life := opp.Life
+	after := g053Draw(t, g, opp, "Bear", "Creature — Bear")
+	effectstest.PassPriorityAroundTable(t, g)
+	if g053Revealed(g, after) || opp.Life != life {
+		t.Errorf("Sea of Sand still worked after the planeswalk away (revealed=%v, life %d→%d)", g053Revealed(g, after), life, opp.Life)
+	}
+}
+
+func TestSeaOfSandChaosPutsTargetPermanentOnTop(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, PlaneSeaOfSand)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	bear := effectstest.B12Creature(g, opp.ID, "Bear", "Creature — Bear", 2, 2)
+	rollChaos(t, g, me.ID)
+	effectstest.AnswerPickTargetIfOpen(t, g, bear)
+	effectstest.PassPriorityAroundTable(t, g)
+	if g.Battlefield.Contains(bear) {
+		t.Fatal("the target is still on the battlefield")
+	}
+	if top, err := opp.Library.Top(); err != nil || top.InstanceID != bear {
+		t.Errorf("the target is not on top of its owner's library")
+	}
+}
+
+func TestSkybreenRevealsEveryLibraryTopAndBansSharedTypes(t *testing.T) {
+	requirePlaneRegisteredFull(t, PlaneSkybreen)
+	g, _ := effectstest.NewPlaneGame(t, PlaneSkybreen)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	g.WithWriteLock(func() {
+		for _, p := range g.Seats {
+			p.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Forest", TypeLine: "Basic Land — Forest", Owner: p.ID, Controller: p.ID})
+		}
+		opp.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Opt", TypeLine: "Instant", Owner: opp.ID, Controller: opp.ID})
+	})
+	for _, p := range g.Seats {
+		if v := g.LibraryTopVisibilityForEffect(p.ID); v != game.LibraryTopRevealed {
+			t.Errorf("seat %s's library top visibility %v, want revealed", p.Name, v)
+		}
+	}
+	// An opponent's library shows an instant: the planar controller's instant
+	// is refused, a sorcery is not.
+	if _, err := effectstest.CastFromHandErr(g, me, "Shock", "Instant", "", "", game.CastSpellParams{}); err == nil {
+		t.Error("an instant was cast while an instant is on top of a library")
+	}
+	if _, err := effectstest.CastFromHandErr(g, me, "Ponder", "Sorcery", "", "", game.CastSpellParams{}); err != nil {
+		t.Errorf("a sorcery was refused: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	// A Kindred card shares only one of its types to be refused: an artifact
+	// creature is refused by a creature on top.
+	g.WithWriteLock(func() {
+		opp.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Bear", TypeLine: "Creature — Bear", Owner: opp.ID, Controller: opp.ID})
+	})
+	if _, err := effectstest.CastFromHandErr(g, me, "Golem", "Artifact Creature — Golem", "", "", game.CastSpellParams{}); err == nil {
+		t.Error("an artifact creature was cast while a creature is on top of a library")
+	}
+	// Planeswalked away, the ban and the reveal end.
+	g.WithWriteLock(func() { _ = g.PlaneswalkForEffect(me.ID) })
+	effectstest.PassPriorityAroundTable(t, g)
+	if v := g.LibraryTopVisibilityForEffect(opp.ID); v == game.LibraryTopRevealed {
+		t.Error("the top card is still revealed after the planeswalk away")
+	}
+	if _, err := effectstest.CastFromHandErr(g, me, "Shock", "Instant", "", "", game.CastSpellParams{}); err != nil {
+		t.Errorf("an instant was refused after the planeswalk away: %v", err)
+	}
+}
+
+func TestSkybreenChaosCostsLifeForEachCardInHand(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, PlaneSkybreen)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	n := len(opp.Hand.Cards)
+	if n == 0 {
+		t.Fatal("the opponent has no cards in hand")
+	}
+	life := opp.Life
+	rollChaos(t, g, me.ID)
+	effectstest.AnswerPickTargetPlayer(t, g, opp.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	if opp.Life != life-n {
+		t.Errorf("the target lost %d life, want %d", life-opp.Life, n)
+	}
+}
