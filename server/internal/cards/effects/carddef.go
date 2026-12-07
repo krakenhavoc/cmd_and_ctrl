@@ -370,6 +370,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		RevealsEveryPlayersDraws:                   spec.RevealsEveryPlayersDraws,
 		AttackOnlyNearestOpponentInChosenDirection: spec.AttackOnlyNearestOpponentInChosenDirection,
 		LooksAtFaceDownCreatures:                   spec.LooksAtFaceDownCreatures,
+		InvertsUntilEndOfTurnPumps:                 spec.InvertsUntilEndOfTurnPumps,
 		DiscardByOpponent:                          spec.DiscardByOpponent,
 		DiscardByOpponentForHand:                   spec.DiscardByOpponentForHand,
 		CastCondition:                              spec.CastCondition,

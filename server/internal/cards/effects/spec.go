@@ -2231,6 +2231,12 @@ type Spec struct {
 	// game.LookAtFaceDownCreaturesThisTurnForEffect.
 	LooksAtFaceDownCreatures bool
 
+	// InvertsUntilEndOfTurnPumps declares "If a creature would get + some
+	// amount of power or toughness until end of turn, instead it gets -
+	// that amount" (Surprise, Nerd!, S9-21;
+	// game.CardDef.InvertsUntilEndOfTurnPumps).
+	InvertsUntilEndOfTurnPumps bool
+
 	// DiscardByOpponent declares what "if a spell or ability an
 	// opponent controls causes you to discard this card" does for this
 	// card while it sits in a hand: game.DiscardByOpponentBattlefield

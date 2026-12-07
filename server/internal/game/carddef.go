@@ -1065,6 +1065,13 @@ type CardDef struct {
 	// written into KnownBy; see face_down_look.go.
 	LooksAtFaceDownCreatures bool
 
+	// InvertsUntilEndOfTurnPumps is "If a creature would get + some amount
+	// of power or toughness until end of turn, instead it gets - that
+	// amount of power or toughness" (Surprise, Nerd!, S9-21): read as an
+	// until-end-of-turn layer-7c record is registered (inverted_pumps.go),
+	// from a permanent with its abilities.
+	InvertsUntilEndOfTurnPumps bool
+
 	// DiscardByOpponent and DiscardByOpponentForHand are what the card
 	// declares about "if a spell or ability an opponent controls causes
 	// you to discard" (ADR 0153 §5): its own shape while it sits in a

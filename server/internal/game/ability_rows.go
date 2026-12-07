@@ -358,6 +358,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "RevealsEveryPlayersDraws", label: revealsEveryPlayersDrawsRows},
 	{field: "AttackOnlyNearestOpponentInChosenDirection", label: boolRow("Each player may attack only the nearest opponent in the chosen direction and planeswalkers controlled by that opponent.")},
 	{field: "LooksAtFaceDownCreatures", label: boolRow("You may look at face-down creatures your opponents control any time.")},
+	{field: "InvertsUntilEndOfTurnPumps", label: boolRow("If a creature would get + some amount of power or toughness until end of turn, instead it gets - that amount of power or toughness.")},
 }
 
 // staticRowSlotIndex is each staticRowSlots entry's field index in
