@@ -6195,7 +6195,10 @@ export interface CardView extends CastSurfaceView {
   // rendered as a read-only chip on hand-zone cards. Omitted for
   // lands and for placeholder / demo-seed cards. Also zeroed on the
   // per-viewer redaction path when the viewer is not a knower of the
-  // card (so opponent hand-counts don't leak cost shapes).
+  // card (so opponent hand-counts don't leak cost shapes). S82 S8-01
+  // (#6479): the card's CURRENT mana cost, so an Alchemy "its mana cost
+  // perpetually becomes {5}" or "perpetually incorporates {1}{G}" shows
+  // the changed cost in every zone. Same field and type.
   mana_cost?: string;
   // S15: activated mana abilities on this permanent. Populated for
   // catalog mana rocks (Sol Ring, Arcane Signet, Birds of Paradise)

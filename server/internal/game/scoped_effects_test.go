@@ -347,6 +347,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82 GAP7 f118: a card's own perpetual cost change, read by the cast pricer;
 		// its cases are in perpetual_cost_test.go.
 		ModPerpetualCostLess: true, ModPerpetualCostMore: true,
+		// S82 GAP8 S8-01: a card's own perpetual mana cost, read through
+		// Card.CurrentManaCost; its cases are in perpetual_mana_cost_test.go.
+		ModSetManaCost: true, ModIncorporate: true,
 		// S82 #5473: The Dining Car's activation reduction; cases in
 		// cards/effects (planes_seam5_d_dining_car_test.go).
 		ModArtifactTokenAbilitiesCostLess: true,

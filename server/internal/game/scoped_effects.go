@@ -1552,6 +1552,10 @@ var modKinds = map[ModKind]modKindSpec{
 	// S82 GAP7 f118: a card's own perpetual cost change (perpetual_cost.go).
 	ModPerpetualCostLess: {reader: readerRule},
 	ModPerpetualCostMore: {reader: readerRule},
+	// S82 GAP8 S8-01: a card's own perpetual mana cost (perpetual_mana_cost.go),
+	// read through Card.CurrentManaCost, never by the layer pass.
+	ModSetManaCost: {reader: readerRule},
+	ModIncorporate: {reader: readerRule},
 	// S82 #5473: The Dining Car's timed reduction of artifact tokens'
 	// activated abilities (scoped_cost_reduction.go).
 	ModArtifactTokenAbilitiesCostLess: {reader: readerRule},

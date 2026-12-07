@@ -1130,6 +1130,7 @@ choose choose-cards/connive-discarded
 choose choose-cards/connive-x-discarded
 choose choose-cards/conspiracy-theorist-draw
 choose choose-cards/conspiracy-theorist-exile
+choose choose-cards/construction-arsonist-incorporate
 choose choose-cards/contagious-vorrac-take
 choose choose-cards/conundrum-sphinx-take
 choose choose-cards/coral-atoll-return-an-untapped-island
@@ -1317,6 +1318,7 @@ choose choose-cards/gap7-f126-sap-vitality-pump
 choose choose-cards/gap7-f126-scour-the-scene
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
+choose choose-cards/geistchanneler-cost
 choose choose-cards/gerrards-verdict-life
 choose choose-cards/gert-and-old-lace-search
 choose choose-cards/ghitu-embercoiler-seek-and-exile
@@ -1355,6 +1357,7 @@ choose choose-cards/grime-gorger-exile
 choose choose-cards/gruesome-menagerie
 choose choose-cards/guided-passage-picked
 choose choose-cards/guild-summit-tap-gates
+choose choose-cards/guildpact-greenwalker-incorporate
 choose choose-cards/gurmag-nightwatch-rest
 choose choose-cards/gut-copy-exiled-creature
 choose choose-cards/gyruda-reanimate
@@ -1537,6 +1540,7 @@ choose choose-cards/lorwyn-arena-cast
 choose choose-cards/lost-monarch-of-ifnir-return-creature
 choose choose-cards/ludevic-olag-copy
 choose choose-cards/lumbering-battlement-exile
+choose choose-cards/lurking-spinecrawler-incorporate
 choose choose-cards/mad-wizards-lair-cast
 choose choose-cards/maelstrom-archangel-cast
 choose choose-cards/magnetic-mountain-untap
@@ -1545,6 +1549,7 @@ choose choose-cards/make-your-own-luck-plot
 choose choose-cards/malcolm-free-cast-offer
 choose choose-cards/manhole-missile-bottom
 choose choose-cards/manifold-insights-pick
+choose choose-cards/mapping-the-maze-incorporate
 choose choose-cards/marina-vendrells-grimoire-lose-if-empty
 choose choose-cards/marvo-deep-operative-cast
 choose choose-cards/masked-vandal-exile
@@ -4478,6 +4483,7 @@ pick revealed-pick/solve-for-disappointment-empower-jace
 pick revealed-pick/soul-search-spirit
 pick revealed-pick/specters-shriek-exile-from-hand
 pick revealed-pick/talaras-bane-gain-toughness
+pick revealed-pick/thought-partition-perpetual
 pick revealed-pick/tourachs-canticle-discard-at-random
 pick revealed-pick/traumatic-revelation-incubate
 pick revealed-pick/treacherous-urge-put
@@ -4757,6 +4763,7 @@ run prompt-run/lord-of-the-pit-cant-sacrifice
 run prompt-run/lord-skitters-butcher-sacrifice
 run prompt-run/lotus-field-sacrifice
 run prompt-run/loyal-gryff-return
+run prompt-run/lurking-spinecrawler-discard
 run prompt-run/malevolent-witchkite-sacrifice
 run prompt-run/mana-seism-sacrifice
 run prompt-run/manifest-from-hand
@@ -6328,6 +6335,7 @@ tail pinnacle-starcage/robots-then-sacrifice
 tail planar-genesis/after-land
 tail planebound-accomplice/entered
 tail plargg-and-nassari/after-mill
+tail plunderers-prize/entered
 tail ponder/ask-shuffle
 tail port-of-karfell/after-mill
 tail portal-to-phyrexia/phyrexian
@@ -6439,6 +6447,7 @@ tail roving-actuator/copy-exiled
 tail rowans-grim-search/ordered
 tail ruinous-intrusion/after-exile
 tail rulik-mons/goblin-if-none-entered
+tail runeblade-raiser/loses-dies-return
 tail s82-bns-b02/grindstone-after-mill
 tail s82-bns-b05/mistbind-clique-championed
 tail s82-bns-b27/cavalier-of-gales-shuffle-scry

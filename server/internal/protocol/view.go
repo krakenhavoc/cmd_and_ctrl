@@ -14508,7 +14508,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 			TargetMode: game.TargetModeFor(game.CatalogKeyOf(c)),
 		},
 		oracleID:      c.OracleID,
-		ManaCost:      c.ManaCost,
+		ManaCost:      c.CurrentManaCost(),
 		ManaAbilities: viewOfManaAbilities(c),
 		SummoningSick: game.HasSummoningSickness(c),
 		Abilities:     viewOfAbilityBadges(eff),
