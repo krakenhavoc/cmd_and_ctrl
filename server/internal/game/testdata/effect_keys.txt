@@ -419,6 +419,7 @@ body jace-architect-of-thought/attacker-gets-minus-one-zero
 body jace-reality-sculptor/attacker-gets-minus-five
 body jaces-bloomburrow/bite
 body jailbreak/return-equal-or-lesser
+body jaliras-show/reveal-until-creature
 body jaya-fiery-negotiator/damage
 body kardum-patron-of-flames/discard-those-cards
 body kardurs-vicious-return/damage
@@ -7314,6 +7315,7 @@ tail then/intrude-on-the-mind-take
 tail then/iron-man-titan-of-innovation-sacrificed
 tail then/izoni-center-of-the-web-draw-two-gain-two
 tail then/jaces-mindseeker-cast
+tail then/jaliras-show-destroyed
 tail then/jeskai-infiltrator-exiled
 tail then/jinx-delayed-draw
 tail then/kaito-dancing-shadow-bounced
