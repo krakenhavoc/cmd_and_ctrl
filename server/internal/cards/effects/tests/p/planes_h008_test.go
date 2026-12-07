@@ -32,7 +32,7 @@ func h008Settle(t *testing.T, g *game.Game) {
 	t.Helper()
 	for range 12 {
 		effectstest.PassPriorityAroundTable(t, g)
-		if len(g.PendingChoices) == 0 && g.Stack.Size() == 0 && len(g.PendingTriggers) == 0 {
+		if len(g.PendingChoices) == 0 && len(g.StackMeta) == 0 && len(g.PendingTriggers) == 0 {
 			return
 		}
 	}
@@ -353,5 +353,139 @@ func TestTalonGatesChaosRemovesTwoTimeCounters(t *testing.T) {
 	c, ok := h008Exiled(g, rift)
 	if !ok || c.Counters[game.CounterTime] != 3 {
 		t.Fatalf("after chaos the card has %d time counters (in exile %v), want 3", c.Counters[game.CounterTime], ok)
+	}
+}
+
+// --- Mirrored Depths --------------------------------------------------------
+
+var h008Mirrored = effectstest.PlaneFixture{Oracle: "b6329c2f-ea7f-4611-986c-f82bacf2a872", Name: "Mirrored Depths", TypeLine: "Plane — Karsus"}
+
+func TestMirroredDepthsIsRegisteredFull(t *testing.T) {
+	requirePlaneRegisteredFull(t, h008Mirrored)
+}
+
+// The caster flips; a lost flip counters the spell, a won one lets it
+// resolve. Fresh games until both outcomes are seen.
+func TestMirroredDepthsCasterFlipsAndALostFlipCountersTheSpell(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, h008Mirrored)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	won, lost := 0, 0
+	for i := 0; i < 24 && (won == 0 || lost == 0); i++ {
+		// An opponent casts, so the flipper is not the planar controller.
+		g.WithWriteLock(func() { g.Turn.PriorityHolder = (g.Turn.ActiveSeat + 1) % len(g.Seats) })
+		bolt := effectstest.HandSpell(opp, "Test Shock", "Instant", "{R}")
+		effectstest.B06AddMana(opp, "R")
+		if err := g.CastSpell(opp.ID, bolt, game.CastSpellParams{}); err != nil {
+			t.Fatalf("cast: %v", err)
+		}
+		var ask *game.PendingChoice
+		for range 8 {
+			if ask = effectstest.LatestChoiceOfKind(g, game.PendingChoiceCoinCall); ask != nil {
+				break
+			}
+			effectstest.PassPriorityAroundTable(t, g)
+		}
+		if ask == nil {
+			t.Fatal("no coin call was asked")
+		}
+		if ask.Chooser != opp.ID {
+			t.Fatalf("the coin is called by %v, want the caster %v (not the planar controller %v)", ask.Chooser, opp.ID, me.ID)
+		}
+		if err := g.ResolveCoinCall(ask.ID, opp.ID, "heads"); err != nil {
+			t.Fatalf("ResolveCoinCall: %v", err)
+		}
+		evs := effectstest.RandomEvents(g, game.EventFlipCoin)
+		if len(evs) == 0 {
+			t.Fatal("no coin was flipped")
+		}
+		onStack := g.Stack.Contains(bolt)
+		if evs[len(evs)-1].Won {
+			won++
+			if !onStack {
+				t.Error("a won flip countered the spell")
+			}
+		} else {
+			lost++
+			if onStack || !opp.Graveyard.Contains(bolt) {
+				t.Errorf("a lost flip left the spell on the stack %v / not in the graveyard", onStack)
+			}
+		}
+		h008Settle(t, g)
+	}
+	if won == 0 || lost == 0 {
+		t.Fatalf("saw %d won and %d lost flips; want both", won, lost)
+	}
+}
+
+func TestMirroredDepthsChaosOffersAFreeCastOfTheTargetPlayersTopCard(t *testing.T) {
+	for _, land := range []bool{false, true} {
+		g, _ := effectstest.NewPlaneGame(t, h008Mirrored)
+		effectstest.AdvanceToMain(t, g)
+		me := g.Seats[g.Turn.ActiveSeat]
+		opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+		top := game.Card{InstanceID: uuid.New(), Name: "Their Elk", TypeLine: "Creature — Elk", ManaCost: "{5}{G}", Power: 3, Toughness: 3, Owner: opp.ID, Controller: opp.ID}
+		if land {
+			top = game.Card{InstanceID: uuid.New(), Name: "Their Forest", TypeLine: "Basic Land — Forest", Owner: opp.ID, Controller: opp.ID}
+		}
+		top.InstanceID = effectstest.P8LibraryTop(g, opp, top)
+		rollChaos(t, g, me.ID)
+		for range 6 {
+			if effectstest.LatestPickTarget(g, me.ID) != nil {
+				effectstest.PickPlayerTarget(t, g, me.ID, opp.ID)
+			}
+			if effectstest.ResolutionCastOfferFor(g, me.ID) != nil || len(g.StackMeta) == 0 && len(g.PendingTriggers) == 0 && len(g.PendingChoices) == 0 {
+				break
+			}
+			effectstest.PassPriorityAroundTable(t, g)
+		}
+		offer := effectstest.ResolutionCastOfferFor(g, me.ID)
+		if land {
+			if offer != nil {
+				t.Error("a revealed land is offered as a cast")
+			}
+			if opp.Library.Cards[len(opp.Library.Cards)-1].InstanceID != top.InstanceID {
+				t.Error("the revealed land left the top of the library")
+			}
+			continue
+		}
+		if offer == nil {
+			t.Fatal("no free cast is offered for the revealed nonland card")
+		}
+		if err := effectstest.CastThroughResolutionCast(t, g, me.ID, top.InstanceID, game.CastSpellParams{}); err != nil {
+			t.Fatalf("cast it: %v", err)
+		}
+		// The cast itself triggers the plane's first ability: the caster
+		// (the planar controller) flips.
+		won := true
+		for range 8 {
+			if ask := effectstest.LatestChoiceOfKind(g, game.PendingChoiceCoinCall); ask != nil {
+				if err := g.ResolveCoinCall(ask.ID, me.ID, "heads"); err != nil {
+					t.Fatalf("ResolveCoinCall: %v", err)
+				}
+				evs := effectstest.RandomEvents(g, game.EventFlipCoin)
+				won = evs[len(evs)-1].Won
+			}
+			if len(g.StackMeta) == 0 && len(g.PendingChoices) == 0 {
+				break
+			}
+			effectstest.PassPriorityAroundTable(t, g)
+		}
+		found := false
+		for _, c := range g.Battlefield.Cards {
+			if c.InstanceID == top.InstanceID {
+				found = true
+				if c.Controller != me.ID {
+					t.Errorf("the cast creature is controlled by %v, want the planar controller", c.Controller)
+				}
+			}
+		}
+		if won != found {
+			t.Errorf("flip won %v, creature on the battlefield %v", won, found)
+		}
+		if !won && !opp.Graveyard.Contains(top.InstanceID) {
+			t.Error("the countered creature is not in its owner's graveyard")
+		}
 	}
 }
