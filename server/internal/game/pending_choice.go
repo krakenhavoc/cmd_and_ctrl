@@ -923,6 +923,16 @@ type PendingChoice struct {
 	// those out. False on every other prompt.
 	CreatureCardName bool
 
+	// WordVocabulary, WordMin, WordMax and WordExclude spell out a
+	// PendingChoiceWord (S82 seam S8-35, word_prompt.go): which vocabulary
+	// the answer comes from (WordVocabularyArtist or WordVocabularyLetters),
+	// the letters a word must have, and the answers the card rules out.
+	// Empty on every other prompt.
+	WordVocabulary string
+	WordMin        int
+	WordMax        int
+	WordExclude    []string
+
 	// ScryCards is the set of cards a PendingChoiceScry's chooser is
 	// looking at, in top-to-bottom library order (so the first entry
 	// is the card that would be drawn next if nothing moves).

@@ -2678,6 +2678,13 @@ type pendingChoiceSnapshot struct {
 	// ResumeFrames names the continuation slots that were populated.
 	// Diagnostic only — nothing rebuilds them in this schema.
 	ResumeFrames []string `json:"resumeFrames,omitempty"`
+
+	// S82 seam S8-35: a choose_word prompt's vocabulary, letter bounds and
+	// ruled-out answers. Additive within the version.
+	WordVocabulary string   `json:"wordVocabulary,omitempty"`
+	WordMin        int      `json:"wordMin,omitempty"`
+	WordMax        int      `json:"wordMax,omitempty"`
+	WordExclude    []string `json:"wordExclude,omitempty"`
 }
 
 type promiseSnapshot struct {
@@ -4120,6 +4127,10 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		SecondName:            c.SecondName,
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
+		WordVocabulary:        c.WordVocabulary,
+		WordMin:               c.WordMin,
+		WordMax:               c.WordMax,
+		WordExclude:           copyStrings(c.WordExclude),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
@@ -5359,6 +5370,10 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		SecondName:            c.SecondName,
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
+		WordVocabulary:        c.WordVocabulary,
+		WordMin:               c.WordMin,
+		WordMax:               c.WordMax,
+		WordExclude:           copyStrings(c.WordExclude),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,

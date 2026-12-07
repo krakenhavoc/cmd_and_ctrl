@@ -91,6 +91,9 @@ type choiceParams struct {
 	// omitempty for CreatureType's reason: the dispatcher routes on
 	// its PRESENCE.
 	CardName string `json:"card_name,omitempty"`
+	// Word answers a choose_word prompt (S82 seam S8-35): an artist or a
+	// letters-only word. omitempty for CardName's reason.
+	Word string `json:"word,omitempty"`
 	// CardNames answers an outside_collection prompt (ADR 0198): the
 	// cards taken from the database, by name. Routed by KIND, so
 	// omitempty is safe: an absent list is the decline it would carry.
@@ -1663,6 +1666,26 @@ func (e *enumerator) choiceMoves() bool {
 					Params:      mustJSON(p),
 					AlwaysLegal: true,
 					Value:       &MoveValue{Kind: valueKind},
+				})
+			}
+
+		case game.PendingChoiceWord:
+			// S82 seam S8-35: "choose an artist" / "choose a word". The
+			// set is open (every credited artist, every word of the
+			// right length), so the answers are suggestions the prompt
+			// accepts and the move's `value` says the rest may be sent.
+			for _, w := range e.wordAnswers(c) {
+				p := base()
+				p.Word = w
+				e.add(Move{
+					Type:        TypeResolveChoice,
+					Player:      e.seat,
+					Kind:        KindChoice,
+					Label:       reason + ": " + w,
+					Source:      c.Source,
+					Params:      mustJSON(p),
+					AlwaysLegal: true,
+					Value:       &MoveValue{Kind: ValueWord},
 				})
 			}
 

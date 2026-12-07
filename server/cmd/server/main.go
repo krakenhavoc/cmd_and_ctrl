@@ -621,6 +621,11 @@ func main() {
 		// #6097: Psychic Paper's "choose a creature card name" is checked
 		// against, and searched in, the same database.
 		game.CreatureCardNames = col
+		// S8-35 (#6479): "choose an artist" is checked against, and
+		// searched in, the artists the same database credits, and "the
+		// chosen word in its rules text" reads its Oracle text.
+		game.Artists = col
+		game.OracleRulesText = col.OracleRulesText
 		// Discord, Lord of Disharmony's random nonland card name is chosen
 		// from every nonland card the catalog implements (ADR 0099's
 		// 2026-11-30 amendment).

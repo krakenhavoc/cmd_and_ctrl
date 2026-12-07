@@ -604,6 +604,19 @@ type PendingChoiceView struct {
 	// GET /games/{id}/creature-names. Absent on every other prompt.
 	CreatureCardName bool `json:"creature_card_name,omitempty"`
 
+	// WordVocabulary, WordMin, WordMax and WordExclude populate the S8-35
+	// "choose_word" kind (#6479): "artist" (the answer must be an
+	// illustrator the card database credits; WordOptions suggests the
+	// artists of cards in public zones and the chooser may search the rest
+	// through GET /games/{id}/word-options) or "word" (letters only,
+	// WordMin to WordMax letters, 0 meaning no bound). WordExclude are the
+	// answers the card rules out. Absent on every other prompt.
+	WordVocabulary string   `json:"word_vocabulary,omitempty"`
+	WordMin        int      `json:"word_min,omitempty"`
+	WordMax        int      `json:"word_max,omitempty"`
+	WordExclude    []string `json:"word_exclude,omitempty"`
+	WordOptions    []string `json:"word_options,omitempty"`
+
 	// CollectionOptions populates the ADR 0198 "outside_collection" kind:
 	// the cards the prompt suggests from the card database, each with
 	// no instance_id (none exists yet). A SUGGESTION list: the chooser may
@@ -12166,6 +12179,21 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 					}
 				}
 				v.NameOptions = kept
+			}
+		}
+		// S8-35: "choose an artist" / "choose a word". An artist prompt
+		// suggests the artists of the cards in public zones (rebuilt here,
+		// as name_options is) that the prompt would take.
+		if c.Kind == game.PendingChoiceWord {
+			v.WordVocabulary = c.WordVocabulary
+			v.WordMin, v.WordMax = c.WordMin, c.WordMax
+			v.WordExclude = append([]string(nil), c.WordExclude...)
+			if c.WordVocabulary == game.WordVocabularyArtist {
+				for _, a := range g.PublicArtistsLocked() {
+					if _, ok := game.WordChoiceAccepts(c, a); ok {
+						v.WordOptions = append(v.WordOptions, a)
+					}
+				}
 			}
 		}
 		// ADR 0198: a pick from the card database as the chooser's

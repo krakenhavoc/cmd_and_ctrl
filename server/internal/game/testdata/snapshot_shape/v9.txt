@@ -102176,6 +102176,11 @@ pendingChoices[].turnSkipOrder.others[]	string
 pendingChoices[].turnSkipOrder.skipName	string
 pendingChoices[].turnSkipOrder.skipSeq	number:int64
 pendingChoices[].turnSkipOrder.skipSource	custom(uuid.UUID)
+pendingChoices[].wordExclude	array
+pendingChoices[].wordExclude[]	string
+pendingChoices[].wordMax	number:int
+pendingChoices[].wordMin	number:int
+pendingChoices[].wordVocabulary	string
 pendingDealSeat	number:int
 pendingTriggers	array
 pendingTriggers[]	object
