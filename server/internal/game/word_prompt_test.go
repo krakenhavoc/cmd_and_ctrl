@@ -216,3 +216,28 @@ func TestRulesTextOfReadsTheDatabaseByOracleID(t *testing.T) {
 		t.Error("the face that is up was not read first")
 	}
 }
+
+func TestProtectionFromAnArtistReadsTheSourcesPrinting(t *testing.T) {
+	tok := ProtectionFromArtist("Rebecca Guay")
+	holder := &Card{Keywords: []string{tok}}
+	qs := ProtectionQualities(holder)
+	if len(qs) != 1 || qs[0].Kind != ProtectionQualityArtist || qs[0].Value != "Rebecca Guay" || qs[0].Kind.String() != "artist" {
+		t.Fatalf("qualities = %+v", qs)
+	}
+	for _, tc := range []struct {
+		printed *PrintedFacts
+		want    bool
+	}{
+		{&PrintedFacts{Artist: "rebecca guay"}, true},
+		{&PrintedFacts{Artist: "Mark Tedin & Rebecca Guay"}, true},
+		{&PrintedFacts{Artist: "Mark Tedin"}, false},
+		{nil, false},
+	} {
+		if got := qs[0].Matches(&Characteristic{SourcePrinted: tc.printed}); got != tc.want {
+			t.Errorf("%+v: %v, want %v", tc.printed, got, tc.want)
+		}
+	}
+	if ProtectionFromArtist(" ") != "" {
+		t.Error("an empty artist made a token")
+	}
+}

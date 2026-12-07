@@ -406,7 +406,13 @@ func ArtistsOf(c *Card) []string {
 	if c == nil || c.FaceDown {
 		return nil
 	}
-	line := strings.TrimSpace(c.PrintedArtist())
+	return splitArtistLine(c.PrintedArtist())
+}
+
+// splitArtistLine splits a printing's artist line into the illustrators it
+// credits.
+func splitArtistLine(line string) []string {
+	line = strings.TrimSpace(line)
 	if line == "" {
 		return nil
 	}
@@ -417,6 +423,21 @@ func ArtistsOf(c *Card) []string {
 		}
 	}
 	return out
+}
+
+// ArtistCredited reports whether the artist line `line` (a printing's,
+// "A & B" crediting both) credits `artist`, case-insensitively.
+func ArtistCredited(line, artist string) bool {
+	artist = strings.TrimSpace(artist)
+	if artist == "" {
+		return false
+	}
+	for _, a := range splitArtistLine(line) {
+		if strings.EqualFold(a, artist) {
+			return true
+		}
+	}
+	return false
 }
 
 // ArtBy reports whether c has "art by" `artist` (case-insensitive on

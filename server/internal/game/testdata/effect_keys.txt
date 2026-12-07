@@ -7130,6 +7130,7 @@ tail then/face-down-piles-to-hand
 tail then/fact-or-fiction-take
 tail then/faiths-shield-fateful-hour-protection
 tail then/fandaniel-telophoroi-ascian-next-opponent
+tail then/fascist-art-director-artist-chosen
 tail then/fateful-tempest-past-then-present
 tail then/feral-encounter-bottom-then-permission
 tail then/fight-or-flight-chosen-pile
