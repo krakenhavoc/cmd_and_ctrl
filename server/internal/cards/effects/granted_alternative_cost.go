@@ -390,13 +390,16 @@ func checkGrantedAlternativeCosts(name string, in []game.GrantedAlternativeCost)
 		if o.DiscardSharesColorWithSpell && !sharedColorDiscard {
 			panic(fmt.Sprintf("effects.Register: %q granted alternative cost %q narrows a discard to the spell's colours but is not a plain one-card discard", name, o.Key))
 		}
+		// Falko, Showoff Pilot (S8-09): a granted spectacle carries its
+		// keyword's condition, "if an opponent lost life this turn"
+		// (CR 702.137a), as granted freerunning carries its own.
 		// Conspiracy Unraveler: collect evidence N as the whole price, and
 		// nothing else (checkGrantedCollectEvidence holds its shape).
 		evidence := o.CollectsEvidence()
 		if evidence {
 			checkGrantedCollectEvidence(name, o)
 		}
-		if o.Life != 0 || (o.PaysCards() && !emerge && !webSlinging && !evidence && !sharedColorDiscard) || (o.Condition != nil && o.Key != GrantedAltCostFreerunning) || o.Targets != nil || o.ClearsTargets ||
+		if o.Life != 0 || (o.PaysCards() && !emerge && !webSlinging && !evidence && !sharedColorDiscard) || (o.Condition != nil && o.Key != GrantedAltCostFreerunning && o.Key != GrantedAltCostSpectacle) || o.Targets != nil || o.ClearsTargets ||
 			(o.SacrificeOnEntry && o.Key != GrantedAltCostEvoke) || o.FromZone != "" || o.ExileOnLeavingStack || (o.WarpExile && o.Key != game.GrantedAltCostWarp) || o.Dash || (o.Blitz != (o.Key == GrantedAltCostBlitz || o.Key == game.GrantedAltCostBlitzFixed)) || o.Sneak ||
 			o.EntersWithCounterName != "" || o.FaceDown != nil || (o.RequiresGrant && o.Key != GrantedAltCostMiracle) || o.CastsFace != 0 || o.Granted || o.XCeiling != 0 {
 			panic(fmt.Sprintf("effects.Register: %q granted alternative cost %q declares more than a price and a label — narrow its zones with Zones, not FromZone", name, o.Key))

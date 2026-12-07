@@ -1311,6 +1311,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModSetBaseToughness: {layer: Layer7PT, subLayer: SubLayer7B_Set},
 	ModModifyPT:         {layer: Layer7PT, subLayer: SubLayer7C_Modify},
 	ModSwitchPT:         {layer: Layer7PT, subLayer: SubLayer7E_Switch},
+	// S8-32: "can't be anything other than N/M" (pt_lock.go).
+	ModLockPT: {layer: Layer7PT, subLayer: SubLayer7B_Set},
 	// #1571
 	ModAddAttackRequirement: {layer: Layer6Ability},
 	// #3172
@@ -1552,6 +1554,13 @@ var modKinds = map[ModKind]modKindSpec{
 	// S82 GAP7 f118: a card's own perpetual cost change (perpetual_cost.go).
 	ModPerpetualCostLess: {reader: readerRule},
 	ModPerpetualCostMore: {reader: readerRule},
+	// S82 GAP8 S8-01: a card's own perpetual mana cost (perpetual_mana_cost.go),
+	// read through Card.CurrentManaCost, never by the layer pass.
+	ModSetManaCost: {reader: readerRule},
+	ModIncorporate: {reader: readerRule},
+	// S8-31: Prophet of the Planeswalker's perpetual loyalty-cost addition
+	// (perpetual_loyalty_cost.go).
+	ModPerpetualLoyaltyCostAdd: {reader: readerRule},
 	// S82 #5473: The Dining Car's timed reduction of artifact tokens'
 	// activated abilities (scoped_cost_reduction.go).
 	ModArtifactTokenAbilitiesCostLess: {reader: readerRule},
@@ -2189,6 +2198,9 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := hexproofModProblem(m); problem != "" {
+			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+		}
+		if problem := lockPTModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := loseKeywordFamiliesModProblem(m); problem != "" {
@@ -3041,6 +3053,8 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 		return func(ch *Characteristic, _ *Card, _ *Game, _ *Card) {
 			SwitchPowerAndToughness(ch)
 		}
+	case ModLockPT:
+		return lockPTApply(m.Power, m.Toughness)
 	}
 	return nil
 }

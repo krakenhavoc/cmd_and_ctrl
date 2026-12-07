@@ -125,7 +125,7 @@ func (g *Game) autoTapCostedPrice(asker uuid.UUID, source Card, a ManaAbilitySha
 	// the plan changes (Doubling Cube reads the pool), and a pre-rider
 	// or a spend rider is a closure it cannot price.
 	if a.ProducedFunc != nil || a.DerivedMatch != nil || a.ProducedForPaid != nil ||
-		a.PreRider != nil || len(a.SpendRiders) > 0 {
+		a.PreRider != nil || len(a.SpendRiders) > 0 || a.Random != nil {
 		return ParsedCost{}, false
 	}
 	priced, err := g.ManaAbilityManaCostForEffect(asker, source, a)

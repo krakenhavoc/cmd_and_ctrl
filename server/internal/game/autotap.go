@@ -2084,7 +2084,7 @@ func autoTapFreeOncePerTurn(a ManaAbilityShape) bool {
 	if !a.ExilePermanents.Empty() || a.Branched() {
 		return false
 	}
-	if a.Rider != nil || a.PreRider != nil || a.ProducedForPaid != nil || a.SourceBecomesProducedColor {
+	if a.Rider != nil || a.PreRider != nil || a.ProducedForPaid != nil || a.SourceBecomesProducedColor || a.Random != nil {
 		return false
 	}
 	return true

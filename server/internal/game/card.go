@@ -1691,6 +1691,12 @@ type Card struct {
 	// 400.7); a permanent spell's pinned record is handed to the
 	// permanent it becomes (CR 400.7a) and applies there in layer 5.
 	stackColors []string
+	// stackSubtypes is stackColors' layer-4 sibling (S8-32,
+	// spell_creature_types.go): the subtypes a setCreatureTypes record
+	// pinned to this SPELL gives it, read by HasSubtype and Effective()
+	// while stackSubtyped is set. A derived cache: never snapshotted,
+	// cleared with stackColors.
+	stackSubtypes []string
 	// stackColored lives in the bool block at the end of Card, for
 	// alignment.
 
@@ -2480,6 +2486,8 @@ type Card struct {
 	// spell_colors.go; documented beside stackColors, kept here for
 	// alignment). A derived cache: never snapshotted.
 	stackColored bool
+	// stackSubtyped says stackSubtypes is the spell's subtype list.
+	stackSubtyped bool
 
 	// ContraptionBack marks a Contraption card (the Unstable Contraption
 	// back; contraptions.go). Like AstrotoriumBack it is a fact about the
@@ -2660,6 +2668,11 @@ func (c Card) CountedPower(use CostPowerUse) int {
 // definition PowerForComparison, CurrentToughness and PowerToughness
 // share, so the three cannot drift.
 func ptWithCounters(eff Characteristic, counters map[string]int) (power, toughness int) {
+	if eff.PTLocked {
+		// pt_lock.go: "can't be anything other than N/M" beats the
+		// counters too (CR 101.2).
+		return eff.PTLockPower, eff.PTLockToughness
+	}
 	power, toughness = eff.Power, eff.Toughness
 	if counters != nil {
 		dp, dt := PTCounterDelta(counters)
@@ -2996,6 +3009,11 @@ func hasSubtype(c *Card, subtype string) bool {
 			return true
 		}
 	}
+	if c.effective == nil && c.stackSubtyped {
+		// S8-32: creature types an effect set on a SPELL
+		// (spell_creature_types.go).
+		return typeListHas(c.stackSubtypes, subtype)
+	}
 	if c.effective == nil {
 		// ADR 0141, CR 702.103b: a bestowed spell is an Aura and has no
 		// creature types, changeling or not (bestow.go).
@@ -3204,6 +3222,12 @@ func (c Card) EffectiveColors() []string {
 	// projection through printedCharacteristic.
 	if c.FaceDownIsPermanent() {
 		return nil
+	}
+	// S7-04, S8-01: a card's perpetual colour or mana-cost change is
+	// its colour in every zone; the baseline folds it (perpetual.go,
+	// perpetual_mana_cost.go).
+	if perpetualChangesColors(&c) {
+		return effectiveOf(&c).Colors
 	}
 	// CR 903.4b: the chosen colour of a commander that prints it
 	// (commander_color.go), the baseline printedInputsOf builds too.

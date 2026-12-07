@@ -94,8 +94,10 @@ var silentEventKinds = map[string]string{
 	// ability it triggers.
 	"EventAttractionOpened": silentAlreadyToldAsAZoneMove,
 	"EventRollToVisit":      "the LogRoll line of the d6 it rolled is the same fact, written one event earlier",
-	"EventClaimPrize":       "the visit ability's own LogTrigger line names the Attraction and its prize's actions are the lines; the event is what \"whenever you claim the prize\" watches",
-	"EventVisitAttraction":  "the visit ability's own LogTrigger line names the Attraction; the event is what that trigger watches",
+	// S8-04 (#6479): a reroll or an increase in a dice roll's modify window.
+	"EventDieModified":     "the LogRoll line written once the window closes shows the die's final result; the event is what \"once each turn\" reads",
+	"EventClaimPrize":      "the visit ability's own LogTrigger line names the Attraction and its prize's actions are the lines; the event is what \"whenever you claim the prize\" watches",
+	"EventVisitAttraction": "the visit ability's own LogTrigger line names the Attraction; the event is what that trigger watches",
 	// Contraptions (#6479 S7-08): assembling is the LogZone line of the
 	// card entering from the command zone; a crank is the LogTrigger line
 	// of the crank ability it triggers.

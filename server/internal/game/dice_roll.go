@@ -114,6 +114,13 @@ type DiceRoll struct {
 	// (TailOutcome.Rolls, .RollModifier). A planar die has no numerical
 	// result (CR 901.9d) and carries none.
 	Modifier int
+	// Settle is a roll that must not pause (S8-05, S8-06): an entry
+	// that cannot be resumed, a mana ability (CR 605.3a). Replacements
+	// of the roll still apply, but nobody is asked: the order is the
+	// order they applied in, and each "choose one of those rolls to
+	// ignore" ignores the die it added, as for a chooser who has left.
+	// Never written: a settled roll is never a paused one.
+	Settle bool
 }
 
 // diceShield is one applied "then you choose one of those rolls to
@@ -133,6 +140,14 @@ type diceRollPause struct {
 	Rolls   []int
 	Pending []diceShield
 	Ordered []diceShield
+	// The modify window (dice_modifiers.go, CR 706.2b): Stage is where it
+	// stands (0 not yet open), Adjust the per-die increases and decreases
+	// so far (nil for none), Passed the players who passed since the last
+	// change, and Several a paid "reroll one or more dice" still choosing.
+	Stage   int
+	Adjust  []int
+	Passed  []uuid.UUID
+	Several *diceSeveral
 }
 
 // RollDiceThenForEffect rolls the dice of r and runs r.Then with the kept
@@ -270,7 +285,7 @@ func (g *Game) RollExtraDieNextTimeForEffect(source, controller, player uuid.UUI
 // Caller must hold g.mu (write).
 func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 	if len(p.Rolls) == 0 {
-		if players := distinctChoosers(p.Pending); len(players) >= 2 && g.playerInGameLocked(p.Roll.Player) {
+		if players := distinctChoosers(p.Pending); len(players) >= 2 && !p.Roll.Settle && g.playerInGameLocked(p.Roll.Player) {
 			return g.askDiceOrderLocked(p, players)
 		}
 		p.Ordered = append(append([]diceShield(nil), p.Ordered...), p.Pending...)
@@ -289,7 +304,7 @@ func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 	}
 	for len(p.Ordered) > 0 && len(p.Rolls) > 1 {
 		s := p.Ordered[0]
-		if g.playerInGameLocked(s.Chooser) {
+		if !p.Roll.Settle && g.playerInGameLocked(s.Chooser) {
 			return g.askDiceIgnoreLocked(p)
 		}
 		// A chooser who has left the game chooses nothing: the die the
@@ -297,7 +312,9 @@ func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 		p.Rolls = p.Rolls[: len(p.Rolls)-1 : len(p.Rolls)-1]
 		p.Ordered = p.Ordered[1:]
 	}
-	return g.finishDiceRollLocked(p.Roll, p.Rolls)
+	// CR 706.2b: the rolls that are not ignored may be modified before
+	// their results are final.
+	return g.modifyDiceLocked(p)
 }
 
 // finishDiceRollLocked applies the card's own "ignore the lowest", announces
@@ -306,24 +323,84 @@ func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 //
 // Caller must hold g.mu (write).
 func (g *Game) finishDiceRollLocked(r DiceRoll, rolls []int) error {
+	return g.finishDiceRollAdjustedLocked(r, rolls, nil)
+}
+
+// finishDiceRollAdjustedLocked is finishDiceRollLocked with the modify
+// window's per-die changes (dice_modifiers.go): `adjust[i]` is added to die
+// i's modifier, and the lowest rolls the card ignores are the lowest
+// results.
+//
+// Caller must hold g.mu (write).
+func (g *Game) finishDiceRollAdjustedLocked(r DiceRoll, rolls, adjust []int) error {
 	kept := rolls
-	if r.IgnoreLowest > 0 && r.IgnoreLowest < len(rolls) {
+	var keptAdjust []int
+	if anyNonZero(adjust) && len(adjust) == len(rolls) {
+		kept, keptAdjust = keepAllButLowestAdjusted(rolls, adjust, r.IgnoreLowest)
+	} else if r.IgnoreLowest > 0 && r.IgnoreLowest < len(rolls) {
 		kept = keepAllButLowest(rolls, r.IgnoreLowest)
 	}
 	batch := g.eventSeq + 1
-	for _, result := range kept {
-		ev := Event{Kind: EventRollDie, Actor: r.Player, Source: r.Source, Amount: result, Modifier: r.Modifier, Sides: r.Sides, BatchSeq: batch}
+	rolledOne := false
+	for i, result := range kept {
+		mod := r.Modifier
+		if i < len(keptAdjust) {
+			mod += keptAdjust[i]
+		}
+		ev := Event{Kind: EventRollDie, Actor: r.Player, Source: r.Source, Amount: result, Modifier: mod, Sides: r.Sides, BatchSeq: batch}
 		if r.Planar {
 			// CR 901.9d: the planar die has no numerical result.
 			ev.Amount, ev.Modifier, ev.PlanarFace = 0, 0, g.planarFaceShownLocked(result)
+		} else if result+mod == 1 {
+			// CR 706.2: a final result of 1 ends "until any player rolls
+			// a 1" (Drop Tower, S8-04).
+			rolledOne = true
 		}
 		g.EmitEvent(ev)
 	}
+	if rolledOne {
+		g.endRollOfOneDurationsLocked()
+	}
 	modifier := r.Modifier
 	if r.Planar {
-		modifier = 0
+		modifier, keptAdjust = 0, nil
 	}
-	return g.runKeyedRollTailLocked(r.Then, kept, modifier)
+	return g.runKeyedRollTailAdjustedLocked(r.Then, kept, modifier, keptAdjust)
+}
+
+// anyNonZero reports whether any of xs is not zero.
+func anyNonZero(xs []int) bool {
+	for _, x := range xs {
+		if x != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// keepAllButLowestAdjusted is keepAllButLowest over the results natural plus
+// adjust, keeping each kept die's natural result and adjustment together.
+func keepAllButLowestAdjusted(rolls, adjust []int, drop int) (kept, keptAdjust []int) {
+	if drop < 0 || drop >= len(rolls) {
+		drop = 0
+	}
+	ignored := make([]bool, len(rolls))
+	for k := 0; k < drop; k++ {
+		low := -1
+		for i := range rolls {
+			if !ignored[i] && (low < 0 || rolls[i]+adjust[i] < rolls[low]+adjust[low]) {
+				low = i
+			}
+		}
+		ignored[low] = true
+	}
+	for i := range rolls {
+		if !ignored[i] {
+			kept = append(kept, rolls[i])
+			keptAdjust = append(keptAdjust, adjust[i])
+		}
+	}
+	return kept, keptAdjust
 }
 
 // RollResult is an EventRollDie's result: the natural result the die shows
@@ -506,6 +583,10 @@ type diceRollPauseSnapshot struct {
 	Rolls        []int              `json:"rolls,omitempty"`
 	Pending      []diceShield       `json:"pending,omitempty"`
 	Ordered      []diceShield       `json:"ordered,omitempty"`
+	Stage        int                `json:"stage,omitempty"`
+	Adjust       []int              `json:"adjust,omitempty"`
+	Passed       []uuid.UUID        `json:"passed,omitempty"`
+	Several      *diceSeveral       `json:"several,omitempty"`
 }
 
 func snapshotDiceRollPause(p *diceRollPause) *diceRollPauseSnapshot {
@@ -514,7 +595,18 @@ func snapshotDiceRollPause(p *diceRollPause) *diceRollPauseSnapshot {
 		IgnoreLowest: p.Roll.IgnoreLowest, Then: snapshotKeyedTail(p.Roll.Then), Planar: p.Roll.Planar, Modifier: p.Roll.Modifier,
 		Rolls: append([]int(nil), p.Rolls...), Pending: append([]diceShield(nil), p.Pending...),
 		Ordered: append([]diceShield(nil), p.Ordered...),
+		Stage:   p.Stage, Adjust: append([]int(nil), p.Adjust...), Passed: append([]uuid.UUID(nil), p.Passed...),
+		Several: copyDiceSeveral(p.Several),
 	}
+}
+
+func copyDiceSeveral(s *diceSeveral) *diceSeveral {
+	if s == nil {
+		return nil
+	}
+	out := *s
+	out.Dice = append([]int(nil), s.Dice...)
+	return &out
 }
 
 func restoreDiceRollPause(s *diceRollPauseSnapshot) *diceRollPause {
@@ -525,5 +617,7 @@ func restoreDiceRollPause(s *diceRollPauseSnapshot) *diceRollPause {
 		},
 		Rolls: append([]int(nil), s.Rolls...), Pending: append([]diceShield(nil), s.Pending...),
 		Ordered: append([]diceShield(nil), s.Ordered...),
+		Stage:   s.Stage, Adjust: append([]int(nil), s.Adjust...), Passed: append([]uuid.UUID(nil), s.Passed...),
+		Several: copyDiceSeveral(s.Several),
 	}
 }
