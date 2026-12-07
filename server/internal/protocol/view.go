@@ -4823,6 +4823,15 @@ type CastSurfaceView struct {
 	// narrows the picker to that type's cards and sends the type as
 	// `chosen_creature_type`. Absent on every other spell.
 	CastCreatureTypes []BeholdTypeOption `json:"cast_creature_types,omitempty"`
+	// ReductionColors marks a spell a chosen-colour cost reduction applies
+	// to (S9-12, Lona, Tracker of the Known's "cost {W}, {U}, {B}, {R},
+	// or {G} less"): the colours of its mana cost the caster may take the
+	// mana off, in W, U, B, R, G order. The client asks which and sends it
+	// as cast_spell's `reduction_color`. Absent when no such reduction
+	// applies, or when the cost has fewer than two colours (the server
+	// then takes the one colour, which leaves the least to pay). The
+	// holder's own answer, so the public copy drops it.
+	ReductionColors []string `json:"reduction_colors,omitempty"`
 	LegalTargets      *LegalTargetsView  `json:"legal_targets,omitempty"`
 	// Clauses is every clause of a MULTI-clause target statement, in
 	// printed order, each with its own legal set, count and printed
@@ -7748,6 +7757,7 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.PermissionTypes = nil
 	s.LegalTargets = nil
 	s.CastCreatureTypes = nil
+	s.ReductionColors = nil
 	s.Clauses = nil
 	// #1389: a price is one seat's answer — a cost modifier may be
 	// scoped to one player.
@@ -8763,6 +8773,10 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 		if haveLive {
 			out.CastPrices = viewOfCastPrices(g, caster, live, offers, kind)
 		}
+	}
+	// S9-12: a chosen-colour reduction (Lona) on this cast.
+	if haveLive {
+		out.ReductionColors = g.ChosenReductionColorsForEffect(caster, live, kind)
 	}
 	if spec == nil {
 		// #5458: a spell with no target that names a creature type as it

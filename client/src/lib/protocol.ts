@@ -5395,6 +5395,12 @@ export interface CastSurfaceView {
   // asks for the type before the targets, narrows the picker to that
   // type's cards and sends the type as `chosen_creature_type`.
   cast_creature_types?: BeholdTypeOption[];
+  // S9-12: a chosen-colour cost reduction applies to this cast (Lona,
+  // Tracker of the Known's "cost {W}, {U}, {B}, {R}, or {G} less"): the
+  // colours of the cost the caster may take the mana off, W, U, B, R, G
+  // order. The client asks which and sends `reduction_color`. Absent when
+  // none applies or the cost has one colour (the server takes it).
+  reduction_colors?: string[];
   legal_targets?: LegalTargetsView;
   // #764: every clause of a MULTI-clause target statement, in
   // printed order, each with its own legal set, count and printed

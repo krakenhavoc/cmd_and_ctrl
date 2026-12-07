@@ -226,6 +226,7 @@
   import {
     abilityCostBranches,
     costBranchModeSpec,
+    reductionColorModeSpec,
     payableCostBranches,
     withCostBranch,
   } from "../../costBranch";
@@ -1255,6 +1256,27 @@
       return;
     }
     afterSacrificeCost(p.card, { ...p.choices, exileIDs: ids });
+  }
+
+  // S9-12: the colour a chosen-colour reduction takes off, asked through
+  // the mode picker (one option per colour of the cost).
+  let reductionColorPrompt = $state<{ card: CardView; choices: CastChoices } | null>(null);
+  const reductionColorCard = $derived(
+    reductionColorPrompt
+      ? {
+          ...reductionColorPrompt.card,
+          modes: reductionColorModeSpec(reductionColorPrompt.card.reduction_colors ?? []),
+        }
+      : null,
+  );
+
+  function confirmReductionColor(picked: number[]): void {
+    const p = reductionColorPrompt;
+    reductionColorPrompt = null;
+    if (!p) return;
+    const color = (p.card.reduction_colors ?? [])[picked[0] ?? -1];
+    if (color === undefined) return;
+    continueCast(p.card, { ...p.choices, reductionColor: color });
   }
 
   function confirmCastType(type: string): void {
@@ -2296,6 +2318,13 @@
   // so this falls through to the immediate cast without the client
   // needing to know what "overload" does.
   function continueCast(card: CardView, choices: CastChoices): void {
+    // S9-12, CR 601.2f: a chosen-colour cost reduction (Lona) asks which
+    // colour of a two-colour cost comes off, before anything else.
+    const reductionColors = card.reduction_colors ?? [];
+    if (reductionColors.length > 1 && choices.reductionColor === undefined) {
+      reductionColorPrompt = { card, choices };
+      return;
+    }
     // #6245, CR 601.2c: a spell that names a creature type as it is cast
     // asks for the type first, and its targets are that type's cards.
     // With one type on offer it is taken without asking.
@@ -5817,6 +5846,14 @@
     onCancel={() => {
       abilityWaterbendPrompt = null;
       abilityWaterbendIDs = undefined;
+    }}
+  />
+  <!-- S9-12: which colour a chosen-colour cost reduction (Lona) takes off. -->
+  <ModePickerModal
+    card={reductionColorCard}
+    onConfirm={confirmReductionColor}
+    onCancel={() => {
+      reductionColorPrompt = null;
     }}
   />
   <ModePickerModal

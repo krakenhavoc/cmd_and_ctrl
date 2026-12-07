@@ -193,6 +193,10 @@ export interface CastChoices {
   // (`cast_creature_types`). Chosen before the targets, which are then
   // that type's cards; rides cast_spell as `chosen_creature_type`.
   chosenCreatureType?: string;
+  // S9-12: the colour a chosen-colour cost reduction takes off (Lona,
+  // Tracker of the Known's "cost {W}, {U}, {B}, {R}, or {G} less"), one of
+  // the card's `reduction_colors`; rides cast_spell as `reduction_color`.
+  reductionColor?: string;
   // CR 107.4f (#916): how many of the cost's Phyrexian symbols are
   // being paid with 2 life each instead of mana. Collected after the
   // X picker — an {X} cost has to be sized before the rest of it can
@@ -347,6 +351,8 @@ export function applyCastChoices(
     params.behold_type = choices.beholdType;
   if (choices.chosenCreatureType !== undefined && choices.chosenCreatureType !== "")
     params.chosen_creature_type = choices.chosenCreatureType;
+  if (choices.reductionColor !== undefined && choices.reductionColor !== "")
+    params.reduction_color = choices.reductionColor;
   if (choices.exilePermanentIDs !== undefined && choices.exilePermanentIDs.length > 0)
     params.exile_permanent_ids = choices.exilePermanentIDs;
   if (choices.returnIDs !== undefined && choices.returnIDs.length > 0)

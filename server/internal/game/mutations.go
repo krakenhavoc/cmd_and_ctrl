@@ -473,6 +473,14 @@ type CastSpellParams struct {
 	// `chosen_creature_type`.
 	ChosenCreatureType string
 
+	// ReductionColor is the colour the caster chooses for a reduction of
+	// one coloured mana symbol of their choice (S9-12, Lona, Tracker of
+	// the Known's "cost {W}, {U}, {B}, {R}, or {G} less"; CR 601.2f):
+	// "W", "U", "B", "R" or "G". Empty takes the default
+	// (chosenReductionUnit). Any other string is refused. On the wire as
+	// `reduction_color`.
+	ReductionColor string `json:"reductionColor,omitempty"`
+
 	// AlternativeCost names the cost the caster is paying INSTEAD of
 	// the mana cost (CR 118.9) — the Key of one of the card's
 	// declared game.AlternativeCost entries, "overload" / "evoke" /
@@ -783,6 +791,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			"x_value", params.XValue,
 			"x_max", MaxAnnouncedX,
 		)
+		return ErrInvalidParam
+	}
+	// S9-12: a chosen-colour reduction's colour is one of the five, or
+	// none (the default).
+	if !ValidReductionColor(params.ReductionColor) {
 		return ErrInvalidParam
 	}
 	// ADR 0202, CR 702.47d: a spliced text's targets ride the one flat
@@ -4352,6 +4365,8 @@ func (g *Game) costAfterModifiersLocked(cost ParsedCost, p *Player, card Card, p
 		GrantIncrease: g.grantIncreaseLocked(p.ID, card, fromZone, params),
 		// and its "{R}{R} in addition" (Ogre Battlecaster, #6091).
 		GrantIncreaseMana: g.grantIncreaseManaLocked(p.ID, card, fromZone, params),
+		// S9-12: the colour a chosen-colour reduction takes off (Lona).
+		ReductionColor: params.ReductionColor,
 	})
 	if err != nil {
 		return ParsedCost{}, err
