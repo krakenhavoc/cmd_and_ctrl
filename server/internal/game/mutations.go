@@ -2110,6 +2110,14 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 				return err
 			}
 		}
+		// S82 GAP9 (Q24 a): a land commander played from the command zone
+		// pays its commander tax as an additional cost of the play, and
+		// the play counts toward the next one's tax (land_commander.go).
+		if src.Kind == ZoneCommand {
+			if err := g.payLandCommanderTaxLocked(p, card, params); err != nil {
+				return err
+			}
+		}
 		// ADR 0034: the chosen face has to exist on the card IN THE
 		// SOURCE ZONE, not just on the local copy, before the
 		// replacement pipeline runs.

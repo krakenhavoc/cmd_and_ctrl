@@ -8986,6 +8986,13 @@ func payableOpeningCosts(g *game.Game, caster uuid.UUID, card game.Card) []game.
 // Caller must hold g.mu.
 func viewOfCastPrices(g *game.Game, caster uuid.UUID, card game.Card, offers []*game.AlternativeCost, kind game.ZoneKind) []CastPriceView {
 	if card.IsLand() {
+		// S82 GAP9 (Q24 a): a land commander's play from the command zone
+		// costs its commander tax and nothing else, so that is its tag.
+		if kind == game.ZoneCommand {
+			if tax := g.LandCommanderTaxForEffect(caster, card); tax > 0 {
+				return []CastPriceView{{Label: "Commander tax", Cost: fmt.Sprintf("{%d}", tax)}}
+			}
+		}
 		return nil
 	}
 	type priced struct {
