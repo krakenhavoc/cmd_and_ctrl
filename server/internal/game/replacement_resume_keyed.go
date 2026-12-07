@@ -537,6 +537,8 @@ var replacementEventFields = map[string]replacementEventField{
 	"putByEntering":             repFieldCarried,
 	"EntersWithCounters":        repFieldCarried,
 	"entryResumable":            repFieldCarried,
+	"entryRollWaits":            repFieldCarried, // S8-05 (entry_roll.go)
+	"entryRolls":                repFieldGate,    // S8-05: set only inside one offer, never at a capture point
 	"entryTail":                 repFieldCarried, // its data half; see replacementFrameKeyable
 	"landPlay":                  repFieldCarried,
 	"landPlayer":                repFieldCarried,
@@ -887,6 +889,7 @@ type replacementEventSnapshot struct {
 	PutByEntering             bool                `json:"putByEntering,omitempty"`
 	EntersWithCounters        map[string]int      `json:"entersWithCounters,omitempty"`
 	EntryResumable            bool                `json:"entryResumable,omitempty"`
+	EntryRollWaits            bool                `json:"entryRollWaits,omitempty"`
 	EntryTail                 *entryTailSnapshot  `json:"entryTail,omitempty"`
 	LandPlay                  bool                `json:"landPlay,omitempty"`
 	LandPlayer                *uuid.UUID          `json:"landPlayer,omitempty"`
@@ -1408,6 +1411,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		PutByEntering:             ev.putByEntering,
 		EntersWithCounters:        copyStringIntMap(ev.EntersWithCounters),
 		EntryResumable:            ev.entryResumable,
+		EntryRollWaits:            ev.entryRollWaits,
 		LandPlay:                  ev.landPlay,
 		LandPlayer:                uuidPtrOrNil(ev.landPlayer),
 		LandGainsKeywords:         append([]string(nil), ev.landGains.keywords...),
@@ -1606,6 +1610,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		putByEntering:             s.PutByEntering,
 		EntersWithCounters:        copyStringIntMap(s.EntersWithCounters),
 		entryResumable:            s.EntryResumable,
+		entryRollWaits:            s.EntryRollWaits,
 		landPlay:                  s.LandPlay,
 		landPlayer:                uuidOrNil(s.LandPlayer),
 		landGains:                 permissionCastGains{keywords: s.LandGainsKeywords, abilities: s.LandGainsAbilities, label: s.LandGainsLabel, exileInsteadOfLeaving: s.LandGainsExileInsteadOf},

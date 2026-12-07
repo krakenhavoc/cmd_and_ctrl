@@ -77,6 +77,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [A delayed trigger "for as long as this remains tapped" (S82 #5458)](#a-delayed-trigger-for-as-long-as-this-remains-tapped-s82-5458)
   - [A player's coolness (S82 #5458)](#a-players-coolness-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
+  - ["As this enters, roll" for any entry, and "you choose which one counter" (S8-05, #6479)](#as-this-enters-roll-for-any-entry-and-you-choose-which-one-counter-s8-05-6479)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
   - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
@@ -3376,6 +3377,23 @@ seat shows it as a chip in `PlayerIdentity.svelte` (`L.coolness`) while
 it is above 0%. Sonic Rainboom is a mana ability (CR 605.1a) whose
 `ProducedFunc` adds nothing below 100% and whose `Rider` draws and
 resets.
+
+### "As this enters, roll" for any entry, and "you choose which one counter" (S8-05, #6479)
+
+`effects.SelfEntersRolling(label, game.EntryRoll{Sides, N, Counters, Plus, BasePT})`
+is "As this permanent enters, roll N dSides" for every entry, cast or not
+(game/entry_roll.go). It rolls inside the CR 614 window through the dice
+door; a roll that asks a question (Squid Fire Knight's sticker) freezes the
+entry behind it, and an entry that cannot pause rolls settled
+(`DiceRoll.Settle`). `Counters` puts the total (plus `Plus`) on as counters
+of that kind (Jumbo Imp, Temp of the Damned); `BasePT` makes the first two
+results its base power and toughness (Elvish Impersonators). An X-dice roll
+that reads the cast stays `effects.RollXDiceCounters`.
+
+`effects.SelfEntersWithOneCounterOfYourChoice(label, question, kinds, when)`
+is "you choose which one counter it enters with" (Red and Black Legac): the
+entry_counter_kind prompt, P/T or keyword counters, the first kind when the
+entry cannot ask.
 
 ### Adding a replacement effect (S17+)
 
