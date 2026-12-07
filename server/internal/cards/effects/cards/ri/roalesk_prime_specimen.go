@@ -47,7 +47,7 @@ func init() {
 			Text: "{G/U}: Turn this creature face up.",
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventTurnedFaceUp, roaleskYourPermanentTurnedFaceUp, roaleskLabel, roaleskResolve),
+			effects.On(game.EventTurnedFaceUp, effects.OldB153PermanentYouControlTurnedFaceUp, roaleskLabel, roaleskResolve),
 		},
 	})
 }
@@ -56,16 +56,6 @@ const (
 	roaleskLabel       = "Roalesk, Prime Specimen — you may pay {X} to conjure and cloak a creature card with mana value X"
 	roaleskTurnUpGrant = "roalesk-prime-specimen/turn-face-up"
 )
-
-// roaleskYourPermanentTurnedFaceUp is "Roalesk or another permanent you
-// control is turned face up", read after it turned up (CR 708.8).
-func roaleskYourPermanentTurnedFaceUp(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventTurnedFaceUp {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.Controller == source.Controller
-}
 
 func roaleskResolve(g *game.Game, item *game.StackItem) error {
 	return effects.MayPayX{
