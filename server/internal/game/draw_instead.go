@@ -347,7 +347,7 @@ func (g *Game) settleResumedDrawLocked(ev *ReplacementEvent, cancelled bool) err
 		}
 		return g.finishDrawTailLocked(ev)
 	}
-	if err := g.actuallyDrawCardsFromLocked(ev.DrawPlayer, ev.DrawFrom, ev.DrawCount); err != nil {
+	if err := g.actuallyDrawCardsLocked(ev.DrawPlayer, ev.DrawFrom, ev.DrawCount); err != nil {
 		if errors.Is(err, ErrZoneEmpty) {
 			// A failed draw still finishes its instruction. A later
 			// descendant may be replaced by another player drawing or
