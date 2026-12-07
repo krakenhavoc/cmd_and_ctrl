@@ -1,10 +1,12 @@
 package testsru
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -19,6 +21,7 @@ const (
 	g062Vona             = "e78062d2-5e06-40d0-b44e-cb6a7994cc41"
 	g062Juggle           = "0ff41fce-fbd4-4892-81b2-62f9c4bc5724"
 	g062Gutmorn          = "9163a809-bab8-4807-9be8-eff836988228"
+	g062BindToSecrecy    = "d93fef14-c821-4a65-9e84-f268f777737f"
 )
 
 func TestG062CardsAreRegisteredFull(t *testing.T) {
@@ -30,6 +33,7 @@ func TestG062CardsAreRegisteredFull(t *testing.T) {
 		g062Vona:             "Vona de Iedo, the Antifex",
 		g062Juggle:           "Juggle the Performance",
 		g062Gutmorn:          "Gutmorn, Pactbound Servant",
+		g062BindToSecrecy:    "Bind to Secrecy",
 	})
 }
 
@@ -272,4 +276,45 @@ func TestG062GutmornDiscardsAndHandsOutDuplicates(t *testing.T) {
 	}
 	g06xOnePrismatic(t, opp.Hand, "Opt")
 	g06xOnePrismatic(t, third.Hand, "Hill Giant")
+}
+
+// --- Bind to Secrecy -------------------------------------------------------
+
+// The duplicate mode conjures a prismatic duplicate; with five mana values
+// in my graveyard I also draft from the spellbook, and with four I do not.
+func TestG062BindToSecrecyDuplicatesAndDraftsWithFiveManaValues(t *testing.T) {
+	for _, five := range []bool{true, false} {
+		g, me, opp := g06xTable(t)
+		theirs := effectstest.PushGraveyardPermanent(opp, "Hill Giant", "Creature — Giant", "{3}{R}")
+		costs := []string{"{0}", "{1}", "{2}", "{3}"}
+		if five {
+			costs = append(costs, "{4}")
+		}
+		for _, c := range costs {
+			effectstest.PushGraveyardPermanent(me, "Relic "+c, "Artifact", c)
+		}
+		spell := g06xHand(me, game.Card{Name: "Bind to Secrecy", TypeLine: "Instant", ManaCost: "{U}{B}", OracleID: g062BindToSecrecy})
+		g06xCast(t, g, me, spell, "{U}{B}", game.CastSpellParams{Modes: []int{1}, Targets: []game.TargetRef{effectstest.P1g3ModeCard(theirs, 0)}})
+		g06xSettle(t, g)
+		g06xOnePrismatic(t, me.Hand, "Hill Giant")
+		pick := effectstest.LatestOptionPickFor(g, me.ID)
+		if !five {
+			if pick != nil {
+				t.Fatal("four mana values: a draft is offered")
+			}
+			continue
+		}
+		if pick == nil || len(pick.PickOptions) != 3 {
+			t.Fatalf("five mana values: draft prompt %+v, want three cards", pick)
+		}
+		name := pick.PickOptions[0].Label
+		if !slices.Contains(effects.Spellbook("Bind to Secrecy"), name) {
+			t.Fatalf("offered %q, not a card of the spellbook", name)
+		}
+		effectstest.AnswerOptionPick(t, g, me.ID, 0)
+		g06xSettle(t, g)
+		if len(g06xConjured(me.Hand, name)) != 1 {
+			t.Errorf("the drafted %s is not in my hand", name)
+		}
+	}
 }
