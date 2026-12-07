@@ -31,7 +31,7 @@ func init() {
 		spec.Min = 0
 		return spec
 	}
-	chapter := func(n int, tail game.TailRef) func(g *game.Game, item *game.StackItem) error {
+	chapter := func(tail game.TailRef) func(g *game.Game, item *game.StackItem) error {
 		return func(g *game.Game, item *game.StackItem) error {
 			ctx := effects.NewContext(g, item)
 			for _, t := range ctx.LegalTargets() {
@@ -49,11 +49,11 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.ChapterTriggerTargeting(1, "The Many Deeds of Belzenlok — I: exile up to one target Saga card from a graveyard; copy its chapter I ability",
-				sagaCard(), chapter(1, manyDeedsCopyChapter1)),
+				sagaCard(), chapter(manyDeedsCopyChapter1)),
 			effects.ChapterTriggerTargeting(2, "The Many Deeds of Belzenlok — II: exile up to one target Saga card from a graveyard; copy its chapter II ability",
-				sagaCard(), chapter(2, manyDeedsCopyChapter2)),
+				sagaCard(), chapter(manyDeedsCopyChapter2)),
 			effects.ChapterTriggerTargeting(3, "The Many Deeds of Belzenlok — III: exile up to one target Saga card from a graveyard; copy its chapter III ability",
-				sagaCard(), chapter(3, manyDeedsCopyChapter3)),
+				sagaCard(), chapter(manyDeedsCopyChapter3)),
 		},
 	})
 }
