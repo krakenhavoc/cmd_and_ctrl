@@ -2,6 +2,7 @@ package cardsg
 
 import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
 // Giant Fan — Artifact {4} (Unglued, S82 gap8 g024, seam S8-12, #6479):
@@ -27,9 +28,10 @@ func init() {
 		Name:         "Giant Fan",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label:  "{2}, {T}: Move a counter from one permanent onto another. If the second permanent refers to any kind of counter, the moved counter becomes one of those counters. Otherwise, it becomes a +1/+1 counter.",
-			Cost:   effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
-			Effect: giantFanMove,
+			Label:   "{2}, {T}: Move a counter from one permanent onto another. If the second permanent refers to any kind of counter, the moved counter becomes one of those counters. Otherwise, it becomes a +1/+1 counter.",
+			Purpose: game.Purpose{Answers: game.AnswerPump},
+			Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
+			Effect:  giantFanMove,
 		}},
 	})
 }

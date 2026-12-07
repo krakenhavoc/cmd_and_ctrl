@@ -31,9 +31,10 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{
 			{
-				Label:  "{2}, {T}: Move a counter from one permanent onto another. If the second permanent refers to any kind of counter, the moved counter becomes one of those counters. Otherwise, it becomes a +1/+1 counter.",
-				Cost:   effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
-				Effect: everythingamajigMove,
+				Label:   "{2}, {T}: Move a counter from one permanent onto another. If the second permanent refers to any kind of counter, the moved counter becomes one of those counters. Otherwise, it becomes a +1/+1 counter.",
+				Purpose: game.Purpose{Answers: game.AnswerPump},
+				Cost:    effects.Plus(effects.ManaCost("{2}"), effects.TapCost()),
+				Effect:  everythingamajigMove,
 			},
 			{
 				Label:   "{3}, {T}: Put a +1/+1 counter on target creature.",
