@@ -34,6 +34,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Rank cards (S7-21, #6479)](#rank-cards-s7-21-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
+  - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
@@ -1261,6 +1262,28 @@ from `Game`.
   `g.PutCommanderIntoCommandZoneForEffect(owner, id)` moves a new commander from
   the battlefield, hand or graveyard into the command zone (Year-End Review, The
   Highland Runner). "The first upkeep" of the game is `g.Turn.Seq == 1`.
+
+### Combined creatures (S8-18, #6479)
+
+"Combined into one creature" (Unknown Event, Unfinity) is ADR 0223's merged
+permanent with every component's characteristics instead of the topmost
+one's (`game/combined.go`): total power and toughness, every mana cost, type
+and text box, and each card's name (`Card.Combined`, a copiable value; `Name`
+joins the names with `game.CombinedNameSeparator`, and `NamesOf`, `HasName`,
+`CardNameMatches`, `PermanentHasName` and the legend rule read each one). The
+cards separate when it leaves the battlefield, each to its own owner's zone.
+
+- **From graveyards:** `effects.CombineTwoTargetCreatureCards` with
+  `effects.TargetTwoCreatureCardsFromGraveyards()` (Monster Mash-Up, Grusilda,
+  Monster Masher), on `g.CombineFromGraveyardsToBattlefieldForEffect`. It enters
+  as one creature, so every component's enters triggers fire.
+- **Into a spell on the stack:** `g.CombineIntoSpellForEffect(spell, card)` and
+  `g.RenameCombinedSpellForEffect` (The Meld Hound).
+- **Enter as a copy of X creatures:** `effects.EntersAsCopyOfXDifferentCreatures`
+  (`CopySelector.CopyOfX`, It Came from Planet Glurg): the copy prompt asked X
+  times, the picks carried by a restore point.
+- **"Combined creatures"** is `effects.IsCombinedCreature`: a combined object or
+  an augmented host (S7-09). The wire marks one `CardView.combined`.
 
 ### What a card's art shows (S7-31, #6479)
 
