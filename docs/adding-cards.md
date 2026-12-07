@@ -214,6 +214,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - ["If you've sacrificed an artifact this turn" (#5224)](#if-youve-sacrificed-an-artifact-this-turn-5224)
   - ["If you haven't cast a spell from your hand this turn" (#5235)](#if-you-havent-cast-a-spell-from-your-hand-this-turn-5235)
   - ["If you control no untapped lands" (#5794)](#if-you-control-no-untapped-lands-5794)
+  - [Triggers and events III (S9-14, #6479)](#triggers-and-events-iii-s9-14-6479)
   - [Attractions (ADR 0207, #2121)](#attractions-adr-0207-2121)
   - [Stickers and ticket counters (ADR 0208, #2138)](#stickers-and-ticket-counters-adr-0208-2138)
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
@@ -17897,6 +17898,43 @@ Effect: ChooseLeftOrRightThenEachPlayerAttacksOnlyThatWayUntilYourNextTurn(name,
 - Every rule in force applies at once (rules that disagree leave nobody to attack), battles are never attackable under
   one, and creatures put onto the battlefield attacking are exempt (CR 508.4c). All of that is the engine's, through
   `canAttackTargetWithLocked`; a card file says nothing about it.
+
+### Triggers and events III (S9-14, #6479)
+
+Seven pieces, each built for the card named beside it:
+
+- **One trigger over many moves of its own card** (Syr Konrad's Squire):
+  `effects.WhenThisMoves(label, effect, moves...)` with the `SelfMove`
+  clauses (into a graveyard from anywhere, leaves your graveyard, into
+  exile, into your library, back to your hand from the battlefield or a
+  graveyard, phased out). It watches from every zone the card can land in,
+  from the stack for a cast out of a graveyard and from the phased-out set;
+  each move is one event, so it triggers once per move.
+- **"If it was unearthed"** (Malfegor Avatar): `Card.Unearthed`, stamped
+  by unearth on the graveyard card just before it returns
+  (`Game.MarkUnearthedForEffect`), kept by the return and by the unearthed
+  permanent's move to exile, cleared by every other move. Read it with
+  `g.WasUnearthedForEffect(id)`.
+- **A reflexive modal trigger with a target clause per mode** (The Cobra
+  King) is `game.ReflexiveModalBody` with `ModeDoing` and `Clauses(...)`,
+  as Cemetery Desecrator does; nothing new.
+- **The sought cards** (Lurker in the Deep): `game.EventSeek` names them in
+  `CardIDs` (`effects.NoteSeekCards`; `SeekPick` uses it). The event is
+  engine-internal and never on the wire.
+- **A repeating delayed trigger bound to one Attraction's visits** (Myra
+  the Magnificent): `DelayedTrigger{On: EventVisitAttraction, Repeats:
+  true, Duration: PinnedTo(IndefiniteDuration(), attraction)}` with a
+  condition that checks the Attraction's object epoch.
+- **"If it has any 'Whenever this creature attacks' triggers, those
+  trigger"** (The Vast Scrier): `g.TriggerOwnAttackTriggersForEffect(id,
+  defender)` fires that permanent's own self-attack rows, keyword rows
+  included, as though it had been declared attacking. No EventAttack is
+  emitted, so no other permanent sees an attack.
+- **"Whenever you pay an additional cost while casting a spell"** (Spare
+  Changeling): `Event.AdditionalCostPaid` on `EventCast`
+  (`castPaidAdditionalCostLocked`, CR 118.8): the spell's mandatory
+  additional cost, a paid optional or granted cost, gift, splice,
+  conspire, a Spree or escalate mode cost, or a commander tax (CR 903.8).
 
 ### Attractions (ADR 0207, #2121)
 
