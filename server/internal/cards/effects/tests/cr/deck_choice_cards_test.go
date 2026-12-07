@@ -198,3 +198,65 @@ func TestGenerationalHistorianWithNoYearDiscountsNothing(t *testing.T) {
 		t.Error("a Historian with no year discounted a spell")
 	}
 }
+
+const theMysteryBoosterOracle = "a5cd0907-4889-4fe3-b86d-c0d2df4d7674"
+
+// The Mystery Booster's attack trigger looks at fifteen cards and offers
+// only a Mystery Booster or playtest printing; declined, all fifteen go to
+// the bottom and the sixteenth is on top.
+func TestTheMysteryBoosterOffersMysteryBoosterOrPlaytestSpells(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	mb := effectstest.B12Push(g, me.ID, "The Mystery Booster", "Legendary Artifact Creature — Booster", theMysteryBoosterOracle, 4, 4)
+	g.WithWriteLock(func() { me.Library.Cards = nil })
+	cards := []game.Card{
+		{Name: "Booster Bear", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", Power: 2, Toughness: 2, Printed: &game.PrintedFacts{SetName: "Mystery Booster 2"}},
+		{Name: "Playtest Bear", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", Power: 2, Toughness: 2, Printed: &game.PrintedFacts{SetName: "Unknown Event", PromoTypes: []string{"playtest"}}},
+		{Name: "Plain Bear", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", Power: 2, Toughness: 2, Printed: &game.PrintedFacts{SetName: "Alpha"}},
+		{Name: "Unprinted Bear", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", Power: 2, Toughness: 2},
+		{Name: "Booster Land", TypeLine: "Land", Printed: &game.PrintedFacts{SetName: "Mystery Booster"}},
+	}
+	for len(cards) < 15 {
+		cards = append(cards, game.Card{Name: "Filler", TypeLine: "Land"})
+	}
+	cards = append(cards, game.Card{Name: "Sixteenth", TypeLine: "Creature — Bear", ManaCost: "{1}", Printed: &game.PrintedFacts{SetName: "Mystery Booster 2"}})
+	lib := effectstest.TrekB48Library(me, cards...)
+	effectstest.DeclareAttack(t, g, opp.ID, mb)
+	effectstest.PassPriorityAroundTable(t, g)
+	offer := effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordFreeCast, lib[0])
+	if !effectstest.HasID(offer.DiscardOptions, lib[1]) {
+		t.Error("the playtest card was not offered")
+	}
+	for _, no := range []uuid.UUID{lib[2], lib[3], lib[4], lib[15]} {
+		if effectstest.HasID(offer.DiscardOptions, no) {
+			t.Errorf("card %s was offered though it is not a Mystery Booster or playtest spell in the top fifteen", no)
+		}
+	}
+	effectstest.DeclineResolutionCast(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(me.Library.Cards); n != 16 || me.Library.Cards[n-1].InstanceID != lib[15] {
+		t.Errorf("library not reordered: %d cards, want the sixteenth on top", n)
+	}
+}
+
+// Accepted, the spell is cast without paying its mana cost.
+func TestTheMysteryBoosterCastsTheChosenSpellFree(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	mb := effectstest.B12Push(g, me.ID, "The Mystery Booster", "Legendary Artifact Creature — Booster", theMysteryBoosterOracle, 4, 4)
+	g.WithWriteLock(func() { me.Library.Cards = nil })
+	lib := effectstest.TrekB48Library(me,
+		game.Card{Name: "Booster Giant", TypeLine: "Creature — Giant", ManaCost: "{5}{G}{G}", Power: 7, Toughness: 7, Printed: &game.PrintedFacts{SetName: "Mystery Booster"}},
+		game.Card{Name: "Filler", TypeLine: "Land"},
+	)
+	effectstest.DeclareAttack(t, g, opp.ID, mb)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordFreeCast, lib[0])
+	if err := effectstest.CastThroughResolutionCast(t, g, me.ID, lib[0], game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("free cast: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if _, ok := effectstest.BattlefieldCard(g, lib[0]); !ok {
+		t.Error("the Mystery Booster giant was not cast for free")
+	}
+}

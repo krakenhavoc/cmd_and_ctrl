@@ -140,6 +140,18 @@ func (c *Card) PrintedPlaytest() bool {
 	return p != nil && slices.Contains(p.PromoTypes, "playtest")
 }
 
+// MysteryBoosterSetPrefix starts the name of every Mystery Booster set on
+// Scryfall ("Mystery Booster", "Mystery Booster 2", "Mystery Booster
+// Playtest Cards 2019", "Mystery Booster Commander Edition", ...).
+const MysteryBoosterSetPrefix = "Mystery Booster"
+
+// PrintedMysteryBooster reports whether c's printing is from a Mystery
+// Booster set (S82 seam S9-07, The Mystery Booster).
+func (c *Card) PrintedMysteryBooster() bool {
+	p := c.Facts()
+	return p != nil && strings.HasPrefix(p.SetName, MysteryBoosterSetPrefix)
+}
+
 // PrintedRarity returns c's printing's rarity, "" when it has none.
 func (c *Card) PrintedRarity() string {
 	if p := c.Facts(); p != nil {
