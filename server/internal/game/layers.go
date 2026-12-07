@@ -765,6 +765,9 @@ func (g *Game) activeStaticAbilitiesLocked() []ContinuousEffect {
 	// its own CR 613.7c timestamp. One more source list into the same
 	// gather; see keyword_counters.go.
 	out = append(out, g.keywordCounterEffectsLocked()...)
+	// S82 GAP8b (#6479): a primeval counter's "loses all abilities", one
+	// layer-6 removal per creature carrying one; see primeval_counters.go.
+	out = append(out, g.primevalCounterEffectsLocked()...)
 	// CR 122.1j / 613.4c (#4500): a hone counter on an attached Equipment
 	// is +1/+0 for the creature it is attached to, in layer 7c. One more
 	// source list into the same gather; see hone_counters.go.
@@ -1413,6 +1416,9 @@ func (g *Game) layerPassWithLocked(extra []ContinuousEffect) {
 			// #1651: "can't have" beats every grant in the bucket,
 			// whatever its timestamp (CR 101.2). See cant_have.go.
 			g.enforceCantHaveLocked()
+			// S82 GAP8b: a primeval counter's "can't gain abilities"
+			// (primeval_counters.go), after every grant and borrow.
+			g.stripPrimevalLocked()
 			// #2562, #3784 (ADR 0093 Decision 10, amended): the layer-7
 			// statics layer 6 just granted, which the gather above could
 			// not see. The layer-6 ones joined the bucket itself. See

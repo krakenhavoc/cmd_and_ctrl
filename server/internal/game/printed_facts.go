@@ -61,6 +61,14 @@ type PrintedFacts struct {
 	// ArtTags is empty. S82 seam S7-31, additive.
 	ArtTagged bool     `json:"artTagged,omitempty"`
 	ArtTags   []string `json:"artTags,omitempty"`
+	// FaceArt is each printed face's artwork, indexed like Card.Faces,
+	// for a card whose faces carry their own illustrations (a modal or
+	// transforming double-faced card); empty for every other card, whose
+	// one artwork is IllustrationID. PrintedArtShows reads the entry of
+	// the face that is up, so the back face of a modal double-faced card
+	// cast as that face is judged by the back face's art. S82 seam S8-22,
+	// additive.
+	FaceArt []FaceArtFacts `json:"faceArt,omitempty"`
 	// OriginalSet is the set code of the card's earliest printing and
 	// PrintingSets the number of different sets it was printed in (English
 	// printings of paper sets), both read off every printing of the oracle ID
@@ -84,6 +92,13 @@ func (p *PrintedFacts) Clone() *PrintedFacts {
 	out.FrameEffects = slices.Clone(p.FrameEffects)
 	out.PromoTypes = slices.Clone(p.PromoTypes)
 	out.ArtTags = slices.Clone(p.ArtTags)
+	if p.FaceArt != nil {
+		out.FaceArt = make([]FaceArtFacts, len(p.FaceArt))
+		for i, f := range p.FaceArt {
+			f.ArtTags = slices.Clone(f.ArtTags)
+			out.FaceArt[i] = f
+		}
+	}
 	return &out
 }
 
@@ -94,7 +109,7 @@ func (p *PrintedFacts) Empty() bool {
 		p.ReleasedAt == "" && p.Rarity == "" && p.Artist == "" && p.BorderColor == "" &&
 		p.SecurityStamp == "" && p.Watermark == "" && p.FlavorText == "" &&
 		len(p.FrameEffects) == 0 && len(p.PromoTypes) == 0 && !p.Promo && !p.FullArt && !p.ReminderText &&
-		p.IllustrationID == "" && !p.ArtTagged && len(p.ArtTags) == 0 &&
+		p.IllustrationID == "" && !p.ArtTagged && len(p.ArtTags) == 0 && len(p.FaceArt) == 0 &&
 		p.OriginalSet == "" && p.PrintingSets == 0 && !p.Foil)
 }
 
@@ -216,13 +231,44 @@ func (c *Card) PrintedHasReminderText() bool {
 	return p != nil && p.ReminderText
 }
 
+// FaceArtFacts is one printed face's artwork (PrintedFacts.FaceArt): its
+// Scryfall illustration_id and, as for the card's own, whether the
+// checked-in Tagger file knows it and its vocabulary tags. S82 seam S8-22,
+// additive.
+type FaceArtFacts struct {
+	IllustrationID string   `json:"illustrationId,omitempty"`
+	ArtTagged      bool     `json:"artTagged,omitempty"`
+	ArtTags        []string `json:"artTags,omitempty"`
+}
+
+// printedArt is the artwork c shows: the entry of the face that is up when
+// the printing records each face's art (S8-22), else the card's own. A
+// face-down card shows no art (CR 708.2: it has no characteristics but
+// those its rule gives, and its front is hidden), so it has none.
+func (c *Card) printedArt() (tags []string, tagged bool) {
+	p := c.Facts()
+	if p == nil || c.FaceDown {
+		return nil, false
+	}
+	if len(p.FaceArt) > 0 {
+		if c.ActiveFace < 0 || c.ActiveFace >= len(p.FaceArt) {
+			return nil, false
+		}
+		f := p.FaceArt[c.ActiveFace]
+		return f.ArtTags, f.ArtTagged
+	}
+	return p.ArtTags, p.ArtTagged
+}
+
 // PrintedArtTagged reports whether the contents of c's printed artwork are
 // known (S82 seam S7-31): its illustration is in the checked-in Scryfall
-// Tagger file. A token, a copy, a card the importer gave no printing and a
-// printing whose illustration the file does not list are all untagged.
+// Tagger file. A token, a copy, a card the importer gave no printing, a
+// face-down card and a printing whose illustration the file does not list
+// are all untagged. On a card whose faces carry their own art it is the
+// face that is up (S8-22).
 func (c *Card) PrintedArtTagged() bool {
-	p := c.Facts()
-	return p != nil && p.ArtTagged
+	_, tagged := c.printedArt()
+	return tagged
 }
 
 // PrintedArtShows answers "is there a <tag> in its art" for c's printing
@@ -230,13 +276,14 @@ func (c *Card) PrintedArtTagged() bool {
 // false when the art's tag set is not known (PrintedArtTagged), and shows
 // is then false too: a card that asks must treat an unknown artwork as
 // neither showing nor lacking the thing, never guess. On a tagged printing
-// shows is whether its tags hold tag (exact, case-insensitive).
+// shows is whether its tags hold tag (exact, case-insensitive). A card
+// whose faces carry their own art answers for the face that is up (S8-22).
 func (c *Card) PrintedArtShows(tag string) (shows, known bool) {
-	p := c.Facts()
-	if p == nil || !p.ArtTagged {
+	tags, tagged := c.printedArt()
+	if !tagged {
 		return false, false
 	}
-	for _, t := range p.ArtTags {
+	for _, t := range tags {
 		if strings.EqualFold(t, tag) {
 			return true, true
 		}

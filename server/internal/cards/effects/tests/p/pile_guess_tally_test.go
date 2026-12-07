@@ -196,6 +196,9 @@ var pgReviewed = map[string]string{
 	// #6102: the guess is made during the draft (internal/draft), not in a
 	// game, so there is nothing for the game's tally to count.
 	"d5fc017a-7517-4737-ad5b-cc45f1e139ea": "Spire Phantasm — guesses during the draft, not the game",
+	// S82 seam S8-11: "I guess" in the reminder text's joke is no guess
+	// anyone makes.
+	"416151f2-8913-4b6e-bc66-134f07da92ac": "The Charitable Kids — \"Unless they regift it, I guess\" is flavour in the reminder text",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is

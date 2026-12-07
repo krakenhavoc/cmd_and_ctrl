@@ -252,6 +252,15 @@ func (g *Game) ResolveCardNameChoice(choiceID, chooserID uuid.UUID, name string)
 		}
 		chosen = canonical
 	}
+	if len(choice.NameVocabulary) > 0 {
+		// S8-03: a closed vocabulary (the catalog cards the prompt
+		// names). Any other name is refused and the prompt stays open.
+		spelled, ok := vocabularyName(choice.NameVocabulary, chosen)
+		if !ok {
+			return fmt.Errorf("%w: %q is not one of the names this choice offers", ErrInvalidParam, chosen)
+		}
+		chosen = spelled
+	}
 	g.dequeueChoiceLocked(idx)
 
 	if !choice.nameThen.IsZero() {

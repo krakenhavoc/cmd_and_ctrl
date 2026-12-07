@@ -39,7 +39,12 @@ func ConjurableRecords() []cards.Card {
 	if err := json.Unmarshal([]byte(spellbookRecordsJSON), &book); err != nil {
 		panic("effects: spellbook_cards.go does not parse: " + err.Error())
 	}
-	return append(recs, book...)
+	// S8-34's (spellbook_cards_s8_34.go).
+	var digital []cards.Card
+	if err := json.Unmarshal([]byte(digitalDefinitionRecordsJSON), &digital); err != nil {
+		panic("effects: spellbook_cards_s8_34.go does not parse: " + err.Error())
+	}
+	return append(append(recs, book...), digital...)
 }
 
 // Conjure is "conjure a card named <name> into your hand / into your
