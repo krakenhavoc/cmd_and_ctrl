@@ -1,10 +1,6 @@
 package cardsap
 
-import (
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
-
-	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
-)
+import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 
 // Ass Whuppin' — Sorcery {1}{W}{B} (punh):
 //
@@ -24,11 +20,6 @@ func init() {
 		CaveatIsReading: true,
 		Caveats:         []string{"Only permanents in this game can be targeted, and a permanent is silver-bordered or acorn when the printing it was added to the deck with is."},
 		Targets:         effects.TargetPermanent("target silver-bordered or acorn permanent", effects.Or(effects.SilverBordered(), effects.AcornStamped())),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
-				return nil
-			}
-			return effects.DestroyTarget{Target: item.Targets[0].ID}.Apply(ctx)
-		},
+		OnResolve:       effects.DestroyTheTargetPermanent,
 	})
 }

@@ -30,8 +30,9 @@ func init() {
 		CaveatIsReading: true,
 		Caveats:         []string{"Each Robot remembers the names it has chosen for as long as it stays on the battlefield, and the copy is cast as the half you named."},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{T}, Discard a card: Choose a card name that hasn't been chosen among Who, What, When, Where, and Why. Create a copy of the card with the chosen name. You may cast the copy.",
-			Cost:  effects.Plus(effects.TapCost(), effects.DiscardACard()),
+			Label:   "{T}, Discard a card: Choose a card name that hasn't been chosen among Who, What, When, Where, and Why. Create a copy of the card with the chosen name. You may cast the copy.",
+			Cost:    effects.Plus(effects.TapCost(), effects.DiscardACard()),
+			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				var options []game.ChoiceOption
 				var words []string
