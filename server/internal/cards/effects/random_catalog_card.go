@@ -71,7 +71,14 @@ func (CondXBetween) Condition() (game.FootprintStep, bool) { return game.Footpri
 // match, at random, from the effect's keyed pick stream ("a random creature
 // card from your library"). It moves nothing. Nil when none matches.
 func RandomLibraryCards(ctx *Context, player uuid.UUID, match func(game.Card) bool, n int) []uuid.UUID {
-	return SeekPick(ctx, player, match, n)
+	if n <= 0 {
+		return nil
+	}
+	ids := SeekCandidates(ctx.Game, player, match)
+	if len(ids) == 0 {
+		return nil
+	}
+	return ctx.Game.ChooseAtRandomForEffect(RandomDraw(ctx), ids, n)
 }
 
 // RandomHandCard picks one card of player's hand that matches, at random,

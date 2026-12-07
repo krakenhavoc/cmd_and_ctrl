@@ -38,6 +38,15 @@ func MorphReturn(subtype string, n int) game.AlternativeCost {
 	return ac
 }
 
+// MorphSacrifice is "Morph—Sacrifice two Mountains" (Skirk Volcanist):
+// MorphReturn's pick of n permanents with the subtype, sacrificed as the
+// cost instead of returned (FaceUpReturnCost.Sacrifice).
+func MorphSacrifice(subtype string, n int) game.AlternativeCost {
+	ac := MorphReturn(subtype, n)
+	ac.FaceDown.FaceUpReturn.Sacrifice = true
+	return ac
+}
+
 // AsTurnedFaceUpMayCopy adds "As this creature ... is turned face up, you
 // may choose another creature on the battlefield. If you do, until this
 // creature is turned face down, it becomes a copy of that creature, except

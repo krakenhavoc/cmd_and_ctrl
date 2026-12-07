@@ -20,9 +20,8 @@ func APlayerIsAtOrBelowHalfTheirStartingLife() CostPredicate {
 		if q.Game == nil {
 			return false
 		}
-		start := StartingLifeOf(q.Game)
 		for _, p := range q.Game.Seats {
-			if p != nil && !p.Eliminated && 2*p.Life <= start {
+			if p != nil && !p.Eliminated && 2*p.Life <= StartingLifeOfPlayer(q.Game, p) {
 				return true
 			}
 		}

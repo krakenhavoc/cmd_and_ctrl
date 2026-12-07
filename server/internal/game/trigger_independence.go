@@ -1863,7 +1863,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"AttachOnlyTo": defFieldOwnRules,
 	"LifeForMana":  defFieldInert, "Emblem": defFieldInert, "TokenText": defFieldInert,
 	"GrantedReplacements": defFieldInert, // a grant bundle's own slot: merged into the composite's Replacements (copy_grants.go)
-	"GrantText":           defFieldInert, "MergedComponent": defFieldInert, "AugmentTrigger": defFieldInert, "AugmentText": defFieldInert, "MadnessLife": defFieldInert, "LoyaltyCostAdd": defFieldInert, "LoyaltyCostAddSubtype": defFieldInert, "PromotesCommanderPartner": defFieldInert, "CommanderTaxInLife": defFieldInert, "XMatters": defFieldInert, "XCeiling": defFieldInert, "XFloor": defFieldInert, "DefinedX": defFieldInert,
+	"GrantText":           defFieldInert, "MergedComponent": defFieldInert, "AugmentTrigger": defFieldInert, "AugmentText": defFieldInert, "MadnessLife": defFieldInert, "LoyaltyCostAdd": defFieldInert, "LoyaltyCostAddSubtype": defFieldInert, "PromotesCommanderPartner": defFieldInert, "CommanderTaxInLife": defFieldInert, "OpponentCommanderDamageMultiplier": defFieldInert, "ChosenPlayerCommanderLimit": defFieldInert, "XMatters": defFieldInert, "XCeiling": defFieldInert, "XFloor": defFieldInert, "DefinedX": defFieldInert,
 	"WantsDistinctColors": defFieldInert, "WantsManaFrom": defFieldInert, "WantsColors": defFieldInert, "ReadsManaSpent": defFieldInert,
 	"AdditionalLandPlays": defFieldInert, "ConditionalLandPlays": defFieldInert, "CastPermissions": defFieldInert,
 	"GatedCastPermissions": defFieldInert, "CastTimings": defFieldInert,

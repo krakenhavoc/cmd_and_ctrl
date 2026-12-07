@@ -1286,6 +1286,18 @@ type Spec struct {
 	// (CR 903.8) is charged as 2 life per previous cast instead of {2}.
 	CommanderTaxInLife bool
 
+	// OpponentCommanderDamageMultiplier is "If an opponent would be dealt
+	// commander damage, they receive triple that amount of commander
+	// damage instead" (Triple Threat, S8-15): 3. A static of the
+	// permanent, read while it is on the battlefield with its abilities.
+	OpponentCommanderDamageMultiplier int
+
+	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
+	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
+	// chosen player (AsEnters ChoosePlayerAsEnters). A static of the
+	// permanent, read while it is on the battlefield with its abilities.
+	ChosenPlayerCommanderLimit int
+
 	// Activated is the list of CR 602 activated abilities the card
 	// offers from the battlefield — the fourth ability type, added
 	// in S21 sub-PR 2. Each entry declares its cost (tap, sacrifice
@@ -2533,6 +2545,11 @@ type ActivatedAbility struct {
 	// Ninjutsu and CommanderNinjutsu constructors (ninjutsu.go), which
 	// also write the label.
 	Ninjutsu bool
+
+	// CommanderTax is "the commander tax applies" on an ability that
+	// works from the command zone (S8-15): fixed commander ninjutsu. Set
+	// it through FixedCommanderNinjutsu (ninjutsu.go).
+	CommanderTax bool
 	// OnlyOnce is the printed "Activate only once." on an ability that
 	// is not an exhaust ability (CR 602.5b, #5221): Possessed Goat,
 	// Haunted Screen. One bit, no card logic: the engine reads the

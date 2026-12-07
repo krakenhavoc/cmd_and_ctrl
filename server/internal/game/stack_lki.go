@@ -92,6 +92,20 @@ func (g *Game) rememberLeavingSpellLocked(cardID uuid.UUID) {
 	}
 }
 
+// rememberSpellLocked records `c` with its item as the spell's last-known
+// information when the item has already left StackMeta: a spell that does
+// not resolve because every target is illegal (CR 608.2b, S8-27). Caller
+// must hold g.mu.
+func (g *Game) rememberSpellLocked(c Card, item *StackItem) {
+	if item == nil || item.Kind != StackItemSpell {
+		return
+	}
+	if g.lastKnownStack == nil {
+		g.lastKnownStack = make(map[uuid.UUID]lastKnownSpell)
+	}
+	g.lastKnownStack[c.InstanceID] = lastKnownSpell{card: c, item: *item}
+}
+
 // lastKnownSpellLocked returns the last-known card and a FRESH copy of
 // the stack item of a spell that has left the stack, and false when the
 // turn has no record of it. The item is a copy so that nothing the copy

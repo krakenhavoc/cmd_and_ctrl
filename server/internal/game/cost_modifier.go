@@ -1405,6 +1405,9 @@ func (g *Game) AbilityManaCostAtXForEffect(activator uuid.UUID, source Card, zon
 	if err != nil {
 		return ParsedCost{}, err
 	}
+	// S8-15: "the commander tax applies" (CR 903.8), added before the
+	// modifiers as a cast's tax is (commander_followups.go).
+	base.Generic += g.abilityCommanderTaxLocked(activator, source, zone, ab)
 	q := g.abilityCostQueryLocked(activator, source, zone, ab, targets)
 	if x > 0 {
 		q.XValue = x
@@ -1586,6 +1589,9 @@ func (g *Game) SpecialActionManaCostForEffect(actor uuid.UUID, card Card, kind S
 	if err != nil {
 		return ParsedCost{}, err
 	}
+	// S8-15: "command tax applies to the suspend" (CR 903.8), added
+	// before the modifiers as a cast's tax is.
+	base.Generic += g.specialActionCommanderTaxLocked(actor, card, sa)
 	q := g.specialActionCostQueryLocked(actor, card, kind, sa)
 	if sa.Cost == "" {
 		// Nothing to discount: a cost with no mana component has no

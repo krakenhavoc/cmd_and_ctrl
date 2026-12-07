@@ -62,7 +62,7 @@ func init() {
 // settled (a replacement may have changed it, or stopped it). An on-disk key.
 var gapB07ChaliceOfLifeCheck = effects.CardTail("then/gap-b07-chalice-of-life-check", func(ctx *effects.Context, _ game.TailOutcome) error {
 	p := ctx.Game.PlayerByIDForEffect(ctx.Controller())
-	if p == nil || p.Life < ctx.Game.Settings.StartingLife+10 {
+	if p == nil || p.Life < effects.StartingLifeOfPlayer(ctx.Game, p)+10 {
 		return nil
 	}
 	return effects.TransformThis{}.Apply(ctx)

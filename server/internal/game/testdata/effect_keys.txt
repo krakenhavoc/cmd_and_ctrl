@@ -1027,6 +1027,7 @@ choose choose-cards/brutal-command-the-brute
 choose choose-cards/bull-elephant-return-two-forests
 choose choose-cards/burning-wish-take
 choose choose-cards/buster-sword-cast
+choose choose-cards/by-elspeths-command-soldier
 choose choose-cards/cabal-interrogator-discard
 choose choose-cards/cabal-interrogator-reveal
 choose choose-cards/calamity-galloping-inferno-copy
@@ -1338,6 +1339,7 @@ choose choose-cards/godsend-exile
 choose choose-cards/golden-wish-take
 choose choose-cards/goldwardens-gambit-attach
 choose choose-cards/goliath-hatchery-draw
+choose choose-cards/goramou-exile-a-discarded-land
 choose choose-cards/granted-take
 choose choose-cards/grave-endeavor-pick
 choose choose-cards/grave-sifter-return
@@ -2218,6 +2220,7 @@ choose choose-cards/sakashimas-will-copy
 choose choose-cards/sakashimas-will-steal
 choose choose-cards/sample-collector-collect-evidence
 choose choose-cards/sanar-innovative-first-year-exile
+choose choose-cards/sandbox-black-market-next-player
 choose choose-cards/sans-mercy-punisher-discarded
 choose choose-cards/sarkhan-dragon-ascendant-behold
 choose choose-cards/scavengers-talent-return
@@ -2394,6 +2397,7 @@ choose choose-cards/underrealm-lich-take
 choose choose-cards/unification-put-spacecraft
 choose choose-cards/untap-choice
 choose choose-cards/untap-up-to-lands
+choose choose-cards/urenis-lair-pick
 choose choose-cards/uvilda-refine
 choose choose-cards/valakut-awakening-put-back
 choose choose-cards/vapor-snare-return-a-land
@@ -2446,10 +2450,12 @@ choose choose-cards/worlds-within-worlds-pick
 choose choose-cards/worldsouls-rage-lands
 choose choose-cards/would-you-have-done-the-same-arrest
 choose choose-cards/xenagos-the-reveler-put
+choose choose-cards/xyru-specter-show
 choose choose-cards/yahennis-expertise-cast
 choose choose-cards/yggdrasil-return
 choose choose-cards/yorion-sky-nomad-exile
 choose choose-cards/yotia-declares-war-tap
+choose choose-cards/you-encounter-a-beholder-next
 choose choose-cards/young-necromancer-exile-two
 choose choose-cards/your-mistake-is-my-triumph-reanimate
 choose choose-cards/your-nightmares-are-delicious-discarded
@@ -2470,6 +2476,7 @@ choose choose-source/shield
 choose contraption/crank
 choose contraption/crank-move
 choose discard-then/old-d066-pulse-of-the-grid
+choose engine/commander-limit-keep
 choose engine/outside-pick-basic-land-of-type
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
@@ -2510,6 +2517,8 @@ choose resolution-cast/yennett-draw-if-not-cast
 choose sticker/choose-object
 choose take/old-b051-the-biblioplex
 choose take/s82-old-f169-sneak-dispatcher
+choose year-end-review/command-zone
+choose year-end-review/promote
 coinflip coin-flip/aleatory
 coinflip coin-flip/bbd-flip-until-you-lose
 coinflip coin-flip/boompile
@@ -3123,6 +3132,7 @@ confirm confirm/wild-endeavor-result
 confirm confirm/will-of-the-jeskai-may-wheel
 confirm confirm/willie-lumpkin-postman-draw
 confirm confirm/witch-maw-nephilim-counters
+confirm confirm/xyru-specter-challenge
 confirm confirm/zagorka-sanctum
 confirm confirm/zareth-san-reanimate
 confirm confirm/zealot-il-vec-damage
@@ -3162,6 +3172,7 @@ confirm s82-old-b877/visions-shuffle
 confirm s82-rpr-b04/aid-from-the-cowl-bottom
 confirm s82-rpr-b04/aid-from-the-cowl-put
 confirm spark-of-creativity/damage-or-play
+confirm stairs-to-infinity/bottom-revealed-planar-card
 confirm std-b9/traveling-botanist-take-land
 confirm then/forsaken-crossroads-untap-instead
 drawafter breathstealers-crypt/reveal
@@ -4705,6 +4716,7 @@ run prompt-run/grab-the-reins-damage
 run prompt-run/grenzos-rebuttal-destroy
 run prompt-run/greven-predator-captain-sacrifice
 run prompt-run/grist-the-hunger-tide-sacrifice
+run prompt-run/groaaaaag-sacrifice
 run prompt-run/guard-dogs-compare
 run prompt-run/harvester-troll-sacrifice-counters
 run prompt-run/heart-piercer-manticore-sacrifice
@@ -5645,6 +5657,7 @@ tail dune-chanter/after-mill
 tail each-player/exile-top-step
 tail each-player/mill-step
 tail each-player/mill-until-land-step
+tail each-player/year-end-review
 tail eager-construct/ask-next
 tail earthbender-ascension/search
 tail earthen-arms/awaken
@@ -6677,6 +6690,8 @@ tail saheeli-rai/ping-each-opponent
 tail saheeli-the-gifted/haste-and-exile-copies
 tail saheeli-the-suns-brilliance/haste-and-sacrifice-copy
 tail salt-road-skirmish/warriors-haste-and-sacrifice
+tail sandbox-black-market/cast-exiled
+tail sandbox-black-market/chaos-exiled
 tail sanwell-avenger-ace/after-exile
 tail saprazzan-breaker/after-mill
 tail saruman-of-many-colors/after-mill
@@ -6864,6 +6879,7 @@ tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
 tail tail/hide-in-plain-sight-rest
+tail tail/highland-runner-shuffle
 tail tail/induced-amnesia-draw
 tail tail/intrude-on-the-mind-rest
 tail tail/kathril-next-keyword
@@ -7737,6 +7753,7 @@ tail yavimaya-bloomsage/prepare
 tail yawgmoths-vile-offering/destroy-then-exile-this
 tail yenna-redtooth-regent/after-copy
 tail yggdrasil/haste
+tail you-encounter-a-beholder/result
 tail zara-renegade-recruiter/return-at-end-step
 tail zen/elemental-appeal-token
 tail zethi/kick-counters

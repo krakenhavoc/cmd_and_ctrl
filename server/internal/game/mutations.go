@@ -4905,6 +4905,11 @@ func (g *Game) resolveTopOfStackLocked() error {
 		// alike go to the owner's graveyard (CR 608.2b). The
 		// announce-time choices on StackMeta are discarded along
 		// with the item.
+		//
+		// S8-27: the spell as it last existed is recorded first, as a
+		// countered one is, so "whenever this fizzles, copy it" (Trial
+		// and Error) copies it from its last-known information.
+		g.rememberSpellLocked(top, item)
 		g.EmitEvent(Event{
 			Kind:   EventFizzle,
 			Actor:  item.Controller,
@@ -6369,6 +6374,13 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	if g.queueLegendRuleChoicesLocked() {
 		fired = true
 	}
+	// S8-15: a player over a maximum commander count (Spice Rack) chooses
+	// which commanders stay in their command zone; the excess go to the
+	// graveyard (commander_followups.go). A choice, so beside the legend
+	// rule.
+	if g.queueCommanderLimitChoicesLocked() {
+		fired = true
+	}
 
 	// 704.5d (#596) — a token in any zone but the battlefield ceases
 	// to exist. Last of all, and deliberately after the destruction
@@ -7730,6 +7742,8 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 //
 // Caller must hold g.mu.
 func (g *Game) announcePlacedTriggersLocked(bySeat map[int][]*StackItem, numSeats int) {
+	// S8-30: the batch is on the stack, watched or not (Geometric Weird).
+	g.noteStackSourcesLocked()
 	if !g.triggerPlacedWatchedLocked() {
 		return
 	}

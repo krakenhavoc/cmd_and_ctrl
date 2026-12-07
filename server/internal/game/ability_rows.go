@@ -348,6 +348,9 @@ var staticRowSlots = []staticRowSlot{
 	{field: "HandsRevealed", label: handsRevealedRows},
 	{field: "RevealsChosenPlayersDraws", label: revealsChosenPlayersDrawsRows},
 	{field: "RevealsEveryPlayersDraws", label: revealsEveryPlayersDrawsRows},
+	// S8-15: Triple Threat's and Spice Rack's statics.
+	{field: "OpponentCommanderDamageMultiplier", label: opponentCommanderDamageMultiplierRows},
+	{field: "ChosenPlayerCommanderLimit", label: chosenPlayerCommanderLimitRows},
 	{field: "AttackOnlyNearestOpponentInChosenDirection", label: boolRow("Each player may attack only the nearest opponent in the chosen direction and planeswalkers controlled by that opponent.")},
 	{field: "LooksAtFaceDownCreatures", label: boolRow("You may look at face-down creatures your opponents control any time.")},
 }
@@ -553,6 +556,22 @@ func handsRevealedRows(v reflect.Value) []string {
 		return []string{"Players play with their hands revealed."}
 	case HandRevealYou:
 		return []string{"Play with your hand revealed."}
+	}
+	return nil
+}
+
+// opponentCommanderDamageMultiplierRows is Triple Threat's static (S8-15).
+func opponentCommanderDamageMultiplierRows(v reflect.Value) []string {
+	if v.Kind() == reflect.Int && v.Int() > 1 {
+		return []string{fmt.Sprintf("Opponents receive %d times the commander damage they would be dealt.", v.Int())}
+	}
+	return nil
+}
+
+// chosenPlayerCommanderLimitRows is Spice Rack's static (S8-15).
+func chosenPlayerCommanderLimitRows(v reflect.Value) []string {
+	if v.Kind() == reflect.Int && v.Int() > 0 {
+		return []string{fmt.Sprintf("The chosen player's maximum commander size is %d.", v.Int())}
 	}
 	return nil
 }

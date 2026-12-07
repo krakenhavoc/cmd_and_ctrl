@@ -118,10 +118,10 @@ func B25AnotherGoblinYouControlDied(ev game.Event, source *game.Card, g *game.Ga
 // --- state reads ---------------------------------------------------
 
 // b25LifeAboveStarting is Cosmos Elixir's test: the player's life
-// total is greater than the format's starting total.
+// total is greater than their own starting total (StartingLifeFor).
 func B25LifeAboveStarting(g *game.Game, player uuid.UUID) bool {
 	p := g.PlayerByIDForEffect(player)
-	return p != nil && p.Life > game.StartingLife
+	return p != nil && p.Life > StartingLifeOfPlayer(g, p)
 }
 
 // b25LastEventSeq is the sequence number of the newest event in the

@@ -95,6 +95,13 @@ type Player struct {
 	// and ReplaceDeck; it never changes once the game starts.
 	StartingDeckSize int
 
+	// StartingLife is the player's own starting life total (CR 103.4), set
+	// as the game begins (beginPregameLocked): the table's (or the
+	// archenemy's) total as a rank, a commander's start-of-game rule and a
+	// vanguard modify it (S8-14, #6479). Zero for a player that has not
+	// begun a game; StartingLifeOf reads the table's total then.
+	StartingLife int
+
 	// Life, starting at StartingLife. Can go negative — death-by-life
 	// is a state-based action evaluated in S13+ rules work.
 	Life int
@@ -399,6 +406,14 @@ type Player struct {
 	CombatAttacks     []AttackRecord
 	LastCombatAttacks []AttackRecord
 
+	// CombatModes and LastCombatModes are the options each ability with
+	// "choose one that wasn't chosen during your last combat" chose in
+	// this player's combat phase in progress and in the one before it
+	// (ModeMemoryLastCombat, S8-27), keyed by ObjectTallyKey. They rotate
+	// with CombatAttacks as each of the player's combat phases begins.
+	CombatModes     map[string][]int
+	LastCombatModes map[string][]int
+
 	// LastTurnCastOrPut is whether this player cast a spell or put a
 	// nontoken permanent onto the battlefield during the last turn they
 	// took (#1997, last_turn_actions.go): Arboria's "unless that player
@@ -415,6 +430,17 @@ type Player struct {
 	// every seat as each turn ends, from that turn's DrawnThisTurn. Read
 	// through DrewACardLastTurnForEffect.
 	DrewLastTurn bool
+
+	// LastTurnLandsEntered and LastTurnCardsDrawn are how many lands entered
+	// the battlefield under this player's control and how many cards they
+	// drew during the last turn THEY took (Simic, Value Engine's "than an
+	// opponent had enter during their last turn" and "than an opponent drew
+	// on their last turn", S8-30, last_turn_lands_draws.go). Written as each
+	// of their turns ends, from that turn's PlayerTurnTally, and kept until
+	// their next turn ends. Zero before their first turn; TurnsBegun tells
+	// that apart.
+	LastTurnLandsEntered int
+	LastTurnCardsDrawn   int
 
 	// CombatDamagedSinceLastTurn is whether this player has been dealt
 	// combat damage since the last turn they took ended (#5652,
