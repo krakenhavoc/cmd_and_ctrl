@@ -58,21 +58,26 @@ func SneakedIn(c game.Card) bool {
 // nothing asked when there is none.
 func ChooseCreatureYouControl(g *game.Game, item *game.StackItem, question string, keyed PermanentsThen) error {
 	return ChoosePermanents{
-		Question: question,
-		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-			var out []uuid.UUID
-			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.Controller == of && c.IsCreature() {
-					out = append(out, c.InstanceID)
-				}
-			}
-			if len(out) == 0 {
-				return nil, 0, 0
-			}
-			return out, 1, 1
-		},
-		Keyed: keyed,
+		Question:   question,
+		Candidates: OneCreatureControlledBy,
+		Keyed:      keyed,
 	}.Apply(NewContext(g, item))
+}
+
+// OneCreatureControlledBy is a ChoosePermanents candidate walk: the
+// creatures `of` controls, exactly one to be chosen, and the seat skipped
+// when it controls none (Bobby, Another Dwarf; Seize the Spotlight).
+func OneCreatureControlledBy(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
+	var out []uuid.UUID
+	for _, c := range g.BattlefieldCardsForEffect() {
+		if c.Controller == of && c.IsCreature() {
+			out = append(out, c.InstanceID)
+		}
+	}
+	if len(out) == 0 {
+		return nil, 0, 0
+	}
+	return out, 1, 1
 }
 
 // CardHasWordInNameTypeOrText reports whether `word` is in `c`'s name,
