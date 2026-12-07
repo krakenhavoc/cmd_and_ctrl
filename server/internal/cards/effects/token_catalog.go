@@ -680,6 +680,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	PrintedOldB818Splinter,
 	// Faerie Aerie's Faerie Spy (S82 GAP7 f146, #6479).
 	PrintedGap7F146FaerieSpy,
+	// Critter, Behind the Camera's Camera (S82 GAP7 f280, #6479).
+	printedGap7F280CameraToken,
 
 	// Tetravus's Tetravite: flying and "This token can't be enchanted." (S82 OLD batch 888, #5640).
 	PrintedOldB888Tetravite,
