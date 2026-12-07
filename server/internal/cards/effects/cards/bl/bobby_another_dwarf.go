@@ -16,13 +16,11 @@ const BobbyAnotherDwarfOracle = "069beed2-5139-49a2-b723-548fe44fa968"
 var bobbyAttach = effects.RegisterPermanentsPick("prompt-run/bobby-another-dwarf-attach", effects.PermanentsDef{
 	Then: func(ctx *effects.Context, picked game.PromptedPicks) error {
 		equipment := ctx.Trigger().Event.CardID
-		for _, id := range picked.Cards() {
-			if !effects.OnBattlefield(ctx.Game, id) || !effects.OnBattlefield(ctx.Game, equipment) {
-				return nil
-			}
-			return ctx.Game.AttachForEffect(equipment, game.TargetRef{Kind: game.TargetCard, ID: id})
+		ids := picked.Cards()
+		if len(ids) == 0 || !effects.OnBattlefield(ctx.Game, ids[0]) || !effects.OnBattlefield(ctx.Game, equipment) {
+			return nil
 		}
-		return nil
+		return ctx.Game.AttachForEffect(equipment, game.TargetRef{Kind: game.TargetCard, ID: ids[0]})
 	},
 })
 
