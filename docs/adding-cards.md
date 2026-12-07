@@ -223,6 +223,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
   - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
+  - [Foil marks on deck entries: premium and shiny (S8-39, #6479)](#foil-marks-on-deck-entries-premium-and-shiny-s8-39-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -18323,6 +18324,27 @@ the rule so the next card that bends it reuses it. The engine half is
 - **Aggressive** is a canonical keyword (`PrintedKeywords: []string{"aggressive"}`):
   the engine adds the additional combat phase after the turn's first and binds
   "only creatures with aggressive may attack" to it. Nothing to register.
+
+### Foil marks on deck entries: premium and shiny (S8-39, #6479)
+
+Owner answer Q21 (c): a deck entry can be marked foil, and the mark is carried
+into the game as a printed fact. It is deck data, not data about a person.
+
+- **Where the mark comes from**: a text row's `*F*` (foil) or `*E*` (etched
+  foil) anywhere after the name, Moxfield's `finish` (`foil`, `etched`) or
+  `isFoil`, Archidekt's `modifier` (`Foil`, `Etched`). `deck.Entry.Foil`;
+  `deck.Resolve` puts it on the row's copies (`cards.Card.Foil`, never read
+  from Scryfall), `List.Text` and the lobby's `entryLine` write it back.
+- **In the game** it is `PrintedFacts.Foil`, read with `c.PrintedFoil()`. A
+  token, a copy and a copy of a spell (CR 707.10) have no printing, so they are
+  never foil.
+- **Predicates** (`cards/effects/s82_seam8_39_foil_helpers.go`):
+  `PremiumCard()` and `PremiumSpell()` ("premium", Super Secret Tech),
+  `ShinyCard()` / `IsShiny` ("foil cards and Secret Lair cards are shiny",
+  Secret Lair the plane), and `game.ProtectionFromNonShinyCards`.
+- **"Decorated"** (Topdeck the Halls: "premiums, promos, and cards with
+  alternate frames or art") is not built: which frames and artworks are
+  "alternate" has no closed definition in the data.
 
 ### Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)
 
