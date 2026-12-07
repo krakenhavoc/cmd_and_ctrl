@@ -597,6 +597,10 @@ func main() {
 	// Scryfall index at all leaves TokenArtResolver nil, and every
 	// token keeps today's text rendering.
 	game.TokenArtResolver = tokenart.HookFunc(cardIdx, log)
+	// S82 GAP9 (Q25 b): what a token's art shows is its printing's
+	// illustration's Tagger tags (cards/art_tags.json). With no index the
+	// hook stays nil, and only a token with no printed art is known.
+	game.PrintingArtTags = cards.PrintingArtTagsHook(cardIdx)
 	// ADR 0198: a player whose deck seated no sideboard takes "a card
 	// you own from outside the game" from the card database. With no
 	// index the hook stays nil and such a player has nothing outside the

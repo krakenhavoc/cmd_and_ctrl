@@ -248,9 +248,11 @@ func (c *Card) printedArt() (tags []string, tagged bool) {
 
 // PrintedArtTagged reports whether the contents of c's printed artwork are
 // known (S82 seam S7-31): its illustration is in the checked-in Scryfall
-// Tagger file. A token, a copy, a card the importer gave no printing, a
-// face-down card and a printing whose illustration the file does not list
-// are all untagged. On a card whose faces carry their own art it is the
+// Tagger file. A copy, a card the importer gave no printing, a face-down
+// card and a printing whose illustration the file does not list are all
+// untagged. A token is judged by the printing it is drawn with, and one with
+// no printed art is known to show nothing (S82 GAP9, Q25 b;
+// token_art_tags.go). On a card whose faces carry their own art it is the
 // face that is up (S8-22).
 func (c *Card) PrintedArtTagged() bool {
 	_, tagged := c.printedArt()
