@@ -1501,7 +1501,7 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 var characteristicModKinds = map[ModKind]bool{
 	ModSetController: true, ModAddTypes: true, ModRemoveTypes: true,
 	ModAddSubtypes: true, ModAllCreatureTypes: true, ModSetColors: true, ModAddColors: true,
-	ModAddKeywords: true, ModRemoveKeywords: true, ModRemoveKeywordPrefixes: true, ModLoseAllAbilities: true,
+	ModAddKeywords: true, ModRemoveKeywords: true, ModRemoveKeywordPrefixes: true, ModLoseAllAbilities: true, ModLoseAllAbilitiesExceptMana: true,
 	ModLoseOwnAbility: true, ModAddRestrictions: true, ModSetBasePower: true,
 	ModSetBaseToughness: true, ModModifyPT: true, ModSwitchPT: true, ModLockPT: true, ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
 	ModAddBlockRequirement: true, ModAddBlockCapacity: true, ModBlockAnyNumber: true,
@@ -1821,7 +1821,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"OptionalCosts": defFieldInert, "AlternativeCosts": defFieldInert,
 	"TapCost": defFieldInert, "Delve": defFieldInert, "CantSpendMana": defFieldInert, "Splice": defFieldInert, "SpendOnly": defFieldInert,
 	"SpendOnlySources": defFieldInert, "SpellsYouCastHaveDelve": defFieldInert, "FirstSpellHasAssist": defFieldInert, "JumpStartSpellsArentExiled": defFieldInert, "CastableFromLibraryTop": defFieldInert, "AsYouCascadePutALand": defFieldInert, "SplitSecondGrants": defFieldInert, "SplitSecondIfKicked": defFieldInert, "GrantedOptionalCosts": defFieldInert, "GrantedTapCosts": defFieldInert,
-	"CostModifiers": defFieldInert, "SelfCostModifiers": defFieldInert,
+	"CostModifiers": defFieldInert, "SelfCostModifiers": defFieldInert, "SelfAlternativeCosts": defFieldInert, "SelfOptionalCosts": defFieldInert,
 	"ExhaustPermissions": defFieldInert, "BoastLimits": defFieldInert, "PowerUpExtras": defFieldInert,
 	"AttackTaxes": defFieldInert, "BlockTaxes": defFieldInert, "EquipCostAlternatives": defFieldInert, "CyclingCostAlternatives": defFieldInert, "TargetTaxes": defFieldInert, "ImposedSacrifices": defFieldInert, "LifePerTarget": defFieldInert, "BlockRules": defFieldInert, "AttackLimits": defFieldInert,
 	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "LandPlayPaysManaCost": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
@@ -1840,7 +1840,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"FlashWithCleanupSacrifice": defFieldInert, "FlashIf": defFieldInert, "CastTimeValues": defFieldInert, "ChoosesCreatureTypeAsCast": defFieldInert,
 	"SpellDamageCantBePrevented": defFieldInert, "SpellsCantBeCountered": defFieldInert,
 	"HandSize": defFieldInert, "ManaPool": defFieldInert, "PoisonTolerance": defFieldInert, "SpeedUncapped": defFieldInert,
-	"CreaturesKeepDamageThroughCleanup": defFieldInert, "OpponentsCreaturesKeepDamageThroughCleanup": defFieldInert, "DamageStaysThroughCleanup": defFieldInert, "AnyColorSpend": defFieldInert, "LoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceEachTurn": defFieldInert, "YouAssignAttackersDamage": defFieldInert, "UnblockedAssignsToACreature": defFieldInert, "ActivateAsThoughHaste": defFieldInert, "ActivateAsThoughHasteOthers": defFieldInert,
+	"CreaturesKeepDamageThroughCleanup": defFieldInert, "OpponentsCreaturesKeepDamageThroughCleanup": defFieldInert, "DamageStaysThroughCleanup": defFieldInert, "AnyColorSpend": defFieldInert, "LoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn": defFieldInert, "YouAssignAttackersDamage": defFieldInert, "UnblockedAssignsToACreature": defFieldInert, "ActivateAsThoughHaste": defFieldInert, "ActivateAsThoughHasteOthers": defFieldInert,
 	// #6233: the permanent's whole text follows its controller's graveyard, which an item can write.
 	"FullTextOfTopGraveyardCreature": defFieldOwnRules,
 	// ADR 0146: an extra vote changes how a vote resolves while its

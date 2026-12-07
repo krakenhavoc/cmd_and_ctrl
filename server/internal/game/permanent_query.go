@@ -115,6 +115,13 @@ type PermanentQuery struct {
 	// Characteristic never matches it. Additive within the snapshot schema
 	// (omitted when false).
 	Nontoken bool `json:",omitempty"`
+	// Artist asks for an object whose printing credits this artist ("a
+	// source of your choice with art by the chosen artist", Circle of
+	// Protection: Art, S82 seam S8-35): ArtBy on a permanent, the source's
+	// printing (Characteristic.SourcePrinted) on a snapshot. A token or a
+	// copy has no printing and never matches. Additive within the snapshot
+	// schema (omitted when empty).
+	Artist string `json:",omitempty"`
 }
 
 // WithManaValue is q that also asks for exactly mana value n.
@@ -163,7 +170,8 @@ func (q PermanentQuery) Equal(o PermanentQuery) bool {
 		slices.Equal(q.WithoutTypes, o.WithoutTypes) &&
 		q.HasManaValue == o.HasManaValue && q.ManaValue == o.ManaValue &&
 		q.WithoutKeyword == o.WithoutKeyword &&
-		q.Nontoken == o.Nontoken
+		q.Nontoken == o.Nontoken &&
+		q.Artist == o.Artist
 }
 
 // samePermanentQueries compares two any-of lists in order.
@@ -198,6 +206,9 @@ func (q PermanentQuery) matchesLocked(g *Game, c *Card) bool {
 		return false
 	}
 	if q.WithoutKeyword != "" && HasKeyword(c, q.WithoutKeyword) {
+		return false
+	}
+	if q.Artist != "" && !ArtBy(c, q.Artist) {
 		return false
 	}
 	if len(q.Names) > 0 && !slices.ContainsFunc(q.Names, func(n string) bool { return strings.EqualFold(n, c.Effective().Name) }) {
@@ -400,6 +411,9 @@ func (q PermanentQuery) Noun() string {
 	s := strings.Join(words, " ")
 	if len(q.Names) > 0 {
 		s += " named " + strings.Join(q.Names, " or ")
+	}
+	if q.Artist != "" {
+		s += " with art by " + q.Artist
 	}
 	if q.HasExactPT {
 		s = fmt.Sprintf("%d/%d %s", q.ExactPower, q.ExactToughness, s)

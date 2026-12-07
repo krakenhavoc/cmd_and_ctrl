@@ -81,6 +81,13 @@ func TestEveryConjurableIsACatalogCard(t *testing.T) {
 			// its basic land type (CR 305.6), as any Forest's does.
 			continue
 		}
+		if _, selfDefined := effects.SelfDefinedTokens[n]; selfDefined && tmpl.TokenKey != "" {
+			// S8-36 (Q18 (a)): a token card its defining card's own text
+			// describes (Gunk) has no printing and no catalog row of its own:
+			// its abilities live under its token key, and the coverage audit
+			// holds it to the defining card's text instead.
+			continue
+		}
 		spec, ok := effects.Lookup(tmpl.OracleID)
 		if !ok || spec.Name != n {
 			t.Errorf("conjurable %q (oracle %s) is not the catalog card of that name", n, tmpl.OracleID)

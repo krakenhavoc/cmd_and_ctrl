@@ -621,6 +621,11 @@ func main() {
 		// #6097: Psychic Paper's "choose a creature card name" is checked
 		// against, and searched in, the same database.
 		game.CreatureCardNames = col
+		// S8-35 (#6479): "choose an artist" is checked against, and
+		// searched in, the artists the same database credits, and "the
+		// chosen word in its rules text" reads its Oracle text.
+		game.Artists = col
+		game.OracleRulesText = col.OracleRulesText
 		// S8-12: the facts of a card's oracle text (counter kinds named,
 		// keywords and ability words, tokens, die rolls, capital letters)
 		// and Mise's "choose a nonland card name", from the same database.
