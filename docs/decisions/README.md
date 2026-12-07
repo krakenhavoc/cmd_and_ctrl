@@ -236,6 +236,7 @@ have no file on any branch; numbers are never reused, so they stay empty.
 | 0229 | [Exchanging ownership of two cards](0229-exchanging-ownership-of-two-cards.md) | Accepted |
 | 0231 | [Archenemy as a table option (CR 904)](0231-archenemy-as-a-table-option.md) | Accepted |
 | 0232 | [Vanguard as a table option (CR 902)](0232-vanguard-as-a-table-option.md) | Accepted |
+| 0234 | [A last-strike combat damage step](0234-last-strike-combat-damage-step.md) | Accepted |
 
 ## Picking a number
 
