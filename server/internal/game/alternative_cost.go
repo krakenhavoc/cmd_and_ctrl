@@ -1883,6 +1883,9 @@ func (g *Game) payAlternativeCostLocked(playerID, castID uuid.UUID, alt *Alterna
 // back to the catalog for a printed keyword — which is also what
 // makes a game restored from a snapshot written before this field
 // behave exactly as it did.
+//
+// The exits ask altCostExilesFromStackLocked, which adds the static that
+// switches jump-start's exile off.
 func altCostExilesFromStack(card Card, item *StackItem) bool {
 	if item == nil {
 		return false
@@ -1892,6 +1895,41 @@ func altCostExilesFromStack(card Card, item *StackItem) bool {
 	}
 	alt := AlternativeCostByKey(CatalogKey(card), item.AltCost)
 	return alt != nil && alt.ExileOnLeavingStack
+}
+
+// CatalogJumpStartSpellsArentExiled is the catalog hook for a permanent's
+// "Spells you cast with jump-start aren't exiled" (Jiffy, Vehicle Repairer;
+// S82 seam S8-09, #6479), wired at init through
+// CardDef.JumpStartSpellsArentExiled. Nil, or false, means the permanent
+// says nothing.
+var CatalogJumpStartSpellsArentExiled func(key string) bool
+
+// altCostExilesFromStackLocked is altCostExilesFromStack with the static
+// that switches jump-start's exile off (CR 702.133a's "exile this card
+// instead of putting it anywhere else any time it would leave the stack"):
+// read from the battlefield as the spell leaves the stack, so it holds only
+// while the spell's controller controls such a permanent (CR 604.1), and a
+// jump-start Vehicle resolves onto the battlefield. A spell cast for any
+// other cost is untouched.
+//
+// Caller must hold g.mu.
+func (g *Game) altCostExilesFromStackLocked(card Card, item *StackItem) bool {
+	if !altCostExilesFromStack(card, item) {
+		return false
+	}
+	if AltCostKeyword(item.AltCost) != AltCostKeyJumpStart || CatalogJumpStartSpellsArentExiled == nil || g.Battlefield == nil {
+		return true
+	}
+	for i := range g.Battlefield.Cards {
+		src := &g.Battlefield.Cards[i]
+		if src.Controller != item.Controller {
+			continue
+		}
+		if key := catalogAbilityKeyOf(src); key != "" && CatalogJumpStartSpellsArentExiled(key) {
+			return false
+		}
+	}
+	return true
 }
 
 // TargetSpecUnderAlternativeCost applies an alternative cost's

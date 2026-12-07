@@ -5514,7 +5514,7 @@ func (g *Game) routeStackCardToGraveyardLocked(c Card, item *StackItem, resolved
 		// resolution, so nothing is left for flashback, rebound,
 		// buyback or the Adventure to replace (paradigm.go).
 		then = paradigmRouteLocked(c, item, &r)
-	} else if altCostExilesFromStack(c, item) {
+	} else if g.altCostExilesFromStackLocked(c, item) {
 		r.Dst, r.DstOwner, r.Actor = ZoneExile, uuid.Nil, c.Owner
 	} else if !resolved && exilesInsteadOfGraveyard(item) {
 		// #3863: "if that spell would be put into your graveyard,

@@ -836,6 +836,16 @@ type Spec struct {
 	//	FirstSpellHasAssist: true, // Yume, Chronicler of Valor
 	FirstSpellHasAssist bool
 
+	// JumpStartSpellsArentExiled is a permanent's "Spells you cast with
+	// jump-start aren't exiled" (Jiffy, Vehicle Repairer; S82 seam S8-09):
+	// a static ability of the permanent (CR 604.1), read off the
+	// battlefield as a spell its controller cast with jump-start leaves the
+	// stack, so the spell goes where it otherwise would (a permanent spell
+	// resolves onto the battlefield) instead of into exile (CR 702.133a):
+	//
+	//	JumpStartSpellsArentExiled: true, // Jiffy, Vehicle Repairer
+	JumpStartSpellsArentExiled bool
+
 	// AsYouCascadePutALand is "As you cascade, you may put a land card from
 	// among the exiled cards onto the battlefield tapped" (Averna, the Chaos
 	// Bloom): cascade's land step for this permanent's controller.
