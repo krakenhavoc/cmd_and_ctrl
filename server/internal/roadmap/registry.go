@@ -1681,6 +1681,20 @@ var items = []Item{
 		Examples: []string{"Aardwolf's Advantage"},
 	},
 	{
+		// S82 GAP6 (#5465): a Mystery Booster 2 playtest keyword, lifelink's
+		// shape with a proliferate (game/proliferatelink.go): read off the
+		// damage source with the other result traits, and its prompts are
+		// answered before the next state-based action check.
+		Slug: "proliferatelink", Name: "Proliferatelink", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "Damage dealt by a creature with proliferatelink also causes its controller to proliferate that many times, before lethal damage is checked.",
+		Rules:    []string{"701.34", "510.2"},
+		Issue:    5465,
+		Keywords: []string{game.KeywordProliferatelink},
+		Mechanic: "proliferatelink",
+		Printed:  printedKeyword("proliferatelink"),
+		Examples: []string{"Phyrexian Seedling"},
+	},
+	{
 		// #5723 (ADR 0224): banding is the engine's (game/banding.go). The
 		// bands are announced on declare_attackers, the block lock-in
 		// widens a blocker of one member to the band, and the damage

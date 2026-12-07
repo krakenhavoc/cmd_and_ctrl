@@ -429,6 +429,11 @@ var canonicalKeywords = map[string]bool{
 	// define, "Mana of any type can be spent to cast prismatic spells"
 	// (prismatic.go). Its consumer is the one cast pricer.
 	KeywordPrismatic: true,
+	// proliferatelink (Phyrexian Seedling, a Mystery Booster 2 playtest
+	// card; S82 GAP6) joins in the change that teaches the damage tail to
+	// honour it (proliferatelink.go): damage dealt by the source also
+	// makes its controller proliferate that many times.
+	KeywordProliferatelink: true,
 	// banding (CR 702.22) joins with #5723 (ADR 0224), in the same change
 	// that teaches the engine to honour it (banding.go): the attack
 	// declaration's bands (CR 702.22c-e), a blocker of one member

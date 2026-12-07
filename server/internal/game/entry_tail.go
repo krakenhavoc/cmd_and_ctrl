@@ -399,6 +399,7 @@ func (g *Game) resetAsNewObjectLocked(oldID uuid.UUID) uuid.UUID {
 		c.LinkedPermanent = ObjectRef{}
 		c.ChosenCard = ObjectRef{}
 		c.Notes = nil
+		c.Hosted = nil
 		c.PlayerNotes = nil
 		c.Devoured = 0
 		c.DevouredTally = 0

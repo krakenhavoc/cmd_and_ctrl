@@ -280,6 +280,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// ADR 0114 PR 5: There and Back Again's Smaug.
 	printedSmaugToken,
 
+	// S82 GAP6: Map to Lorthos's Temple's Lorthos, the Tidemaker.
+	printedLorthosToken,
+
 	// S82: Wildfire Awakener's Elemental.
 	printedWildfireElementalToken,
 

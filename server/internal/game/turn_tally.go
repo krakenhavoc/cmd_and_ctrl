@@ -41,6 +41,12 @@ import (
 // PlayerTurnTally is what one player has done, or had done to them,
 // this turn.
 type PlayerTurnTally struct {
+	// WayBehind is whether, at any point during this turn, an opponent
+	// had 10 or more life than this player, controlled at least three
+	// more creatures, or had at least three more cards in hand (S82 GAP6,
+	// Knight of Lost Causes). A latch, set by noteWayBehindLocked after
+	// every event and as the turn begins. Additive.
+	WayBehind bool `json:"wayBehind,omitempty"`
 	// TappedLandForMana is whether this player tapped a land for mana
 	// this turn (CR 106.12: activated a mana ability of a land with {T}
 	// in its cost; #6217, Desolation). Additive.
@@ -2477,6 +2483,8 @@ func (g *Game) resetTurnTallyLocked() {
 	g.TurnTally = TurnTally{FirstEvent: len(g.Events), MonarchAtStart: g.Monarch, PrevNoncombatVictims: prevVictims,
 		PrevLifeLosers: g.lifeLosersThisTurnLocked(g.TurnTally), PrevEnteredCreatures: g.TurnTally.EnteredCreatures,
 		PrevPermanentDamagers: g.TurnTally.PermanentDamagers}
+	// S82 GAP6: a new turn's "way behind" starts from the table as it is.
+	g.noteWayBehindLocked()
 	// #628: the loop notice is a claim about THIS turn's resolutions,
 	// so it dies with the counts it was derived from. A table that
 	// stepped its way past a loop by hand starts the next turn with
@@ -2622,6 +2630,9 @@ func cloneTurnTally(t TurnTally) TurnTally {
 type turnTallyListener struct{}
 
 func (turnTallyListener) OnEvent(g *Game, ev Event) {
+	// S82 GAP6: "way behind" is a fact about any point of the turn, so it
+	// is looked at after every event, whatever the event was.
+	defer g.noteWayBehindLocked()
 	switch ev.Kind {
 	case EventActivateAbility, EventSpellCopied:
 		// S8-30: something was put onto the stack (Geometric Weird).

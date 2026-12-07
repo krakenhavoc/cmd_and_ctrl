@@ -2091,6 +2091,16 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// departures, not one. After every refusal above, so a refused
 		// play opens nothing. See event_batch.go.
 		g.beginActionEventBatchLocked()
+		// S82 GAP6: a land whose play costs its mana cost (Glade of the
+		// Pump Spells) pays it here, before it moves, exactly as a
+		// spell's cost is paid: the auto-tap plan, then the strict gate
+		// (a refusal leaves the card where it was) or the permissive
+		// paper payment.
+		if landPlayPaysManaCost(card) {
+			if err := g.payLandPlayManaCostLocked(p, card, params, cardID); err != nil {
+				return err
+			}
+		}
 		// ADR 0034: the chosen face has to exist on the card IN THE
 		// SOURCE ZONE, not just on the local copy, before the
 		// replacement pipeline runs.
@@ -6499,6 +6509,11 @@ func (g *Game) runStateChecksLocked() (sbaFired bool) {
 	// hold for can be the forced play itself, whose players have gone.
 	g.prunePlayerControlsLocked()
 	if g.holdForOpenResolutionLocked() {
+		return false
+	}
+	// S82 GAP6: proliferatelink's proliferates come before the check for
+	// lethal damage (proliferatelink.go).
+	if g.holdForProliferateLinkLocked() {
 		return false
 	}
 	// Again now the resolution has closed: control over a forced spell
@@ -12265,6 +12280,7 @@ func attackerDamageFrame(atk *Card, blockerIDs []uuid.UUID, atkPower int, step s
 	// by the same reader the direct combat paths use.
 	res := SourceDamageResultTraits(atk)
 	frame.SourceInfect, frame.SourceWither, frame.SourceToxic = res.Infect, res.Wither, res.ToxicTotal
+	frame.SourceProliferatelink = res.Proliferatelink
 	return frame
 }
 

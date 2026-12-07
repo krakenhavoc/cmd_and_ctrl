@@ -1251,14 +1251,17 @@ type cardSnapshot struct {
 	ArtifactTextRef PrintedFact `json:"artifactTextRef,omitempty"`
 	// NoAbilitiesText is Card.NoAbilitiesText (#4464). Additive; absent
 	// means PrintedUnknown, which is what every older file says.
-	NoAbilitiesText PrintedFact         `json:"noAbilitiesText,omitempty"`
-	Owner           uuid.UUID           `json:"owner"`
-	Controller      uuid.UUID           `json:"controller"`
-	Tapped          bool                `json:"tapped"`
-	NextUntapSkips  []untapSkipSnapshot `json:"nextUntapSkips,omitempty"`
-	BattleX         float64             `json:"battleX"`
-	BattleY         float64             `json:"battleY"`
-	Counters        map[string]int      `json:"counters,omitempty"`
+	NoAbilitiesText PrintedFact `json:"noAbilitiesText,omitempty"`
+	// KeywordsOnlyText is Card.KeywordsOnlyText (S82 GAP6). Additive;
+	// absent means PrintedUnknown, which is what every older file says.
+	KeywordsOnlyText PrintedFact         `json:"keywordsOnlyText,omitempty"`
+	Owner            uuid.UUID           `json:"owner"`
+	Controller       uuid.UUID           `json:"controller"`
+	Tapped           bool                `json:"tapped"`
+	NextUntapSkips   []untapSkipSnapshot `json:"nextUntapSkips,omitempty"`
+	BattleX          float64             `json:"battleX"`
+	BattleY          float64             `json:"battleY"`
+	Counters         map[string]int      `json:"counters,omitempty"`
 	// Flipped is Card.Flipped (ADR 0151, CR 110.5): the flipped status.
 	// Additive within v8; absent means unflipped, which is true of every
 	// file written before flip cards could flip.
@@ -1512,6 +1515,9 @@ type cardSnapshot struct {
 	// nothing can re-derive them. Old snapshots have no key and read
 	// "nothing noted".
 	Notes []string `json:"notes,omitempty"`
+	// Hosted are the creatures this Realm hosts (Card.Hosted, S82 GAP6).
+	// Carried for Notes' reason. Old snapshots have no key and host none.
+	Hosted []ObjectRef `json:"hosted,omitempty"`
 	// PlayerNotes are the words this permanent's abilities recorded for
 	// players (#6097): Archangel of Strife's war or peace, Diseased
 	// Vermin's damaged players. Carried for Notes' reason. Old snapshots
@@ -3528,6 +3534,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PrintsTapAbility:           c.PrintsTapAbility,
 		ManaAbilityText:            c.ManaAbilityText,
 		NoAbilitiesText:            c.NoAbilitiesText,
+		KeywordsOnlyText:           c.KeywordsOnlyText,
 		WarpText:                   c.WarpText,
 		FlashbackText:              c.FlashbackText,
 		ArtifactTextRef:            c.ArtifactTextRef,
@@ -3617,6 +3624,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		LinkedPermanent:            objectRefPtr(c.LinkedPermanent),
 		ChosenCard:                 objectRefPtr(c.ChosenCard),
 		Notes:                      append([]string(nil), c.Notes...),
+		Hosted:                     cloneObjectRefs(c.Hosted),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
@@ -4794,6 +4802,7 @@ func restoreCard(c *cardSnapshot) Card {
 		PrintsTapAbility:           c.PrintsTapAbility,
 		ManaAbilityText:            c.ManaAbilityText,
 		NoAbilitiesText:            c.NoAbilitiesText,
+		KeywordsOnlyText:           c.KeywordsOnlyText,
 		WarpText:                   c.WarpText,
 		FlashbackText:              c.FlashbackText,
 		ArtifactTextRef:            c.ArtifactTextRef,
@@ -4882,6 +4891,7 @@ func restoreCard(c *cardSnapshot) Card {
 		LinkedPermanent:            objectRefValue(c.LinkedPermanent),
 		ChosenCard:                 objectRefValue(c.ChosenCard),
 		Notes:                      append([]string(nil), c.Notes...),
+		Hosted:                     cloneObjectRefs(c.Hosted),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,

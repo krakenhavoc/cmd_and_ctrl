@@ -1794,6 +1794,9 @@ type DamageAssignmentFrame struct {
 	SourceInfect bool `json:",omitempty"`
 	SourceWither bool `json:",omitempty"`
 	SourceToxic  int  `json:",omitempty"`
+	// SourceProliferatelink is the attacker's proliferatelink, cached for
+	// the same reason (S82 GAP6). Additive.
+	SourceProliferatelink bool `json:",omitempty"`
 }
 
 // replacementResumeFrame is the unexported per-prompt continuation
