@@ -802,6 +802,7 @@ body talions-messenger/counter
 body tamiyo-meets-the-story-circle/attacker-gets-minus-two
 body tamiyo-seasoned-scholar/attacker-gets-minus-one
 body tarkir/damage
+body tasha-unholy-archmage/minus-one-counter-on-attacker
 body tatsumasa/return-the-equipment
 body teferi-akosa/shuffle-into-library
 body teferi-hero/untap-two-lands
@@ -2311,6 +2312,7 @@ choose choose-cards/take-reveal-rest-bottom-random
 choose choose-cards/take-reveal-then-shuffle
 choose choose-cards/talions-messenger-counter
 choose choose-cards/tangle-wire-tap
+choose choose-cards/tasha-unholy-archmage
 choose choose-cards/tasigur-the-golden-fang-return
 choose choose-cards/taster-of-wares-exile
 choose choose-cards/taster-of-wares-reveal
@@ -2586,6 +2588,7 @@ condition attack/an-assassin-you-control-attacks
 condition attack/any-attacker-has-subtype
 condition attack/attacks-an-opponent-of-the-controller
 condition attack/attacks-you-or-a-planeswalker-you-control
+condition attack/attacks-you-or-tasha-unholy-archmage
 condition attack/each-assassin-you-control
 condition attack/each-creature-you-control-unblocked
 condition attack/nontoken-creatures-attack
@@ -6936,6 +6939,7 @@ tail tail/your-own-face-mocks-you-shortfall
 tail tainted-pact/after-mill
 tail take/each-moved
 tail take/moved
+tail tasha-unholy-archmage/gains-ward
 tail tashas-hideous-laughter/exile-step
 tail taster-of-wares/grant-cast-of-exiled-spell
 tail tatsumasa/the-dragon-is-created
