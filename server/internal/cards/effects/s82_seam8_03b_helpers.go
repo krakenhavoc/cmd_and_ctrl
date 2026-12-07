@@ -80,8 +80,8 @@ func createTappedAttackingCatalogCopy(ctx *Context, oracleID string, defender uu
 		Controller: ctx.Controller(),
 		Source:     ctx.Source(),
 		Groups: []game.TokenGroup{{
-			Template: CopiedToken(TokenCopyTemplateFromCard(t)),
-			Count:    1,
+			Template:  CopiedToken(TokenCopyTemplateFromCard(t)),
+			Count:     1,
 			Entry:     game.TokenEntryOptions{Tapped: true},
 			Attacking: defender,
 		}},

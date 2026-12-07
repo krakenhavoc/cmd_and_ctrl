@@ -1,6 +1,7 @@
 package testss82m
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -16,12 +17,20 @@ import (
 const (
 	s803bBarge = "e110cb22-e984-4975-bba0-3882f7e32850"
 	s803bQueen = "690ea8d5-679e-4367-92ed-2a331cf1ce02"
+	s803bVess  = "85b2dcd3-a364-4da2-a46d-f2c6c268b48f"
+	s803bUrza  = "d66ccf1d-6442-465d-82e7-cc4890cc79d6"
+	s803bDogro = "0631a529-4af6-47a4-b913-efbe6b2aadfd"
+
+	s803bCloak = "15397a59-70a8-441f-abf7-230405a1602b"
 )
 
 func s803bRegistered() map[string]string {
 	return map[string]string{
 		s803bBarge: "The Wizardly Barge",
 		s803bQueen: "The Queen of Wolves",
+		s803bVess:  "The Disciple of Vess",
+		s803bUrza:  "The Urza Finder",
+		s803bDogro: "The Dogronmaster",
 	}
 }
 
@@ -138,5 +147,159 @@ func s803bAnswerAttackPick(t *testing.T, g *game.Game, who uuid.UUID, label stri
 	if open {
 		s803PickOptionLabelled(t, g, who, label)
 		effectstest.FrSettle(t, g)
+	}
+}
+
+// --- The Disciple of Vess ---------------------------------------------------
+
+func s803bLilianas() []game.Card {
+	return []game.Card{
+		s803Card("0ba134d8-ee7d-48ec-8dc6-57942b8e9261", "Pool Liliana", "Legendary Planeswalker — Liliana", "{1}{B}{B}", 0, 0),
+		s803Card("ac905661-37c4-495a-ac76-96032c23a144", "Pool Nissa", "Legendary Planeswalker — Nissa", "{3}{G}", 0, 0),
+	}
+}
+
+func s803bVessAttack(t *testing.T) (*game.Game, *game.Player) {
+	t.Helper()
+	s803Install(t, s803bLilianas()...)
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	vess := effectstest.B12Push(g, me.ID, "The Disciple of Vess", "Legendary Creature — Human Cleric", s803bVess, 2, 2)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.DeclareAttack(t, g, g.Seats[1].ID, vess)
+	effectstest.LockInAttacks(t, g)
+	return g, me
+}
+
+func TestS803bDiscipleOfVessWithNoPlaneswalkerInHandMakesALiliana(t *testing.T) {
+	g, me := s803bVessAttack(t)
+	effectstest.PassPriorityAroundTable(t, g)
+	toks := s803Tokens(g, me.ID)
+	if len(toks) != 1 || toks[0].Name != "Pool Liliana" {
+		t.Fatalf("tokens %v; want one Pool Liliana", toks)
+	}
+	if n := toks[0].Counters[game.CounterLoyalty]; n != 3 {
+		t.Errorf("the Liliana token has %d loyalty, want its printed 3", n)
+	}
+}
+
+func TestS803bDiscipleOfVessPuttingAPlaneswalkerMakesNoToken(t *testing.T) {
+	g, me := s803bVessAttack(t)
+	walker := effectstest.B13HandCard(me, "Jace Beleren", "Legendary Planeswalker — Jace", "cc2b6e58-2d6f-495e-95f3-9496105c4cba")
+	for i := range me.Hand.Cards {
+		if me.Hand.Cards[i].InstanceID == walker {
+			me.Hand.Cards[i].StartingLoyalty = 3
+		}
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerChooseCards(t, g, me.ID, walker)
+	effectstest.FrSettle(t, g)
+	if n := len(s803Tokens(g, me.ID)); n != 0 {
+		t.Fatalf("%d tokens after putting a planeswalker, want none", n)
+	}
+	if effectstest.FindBattlefieldCardForTest(g, walker) == nil {
+		t.Error("the planeswalker card was not put onto the battlefield")
+	}
+}
+
+func TestS803bDiscipleOfVessDecliningMakesALiliana(t *testing.T) {
+	g, me := s803bVessAttack(t)
+	effectstest.B13HandCard(me, "Jace Beleren", "Legendary Planeswalker — Jace", "cc2b6e58-2d6f-495e-95f3-9496105c4cba")
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerChooseCards(t, g, me.ID)
+	effectstest.FrSettle(t, g)
+	if toks := s803Tokens(g, me.ID); len(toks) != 1 || toks[0].Name != "Pool Liliana" {
+		t.Fatalf("tokens %v after declining; want one Pool Liliana", toks)
+	}
+}
+
+// --- The Urza Finder --------------------------------------------------------
+
+func TestS803bUrzaFinderOffersAFreeCopyOfAnEternalLegalNonlandUrzaCard(t *testing.T) {
+	s803bInstallLegal(t, map[string][]string{
+		"pool-bauble": {"legacy", "vintage"},
+		"pool-tower":  {"legacy", "vintage"},
+		"pool-unset":  {"commander"},
+		"pool-other":  {"legacy", "vintage"},
+	},
+		s803Card("pool-bauble", "Urza's Bauble", "Artifact", "{0}", 0, 0),
+		s803Card("pool-tower", "Urza's Tower", "Land — Urza's Tower", "", 0, 0),
+		s803Card("pool-unset", "Urza, Not Eternal", "Legendary Creature — Human", "{3}", 1, 1),
+		s803Card("pool-other", "Mishra's Bauble", "Artifact", "{0}", 0, 0))
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	effectstest.EnterFromHand(t, g, me.ID, "The Urza Finder", "Legendary Creature — Human Scotsman Artificer", s803bUrza)
+	effectstest.PassPriorityAroundTable(t, g)
+	cp := s803FreeOfferOfOne(t, g, me, map[string]string{"pool-bauble": "Urza's Bauble"})
+	if cp.Name != "Urza's Bauble" {
+		t.Errorf("offered %q", cp.Name)
+	}
+	effectstest.DeclineResolutionCast(t, g, me.ID)
+}
+
+func TestS803bUrzaFinderCountsDifferentUrzaNames(t *testing.T) {
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = nil
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	finder := effectstest.B12Push(g, me.ID, "The Urza Finder", "Legendary Creature — Human Scotsman Artificer", s803bUrza, 0, 0)
+	if p, tough := effectstest.EffectivePTOf(t, g, finder); p != 1 || tough != 1 {
+		t.Fatalf("alone the Finder is %d/%d, want 1/1 (its own name has Urza)", p, tough)
+	}
+	effectstest.B12Push(g, me.ID, "Urza's Mine", "Land — Urza's Mine", "", 0, 0)
+	effectstest.B12Push(g, me.ID, "Urza's Mine", "Land — Urza's Mine", "", 0, 0)
+	effectstest.B12Push(g, me.ID, "Urza's Tower", "Land — Urza's Tower", "", 0, 0)
+	effectstest.B12Push(g, me.ID, "Plains", "Basic Land — Plains", "", 0, 0)
+	effectstest.B12Push(g, opp.ID, "Urza's Power Plant", "Land — Urza's Power-Plant", "", 0, 0)
+	if p, tough := effectstest.EffectivePTOf(t, g, finder); p != 3 || tough != 3 {
+		t.Errorf("the Finder is %d/%d, want 3/3 (itself, Urza's Mine, Urza's Tower)", p, tough)
+	}
+}
+
+// --- The Dogronmaster -------------------------------------------------------
+
+func s803bCloakPool(t *testing.T) {
+	t.Helper()
+	s803Install(t, s803Card(s803bCloak, "Armadillo Cloak", "Enchantment — Aura", "{1}{G}{W}", 0, 0))
+}
+
+func s803bAttachedCloaks(g *game.Game, host uuid.UUID) []game.Card {
+	var out []game.Card
+	for _, c := range g.Battlefield.Cards {
+		if c.IsToken() && c.Name == "Armadillo Cloak" && c.AttachedTo.ID == host {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+func TestS803bDogronmasterCloaksItselfAndAnotherDog(t *testing.T) {
+	s803bCloakPool(t)
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
+	dogro := effectstest.EnterFromHand(t, g, me.ID, "The Dogronmaster", "Legendary Creature — Dragon Dog", s803bDogro)
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(s803bAttachedCloaks(g, dogro)); n != 1 {
+		t.Fatalf("%d Armadillo Cloak tokens on the Dogronmaster, want 1", n)
+	}
+	if p, _ := effectstest.EffectivePTOf(t, g, dogro); p != 4 {
+		t.Errorf("the cloaked Dogronmaster has power %d, want 4 (2 and the Cloak's +2)", p)
+	}
+	dog := effectstest.EnterFromHand(t, g, me.ID, "A Dog", "Creature — Dog", "")
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(s803bAttachedCloaks(g, dog)); n != 1 {
+		t.Fatalf("%d Cloaks on the Dog, want 1", n)
+	}
+	bear := effectstest.EnterFromHand(t, g, me.ID, "A Bear", "Creature — Bear", "")
+	theirs := effectstest.EnterFromHand(t, g, opp.ID, "Their Dragon", "Creature — Dragon", "")
+	effectstest.PassPriorityAroundTable(t, g)
+	if len(s803bAttachedCloaks(g, bear))+len(s803bAttachedCloaks(g, theirs)) != 0 {
+		t.Error("a Bear, or an opponent's Dragon, got a Cloak")
+	}
+	if !slices.ContainsFunc(g.Battlefield.Cards, func(c game.Card) bool { return c.InstanceID == bear }) {
+		t.Fatal("the Bear is missing")
 	}
 }
