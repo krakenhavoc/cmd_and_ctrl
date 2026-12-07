@@ -425,6 +425,11 @@ func validateCommander(list *List, casual bool) error {
 	// the 100, so none of the checks above saw it.
 	vs = append(vs, companionViolations(list, game.FormatCommander.Spec(), casual)...)
 
+	// S82 seam S9-07: the cards' deck-building choices, and what the
+	// commanders' choices allow the deck to hold.
+	vs = append(vs, deckChoiceViolations(list)...)
+	vs = append(vs, choiceRestrictionViolations(list)...)
+
 	if len(vs) == 0 {
 		return nil
 	}

@@ -209,6 +209,10 @@ func parseLine(line string, sec section) (Entry, bool, error) {
 		return Entry{}, false, nil
 	}
 
+	// S82 seam S9-07: a "{choice: ...}" marker is the card's
+	// deck-building choice (deck_choices.go).
+	rest, choices, hasChoice := cutDeckChoice(rest)
+
 	// Strip "*CMDR*" / "*COMMANDER*" suffix — TappedOut / Archidekt
 	// style commander marker.
 	name := strings.TrimSpace(rest)
@@ -237,6 +241,8 @@ func parseLine(line string, sec section) (Entry, bool, error) {
 		IsCompanion: sec == sectionCompanion && !isCommander && !isSideboard,
 		SetCode:     setCode,
 		CollectorNo: collectorNo,
+		Choice:      choices,
+		HasChoice:   hasChoice,
 	}, true, nil
 }
 
@@ -319,11 +325,12 @@ func (l *List) Text() string {
 		b.WriteString(header + "\n")
 		for _, k := range order {
 			r := rows[k]
+			choice := formatDeckChoice(l.DeckChoiceOf(r.c))
 			if r.c.SetCode != "" && r.c.CollectorNo != "" {
-				fmt.Fprintf(&b, "%d %s (%s) %s\n", r.n, r.c.Name, strings.ToUpper(r.c.SetCode), r.c.CollectorNo)
+				fmt.Fprintf(&b, "%d %s (%s) %s%s\n", r.n, r.c.Name, strings.ToUpper(r.c.SetCode), r.c.CollectorNo, choice)
 				continue
 			}
-			fmt.Fprintf(&b, "%d %s\n", r.n, r.c.Name)
+			fmt.Fprintf(&b, "%d %s%s\n", r.n, r.c.Name, choice)
 		}
 	}
 	section("Commander:", l.Commanders)

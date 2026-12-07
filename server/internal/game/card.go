@@ -187,6 +187,18 @@ type Card struct {
 	// printing decides them (ADR 0207 §3). Nil on every other card.
 	AttractionLights []int
 
+	// DeckChoices are the choices the card's owner made for this card
+	// while building the deck (S82 seam S9-07, owner answer Q7 (a)): the
+	// colours Cryptic Spires circles, the year The Generational
+	// Historian names, the college and creature type The
+	// Strixhaven-Lorwyn Rover picks. The deck list records them on the
+	// card's row (deck/deck_choices.go) and the importer stamps them
+	// here, in the order the card asks for them, normalised (a colour is
+	// its WUBRG letter). They are the card's in every zone, like
+	// CommanderColor (CR 903.4b), and never copiable values: a copy, a
+	// token or a card no deck named has none. Immutable once stamped.
+	DeckChoices []string
+
 	// Printed is what the deck's chosen printing shows beyond its rules
 	// text (S82 seam S7-10): its set, collector number, rarity, artist,
 	// border, security stamp, watermark, frame and flavor text, from

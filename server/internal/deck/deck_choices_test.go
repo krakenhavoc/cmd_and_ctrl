@@ -1,0 +1,200 @@
+package deck
+
+import (
+	"slices"
+	"strings"
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// S82 seam S9-07 (#6479): deck-building choices on a deck row, and the deck
+// rules that judge a card by its printing.
+
+const (
+	spiresText  = "As you create your deck, circle two of the colors below.\nThis land enters tapped.\n{T}: Add one mana of either of the circled colors."
+	shoresText  = "When building your deck, choose white, blue, black, red, or green (Circle it to indicate your selection.)\n{T}: Add one mana of the chosen color.\n{1}, {T}: Add 1 mana of any color."
+	roverText   = "Before the game beings, choose a Strixhaven college and a Lorwyn creature type (Elemental, Elf, Faerie, Giant, Goblin, Kithkin, Merfolk, or Treefolk.)\nThis card has the color identity of the college chosen this way."
+	histText    = "Before the game begins, if The Generational Historian is your commander, choose a year. Your deck can contain only cards released in that year."
+	mysteryText = "Rulebreaker companion — A deck with this commander or companion can have ONLY cards from any Mystery Booster set and playtest cards of any color identity, as well as any basic land cards."
+)
+
+func choiceIndex(cs ...cards.Card) *cards.Index {
+	idx := cards.NewIndex()
+	for _, c := range cs {
+		if c.OracleID == uuid.Nil {
+			c.OracleID = uuid.New()
+		}
+		idx.Put(c)
+	}
+	return idx
+}
+
+func TestDeckChoiceMarkerParsesAndRoundTrips(t *testing.T) {
+	spires := withText(basicLegal("Cryptic Spires", "Land"), spiresText)
+	spires.OracleID = uuid.New()
+	idx := choiceIndex(spires, basicLegal("Wastes", "Basic Land"))
+	entries, err := ParseText("1 Cryptic Spires {choice: blue, w}\n1 Wastes\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !entries[0].HasChoice || entries[0].Choice != "blue, w" || entries[0].Name != "Cryptic Spires" {
+		t.Fatalf("entry %+v", entries[0])
+	}
+	list, err := Resolve(idx, "", entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := list.DeckChoiceOf(list.Mainboard[0]); !slices.Equal(got, []string{"W", "U"}) {
+		t.Fatalf("normalised choice %v, want [W U]", got)
+	}
+	if !strings.Contains(list.Text(), "1 Cryptic Spires {choice: W, U}\n") {
+		t.Errorf("Text() lost the choice:\n%s", list.Text())
+	}
+	for _, gc := range list.ToGameCards() {
+		want := []string(nil)
+		if gc.Name == "Cryptic Spires" {
+			want = []string{"W", "U"}
+		}
+		if !slices.Equal(gc.DeckChoices, want) {
+			t.Errorf("%s DeckChoices %v, want %v", gc.Name, gc.DeckChoices, want)
+		}
+	}
+	if v := deckChoiceViolations(list); len(v) != 0 {
+		t.Errorf("violations %v", v)
+	}
+}
+
+func TestDeckChoiceMarkerAfterAPrinting(t *testing.T) {
+	e, ok, err := parseLine("1 Unknown Event Shores (UNK) 99 {choice: Green}", sectionMain)
+	if err != nil || !ok {
+		t.Fatal(err)
+	}
+	if e.Name != "Unknown Event Shores" || e.SetCode != "UNK" || e.CollectorNo != "99" || e.Choice != "Green" {
+		t.Errorf("entry %+v", e)
+	}
+}
+
+func TestDeckChoiceRefusals(t *testing.T) {
+	spires := withText(basicLegal("Cryptic Spires", "Land"), spiresText)
+	shores := withText(basicLegal("Unknown Event Shores", "Land"), shoresText)
+	bolt := basicLegal("Lightning Bolt", "Instant", "R")
+	idx := choiceIndex(spires, shores, bolt)
+	for _, tc := range []struct{ text, card string }{
+		{"1 Cryptic Spires\n", "Cryptic Spires"},                         // missing
+		{"1 Cryptic Spires {choice: W}\n", "Cryptic Spires"},             // one colour, not two
+		{"1 Cryptic Spires {choice: W, W}\n", "Cryptic Spires"},          // the same colour twice
+		{"1 Unknown Event Shores {choice: C}\n", "Unknown Event Shores"}, // colourless is not a colour
+		{"1 Lightning Bolt {choice: R}\n", "Lightning Bolt"},             // asks for none
+	} {
+		entries, err := ParseText(tc.text)
+		if err != nil {
+			t.Fatal(err)
+		}
+		list, err := Resolve(idx, "", entries)
+		if err != nil {
+			t.Fatal(err)
+		}
+		vs := deckChoiceViolations(list)
+		if len(vs) != 1 || vs[0].Code != CodeDeckChoice || vs[0].Card != tc.card {
+			t.Errorf("%q: violations %+v", tc.text, vs)
+		}
+		for _, gc := range list.ToGameCards() {
+			if len(gc.DeckChoices) != 0 {
+				t.Errorf("%q: a refused choice reached the game: %v", tc.text, gc.DeckChoices)
+			}
+		}
+	}
+}
+
+func TestRoverTakesItsCollegesIdentity(t *testing.T) {
+	rover := withText(basicLegal("The Strixhaven-Lorwyn Rover", "Legendary Artifact Creature — Construct"), roverText)
+	red := basicLegal("Red Card", "Instant", "R")
+	green := basicLegal("Green Card", "Instant", "G")
+	idx := choiceIndex(rover, red, green, basicLegal("Wastes", "Basic Land"))
+	var b strings.Builder
+	b.WriteString("Commander:\n1 The Strixhaven-Lorwyn Rover {choice: kithkin, lorehold}\nDeck:\n1 Red Card\n1 Green Card\n97 Wastes\n")
+	entries, err := ParseText(b.String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := Resolve(idx, "", entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := list.DeckChoiceOf(list.Commanders[0]); !slices.Equal(got, []string{"Lorehold", "Kithkin"}) {
+		t.Fatalf("choice %v", got)
+	}
+	names := violationNames(Validate(list, game.FormatCommander))
+	if !slices.Equal(names, []string{"Green Card"}) {
+		t.Errorf("identity violations %v, want only the green card (Lorehold is R/W)", names)
+	}
+	if gc := list.ToGameCards()[0]; !slices.Equal(gc.ColorIdentity, []string{"W", "R"}) {
+		t.Errorf("seated identity %v", gc.ColorIdentity)
+	}
+}
+
+func TestHistorianYearJudgesEachPrinting(t *testing.T) {
+	hist := withText(basicLegal("The Generational Historian", "Legendary Creature — Human Druid", "W", "U", "B", "R", "G"), histText)
+	hist.ReleasedAt = "1997-04-01"
+	list := s814Deck(hist)
+	for i := range list.Mainboard {
+		list.Mainboard[i].ReleasedAt = "1997-10-13"
+	}
+	old := basicLegal("Old Card", "Instant", "U")
+	old.ReleasedAt = "1998-01-01"
+	list.Mainboard[0] = old
+	list.Choices = map[string][]string{deckChoiceKey(hist): {"1997"}}
+	vs := choiceRestrictionViolations(list)
+	if len(vs) != 1 || vs[0].Card != "Old Card" {
+		t.Errorf("violations %+v, want the 1998 card only", vs)
+	}
+	// A missing year is refused, and nothing is judged by year.
+	list.Choices = nil
+	if vs := deckChoiceViolations(list); len(vs) != 1 || vs[0].Card != "The Generational Historian" {
+		t.Errorf("missing year: %+v", vs)
+	}
+	if vs := choiceRestrictionViolations(list); len(vs) != 0 {
+		t.Errorf("no year, yet judged: %+v", vs)
+	}
+}
+
+func TestMysteryBoosterDeckByPrinting(t *testing.T) {
+	mb := withText(basicLegal("The Mystery Booster", "Legendary Artifact Creature — Booster"), mysteryText)
+	mb.OracleID = uuid.MustParse(theMysteryBoosterOracleID)
+	mbCard := basicLegal("Booster Bolt", "Instant", "R")
+	mbCard.SetName = "Mystery Booster 2"
+	playtest := basicLegal("Playtest Thing", "Creature — Thing", "G")
+	playtest.PromoTypes = []string{"playtest"}
+	plain := basicLegal("Plain Card", "Instant")
+	plain.SetName = "Alpha"
+	list := s814Deck(mb, mbCard, playtest, plain)
+	vs := choiceRestrictionViolations(list)
+	if len(vs) != 1 || vs[0].Card != "Plain Card" {
+		t.Errorf("violations %+v, want only the card from no Mystery Booster set", vs)
+	}
+	if names := violationNames(Validate(list, game.FormatCommander)); len(names) != 0 {
+		t.Errorf("colour identity violations %v: the admitted cards are of any identity", names)
+	}
+	// As a companion: the same rule, read as its condition.
+	// The commander is one of the deck's cards, so it is held to the rule
+	// too: a playtest commander passes.
+	plainCmd := basicLegal("Playtest Commander", "Legendary Creature — Human", "R", "G")
+	plainCmd.PromoTypes = []string{"playtest"}
+	list = s814Deck(plainCmd, mbCard, playtest, plain)
+	list.Companion = &mb
+	var met []string
+	if ve, ok := Validate(list, game.FormatCommander).(*ValidationError); ok {
+		for _, v := range ve.Violations {
+			if v.Code == CodeCompanionConditionNotMet {
+				met = append(met, v.Card)
+			}
+		}
+	}
+	if !slices.Equal(met, []string{"Plain Card"}) {
+		t.Errorf("companion condition offenders %v, want the plain card", met)
+	}
+}

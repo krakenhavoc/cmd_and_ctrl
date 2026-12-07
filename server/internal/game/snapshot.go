@@ -1292,6 +1292,11 @@ type cardSnapshot struct {
 	// visit, and a junkyard-bound one goes to its graveyard.
 	AstrotoriumBack  bool  `json:"astrotoriumBack,omitempty"`
 	AttractionLights []int `json:"attractionLights,omitempty"`
+	// DeckChoices is Card.DeckChoices (S82 seam S9-07): the choices made
+	// for the card while building the deck. Additive within the version;
+	// absent means none, which every card in an older file is. An older
+	// binary drops them and the card reads as unchosen.
+	DeckChoices []string `json:"deckChoices,omitempty"`
 	// Printed is Card.Printed (S82 seam S7-10): the printing's own facts
 	// (set, rarity, artist, border, watermark, ...). Additive within v9;
 	// absent means none, which every card in an older file and every
@@ -3542,6 +3547,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
+		DeckChoices:                append([]string(nil), c.DeckChoices...),
 		Printed:                    c.Printed.Clone(),
 		HandModifier:               c.HandModifier,
 		LifeModifier:               c.LifeModifier,
@@ -4807,6 +4813,7 @@ func restoreCard(c *cardSnapshot) Card {
 		IsSideboard:                c.IsSideboard,
 		AstrotoriumBack:            c.AstrotoriumBack,
 		AttractionLights:           append([]int(nil), c.AttractionLights...),
+		DeckChoices:                append([]string(nil), c.DeckChoices...),
 		Printed:                    c.Printed.Clone(),
 		HandModifier:               c.HandModifier,
 		LifeModifier:               c.LifeModifier,

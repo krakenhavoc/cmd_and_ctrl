@@ -468,6 +468,7 @@ var cardFields = plan(
 	// ADR 0207 §5: printed facts about an Attraction card.
 	"AstrotoriumBack", carried, "",
 	"AttractionLights", carried, "",
+	"DeckChoices", carried, "",
 	"Printed", carried, "",
 	"HandModifier", carried, "",
 	"LifeModifier", carried, "",
