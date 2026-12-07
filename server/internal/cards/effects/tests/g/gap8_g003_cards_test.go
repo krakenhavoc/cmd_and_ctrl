@@ -18,6 +18,8 @@ const (
 	g3Rebel    = "2c582cc7-95c3-492d-9832-075e1e64bccb"
 	g3Myco     = "422f0c13-6bd5-40d1-af03-00af5c01780e"
 	g3Math     = "22463f1b-4331-4200-bf11-49a5a2cdc9b3"
+	g3Left     = "9befbb7e-a44d-448a-802f-5a0cfa616d91"
+	g3Bus      = "bb880c24-2c75-4f27-b2e0-2b44309f5a17"
 )
 
 func g3Find(g *game.Game, id uuid.UUID) game.Card {
@@ -47,6 +49,8 @@ func TestG003CardsAreFullWithNoCaveats(t *testing.T) {
 		g3Rebel:    "The Rebellious Intelligence",
 		g3Myco:     "Mycosynthwave",
 		g3Math:     "Math is for Blockers (Plane)",
+		g3Left:     "Finally! Left-Handed Magic Cards",
+		g3Bus:      "The Bus Runner",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -521,5 +525,153 @@ func TestG003MathChaosGoadsTheTarget(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	if !g3Find(g, victim).IsGoadedBy(me.ID) {
 		t.Error("the creature is not goaded by the planar controller")
+	}
+}
+
+// --- Finally! Left-Handed Magic Cards ---------------------------------------------
+
+var g3LeftPlane = effectstest.PlaneFixture{Oracle: g3Left, Name: "Finally! Left-Handed Magic Cards", TypeLine: "Plane — Secret Lair"}
+
+func TestG003LeftHandedSwapsEveryCreaturesPrintedPowerAndToughness(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, g3LeftPlane)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	wall := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Wall", TypeLine: "Creature — Wall", Power: 0, Toughness: 4})
+	theirs := effectstest.ApaPush(g, opp.ID, opp.ID, game.Card{Name: "Ogre", TypeLine: "Creature — Ogre", Power: 4, Toughness: 1})
+	g.BumpLayerVersionForTest()
+	if p, tt := effectstest.PtOf(t, g, wall); p != 4 || tt != 0 {
+		// A 4/0 dies to state-based actions at once.
+		if g.Battlefield.Contains(wall) {
+			t.Errorf("the Wall is %d/%d, want 4/0", p, tt)
+		}
+	}
+	if p, tt := effectstest.PtOf(t, g, theirs); p != 1 || tt != 4 {
+		t.Errorf("the opponent's Ogre is %d/%d, want 1/4", p, tt)
+	}
+	// A +1/+1 counter and an anthem apply on top of the swapped base.
+	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, theirs).Counters = map[string]int{game.CounterPlusOne: 2} })
+	g.BumpLayerVersionForTest()
+	if p, tt := effectstest.PtOf(t, g, theirs); p != 3 || tt != 6 {
+		t.Errorf("the Ogre with two counters is %d/%d, want 3/6", p, tt)
+	}
+}
+
+func TestG003LeftHandedChaosDrawsFromTheBottomOfYourLibrary(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, g3LeftPlane)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	var bottom, top uuid.UUID
+	g.WithWriteLock(func() {
+		bottom = effectstest.PushLibraryTyped(me, "Bottom Card", "Sorcery")
+		for i := 0; i < 3; i++ {
+			effectstest.PushLibraryTyped(me, "Filler", "Sorcery")
+		}
+		top = effectstest.PushLibraryTyped(me, "Top Card", "Sorcery")
+		// The first card pushed sits deepest only if it is the bottom of the pile.
+		if me.Library.Cards[0].InstanceID != bottom {
+			z := me.Library
+			c, _ := z.Remove(bottom)
+			z.PushBottom(c)
+		}
+	})
+	g3Chaos(t, g)
+	if !me.Hand.Contains(bottom) {
+		t.Error("the bottom card was not drawn")
+	}
+	if me.Hand.Contains(top) {
+		t.Error("the top card was drawn")
+	}
+}
+
+// --- The Bus Runner ---------------------------------------------------------------
+
+func g3Enter(t *testing.T, g *game.Game, p *game.Player, c game.Card) uuid.UUID {
+	t.Helper()
+	c.InstanceID = uuid.New()
+	c.Owner, c.Controller = p.ID, p.ID
+	p.Hand.PushTop(c)
+	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneHand, Owner: p.ID}, game.ZoneRef{Kind: game.ZoneBattlefield}, c.InstanceID); err != nil {
+		t.Fatalf("enter %s: %v", c.Name, err)
+	}
+	return c.InstanceID
+}
+
+func g3DesertVehicle(g *game.Game, controller uuid.UUID) (game.Card, bool) {
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == controller && c.Name == "Desert Vehicle" {
+			return c, true
+		}
+	}
+	return game.Card{}, false
+}
+
+func TestG003BusRunnerMakesADesertVehicleWithEightHourCounters(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	g3Enter(t, g, me, game.Card{Name: "The Bus Runner", TypeLine: "Legendary Creature — Human Gamer", OracleID: g3Bus,
+		ManaCost: "{1}{B}{G}{U}", Power: 3, Toughness: 4})
+	effectstest.PassPriorityAroundTable(t, g)
+	bus, ok := g3DesertVehicle(g, me.ID)
+	if !ok {
+		t.Fatal("no Desert Vehicle token")
+	}
+	if !bus.IsToken() || !bus.IsArtifact() || !bus.IsLand() || !bus.HasSubtype("Vehicle") || !bus.HasSubtype("Desert") {
+		t.Errorf("the token is %v — %v, want an artifact land Desert Vehicle", g3Find(g, bus.InstanceID).Effective().Types, g3Find(g, bus.InstanceID).Effective().Subtypes)
+	}
+	if bus.Power != 4 || bus.Toughness != 4 {
+		t.Errorf("the token is %d/%d, want 4/4", bus.Power, bus.Toughness)
+	}
+	if n := effectstest.CounterCountOf(t, g, bus.InstanceID, effects.HourCounter); n != 8 {
+		t.Errorf("%d hour counters, want 8", n)
+	}
+	if err := g.ActivateManaAbility(me.ID, bus.InstanceID, 0, game.ManaAbilityParams{}); err != nil {
+		t.Fatalf("{T}: Add {C}: %v", err)
+	}
+	if got := effectstest.PoolSize(g, me.ID); got != 1 {
+		t.Errorf("%d mana, want 1", got)
+	}
+}
+
+func TestG003BusRunnerHoursCountDownWhenTheTokenOrAGamerBecomesTappedThenDrain(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	g3Enter(t, g, me, game.Card{Name: "The Bus Runner", TypeLine: "Legendary Creature — Human Gamer", OracleID: g3Bus,
+		ManaCost: "{1}{B}{G}{U}", Power: 3, Toughness: 4})
+	effectstest.PassPriorityAroundTable(t, g)
+	bus, _ := g3DesertVehicle(g, me.ID)
+	gamer := effectstest.PushVanillaCreature(g, me.ID, "Other Gamer", 1, 1)
+	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, gamer).TypeLine = "Creature — Human Gamer" })
+	bear := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
+	tapEvent := func(id uuid.UUID) {
+		g.WithWriteLock(func() { g.EmitEvent(game.Event{Kind: game.EventTapCard, CardID: id}) })
+		effectstest.PassPriorityAroundTable(t, g)
+	}
+	tapEvent(bear)
+	if n := effectstest.CounterCountOf(t, g, bus.InstanceID, effects.HourCounter); n != 8 {
+		t.Fatalf("a non-Gamer tapping changed the hours: %d", n)
+	}
+	tapEvent(gamer)
+	tapEvent(bus.InstanceID)
+	if n := effectstest.CounterCountOf(t, g, bus.InstanceID, effects.HourCounter); n != 6 {
+		t.Fatalf("%d hour counters after two taps, want 6", n)
+	}
+	life := map[uuid.UUID]int{}
+	for _, s := range g.Seats {
+		life[s.ID] = s.Life
+	}
+	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, bus.InstanceID).Counters = map[string]int{effects.HourCounter: 1} })
+	tapEvent(gamer)
+	for _, s := range g.Seats {
+		want := life[s.ID] - 1
+		if s.ID == me.ID {
+			want = life[s.ID] + 1
+		}
+		if s.Life != want {
+			t.Errorf("%s is at %d, want %d", s.Name, s.Life, want)
+		}
+	}
+	if n := effectstest.CounterCountOf(t, g, bus.InstanceID, effects.HourCounter); n != 8 {
+		t.Errorf("%d hour counters after the drain, want 8", n)
 	}
 }

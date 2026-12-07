@@ -1546,6 +1546,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// S82 gap8 g003: The Five Stages of Grief's chapter I, the same increase
 	// for every caster (scoped_cost_tax.go).
 	ModNoncreatureSpellsCostMore: {reader: readerRule},
+	// S82 gap8 g003: one draw from the bottom of the library, read by the draw
+	// (draw_from_bottom.go).
+	ModDrawNextFromBottom: {reader: readerRule},
 	// #6093: Commander Liara Portyr's and Will Kenrith's timed reduction
 	// (scoped_cost_reduction.go).
 	ModSpellsCostLessForPlayer:          {reader: readerRule},
