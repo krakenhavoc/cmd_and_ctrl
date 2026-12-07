@@ -17,11 +17,15 @@ import (
 
 const (
 	hiddenCulprit = "9b7d76c6-82a1-4c4a-96ed-ee47f0859c10"
+	hiddenSixy    = "b40202ff-8c51-4ca5-a641-61bc5c21ba79"
+	hiddenPLA     = "13e13155-93b1-49ee-9f18-4dd0d2b3dd06"
 )
 
 func TestHiddenPickCardsAreRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
 		hiddenCulprit: "Identify the Culprit",
+		hiddenSixy:    "Six-y Beast",
+		hiddenPLA:     "Power Level Analyzer",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -114,5 +118,120 @@ func TestIdentifyTheCulpritWithNoCreatureDoesNothing(t *testing.T) {
 	}
 	if z := g.FindCardZoneForEffect(spell); z == nil || z.Kind != game.ZoneGraveyard {
 		t.Errorf("the spell went to %+v, want the graveyard", z)
+	}
+}
+
+// --- Six-y Beast and Power Level Analyzer ------------------------------
+
+func castZeroZero(t *testing.T, g *game.Game, name, typeLine, oracle string) uuid.UUID {
+	t.Helper()
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	id := uuid.New()
+	me.Hand.PushTop(game.Card{InstanceID: id, Name: name, TypeLine: typeLine, OracleID: oracle, Owner: me.ID, Controller: me.ID})
+	if err := g.CastSpell(me.ID, id, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast %s: %v", name, err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	return id
+}
+
+func plusOnes(g *game.Game, id uuid.UUID) int {
+	n := 0
+	g.ReadSnapshot(func() {
+		if c, ok := g.LookupCardForEffect(id); ok {
+			n = c.Counters[game.CounterPlusOne]
+		}
+	})
+	return n
+}
+
+func onBF(g *game.Game, id uuid.UUID) bool {
+	z := g.FindCardZoneForEffect(id)
+	return z != nil && z.Kind == game.ZoneBattlefield
+}
+
+func TestSixyBeastWrongGuessKeepsItWithTheSecretCounters(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp, other := g.Seats[0], g.Seats[1], g.Seats[2]
+	beast := castZeroZero(t, g, "Six-y Beast", "Creature — Beast", hiddenSixy)
+	if !onBF(g, beast) {
+		t.Fatalf("the Beast died before its counters were chosen: %+v", g.FindCardZoneForEffect(beast))
+	}
+	effectstest.AnswerChoosePlayer(t, g, me.ID, opp)
+	pa := effectstest.AnswerNumber(t, g, me.ID, 5)
+	if pa.Min != 0 || pa.Max != 6 {
+		t.Errorf("the secret number runs %d..%d, want 0..6", pa.Min, pa.Max)
+	}
+	if !onBF(g, beast) {
+		t.Fatal("the Beast died while the guess was open")
+	}
+	if plusOnes(g, beast) != 0 {
+		t.Error("the counters were put before the guess")
+	}
+	if effectstest.PayAmountPrompt(g, other.ID) != nil {
+		t.Error("an opponent who was not chosen is asked to guess")
+	}
+	effectstest.AnswerNumber(t, g, opp.ID, 2)
+	effectstest.PassPriorityAroundTable(t, g)
+	if !onBF(g, beast) || plusOnes(g, beast) != 5 {
+		t.Fatalf("after a wrong guess: on battlefield %v with %d counters, want 5", onBF(g, beast), plusOnes(g, beast))
+	}
+}
+
+func TestSixyBeastRightGuessSacrificesIt(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	beast := castZeroZero(t, g, "Six-y Beast", "Creature — Beast", hiddenSixy)
+	effectstest.AnswerChoosePlayer(t, g, me.ID, opp)
+	effectstest.AnswerNumber(t, g, me.ID, 4)
+	effectstest.AnswerNumber(t, g, opp.ID, 4)
+	effectstest.PassPriorityAroundTable(t, g)
+	if onBF(g, beast) {
+		t.Fatal("a right guess did not sacrifice the Beast")
+	}
+	if z := g.FindCardZoneForEffect(beast); z == nil || z.Kind != game.ZoneGraveyard {
+		t.Errorf("the Beast is in %+v, want the graveyard", z)
+	}
+}
+
+func TestPowerLevelAnalyzerGetsTheDistanceOrSevenOnAMatch(t *testing.T) {
+	for _, tc := range []struct{ mine, theirs, want int }{{2, 9, 7}, {8, 5, 3}, {4, 4, 7}} {
+		g := effectstest.NewCatalogGame(t)
+		me, opp := g.Seats[0], g.Seats[1]
+		pla := castZeroZero(t, g, "Power Level Analyzer", "Artifact Creature — Construct", hiddenPLA)
+		effectstest.AnswerChoosePlayer(t, g, me.ID, opp)
+		pa := effectstest.AnswerNumber(t, g, me.ID, tc.mine)
+		if pa.Min != 1 || pa.Max != 10 {
+			t.Errorf("the number runs %d..%d, want 1..10", pa.Min, pa.Max)
+		}
+		effectstest.AnswerNumber(t, g, opp.ID, tc.theirs)
+		effectstest.PassPriorityAroundTable(t, g)
+		if got := plusOnes(g, pla); !onBF(g, pla) || got != tc.want {
+			t.Errorf("%d and %d: on battlefield %v with %d counters, want %d", tc.mine, tc.theirs, onBF(g, pla), got, tc.want)
+		}
+	}
+}
+
+func TestPowerLevelAnalyzerCannotChooseAHexproofOpponent(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	g.WithWriteLock(func() {
+		for _, p := range g.Seats[2:] {
+			p.Statics = append(p.Statics, game.PlayerStatic{Keyword: game.KeywordHexproof, Label: "test hexproof"})
+		}
+	})
+	pla := castZeroZero(t, g, "Power Level Analyzer", "Artifact Creature — Construct", hiddenPLA)
+	// Only the one targetable opponent is offered.
+	c := effectstest.LatestOptionPickFor(g, me.ID)
+	if c == nil || len(c.PickOptions) != 1 || c.PickOptions[0].Player != opp.ID {
+		t.Fatalf("the opponents offered are not just the targetable one: %+v", c)
+	}
+	effectstest.AnswerChoosePlayer(t, g, me.ID, opp)
+	effectstest.AnswerNumber(t, g, me.ID, 1)
+	effectstest.AnswerNumber(t, g, opp.ID, 3)
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := plusOnes(g, pla); got != 2 {
+		t.Errorf("counters %d, want 2", got)
 	}
 }
