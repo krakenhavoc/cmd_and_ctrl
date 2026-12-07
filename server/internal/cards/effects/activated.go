@@ -515,6 +515,11 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		if c.ManaFromSource {
 			out.ManaFromSource = true
 		}
+		// Sue, Everlasting Dinosaur: and "minus {2}" off that mana cost;
+		// dropped, the granted fossilize would cost the full mana cost.
+		if c.ManaFromSourceReducedBy != 0 {
+			out.ManaFromSourceReducedBy = c.ManaFromSourceReducedBy
+		}
 		// Graywater's Fixer: and "its mana value" as the mana component.
 		if c.ManaValueFromSource {
 			out.ManaValueFromSource = true
@@ -881,6 +886,14 @@ func ExileTheGrantor() game.AbilityCost { return game.AbilityCost{ExileGrantor: 
 // Wrappings' embalm. The bundle row names no mana of its own; the card that
 // has the row supplies its mana cost as the row is built.
 func ItsManaCost() game.AbilityCost { return game.AbilityCost{ManaFromSource: true} }
+
+// ItsManaCostMinus is "its mana cost minus {N}" as a granted row's cost
+// (Sue, Everlasting Dinosaur's fossilize, S82 seam S8-09): ItsManaCost
+// with N generic mana taken off as the row is built, never below {0} and
+// never touching a coloured symbol (game.AbilityCost.ManaFromSourceReducedBy).
+func ItsManaCostMinus(n int) game.AbilityCost {
+	return game.AbilityCost{ManaFromSource: true, ManaFromSourceReducedBy: n}
+}
 
 // TapTheGrantor is "Tap <the permanent that grants this ability>" as a
 // cost: Fishing Pole's equipped creature has "{1}, {T}, Tap Fishing Pole:

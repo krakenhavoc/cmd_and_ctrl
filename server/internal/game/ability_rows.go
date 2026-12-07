@@ -253,6 +253,8 @@ var staticRowSlots = []staticRowSlot{
 	{field: "TriggerSuppressors", fallback: "Stops abilities from triggering", ownLabel: true},
 	{field: "SpellsYouCastHaveDelve", label: boolRow("Spells you cast have delve.")},
 	{field: "FirstSpellHasAssist", label: boolRow("The first spell you cast during each of your turns has assist.")},
+	{field: "JumpStartSpellsArentExiled", label: boolRow("Spells you cast with jump-start aren't exiled.")},
+	{field: "CastableFromLibraryTop", label: boolRow("As long as this card is the top card of your library, you may look at it any time and you may cast it.")},
 	{field: "AsYouCascadePutALand", label: boolRow("As you cascade, you may put a land card from among the exiled cards onto the battlefield tapped.")},
 	{field: "SplitSecondGrants", fallback: "Your spells have split second", ownLabel: true},
 	{field: "SplitSecondIfKicked", label: boolRow("If this spell was kicked, it has split second.")},
@@ -339,6 +341,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "GameEndGates", label: gameEndGateRows},
 	{field: "GameActionReplacements", label: gameActionReplacementRows},
 	{field: "CoinFlipRules", fallback: "Coin flips come up heads", ownLabel: true},
+	{field: "DiceModifiers", fallback: "Lets you change dice results", ownLabel: true},
 	{field: "AdditionalLandPlays", label: additionalLandPlayRows},
 	{field: "ConditionalLandPlays", label: conditionalLandPlayRows},
 	{field: "CastPermissions", fallback: "Lets you play cards from another zone", ownLabel: true},
@@ -352,6 +355,7 @@ var staticRowSlots = []staticRowSlot{
 	// S8-15: Triple Threat's and Spice Rack's statics.
 	{field: "OpponentCommanderDamageMultiplier", label: opponentCommanderDamageMultiplierRows},
 	{field: "ChosenPlayerCommanderLimit", label: chosenPlayerCommanderLimitRows},
+	{field: "RevealsEveryPlayersDraws", label: revealsEveryPlayersDrawsRows},
 	{field: "AttackOnlyNearestOpponentInChosenDirection", label: boolRow("Each player may attack only the nearest opponent in the chosen direction and planeswalkers controlled by that opponent.")},
 	{field: "LooksAtFaceDownCreatures", label: boolRow("You may look at face-down creatures your opponents control any time.")},
 }

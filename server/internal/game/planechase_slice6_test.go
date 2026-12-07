@@ -66,10 +66,10 @@ func TestUntilAPlayerPlaneswalksEndsWithoutAPlaneswalkAway(t *testing.T) {
 // with a stamp it can never carry.
 func TestUntilAPlayerPlaneswalksIsAKnownDurationKind(t *testing.T) {
 	d := UntilAPlayerPlaneswalksDuration()
-	// Appended after UntilTurnedFaceDown: its persisted int is 18, and it
-	// is the last kind this binary knows.
-	if int(UntilAPlayerPlaneswalks) != 18 || (UntilAPlayerPlaneswalks + 1).Known() {
-		t.Errorf("UntilAPlayerPlaneswalks = %d; want 18 and the last known kind", UntilAPlayerPlaneswalks)
+	// Appended after UntilTurnedFaceDown: its persisted int is 18.
+	// UntilEndOfTurnOrRollOfOne (S8-04) is appended after it.
+	if int(UntilAPlayerPlaneswalks) != 18 || !UntilAPlayerPlaneswalks.Known() {
+		t.Errorf("UntilAPlayerPlaneswalks = %d; want 18", UntilAPlayerPlaneswalks)
 	}
 	if !d.Kind.Known() || d.Kind.String() != "until a player planeswalks" {
 		t.Fatalf("kind %d: known %v, %q", d.Kind, d.Kind.Known(), d.Kind.String())

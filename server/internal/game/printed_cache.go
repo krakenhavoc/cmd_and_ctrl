@@ -123,6 +123,13 @@ func printedInputsOf(c *Card) printedInputs {
 		lostKeywords:    c.LostKeywords,
 		perpetual:       c.PerpetualKeywords,
 	}
+	// S8-01: a perpetual change to the mana cost is the card's cost in
+	// every zone, and its colours follow the new cost
+	// (perpetual_mana_cost.go).
+	if c.hasPerpetualManaCost() {
+		in.manaCost = perpetualManaCostOf(c, c.ManaCost)
+		in.colors, _ = perpetualCostColors(c)
+	}
 	// CR 903.4b, 604.3: "<This> is the chosen color" defines the colour
 	// in every zone (commander_color.go).
 	if cda := c.commanderColorCDA(); cda != "" {

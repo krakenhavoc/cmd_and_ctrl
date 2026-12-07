@@ -3223,6 +3223,12 @@ func (c Card) EffectiveColors() []string {
 	if c.FaceDownIsPermanent() {
 		return nil
 	}
+	// S7-04, S8-01: a card's perpetual colour or mana-cost change is
+	// its colour in every zone; the baseline folds it (perpetual.go,
+	// perpetual_mana_cost.go).
+	if perpetualChangesColors(&c) {
+		return effectiveOf(&c).Colors
+	}
 	// CR 903.4b: the chosen colour of a commander that prints it
 	// (commander_color.go), the baseline printedInputsOf builds too.
 	if cda := c.commanderColorCDA(); cda != "" {

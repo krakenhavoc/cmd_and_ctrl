@@ -995,6 +995,7 @@ var playerFields = plan(
 	"Agent", carried, "",
 	"AgentClient", carried, "",
 	"LostToSinceLastWin", carried, "",
+	"GamesWonOn", carried, "",
 	"CitysBlessing", carried, "",
 	"EnduringStory", carried, "",
 	"TokensAreCards", carried, "",
