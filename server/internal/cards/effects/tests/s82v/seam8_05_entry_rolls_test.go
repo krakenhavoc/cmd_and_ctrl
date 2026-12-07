@@ -26,6 +26,7 @@ func TestSeam8_05CardsAreRegisteredFull(t *testing.T) {
 		s805Temp:        "Temp of the Damned",
 		s805Impersonate: "Elvish Impersonators",
 		s805Jammer:      "Hammer Jammer",
+		s805Legac:       "Red and Black Legac",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -298,5 +299,160 @@ func TestHammerJammerCountersBecomeEachRoll(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	if n := effectstest.CounterCount(g, jam, "+1/+1"); len(got) != 1 || n != got[0] {
 		t.Errorf("after rolling %v it has %d counters", got, n)
+	}
+}
+
+// --- Red and Black Legac ----------------------------------------------
+
+const s805Legac = "47fb3947-92e7-40d9-9874-03b4b9c50500"
+
+func s805CastLegac(t *testing.T, g *game.Game, me *game.Player, pool ...string) uuid.UUID {
+	t.Helper()
+	g.WithWriteLock(func() {
+		for _, c := range pool {
+			me.ManaPool.AddMana(game.ManaToken{Color: c})
+		}
+	})
+	legac := uuid.New()
+	g.WithWriteLock(func() {
+		me.Hand.PushTop(game.Card{
+			InstanceID: legac, Name: "Red and Black Legac", TypeLine: "Creature — Lizard", ManaCost: "{1}{B/R}",
+			OracleID: s805Legac, Power: 2, Toughness: 1, PrintedPTKnown: true, Owner: me.ID, Controller: me.ID,
+		})
+	})
+	if err := g.CastSpell(me.ID, legac, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("cast: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	return legac
+}
+
+func s805CounterKindPrompt(g *game.Game) *game.PendingChoice {
+	var out *game.PendingChoice
+	g.WithWriteLock(func() {
+		for _, c := range g.PendingChoices {
+			if c != nil && c.Kind == game.PendingChoiceEntryCounterKind {
+				cp := *c
+				out = &cp
+			}
+		}
+	})
+	return out
+}
+
+func TestRedAndBlackLegacBlackManaGivesADeathtouchCounter(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	legac := s805CastLegac(t, g, me, "B", "B")
+	if effectstest.CounterCount(g, legac, game.CounterDeathtouch) != 1 || effectstest.CounterCount(g, legac, game.CounterFirstStrike) != 0 {
+		t.Fatalf("counters %v, want one deathtouch counter", effectstest.CardByID(g, legac).Counters)
+	}
+	if !effectstest.HasEffectiveKeyword(t, g, legac, "deathtouch") {
+		t.Error("no deathtouch")
+	}
+}
+
+func TestRedAndBlackLegacRedManaGivesAFirstStrikeCounter(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	legac := s805CastLegac(t, g, me, "R", "R")
+	if effectstest.CounterCount(g, legac, game.CounterFirstStrike) != 1 || effectstest.CounterCount(g, legac, game.CounterDeathtouch) != 0 {
+		t.Fatalf("counters %v, want one first strike counter", effectstest.CardByID(g, legac).Counters)
+	}
+}
+
+// Both colours spent: its controller chooses which one counter, before it
+// enters, and a restore while the question is open keeps it.
+func TestRedAndBlackLegacBothColoursAsksWhichOneCounter(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	legac := s805CastLegac(t, g, me, "B", "R")
+	c := s805CounterKindPrompt(g)
+	if c == nil || c.Chooser != me.ID {
+		t.Fatalf("no counter-kind question for the caster: %+v", c)
+	}
+	if g.Battlefield.Contains(legac) {
+		t.Fatal("it entered before the counter was chosen")
+	}
+	restored := effectstest.RestoreRoundTrip(t, g, true)
+	rc := s805CounterKindPrompt(restored)
+	if rc == nil {
+		t.Fatal("the question did not survive a restore")
+	}
+	if err := restored.ResolveEntryCounterKind(rc.ID, me.ID, 1); err != nil {
+		t.Fatalf("answer: %v", err)
+	}
+	restored.SettleResolution()
+	if !restored.Battlefield.Contains(legac) {
+		t.Fatal("it did not enter")
+	}
+	if effectstest.CounterCount(restored, legac, game.CounterFirstStrike) != 1 || effectstest.CounterCount(restored, legac, game.CounterDeathtouch) != 0 {
+		t.Errorf("counters %v, want the chosen first strike counter only", effectstest.CardByID(restored, legac).Counters)
+	}
+}
+
+// Put onto the battlefield without being cast, no mana was spent: no
+// counter.
+func TestRedAndBlackLegacNotCastGetsNoCounter(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	legac := s805PutOntoBattlefield(t, g, me, "Red and Black Legac", "Creature — Lizard", s805Legac, 2, 1)
+	if n := len(effectstest.CardByID(g, legac).Counters); n != 0 {
+		t.Errorf("counters %v, want none", effectstest.CardByID(g, legac).Counters)
+	}
+}
+
+// The upkeep coin: with deathtouch, heads makes a Treasure; with neither
+// deathtouch nor haste, nothing ever does.
+func TestRedAndBlackLegacUpkeepCoin(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		counters map[string]int
+	}{
+		{"deathtouch", map[string]int{game.CounterDeathtouch: 1}},
+		{"haste", map[string]int{game.CounterHaste: 1}},
+		{"neither", map[string]int{game.CounterFirstStrike: 1}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			effectstest.AdvanceToMain(t, g)
+			seat := g.Turn.ActiveSeat
+			me := g.Seats[seat]
+			effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+				InstanceID: uuid.New(), Name: "Red and Black Legac", TypeLine: "Creature — Lizard", OracleID: s805Legac,
+				Power: 2, Toughness: 1, Counters: tc.counters, Owner: me.ID, Controller: me.ID,
+			})
+			from := len(g.Events)
+			effectstest.AdvanceToUpkeepOf(t, g, seat)
+			effectstest.PassPriorityAroundTable(t, g)
+			var heads []bool
+			g.WithWriteLock(func() {
+				for _, ev := range g.Events[from:] {
+					if ev.Kind == game.EventFlipCoin && ev.Actor == me.ID {
+						heads = append(heads, ev.Label == "heads")
+					}
+				}
+			})
+			if len(heads) != 1 {
+				t.Fatalf("flipped %v, want one coin", heads)
+			}
+			want := 0
+			if (heads[0] && tc.name == "deathtouch") || (!heads[0] && tc.name == "haste") {
+				want = 1
+			}
+			treasures := 0
+			for _, c := range g.Battlefield.Cards {
+				if c.Name == "Treasure" && c.Controller == me.ID {
+					treasures++
+				}
+			}
+			if treasures != want {
+				t.Errorf("heads %v: %d Treasures, want %d", heads[0], treasures, want)
+			}
+		})
 	}
 }
