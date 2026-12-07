@@ -5548,6 +5548,7 @@ tail dice/big-boa-constrictor-life-loss
 tail dice/boing
 tail dice/box-of-free-range-goblins-tokens
 tail dice/bucknards-everfull-purse
+tail dice/captain-rex-nebula-crash-land
 tail dice/celebr-8000
 tail dice/chaos-channeler-exile
 tail dice/chaos-dragon-each-player-rolls
