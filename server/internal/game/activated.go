@@ -3196,6 +3196,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// taken above, before the costs ran, so a sacrifice-this cost has
 	// not moved the object out from under it.
 	g.noteAbilityActivationLocked(activationKey)
+	g.noteActivatorLocked(activationKey, playerID)
 	g.noteArtifactActivationLocked(playerID, sourceWasArtifact)
 	// #4475: "the first equip ability you activate each turn" counts
 	// every equip announce, either row, resolved or not.

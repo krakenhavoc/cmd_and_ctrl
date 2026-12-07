@@ -1,6 +1,7 @@
 package testss82v
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -366,5 +367,59 @@ func TestS831InvasionSpecialistNeedsThreeDefenseCounters(t *testing.T) {
 	effectstest.AdvanceToMain(t, g)
 	if err := g.ActivateCatalogAbility(me.ID, battle, 0, game.ActivateAbilityParams{Strict: true}); err == nil {
 		t.Error("activated with two defense counters (loyalty counters don't pay)")
+	}
+}
+
+const s831LazierGoblin = "a1ac2c7b-f2cc-46dc-91e8-411e989473eb"
+
+func TestS831LazierGoblinAttacksOnlyOnceMotivated(t *testing.T) {
+	s831RegisteredFull(t, "Lazier Goblin", s831LazierGoblin)
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	gob := effectstest.PushCatalogPermanent(g, me.ID, "Lazier Goblin", "Creature — Goblin", s831LazierGoblin, false)
+	effectstest.AdvanceToDeclareAttackersOf(t, g, 0)
+	if err := effectstest.DeclareResult(g, gob, opp.ID); err == nil {
+		t.Fatal("an unmotivated Lazier Goblin attacked")
+	}
+	// Motivate is sorcery speed: not in the declare attackers step.
+	effectstest.FillPoolColored(me, "R", 4)
+	if err := g.ActivateCatalogAbility(me.ID, gob, 0, game.ActivateAbilityParams{Strict: true}); err == nil {
+		t.Fatal("motivate was activated outside a main phase")
+	}
+	g2 := effectstest.NewCatalogGame(t)
+	me, opp = g2.Seats[0], g2.Seats[1]
+	gob = effectstest.PushCatalogPermanent(g2, me.ID, "Lazier Goblin", "Creature — Goblin", s831LazierGoblin, false)
+	effectstest.AdvanceToMain(t, g2)
+	effectstest.FillPoolColored(me, "R", 4)
+	if err := g2.ActivateCatalogAbility(me.ID, gob, 0, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("motivate: %v", err)
+	}
+	// Paying the cost is what counts: the ability need not resolve.
+	effectstest.AdvanceToDeclareAttackersOf(t, g2, 0)
+	if err := effectstest.DeclareResult(g2, gob, opp.ID); err != nil {
+		t.Errorf("a motivated Lazier Goblin may not attack: %v", err)
+	}
+}
+
+func TestS831LazierGoblinNewControllerMustMotivateToBlock(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	gob := effectstest.PushCatalogPermanent(g, me.ID, "Lazier Goblin", "Creature — Goblin", s831LazierGoblin, false)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.FillPoolColored(me, "R", 4)
+	if err := g.ActivateCatalogAbility(me.ID, gob, 0, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("motivate: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	// The opponent gains control of it: they have not paid.
+	g.WithWriteLock(func() {
+		g.GainControlForEffect(uuid.New(), gob, opp.ID, game.IndefiniteDuration(), "test — take Lazier Goblin")
+	})
+	attacker := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
+	effectstest.BrAttack(t, g, attacker)
+	err := g.DeclareBlockers([]game.BlockDeclaration{{Blocker: gob, Attacker: attacker}})
+	refused := effectstest.BrRefusal(t, err, game.BlockReasonCantBlockAttacker)
+	if !strings.Contains(refused.Sentence(uuid.Nil), "motivate") {
+		t.Errorf("refused for another reason: %s", refused.Sentence(uuid.Nil))
 	}
 }
