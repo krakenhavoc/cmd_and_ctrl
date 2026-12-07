@@ -256,6 +256,9 @@ func outsideNamingPick(right *CastPermission) OutsidePick {
 	if isBasicLandOfTypeFilter(right.Filter) {
 		return outsidePickBasicLandOfType
 	}
+	if right.Filter == (PermissionFilter{PlaytestOnly: true}) {
+		return outsidePickPlaytest
+	}
 	return OutsidePick{}
 }
 

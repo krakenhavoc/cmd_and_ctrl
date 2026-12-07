@@ -24,7 +24,7 @@ func init() {
 		Name:         "Rith, the Awakener Avatar",
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, rithAvatarCreatureYouControlHitAPlayer,
+			effects.On(game.EventDealDamage, effects.ACreatureYouControlDealtCombatDamageToAPlayer,
 				"Rith, the Awakener Avatar — you may pay {5}; if you do, create a 5/5 red Dragon creature token with flying",
 				func(g *game.Game, item *game.StackItem) error {
 					return effects.MayPay{
@@ -36,16 +36,6 @@ func init() {
 				}),
 		},
 	})
-}
-
-// rithAvatarCreatureYouControlHitAPlayer is "a creature you control deals
-// combat damage to a player".
-func rithAvatarCreatureYouControlHitAPlayer(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || g.PlayerByIDForEffect(ev.Target) == nil {
-		return false
-	}
-	c, ok := g.LookupCardForEffect(ev.Source)
-	return ok && c.IsCreature() && c.Controller == source.Controller
 }
 
 var rithAvatarPaid = effects.PayUnlessBranches("pay-unless/rith-the-awakener-avatar-dragon",

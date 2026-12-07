@@ -152,12 +152,15 @@ func (g *Game) drawCardLocked(playerID uuid.UUID) error {
 // answer.
 //
 // Caller must hold g.mu.
-func (g *Game) actuallyDrawCardsLocked(playerID uuid.UUID, n int) error {
+//
+// `from` is the library the cards come from (ReplacementEvent.DrawFrom,
+// seam S8-10): uuid.Nil for the drawer's own.
+func (g *Game) actuallyDrawCardsLocked(playerID, from uuid.UUID, n int) error {
 	if n <= 0 {
 		n = 1
 	}
 	for i := 0; i < n; i++ {
-		if err := g.actuallyDrawCardLocked(playerID); err != nil {
+		if err := g.actuallyDrawCardLocked(playerID, from); err != nil {
 			return err
 		}
 	}
@@ -170,13 +173,40 @@ func (g *Game) actuallyDrawCardsLocked(playerID uuid.UUID, n int) error {
 // resume path (ResolveReplacementOrder → applyResolvedReplacementEventLocked)
 // runs the same logic as the inline non-paused path. Caller must
 // hold g.mu.
-func (g *Game) actuallyDrawCardLocked(playerID uuid.UUID) error {
+//
+// Seam S8-10: `from` is the library the card comes from
+// (ReplacementEvent.DrawFrom), the drawer's own when uuid.Nil or the drawer.
+// The drawer draws: the card goes to their hand, the draw is theirs in every
+// record and event, and an empty library is their attempted draw (CR 121.4).
+// The card is the top card of that library; a drawer's draw-from-the-bottom
+// static is about their own library and is not read for another's.
+func (g *Game) actuallyDrawCardLocked(playerID, from uuid.UUID) error {
+	return g.actuallyDrawCardFromLocked(playerID, from, 0)
+}
+
+// actuallyDrawCardFromLocked is actuallyDrawCardLocked taking the
+// fromTop-th card of the library (1 is the top) instead of the usual
+// one: Heart of a Duelist's chosen position (draw_from_anywhere.go).
+// Zero is the usual card. A chosen position is only ever asked about the
+// drawer's own library. Caller must hold g.mu.
+func (g *Game) actuallyDrawCardFromLocked(playerID, from uuid.UUID, fromTop int) error {
 	p := g.playerByIDLocked(playerID)
 	if p == nil {
 		return ErrPlayerNotFound
 	}
-	// #6089: River Song draws from the bottom (draw_from_bottom.go).
-	c, err := g.popDrawnCardLocked(p)
+	var c Card
+	var err error
+	if from != uuid.Nil && from != playerID {
+		lib := g.playerByIDLocked(from)
+		if lib == nil || lib.Library == nil {
+			err = ErrZoneEmpty
+		} else {
+			c, err = lib.Library.PopTop()
+		}
+	} else {
+		// #6089: River Song draws from the bottom (draw_from_bottom.go).
+		c, err = g.popDrawnCardLocked(p, fromTop)
+	}
 	if err != nil {
 		if err == ErrZoneEmpty {
 			p.AttemptedEmptyDraw = true
@@ -2075,6 +2105,16 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// departures, not one. After every refusal above, so a refused
 		// play opens nothing. See event_batch.go.
 		g.beginActionEventBatchLocked()
+		// S82 GAP6: a land whose play costs its mana cost (Glade of the
+		// Pump Spells) pays it here, before it moves, exactly as a
+		// spell's cost is paid: the auto-tap plan, then the strict gate
+		// (a refusal leaves the card where it was) or the permissive
+		// paper payment.
+		if landPlayPaysManaCost(card) {
+			if err := g.payLandPlayManaCostLocked(p, card, params, cardID); err != nil {
+				return err
+			}
+		}
 		// ADR 0034: the chosen face has to exist on the card IN THE
 		// SOURCE ZONE, not just on the local copy, before the
 		// replacement pipeline runs.
@@ -4557,6 +4597,9 @@ func (g *Game) printedCostLocked(p *Player, card Card, params CastSpellParams) (
 	// needs red creatures for its {R}{R}, exactly as the player static
 	// (costAsPaidByLocked) is read after the taps.
 	cost = spendAsThoughAny(grant, cost)
+	// S8-34: a prismatic spell's own "mana of any type can be spent to
+	// cast this spell" (prismatic.go), the same widening in the same place.
+	cost = prismaticCost(card, cost)
 	// #2556: the spell's own "Spend only black mana on X" — resolved
 	// against THIS card and stamped last, as the ability pricer stamps
 	// an ability's (cost_modifier.go), so every copy of the cost made
@@ -4964,6 +5007,8 @@ func (g *Game) resolveTopOfStackLocked() error {
 	// controller's permanents before any of its other instructions, so
 	// "if you have the city's blessing" below reads the answer.
 	g.ascendSpellLocked(&top, item)
+	// S82 gap8 g003: an epic the spell was given resolves before its text.
+	g.grantedEpicSpellLocked(&top, item)
 	// ADR 0202, CR 608.2b: a spell with spliced text resolves while any of
 	// its texts has a legal target, and a text whose every target is
 	// illegal does nothing. Only a spliced spell can get here with its own
@@ -5031,7 +5076,8 @@ func (g *Game) finishSpellResolutionStageLocked(top Card, item *StackItem, ciphe
 	// a creature you control" is the spell's last instruction, asked once
 	// every earlier one is done. Encoded, the card has moved itself and
 	// the parked tail finds nothing to route (cipher.go).
-	if !cipherAsked && g.askCipherLocked(top, item) {
+	// Teach (teach.go) is the same last instruction, not optional.
+	if !cipherAsked && (g.askCipherLocked(top, item) || g.askTeachLocked(top, item)) {
 		return nil
 	}
 	// CR 608.3f / CR 111.13 (also CR 707.10f): a resolving copy of a
@@ -6489,6 +6535,11 @@ func (g *Game) runStateChecksLocked() (sbaFired bool) {
 	// hold for can be the forced play itself, whose players have gone.
 	g.prunePlayerControlsLocked()
 	if g.holdForOpenResolutionLocked() {
+		return false
+	}
+	// S82 GAP6: proliferatelink's proliferates come before the check for
+	// lethal damage (proliferatelink.go).
+	if g.holdForProliferateLinkLocked() {
 		return false
 	}
 	// Again now the resolution has closed: control over a forced spell
@@ -12268,6 +12319,7 @@ func attackerDamageFrame(atk *Card, blockerIDs []uuid.UUID, atkPower int, step s
 	// by the same reader the direct combat paths use.
 	res := SourceDamageResultTraits(atk)
 	frame.SourceInfect, frame.SourceWither, frame.SourceToxic = res.Infect, res.Wither, res.ToxicTotal
+	frame.SourceProliferatelink = res.Proliferatelink
 	return frame
 }
 

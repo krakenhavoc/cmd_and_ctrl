@@ -46,6 +46,9 @@ type parkedDraw struct {
 	then    DrawThen
 	// cycled is the draw's ReplacementEvent.DrawCycled (#6169).
 	cycled uuid.UUID
+	// from is the draw's ReplacementEvent.DrawFrom (seam S8-10): the
+	// library the rest of the instruction's draws take their cards from.
+	from uuid.UUID
 
 	// S82 (draw_modified.go). drawer is the replaced draw's player, who a
 	// modified draw (DrawDone.DrawModified) is for. replacedApplied are
@@ -65,7 +68,7 @@ type parkedDraw struct {
 
 // newParkedDraw copies the tail a draw owes out of its event.
 func newParkedDraw(ev *ReplacementEvent) *parkedDraw {
-	p := &parkedDraw{actor: ev.Actor, tail: ev.drawTail, then: ev.drawThen, cycled: ev.DrawCycled}
+	p := &parkedDraw{actor: ev.Actor, tail: ev.drawTail, then: ev.drawThen, cycled: ev.DrawCycled, from: ev.DrawFrom}
 	for _, d := range ev.drawPending {
 		d.applied = append([]ReplacementEffectID(nil), d.applied...)
 		d.after = copyDrawAfterRuns(d.after)
@@ -77,7 +80,7 @@ func newParkedDraw(ev *ReplacementEvent) *parkedDraw {
 
 // event is the frame finishDrawTailLocked reads, rebuilt from the data.
 func (p *parkedDraw) event() *ReplacementEvent {
-	ev := &ReplacementEvent{Kind: RepEventDraw, Actor: p.actor, drawTail: p.tail, drawThen: p.then, DrawCycled: p.cycled}
+	ev := &ReplacementEvent{Kind: RepEventDraw, Actor: p.actor, drawTail: p.tail, drawThen: p.then, DrawCycled: p.cycled, DrawFrom: p.from}
 	for _, d := range p.pending {
 		d.applied = append([]ReplacementEffectID(nil), d.applied...)
 		d.after = copyDrawAfterRuns(d.after)
@@ -222,6 +225,8 @@ type parkedDrawSnapshot struct {
 	Then    *drawThenSnapshot     `json:"then,omitempty"`
 	// Cycled is parkedDraw.cycled (#6169).
 	Cycled *uuid.UUID `json:"cycled,omitempty"`
+	// From is parkedDraw.from (seam S8-10). Additive.
+	From *uuid.UUID `json:"from,omitempty"`
 	// S82 (draw_modified.go): parkedDraw's drawer, replacedApplied,
 	// replacedAfter, riders and riderCard. Additive.
 	Drawer          *uuid.UUID            `json:"drawer,omitempty"`
@@ -240,7 +245,7 @@ func snapshotParkedDraws(in map[uuid.UUID]*parkedDraw) []parkedDrawSnapshot {
 	}
 	out := make([]parkedDrawSnapshot, 0, len(in))
 	for id, p := range in {
-		s := parkedDrawSnapshot{ID: id, Actor: p.actor, Tail: p.tail, Cycled: uuidPtrOrNil(p.cycled),
+		s := parkedDrawSnapshot{ID: id, Actor: p.actor, Tail: p.tail, Cycled: uuidPtrOrNil(p.cycled), From: uuidPtrOrNil(p.from),
 			Drawer: uuidPtrOrNil(p.drawer), ReplacedApplied: copyReplacementEffectIDs(p.replacedApplied),
 			ReplacedAfter: snapshotDrawAfterRuns(p.replacedAfter), Riders: snapshotDrawAfterRuns(p.riders),
 			RiderCard: uuidPtrOrNil(p.riderCard), SourceEpoch: p.sourceEpoch}
@@ -268,7 +273,7 @@ func restoreParkedDraws(in []parkedDrawSnapshot) map[uuid.UUID]*parkedDraw {
 	}
 	out := make(map[uuid.UUID]*parkedDraw, len(in))
 	for _, s := range in {
-		p := &parkedDraw{actor: s.Actor, tail: s.Tail, cycled: uuidOrNil(s.Cycled),
+		p := &parkedDraw{actor: s.Actor, tail: s.Tail, cycled: uuidOrNil(s.Cycled), from: uuidOrNil(s.From),
 			drawer: uuidOrNil(s.Drawer), replacedApplied: copyReplacementEffectIDs(s.ReplacedApplied),
 			replacedAfter: restoreDrawAfterRuns(s.ReplacedAfter), riders: restoreDrawAfterRuns(s.Riders),
 			riderCard: uuidOrNil(s.RiderCard), sourceEpoch: s.SourceEpoch}

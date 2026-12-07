@@ -169,6 +169,7 @@ var KnownCardCounters = []string{
 	CounterLevel,
 	CounterFade,
 	CounterMemory,
+	CounterPrimeval,
 }
 
 // KnownPlayerCounters is the slice form of the player-level counter

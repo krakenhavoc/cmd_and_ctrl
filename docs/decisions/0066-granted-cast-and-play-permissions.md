@@ -5249,3 +5249,18 @@ turn, cost `{0}`, `CastOnly`, `CastsLeft: 1`, with `PermissionFilter.OwnedByHold
 `PermissionFilter.ForetoldOnly` (`foretoldOnly`, additive within the snapshot version, the shape re-recorded):
 the card is a foretold card (`CardIsForetold`, CR 702.143b). It is a fact about the card in its zone, so
 `faceBlind` drops it like the other zone facts. Pinned by the `planes_seam5_d_singing_towers_test.go` tests.
+
+## Amendment — 2026-12-02 (S82 GAP6, #5465): flashforward is the card's own exile cast
+
+Boltfire (a Mystery Booster 2 playtest card) prints "Flashforward {4}{R} (You may cast this card from exile
+for its flashforward cost. Then put it on the bottom of your library.)". The keyword is the card's own text
+opening exile, so it is the 2026-11-05 exception and not a granted permission: `CastableZones` lists
+`ZoneExile` with `CastsItselfFromExile`, and the price is an alternative cost bound to exile (key
+`flashforward`), which the cast gate requires from that zone: the permission the card's own text derives
+(its `Source` is the card) no longer counts as a permission at the printed cost under rule 4's mirror
+(`validateCastPathLocked`), since it is the card opening the zone and not another effect. Khan, Vengeful Heart
+and Squee declare no exile-bound price, so nothing changes for them; another effect's permission over Boltfire
+in exile still opens its printed cost. "Then put it on the bottom of your library" is
+the existing `AlternativeCost.BottomInsteadOfGraveyard` exit. Coverage's
+`TestEveryExileCastableCardPrintsTheClause` counts a `Flashforward {` line as the printed clause. Nothing new in
+the snapshot.

@@ -36,6 +36,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
+  - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [A mana ability that rolls a die or flips a coin (S8-06, #6479)](#a-mana-ability-that-rolls-a-die-or-flips-a-coin-s8-06-6479)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
@@ -223,6 +224,9 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
+  - [Targets and picks made by another player (S8-08, #6479)](#targets-and-picks-made-by-another-player-s8-08-6479)
+  - [Drawing a card from another player's library (S8-10, #6479)](#drawing-a-card-from-another-players-library-s8-10-6479)
+  - [Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)](#player-affiliations-guilds-clans-colleges-roles-s8-13-6479)
   - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
@@ -1306,6 +1310,36 @@ the vocabulary). A card is Full only when every artwork its question can
 reach is listed: Selfie Preservation asks about every basic land printing a
 deck can name. A card asked about an object the file cannot cover (a token's
 art, a plane's provenance) stays out.
+
+### Outside the game II (S8-11, #6479)
+
+The doors `game/outside_game_2.go` adds to the outside-the-game container
+(ADR 0191, ADR 0198), each an effect that names the card it moves:
+`ExileFromOutsideForEffect(game.OutsideExile{…})` puts a card from outside
+the game into exile, face up or face down (`FaceDownHidden`, the imprint
+kind) and linked to the exiling object; `PutFromHandOutsideForEffect` is the
+hand-to-outside half of an exchange (Wizened Arbiter);
+`GiveOutsideCardForEffect` moves a card into another player's container and
+makes them its owner (The Charitable Kids); `LookAtRandomOutsideCardsForEffect`
+is "look at N random cards from your sideboard" (random catalog cards for a
+deck that seated none, as Wormhole Warp reads it). "A playtest card" is
+`Card.PrintedPlaytest()` / `PermissionFilter.PlaytestOnly`, and Playtest
+Wish's right is `GrantOutsidePlayPlaytestRightForEffect`. Casting a card from
+ANOTHER player's sideboard (Command the Chaff) and a pile of cards underneath
+a permanent (Mountain Mover, upgrade) are not built.
+S8-22 (#6479, GAP8 plan) filled the file from the Scryfall Tagger lists the
+lead pulled on 2026-12-07 (`s82/data/art_tag_lists.json` on `work/s82-cards`,
+43 slugs): every illustration in at least one of those lists is listed (it is
+known), with the vocabulary tags it carries. An illustration in none of them
+stays unknown. A double-faced card whose faces carry their own artwork has
+`PrintedFacts.FaceArt`, one entry per face, and the art question reads the
+face that is up (the back face of a modal double-faced card cast as that face
+is judged by its own art). A face-down card shows no art. A positive question
+over spells ("whenever you cast a spell with a squirrel in its art") is
+answered by the tag's list alone; a question with an "otherwise", or one that
+can reach a token, an art sticker or a player, still needs every artwork it
+can reach to be known. To add a slug, add it to `vocabulary` and give each
+listed illustration its tag from the same lists.
 
 ### Adding a mana ability (S15+)
 
@@ -5439,6 +5473,7 @@ canonicalised forms the engine expects. Canonical tokens:
 | `"banding"` | Banding (CR 702.22) — #5723, [ADR 0224](decisions/0224-banding.md). The engine runs all of it (`game/banding.go`): bands announced on `declare_attackers` (`AttackDeclaration.Band`, CR 702.22c-e), a blocker of one member blocking the band at the block lock-in (CR 702.22h-i), and the damage division handed to the other player when a creature with banding is blocking or blocked (CR 702.22j-k). Every consumer reads the token off the layered ability list, so grant it with `GrantKeywordUntilEOT` / `KeywordGrant` like any keyword (Helm of Chatzuk). Not cumulative (CR 702.22m). A creature whose only text is banding needs no card file. "Bands with other" is NOT this token and is not supported: leave such a card out |
 | `"flanking"` | Flanking (CR 702.25) — #5757, #5784, a TRIGGERED keyword built like exalted: one trigger per instance (`game/flanking.go`, CR 702.25b), one per creature that blocks it (CR 509.3d), and the blocker gets -1/-1 until end of turn unless it has flanking itself, printed, imported or granted (CR 702.25a). Cumulative, so grant it through `GrantToAttached` / `KeywordGrant` / `game.AppendKeywordAbility` (Agility); "loses flanking" (`game.RemoveKeywordsMod`, Barbed Foliage) takes the trigger with it. Declare it in `PrintedKeywords`; never write a flanking trigger by hand. `RetiredFlankingRow(name)` is the pre-#5784 row, kept on the cards that shipped with it so an old restore point resolves; it never triggers, and no new card uses it. A creature whose only text is flanking needs no card file |
 | `"alpha strike"` | Alpha strike (Unfinity, S82 gap7 f158, #6479): first strike as long as the creature is blocking, or being blocked by, a creature whose name comes after its own alphabetically (`game/alpha_strike.go`). Read once, as the first combat damage step's participants are taken (CR 510.4), so it adds the creature to that step and nothing else. Grant it with `GrantKeywordUntilEOT{Keywords: []string{game.KeywordAlphaStrike}}` (Aardwolf's Advantage); declare a printed one in `PrintedKeywords` |
+| `"deworded"` | Deworded (Mystery Booster 2, S82 GAP8b, #6479): the creature counts as having no abilities (`game/deworded.go`). Its one consumer is `Card.HasNoAbilities`, which answers yes for a creature with the token on its layered ability list, so Muraganda Petroglyphs and Ruxa see it as vanilla while its abilities still work. Declare a printed one in `PrintedKeywords` (Muraganda Eldrazi). A primeval counter (`game.CounterPrimeval`, `game/primeval_counters.go`) is the engine's too: put one on with `PutACounterOnTheTarget(game.CounterPrimeval)` |
 | `"decayed"` | Decayed (CR 702.147) — #2650, a static and a TRIGGERED keyword: "can't block" is folded into the restrictions after the layer pass (`foldDecayedLocked`), and one attack trigger per instance (`game/decayed.go`) queues a delayed trigger that sacrifices the creature at the beginning of the end of combat step. Cumulative (CR 113.2c), so grant it through `KeywordGrant` / `game.AppendKeywordAbility`; a decayed counter (`game.CounterDecayed`) is one more instance. Put it on a token through the template (`TokenCard("2/2 black Zombie with decayed")`). Never write the restriction or the sacrifice by hand |
 | `"melee"` | Melee (CR 702.121) — #4722, a TRIGGERED keyword: one attack trigger per instance (`game/melee.go`) gives the creature +1/+1 until end of turn for each opponent you attacked with a creature this combat, counted as the trigger resolves (`Game.OpponentsAttackedThisCombat`: attacks on a planeswalker or battle count no player). Cumulative (CR 702.121b), so grant it through `KeywordGrant` / `TribalKeywordGrant` / `game.AppendKeywordAbility` (Titania, Proud Pummeler). A creature whose only text is melee needs no card file. Never write the pump by hand |
 | `"rampage N"` | Rampage (CR 702.23) — #5769, a TRIGGERED keyword numbered like annihilator. One "becomes blocked" trigger per instance (`game/rampage.go`, CR 702.23c) gives the creature +N/+N until end of turn for each creature blocking it beyond the first, counted once as the trigger resolves (CR 702.23b, `Game.CreaturesBlockingForEffect`): a blocker gone by then does not count and one added later changes nothing. Declare it in `PrintedKeywords` (`"rampage 2"`) and grant it through `KeywordGrant` / `game.AppendKeywordAbility`; read it with `game.RampageAmounts`, never `HasKeyword`. A creature whose only text is rampage and other tokens here needs no card file. Never write the pump by hand |
@@ -18293,6 +18328,65 @@ above. Their rows are in `coverage/planar_cards.txt`.
   `On(EventClashWon, YouWonAClash)` (Lorwyn Arena). "Reveals until a creature card,
   puts it onto the battlefield, the rest on the bottom" for another player is
   `RevealUntilThenPutOntoBattlefieldFor` (Jalira's Showroom).
+
+### Targets and picks made by another player (S8-08, #6479)
+
+The player who chooses is data on the clause, never a func; the ability's
+controller still controls it and legality is judged for them (CR 115.1).
+
+- **"Its controller chooses"** on a trigger is `OfThatPlayersChoice` (the
+  event's player: an entering permanent's controller, a dead creature's last
+  controller). It may be divided: Grand Ossuary's
+  `TheyControl(OfThatPlayersChoice(TargetCreature(…).WithCount(0, 0).Dividing(DivideBy(DivideTriggerObjectPower))))`,
+  whose amount reads the trigger's object (`DivideAmountArgs.TriggerObject`).
+  Pandemonium's trigger is `ThatCreaturesControllerMayHaveItDealDamage`.
+- **"Target opponent chooses one"** (Truth or Dare) is `OpponentChoosesOne`
+  with `TheOpponentWhoChoseTheMode(TargetPlayer("target opponent", Opponent()))`
+  on every bullet: an opponent who can't be targeted is never offered as the
+  chooser (CR 700.2a).
+- **"That player copies it"** (Izzet Steam Maze) is `ThatPlayerCopiesIt`.
+- **Each opponent picks their own** is a keyed run with one leg per
+  opponent (`ChooseCardsRunThenKeyedForEffect`, Gilded Ambusher).
+- **"Dealt combat damage to a player this combat" and "that player
+  controls"** (Glen Elendra) are `DealtCombatDamageToAPlayerThisCombat()` and
+  `ControlledByThePlayerItDamagedThisCombat(slot, …)`, read off
+  `TurnTally.CombatDamageByPhase` (one record per combat phase).
+
+### Drawing a card from another player's library (S8-10, #6479)
+
+"Draw a card from an opponent's library" is a draw by the drawer (CR 121.1)
+whose card is the top card of another library. The draw event carries the
+library as data (`ReplacementEvent.DrawFrom`, kept on the keyed and parked
+draw frames), so every draw replacement, draw limit and draw payoff sees an
+ordinary draw by the drawer; the card goes to the drawer's hand and stays its
+owner's. A draw from an empty library is the drawer's (CR 121.4).
+
+- **One draw:** `effects.DrawACardFromLibrary(ctx, drawer, from, then)`, with
+  `then` a registered `game.DrawThen` (zero for none) that waits for any
+  prompt the draw pauses on (Spy Eye; Very Cryptic Command after a
+  `ChoosePlayer` among opponents).
+- **Each player from the player to their right** (Centrifuge):
+  `effects.DrawFromTheRightStep(g, i, step, you, source)` draws for the walk's
+  next player (the active player first, CR 121.2c) and continues on the
+  card's own registered `step` with `d.N`; it reports `done` when every
+  player has drawn.
+
+### Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)
+
+`game/affiliations.go` keeps `Player.Affiliations`: a Ravnican guild
+(`JoinGuildForEffect(player, "UW")` answers the guild left;
+`InGuildOfColorForEffect` reads "a white guild" — pass the colour through
+`ctx.TextColor`), and the affiliations a face-up plane gives
+(`JoinOnPlaneForEffect`, read with `PlaneAffiliationForEffect`), which last
+exactly while that plane object is face up. A plane's "each player
+(secretly) chooses a clan / college / role" is
+`effects.PlaneAffiliationChoice{Kind, Values, Secret, Question}`: secret is
+the secret choice round, open is a chain of option picks in turn order from
+the planar controller. The wire carries `PlayerView.guild` and
+`PlayerView.affiliations`. "Get rid of the monarchy" is
+`ClearMonarchForEffect`; a printed "players can't become the monarch" is
+`Spec.PlayersCantBecomeMonarch`. Pledge (no printed timing), new spendable
+player resources (The Merch Booth's ❖) and the head chef are not built.
 
 ### Host and augment (S7-09, #6479)
 

@@ -142,6 +142,17 @@ func (g *Game) PlayerManaAbilitiesLocked(playerID uuid.UUID) []PlayerManaAbility
 			Payable:  g.CanPayLifeForManaAbilityLocked(p, s.ManaAbility.LifeCost) && !g.LandManaOnlyLocked(playerID) && !g.playerActivationBanned(playerID),
 		})
 	}
+	// player_mana_emblem.go: an emblem's "Pay N life: Add ..." (You
+	// Compleat Me), offered after the grants.
+	for _, e := range g.emblemManaAbilitiesLocked(p) {
+		out = append(out, PlayerManaAbilityOffer{
+			Source:   e.emblem,
+			Label:    e.label,
+			LifeCost: e.ab.LifeCost,
+			Produced: e.ab.Produced,
+			Payable:  g.CanPayLifeForManaAbilityLocked(p, e.ab.LifeCost) && !g.LandManaOnlyLocked(playerID) && !g.playerActivationBanned(playerID),
+		})
+	}
 	return out
 }
 
@@ -186,6 +197,9 @@ func (g *Game) activatePlayerManaAbilityLocked(playerID, source uuid.UUID) error
 	}
 	grant, ok := g.playerManaAbilityLocked(p, source)
 	if !ok {
+		if e, isEmblem := g.emblemManaAbilityLocked(p, source); isEmblem {
+			return g.activateEmblemManaAbilityLocked(p, e)
+		}
 		return fmt.Errorf("%w: %s has no mana ability from that source this turn", ErrInvalidParam, p.Name)
 	}
 	if g.LandManaOnlyLocked(playerID) {

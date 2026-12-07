@@ -1794,6 +1794,9 @@ type DamageAssignmentFrame struct {
 	SourceInfect bool `json:",omitempty"`
 	SourceWither bool `json:",omitempty"`
 	SourceToxic  int  `json:",omitempty"`
+	// SourceProliferatelink is the attacker's proliferatelink, cached for
+	// the same reason (S82 GAP6). Additive.
+	SourceProliferatelink bool `json:",omitempty"`
 }
 
 // replacementResumeFrame is the unexported per-prompt continuation
@@ -4070,6 +4073,7 @@ func (g *Game) queuePickTargetLocked(tc TriggerContext, source Card, lki Charact
 	lkiCopy := lki
 	g.bindDivideAmountsLocked(steps, DivideAmountArgs{
 		Controller: source.Controller, Source: source.InstanceID, SourceLKI: &lkiCopy,
+		TriggerObject: tc.Object,
 	})
 	g.queuePickTargetStepLocked(&pickTargetFrame{
 		tc:        tc,

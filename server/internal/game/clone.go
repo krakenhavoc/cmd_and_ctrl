@@ -933,6 +933,8 @@ func clonePlayer(p *Player) *Player {
 	out.MaxHandSizeAt = p.MaxHandSizeAt
 	out.Speed = p.Speed
 	out.Coolness = p.Coolness
+	out.Affiliations = p.Affiliations.Clone()
+	out.MaxLife = p.MaxLife
 	out.BuddyList = append([]string(nil), p.BuddyList...)
 	out.LandDropsPerTurn = p.LandDropsPerTurn
 	if len(p.LifeHistory) > 0 {
