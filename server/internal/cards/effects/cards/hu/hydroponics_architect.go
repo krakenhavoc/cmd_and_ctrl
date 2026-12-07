@@ -43,7 +43,7 @@ func init() {
 						return nil
 					}
 					return effects.PerpetuallyModifyCard(ctx, ids[0],
-						game.AddSupertypesMod("Basic"), game.AddSubtypesMod("Island"), game.GrantAbilitiesMod(key))
+						game.AddSupertypesMod("Basic"), game.AddSubtypesMod(ctx.TextSubtype("Island")), game.GrantAbilitiesMod(key))
 				}))),
 		},
 	})

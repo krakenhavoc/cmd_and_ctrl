@@ -64,5 +64,5 @@ var thoughtPartitionChanged = effects.RevealedPickThen("revealed-pick/thought-pa
 		if len(pick.Chosen) == 0 {
 			return nil
 		}
-		return effects.PerpetuallyModifyCard(ctx, pick.Chosen[0].InstanceID, game.SetColorsMod("W"), game.SetManaCostMod("{5}"))
+		return effects.PerpetuallyModifyCard(ctx, pick.Chosen[0].InstanceID, game.SetColorsMod(ctx.TextColor("W")), game.SetManaCostMod("{5}"))
 	})
