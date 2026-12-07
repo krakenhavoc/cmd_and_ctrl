@@ -508,6 +508,10 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// the land-play gate. Its cases are in the card's test
 		// (tests/s82m/s82_old_b573_cards_test.go).
 		ModCantPlayLandsNamed: true,
+		// S8-20: Noyd's Food-token ban, read by the token creation. Its
+		// cases are in wall_timer_end_test.go
+		// (TestATokenSubtypeBanStopsOnlyThatPlayersTokens).
+		ModPlayerCantCreateTokensOfSubtype: true,
 		// ADR 0109 §4 amendment 2026-10-23 (#1986): an ignored static
 		// ability, read by both gates. Its cases are in
 		// ignore_effect_test.go.

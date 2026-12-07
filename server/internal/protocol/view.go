@@ -3116,6 +3116,12 @@ type PlayerView struct {
 	// and Lethal Vapors' "skip your next turn". Omitted at zero. Public
 	// and identical for every viewer: the effect that wrote it was.
 	TurnSkips int `json:"turn_skips,omitempty"`
+	// Timers are this player's real-time timers a card started (S8-20,
+	// owner answer Q11 (a)): Noyd, Keeper of the Void's 30 minutes. Each
+	// says how much of the table clock is left as the frame was made and
+	// whether it is counting down; the client counts down from it
+	// locally. Public and identical for every viewer. Omitted when none.
+	Timers []WallTimerView `json:"timers,omitempty"`
 	// CitysBlessing is the city's blessing (CR 702.131c): a player
 	// designation ascend gives, kept for the rest of the game. Public
 	// and identical for every viewer, like the monarch. #2696.
@@ -12642,6 +12648,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Dungeon:               dungeonView(p.Dungeon),
 		CompletedDungeons:     completedDungeonNames(p.CompletedDungeons),
 		TurnSkips:             g.TurnSkipsForLocked(p.ID),
+		Timers:                viewOfWallTimers(g.WallTimersForLocked(p.ID)),
 		CommanderCasts:        cmdrCasts,
 		Counters:              cloneStringIntMap(p.Counters),
 		MaxHandSize:           g.EffectiveMaxHandSizeLocked(p),
@@ -16922,4 +16929,36 @@ func filterArchenemyFor(v *ArchenemyView, isKnower func(CardView) bool) *Archene
 		out.Schemes = []CardView{}
 	}
 	return &out
+}
+
+// WallTimerView is one real-time timer on the wire (S8-20).
+type WallTimerView struct {
+	ID string `json:"id"`
+	// SourceName is the card that started it, as it was then. Empty when
+	// it was not public.
+	SourceName  string `json:"source_name,omitempty"`
+	LengthMS    int64  `json:"length_ms"`
+	RemainingMS int64  `json:"remaining_ms"`
+	// Running is true while it counts down: false once it has ended and
+	// while the table clock is held (a seat disconnected, the table
+	// paused).
+	Running bool `json:"running,omitempty"`
+}
+
+// viewOfWallTimers projects a player's timers (S8-20). nil for none.
+func viewOfWallTimers(in []game.WallTimerStatus) []WallTimerView {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]WallTimerView, 0, len(in))
+	for _, t := range in {
+		out = append(out, WallTimerView{
+			ID:          t.ID.String(),
+			SourceName:  t.SourceName,
+			LengthMS:    t.LengthMS,
+			RemainingMS: t.RemainingMS,
+			Running:     t.Running,
+		})
+	}
+	return out
 }

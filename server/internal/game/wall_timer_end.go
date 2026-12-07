@@ -109,3 +109,42 @@ func (g *Game) WallTimerRunningLocked(player uuid.UUID) bool {
 	}
 	return false
 }
+
+// WallTimerStatus is one timer as the table is shown it (S8-20): whose it
+// is, the card that started it, its length, how much is left now, and
+// whether it is counting down (false once it has ended and while the
+// table clock is held).
+type WallTimerStatus struct {
+	ID          uuid.UUID
+	Controller  uuid.UUID
+	SourceName  string
+	LengthMS    int64
+	RemainingMS int64
+	Running     bool
+}
+
+// WallTimersForLocked lists `player`'s timers in the order they started.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) WallTimersForLocked(player uuid.UUID) []WallTimerStatus {
+	var out []WallTimerStatus
+	at := g.wallClock.elapsedMS(wallNow())
+	for _, t := range g.WallTimers {
+		if t.Controller != player {
+			continue
+		}
+		left := t.LengthMS - (at - t.StartMS)
+		if left < 0 {
+			left = 0
+		}
+		out = append(out, WallTimerStatus{
+			ID:          t.ID,
+			Controller:  t.Controller,
+			SourceName:  t.SourceName,
+			LengthMS:    t.LengthMS,
+			RemainingMS: left,
+			Running:     left > 0 && !g.wallClock.held,
+		})
+	}
+	return out
+}
