@@ -22,14 +22,6 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetPlayer("target player"),
 		Purpose:      game.Purpose{Draws: 1},
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetPlayer || !ctx.IsTargetLegal(item.Targets[0]) {
-				return nil
-			}
-			if err := effects.FinaleShuffleGraveyardIntoLibrary(ctx, item.Targets[0].ID); err != nil {
-				return err
-			}
-			return effects.DrawCards{N: 1}.Apply(ctx)
-		},
+		OnResolve:    effects.ShuffleTargetsGraveyardThenDraw,
 	})
 }
