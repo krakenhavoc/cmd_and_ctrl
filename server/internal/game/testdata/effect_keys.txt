@@ -3590,6 +3590,7 @@ option option-pick/khorvaths-fury-friend-or-foe
 option option-pick/kinscaer-sentry-attacks
 option option-pick/land-mana-each
 option option-pick/lantern-of-revealing-bottom
+option option-pick/largepox-counter-kind
 option option-pick/lavabrink-floodgates-doom
 option option-pick/leading-performance-first
 option option-pick/leading-performance-second
@@ -4768,6 +4769,15 @@ run prompt-run/kozilek-the-broken-reality-draw
 run prompt-run/kroxa-titan-of-deaths-hunger-life
 run prompt-run/kylox-sacrifice
 run prompt-run/lair-of-the-ashen-idol-sacrificed
+run prompt-run/largepox-counters-chosen
+run prompt-run/largepox-discarded
+run prompt-run/largepox-exiled
+run prompt-run/largepox-sacrificed-artifact
+run prompt-run/largepox-sacrificed-creature
+run prompt-run/largepox-sacrificed-enchantment
+run prompt-run/largepox-sacrificed-land
+run prompt-run/largepox-sacrificed-planeswalker
+run prompt-run/largepox-sacrificed-tribal
 run prompt-run/larval-scoutlander-search
 run prompt-run/last-ditch-effort-sacrifice
 run prompt-run/lich-knights-conquest-sacrifice
@@ -7255,6 +7265,8 @@ tail then/laezels-acrobatics-exiled
 tail then/laezels-acrobatics-returned
 tail then/lagrella-the-magpie-exiled-one
 tail then/land-becomes-chosen-type
+tail then/largepox-choose-counters
+tail then/largepox-mill
 tail then/lash-out-clashed
 tail then/last-light-of-durins-day-search
 tail then/lavabrink-floodgates-sacrificed
