@@ -98,6 +98,7 @@ battlefield.cards[].castAs.own.Faces[].VariableToughness	bool
 battlefield.cards[].castAs.own.GrantedAbilities	array
 battlefield.cards[].castAs.own.GrantedAbilities[]	string
 battlefield.cards[].castAs.own.Keywords	array
+battlefield.cards[].castAs.own.KeywordsOnlyText	number:uint8
 battlefield.cards[].castAs.own.Keywords[]	string
 battlefield.cards[].castAs.own.Layout	string
 battlefield.cards[].castAs.own.LostKeywords	array
@@ -1128,6 +1129,7 @@ delayedTriggers[].copiesSpell.card.castAs.own.Faces[].VariableToughness	bool
 delayedTriggers[].copiesSpell.card.castAs.own.GrantedAbilities	array
 delayedTriggers[].copiesSpell.card.castAs.own.GrantedAbilities[]	string
 delayedTriggers[].copiesSpell.card.castAs.own.Keywords	array
+delayedTriggers[].copiesSpell.card.castAs.own.KeywordsOnlyText	number:uint8
 delayedTriggers[].copiesSpell.card.castAs.own.Keywords[]	string
 delayedTriggers[].copiesSpell.card.castAs.own.Layout	string
 delayedTriggers[].copiesSpell.card.castAs.own.LostKeywords	array
@@ -2579,6 +2581,7 @@ enteringTokens[].castAs.own.Faces[].VariableToughness	bool
 enteringTokens[].castAs.own.GrantedAbilities	array
 enteringTokens[].castAs.own.GrantedAbilities[]	string
 enteringTokens[].castAs.own.Keywords	array
+enteringTokens[].castAs.own.KeywordsOnlyText	number:uint8
 enteringTokens[].castAs.own.Keywords[]	string
 enteringTokens[].castAs.own.Layout	string
 enteringTokens[].castAs.own.LostKeywords	array
@@ -3669,6 +3672,7 @@ exile.cards[].castAs.own.Faces[].VariableToughness	bool
 exile.cards[].castAs.own.GrantedAbilities	array
 exile.cards[].castAs.own.GrantedAbilities[]	string
 exile.cards[].castAs.own.Keywords	array
+exile.cards[].castAs.own.KeywordsOnlyText	number:uint8
 exile.cards[].castAs.own.Keywords[]	string
 exile.cards[].castAs.own.Layout	string
 exile.cards[].castAs.own.LostKeywords	array
@@ -13660,6 +13664,7 @@ frozenEntries[].event.keywordActionTail.armyToken.castAs.own.Faces[].VariableTou
 frozenEntries[].event.keywordActionTail.armyToken.castAs.own.GrantedAbilities	array
 frozenEntries[].event.keywordActionTail.armyToken.castAs.own.GrantedAbilities[]	string
 frozenEntries[].event.keywordActionTail.armyToken.castAs.own.Keywords	array
+frozenEntries[].event.keywordActionTail.armyToken.castAs.own.KeywordsOnlyText	number:uint8
 frozenEntries[].event.keywordActionTail.armyToken.castAs.own.Keywords[]	string
 frozenEntries[].event.keywordActionTail.armyToken.castAs.own.Layout	string
 frozenEntries[].event.keywordActionTail.armyToken.castAs.own.LostKeywords	array
@@ -17046,6 +17051,7 @@ frozenEntries[].event.millTail.run.planned[].castAs.own.Faces[].VariableToughnes
 frozenEntries[].event.millTail.run.planned[].castAs.own.GrantedAbilities	array
 frozenEntries[].event.millTail.run.planned[].castAs.own.GrantedAbilities[]	string
 frozenEntries[].event.millTail.run.planned[].castAs.own.Keywords	array
+frozenEntries[].event.millTail.run.planned[].castAs.own.KeywordsOnlyText	number:uint8
 frozenEntries[].event.millTail.run.planned[].castAs.own.Keywords[]	string
 frozenEntries[].event.millTail.run.planned[].castAs.own.Layout	string
 frozenEntries[].event.millTail.run.planned[].castAs.own.LostKeywords	array
@@ -18006,6 +18012,7 @@ frozenEntries[].event.millTail.run.seen[].castAs.own.Faces[].VariableToughness	b
 frozenEntries[].event.millTail.run.seen[].castAs.own.GrantedAbilities	array
 frozenEntries[].event.millTail.run.seen[].castAs.own.GrantedAbilities[]	string
 frozenEntries[].event.millTail.run.seen[].castAs.own.Keywords	array
+frozenEntries[].event.millTail.run.seen[].castAs.own.KeywordsOnlyText	number:uint8
 frozenEntries[].event.millTail.run.seen[].castAs.own.Keywords[]	string
 frozenEntries[].event.millTail.run.seen[].castAs.own.Layout	string
 frozenEntries[].event.millTail.run.seen[].castAs.own.LostKeywords	array
@@ -21407,6 +21414,7 @@ frozenEntries[].event.tokenGroups[].template.castAs.own.Faces[].VariableToughnes
 frozenEntries[].event.tokenGroups[].template.castAs.own.GrantedAbilities	array
 frozenEntries[].event.tokenGroups[].template.castAs.own.GrantedAbilities[]	string
 frozenEntries[].event.tokenGroups[].template.castAs.own.Keywords	array
+frozenEntries[].event.tokenGroups[].template.castAs.own.KeywordsOnlyText	number:uint8
 frozenEntries[].event.tokenGroups[].template.castAs.own.Keywords[]	string
 frozenEntries[].event.tokenGroups[].template.castAs.own.Layout	string
 frozenEntries[].event.tokenGroups[].template.castAs.own.LostKeywords	array
@@ -23181,6 +23189,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.Faces[].Var
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.GrantedAbilities	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.GrantedAbilities[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.Keywords	array
+frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.KeywordsOnlyText	number:uint8
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.Keywords[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.Layout	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.own.LostKeywords	array
@@ -24155,6 +24164,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.Faces[].Vari
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.GrantedAbilities	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.GrantedAbilities[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.Keywords	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.KeywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.Keywords[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.Layout	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.own.LostKeywords	array
@@ -25115,6 +25125,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.Faces[].Variabl
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.GrantedAbilities	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.GrantedAbilities[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.Keywords	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.KeywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.Keywords[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.Layout	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.own.LostKeywords	array
@@ -30187,6 +30198,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.Faces[].VariableTo
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.GrantedAbilities	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.GrantedAbilities[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.Keywords	array
+frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.KeywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.Keywords[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.Layout	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.own.LostKeywords	array
@@ -32503,6 +32515,7 @@ lastKnownStack[].card.castAs.own.Faces[].VariableToughness	bool
 lastKnownStack[].card.castAs.own.GrantedAbilities	array
 lastKnownStack[].card.castAs.own.GrantedAbilities[]	string
 lastKnownStack[].card.castAs.own.Keywords	array
+lastKnownStack[].card.castAs.own.KeywordsOnlyText	number:uint8
 lastKnownStack[].card.castAs.own.Keywords[]	string
 lastKnownStack[].card.castAs.own.Layout	string
 lastKnownStack[].card.castAs.own.LostKeywords	array
@@ -34002,6 +34015,7 @@ match.decks[].fixed[].castAs.own.Faces[].VariableToughness	bool
 match.decks[].fixed[].castAs.own.GrantedAbilities	array
 match.decks[].fixed[].castAs.own.GrantedAbilities[]	string
 match.decks[].fixed[].castAs.own.Keywords	array
+match.decks[].fixed[].castAs.own.KeywordsOnlyText	number:uint8
 match.decks[].fixed[].castAs.own.Keywords[]	string
 match.decks[].fixed[].castAs.own.Layout	string
 match.decks[].fixed[].castAs.own.LostKeywords	array
@@ -34960,6 +34974,7 @@ match.decks[].main[].castAs.own.Faces[].VariableToughness	bool
 match.decks[].main[].castAs.own.GrantedAbilities	array
 match.decks[].main[].castAs.own.GrantedAbilities[]	string
 match.decks[].main[].castAs.own.Keywords	array
+match.decks[].main[].castAs.own.KeywordsOnlyText	number:uint8
 match.decks[].main[].castAs.own.Keywords[]	string
 match.decks[].main[].castAs.own.Layout	string
 match.decks[].main[].castAs.own.LostKeywords	array
@@ -35921,6 +35936,7 @@ match.decks[].side[].castAs.own.Faces[].VariableToughness	bool
 match.decks[].side[].castAs.own.GrantedAbilities	array
 match.decks[].side[].castAs.own.GrantedAbilities[]	string
 match.decks[].side[].castAs.own.Keywords	array
+match.decks[].side[].castAs.own.KeywordsOnlyText	number:uint8
 match.decks[].side[].castAs.own.Keywords[]	string
 match.decks[].side[].castAs.own.Layout	string
 match.decks[].side[].castAs.own.LostKeywords	array
@@ -44801,6 +44817,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.Faces[].VariableTou
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.GrantedAbilities	array
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.GrantedAbilities[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.Keywords	array
+movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.Keywords[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.Layout	string
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.own.LostKeywords	array
@@ -48187,6 +48204,7 @@ movesAwaitingTokens[].millTail.run.planned[].castAs.own.Faces[].VariableToughnes
 movesAwaitingTokens[].millTail.run.planned[].castAs.own.GrantedAbilities	array
 movesAwaitingTokens[].millTail.run.planned[].castAs.own.GrantedAbilities[]	string
 movesAwaitingTokens[].millTail.run.planned[].castAs.own.Keywords	array
+movesAwaitingTokens[].millTail.run.planned[].castAs.own.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].millTail.run.planned[].castAs.own.Keywords[]	string
 movesAwaitingTokens[].millTail.run.planned[].castAs.own.Layout	string
 movesAwaitingTokens[].millTail.run.planned[].castAs.own.LostKeywords	array
@@ -49147,6 +49165,7 @@ movesAwaitingTokens[].millTail.run.seen[].castAs.own.Faces[].VariableToughness	b
 movesAwaitingTokens[].millTail.run.seen[].castAs.own.GrantedAbilities	array
 movesAwaitingTokens[].millTail.run.seen[].castAs.own.GrantedAbilities[]	string
 movesAwaitingTokens[].millTail.run.seen[].castAs.own.Keywords	array
+movesAwaitingTokens[].millTail.run.seen[].castAs.own.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].millTail.run.seen[].castAs.own.Keywords[]	string
 movesAwaitingTokens[].millTail.run.seen[].castAs.own.Layout	string
 movesAwaitingTokens[].millTail.run.seen[].castAs.own.LostKeywords	array
@@ -52548,6 +52567,7 @@ movesAwaitingTokens[].tokenGroups[].template.castAs.own.Faces[].VariableToughnes
 movesAwaitingTokens[].tokenGroups[].template.castAs.own.GrantedAbilities	array
 movesAwaitingTokens[].tokenGroups[].template.castAs.own.GrantedAbilities[]	string
 movesAwaitingTokens[].tokenGroups[].template.castAs.own.Keywords	array
+movesAwaitingTokens[].tokenGroups[].template.castAs.own.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].tokenGroups[].template.castAs.own.Keywords[]	string
 movesAwaitingTokens[].tokenGroups[].template.castAs.own.Layout	string
 movesAwaitingTokens[].tokenGroups[].template.castAs.own.LostKeywords	array
@@ -54322,6 +54342,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.Faces[].Var
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.GrantedAbilities	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.GrantedAbilities[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.Keywords	array
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.Keywords[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.Layout	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.own.LostKeywords	array
@@ -55296,6 +55317,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.Faces[].Vari
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.GrantedAbilities	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.GrantedAbilities[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.Keywords	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.Keywords[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.Layout	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.own.LostKeywords	array
@@ -56256,6 +56278,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.Faces[].Variabl
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.GrantedAbilities	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.GrantedAbilities[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.Keywords	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.Keywords[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.Layout	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.own.LostKeywords	array
@@ -61328,6 +61351,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.Faces[].VariableTo
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.GrantedAbilities	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.GrantedAbilities[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.Keywords	array
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.Keywords[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.Layout	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.own.LostKeywords	array
@@ -64024,6 +64048,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.Faces[].Variab
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.GrantedAbilities	array
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.GrantedAbilities[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.Keywords	array
+pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.Keywords[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.Layout	string
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.own.LostKeywords	array
@@ -65004,6 +65029,7 @@ pendingChoices[].attackSplit.settled.groups[].template.castAs.own.Faces[].Variab
 pendingChoices[].attackSplit.settled.groups[].template.castAs.own.GrantedAbilities	array
 pendingChoices[].attackSplit.settled.groups[].template.castAs.own.GrantedAbilities[]	string
 pendingChoices[].attackSplit.settled.groups[].template.castAs.own.Keywords	array
+pendingChoices[].attackSplit.settled.groups[].template.castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.settled.groups[].template.castAs.own.Keywords[]	string
 pendingChoices[].attackSplit.settled.groups[].template.castAs.own.Layout	string
 pendingChoices[].attackSplit.settled.groups[].template.castAs.own.LostKeywords	array
@@ -66758,6 +66784,7 @@ pendingChoices[].attackSplit.template.castAs.own.Faces[].VariableToughness	bool
 pendingChoices[].attackSplit.template.castAs.own.GrantedAbilities	array
 pendingChoices[].attackSplit.template.castAs.own.GrantedAbilities[]	string
 pendingChoices[].attackSplit.template.castAs.own.Keywords	array
+pendingChoices[].attackSplit.template.castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.template.castAs.own.Keywords[]	string
 pendingChoices[].attackSplit.template.castAs.own.Layout	string
 pendingChoices[].attackSplit.template.castAs.own.LostKeywords	array
@@ -68176,6 +68203,7 @@ pendingChoices[].copyWalk.src.castAs.own.Faces[].VariableToughness	bool
 pendingChoices[].copyWalk.src.castAs.own.GrantedAbilities	array
 pendingChoices[].copyWalk.src.castAs.own.GrantedAbilities[]	string
 pendingChoices[].copyWalk.src.castAs.own.Keywords	array
+pendingChoices[].copyWalk.src.castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].copyWalk.src.castAs.own.Keywords[]	string
 pendingChoices[].copyWalk.src.castAs.own.Layout	string
 pendingChoices[].copyWalk.src.castAs.own.LostKeywords	array
@@ -83807,6 +83835,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.GrantedAbilities	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.Keywords	array
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.Keywords[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.Layout	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.own.LostKeywords	array
@@ -87193,6 +87222,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.Faces
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.GrantedAbilities	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.Keywords	array
+pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.Keywords[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.Layout	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.own.LostKeywords	array
@@ -88153,6 +88183,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.Faces[].
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.GrantedAbilities	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.Keywords	array
+pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.Keywords[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.Layout	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.own.LostKeywords	array
@@ -91554,6 +91585,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.Faces
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.GrantedAbilities	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.Keywords	array
+pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.Keywords[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.Layout	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.own.LostKeywords	array
@@ -93328,6 +93360,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.cas
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own.GrantedAbilities	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own.Keywords	array
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own.Keywords[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own.Layout	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.own.LostKeywords	array
@@ -94302,6 +94335,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].cast
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own.GrantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own.Keywords	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own.Keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own.Layout	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.own.LostKeywords	array
@@ -95262,6 +95296,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own.GrantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own.Keywords	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own.Keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own.Layout	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.own.LostKeywords	array
@@ -100334,6 +100369,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own.GrantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own.Keywords	array
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own.Keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own.Layout	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.own.LostKeywords	array
@@ -103793,6 +103829,7 @@ pendingChoices[].targetWalk.frame.source.castAs.own.Faces[].VariableToughness	bo
 pendingChoices[].targetWalk.frame.source.castAs.own.GrantedAbilities	array
 pendingChoices[].targetWalk.frame.source.castAs.own.GrantedAbilities[]	string
 pendingChoices[].targetWalk.frame.source.castAs.own.Keywords	array
+pendingChoices[].targetWalk.frame.source.castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].targetWalk.frame.source.castAs.own.Keywords[]	string
 pendingChoices[].targetWalk.frame.source.castAs.own.Layout	string
 pendingChoices[].targetWalk.frame.source.castAs.own.LostKeywords	array
@@ -105355,6 +105392,7 @@ pendingChoices[].triggerFrame.source.castAs.own.Faces[].VariableToughness	bool
 pendingChoices[].triggerFrame.source.castAs.own.GrantedAbilities	array
 pendingChoices[].triggerFrame.source.castAs.own.GrantedAbilities[]	string
 pendingChoices[].triggerFrame.source.castAs.own.Keywords	array
+pendingChoices[].triggerFrame.source.castAs.own.KeywordsOnlyText	number:uint8
 pendingChoices[].triggerFrame.source.castAs.own.Keywords[]	string
 pendingChoices[].triggerFrame.source.castAs.own.Layout	string
 pendingChoices[].triggerFrame.source.castAs.own.LostKeywords	array
@@ -107205,6 +107243,7 @@ phasedOut.cards[].castAs.own.Faces[].VariableToughness	bool
 phasedOut.cards[].castAs.own.GrantedAbilities	array
 phasedOut.cards[].castAs.own.GrantedAbilities[]	string
 phasedOut.cards[].castAs.own.Keywords	array
+phasedOut.cards[].castAs.own.KeywordsOnlyText	number:uint8
 phasedOut.cards[].castAs.own.Keywords[]	string
 phasedOut.cards[].castAs.own.Layout	string
 phasedOut.cards[].castAs.own.LostKeywords	array
@@ -108171,6 +108210,7 @@ planechase.deck.cards[].castAs.own.Faces[].VariableToughness	bool
 planechase.deck.cards[].castAs.own.GrantedAbilities	array
 planechase.deck.cards[].castAs.own.GrantedAbilities[]	string
 planechase.deck.cards[].castAs.own.Keywords	array
+planechase.deck.cards[].castAs.own.KeywordsOnlyText	number:uint8
 planechase.deck.cards[].castAs.own.Keywords[]	string
 planechase.deck.cards[].castAs.own.Layout	string
 planechase.deck.cards[].castAs.own.LostKeywords	array
@@ -109134,6 +109174,7 @@ planechase.faceUp.cards[].castAs.own.Faces[].VariableToughness	bool
 planechase.faceUp.cards[].castAs.own.GrantedAbilities	array
 planechase.faceUp.cards[].castAs.own.GrantedAbilities[]	string
 planechase.faceUp.cards[].castAs.own.Keywords	array
+planechase.faceUp.cards[].castAs.own.KeywordsOnlyText	number:uint8
 planechase.faceUp.cards[].castAs.own.Keywords[]	string
 planechase.faceUp.cards[].castAs.own.Layout	string
 planechase.faceUp.cards[].castAs.own.LostKeywords	array
@@ -110366,6 +110407,7 @@ resolving.card.castAs.own.Faces[].VariableToughness	bool
 resolving.card.castAs.own.GrantedAbilities	array
 resolving.card.castAs.own.GrantedAbilities[]	string
 resolving.card.castAs.own.Keywords	array
+resolving.card.castAs.own.KeywordsOnlyText	number:uint8
 resolving.card.castAs.own.Keywords[]	string
 resolving.card.castAs.own.Layout	string
 resolving.card.castAs.own.LostKeywords	array
@@ -112077,6 +112119,7 @@ seats[].attractionDeck.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].attractionDeck.cards[].castAs.own.GrantedAbilities	array
 seats[].attractionDeck.cards[].castAs.own.GrantedAbilities[]	string
 seats[].attractionDeck.cards[].castAs.own.Keywords	array
+seats[].attractionDeck.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].attractionDeck.cards[].castAs.own.Keywords[]	string
 seats[].attractionDeck.cards[].castAs.own.Layout	string
 seats[].attractionDeck.cards[].castAs.own.LostKeywords	array
@@ -113253,6 +113296,7 @@ seats[].command.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].command.cards[].castAs.own.GrantedAbilities	array
 seats[].command.cards[].castAs.own.GrantedAbilities[]	string
 seats[].command.cards[].castAs.own.Keywords	array
+seats[].command.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].command.cards[].castAs.own.Keywords[]	string
 seats[].command.cards[].castAs.own.Layout	string
 seats[].command.cards[].castAs.own.LostKeywords	array
@@ -114218,6 +114262,7 @@ seats[].companion.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].companion.cards[].castAs.own.GrantedAbilities	array
 seats[].companion.cards[].castAs.own.GrantedAbilities[]	string
 seats[].companion.cards[].castAs.own.Keywords	array
+seats[].companion.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].companion.cards[].castAs.own.Keywords[]	string
 seats[].companion.cards[].castAs.own.Layout	string
 seats[].companion.cards[].castAs.own.LostKeywords	array
@@ -115181,6 +115226,7 @@ seats[].contraptionDeck.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].contraptionDeck.cards[].castAs.own.GrantedAbilities	array
 seats[].contraptionDeck.cards[].castAs.own.GrantedAbilities[]	string
 seats[].contraptionDeck.cards[].castAs.own.Keywords	array
+seats[].contraptionDeck.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].contraptionDeck.cards[].castAs.own.Keywords[]	string
 seats[].contraptionDeck.cards[].castAs.own.Layout	string
 seats[].contraptionDeck.cards[].castAs.own.LostKeywords	array
@@ -116147,6 +116193,7 @@ seats[].departedPermanents[].source.castAs.own.Faces[].VariableToughness	bool
 seats[].departedPermanents[].source.castAs.own.GrantedAbilities	array
 seats[].departedPermanents[].source.castAs.own.GrantedAbilities[]	string
 seats[].departedPermanents[].source.castAs.own.Keywords	array
+seats[].departedPermanents[].source.castAs.own.KeywordsOnlyText	number:uint8
 seats[].departedPermanents[].source.castAs.own.Keywords[]	string
 seats[].departedPermanents[].source.castAs.own.Layout	string
 seats[].departedPermanents[].source.castAs.own.LostKeywords	array
@@ -117136,6 +117183,7 @@ seats[].emblems.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].emblems.cards[].castAs.own.GrantedAbilities	array
 seats[].emblems.cards[].castAs.own.GrantedAbilities[]	string
 seats[].emblems.cards[].castAs.own.Keywords	array
+seats[].emblems.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].emblems.cards[].castAs.own.Keywords[]	string
 seats[].emblems.cards[].castAs.own.Layout	string
 seats[].emblems.cards[].castAs.own.LostKeywords	array
@@ -118199,6 +118247,7 @@ seats[].graveyard.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].graveyard.cards[].castAs.own.GrantedAbilities	array
 seats[].graveyard.cards[].castAs.own.GrantedAbilities[]	string
 seats[].graveyard.cards[].castAs.own.Keywords	array
+seats[].graveyard.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].graveyard.cards[].castAs.own.Keywords[]	string
 seats[].graveyard.cards[].castAs.own.Layout	string
 seats[].graveyard.cards[].castAs.own.LostKeywords	array
@@ -119160,6 +119209,7 @@ seats[].hand.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].hand.cards[].castAs.own.GrantedAbilities	array
 seats[].hand.cards[].castAs.own.GrantedAbilities[]	string
 seats[].hand.cards[].castAs.own.Keywords	array
+seats[].hand.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].hand.cards[].castAs.own.Keywords[]	string
 seats[].hand.cards[].castAs.own.Layout	string
 seats[].hand.cards[].castAs.own.LostKeywords	array
@@ -120126,6 +120176,7 @@ seats[].junkyard.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].junkyard.cards[].castAs.own.GrantedAbilities	array
 seats[].junkyard.cards[].castAs.own.GrantedAbilities[]	string
 seats[].junkyard.cards[].castAs.own.Keywords	array
+seats[].junkyard.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].junkyard.cards[].castAs.own.Keywords[]	string
 seats[].junkyard.cards[].castAs.own.Layout	string
 seats[].junkyard.cards[].castAs.own.LostKeywords	array
@@ -121122,6 +121173,7 @@ seats[].library.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].library.cards[].castAs.own.GrantedAbilities	array
 seats[].library.cards[].castAs.own.GrantedAbilities[]	string
 seats[].library.cards[].castAs.own.Keywords	array
+seats[].library.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].library.cards[].castAs.own.Keywords[]	string
 seats[].library.cards[].castAs.own.Layout	string
 seats[].library.cards[].castAs.own.LostKeywords	array
@@ -122136,6 +122188,7 @@ seats[].schemeDeck.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].schemeDeck.cards[].castAs.own.GrantedAbilities	array
 seats[].schemeDeck.cards[].castAs.own.GrantedAbilities[]	string
 seats[].schemeDeck.cards[].castAs.own.Keywords	array
+seats[].schemeDeck.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].schemeDeck.cards[].castAs.own.Keywords[]	string
 seats[].schemeDeck.cards[].castAs.own.Layout	string
 seats[].schemeDeck.cards[].castAs.own.LostKeywords	array
@@ -123099,6 +123152,7 @@ seats[].scrapheap.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].scrapheap.cards[].castAs.own.GrantedAbilities	array
 seats[].scrapheap.cards[].castAs.own.GrantedAbilities[]	string
 seats[].scrapheap.cards[].castAs.own.Keywords	array
+seats[].scrapheap.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].scrapheap.cards[].castAs.own.Keywords[]	string
 seats[].scrapheap.cards[].castAs.own.Layout	string
 seats[].scrapheap.cards[].castAs.own.LostKeywords	array
@@ -124061,6 +124115,7 @@ seats[].sideboard.cards[].castAs.own.Faces[].VariableToughness	bool
 seats[].sideboard.cards[].castAs.own.GrantedAbilities	array
 seats[].sideboard.cards[].castAs.own.GrantedAbilities[]	string
 seats[].sideboard.cards[].castAs.own.Keywords	array
+seats[].sideboard.cards[].castAs.own.KeywordsOnlyText	number:uint8
 seats[].sideboard.cards[].castAs.own.Keywords[]	string
 seats[].sideboard.cards[].castAs.own.Layout	string
 seats[].sideboard.cards[].castAs.own.LostKeywords	array
@@ -125495,6 +125550,7 @@ stack.cards[].castAs.own.Faces[].VariableToughness	bool
 stack.cards[].castAs.own.GrantedAbilities	array
 stack.cards[].castAs.own.GrantedAbilities[]	string
 stack.cards[].castAs.own.Keywords	array
+stack.cards[].castAs.own.KeywordsOnlyText	number:uint8
 stack.cards[].castAs.own.Keywords[]	string
 stack.cards[].castAs.own.Layout	string
 stack.cards[].castAs.own.LostKeywords	array
