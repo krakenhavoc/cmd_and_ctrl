@@ -6563,6 +6563,7 @@ tail s82-one-b08/expand-the-sphere-rest
 tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
 tail s82-snc/life-of-the-party-goad-then-next
+tail sacrifice/captain-rex-nebula-crash-land-damage
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
 tail sacrificed-one/prompt-run/a-golden-opportunity-egg
 tail sacrificed-one/prompt-run/ace-fearless-rebel-sacrifice

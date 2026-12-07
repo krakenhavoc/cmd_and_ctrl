@@ -111,21 +111,25 @@ func captainRexNebulaBecomes(g *game.Game, item *game.StackItem) error {
 
 // captainRexNebulaCrashLand is Crash Land after the roll: on a result equal
 // to the Vehicle's mana value (Tail.N, read as the trigger resolved), the
-// Vehicle is sacrificed if it is still that object, and then it deals the
-// result to the target. An on-disk key: never renamed, never reused.
+// Vehicle is sacrificed (effects.SacrificePermanent asks whether it is still that
+// object, CR 400.7), and then, whether or not it went ("then", not "if you
+// do"), the damage. An on-disk key: never renamed, never reused.
 var captainRexNebulaCrashLand = effects.CardTail("dice/captain-rex-nebula-crash-land", func(ctx *effects.Context, o game.TailOutcome) error {
 	r := effects.DiceResult(o)
 	if r <= 0 || r != o.Tail.N {
 		return nil
 	}
+	return effects.SacrificePermanent{Target: ctx.Source(), ThenTail: effects.WithN(ctx.ItemTail(captainRexNebulaCrashDamage), r)}.Apply(ctx)
+})
+
+// captainRexNebulaCrashDamage is "then it deals that much damage to any
+// target": the Vehicle (its last-known information once sacrificed, CR
+// 608.2h) deals Tail.N to the target, if that is still legal. An on-disk
+// key: never renamed, never reused.
+var captainRexNebulaCrashDamage = effects.CardTail("sacrifice/captain-rex-nebula-crash-land-damage", func(ctx *effects.Context, o game.TailOutcome) error {
 	targets := ctx.LegalTargets()
-	if !ctx.Game.AbilitySourceGoneForEffect(ctx.Item) {
-		if err := ctx.Game.SacrificePermanentForEffect(ctx.Source()); err != nil && err != game.ErrCardNotFound {
-			return err
-		}
-	}
-	if len(targets) == 0 {
+	if len(targets) == 0 || o.Tail.N <= 0 {
 		return nil
 	}
-	return effects.DealDamage{Source: ctx.Source(), Target: targets[0].ID, Amount: r}.Apply(ctx)
+	return effects.DealDamage{Source: ctx.Source(), Target: targets[0].ID, Amount: o.Tail.N}.Apply(ctx)
 })
