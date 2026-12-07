@@ -142,7 +142,7 @@ func TestCopyGrantCarriesSplitSecondGrants(t *testing.T) {
 	t.Cleanup(func() { CatalogLookup = prev })
 	gr := SplitSecondGrant{YouCast: true, Label: "Spells you cast have split second."}
 	defs := map[string]*CardDef{
-		"oracle-Base":            {},
+		"oracle-Base":           {},
 		GrantKey("probe/split"): {SplitSecondGrants: []SplitSecondGrant{gr}},
 	}
 	CatalogLookup = func(key string) *CardDef { return defs[key] }
