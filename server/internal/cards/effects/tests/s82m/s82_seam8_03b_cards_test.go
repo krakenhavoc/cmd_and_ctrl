@@ -29,6 +29,8 @@ const (
 
 	s803bOko = "f34f2d6f-2843-4f13-9e7b-63a934a5e66e"
 
+	s803bRunner = "d4199531-b8b2-4c3d-b0a2-534f38d7f3bb"
+
 	s803bThraben = "caa02547-66e3-4e27-a2d3-5e94f3e7a069"
 	s803bLurrus  = "3bc757c1-3adb-4321-8832-8e1cc9e687f7"
 	s803bCloak   = "15397a59-70a8-441f-abf7-230405a1602b"
@@ -45,6 +47,7 @@ func s803bRegistered() map[string]string {
 		s803bInspector:  "The Inspector Inspector",
 		s803bRekindling: "Limitless Rekindling",
 		s803bOko:        "Oko, Lord of the Fae",
+		s803bRunner:     "The Wheeling Runner",
 	}
 }
 
@@ -604,5 +607,93 @@ func TestS803bOkoEmblemConjuresAPlaneswalkerToCastFreeEachUpkeep(t *testing.T) {
 	}
 	if !free {
 		t.Error("the conjured planeswalker may not be cast without paying its mana cost")
+	}
+}
+
+// --- The Wheeling Runner ----------------------------------------------------
+
+func s803bRunnerHit(t *testing.T, yes bool, handCards int) (*game.Game, *game.Player) {
+	t.Helper()
+	legal := map[string][]string{}
+	var pool []game.Card
+	for _, id := range []string{"v1", "v2", "v3", "v4", "v5"} {
+		legal["pool-"+id] = []string{"vintage"}
+		pool = append(pool, s803Card("pool-"+id, "Vintage "+id, "Sorcery", "{1}", 0, 0))
+	}
+	pool = append(pool, s803Card("pool-banned", "Banned Card", "Sorcery", "{1}", 0, 0))
+	s803bInstallLegal(t, legal, pool...)
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	g.WithWriteLock(func() {
+		for len(me.Hand.Cards) > 0 {
+			me.Hand.Cards = me.Hand.Cards[:0]
+		}
+	})
+	for i := 0; i < handCards; i++ {
+		effectstest.B13HandCard(me, "Old Card", "Sorcery", "")
+	}
+	runner := effectstest.B12Push(g, me.ID, "The Wheeling Runner", "Legendary Creature — Splinter Gamer", s803bRunner, 3, 4)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.DeclareAttack(t, g, opp.ID, runner)
+	effectstest.LockInAttacks(t, g)
+	effectstest.AdvanceTo(t, g, game.StepCombatDamage)
+	effectstest.FrSettle(t, g)
+	effectstest.AnswerConfirmFor(t, g, me, yes)
+	effectstest.FrSettle(t, g)
+	return g, me
+}
+
+func TestS803bWheelingRunnerSwapsTheHandForFourVintageLegalCards(t *testing.T) {
+	g, me := s803bRunnerHit(t, true, 2)
+	if me.Hand.Size() != 4 {
+		t.Fatalf("hand %d, want 4", me.Hand.Size())
+	}
+	seen := map[string]bool{}
+	for _, c := range me.Hand.Cards {
+		if !c.Conjured || c.Name == "Banned Card" || c.Name == "Old Card" {
+			t.Errorf("hand card %q (conjured %v)", c.Name, c.Conjured)
+		}
+		seen[c.Name] = true
+	}
+	if len(seen) != 4 {
+		t.Errorf("the four cards are not different: %v", seen)
+	}
+	if n := len(me.Graveyard.Cards); n < 2 {
+		t.Errorf("%d cards in the graveyard, want the two discarded", n)
+	}
+	_ = g
+}
+
+func TestS803bWheelingRunnerDecliningOrAnEmptyHandAddsNothing(t *testing.T) {
+	_, me := s803bRunnerHit(t, false, 2)
+	if me.Hand.Size() != 2 {
+		t.Errorf("declined: hand %d, want the 2 kept", me.Hand.Size())
+	}
+	_, me = s803bRunnerHit(t, true, 0)
+	if me.Hand.Size() != 0 {
+		t.Errorf("an empty hand discarded: hand %d, want 0", me.Hand.Size())
+	}
+}
+
+func TestS803bWheelingRunnerSpendsAnyTypeOnCardsThatDidntStartInTheDeck(t *testing.T) {
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = nil
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.B12Push(g, me.ID, "The Wheeling Runner", "Legendary Creature — Splinter Gamer", s803bRunner, 3, 4)
+	effectstest.AdvanceToMain(t, g)
+	own := uuid.New()
+	conj := uuid.New()
+	g.WithWriteLock(func() {
+		me.Hand.PushTop(game.Card{InstanceID: own, Name: "Own Bear", TypeLine: "Creature — Bear", ManaCost: "{U}{C}", Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID})
+		me.Hand.PushTop(game.Card{InstanceID: conj, Name: "Conjured Bear", TypeLine: "Creature — Bear", ManaCost: "{U}{C}", Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID, Conjured: true, NotFromStartingDeck: true})
+	})
+	effectstest.B06AddMana(me, "R", "G")
+	if err := g.CastSpell(me.ID, own, game.CastSpellParams{Strict: true}); err == nil {
+		t.Fatal("a card from the starting deck was cast with red and green for {U}{C}")
+	}
+	if err := g.CastSpell(me.ID, conj, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("a conjured card could not be cast with any type of mana: %v", err)
 	}
 }

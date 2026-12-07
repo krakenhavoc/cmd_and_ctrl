@@ -319,6 +319,22 @@ func (g *Game) ConjureRandomCatalogCardForEffect(spec ConjureSpec, filters ...Ca
 			templates = append(templates, t)
 		}
 	}
+	return g.ConjureCatalogCardsForEffect(spec, templates)
+}
+
+// ConjureCatalogCardsForEffect conjures one card from each catalog template
+// (CatalogTemplateForEffect, RandomCatalogCardsForEffect) into spec.Zone for
+// spec.Player, exactly as ConjureRandomCatalogCardForEffect lands its picks:
+// "choose four Vintage-legal cards at random. Add those cards to your hand"
+// (S82 GAP8 g012, The Wheeling Runner) draws four different cards first.
+// With no templates nothing is conjured and spec.Then runs with no cards.
+//
+// Caller must hold g.mu (write).
+func (g *Game) ConjureCatalogCardsForEffect(spec ConjureSpec, templates []Card) ([]uuid.UUID, error) {
+	p := g.playerByIDLocked(spec.Player)
+	if p == nil {
+		return nil, ErrPlayerNotFound
+	}
 	if len(templates) == 0 {
 		return nil, g.runKeyedTailLocked(spec.Then, nil, 0)
 	}

@@ -3082,6 +3082,7 @@ confirm confirm/the-maelstrom-reveal
 confirm confirm/the-second-doctor-draw
 confirm confirm/the-seventh-doctor-guess
 confirm confirm/the-trickster-gods-heist-exchange
+confirm confirm/the-wheeling-runner-discard-hand
 confirm confirm/thicket-elemental-reveal
 confirm confirm/thran-turbine-add-cc
 confirm confirm/titan-of-littjara-loot
