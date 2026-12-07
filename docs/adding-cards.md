@@ -18089,6 +18089,7 @@ owner's. A draw from an empty library is the drawer's (CR 121.4).
   next player (the active player first, CR 121.2c) and continues on the
   card's own registered `step` with `d.N`; it reports `done` when every
   player has drawn.
+
 ### Host and augment (S7-09, #6479)
 
 Unstable's hosts and augments are on mutate's merged permanents (ADR 0223);
