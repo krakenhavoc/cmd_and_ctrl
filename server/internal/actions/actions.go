@@ -781,7 +781,11 @@ func dispatch(g *game.Game, a Action) error {
 			// #6216, CR 608.2g: the search_library prompt this cast is
 			// made during (Panglacial Wurm's "while you're searching your
 			// library"). Nobody holds priority for it either.
-			SearchCast   string           `json:"search_cast,omitempty"`
+			SearchCast string `json:"search_cast,omitempty"`
+			// S9-13, CR 608.2g: the scry prompt this cast is made during
+			// (scrycast: "If you see this card while scrying, you may
+			// reveal it and cast it"). Nobody holds priority for it either.
+			ScryCast     string           `json:"scry_cast,omitempty"`
 			InstanceID   string           `json:"instance_id"`
 			FromZone     string           `json:"from_zone,omitempty"`
 			Targets      []castTargetWire `json:"targets,omitempty"`
@@ -946,7 +950,7 @@ func dispatch(g *game.Game, a Action) error {
 		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
 			return err
 		}
-		if p.ControlledPlay == "" && p.ResolutionCast == "" && p.SearchCast == "" {
+		if p.ControlledPlay == "" && p.ResolutionCast == "" && p.SearchCast == "" && p.ScryCast == "" {
 			// A controller casts as the player they control only to
 			// make the play the effect demands (ADR 0166), or while
 			// they play that player's whole turn (ADR 0167 §4) or one
@@ -1152,6 +1156,18 @@ func dispatch(g *game.Game, a Action) error {
 				return game.ErrPlayerControlled
 			}
 			return g.CastWhileSearching(a.Player, choiceID, instanceID, params)
+		}
+		if p.ScryCast != "" {
+			choiceID, err := uuid.Parse(p.ScryCast)
+			if err != nil {
+				return fmt.Errorf("cast_spell scry_cast: %w", err)
+			}
+			// The scrying player casts, as themselves (the search_cast
+			// rule above).
+			if a.Actor != a.Caller && !g.ControlUntilOfPlayer(a.Caller).PlaysForThem() {
+				return game.ErrPlayerControlled
+			}
+			return g.CastWhileScrying(a.Player, choiceID, instanceID, params)
 		}
 		return g.CastSpell(a.Player, instanceID, params)
 

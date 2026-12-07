@@ -753,6 +753,11 @@ func (g *Game) CastSpell(playerID, cardID uuid.UUID, params CastSpellParams) err
 		if g.searchCastChoiceForCardLocked(playerID, cardID) {
 			return g.castWhileSearchingLocked(playerID, cardID, params)
 		}
+		// S9-13: likewise a card cast while its owner scries (scrycast,
+		// scry_cast.go).
+		if g.scryCastChoiceForCardLocked(playerID, cardID) {
+			return g.castWhileScryingLocked(playerID, cardID, params)
+		}
 	}
 	if err := g.castSpellLocked(playerID, cardID, params); err != nil {
 		return err

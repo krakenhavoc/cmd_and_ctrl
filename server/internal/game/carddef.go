@@ -986,6 +986,19 @@ type CardDef struct {
 	// other card; see mulligan_look_top.go (S9-13, #6479).
 	MulliganRevealLookTop int
 
+	// ReverseMiracleCost is Sunimret's "Reverse miracle {B} (If this card
+	// is on the bottom of your library as you begin searching it, you may
+	// cast it by paying its reverse miracle cost.)": the cost, or "" for
+	// every other card. Read through catalogDef while a library search is
+	// open; see reverse_miracle.go (S9-13, #6479).
+	ReverseMiracleCost string
+
+	// ScrycastCost is Biting Remark's "Scrycast {0} (If you see this card
+	// while scrying, you may reveal it and cast it by paying {0}.)": the
+	// cost, or "" for every other card. Read through catalogDef while a
+	// scry prompt is open; see scry_cast.go (S9-13, #6479).
+	ScrycastCost string
+
 	// LibraryTopVisible is how far this permanent makes its
 	// controller's top library card visible (CR 401.5) — "you may look
 	// at the top card of your library any time" is LibraryTopOwner,

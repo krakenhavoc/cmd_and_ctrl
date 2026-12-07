@@ -98161,6 +98161,7 @@ pendingChoices[].searchGraveyardCards	array
 pendingChoices[].searchGraveyardCards[]	custom(uuid.UUID)
 pendingChoices[].searchHandCards	array
 pendingChoices[].searchHandCards[]	custom(uuid.UUID)
+pendingChoices[].searchLibraryBottom	custom(uuid.UUID)
 pendingChoices[].searchMax	number:int
 pendingChoices[].searchMin	number:int
 pendingChoices[].searchPrompt	object

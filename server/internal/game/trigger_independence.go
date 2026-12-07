@@ -1876,7 +1876,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"WantsDistinctColors": defFieldInert, "WantsManaFrom": defFieldInert, "WantsColors": defFieldInert, "ReadsManaSpent": defFieldInert,
 	"AdditionalLandPlays": defFieldInert, "ConditionalLandPlays": defFieldInert, "CastPermissions": defFieldInert,
 	"GatedCastPermissions": defFieldInert, "CastTimings": defFieldInert,
-	"GrantedAlternativeCosts": defFieldInert, "OpeningHand": defFieldInert, "ChoosesCommanderColor": defFieldInert, "MulliganExileHand": defFieldInert, "MulliganRevealLookTop": defFieldInert,
+	"GrantedAlternativeCosts": defFieldInert, "OpeningHand": defFieldInert, "ChoosesCommanderColor": defFieldInert, "MulliganExileHand": defFieldInert, "MulliganRevealLookTop": defFieldInert, "ReverseMiracleCost": defFieldInert, "ScrycastCost": defFieldInert,
 	"LibraryTopVisible": defFieldInert, "LibraryTopVisibleWhen": defFieldInert, "LibraryTopVisibleIf": defFieldInert, "HandsRevealed": defFieldInert, "RevealsChosenPlayersDraws": defFieldInert, "RevealsEveryPlayersDraws": defFieldInert, "AttackOnlyNearestOpponentInChosenDirection": defFieldInert, "LooksAtFaceDownCreatures": defFieldInert, "DiscardByOpponent": defFieldInert, "DiscardByOpponentForHand": defFieldInert,
 	// PrintedColorless (Ghostfire) is a colour CDA read into the printed baseline.
 	"PrintedColorless": defFieldInert,

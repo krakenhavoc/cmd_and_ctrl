@@ -358,6 +358,8 @@ func BuildDef(spec Spec) *game.CardDef {
 		ChoosesCommanderColor:                      spec.ChoosesCommanderColor,
 		MulliganExileHand:                          spec.MulliganExileHand,
 		MulliganRevealLookTop:                      spec.MulliganRevealLookTop,
+		ReverseMiracleCost:                         spec.ReverseMiracleCost,
+		ScrycastCost:                               spec.ScrycastCost,
 		LibraryTopVisible:                          spec.LibraryTopVisible,
 		LibraryTopVisibleWhen:                      spec.LibraryTopVisibleWhen,
 		LibraryTopVisibleIf:                        spec.LibraryTopVisibleIf,

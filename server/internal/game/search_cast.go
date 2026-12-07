@@ -83,10 +83,11 @@ func (g *Game) openLibrarySearchLocked(player uuid.UUID) *PendingChoice {
 // their library because they are searching it and its own text says so.
 // Caller must hold g.mu.
 func (g *Game) searchCastOpenLocked(player uuid.UUID, card Card) bool {
-	if card.Owner != player || !castsWhileSearchingLibrary(card) {
+	if card.Owner != player {
 		return false
 	}
-	if g.openLibrarySearchLocked(player) == nil {
+	choice := g.openLibrarySearchLocked(player)
+	if choice == nil || (!castsWhileSearchingLibrary(card) && !reverseMiracleSearchCastLocked(choice, card)) {
 		return false
 	}
 	return slices.Contains(g.SearchCastableLocked(player), card.InstanceID)
@@ -98,7 +99,7 @@ func (g *Game) searchCastOpenLocked(player uuid.UUID, card Card) bool {
 // opponent's Aven Mindcensor) whose own text allows it. Nil when no
 // search is open. Caller must hold g.mu.
 func (g *Game) SearchCastableLocked(player uuid.UUID) []uuid.UUID {
-	if CatalogCastWhileSearchingLibrary == nil || g.openLibrarySearchLocked(player) == nil {
+	if g.openLibrarySearchLocked(player) == nil {
 		return nil
 	}
 	p := g.playerByIDLocked(player)
@@ -106,8 +107,11 @@ func (g *Game) SearchCastableLocked(player uuid.UUID) []uuid.UUID {
 		return nil
 	}
 	var out []uuid.UUID
+	choice := g.openLibrarySearchLocked(player)
 	for _, c := range g.searchableLibraryCards(player, p.Library.Cards) {
-		if castsWhileSearchingLibrary(c) {
+		// S9-13: a reverse miracle card that began the search at the
+		// bottom of the library (reverse_miracle.go).
+		if castsWhileSearchingLibrary(c) || reverseMiracleSearchCastLocked(choice, c) {
 			out = append(out, c.InstanceID)
 		}
 	}
@@ -120,13 +124,18 @@ func (g *Game) SearchCastableLocked(player uuid.UUID) []uuid.UUID {
 // instead and the searcher has the window to cast it. Caller must hold
 // g.mu.
 func (g *Game) libraryHoldsSearchCastLocked(player uuid.UUID, p *Player) bool {
-	if CatalogCastWhileSearchingLibrary == nil || p == nil {
+	if p == nil {
 		return false
 	}
 	for _, c := range g.searchableLibraryCards(player, p.Library.Cards) {
 		if castsWhileSearchingLibrary(c) {
 			return true
 		}
+	}
+	// S9-13: a reverse miracle card at the bottom of the library as the
+	// search begins (reverse_miracle.go).
+	if n := p.Library.Size(); n > 0 && reverseMiracleCost(&p.Library.Cards[0]) != "" {
+		return true
 	}
 	return false
 }
@@ -155,6 +164,12 @@ func (g *Game) castWhileSearchingLocked(player, cardID uuid.UUID, params CastSpe
 		return ErrCastZoneNotAllowed
 	}
 	params.FromZone = string(ZoneLibrary)
+	// S9-13: a reverse miracle card is cast only for its reverse miracle
+	// cost (reverse_miracle.go), whatever the client named; a card that
+	// also says "you may cast this card" while searching keeps its choice.
+	if c := g.findCardByIDLocked(cardID); c != nil && !castsWhileSearchingLibrary(*c) {
+		params.AlternativeCost = AltCostKeyReverseMiracle
+	}
 	params.ForceCast = false
 	params.PaperPayment = nil
 	params.Strict = true

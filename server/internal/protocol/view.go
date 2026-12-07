@@ -993,6 +993,13 @@ type PendingChoiceView struct {
 	// Panglacial Wurm). Each is cast with a cast_spell naming this prompt
 	// as `search_cast`; the search then goes on. Chooser-only.
 	SearchCastable []CardView `json:"search_castable,omitempty"`
+	// ScryCastable (S9-13) are the cards a scry prompt's chooser sees in
+	// their own library and may cast right now for their scrycast cost
+	// ("If you see this card while scrying, you may reveal it and cast it
+	// by paying {0}", Biting Remark). Each is cast with a cast_spell
+	// naming this prompt as `scry_cast`; the scry then goes on without
+	// it. Chooser-only.
+	ScryCastable []CardView `json:"scry_castable,omitempty"`
 	// ExchangesText marks a "copy_target" prompt whose pick is the
 	// creature to exchange text boxes with, not the object to copy (ADR
 	// 0160 Decision 6, Deadpool, Trading Card). Same answer, same empty
@@ -11798,6 +11805,15 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				}
 			}
 		}
+		// S9-13: the cards the scrying player may cast for their
+		// scrycast cost (game/scry_cast.go).
+		if c.Kind == game.PendingChoiceScry {
+			for _, id := range g.ScryCastableLocked(c.Chooser) {
+				if card, ok := g.LookupCardForEffect(id); ok {
+					v.ScryCastable = append(v.ScryCastable, viewOfCard(card))
+				}
+			}
+		}
 		// PendingChoiceSearchLibrary — the matching library cards the
 		// searcher may take. Only the chooser was marked a knower, so
 		// FilterViewFor redacts these for every other seat — and then
@@ -13478,6 +13494,10 @@ func filterPendingChoices(src []PendingChoiceView, isKnower func(CardView) bool,
 			out[i].ChooseDestination = ""
 			out[i].DistinctNames = false
 			continue
+		}
+		// S9-13: what a scrying player may cast is theirs alone.
+		if c.Chooser != viewerID {
+			out[i].ScryCastable = nil
 		}
 		if c.Kind == string(game.PendingChoiceSearchLibrary) && c.Chooser != viewerID {
 			out[i].Options = nil
