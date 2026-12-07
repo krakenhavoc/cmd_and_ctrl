@@ -365,6 +365,7 @@ body good-king-mog/copy-a-non-saga-token
 body gorbag-of-minas-morgul/modes
 body graf-reaver/destroy
 body grant/double-strike-and-trample-until-eot
+body granted-storm/copy
 body grave-betrayal/return
 body graveyard/gap7-return-listed-to-battlefield-tapped
 body graveyard/return-listed-to-hand
@@ -2708,6 +2709,7 @@ condition exiled-with/apple-of-eden-played
 condition fra-creature-c/lyra-combat-damage-to-a-player
 condition girl-in-the-fireplace/creature-combat-damage-to-player
 condition good-king-mog/you-cast-a-noncreature-spell
+condition granted-storm/cast-from-graveyard
 condition graveyard/card-into-an-opponents
 condition havengul-lich/you-cast-it
 condition leaves/the-linked-creature
