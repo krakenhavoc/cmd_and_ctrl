@@ -212,8 +212,15 @@ func TestF208AdaptiveArmorerDraftsAnEquipmentOntoTheBattlefieldAndAttachesItToAT
 	if eq == uuid.Nil {
 		t.Fatalf("the drafted %q is not on the battlefield", took)
 	}
+	// The drafted Equipment can carry its own enters trigger that also
+	// targets a creature (Maul of the Skyclaves), so answer every target
+	// prompt with the bear until the stack settles.
 	effectstest.AnswerPickTarget(t, g, bear)
 	effectstest.PassPriorityAroundTable(t, g)
+	for i := 0; i < 3; i++ {
+		effectstest.AnswerPickTargetIfOpen(t, g, bear)
+		effectstest.PassPriorityAroundTable(t, g)
+	}
 	if !effectstest.AttachedTo(t, g, eq, bear) {
 		t.Fatalf("%q is not attached to the target", took)
 	}
