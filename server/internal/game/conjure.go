@@ -109,7 +109,7 @@ type ConjureSpec struct {
 	// Power Nine" is nine).
 	Names []string
 	// Zone is ZoneHand, ZoneLibrary, ZoneGraveyard or ZoneBattlefield, or
-	// ZoneExile for a duplicate (ConjureDuplicateForEffect).
+	// ZoneExile for a duplicate (ConjureDuplicateForEffect) or a named card.
 	Zone ZoneKind
 	// Tapped, for a battlefield conjure, enters each card tapped ("conjure
 	// a card named Mishra's Foundry onto the battlefield tapped").
@@ -179,6 +179,13 @@ func (g *Game) ConjureForEffect(spec ConjureSpec) ([]uuid.UUID, error) {
 	}
 	switch spec.Zone {
 	case ZoneHand, ZoneLibrary, ZoneGraveyard:
+		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
+	case ZoneExile:
+		// A named card conjured into exile (Dazzling Flameweaver, Kayla's
+		// Kindling): the shared exile zone, as for a duplicate.
+		if spec.TokenCard {
+			return nil, ErrInvalidParam
+		}
 		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
 	case ZoneBattlefield:
 		if spec.TokenCard {

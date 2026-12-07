@@ -4079,5 +4079,1734 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Whenever a player casts their first multicolored spell each turn, each other player draws a card.",
 		"power": "3",
 		"toughness": "1"
+	},
+	{
+		"id": "847b4081-25c9-4a9a-a2f3-d5fdadbfe81b",
+		"oracle_id": "f9db72dc-9a5b-48a4-a86e-7464d9a2166a",
+		"name": "Abrade",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "Choose one —\n• Abrade deals 3 damage to target creature.\n• Destroy target artifact."
+	},
+	{
+		"id": "a508ffbe-aa58-4dae-b366-fea688b60755",
+		"oracle_id": "35df179a-c0e6-4ac1-a861-e6e9b4d1614d",
+		"name": "Acclaimed Contender",
+		"layout": "normal",
+		"type_line": "Creature — Human Knight",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "When this creature enters, if you control another Knight, look at the top five cards of your library. You may reveal a Knight, Aura, Equipment, or legendary artifact card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "84ec79d8-c8de-46be-9d82-5e6bd5de9cad",
+		"oracle_id": "29e1c6e3-d76e-4388-b4e9-f732fdec4338",
+		"name": "Angelfire Ignition",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{1}{R}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"R",
+			"W"
+		],
+		"color_identity": [
+			"R",
+			"W"
+		],
+		"keywords": [
+			"Flashback"
+		],
+		"oracle_text": "Put two +1/+1 counters on target creature. It gains vigilance, trample, lifelink, indestructible, and haste until end of turn.\nFlashback {2}{R}{W} (You may cast this card from your graveyard for its flashback cost. Then exile it.)"
+	},
+	{
+		"id": "9b505c78-5dbd-483d-92bb-5144060e962f",
+		"oracle_id": "9bf4ee0f-6e28-4793-b251-f81ee444a119",
+		"name": "Assault Strobe",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "Target creature gains double strike until end of turn. (It deals both first-strike and regular combat damage.)"
+	},
+	{
+		"id": "7688ad33-62b2-46ab-b15b-2e20c28710de",
+		"oracle_id": "5eff8a06-e0d6-435a-a7c0-db9f9d98636a",
+		"name": "Banefire",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{X}{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "Banefire deals X damage to any target.\nIf X is 5 or more, this spell can't be countered and the damage can't be prevented."
+	},
+	{
+		"id": "9bfe337c-4b8c-42ce-8c43-4c95051d09ac",
+		"oracle_id": "32eb5d30-f4e7-48ef-b5f6-051ddddd4175",
+		"name": "Barge In",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "Target attacking creature gets +2/+2 until end of turn. Each attacking non-Human creature gains trample until end of turn."
+	},
+	{
+		"id": "a154dadc-be5b-4ad6-9946-bdc54c251bff",
+		"oracle_id": "789e034c-7f4a-4fd5-9dd8-48313742126e",
+		"name": "Become Brutes",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Role token"
+		],
+		"oracle_text": "One or two target creatures each gain haste until end of turn. For each of those creatures, create a Monster Role token attached to it. (If you control another Role on it, put that one into the graveyard. Enchanted creature gets +1/+1 and has trample.)"
+	},
+	{
+		"id": "fc395215-a2ec-49e1-9b1b-f8fcfe73e361",
+		"oracle_id": "2cc439e8-d112-44e6-bc5a-6e99333c519a",
+		"name": "Benalish Marshal",
+		"layout": "normal",
+		"type_line": "Creature — Human Knight",
+		"mana_cost": "{W}{W}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "Other creatures you control get +1/+1.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "a547f55f-7576-4344-9378-a7230f15213b",
+		"oracle_id": "258a78cc-a9f3-459a-9837-93a9856f72db",
+		"name": "Blacklance Paragon",
+		"layout": "normal",
+		"type_line": "Creature — Human Knight",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Flash"
+		],
+		"oracle_text": "Flash\nWhen this creature enters, target Knight gains deathtouch and lifelink until end of turn.",
+		"power": "3",
+		"toughness": "1"
+	},
+	{
+		"id": "42665f2d-0815-44d9-a5a9-c7ec4226bcf0",
+		"oracle_id": "34400cf5-b8c4-4cf2-9186-51f12037cc51",
+		"name": "Blade Juggler",
+		"layout": "normal",
+		"type_line": "Creature — Human Rogue",
+		"mana_cost": "{4}{B}",
+		"cmc": 5.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {2}{B} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nWhen this creature enters, it deals 1 damage to you and you draw a card.",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
+		"id": "024bf289-2802-4f11-aebf-9373ffbd9c46",
+		"oracle_id": "9041338d-b660-4fc2-922f-cdf9d1a25993",
+		"name": "Body Count",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {B} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nDraw a card for each creature that died under your control this turn."
+	},
+	{
+		"id": "2069310a-9fb6-41b7-bbd5-849e3df05632",
+		"oracle_id": "34f0beae-a8e2-4474-9f7f-4735d3f26863",
+		"name": "Boon of Safety",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Scry"
+		],
+		"oracle_text": "Put a shield counter on target creature. (If it would be dealt damage or destroyed, remove a shield counter from it instead.)\nScry 1."
+	},
+	{
+		"id": "0d650ea3-2e80-4bcf-b800-7f2063d2acd9",
+		"oracle_id": "7c520355-1ab8-4d6d-9a29-0f63d6b60024",
+		"name": "Cavalier of Dawn",
+		"layout": "normal",
+		"type_line": "Creature — Elemental Knight",
+		"mana_cost": "{2}{W}{W}{W}",
+		"cmc": 5.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance\nWhen this creature enters, destroy up to one target nonland permanent. Its controller creates a 3/3 colorless Golem artifact creature token.\nWhen this creature dies, return target artifact or enchantment card from your graveyard to your hand.",
+		"power": "4",
+		"toughness": "6"
+	},
+	{
+		"id": "a1f0a051-325f-4853-9529-7206f02787e3",
+		"oracle_id": "27c2b8ce-17b9-4f6c-8444-3bdc636dd413",
+		"name": "Cavalier of Night",
+		"layout": "normal",
+		"type_line": "Creature — Elemental Knight",
+		"mana_cost": "{2}{B}{B}{B}",
+		"cmc": 5.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Lifelink"
+		],
+		"oracle_text": "Lifelink\nWhen this creature enters, you may sacrifice another creature. When you do, destroy target creature an opponent controls.\nWhen this creature dies, return target creature card with mana value 3 or less from your graveyard to the battlefield.",
+		"power": "4",
+		"toughness": "5"
+	},
+	{
+		"id": "0b0a1005-0ba0-4903-b9a8-e9d7e4aa830a",
+		"oracle_id": "c01aafb8-3da5-4eb1-8731-2a223e747d63",
+		"name": "Champion's Helm",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +2/+2.\nAs long as equipped creature is legendary, it has hexproof. (It can't be the target of spells or abilities your opponents control.)\nEquip {1}"
+	},
+	{
+		"id": "1f3013bf-9647-4bdb-a638-d299ae00f88e",
+		"oracle_id": "db70ddae-0ac1-47f2-9158-8448e337a08f",
+		"name": "Cheeky House-Mouse // Squeak By",
+		"layout": "adventure",
+		"type_line": "Creature — Mouse // Sorcery — Adventure",
+		"mana_cost": "{W} // {W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"power": "2",
+		"toughness": "1",
+		"card_faces": [
+			{
+				"name": "Cheeky House-Mouse",
+				"mana_cost": "{W}",
+				"type_line": "Creature — Mouse",
+				"oracle_text": "",
+				"power": "2",
+				"toughness": "1"
+			},
+			{
+				"name": "Squeak By",
+				"mana_cost": "{W}",
+				"type_line": "Sorcery — Adventure",
+				"oracle_text": "Target creature you control gets +1/+1 until end of turn. It can't be blocked by creatures with power 3 or greater this turn."
+			}
+		]
+	},
+	{
+		"id": "492d77e5-acc6-41b8-8930-f39d69234919",
+		"oracle_id": "993b92f4-4160-4171-9e67-90dc935030fe",
+		"name": "Cleansing Wildfire",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "Destroy target land. Its controller may search their library for a basic land card, put it onto the battlefield tapped, then shuffle.\nDraw a card."
+	},
+	{
+		"id": "50032873-9afe-4240-bf9f-e37cb452fd84",
+		"oracle_id": "273f5483-b67e-4dd6-bba8-c0a047fa34d7",
+		"name": "Crackle with Power",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{X}{X}{X}{R}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "Crackle with Power deals five times X damage to each of up to X targets."
+	},
+	{
+		"id": "3c7b3b25-d4b3-4451-9f5c-6eb369541175",
+		"oracle_id": "93596258-bb44-4aa3-833d-9a0ab16b5ec1",
+		"name": "Crumb and Get It",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Gift",
+			"Food"
+		],
+		"oracle_text": "Gift a Food (You may promise an opponent a gift as you cast this spell. If you do, they create a Food token before its other effects. It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\nTarget creature you control gets +2/+2 until end of turn. If the gift was promised, that creature also gains indestructible until end of turn."
+	},
+	{
+		"id": "055d3a93-6c9a-4c03-a2f4-17a41fa8f0b1",
+		"oracle_id": "53f7c868-b03e-4fc2-8dcf-a75bbfa3272b",
+		"name": "Dark Ritual",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{B}",
+		"cmc": 1.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"produced_mana": [
+			"B"
+		],
+		"oracle_text": "Add {B}{B}{B}."
+	},
+	{
+		"id": "28aff771-bcdb-428b-882c-9f2376ed337b",
+		"oracle_id": "70973a2d-66e6-4662-ab10-99678775dda1",
+		"name": "Dauntless Bodyguard",
+		"layout": "normal",
+		"type_line": "Creature — Human Knight",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "As this creature enters, choose another creature you control.\nSacrifice this creature: The chosen creature gains indestructible until end of turn.",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
+		"id": "f5b2c21a-419d-4896-82e3-1b5cb32b158e",
+		"oracle_id": "4354eb0a-28c5-4f3f-8e78-fd7eec230c7b",
+		"name": "Dead Revels",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{3}{B}",
+		"cmc": 4.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {1}{B} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nReturn up to two target creature cards from your graveyard to your hand."
+	},
+	{
+		"id": "9473c9bc-458e-4879-8abb-9b43be85e4be",
+		"oracle_id": "f8c2d9c5-6fe6-4698-9972-83cdd625d94b",
+		"name": "Defiant Strike",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "Target creature gets +1/+0 until end of turn.\nDraw a card."
+	},
+	{
+		"id": "73f8710c-9c5e-4d11-b45f-0728c54bd631",
+		"oracle_id": "0dbd6e47-a8b4-4268-ba44-8924cd4963a6",
+		"name": "Drill Bit",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {B} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nTarget player reveals their hand. You choose a nonland card from it. That player discards that card."
+	},
+	{
+		"id": "ea11f546-4f7c-4649-9e6e-65d0a3ef3912",
+		"oracle_id": "8eb7c0a5-6190-40de-b473-2d1daa3bbe28",
+		"name": "Dualcaster Mage",
+		"layout": "normal",
+		"type_line": "Creature — Human Wizard",
+		"mana_cost": "{1}{R}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Flash"
+		],
+		"oracle_text": "Flash\nWhen this creature enters, copy target instant or sorcery spell. You may choose new targets for the copy.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "249f7f17-1fd6-417f-9500-1835af61bdac",
+		"oracle_id": "33d405ea-7a9a-4970-b70f-9c05d90dd6f0",
+		"name": "Duress",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{B}",
+		"cmc": 1.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"oracle_text": "Target opponent reveals their hand. You choose a noncreature, nonland card from it. That player discards that card."
+	},
+	{
+		"id": "85e29bdc-938e-4132-813e-70c5e922efaf",
+		"oracle_id": "4a59d86e-405d-4c70-b2a5-c64f5cecfd9e",
+		"name": "Electrodominance",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{X}{R}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "Electrodominance deals X damage to any target. You may cast a spell with mana value X or less from your hand without paying its mana cost."
+	},
+	{
+		"id": "32bee083-859e-407c-99ad-3fb74b1d4233",
+		"oracle_id": "4d6120d6-fcce-40bc-9fc6-e1f5beb6c728",
+		"name": "Embercleave",
+		"layout": "normal",
+		"type_line": "Legendary Artifact — Equipment",
+		"mana_cost": "{4}{R}{R}",
+		"cmc": 6.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Equip",
+			"Flash"
+		],
+		"oracle_text": "Flash\nThis spell costs {1} less to cast for each attacking creature you control.\nWhen Embercleave enters, attach it to target creature you control.\nEquipped creature gets +1/+1 and has double strike and trample.\nEquip {3}"
+	},
+	{
+		"id": "e9116aa0-1993-4f4a-9a1d-0561d0fbcba9",
+		"oracle_id": "3a59c882-8bb8-49ba-862f-125020dd5bec",
+		"name": "Empty the Warrens",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{3}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Storm"
+		],
+		"oracle_text": "Create two 1/1 red Goblin creature tokens.\nStorm (When you cast this spell, copy it for each spell cast before it this turn.)"
+	},
+	{
+		"id": "0a96cd29-b1d4-45e0-9473-d36536f80bdb",
+		"oracle_id": "30d79f61-f9d9-441a-b600-83721af8553b",
+		"name": "Explosive Singularity",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{8}{R}{R}",
+		"cmc": 10.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "As an additional cost to cast this spell, you may tap any number of untapped creatures you control. This spell costs {1} less to cast for each creature tapped this way.\nExplosive Singularity deals 10 damage to any target."
+	},
+	{
+		"id": "9fb41503-8632-4bf1-9bfe-6d9b9993c337",
+		"oracle_id": "c61b05b8-00f1-4371-9856-c65852b4ca02",
+		"name": "Feather of Flight",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Enchant",
+			"Flash"
+		],
+		"oracle_text": "Flash\nEnchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature gets +1/+0 and has flying."
+	},
+	{
+		"id": "92bfd2c6-2226-4f92-bb77-e614ad096996",
+		"oracle_id": "27e9db49-7af7-4bef-ad4c-bf5dfb92030d",
+		"name": "Fog",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [],
+		"oracle_text": "Prevent all combat damage that would be dealt this turn."
+	},
+	{
+		"id": "03f6e465-8cfd-4eb6-a32e-76fc47934100",
+		"oracle_id": "896ea218-3019-47e4-b0a0-2487335872bb",
+		"name": "Force Spike",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [],
+		"oracle_text": "Counter target spell unless its controller pays {1}."
+	},
+	{
+		"id": "06373318-e548-4664-b227-17e3b6fd0a88",
+		"oracle_id": "973c684c-a396-4e40-8aaa-365bc64a6f9a",
+		"name": "Galvanic Relay",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Storm"
+		],
+		"oracle_text": "Exile the top card of your library. During your next turn, you may play that card.\nStorm (When you cast this spell, copy it for each spell cast before it this turn.)"
+	},
+	{
+		"id": "90183d4d-c231-4e45-b1fc-2699b33a3733",
+		"oracle_id": "0c4f9284-8b68-46c1-913c-9bd5b2653d06",
+		"name": "Gate of the Black Dragon",
+		"layout": "normal",
+		"type_line": "Land — Swamp Gate",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Seek"
+		],
+		"produced_mana": [
+			"B"
+		],
+		"oracle_text": "({T}: Add {B}.)\nGate of the Black Dragon enters the battlefield tapped.\n{3}{B}, {T}: Seek a nonland card. Activate only once."
+	},
+	{
+		"id": "a902d474-0d02-449e-ab6c-8c2f32c99384",
+		"oracle_id": "eb64ece7-e75f-4812-89cc-9522beb5219e",
+		"name": "Gate to Manorborn",
+		"layout": "normal",
+		"type_line": "Land — Forest Gate",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Seek"
+		],
+		"produced_mana": [
+			"G"
+		],
+		"oracle_text": "({T}: Add {G}.)\nGate to Manorborn enters the battlefield tapped.\n{3}{G}, {T}: Seek a nonland card. Activate only once."
+	},
+	{
+		"id": "86382685-e54c-4152-a500-2148a2d6b5a4",
+		"oracle_id": "357132e0-1d8d-4d2d-a73d-b3e0f4196310",
+		"name": "Gate to Seatower",
+		"layout": "normal",
+		"type_line": "Land — Island Gate",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Seek"
+		],
+		"produced_mana": [
+			"U"
+		],
+		"oracle_text": "({T}: Add {U}.)\nGate to Seatower enters the battlefield tapped.\n{3}{U}, {T}: Seek a nonland card. Activate only once."
+	},
+	{
+		"id": "f8532b98-b69e-4d43-9ec8-0587572a0dff",
+		"oracle_id": "d95a2bc0-011a-4506-88ce-d950585f44e2",
+		"name": "Gate to Tumbledown",
+		"layout": "normal",
+		"type_line": "Land — Mountain Gate",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Seek"
+		],
+		"produced_mana": [
+			"R"
+		],
+		"oracle_text": "({T}: Add {R}.)\nGate to Tumbledown enters the battlefield tapped.\n{3}{R}, {T}: Seek a nonland card. Activate only once."
+	},
+	{
+		"id": "985d1b57-42e0-41a2-a9c6-2f5427c0c1c9",
+		"oracle_id": "ee6fe023-5917-4055-b379-0d3958b40ce7",
+		"name": "Gate to the Citadel",
+		"layout": "normal",
+		"type_line": "Land — Plains Gate",
+		"mana_cost": "",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Seek"
+		],
+		"produced_mana": [
+			"W"
+		],
+		"oracle_text": "({T}: Add {W}.)\nGate to the Citadel enters the battlefield tapped.\n{3}{W}, {T}: Seek a nonland card. Activate only once."
+	},
+	{
+		"id": "fd1f95bf-48ea-455a-8a6c-0249b11c8900",
+		"oracle_id": "5748ebf1-24e3-499d-ab7c-c2cebd462a24",
+		"name": "Giant Growth",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [],
+		"oracle_text": "Target creature gets +3/+3 until end of turn."
+	},
+	{
+		"id": "e3e2d90a-3557-49d5-9986-cb50fd31f396",
+		"oracle_id": "ebd2d760-5ad8-4027-b124-171822f3edfe",
+		"name": "Grapeshot",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Storm"
+		],
+		"oracle_text": "Grapeshot deals 1 damage to any target.\nStorm (When you cast this spell, copy it for each spell cast before it this turn. You may choose new targets for the copies.)"
+	},
+	{
+		"id": "93e2bb74-22f8-4fd1-b5cc-21bdaf744e68",
+		"oracle_id": "8e04a5e0-e22c-430b-a39a-c9f38e16ea86",
+		"name": "Guardian of Faith",
+		"layout": "normal",
+		"type_line": "Creature — Spirit Knight",
+		"mana_cost": "{1}{W}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Vigilance",
+			"Flash"
+		],
+		"oracle_text": "Flash\nVigilance\nWhen this creature enters, any number of other target creatures you control phase out. (Treat them and anything attached to them as though they don't exist until their controller's next turn.)",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
+		"id": "44c581ec-3277-4557-bd47-df3d7d3a9cef",
+		"oracle_id": "c6bdaf76-6a03-4695-9c4b-f040e73435af",
+		"name": "Guttersnipe",
+		"layout": "normal",
+		"type_line": "Creature — Goblin Shaman",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "Whenever you cast an instant or sorcery spell, this creature deals 2 damage to each opponent.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "a41335c2-3d11-4f95-8d9f-66b04398c10b",
+		"oracle_id": "65ce903f-8c3e-4283-9b6e-ee9b3176f059",
+		"name": "Hackrobat",
+		"layout": "normal",
+		"type_line": "Creature — Human Rogue",
+		"mana_cost": "{1}{B}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"B",
+			"R"
+		],
+		"color_identity": [
+			"B",
+			"R"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {B}{R} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\n{B}: This creature gains deathtouch until end of turn.\n{R}: This creature gets +2/-2 until end of turn.",
+		"power": "2",
+		"toughness": "3"
+	},
+	{
+		"id": "cb0e3fc0-2eac-4a44-bbe2-f31c8c3eb43e",
+		"oracle_id": "0c595dc4-3692-424e-8699-9e8e663b32cc",
+		"name": "Hag of Ceaseless Torment",
+		"layout": "normal",
+		"type_line": "Creature — Hag Warlock",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"oracle_text": "At the beginning of your upkeep, each opponent loses 3 life unless that player sacrifices a nonland permanent or discards a card.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "dd83d03a-4741-49d6-94be-64ed516679ec",
+		"oracle_id": "484e8e49-e604-4721-95a4-dd69eb11d4c6",
+		"name": "Hag of Dark Duress",
+		"layout": "normal",
+		"type_line": "Creature — Hag Warlock",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"oracle_text": "At the beginning of your upkeep, each opponent discards a card.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "9079b01a-d595-4085-9e75-59e31827efeb",
+		"oracle_id": "040cbd08-7c8c-46c4-9ab6-d7ec0c43f9d2",
+		"name": "Hag of Death's Legion",
+		"layout": "normal",
+		"type_line": "Creature — Hag Warlock",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"oracle_text": "At the beginning of your upkeep, create a 1/1 black Skeleton creature token.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "6238ccbc-056b-4d0f-b9bb-2ae6d0fe1d9d",
+		"oracle_id": "051333e4-a826-46e8-a46e-1571078112fc",
+		"name": "Hag of Inner Weakness",
+		"layout": "normal",
+		"type_line": "Creature — Hag Warlock",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"oracle_text": "At the beginning of your upkeep, target creature an opponent controls gets -2/-1 until your next turn.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "f0cf77ca-4d3f-48d0-ace5-171c6205b874",
+		"oracle_id": "0a0ea69d-6753-4222-8eee-d2bd73c7ff87",
+		"name": "Hag of Mage's Doom",
+		"layout": "normal",
+		"type_line": "Creature — Hag Warlock",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"oracle_text": "Warlocks you control have \"Ward—Pay 2 life.\"",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "dec01518-b7c8-424f-97d6-455775204fb8",
+		"oracle_id": "4ddb6c2c-876e-4e7c-b97d-90dd3c52930f",
+		"name": "Hag of Noxious Nightmares",
+		"layout": "normal",
+		"type_line": "Creature — Hag Warlock",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"oracle_text": "Warlocks you control have menace.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "840adce7-db06-4647-8f7a-a37d6ffdf3c7",
+		"oracle_id": "e6b3028c-5ad6-4802-a414-3084ec02786e",
+		"name": "Hag of Scoured Thoughts",
+		"layout": "normal",
+		"type_line": "Creature — Hag Warlock",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Mill"
+		],
+		"oracle_text": "At the beginning of your upkeep, each opponent mills five cards. Then exile each opponent's graveyard.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "8ce4b91a-ed06-4eeb-b225-7d87d798cddc",
+		"oracle_id": "32a9dac0-247e-42d5-bfd3-465043515e12",
+		"name": "Hag of Syphoned Breath",
+		"layout": "normal",
+		"type_line": "Creature — Hag Warlock",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"oracle_text": "At the beginning of your upkeep, each opponent loses 2 life and you gain 2 life.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "cc6b624f-50ba-4d8f-a518-8ec940cdea40",
+		"oracle_id": "c28fcb1c-3234-4a2a-b43c-737b81219dc8",
+		"name": "Hag of Twisted Visions",
+		"layout": "normal",
+		"type_line": "Creature — Hag Warlock",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Scry"
+		],
+		"oracle_text": "At the beginning of your upkeep, scry 2.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "d2df1477-d865-4f2d-806f-ed7e319c84c7",
+		"oracle_id": "c15bb7eb-aaaa-4468-9641-8f706d6137e8",
+		"name": "History of Benalia",
+		"layout": "saga",
+		"type_line": "Enchantment — Saga",
+		"mana_cost": "{1}{W}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "(As this Saga enters and after your draw step, add a lore counter. Sacrifice after III.)\nI, II — Create a 2/2 white Knight creature token with vigilance.\nIII — Knights you control get +2/+1 until end of turn."
+	},
+	{
+		"id": "0ee1b75a-18e3-43ce-a1db-b27fd1771279",
+		"oracle_id": "5b677e88-bcc9-4a55-9c89-8bbd0e2344dc",
+		"name": "Junk Winder",
+		"layout": "normal",
+		"type_line": "Creature — Serpent",
+		"mana_cost": "{5}{U}{U}",
+		"cmc": 7.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Affinity"
+		],
+		"oracle_text": "Affinity for tokens (This spell costs {1} less to cast for each token you control.)\nWhenever a token you control enters, tap target nonland permanent an opponent controls. It doesn't untap during its controller's next untap step.",
+		"power": "5",
+		"toughness": "6"
+	},
+	{
+		"id": "29425426-7bf2-4872-aa35-c12c22801edd",
+		"oracle_id": "3b4eaa50-dff6-4825-97da-42b2f5554218",
+		"name": "Knight of the Ebon Legion",
+		"layout": "normal",
+		"type_line": "Creature — Vampire Knight",
+		"mana_cost": "{B}",
+		"cmc": 1.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"oracle_text": "{2}{B}: This creature gets +3/+3 and gains deathtouch until end of turn.\nAt the beginning of your end step, if a player lost 4 or more life this turn, put a +1/+1 counter on this creature. (Damage causes loss of life.)",
+		"power": "1",
+		"toughness": "2"
+	},
+	{
+		"id": "21775491-53e7-4654-8d23-54d0acd89299",
+		"oracle_id": "8d286376-f386-43ab-a9bd-8478fb9e2497",
+		"name": "Light Up the Stage",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {R} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nExile the top two cards of your library. Until the end of your next turn, you may play those cards."
+	},
+	{
+		"id": "5607e6b2-ae16-4783-9054-71adcde71e2e",
+		"oracle_id": "5b6f655b-1518-4ab1-8765-3f549819ef3b",
+		"name": "Light of Hope",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "Choose one —\n• You gain 4 life.\n• Destroy target enchantment.\n• Put a +1/+1 counter on target creature."
+	},
+	{
+		"id": "659ef698-96ea-4fa9-b63c-0da93a2d1e78",
+		"oracle_id": "ca204b66-8d0c-431a-8d34-282f7c2d17da",
+		"name": "Lightning Greaves",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature has haste and shroud. (It can't be the target of spells or abilities.)\nEquip {0}"
+	},
+	{
+		"id": "5cfcf83f-089c-4e35-855e-b61b98bb1cd8",
+		"oracle_id": "c657626f-7444-4c26-842c-dda9b9656fa3",
+		"name": "Mabel's Mettle",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "Target creature gets +2/+2 until end of turn. Up to one other target creature gets +1/+1 until end of turn."
+	},
+	{
+		"id": "95bea61d-986c-4e01-a82d-25e47986375e",
+		"oracle_id": "e8c7566d-7cc0-48af-a986-83223ec7e06c",
+		"name": "Midnight Reaper",
+		"layout": "normal",
+		"type_line": "Creature — Zombie Knight",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [],
+		"oracle_text": "Whenever a nontoken creature you control dies, this creature deals 1 damage to you and you draw a card.",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
+		"id": "0bc29ce4-1741-477b-8c25-040e30e5dd24",
+		"oracle_id": "a167d593-cded-43e1-b9bb-2287dbd0cbec",
+		"name": "Moment of Heroism",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "Target creature gets +2/+2 and gains lifelink until end of turn. (Damage dealt by the creature also causes its controller to gain that much life.)"
+	},
+	{
+		"id": "dd239710-62ef-43b5-aea2-e82bb385744d",
+		"oracle_id": "1080c5b5-6651-4c6a-93e6-099fbe389e26",
+		"name": "Murderous Rider // Swift End",
+		"layout": "adventure",
+		"type_line": "Creature — Zombie Knight // Instant — Adventure",
+		"mana_cost": "{1}{B}{B} // {1}{B}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Lifelink"
+		],
+		"power": "2",
+		"toughness": "3",
+		"card_faces": [
+			{
+				"name": "Murderous Rider",
+				"mana_cost": "{1}{B}{B}",
+				"type_line": "Creature — Zombie Knight",
+				"oracle_text": "Lifelink\nWhen this creature dies, put it on the bottom of its owner's library.",
+				"power": "2",
+				"toughness": "3"
+			},
+			{
+				"name": "Swift End",
+				"mana_cost": "{1}{B}{B}",
+				"type_line": "Instant — Adventure",
+				"oracle_text": "Destroy target creature or planeswalker. You lose 2 life. (Then exile this card. You may cast the creature later from exile.)"
+			}
+		]
+	},
+	{
+		"id": "83731072-3c9f-4e47-802c-b54a59b865f8",
+		"oracle_id": "c45e96cb-2539-4e00-9fff-782a182c2f4b",
+		"name": "Nezahal, Primal Tide",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Elder Dinosaur",
+		"mana_cost": "{5}{U}{U}",
+		"cmc": 7.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [],
+		"oracle_text": "This spell can't be countered.\nYou have no maximum hand size.\nWhenever an opponent casts a noncreature spell, draw a card.\nDiscard three cards: Exile Nezahal. Return it to the battlefield tapped under its owner's control at the beginning of the next end step.",
+		"power": "7",
+		"toughness": "7"
+	},
+	{
+		"id": "8cbcebc2-e0f7-452a-9698-73e651095256",
+		"oracle_id": "2db17cfc-0947-407f-bd53-d64a48eec314",
+		"name": "Order of Midnight // Alter Fate",
+		"layout": "adventure",
+		"type_line": "Creature — Human Knight // Sorcery — Adventure",
+		"mana_cost": "{1}{B} // {1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"power": "2",
+		"toughness": "2",
+		"card_faces": [
+			{
+				"name": "Order of Midnight",
+				"mana_cost": "{1}{B}",
+				"type_line": "Creature — Human Knight",
+				"oracle_text": "Flying\nThis creature can't block.",
+				"power": "2",
+				"toughness": "2"
+			},
+			{
+				"name": "Alter Fate",
+				"mana_cost": "{1}{B}",
+				"type_line": "Sorcery — Adventure",
+				"oracle_text": "Return target creature card from your graveyard to your hand. (Then exile this card. You may cast the creature later from exile.)"
+			}
+		]
+	},
+	{
+		"id": "f1ba925b-9216-4e37-814d-b061950b3998",
+		"oracle_id": "6de2d53c-06e3-4c56-a5cf-c9cb2db42527",
+		"name": "Pursued Whale",
+		"layout": "normal",
+		"type_line": "Creature — Whale",
+		"mana_cost": "{5}{U}{U}",
+		"cmc": 7.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [],
+		"oracle_text": "When this creature enters, each opponent creates a 1/1 red Pirate creature token with \"This token can't block\" and \"Creatures you control attack each combat if able.\"\nSpells your opponents cast that target this creature cost {3} more to cast.",
+		"power": "8",
+		"toughness": "8"
+	},
+	{
+		"id": "bf8dad4d-bc4f-46fb-892c-dbf6481cdc46",
+		"oracle_id": "2e7a03ac-44bb-45f1-b209-85fc3b6e90d3",
+		"name": "Rafter Demon",
+		"layout": "normal",
+		"type_line": "Creature — Demon",
+		"mana_cost": "{2}{B}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"B",
+			"R"
+		],
+		"color_identity": [
+			"B",
+			"R"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {3}{B}{R} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nWhen this creature enters, if its spectacle cost was paid, each opponent discards a card.",
+		"power": "4",
+		"toughness": "2"
+	},
+	{
+		"id": "49aa1d61-0292-4056-b797-9d4d4286d7b1",
+		"oracle_id": "bad5b8d4-9089-4ebd-8eaa-07552737c527",
+		"name": "Rix Maadi Reveler",
+		"layout": "normal",
+		"type_line": "Creature — Human Shaman",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"B",
+			"R"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {2}{B}{R} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nWhen this creature enters, discard a card, then draw a card. If this creature's spectacle cost was paid, instead discard your hand, then draw three cards.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "1dab4acc-1aa4-4497-99d0-551c6206a4e6",
+		"oracle_id": "02238355-9c84-4ae0-b850-269f460144a8",
+		"name": "Seasoned Pyromancer",
+		"layout": "normal",
+		"type_line": "Creature — Human Shaman",
+		"mana_cost": "{1}{R}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "When this creature enters, discard two cards, then draw two cards. For each nonland card discarded this way, create a 1/1 red Elemental creature token.\n{3}{R}{R}, Exile this card from your graveyard: Create two 1/1 red Elemental creature tokens.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "7d67e614-03d2-4034-b82f-25962fc378d4",
+		"oracle_id": "ddc7f59a-bbb1-4ba1-82c8-6813fd191940",
+		"name": "Siege-Gang Commander",
+		"layout": "normal",
+		"type_line": "Creature — Goblin",
+		"mana_cost": "{3}{R}{R}",
+		"cmc": 5.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "When this creature enters, create three 1/1 red Goblin creature tokens.\n{1}{R}, Sacrifice a Goblin: This creature deals 2 damage to any target.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "23051bcf-2326-4527-bdab-032915ff271a",
+		"oracle_id": "c43b616e-ef87-4c12-810b-a1a3260168fa",
+		"name": "Skewer the Critics",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {R} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nSkewer the Critics deals 3 damage to any target."
+	},
+	{
+		"id": "1cd477f5-53e9-446a-b717-5796d87672ba",
+		"oracle_id": "11ad6e75-9bbd-40ea-b04a-e6a61db3bcda",
+		"name": "Smitten Swordmaster // Curry Favor",
+		"layout": "adventure",
+		"type_line": "Creature — Human Knight // Sorcery — Adventure",
+		"mana_cost": "{1}{B} // {B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Lifelink"
+		],
+		"power": "2",
+		"toughness": "1",
+		"card_faces": [
+			{
+				"name": "Smitten Swordmaster",
+				"mana_cost": "{1}{B}",
+				"type_line": "Creature — Human Knight",
+				"oracle_text": "Lifelink",
+				"power": "2",
+				"toughness": "1"
+			},
+			{
+				"name": "Curry Favor",
+				"mana_cost": "{B}",
+				"type_line": "Sorcery — Adventure",
+				"oracle_text": "You gain X life and each opponent loses X life, where X is the number of Knights you control."
+			}
+		]
+	},
+	{
+		"id": "c78aa786-a6ea-429f-a9e1-48f848578af3",
+		"oracle_id": "6a290adf-7b75-451e-bb79-9c13e10b38aa",
+		"name": "Spawn of Mayhem",
+		"layout": "normal",
+		"type_line": "Creature — Demon",
+		"mana_cost": "{2}{B}{B}",
+		"cmc": 4.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Flying",
+			"Spectacle",
+			"Trample"
+		],
+		"oracle_text": "Spectacle {1}{B}{B} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nFlying, trample\nAt the beginning of your upkeep, this creature deals 1 damage to each player. Then if you have 10 or less life, put a +1/+1 counter on this creature.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "58f70b8a-62ec-4ae6-97d2-3c6ae86a3602",
+		"oracle_id": "e9b403db-8981-440f-a451-aa77ae3cf006",
+		"name": "Spikewheel Acrobat",
+		"layout": "normal",
+		"type_line": "Creature — Human Rogue",
+		"mana_cost": "{3}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {2}{R} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)",
+		"power": "5",
+		"toughness": "2"
+	},
+	{
+		"id": "1ffe5f80-a2ac-41b8-8fce-fd3485643557",
+		"oracle_id": "fac42229-4f5f-4d04-85dd-5031d4e435aa",
+		"name": "Sword of Body and Mind",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip",
+			"Mill"
+		],
+		"oracle_text": "Equipped creature gets +2/+2 and has protection from green and from blue.\nWhenever equipped creature deals combat damage to a player, you create a 2/2 green Wolf creature token and that player mills ten cards.\nEquip {2}"
+	},
+	{
+		"id": "47c187b0-f196-4180-bbe0-d7f470974880",
+		"oracle_id": "d0901053-6de0-46d0-9ee3-8d40510236c1",
+		"name": "Sword of Feast and Famine",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +2/+2 and has protection from black and from green.\nWhenever equipped creature deals combat damage to a player, that player discards a card and you untap all lands you control.\nEquip {2}"
+	},
+	{
+		"id": "908770e0-5927-486a-b99b-64f165da4d90",
+		"oracle_id": "2ccdc60a-49a9-44b9-a7af-0ebf18b26785",
+		"name": "Sword of Fire and Ice",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +2/+2 and has protection from red and from blue.\nWhenever equipped creature deals combat damage to a player, this Equipment deals 2 damage to any target and you draw a card.\nEquip {2}"
+	},
+	{
+		"id": "c129ca9f-f9e1-4a6f-9601-8beab332d033",
+		"oracle_id": "01c8a554-45a6-46ca-b40a-af0fd4529e40",
+		"name": "Sword of Light and Shadow",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +2/+2 and has protection from white and from black.\nWhenever equipped creature deals combat damage to a player, you gain 3 life and you may return up to one target creature card from your graveyard to your hand.\nEquip {2}"
+	},
+	{
+		"id": "8b6378ca-089c-4c39-833d-de8eb7c598ba",
+		"oracle_id": "b10ad415-0aae-4d70-82e6-a4055a40cbe4",
+		"name": "Sword of War and Peace",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +2/+2 and has protection from red and from white.\nWhenever equipped creature deals combat damage to a player, this Equipment deals damage to that player equal to the number of cards in their hand and you gain 1 life for each card in your hand.\nEquip {2}"
+	},
+	{
+		"id": "4645eebf-c9fc-4ee7-b646-61dc1205b4b0",
+		"oracle_id": "b1544f21-7e98-461b-aed5-e748b0168c52",
+		"name": "Swords to Plowshares",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "Exile target creature. Its controller gains life equal to its power."
+	},
+	{
+		"id": "2febfa1b-5a5e-411a-a7aa-f2ca6ee66f51",
+		"oracle_id": "f8e17f4f-080d-4bba-bd05-ca27e94ccecc",
+		"name": "Terror of the Peaks",
+		"layout": "normal",
+		"type_line": "Creature — Dragon",
+		"mana_cost": "{3}{R}{R}",
+		"cmc": 5.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nSpells your opponents cast that target this creature cost an additional 3 life to cast.\nWhenever another creature you control enters, this creature deals damage equal to that creature's power to any target.",
+		"power": "5",
+		"toughness": "4"
+	},
+	{
+		"id": "29a37ed7-223e-4e19-b318-83cac54f6b16",
+		"oracle_id": "fd1b4523-2399-4771-89bf-1d65f5d67056",
+		"name": "The Circle of Loyalty",
+		"layout": "normal",
+		"type_line": "Legendary Artifact",
+		"mana_cost": "{4}{W}{W}",
+		"cmc": 6.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Affinity"
+		],
+		"oracle_text": "Affinity for Knights (This spell costs {1} less to cast for each Knight you control.)\nCreatures you control get +1/+1.\nWhenever you cast a legendary spell, create a 2/2 white Knight creature token with vigilance.\n{3}{W}, {T}: Create a 2/2 white Knight creature token with vigilance."
+	},
+	{
+		"id": "df45d3af-008d-450d-827c-1a859e7baba5",
+		"oracle_id": "498c10c9-253d-4b15-b48c-1509381b17e8",
+		"name": "Unexpected Windfall",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{2}{R}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Treasure"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "As an additional cost to cast this spell, discard a card.\nDraw two cards and create two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")"
+	},
+	{
+		"id": "2578f3b5-c233-4f44-8b10-5a9dc311add5",
+		"oracle_id": "4eaa100c-f1ef-4a2b-9370-5dad7f3a95f2",
+		"name": "Unleash Fury",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Double"
+		],
+		"oracle_text": "Double the power of target creature until end of turn."
+	},
+	{
+		"id": "5a85b8d6-36f7-4bde-a5f5-12509adac68f",
+		"oracle_id": "b5c03abf-4297-4402-9107-539e92d41f2f",
+		"name": "Valiant Knight",
+		"layout": "normal",
+		"type_line": "Creature — Human Knight",
+		"mana_cost": "{3}{W}",
+		"cmc": 4.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "Other Knights you control get +1/+1.\n{3}{W}{W}: Knights you control gain double strike until end of turn.",
+		"power": "3",
+		"toughness": "4"
+	},
+	{
+		"id": "6109c345-ce73-44b6-9228-5c4882764fab",
+		"oracle_id": "bd6ce147-c991-40ac-b276-65b630fad8b6",
+		"name": "Volcanic Fallout",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{R}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "This spell can't be countered.\nVolcanic Fallout deals 2 damage to each creature and each player."
+	},
+	{
+		"id": "105964a7-88b7-4340-aa66-e908189a3638",
+		"oracle_id": "54702a84-3125-41a7-a875-fe2ec870836d",
+		"name": "War Squeak",
+		"layout": "normal",
+		"type_line": "Enchantment — Aura",
+		"mana_cost": "{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Enchant"
+		],
+		"oracle_text": "Enchant creature\nWhen this Aura enters, target creature an opponent controls can't block this turn.\nEnchanted creature gets +1/+1 and has haste."
+	},
+	{
+		"id": "bc846a79-9ff9-41ca-8c5b-07509e9b1047",
+		"oracle_id": "5fac139a-07d3-4e6c-98e3-d98b199f7a6f",
+		"name": "Young Pyromancer",
+		"layout": "normal",
+		"type_line": "Creature — Human Shaman",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [],
+		"oracle_text": "Whenever you cast an instant or sorcery spell, create a 1/1 red Elemental creature token.",
+		"power": "2",
+		"toughness": "1"
 	}
 ]`
