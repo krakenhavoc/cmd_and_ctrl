@@ -87,6 +87,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"MergedComponent":            "a flag on a mutated permanent's component part (ADR 0223); its rows are the slots it merges",
 	"AugmentTrigger":             "an augment card's incomplete trigger (S7-09); it is a row only once combined, through the augment part's Triggered",
 	"AugmentText":                "the label half of AugmentTrigger (S7-09)",
+	"AugmentActivated":           "an augment card's incomplete activated ability (S8-24); it is a row only once combined, through the augment part's Activated",
 	"XMatters":                   "an enumerator hint",
 	"MadnessLife":                "the life a madness cost charges, read when pricing the cast",
 	"LoyaltyCostAdd":             "a loyalty-cost addition, read when an ability's cost is determined (#6148); its row is the printed static text",

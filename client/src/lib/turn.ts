@@ -21,6 +21,7 @@ export const STEP_IDS = [
   "declare_blockers",
   "first_strike_damage",
   "combat_damage",
+  "last_strike_damage",
   "end_combat",
   "postcombat_main",
   "end",
@@ -43,6 +44,8 @@ export const STEP_LABELS: Record<StepID, string> = {
   declare_blockers: "Declare Blockers",
   first_strike_damage: "First Strike",
   combat_damage: "Combat Damage",
+  // S8-17: the step after regular damage for last and triple strike.
+  last_strike_damage: "Last Strike",
   end_combat: "End Combat",
   postcombat_main: "Main 2",
   end: "End",
@@ -67,7 +70,8 @@ export const NO_PRIORITY_STEPS: ReadonlySet<StepID> = new Set(["untap", "cleanup
 // of its own. Manual one-shot pins (priorityStops.ts) are per step and
 // are unaffected: you can pin just the first-strike step.
 export function stopKeyFor(step: StepID): StepID {
-  return step === "first_strike_damage" ? "combat_damage" : step;
+  // S8-17: the last-strike step shares the stop too.
+  return step === "first_strike_damage" || step === "last_strike_damage" ? "combat_damage" : step;
 }
 
 // hasOwnStop reports whether a step gets its own entry in the per-step

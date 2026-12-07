@@ -102,7 +102,7 @@ func HostCardOrCardWithAugment() CardPredicate {
 			return true
 		}
 		spec, ok := Lookup(c.OracleID)
-		return ok && spec.AugmentTrigger != nil
+		return ok && (spec.AugmentTrigger != nil || spec.AugmentActivated != nil)
 	}
 }
 

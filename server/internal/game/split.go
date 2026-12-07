@@ -96,6 +96,10 @@ func NamesOf(c Card) []string {
 	if c.Name == "" {
 		return nil
 	}
+	// S8-18: a combined object has each of its cards' names.
+	if c.Combined {
+		return combinedNames(&c)
+	}
 	if !IsSplitCard(c) {
 		return []string{c.Name}
 	}
