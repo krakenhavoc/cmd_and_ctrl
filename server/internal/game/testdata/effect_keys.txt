@@ -4703,6 +4703,7 @@ run prompt-run/grenzos-rebuttal-destroy
 run prompt-run/greven-predator-captain-sacrifice
 run prompt-run/grist-the-hunger-tide-sacrifice
 run prompt-run/guard-dogs-compare
+run prompt-run/happy-yargle-day-bargle
 run prompt-run/harvester-troll-sacrifice-counters
 run prompt-run/heart-piercer-manticore-sacrifice
 run prompt-run/hecatomb-four-creatures
