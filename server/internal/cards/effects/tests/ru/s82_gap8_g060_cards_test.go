@@ -14,12 +14,16 @@ import (
 const (
 	g060GraveChoice = "f24d0138-c3d9-48ba-9031-6249808b220b"
 	g060Snowborn    = "a7315125-8453-46a5-8d65-e1e29ed72e85"
+	g060Laezel      = "a5fd1ba0-4416-4f02-b2be-d71be39e3f9b"
+	g060Thrall      = "042790ef-217e-4f61-aa3b-e5c2fd521a96"
 )
 
 func TestG060CardsAreRegisteredFull(t *testing.T) {
 	g06xRegisteredFull(t, map[string]string{
 		g060GraveChoice: "Grave Choice",
 		g060Snowborn:    "Snowborn Simulacra",
+		g060Laezel:      "Lae'zel, Githyanki Warrior",
+		g060Thrall:      "Lae'zel, Illithid Thrall",
 	})
 }
 
@@ -120,4 +124,84 @@ func TestG060SnowbornSimulacraDuplicatesXAndMayPutOne(t *testing.T) {
 			t.Error("the chosen duplicate is not on the battlefield")
 		}
 	}
+}
+
+// --- Lae'zel, Githyanki Warrior and Lae'zel, Illithid Thrall ---------------
+
+// g060CastLaezel casts Lae'zel and resolves it and its cast trigger.
+func g060CastLaezel(t *testing.T, g *game.Game, me *game.Player) uuid.UUID {
+	t.Helper()
+	id := g06xHand(me, game.Card{Name: "Lae'zel, Githyanki Warrior", TypeLine: "Legendary Creature — Gith Warrior", ManaCost: "{3}{W}", Power: 2, Toughness: 4, OracleID: g060Laezel})
+	g06xCast(t, g, me, id, "{W}{W}{W}{W}", game.CastSpellParams{})
+	g06xSettle(t, g)
+	if !g.Battlefield.Contains(id) {
+		t.Fatal("Lae'zel did not resolve")
+	}
+	return id
+}
+
+// The cast trigger gives the permanent the flicker trigger: an opponent's
+// targeting offers it, and yes exiles and returns it under its owner.
+func TestG060LaezelGainsTheFlickerTriggerAsItIsCast(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	laezel := g060CastLaezel(t, g, me)
+	exiles := effectstest.AcCountEvents(g, game.EventZoneMove)
+	g.WithWriteLock(func() {
+		g.EmitEvent(game.Event{Kind: game.EventBecomesTarget, Actor: opp.ID, CardID: laezel, Target: laezel})
+	})
+	g06xSettle(t, g)
+	effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, true)
+	g06xSettle(t, g)
+	if effectstest.AcCountEvents(g, game.EventZoneMove) < exiles+2 {
+		t.Fatal("Lae'zel was not exiled and returned")
+	}
+	var back *game.Card
+	for i := range g.Battlefield.Cards {
+		if g.Battlefield.Cards[i].Name == "Lae'zel, Githyanki Warrior" {
+			back = &g.Battlefield.Cards[i]
+		}
+	}
+	if back == nil || back.Owner != me.ID || back.Controller != me.ID {
+		t.Fatalf("Lae'zel is not back under its owner: %+v", back)
+	}
+}
+
+// My own targeting does not trigger it.
+func TestG060LaezelIgnoresItsControllersTargeting(t *testing.T) {
+	g, me, _ := g06xTable(t)
+	laezel := g060CastLaezel(t, g, me)
+	g.WithWriteLock(func() {
+		g.EmitEvent(game.Event{Kind: game.EventBecomesTarget, Actor: me.ID, CardID: laezel, Target: laezel})
+	})
+	g06xSettle(t, g)
+	if p := effectstest.LatestTriggerPromptFor(g, me.ID); p != nil || g.Stack.Size() != 0 {
+		t.Fatal("my own targeting triggered Lae'zel")
+	}
+}
+
+// Specializing by a blue discard makes it Lae'zel, Illithid Thrall, whose
+// "enters or specializes" trigger conjures a prismatic duplicate of a
+// creature card of the chosen opponent's library.
+func TestG060LaezelSpecializesIntoTheIllithidThrall(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	g06xLibrary(opp, game.Card{Name: "Hill Giant", TypeLine: "Creature — Giant", ManaCost: "{3}{R}", Power: 3, Toughness: 3})
+	laezel := g060CastLaezel(t, g, me)
+	blue := g06xHand(me, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}", Colors: []string{"U"}})
+	effectstest.Acrb1AddMana(t, g, me.ID, "{C}")
+	if err := g.ActivateCatalogAbility(me.ID, laezel, 0, game.ActivateAbilityParams{DiscardIDs: []uuid.UUID{blue}}); err != nil {
+		t.Fatalf("specialize: %v", err)
+	}
+	g06xSettle(t, g)
+	var now game.Card
+	for _, c := range g.Battlefield.Cards {
+		if c.InstanceID == laezel {
+			now = c
+		}
+	}
+	if now.Name != "Lae'zel, Illithid Thrall" {
+		t.Fatalf("specialized into %q", now.Name)
+	}
+	g06xChoosePlayer(t, g, me.ID, opp.ID)
+	g06xSettle(t, g)
+	g06xOnePrismatic(t, me.Hand, "Hill Giant")
 }
