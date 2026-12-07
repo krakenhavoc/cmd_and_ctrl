@@ -16,12 +16,14 @@ import (
 const (
 	s910Thunderbond = "5728bbea-74ae-4f55-9d59-43ce8d11c895"
 	s910Misty       = "e875898b-a6cf-437b-970b-457fc8620c6a"
+	s910EnsoulRing  = "e0e9eaae-ecb0-4f2f-8f61-6a15319ebd36"
 )
 
 func TestS910CardsAreRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
 		s910Thunderbond: "Thunderbond Vanguard",
 		s910Misty:       "The Misty Stepper",
+		s910EnsoulRing:  "Ensoul Ring",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -170,4 +172,101 @@ func TestTheMistyStepperUncopiedGivesOnlyItsControllersSpellsSplitSecond(t *test
 		t.Error("my spell has split second from an opponent's Misty Stepper")
 	}
 	_ = me
+}
+
+// --- Ensoul Ring -------------------------------------------------------
+
+// s910Pool is a catalog card pool (CR 707.13's Oracle reference) holding
+// exactly `cards`.
+type s910Pool struct{ cards []game.Card }
+
+func (p s910Pool) CatalogCardFacts() []game.CatalogCardFacts {
+	out := make([]game.CatalogCardFacts, 0, len(p.cards))
+	for _, c := range p.cards {
+		out = append(out, game.FactsOfCatalogCard(c))
+	}
+	return out
+}
+
+func (p s910Pool) CatalogCardTemplate(oracleID string) (game.Card, bool) {
+	for _, c := range p.cards {
+		if c.OracleID == oracleID {
+			return c, true
+		}
+	}
+	return game.Card{}, false
+}
+
+func s910InstallSolRing(t *testing.T) {
+	t.Helper()
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = s910Pool{cards: []game.Card{{
+		OracleID: effectstest.SolRingOracle, Name: "Sol Ring", TypeLine: "Artifact", ManaCost: "{1}",
+	}}}
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+}
+
+func TestEnsoulRingMakesTheEnchantedPermanentASolRingWhileAttached(t *testing.T) {
+	s910InstallSolRing(t)
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	giant := effectstest.SeedCopyableCreature(g, opp.ID, "Hill Giant", "Creature — Giant", 3, 3)
+	effectstest.AddCountersForTest(g, giant, game.CounterPlusOne, 1)
+	pre := effectstest.DcCard(t, g, giant).Effective()
+
+	ring := effectstest.CastCatalogSpell(t, g, "Ensoul Ring", "Enchantment — Aura", s910EnsoulRing,
+		[]game.TargetRef{{Kind: game.TargetCard, ID: giant}})
+	effectstest.PassPriorityAroundTable(t, g)
+
+	c := effectstest.DcCard(t, g, giant)
+	if c.Name != "Sol Ring" || c.IsCreature() || !c.HasCardType("Artifact") || c.OracleID != effectstest.SolRingOracle {
+		t.Fatalf("the enchanted Hill Giant is %q (%s, oracle %q), want a Sol Ring and nothing else", c.Name, c.TypeLine, c.OracleID)
+	}
+	if len(c.Effective().Colors) != 0 {
+		t.Errorf("the Sol Ring copy has colours %v, want none", c.Effective().Colors)
+	}
+	if c.Counters[game.CounterPlusOne] != 1 || c.Controller != opp.ID {
+		t.Errorf("counters %v, controller %v: a copy effect changes neither (CR 707.2)", c.Counters, c.Controller)
+	}
+	// Its controller can tap it for {C}{C}: Sol Ring's own mana ability.
+	if err := g.ActivateManaAbility(opp.ID, giant, 0, game.ManaAbilityParams{}); err != nil {
+		t.Fatalf("tap the Sol Ring copy for mana: %v", err)
+	}
+	var colorless int
+	g.ReadSnapshot(func() { colorless = opp.ManaPool.CountColor("C") })
+	if colorless != 2 {
+		t.Errorf("the Sol Ring copy made %d colorless mana, want 2", colorless)
+	}
+
+	// The static ends with the Aura: destroy it and the Giant is back.
+	g.WithWriteLock(func() {
+		if err := g.DestroyPermanentForEffect(ring); err != nil {
+			t.Fatalf("destroy Ensoul Ring: %v", err)
+		}
+	})
+	back := effectstest.DcCard(t, g, giant)
+	if back.Name != "Hill Giant" || !back.IsCreature() || back.Effective().Power != pre.Power || back.Counters[game.CounterPlusOne] != 1 {
+		t.Errorf("after Ensoul Ring left, the permanent is %q %d/%d (counters %v), want the Hill Giant it was, with its counter",
+			back.Name, back.Effective().Power, back.Effective().Toughness, back.Counters)
+	}
+	_ = me
+}
+
+// Ensoul Ring enchants only a nonland permanent.
+func TestEnsoulRingCannotEnchantALand(t *testing.T) {
+	s910InstallSolRing(t)
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	land := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Island",
+		TypeLine: "Basic Land — Island", Owner: me.ID, Controller: me.ID})
+	id := uuid.New()
+	me.Hand.PushTop(game.Card{InstanceID: id, Name: "Ensoul Ring", TypeLine: "Enchantment — Aura",
+		OracleID: s910EnsoulRing, Owner: me.ID, Controller: me.ID})
+	if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true,
+		Targets: []game.TargetRef{{Kind: game.TargetCard, ID: land}}}); err == nil {
+		t.Fatal("Ensoul Ring was cast targeting a land")
+	}
 }

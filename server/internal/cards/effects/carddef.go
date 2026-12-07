@@ -311,6 +311,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		ActivateAsThoughHaste:                      spec.ActivateAsThoughHaste,
 		ActivateAsThoughHasteOthers:                spec.ActivateAsThoughHasteOthers,
 		FullTextOfTopGraveyardCreature:             spec.FullTextOfTopGraveyardCreature,
+		EnchantedIsCopyOf:                          spec.EnchantedIsCopyOf,
 		ExtraVote:                                  spec.ExtraVote,
 		OpponentsFaceVillainousChoicesAgain:        spec.OpponentsFaceVillainousChoicesAgain,
 		ControlsOpponentsSearches:                  spec.ControlsOpponentsSearches,
