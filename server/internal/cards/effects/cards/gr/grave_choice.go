@@ -42,13 +42,14 @@ func init() {
 // conjure a duplicate of it into your hand. That duplicate perpetually
 // gains prismatic." An on-disk key.
 var graveChoiceDuplicate = effects.RunThen("s82-gap8-g060/grave-choice-duplicate", func(ctx *effects.Context, r game.RunDone) error {
-	for _, id := range r.Sacrifices().Cards() {
-		c, ok := ctx.Game.LookupCardForEffect(id)
-		if !ok || c.ManaValue() > 2 {
-			return nil
-		}
-		_, err := effects.ConjureDuplicatesOfCardsWithPrismatic(ctx, ctx.Controller(), game.ZoneHand, c)
-		return err
+	cards := r.Sacrifices().Cards()
+	if len(cards) == 0 {
+		return nil
 	}
-	return nil
+	c, ok := ctx.Game.LookupCardForEffect(cards[0])
+	if !ok || c.ManaValue() > 2 {
+		return nil
+	}
+	_, err := effects.ConjureDuplicatesOfCardsWithPrismatic(ctx, ctx.Controller(), game.ZoneHand, c)
+	return err
 })
