@@ -923,6 +923,13 @@ type PendingChoice struct {
 	// those out. False on every other prompt.
 	CreatureCardName bool
 
+	// NonlandCardName marks a PendingChoiceCardName whose answer must be a
+	// nonland card's name (Mise's "choose a nonland card name", S82 seam
+	// S8-12), checked against the card database (OracleTextFacts) and
+	// stored in its spelling. The resolver refuses a land card's name, and
+	// the wire's name_options leave those out. False on every other prompt.
+	NonlandCardName bool
+
 	// ScryCards is the set of cards a PendingChoiceScry's chooser is
 	// looking at, in top-to-bottom library order (so the first entry
 	// is the card that would be drawn next if nothing moves).

@@ -2427,8 +2427,10 @@ type pendingChoiceSnapshot struct {
 	SecondName       bool `json:"secondName,omitempty"`
 	NotBasicLandName bool `json:"notBasicLandName,omitempty"`
 	// #6097: Psychic Paper's "a creature card name". Additive within v9.
-	CreatureCardName bool        `json:"creatureCardName,omitempty"`
-	ScryCards        []uuid.UUID `json:"scryCards,omitempty"`
+	CreatureCardName bool `json:"creatureCardName,omitempty"`
+	// S8-12: Mise's "a nonland card name". Additive within the version.
+	NonlandCardName bool        `json:"nonlandCardName,omitempty"`
+	ScryCards       []uuid.UUID `json:"scryCards,omitempty"`
 	// ADR 0088: which lanes a put_in_library answer may use.
 	LibraryPlacement LibraryPlacement `json:"libraryPlacement,omitempty"`
 	// #1298: the put_in_library top lane's exact count and depth.
@@ -4124,6 +4126,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		SecondName:            c.SecondName,
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
+		NonlandCardName:       c.NonlandCardName,
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
@@ -5364,6 +5367,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		SecondName:            c.SecondName,
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
+		NonlandCardName:       c.NonlandCardName,
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,

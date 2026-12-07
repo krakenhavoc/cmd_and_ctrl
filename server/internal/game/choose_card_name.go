@@ -107,6 +107,10 @@ type CardNamePrompt struct {
 	// be a creature card's name in the card database
 	// (CanonicalCreatureCardName), stored in its spelling.
 	CreatureCardName bool
+	// NonlandCardName is "a nonland card name" (Mise, S82 seam S8-12): a
+	// land card's name, as the card database knows it, is refused
+	// (NonlandCardNameOK).
+	NonlandCardName bool
 }
 
 // QueueCardNamePromptForEffect queues a CardNamePrompt and returns the
@@ -125,6 +129,7 @@ func (g *Game) QueueCardNamePromptForEffect(p CardNamePrompt) uuid.UUID {
 		SecondName:       p.SecondName,
 		NotBasicLandName: p.NotBasicLandName,
 		CreatureCardName: p.CreatureCardName,
+		NonlandCardName:  p.NonlandCardName,
 	})
 }
 
@@ -192,6 +197,25 @@ func (g *Game) QueueCardNameChoiceKeyedNotBasicForEffect(chooser, source uuid.UU
 	return g.QueueChoiceForEffect(c)
 }
 
+// QueueCardNameChoiceKeyedNonlandForEffect is QueueCardNameChoiceKeyedForEffect
+// for "choose a nonland card name" (Mise, S82 seam S8-12): the prompt
+// refuses a land card's name (NonlandCardNameOK) and stays open for another
+// answer.
+//
+// Caller must hold g.mu.
+func (g *Game) QueueCardNameChoiceKeyedNonlandForEffect(chooser, source uuid.UUID, reason string, then KeyedTail) uuid.UUID {
+	c := PendingChoice{
+		Kind:            PendingChoiceCardName,
+		Chooser:         chooser,
+		Count:           1,
+		Source:          source,
+		Reason:          reason,
+		NonlandCardName: true,
+	}
+	g.keyValueThenLocked(&c, then)
+	return g.QueueChoiceForEffect(c)
+}
+
 // ResolveCardNameChoice processes a resolve_choice action for a
 // PendingChoiceCardName entry: the chooser names a card and it is
 // stamped onto the source permanent's ChosenName.
@@ -249,6 +273,16 @@ func (g *Game) ResolveCardNameChoice(choiceID, chooserID uuid.UUID, name string)
 		canonical, ok := CanonicalCreatureCardName(chosen)
 		if !ok {
 			return fmt.Errorf("%w: %q is not the name of a creature card", ErrInvalidParam, chosen)
+		}
+		chosen = canonical
+	}
+	if choice.NonlandCardName {
+		// S8-12: "a nonland card name" (CR 201.4b-d), checked against the
+		// card database. A land card's name is refused and the prompt
+		// stays open.
+		canonical, ok := NonlandCardNameOK(chosen)
+		if !ok {
+			return fmt.Errorf("%w: %q is not the name of a nonland card", ErrInvalidParam, chosen)
 		}
 		chosen = canonical
 	}
