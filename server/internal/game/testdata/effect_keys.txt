@@ -5141,6 +5141,7 @@ steps then-steps/replicating-ring-replicate
 steps then-steps/ruin-grinder-wheel
 steps then-steps/sail-into-the-west-embark
 steps then-steps/sauron-the-dark-lord-wheel
+steps then-steps/scavenger-hunt-prize
 steps then-steps/scavenging-ooze-grow
 steps then-steps/seize-the-spotlight-fortune
 steps then-steps/shadow-kin-payoff
@@ -6775,6 +6776,7 @@ tail saprazzan-breaker/after-mill
 tail saruman-of-many-colors/after-mill
 tail saruman-of-many-colors/copy-exiled
 tail sauron-lord-of-the-rings/mill-then-return
+tail scavenger-hunt/found
 tail scheme/f221-bind-tokens-to-their-opponent
 tail scheme/f222-revealed-rest-to-hand
 tail scholar-of-new-horizons/battlefield-or-hand
@@ -6793,6 +6795,7 @@ tail seek-discard-later/next-end-step
 tail seek-discard-later/your-next-turn-end-step
 tail seek-thrills/after-mill
 tail selesnya-eulogist/after-exile
+tail selfie-preservation/found
 tail selvalas-stampede/shuffle-then-free
 tail senu-keen-eyed-protector/entered
 tail shadow-kin/after-exile
