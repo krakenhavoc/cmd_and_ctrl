@@ -836,6 +836,26 @@ type Spec struct {
 	//	FirstSpellHasAssist: true, // Yume, Chronicler of Valor
 	FirstSpellHasAssist bool
 
+	// JumpStartSpellsArentExiled is a permanent's "Spells you cast with
+	// jump-start aren't exiled" (Jiffy, Vehicle Repairer; S82 seam S8-09):
+	// a static ability of the permanent (CR 604.1), read off the
+	// battlefield as a spell its controller cast with jump-start leaves the
+	// stack, so the spell goes where it otherwise would (a permanent spell
+	// resolves onto the battlefield) instead of into exile (CR 702.133a):
+	//
+	//	JumpStartSpellsArentExiled: true, // Jiffy, Vehicle Repairer
+	JumpStartSpellsArentExiled bool
+
+	// CastableFromLibraryTop is a card's own "As long as this card is the
+	// top card of your library, you may look at it any time and you may
+	// cast it" (Chittering Illuminator, Pearl Lake Warden; S82 seam S8-09):
+	// an ability that functions from the library (CR 113.6b), read off the
+	// top card of each library, so its owner sees it and may cast it at its
+	// own timing and price while it is there and not once another card is:
+	//
+	//	CastableFromLibraryTop: true, // Chittering Illuminator
+	CastableFromLibraryTop bool
+
 	// AsYouCascadePutALand is "As you cascade, you may put a land card from
 	// among the exiled cards onto the battlefield tapped" (Averna, the Chaos
 	// Bloom): cascade's land step for this permanent's controller.

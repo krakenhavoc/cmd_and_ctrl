@@ -414,6 +414,7 @@ body isareth/return-with-corpse-counter
 body itzquinth/dinosaur-bites
 body jace-architect-of-thought/attacker-gets-minus-one-zero
 body jace-reality-sculptor/attacker-gets-minus-five
+body jaces-bloomburrow/bite
 body jailbreak/return-equal-or-lesser
 body jaya-fiery-negotiator/damage
 body kardum-patron-of-flames/discard-those-cards
@@ -5843,6 +5844,7 @@ tail firion-wild-rose-warrior/sacrifice-the-copy
 tail first-responder/counters
 tail fishing-gear/after-exile
 tail fishing-gear/entered
+tail five-finger-discount/any-color
 tail flameshadow-conjuring/haste-and-exile-copy
 tail flameskull/after-exile
 tail flare-of-cultivation/basic-land-to-hand
@@ -5861,6 +5863,7 @@ tail forgotten-creation/draw-per-discarded
 tail fork-in-the-road/choose
 tail fortune-loyal-steed/return-exiled-together
 tail forum-filibuster/inkling-created
+tail fossilize/artifact-not-creature
 tail founding-the-third-path/copy-exiled
 tail fractal-harness/attach
 tail fractal-harness/fractal-created

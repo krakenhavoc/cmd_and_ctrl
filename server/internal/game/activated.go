@@ -177,6 +177,16 @@ type AbilityCost struct {
 	// bundle itself.
 	ManaValueFromSource bool
 
+	// ManaFromSourceReducedBy is ManaFromSource less that much generic
+	// mana: Sue, Everlasting Dinosaur's "Each creature card in your
+	// graveyard has fossilize. Its fossilize cost is equal to its mana cost
+	// minus {2}" (S82 seam S8-09, #6479). The row builder takes the generic
+	// off the card's mana cost as it writes Mana, never below {0} and never
+	// touching a coloured symbol (the reduction a granted miracle's
+	// ManaCostReducedBy makes, CR 118.7, 118.7a). Zero is no reduction; read only
+	// beside ManaFromSource. Additive within the snapshot version (#522).
+	ManaFromSourceReducedBy int `json:",omitempty"`
+
 	// ManaFromExiledCard is "Exile a creature card from your graveyard and
 	// pay its mana cost" (#6270, Back from the Brink): the mana component
 	// is the mana cost of the one card the activator names to ExileCards

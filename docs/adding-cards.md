@@ -48,6 +48,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [An Emblem card cast as a spell (S82 #6479)](#an-emblem-card-cast-as-a-spell-s82-6479)
+  - [Keywords granted to cards in a hand or a graveyard, priced off the card (S8-09, #6479)](#keywords-granted-to-cards-in-a-hand-or-a-graveyard-priced-off-the-card-s8-09-6479)
   - [Contraptions: assemble and crank (S82 #6479, seam S7-08)](#contraptions-assemble-and-crank-s82-6479-seam-s7-08)
   - [Coststorm (S82 #6479)](#coststorm-s82-6479)
   - [A granted block rule: daunt (S82 #6479)](#a-granted-block-rule-daunt-s82-6479)
@@ -2194,6 +2195,49 @@ resolves, put it into the command zone." Declare the emblem's abilities in
 `game.PutResolvingSpellIntoCommandZoneAsEmblemForEffect(ctx.Source())`: the
 card moves itself off the stack into its owner's command zone, filed under its
 emblem key. A copy makes no emblem (CR 707.10a).
+
+### Keywords granted to cards in a hand or a graveyard, priced off the card (S8-09, #6479)
+
+"Each creature card in your graveyard has fossilize. Its fossilize cost is
+equal to its mana cost minus {2}" (Sue, Everlasting Dinosaur), "blue, black,
+and/or red creature cards in your graveyard have unearth. The unearth cost is
+equal to the card's mana cost" (Grixis), "cards in each player's hand have
+cycling {2}" (Bicycle Rack). An activated keyword is a zone grant: declare the
+row in an `AbilityGrant` with `Zone`, and a `GrantAbilitiesInZone` static
+(`CardsYouOwn(...)` for "your", `AnyCardInAnyZonePile` for "each player's").
+A face-up plane's grant works from the command zone. Price the row with
+`ItsManaCost()` or `ItsManaCostMinus(n)` (`AbilityCost.ManaFromSourceReducedBy`):
+the row builder writes the card's own cost, less n generic, into `Mana`.
+
+An alternative cost granted to cards in a hand ("cards in your hand have
+spectacle. Their spectacle cost is equal to their mana cost minus {2}",
+Falko; "each card in your hand has miracle …", Terminus) is a
+`GrantedAlternativeCost` with `Zones: hand`, `PricedAtManaCost` and
+`ManaCostReducedBy` (`SpectacleForCardsInYourHandWhile`,
+`MiracleForEachCardInYourHandReducedBy`). A plane may be the source of
+either.
+
+The rest of S8-09, each a data field read where the engine already looks:
+
+- "That card gains warp {0} until end of turn" over one card in hand
+  (Gravitic Herald): `GainsWarpUntilEndOfTurn`, a stored hand permission
+  under `game.GrantedAltCostWarp`.
+- "You may spend mana as though it were mana of any color the next time you
+  cast that card" (Five-Finger Discount): a stored hand permission with
+  `AnyColor` and no price (`CastPermission.HandSpendRule`), which applies to
+  every claim and ends as the card leaves the hand.
+- "Spells you cast with jump-start aren't exiled" (Jiffy, Vehicle Repairer):
+  `Spec.JumpStartSpellsArentExiled`, read as the spell leaves the stack.
+- "As long as this card is the top card of your library, you may look at it
+  any time and you may cast it" (Chittering Illuminator, Pearl Lake Warden):
+  `Spec.CastableFromLibraryTop`, derived from the top card of each library.
+- "You may play lands and cast spells from the top of any player's library"
+  (Windriddle Palaces): `CastPermission.AllLibraries`. A face-up plane's
+  `LibraryTopVisible` is read from the command zone.
+- "As an additional cost to cast creature spells, you may pay {3}. If you do,
+  when that creature enters, …" (Jace's Bloomburrow): a face-up plane is a
+  grantor of `GrantedOptionalCosts`; the linked trigger is
+  `game.RegisterGrantedOptionalEntryTrigger`.
 
 ### Contraptions: assemble and crank (S82 #6479, seam S7-08)
 
