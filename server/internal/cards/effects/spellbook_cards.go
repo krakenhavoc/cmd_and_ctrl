@@ -4079,5 +4079,571 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Whenever a player casts their first multicolored spell each turn, each other player draws a card.",
 		"power": "3",
 		"toughness": "1"
+	},
+	{
+		"id": "0cfd2e76-ad64-42ff-a6a2-c4cf1bec5932",
+		"oracle_id": "b7d231eb-255d-4505-89a9-0c6824622209",
+		"name": "Barkhide Troll",
+		"layout": "normal",
+		"type_line": "Creature — Troll",
+		"mana_cost": "{G}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "This creature enters with a +1/+1 counter on it.\n{1}, Remove a +1/+1 counter from this creature: This creature gains hexproof until end of turn. (It can't be the target of spells or abilities your opponents control.)",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "336d3fb6-7bd3-42eb-b3a8-f80908cab810",
+		"oracle_id": "de6d0248-79f6-48df-bdca-8ce207b2ec08",
+		"name": "Dawntreader Elk",
+		"layout": "normal",
+		"type_line": "Creature — Elk",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "{G}, Sacrifice this creature: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "bf3919bb-f44a-44fb-a0cb-46f207ed7b5a",
+		"oracle_id": "d558b465-75c6-450e-b1f2-5843ad67de71",
+		"name": "Dire Wolf Prowler",
+		"layout": "normal",
+		"type_line": "Creature — Wolf",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "{1}{G}: This creature gets +2/+2 and gains haste until end of turn. Activate only once each turn.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "eee53763-7344-4627-93c3-b4a5b26b1f16",
+		"oracle_id": "a1112750-8d38-49e0-ab1c-77110b2bbc4d",
+		"name": "Ferocious Pup",
+		"layout": "normal",
+		"type_line": "Creature — Wolf",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, create a 2/2 green Wolf creature token.",
+		"power": "0",
+		"toughness": "1"
+	},
+	{
+		"id": "c23139d4-0db5-4683-8d49-f4600fbe29e2",
+		"oracle_id": "28cc015f-1f3e-417a-9762-de25109fee5c",
+		"name": "Mosscoat Goriak",
+		"layout": "normal",
+		"type_line": "Creature — Beast",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance",
+		"power": "2",
+		"toughness": "4"
+	},
+	{
+		"id": "e70b3b78-9bdc-449b-82a9-c2fc3dd7f120",
+		"oracle_id": "ca7964a1-b4ce-412b-bcae-e0dfbb95389a",
+		"name": "Murasa Rootgrazer",
+		"layout": "normal",
+		"type_line": "Creature — Beast",
+		"mana_cost": "{G}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"G",
+			"W"
+		],
+		"color_identity": [
+			"G",
+			"W"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance\n{T}: You may put a basic land card from your hand onto the battlefield.\n{T}: Return target basic land you control to its owner's hand.",
+		"power": "2",
+		"toughness": "3"
+	},
+	{
+		"id": "3d4d93de-85c6-4653-8ddd-d8bf21516d44",
+		"oracle_id": "ab097f46-a7bf-4cf1-a96c-36b681fe79da",
+		"name": "Nessian Hornbeetle",
+		"layout": "normal",
+		"type_line": "Creature — Insect",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "At the beginning of combat on your turn, if you control another creature with power 4 or greater, put a +1/+1 counter on this creature.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "ed46aa9c-bcf1-4853-abbe-8bae3499aa2d",
+		"oracle_id": "39940633-ef64-408e-ae8f-ade201fe7f06",
+		"name": "Pestilent Wolf",
+		"layout": "normal",
+		"type_line": "Creature — Wolf",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "{2}{G}: This creature gains deathtouch until end of turn.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "c9c0a096-870d-443c-92d3-f7ec1f362616",
+		"oracle_id": "7dd68fd9-f5a7-49ee-aa36-93d646254335",
+		"name": "Scurrid Colony",
+		"layout": "normal",
+		"type_line": "Creature — Squirrel",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Reach"
+		],
+		"oracle_text": "Reach\nThis creature gets +2/+2 as long as you control eight or more lands.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "16482e12-7a8d-4999-8438-da227e6d1305",
+		"oracle_id": "67a494dc-deac-43ee-9e47-20fae9788a9f",
+		"name": "Sylvan Brushstrider",
+		"layout": "normal",
+		"type_line": "Creature — Beast",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, you gain 2 life.",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
+		"id": "262ab852-b066-4e69-8d33-32755197ba96",
+		"oracle_id": "75d38954-6148-4d95-bf4b-cb82efcbe8df",
+		"name": "Territorial Scythecat",
+		"layout": "normal",
+		"type_line": "Creature — Cat",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Trample",
+			"Landfall"
+		],
+		"oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nLandfall — Whenever a land you control enters, put a +1/+1 counter on this creature.",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
+		"id": "8bba47c1-a874-456e-bea3-e99e2d61cfba",
+		"oracle_id": "8a15841a-dcb6-454a-b865-43a067f42b4e",
+		"name": "Trufflesnout",
+		"layout": "normal",
+		"type_line": "Creature — Boar",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, choose one —\n• Put a +1/+1 counter on this creature.\n• You gain 4 life.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "96116efa-b580-4764-aba5-09cb8ce24806",
+		"oracle_id": "3b61b6da-44ed-4766-8134-fca37afd3f2a",
+		"name": "Underdark Basilisk",
+		"layout": "normal",
+		"type_line": "Creature — Basilisk",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Deathtouch"
+		],
+		"oracle_text": "Deathtouch",
+		"power": "1",
+		"toughness": "2"
+	},
+	{
+		"id": "54f26697-0d4b-4af4-a644-3d0ae13f1d2e",
+		"oracle_id": "46f01d1c-7ab6-4a58-97ce-57a4eb99843c",
+		"name": "Wary Okapi",
+		"layout": "normal",
+		"type_line": "Creature — Antelope",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
+		"id": "71f2b7ac-8742-468d-b6a3-87881cb522ff",
+		"oracle_id": "d8a3a89d-9d27-40ae-a1aa-d55cc6a79b0b",
+		"name": "Almighty Brushwagg",
+		"layout": "normal",
+		"type_line": "Creature — Brushwagg",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Trample"
+		],
+		"oracle_text": "Trample\n{3}{G}: This creature gets +3/+3 until end of turn.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "41a230ed-7e2a-44a7-b7ee-802462c0851d",
+		"oracle_id": "6dfcc4bb-7cd5-4b3e-ad79-3c246a3af2a8",
+		"name": "Brushstrider",
+		"layout": "normal",
+		"type_line": "Creature — Beast",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance (Attacking doesn't cause this creature to tap.)",
+		"power": "3",
+		"toughness": "1"
+	},
+	{
+		"id": "9ccabbd8-a776-46e8-9e0e-6f917c123037",
+		"oracle_id": "c92d6f26-5856-42dc-9ee5-21292d78a1fb",
+		"name": "Deathbonnet Sprout // Deathbonnet Hulk",
+		"layout": "transform",
+		"type_line": "Creature — Fungus // Creature — Fungus Horror",
+		"cmc": 1.0,
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Transform",
+			"Mill"
+		],
+		"card_faces": [
+			{
+				"name": "Deathbonnet Sprout",
+				"type_line": "Creature — Fungus",
+				"mana_cost": "{G}",
+				"oracle_text": "At the beginning of your upkeep, mill a card. Then if there are three or more creature cards in your graveyard, transform this creature. (To mill a card, put the top card of your library into your graveyard.)",
+				"power": "1",
+				"toughness": "1",
+				"colors": [
+					"G"
+				]
+			},
+			{
+				"name": "Deathbonnet Hulk",
+				"type_line": "Creature — Fungus Horror",
+				"oracle_text": "At the beginning of your upkeep, you may exile a card from a graveyard. If a creature card was exiled this way, put a +1/+1 counter on this creature.",
+				"power": "3",
+				"toughness": "3",
+				"colors": [
+					"G"
+				],
+				"color_indicator": [
+					"G"
+				]
+			}
+		]
+	},
+	{
+		"id": "73c755ff-3fbb-4128-9357-0874eb61ff4c",
+		"oracle_id": "3315aa42-d3ae-425e-9c12-191d26e67a0a",
+		"name": "Frilled Sandwalla",
+		"layout": "normal",
+		"type_line": "Creature — Lizard",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "{1}{G}: This creature gets +2/+2 until end of turn. Activate only once each turn.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "5ea59511-24b1-4925-9948-9d4c0d27d1c5",
+		"oracle_id": "f2f09757-1931-47c0-a5f0-39280445489d",
+		"name": "Gilded Goose",
+		"layout": "normal",
+		"type_line": "Creature — Bird",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Flying",
+			"Food"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Flying\nWhen this creature enters, create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\n{1}{G}, {T}: Create a Food token.\n{T}, Sacrifice a Food: Add one mana of any color.",
+		"power": "0",
+		"toughness": "2"
+	},
+	{
+		"id": "4ec59964-42c1-4c29-8c60-37b7f376c347",
+		"oracle_id": "0e0d40a6-e0a4-4fb2-be72-314f7d66b7eb",
+		"name": "Highland Game",
+		"layout": "normal",
+		"type_line": "Creature — Elk",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature dies, you gain 2 life.",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
+		"id": "99ffe5ca-9b60-4882-ad17-5657bff0ae20",
+		"oracle_id": "693ca077-2b91-4de1-8136-8fe45f8ea5a7",
+		"name": "Ironshell Beetle",
+		"layout": "normal",
+		"type_line": "Creature — Insect",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, put a +1/+1 counter on target creature.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "e8cbfe30-cc77-4d50-a012-55159d114ab5",
+		"oracle_id": "263b526c-8b81-44ee-a7c4-5c24bf9b42a4",
+		"name": "Kazandu Nectarpot",
+		"layout": "normal",
+		"type_line": "Creature — Insect",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Landfall"
+		],
+		"oracle_text": "Landfall — Whenever a land you control enters, you gain 1 life.",
+		"power": "1",
+		"toughness": "3"
+	},
+	{
+		"id": "b1b30129-70d9-40f2-94c1-536bf7b8012c",
+		"oracle_id": "8ad91f64-ccab-4edc-bd54-b2ee9267d614",
+		"name": "Lotus Cobra",
+		"layout": "normal",
+		"type_line": "Creature — Snake",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Landfall"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Landfall — Whenever a land you control enters, add one mana of any color.",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
+		"id": "3a163ec7-4c9a-4d45-965c-e5ddeb07a3e0",
+		"oracle_id": "48edac92-0dd8-4274-bf1b-122243770540",
+		"name": "Moldgraf Millipede",
+		"layout": "normal",
+		"type_line": "Creature — Insect Horror",
+		"mana_cost": "{4}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Mill"
+		],
+		"oracle_text": "When this creature enters, mill three cards, then put a +1/+1 counter on this creature for each creature card in your graveyard. (To mill three cards, put the top three cards of your library into your graveyard.)",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "a4d35ec4-0e0d-4611-8ad9-39d2c8a2ad6e",
+		"oracle_id": "7d6f6ee4-77c2-4986-91c7-7dee962fc1a7",
+		"name": "Moss Viper",
+		"layout": "normal",
+		"type_line": "Creature — Snake",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Deathtouch"
+		],
+		"oracle_text": "Deathtouch",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "a2a37c40-6d33-4e32-ab7b-4a7c2d10b757",
+		"oracle_id": "fa7c13c0-350b-4ed6-8c16-590d2b988184",
+		"name": "Spore Crawler",
+		"layout": "normal",
+		"type_line": "Creature — Fungus",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature dies, draw a card.",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
+		"id": "5c8e201d-b182-47fc-830e-a2d0345a5e98",
+		"oracle_id": "848fc2b8-7208-4415-8be1-add84c780f6e",
+		"name": "Territorial Boar",
+		"layout": "normal",
+		"type_line": "Creature — Boar",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Whenever a creature you control with power 4 or greater enters, this creature gets +1/+1 and gains vigilance until end of turn.",
+		"power": "2",
+		"toughness": "2"
 	}
 ]`
