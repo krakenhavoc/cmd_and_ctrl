@@ -588,6 +588,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S8-30 (#6479).
 	"Herald of Vengeance": "destroys only the permanents you don't control that share a name with a permanent that dealt you damage last turn: a few named cards, not a board",
+
+	// S8-35 (#6479).
+	"Aesthetic Consultation": "exiles cards from the top of your own library while it looks for one by the chosen artist: a tutor, no permanent is touched",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

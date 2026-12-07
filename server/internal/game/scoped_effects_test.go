@@ -130,6 +130,14 @@ func TestEveryModKindAppliesInItsLayer(t *testing.T) {
 				t.Error("AbilitiesRemoved is not stamped")
 			}
 		}},
+		{"loseAllAbilitiesExceptMana", []Mod{AddKeywordsMod("trample"), LoseAllAbilitiesExceptManaMod()}, func(t *testing.T, _, c Characteristic, _ *Game) {
+			if len(c.Abilities) != 0 {
+				t.Errorf("abilities = %v, want none", c.Abilities)
+			}
+			if !c.AbilitiesRemoved || !c.ManaAbilitiesKept {
+				t.Errorf("AbilitiesRemoved %v, ManaAbilitiesKept %v; want both", c.AbilitiesRemoved, c.ManaAbilitiesKept)
+			}
+		}},
 		{"addRestrictions", []Mod{AddRestrictionsMod(CantBlock)}, func(t *testing.T, _, c Characteristic, _ *Game) {
 			if c.Restrictions&CantBlock == 0 {
 				t.Errorf("restrictions = %v, want CantBlock", c.Restrictions)
@@ -291,7 +299,7 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 	covered := map[ModKind]bool{
 		ModSetController: true, ModAddTypes: true, ModRemoveTypes: true, ModAddSubtypes: true,
 		ModAllCreatureTypes: true, ModSetColors: true, ModAddColors: true, ModAddKeywords: true, ModRemoveKeywords: true,
-		ModLoseAllAbilities: true, ModLoseOwnAbility: true, ModAddRestrictions: true, ModSetBasePower: true,
+		ModLoseAllAbilities: true, ModLoseAllAbilitiesExceptMana: true, ModLoseOwnAbility: true, ModAddRestrictions: true, ModSetBasePower: true,
 		ModSetBaseToughness: true, ModModifyPT: true, ModSwitchPT: true, ModLockPT: true, ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
 		ModAddBlockRequirement: true, ModAddBlockCapacity: true, ModBlockAnyNumber: true,
 		ModCantAttackUnlessDefenderControls: true,
