@@ -493,6 +493,15 @@ type Card struct {
 	// ordinary clock (CR 502.1). uuid.Nil is "no such effect". Additive.
 	PhaseInBarredThroughPlayer uuid.UUID
 	PhaseInBarredThroughTurn   int
+
+	// PhaseInOnVisitRollBy and PhaseInOnVisitRollAtMost are "phases out
+	// until you roll <n> or less while rolling to visit your Attractions"
+	// (Ferris Wheel, S9-03, dice_visit_phase.go): off the untap step's
+	// clock (CR 502.1), the permanent phases in when that player's roll to
+	// visit has a result of at most n. uuid.Nil is no such effect.
+	// Meaningful only while the card sits in Game.PhasedOut.
+	PhaseInOnVisitRollBy     uuid.UUID
+	PhaseInOnVisitRollAtMost int
 	// PhaseInBarredWhileTapped lives in the bool block at the end of
 	// Card, for alignment.
 
@@ -2473,14 +2482,8 @@ type Card struct {
 	// Meaningful only while the card sits in Game.PhasedOut.
 	PhaseInOnPlaneswalk bool
 
-	// PhaseInOnVisitRollBy and PhaseInOnVisitRollAtMost are "phases out
-	// until you roll <n> or less while rolling to visit your Attractions"
-	// (Ferris Wheel, S9-03, dice_visit_phase.go): off the untap step's
-	// clock (CR 502.1), the permanent phases in when that player's roll to
-	// visit has a result of at most n. uuid.Nil is no such effect.
-	// Meaningful only while the card sits in Game.PhasedOut.
-	PhaseInOnVisitRollBy     uuid.UUID
-	PhaseInOnVisitRollAtMost int
+	// PhaseInOnVisitRollBy and PhaseInOnVisitRollAtMost sit beside
+	// PhaseInBarredThroughTurn, for alignment (S9-03).
 
 	// PlanarTriggersTwice is Fractured Realities' "if a triggered ability
 	// of that plane triggers, that ability triggers an additional time"
