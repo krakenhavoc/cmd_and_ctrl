@@ -668,7 +668,10 @@ func Register(spec Spec) {
 	if spec.Completeness == CompletenessCaveats && len(spec.Caveats) == 0 {
 		panic(fmt.Sprintf("effects.Register: %q declares CompletenessCaveats with no Caveats — say what the caveat is", spec.Name))
 	}
-	if spec.Completeness != CompletenessCaveats && len(spec.Caveats) > 0 {
+	if spec.CaveatIsReading && (spec.Completeness != CompletenessFull || len(spec.Caveats) != 1) {
+		panic(fmt.Sprintf("effects.Register: %q sets CaveatIsReading: it needs CompletenessFull and exactly one Caveats sentence naming the reading", spec.Name))
+	}
+	if spec.Completeness != CompletenessCaveats && len(spec.Caveats) > 0 && !spec.CaveatIsReading {
 		panic(fmt.Sprintf("effects.Register: %q lists Caveats but declares %s — use CompletenessCaveats", spec.Name, spec.Completeness))
 	}
 	for _, cv := range spec.Caveats {

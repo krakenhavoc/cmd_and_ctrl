@@ -2388,6 +2388,14 @@ type Spec struct {
 	// for the next engineer: the engineering reason belongs in the
 	// file's doc comment, where there is room for it.
 	Caveats []string
+	// CaveatIsReading marks a CompletenessFull card whose one Caveats
+	// sentence states the owner-adopted reading the card is built under
+	// (docs/rulings/un-readings.md, S82 Q23 on #6479), not a clause the
+	// engine leaves out. Every printed clause happens; the sentence tells
+	// the player how text that admits two readings is read. Register
+	// accepts Caveats on a Full card only with this set, and then exactly
+	// one; the catalog publishes it on the card while it stays "full".
+	CaveatIsReading bool
 	// Battle is a battle's printed battle data — its defense and its
 	// subtype (CR 310). Nil for every card that is not a battle,
 	// which is nearly all of them.

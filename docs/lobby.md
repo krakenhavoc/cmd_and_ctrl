@@ -529,8 +529,10 @@ reload), and with no dump loaded it still lists the cards by name.
 ```
 
 - `cards[].completeness` is `full`, `caveats` or `unreviewed`, never absent;
-  `caveats` are the player-facing sentences and are present exactly when it is
-  `caveats`.
+  `caveats` are the player-facing sentences and are present when it is
+  `caveats`. A `full` card built under an owner-adopted reading of Un text
+  ([docs/rulings/un-readings.md](rulings/un-readings.md)) also carries one
+  sentence naming that reading.
 - `cards[].sets` (#4790, additive, omitted when empty) are the codes of the
   sets the card is printed in, newest set first. Each is a `sets[].code`.
 - `sets` (#4790, additive, omitted with no dump loaded) is the set picker's
