@@ -2669,6 +2669,11 @@ func (e *enumerator) legalModeSets(src game.TargetSource, ms *game.ModeSpec, q g
 	}
 	limit := e.opts.MaxExpansionPerSource
 	out := modeSelections(options, lo, hi, ms.Repeatable, limit+1, ms.WithinPawprints)
+	if ms.ExactTotal {
+		// S9-12: "that total exactly 4" — the walk prunes by the ceiling,
+		// and only a selection that reaches the total is a move.
+		out = slices.DeleteFunc(out, func(sel []int) bool { return !ms.TotalReached(sel) })
+	}
 	if len(out) > limit {
 		// ADR 0122 §6.2: the walk was asked for one selection past the
 		// budget, which leaves the first ones as they were; a spare one

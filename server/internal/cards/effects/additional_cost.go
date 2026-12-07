@@ -214,6 +214,15 @@ func EitherCost(branches ...*game.AdditionalCost) *game.AdditionalCost {
 	return out
 }
 
+// ChoiceBranch is one option of an additional cost that is a named
+// choice and pays nothing (S9-12): Main Event Horizon's "choose A through
+// M or N through Z" is EitherCost(ChoiceBranch("a-m", "A through M"),
+// ChoiceBranch("n-z", "N through Z")). The spell reads the choice back
+// with ctx.PaidCostBranch(key).
+func ChoiceBranch(key, label string) *game.AdditionalCost {
+	return &game.AdditionalCost{Choice: true, Key: key, Label: label}
+}
+
 // joinBranchLabels reads "Sacrifice a creature", "Discard a card" as
 // "Sacrifice a creature or discard a card", and three branches as
 // "A, b, or c" — the way the card prints the clause.
@@ -795,6 +804,20 @@ func CheckEitherCost(spec Spec) {
 		panic(fmt.Sprintf("effects.Register: %q declares an either/or cost with %d branch(es) — build it with EitherCost over two or more", spec.Name, len(ac.Either)))
 	}
 	seen := make(map[string]bool, len(ac.Either))
+	choices := 0
+	for _, b := range ac.Either {
+		if b.Choice {
+			choices++
+			rest := b
+			rest.Choice, rest.Key, rest.Label = false, "", ""
+			if !rest.Empty() {
+				panic(fmt.Sprintf("effects.Register: %q choice branch %q also pays something — a named choice pays nothing (ChoiceBranch)", spec.Name, b.Key))
+			}
+		}
+	}
+	if choices != 0 && choices != len(ac.Either) {
+		panic(fmt.Sprintf("effects.Register: %q mixes named-choice branches with paid ones — build every branch with ChoiceBranch (S9-12)", spec.Name))
+	}
 	for i, b := range ac.Either {
 		where := fmt.Sprintf("either/or branch %d (%q)", i, b.Key)
 		switch {

@@ -1646,6 +1646,12 @@ type ModeSpecView struct {
 	// counted again, may not add up to more. Absent for a modal card
 	// without pawprints. Printed text, so public.
 	Pawprints int `json:"pawprints,omitempty"`
+	// ExactTotal is "Choose any number of modes that total exactly 4"
+	// (Pick Your Poison, S9-12): `pawprints` is then a total the chosen
+	// options' weights must reach exactly, and each option's `pawprints`
+	// is the number printed in brackets before it, not a {P} count.
+	// Printed text, so public.
+	ExactTotal bool `json:"exact_total,omitempty"`
 	// ChosenByOpponent is "An opponent chooses one —" (#5771, CR
 	// 700.2e): the caster does not choose the mode. The client casts
 	// the card with no mode and opens no picker; the server asks the
@@ -10070,6 +10076,7 @@ func viewOfModeSpec(g *game.Game, q game.ModeCountQuery, src game.TargetSource, 
 		CountIsX:   ms.CountIsX,
 		NotChosen:  modeMemoryWire(ms.NotChosen),
 		Pawprints:  ms.Pawprints,
+		ExactTotal: ms.ExactTotal,
 		Options:    make([]ModeOptionView, 0, len(ms.Options)),
 		// #5771: the opponent chooses.
 		ChosenByOpponent: ms.ChosenByOpponent,

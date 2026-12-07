@@ -29,6 +29,11 @@
   // modes") is bounded by the {P} its chosen modes spend, not by how
   // many there are. Each bullet shows its {P}, the count reads in {P},
   // and a bullet that would overspend the budget can't be added.
+  //
+  // S9-12: "Choose any number of modes that total exactly 4" (Pick Your
+  // Poison, `exact_total`) is the same sum with a floor: each bullet
+  // shows its printed weight in brackets, and Confirm waits until the
+  // weights reach the total.
 
   import type { CardView, ModeOptionView } from "../../protocol";
   import { modeOptionCastable } from "../../targeting";
@@ -82,12 +87,13 @@
   // The pawprint budget (CR 700.2i) and what the selection spends of
   // it; 0 for a modal card without pawprints.
   const budget = $derived(spec?.pawprints ?? 0);
+  const exact = $derived(spec?.exact_total ?? false);
   const spent = $derived(chosen.reduce((n, i) => n + (spec?.options[i]?.pawprints ?? 0), 0));
   const canConfirm = $derived(
     spec !== null &&
       count >= spec.min &&
       count <= (spec.max > 0 || spec.count_is_x ? spec.max : count) &&
-      (budget === 0 || spent <= budget),
+      (budget === 0 || (exact ? spent === budget : spent <= budget)),
   );
 
   // fitsAnother is whether one more occurrence of option i stays
@@ -156,8 +162,10 @@
 {#if card && spec}
   <DockSheet
     label={card.name}
-    src={budget > 0
-      ? `choose up to ${budget} {P}`
+    src={exact
+      ? `total exactly ${budget}`
+      : budget > 0
+        ? `choose up to ${budget} {P}`
       : single
         ? "choose one"
         : spec.min === spec.max
@@ -165,8 +173,10 @@
           : `choose up to ${spec.max}`}
     width={560}
     sheetKey={`modes:${card.instance_id}`}
-    count={budget > 0
-      ? `${spent} / ${budget} {P}`
+    count={exact
+      ? `${spent} / ${budget}`
+      : budget > 0
+        ? `${spent} / ${budget} {P}`
       : single
         ? undefined
         : `${count} / ${spec.max} modes`}
@@ -202,7 +212,11 @@
             onclick={() => toggle(i, option)}
           >
             <span class="prompt-radio" aria-hidden="true"></span>
-            {#if option.pawprints}
+            {#if option.pawprints && exact}
+              <span class="cost paws" title={`counts ${option.pawprints} toward the total`}
+                >[{option.pawprints}]</span
+              >
+            {:else if option.pawprints}
               <span
                 class="cost paws"
                 title={`${option.pawprints} pawprint${option.pawprints === 1 ? "" : "s"}`}

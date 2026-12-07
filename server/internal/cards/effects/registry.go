@@ -2619,6 +2619,9 @@ func checkPawprints(name, owner string, ms *game.ModeSpec, spell bool) {
 		any = any || o.Pawprints != 0
 	}
 	if !any {
+		if ms.ExactTotal {
+			panic(fmt.Sprintf("effects.Register: %q declares an exact mode total with no weights on %s — build it with ChooseTotalExactly", name, owner))
+		}
 		return
 	}
 	if !spell {

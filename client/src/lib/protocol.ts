@@ -3538,6 +3538,11 @@ export interface ModeSpecView {
   // to more; the server refuses a selection that does. Absent for a
   // modal card without pawprints.
   pawprints?: number;
+  // S9-12: "Choose any number of modes that total exactly 4" (Pick Your
+  // Poison). `pawprints` is then a total the chosen options' weights
+  // must reach exactly, and each option's `pawprints` is the number
+  // printed in brackets before it ("[2]"), not a {P} count.
+  exact_total?: boolean;
   // #5771, CR 700.2e: "An opponent chooses one —" (Fatal Lore). The
   // caster does not choose the mode: the card is cast with no mode and
   // no target and no picker opens. The server asks the caster which

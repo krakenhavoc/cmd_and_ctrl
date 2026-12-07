@@ -195,6 +195,16 @@ type AdditionalCost struct {
 	// other component paid with X.
 	ChoosesNumber bool
 
+	// Choice marks a branch of an either/or cost that is a named choice
+	// and pays nothing (S9-12): Main Event Horizon's "As an additional
+	// cost to cast this spell, choose A through M or N through Z" is two
+	// Choice branches labelled "A through M" and "N through Z". The
+	// caster names one on CastSpellParams.CostBranch (CR 601.2b), the
+	// spell reads it back with ctx.PaidCostBranch, and a copy keeps it
+	// (CR 707.10). Only on a branch, and every branch of that cost is a
+	// Choice (effects.Register refuses the rest). Data, no func.
+	Choice bool `json:",omitempty"`
+
 	// Label is the cost clause as printed ("Discard a card"), shown
 	// in the client's cost picker so the prompt reads like the card
 	// rather than like a schema.
@@ -638,7 +648,7 @@ func (c *AdditionalCost) Empty() bool {
 	return c == nil || (c.DiscardCards == 0 && !c.DiscardX && !c.DiscardHand && c.Sacrifice == nil && !c.PayLifeX && c.ManaCost == "" && !c.ChoosesOpponent &&
 		c.Teamwork == 0 && c.Blight == 0 && !c.BlightX && c.PayLife == 0 && c.Energy == 0 && c.TapCreatures == 0 && len(c.Either) == 0 &&
 		c.Reveal == nil && c.ExilePermanents.Empty() && c.ExileFromHand == nil && c.ExileCards == nil && c.TapOthers.Empty() &&
-		c.ReturnToHand.Empty() && c.RemoveCounters == nil && !c.ChoosesNumber)
+		c.ReturnToHand.Empty() && c.RemoveCounters == nil && !c.ChoosesNumber && !c.Choice)
 }
 
 // CardsDemanded reports whether paying this cost needs the caster to
