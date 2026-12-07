@@ -198,3 +198,18 @@ func TestMysteryBoosterDeckByPrinting(t *testing.T) {
 		t.Errorf("companion condition offenders %v, want the plain card", met)
 	}
 }
+
+// The Historian chooses a year only as the commander: in the 99 it needs
+// none, and a choice written there is refused.
+func TestHistorianChoosesOnlyAsCommander(t *testing.T) {
+	hist := withText(basicLegal("The Generational Historian", "Legendary Creature — Human Druid", "G"), histText)
+	hist.OracleID = uuid.New()
+	list := s814Deck(basicLegal("Some Commander", "Legendary Creature — Elf", "G"), hist)
+	if vs := deckChoiceViolations(list); len(vs) != 0 {
+		t.Errorf("a Historian in the 99 with no year: %+v", vs)
+	}
+	list.Choices = map[string][]string{deckChoiceKey(hist): {"1997"}}
+	if vs := deckChoiceViolations(list); len(vs) != 1 || vs[0].Code != CodeDeckChoice {
+		t.Errorf("a Historian in the 99 with a year: %+v", vs)
+	}
+}

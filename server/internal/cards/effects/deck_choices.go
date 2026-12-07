@@ -33,3 +33,26 @@ func ProducedDeckChoiceColors() func(*game.Game, uuid.UUID, uuid.UUID) string {
 		return "{" + strings.Join(colors, "|") + "}"
 	}
 }
+
+// SpellReleasedInSourcesChosenYear passes on a spell whose printing was
+// released in the year the source's deck choice names (The Generational
+// Historian, "Spells released in the chosen year"). The release date is the
+// printing's (game.Card.Printed, Scryfall's released_at): a copy or a token
+// has no printing and was released in no year, and a source with no year
+// matches nothing.
+func SpellReleasedInSourcesChosenYear() CostPredicate {
+	return func(q game.CostQuery) bool {
+		year := game.DeckChoiceAt(q.Source, 0)
+		return year != "" && q.Card.Printed != nil && strings.HasPrefix(q.Card.Printed.ReleasedAt, year+"-")
+	}
+}
+
+// SourcesChosenYearInThe1990s passes while the source's chosen year is 1990
+// to 1999 (The Generational Historian's "If the chosen year is in the
+// 1990s").
+func SourcesChosenYearInThe1990s() CostPredicate {
+	return func(q game.CostQuery) bool {
+		year := game.DeckChoiceAt(q.Source, 0)
+		return len(year) == 4 && strings.HasPrefix(year, "199")
+	}
+}

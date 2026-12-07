@@ -110,3 +110,91 @@ func TestDeckChoiceLandWithNoChoiceAddsNothing(t *testing.T) {
 		t.Errorf("pool = %v, want empty", got)
 	}
 }
+
+const generationalHistorianOracle = "409fc553-a5e2-44fa-87eb-cd88eded5a75"
+
+// historianOnBattlefield puts The Generational Historian with a chosen
+// year (or none) on seat 0's battlefield.
+func historianOnBattlefield(g *game.Game, year ...string) uuid.UUID {
+	me := g.Seats[0]
+	return effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: "The Generational Historian", TypeLine: "Legendary Creature — Human Druid",
+		OracleID: generationalHistorianOracle, Power: 1, Toughness: 2, Owner: me.ID, Controller: me.ID,
+		DeckChoices: year,
+	})
+}
+
+// releasedSpell puts a creature spell whose printing was released on date
+// into p's hand.
+func releasedSpell(p *game.Player, cost, date string) uuid.UUID {
+	id := uuid.New()
+	var printed *game.PrintedFacts
+	if date != "" {
+		printed = &game.PrintedFacts{ReleasedAt: date}
+	}
+	p.Hand.PushTop(game.Card{
+		InstanceID: id, Name: "Old Bear", TypeLine: "Creature — Bear", ManaCost: cost,
+		Power: 2, Toughness: 2, Owner: p.ID, Controller: p.ID, Printed: printed,
+	})
+	return id
+}
+
+// A spell released in the chosen year costs {1} less, whoever casts it; one
+// released in another year, or a card with no printing, does not.
+func TestGenerationalHistorianDiscountsSpellsOfTheChosenYear(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	historianOnBattlefield(g, "2004")
+
+	spell := releasedSpell(me, "{2}{G}", "2004-10-01")
+	effectstest.FloatForTest(g, me, "GC")
+	if err := g.CastSpell(me.ID, spell, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("a 2004 spell with {1} less, paid with {G}{C}: %v", err)
+	}
+
+	other := releasedSpell(me, "{2}{G}", "2005-01-01")
+	g.WithWriteLock(func() { me.ManaPool.EmptyPool() })
+	effectstest.FloatForTest(g, me, "GC")
+	if err := g.CastSpell(me.ID, other, game.CastSpellParams{Strict: true}); err == nil {
+		t.Error("a 2005 spell was discounted in a 2004 game")
+	}
+	noPrint := releasedSpell(me, "{2}{G}", "")
+	if err := g.CastSpell(me.ID, noPrint, game.CastSpellParams{Strict: true}); err == nil {
+		t.Error("a card with no printing was discounted")
+	}
+}
+
+// In the 1990s the spell also costs {W}{U}{B}{R}{G} less, colours only:
+// {1}{U}{U}{R} becomes {U}.
+func TestGenerationalHistorianNinetiesReduceColoredMana(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	historianOnBattlefield(g, "1997")
+	spell := releasedSpell(me, "{1}{U}{U}{R}", "1997-06-09")
+	effectstest.FloatForTest(g, me, "U")
+	if err := g.CastSpell(me.ID, spell, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("{1}{U}{U}{R} less {1} and {W}{U}{B}{R}{G}, paid with {U}: %v", err)
+	}
+	// The colours-only part takes nothing off generic mana: {4} less {1}
+	// is {3}, and {U}{U} does not pay it.
+	big := releasedSpell(me, "{4}", "1997-06-09")
+	effectstest.FloatForTest(g, me, "UU")
+	if err := g.CastSpell(me.ID, big, game.CastSpellParams{Strict: true}); err == nil {
+		t.Error("the colour reduction came off generic mana")
+	}
+}
+
+// A Historian with no year (not the commander) changes nothing.
+func TestGenerationalHistorianWithNoYearDiscountsNothing(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	historianOnBattlefield(g)
+	spell := releasedSpell(me, "{1}{G}", "1997-06-09")
+	effectstest.FloatForTest(g, me, "G")
+	if err := g.CastSpell(me.ID, spell, game.CastSpellParams{Strict: true}); err == nil {
+		t.Error("a Historian with no year discounted a spell")
+	}
+}

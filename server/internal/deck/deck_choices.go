@@ -84,6 +84,10 @@ type deckChoiceRule struct {
 	want string
 	// normalize checks and normalises the written values.
 	normalize func(vals []string) ([]string, bool)
+	// commanderOnly is "if <this card> is your commander, choose ...": a
+	// copy in the command zone asks for the choice, and a copy anywhere
+	// else may not make one.
+	commanderOnly bool
 	// collegeIdentity is the Rover's "This card has the color identity
 	// of the college chosen this way": the first value is a college.
 	collegeIdentity bool
@@ -117,9 +121,10 @@ var deckChoiceRules = []deckChoiceRule{
 	},
 	{
 		// The Generational Historian.
-		phrase:    historianPhrase,
-		want:      "a year, e.g. {choice: 1997}",
-		normalize: choiceYear,
+		phrase:        historianPhrase,
+		want:          "a year, e.g. {choice: 1997}",
+		normalize:     choiceYear,
+		commanderOnly: true,
 	},
 	{
 		// The Strixhaven-Lorwyn Rover.
@@ -302,9 +307,27 @@ func deckChoiceViolations(list *List) []Violation {
 	for _, v := range vs {
 		said[v.Card] = true
 	}
+	commanders := map[string]bool{}
+	for _, c := range list.Commanders {
+		commanders[deckChoiceKey(c)] = true
+	}
 	for _, c := range allChoiceCards(list) {
 		rule := deckChoiceRuleOf(c)
-		if rule == nil || said[c.Name] || list.DeckChoiceOf(c) != nil {
+		if rule == nil || said[c.Name] {
+			continue
+		}
+		if rule.commanderOnly && !commanders[deckChoiceKey(c)] {
+			if list.DeckChoiceOf(c) != nil {
+				said[c.Name] = true
+				vs = append(vs, Violation{
+					Code:    CodeDeckChoice,
+					Card:    c.Name,
+					Message: fmt.Sprintf("%q makes its deck-building choice only as your commander; remove its {choice: ...}", c.Name),
+				})
+			}
+			continue
+		}
+		if list.DeckChoiceOf(c) != nil {
 			continue
 		}
 		said[c.Name] = true
