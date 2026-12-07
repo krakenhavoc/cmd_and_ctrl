@@ -37,7 +37,7 @@ func TestS803CardsAreRegisteredFull(t *testing.T) {
 		s803Confluence: "Mysterious Confluence", s803Prince: "Really Charming Prince",
 		s803AshLizard: "The Ash Lizard", s803CrabQueen: "The Crab Queen",
 		s803KillerCosplay: "Killer Cosplay", s803Gallery: "Gallery of Legends",
-		s803DiscipleOfNissa: "The Disciple of Nissa",
+		s803DiscipleOfNissa: "The Disciple of Nissa", s803InvestiGate: "Investi-Gate",
 	} {
 		effectstest.StdRegisteredFull(t, oracle, name)
 	}
@@ -816,5 +816,83 @@ func TestS803DiscipleOfNissaWithMoreXThanNissasMakesOneOfEach(t *testing.T) {
 	g, me := s803DiscipleAttack(t, 4, strings.Repeat("{C}", 12)+"{G}{G}")
 	if toks := s803Tokens(g, me.ID); len(toks) != 3 {
 		t.Errorf("made %d tokens, want the three different Nissas", len(toks))
+	}
+}
+
+// --- Investi-Gate ----------------------------------------------------------
+
+const s803InvestiGate = "e381b0af-6888-40e2-a86a-d352f7643edf"
+
+// s803PickOptionLabelled answers `who`'s open option pick with the option
+// labelled `label`, and fails when it is not offered.
+func s803PickOptionLabelled(t *testing.T, g *game.Game, who uuid.UUID, label string) []string {
+	t.Helper()
+	var open *game.PendingChoice
+	g.ReadSnapshot(func() {
+		for _, c := range g.PendingChoices {
+			if c != nil && c.Kind == game.PendingChoiceOptionPick && c.Chooser == who {
+				open = c
+			}
+		}
+	})
+	if open == nil {
+		t.Fatalf("no option pick for %v", who)
+	}
+	var labels []string
+	idx := -1
+	for i, o := range open.PickOptions {
+		labels = append(labels, o.Label)
+		if o.Label == label {
+			idx = i
+		}
+	}
+	if idx < 0 {
+		t.Fatalf("%q not offered: %v", label, labels)
+	}
+	if err := g.ResolveOptionPick(open.ID, who, idx); err != nil {
+		t.Fatalf("pick %q: %v", label, err)
+	}
+	return labels
+}
+
+func TestS803InvestiGateMakesTwoNamedGuildgatesAndAClue(t *testing.T) {
+	s803Install(t,
+		s803Card("ad1712d8-809f-410c-8b91-ffe6fb8a69a1", "Azorius Guildgate", "Land — Gate", "", 0, 0),
+		s803Card("bf75a3d1-f184-4b48-a913-21caee1db084", "Izzet Guildgate", "Land — Gate", "", 0, 0),
+		s803Card("e8705df9-6439-4930-91b6-229f818559af", "Simic Guildgate", "Land — Gate", "", 0, 0))
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	effectstest.CastCatalogSpell(t, g, "Investi-Gate", "Sorcery", s803InvestiGate, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+	if first := s803PickOptionLabelled(t, g, me.ID, "Izzet"); len(first) != 10 {
+		t.Errorf("first prompt offered %d guilds, want ten", len(first))
+	}
+	second := s803PickOptionLabelled(t, g, me.ID, "Azorius")
+	if len(second) != 9 || slices.Contains(second, "Izzet") {
+		t.Errorf("second prompt offered %v; want the nine guilds but Izzet", second)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	var gates, clues []game.Card
+	for _, tok := range s803Tokens(g, me.ID) {
+		switch {
+		case strings.HasSuffix(tok.Name, "Guildgate"):
+			gates = append(gates, tok)
+		case tok.Name == "Clue":
+			clues = append(clues, tok)
+		}
+	}
+	if len(gates) != 2 || len(clues) != 1 {
+		t.Fatalf("made %d gates and %d Clues, want 2 and 1", len(gates), len(clues))
+	}
+	names := []string{gates[0].Name, gates[1].Name}
+	slices.Sort(names)
+	if !slices.Equal(names, []string{"Azorius Guildgate", "Izzet Guildgate"}) {
+		t.Errorf("gates = %v", names)
+	}
+	for _, gate := range gates {
+		if !gate.Tapped {
+			t.Errorf("%s entered untapped; a guildgate enters tapped", gate.Name)
+		}
 	}
 }
