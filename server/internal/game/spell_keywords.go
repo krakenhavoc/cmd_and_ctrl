@@ -172,6 +172,7 @@ func (g *Game) stackKeywordPassLocked() {
 		}
 		c.stackGranted = g.spellGrantedKeywordsLocked(c, statics)
 		c.stackColors, c.stackColored = g.spellSetColorsLocked(c)
+		c.stackSubtypes, c.stackSubtyped = g.spellSetCreatureTypesLocked(c)
 	}
 }
 
@@ -237,6 +238,32 @@ func (g *Game) GrantKeywordsToSpellForEffect(sourceID, spellID uuid.UUID, keywor
 		[]AffectedObject{PinStackObject(spellID, card.ObjectEpoch)},
 		[]Mod{AddKeywordsMod(keywords...)},
 		g.PinnedToStack(d, spellID), label, timeNowUnixNano()) {
+		return false
+	}
+	g.RecomputeLayersIfStaleLocked()
+	return true
+}
+
+// ModifySpellForEffect is GrantKeywordsToSpellForEffect for any
+// characteristic-changing mods: "it becomes a black Zombie Knight"
+// (Haakon, Stromgald Scourge Avatar, S8-32), said of a spell as it is
+// cast. One scoped record pinned to the spell, which a permanent spell
+// hands to the permanent it becomes (CR 400.7a) with its duration, so an
+// indefinite change lasts as long as that permanent does. Reports false
+// when `spellID` is not a spell on the stack or there are no mods.
+//
+// Caller must hold g.mu (write).
+func (g *Game) ModifySpellForEffect(sourceID, spellID uuid.UUID, mods []Mod, d Duration, label string) bool {
+	if len(mods) == 0 {
+		return false
+	}
+	card, _, ok := g.stolenSpellLocked(spellID)
+	if !ok {
+		return false
+	}
+	if !g.registerScopedEffectLocked(sourceID,
+		[]AffectedObject{PinStackObject(spellID, card.ObjectEpoch)},
+		mods, g.PinnedToStack(d, spellID), label, timeNowUnixNano()) {
 		return false
 	}
 	g.RecomputeLayersIfStaleLocked()

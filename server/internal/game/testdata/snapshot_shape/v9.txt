@@ -8,6 +8,8 @@
 activations	object
 activations.artifact_activated	map:string
 activations.artifact_activated{}	number:int
+activations.by_activator	map:string
+activations.by_activator{}	number:int
 activations.ever	map:string
 activations.ever{}	number:int
 activations.own_creature_targeted	map:string
@@ -4832,6 +4834,7 @@ followUpParks[].then.paid.sacrificed[].id	custom(uuid.UUID)
 followUpParks[].then.permission	object
 followUpParks[].then.permission.affinityFor	string
 followUpParks[].then.permission.allGraveyards	bool
+followUpParks[].then.permission.allLibraries	bool
 followUpParks[].then.permission.altCostKey	string
 followUpParks[].then.permission.anyColor	bool
 followUpParks[].then.permission.anyColorFrom	string
@@ -5648,6 +5651,7 @@ frozenEntries[].event.counterTail.then.paid.sacrificed[].id	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.permission	object
 frozenEntries[].event.counterTail.then.permission.affinityFor	string
 frozenEntries[].event.counterTail.then.permission.allGraveyards	bool
+frozenEntries[].event.counterTail.then.permission.allLibraries	bool
 frozenEntries[].event.counterTail.then.permission.altCostKey	string
 frozenEntries[].event.counterTail.then.permission.anyColor	bool
 frozenEntries[].event.counterTail.then.permission.anyColorFrom	string
@@ -6440,6 +6444,7 @@ frozenEntries[].event.damageTail.each.each.paid.sacrificed[].id	custom(uuid.UUID
 frozenEntries[].event.damageTail.each.each.permission	object
 frozenEntries[].event.damageTail.each.each.permission.affinityFor	string
 frozenEntries[].event.damageTail.each.each.permission.allGraveyards	bool
+frozenEntries[].event.damageTail.each.each.permission.allLibraries	bool
 frozenEntries[].event.damageTail.each.each.permission.altCostKey	string
 frozenEntries[].event.damageTail.each.each.permission.anyColor	bool
 frozenEntries[].event.damageTail.each.each.permission.anyColorFrom	string
@@ -7223,6 +7228,7 @@ frozenEntries[].event.damageTail.each.then.paid.sacrificed[].id	custom(uuid.UUID
 frozenEntries[].event.damageTail.each.then.permission	object
 frozenEntries[].event.damageTail.each.then.permission.affinityFor	string
 frozenEntries[].event.damageTail.each.then.permission.allGraveyards	bool
+frozenEntries[].event.damageTail.each.then.permission.allLibraries	bool
 frozenEntries[].event.damageTail.each.then.permission.altCostKey	string
 frozenEntries[].event.damageTail.each.then.permission.anyColor	bool
 frozenEntries[].event.damageTail.each.then.permission.anyColorFrom	string
@@ -7888,6 +7894,7 @@ frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].Controller
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -8070,6 +8077,9 @@ frozenEntries[].event.damageTail.sourceLki.MustAssignAsThoughUnblocked	bool
 frozenEntries[].event.damageTail.sourceLki.Name	string
 frozenEntries[].event.damageTail.sourceLki.NoDeathAtZeroToughness	bool
 frozenEntries[].event.damageTail.sourceLki.PTDefined	bool
+frozenEntries[].event.damageTail.sourceLki.PTLockPower	number:int
+frozenEntries[].event.damageTail.sourceLki.PTLockToughness	number:int
+frozenEntries[].event.damageTail.sourceLki.PTLocked	bool
 frozenEntries[].event.damageTail.sourceLki.PTSwitched	bool
 frozenEntries[].event.damageTail.sourceLki.Power	number:int
 frozenEntries[].event.damageTail.sourceLki.PowerGatedGoads	array
@@ -8396,6 +8406,7 @@ frozenEntries[].event.damageTail.then.paid.sacrificed[].id	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.permission	object
 frozenEntries[].event.damageTail.then.permission.affinityFor	string
 frozenEntries[].event.damageTail.then.permission.allGraveyards	bool
+frozenEntries[].event.damageTail.then.permission.allLibraries	bool
 frozenEntries[].event.damageTail.then.permission.altCostKey	string
 frozenEntries[].event.damageTail.then.permission.anyColor	bool
 frozenEntries[].event.damageTail.then.permission.anyColorFrom	string
@@ -9023,6 +9034,7 @@ frozenEntries[].event.entryControllerPrior	custom(uuid.UUID)
 frozenEntries[].event.entryControllerSet	bool
 frozenEntries[].event.entryRefused	bool
 frozenEntries[].event.entryResumable	bool
+frozenEntries[].event.entryRollWaits	bool
 frozenEntries[].event.entryTail	object
 frozenEntries[].event.entryTail.batch	object
 frozenEntries[].event.entryTail.batch.attraction	object
@@ -9334,6 +9346,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.paid.sacrificed[].id	cus
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission	object
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.affinityFor	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.allGraveyards	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.allLibraries	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.altCostKey	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.anyColor	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.anyColorFrom	string
@@ -10198,6 +10211,7 @@ frozenEntries[].event.entryTail.batch.then.paid.sacrificed[].id	custom(uuid.UUID
 frozenEntries[].event.entryTail.batch.then.permission	object
 frozenEntries[].event.entryTail.batch.then.permission.affinityFor	string
 frozenEntries[].event.entryTail.batch.then.permission.allGraveyards	bool
+frozenEntries[].event.entryTail.batch.then.permission.allLibraries	bool
 frozenEntries[].event.entryTail.batch.then.permission.altCostKey	string
 frozenEntries[].event.entryTail.batch.then.permission.anyColor	bool
 frozenEntries[].event.entryTail.batch.then.permission.anyColorFrom	string
@@ -10981,6 +10995,7 @@ frozenEntries[].event.entryTail.keyed.paid.sacrificed[].id	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.permission	object
 frozenEntries[].event.entryTail.keyed.permission.affinityFor	string
 frozenEntries[].event.entryTail.keyed.permission.allGraveyards	bool
+frozenEntries[].event.entryTail.keyed.permission.allLibraries	bool
 frozenEntries[].event.entryTail.keyed.permission.altCostKey	string
 frozenEntries[].event.entryTail.keyed.permission.anyColor	bool
 frozenEntries[].event.entryTail.keyed.permission.anyColorFrom	string
@@ -11800,6 +11815,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.paid.sacrificed[].id	custom
 frozenEntries[].event.entryTail.search.spec.thenTail.permission	object
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.affinityFor	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.allGraveyards	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.allLibraries	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.altCostKey	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.anyColor	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.anyColorFrom	string
@@ -12605,6 +12621,7 @@ frozenEntries[].event.entryTail.tokens.then.paid.sacrificed[].id	custom(uuid.UUI
 frozenEntries[].event.entryTail.tokens.then.permission	object
 frozenEntries[].event.entryTail.tokens.then.permission.affinityFor	string
 frozenEntries[].event.entryTail.tokens.then.permission.allGraveyards	bool
+frozenEntries[].event.entryTail.tokens.then.permission.allLibraries	bool
 frozenEntries[].event.entryTail.tokens.then.permission.altCostKey	string
 frozenEntries[].event.entryTail.tokens.then.permission.anyColor	bool
 frozenEntries[].event.entryTail.tokens.then.permission.anyColorFrom	string
@@ -14291,6 +14308,7 @@ frozenEntries[].event.keywordActionTail.then.paid.sacrificed[].id	custom(uuid.UU
 frozenEntries[].event.keywordActionTail.then.permission	object
 frozenEntries[].event.keywordActionTail.then.permission.affinityFor	string
 frozenEntries[].event.keywordActionTail.then.permission.allGraveyards	bool
+frozenEntries[].event.keywordActionTail.then.permission.allLibraries	bool
 frozenEntries[].event.keywordActionTail.then.permission.altCostKey	string
 frozenEntries[].event.keywordActionTail.then.permission.anyColor	bool
 frozenEntries[].event.keywordActionTail.then.permission.anyColorFrom	string
@@ -15103,6 +15121,7 @@ frozenEntries[].event.lifeTail.each.then.paid.sacrificed[].id	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.permission	object
 frozenEntries[].event.lifeTail.each.then.permission.affinityFor	string
 frozenEntries[].event.lifeTail.each.then.permission.allGraveyards	bool
+frozenEntries[].event.lifeTail.each.then.permission.allLibraries	bool
 frozenEntries[].event.lifeTail.each.then.permission.altCostKey	string
 frozenEntries[].event.lifeTail.each.then.permission.anyColor	bool
 frozenEntries[].event.lifeTail.each.then.permission.anyColorFrom	string
@@ -15889,6 +15908,7 @@ frozenEntries[].event.lifeTail.then.paid.sacrificed[].id	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.permission	object
 frozenEntries[].event.lifeTail.then.permission.affinityFor	string
 frozenEntries[].event.lifeTail.then.permission.allGraveyards	bool
+frozenEntries[].event.lifeTail.then.permission.allLibraries	bool
 frozenEntries[].event.lifeTail.then.permission.altCostKey	string
 frozenEntries[].event.lifeTail.then.permission.anyColor	bool
 frozenEntries[].event.lifeTail.then.permission.anyColorFrom	string
@@ -18427,6 +18447,7 @@ frozenEntries[].event.millTail.run.then.paid.sacrificed[].id	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.permission	object
 frozenEntries[].event.millTail.run.then.permission.affinityFor	string
 frozenEntries[].event.millTail.run.then.permission.allGraveyards	bool
+frozenEntries[].event.millTail.run.then.permission.allLibraries	bool
 frozenEntries[].event.millTail.run.then.permission.altCostKey	string
 frozenEntries[].event.millTail.run.then.permission.anyColor	bool
 frozenEntries[].event.millTail.run.then.permission.anyColorFrom	string
@@ -19208,6 +19229,7 @@ frozenEntries[].event.millTail.then.paid.sacrificed[].id	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.permission	object
 frozenEntries[].event.millTail.then.permission.affinityFor	string
 frozenEntries[].event.millTail.then.permission.allGraveyards	bool
+frozenEntries[].event.millTail.then.permission.allLibraries	bool
 frozenEntries[].event.millTail.then.permission.altCostKey	string
 frozenEntries[].event.millTail.then.permission.anyColor	bool
 frozenEntries[].event.millTail.then.permission.anyColorFrom	string
@@ -19898,6 +19920,7 @@ frozenEntries[].event.sourceLki.AttackTargetRestrictions[].ControllerMustControl
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+frozenEntries[].event.sourceLki.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -20080,6 +20103,9 @@ frozenEntries[].event.sourceLki.MustAssignAsThoughUnblocked	bool
 frozenEntries[].event.sourceLki.Name	string
 frozenEntries[].event.sourceLki.NoDeathAtZeroToughness	bool
 frozenEntries[].event.sourceLki.PTDefined	bool
+frozenEntries[].event.sourceLki.PTLockPower	number:int
+frozenEntries[].event.sourceLki.PTLockToughness	number:int
+frozenEntries[].event.sourceLki.PTLocked	bool
 frozenEntries[].event.sourceLki.PTSwitched	bool
 frozenEntries[].event.sourceLki.Power	number:int
 frozenEntries[].event.sourceLki.PowerGatedGoads	array
@@ -21708,6 +21734,7 @@ frozenEntries[].event.tokenTail.then.paid.sacrificed[].id	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.permission	object
 frozenEntries[].event.tokenTail.then.permission.affinityFor	string
 frozenEntries[].event.tokenTail.then.permission.allGraveyards	bool
+frozenEntries[].event.tokenTail.then.permission.allLibraries	bool
 frozenEntries[].event.tokenTail.then.permission.altCostKey	string
 frozenEntries[].event.tokenTail.then.permission.anyColor	bool
 frozenEntries[].event.tokenTail.then.permission.anyColorFrom	string
@@ -25149,6 +25176,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.paid.sacrificed[].id	custom(
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.affinityFor	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.allGraveyards	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.allLibraries	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.altCostKey	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.anyColor	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.anyColorFrom	string
@@ -25968,6 +25996,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.paid.sacrificed[].id	c
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission	object
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.affinityFor	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.allGraveyards	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.allLibraries	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.altCostKey	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.anyColor	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.anyColorFrom	string
@@ -26749,6 +26778,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.paid.sacrificed[].id	custom(uuid.
 frozenEntries[].event.zoneRoute.batchLegs.then.permission	object
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.affinityFor	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.allGraveyards	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.allLibraries	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.altCostKey	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.anyColor	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.anyColorFrom	string
@@ -27550,6 +27580,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.paid.sacrificed[].id	custom(uui
 frozenEntries[].event.zoneRoute.discardLegs.then.permission	object
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.affinityFor	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.allGraveyards	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.allLibraries	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.altCostKey	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.anyColor	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.anyColorFrom	string
@@ -28422,6 +28453,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.paid.sacrificed[].id	custom(uu
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission	object
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.affinityFor	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.allGraveyards	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.allLibraries	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.altCostKey	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.anyColor	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.anyColorFrom	string
@@ -29975,6 +30007,7 @@ heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].Controller
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -30157,6 +30190,9 @@ heldCombatDamage.answers[].frame.SourceLKI.MustAssignAsThoughUnblocked	bool
 heldCombatDamage.answers[].frame.SourceLKI.Name	string
 heldCombatDamage.answers[].frame.SourceLKI.NoDeathAtZeroToughness	bool
 heldCombatDamage.answers[].frame.SourceLKI.PTDefined	bool
+heldCombatDamage.answers[].frame.SourceLKI.PTLockPower	number:int
+heldCombatDamage.answers[].frame.SourceLKI.PTLockToughness	number:int
+heldCombatDamage.answers[].frame.SourceLKI.PTLocked	bool
 heldCombatDamage.answers[].frame.SourceLKI.PTSwitched	bool
 heldCombatDamage.answers[].frame.SourceLKI.Power	number:int
 heldCombatDamage.answers[].frame.SourceLKI.PowerGatedGoads	array
@@ -30372,6 +30408,7 @@ lastKnownBattlefield{}.AttackTargetRestrictions[].ControllerMustControl[].Untapp
 lastKnownBattlefield{}.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 lastKnownBattlefield{}.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 lastKnownBattlefield{}.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+lastKnownBattlefield{}.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 lastKnownBattlefield{}.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 lastKnownBattlefield{}.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 lastKnownBattlefield{}.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -30554,6 +30591,9 @@ lastKnownBattlefield{}.MustAssignAsThoughUnblocked	bool
 lastKnownBattlefield{}.Name	string
 lastKnownBattlefield{}.NoDeathAtZeroToughness	bool
 lastKnownBattlefield{}.PTDefined	bool
+lastKnownBattlefield{}.PTLockPower	number:int
+lastKnownBattlefield{}.PTLockToughness	number:int
+lastKnownBattlefield{}.PTLocked	bool
 lastKnownBattlefield{}.PTSwitched	bool
 lastKnownBattlefield{}.Power	number:int
 lastKnownBattlefield{}.PowerGatedGoads	array
@@ -30773,6 +30813,7 @@ lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].ControllerMust
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -30955,6 +30996,9 @@ lastKnownPermanents{}[].characteristic.MustAssignAsThoughUnblocked	bool
 lastKnownPermanents{}[].characteristic.Name	string
 lastKnownPermanents{}[].characteristic.NoDeathAtZeroToughness	bool
 lastKnownPermanents{}[].characteristic.PTDefined	bool
+lastKnownPermanents{}[].characteristic.PTLockPower	number:int
+lastKnownPermanents{}[].characteristic.PTLockToughness	number:int
+lastKnownPermanents{}[].characteristic.PTLocked	bool
 lastKnownPermanents{}[].characteristic.PTSwitched	bool
 lastKnownPermanents{}[].characteristic.Power	number:int
 lastKnownPermanents{}[].characteristic.PowerGatedGoads	array
@@ -35150,6 +35194,7 @@ match.games[]	object
 match.games[].cause	string
 match.games[].chooser	custom(uuid.UUID)
 match.games[].decidedMatch	bool
+match.games[].endedOn	string
 match.games[].kind	string
 match.games[].startingSeat	number:int
 match.games[].turns	number:int
@@ -35474,6 +35519,7 @@ movesAwaitingTokens[].counterTail.then.paid.sacrificed[].id	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.permission	object
 movesAwaitingTokens[].counterTail.then.permission.affinityFor	string
 movesAwaitingTokens[].counterTail.then.permission.allGraveyards	bool
+movesAwaitingTokens[].counterTail.then.permission.allLibraries	bool
 movesAwaitingTokens[].counterTail.then.permission.altCostKey	string
 movesAwaitingTokens[].counterTail.then.permission.anyColor	bool
 movesAwaitingTokens[].counterTail.then.permission.anyColorFrom	string
@@ -36266,6 +36312,7 @@ movesAwaitingTokens[].damageTail.each.each.paid.sacrificed[].id	custom(uuid.UUID
 movesAwaitingTokens[].damageTail.each.each.permission	object
 movesAwaitingTokens[].damageTail.each.each.permission.affinityFor	string
 movesAwaitingTokens[].damageTail.each.each.permission.allGraveyards	bool
+movesAwaitingTokens[].damageTail.each.each.permission.allLibraries	bool
 movesAwaitingTokens[].damageTail.each.each.permission.altCostKey	string
 movesAwaitingTokens[].damageTail.each.each.permission.anyColor	bool
 movesAwaitingTokens[].damageTail.each.each.permission.anyColorFrom	string
@@ -37049,6 +37096,7 @@ movesAwaitingTokens[].damageTail.each.then.paid.sacrificed[].id	custom(uuid.UUID
 movesAwaitingTokens[].damageTail.each.then.permission	object
 movesAwaitingTokens[].damageTail.each.then.permission.affinityFor	string
 movesAwaitingTokens[].damageTail.each.then.permission.allGraveyards	bool
+movesAwaitingTokens[].damageTail.each.then.permission.allLibraries	bool
 movesAwaitingTokens[].damageTail.each.then.permission.altCostKey	string
 movesAwaitingTokens[].damageTail.each.then.permission.anyColor	bool
 movesAwaitingTokens[].damageTail.each.then.permission.anyColorFrom	string
@@ -37714,6 +37762,7 @@ movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].Controller
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -37896,6 +37945,9 @@ movesAwaitingTokens[].damageTail.sourceLki.MustAssignAsThoughUnblocked	bool
 movesAwaitingTokens[].damageTail.sourceLki.Name	string
 movesAwaitingTokens[].damageTail.sourceLki.NoDeathAtZeroToughness	bool
 movesAwaitingTokens[].damageTail.sourceLki.PTDefined	bool
+movesAwaitingTokens[].damageTail.sourceLki.PTLockPower	number:int
+movesAwaitingTokens[].damageTail.sourceLki.PTLockToughness	number:int
+movesAwaitingTokens[].damageTail.sourceLki.PTLocked	bool
 movesAwaitingTokens[].damageTail.sourceLki.PTSwitched	bool
 movesAwaitingTokens[].damageTail.sourceLki.Power	number:int
 movesAwaitingTokens[].damageTail.sourceLki.PowerGatedGoads	array
@@ -38222,6 +38274,7 @@ movesAwaitingTokens[].damageTail.then.paid.sacrificed[].id	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.permission	object
 movesAwaitingTokens[].damageTail.then.permission.affinityFor	string
 movesAwaitingTokens[].damageTail.then.permission.allGraveyards	bool
+movesAwaitingTokens[].damageTail.then.permission.allLibraries	bool
 movesAwaitingTokens[].damageTail.then.permission.altCostKey	string
 movesAwaitingTokens[].damageTail.then.permission.anyColor	bool
 movesAwaitingTokens[].damageTail.then.permission.anyColorFrom	string
@@ -38849,6 +38902,7 @@ movesAwaitingTokens[].entryControllerPrior	custom(uuid.UUID)
 movesAwaitingTokens[].entryControllerSet	bool
 movesAwaitingTokens[].entryRefused	bool
 movesAwaitingTokens[].entryResumable	bool
+movesAwaitingTokens[].entryRollWaits	bool
 movesAwaitingTokens[].entryTail	object
 movesAwaitingTokens[].entryTail.batch	object
 movesAwaitingTokens[].entryTail.batch.attraction	object
@@ -39160,6 +39214,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.paid.sacrificed[].id	cus
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission	object
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.affinityFor	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.allGraveyards	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.allLibraries	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.altCostKey	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.anyColor	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.anyColorFrom	string
@@ -40024,6 +40079,7 @@ movesAwaitingTokens[].entryTail.batch.then.paid.sacrificed[].id	custom(uuid.UUID
 movesAwaitingTokens[].entryTail.batch.then.permission	object
 movesAwaitingTokens[].entryTail.batch.then.permission.affinityFor	string
 movesAwaitingTokens[].entryTail.batch.then.permission.allGraveyards	bool
+movesAwaitingTokens[].entryTail.batch.then.permission.allLibraries	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.altCostKey	string
 movesAwaitingTokens[].entryTail.batch.then.permission.anyColor	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.anyColorFrom	string
@@ -40807,6 +40863,7 @@ movesAwaitingTokens[].entryTail.keyed.paid.sacrificed[].id	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.permission	object
 movesAwaitingTokens[].entryTail.keyed.permission.affinityFor	string
 movesAwaitingTokens[].entryTail.keyed.permission.allGraveyards	bool
+movesAwaitingTokens[].entryTail.keyed.permission.allLibraries	bool
 movesAwaitingTokens[].entryTail.keyed.permission.altCostKey	string
 movesAwaitingTokens[].entryTail.keyed.permission.anyColor	bool
 movesAwaitingTokens[].entryTail.keyed.permission.anyColorFrom	string
@@ -41626,6 +41683,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.paid.sacrificed[].id	custom
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission	object
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.affinityFor	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.allGraveyards	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.allLibraries	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.altCostKey	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.anyColor	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.anyColorFrom	string
@@ -42431,6 +42489,7 @@ movesAwaitingTokens[].entryTail.tokens.then.paid.sacrificed[].id	custom(uuid.UUI
 movesAwaitingTokens[].entryTail.tokens.then.permission	object
 movesAwaitingTokens[].entryTail.tokens.then.permission.affinityFor	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.allGraveyards	bool
+movesAwaitingTokens[].entryTail.tokens.then.permission.allLibraries	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.altCostKey	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.anyColor	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.anyColorFrom	string
@@ -44117,6 +44176,7 @@ movesAwaitingTokens[].keywordActionTail.then.paid.sacrificed[].id	custom(uuid.UU
 movesAwaitingTokens[].keywordActionTail.then.permission	object
 movesAwaitingTokens[].keywordActionTail.then.permission.affinityFor	string
 movesAwaitingTokens[].keywordActionTail.then.permission.allGraveyards	bool
+movesAwaitingTokens[].keywordActionTail.then.permission.allLibraries	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.altCostKey	string
 movesAwaitingTokens[].keywordActionTail.then.permission.anyColor	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.anyColorFrom	string
@@ -44929,6 +44989,7 @@ movesAwaitingTokens[].lifeTail.each.then.paid.sacrificed[].id	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.permission	object
 movesAwaitingTokens[].lifeTail.each.then.permission.affinityFor	string
 movesAwaitingTokens[].lifeTail.each.then.permission.allGraveyards	bool
+movesAwaitingTokens[].lifeTail.each.then.permission.allLibraries	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.altCostKey	string
 movesAwaitingTokens[].lifeTail.each.then.permission.anyColor	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.anyColorFrom	string
@@ -45715,6 +45776,7 @@ movesAwaitingTokens[].lifeTail.then.paid.sacrificed[].id	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.permission	object
 movesAwaitingTokens[].lifeTail.then.permission.affinityFor	string
 movesAwaitingTokens[].lifeTail.then.permission.allGraveyards	bool
+movesAwaitingTokens[].lifeTail.then.permission.allLibraries	bool
 movesAwaitingTokens[].lifeTail.then.permission.altCostKey	string
 movesAwaitingTokens[].lifeTail.then.permission.anyColor	bool
 movesAwaitingTokens[].lifeTail.then.permission.anyColorFrom	string
@@ -48253,6 +48315,7 @@ movesAwaitingTokens[].millTail.run.then.paid.sacrificed[].id	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.permission	object
 movesAwaitingTokens[].millTail.run.then.permission.affinityFor	string
 movesAwaitingTokens[].millTail.run.then.permission.allGraveyards	bool
+movesAwaitingTokens[].millTail.run.then.permission.allLibraries	bool
 movesAwaitingTokens[].millTail.run.then.permission.altCostKey	string
 movesAwaitingTokens[].millTail.run.then.permission.anyColor	bool
 movesAwaitingTokens[].millTail.run.then.permission.anyColorFrom	string
@@ -49034,6 +49097,7 @@ movesAwaitingTokens[].millTail.then.paid.sacrificed[].id	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.permission	object
 movesAwaitingTokens[].millTail.then.permission.affinityFor	string
 movesAwaitingTokens[].millTail.then.permission.allGraveyards	bool
+movesAwaitingTokens[].millTail.then.permission.allLibraries	bool
 movesAwaitingTokens[].millTail.then.permission.altCostKey	string
 movesAwaitingTokens[].millTail.then.permission.anyColor	bool
 movesAwaitingTokens[].millTail.then.permission.anyColorFrom	string
@@ -49724,6 +49788,7 @@ movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].ControllerMustControl
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -49906,6 +49971,9 @@ movesAwaitingTokens[].sourceLki.MustAssignAsThoughUnblocked	bool
 movesAwaitingTokens[].sourceLki.Name	string
 movesAwaitingTokens[].sourceLki.NoDeathAtZeroToughness	bool
 movesAwaitingTokens[].sourceLki.PTDefined	bool
+movesAwaitingTokens[].sourceLki.PTLockPower	number:int
+movesAwaitingTokens[].sourceLki.PTLockToughness	number:int
+movesAwaitingTokens[].sourceLki.PTLocked	bool
 movesAwaitingTokens[].sourceLki.PTSwitched	bool
 movesAwaitingTokens[].sourceLki.Power	number:int
 movesAwaitingTokens[].sourceLki.PowerGatedGoads	array
@@ -51534,6 +51602,7 @@ movesAwaitingTokens[].tokenTail.then.paid.sacrificed[].id	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.permission	object
 movesAwaitingTokens[].tokenTail.then.permission.affinityFor	string
 movesAwaitingTokens[].tokenTail.then.permission.allGraveyards	bool
+movesAwaitingTokens[].tokenTail.then.permission.allLibraries	bool
 movesAwaitingTokens[].tokenTail.then.permission.altCostKey	string
 movesAwaitingTokens[].tokenTail.then.permission.anyColor	bool
 movesAwaitingTokens[].tokenTail.then.permission.anyColorFrom	string
@@ -54975,6 +55044,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.paid.sacrificed[].id	custom(
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.affinityFor	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.allGraveyards	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.allLibraries	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.altCostKey	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.anyColor	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.anyColorFrom	string
@@ -55794,6 +55864,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.paid.sacrificed[].id	c
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission	object
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.affinityFor	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.allGraveyards	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.allLibraries	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.altCostKey	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.anyColor	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.anyColorFrom	string
@@ -56575,6 +56646,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.paid.sacrificed[].id	custom(uuid.
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission	object
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.affinityFor	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.allGraveyards	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.allLibraries	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.altCostKey	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.anyColor	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.anyColorFrom	string
@@ -57376,6 +57448,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.paid.sacrificed[].id	custom(uui
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission	object
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.affinityFor	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.allGraveyards	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.allLibraries	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.altCostKey	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.anyColor	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.anyColorFrom	string
@@ -58248,6 +58321,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.paid.sacrificed[].id	custom(uu
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission	object
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.affinityFor	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.allGraveyards	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.allLibraries	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.altCostKey	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.anyColor	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.anyColorFrom	string
@@ -63406,6 +63480,7 @@ pendingChoices[].attackSplit.tail.paid.sacrificed[].id	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.permission	object
 pendingChoices[].attackSplit.tail.permission.affinityFor	string
 pendingChoices[].attackSplit.tail.permission.allGraveyards	bool
+pendingChoices[].attackSplit.tail.permission.allLibraries	bool
 pendingChoices[].attackSplit.tail.permission.altCostKey	string
 pendingChoices[].attackSplit.tail.permission.anyColor	bool
 pendingChoices[].attackSplit.tail.permission.anyColorFrom	string
@@ -66351,6 +66426,7 @@ pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].Controlle
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -66533,6 +66609,9 @@ pendingChoices[].damageAssignment.SourceLKI.MustAssignAsThoughUnblocked	bool
 pendingChoices[].damageAssignment.SourceLKI.Name	string
 pendingChoices[].damageAssignment.SourceLKI.NoDeathAtZeroToughness	bool
 pendingChoices[].damageAssignment.SourceLKI.PTDefined	bool
+pendingChoices[].damageAssignment.SourceLKI.PTLockPower	number:int
+pendingChoices[].damageAssignment.SourceLKI.PTLockToughness	number:int
+pendingChoices[].damageAssignment.SourceLKI.PTLocked	bool
 pendingChoices[].damageAssignment.SourceLKI.PTSwitched	bool
 pendingChoices[].damageAssignment.SourceLKI.Power	number:int
 pendingChoices[].damageAssignment.SourceLKI.PowerGatedGoads	array
@@ -66580,6 +66659,8 @@ pendingChoices[].damageAssignment.TrampleOverPlaneswalkers	bool
 pendingChoices[].declineEndsLoop	bool
 pendingChoices[].declineLabel	string
 pendingChoices[].diceRoll	object
+pendingChoices[].diceRoll.adjust	array
+pendingChoices[].diceRoll.adjust[]	number:int
 pendingChoices[].diceRoll.ignoreLowest	number:int
 pendingChoices[].diceRoll.modifier	number:int
 pendingChoices[].diceRoll.n	number:int
@@ -66588,6 +66669,8 @@ pendingChoices[].diceRoll.ordered[]	object
 pendingChoices[].diceRoll.ordered[].chooser	custom(uuid.UUID)
 pendingChoices[].diceRoll.ordered[].label	string
 pendingChoices[].diceRoll.ordered[].source	custom(uuid.UUID)
+pendingChoices[].diceRoll.passed	array
+pendingChoices[].diceRoll.passed[]	custom(uuid.UUID)
 pendingChoices[].diceRoll.pending	array
 pendingChoices[].diceRoll.pending[]	object
 pendingChoices[].diceRoll.pending[].chooser	custom(uuid.UUID)
@@ -66597,8 +66680,14 @@ pendingChoices[].diceRoll.planar	bool
 pendingChoices[].diceRoll.player	custom(uuid.UUID)
 pendingChoices[].diceRoll.rolls	array
 pendingChoices[].diceRoll.rolls[]	number:int
+pendingChoices[].diceRoll.several	object
+pendingChoices[].diceRoll.several.card	custom(uuid.UUID)
+pendingChoices[].diceRoll.several.dice	array
+pendingChoices[].diceRoll.several.dice[]	number:int
+pendingChoices[].diceRoll.several.slot	number:int
 pendingChoices[].diceRoll.sides	number:int
 pendingChoices[].diceRoll.source	custom(uuid.UUID)
+pendingChoices[].diceRoll.stage	number:int
 pendingChoices[].diceRoll.then	object
 pendingChoices[].diceRoll.then.asked	object
 pendingChoices[].diceRoll.then.asked.controller	custom(uuid.UUID)
@@ -66884,6 +66973,7 @@ pendingChoices[].diceRoll.then.paid.sacrificed[].id	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.permission	object
 pendingChoices[].diceRoll.then.permission.affinityFor	string
 pendingChoices[].diceRoll.then.permission.allGraveyards	bool
+pendingChoices[].diceRoll.then.permission.allLibraries	bool
 pendingChoices[].diceRoll.then.permission.altCostKey	string
 pendingChoices[].diceRoll.then.permission.anyColor	bool
 pendingChoices[].diceRoll.then.permission.anyColorFrom	string
@@ -67586,6 +67676,7 @@ pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].Controller
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -67768,6 +67859,9 @@ pendingChoices[].divideShield.staged[].lki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].divideShield.staged[].lki.Name	string
 pendingChoices[].divideShield.staged[].lki.NoDeathAtZeroToughness	bool
 pendingChoices[].divideShield.staged[].lki.PTDefined	bool
+pendingChoices[].divideShield.staged[].lki.PTLockPower	number:int
+pendingChoices[].divideShield.staged[].lki.PTLockToughness	number:int
+pendingChoices[].divideShield.staged[].lki.PTLocked	bool
 pendingChoices[].divideShield.staged[].lki.PTSwitched	bool
 pendingChoices[].divideShield.staged[].lki.Power	number:int
 pendingChoices[].divideShield.staged[].lki.PowerGatedGoads	array
@@ -67971,6 +68065,7 @@ pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].Cont
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -68153,6 +68248,9 @@ pendingChoices[].divideShield.staged[].sourceLki.MustAssignAsThoughUnblocked	boo
 pendingChoices[].divideShield.staged[].sourceLki.Name	string
 pendingChoices[].divideShield.staged[].sourceLki.NoDeathAtZeroToughness	bool
 pendingChoices[].divideShield.staged[].sourceLki.PTDefined	bool
+pendingChoices[].divideShield.staged[].sourceLki.PTLockPower	number:int
+pendingChoices[].divideShield.staged[].sourceLki.PTLockToughness	number:int
+pendingChoices[].divideShield.staged[].sourceLki.PTLocked	bool
 pendingChoices[].divideShield.staged[].sourceLki.PTSwitched	bool
 pendingChoices[].divideShield.staged[].sourceLki.Power	number:int
 pendingChoices[].divideShield.staged[].sourceLki.PowerGatedGoads	array
@@ -68486,6 +68584,7 @@ pendingChoices[].divideShield.walk.each.paid.sacrificed[].id	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.permission	object
 pendingChoices[].divideShield.walk.each.permission.affinityFor	string
 pendingChoices[].divideShield.walk.each.permission.allGraveyards	bool
+pendingChoices[].divideShield.walk.each.permission.allLibraries	bool
 pendingChoices[].divideShield.walk.each.permission.altCostKey	string
 pendingChoices[].divideShield.walk.each.permission.anyColor	bool
 pendingChoices[].divideShield.walk.each.permission.anyColorFrom	string
@@ -69269,6 +69368,7 @@ pendingChoices[].divideShield.walk.then.paid.sacrificed[].id	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.permission	object
 pendingChoices[].divideShield.walk.then.permission.affinityFor	string
 pendingChoices[].divideShield.walk.then.permission.allGraveyards	bool
+pendingChoices[].divideShield.walk.then.permission.allLibraries	bool
 pendingChoices[].divideShield.walk.then.permission.altCostKey	string
 pendingChoices[].divideShield.walk.then.permission.anyColor	bool
 pendingChoices[].divideShield.walk.then.permission.anyColorFrom	string
@@ -70058,6 +70158,7 @@ pendingChoices[].libraryOrder.then.paid.sacrificed[].id	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.permission	object
 pendingChoices[].libraryOrder.then.permission.affinityFor	string
 pendingChoices[].libraryOrder.then.permission.allGraveyards	bool
+pendingChoices[].libraryOrder.then.permission.allLibraries	bool
 pendingChoices[].libraryOrder.then.permission.altCostKey	string
 pendingChoices[].libraryOrder.then.permission.anyColor	bool
 pendingChoices[].libraryOrder.then.permission.anyColorFrom	string
@@ -70906,6 +71007,7 @@ pendingChoices[].nameThen.paid.sacrificed[].id	custom(uuid.UUID)
 pendingChoices[].nameThen.permission	object
 pendingChoices[].nameThen.permission.affinityFor	string
 pendingChoices[].nameThen.permission.allGraveyards	bool
+pendingChoices[].nameThen.permission.allLibraries	bool
 pendingChoices[].nameThen.permission.altCostKey	string
 pendingChoices[].nameThen.permission.anyColor	bool
 pendingChoices[].nameThen.permission.anyColorFrom	string
@@ -72234,6 +72336,7 @@ pendingChoices[].pickTail.paid.sacrificed[].id	custom(uuid.UUID)
 pendingChoices[].pickTail.permission	object
 pendingChoices[].pickTail.permission.affinityFor	string
 pendingChoices[].pickTail.permission.allGraveyards	bool
+pendingChoices[].pickTail.permission.allLibraries	bool
 pendingChoices[].pickTail.permission.altCostKey	string
 pendingChoices[].pickTail.permission.anyColor	bool
 pendingChoices[].pickTail.permission.anyColorFrom	string
@@ -73065,6 +73168,7 @@ pendingChoices[].replacementResume.event.counterTail.then.paid.sacrificed[].id	c
 pendingChoices[].replacementResume.event.counterTail.then.permission	object
 pendingChoices[].replacementResume.event.counterTail.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.counterTail.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.anyColorFrom	string
@@ -73857,6 +73961,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.paid.sacrificed[].
 pendingChoices[].replacementResume.event.damageTail.each.each.permission	object
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.affinityFor	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.altCostKey	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.anyColor	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.anyColorFrom	string
@@ -74640,6 +74745,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.paid.sacrificed[].
 pendingChoices[].replacementResume.event.damageTail.each.then.permission	object
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.anyColorFrom	string
@@ -75305,6 +75411,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestri
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -75487,6 +75594,9 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.MustAssignAsThough
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Name	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.NoDeathAtZeroToughness	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.PTDefined	bool
+pendingChoices[].replacementResume.event.damageTail.sourceLki.PTLockPower	number:int
+pendingChoices[].replacementResume.event.damageTail.sourceLki.PTLockToughness	number:int
+pendingChoices[].replacementResume.event.damageTail.sourceLki.PTLocked	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.PTSwitched	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Power	number:int
 pendingChoices[].replacementResume.event.damageTail.sourceLki.PowerGatedGoads	array
@@ -75813,6 +75923,7 @@ pendingChoices[].replacementResume.event.damageTail.then.paid.sacrificed[].id	cu
 pendingChoices[].replacementResume.event.damageTail.then.permission	object
 pendingChoices[].replacementResume.event.damageTail.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.damageTail.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.anyColorFrom	string
@@ -76440,6 +76551,7 @@ pendingChoices[].replacementResume.event.entryControllerPrior	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryControllerSet	bool
 pendingChoices[].replacementResume.event.entryRefused	bool
 pendingChoices[].replacementResume.event.entryResumable	bool
+pendingChoices[].replacementResume.event.entryRollWaits	bool
 pendingChoices[].replacementResume.event.entryTail	object
 pendingChoices[].replacementResume.event.entryTail.batch	object
 pendingChoices[].replacementResume.event.entryTail.batch.attraction	object
@@ -76751,6 +76863,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.paid.
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission	object
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.anyColorFrom	string
@@ -77615,6 +77728,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.paid.sacrificed[].
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission	object
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.anyColorFrom	string
@@ -78398,6 +78512,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.paid.sacrificed[].id	cu
 pendingChoices[].replacementResume.event.entryTail.keyed.permission	object
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.affinityFor	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.altCostKey	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.anyColor	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.anyColorFrom	string
@@ -79217,6 +79332,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.paid.sac
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission	object
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.affinityFor	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.altCostKey	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.anyColor	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.anyColorFrom	string
@@ -80022,6 +80138,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.paid.sacrificed[]
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission	object
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.anyColorFrom	string
@@ -81708,6 +81825,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.paid.sacrificed[
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission	object
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.anyColorFrom	string
@@ -82520,6 +82638,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.paid.sacrificed[].id
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission	object
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.anyColorFrom	string
@@ -83306,6 +83425,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.paid.sacrificed[].id	cust
 pendingChoices[].replacementResume.event.lifeTail.then.permission	object
 pendingChoices[].replacementResume.event.lifeTail.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.lifeTail.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.anyColorFrom	string
@@ -85844,6 +85964,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.paid.sacrificed[].id	
 pendingChoices[].replacementResume.event.millTail.run.then.permission	object
 pendingChoices[].replacementResume.event.millTail.run.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.millTail.run.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.anyColorFrom	string
@@ -86625,6 +86746,7 @@ pendingChoices[].replacementResume.event.millTail.then.paid.sacrificed[].id	cust
 pendingChoices[].replacementResume.event.millTail.then.permission	object
 pendingChoices[].replacementResume.event.millTail.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.millTail.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.millTail.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.millTail.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.anyColorFrom	string
@@ -87315,6 +87437,7 @@ pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].Co
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -87497,6 +87620,9 @@ pendingChoices[].replacementResume.event.sourceLki.MustAssignAsThoughUnblocked	b
 pendingChoices[].replacementResume.event.sourceLki.Name	string
 pendingChoices[].replacementResume.event.sourceLki.NoDeathAtZeroToughness	bool
 pendingChoices[].replacementResume.event.sourceLki.PTDefined	bool
+pendingChoices[].replacementResume.event.sourceLki.PTLockPower	number:int
+pendingChoices[].replacementResume.event.sourceLki.PTLockToughness	number:int
+pendingChoices[].replacementResume.event.sourceLki.PTLocked	bool
 pendingChoices[].replacementResume.event.sourceLki.PTSwitched	bool
 pendingChoices[].replacementResume.event.sourceLki.Power	number:int
 pendingChoices[].replacementResume.event.sourceLki.PowerGatedGoads	array
@@ -89125,6 +89251,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.paid.sacrificed[].id	cus
 pendingChoices[].replacementResume.event.tokenTail.then.permission	object
 pendingChoices[].replacementResume.event.tokenTail.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.tokenTail.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.anyColorFrom	string
@@ -92566,6 +92693,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.paid.sacr
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.anyColorFrom	string
@@ -93385,6 +93513,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.pai
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.affinityFor	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.altCostKey	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.anyColor	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.anyColorFrom	string
@@ -94166,6 +94295,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.paid.sacrifice
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.anyColorFrom	string
@@ -94967,6 +95097,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.paid.sacrifi
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission	object
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.anyColorFrom	string
@@ -95839,6 +95970,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.paid.sacrif
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission	object
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.affinityFor	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.allGraveyards	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.allLibraries	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.altCostKey	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.anyColor	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.anyColorFrom	string
@@ -97529,6 +97661,7 @@ pendingChoices[].scryThen.paid.sacrificed[].id	custom(uuid.UUID)
 pendingChoices[].scryThen.permission	object
 pendingChoices[].scryThen.permission.affinityFor	string
 pendingChoices[].scryThen.permission.allGraveyards	bool
+pendingChoices[].scryThen.permission.allLibraries	bool
 pendingChoices[].scryThen.permission.altCostKey	string
 pendingChoices[].scryThen.permission.anyColor	bool
 pendingChoices[].scryThen.permission.anyColorFrom	string
@@ -98364,6 +98497,7 @@ pendingChoices[].searchPrompt.spec.thenTail.paid.sacrificed[].id	custom(uuid.UUI
 pendingChoices[].searchPrompt.spec.thenTail.permission	object
 pendingChoices[].searchPrompt.spec.thenTail.permission.affinityFor	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.allGraveyards	bool
+pendingChoices[].searchPrompt.spec.thenTail.permission.allLibraries	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.altCostKey	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.anyColor	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.anyColorFrom	string
@@ -99409,6 +99543,7 @@ pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].ControllerMustC
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -99591,6 +99726,9 @@ pendingChoices[].targetWalk.frame.lki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].targetWalk.frame.lki.Name	string
 pendingChoices[].targetWalk.frame.lki.NoDeathAtZeroToughness	bool
 pendingChoices[].targetWalk.frame.lki.PTDefined	bool
+pendingChoices[].targetWalk.frame.lki.PTLockPower	number:int
+pendingChoices[].targetWalk.frame.lki.PTLockToughness	number:int
+pendingChoices[].targetWalk.frame.lki.PTLocked	bool
 pendingChoices[].targetWalk.frame.lki.PTSwitched	bool
 pendingChoices[].targetWalk.frame.lki.Power	number:int
 pendingChoices[].targetWalk.frame.lki.PowerGatedGoads	array
@@ -100874,6 +101012,7 @@ pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].ControllerMustContr
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].ControllerMustControl[].WithoutKeyword	string
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes	array
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].ControllerMustControl[].WithoutTypes[]	string
+pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].ControllerMustHaveActivated	string
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].ControllerMustHaveCastCreature	bool
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].ControllerMustHaveCastNoncreature	bool
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].ControllerMustHaveCitysBlessing	bool
@@ -101056,6 +101195,9 @@ pendingChoices[].triggerFrame.lki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].triggerFrame.lki.Name	string
 pendingChoices[].triggerFrame.lki.NoDeathAtZeroToughness	bool
 pendingChoices[].triggerFrame.lki.PTDefined	bool
+pendingChoices[].triggerFrame.lki.PTLockPower	number:int
+pendingChoices[].triggerFrame.lki.PTLockToughness	number:int
+pendingChoices[].triggerFrame.lki.PTLocked	bool
 pendingChoices[].triggerFrame.lki.PTSwitched	bool
 pendingChoices[].triggerFrame.lki.Power	number:int
 pendingChoices[].triggerFrame.lki.PowerGatedGoads	array
@@ -108293,6 +108435,7 @@ seats[].castPermissions	array
 seats[].castPermissions[]	object
 seats[].castPermissions[].affinityFor	string
 seats[].castPermissions[].allGraveyards	bool
+seats[].castPermissions[].allLibraries	bool
 seats[].castPermissions[].altCostKey	string
 seats[].castPermissions[].anyColor	bool
 seats[].castPermissions[].anyColorFrom	string
@@ -113011,6 +113154,8 @@ seats[].finalBoard.hand[].typeLine	string
 seats[].firstSpellCast	object
 seats[].firstSpellCast.epoch	number:int
 seats[].firstSpellCast.id	custom(uuid.UUID)
+seats[].gamesWonOn	map:string
+seats[].gamesWonOn{}	number:int
 seats[].graveyard	object
 seats[].graveyard.cards	array
 seats[].graveyard.cards[]	object
@@ -121286,6 +121431,7 @@ turnTally.sacrificedSubtypes	map:string
 turnTally.sacrificedSubtypes{}	number:int
 turnTally.spellColors	array
 turnTally.spellColors[]	object
+turnTally.spellColors[].artifact	bool
 turnTally.spellColors[].colors	string
 turnTally.spellColors[].player	custom(uuid.UUID)
 turnTally.spellColors[].spell	custom(uuid.UUID)

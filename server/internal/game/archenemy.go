@@ -431,6 +431,7 @@ func (g *Game) turnSchemeFaceUpLocked(p *Player, c Card) {
 	p.Emblems.PushTop(c)
 	g.layerVersion.Add(1)
 	g.recomputeLayersLocked()
+	g.queueSetInMotionOpponentChoiceLocked(p, c)
 	g.EmitEvent(Event{Kind: EventSetInMotion, Actor: p.ID, CardID: c.InstanceID, PublicNames: map[uuid.UUID]string{c.InstanceID: c.Name}})
 }
 

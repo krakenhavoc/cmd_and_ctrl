@@ -670,6 +670,7 @@ func (g *Game) createSpellCopyLocked(src Card, item *StackItem, controller uuid.
 	// whatever applies to it on its own.
 	copyCard.stackGranted = nil
 	copyCard.stackColors, copyCard.stackColored = nil, false
+	copyCard.stackSubtypes, copyCard.stackSubtyped = nil, false
 	// CR 903.3: the commander designation is an attribute of the
 	// physical card, not a copiable characteristic (CR 707.2), so a
 	// copy is never a commander — issue #1363. Left uncleared, a copy

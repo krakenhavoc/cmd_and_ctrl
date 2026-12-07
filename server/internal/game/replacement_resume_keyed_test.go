@@ -78,6 +78,7 @@ func keyedFrameSample() *ReplacementEvent {
 		putByEntering:      true,
 		EntersWithCounters: map[string]int{CounterPlusOne: 2},
 		entryResumable:     true,
+		entryRollWaits:     true,
 		entryTail: &entryTail{
 			newObject: true, craftedWith: []ObjectRef{{ID: id("crafted"), Epoch: 1}}, batchIndex: 2,
 			// #4253 slice 6: the caller's "then" of a single permanent's

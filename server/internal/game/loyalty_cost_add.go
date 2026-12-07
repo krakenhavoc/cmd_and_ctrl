@@ -81,7 +81,7 @@ func (g *Game) LoyaltyAdjustedCostForEffect(activator uuid.UUID, source Card, co
 	if cost.Loyalty == nil {
 		return cost
 	}
-	add := g.loyaltyCostAddLocked(activator, source)
+	add := g.loyaltyCostAddLocked(activator, source) + perpetualLoyaltyCostAdd(source)
 	if add == 0 {
 		return cost
 	}
