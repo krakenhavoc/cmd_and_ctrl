@@ -785,6 +785,7 @@ body spellbook-vendor/sorcerer-role
 body sphinx-of-foresight/first-upkeep-scry
 body spider-man-to-the-rescue/indestructible
 body spined-tyrranax/counter
+body squad/granted-tokens-not-legendary
 body stensia-uprising/damage
 body stitched-assistant/scry-draw
 body stolen-uniform/unattach-the-equipment
@@ -4616,6 +4617,7 @@ run prompt-run/bloodcrazed-socialite-pump
 run prompt-run/bloodmist-infiltrator-unblockable
 run prompt-run/bns-b52-sutina-return-land
 run prompt-run/bob-bevy-of-beebles-sacrifice
+run prompt-run/bobby-another-dwarf-attach
 run prompt-run/boilerbilges-ripper-sacrifice
 run prompt-run/bolg-of-the-north-sacrifice
 run prompt-run/bound-sacrificed
