@@ -353,3 +353,37 @@ func BounceTargetToYourHandThenSpendAnyColorNextCast(_ *game.StackItem, ctx *Con
 	}
 	return BounceToHand{Target: id, ThenTail: ctx.Tail(fiveFingerDiscountAnyColor)}.Apply(ctx)
 }
+
+// JacesBloomburrowBiteKey is the granted optional cost of Jace's
+// Bloomburrow, "you may pay {3}. If you do, when that creature enters, it
+// bites target creature an opponent controls": an on-disk identity
+// (PaidCost.GrantedOptional, CastProvenance.GrantedOptional), never renamed
+// or reused.
+const JacesBloomburrowBiteKey = "jaces-bloomburrow/bite"
+
+// JacesBloomburrowBiteBody is the entry trigger's resolution: the creature
+// that entered (the item's source) deals damage equal to its power, read
+// now, to the target (bite's reminder text). Nothing happens if
+// the target is no longer legal (CR 608.2b) or the creature has left the
+// battlefield. An on-disk key.
+var JacesBloomburrowBiteBody = game.SimpleDelayedBody("jaces-bloomburrow/bite", func(g *game.Game, item *game.StackItem) error {
+	ctx := NewContext(g, item)
+	victim, ok := B16FirstLegalTargetCard(ctx)
+	if !ok || !OnBattlefield(g, item.SourceCardID) {
+		return nil
+	}
+	c, ok := g.LookupCardForEffect(item.SourceCardID)
+	if !ok {
+		return nil
+	}
+	return DealDamage{Source: item.SourceCardID, Target: victim, Amount: c.CurrentPower()}.Apply(ctx)
+})
+
+// YourCreaturesWithPowerAtLeast is the block scope "creatures you control
+// with power N or greater", "you" being the rule's source's controller,
+// the power read as the block is declared.
+func YourCreaturesWithPowerAtLeast(n int) BlockScope {
+	return func(_ *game.Game, c, source *game.Card) bool {
+		return source != nil && c.Controller == source.Controller && c.IsCreature() && c.PowerForComparison() >= n
+	}
+}

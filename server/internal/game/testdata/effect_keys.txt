@@ -414,6 +414,7 @@ body isareth/return-with-corpse-counter
 body itzquinth/dinosaur-bites
 body jace-architect-of-thought/attacker-gets-minus-one-zero
 body jace-reality-sculptor/attacker-gets-minus-five
+body jaces-bloomburrow/bite
 body jailbreak/return-equal-or-lesser
 body jaya-fiery-negotiator/damage
 body kardum-patron-of-flames/discard-those-cards
