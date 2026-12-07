@@ -7216,6 +7216,7 @@ tail then/crosis-the-purger-discard-the-color
 tail then/crystal-spray-draw
 tail then/curse-of-silence-draw
 tail then/dance-with-calamity-exiled
+tail then/darigaaz-shivan-champion-egg
 tail then/darigaaz-the-igniter-reveal
 tail then/dark-depths-marit-lage
 tail then/deadly-designs-destroy

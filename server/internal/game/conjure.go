@@ -118,6 +118,12 @@ type ConjureSpec struct {
 	// with ("conjure a card … onto the battlefield tapped with eight charge
 	// counters on it", CR 122.6): placed as it enters, not after.
 	Counters map[string]int
+	// FaceDown, for an exile conjure, puts each card into exile face down
+	// with no viewer (FaceDownExiled): "conjure a random card from …'s
+	// spellbook into exile face down with three egg counters on it"
+	// (Darigaaz, Shivan Champion). The log names no card, and Counters are
+	// placed on it as it lands. Additive (S82 GAP9 batch h001, #6479).
+	FaceDown bool
 	// FromTop, for a library conjure, puts each card that many cards down
 	// from the top ("conjure a card named X into your library seventh from
 	// the top": 7). Zero or one is the top.
@@ -271,7 +277,18 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 		if spec.Zone == ZoneHand {
 			c.AddKnower(p.ID)
 		}
-		if spec.Zone == ZoneExile {
+		if spec.Zone == ZoneExile && spec.FaceDown {
+			c.FaceDown = true
+			c.FaceDownKind = FaceDownExiled
+			for k, n := range spec.Counters {
+				if n > 0 {
+					if c.Counters == nil {
+						c.Counters = map[string]int{}
+					}
+					c.Counters[k] += n
+				}
+			}
+		} else if spec.Zone == ZoneExile {
 			for _, seat := range g.Seats {
 				if seat != nil {
 					c.AddKnower(seat.ID)
@@ -291,6 +308,8 @@ func (g *Game) conjureIntoOwnedZoneLocked(p *Player, spec ConjureSpec, templates
 		}
 		if spec.TokenCard {
 			g.emitTokenCardCreatedLocked(spec, t.Name)
+		} else if spec.FaceDown && spec.Zone == ZoneExile {
+			g.emitConjuredLocked(spec, "")
 		} else {
 			g.emitConjuredLocked(spec, t.Name)
 		}
