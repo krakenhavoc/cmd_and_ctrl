@@ -38,23 +38,27 @@ func ChooseWordAsEnters(label string, minLetters int) func(*game.Card, *Context)
 
 // ChooseArtistThen asks the effect's controller to choose an artist as the
 // effect resolves, other than any of `exclude`, and runs `then` (a
-// CardTail) with the asking item and the answer as its Word.
-func ChooseArtistThen(ctx *Context, reason string, then game.TailRef, exclude ...string) {
+// CardTail, usually ctx.ItemTail(ref) with any Carry) with the answer as
+// its Word.
+func ChooseArtistThen(ctx *Context, reason string, then game.KeyedTail, exclude ...string) {
 	ctx.Game.QueueWordPromptForEffect(game.WordPrompt{
 		Chooser: ctx.Controller(), Source: ctx.Source(), Reason: reason,
-		Vocabulary: game.WordVocabularyArtist, Exclude: exclude,
-		Then: ctx.ItemTail(then),
+		Vocabulary: game.WordVocabularyArtist, Exclude: exclude, Then: then,
 	})
 }
 
 // ChooseWordThen is ChooseArtistThen for a letters-only word of at least
 // minLetters letters (0 for any).
-func ChooseWordThen(ctx *Context, reason string, minLetters int, then game.TailRef) {
+func ChooseWordThen(ctx *Context, reason string, minLetters int, then game.KeyedTail) {
 	ctx.Game.QueueWordPromptForEffect(game.WordPrompt{
 		Chooser: ctx.Controller(), Source: ctx.Source(), Reason: reason,
-		Vocabulary: game.WordVocabularyLetters, MinLetters: minLetters,
-		Then: ctx.ItemTail(then),
+		Vocabulary: game.WordVocabularyLetters, MinLetters: minLetters, Then: then,
 	})
+}
+
+// WithArtBy is the predicate "with art by `artist`".
+func WithArtBy(artist string) CardPredicate {
+	return func(_ *game.Game, _ uuid.UUID, c game.Card) bool { return game.ArtBy(&c, artist) }
 }
 
 // ChosenArtistOf is the artist chosen as the permanent `source` entered,

@@ -3517,6 +3517,7 @@ option option-pick/fertile-imagination-card-type
 option option-pick/fervent-mastery-opponent
 option option-pick/flicker-return-under-an-opponent
 option option-pick/forbidden-ritual-punisher
+option option-pick/framed-tap-or-untap
 option option-pick/galloping-lizrog-how-many
 option option-pick/gap-b82-indoraptor-answer
 option option-pick/gap-b82-owen-grady-counter
@@ -7140,6 +7141,7 @@ tail then/flaxen-intruder-sacrificed
 tail then/for-the-ancestors-type-chosen
 tail then/forbidden-ritual-punisher-sacrificed
 tail then/forbidden-ritual-sacrificed
+tail then/framed-artist-chosen
 tail then/frodo-adventurous-hobbit-draw
 tail then/full-flowering-populate-again
 tail then/furnace-scamp-damage
@@ -7166,6 +7168,7 @@ tail then/goblin-recruiter-order
 tail then/god-pharaohs-gift-copy
 tail then/god-pharaohs-gift-haste
 tail then/gorbag-sacrificed
+tail then/graphic-violence-artist-chosen
 tail then/grasp-of-fate-exiled-one
 tail then/grave-endeavor-drain
 tail then/grave-sifter-type-chosen
@@ -7238,6 +7241,7 @@ tail then/lumbering-battlement-exiled-one
 tail then/luminescent-rain-type-chosen
 tail then/make-an-example-chosen-pile
 tail then/make-yourself-useful-gain-life
+tail then/mana-flair-artist-chosen
 tail then/manabond-discard-hand
 tail then/manhole-missile-draw-if-tucked
 tail then/manifest-dread
@@ -7331,6 +7335,7 @@ tail then/patient-rebuilding-draw
 tail then/patriarchs-bidding-type-chosen
 tail then/perforating-artist-punisher-sacrificed
 tail then/perish-the-thought-shuffled
+tail then/persecute-artist-chosen
 tail then/persecute-color-chosen
 tail then/phenomenon-investigators-draw
 tail then/photon-mighty-marvel-color-chosen

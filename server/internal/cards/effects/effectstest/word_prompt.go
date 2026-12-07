@@ -80,3 +80,35 @@ func PushArtCreature(g *game.Game, owner uuid.UUID, name, artist string, power, 
 	})
 	return id
 }
+
+// PushArtPermanent puts a permanent of `typeLine` with art by `artist`
+// onto the battlefield under `owner`, tapped or not, and returns its ID.
+func PushArtPermanent(g *game.Game, owner uuid.UUID, name, typeLine, artist string, tapped bool) uuid.UUID {
+	id := uuid.New()
+	PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: id, Name: name, TypeLine: typeLine, Power: 1, Toughness: 1,
+		Owner: owner, Controller: owner, Printed: &game.PrintedFacts{Artist: artist},
+	})
+	if tapped {
+		g.WithWriteLock(func() {
+			if c := FindBattlefieldCardForTest(g, id); c != nil {
+				c.Tapped = true
+			}
+		})
+	}
+	return id
+}
+
+// PushArtHandCard puts a card of `typeLine` with art by `artist` into p's
+// hand and returns its ID.
+func PushArtHandCard(g *game.Game, p *game.Player, name, typeLine, artist string) uuid.UUID {
+	id := uuid.New()
+	g.WithWriteLock(func() {
+		p.Hand.PushTop(game.Card{
+			InstanceID: id, Name: name, TypeLine: typeLine,
+			Owner: p.ID, Controller: p.ID, Printed: &game.PrintedFacts{Artist: artist},
+		})
+	})
+	return id
+}
+
