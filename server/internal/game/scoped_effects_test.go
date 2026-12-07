@@ -334,6 +334,8 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		ModSpellsCostMoreForOpponents: true,
 		// #5514: noncreature-only twin; cases in scoped_cost_tax_test.go.
 		ModNoncreatureSpellsCostMoreForOpponents: true,
+		// S82 gap8 g003: the every-caster twin; cases in cards/effects.
+		ModNoncreatureSpellsCostMore: true,
 		// #6093: the timed reduction, read by the cast pricer too. Its
 		// cases are in scoped_cost_reduction_test.go here and in
 		// cards/effects.

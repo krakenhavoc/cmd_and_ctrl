@@ -1,0 +1,311 @@
+package testsg
+
+import (
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+const (
+	g3Terror   = "b0a4bbfe-cb61-4624-ac83-b50bae352d10"
+	g3Sparring = "20f917f4-4430-4d91-8b31-8473a8f0baea"
+	g3Lizard   = "89e00b4b-2e26-4cc2-bc8a-e62b6703d55e"
+	g3Grief    = "a8ed25e1-b95c-469e-865f-738b09a7f56f"
+)
+
+func g3Find(g *game.Game, id uuid.UUID) game.Card {
+	var c game.Card
+	g.WithWriteLock(func() {
+		g.RecomputeLayersIfStaleLocked()
+		c, _ = g.LookupCardForEffect(id)
+	})
+	return c
+}
+
+// g3TryCast puts a card in the hand and casts it, answering the cast's error.
+func g3TryCast(g *game.Game, p *game.Player, name, typeLine, cost, oracle string, params game.CastSpellParams) (uuid.UUID, error) {
+	id := uuid.New()
+	g.WithWriteLock(func() {
+		p.Hand.PushTop(game.Card{InstanceID: id, Name: name, TypeLine: typeLine, ManaCost: cost, OracleID: oracle, Owner: p.ID, Controller: p.ID})
+	})
+	return id, g.CastSpell(p.ID, id, params)
+}
+
+
+func TestG003CardsAreFullWithNoCaveats(t *testing.T) {
+	for oracle, name := range map[string]string{
+		g3Terror:   "Sheoldred's Terror",
+		g3Sparring: "The Goblin Sparring Grounds",
+		g3Lizard:   "The Lorwyn Lizard",
+		g3Grief:    "The Five Stages of Grief",
+	} {
+		spec, ok := effects.Lookup(oracle)
+		if !ok {
+			t.Errorf("%s is not in the catalog", name)
+			continue
+		}
+		if spec.Name != name || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+			t.Errorf("%s: name %q, completeness %v, caveats %v", name, spec.Name, spec.Completeness, spec.Caveats)
+		}
+	}
+}
+
+// --- The Goblin Sparring Grounds ---------------------------------------------
+
+func TestG003SparringGroundsEntersTappedAndGivesGoblinSpellsAnExperienceCounter(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	land := effectstest.PushCatalogPermanent(g, me.ID, "The Goblin Sparring Grounds", "Legendary Land", g3Sparring, false)
+	effectstest.AdvanceToMain(t, g)
+	for _, tc := range []struct {
+		name, typeLine string
+		want           int
+	}{{"Plain Bear", "Creature — Bear", 0}, {"Goblin Raider", "Creature — Goblin Warrior", 1}} {
+		g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, land).Tapped = false })
+		before := effects.ExperienceCounters(g, me.ID)
+		if err := g.ActivateManaAbility(me.ID, land, 0, game.ManaAbilityParams{}); err != nil {
+			t.Fatalf("tap for mana: %v", err)
+		}
+		effectstest.B10ResolveAllManaPicks(t, g, me.ID, "R")
+		effectstest.CastFromHandForTest(t, g, me, tc.name, tc.typeLine, "{R}", "", game.CastSpellParams{})
+		effectstest.PassPriorityAroundTable(t, g)
+		if got := effects.ExperienceCounters(g, me.ID) - before; got != tc.want {
+			t.Errorf("%s: %d experience counters gained, want %d", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestG003SparringGroundsEntersTapped(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	me.Hand.PushTop(game.Card{InstanceID: uuid.New(), Name: "The Goblin Sparring Grounds", TypeLine: "Legendary Land", OracleID: g3Sparring, Owner: me.ID, Controller: me.ID})
+	id := me.Hand.Cards[len(me.Hand.Cards)-1].InstanceID
+	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneHand, Owner: me.ID}, game.ZoneRef{Kind: game.ZoneBattlefield}, id); err != nil {
+		t.Fatalf("enter: %v", err)
+	}
+	if !effectstest.RvBattlefieldCard(g, id).Tapped {
+		t.Error("the land entered untapped")
+	}
+}
+
+func TestG003SparringGroundsBecomesAGoblinCreatureAsBigAsYourExperience(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	land := effectstest.PushCatalogPermanent(g, me.ID, "The Goblin Sparring Grounds", "Legendary Land", g3Sparring, false)
+	effectstest.AdvanceToMain(t, g)
+	g.WithWriteLock(func() { _ = g.AddPlayerCounterByForEffect(me.ID, me.ID, game.CounterExperience, 3) })
+	effectstest.FloatMana(t, g, me, "{B}{R}")
+	if err := g.ActivateCatalogAbility(me.ID, land, 0, game.ActivateAbilityParams{}); err != nil {
+		t.Fatalf("{B}{R}: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	c := g3Find(g, land)
+	if !c.IsCreature() || !c.IsLand() || !c.HasSubtype("Goblin") {
+		t.Fatalf("the land is %v — %v, want a Goblin creature land", c.Effective().Types, c.Effective().Subtypes)
+	}
+	if p, tt := effectstest.PtOf(t, g, land); p != 3 || tt != 3 {
+		t.Errorf("the land is %d/%d with 3 experience counters, want 3/3", p, tt)
+	}
+	g.WithWriteLock(func() { _ = g.AddPlayerCounterByForEffect(me.ID, me.ID, game.CounterExperience, 2) })
+	if p, tt := effectstest.PtOf(t, g, land); p != 5 || tt != 5 {
+		t.Errorf("the land is %d/%d with 5 experience counters, want 5/5", p, tt)
+	}
+}
+
+// --- The Lorwyn Lizard --------------------------------------------------------
+
+func g3Creature(g *game.Game, owner uuid.UUID, name, typeLine string) uuid.UUID {
+	return effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: name, TypeLine: "Creature — " + typeLine,
+		Power: 1, Toughness: 1, Owner: owner, Controller: owner})
+}
+
+func TestG003LorwynLizardMakesOneColorPerDifferentLorwynType(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	lizard := effectstest.PushCatalogPermanent(g, me.ID, "The Lorwyn Lizard", "Legendary Creature — Kithkin Lizard Druid", g3Lizard, false)
+	g3Creature(g, me.ID, "Elf A", "Elf")
+	g3Creature(g, me.ID, "Elf B", "Elf")
+	g3Creature(g, me.ID, "Goblin A", "Goblin Shaman")
+	g3Creature(g, me.ID, "Bear", "Bear")
+	effectstest.AdvanceToMain(t, g)
+	// Kithkin (the Lizard), Elf and Goblin: three.
+	effectstest.B28TapForMana(t, g, me.ID, lizard, "G")
+	if got := len(effectstest.PoolColors(me)); got != 3 {
+		t.Errorf("%d mana, want 3", got)
+	}
+}
+
+func TestG003LorwynLizardIgnoresChangelingsAndAddsTenMoreForAllEight(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	lizard := effectstest.PushCatalogPermanent(g, me.ID, "The Lorwyn Lizard", "Legendary Creature — Kithkin Lizard Druid", g3Lizard, false)
+	ling := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{InstanceID: uuid.New(), Name: "Changeling", TypeLine: "Creature — Shapeshifter",
+		Keywords: []string{"changeling"}, Power: 1, Toughness: 1, Owner: me.ID, Controller: me.ID})
+	_ = ling
+	effectstest.AdvanceToMain(t, g)
+	effectstest.B28TapForMana(t, g, me.ID, lizard, "G")
+	if got := len(effectstest.PoolColors(me)); got != 1 {
+		t.Errorf("%d mana with a changeling and a Kithkin, want 1 (the changeling is not counted)", got)
+	}
+	for _, ty := range []string{"Elemental", "Elf", "Faerie", "Giant", "Goblin", "Merfolk", "Treefolk"} {
+		g3Creature(g, me.ID, ty+" Friend", ty)
+	}
+	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, lizard).Tapped = false })
+	me.ManaPool.EmptyPool()
+	effectstest.B28TapForMana(t, g, me.ID, lizard, "G")
+	if got := len(effectstest.PoolColors(me)); got != 8+10 {
+		t.Errorf("%d mana with all eight types, want 18 (8 of one colour and WWUUBBRRGG)", got)
+	}
+}
+
+func TestG003LorwynLizardDrawsForANewLorwynType(t *testing.T) {
+	for _, tc := range []struct {
+		name, typeLine string
+		board          []string
+		want           bool
+	}{
+		{"Elf Spell", "Creature — Elf", nil, true},
+		{"Elf Spell", "Creature — Elf Warrior", []string{"Elf"}, false},
+		{"Elf Goblin", "Creature — Elf Goblin", []string{"Elf"}, true},
+		{"Bear Spell", "Creature — Bear", nil, false},
+		{"Elf Instant", "Instant", nil, false},
+	} {
+		g := effectstest.NewCatalogGame(t)
+		me := g.Seats[0]
+		effectstest.PushCatalogPermanent(g, me.ID, "The Lorwyn Lizard", "Legendary Creature — Kithkin Lizard Druid", g3Lizard, false)
+		for _, b := range tc.board {
+			g3Creature(g, me.ID, b+" Friend", b)
+		}
+		effectstest.TrekB48Library(me, game.Card{Name: "Top", TypeLine: "Instant"})
+		effectstest.AdvanceToMain(t, g)
+		effectstest.FloatMana(t, g, me, "{C}{C}")
+		hand := me.Hand.Size()
+		effectstest.CastFromHandForTest(t, g, me, tc.name, tc.typeLine, "{1}", "", game.CastSpellParams{})
+		effectstest.PassPriorityAroundTable(t, g)
+		drew := me.Hand.Size() == hand+1 // the cast card was put in the hand and left it; a draw is one more
+		if tc.want && !drew {
+			t.Errorf("%s with board %v: no card was drawn", tc.typeLine, tc.board)
+		}
+		if !tc.want && drew {
+			t.Errorf("%s with board %v: a card was drawn", tc.typeLine, tc.board)
+		}
+	}
+}
+
+// --- The Five Stages of Grief --------------------------------------------------
+
+func g3Chapter(t *testing.T, g *game.Game, saga uuid.UUID, n int, target uuid.UUID) {
+	t.Helper()
+	g.WithWriteLock(func() {
+		g.EmitEvent(game.Event{Kind: game.EventSagaChapter, CardID: saga, Amount: n})
+	})
+	if target != uuid.Nil {
+		effectstest.AnswerPickTarget(t, g, target)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+}
+
+func g3Saga(t *testing.T) (*game.Game, *game.Player, uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	saga := effectstest.PushCatalogPermanent(g, me.ID, "The Five Stages of Grief", "Enchantment — Saga", g3Grief, false)
+	return g, me, saga
+}
+
+func TestG003FiveStagesDenialTaxesEveryonesNoncreatureSpellsUntilYourNextTurn(t *testing.T) {
+	g, me, saga := g3Saga(t)
+	g3Chapter(t, g, saga, 1, uuid.Nil)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.FloatMana(t, g, me, "{C}{C}")
+	if _, err := g3TryCast(g, me, "Bolt", "Instant", "{1}", "", game.CastSpellParams{Strict: true}); err == nil {
+		t.Error("a {1} instant was cast for {1} under the {2} tax")
+	}
+	effectstest.CastFromHandForTest(t, g, me, "Bear", "Creature — Bear", "{1}", "", game.CastSpellParams{Strict: true})
+	effectstest.FloatMana(t, g, me, "{C}{C}")
+	effectstest.CastFromHandForTest(t, g, me, "Bolt Two", "Instant", "{1}", "", game.CastSpellParams{Strict: true})
+}
+
+func TestG003FiveStagesAngerGoadsTheTarget(t *testing.T) {
+	g, me, saga := g3Saga(t)
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	victim := effectstest.PushVanillaCreature(g, opp.ID, "Victim", 2, 2)
+	g3Chapter(t, g, saga, 2, victim)
+	if !g3Find(g, victim).IsGoadedBy(me.ID) {
+		t.Error("the creature is not goaded")
+	}
+}
+
+func TestG003FiveStagesBargainingMakesEveryPlayerSacrificeAnArtifactEnchantmentOrToken(t *testing.T) {
+	g, me, saga := g3Saga(t)
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	mine := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Rock", TypeLine: "Artifact"})
+	theirs := effectstest.ApaPush(g, opp.ID, opp.ID, game.Card{Name: "Goblin", TypeLine: "Token Creature — Goblin", Power: 1, Toughness: 1})
+	bear := effectstest.ApaPush(g, opp.ID, opp.ID, game.Card{Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2})
+	g3Chapter(t, g, saga, 3, uuid.Nil)
+	// I may sacrifice the Rock or the Saga; the opponent's only candidate is
+	// the token, which needs no answer.
+	if effectstest.SacrificeChoiceFor(g, me.ID) != nil {
+		effectstest.AnswerSacrifice(t, g, me.ID, mine)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if g.Battlefield.Contains(mine) {
+		t.Error("my artifact was not sacrificed")
+	}
+	if g.Battlefield.Contains(theirs) {
+		t.Error("the opponent's token was not sacrificed")
+	}
+	if !g.Battlefield.Contains(bear) {
+		t.Error("a nontoken creature was sacrificed")
+	}
+}
+
+func TestG003FiveStagesDepressionSilencesTheTargetAndMakesAFood(t *testing.T) {
+	g, me, saga := g3Saga(t)
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	victim := effectstest.ApaPush(g, opp.ID, opp.ID, game.Card{Name: "Flier", TypeLine: "Creature — Bird", Power: 2, Toughness: 2, Keywords: []string{"flying"}})
+	if !effectstest.HasKeywordOf(g, victim, "flying") {
+		t.Fatal("the test creature has no flying to lose")
+	}
+	g3Chapter(t, g, saga, 4, victim)
+	if effectstest.HasKeywordOf(g, victim, "flying") {
+		t.Error("the creature kept its flying")
+	}
+	foods := 0
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == me.ID && c.Name == "Food" {
+			foods++
+		}
+	}
+	if foods != 1 {
+		t.Errorf("%d Foods, want 1", foods)
+	}
+}
+
+func TestG003FiveStagesAcceptanceGivesTheNextSpellEpic(t *testing.T) {
+	g, me, saga := g3Saga(t)
+	g3Chapter(t, g, saga, 5, uuid.Nil)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.FloatMana(t, g, me, "{C}")
+	effectstest.CastFromHandForTest(t, g, me, "Last Word", "Instant", "{1}", "", game.CastSpellParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.FloatMana(t, g, me, "{C}")
+	if _, err := g3TryCast(g, me, "After", "Instant", "{1}", "", game.CastSpellParams{Strict: true}); err == nil {
+		t.Error("a spell was cast after the epic spell resolved")
+	}
+	// The next upkeep copies the spell: the delayed trigger is queued for the rest of the game.
+	n := 0
+	for _, dt := range g.DelayedTriggers {
+		if dt != nil && dt.CopiesSpell != nil {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("%d epic copy triggers queued, want exactly 1", n)
+	}
+}
