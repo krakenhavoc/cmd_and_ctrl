@@ -14,7 +14,8 @@ import (
 //	 card Armadillo Cloak and attach it to that creature."
 //
 // One trigger: the Dogronmaster's own entry, or a Dragon or Dog entering
-// under its controller's control. It creates a token copy of the catalog's
+// under its controller's control (the two types read through the
+// Dogronmaster's text, CR 612.2). It creates a token copy of the catalog's
 // Armadillo Cloak (CR 707.2, seam S8-03) that enters attached to the creature
 // that entered, so the Aura asks no CR 303.4f question; a creature that is no
 // longer on the battlefield, or that the Aura can't legally enchant, leaves
@@ -59,5 +60,5 @@ func theDogronmasterEntered(ev game.Event, source *game.Card, _ game.Characteris
 		return true
 	}
 	c, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && c.Controller == source.Controller && (c.HasSubtype("Dragon") || c.HasSubtype("Dog"))
+	return ok && c.Controller == source.Controller && (c.HasSubtype(source.TextSubtype("Dragon")) || c.HasSubtype(source.TextSubtype("Dog")))
 }

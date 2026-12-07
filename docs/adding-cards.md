@@ -1060,6 +1060,26 @@ card of the quality, nothing is conjured. "A random <quality> card from your
 library / in your hand" is not this seam: pick it with
 `effects.RandomLibraryCards` or `effects.RandomHandCard`.
 
+Seam S8-03 and its batches g011–g012 widened the filter and the doors:
+
+- `CatalogCardFilter` also reads `NameContains`, `Colors`, `LegalIn`
+  (Scryfall legality keys; `effects.TournamentLegal`, `EternalLegal` and
+  `VintageLegal` spell the Un cards' words), `OriginalSet`, `InSet` ("a card
+  from the <set> expansion", a reprint included: `cards.Card.PrintedInSets`),
+  `AnyCardType` ("an instant or sorcery card"), `GameChanger`, `Supertype`
+  and an identical `ManaCost`.
+- A copy of a card that is not in the game: `game.CatalogTemplateForEffect`
+  and `effects.CatalogTemplates`; a token copy of a random one,
+  `effects.CreateTokenCopyOfRandomCatalogCard`, or tapped and attacking,
+  `effects.CreateTappedAttackingTokenCopyOf`; a copy offered for a cast while
+  the effect resolves, `effects.CopyCatalogCardsAndOfferCast`.
+- "Enters as a copy of <a card by name>":
+  `ReplacementEvent.EnterAsCopyOfValuesForEffect` (The Inspector Inspector).
+- "Conjure a random <quality> card into exile. You may cast it this turn
+  without paying its mana cost": `effects.ConjureRandomCatalogCardIntoExileCastFree`;
+  N *different* random cards: `game.RandomCatalogCardsForEffect`, then
+  `game.ConjureCatalogCardsForEffect`.
+
 ### Heist (S7-05, #6479)
 
 Heist is an MTG Arena keyword action with no Comprehensive Rules entry:

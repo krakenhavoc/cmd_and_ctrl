@@ -43,9 +43,10 @@ func theJoinerOfCatsLook(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	player := ctx.Controller()
 	looked := g.LookAtTopOfLibraryForEffect(player, 6)
+	cat := ctx.TextSubtype("Cat")
 	var cats []uuid.UUID
 	for _, id := range looked {
-		if c, ok := g.LookupCardForEffect(id); ok && c.IsCreature() && c.HasSubtype("Cat") && !effects.IsToken(c) {
+		if c, ok := g.LookupCardForEffect(id); ok && c.IsCreature() && c.HasSubtype(cat) && !effects.IsToken(c) {
 			cats = append(cats, id)
 		}
 	}

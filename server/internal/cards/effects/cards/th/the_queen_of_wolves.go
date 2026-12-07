@@ -34,7 +34,7 @@ func init() {
 			effects.WheneverThisAttacks("The Queen of Wolves — create a tapped and attacking token that's a copy of a random Wolf creature card",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
-					t, ok := effects.RandomCatalogTemplate(ctx, game.CatalogCardFilter{CardType: "creature", Subtype: "Wolf"})
+					t, ok := effects.RandomCatalogTemplate(ctx, game.CatalogCardFilter{CardType: "creature", Subtype: ctx.TextSubtype("Wolf")})
 					if !ok {
 						return nil
 					}

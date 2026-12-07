@@ -32,8 +32,9 @@ func init() {
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("The Wizardly Barge — create a token that's a copy of a random tournament-legal Wizard creature",
 				func(g *game.Game, item *game.StackItem) error {
-					return effects.CreateTokenCopyOfRandomCatalogCard(effects.NewContext(g, item),
-						game.CatalogCardFilter{CardType: "creature", Subtype: "Wizard", LegalIn: effects.TournamentLegal})
+					ctx := effects.NewContext(g, item)
+					return effects.CreateTokenCopyOfRandomCatalogCard(ctx,
+						game.CatalogCardFilter{CardType: "creature", Subtype: ctx.TextSubtype("Wizard"), LegalIn: effects.TournamentLegal})
 				}),
 		},
 		Activated: []effects.ActivatedAbility{{
