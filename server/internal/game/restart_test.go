@@ -401,6 +401,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"StickerSheetPool": true,
 		// S7-30: C2's game history from before the table started.
 		"LostToSinceLastWin": true,
+		// S8-33: the games won today, from before the table started.
+		"GamesWonOn": true,
 	}
 	reset := map[string]bool{
 		// S8-14: StartingLife is recomputed as the new game begins.

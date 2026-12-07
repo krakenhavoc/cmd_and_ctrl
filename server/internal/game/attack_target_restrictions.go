@@ -153,6 +153,15 @@ type AttackTargetRestriction struct {
 	// spell this turn" (Silburlind Snapper, S82 OLD b293, CR 508.1c).
 	// Read live at declaration from the per-turn cast tally.
 	ControllerMustHaveCastNoncreature bool `json:",omitempty"`
+	// ControllerMustHaveActivated, when set, forbids attacking anything
+	// until the attacking creature's controller has activated the
+	// ability of this object with this label, at any time this game:
+	// "can't attack or block unless you have paid its motivate cost
+	// once" (Lazier Goblin, S8-31, #6479). Read live at declaration from
+	// ActivationTally.ByActivator (PlayerActivatedThisGame), a fact about
+	// the controller and this object, so it refuses every target while
+	// unmet. Additive within the snapshot version.
+	ControllerMustHaveActivated string `json:",omitempty"`
 	// ControllerMustHaveCastCreature is its twin for a creature spell:
 	// "can't attack unless you've cast a creature spell this turn"
 	// (Goblin Cohort, S82 OLD b595, CR 508.1c). Read live at declaration
@@ -299,6 +308,7 @@ func (r AttackTargetRestriction) Equal(o AttackTargetRestriction) bool {
 		samePermanentQueries(r.OnlyAttackersMatching, o.OnlyAttackersMatching) &&
 		r.ControllerMustHaveCitysBlessing == o.ControllerMustHaveCitysBlessing &&
 		r.ControllerMustHaveCastNoncreature == o.ControllerMustHaveCastNoncreature &&
+		r.ControllerMustHaveActivated == o.ControllerMustHaveActivated &&
 		r.ControllerMustHaveCastCreature == o.ControllerMustHaveCastCreature &&
 		r.OpponentMustHaveBeenDealtDamage == o.OpponentMustHaveBeenDealtDamage &&
 		r.CantAttackDuringExtraTurns == o.CantAttackDuringExtraTurns &&
@@ -333,7 +343,7 @@ func inactiveLastTurnReason(name string) string {
 func (r AttackTargetRestriction) asksOfTheDefender() bool {
 	return len(r.DefenderMustControl) > 0 || len(r.DefenderMustNotControl) > 0 || r.DefenderMustBePoisoned || r.DefenderMustBeMonarch ||
 		r.DefenderGraveyardAtLeast > 0 || len(r.ControllerMustControlMore) > 0 ||
-		r.ControllerMustHaveCitysBlessing || r.ControllerMustHaveCastNoncreature || r.ControllerMustHaveCastCreature || r.OpponentMustHaveBeenDealtDamage || r.CantAttackDuringExtraTurns || r.MustBePairedWithKeyword != "" || r.ControllerHandAtLeast > 0 || r.ControllerGraveyardAtLeast > 0 || r.ControllerHandAtMost > 0 || len(r.ControllerMustControl) > 0 ||
+		r.ControllerMustHaveCitysBlessing || r.ControllerMustHaveCastNoncreature || r.ControllerMustHaveActivated != "" || r.ControllerMustHaveCastCreature || r.OpponentMustHaveBeenDealtDamage || r.CantAttackDuringExtraTurns || r.MustBePairedWithKeyword != "" || r.ControllerHandAtLeast > 0 || r.ControllerGraveyardAtLeast > 0 || r.ControllerHandAtMost > 0 || len(r.ControllerMustControl) > 0 ||
 		len(r.ControllerMustControlAnother) > 0 || len(r.AnotherOnBattlefieldForbids) > 0
 }
 
@@ -369,6 +379,9 @@ func (r AttackTargetRestriction) unmetDefenderClauseLocked(g *Game, you, defende
 	}
 	if r.ControllerMustHaveCitysBlessing && !g.CitysBlessingForEffect(you) {
 		return g.playerNameLocked(you) + " doesn't have the city's blessing"
+	}
+	if l := r.ControllerMustHaveActivated; l != "" && !g.PlayerActivatedThisGame(you, self, l) {
+		return g.playerNameLocked(you) + " hasn't paid its " + l + " cost"
 	}
 	if r.OpponentMustHaveBeenDealtDamage && !g.anOpponentWasDealtDamageThisTurnLocked(you) {
 		return "no opponent has been dealt damage this turn"

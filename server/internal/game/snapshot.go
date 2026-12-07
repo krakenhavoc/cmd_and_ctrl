@@ -1080,9 +1080,12 @@ type playerSnapshot struct {
 	// Additive within v9: absent restores as no history, which is what
 	// every file written before it was read means.
 	LostToSinceLastWin map[uuid.UUID]int `json:"lostToSinceLastWin,omitempty"`
-	CitysBlessing      bool              `json:"citysBlessing,omitempty"`  // CR 702.131c, #2696, additive in schema 7
-	EnduringStory      bool              `json:"enduringStory,omitempty"`  // CR 702.195b, #4475, additive in schema 9
-	TokensAreCards     bool              `json:"tokensAreCards,omitempty"` // Claire D'Loon, S82 GAP7 f177, #6479, additive
+	// GamesWonOn is Player.GamesWonOn (S8-33, Q14). Additive within the
+	// version: absent restores as no history.
+	GamesWonOn     map[string]int `json:"gamesWonOn,omitempty"`
+	CitysBlessing  bool           `json:"citysBlessing,omitempty"`  // CR 702.131c, #2696, additive in schema 7
+	EnduringStory  bool           `json:"enduringStory,omitempty"`  // CR 702.195b, #4475, additive in schema 9
+	TokensAreCards bool           `json:"tokensAreCards,omitempty"` // Claire D'Loon, S82 GAP7 f177, #6479, additive
 	// Dungeon is the player's dungeon card and venture marker (CR
 	// 309.4, ADR 0203); CompletedDungeons the dungeons they completed
 	// (CR 309.7), by key. Additive within v8: a file without them
@@ -3770,6 +3773,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
+		GamesWonOn:                  copyDayIntMap(p.GamesWonOn),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		TokensAreCards:              p.TokensAreCards,
@@ -5064,6 +5068,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
+		GamesWonOn:                  copyDayIntMap(p.GamesWonOn),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		TokensAreCards:              p.TokensAreCards,

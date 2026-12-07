@@ -68,6 +68,10 @@ type ChooseFromRevealedHand struct {
 	// player's hand" (Bend Mortal Limits): the chooser learns only the
 	// cards Filter passes.
 	LookOnlyMatching bool
+	// RevealOnlyMatching is "Target opponent reveals each nonland card in
+	// their hand" (Cackling Observer, S8-33): only the cards Filter passes
+	// are revealed, to everyone (game.RevealedHandDiscard.RevealOnlyMatching).
+	RevealOnlyMatching bool
 	// Keep leaves the chosen card in the hand, for Then to use (Word of
 	// Command's forced play).
 	Keep bool
@@ -151,6 +155,7 @@ func (e ChooseFromRevealedHand) Apply(ctx *Context) error {
 	}
 	d.Look = e.Look
 	d.LookOnlyMatching = e.LookOnlyMatching
+	d.RevealOnlyMatching = e.RevealOnlyMatching
 	d.Revealed = e.Revealed
 	if e.Measure != nil {
 		g, measure := ctx.Game, e.Measure
@@ -163,7 +168,7 @@ func (e ChooseFromRevealedHand) Apply(ctx *Context) error {
 			d.EachOf = append(d.EachOf, func(c game.Card) bool { return pred(g, chooser, c) })
 		}
 	}
-	if e.Exile || e.Keep || e.Look || e.Revealed || e.Optional || e.UpTo || e.FromGraveyard || e.Then.Key() != "" || e.Measure != nil || len(e.EachOf) > 0 {
+	if e.Exile || e.Keep || e.Look || e.RevealOnlyMatching || e.Revealed || e.Optional || e.UpTo || e.FromGraveyard || e.Then.Key() != "" || e.Measure != nil || len(e.EachOf) > 0 {
 		_, err := ctx.Game.RevealedHandPickForEffect(d)
 		return err
 	}

@@ -1,6 +1,8 @@
 package game
 
 import (
+	"time"
+
 	"github.com/google/uuid"
 )
 
@@ -86,4 +88,79 @@ func (g *Game) GamesLostToSinceLastWinLocked(player, opponent uuid.UUID) int {
 		}
 	}
 	return n
+}
+
+// dayLayout is the UTC calendar day a "that day" reads (S8-33).
+const dayLayout = "2006-01-02"
+
+// Today is the current UTC calendar day, as GamesWonOn and
+// MatchGame.EndedOn key it. Ghazbán Ogress's "that day" is the day its
+// ability resolves on, read from the server clock (Q11 (a)).
+func Today() string { return time.Now().UTC().Format(dayLayout) }
+
+// DayOf is the UTC calendar day of t, as Today keys it.
+func DayOf(t time.Time) string { return t.UTC().Format(dayLayout) }
+
+// SetGamesWonOn stamps a seat with the games its person won on `day`
+// before the table started (S8-33, Q14 (a)): the lobby reads them from
+// C2's game history as the table starts, like SetPriorGames. A count
+// below one clears the day. Lobby state only. Unknown player →
+// ErrPlayerNotFound.
+func (g *Game) SetGamesWonOn(playerID uuid.UUID, day string, n int) error {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	if g.State != StateLobby {
+		return ErrGameNotInLobby
+	}
+	p := g.playerByIDLocked(playerID)
+	if p == nil {
+		return ErrPlayerNotFound
+	}
+	if n < 1 {
+		delete(p.GamesWonOn, day)
+		if len(p.GamesWonOn) == 0 {
+			p.GamesWonOn = nil
+		}
+		return nil
+	}
+	if p.GamesWonOn == nil {
+		p.GamesWonOn = map[string]int{}
+	}
+	p.GamesWonOn[day] = n
+	return nil
+}
+
+// GamesWonOnLocked is "Magic games <player> has won that day" for the
+// UTC calendar day `day`: the count stamped at Start, plus every game of
+// this table's match the player won that ended on that day. The game in
+// progress has not been won by anyone yet. A guest, a bot or an agent
+// seat has no stamped history and counts only this table's games.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) GamesWonOnLocked(player uuid.UUID, day string) int {
+	p := g.playerByIDLocked(player)
+	if p == nil {
+		return 0
+	}
+	n := p.GamesWonOn[day]
+	if g.Match != nil {
+		for _, mg := range g.Match.Games {
+			if mg.Kind == OutcomeWin && mg.Winner == player && mg.EndedOn == day {
+				n++
+			}
+		}
+	}
+	return n
+}
+
+// copyDayIntMap deep-copies a per-day count map (Player.GamesWonOn).
+func copyDayIntMap(in map[string]int) map[string]int {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make(map[string]int, len(in))
+	for k, v := range in {
+		out[k] = v
+	}
+	return out
 }
