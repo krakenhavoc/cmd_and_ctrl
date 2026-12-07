@@ -93,6 +93,8 @@ const (
 	SettingPlanechase      = "planechase"
 	// SettingVanguard is the Vanguard option (ADR 0232).
 	SettingVanguard = "vanguard"
+	// SettingRanks is the Rank cards option (S82 seam S7-21, rank.go).
+	SettingRanks = "ranks"
 	// SettingArchenemy is declared in archenemy.go.
 	// SettingFormat is declared in format.go.
 )
@@ -148,6 +150,11 @@ type TableSettings struct {
 	// is active: Start deals the vanguards. omitempty keeps every
 	// snapshot of a table without it byte-identical.
 	Vanguard bool `json:"vanguard,omitempty"`
+	// Ranks deals each player a Rank card at random into their command
+	// zone (S82 seam S7-21, owner answer Q6(a), rank.go), on the Vanguard
+	// shape. Fixed once the game is active: Start deals the ranks.
+	// omitempty keeps every snapshot of a table without it byte-identical.
+	Ranks bool `json:"ranks,omitempty"`
 	// Archenemy plays the game as an Archenemy Commander game (CR 904,
 	// ADR 0231): 0 off, ArchenemyRandom (-1) for an archenemy chosen at
 	// random as the game starts, or the 1-based seat the host chose.
@@ -222,6 +229,8 @@ type SettingsPatch struct {
 	Planechase *bool `json:"planechase,omitempty"`
 	// Vanguard is refused after Start (ErrVanguardLocked).
 	Vanguard *bool `json:"vanguard,omitempty"`
+	// Ranks is refused after Start (ErrRanksLocked).
+	Ranks *bool `json:"ranks,omitempty"`
 	// Archenemy is refused after Start (ErrArchenemyLocked).
 	Archenemy *int `json:"archenemy,omitempty"`
 	// Format is refused after Start (ErrFormatLocked), and when more
@@ -340,6 +349,9 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.Vanguard != nil && *patch.Vanguard != g.Settings.Vanguard && g.State != StateLobby {
 		return ErrVanguardLocked
 	}
+	if patch.Ranks != nil && *patch.Ranks != g.Settings.Ranks && g.State != StateLobby {
+		return ErrRanksLocked
+	}
 	if patch.Casual != nil && *patch.Casual != g.Settings.Casual && g.State != StateLobby {
 		return ErrCasualLocked
 	}
@@ -409,6 +421,9 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	if patch.Vanguard != nil {
 		next.Vanguard = *patch.Vanguard
 	}
+	if patch.Ranks != nil {
+		next.Ranks = *patch.Ranks
+	}
 	if patch.Casual != nil {
 		next.Casual = *patch.Casual
 	}
@@ -464,6 +479,7 @@ func (g *Game) updateSettingsLocked(actor uuid.UUID, patch SettingsPatch) error 
 	emit(SettingAwayAfter, strconv.Itoa(old.EffectiveAwayAfter()), strconv.Itoa(next.EffectiveAwayAfter()))
 	emit(SettingPlanechase, strconv.FormatBool(old.Planechase), strconv.FormatBool(next.Planechase))
 	emit(SettingVanguard, strconv.FormatBool(old.Vanguard), strconv.FormatBool(next.Vanguard))
+	emit(SettingRanks, strconv.FormatBool(old.Ranks), strconv.FormatBool(next.Ranks))
 	emit(SettingCasual, strconv.FormatBool(old.Casual), strconv.FormatBool(next.Casual))
 	emit(SettingArchenemy, strconv.Itoa(old.Archenemy), strconv.Itoa(next.Archenemy))
 	return nil

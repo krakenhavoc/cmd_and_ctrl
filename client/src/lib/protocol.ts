@@ -3281,6 +3281,11 @@ export interface PlayerView {
   // `zone_abilities` are the abilities its owner may activate from the
   // command zone, present for the owner only.
   vanguard?: VanguardView;
+  // Seam S7-21: this seat's Rank card in the command zone, on a table with
+  // the Rank cards option only. Public. Its `zone_abilities` are the
+  // abilities its owner may activate from the command zone, present for
+  // the owner only.
+  rank?: CardView;
   // ADR 0191 §7: the cards this seat owns outside the game, its deck's
   // sideboard. OWNER ONLY: present on your own seat and absent on every
   // other, for a spectator and for the controller of your turn. Only an
@@ -6899,6 +6904,9 @@ export interface TableSettingsView {
   // ADR 0232 §1: a Vanguard table (each seat is dealt a vanguard card).
   // Absent is off. Fixed once the game is active.
   vanguard?: boolean;
+  // Seam S7-21: a Rank cards table (each seat is dealt a Rank card at
+  // random). Absent is off. Fixed once the game is active.
+  ranks?: boolean;
   // ADR 0231: the Archenemy option. Absent is off; -1 is an archenemy
   // chosen at random as the game starts; 1..n the seat the host chose.
   // Fixed once the game is active.

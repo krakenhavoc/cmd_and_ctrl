@@ -1796,11 +1796,13 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"StartingLoyalty": defFieldInert, "BattleDefense": defFieldInert, "HiddenAgenda": defFieldInert, "StartingPlayer": defFieldInert,
 	// StartInOpeningHand (S7-06, Rift) is read once, as the deal begins.
 	"StartInOpeningHand": defFieldInert,
+	// VanguardRequirement (S7-20) is read once, as the vanguards are dealt.
+	"VanguardRequirement": defFieldInert,
 	// HasIntensity / StartingIntensity (S7-14) are numbers an effect reads.
 	"HasIntensity": defFieldInert, "StartingIntensity": defFieldInert,
 	// Pregame (ADR 0227's 2026-11-30 amendment) is read as the deal begins,
 	// and so is BeginInGraveyard (S7-12, Buried Ogre).
-	"Pregame": defFieldInert, "BeginInGraveyard": defFieldInert,
+	"Pregame": defFieldInert, "Rank": defFieldInert, "BeginInGraveyard": defFieldInert,
 	// DraftPregameExile (#6102) is read once, as the deal begins.
 	"DraftPregameExile": defFieldInert,
 	"TargetMode":        defFieldInert, "Targets": defFieldInert, "ReturnedAura": defFieldInert, "Modes": defFieldInert,

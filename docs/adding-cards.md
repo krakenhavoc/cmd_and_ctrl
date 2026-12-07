@@ -31,6 +31,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Actualize and empower Jace (S7-16, #6479)](#actualize-and-empower-jace-s7-16-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
+  - [Rank cards (S7-21, #6479)](#rank-cards-s7-21-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
@@ -1120,6 +1121,40 @@ vanguard's own `Card.NamedTribe`, read from a static's `source`. A command-zone
 card's statics reach cards off the battlefield and spells too
 (`AffectsZones`, as Biotransference's do).
 
+A printed "Requirement —"
+line is `Spec.VanguardRequirement` (a closed key in
+`game/vanguard_requirement.go`): a seat whose starting deck does not meet it is
+not dealt the card. "Draw an additional card" for a spell of yours is a
+`DrawInstructionExtra` replacement that reads
+`g.ResolvingSpellKindForEffect()`. "Return a creature with mana value X" as a
+cost sets `ManaValueEqualsX` on the `ReturnToHandCost` filter.
+
+"At the beginning of the game, …" is `effects.AtTheBeginningOfTheGame` (the
+`game.EventBeginGame` event, emitted as the mulligan window closes). A
+vanguard's own memory ("the amount of life paid", death counters) is
+`g.AddVanguardCounterForEffect` / `VanguardCountersForEffect`: a vanguard is
+in no card index, so the ordinary counter door cannot reach it. "You can't draw
+cards" from a vanguard is `Spec.DrawLimits` with `game.DrawLimitYou`, read from
+the command zone too.
+
+A vanguard's "you may play an additional land on each of your turns"
+(`AdditionalLandPlays`), "as though they had flash" (`CastTimings`) and
+triggered mana abilities (`ManaTriggers`) work from the command zone too: those
+three gates read the face-up vanguards and conspiracies as a second source beside
+the battlefield (`game/vanguard_sources.go`).
+
+### Rank cards (S7-21, #6479)
+
+Rank cards ride the vanguard shape (ADR 0232's 2026-12-06 amendment,
+`game/rank.go`): on a table with the Rank cards option each seat is dealt one
+at random, into the emblem container. Write the abilities as a vanguard's; an
+activated ability declares `Zones: effects.RankZone`, and "Activate only once"
+is `OnlyOnce: true`. Start-of-game text is data on `Spec.Rank`
+(`game.RankPregame`): `StartingLife`, `ChoosesStartingPlayer`,
+`StartingTokens`. Only a catalogued rank is dealt. In a test,
+`effectstest.GiveRank(t, g, p, oracle)` puts it in a seat's command zone and
+returns its instance ID.
+
 ### Commander-rule variants (S7-22, #6479)
 
 Playtest cards that change the commander rules are built as each card says
@@ -1147,6 +1182,28 @@ commander that is not legendary gets a perpetual `ModAddSupertypes` record.
 `LoyaltyCostAdd` with `LoyaltyCostAddSubtype: "Ral"`. "If all your commanders
 have been revealed" is `g.CommandersAllRevealedForEffect`: commanders begin
 face up (CR 903.6), so it holds for every player in the game.
+
+- **Spell commanders** ("Spell commander (This card can be your commander.)") are
+  ordinary spells: the deck checker reads the clause, the engine casts the card
+  from the command zone with the tax (`CastSpellParams{FromZone: "command"}`) and
+  returns it by CR 903.9a. A spell commander that is also a printed card shares one
+  body with it (`effects.ShuffleTargetsGraveyardThenDraw`,
+  `effects.TwoHumansOrFiveAtFatefulHour`).
+- **Mono Eminence** is "If this card is on the battlefield or in the command zone
+  and your deck's color identity is mono-<colour>, <static>":
+  `Static: effects.MonoEminenceStatics("R", label, static)` declares the static for
+  the battlefield and again for the command zone (`StaticAbility.Zones =
+  {ZoneCommand}`, `game/static_zones.go`), gated on `effects.DeckColorIdentityIs`,
+  the combined colour identity of the commanders the player owns (CR 903.4). A
+  trigger that works from the command zone sets `TriggeredAbility.Zones =
+  {ZoneCommand}` (Mr. Wiggles: the first upkeep, `g.TurnsBegunFor(you) == 1`).
+- **"As the game begins, if X is your commander and your deck's color identity is
+  mono-<colour>, your starting hand size becomes N"** is
+  `Spec.Pregame: &game.ConspiracyPregame{StartingHandSize: N, CommanderMonoColor: "U"}`
+  (Lorthos): the deal and each mulligan draw N, and the owner's maximum hand size is N
+  for the rest of the game.
+- **"The commander tax on each of your commanders is reduced back to zero"** is
+  `g.ResetCommanderTaxForEffect(you)` (Shedding Snake).
 
 ### What a card's art shows (S7-31, #6479)
 
@@ -6793,7 +6850,8 @@ carried by the snapshot and the last-known record (CR 608.2h).
   hand. If you do, draw one fewer card."** (Rift) is `Spec.StartInOpeningHand`.
   The owner is asked as the deal begins, the deal waits, and a yes puts the card
   in the hand after the shuffle with one card fewer drawn; mulligans are unchanged.
-- Not built yet: a starting life total or starting hand size set by a commander
+- A starting hand size set by a commander is built (Lorthos, "Commander-rule
+  variants" below). Not built yet: a starting life total set by a commander
   ("If X is your commander, your starting life total is 30"). Sixteen catalog
   readers use the table's `StartingLifeOf(g)`, and a per-player value has to
   replace them together; the first card that needs it builds it.

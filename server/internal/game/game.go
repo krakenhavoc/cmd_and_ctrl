@@ -1760,6 +1760,14 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 			return err
 		}
 	}
+	// S7-21: and a Ranks table its ranks.
+	var ranks []Card
+	if g.Settings.Ranks {
+		var err error
+		if ranks, err = rankTemplates(); err != nil {
+			return err
+		}
+	}
 	// ADR 0231 §3: and an Archenemy table its schemes, and the seat.
 	var schemes []Card
 	if g.Settings.Archenemy != 0 {
@@ -1789,6 +1797,9 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	if g.Settings.Vanguard {
 		g.dealVanguardsLocked(vanguards, nil)
 	}
+	if g.Settings.Ranks {
+		g.dealRanksLocked(ranks, nil)
+	}
 	if g.Settings.Archenemy != 0 {
 		if err := g.setUpArchenemyLocked(schemes); err != nil {
 			return err
@@ -1803,6 +1814,11 @@ func (g *Game) start(key *[32]byte, mode startMode) error {
 	// mulligan window closes (KeepHand triggers them when MulligansOpen
 	// flips false). This keeps the lobby/keep-hand UX from auto-drawing
 	// before players have committed to their opening hand.
+	// S7-21: "You choose the starting player" (Captain): the rank's owner
+	// is the chooser, and nobody rolls.
+	if g.openRankChooserLocked(mode == startAutomaticRoll) {
+		return nil
+	}
 	// CR 904.6: the archenemy takes the first turn, so an Archenemy
 	// table rolls for nothing (dealAndBeginLocked seats the archenemy).
 	if mode == startSeatZero || g.Settings.Archenemy != 0 {
@@ -1848,7 +1864,10 @@ func (g *Game) beginPregameLocked() {
 		if p.Archenemy {
 			base = ArchenemyStartingLife
 		}
-		p.Life = vanguardStartingLife(p, base)
+		// S7-21: a rank that sets the starting life ("You start at 50
+		// life") replaces the base, and a vanguard's modifier still
+		// applies on top of it.
+		p.Life = vanguardStartingLife(p, rankStartingLife(p, base))
 		// Command-zone cards are public — every seated player sees
 		// them per CR 400.2.
 		for i := range p.Command.Cards {

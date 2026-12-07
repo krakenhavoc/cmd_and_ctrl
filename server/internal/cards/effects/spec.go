@@ -2335,6 +2335,10 @@ type Spec struct {
 	// (Mulligans continue as normal.)" (Rift; S7-06): the owner is asked as
 	// the deal begins (game/starting_deck.go).
 	StartInOpeningHand bool
+	// VanguardRequirement is a vanguard's printed "Requirement —" line
+	// (CR 313 has none; the card's own text is the rule): a seat whose
+	// starting deck does not meet it is not dealt the vanguard.
+	VanguardRequirement game.VanguardRequirement
 	// BeginInGraveyard is "You may begin the game with this card in your
 	// graveyard. If you do, you lose N life." (Buried Ogre, S7-12): the
 	// engine asks its owner before the libraries are shuffled
@@ -2360,6 +2364,12 @@ type Spec struct {
 	// "before drawing your opening hand, choose 1, 2, or 3" (Emissary's
 	// Ploy). Nil for every other card. ADR 0227's 2026-11-30 amendment.
 	Pregame *game.ConspiracyPregame
+
+	// Rank is a Rank card's start-of-game rules (S82 seam S7-21,
+	// game/rank.go): "You start at 50 life", "You choose the starting
+	// player", "You start the game with a Treasure token". Nil for every
+	// other card.
+	Rank *game.RankPregame
 
 	// XMatters declares that everything this card does scales with
 	// the announced X (CR 601.2b / 602.2b), so an announcement of

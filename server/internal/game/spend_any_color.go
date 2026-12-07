@@ -263,8 +263,8 @@ func (g *Game) spendGrantLocked(payer uuid.UUID, ctx ManaSpendContext) spendGran
 			continue
 		}
 		for i := range p.Emblems.Cards {
-			// A vanguard's do too (CR 902.7, ADR 0232).
-			if IsConspiracy(p.Emblems.Cards[i]) || IsVanguard(p.Emblems.Cards[i]) {
+			// A vanguard's do too (CR 902.7, ADR 0232), and a rank's (S7-21).
+			if c := p.Emblems.Cards[i]; IsConspiracy(c) || IsVanguard(c) || IsRank(c) {
 				apply(&p.Emblems.Cards[i])
 			}
 		}

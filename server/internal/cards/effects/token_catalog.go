@@ -342,6 +342,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// Reality Fracture: Skrelv's Hive and White Sun's Twilight's Mite.
 	printedPhyrexianMiteToken,
 
+	// Mzed, Mercenary Leader's Mercenary (S7-22, #6479).
+	printedMercenaryCantBlockToken,
+
 	// ADR 0139 (#2796): the Jace planeswalker token Empower Jace makes,
 	// the first token whose abilities are loyalty abilities.
 	printedJaceToken,
@@ -372,6 +375,7 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// #3767: the first Vehicle tokens, with crew.
 	printedBlackjackToken,
 	printedVehicleCrew1Token,
+	printedBearForceVehicleToken, // GAP7 f241
 
 	// #2090: Awaken the Blood Avatar's Avatar, with an attack trigger.
 	printedBloodAvatarToken,
