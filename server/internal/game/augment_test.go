@@ -72,3 +72,73 @@ func TestAugmentPartDefCompletesTheHostRow(t *testing.T) {
 		t.Errorf("the host's enters row is dropped, the rest kept: %+v", merged.Triggered)
 	}
 }
+
+// S8-24: an augment whose half is an activated ability ("{5}:") completes
+// the host row as an activated ability with the augment's cost and the
+// host row's targets, effect and "you may"; no combined trigger is made.
+func TestAugmentPartDefCompletesTheHostRowAsAnActivatedAbility(t *testing.T) {
+	targets := &TargetSpec{}
+	hostRow := TriggeredAbility{Watches: []EventKind{EventETB}, Key: "Rat — target opponent discards a card", HostEffect: true,
+		Targets: targets, OptionalPrompt: &TriggerOptionalPrompt{Question: "Have an opponent discard?"},
+		Effect: func(*Game, *StackItem) error { return nil }}
+	host := &CardDef{Triggered: []TriggeredAbility{hostRow}}
+	IdentifyCatalogRows("rat", host)
+	own := ActivatedAbilityShape{Label: "Augment {4}", Zones: []ZoneKind{ZoneHand}}
+	aug := &CardDef{AugmentText: "{5}:", Activated: []ActivatedAbilityShape{own},
+		AugmentActivated: &ActivatedAbilityShape{Cost: AbilityCost{Mana: "{5}"}}}
+	if !IsAugmentDef(aug) {
+		t.Fatal("an activated augment half is an augment card")
+	}
+	key := AugmentPartKey("steam", "rat")
+	d := AugmentPartDef(key, aug, host, "Steam-", "Rat", "text")
+	if d == nil || len(d.Triggered) != 0 || len(d.Activated) != 2 {
+		t.Fatalf("the augment's own row and one combined activated row: %+v", d)
+	}
+	if d.AugmentActivated != nil || IsAugmentDef(d) {
+		t.Error("the part is not itself an augment card")
+	}
+	a := d.Activated[1]
+	if a.Label != "Steam-Rat — {5}: target opponent discards a card" || a.Cost.Mana != "{5}" ||
+		a.Targets != targets || a.Effect == nil || a.MayQuestion != "Have an opponent discard?" {
+		t.Errorf("combined activated row %+v", a)
+	}
+	if len(aug.Activated) != 1 {
+		t.Error("the augment's own definition was changed")
+	}
+	// A host row with no effect of its own lends no activated row.
+	host2 := &CardDef{Triggered: []TriggeredAbility{{Watches: []EventKind{EventETB}, Key: "X — y", HostEffect: true}}}
+	if d := AugmentPartDef(key, aug, host2, "Steam-", "X", "text"); d == nil || len(d.Activated) != 1 {
+		t.Errorf("no combined row expected: %+v", d)
+	}
+}
+
+// S8-24: the combine from a graveyard reads only the graveyards, and the
+// combine from the hand never reads a graveyard.
+func TestCombineAugmentFromGraveyardReadsOnlyTheGraveyard(t *testing.T) {
+	prev := CatalogLookup
+	CatalogLookup = func(key string) *CardDef {
+		if key == "zomb" {
+			return &CardDef{AugmentActivated: &ActivatedAbilityShape{}}
+		}
+		return nil
+	}
+	t.Cleanup(func() { CatalogLookup = prev })
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	host := pushTypedTestCard(g, Card{Name: "Rat", TypeLine: "Host Creature — Rat", Power: 1, Toughness: 1, Owner: me.ID, Controller: me.ID})
+	zomb := NewCard("Zombified", me.ID)
+	zomb.OracleID, zomb.TypeLine, zomb.Power, zomb.Toughness = "zomb", "Creature — Zombie", 2, 2
+	me.Graveyard.PushTop(zomb)
+	g.WithWriteLock(func() {
+		if g.CombineAugmentForEffect(me.ID, zomb.InstanceID, host) {
+			t.Error("the hand combine took the card from the graveyard")
+		}
+		if !g.CombineAugmentFromGraveyardForEffect(me.ID, zomb.InstanceID, host) {
+			t.Fatal("the graveyard combine refused")
+		}
+	})
+	c := findBattlefieldCard(g, host)
+	if c == nil || c.Name != "ZombifiedRat" || len(c.MergedFrom) != 2 || me.Graveyard.Contains(zomb.InstanceID) {
+		t.Fatalf("combined %+v", c)
+	}
+}

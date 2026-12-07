@@ -107,7 +107,7 @@ func OldB835DuringCombat() ActivationCondition {
 	return func(g *game.Game, _, _ uuid.UUID) bool {
 		switch g.Turn.Step {
 		case game.StepBeginCombat, game.StepDeclareAttackers, game.StepDeclareBlockers,
-			game.StepFirstStrikeDamage, game.StepCombatDamage, game.StepEndCombat:
+			game.StepFirstStrikeDamage, game.StepCombatDamage, game.StepLastStrikeDamage, game.StepEndCombat:
 			return true
 		}
 		return false

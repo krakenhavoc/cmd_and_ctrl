@@ -861,8 +861,19 @@ type CardDef struct {
 
 	// AugmentText is the augment's printed trigger condition, comma and
 	// all ("Whenever you attack with two or more creatures,"): the first
-	// half of the combined ability's label. Set with AugmentTrigger.
+	// half of the combined ability's label. Set with AugmentTrigger, or
+	// with AugmentActivated (its printed cost and colon, "{5}:").
 	AugmentText string
+
+	// AugmentActivated is an augment card whose incomplete ability is an
+	// ACTIVATED one (S8-24, augment.go): a cost and a colon with no
+	// effect ("{5}:", Steam-Powered). Combined with a host, it completes
+	// each of the host's HostEffect rows as an activated ability: this
+	// shape's cost (and timing) with the host row's targets, modes and
+	// effect. Its own Effect is nil. Nil on every other card; an augment
+	// card sets it or AugmentTrigger, never both. A catalog field, never
+	// reachable from Game.
+	AugmentActivated *ActivatedAbilityShape
 
 	// XMatters says everything the card does scales with the
 	// announced X, so X=0 does nothing at all. Read only by the

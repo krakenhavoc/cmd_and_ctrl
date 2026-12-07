@@ -103,6 +103,8 @@ export const ICONS = {
   // ADR 0208: a sticker, its corner peeling.
   sticker: [p("M5 4h9l5 5v10a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1z"), p("M14 4v4a1 1 0 0 0 1 1h4")],
   gauge: [p("M4 17a8 8 0 1 1 16 0"), p("M12 17l4-5"), c(12, 17, 1.2, true)],
+  // S8-20: a card's real-time timer (Noyd, Keeper of the Void).
+  clock: [c(12, 12, 8.5), p("M12 7v5l3 2")],
   star: [p("M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z")],
   rad: [
     c(12, 12, 2),

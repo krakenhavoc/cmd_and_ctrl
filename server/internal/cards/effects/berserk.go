@@ -88,7 +88,7 @@ func berserkBeforeCombatDamage(g *game.Game) bool {
 	}
 	for _, ev := range g.EventsThisTurn() {
 		if ev.Kind == game.EventStepBegan &&
-			(ev.Step == game.StepFirstStrikeDamage || ev.Step == game.StepCombatDamage) {
+			(ev.Step == game.StepFirstStrikeDamage || ev.Step == game.StepCombatDamage || ev.Step == game.StepLastStrikeDamage) {
 			return false
 		}
 	}

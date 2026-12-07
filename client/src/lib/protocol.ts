@@ -812,6 +812,11 @@ export interface OutcomeView {
   // The winner of a win.
   winner?: string;
   winner_seat?: number;
+  // S8-16: every winner of a game several players won at once
+  // (Princess Twilight Sparkle, Team-Up!), in seat order; `winner` and
+  // `winner_seat` are then absent.
+  winners?: string[];
+  winner_seats?: number[];
   // "last_standing" (every opponent left, CR 104.2a), "effect" (an
   // effect said this player wins, CR 104.2b) or "all_lost" (everyone
   // left lost at once, CR 104.4a — a draw) or "mandatory_loop" (a loop
@@ -1661,8 +1666,9 @@ export interface LogEvent {
   // Set only when that combat had a first-strike step; combat with no
   // first strike or double strike anywhere is untagged, so its
   // presence alone means there are two beats. Read it, don't derive it
-  // from keywords (#187, ADR 0053 Decision 1).
-  combat_step?: "first_strike" | "regular";
+  // from keywords (#187, ADR 0053 Decision 1). "last_strike" is the
+  // step after regular damage, for last and triple strike (S8-17).
+  combat_step?: "first_strike" | "regular" | "last_strike";
   // ADR 0118 §2 (#2188): a `cast` entry whose caster cast it without
   // paying its mana cost (`force_cast`). The `text` already ends
   // " without paying its mana cost"; this is for a client that wants
@@ -3225,6 +3231,12 @@ export interface PlayerView {
   // next turns they will skip. Public, identical for every viewer; absent
   // at zero.
   turn_skips?: number;
+  // S8-20 (owner answer Q11 (a)): this player's real-time timers a card
+  // started (Noyd, Keeper of the Void's 30 minutes), on the table clock.
+  // Each says how much was left as the frame was made and whether it is
+  // counting down; the client counts down from it locally. Public.
+  // Absent when none.
+  timers?: WallTimerView[];
   // The playmat the seat's signed-in owner chose (ADR 0128): a
   // same-origin path, /playmats/<uuid>, drawn behind that seat's
   // battlefield. Public and identical for every viewer. Absent for a
@@ -6352,6 +6364,10 @@ export interface CardView extends CastSurfaceView {
   // of, and what its owner gets back when it leaves. Absent on every
   // other card.
   merged_from?: CardFaceView[];
+  // S8-18: a COMBINED creature — several cards combined into one, a copy
+  // of several creatures at once, or an augmented host. Its merged_from,
+  // when present, are the cards it is made of. Absent on every other card.
+  combined?: boolean;
   // ADR 0145 (CR 712.4): a meld card's combined back face — the
   // permanent it and its partner become when they meld. Absent on
   // every other card and on a melded permanent.
@@ -6783,7 +6799,9 @@ export interface TurnView {
   // The rest of this turn, in order: every step still to come, with the
   // phase it belongs to, including added phases and steps. Absent at
   // cleanup. `first_strike_damage` is listed in every combat and walked
-  // through when no combatant has first or double strike (#717).
+  // through when no combatant has first or double strike (#717);
+  // `last_strike_damage` (S8-17, last and triple strike) is listed only
+  // in a combat that has it, added as its first damage step begins.
   upcoming?: PlannedStepView[];
   // #328: seat indices that owe a declare-blockers decision — under
   // attack, holding at least one creature that could legally block
@@ -7077,6 +7095,19 @@ export interface VanguardView {
   hand_modifier: number;
   // Added to the owner's starting life.
   life_modifier: number;
+}
+
+// S8-20: one real-time timer a card started (PlayerView.timers).
+export interface WallTimerView {
+  id: string;
+  // The card that started it, as it was then; absent when it was hidden.
+  source_name?: string;
+  length_ms: number;
+  // How much of the table clock was left as the frame was made.
+  remaining_ms: number;
+  // True while it counts down: false once it has run out, and while the
+  // table clock is held (a seat disconnected, the table paused).
+  running?: boolean;
 }
 
 // S82 seam S8-13: one plane affiliation of a player.

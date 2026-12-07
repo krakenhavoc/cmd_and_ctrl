@@ -437,6 +437,15 @@ const (
 	// ScopedEffect for ModCantPlayLands' reason: an older binary refuses
 	// the file instead of banning nothing. Reads Text.
 	ModCantPlayLandsNamed ModKind = "cantPlayLandsNamed"
+	// ModPlayerCantCreateTokensOfSubtype is "<player> can't create <subtype>
+	// tokens" for a duration (S8-20, Noyd, Keeper of the Void's "You can't
+	// ... create Food tokens for the rest of the game"; CR 101.2, CR
+	// 111.2). Scope ScopeGame with Player set to the one banned player and
+	// Text the subtype. Read by the token creation (token_ban.go): a token
+	// of that subtype the player would create is not created. A
+	// ScopedEffect for ModCantPlayLands' reason: an older binary refuses
+	// the file instead of banning nothing. Reads Player and Text.
+	ModPlayerCantCreateTokensOfSubtype ModKind = "playerCantCreateTokensOfSubtype"
 	// ModIgnoreEffect is "<player> ignores <the source's> effect until
 	// end of turn" (ADR 0109 §4 amendment 2026-10-23, #1986; CR 116.2d):
 	// Damping Engine's "That player may sacrifice a permanent of their
@@ -1478,6 +1487,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModCantPlayFromOwnGraveyard: {reader: readerRule},
 	// S82 OLD batch 573: Conjurer's Ban's named land-play ban.
 	ModCantPlayLandsNamed: {reader: readerRule},
+	// S8-20: Noyd's Food-token ban, read by the token creation.
+	ModPlayerCantCreateTokensOfSubtype: {reader: readerRule},
 	// ADR 0109 §4 amendment 2026-10-23 (#1986): an ignored static
 	// ability, read by both gates.
 	ModIgnoreEffect: {reader: readerRule},

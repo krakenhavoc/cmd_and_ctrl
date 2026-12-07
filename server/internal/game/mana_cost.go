@@ -184,6 +184,12 @@ type ColorRequirement struct {
 	// and nothing else, as Snow is paid by a snow source. Options read
 	// {"C"} like a snow slot's; every reader asks SourceOnly first.
 	Legendary bool `json:",omitempty"`
+	// Rainbow marks a requirement parsed from {Z}, rainbow mana (S82 seam
+	// S8-19, the Unknown Event playtest cards): "one mana from any source
+	// that could add two or more colors of mana" pays it, and nothing
+	// else, as a legendary source pays {L}. Options read {"C"} like a
+	// snow slot's; every reader asks SourceOnly first.
+	Rainbow bool `json:",omitempty"`
 	// AnyMana marks a slot whose MANA half a "spend mana as though it
 	// were mana of any color / any type" grant has widened to any mana:
 	// a cast permission's (spendAsThoughAny, #1928), or a player static
@@ -245,6 +251,11 @@ func (r ColorRequirement) PaidBy(color string, kinds ManaSourceKinds) bool {
 		// S82 #6479: {L}, one mana from a legendary source.
 		return kinds.Has(ManaSourceLegendary)
 	}
+	if r.Rainbow {
+		// S8-19: {Z}, one mana from a source that could add two or more
+		// colours.
+		return kinds.Has(ManaSourceRainbow)
+	}
 	// #6161: a slot widened to snow mana of any colour.
 	return matchColor(color, r.Options) || (r.SnowAny && kinds.Has(ManaSourceSnow))
 }
@@ -253,13 +264,13 @@ func (r ColorRequirement) PaidBy(color string, kinds ManaSourceKinds) bool {
 // rather than its colour: {S} (a snow source) or {L} (a legendary
 // source). Such a slot is never reduced, widened or paid by a creature
 // (convoke) — every reader that skips an {S} skips an {L} too.
-func (r ColorRequirement) SourceOnly() bool { return r.Snow || r.Legendary }
+func (r ColorRequirement) SourceOnly() bool { return r.Snow || r.Legendary || r.Rainbow }
 
 // sameAdmitted reports whether two slots are paid by exactly the same
 // mana (PaidBy): the same printed colours and the same snow bit. A {C}
 // and an {S} share their Options and are not the same slot.
 func sameAdmitted(a, b ColorRequirement) bool {
-	return a.Snow == b.Snow && a.Legendary == b.Legendary && a.SnowAny == b.SnowAny && slices.Equal(a.Options, b.Options)
+	return a.Snow == b.Snow && a.Legendary == b.Legendary && a.Rainbow == b.Rainbow && a.SnowAny == b.SnowAny && slices.Equal(a.Options, b.Options)
 }
 
 // width is how many kinds of mana can pay the slot — the "fewest
@@ -304,6 +315,9 @@ func (r ColorRequirement) String() string {
 	}
 	if r.Legendary {
 		return "L"
+	}
+	if r.Rainbow {
+		return "Z"
 	}
 	if r.HasNumericAlt {
 		return strconv.Itoa(r.NumericAlt) + "/" + firstOption(r.Options)
@@ -477,6 +491,11 @@ func absorbToken(token string, out *ParsedCost) error {
 		case 'L':
 			// S82 #6479: {L}, one mana from a legendary source.
 			out.Required = append(out.Required, ColorRequirement{Options: []string{"C"}, Legendary: true})
+			return nil
+		case 'Z':
+			// S8-19: {Z}, rainbow mana: one mana from a source that could
+			// add two or more colours.
+			out.Required = append(out.Required, ColorRequirement{Options: []string{"C"}, Rainbow: true})
 			return nil
 		}
 	}

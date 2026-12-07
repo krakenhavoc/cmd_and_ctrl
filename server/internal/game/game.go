@@ -268,6 +268,12 @@ type Game struct {
 	// SeatInTurnOrderForEffect; see turn_direction.go.
 	TurnOrderReversed bool
 
+	// NeighboursOutWinSource is Team-Up!'s "for the rest of the game,
+	// each player wins the game if the players to their left and right
+	// are eliminated" (S8-16, multi_winner.go): the encountered card's
+	// ID, uuid.Nil while the rule is not in force. Plain data.
+	NeighboursOutWinSource uuid.UUID
+
 	// StackMeta is the per-stack-item metadata map (S13.1). Keyed by
 	// the item's ID — for spells this equals the underlying Card's
 	// InstanceID (the card itself lives in Game.Stack); for abilities
@@ -908,6 +914,14 @@ type Game struct {
 	// inside it, and a record that was dropped there would let a
 	// first-striker hit twice.
 	firstStrikeStepParticipants map[uuid.UUID]bool
+
+	// lastStrikeStepParticipants is THIS combat's last-strike record
+	// (S8-17, last_strike.go): the attacking and blocking creatures that
+	// had last strike or triple strike as the first combat damage step
+	// began. Non-empty is what makes StepLastStrikeDamage exist. Cleared
+	// with the rest of combat; carried by Clone / RestoreFrom and the
+	// persisted snapshot, like firstStrikeStepParticipants.
+	lastStrikeStepParticipants map[uuid.UUID]bool
 
 	// hadToAttack is THIS combat's CR 508.1d record (#6098,
 	// had_to_attack.go): the active player's creatures that carried an
@@ -2719,6 +2733,9 @@ func (g *Game) stepExistsLocked(s Step) bool {
 		return g.combatHasAttackersLocked()
 	case StepFirstStrikeDamage:
 		return g.combatHasAttackersLocked() && len(g.firstStrikeStepParticipantSetLocked()) > 0
+	case StepLastStrikeDamage:
+		// S8-17: recorded as the first combat damage step began.
+		return g.combatHasAttackersLocked() && len(g.lastStrikeStepParticipants) > 0
 	}
 	return true
 }
@@ -3161,6 +3178,10 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		g.resolveFirstStrikeCombatDamageLocked()
 	case StepCombatDamage:
 		g.resolveCombatDamageLocked()
+	case StepLastStrikeDamage:
+		// S8-17: the last-strike step's turn-based action; it grants
+		// priority like the other combat damage steps.
+		g.resolveLastStrikeCombatDamageLocked()
 	case StepCleanup:
 		// CR 402.2: build the discard-pending map for any player
 		// over their per-player MaxHandSize. The cursor pauses at

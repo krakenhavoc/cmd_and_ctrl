@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 
-import { endCueFor, gameOverText, winnerOf } from "./gameOutcome";
+import { endCueFor, gameOverText, winnerOf, winnersOf } from "./gameOutcome";
 import { endGateBadges, playerKeywordBadges } from "./playerKeywordBadges";
 import type { GameView, OutcomeView, PlayerView } from "./protocol";
 
@@ -271,5 +271,31 @@ describe("a finished match", () => {
     } as GameView;
     expect(gameOverText(plain).text).toBe("wins the game.");
     expect(gameOverText(one).text).toBe("wins the game.");
+  });
+});
+
+describe("several winners (S8-16)", () => {
+  const v = view("ended", [alice, bob, carol], {
+    kind: "win",
+    winners: ["p0", "p2"],
+    winner_seats: [0, 2],
+    cause: "effect",
+    source: "c1",
+    source_name: "Team-Up!",
+  });
+
+  it("names every winner and no single winner", () => {
+    expect(winnersOf(v).map((s) => s.name)).toEqual(["Alice", "Carol"]);
+    expect(winnerOf(v)).toBeNull();
+    expect(gameOverText(v)).toEqual({
+      winner: null,
+      text: "Alice and Carol win the game — Team-Up!",
+    });
+  });
+
+  it("plays the win cue for each winner and the loss cue for the others", () => {
+    expect(endCueFor(v, "p0")).toBe("win");
+    expect(endCueFor(v, "p2")).toBe("win");
+    expect(endCueFor(v, "p1")).toBe("loss");
   });
 });

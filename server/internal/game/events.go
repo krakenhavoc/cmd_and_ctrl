@@ -1601,6 +1601,14 @@ const (
 	// an entry.
 	EventAugment EventKind = "augment"
 
+	// EventWallTimerEnded — a real-time timer a card started ran its full
+	// length on the table clock (S8-20, wall_timer_end.go). CardID is the
+	// card that started it (WallTimer.Source), Actor the timer's
+	// controller, Source the timer's own ID. It is what "when it runs
+	// out" (Noyd, Keeper of the Void) reads. Emitted once per timer, by
+	// the lobby's tick (FireEndedWallTimers), never by a player's action.
+	EventWallTimerEnded EventKind = "wall_timer_ended"
+
 	// EventPhaseOut / EventPhaseIn — CardID phased out or in
 	// (CR 702.26). Actor is its controller; Source, on a phase-out, is
 	// the card whose effect said so (uuid.Nil for CR 502.1's
@@ -2680,6 +2688,10 @@ const (
 	// (CR 510.4). The engine reads the keywords as the second pass
 	// begins instead — that gap is #716, not this tag's concern.
 	CombatStepRegular = "regular"
+	// CombatStepLastStrike is the combat damage step after the regular
+	// one (S8-17): creatures with last strike or triple strike deal
+	// theirs.
+	CombatStepLastStrike = "last_strike"
 )
 
 // emitBecameTargetLocked fans one EventBecomesTarget out per target

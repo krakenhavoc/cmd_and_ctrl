@@ -794,6 +794,10 @@ type ReplacementEvent struct {
 	// only through CopySourceForEffect, from an except clause.
 	copySourceID uuid.UUID
 
+	// copySourcesChosen is CopySelector.CopyOfX's picks so far, while
+	// its X questions are open (S8-18). Empty otherwise.
+	copySourcesChosen []uuid.UUID
+
 	// copyUntilEndOfTurn marks EntersAsCopyOf as a copy WITH A
 	// DURATION — "as this enters, you may have it become a copy of …
 	// until end of turn" (Cursed Mirror, #1593). The entry path lands
