@@ -103,4 +103,3 @@ func TestS809OverstuffedBicycleRackChaosPumpsByCardsYouDrewThisTurn(t *testing.T
 		t.Errorf("bear is %d/%d after chaos with %d draws, want %d/%d", p, tt, n, 2+n, 2+n)
 	}
 }
-
