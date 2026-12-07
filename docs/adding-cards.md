@@ -18208,6 +18208,13 @@ The engine half is `game/planechase_slice6.go`; the card shapes are in
   (`game.GrantedSuspendCost`) taken at sorcery timing whatever the card's own
   window (`SpecialActionOfferTimingOKLocked`), exiling the card through
   `GainSuspendExileTail`.
+- **Still missing after S9-02** (batch h008's skips): a mana ability of a plane
+  (The Food Court); a hook when a mana pool empties and "drain target player's
+  mana" (Jace's Zendikar); "nonbasic lands are Wastes", Wastes being a card name
+  and no land type (Event Horizon); a creature with the abilities of a chosen
+  plane and "do its chaos ensues effect" (Polis the Planeshifter); a library
+  card as a Food artifact with an ability activated from the top of the library,
+  and playing cards from the top of the library (Stroopwafel Cafe).
 
 ### Wall-clock timers (S7-27, #6479)
 
