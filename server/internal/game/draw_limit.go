@@ -103,8 +103,7 @@ func (g *Game) drawLimitForLocked(p *Player) (limit int, limited bool) {
 	if p == nil || CatalogDrawLimits == nil || g.Battlefield == nil {
 		return 0, false
 	}
-	for i := range g.Battlefield.Cards {
-		src := &g.Battlefield.Cards[i]
+	for _, src := range g.drawLimitSourcesLocked() {
 		key := catalogAbilityKeyOf(src)
 		if key == "" {
 			continue
@@ -204,8 +203,7 @@ func (g *Game) DrawLimitStatusLocked(p *Player) (DrawLimitStatus, bool) {
 		return DrawLimitStatus{}, false
 	}
 	st := DrawLimitStatus{Max: limit, Left: max(limit-len(g.DrawnThisTurn[p.ID]), 0)}
-	for i := range g.Battlefield.Cards {
-		src := &g.Battlefield.Cards[i]
+	for _, src := range g.drawLimitSourcesLocked() {
 		key := catalogAbilityKeyOf(src)
 		if key == "" {
 			continue
@@ -220,4 +218,23 @@ func (g *Game) DrawLimitStatusLocked(p *Player) (DrawLimitStatus, bool) {
 		}
 	}
 	return st, true
+}
+
+// drawLimitSourcesLocked is every object whose printed draw limit is read:
+// the permanents on the battlefield and each seat's face-up vanguard, whose
+// abilities function from the command zone (CR 902.7: "You can't draw
+// cards", Maralen of the Mornsong Avatar). Caller must hold g.mu. Reads only.
+func (g *Game) drawLimitSourcesLocked() []*Card {
+	var out []*Card
+	if g.Battlefield != nil {
+		for i := range g.Battlefield.Cards {
+			out = append(out, &g.Battlefield.Cards[i])
+		}
+	}
+	for _, p := range g.Seats {
+		if v := vanguardOf(p); v != nil {
+			out = append(out, v)
+		}
+	}
+	return out
 }

@@ -1963,6 +1963,7 @@ choose choose-cards/s82-bro-b13-play
 choose choose-cards/s82-buildable-now-soul-foundry-imprint
 choose choose-cards/s82-dmu-b10-keep-one-on-top
 choose choose-cards/s82-dmu-shadow-prophecy-take
+choose choose-cards/s82-f228-take-one-then-shuffle
 choose choose-cards/s82-gap-b138-wormfang-drake-exile
 choose choose-cards/s82-gap-b142-crosiss-catacombs-return
 choose choose-cards/s82-gap-b142-darigaazs-caldera-return
@@ -3307,6 +3308,7 @@ number number/plunge-into-darkness-look-at-that-many
 number number/rampaging-aetherhood-plus-one-counters-on-this
 number number/render-inert-remove-counters
 number number/resourceful-defense-move-counters
+number number/s82-f228-maralen-avatar-life-paid
 number number/s82-gap-b153-scrounging-bandar-move
 number number/s82-gap5-d113-mindblaze
 number number/s82-old-b061-blessing-of-frost-share
