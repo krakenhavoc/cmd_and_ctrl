@@ -3194,6 +3194,24 @@ reduction, a spend-as-any-colour grant, convoke) asks `SourceOnly()` and
 leaves an `{L}` alone too. The client draws it as a grey "L" pip read as
 "legendary".
 
+### Paying {Z}: rainbow mana (S82 seam S8-19, #6479)
+
+`{Z}` (the Unknown Event playtest cards: "{Z} is rainbow mana, one mana from
+any source that could add two or more colors of mana") is `{L}`'s twin.
+`ParseCost` makes it a `ColorRequirement` with `Rainbow` set; the mint records
+`ManaSourceRainbow` when the producing object could add two or more colours
+(`game.CouldAddTwoOrMoreColors`: the colours of its mana abilities, own,
+land-type and granted, plus its printed `ProducedMana` while it keeps its
+abilities), a spell's mana too (Manamorphose); and `PaidBy` pays the slot with
+that mana and nothing else, in the pool solver, the auto-tapper
+(`tapSource.Rainbow`), the pool top-up and a paper payment. "If rainbow mana
+was spent to cast it" is `ManaSpent.From(game.ManaSourceRainbow)`. "This card
+is all colors" needs nothing: Scryfall's colours already list all five. The
+client speaks the pip as "rainbow". The bit is never written into a recorded
+`SourceKinds` value (that would change existing snapshot fixtures): a mana token
+carries it as `ManaToken.Rainbow` and a pending colour pick as
+`PendingChoice.ManaRainbow`; read a token's kinds through `ManaToken.Kinds()`.
+
 ### The turn's pile and guess tally (#6175, CR 700.3)
 
 "Each spell or ability that caused one or more players to guess or to

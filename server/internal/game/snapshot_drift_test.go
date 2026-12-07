@@ -1435,6 +1435,7 @@ var pendingChoiceFields = plan(
 	// #6097: Psychic Paper's "a creature card name".
 	"CreatureCardName", carried, "",
 	"NonlandCardName", carried, "",
+	"ManaRainbow", carried, "",
 	"ScryCards", carried, "",
 	"LibraryPlacement", carried, "",
 	"LibraryTopCount", carried, "",

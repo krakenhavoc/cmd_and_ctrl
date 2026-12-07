@@ -787,6 +787,7 @@ battlefield.cards[].provenance.mana	array
 battlefield.cards[].provenance.manaOnPaper	bool
 battlefield.cards[].provenance.mana[]	object
 battlefield.cards[].provenance.mana[].Color	string
+battlefield.cards[].provenance.mana[].Rainbow	bool
 battlefield.cards[].provenance.mana[].Restrictions	array
 battlefield.cards[].provenance.mana[].Restrictions[]	string
 battlefield.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -1738,6 +1739,7 @@ delayedTriggers[].copiesSpell.card.provenance.mana	array
 delayedTriggers[].copiesSpell.card.provenance.manaOnPaper	bool
 delayedTriggers[].copiesSpell.card.provenance.mana[]	object
 delayedTriggers[].copiesSpell.card.provenance.mana[].Color	string
+delayedTriggers[].copiesSpell.card.provenance.mana[].Rainbow	bool
 delayedTriggers[].copiesSpell.card.provenance.mana[].Restrictions	array
 delayedTriggers[].copiesSpell.card.provenance.mana[].Restrictions[]	string
 delayedTriggers[].copiesSpell.card.provenance.mana[].Source	custom(uuid.UUID)
@@ -1939,6 +1941,7 @@ delayedTriggers[].copiesSpell.item.paid.LifePaid	number:int
 delayedTriggers[].copiesSpell.item.paid.Mana	array
 delayedTriggers[].copiesSpell.item.paid.Mana[]	object
 delayedTriggers[].copiesSpell.item.paid.Mana[].Color	string
+delayedTriggers[].copiesSpell.item.paid.Mana[].Rainbow	bool
 delayedTriggers[].copiesSpell.item.paid.Mana[].Restrictions	array
 delayedTriggers[].copiesSpell.item.paid.Mana[].Restrictions[]	string
 delayedTriggers[].copiesSpell.item.paid.Mana[].Source	custom(uuid.UUID)
@@ -3107,6 +3110,7 @@ enteringTokens[].provenance.mana	array
 enteringTokens[].provenance.manaOnPaper	bool
 enteringTokens[].provenance.mana[]	object
 enteringTokens[].provenance.mana[].Color	string
+enteringTokens[].provenance.mana[].Rainbow	bool
 enteringTokens[].provenance.mana[].Restrictions	array
 enteringTokens[].provenance.mana[].Restrictions[]	string
 enteringTokens[].provenance.mana[].Source	custom(uuid.UUID)
@@ -4117,6 +4121,7 @@ exile.cards[].provenance.mana	array
 exile.cards[].provenance.manaOnPaper	bool
 exile.cards[].provenance.mana[]	object
 exile.cards[].provenance.mana[].Color	string
+exile.cards[].provenance.mana[].Rainbow	bool
 exile.cards[].provenance.mana[].Restrictions	array
 exile.cards[].provenance.mana[].Restrictions[]	string
 exile.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -13928,6 +13933,7 @@ frozenEntries[].event.keywordActionTail.armyToken.provenance.mana	array
 frozenEntries[].event.keywordActionTail.armyToken.provenance.manaOnPaper	bool
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[]	object
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].Color	string
+frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].Rainbow	bool
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].Restrictions	array
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].Restrictions[]	string
 frozenEntries[].event.keywordActionTail.armyToken.provenance.mana[].Source	custom(uuid.UUID)
@@ -17208,6 +17214,7 @@ frozenEntries[].event.millTail.run.planned[].provenance.mana	array
 frozenEntries[].event.millTail.run.planned[].provenance.manaOnPaper	bool
 frozenEntries[].event.millTail.run.planned[].provenance.mana[]	object
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].Color	string
+frozenEntries[].event.millTail.run.planned[].provenance.mana[].Rainbow	bool
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].Restrictions	array
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].Restrictions[]	string
 frozenEntries[].event.millTail.run.planned[].provenance.mana[].Source	custom(uuid.UUID)
@@ -18089,6 +18096,7 @@ frozenEntries[].event.millTail.run.seen[].provenance.mana	array
 frozenEntries[].event.millTail.run.seen[].provenance.manaOnPaper	bool
 frozenEntries[].event.millTail.run.seen[].provenance.mana[]	object
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].Color	string
+frozenEntries[].event.millTail.run.seen[].provenance.mana[].Rainbow	bool
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].Restrictions	array
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].Restrictions[]	string
 frozenEntries[].event.millTail.run.seen[].provenance.mana[].Source	custom(uuid.UUID)
@@ -20276,6 +20284,7 @@ frozenEntries[].event.stackItem.paid.LifePaid	number:int
 frozenEntries[].event.stackItem.paid.Mana	array
 frozenEntries[].event.stackItem.paid.Mana[]	object
 frozenEntries[].event.stackItem.paid.Mana[].Color	string
+frozenEntries[].event.stackItem.paid.Mana[].Rainbow	bool
 frozenEntries[].event.stackItem.paid.Mana[].Restrictions	array
 frozenEntries[].event.stackItem.paid.Mana[].Restrictions[]	string
 frozenEntries[].event.stackItem.paid.Mana[].Source	custom(uuid.UUID)
@@ -21383,6 +21392,7 @@ frozenEntries[].event.tokenGroups[].template.provenance.mana	array
 frozenEntries[].event.tokenGroups[].template.provenance.manaOnPaper	bool
 frozenEntries[].event.tokenGroups[].template.provenance.mana[]	object
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].Color	string
+frozenEntries[].event.tokenGroups[].template.provenance.mana[].Rainbow	bool
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].Restrictions	array
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].Restrictions[]	string
 frozenEntries[].event.tokenGroups[].template.provenance.mana[].Source	custom(uuid.UUID)
@@ -23069,6 +23079,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.manaOnPaper	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[]	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].Color	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].Rainbow	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].Restrictions	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].Restrictions[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.provenance.mana[].Source	custom(uuid.UUID)
@@ -23964,6 +23975,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.manaOnPaper	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Color	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Rainbow	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Source	custom(uuid.UUID)
@@ -24845,6 +24857,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.manaOnPaper	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Color	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Rainbow	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Source	custom(uuid.UUID)
@@ -29793,6 +29806,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.manaOnPaper	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[]	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].Color	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].Rainbow	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].Restrictions	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].Restrictions[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].provenance.mana[].Source	custom(uuid.UUID)
@@ -32002,6 +32016,7 @@ lastKnownStack[].card.provenance.mana	array
 lastKnownStack[].card.provenance.manaOnPaper	bool
 lastKnownStack[].card.provenance.mana[]	object
 lastKnownStack[].card.provenance.mana[].Color	string
+lastKnownStack[].card.provenance.mana[].Rainbow	bool
 lastKnownStack[].card.provenance.mana[].Restrictions	array
 lastKnownStack[].card.provenance.mana[].Restrictions[]	string
 lastKnownStack[].card.provenance.mana[].Source	custom(uuid.UUID)
@@ -32203,6 +32218,7 @@ lastKnownStack[].item.paid.LifePaid	number:int
 lastKnownStack[].item.paid.Mana	array
 lastKnownStack[].item.paid.Mana[]	object
 lastKnownStack[].item.paid.Mana[].Color	string
+lastKnownStack[].item.paid.Mana[].Rainbow	bool
 lastKnownStack[].item.paid.Mana[].Restrictions	array
 lastKnownStack[].item.paid.Mana[].Restrictions[]	string
 lastKnownStack[].item.paid.Mana[].Source	custom(uuid.UUID)
@@ -33421,6 +33437,7 @@ match.decks[].fixed[].provenance.mana	array
 match.decks[].fixed[].provenance.manaOnPaper	bool
 match.decks[].fixed[].provenance.mana[]	object
 match.decks[].fixed[].provenance.mana[].Color	string
+match.decks[].fixed[].provenance.mana[].Rainbow	bool
 match.decks[].fixed[].provenance.mana[].Restrictions	array
 match.decks[].fixed[].provenance.mana[].Restrictions[]	string
 match.decks[].fixed[].provenance.mana[].Source	custom(uuid.UUID)
@@ -34300,6 +34317,7 @@ match.decks[].main[].provenance.mana	array
 match.decks[].main[].provenance.manaOnPaper	bool
 match.decks[].main[].provenance.mana[]	object
 match.decks[].main[].provenance.mana[].Color	string
+match.decks[].main[].provenance.mana[].Rainbow	bool
 match.decks[].main[].provenance.mana[].Restrictions	array
 match.decks[].main[].provenance.mana[].Restrictions[]	string
 match.decks[].main[].provenance.mana[].Source	custom(uuid.UUID)
@@ -35182,6 +35200,7 @@ match.decks[].side[].provenance.mana	array
 match.decks[].side[].provenance.manaOnPaper	bool
 match.decks[].side[].provenance.mana[]	object
 match.decks[].side[].provenance.mana[].Color	string
+match.decks[].side[].provenance.mana[].Rainbow	bool
 match.decks[].side[].provenance.mana[].Restrictions	array
 match.decks[].side[].provenance.mana[].Restrictions[]	string
 match.decks[].side[].provenance.mana[].Source	custom(uuid.UUID)
@@ -43896,6 +43915,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana	array
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.manaOnPaper	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[]	object
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].Color	string
+movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].Restrictions	array
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].Restrictions[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.provenance.mana[].Source	custom(uuid.UUID)
@@ -47176,6 +47196,7 @@ movesAwaitingTokens[].millTail.run.planned[].provenance.mana	array
 movesAwaitingTokens[].millTail.run.planned[].provenance.manaOnPaper	bool
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[]	object
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].Color	string
+movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].Restrictions	array
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].Restrictions[]	string
 movesAwaitingTokens[].millTail.run.planned[].provenance.mana[].Source	custom(uuid.UUID)
@@ -48057,6 +48078,7 @@ movesAwaitingTokens[].millTail.run.seen[].provenance.mana	array
 movesAwaitingTokens[].millTail.run.seen[].provenance.manaOnPaper	bool
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[]	object
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].Color	string
+movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].Restrictions	array
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].Restrictions[]	string
 movesAwaitingTokens[].millTail.run.seen[].provenance.mana[].Source	custom(uuid.UUID)
@@ -50244,6 +50266,7 @@ movesAwaitingTokens[].stackItem.paid.LifePaid	number:int
 movesAwaitingTokens[].stackItem.paid.Mana	array
 movesAwaitingTokens[].stackItem.paid.Mana[]	object
 movesAwaitingTokens[].stackItem.paid.Mana[].Color	string
+movesAwaitingTokens[].stackItem.paid.Mana[].Rainbow	bool
 movesAwaitingTokens[].stackItem.paid.Mana[].Restrictions	array
 movesAwaitingTokens[].stackItem.paid.Mana[].Restrictions[]	string
 movesAwaitingTokens[].stackItem.paid.Mana[].Source	custom(uuid.UUID)
@@ -51351,6 +51374,7 @@ movesAwaitingTokens[].tokenGroups[].template.provenance.mana	array
 movesAwaitingTokens[].tokenGroups[].template.provenance.manaOnPaper	bool
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[]	object
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].Color	string
+movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].Restrictions	array
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].Restrictions[]	string
 movesAwaitingTokens[].tokenGroups[].template.provenance.mana[].Source	custom(uuid.UUID)
@@ -53037,6 +53061,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.manaOnPaper	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[]	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].Color	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].Restrictions	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].Restrictions[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.provenance.mana[].Source	custom(uuid.UUID)
@@ -53932,6 +53957,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.manaOnPaper	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].Color	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].provenance.mana[].Source	custom(uuid.UUID)
@@ -54813,6 +54839,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.manaOnPaper	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].Color	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].provenance.mana[].Source	custom(uuid.UUID)
@@ -59761,6 +59788,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.manaOnPaper	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[]	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].Color	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].Rainbow	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].Restrictions	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].Restrictions[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].provenance.mana[].Source	custom(uuid.UUID)
@@ -60041,6 +60069,7 @@ pausedModeWalk.item.paid.LifePaid	number:int
 pausedModeWalk.item.paid.Mana	array
 pausedModeWalk.item.paid.Mana[]	object
 pausedModeWalk.item.paid.Mana[].Color	string
+pausedModeWalk.item.paid.Mana[].Rainbow	bool
 pausedModeWalk.item.paid.Mana[].Restrictions	array
 pausedModeWalk.item.paid.Mana[].Restrictions[]	string
 pausedModeWalk.item.paid.Mana[].Source	custom(uuid.UUID)
@@ -60450,6 +60479,7 @@ pausedResolutionTail.item.paid.LifePaid	number:int
 pausedResolutionTail.item.paid.Mana	array
 pausedResolutionTail.item.paid.Mana[]	object
 pausedResolutionTail.item.paid.Mana[].Color	string
+pausedResolutionTail.item.paid.Mana[].Rainbow	bool
 pausedResolutionTail.item.paid.Mana[].Restrictions	array
 pausedResolutionTail.item.paid.Mana[].Restrictions[]	string
 pausedResolutionTail.item.paid.Mana[].Source	custom(uuid.UUID)
@@ -60853,6 +60883,7 @@ pausedStepWalk.item.paid.LifePaid	number:int
 pausedStepWalk.item.paid.Mana	array
 pausedStepWalk.item.paid.Mana[]	object
 pausedStepWalk.item.paid.Mana[].Color	string
+pausedStepWalk.item.paid.Mana[].Rainbow	bool
 pausedStepWalk.item.paid.Mana[].Restrictions	array
 pausedStepWalk.item.paid.Mana[].Restrictions[]	string
 pausedStepWalk.item.paid.Mana[].Source	custom(uuid.UUID)
@@ -62369,6 +62400,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana	array
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.manaOnPaper	bool
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[]	object
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].Color	string
+pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].Rainbow	bool
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].Restrictions	array
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].Restrictions[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.provenance.mana[].Source	custom(uuid.UUID)
@@ -63270,6 +63302,7 @@ pendingChoices[].attackSplit.settled.groups[].template.provenance.mana	array
 pendingChoices[].attackSplit.settled.groups[].template.provenance.manaOnPaper	bool
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[]	object
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].Color	string
+pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].Rainbow	bool
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].Restrictions	array
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].Restrictions[]	string
 pendingChoices[].attackSplit.settled.groups[].template.provenance.mana[].Source	custom(uuid.UUID)
@@ -64936,6 +64969,7 @@ pendingChoices[].attackSplit.template.provenance.mana	array
 pendingChoices[].attackSplit.template.provenance.manaOnPaper	bool
 pendingChoices[].attackSplit.template.provenance.mana[]	object
 pendingChoices[].attackSplit.template.provenance.mana[].Color	string
+pendingChoices[].attackSplit.template.provenance.mana[].Rainbow	bool
 pendingChoices[].attackSplit.template.provenance.mana[].Restrictions	array
 pendingChoices[].attackSplit.template.provenance.mana[].Restrictions[]	string
 pendingChoices[].attackSplit.template.provenance.mana[].Source	custom(uuid.UUID)
@@ -65177,6 +65211,7 @@ pendingChoices[].copyWalk.item.paid.LifePaid	number:int
 pendingChoices[].copyWalk.item.paid.Mana	array
 pendingChoices[].copyWalk.item.paid.Mana[]	object
 pendingChoices[].copyWalk.item.paid.Mana[].Color	string
+pendingChoices[].copyWalk.item.paid.Mana[].Rainbow	bool
 pendingChoices[].copyWalk.item.paid.Mana[].Restrictions	array
 pendingChoices[].copyWalk.item.paid.Mana[].Restrictions[]	string
 pendingChoices[].copyWalk.item.paid.Mana[].Source	custom(uuid.UUID)
@@ -66272,6 +66307,7 @@ pendingChoices[].copyWalk.src.provenance.mana	array
 pendingChoices[].copyWalk.src.provenance.manaOnPaper	bool
 pendingChoices[].copyWalk.src.provenance.mana[]	object
 pendingChoices[].copyWalk.src.provenance.mana[].Color	string
+pendingChoices[].copyWalk.src.provenance.mana[].Rainbow	bool
 pendingChoices[].copyWalk.src.provenance.mana[].Restrictions	array
 pendingChoices[].copyWalk.src.provenance.mana[].Restrictions[]	string
 pendingChoices[].copyWalk.src.provenance.mana[].Source	custom(uuid.UUID)
@@ -70903,6 +70939,7 @@ pendingChoices[].manaPicksLeft[].amounts{}	number:int
 pendingChoices[].manaPicksLeft[].different	number:int
 pendingChoices[].manaPicksLeft[].options	array
 pendingChoices[].manaPicksLeft[].options[]	string
+pendingChoices[].manaRainbow	bool
 pendingChoices[].manaRecolorsSource	bool
 pendingChoices[].manaRestrictions	array
 pendingChoices[].manaRestrictions[]	string
@@ -81651,6 +81688,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[]	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].Restrictions[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.provenance.mana[].Source	custom(uuid.UUID)
@@ -84931,6 +84969,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana	
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[]	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].Restrictions[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].provenance.mana[].Source	custom(uuid.UUID)
@@ -85812,6 +85851,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana	arr
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[]	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].Restrictions[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].provenance.mana[].Source	custom(uuid.UUID)
@@ -87999,6 +88039,7 @@ pendingChoices[].replacementResume.event.stackItem.paid.LifePaid	number:int
 pendingChoices[].replacementResume.event.stackItem.paid.Mana	array
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[]	object
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].Color	string
+pendingChoices[].replacementResume.event.stackItem.paid.Mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].Restrictions	array
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].Restrictions[]	string
 pendingChoices[].replacementResume.event.stackItem.paid.Mana[].Source	custom(uuid.UUID)
@@ -89106,6 +89147,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana	
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[]	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].Restrictions[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.provenance.mana[].Source	custom(uuid.UUID)
@@ -90792,6 +90834,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pro
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[]	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].Restrictions[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.provenance.mana[].Source	custom(uuid.UUID)
@@ -91687,6 +91730,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].prov
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Restrictions[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].provenance.mana[].Source	custom(uuid.UUID)
@@ -92568,6 +92612,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provena
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Restrictions[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].provenance.mana[].Source	custom(uuid.UUID)
@@ -97516,6 +97561,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.manaOnPaper	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[]	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].Color	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].Rainbow	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].Restrictions	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].Restrictions[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].provenance.mana[].Source	custom(uuid.UUID)
@@ -100862,6 +100908,7 @@ pendingChoices[].targetWalk.frame.source.provenance.mana	array
 pendingChoices[].targetWalk.frame.source.provenance.manaOnPaper	bool
 pendingChoices[].targetWalk.frame.source.provenance.mana[]	object
 pendingChoices[].targetWalk.frame.source.provenance.mana[].Color	string
+pendingChoices[].targetWalk.frame.source.provenance.mana[].Rainbow	bool
 pendingChoices[].targetWalk.frame.source.provenance.mana[].Restrictions	array
 pendingChoices[].targetWalk.frame.source.provenance.mana[].Restrictions[]	string
 pendingChoices[].targetWalk.frame.source.provenance.mana[].Source	custom(uuid.UUID)
@@ -102337,6 +102384,7 @@ pendingChoices[].triggerFrame.source.provenance.mana	array
 pendingChoices[].triggerFrame.source.provenance.manaOnPaper	bool
 pendingChoices[].triggerFrame.source.provenance.mana[]	object
 pendingChoices[].triggerFrame.source.provenance.mana[].Color	string
+pendingChoices[].triggerFrame.source.provenance.mana[].Rainbow	bool
 pendingChoices[].triggerFrame.source.provenance.mana[].Restrictions	array
 pendingChoices[].triggerFrame.source.provenance.mana[].Restrictions[]	string
 pendingChoices[].triggerFrame.source.provenance.mana[].Source	custom(uuid.UUID)
@@ -102707,6 +102755,7 @@ pendingTriggers[].paid.LifePaid	number:int
 pendingTriggers[].paid.Mana	array
 pendingTriggers[].paid.Mana[]	object
 pendingTriggers[].paid.Mana[].Color	string
+pendingTriggers[].paid.Mana[].Rainbow	bool
 pendingTriggers[].paid.Mana[].Restrictions	array
 pendingTriggers[].paid.Mana[].Restrictions[]	string
 pendingTriggers[].paid.Mana[].Source	custom(uuid.UUID)
@@ -104100,6 +104149,7 @@ phasedOut.cards[].provenance.mana	array
 phasedOut.cards[].provenance.manaOnPaper	bool
 phasedOut.cards[].provenance.mana[]	object
 phasedOut.cards[].provenance.mana[].Color	string
+phasedOut.cards[].provenance.mana[].Rainbow	bool
 phasedOut.cards[].provenance.mana[].Restrictions	array
 phasedOut.cards[].provenance.mana[].Restrictions[]	string
 phasedOut.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -104987,6 +105037,7 @@ planechase.deck.cards[].provenance.mana	array
 planechase.deck.cards[].provenance.manaOnPaper	bool
 planechase.deck.cards[].provenance.mana[]	object
 planechase.deck.cards[].provenance.mana[].Color	string
+planechase.deck.cards[].provenance.mana[].Rainbow	bool
 planechase.deck.cards[].provenance.mana[].Restrictions	array
 planechase.deck.cards[].provenance.mana[].Restrictions[]	string
 planechase.deck.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -105871,6 +105922,7 @@ planechase.faceUp.cards[].provenance.mana	array
 planechase.faceUp.cards[].provenance.manaOnPaper	bool
 planechase.faceUp.cards[].provenance.mana[]	object
 planechase.faceUp.cards[].provenance.mana[].Color	string
+planechase.faceUp.cards[].provenance.mana[].Rainbow	bool
 planechase.faceUp.cards[].provenance.mana[].Restrictions	array
 planechase.faceUp.cards[].provenance.mana[].Restrictions[]	string
 planechase.faceUp.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -107023,6 +107075,7 @@ resolving.card.provenance.mana	array
 resolving.card.provenance.manaOnPaper	bool
 resolving.card.provenance.mana[]	object
 resolving.card.provenance.mana[].Color	string
+resolving.card.provenance.mana[].Rainbow	bool
 resolving.card.provenance.mana[].Restrictions	array
 resolving.card.provenance.mana[].Restrictions[]	string
 resolving.card.provenance.mana[].Source	custom(uuid.UUID)
@@ -107224,6 +107277,7 @@ resolving.item.paid.LifePaid	number:int
 resolving.item.paid.Mana	array
 resolving.item.paid.Mana[]	object
 resolving.item.paid.Mana[].Color	string
+resolving.item.paid.Mana[].Rainbow	bool
 resolving.item.paid.Mana[].Restrictions	array
 resolving.item.paid.Mana[].Restrictions[]	string
 resolving.item.paid.Mana[].Source	custom(uuid.UUID)
@@ -108639,6 +108693,7 @@ seats[].attractionDeck.cards[].provenance.mana	array
 seats[].attractionDeck.cards[].provenance.manaOnPaper	bool
 seats[].attractionDeck.cards[].provenance.mana[]	object
 seats[].attractionDeck.cards[].provenance.mana[].Color	string
+seats[].attractionDeck.cards[].provenance.mana[].Rainbow	bool
 seats[].attractionDeck.cards[].provenance.mana[].Restrictions	array
 seats[].attractionDeck.cards[].provenance.mana[].Restrictions[]	string
 seats[].attractionDeck.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -109733,6 +109788,7 @@ seats[].command.cards[].provenance.mana	array
 seats[].command.cards[].provenance.manaOnPaper	bool
 seats[].command.cards[].provenance.mana[]	object
 seats[].command.cards[].provenance.mana[].Color	string
+seats[].command.cards[].provenance.mana[].Rainbow	bool
 seats[].command.cards[].provenance.mana[].Restrictions	array
 seats[].command.cards[].provenance.mana[].Restrictions[]	string
 seats[].command.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -110619,6 +110675,7 @@ seats[].companion.cards[].provenance.mana	array
 seats[].companion.cards[].provenance.manaOnPaper	bool
 seats[].companion.cards[].provenance.mana[]	object
 seats[].companion.cards[].provenance.mana[].Color	string
+seats[].companion.cards[].provenance.mana[].Rainbow	bool
 seats[].companion.cards[].provenance.mana[].Restrictions	array
 seats[].companion.cards[].provenance.mana[].Restrictions[]	string
 seats[].companion.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -111503,6 +111560,7 @@ seats[].contraptionDeck.cards[].provenance.mana	array
 seats[].contraptionDeck.cards[].provenance.manaOnPaper	bool
 seats[].contraptionDeck.cards[].provenance.mana[]	object
 seats[].contraptionDeck.cards[].provenance.mana[].Color	string
+seats[].contraptionDeck.cards[].provenance.mana[].Rainbow	bool
 seats[].contraptionDeck.cards[].provenance.mana[].Restrictions	array
 seats[].contraptionDeck.cards[].provenance.mana[].Restrictions[]	string
 seats[].contraptionDeck.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -112390,6 +112448,7 @@ seats[].departedPermanents[].source.provenance.mana	array
 seats[].departedPermanents[].source.provenance.manaOnPaper	bool
 seats[].departedPermanents[].source.provenance.mana[]	object
 seats[].departedPermanents[].source.provenance.mana[].Color	string
+seats[].departedPermanents[].source.provenance.mana[].Rainbow	bool
 seats[].departedPermanents[].source.provenance.mana[].Restrictions	array
 seats[].departedPermanents[].source.provenance.mana[].Restrictions[]	string
 seats[].departedPermanents[].source.provenance.mana[].Source	custom(uuid.UUID)
@@ -113300,6 +113359,7 @@ seats[].emblems.cards[].provenance.mana	array
 seats[].emblems.cards[].provenance.manaOnPaper	bool
 seats[].emblems.cards[].provenance.mana[]	object
 seats[].emblems.cards[].provenance.mana[].Color	string
+seats[].emblems.cards[].provenance.mana[].Rainbow	bool
 seats[].emblems.cards[].provenance.mana[].Restrictions	array
 seats[].emblems.cards[].provenance.mana[].Restrictions[]	string
 seats[].emblems.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -114284,6 +114344,7 @@ seats[].graveyard.cards[].provenance.mana	array
 seats[].graveyard.cards[].provenance.manaOnPaper	bool
 seats[].graveyard.cards[].provenance.mana[]	object
 seats[].graveyard.cards[].provenance.mana[].Color	string
+seats[].graveyard.cards[].provenance.mana[].Rainbow	bool
 seats[].graveyard.cards[].provenance.mana[].Restrictions	array
 seats[].graveyard.cards[].provenance.mana[].Restrictions[]	string
 seats[].graveyard.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -115166,6 +115227,7 @@ seats[].hand.cards[].provenance.mana	array
 seats[].hand.cards[].provenance.manaOnPaper	bool
 seats[].hand.cards[].provenance.mana[]	object
 seats[].hand.cards[].provenance.mana[].Color	string
+seats[].hand.cards[].provenance.mana[].Rainbow	bool
 seats[].hand.cards[].provenance.mana[].Restrictions	array
 seats[].hand.cards[].provenance.mana[].Restrictions[]	string
 seats[].hand.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -116053,6 +116115,7 @@ seats[].junkyard.cards[].provenance.mana	array
 seats[].junkyard.cards[].provenance.manaOnPaper	bool
 seats[].junkyard.cards[].provenance.mana[]	object
 seats[].junkyard.cards[].provenance.mana[].Color	string
+seats[].junkyard.cards[].provenance.mana[].Rainbow	bool
 seats[].junkyard.cards[].provenance.mana[].Restrictions	array
 seats[].junkyard.cards[].provenance.mana[].Restrictions[]	string
 seats[].junkyard.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -116970,6 +117033,7 @@ seats[].library.cards[].provenance.mana	array
 seats[].library.cards[].provenance.manaOnPaper	bool
 seats[].library.cards[].provenance.mana[]	object
 seats[].library.cards[].provenance.mana[].Color	string
+seats[].library.cards[].provenance.mana[].Rainbow	bool
 seats[].library.cards[].provenance.mana[].Restrictions	array
 seats[].library.cards[].provenance.mana[].Restrictions[]	string
 seats[].library.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -117121,6 +117185,7 @@ seats[].lostToSinceLastWin{}	number:int
 seats[].manaPool	array
 seats[].manaPool[]	object
 seats[].manaPool[].Color	string
+seats[].manaPool[].Rainbow	bool
 seats[].manaPool[].Restrictions	array
 seats[].manaPool[].Restrictions[]	string
 seats[].manaPool[].Source	custom(uuid.UUID)
@@ -117904,6 +117969,7 @@ seats[].schemeDeck.cards[].provenance.mana	array
 seats[].schemeDeck.cards[].provenance.manaOnPaper	bool
 seats[].schemeDeck.cards[].provenance.mana[]	object
 seats[].schemeDeck.cards[].provenance.mana[].Color	string
+seats[].schemeDeck.cards[].provenance.mana[].Rainbow	bool
 seats[].schemeDeck.cards[].provenance.mana[].Restrictions	array
 seats[].schemeDeck.cards[].provenance.mana[].Restrictions[]	string
 seats[].schemeDeck.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -118788,6 +118854,7 @@ seats[].scrapheap.cards[].provenance.mana	array
 seats[].scrapheap.cards[].provenance.manaOnPaper	bool
 seats[].scrapheap.cards[].provenance.mana[]	object
 seats[].scrapheap.cards[].provenance.mana[].Color	string
+seats[].scrapheap.cards[].provenance.mana[].Rainbow	bool
 seats[].scrapheap.cards[].provenance.mana[].Restrictions	array
 seats[].scrapheap.cards[].provenance.mana[].Restrictions[]	string
 seats[].scrapheap.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -119671,6 +119738,7 @@ seats[].sideboard.cards[].provenance.mana	array
 seats[].sideboard.cards[].provenance.manaOnPaper	bool
 seats[].sideboard.cards[].provenance.mana[]	object
 seats[].sideboard.cards[].provenance.mana[].Color	string
+seats[].sideboard.cards[].provenance.mana[].Rainbow	bool
 seats[].sideboard.cards[].provenance.mana[].Restrictions	array
 seats[].sideboard.cards[].provenance.mana[].Restrictions[]	string
 seats[].sideboard.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -121018,6 +121086,7 @@ stack.cards[].provenance.mana	array
 stack.cards[].provenance.manaOnPaper	bool
 stack.cards[].provenance.mana[]	object
 stack.cards[].provenance.mana[].Color	string
+stack.cards[].provenance.mana[].Rainbow	bool
 stack.cards[].provenance.mana[].Restrictions	array
 stack.cards[].provenance.mana[].Restrictions[]	string
 stack.cards[].provenance.mana[].Source	custom(uuid.UUID)
@@ -121222,6 +121291,7 @@ stackMeta[].paid.LifePaid	number:int
 stackMeta[].paid.Mana	array
 stackMeta[].paid.Mana[]	object
 stackMeta[].paid.Mana[].Color	string
+stackMeta[].paid.Mana[].Rainbow	bool
 stackMeta[].paid.Mana[].Restrictions	array
 stackMeta[].paid.Mana[].Restrictions[]	string
 stackMeta[].paid.Mana[].Source	custom(uuid.UUID)

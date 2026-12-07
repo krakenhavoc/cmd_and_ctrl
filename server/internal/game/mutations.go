@@ -9763,7 +9763,8 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 			// answered after the Treasure has gone. Without this the
 			// one source every "mana from a Treasure" card is printed
 			// about would be the one source that records nothing.
-			ManaSourceKinds: srcKinds,
+			ManaSourceKinds: srcKinds &^ ManaSourceRainbow,
+			ManaRainbow:     srcKinds.Has(ManaSourceRainbow),
 			// #1547: and the spend riders, for the reason the
 			// restrictions ride here — a Cavern of Souls pick answered
 			// without them would mint mana whose spell CAN be countered.
