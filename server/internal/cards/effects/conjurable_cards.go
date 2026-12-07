@@ -800,6 +800,22 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "Exalted\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, conjure a card named Glorifying Verse into your hand."
 	},
 	{
+		"id": "7d8dbec5-ae71-4f82-898a-b930ec677403",
+		"oracle_id": "060e7187-0c7d-4022-9a1f-36a6f75314ca",
+		"name": "Goatnap",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. If that creature is a Goat, it also gets +3/+0 until end of turn."
+	},
+	{
 		"id": "3f44f3ea-504e-4745-9716-cbe28ed7873d",
 		"oracle_id": "739621e6-e138-4ef9-87e8-c730b5a7f495",
 		"name": "Goblin Gaveleer",
