@@ -4831,8 +4831,8 @@ type CastSurfaceView struct {
 	// applies, or when the cost has fewer than two colours (the server
 	// then takes the one colour, which leaves the least to pay). The
 	// holder's own answer, so the public copy drops it.
-	ReductionColors []string `json:"reduction_colors,omitempty"`
-	LegalTargets      *LegalTargetsView  `json:"legal_targets,omitempty"`
+	ReductionColors []string          `json:"reduction_colors,omitempty"`
+	LegalTargets    *LegalTargetsView `json:"legal_targets,omitempty"`
 	// Clauses is every clause of a MULTI-clause target statement, in
 	// printed order, each with its own legal set, count and printed
 	// wording — Bite Down's "target creature you control" then
