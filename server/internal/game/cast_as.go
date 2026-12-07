@@ -270,15 +270,6 @@ func (g *Game) castAsSourceLocked(ref ObjectRef) *Card {
 	return found
 }
 
-// castAsOwnValues are the card's own values: the declared record's when
-// the card has been stamped, its printed fields otherwise.
-func castAsOwnValues(card Card) PrintedValues {
-	if card.CastAs != nil {
-		return card.CastAs.Own.Clone()
-	}
-	return printedValuesOf(card)
-}
-
 // castAsReaches is whether a permission reaches this card (its own values)
 // in this zone, and whether the source's per-turn limit is unspent.
 func (g *Game) castAsReaches(gr castAsGrant, own PrintedValues, zone ZoneKind) bool {
@@ -287,13 +278,22 @@ func (g *Game) castAsReaches(gr castAsGrant, own PrintedValues, zone ZoneKind) b
 	}
 	types := own.TypeLine
 	land := typeLineHas(types, "land")
-	switch {
-	case gr.perm.To == CastAsRandomBasicLand:
+	switch gr.perm.To {
+	case CastAsRandomBasicLand:
 		if len(own.Colors) == 0 {
 			return false
 		}
-	case land && (gr.perm.NonLand || !gr.perm.Lands):
-		return false
+	case CastAsSameManaCost:
+		// "Cast a nonland card" reaches no land; "play cards" does.
+		if land && (gr.perm.NonLand || !gr.perm.Lands) {
+			return false
+		}
+	case CastAsNamedCard:
+		// "Creature cards" reaches a land creature card (Dryad Arbor)
+		// too: as the named card it may be cast.
+		if land && gr.perm.NonLand {
+			return false
+		}
 	}
 	if gr.perm.CardType != "" && !typeLineHas(types, gr.perm.CardType) {
 		return false
@@ -326,9 +326,10 @@ func castAsTargetAllowed(gr castAsGrant, own PrintedValues, f CatalogCardFacts) 
 		if len(gr.perm.LegalIn) > 0 && !anyFoldIn(gr.perm.LegalIn, f.Legal) {
 			return false
 		}
-		// A nonland card is never cast as a land, and a land card is
-		// played only as another land.
-		if typeLineHas(f.TypeLine, "land") != typeLineHas(own.TypeLine, "land") {
+		// "Cast a nonland card as though it was another card" is a
+		// cast, and a land is never cast (CR 305.9): no land is offered.
+		// "Play cards" may play a card as a land and a land as a card.
+		if gr.perm.NonLand && typeLineHas(f.TypeLine, "land") {
 			return false
 		}
 	default:
@@ -739,6 +740,9 @@ func (g *Game) playAsRandomBasicLandLocked(p *Player, card *Card, gr castAsGrant
 		g.revertCastAsDeclarationsLocked(p.ID)
 		return err
 	}
+	// CR 117.3c: playing a land is an action, and the passes before it
+	// no longer count (CastSpell notes it for an ordinary play).
+	g.noteActionTakenLocked(p.ID)
 	return nil
 }
 

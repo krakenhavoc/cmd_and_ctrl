@@ -16,7 +16,9 @@ import (
 // controller's hand may be declared as another catalog card (the owner's
 // Q2 a) of their choice whose mana cost is identical, symbol for symbol
 // (CR 202.1), and then cast or played as it. "Play" reaches lands: a land
-// card has no mana cost (CR 202.1b) and is played as another land card. A
+// card has no mana cost (CR 202.1b), so it may be played as another card
+// with none (another land), and a card with no mana cost may be played as a
+// land; one cast as a card with no mana cost cannot be cast (CR 118.6). A
 // card chosen is remembered on this Richard Garfield object and is not
 // offered again while it is that object (CR 400.7 starts a new memory).
 // No simplification.

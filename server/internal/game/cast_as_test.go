@@ -109,6 +109,10 @@ func TestCastAsNamedCardIsThatCardOnTheStackAndBattlefieldOnly(t *testing.T) {
 	if got := castAsOffered(g, me, shock.InstanceID); len(got) != 0 {
 		t.Errorf("a noncreature card is offered %v", got)
 	}
+	arbor := seedHandCard(me, "Dryad Arbor", "oracle-Dryad Arbor", "Land Creature — Forest Dryad", "")
+	if got := castAsOffered(g, me, arbor.InstanceID); !slices.Equal(got, []SpecialActionKind{SpecialActionCastAs}) {
+		t.Errorf("a land creature card is offered %v, want cast_as (it is a creature card)", got)
+	}
 	if got := castAsOffered(g, me, giant.InstanceID); !slices.Equal(got, []SpecialActionKind{SpecialActionCastAs}) {
 		t.Fatalf("offers %v, want cast_as", got)
 	}
@@ -226,8 +230,8 @@ func TestCastAsChosenLandIsPlayedAsAnotherLand(t *testing.T) {
 	castAsSource(g, me.ID, castAsChosenSource)
 	swamp := seedHandCard(me, "Swamp", "oracle-Swamp", "Basic Land — Swamp", "")
 	vocab := castAsChoose(t, g, me, swamp.InstanceID, SpecialActionCastAsChosen, "Gaea's Cradle")
-	if slices.Contains(vocab, "Giant Growth") || !slices.Contains(vocab, "Gaea's Cradle") {
-		t.Errorf("a land's vocabulary %v", vocab)
+	if slices.Contains(vocab, "Giant Growth") || !slices.Contains(vocab, "Gaea's Cradle") || !slices.Contains(vocab, "Forest") {
+		t.Errorf("a land's vocabulary %v, want the cards with no mana cost", vocab)
 	}
 	if err := g.CastSpell(me.ID, swamp.InstanceID, CastSpellParams{}); err != nil {
 		t.Fatal(err)
