@@ -367,6 +367,17 @@ func checkSpec(r *OracleReport, s effects.Spec, card OracleCard, face int) {
 		}
 	}
 
+	// S8-24: an augment card's incomplete activated ability is printed
+	// as its cost and a colon ("{5}:") and declared on AugmentActivated,
+	// with the printed text in AugmentText; it has no effect of its own
+	// to compare (the host lends it once combined).
+	if s.AugmentActivated != nil {
+		if cost, _, ok := oracletext.SplitCost(s.AugmentText); ok {
+			r.Abilities++
+			registered = append(registered, oracletext.CostKeys(cost, names)...)
+		}
+	}
+
 	if face >= len(faces) {
 		return
 	}
