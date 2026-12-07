@@ -1346,6 +1346,15 @@ answered by the tag's list alone; a question with an "otherwise", or one that
 can reach a token, an art sticker or a player, still needs every artwork it
 can reach to be known. To add a slug, add it to `vocabulary` and give each
 listed illustration its tag from the same lists.
+S9-08 (#6479, GAP9 plan) made every basic land artwork known: each
+illustration in the lead's `s82/data/basic_land_illustrations.json` (every
+basic land printing in the 2026-12-07 bulk file) is listed, and one in no
+slug's list shows none of them (Selfie Preservation's "otherwise").
+`TestEveryBasicLandArtworkIsKnown` checks a basic land printing a dump
+refresh brings. The file is still made the same way: illustrations = the
+union of every slug list and the basic land list, each with the vocabulary
+slugs whose lists hold it. Scavenger Hunt's items are `effects.ScavengerItem`
+(any of several all-of slug sets); its ten seconds are S9-09's timed prompt.
 
 ### Adding a mana ability (S15+)
 
