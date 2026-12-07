@@ -240,6 +240,16 @@ type CardDef struct {
 	// addendum §11), read by SelfCostModifiersFor for the spell being
 	// priced and never from the battlefield.
 	SelfCostModifiers []CostModifier
+
+	// SelfAlternativeCosts and SelfOptionalCosts are a GRANT BUNDLE's
+	// alternative and optional additional costs for the card that has the
+	// bundle perpetually (S8-02, perpetual_self_costs.go): "It perpetually
+	// gains 'You may pay {0} rather than pay this spell's mana cost.'"
+	// Read only for the card being cast, through CatalogSelfAlternativeCosts
+	// and CatalogSelfOptionalCosts under the bundle's own key; never merged
+	// into a permanent's statics.
+	SelfAlternativeCosts []GrantedAlternativeCost
+	SelfOptionalCosts    []AdditionalCost
 	// ExhaustPermissions are the "you may activate exhaust abilities
 	// as though they haven't been activated" statics this permanent
 	// contributes (#1184) — Elvish Refueler. Read from the
@@ -1849,6 +1859,18 @@ func init() {
 	CatalogSplitSecondGrants = func(key string) []SplitSecondGrant {
 		if d := catalogDef(key); d != nil {
 			return d.SplitSecondGrants
+		}
+		return nil
+	}
+	CatalogSelfAlternativeCosts = func(key string) []GrantedAlternativeCost {
+		if d := catalogDef(key); d != nil {
+			return d.SelfAlternativeCosts
+		}
+		return nil
+	}
+	CatalogSelfOptionalCosts = func(key string) []AdditionalCost {
+		if d := catalogDef(key); d != nil {
+			return d.SelfOptionalCosts
 		}
 		return nil
 	}
