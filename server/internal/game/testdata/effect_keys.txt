@@ -816,6 +816,7 @@ body the-ancient-one/mill
 body the-balrog-of-moria/exile
 body the-bloodsky-massacre/draw-and-lose-life
 body the-deck-of-many-things/owner-loses
+body the-disciple-of-nissa/walkers
 body the-doctors-childhood-barn/those-permanents-phase-in
 body the-falcon-airship-restored/return
 body the-fire-nation-drill/destroy
@@ -4371,6 +4372,7 @@ payunless pay-unless/teneb-the-harvester-reanimate
 payunless pay-unless/terra-herald-of-hope-return
 payunless pay-unless/terror-of-towashi-return
 payunless pay-unless/tester-of-the-tangential-move
+payunless pay-unless/the-disciple-of-nissa-walkers
 payunless pay-unless/the-great-juggernaut-sacrifice
 payunless pay-unless/the-motherlode-paid
 payunless pay-unless/the-thing-double-counters

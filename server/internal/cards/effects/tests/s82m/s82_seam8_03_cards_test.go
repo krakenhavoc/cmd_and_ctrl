@@ -2,6 +2,7 @@ package testss82m
 
 import (
 	"slices"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -36,6 +37,7 @@ func TestS803CardsAreRegisteredFull(t *testing.T) {
 		s803Confluence: "Mysterious Confluence", s803Prince: "Really Charming Prince",
 		s803AshLizard: "The Ash Lizard", s803CrabQueen: "The Crab Queen",
 		s803KillerCosplay: "Killer Cosplay", s803Gallery: "Gallery of Legends",
+		s803DiscipleOfNissa: "The Disciple of Nissa",
 	} {
 		effectstest.StdRegisteredFull(t, oracle, name)
 	}
@@ -396,6 +398,39 @@ var s803StaxList = map[string]string{
 	"9b7f1d05-707c-4ed3-9f0e-8ced1232c2ee": "Thalia, Guardian of Thraben",
 }
 
+// s803SettleDecliningOptional resolves the stack, ordering simultaneous
+// triggers as offered and declining every optional one: the tokens copy real
+// catalog cards (Smokestack's "you may put a soot counter"), whose own
+// triggers must not stall or steer the test.
+func s803SettleDecliningOptional(t *testing.T, g *game.Game) {
+	t.Helper()
+	for i := 0; i < 32; i++ {
+		effectstest.FrSettle(t, g)
+		var open *game.PendingChoice
+		g.ReadSnapshot(func() {
+			for _, c := range g.PendingChoices {
+				if c != nil {
+					open = c
+					break
+				}
+			}
+		})
+		if open == nil {
+			return
+		}
+		switch open.Kind {
+		case game.PendingChoiceTriggerPrompt:
+			effectstest.AnswerLatestTriggerPrompt(t, g, open.Chooser, false)
+		case game.PendingChoiceConfirm:
+			if err := g.ResolveConfirm(open.ID, open.Chooser, false); err != nil {
+				t.Fatalf("decline %q: %v", open.Reason, err)
+			}
+		default:
+			t.Fatalf("unexpected prompt %s", open.Kind)
+		}
+	}
+}
+
 func TestS803FormOfTheStaxPlayerMakesTokensAndSacrificesThemAsItLeaves(t *testing.T) {
 	var pool []game.Card
 	for id, n := range s803StaxList {
@@ -410,7 +445,7 @@ func TestS803FormOfTheStaxPlayerMakesTokensAndSacrificesThemAsItLeaves(t *testin
 	for turn := 0; turn < 2; turn++ {
 		effectstest.AdvanceToUpkeepOf(t, g, 1)
 		effectstest.AdvanceToUpkeepOf(t, g, 0)
-		effectstest.PassPriorityAroundTable(t, g)
+		s803SettleDecliningOptional(t, g)
 	}
 	toks := s803Tokens(g, me.ID)
 	if len(toks) != 2 {
@@ -713,5 +748,73 @@ func TestS803GalleryOfLegendsWithNoNonlandCardMakesNothing(t *testing.T) {
 	}
 	if len(s803Tokens(g, me.ID)) != 0 {
 		t.Error("a token was made")
+	}
+}
+
+// --- The Disciple of Nissa -------------------------------------------------
+
+const s803DiscipleOfNissa = "848f9062-298d-4faf-84aa-702474e0c549"
+
+// s803Nissas are three catalog Nissa planeswalkers (their starting loyalty
+// is the catalog's) and a planeswalker that is not a Nissa.
+func s803Nissas() []game.Card {
+	walker := func(oracle, name, sub string) game.Card {
+		return game.Card{OracleID: oracle, Name: name, TypeLine: "Legendary Planeswalker — " + sub, ManaCost: "{3}{G}"}
+	}
+	return []game.Card{
+		walker("ac905661-37c4-495a-ac76-96032c23a144", "Nissa A", "Nissa"),
+		walker("113fc13a-6df9-4eed-b9d4-002a85a036a1", "Nissa B", "Nissa"),
+		walker("5e2aff26-c9f0-4e4b-bc5e-b2cb46e04293", "Nissa C", "Nissa"),
+		walker("pool-jace", "Pool Jace", "Jace"),
+	}
+}
+
+func s803DiscipleAttack(t *testing.T, x int, pool string) (*game.Game, *game.Player) {
+	t.Helper()
+	s803Install(t, s803Nissas()...)
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	disciple := effectstest.B27Push(g, me.ID, "The Disciple of Nissa", "Legendary Creature — Elf Wizard", s803DiscipleOfNissa, "{2}{G}", 3, 2, "G")
+	effectstest.AdvanceToMain(t, g)
+	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+	if err := g.DeclareAttacker(disciple, opp.ID); err != nil {
+		t.Fatalf("DeclareAttacker: %v", err)
+	}
+	effectstest.LockInAttacks(t, g)
+	effectstest.AddPool(t, g, me.ID, pool)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerNumber(t, g, me.ID, x)
+	effectstest.AnswerPayUnless(t, g, me.ID, true)
+	effectstest.PassPriorityAroundTable(t, g)
+	return g, me
+}
+
+func TestS803DiscipleOfNissaMakesXDifferentNissasWithAnExtraLoyalty(t *testing.T) {
+	g, me := s803DiscipleAttack(t, 2, "{C}{C}{C}{C}{C}{C}{G}{G}")
+	toks := s803Tokens(g, me.ID)
+	if len(toks) != 2 {
+		t.Fatalf("made %d tokens, want 2", len(toks))
+	}
+	if toks[0].Name == toks[1].Name {
+		t.Errorf("both tokens are %s; the Nissas must be different", toks[0].Name)
+	}
+	for _, tok := range toks {
+		if !strings.HasPrefix(tok.Name, "Nissa") {
+			t.Errorf("made a copy of %s, not a Nissa", tok.Name)
+		}
+		want := game.CatalogStartingLoyalty(tok.OracleID) + 1
+		if got := effectstest.LoyaltyOf(g, tok.InstanceID); got != want {
+			t.Errorf("%s has loyalty %d, want its printed loyalty plus one, %d", tok.Name, got, want)
+		}
+	}
+	if left := effectstest.PoolSize(g, me.ID); left != 0 {
+		t.Errorf("%d mana left; X = 2 costs {6}{G}{G}", left)
+	}
+}
+
+func TestS803DiscipleOfNissaWithMoreXThanNissasMakesOneOfEach(t *testing.T) {
+	g, me := s803DiscipleAttack(t, 4, strings.Repeat("{C}", 12)+"{G}{G}")
+	if toks := s803Tokens(g, me.ID); len(toks) != 3 {
+		t.Errorf("made %d tokens, want the three different Nissas", len(toks))
 	}
 }

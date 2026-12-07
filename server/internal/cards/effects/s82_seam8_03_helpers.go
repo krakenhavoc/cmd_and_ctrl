@@ -178,3 +178,29 @@ func CreateTokenCopyOfTemplateExiledAtNextEndStep(ctx *Context, controller uuid.
 		Body:       ExileListedCardsBody,
 	}.Apply(ctx)
 }
+
+// CreateTokenCopiesOfRandomCatalogCards is "create N tokens that are copies
+// of different <quality> cards chosen at random" (The Disciple of Nissa): N
+// different catalog cards with the filter's quality drawn on the effect's
+// keyed pick stream (fewer when fewer match), and one token copy of each
+// (CR 707.2) for ctx's controller, made in one creation, each entering with
+// `counters` ("an additional loyalty counter"). Nothing with no pool.
+func CreateTokenCopiesOfRandomCatalogCards(ctx *Context, f game.CatalogCardFilter, n int, counters map[string]int) error {
+	picked := ctx.Game.RandomCatalogCardsForEffect(RandomDraw(ctx), f, n)
+	if len(picked) == 0 {
+		return nil
+	}
+	groups := make([]game.TokenGroup, 0, len(picked))
+	for _, t := range picked {
+		groups = append(groups, game.TokenGroup{
+			Template: CopiedToken(TokenCopyTemplateFromCard(t)),
+			Count:    1,
+			Entry:    game.TokenEntryOptions{Counters: counters},
+		})
+	}
+	return ctx.Game.CreateTokensKeyedForEffect(game.TokenCreation{
+		Controller: ctx.Controller(),
+		Source:     ctx.Source(),
+		Groups:     groups,
+	}, game.KeyedTail{})
+}
