@@ -144,6 +144,11 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"CreateXByXToken": {step: effects.CreateXByXToken{Template: game.Card{Name: "Treefolk", TypeLine: "Token Creature — Treefolk"}}, x: 3},
 	// ADR 0208: Goblin Airbrusher's count reads the triggering placement.
 	"CreateTokensForPlacedSticker": {step: effects.CreateTokensForPlacedSticker{Template: effects.TokenCard("1/1 green Elf Warrior"), N: 1, ArtN: 2}},
+	// S8-36: Grek the Ogre's "one of the following at random you don't
+	// already control".
+	"CreateOneTokenAtRandomYouDontControl": {step: effects.CreateOneTokenAtRandomYouDontControl{Options: []game.Card{
+		effects.TokenCard("1/1 green Donkey"), effects.TokenCard("2/2 white Cat"), effects.FoodToken(),
+	}}},
 	"CreateTokensForEach": {step: effects.CreateTokensForEach{
 		Template: effects.TokenCard("1/1 white Rabbit"), Name: "creature",
 		Count: func(ctx *effects.Context) int { return len(ctx.Game.Battlefield.Cards) },
