@@ -690,6 +690,9 @@ var cardFields = plan(
 	// #6097: the words recorded for a player by this permanent (Archangel
 	// of Strife's war or peace). Player choices nothing can re-derive.
 	"PlayerNotes", carried, "",
+	// S9-03: dice results stored on this permanent (Centaur of
+	// Attention, Socketed Sprocketer). Rolled; nothing can re-derive them.
+	"StoredDice", carried, "",
 	"Devoured", carried, "",
 	"DevouredTally", carried, "",
 	// #6251, CR 702.104b: whether the chosen opponent paid the tribute.

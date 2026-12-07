@@ -1173,6 +1173,15 @@ type Card struct {
 	// (player_notes.go).
 	PlayerNotes []PlayerNote
 
+	// StoredDice are the dice results stored ("installed") on this
+	// permanent, in order (S9-03, dice_stored.go): Centaur of Attention's
+	// five d6, Socketed Sprocketer's installed result. Notes' lifecycle:
+	// per INSTANCE, carried by the snapshot and by clone, cleared when this
+	// permanent leaves the battlefield (CR 400.7), NOT a copiable value
+	// (CR 707.2), always replaced and never changed in place. Written by
+	// Game.SetStoredDiceForEffect and read with Game.StoredDiceForEffect.
+	StoredDice []int
+
 	// Devoured is how many creatures this permanent devoured as it
 	// entered (CR 702.82a), the number CR 702.82b's "each creature it
 	// devoured" counts. Stamped at entry from ReplacementEvent.

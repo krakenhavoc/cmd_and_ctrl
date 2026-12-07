@@ -894,6 +894,8 @@ battlefield.cards[].stickers[].print.ticketCost	number:int
 battlefield.cards[].stickers[].print.toughness	number:int
 battlefield.cards[].stickers[].sheet	string
 battlefield.cards[].stickers[].sheetName	string
+battlefield.cards[].storedDice	array
+battlefield.cards[].storedDice[]	number:int
 battlefield.cards[].summonedThisTurn	bool
 battlefield.cards[].surveilled	bool
 battlefield.cards[].suspected	bool
@@ -1839,6 +1841,8 @@ delayedTriggers[].copiesSpell.card.stickers[].print.ticketCost	number:int
 delayedTriggers[].copiesSpell.card.stickers[].print.toughness	number:int
 delayedTriggers[].copiesSpell.card.stickers[].sheet	string
 delayedTriggers[].copiesSpell.card.stickers[].sheetName	string
+delayedTriggers[].copiesSpell.card.storedDice	array
+delayedTriggers[].copiesSpell.card.storedDice[]	number:int
 delayedTriggers[].copiesSpell.card.summonedThisTurn	bool
 delayedTriggers[].copiesSpell.card.surveilled	bool
 delayedTriggers[].copiesSpell.card.suspected	bool
@@ -3202,6 +3206,8 @@ enteringTokens[].stickers[].print.ticketCost	number:int
 enteringTokens[].stickers[].print.toughness	number:int
 enteringTokens[].stickers[].sheet	string
 enteringTokens[].stickers[].sheetName	string
+enteringTokens[].storedDice	array
+enteringTokens[].storedDice[]	number:int
 enteringTokens[].summonedThisTurn	bool
 enteringTokens[].surveilled	bool
 enteringTokens[].suspected	bool
@@ -4206,6 +4212,8 @@ exile.cards[].stickers[].print.ticketCost	number:int
 exile.cards[].stickers[].print.toughness	number:int
 exile.cards[].stickers[].sheet	string
 exile.cards[].stickers[].sheetName	string
+exile.cards[].storedDice	array
+exile.cards[].storedDice[]	number:int
 exile.cards[].summonedThisTurn	bool
 exile.cards[].surveilled	bool
 exile.cards[].suspected	bool
@@ -13997,6 +14005,8 @@ frozenEntries[].event.keywordActionTail.armyToken.stickers[].print.ticketCost	nu
 frozenEntries[].event.keywordActionTail.armyToken.stickers[].print.toughness	number:int
 frozenEntries[].event.keywordActionTail.armyToken.stickers[].sheet	string
 frozenEntries[].event.keywordActionTail.armyToken.stickers[].sheetName	string
+frozenEntries[].event.keywordActionTail.armyToken.storedDice	array
+frozenEntries[].event.keywordActionTail.armyToken.storedDice[]	number:int
 frozenEntries[].event.keywordActionTail.armyToken.summonedThisTurn	bool
 frozenEntries[].event.keywordActionTail.armyToken.surveilled	bool
 frozenEntries[].event.keywordActionTail.armyToken.suspected	bool
@@ -17268,6 +17278,8 @@ frozenEntries[].event.millTail.run.planned[].stickers[].print.ticketCost	number:
 frozenEntries[].event.millTail.run.planned[].stickers[].print.toughness	number:int
 frozenEntries[].event.millTail.run.planned[].stickers[].sheet	string
 frozenEntries[].event.millTail.run.planned[].stickers[].sheetName	string
+frozenEntries[].event.millTail.run.planned[].storedDice	array
+frozenEntries[].event.millTail.run.planned[].storedDice[]	number:int
 frozenEntries[].event.millTail.run.planned[].summonedThisTurn	bool
 frozenEntries[].event.millTail.run.planned[].surveilled	bool
 frozenEntries[].event.millTail.run.planned[].suspected	bool
@@ -18143,6 +18155,8 @@ frozenEntries[].event.millTail.run.seen[].stickers[].print.ticketCost	number:int
 frozenEntries[].event.millTail.run.seen[].stickers[].print.toughness	number:int
 frozenEntries[].event.millTail.run.seen[].stickers[].sheet	string
 frozenEntries[].event.millTail.run.seen[].stickers[].sheetName	string
+frozenEntries[].event.millTail.run.seen[].storedDice	array
+frozenEntries[].event.millTail.run.seen[].storedDice[]	number:int
 frozenEntries[].event.millTail.run.seen[].summonedThisTurn	bool
 frozenEntries[].event.millTail.run.seen[].surveilled	bool
 frozenEntries[].event.millTail.run.seen[].suspected	bool
@@ -21429,6 +21443,8 @@ frozenEntries[].event.tokenGroups[].template.stickers[].print.ticketCost	number:
 frozenEntries[].event.tokenGroups[].template.stickers[].print.toughness	number:int
 frozenEntries[].event.tokenGroups[].template.stickers[].sheet	string
 frozenEntries[].event.tokenGroups[].template.stickers[].sheetName	string
+frozenEntries[].event.tokenGroups[].template.storedDice	array
+frozenEntries[].event.tokenGroups[].template.storedDice[]	number:int
 frozenEntries[].event.tokenGroups[].template.summonedThisTurn	bool
 frozenEntries[].event.tokenGroups[].template.surveilled	bool
 frozenEntries[].event.tokenGroups[].template.suspected	bool
@@ -23108,6 +23124,8 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.stickers[].print.ticke
 frozenEntries[].event.tokensAfterMove[].groups[].template.stickers[].print.toughness	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.stickers[].sheet	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.stickers[].sheetName	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.storedDice	array
+frozenEntries[].event.tokensAfterMove[].groups[].template.storedDice[]	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.summonedThisTurn	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.surveilled	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.suspected	bool
@@ -23997,6 +24015,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].stickers[].print.ticket
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].stickers[].print.toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].stickers[].sheet	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].stickers[].sheetName	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].storedDice	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].storedDice[]	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].summonedThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].surveilled	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].suspected	bool
@@ -24872,6 +24892,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].stickers[].print.ticketCos
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].stickers[].print.toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].stickers[].sheet	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].stickers[].sheetName	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].storedDice	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].storedDice[]	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].summonedThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].surveilled	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].suspected	bool
@@ -29808,6 +29830,8 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].stickers[].print.ticketCost	n
 frozenEntries[].event.zoneRoute.simultaneousExit[].stickers[].print.toughness	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].stickers[].sheet	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].stickers[].sheetName	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].storedDice	array
+frozenEntries[].event.zoneRoute.simultaneousExit[].storedDice[]	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].summonedThisTurn	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].surveilled	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].suspected	bool
@@ -32010,6 +32034,8 @@ lastKnownStack[].card.stickers[].print.ticketCost	number:int
 lastKnownStack[].card.stickers[].print.toughness	number:int
 lastKnownStack[].card.stickers[].sheet	string
 lastKnownStack[].card.stickers[].sheetName	string
+lastKnownStack[].card.storedDice	array
+lastKnownStack[].card.storedDice[]	number:int
 lastKnownStack[].card.summonedThisTurn	bool
 lastKnownStack[].card.surveilled	bool
 lastKnownStack[].card.suspected	bool
@@ -33421,6 +33447,8 @@ match.decks[].fixed[].stickers[].print.ticketCost	number:int
 match.decks[].fixed[].stickers[].print.toughness	number:int
 match.decks[].fixed[].stickers[].sheet	string
 match.decks[].fixed[].stickers[].sheetName	string
+match.decks[].fixed[].storedDice	array
+match.decks[].fixed[].storedDice[]	number:int
 match.decks[].fixed[].summonedThisTurn	bool
 match.decks[].fixed[].surveilled	bool
 match.decks[].fixed[].suspected	bool
@@ -34294,6 +34322,8 @@ match.decks[].main[].stickers[].print.ticketCost	number:int
 match.decks[].main[].stickers[].print.toughness	number:int
 match.decks[].main[].stickers[].sheet	string
 match.decks[].main[].stickers[].sheetName	string
+match.decks[].main[].storedDice	array
+match.decks[].main[].storedDice[]	number:int
 match.decks[].main[].summonedThisTurn	bool
 match.decks[].main[].surveilled	bool
 match.decks[].main[].suspected	bool
@@ -35170,6 +35200,8 @@ match.decks[].side[].stickers[].print.ticketCost	number:int
 match.decks[].side[].stickers[].print.toughness	number:int
 match.decks[].side[].stickers[].sheet	string
 match.decks[].side[].stickers[].sheetName	string
+match.decks[].side[].storedDice	array
+match.decks[].side[].storedDice[]	number:int
 match.decks[].side[].summonedThisTurn	bool
 match.decks[].side[].surveilled	bool
 match.decks[].side[].suspected	bool
@@ -43865,6 +43897,8 @@ movesAwaitingTokens[].keywordActionTail.armyToken.stickers[].print.ticketCost	nu
 movesAwaitingTokens[].keywordActionTail.armyToken.stickers[].print.toughness	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.stickers[].sheet	string
 movesAwaitingTokens[].keywordActionTail.armyToken.stickers[].sheetName	string
+movesAwaitingTokens[].keywordActionTail.armyToken.storedDice	array
+movesAwaitingTokens[].keywordActionTail.armyToken.storedDice[]	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.summonedThisTurn	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.surveilled	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.suspected	bool
@@ -47136,6 +47170,8 @@ movesAwaitingTokens[].millTail.run.planned[].stickers[].print.ticketCost	number:
 movesAwaitingTokens[].millTail.run.planned[].stickers[].print.toughness	number:int
 movesAwaitingTokens[].millTail.run.planned[].stickers[].sheet	string
 movesAwaitingTokens[].millTail.run.planned[].stickers[].sheetName	string
+movesAwaitingTokens[].millTail.run.planned[].storedDice	array
+movesAwaitingTokens[].millTail.run.planned[].storedDice[]	number:int
 movesAwaitingTokens[].millTail.run.planned[].summonedThisTurn	bool
 movesAwaitingTokens[].millTail.run.planned[].surveilled	bool
 movesAwaitingTokens[].millTail.run.planned[].suspected	bool
@@ -48011,6 +48047,8 @@ movesAwaitingTokens[].millTail.run.seen[].stickers[].print.ticketCost	number:int
 movesAwaitingTokens[].millTail.run.seen[].stickers[].print.toughness	number:int
 movesAwaitingTokens[].millTail.run.seen[].stickers[].sheet	string
 movesAwaitingTokens[].millTail.run.seen[].stickers[].sheetName	string
+movesAwaitingTokens[].millTail.run.seen[].storedDice	array
+movesAwaitingTokens[].millTail.run.seen[].storedDice[]	number:int
 movesAwaitingTokens[].millTail.run.seen[].summonedThisTurn	bool
 movesAwaitingTokens[].millTail.run.seen[].surveilled	bool
 movesAwaitingTokens[].millTail.run.seen[].suspected	bool
@@ -51297,6 +51335,8 @@ movesAwaitingTokens[].tokenGroups[].template.stickers[].print.ticketCost	number:
 movesAwaitingTokens[].tokenGroups[].template.stickers[].print.toughness	number:int
 movesAwaitingTokens[].tokenGroups[].template.stickers[].sheet	string
 movesAwaitingTokens[].tokenGroups[].template.stickers[].sheetName	string
+movesAwaitingTokens[].tokenGroups[].template.storedDice	array
+movesAwaitingTokens[].tokenGroups[].template.storedDice[]	number:int
 movesAwaitingTokens[].tokenGroups[].template.summonedThisTurn	bool
 movesAwaitingTokens[].tokenGroups[].template.surveilled	bool
 movesAwaitingTokens[].tokenGroups[].template.suspected	bool
@@ -52976,6 +53016,8 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.stickers[].print.ticke
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.stickers[].print.toughness	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.stickers[].sheet	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.stickers[].sheetName	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.storedDice	array
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.storedDice[]	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.summonedThisTurn	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.surveilled	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.suspected	bool
@@ -53865,6 +53907,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].stickers[].print.ticket
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].stickers[].print.toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].stickers[].sheet	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].stickers[].sheetName	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].storedDice	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].storedDice[]	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].summonedThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].surveilled	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].suspected	bool
@@ -54740,6 +54784,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].stickers[].print.ticketCos
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].stickers[].print.toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].stickers[].sheet	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].stickers[].sheetName	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].storedDice	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].storedDice[]	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].summonedThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].surveilled	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].suspected	bool
@@ -59676,6 +59722,8 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].stickers[].print.ticketCost	n
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].stickers[].print.toughness	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].stickers[].sheet	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].stickers[].sheetName	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].storedDice	array
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].storedDice[]	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].summonedThisTurn	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].surveilled	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].suspected	bool
@@ -62276,6 +62324,8 @@ pendingChoices[].attackSplit.settled.chosen[].template.stickers[].print.ticketCo
 pendingChoices[].attackSplit.settled.chosen[].template.stickers[].print.toughness	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.stickers[].sheet	string
 pendingChoices[].attackSplit.settled.chosen[].template.stickers[].sheetName	string
+pendingChoices[].attackSplit.settled.chosen[].template.storedDice	array
+pendingChoices[].attackSplit.settled.chosen[].template.storedDice[]	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.summonedThisTurn	bool
 pendingChoices[].attackSplit.settled.chosen[].template.surveilled	bool
 pendingChoices[].attackSplit.settled.chosen[].template.suspected	bool
@@ -63171,6 +63221,8 @@ pendingChoices[].attackSplit.settled.groups[].template.stickers[].print.ticketCo
 pendingChoices[].attackSplit.settled.groups[].template.stickers[].print.toughness	number:int
 pendingChoices[].attackSplit.settled.groups[].template.stickers[].sheet	string
 pendingChoices[].attackSplit.settled.groups[].template.stickers[].sheetName	string
+pendingChoices[].attackSplit.settled.groups[].template.storedDice	array
+pendingChoices[].attackSplit.settled.groups[].template.storedDice[]	number:int
 pendingChoices[].attackSplit.settled.groups[].template.summonedThisTurn	bool
 pendingChoices[].attackSplit.settled.groups[].template.surveilled	bool
 pendingChoices[].attackSplit.settled.groups[].template.suspected	bool
@@ -64830,6 +64882,8 @@ pendingChoices[].attackSplit.template.stickers[].print.ticketCost	number:int
 pendingChoices[].attackSplit.template.stickers[].print.toughness	number:int
 pendingChoices[].attackSplit.template.stickers[].sheet	string
 pendingChoices[].attackSplit.template.stickers[].sheetName	string
+pendingChoices[].attackSplit.template.storedDice	array
+pendingChoices[].attackSplit.template.storedDice[]	number:int
 pendingChoices[].attackSplit.template.summonedThisTurn	bool
 pendingChoices[].attackSplit.template.surveilled	bool
 pendingChoices[].attackSplit.template.suspected	bool
@@ -66160,6 +66214,8 @@ pendingChoices[].copyWalk.src.stickers[].print.ticketCost	number:int
 pendingChoices[].copyWalk.src.stickers[].print.toughness	number:int
 pendingChoices[].copyWalk.src.stickers[].sheet	string
 pendingChoices[].copyWalk.src.stickers[].sheetName	string
+pendingChoices[].copyWalk.src.storedDice	array
+pendingChoices[].copyWalk.src.storedDice[]	number:int
 pendingChoices[].copyWalk.src.summonedThisTurn	bool
 pendingChoices[].copyWalk.src.surveilled	bool
 pendingChoices[].copyWalk.src.suspected	bool
@@ -81519,6 +81575,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.stickers[].
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.stickers[].sheet	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.stickers[].sheetName	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.storedDice	array
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.storedDice[]	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.summonedThisTurn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.surveilled	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.suspected	bool
@@ -84790,6 +84848,8 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].stickers[].print
 pendingChoices[].replacementResume.event.millTail.run.planned[].stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].stickers[].sheet	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].stickers[].sheetName	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].storedDice	array
+pendingChoices[].replacementResume.event.millTail.run.planned[].storedDice[]	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].summonedThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].surveilled	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].suspected	bool
@@ -85665,6 +85725,8 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].stickers[].print.ti
 pendingChoices[].replacementResume.event.millTail.run.seen[].stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].stickers[].sheet	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].stickers[].sheetName	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].storedDice	array
+pendingChoices[].replacementResume.event.millTail.run.seen[].storedDice[]	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].summonedThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].surveilled	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].suspected	bool
@@ -88951,6 +89013,8 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.stickers[].print
 pendingChoices[].replacementResume.event.tokenGroups[].template.stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.stickers[].sheet	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.stickers[].sheetName	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.storedDice	array
+pendingChoices[].replacementResume.event.tokenGroups[].template.storedDice[]	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.summonedThisTurn	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.surveilled	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.suspected	bool
@@ -90630,6 +90694,8 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.sti
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.stickers[].sheet	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.stickers[].sheetName	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.storedDice	array
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.storedDice[]	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.summonedThisTurn	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.surveilled	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.suspected	bool
@@ -91519,6 +91585,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].stic
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].stickers[].sheet	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].stickers[].sheetName	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].storedDice	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].storedDice[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].summonedThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].surveilled	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].suspected	bool
@@ -92394,6 +92462,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].sticker
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].stickers[].sheet	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].stickers[].sheetName	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].storedDice	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].storedDice[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].summonedThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].surveilled	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].suspected	bool
@@ -97330,6 +97400,8 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].stickers[]
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].stickers[].sheet	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].stickers[].sheetName	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].storedDice	array
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].storedDice[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].summonedThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].surveilled	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].suspected	bool
@@ -100668,6 +100740,8 @@ pendingChoices[].targetWalk.frame.source.stickers[].print.ticketCost	number:int
 pendingChoices[].targetWalk.frame.source.stickers[].print.toughness	number:int
 pendingChoices[].targetWalk.frame.source.stickers[].sheet	string
 pendingChoices[].targetWalk.frame.source.stickers[].sheetName	string
+pendingChoices[].targetWalk.frame.source.storedDice	array
+pendingChoices[].targetWalk.frame.source.storedDice[]	number:int
 pendingChoices[].targetWalk.frame.source.summonedThisTurn	bool
 pendingChoices[].targetWalk.frame.source.surveilled	bool
 pendingChoices[].targetWalk.frame.source.suspected	bool
@@ -102137,6 +102211,8 @@ pendingChoices[].triggerFrame.source.stickers[].print.ticketCost	number:int
 pendingChoices[].triggerFrame.source.stickers[].print.toughness	number:int
 pendingChoices[].triggerFrame.source.stickers[].sheet	string
 pendingChoices[].triggerFrame.source.stickers[].sheetName	string
+pendingChoices[].triggerFrame.source.storedDice	array
+pendingChoices[].triggerFrame.source.storedDice[]	number:int
 pendingChoices[].triggerFrame.source.summonedThisTurn	bool
 pendingChoices[].triggerFrame.source.surveilled	bool
 pendingChoices[].triggerFrame.source.suspected	bool
@@ -103893,6 +103969,8 @@ phasedOut.cards[].stickers[].print.ticketCost	number:int
 phasedOut.cards[].stickers[].print.toughness	number:int
 phasedOut.cards[].stickers[].sheet	string
 phasedOut.cards[].stickers[].sheetName	string
+phasedOut.cards[].storedDice	array
+phasedOut.cards[].storedDice[]	number:int
 phasedOut.cards[].summonedThisTurn	bool
 phasedOut.cards[].surveilled	bool
 phasedOut.cards[].suspected	bool
@@ -104774,6 +104852,8 @@ planechase.deck.cards[].stickers[].print.ticketCost	number:int
 planechase.deck.cards[].stickers[].print.toughness	number:int
 planechase.deck.cards[].stickers[].sheet	string
 planechase.deck.cards[].stickers[].sheetName	string
+planechase.deck.cards[].storedDice	array
+planechase.deck.cards[].storedDice[]	number:int
 planechase.deck.cards[].summonedThisTurn	bool
 planechase.deck.cards[].surveilled	bool
 planechase.deck.cards[].suspected	bool
@@ -105652,6 +105732,8 @@ planechase.faceUp.cards[].stickers[].print.ticketCost	number:int
 planechase.faceUp.cards[].stickers[].print.toughness	number:int
 planechase.faceUp.cards[].stickers[].sheet	string
 planechase.faceUp.cards[].stickers[].sheetName	string
+planechase.faceUp.cards[].storedDice	array
+planechase.faceUp.cards[].storedDice[]	number:int
 planechase.faceUp.cards[].summonedThisTurn	bool
 planechase.faceUp.cards[].surveilled	bool
 planechase.faceUp.cards[].suspected	bool
@@ -106798,6 +106880,8 @@ resolving.card.stickers[].print.ticketCost	number:int
 resolving.card.stickers[].print.toughness	number:int
 resolving.card.stickers[].sheet	string
 resolving.card.stickers[].sheetName	string
+resolving.card.storedDice	array
+resolving.card.storedDice[]	number:int
 resolving.card.summonedThisTurn	bool
 resolving.card.surveilled	bool
 resolving.card.suspected	bool
@@ -108407,6 +108491,8 @@ seats[].attractionDeck.cards[].stickers[].print.ticketCost	number:int
 seats[].attractionDeck.cards[].stickers[].print.toughness	number:int
 seats[].attractionDeck.cards[].stickers[].sheet	string
 seats[].attractionDeck.cards[].stickers[].sheetName	string
+seats[].attractionDeck.cards[].storedDice	array
+seats[].attractionDeck.cards[].storedDice[]	number:int
 seats[].attractionDeck.cards[].summonedThisTurn	bool
 seats[].attractionDeck.cards[].surveilled	bool
 seats[].attractionDeck.cards[].suspected	bool
@@ -109495,6 +109581,8 @@ seats[].command.cards[].stickers[].print.ticketCost	number:int
 seats[].command.cards[].stickers[].print.toughness	number:int
 seats[].command.cards[].stickers[].sheet	string
 seats[].command.cards[].stickers[].sheetName	string
+seats[].command.cards[].storedDice	array
+seats[].command.cards[].storedDice[]	number:int
 seats[].command.cards[].summonedThisTurn	bool
 seats[].command.cards[].surveilled	bool
 seats[].command.cards[].suspected	bool
@@ -110375,6 +110463,8 @@ seats[].companion.cards[].stickers[].print.ticketCost	number:int
 seats[].companion.cards[].stickers[].print.toughness	number:int
 seats[].companion.cards[].stickers[].sheet	string
 seats[].companion.cards[].stickers[].sheetName	string
+seats[].companion.cards[].storedDice	array
+seats[].companion.cards[].storedDice[]	number:int
 seats[].companion.cards[].summonedThisTurn	bool
 seats[].companion.cards[].surveilled	bool
 seats[].companion.cards[].suspected	bool
@@ -111253,6 +111343,8 @@ seats[].contraptionDeck.cards[].stickers[].print.ticketCost	number:int
 seats[].contraptionDeck.cards[].stickers[].print.toughness	number:int
 seats[].contraptionDeck.cards[].stickers[].sheet	string
 seats[].contraptionDeck.cards[].stickers[].sheetName	string
+seats[].contraptionDeck.cards[].storedDice	array
+seats[].contraptionDeck.cards[].storedDice[]	number:int
 seats[].contraptionDeck.cards[].summonedThisTurn	bool
 seats[].contraptionDeck.cards[].surveilled	bool
 seats[].contraptionDeck.cards[].suspected	bool
@@ -112134,6 +112226,8 @@ seats[].departedPermanents[].source.stickers[].print.ticketCost	number:int
 seats[].departedPermanents[].source.stickers[].print.toughness	number:int
 seats[].departedPermanents[].source.stickers[].sheet	string
 seats[].departedPermanents[].source.stickers[].sheetName	string
+seats[].departedPermanents[].source.storedDice	array
+seats[].departedPermanents[].source.storedDice[]	number:int
 seats[].departedPermanents[].source.summonedThisTurn	bool
 seats[].departedPermanents[].source.surveilled	bool
 seats[].departedPermanents[].source.suspected	bool
@@ -113038,6 +113132,8 @@ seats[].emblems.cards[].stickers[].print.ticketCost	number:int
 seats[].emblems.cards[].stickers[].print.toughness	number:int
 seats[].emblems.cards[].stickers[].sheet	string
 seats[].emblems.cards[].stickers[].sheetName	string
+seats[].emblems.cards[].storedDice	array
+seats[].emblems.cards[].storedDice[]	number:int
 seats[].emblems.cards[].summonedThisTurn	bool
 seats[].emblems.cards[].surveilled	bool
 seats[].emblems.cards[].suspected	bool
@@ -114016,6 +114112,8 @@ seats[].graveyard.cards[].stickers[].print.ticketCost	number:int
 seats[].graveyard.cards[].stickers[].print.toughness	number:int
 seats[].graveyard.cards[].stickers[].sheet	string
 seats[].graveyard.cards[].stickers[].sheetName	string
+seats[].graveyard.cards[].storedDice	array
+seats[].graveyard.cards[].storedDice[]	number:int
 seats[].graveyard.cards[].summonedThisTurn	bool
 seats[].graveyard.cards[].surveilled	bool
 seats[].graveyard.cards[].suspected	bool
@@ -114892,6 +114990,8 @@ seats[].hand.cards[].stickers[].print.ticketCost	number:int
 seats[].hand.cards[].stickers[].print.toughness	number:int
 seats[].hand.cards[].stickers[].sheet	string
 seats[].hand.cards[].stickers[].sheetName	string
+seats[].hand.cards[].storedDice	array
+seats[].hand.cards[].storedDice[]	number:int
 seats[].hand.cards[].summonedThisTurn	bool
 seats[].hand.cards[].surveilled	bool
 seats[].hand.cards[].suspected	bool
@@ -115773,6 +115873,8 @@ seats[].junkyard.cards[].stickers[].print.ticketCost	number:int
 seats[].junkyard.cards[].stickers[].print.toughness	number:int
 seats[].junkyard.cards[].stickers[].sheet	string
 seats[].junkyard.cards[].stickers[].sheetName	string
+seats[].junkyard.cards[].storedDice	array
+seats[].junkyard.cards[].storedDice[]	number:int
 seats[].junkyard.cards[].summonedThisTurn	bool
 seats[].junkyard.cards[].surveilled	bool
 seats[].junkyard.cards[].suspected	bool
@@ -116684,6 +116786,8 @@ seats[].library.cards[].stickers[].print.ticketCost	number:int
 seats[].library.cards[].stickers[].print.toughness	number:int
 seats[].library.cards[].stickers[].sheet	string
 seats[].library.cards[].stickers[].sheetName	string
+seats[].library.cards[].storedDice	array
+seats[].library.cards[].storedDice[]	number:int
 seats[].library.cards[].summonedThisTurn	bool
 seats[].library.cards[].surveilled	bool
 seats[].library.cards[].suspected	bool
@@ -117612,6 +117716,8 @@ seats[].schemeDeck.cards[].stickers[].print.ticketCost	number:int
 seats[].schemeDeck.cards[].stickers[].print.toughness	number:int
 seats[].schemeDeck.cards[].stickers[].sheet	string
 seats[].schemeDeck.cards[].stickers[].sheetName	string
+seats[].schemeDeck.cards[].storedDice	array
+seats[].schemeDeck.cards[].storedDice[]	number:int
 seats[].schemeDeck.cards[].summonedThisTurn	bool
 seats[].schemeDeck.cards[].surveilled	bool
 seats[].schemeDeck.cards[].suspected	bool
@@ -118490,6 +118596,8 @@ seats[].scrapheap.cards[].stickers[].print.ticketCost	number:int
 seats[].scrapheap.cards[].stickers[].print.toughness	number:int
 seats[].scrapheap.cards[].stickers[].sheet	string
 seats[].scrapheap.cards[].stickers[].sheetName	string
+seats[].scrapheap.cards[].storedDice	array
+seats[].scrapheap.cards[].storedDice[]	number:int
 seats[].scrapheap.cards[].summonedThisTurn	bool
 seats[].scrapheap.cards[].surveilled	bool
 seats[].scrapheap.cards[].suspected	bool
@@ -119367,6 +119475,8 @@ seats[].sideboard.cards[].stickers[].print.ticketCost	number:int
 seats[].sideboard.cards[].stickers[].print.toughness	number:int
 seats[].sideboard.cards[].stickers[].sheet	string
 seats[].sideboard.cards[].stickers[].sheetName	string
+seats[].sideboard.cards[].storedDice	array
+seats[].sideboard.cards[].storedDice[]	number:int
 seats[].sideboard.cards[].summonedThisTurn	bool
 seats[].sideboard.cards[].surveilled	bool
 seats[].sideboard.cards[].suspected	bool
@@ -120708,6 +120818,8 @@ stack.cards[].stickers[].print.ticketCost	number:int
 stack.cards[].stickers[].print.toughness	number:int
 stack.cards[].stickers[].sheet	string
 stack.cards[].stickers[].sheetName	string
+stack.cards[].storedDice	array
+stack.cards[].storedDice[]	number:int
 stack.cards[].summonedThisTurn	bool
 stack.cards[].surveilled	bool
 stack.cards[].suspected	bool

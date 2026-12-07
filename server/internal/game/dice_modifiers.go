@@ -115,6 +115,14 @@ type DiceModifier struct {
 	TapSubtype string
 	// RemoveCounter is "remove a <kind> counter from this creature".
 	RemoveCounter string
+
+	// UseStored is "you may uninstall a result from this creature to use
+	// it for a die you rolled" (Socketed Sprocketer, S9-03,
+	// dice_stored.go): one of the permanent's stored results is removed
+	// and becomes the die's natural result. Considered with the rerolls
+	// (CR 706.2b's first kind: it replaces what the die shows, it does
+	// not add to it). The cost is the stored result itself.
+	UseStored bool
 }
 
 // CatalogDiceModifiers returns the dice modifiers a permanent with the
@@ -267,7 +275,7 @@ func (g *Game) diceOffersLocked(p *diceRollPause, player uuid.UUID) []diceOffer 
 			continue
 		}
 		for slot, m := range CatalogDiceModifiers(key) {
-			if m.Reroll != (p.Stage == diceStageReroll) {
+			if (m.Reroll || m.UseStored) != (p.Stage == diceStageReroll) {
 				continue
 			}
 			if !m.AnyPlayer && p.Roll.Player != player {
@@ -284,9 +292,14 @@ func (g *Game) diceOffersLocked(p *diceRollPause, player uuid.UUID) []diceOffer 
 				taps = g.untappedSubtypeLocked(player, m.TapSubtype)
 			}
 			var deltas []int
-			if m.Reroll {
+			switch {
+			case m.UseStored:
+				// S9-03: one option per different stored result; the
+				// number carried is the result used.
+				deltas = distinctStoredDice(src.StoredDice)
+			case m.Reroll:
 				deltas = []int{0}
-			} else {
+			default:
 				if m.Amount <= 0 {
 					continue
 				}
@@ -296,7 +309,7 @@ func (g *Game) diceOffersLocked(p *diceRollPause, player uuid.UUID) []diceOffer 
 				}
 			}
 			for die := range p.Rolls {
-				if p.Roll.Planar && (!m.Reroll || m.Sides != 0 || m.Result != 0) {
+				if p.Roll.Planar && (!m.Reroll || m.UseStored || m.Sides != 0 || m.Result != 0) {
 					continue
 				}
 				if m.Sides != 0 && p.Roll.Sides != m.Sides {
@@ -336,6 +349,9 @@ func (g *Game) diceModifierCostPayableLocked(pl *Player, src *Card, m DiceModifi
 	if m.RemoveCounter != "" && src.Counters[m.RemoveCounter] < 1 {
 		return false
 	}
+	if m.UseStored && len(src.StoredDice) == 0 {
+		return false
+	}
 	return true
 }
 
@@ -373,6 +389,8 @@ func (g *Game) askDiceModifyLocked(p diceRollPause, player uuid.UUID, offers []d
 	for _, o := range offers {
 		var what string
 		switch {
+		case o.m.UseStored:
+			what = fmt.Sprintf("use the stored %d for %s's %s (die %d)", o.delta, roller, g.diceShown(&p, o.die), o.die+1)
 		case o.delta == 0:
 			what = fmt.Sprintf("reroll %s's %s (die %d)", roller, g.diceShown(&p, o.die), o.die+1)
 		case o.delta > 0:
@@ -453,6 +471,17 @@ func diceModifyAnswered(g *Game, r OptionPicked) error {
 	p.Passed = nil
 	if m.Reroll && m.Several {
 		p.Several = &diceSeveral{Card: card, Slot: slot, Dice: []int{die}}
+		g.emitDieModifiedLocked(&p, r.Chooser, ref, m.Label, die, 0)
+		return g.modifyDiceLocked(p)
+	}
+	if m.UseStored {
+		// S9-03: the stored result is uninstalled and is the die's
+		// natural result now.
+		if !g.uninstallStoredDieLocked(src, delta) {
+			p.Passed = append(append([]uuid.UUID(nil), p.Passed...), r.Chooser)
+			return g.modifyDiceLocked(p)
+		}
+		p.setNatural(die, delta)
 		g.emitDieModifiedLocked(&p, r.Chooser, ref, m.Label, die, 0)
 		return g.modifyDiceLocked(p)
 	}

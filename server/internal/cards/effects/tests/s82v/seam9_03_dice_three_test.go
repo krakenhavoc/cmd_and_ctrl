@@ -17,11 +17,15 @@ import (
 
 const (
 	s903BigIdea = "976fb4c7-f330-4b8b-8f87-e6839d9a2880"
+	s903Centaur = "d9590455-974f-4b7c-a1ec-fd52e3ba0618"
+	s903Sprock  = "c1b73bc0-770d-4b58-b077-b47cc82d2438"
 )
 
 func TestSeam9_03CardsAreRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
 		s903BigIdea: "The Big Idea",
+		s903Centaur: "Centaur of Attention",
+		s903Sprock:  "Socketed Sprocketer",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -218,5 +222,220 @@ func TestBigIdeaRollsForBrainiacs(t *testing.T) {
 	}
 	if got := len(s903Tokens(g, me.ID, "Brainiac")) - before; got != rolls[0] {
 		t.Errorf("%d Brainiacs, want %d", got, rolls[0])
+	}
+}
+
+// --- Centaur of Attention ---------------------------------------------------
+
+func s903Stored(g *game.Game, id uuid.UUID) []int {
+	var out []int
+	g.ReadSnapshot(func() {
+		for _, c := range g.Battlefield.Cards {
+			if c.InstanceID == id {
+				out = append([]int(nil), c.StoredDice...)
+			}
+		}
+	})
+	return out
+}
+
+func s903MostOfOne(xs []int) int {
+	counts, best := map[int]int{}, 0
+	for _, v := range xs {
+		counts[v]++
+		best = max(best, counts[v])
+	}
+	return best
+}
+
+// Cast, it rolls five d6 as it enters, stores the kept results and gets
+// +X/+X for the most common one.
+func TestCentaurOfAttentionStoresFiveResults(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	from := len(g.Events)
+	centaur := effectstest.CastFromHandForTest(t, g, me, "Centaur of Attention", "Creature — Centaur Performer", "{3}{G}{G}", s903Centaur, game.CastSpellParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	rolls := effectstest.S5682Rolls(t, g, from, me.ID, centaur, 6)
+	stored := s903Stored(g, centaur)
+	if len(rolls) != 5 || len(stored) != 5 {
+		t.Fatalf("rolled %v, stored %v; want five of each", rolls, stored)
+	}
+	for i := range rolls {
+		if rolls[i] != stored[i] {
+			t.Fatalf("stored %v, rolled %v", stored, rolls)
+		}
+	}
+	x := s903MostOfOne(stored)
+	base := 0
+	g.ReadSnapshot(func() {
+		for _, c := range g.Battlefield.Cards {
+			if c.InstanceID == centaur {
+				base = c.Power
+			}
+		}
+	})
+	if p, tough := effectstest.EffectivePTOf(t, g, centaur); p != base+x || tough != base+x {
+		t.Errorf("%d/%d, want %d/%d", p, tough, base+x, base+x)
+	}
+}
+
+// At the beginning of combat its controller picks results to reroll, one
+// at a time (the question survives a restore); only those are rolled, and
+// each new result is stored where the old one was. Declining rolls nothing.
+func TestCentaurOfAttentionRerollsTheChosenResults(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	seat := g.Turn.ActiveSeat
+	me := g.Seats[seat]
+	centaur := effectstest.PushCatalogPermanent(g, me.ID, "Centaur of Attention", "Creature — Centaur Performer", s903Centaur, false)
+	g.WithWriteLock(func() { g.SetStoredDiceForEffect(centaur, []int{1, 2, 2, 5, 6}) })
+	if p, _ := effectstest.EffectivePTOf(t, g, centaur); p != 3 {
+		t.Fatalf("power %d with two 2s stored on a 1/1, want 3", p)
+	}
+	effectstest.AdvanceToStepInTurn(t, g, game.StepBeginCombat)
+	from := len(g.Events)
+	effectstest.PassPriorityAroundTable(t, g)
+	c := s903Prompt(g, "dice/reroll-stored")
+	if c == nil || c.Chooser != me.ID || len(c.PickOptions) != 6 {
+		t.Fatalf("prompt %+v, want the five results offered", c)
+	}
+	s903Answer(t, g, c, 1) // the 1
+	g = s903Restore(t, g)
+	c = s903Prompt(g, "dice/reroll-stored")
+	if c == nil || len(c.PickOptions) != 5 || !strings.Contains(c.PickOptions[3].Label, "stored 5") {
+		t.Fatalf("after one pick %+v, want the other four offered", c)
+	}
+	s903Answer(t, g, c, 3) // the 5
+	c = s903Prompt(g, "dice/reroll-stored")
+	if c == nil || !strings.Contains(c.PickOptions[0].Label, "2 chosen") {
+		t.Fatalf("prompt %+v", c)
+	}
+	s903Answer(t, g, c, 0)
+	rolls := s903Rolls(g, from)
+	stored := s903Stored(g, centaur)
+	if len(rolls) != 2 || len(stored) != 5 {
+		t.Fatalf("rolled %+v, stored %v; want two dice and five results", rolls, stored)
+	}
+	want := []int{rolls[0].Amount, 2, 2, rolls[1].Amount, 6}
+	for i := range want {
+		if stored[i] != want[i] {
+			t.Fatalf("stored %v, want %v", stored, want)
+		}
+	}
+	// Next turn, declining rolls nothing.
+	effectstest.AdvanceToUpkeepOf(t, g, seat)
+	effectstest.AdvanceToStepInTurn(t, g, game.StepBeginCombat)
+	from = len(g.Events)
+	effectstest.PassPriorityAroundTable(t, g)
+	if c := s903Prompt(g, "dice/reroll-stored"); c != nil {
+		s903Answer(t, g, c, 0)
+	}
+	if got := s903Rolls(g, from); len(got) != 0 {
+		t.Fatalf("declined and rolled %+v", got)
+	}
+}
+
+// A new object stores nothing and gets +0/+0 (CR 400.7).
+func TestCentaurOfAttentionNewObjectStoresNothing(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	centaur := effectstest.PushCatalogPermanent(g, me.ID, "Centaur of Attention", "Creature — Centaur Performer", s903Centaur, false)
+	g.WithWriteLock(func() { g.SetStoredDiceForEffect(centaur, []int{4, 4, 4, 1, 2}) })
+	if p, _ := effectstest.EffectivePTOf(t, g, centaur); p != 4 {
+		t.Fatalf("power %d with three 4s on a 1/1, want 4", p)
+	}
+	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneBattlefield}, game.ZoneRef{Kind: game.ZoneHand, Owner: me.ID}, centaur); err != nil {
+		t.Fatalf("bounce: %v", err)
+	}
+	var stored []int
+	g.ReadSnapshot(func() {
+		for _, c := range me.Hand.Cards {
+			if c.InstanceID == centaur {
+				stored = c.StoredDice
+			}
+		}
+	})
+	if len(stored) != 0 {
+		t.Fatalf("a card in hand keeps %v", stored)
+	}
+}
+
+// --- Socketed Sprocketer ----------------------------------------------------
+
+// {T} empties the store and installs one new d6.
+func TestSocketedSprocketerInstallsOneResult(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	sp := effectstest.PushCatalogPermanent(g, me.ID, "Socketed Sprocketer", "Artifact Creature — Cyborg Knight", s903Sprock, false)
+	g.WithWriteLock(func() { g.SetStoredDiceForEffect(sp, []int{2, 5}) })
+	from := len(g.Events)
+	if err := g.ActivateCatalogAbility(me.ID, sp, 0, game.ActivateAbilityParams{}); err != nil {
+		t.Fatalf("activate: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	for c := s903Prompt(g, "dice/modify"); c != nil; c = s903Prompt(g, "dice/modify") {
+		s903Answer(t, g, c, 0)
+	}
+	rolls := effectstest.S5682Rolls(t, g, from, me.ID, sp, 6)
+	if got := s903Stored(g, sp); len(rolls) != 1 || len(got) != 1 || got[0] != rolls[0] {
+		t.Fatalf("rolled %v, installed %v; want the one new result", rolls, got)
+	}
+}
+
+// An installed result may be used for a die its controller rolled, any
+// kind of die, and is uninstalled; an opponent's die is not offered.
+func TestSocketedSprocketerUsesAnInstalledResult(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me, them := g.Seats[0], g.Seats[1]
+	sp := effectstest.PushCatalogPermanent(g, me.ID, "Socketed Sprocketer", "Artifact Creature — Cyborg Knight", s903Sprock, false)
+	g.WithWriteLock(func() { g.SetStoredDiceForEffect(sp, []int{6, 6, 1}) })
+	s903Roll(t, g, them.ID, 20, 1)
+	if c := s903Prompt(g, "dice/modify"); c != nil {
+		t.Fatalf("offered on an opponent's die: %+v", c.PickOptions)
+	}
+	from := len(g.Events)
+	s903Roll(t, g, me.ID, 20, 1)
+	c := s903Prompt(g, "dice/modify")
+	if c == nil || c.Chooser != me.ID || len(c.PickOptions) != 3 || !strings.Contains(c.PickOptions[1].Label, "stored 6") || !strings.Contains(c.PickOptions[2].Label, "stored 1") {
+		t.Fatalf("prompt %+v, want the 6 and the 1 offered", c)
+	}
+	g = s903Restore(t, g)
+	c = s903Prompt(g, "dice/modify")
+	s903Answer(t, g, c, 1)
+	for c := s903Prompt(g, "dice/modify"); c != nil; c = s903Prompt(g, "dice/modify") {
+		s903Answer(t, g, c, 0)
+	}
+	ev := s903Rolls(g, from)
+	if len(ev) != 1 || ev[0].Amount != 6 || ev[0].Sides != 20 {
+		t.Fatalf("announced %+v, want a natural 6 on the d20", ev)
+	}
+	if got := s903Stored(g, sp); len(got) != 2 || got[0] != 6 || got[1] != 1 {
+		t.Fatalf("stored %v, want one 6 and the 1 left", got)
+	}
+}
+
+// "Uninstall a 6: Draw a card" needs an installed 6 and removes it.
+func TestSocketedSprocketerUninstallsASixToDraw(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	sp := effectstest.PushCatalogPermanent(g, me.ID, "Socketed Sprocketer", "Artifact Creature — Cyborg Knight", s903Sprock, false)
+	g.WithWriteLock(func() { g.SetStoredDiceForEffect(sp, []int{5}) })
+	if err := g.ActivateCatalogAbility(me.ID, sp, 1, game.ActivateAbilityParams{}); err == nil {
+		t.Fatal("activated with no 6 installed")
+	}
+	g.WithWriteLock(func() { g.SetStoredDiceForEffect(sp, []int{5, 6}) })
+	hand := len(me.Hand.Cards)
+	if err := g.ActivateCatalogAbility(me.ID, sp, 1, game.ActivateAbilityParams{}); err != nil {
+		t.Fatalf("activate: %v", err)
+	}
+	if got := s903Stored(g, sp); len(got) != 1 || got[0] != 5 {
+		t.Fatalf("stored %v after paying, want the 5", got)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if len(me.Hand.Cards) != hand+1 {
+		t.Fatalf("hand %d, want %d", len(me.Hand.Cards), hand+1)
 	}
 }

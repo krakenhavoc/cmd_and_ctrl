@@ -4473,6 +4473,12 @@ type CardView struct {
 	// crossed out (#5948). Every one is public. Absent when none, and
 	// cleared by the non-knower redaction with the chosen values above.
 	Notes []string `json:"notes,omitempty"`
+	// StoredDice are the dice results stored on this permanent, in order
+	// (game.Card.StoredDice, S9-03): Centaur of Attention's five d6,
+	// Socketed Sprocketer's installed result. Public (the dice sit on the
+	// card). Absent when none, and cleared by the non-knower redaction
+	// with the chosen values above.
+	StoredDice []int `json:"stored_dice,omitempty"`
 	// CommanderColor is the colour this commander's owner chose for it
 	// before the game began (CR 903.4b, #5948): one uppercase letter, on
 	// The Prismatic Piper, Faceless One and Clara Oswald when they are
@@ -14199,6 +14205,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.ChosenOption = ""
 	out.ChosenNumber = 0
 	out.Notes = nil
+	out.StoredDice = nil
 	out.CommanderColor = ""
 	out.Intensity = nil
 	// ADR 0083: a token's printed text is public on a token the
@@ -14533,6 +14540,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		ChosenOption: c.ChosenOption,
 		ChosenNumber: c.ChosenNumber,
 		Notes:        append([]string(nil), c.Notes...),
+		StoredDice:   append([]int(nil), c.StoredDice...),
 		// CR 903.4b: an attribute of the card, kept in every zone.
 		CommanderColor: c.CommanderColor,
 		// S7-14: an attribute of the card, kept in every zone.

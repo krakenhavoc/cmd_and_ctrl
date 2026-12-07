@@ -385,6 +385,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		c.ChosenCard = ObjectRef{}
 		c.Notes = nil
 		c.PlayerNotes = nil
+		c.StoredDice = nil
 		c.Devoured = 0
 		c.DevouredTally = 0
 		c.TributePaid = false

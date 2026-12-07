@@ -3406,6 +3406,7 @@ option dice/ignore-roll
 option dice/modify
 option dice/modify-more
 option dice/order-replacements
+option dice/reroll-stored
 option meld/order
 option mutate/over-under
 option option-pick/abstract-performance-opponent
@@ -5549,6 +5550,7 @@ tail dice/boing
 tail dice/box-of-free-range-goblins-tokens
 tail dice/bucknards-everfull-purse
 tail dice/celebr-8000
+tail dice/centaur-of-attention-store
 tail dice/chaos-channeler-exile
 tail dice/chaos-dragon-each-player-rolls
 tail dice/circuits-act
@@ -5609,6 +5611,7 @@ tail dice/poultrygeist
 tail dice/power-of-persuasion-rolled
 tail dice/reckless-endeavor-rolled
 tail dice/recruitment-drive-table
+tail dice/reroll-stored-rolled
 tail dice/revivify-result
 tail dice/roll-cost
 tail dice/roll-to-visit
@@ -5627,6 +5630,7 @@ tail dice/scion-of-stygia-table
 tail dice/six-sided-die-table
 tail dice/slight-malfunction-rolled
 tail dice/sly-spy-life-loss
+tail dice/socketed-sprocketer-install
 tail dice/song-of-inspiration-result
 tail dice/spiked-pit-trap-table
 tail dice/steamfloggery-assemble

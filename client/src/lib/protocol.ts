@@ -6183,6 +6183,11 @@ export interface CardView extends CastSurfaceView {
   // International wrote down and the digits it crossed out. Public;
   // absent when none. Same lifecycle and redaction as chosen_color.
   notes?: string[];
+  // S9-03 (#6479): the dice results stored on this permanent, in order —
+  // Centaur of Attention's five d6, Socketed Sprocketer's installed
+  // result. Public; absent when none. Same lifecycle and redaction as
+  // notes. Rendered through `chosenValueChips`.
+  stored_dice?: number[];
   // #5948 (CR 903.4b): the colour this commander's owner chose for it
   // before the game began — The Prismatic Piper, Faceless One, Clara
   // Oswald. One uppercase letter. PUBLIC in every zone (the rule has it

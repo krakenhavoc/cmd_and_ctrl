@@ -1516,6 +1516,11 @@ type cardSnapshot struct {
 	// Vermin's damaged players. Carried for Notes' reason. Old snapshots
 	// have no key and read "nothing recorded".
 	PlayerNotes []PlayerNote `json:"playerNotes,omitempty"`
+	// StoredDice are the dice results stored on this permanent (S9-03):
+	// Centaur of Attention's, Socketed Sprocketer's. Carried for Notes'
+	// reason: they were rolled and nothing can re-derive them. Old
+	// snapshots have no key and read "none stored".
+	StoredDice []int `json:"storedDice,omitempty"`
 	// Devoured is CR 702.82b's count of creatures this permanent
 	// devoured as it entered. Old snapshots have no key and read zero.
 	Devoured int `json:"devoured,omitempty"`
@@ -3614,6 +3619,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		ChosenCard:                 objectRefPtr(c.ChosenCard),
 		Notes:                      append([]string(nil), c.Notes...),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
+		StoredDice:                 append([]int(nil), c.StoredDice...),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
 		TributePaid:                c.TributePaid,
@@ -4878,6 +4884,7 @@ func restoreCard(c *cardSnapshot) Card {
 		ChosenCard:                 objectRefValue(c.ChosenCard),
 		Notes:                      append([]string(nil), c.Notes...),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
+		StoredDice:                 append([]int(nil), c.StoredDice...),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
 		TributePaid:                c.TributePaid,
