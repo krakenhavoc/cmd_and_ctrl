@@ -114,6 +114,13 @@ type DiceRoll struct {
 	// (TailOutcome.Rolls, .RollModifier). A planar die has no numerical
 	// result (CR 901.9d) and carries none.
 	Modifier int
+	// Settle is a roll that must not pause (S8-05, S8-06): an entry
+	// that cannot be resumed, a mana ability (CR 605.3a). Replacements
+	// of the roll still apply, but nobody is asked: the order is the
+	// order they applied in, and each "choose one of those rolls to
+	// ignore" ignores the die it added, as for a chooser who has left.
+	// Never written: a settled roll is never a paused one.
+	Settle bool
 }
 
 // diceShield is one applied "then you choose one of those rolls to
@@ -270,7 +277,7 @@ func (g *Game) RollExtraDieNextTimeForEffect(source, controller, player uuid.UUI
 // Caller must hold g.mu (write).
 func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 	if len(p.Rolls) == 0 {
-		if players := distinctChoosers(p.Pending); len(players) >= 2 && g.playerInGameLocked(p.Roll.Player) {
+		if players := distinctChoosers(p.Pending); len(players) >= 2 && !p.Roll.Settle && g.playerInGameLocked(p.Roll.Player) {
 			return g.askDiceOrderLocked(p, players)
 		}
 		p.Ordered = append(append([]diceShield(nil), p.Ordered...), p.Pending...)
@@ -289,7 +296,7 @@ func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 	}
 	for len(p.Ordered) > 0 && len(p.Rolls) > 1 {
 		s := p.Ordered[0]
-		if g.playerInGameLocked(s.Chooser) {
+		if !p.Roll.Settle && g.playerInGameLocked(s.Chooser) {
 			return g.askDiceIgnoreLocked(p)
 		}
 		// A chooser who has left the game chooses nothing: the die the

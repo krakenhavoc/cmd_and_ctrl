@@ -130,6 +130,7 @@ func manaShapes(in []ManaAbility) []game.ManaAbilityShape {
 			RiderOpponentLifeGain:     a.OpponentsGainLife,
 			TriggerOpponentDamage:     a.PingOpponentsTrigger,
 			PreRider:                  a.PreRider,
+			Random:                    a.Random,
 			NarrowToCommanderIdentity: a.NarrowToCommanderIdentity,
 			Condition:                 manaAbilityCondition(a),
 			ProducedFunc:              FoldProduced(a),
