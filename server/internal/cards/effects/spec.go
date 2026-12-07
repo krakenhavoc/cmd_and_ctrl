@@ -923,6 +923,12 @@ type Spec struct {
 	// cost. Nil for nearly every card.
 	SelfCostModifiers []game.CostModifier
 
+	// SetInMotionChoosesOpponent is a scheme's "As you set this scheme in
+	// motion, choose an opponent." (game.CardDef.SetInMotionChoosesOpponent,
+	// S8-31): the archenemy is asked as the scheme turns face up, and the
+	// answer is the scheme's Card.ChosenPlayer.
+	SetInMotionChoosesOpponent bool
+
 	// ExhaustPermissions is "you may activate exhaust abilities as
 	// though they haven't been activated" (#1184, CR 609.4) — Elvish
 	// Refueler, the one printed card that reads the exhaust record and

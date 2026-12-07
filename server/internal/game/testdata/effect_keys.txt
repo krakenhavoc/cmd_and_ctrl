@@ -3733,6 +3733,7 @@ option option-pick/sacrifice-this-unless-you-sacrifice-an-enchantment
 option option-pick/sanctuary-warden-remove-a-counter
 option option-pick/sans-mercy-punisher
 option option-pick/saurons-ransom-splitter
+option option-pick/scheme-set-in-motion-choose-opponent
 option option-pick/scrying-sheets-top-card
 option option-pick/season-of-gathering-type
 option option-pick/secret-choice
@@ -4556,6 +4557,7 @@ run prompt-run/bob-bevy-of-beebles-sacrifice
 run prompt-run/boilerbilges-ripper-sacrifice
 run prompt-run/bolg-of-the-north-sacrifice
 run prompt-run/bound-sacrificed
+run prompt-run/bow-to-my-command-tap
 run prompt-run/brawl-bash-ogre-sacrifice
 run prompt-run/breath-of-fury-attach
 run prompt-run/breena-the-demagogue-counters

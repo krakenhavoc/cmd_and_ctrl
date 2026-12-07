@@ -240,6 +240,13 @@ type CardDef struct {
 	// addendum §11), read by SelfCostModifiersFor for the spell being
 	// priced and never from the battlefield.
 	SelfCostModifiers []CostModifier
+
+	// SetInMotionChoosesOpponent is a scheme's "As you set this scheme in
+	// motion, choose an opponent." (Bow to My Command, S8-31, #6479):
+	// turnSchemeFaceUpLocked asks the archenemy as the scheme turns face
+	// up, and the answer lands on the face-up scheme's Card.ChosenPlayer.
+	// False for every other card.
+	SetInMotionChoosesOpponent bool
 	// ExhaustPermissions are the "you may activate exhaust abilities
 	// as though they haven't been activated" statics this permanent
 	// contributes (#1184) — Elvish Refueler. Read from the

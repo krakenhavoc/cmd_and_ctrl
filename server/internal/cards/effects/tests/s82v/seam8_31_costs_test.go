@@ -511,3 +511,66 @@ func TestS831DanIgnoresAnUnbargainedSpell(t *testing.T) {
 		t.Errorf("%d items on the stack, want only the spell", n)
 	}
 }
+
+var s831Bow = effectstest.SchemeFixture{Oracle: "9a7dd3fd-3b60-43f5-8526-769af407cd3e", Name: "Bow to My Command", Ongoing: true}
+
+func TestS831BowToMyCommandChoosesAsSetInMotionAndCanBeTappedAway(t *testing.T) {
+	s831RegisteredFull(t, "Bow to My Command", s831Bow.Oracle)
+	g, arch := effectstest.NewSchemeGame(t, s831Bow)
+	effectstest.AdvanceToMain(t, g)
+	id := effectstest.SchemeID(g, arch, s831Bow.Oracle)
+	if !effectstest.SchemeFaceUp(g, arch, s831Bow.Oracle) {
+		t.Fatal("the scheme was not set in motion")
+	}
+	// The choice is no trigger: nothing from the scheme is on the stack.
+	if n := effectstest.ItemsFromScheme(g, id); n != 0 {
+		t.Fatalf("%d stack items from the scheme, want 0 (an as-set-in-motion choice)", n)
+	}
+	opp1 := g.Seats[(arch.Seat+1)%len(g.Seats)]
+	effectstest.AnswerChosenPlayer(t, g, arch.ID, opp1.ID)
+	if c, ok := g.FaceUpSchemeForEffect(id); !ok || c.ChosenPlayer != opp1.ID {
+		t.Fatalf("chosen player %v, want %v", c.ChosenPlayer, opp1.ID)
+	}
+	big := effectstest.PushVanillaCreature(g, opp1.ID, "Big", 5, 5)
+	mid := effectstest.PushVanillaCreature(g, opp1.ID, "Mid", 4, 4)
+	small := effectstest.PushVanillaCreature(g, opp1.ID, "Small", 2, 2)
+
+	effectstest.EndTurn(t, g) // the chosen player's turn
+	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+	if err := effectstest.DeclareResult(g, big, arch.ID); err == nil {
+		t.Error("a creature the chosen player controls attacked the archenemy")
+	}
+
+	// Their end step: 5 + 2 is not enough; 5 + 4 abandons the scheme.
+	effectstest.AdvanceTo(t, g, game.StepEnd)
+	effectstest.PassPriorityAroundTable(t, g)
+	c := effectstest.LatestChoiceOfKindFor(g, game.PendingChoiceOwnPermanents, opp1.ID)
+	if c == nil {
+		t.Fatal("the chosen player was not offered the tap")
+	}
+	if err := g.ResolveOwnPermanents(c.ID, opp1.ID, []uuid.UUID{big, small}); err == nil {
+		t.Fatal("creatures with total power 7 were accepted")
+	}
+	effectstest.AnswerOwnPermanents(t, g, opp1.ID, big, mid)
+	if !effectstest.IsTapped(g, big) || !effectstest.IsTapped(g, mid) || effectstest.IsTapped(g, small) {
+		t.Error("the chosen creatures were not the ones tapped")
+	}
+	if effectstest.SchemeFaceUp(g, arch, s831Bow.Oracle) {
+		t.Error("the scheme was not abandoned")
+	}
+}
+
+func TestS831BowToMyCommandDeclineKeepsTheScheme(t *testing.T) {
+	g, arch := effectstest.NewSchemeGame(t, s831Bow)
+	effectstest.AdvanceToMain(t, g)
+	opp1 := g.Seats[(arch.Seat+1)%len(g.Seats)]
+	effectstest.AnswerChosenPlayer(t, g, arch.ID, opp1.ID)
+	effectstest.PushVanillaCreature(g, opp1.ID, "Big", 9, 9)
+	effectstest.EndTurn(t, g)
+	effectstest.AdvanceTo(t, g, game.StepEnd)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerOwnPermanents(t, g, opp1.ID)
+	if !effectstest.SchemeFaceUp(g, arch, s831Bow.Oracle) {
+		t.Error("a decline abandoned the scheme")
+	}
+}
