@@ -2444,6 +2444,7 @@ choose choose-cards/worlds-within-worlds-pick
 choose choose-cards/worldsouls-rage-lands
 choose choose-cards/would-you-have-done-the-same-arrest
 choose choose-cards/xenagos-the-reveler-put
+choose choose-cards/xyru-specter-show
 choose choose-cards/yahennis-expertise-cast
 choose choose-cards/yggdrasil-return
 choose choose-cards/yorion-sky-nomad-exile
@@ -3120,6 +3121,7 @@ confirm confirm/wild-endeavor-result
 confirm confirm/will-of-the-jeskai-may-wheel
 confirm confirm/willie-lumpkin-postman-draw
 confirm confirm/witch-maw-nephilim-counters
+confirm confirm/xyru-specter-challenge
 confirm confirm/zagorka-sanctum
 confirm confirm/zareth-san-reanimate
 confirm confirm/zealot-il-vec-damage
