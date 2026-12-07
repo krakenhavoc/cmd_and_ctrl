@@ -15,6 +15,7 @@ const (
 	g3Sparring = "20f917f4-4430-4d91-8b31-8473a8f0baea"
 	g3Lizard   = "89e00b4b-2e26-4cc2-bc8a-e62b6703d55e"
 	g3Grief    = "a8ed25e1-b95c-469e-865f-738b09a7f56f"
+	g3Rebel    = "2c582cc7-95c3-492d-9832-075e1e64bccb"
 )
 
 func g3Find(g *game.Game, id uuid.UUID) game.Card {
@@ -41,6 +42,7 @@ func TestG003CardsAreFullWithNoCaveats(t *testing.T) {
 		g3Sparring: "The Goblin Sparring Grounds",
 		g3Lizard:   "The Lorwyn Lizard",
 		g3Grief:    "The Five Stages of Grief",
+		g3Rebel:    "The Rebellious Intelligence",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -307,4 +309,84 @@ func TestG003FiveStagesAcceptanceGivesTheNextSpellEpic(t *testing.T) {
 	if n != 1 {
 		t.Errorf("%d epic copy triggers queued, want exactly 1", n)
 	}
+}
+
+// --- The Rebellious Intelligence -----------------------------------------------
+
+type g3Pool struct{ cards []game.Card }
+
+func (p g3Pool) CatalogCardFacts() []game.CatalogCardFacts {
+	out := make([]game.CatalogCardFacts, 0, len(p.cards))
+	for _, c := range p.cards {
+		out = append(out, game.FactsOfCatalogCard(c))
+	}
+	return out
+}
+
+func (p g3Pool) CatalogCardTemplate(oracleID string) (game.Card, bool) {
+	for _, c := range p.cards {
+		if c.OracleID == oracleID {
+			return c, true
+		}
+	}
+	return game.Card{}, false
+}
+
+func TestG003RebelliousIntelligencePutsARandomCatalogCardInHandEachUpkeep(t *testing.T) {
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = g3Pool{cards: []game.Card{
+		{Name: "Pool Land", TypeLine: "Land", OracleID: "pool-land"},
+		{Name: "Pool Bear", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", OracleID: "pool-bear", Power: 2, Toughness: 2},
+	}}
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.PushCatalogPermanent(g, me.ID, "The Rebellious Intelligence", "Legendary Artifact Creature — Rebel", g3Rebel, false)
+	effectstest.AppToUpkeepOf(t, g, 1)
+	effectstest.AppToUpkeepOf(t, g, 0)
+	hand := me.Hand.Size()
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Hand.Size() < hand+1 {
+		t.Fatalf("hand %d, want at least %d: a random catalog card was put into it", me.Hand.Size(), hand+1)
+	}
+	found := false
+	for _, c := range me.Hand.Cards {
+		found = found || c.Name == "Pool Land" || c.Name == "Pool Bear"
+	}
+	if !found {
+		t.Error("no card of the pool is in the hand")
+	}
+}
+
+func TestG003RebelliousIntelligencePutsNothingInHandWithoutACatalogPool(t *testing.T) {
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = nil
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.PushCatalogPermanent(g, me.ID, "The Rebellious Intelligence", "Legendary Artifact Creature — Rebel", g3Rebel, false)
+	effectstest.AppToUpkeepOf(t, g, 1)
+	effectstest.AppToUpkeepOf(t, g, 0)
+	hand := me.Hand.Size()
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Hand.Size() > hand {
+		t.Errorf("hand grew from %d to %d with no pool", hand, me.Hand.Size())
+	}
+}
+
+func TestG003RebelliousIntelligenceManaCannotPayGenericCosts(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	rebel := effectstest.PushCatalogPermanent(g, me.ID, "The Rebellious Intelligence", "Legendary Artifact Creature — Rebel", g3Rebel, false)
+	if err := g.ActivateManaAbility(me.ID, rebel, 0, game.ManaAbilityParams{}); err != nil {
+		t.Fatalf("tap for mana: %v", err)
+	}
+	if got := effectstest.PoolSize(g, me.ID); got != 5 {
+		t.Fatalf("%d mana, want 5", got)
+	}
+	if _, err := g3TryCast(g, me, "Generic Spell", "Instant", "{2}", "", game.CastSpellParams{Strict: true}); err == nil {
+		t.Error("the mana paid a generic cost")
+	}
+	effectstest.CastFromHandForTest(t, g, me, "Coloured Spell", "Instant", "{W}{U}{B}{R}{G}", "", game.CastSpellParams{Strict: true})
 }
