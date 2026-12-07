@@ -383,6 +383,7 @@ func BuildDef(spec Spec) *game.CardDef {
 	d.HiddenAgenda = spec.HiddenAgenda
 	d.DraftPregameExile = spec.DraftPregameExile
 	d.StartInOpeningHand = spec.StartInOpeningHand
+	d.VanguardRequirement = spec.VanguardRequirement
 	d.BeginInGraveyard = spec.BeginInGraveyard
 	if spec.StartingIntensity != nil {
 		d.HasIntensity, d.StartingIntensity = true, *spec.StartingIntensity

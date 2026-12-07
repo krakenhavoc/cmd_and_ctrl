@@ -2205,6 +2205,16 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	if err := g.validateReturnToHandCostLocked(playerID, cardID, ab.Cost.ReturnToHand, params.ReturnIDs); err != nil {
 		return err
 	}
+	// "Return a creature you control with mana value X": the announced X
+	// is the mana value of the permanent returned (Arcanis, the
+	// Omnipotent Avatar), read as a sacrifice's is (sacrifice_mv_x.go).
+	if rc := ab.Cost.ReturnToHand; rc != nil && rc.Filter != nil && rc.Filter.ManaValueEqualsX {
+		for _, id := range params.ReturnIDs {
+			if c := findBattlefieldCard(g, id); c == nil || !sacrificeManaValueXAdmits(g, rc.Filter, *c, params.XValue) {
+				return ErrIllegalTarget
+			}
+		}
+	}
 	// #1600: the exile-a-permanent component, the return's sibling one
 	// destination over. Validated against every other component that
 	// MOVES a permanent — the sacrifices (the source among them when

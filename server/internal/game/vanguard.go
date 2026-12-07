@@ -219,11 +219,21 @@ func (g *Game) dealVanguardsLocked(pool []Card, keep map[int]Card) {
 		}
 		t, ok := keep[p.Seat]
 		if !ok {
-			if len(order) == 0 {
+			// The next card in the shuffled order whose printed
+			// requirement this seat's starting deck meets
+			// (vanguard_requirement.go); none, if none is met.
+			found := false
+			for k := 0; k < len(order); k++ {
+				cand := pool[order[(next+k)%len(order)]]
+				if g.vanguardRequirementMetLocked(cand, p) {
+					t, found = cand, true
+					next += k + 1
+					break
+				}
+			}
+			if !found {
 				continue
 			}
-			t = pool[order[next%len(order)]]
-			next++
 		}
 		c := t
 		c.InstanceID = uuid.New()
