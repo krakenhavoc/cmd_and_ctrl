@@ -15,6 +15,7 @@ const (
 	g062Spellthief       = "2858b91a-f1c4-4730-86d5-334b7dab4978"
 	g062SoulServitude    = "b8949341-7a8e-402c-a05e-cf26c270cf36"
 	g062Vona             = "e78062d2-5e06-40d0-b44e-cb6a7994cc41"
+	g062Juggle           = "0ff41fce-fbd4-4892-81b2-62f9c4bc5724"
 )
 
 func TestG062CardsAreRegisteredFull(t *testing.T) {
@@ -24,6 +25,7 @@ func TestG062CardsAreRegisteredFull(t *testing.T) {
 		g062Spellthief:       "Futurist Spellthief",
 		g062SoulServitude:    "Soul Servitude",
 		g062Vona:             "Vona de Iedo, the Antifex",
+		g062Juggle:           "Juggle the Performance",
 	})
 }
 
@@ -168,6 +170,47 @@ func TestG062VonaDestroysThenMayDuplicate(t *testing.T) {
 			g06xOnePrismatic(t, me.Hand, "Hill Giant")
 		} else if n != 0 {
 			t.Errorf("no discard: %d duplicates, want 0", n)
+		}
+	}
+}
+
+// --- Juggle the Performance ------------------------------------------------
+
+// Every hand is discarded; each player then holds seven prismatic duplicates
+// of cards of the library of the player to their right (the previous seat
+// in turn order), and the libraries are untouched.
+func TestG062JuggleThePerformanceSwapsHandsRightward(t *testing.T) {
+	g, me, _ := g06xTable(t)
+	for i, p := range g.Seats {
+		var lib []game.Card
+		for k := 0; k < 8; k++ {
+			lib = append(lib, game.Card{Name: "Seat " + string(rune('A'+i)) + " card", TypeLine: "Instant", ManaCost: "{U}"})
+		}
+		g06xLibrary(p, lib...)
+	}
+	old := make(map[int]int)
+	for i, p := range g.Seats {
+		old[i] = p.Hand.Size()
+	}
+	spell := g06xHand(me, game.Card{Name: "Juggle the Performance", TypeLine: "Sorcery", ManaCost: "{1}{B}{R}", OracleID: g062Juggle})
+	g06xCast(t, g, me, spell, "{B}{B}{R}", game.CastSpellParams{})
+	g06xSettle(t, g)
+	n := len(g.Seats)
+	for i, p := range g.Seats {
+		dups := g06xConjured(p.Hand, "Seat "+string(rune('A'+(i+n-1)%n))+" card")
+		if len(dups) != 7 || p.Hand.Size() != 7 {
+			t.Errorf("seat %d: %d duplicates of the right-hand library, hand %d; want 7 and 7", i, len(dups), p.Hand.Size())
+		}
+		for _, d := range dups {
+			if !game.HasPrismatic(&d) {
+				t.Errorf("seat %d: a duplicate lacks prismatic", i)
+			}
+		}
+		if p.Library.Size() != 8 {
+			t.Errorf("seat %d: library %d, want 8", i, p.Library.Size())
+		}
+		if p.Graveyard.Size() < old[i] {
+			t.Errorf("seat %d: graveyard %d, want at least %d (the discarded hand)", i, p.Graveyard.Size(), old[i])
 		}
 	}
 }
