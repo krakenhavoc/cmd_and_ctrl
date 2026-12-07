@@ -10510,6 +10510,13 @@ func stampZoneAbilitiesInPile(g *game.Game, zone *ZoneView, kind game.ZoneKind, 
 		// graveyard card can carry one (Jack-o'-Lantern); the zone
 		// predicate answers no for every other pile.
 		c.stampZoneManaAbilitiesFor(you, viewOfManaAbilitiesFromZone(card, kind))
+		// S8-15: a card's own special action declared in the command
+		// zone (Commander Suspend), its owner's to take. Public like the
+		// zone (CR 400.2): the row names nothing the card does not, and
+		// the engine refuses it to anyone but the owner (CR 108.4).
+		if kind == game.ZoneCommand {
+			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
+		}
 	}
 }
 

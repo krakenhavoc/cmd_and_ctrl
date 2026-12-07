@@ -6369,6 +6369,13 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	if g.queueLegendRuleChoicesLocked() {
 		fired = true
 	}
+	// S8-15: a player over a maximum commander count (Spice Rack) chooses
+	// which commanders stay in their command zone; the excess go to the
+	// graveyard (commander_followups.go). A choice, so beside the legend
+	// rule.
+	if g.queueCommanderLimitChoicesLocked() {
+		fired = true
+	}
 
 	// 704.5d (#596) — a token in any zone but the battlefield ceases
 	// to exist. Last of all, and deliberately after the destruction

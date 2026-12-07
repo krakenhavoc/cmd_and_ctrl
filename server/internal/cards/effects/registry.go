@@ -2745,7 +2745,7 @@ func checkExhaustAbilities(spec Spec) {
 func CheckNinjutsu(spec Spec) {
 	check := func(where string, abilities []ActivatedAbility) {
 		for i, a := range abilities {
-			printed := strings.HasPrefix(a.Label, ninjutsuLabelPrefix) || strings.HasPrefix(a.Label, commanderNinjutsuLabelPrefix)
+			printed := printsNinjutsu(a.Label)
 			if printed && !a.Ninjutsu {
 				panic(fmt.Sprintf("effects.Register: %q %s ability %d prints ninjutsu and does not set Ninjutsu: true — build it with effects.Ninjutsu or effects.CommanderNinjutsu", spec.Name, where, i))
 			}

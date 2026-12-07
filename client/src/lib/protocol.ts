@@ -6037,7 +6037,9 @@ export interface CardView extends CastSurfaceView {
   // not casts: they use no stack and there is nothing to respond to,
   // so a row fires `special_action` directly with no picker in
   // between. Hidden from every seat but the hand's owner, like
-  // `zone_abilities`.
+  // `zone_abilities`. S8-15: a card in its owner's COMMAND ZONE may
+  // carry one too (Commander Suspend's suspend, priced with the
+  // commander tax). Public like the zone; only the owner may take it.
   special_actions?: SpecialActionView[];
   // S21 sub-PR 2: CR 302.6 summoning sickness — entered this turn
   // without haste, so it can't attack or pay a {T} cost.
