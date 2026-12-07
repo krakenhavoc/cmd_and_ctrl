@@ -4079,5 +4079,1609 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Whenever a player casts their first multicolored spell each turn, each other player draws a card.",
 		"power": "3",
 		"toughness": "1"
+	},
+	{
+		"id": "4d6901e7-d519-4dfc-a74d-63fff5e4ffae",
+		"oracle_id": "70d35dbd-1d91-4a2a-a643-6870d168f4f5",
+		"name": "Adagia, Windswept Bastion",
+		"layout": "normal",
+		"type_line": "Land — Planet",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Station"
+		],
+		"produced_mana": [
+			"W"
+		],
+		"oracle_text": "This land enters tapped.\n{T}: Add {W}.\nStation (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.)\n12+ | {3}{W}, {T}: Create a token that's a copy of target artifact or enchantment you control, except it's legendary. Activate only as a sorcery."
+	},
+	{
+		"id": "064255cc-445f-4794-aa64-3aee34e11181",
+		"oracle_id": "83161d59-2520-4741-9328-e2a4a8b5d5bc",
+		"name": "Evendo, Waking Haven",
+		"layout": "normal",
+		"type_line": "Land — Planet",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Station"
+		],
+		"produced_mana": [
+			"G"
+		],
+		"oracle_text": "This land enters tapped.\n{T}: Add {G}.\nStation (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.)\n12+ | {G}, {T}: Add {G} for each creature you control."
+	},
+	{
+		"id": "0f03d025-3ec8-4ae4-93e3-0fb96e105b7f",
+		"oracle_id": "4fa826ca-d361-4391-ad0d-989ebcfa4a91",
+		"name": "Kavaron, Memorial World",
+		"layout": "normal",
+		"type_line": "Land — Planet",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Station"
+		],
+		"produced_mana": [
+			"R"
+		],
+		"oracle_text": "This land enters tapped.\n{T}: Add {R}.\nStation (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.)\n12+ | {1}{R}, {T}, Sacrifice a land: Create a 2/2 colorless Robot artifact creature token, then creatures you control get +1/+0 and gain haste until end of turn."
+	},
+	{
+		"id": "1fd62e02-fb02-4ee9-b76f-5d191fd0654a",
+		"oracle_id": "50d6cadc-07e4-479e-90f4-e3a20f769bab",
+		"name": "Susur Secundi, Void Altar",
+		"layout": "normal",
+		"type_line": "Land — Planet",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Station"
+		],
+		"produced_mana": [
+			"B"
+		],
+		"oracle_text": "This land enters tapped.\n{T}: Add {B}.\nStation (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.)\n12+ | {1}{B}, {T}, Pay 2 life, Sacrifice a creature: Draw cards equal to the sacrificed creature's power. Activate only as a sorcery."
+	},
+	{
+		"id": "11da39d6-cfa6-498d-91b1-11454cc7e5a3",
+		"oracle_id": "df08ac72-010f-42f8-beb3-6d645c638e1e",
+		"name": "Uthros, Titanic Godcore",
+		"layout": "normal",
+		"type_line": "Land — Planet",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Station"
+		],
+		"produced_mana": [
+			"U"
+		],
+		"oracle_text": "This land enters tapped.\n{T}: Add {U}.\nStation (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.)\n12+ | {U}, {T}: Add {U} for each artifact you control."
+	},
+	{
+		"id": "68a19f91-82b2-4f60-94a1-911d817125a1",
+		"oracle_id": "393a254f-be31-431a-9341-a51286f8cbce",
+		"name": "Blast Zone",
+		"layout": "normal",
+		"type_line": "Land",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "This land enters with a charge counter on it.\n{T}: Add {C}.\n{X}{X}, {T}: Put X charge counters on this land.\n{3}, {T}, Sacrifice this land: Destroy each nonland permanent with mana value equal to the number of charge counters on this land."
+	},
+	{
+		"id": "016a3d0d-08f5-4352-97a2-262b802c46e2",
+		"oracle_id": "d98b4250-3492-4864-9c4c-42db09b3ccd4",
+		"name": "Cascading Cataracts",
+		"layout": "normal",
+		"type_line": "Land",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Indestructible"
+		],
+		"produced_mana": [
+			"B",
+			"C",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Indestructible\n{T}: Add {C}.\n{5}, {T}: Add five mana in any combination of colors."
+	},
+	{
+		"id": "1617ef81-5815-47e1-9532-2af791bbd5b3",
+		"oracle_id": "ed73de2b-d7f4-48d9-9be2-aa9d111b7aa7",
+		"name": "Contested War Zone",
+		"layout": "normal",
+		"type_line": "Land",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "Whenever a creature deals combat damage to you, that creature's controller gains control of this land.\n{T}: Add {C}.\n{1}, {T}: Attacking creatures get +1/+0 until end of turn."
+	},
+	{
+		"id": "463d8132-fe98-4b71-b6a8-0feb4d40a391",
+		"oracle_id": "9f12bf9a-6e1a-4377-b4af-e8cabd3ee58a",
+		"name": "Deserted Temple",
+		"layout": "normal",
+		"type_line": "Land",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}.\n{1}, {T}: Untap target land."
+	},
+	{
+		"id": "0c0b83b9-f6fd-4236-b96f-54c46b76be26",
+		"oracle_id": "d3df7128-31dd-4d71-90be-87e2e9ff51b4",
+		"name": "Dust Bowl",
+		"layout": "normal",
+		"type_line": "Land",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}.\n{3}, {T}, Sacrifice a land: Destroy target nonbasic land."
+	},
+	{
+		"id": "064a2fe8-0867-420f-b35c-71c3231a73ed",
+		"oracle_id": "6b3cc59a-7ea5-4eb5-9bf9-5a9c07f80e2b",
+		"name": "Mutavault",
+		"layout": "normal",
+		"type_line": "Land",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}.\n{1}: This land becomes a 2/2 creature with all creature types until end of turn. It's still a land."
+	},
+	{
+		"id": "c25ad164-4076-496d-833c-d607391b1ac8",
+		"oracle_id": "d27bb97d-286b-4947-8d7b-443e4df93319",
+		"name": "Nesting Grounds",
+		"layout": "normal",
+		"type_line": "Land",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}.\n{1}, {T}: Move a counter from target permanent you control onto a second target permanent. Activate only as a sorcery."
+	},
+	{
+		"id": "2375d88b-b49f-43b2-a4cd-bfa2c9faa879",
+		"oracle_id": "9c58d241-4d9f-4b46-b8ee-f4587f9acfd6",
+		"name": "Plaza of Heroes",
+		"layout": "normal",
+		"type_line": "Land",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"B",
+			"C",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a legendary spell.\n{T}: Add one mana of any color among legendary permanents you control.\n{3}, {T}, Exile this land: Target legendary creature gains hexproof and indestructible until end of turn."
+	},
+	{
+		"id": "16d147fe-1411-4c46-9afd-6e2b7612c0a5",
+		"oracle_id": "508189e1-9cef-4f9c-8ff1-078c99a0f603",
+		"name": "Sunken Citadel",
+		"layout": "normal",
+		"type_line": "Land — Cave",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "This land enters tapped. As it enters, choose a color.\n{T}: Add one mana of the chosen color.\n{T}: Add two mana of the chosen color. Spend this mana only to activate abilities of land sources."
+	},
+	{
+		"id": "4bdd6634-6de1-4938-9038-317c15c8bfc7",
+		"oracle_id": "a949c96c-362c-45a3-bd5c-ce5ce153ee9e",
+		"name": "Terrain Generator",
+		"layout": "normal",
+		"type_line": "Land",
+		"cmc": 0.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "{T}: Add {C}.\n{2}, {T}: You may put a basic land card from your hand onto the battlefield tapped."
+	},
+	{
+		"id": "03fcb1c5-7fad-43df-901f-6389ee886340",
+		"oracle_id": "7d54a535-e924-47c7-81db-e04df1c3f44e",
+		"name": "Belligerent Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Sliver creatures you control have menace. (They can't be blocked except by two or more creatures.)",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "7066c9ab-9420-46f9-a6c7-ce4d5273e2fa",
+		"oracle_id": "a64656b2-0f0c-4239-9dfe-a9ddc7ada733",
+		"name": "Bladeback Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Hellbent"
+		],
+		"oracle_text": "Hellbent — As long as you have no cards in hand, Sliver creatures you control have \"{T}: This creature deals 1 damage to target player or planeswalker.\"",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "d44db4fa-8b13-4eb2-a66e-a55b2e0c0fb3",
+		"oracle_id": "e0f05979-daba-43eb-b356-24284e7ca99c",
+		"name": "Blur Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Sliver creatures you control have haste. (They can attack and {T} as soon as they come under your control.)",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "7ae24f37-0788-4f53-af5a-c6c1f2b64894",
+		"oracle_id": "1d95ad32-768f-40a1-a461-e0562326b2b7",
+		"name": "Bonescythe Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{3}{W}",
+		"cmc": 4.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Sliver creatures you control have double strike. (They deal both first-strike and regular combat damage.)",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "023dd90c-eb55-4876-94c9-b8058c80e82d",
+		"oracle_id": "9b33059c-c862-4452-8609-14a0e2551fb3",
+		"name": "Cleaving Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{3}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Sliver creatures you control get +2/+0.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "82008a62-5d70-4e7d-8891-34c5b9c2ef59",
+		"oracle_id": "f943c005-9b77-411a-b522-1182e22724e1",
+		"name": "Cloudshredder Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{R}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"R",
+			"W"
+		],
+		"color_identity": [
+			"R",
+			"W"
+		],
+		"oracle_text": "Sliver creatures you control have flying and haste.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "f5994259-8d16-4f12-b528-1821005f79af",
+		"oracle_id": "458ca9f4-4622-48e1-9ca1-6a8117188973",
+		"name": "Diffusion Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "Whenever a Sliver creature you control becomes the target of a spell or ability an opponent controls, counter that spell or ability unless its controller pays {2}.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "cf8c12ff-036e-4eeb-95fb-7564ae728936",
+		"oracle_id": "d1678eed-a335-454c-9fa1-749317500a36",
+		"name": "Dregscape Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Unearth"
+		],
+		"oracle_text": "Each Sliver creature card in your graveyard has unearth {2}.\nUnearth {2} ({2}: Return this card from your graveyard to the battlefield. It gains haste. Exile it at the beginning of the next end step or if it would leave the battlefield. Unearth only as a sorcery.)",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "6ed0f6a5-ed40-44fc-a5e1-3f8bb968d1d9",
+		"oracle_id": "f9726123-f87b-41bb-9b6f-6d2fbcf0eae2",
+		"name": "Enduring Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Outlast"
+		],
+		"oracle_text": "Outlast {2} ({2}, {T}: Put a +1/+1 counter on this creature. Outlast only as a sorcery.)\nOther Sliver creatures you control have outlast {2}.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "7f5c4368-4f2e-4f5f-8944-8b0d49ab3e38",
+		"oracle_id": "f664596a-9ad1-4db3-95b0-457698ad2f66",
+		"name": "First Sliver's Chosen",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{4}{W}",
+		"cmc": 5.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Sliver creatures you control have exalted. (Whenever a creature you control attacks alone, it gets +1/+1 until end of turn for each instance of exalted among permanents you control.)",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "c444a566-bcb1-424b-b66b-55ce87e4d98f",
+		"oracle_id": "739ad367-a4ff-4779-8888-3c27f0f60253",
+		"name": "Hollowhead Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Sliver creatures you control have \"{T}, Discard a card: Draw a card.\"",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "9a4f8d9a-3760-449e-b8a6-72b2a641ff23",
+		"oracle_id": "8ca33b31-4707-40d0-b4ed-cbe625793122",
+		"name": "Lancer Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Sliver creatures you control have first strike.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "e0de3c85-0662-4374-bd21-65d3a34f2263",
+		"oracle_id": "334f673e-7cfa-432c-93aa-41adfbb99113",
+		"name": "Lavabelly Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{1}{R}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"R",
+			"W"
+		],
+		"color_identity": [
+			"R",
+			"W"
+		],
+		"oracle_text": "Sliver creatures you control have \"When this creature enters, it deals 1 damage to target player or planeswalker and you gain 1 life.\"",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "971f81ce-8731-4ff7-9bd8-8d108217fad2",
+		"oracle_id": "f104b361-8000-4eda-b530-1502528e09f9",
+		"name": "Leeching Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Whenever a Sliver you control attacks, defending player loses 1 life.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "f84667e2-7d9e-478c-826c-9701ad02b594",
+		"oracle_id": "bd47398d-da35-4a09-8754-771af91b14f4",
+		"name": "Manaweft Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Sliver creatures you control have \"{T}: Add one mana of any color.\"",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "06206a5b-ea4b-4b15-b61f-e0543077d4fb",
+		"oracle_id": "6b589e70-9c1d-48dd-a597-479959e692bf",
+		"name": "Predatory Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Sliver creatures you control get +1/+1.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "9bb0d1e8-fc95-4698-9df7-a09f790c490c",
+		"oracle_id": "7c3dcfea-f42c-4515-9b7d-6e9d8cb4d7f9",
+		"name": "Scuttling Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver Trilobite",
+		"mana_cost": "{2}{U}",
+		"cmc": 3.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "Sliver creatures you control have \"{2}: Untap this creature.\"",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "75abe731-5b63-4142-a366-129f3104c94c",
+		"oracle_id": "1d0f1186-be6c-45c3-9703-f0c1e13892fb",
+		"name": "Sentinel Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Sliver creatures you control have vigilance. (Attacking doesn't cause them to tap.)",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "2b902f64-7795-4f1f-81e6-26db7c78a10c",
+		"oracle_id": "e4fe33e7-b952-4152-8c83-81d948756d2f",
+		"name": "Sliver Hivelord",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Sliver",
+		"mana_cost": "{W}{U}{B}{R}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"color_identity": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Sliver creatures you control have indestructible. (Damage and effects that say \"destroy\" don't destroy them.)",
+		"power": "5",
+		"toughness": "5"
+	},
+	{
+		"id": "01fb60c9-d10d-4966-b9bd-788fabc182d2",
+		"oracle_id": "c4d2c804-1448-4639-b41b-0a86bac083b9",
+		"name": "Spiteful Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Sliver creatures you control have \"Whenever this creature is dealt damage, it deals that much damage to target player or planeswalker.\"",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "c15d6329-ffb1-43fd-8558-60c8315f5b91",
+		"oracle_id": "ae58e71c-b617-404f-a5dc-5e6a487f2675",
+		"name": "Steelform Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Sliver creatures you control get +0/+1.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "d4652793-6f02-4bb6-8f71-eef302a001c6",
+		"oracle_id": "6a15599d-8b00-4e0f-ac0c-d05f07c1e50d",
+		"name": "Striking Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Sliver creatures you control have first strike. (They deal combat damage before creatures without first strike.)",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "88b074f3-13fc-44df-84e1-e557b045fb4f",
+		"oracle_id": "536c36d9-5ef4-441c-a6c8-5806644d805c",
+		"name": "Tempered Sliver",
+		"layout": "normal",
+		"type_line": "Creature — Sliver",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Sliver creatures you control have \"Whenever this creature deals combat damage to a player, put a +1/+1 counter on it.\"",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "24b23aef-6aca-4316-b904-76d4d1070e95",
+		"oracle_id": "55e4d4b2-1bd8-4c29-a21a-c014a974b715",
+		"name": "The First Sliver",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Sliver",
+		"mana_cost": "{W}{U}{B}{R}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"color_identity": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"keywords": [
+			"Cascade"
+		],
+		"oracle_text": "Cascade (When you cast this spell, exile cards from the top of your library until you exile a nonland card that costs less. You may cast it without paying its mana cost. Put the exiled cards on the bottom in a random order.)\nSliver spells you cast have cascade.",
+		"power": "7",
+		"toughness": "7"
+	},
+	{
+		"id": "22d69040-2065-4975-88d3-60bd32731771",
+		"oracle_id": "43b5e462-d860-473d-828f-6c513fc7768a",
+		"name": "Admiral Beckett Brass",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Human Pirate",
+		"mana_cost": "{1}{U}{B}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"B",
+			"R",
+			"U"
+		],
+		"color_identity": [
+			"B",
+			"R",
+			"U"
+		],
+		"oracle_text": "Other Pirates you control get +1/+1.\nAt the beginning of your end step, gain control of target nonland permanent controlled by a player who was dealt combat damage by three or more Pirates this turn.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "d5017dbc-07fd-45ea-9629-7c584144e8be",
+		"oracle_id": "a7ec13c6-7ade-433a-b5a2-047854eef486",
+		"name": "Corsair Captain",
+		"layout": "normal",
+		"type_line": "Creature — Human Pirate",
+		"mana_cost": "{2}{U}",
+		"cmc": 3.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Treasure"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "When this creature enters, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nOther Pirates you control get +1/+1.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "d051f427-77a9-4217-bf4b-c77f05fb2498",
+		"oracle_id": "4ec9d9eb-14e2-47ea-88a2-d2394e363784",
+		"name": "Spyglass Siren",
+		"layout": "normal",
+		"type_line": "Creature — Siren Pirate",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Flying",
+			"Explore"
+		],
+		"oracle_text": "Flying\nWhen this creature enters, create a Map token. (It's an artifact with \"{1}, {T}, Sacrifice this token: Target creature you control explores. Activate only as a sorcery.\")",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "143e9845-8a11-4fc4-b116-29a929985146",
+		"oracle_id": "8ab49974-3f06-4b6b-a416-d6f872b3887f",
+		"name": "Staunch Crewmate",
+		"layout": "normal",
+		"type_line": "Creature — Human Pirate",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "When this creature enters, look at the top four cards of your library. You may reveal an artifact or Pirate card from among them and put it into your hand. Put the rest on the bottom of your library in a random order.",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
+		"id": "146c0cab-5f6b-425d-9f50-33d8da266235",
+		"oracle_id": "248d7759-aa73-4430-aa86-d45dc607944b",
+		"name": "Burning Sun's Avatar",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur Avatar",
+		"mana_cost": "{3}{R}{R}{R}",
+		"cmc": 6.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "When this creature enters, it deals 3 damage to target opponent or planeswalker and 3 damage to up to one target creature.",
+		"power": "6",
+		"toughness": "6"
+	},
+	{
+		"id": "fb56d3be-40e8-42fc-9d07-c3effe757052",
+		"oracle_id": "8c411f4e-a091-447c-9450-d895b10b4985",
+		"name": "Carnage Tyrant",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{4}{G}{G}",
+		"cmc": 6.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Hexproof",
+			"Trample"
+		],
+		"oracle_text": "This spell can't be countered.\nTrample, hexproof",
+		"power": "7",
+		"toughness": "6"
+	},
+	{
+		"id": "98a55e1c-ec67-4300-9820-e5812438ad18",
+		"oracle_id": "21dd60d5-76c8-469e-8c4e-112e377d2d59",
+		"name": "Charging Monstrosaur",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{4}{R}",
+		"cmc": 5.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Haste",
+			"Trample"
+		],
+		"oracle_text": "Trample, haste",
+		"power": "5",
+		"toughness": "5"
+	},
+	{
+		"id": "3e97c609-3932-4428-96d4-1c97e61f0abb",
+		"oracle_id": "7514e401-7aa1-405d-9f7a-312b4e630cc2",
+		"name": "Etali, Primal Conqueror // Etali, Primal Sickness",
+		"layout": "transform",
+		"type_line": "Legendary Creature — Elder Dinosaur // Legendary Creature — Phyrexian Elder Dinosaur",
+		"cmc": 7.0,
+		"color_identity": [
+			"G",
+			"R"
+		],
+		"keywords": [
+			"Indestructible",
+			"Transform",
+			"Trample"
+		],
+		"card_faces": [
+			{
+				"name": "Etali, Primal Conqueror",
+				"type_line": "Legendary Creature — Elder Dinosaur",
+				"mana_cost": "{5}{R}{R}",
+				"oracle_text": "Trample\nWhen Etali enters, each player exiles cards from the top of their library until they exile a nonland card. You may cast any number of spells from among the nonland cards exiled this way without paying their mana costs.\n{9}{G/P}: Transform Etali. Activate only as a sorcery.",
+				"power": "7",
+				"toughness": "7",
+				"colors": [
+					"R"
+				]
+			},
+			{
+				"name": "Etali, Primal Sickness",
+				"type_line": "Legendary Creature — Phyrexian Elder Dinosaur",
+				"oracle_text": "Trample, indestructible\nWhenever Etali deals combat damage to a player, they get that many poison counters. (A player with ten or more poison counters loses the game.)",
+				"power": "11",
+				"toughness": "11",
+				"colors": [
+					"G",
+					"R"
+				],
+				"color_indicator": [
+					"G",
+					"R"
+				]
+			}
+		]
+	},
+	{
+		"id": "5d9951d1-3228-4d69-8e63-6e6f0a893a86",
+		"oracle_id": "b0b6be0c-41cf-4757-9f0e-87227b6ba6b3",
+		"name": "Ghalta, Primal Hunger",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Elder Dinosaur",
+		"mana_cost": "{10}{G}{G}",
+		"cmc": 12.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Trample"
+		],
+		"oracle_text": "This spell costs {X} less to cast, where X is the total power of creatures you control.\nTrample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)",
+		"power": "12",
+		"toughness": "12"
+	},
+	{
+		"id": "6ec9fce0-aa23-4c77-a2fb-c74b31d36f92",
+		"oracle_id": "a311daab-40dc-4433-9ed8-feab7c558bbf",
+		"name": "Gishath, Sun's Avatar",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Dinosaur Avatar",
+		"mana_cost": "{5}{R}{G}{W}",
+		"cmc": 8.0,
+		"colors": [
+			"G",
+			"R",
+			"W"
+		],
+		"color_identity": [
+			"G",
+			"R",
+			"W"
+		],
+		"keywords": [
+			"Vigilance",
+			"Haste",
+			"Trample"
+		],
+		"oracle_text": "Vigilance, trample, haste\nWhenever Gishath deals combat damage to a player, reveal that many cards from the top of your library. Put any number of Dinosaur creature cards from among them onto the battlefield and the rest on the bottom of your library in a random order.",
+		"power": "7",
+		"toughness": "6"
+	},
+	{
+		"id": "d39e00aa-9af9-4e53-8540-3fb56009c9b4",
+		"oracle_id": "178a79e2-64fd-4777-95fe-98b7834a642a",
+		"name": "Quartzwood Crasher",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur Beast",
+		"mana_cost": "{2}{R}{R}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G",
+			"R"
+		],
+		"color_identity": [
+			"G",
+			"R"
+		],
+		"keywords": [
+			"Trample"
+		],
+		"oracle_text": "Trample\nWhenever one or more creatures you control with trample deal combat damage to a player, create an X/X green Dinosaur Beast creature token with trample, where X is the amount of damage those creatures dealt to that player.",
+		"power": "6",
+		"toughness": "6"
+	},
+	{
+		"id": "38a51e82-cbfc-4487-9a81-6e793e93f545",
+		"oracle_id": "0673f4e0-66ff-458c-b4ba-eb067e560cce",
+		"name": "Regisaur Alpha",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{3}{R}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G",
+			"R"
+		],
+		"color_identity": [
+			"G",
+			"R"
+		],
+		"oracle_text": "Other Dinosaurs you control have haste.\nWhen this creature enters, create a 3/3 green Dinosaur creature token with trample.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "0b384383-c069-40ab-b078-04d00c103963",
+		"oracle_id": "80bb9ce4-1f3c-42ca-b75f-9a6b2f42073b",
+		"name": "Ripjaw Raptor",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{2}{G}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Enrage"
+		],
+		"oracle_text": "Enrage — Whenever this creature is dealt damage, draw a card.",
+		"power": "4",
+		"toughness": "5"
+	},
+	{
+		"id": "8be37115-b4aa-437a-9b72-01af0cf0a0cd",
+		"oracle_id": "6cac6f76-f3c6-4b00-a468-166b07853401",
+		"name": "Shifting Ceratops",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{2}{G}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Protection"
+		],
+		"oracle_text": "This spell can't be countered.\nProtection from blue (This creature can't be blocked, targeted, dealt damage, enchanted, or equipped by anything blue.)\n{G}: This creature gains your choice of reach, trample, or haste until end of turn.",
+		"power": "5",
+		"toughness": "4"
+	},
+	{
+		"id": "3d8ac2b0-47ea-4aa3-bf24-c78227a0c913",
+		"oracle_id": "7fe39c74-cb7c-4eee-a657-8a99a4ab383a",
+		"name": "Territorial Allosaurus",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{2}{G}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Fight",
+			"Kicker"
+		],
+		"oracle_text": "Kicker {2}{G} (You may pay an additional {2}{G} as you cast this spell.)\nWhen this creature enters, if it was kicked, it fights another target creature.",
+		"power": "5",
+		"toughness": "5"
+	},
+	{
+		"id": "38c3a774-986d-4702-81c3-915138d3d718",
+		"oracle_id": "e87a4461-f3d1-443f-ad4c-dba91a993809",
+		"name": "Tranquil Frillback",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, you may pay {G} up to three times. When you pay this cost one or more times, choose up to that many —\n• Destroy target artifact or enchantment.\n• Exile target player's graveyard.\n• You gain 4 life.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "474aa068-bf84-46c6-a94c-9af1d69ad03a",
+		"oracle_id": "6ee71432-a44d-495e-86ea-d495d891c331",
+		"name": "Verdant Sun's Avatar",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur Avatar",
+		"mana_cost": "{5}{G}{G}",
+		"cmc": 7.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Whenever this creature or another creature you control enters, you gain life equal to that creature's toughness.",
+		"power": "5",
+		"toughness": "5"
+	},
+	{
+		"id": "05c5a9a8-badd-43ab-8408-a13e75407681",
+		"oracle_id": "23270e4a-a222-4ffb-a946-d0e20d665187",
+		"name": "Zacama, Primal Calamity",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Elder Dinosaur",
+		"mana_cost": "{6}{R}{G}{W}",
+		"cmc": 9.0,
+		"colors": [
+			"G",
+			"R",
+			"W"
+		],
+		"color_identity": [
+			"G",
+			"R",
+			"W"
+		],
+		"keywords": [
+			"Reach",
+			"Vigilance",
+			"Trample"
+		],
+		"oracle_text": "Reach, vigilance, trample\nWhen Zacama enters, if you cast it, untap all lands you control.\n{2}{R}: Zacama deals 3 damage to target creature.\n{2}{G}: Destroy target artifact or enchantment.\n{2}{W}: You gain 3 life.",
+		"power": "9",
+		"toughness": "9"
+	},
+	{
+		"id": "8467a75f-5013-47c4-ba53-967cb1a593b4",
+		"oracle_id": "6f6601bc-cb12-4054-9027-e4a0ebdae1a3",
+		"name": "Boots of Speed",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +1/+0 and has haste.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "779fa44a-444b-47fc-882b-d9da7714bd02",
+		"oracle_id": "db221948-fcb9-4ef9-ae69-70266235dd04",
+		"name": "Ceremonial Knife",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +1/+0 and has \"Whenever this creature deals combat damage, create a Blood token.\" (It's an artifact with \"{1}, {T}, Discard a card, Sacrifice this token: Draw a card.\")\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "6b21b1dc-a0a7-44c6-8412-4a9330fb3de8",
+		"oracle_id": "68fb8f21-4403-4829-8826-f2418664197e",
+		"name": "Cliffhaven Kitesail",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "When this Equipment enters, attach it to target creature you control.\nEquipped creature has flying.\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "f50acbb6-b295-4aaa-bd75-7a94b704b945",
+		"oracle_id": "8ec03b88-8d3a-4a32-8b7c-7da59b0c03d0",
+		"name": "Colossus Hammer",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +10/+10 and loses flying.\nEquip {8} ({8}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "c304118a-c83b-490a-b0e2-721734a996ee",
+		"oracle_id": "7ceec1fd-4af5-40d4-9d17-424e21889d64",
+		"name": "Dueling Rapier",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Equip",
+			"Flash"
+		],
+		"oracle_text": "Flash\nWhen this Equipment enters, attach it to target creature you control.\nEquipped creature gets +2/+0.\nEquip {4} ({4}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "a241317d-2277-467e-a8f9-aa71c944e244",
+		"oracle_id": "c1624d10-8838-4af8-aea1-a96c0fe6fd6b",
+		"name": "Goldvein Pick",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Treasure",
+			"Equip"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Equipped creature gets +1/+1.\nWhenever equipped creature deals combat damage to a player, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "060518c9-a76c-410e-8a90-fc1d24747f74",
+		"oracle_id": "ab747483-2aa1-4b25-b2fa-cf7372a1b1dc",
+		"name": "Jousting Lance",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +2/+0.\nDuring your turn, equipped creature has first strike.\nEquip {3} ({3}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "be2f4165-f87f-454b-b955-e4477c864e95",
+		"oracle_id": "dd86d11f-0bd8-49a9-936d-e407ea2c1818",
+		"name": "Mask of Immolation",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "When this Equipment enters, create a 1/1 red Elemental creature token, then attach this Equipment to it.\nEquipped creature has \"Sacrifice this creature: It deals 1 damage to any target.\"\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "e7624e84-93ce-4983-8624-ebc934cab67f",
+		"oracle_id": "57f2858e-5793-41fc-9bbb-1fdd3b99fe79",
+		"name": "Mirror Shield",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +0/+2 and has hexproof and \"Whenever a creature with deathtouch blocks or becomes blocked by this creature, destroy that creature.\"\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "c5101637-3232-43d8-86c2-1d9641463612",
+		"oracle_id": "d851312f-8b4e-4d8e-bfee-c470853be930",
+		"name": "Relic Axe",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "When this Equipment enters, attach it to target creature you control.\nEquipped creature gets +1/+1. If it's a Warrior, it gets +2/+1 instead.\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "9e09a78c-a213-48bb-ad64-1ae578859ea0",
+		"oracle_id": "308d7868-49f9-47a3-a7b1-4b0332d610f1",
+		"name": "Rogue's Gloves",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Whenever equipped creature deals combat damage to a player, you may draw a card.\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "6d414410-b97a-4d7e-b177-300bc673c560",
+		"oracle_id": "2e7b4df3-7c36-469f-8db8-b3081a2c5691",
+		"name": "Scavenged Blade",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "When this Equipment enters, attach it to target creature you control.\nEquipped creature gets +2/+0.\nEquip {2}{R} ({2}{R}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "7207edf8-8534-4982-969f-df97febcb9fc",
+		"oracle_id": "d669ed30-efe9-4455-813a-c747b123333f",
+		"name": "Shield of the Realm",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "If a source would deal damage to equipped creature, prevent 2 of that damage.\nEquip {1}"
+	},
+	{
+		"id": "ab6b0291-00f8-45bf-9f3a-ee43739c2b77",
+		"oracle_id": "d895df97-e7e7-4f15-a79b-0ce8f1a252d3",
+		"name": "Spare Dagger",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +1/+0 and has \"Whenever this creature attacks, you may sacrifice Spare Dagger. When you do, this creature deals 1 damage to any target.\"\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "2318d4f8-309e-4645-b6d1-46572edd6996",
+		"oracle_id": "4f5f0988-0b1f-4f4b-bcee-cc76fa484d9e",
+		"name": "Tormentor's Helm",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{R}",
+		"cmc": 1.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +1/+1.\nWhenever equipped creature becomes blocked, it deals 1 damage to defending player.\nEquip {1} ({1}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "53b1bbce-db5b-41a5-ab0a-22c3cd4cfd8e",
+		"oracle_id": "4cdf524a-1a99-4143-823b-d3c5c867c580",
+		"name": "Colossal Plow",
+		"layout": "normal",
+		"type_line": "Artifact — Vehicle",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Crew"
+		],
+		"produced_mana": [
+			"W"
+		],
+		"oracle_text": "Whenever this Vehicle attacks, add {W}{W}{W} and you gain 3 life. Until end of turn, you don't lose this mana as steps and phases end.\nCrew 6 (Tap any number of creatures you control with total power 6 or more: This Vehicle becomes an artifact creature until end of turn.)",
+		"power": "6",
+		"toughness": "3"
+	},
+	{
+		"id": "1d241b67-c094-429a-8f78-a13ebec6bd5d",
+		"oracle_id": "66aa6905-86f9-4800-988d-ffebafd4a9dc",
+		"name": "Fifty Feet of Rope",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Venture into the dungeon"
+		],
+		"oracle_text": "Climb Over — {T}: Target Wall can't block this turn.\nTie Up — {3}, {T}: Target creature doesn't untap during its controller's next untap step.\nRappel Down — {4}, {T}: Venture into the dungeon. Activate only as a sorcery. (Enter the first room or advance to the next room.)"
+	},
+	{
+		"id": "81ff4bca-f552-4e89-affe-31d6c91c82fc",
+		"oracle_id": "10b8d4c7-7553-4d76-b643-d98b80701e13",
+		"name": "Gingerbrute",
+		"layout": "normal",
+		"type_line": "Artifact Creature — Food Golem",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Haste"
+		],
+		"oracle_text": "Haste (This creature can attack and {T} as soon as it comes under your control.)\n{1}: This creature can't be blocked this turn except by creatures with haste.\n{2}, {T}, Sacrifice this creature: You gain 3 life.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "b4a498d1-b260-4a85-b3de-5d6907af9a11",
+		"oracle_id": "7a6ce270-c261-422f-845f-11c22602a274",
+		"name": "Leather Armor",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature gets +0/+1 and has ward {1}. (Whenever equipped creature becomes the target of a spell or ability an opponent controls, counter it unless that player pays {1}.)\nEquip {0}. Activate only once each turn."
+	},
+	{
+		"id": "ecf1f24f-d910-4ec6-95d2-0ecaf9f051aa",
+		"oracle_id": "487485a6-cf79-48c0-bea9-0ec6b3ee253c",
+		"name": "Magistrate's Scepter",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "{4}, {T}: Put a charge counter on this artifact.\n{T}, Remove three charge counters from this artifact: Take an extra turn after this one."
+	},
+	{
+		"id": "7e955e57-0389-41eb-8cba-4b5f45a914a6",
+		"oracle_id": "3212e47a-5492-4c50-9d4a-6ea562f1a6e1",
+		"name": "Millstone",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Mill"
+		],
+		"oracle_text": "{2}, {T}: Target player mills two cards."
+	},
+	{
+		"id": "fd9e5b05-11b5-46fc-a1c8-484f41a0cee6",
+		"oracle_id": "48b84b58-1a06-4bb4-be1f-ad3ca69e66dc",
+		"name": "Orazca Relic",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Ascend"
+		],
+		"produced_mana": [
+			"C"
+		],
+		"oracle_text": "Ascend (If you control ten or more permanents, you get the city's blessing for the rest of the game.)\n{T}: Add {C}.\n{T}, Sacrifice this artifact: You gain 3 life and draw a card. Activate only if you have the city's blessing."
+	},
+	{
+		"id": "ae9a8e44-f5de-497d-be48-adf1bcbaec97",
+		"oracle_id": "691ba449-40e1-4976-8dab-9b1741ea37b8",
+		"name": "Pyre of Heroes",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "{2}, {T}, Sacrifice a creature: Search your library for a creature card that shares a creature type with the sacrificed creature and has mana value equal to 1 plus that creature's mana value. Put that card onto the battlefield, then shuffle. Activate only as a sorcery."
+	},
+	{
+		"id": "0ab97a84-fe8c-4986-afd8-3abdcc029f7f",
+		"oracle_id": "b3998d9c-56b1-486c-818c-a6882e999d54",
+		"name": "Relic Amulet",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "Whenever you cast an instant, sorcery, or Wizard spell, put a charge counter on this artifact.\n{2}, {T}, Remove all charge counters from this artifact: It deals that much damage to target creature."
+	},
+	{
+		"id": "041cb2b9-4435-426c-a639-f1e81fab5180",
+		"oracle_id": "1ff00f5b-4bf9-4724-8bb5-6b9a9eb0ec7f",
+		"name": "Replicating Ring",
+		"layout": "normal",
+		"type_line": "Snow Artifact",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "{T}: Add one mana of any color.\nAt the beginning of your upkeep, put a night counter on this artifact. Then if it has eight or more night counters on it, remove all of them and create eight colorless snow artifact tokens named Replicated Ring with \"{T}: Add one mana of any color.\""
+	},
+	{
+		"id": "59fbf45a-23b4-4d06-abd9-4cc3895cb29d",
+		"oracle_id": "a0aa1aa1-f011-4c65-9886-95521947beef",
+		"name": "Spiked Pit Trap",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Treasure",
+			"Flash"
+		],
+		"oracle_text": "Flash\n{5}, {T}, Sacrifice this artifact: Choose target creature, then roll a d20.\n1—9 | This artifact deals 5 damage to that creature.\n10—20 | This artifact deals 5 damage to that creature. Create a Treasure token."
+	},
+	{
+		"id": "1ad3c3e6-8def-478d-a379-eff380186540",
+		"oracle_id": "3df26058-c58d-4869-ae32-922d28c3aca2",
+		"name": "Treasure Chest",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Treasure"
+		],
+		"oracle_text": "{4}, Sacrifice this artifact: Roll a d20.\n1 | Trapped! — You lose 3 life.\n2—9 | Create five Treasure tokens.\n10—19 | You gain 3 life and draw three cards.\n20 | Search your library for a card. If it's an artifact card, you may put it onto the battlefield. Otherwise, put that card into your hand. Then shuffle."
+	},
+	{
+		"id": "5a6baaf6-832c-4352-8b7b-872ca559fe3b",
+		"oracle_id": "10d366cb-b92f-401c-a88e-60b267bd8ae5",
+		"name": "Weapon Rack",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{4}",
+		"cmc": 4.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "This artifact enters with three +1/+1 counters on it.\n{T}: Move a +1/+1 counter from this artifact onto target creature. Activate only as a sorcery."
+	},
+	{
+		"id": "f4acd88d-fc44-4ff8-81d7-5a8350fd6731",
+		"oracle_id": "bdf28770-0962-4317-822f-c187bc6706d1",
+		"name": "Whirlermaker",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "{4}, {T}: Create a 1/1 colorless Thopter artifact creature token with flying."
 	}
 ]`

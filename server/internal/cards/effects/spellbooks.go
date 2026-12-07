@@ -3,6 +3,8 @@ package effects
 import (
 	"fmt"
 	"slices"
+	"strconv"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -47,6 +49,13 @@ import (
 // named by its full name, as its conjurable record is. Add an owner when
 // its card is built; never change a published list without a source.
 var spellbooks = map[string][]string{
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Arms+Scavenger%22&unique=cards&order=name
+	"Arms Scavenger": {
+		"Boots of Speed", "Ceremonial Knife", "Cliffhaven Kitesail", "Colossus Hammer",
+		"Dueling Rapier", "Goldvein Pick", "Jousting Lance", "Mask of Immolation",
+		"Mirror Shield", "Relic Axe", "Rogue's Gloves", "Scavenged Blade",
+		"Shield of the Realm", "Spare Dagger", "Tormentor's Helm",
+	},
 	"Bladehold Cleaver": {
 		"Accorder Paladin", "Ardent Recruit", "Auriok Sunchaser", "Barbed Batterfist",
 		"Blade-Tribe Berserkers", "Bladehold War-Whip", "Dragonwing Glider", "Goblin Gaveleer",
@@ -58,6 +67,22 @@ var spellbooks = map[string][]string{
 		"Gingerbread Cabin", "Hall of Oracles", "Khalni Garden", "Memorial to Unity",
 		"Mobilized District", "Radiant Fountain", "Roadside Reliquary", "Scavenger Grounds",
 		"Secluded Courtyard", "Thriving Grove", "Treasure Vault",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Brazen+Boarding%22&unique=cards&order=name
+	"Brazen Boarding": {
+		"Admiral Beckett Brass", "Corsair Captain", "Spyglass Siren", "Staunch Crewmate",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Break+Expectations%22&unique=cards&order=name
+	"Break Expectations": {
+		"Colossal Plow", "Fifty Feet of Rope", "Gingerbrute", "Leather Armor",
+		"Magistrate's Scepter", "Millstone", "Orazca Relic", "Pyre of Heroes",
+		"Raiders' Karve", "Relic Amulet", "Replicating Ring", "Spiked Pit Trap",
+		"Treasure Chest", "Weapon Rack", "Whirlermaker",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Brood+Astronomer%22&unique=cards&order=name
+	"Brood Astronomer": {
+		"Adagia, Windswept Bastion", "Evendo, Waking Haven", "Kavaron, Memorial World", "Susur Secundi, Void Altar",
+		"Uthros, Titanic Godcore",
 	},
 	"Contagion Dispenser": {
 		"Bloom Hulk", "Cankerbloom", "Contagion Clasp", "Contagion Engine",
@@ -75,6 +100,13 @@ var spellbooks = map[string][]string{
 		"Ancient Imperiosaur", "Conclave Tribunal", "Knight-Errant of Eos", "Loxodon Restorer",
 		"March of the Multitudes", "Nissa's Expedition", "Overwhelm", "Triplicate Spirits",
 		"Venerated Loxodon",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Eumidian+Lifeseed%22&unique=cards&order=name
+	"Eumidian Lifeseed": {
+		"Adagia, Windswept Bastion", "Blast Zone", "Cascading Cataracts", "Contested War Zone",
+		"Deserted Temple", "Dust Bowl", "Evendo, Waking Haven", "Kavaron, Memorial World",
+		"Mutavault", "Nesting Grounds", "Plaza of Heroes", "Sunken Citadel",
+		"Susur Secundi, Void Altar", "Terrain Generator", "Uthros, Titanic Godcore",
 	},
 	"Experimental Pilot": {
 		"Bomat Bazaar Barge", "Cultivator's Caravan", "Daredevil Dragster", "Demolition Stomper",
@@ -119,11 +151,27 @@ var spellbooks = map[string][]string{
 	"Saint Elenda": {
 		"Faith's Fetters", "Inspiring Cleric", "Invoke the Divine", "Ritual of Rejuvenation",
 	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Scalespeaker+Shepherd%22&unique=cards&order=name
+	"Scalespeaker Shepherd": {
+		"Ancient Imperiosaur", "Burning Sun's Avatar", "Carnage Tyrant", "Charging Monstrosaur",
+		"Etali, Primal Conqueror", "Ghalta, Primal Hunger", "Gishath, Sun's Avatar", "Quartzwood Crasher",
+		"Regisaur Alpha", "Ripjaw Raptor", "Shifting Ceratops", "Territorial Allosaurus",
+		"Tranquil Frillback", "Verdant Sun's Avatar", "Zacama, Primal Calamity",
+	},
 	"Slayer's Bounty": {
 		"Bound in Gold", "Bounty Agent", "Bring to Trial", "Collar the Culprit",
 		"Compulsory Rest", "Expel", "Fairgrounds Warden", "Glass Casket",
 		"Iron Verdict", "Luminous Bonds", "Outflank", "Raise the Alarm",
 		"Reprobation", "Seal Away", "Summary Judgment",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Sliver+Weftwinder%22&unique=cards&order=name
+	"Sliver Weftwinder": {
+		"Belligerent Sliver", "Bladeback Sliver", "Blur Sliver", "Bonescythe Sliver",
+		"Cleaving Sliver", "Cloudshredder Sliver", "Diffusion Sliver", "Dregscape Sliver",
+		"Enduring Sliver", "First Sliver's Chosen", "Hollowhead Sliver", "Lancer Sliver",
+		"Lavabelly Sliver", "Leeching Sliver", "Manaweft Sliver", "Predatory Sliver",
+		"Scuttling Sliver", "Sentinel Sliver", "Sliver Hivelord", "Spiteful Sliver",
+		"Steelform Sliver", "Striking Sliver", "Tempered Sliver", "The First Sliver",
 	},
 	"Tajic, Legion's Valor": {
 		"Aurelia, the Law Above", "Boros Recruit", "Skyknight Legionnaire", "Spark Trooper",
@@ -140,6 +188,16 @@ var spellbooks = map[string][]string{
 		"Nadir Kraken", "Pouncing Shoreshark", "Riptide Turtle", "Ruin Crab",
 		"Sea-Dasher Octopus", "Serpent of Yawning Depths", "Sigiled Starfish", "Spined Megalodon",
 		"Stinging Lionfish", "Voracious Greatshark", "Wormhole Serpent",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Volatile+Orbit%22&unique=cards&order=name
+	"Volatile Orbit": {
+		"Adagia, Windswept Bastion", "Evendo, Waking Haven", "Kavaron, Memorial World", "Susur Secundi, Void Altar",
+		"Uthros, Titanic Godcore",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Vv%27viza%2C+Orbital+Overseer%22&unique=cards&order=name
+	"Vv'viza, Orbital Overseer": {
+		"Adagia, Windswept Bastion", "Evendo, Waking Haven", "Kavaron, Memorial World", "Susur Secundi, Void Altar",
+		"Uthros, Titanic Godcore",
 	},
 }
 
@@ -182,12 +240,12 @@ func CheckSpellbook(owner string) string {
 }
 
 // DraftFromSpellbook is "draft a card from <Book>'s spellbook": three
-// different cards are chosen at random from the list, the effect's
-// controller picks one, and that card is conjured into Zone (the hand
-// when zero). Tapped enters a battlefield draft tapped. ThenTail, when
-// set, runs once the card has landed, with its ID as the outcome's only
-// ID ("then exile it", "it perpetually becomes …", "then discard a
-// card"), as a keyed tail carrying the effect's controller and source.
+// different cards are chosen at random from the list, the drafting player
+// picks one, and that card is conjured into Zone (the hand when zero).
+// Tapped enters a battlefield draft tapped. ThenTail, when set, runs once
+// the card has landed, with its ID as the outcome's only ID ("then exile
+// it", "it perpetually becomes …", "then discard a card"), as a keyed tail
+// carrying the effect's controller and source.
 type DraftFromSpellbook struct {
 	Book     string
 	Zone     game.ZoneKind
@@ -198,6 +256,12 @@ type DraftFromSpellbook struct {
 	// draft carries the first card).
 	Carry []uuid.UUID
 	N     int
+	// Player drafts, when it is not the effect's controller ("that player
+	// drafts a card from Break Expectations's spellbook"): they pick the
+	// card and own it. Zero is the controller.
+	Player uuid.UUID
+	// Reveal reveals a card drafted into a hand ("and reveals it").
+	Reveal bool
 }
 
 func (d DraftFromSpellbook) Apply(ctx *Context) error {
@@ -207,18 +271,26 @@ func (d DraftFromSpellbook) Apply(ctx *Context) error {
 		then.Carry = slices.Clone(d.Carry)
 		then.N = d.N
 	}
-	names := DrawFromSpellbook(ctx, d.Book, SpellbookDraftSize)
-	return offerSpellbookCards(ctx, "Draft a card from "+d.Book+"'s spellbook", names, d.Zone, d.Tapped, then)
+	who := d.Player
+	if who == uuid.Nil {
+		who = ctx.Controller()
+	}
+	names := DrawFromSpellbookFor(ctx, who, d.Book, SpellbookDraftSize)
+	return offerSpellbookCards(ctx, who, "Draft a card from "+d.Book+"'s spellbook", names, spellbookEntry{Zone: d.Zone, Tapped: d.Tapped, Reveal: d.Reveal}, then)
 }
 
 // ConjureFromSpellbookOfYourChoice is "conjure a card of your choice from
 // <Book>'s spellbook into <Zone>" (Saint Elenda): the whole list is
 // offered, the controller picks one, and it is conjured. ThenTail as for
-// DraftFromSpellbook.
+// DraftFromSpellbook. Tapped and CounterKind/CounterN are for a battlefield
+// conjure ("onto the battlefield tapped with eight charge counters on it").
 type ConjureFromSpellbookOfYourChoice struct {
-	Book     string
-	Zone     game.ZoneKind
-	ThenTail game.TailRef
+	Book        string
+	Zone        game.ZoneKind
+	Tapped      bool
+	CounterKind string
+	CounterN    int
+	ThenTail    game.TailRef
 }
 
 func (c ConjureFromSpellbookOfYourChoice) Apply(ctx *Context) error {
@@ -226,7 +298,8 @@ func (c ConjureFromSpellbookOfYourChoice) Apply(ctx *Context) error {
 	if c.ThenTail != (game.TailRef{}) {
 		then = ctx.Tail(c.ThenTail)
 	}
-	return offerSpellbookCards(ctx, "Conjure a card of your choice from "+c.Book+"'s spellbook", Spellbook(c.Book), c.Zone, false, then)
+	return offerSpellbookCards(ctx, ctx.Controller(), "Conjure a card of your choice from "+c.Book+"'s spellbook", Spellbook(c.Book),
+		spellbookEntry{Zone: c.Zone, Tapped: c.Tapped, CounterKind: c.CounterKind, CounterN: c.CounterN}, then)
 }
 
 // SpellbookCardsWithManaValue lists the cards of `owner`'s spellbook whose
@@ -246,10 +319,15 @@ func SpellbookCardsWithManaValue(owner string, mv int) []string {
 // spellbook at random, on the keyed pick stream (a restore replays it).
 // Caller holds g.mu.
 func DrawFromSpellbook(ctx *Context, owner string, n int) []string {
+	return DrawFromSpellbookFor(ctx, ctx.Controller(), owner, n)
+}
+
+// DrawFromSpellbookFor is DrawFromSpellbook for the draw `who` makes.
+func DrawFromSpellbookFor(ctx *Context, who uuid.UUID, owner string, n int) []string {
 	pool := Spellbook(owner)
 	var out []string
 	for len(out) < n && len(pool) > 0 {
-		name := ctx.Game.ConjureRandomNameForEffect(ctx.Controller(), ctx.Source(), pool)
+		name := ctx.Game.ConjureRandomNameForEffect(who, ctx.Source(), pool)
 		out = append(out, name)
 		pool = slices.DeleteFunc(pool, func(s string) bool { return s == name })
 	}
@@ -265,23 +343,66 @@ func spellbookPickZone(z game.ZoneKind) game.ZoneKind {
 	return z
 }
 
-// offerSpellbookCards asks the controller to pick one of names and
-// conjures it. The prompt's Words are the destination zone, "tapped" or
-// "", then the offered names, which is everything the keyed answer reads.
-func offerSpellbookCards(ctx *Context, question string, names []string, zone game.ZoneKind, tapped bool, then game.KeyedTail) error {
+// spellbookEntry is where a spellbook card goes and how it enters.
+type spellbookEntry struct {
+	Zone        game.ZoneKind
+	Tapped      bool
+	Reveal      bool
+	CounterKind string
+	CounterN    int
+}
+
+// flags is the entry as the pick prompt's second word: "" , "tapped" (the
+// first shape of the key) or comma-joined "tapped", "reveal" and
+// "counters:<kind>:<n>".
+func (e spellbookEntry) flags() string {
+	var f []string
+	if e.Tapped {
+		f = append(f, "tapped")
+	}
+	if e.Reveal {
+		f = append(f, "reveal")
+	}
+	if e.CounterKind != "" && e.CounterN > 0 {
+		f = append(f, fmt.Sprintf("counters:%s:%d", e.CounterKind, e.CounterN))
+	}
+	return strings.Join(f, ",")
+}
+
+func spellbookEntryFromWords(zone, flags string) spellbookEntry {
+	e := spellbookEntry{Zone: game.ZoneKind(zone)}
+	for _, f := range strings.Split(flags, ",") {
+		switch {
+		case f == "tapped":
+			e.Tapped = true
+		case f == "reveal":
+			e.Reveal = true
+		case strings.HasPrefix(f, "counters:"):
+			parts := strings.Split(f, ":")
+			if len(parts) == 3 {
+				if n, err := strconv.Atoi(parts[2]); err == nil {
+					e.CounterKind, e.CounterN = parts[1], n
+				}
+			}
+		}
+	}
+	return e
+}
+
+// offerSpellbookCards asks `chooser` to pick one of names and conjures it.
+// The prompt's Words are the destination zone, the entry's flags, then the
+// offered names, which is everything the keyed answer reads.
+func offerSpellbookCards(ctx *Context, chooser uuid.UUID, question string, names []string, entry spellbookEntry, then game.KeyedTail) error {
 	if len(names) == 0 {
 		return nil
-	}
-	tappedWord := ""
-	if tapped {
-		tappedWord = "tapped"
 	}
 	opts := make([]game.ChoiceOption, len(names))
 	for i, n := range names {
 		opts[i] = game.ChoiceOption{Label: n}
 	}
-	words := append([]string{string(spellbookPickZone(zone)), tappedWord}, names...)
+	words := append([]string{string(spellbookPickZone(entry.Zone)), entry.flags()}, names...)
 	return PickOption{
+		Player:   chooser,
 		Question: question,
 		Options:  opts,
 		ThenKey:  spellbookPicked,
@@ -290,9 +411,9 @@ func offerSpellbookCards(ctx *Context, question string, names []string, zone gam
 	}.Apply(ctx)
 }
 
-// spellbookPicked conjures the picked card. Nobody picking (the chooser
-// left the game) conjures nothing. An on-disk key: never renamed, never
-// reused.
+// spellbookPicked conjures the picked card for the player who picked it.
+// Nobody picking (the chooser left the game) conjures nothing. An on-disk
+// key: never renamed, never reused.
 var spellbookPicked = OptionPickThen("option-pick/spellbook-draft", func(ctx *Context, r game.OptionPicked) error {
 	if r.Option == nil || len(r.Words) < 2 {
 		return nil
@@ -301,13 +422,23 @@ var spellbookPicked = OptionPickThen("option-pick/spellbook-draft", func(ctx *Co
 	if !slices.Contains(r.Words[2:], name) {
 		return fmt.Errorf("%w: spellbook pick %q was not offered", game.ErrInvalidParam, name)
 	}
-	_, err := ctx.Game.ConjureForEffect(game.ConjureSpec{
-		Player: ctx.Controller(),
+	e := spellbookEntryFromWords(r.Words[0], r.Words[1])
+	who := r.Chooser
+	if who == uuid.Nil {
+		who = ctx.Controller()
+	}
+	spec := game.ConjureSpec{
+		Player: who,
 		Source: ctx.Source(),
 		Names:  []string{name},
-		Zone:   game.ZoneKind(r.Words[0]),
-		Tapped: r.Words[1] == "tapped",
+		Zone:   e.Zone,
+		Tapped: e.Tapped,
+		Reveal: e.Reveal,
 		Then:   r.Tail,
-	})
+	}
+	if e.CounterKind != "" && e.Zone == game.ZoneBattlefield {
+		spec.Counters = map[string]int{e.CounterKind: e.CounterN}
+	}
+	_, err := ctx.Game.ConjureForEffect(spec)
 	return err
 })

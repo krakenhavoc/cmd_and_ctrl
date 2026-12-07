@@ -997,7 +997,12 @@ it", "then discard a card"), and `Carry`/`N` ride on that tail (Relics of the
 Rubblebelt's second draft carries the first). "Conjure a card of your choice
 from <card>'s spellbook" is `effects.ConjureFromSpellbookOfYourChoice`;
 "a card with mana value N from <card>'s spellbook" is
-`effects.SpellbookCardsWithManaValue`. The random names come from the keyed
+`effects.SpellbookCardsWithManaValue`. `DraftFromSpellbook{Player, Reveal}` is
+"that player drafts a card … and reveals it" (Break Expectations): the named player
+picks the card and owns it, and it is revealed as it lands in their hand.
+`ConjureFromSpellbookOfYourChoice` also takes `Tapped` and `CounterKind`/`CounterN`
+for a battlefield conjure "tapped with eight charge counters on it" (Volatile
+Orbit), which enters with them (CR 122.6; `game.ConjureSpec.Counters`). The random names come from the keyed
 pick stream and the pick is a keyed option pick, so a table waiting on a
 draft is a restore point.
 

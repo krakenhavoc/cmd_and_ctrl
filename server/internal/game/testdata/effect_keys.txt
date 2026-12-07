@@ -4419,6 +4419,7 @@ payunless pheres-band-raiders/paid
 payunless s82-old-b790/knight-of-the-mists-destroy-target-knight
 payunless satyr-nyx-smith/paid
 pick revealed-pick/binding-negotiation-exiled-to-graveyard
+pick revealed-pick/break-expectations-draft
 pick revealed-pick/check-for-traps-life-loss
 pick revealed-pick/cloak-and-dagger-entwined-return
 pick revealed-pick/covetous-urge-may-cast
@@ -4544,6 +4545,7 @@ run prompt-run/brawl-bash-ogre-sacrifice
 run prompt-run/breath-of-fury-attach
 run prompt-run/breena-the-demagogue-counters
 run prompt-run/bristlebud-farmer-sacrifice
+run prompt-run/brood-astronomer-sacrifice
 run prompt-run/brudiclad-tokens-become-copies
 run prompt-run/c17-wasitora-sacrificed
 run prompt-run/caesar-legions-emperor-sacrifice
@@ -6513,6 +6515,7 @@ tail sacrificed-one/prompt-run/boilerbilges-ripper-sacrifice
 tail sacrificed-one/prompt-run/bolg-of-the-north-sacrifice
 tail sacrificed-one/prompt-run/brawl-bash-ogre-sacrifice
 tail sacrificed-one/prompt-run/bristlebud-farmer-sacrifice
+tail sacrificed-one/prompt-run/brood-astronomer-sacrifice
 tail sacrificed-one/prompt-run/caesar-legions-emperor-sacrifice
 tail sacrificed-one/prompt-run/cavalier-of-night-sacrifice
 tail sacrificed-one/prompt-run/celestine-cave-witch-sacrifice
@@ -6723,6 +6726,8 @@ tail spark-of-creativity/exiled
 tail sparring-dummy/after-mill
 tail speak-secrets/after-mill
 tail specter-of-mortality/after-exile
+tail spellbook/arms-scavenger-exile
+tail spellbook/arms-scavenger-may-play
 tail spellbook/key-to-the-archive-discard
 tail spellbook/relics-of-the-rubblebelt-put
 tail spellbook/relics-of-the-rubblebelt-second
@@ -6730,6 +6735,7 @@ tail spellbook/saint-elenda-free-cast
 tail spellbook/tajic-legions-valor-haste
 tail spellbook/tibalt-wicked-tormentor-exile
 tail spellbook/tibalt-wicked-tormentor-may-cast
+tail spellbook/vvviza-lander-becomes
 tail spelunking/gain-life-for-a-cave
 tail spikeshell-harrier/reduce-speed
 tail spiritmonger/color-chosen
