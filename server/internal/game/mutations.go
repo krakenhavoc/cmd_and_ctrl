@@ -4905,6 +4905,11 @@ func (g *Game) resolveTopOfStackLocked() error {
 		// alike go to the owner's graveyard (CR 608.2b). The
 		// announce-time choices on StackMeta are discarded along
 		// with the item.
+		//
+		// S8-27: the spell as it last existed is recorded first, as a
+		// countered one is, so "whenever this fizzles, copy it" (Trial
+		// and Error) copies it from its last-known information.
+		g.rememberSpellLocked(top, item)
 		g.EmitEvent(Event{
 			Kind:   EventFizzle,
 			Actor:  item.Controller,
