@@ -1338,6 +1338,7 @@ choose choose-cards/godsend-exile
 choose choose-cards/golden-wish-take
 choose choose-cards/goldwardens-gambit-attach
 choose choose-cards/goliath-hatchery-draw
+choose choose-cards/goramou-exile-a-discarded-land
 choose choose-cards/granted-take
 choose choose-cards/grave-endeavor-pick
 choose choose-cards/grave-sifter-return

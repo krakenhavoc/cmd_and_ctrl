@@ -135,13 +135,13 @@ func printedWickedRoleToken() TokenTemplate {
 	return TokenTemplate{
 		Slug:   "wicked-role",
 		Card:   roleCard("Wicked Role", "B"),
-		Static: []game.StaticAbility{PumpAttached(1, 0)},
+		Static: []game.StaticAbility{PumpAttached(1, 1)},
 		Triggered: []game.TriggeredAbility{
 			WhenThisDies("Wicked Role — each opponent loses 1 life", func(g *game.Game, item *game.StackItem) error {
 				return EachOpponentLosesLifeNow(g, item, 1)
 			}),
 		},
-		Text: "Enchant creature\nEnchanted creature gets +1/+0.\nWhen this token is put into a graveyard, each opponent loses 1 life.",
+		Text: "Enchant creature\nEnchanted creature gets +1/+1.\nWhen this token is put into a graveyard, each opponent loses 1 life.",
 	}
 }
 

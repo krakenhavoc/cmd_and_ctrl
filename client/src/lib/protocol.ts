@@ -4303,6 +4303,10 @@ export interface SpecialActionView {
   // sends them as `return_ids`.
   return_options?: string[];
   return_count?: number;
+  // S82 #6479 (Skirk Volcanist): the return_options are sacrificed rather
+  // than returned ("Morph—Sacrifice two Mountains"); still sent as
+  // `return_ids`.
+  return_sacrifices?: boolean;
   // S82 (Vesuvan Shapeshifter): "As this creature ... is turned face up, you
   // may choose another creature on the battlefield" (CR 708.11) lists the
   // creatures it could become a copy of; the client asks (none allowed) and

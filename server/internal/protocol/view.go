@@ -5289,6 +5289,11 @@ type SpecialActionView struct {
 	// is offered only while there are enough.
 	ReturnOptions []string `json:"return_options,omitempty"`
 	ReturnCount   int      `json:"return_count,omitempty"`
+	// ReturnSacrifices marks a return_options row whose permanents are
+	// sacrificed rather than returned to hand: "Morph—Sacrifice two
+	// Mountains" (S82 #6479, Skirk Volcanist). The payload is the same
+	// `return_ids`.
+	ReturnSacrifices bool `json:"return_sacrifices,omitempty"`
 	// CopyOptions marks a turn_face_up row whose card says "As this
 	// creature ... is turned face up, you may choose another creature on
 	// the battlefield. If you do, ... it becomes a copy of that creature"
@@ -10788,6 +10793,7 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		}
 		if sa.ReturnCount > 0 {
 			view.ReturnCount = sa.ReturnCount
+			view.ReturnSacrifices = sa.ReturnSacrifices
 			for _, id := range g.FaceUpReturnOptionsForEffect(owner, card.InstanceID, sa) {
 				view.ReturnOptions = append(view.ReturnOptions, id.String())
 			}

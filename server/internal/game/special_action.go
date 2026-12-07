@@ -230,6 +230,10 @@ type SpecialAction struct {
 	// SpecialActionParams.ReturnIDs.
 	ReturnSubtype string
 	ReturnCount   int
+	// ReturnSacrifices makes the ReturnCount permanents a sacrifice rather
+	// than a return to hand: "Morph—Sacrifice two Mountains" (Skirk
+	// Volcanist, FaceUpReturnCost.Sacrifice).
+	ReturnSacrifices bool
 
 	// CopyOf is the creature named, as the action was taken, for Vesuvan
 	// Shapeshifter's "As this creature ... is turned face up, you may
