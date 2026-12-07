@@ -519,6 +519,7 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 		// S7-06: a card its owner chose to start the game with (Rift)
 		// is in the hand first, and the draw is that many fewer.
 		started := g.openingHandStartsLocked(p)
+		g.applyCommanderPregameLocked(p)
 		for i := started + g.dealScriptedLocked(p); i < g.startingHandSizeLocked(p); i++ {
 			c, err := p.Library.PopTop()
 			if err != nil {
