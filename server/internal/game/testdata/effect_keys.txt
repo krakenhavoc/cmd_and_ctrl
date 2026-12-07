@@ -2931,6 +2931,7 @@ confirm confirm/rotisserie-elemental-sacrifice
 confirm confirm/ruin-grinder-may-wheel
 confirm confirm/ruin-grinder-wheel
 confirm confirm/rysorian-badger-exile
+confirm confirm/s82-f229-mayael-avatar-bottom
 confirm confirm/s82-gap-b200-ripple-reveal
 confirm confirm/s82-gap5-d116-petals-of-insight
 confirm confirm/s82-gap7-f111-choice-of-fortunes
@@ -5302,6 +5303,7 @@ tail courier-of-comestibles/food-unless-found
 tail crabomination/cast-from-exiled
 tail creature-type/champion-of-the-hareish-buddy-list
 tail creature-type/long-list-of-the-ents-note
+tail creature-type/s82-f229-mirror-entity-avatar
 tail creature-type/volos-journal-note
 tail crypt-incursion/gain-3-per-exiled
 tail cultivate/basic-land-to-hand

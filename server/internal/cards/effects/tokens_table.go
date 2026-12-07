@@ -328,6 +328,8 @@ var TokenTable = map[string]game.Card{
 	"2/2 green Monkey":                                                 {Name: "Monkey", TypeLine: "Token Creature — Monkey", Power: 2, Toughness: 2, Colors: []string{"G"}},
 	"2/2 green Cat":                                                    {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 2, Toughness: 2, Colors: []string{"G"}},
 	"2/2 green Cat with haste":                                         {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 2, Toughness: 2, Colors: []string{"G"}, Keywords: []string{"haste"}},
+	"2/3 green Antelope with forestwalk":                               {Name: "Antelope", TypeLine: "Token Creature — Antelope", Power: 2, Toughness: 3, Colors: []string{"G"}, Keywords: []string{"forestwalk"}}, // Master of the Wild Hunt Avatar (S82 gap7 f229)
+	"3/2 green Cat with shroud":                                        {Name: "Cat", TypeLine: "Token Creature — Cat", Power: 3, Toughness: 2, Colors: []string{"G"}, Keywords: []string{"shroud"}},               // Master of the Wild Hunt Avatar (S82 gap7 f229)
 	"3/1 green Dog with vigilance":                                     {Name: "Dog", TypeLine: "Token Creature — Dog", Power: 3, Toughness: 1, Colors: []string{"G"}, Keywords: []string{"vigilance"}},
 	"2/2 colorless Spawn artifact":                                     {Name: "Spawn", TypeLine: "Token Artifact Creature — Spawn", Power: 2, Toughness: 2},
 	"2/2 white Alien":                                                  {Name: "Alien", TypeLine: "Token Creature — Alien", Power: 2, Toughness: 2, Colors: []string{"W"}},

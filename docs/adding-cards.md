@@ -1112,7 +1112,10 @@ declaration (they work from the emblem container, as a conspiracy's do), and
 vanguard file is what puts the card in the pool. In a test,
 `effectstest.GiveVanguard(t, g, p, oracle, hand, life)` puts it in a seat's
 command zone and returns its instance ID, which `ActivateCatalogAbility`
-takes. "You begin the game with …" has no hook yet.
+takes. "You begin the game with …" has no hook yet. A vanguard's own memory
+(Necropotence Avatar's death counters) is
+`g.AddVanguardCounterForEffect` / `VanguardCountersForEffect`: a vanguard is
+in no card index, so the ordinary counter door cannot reach it.
 
 ### Commander-rule variants (S7-22, #6479)
 
