@@ -1,8 +1,6 @@
 package cardsgr
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -47,40 +45,14 @@ func init() {
 			SubLayer:  game.SubLayer7C_Modify,
 			AppliesTo: effects.ThisPermanent,
 			Apply: func(c *game.Characteristic, _ *game.Card, g *game.Game, source *game.Card) {
-				n := len(grekTokenNames(g, source.Controller))
+				n := len(effects.TokenNamesControlledBy(g, source.Controller))
 				c.Power += n
 				c.Toughness += n
 			},
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.WheneverThisAttacks("Grek the Ogre — create one of the listed tokens at random you don't already control",
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					have := grekTokenNames(g, ctx.Controller())
-					var avail []game.Card
-					for _, o := range options {
-						if !have[o.Name] {
-							avail = append(avail, o)
-						}
-					}
-					if len(avail) == 0 {
-						return nil
-					}
-					pick := avail[g.ChooseIndexAtRandomForEffect(effects.RandomDraw(ctx), len(avail))]
-					return g.CreateTokenForEffect(ctx.Controller(), ctx.TextToken(pick), 1)
-				}),
+				effects.Do(effects.CreateOneTokenAtRandomYouDontControl{Options: options})),
 		},
 	})
-}
-
-// grekTokenNames is the set of names of the tokens `player` controls.
-func grekTokenNames(g *game.Game, player uuid.UUID) map[string]bool {
-	out := map[string]bool{}
-	for i := range g.Battlefield.Cards {
-		c := &g.Battlefield.Cards[i]
-		if c.Controller == player && c.IsToken() && c.Name != "" {
-			out[c.Name] = true
-		}
-	}
-	return out
 }

@@ -69,10 +69,9 @@ func TokenKeys() []string {
 }
 
 var TokenTable = map[string]game.Card{
-	// S82 seam S8-36 (#6479, Q18 (a)): the Performers Jalira's Show and Circus of
-	// the Sun describe in their own text (SelfDefinedTokens). No token card was printed.
-	"1/1 red Performer with flying":           {Name: "Performer", TypeLine: "Token Creature — Performer", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
-	"1/1 red Performer with flying and haste": {Name: "Performer", TypeLine: "Token Creature — Performer", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying", "haste"}},
+	// S82 seam S8-36 (#6479, Q18 (a)): the Performer Jalira's Show describes in its
+	// own text (SelfDefinedTokens). No token card was printed.
+	"1/1 red Performer with flying": {Name: "Performer", TypeLine: "Token Creature — Performer", Power: 1, Toughness: 1, Colors: []string{"R"}, Keywords: []string{"flying"}},
 	// S82 seam S8-36: Grek the Ogre's Donkey, Ogre Noble and Swamp, described in its own
 	// text (SelfDefinedTokens). No token card was printed for them.
 	"1/1 green Donkey":     {Name: "Donkey", TypeLine: "Token Creature — Donkey", Power: 1, Toughness: 1, Colors: []string{"G"}},

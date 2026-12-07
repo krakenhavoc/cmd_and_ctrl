@@ -51,3 +51,55 @@ func ShuffleGunkInto(ctx *Context, player uuid.UUID, n int) error {
 	}
 	return ctx.Game.ShuffleLibraryForEffect(player)
 }
+
+// TokenNamesControlledBy is the set of names of the tokens `player`
+// controls (Grek the Ogre's "differently named token", "you don't already
+// control").
+func TokenNamesControlledBy(g *game.Game, player uuid.UUID) map[string]bool {
+	out := map[string]bool{}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller == player && c.IsToken() && c.Name != "" {
+			out[c.Name] = true
+		}
+	}
+	return out
+}
+
+// CreateOneTokenAtRandomYouDontControl is "create one of the following at
+// random you don't already control: <Options>" (Grek the Ogre): the options
+// whose name no token the item's controller controls has, one of them from
+// the keyed random stream, through the effect's text; nothing when every
+// one is controlled. Its footprint reads the board (which tokens you
+// control) and declares every option's token step, the conservative
+// reading of "one of".
+type CreateOneTokenAtRandomYouDontControl struct {
+	Options []game.Card
+}
+
+func (s CreateOneTokenAtRandomYouDontControl) Apply(ctx *Context) error {
+	have := TokenNamesControlledBy(ctx.Game, ctx.Controller())
+	var avail []game.Card
+	for _, o := range s.Options {
+		if !have[o.Name] {
+			avail = append(avail, o)
+		}
+	}
+	if len(avail) == 0 {
+		return nil
+	}
+	pick := avail[ctx.Game.ChooseIndexAtRandomForEffect(RandomDraw(ctx), len(avail))]
+	return CreateToken{Template: pick, N: 1}.Apply(ctx)
+}
+
+func (s CreateOneTokenAtRandomYouDontControl) footprints() ([]game.FootprintStep, bool) {
+	if len(s.Options) == 0 {
+		return nil, false
+	}
+	steps := []game.FootprintStep{CondStep(game.FootprintCondBoard, 0)}
+	for _, o := range s.Options {
+		key, manual, keywords := game.FootprintTokenOf(o)
+		steps = append(steps, game.FootprintStep{Kind: game.FootprintCreateToken, N: 1, TokenKey: key, TokenManual: manual, TokenKeywords: keywords})
+	}
+	return steps, true
+}
