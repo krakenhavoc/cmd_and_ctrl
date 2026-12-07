@@ -453,6 +453,7 @@ body mana-drain/refund
 body mana-rider/dispatch
 body mana-rider/dispatch-targeted
 body marchesa-the-black-rose/return
+body marchesas-surprise-party/reward-draw
 body massacre-girl/sweep
 body masterpiece-vault/attach
 body matt-murdock-justice-seeker/counter
@@ -2872,6 +2873,7 @@ confirm confirm/lorcan-warlock-collector-pay-life
 confirm confirm/lurking-predators-bottom
 confirm confirm/madame-null-pay-life-for-counters
 confirm confirm/magnanimous-magistrate-reprieve
+confirm confirm/marchesas-surprise-party-reveal
 confirm confirm/mask-of-memory-loot
 confirm confirm/master-of-predicaments-guess
 confirm confirm/megatron-tyrant-convert
@@ -3376,6 +3378,7 @@ number token/settled-split
 option cipher/encode
 option conspiracy/keep-one-hand
 option conspiracy/pre-deal-number
+option conspiracy/pre-deal-secret-mission
 option contraption/assemble-sprocket
 option contraption/reassemble-sprocket
 option dice/ignore-roll

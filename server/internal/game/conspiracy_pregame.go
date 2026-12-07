@@ -51,6 +51,13 @@ type ConspiracyPregame struct {
 	// ChooseNumber is the numbers its owner chooses among before the
 	// opening hand is drawn. Empty asks nothing.
 	ChooseNumber []int
+	// SecretMission is a Secret Mission's conditions (Marchesa's Surprise
+	// Party, Mystery Booster 2 playtest): "Before the game, secretly choose
+	// one of the following." Its owner picks one before the opening hand
+	// is drawn; the answer is stored as the conspiracy's Card.SecretChoice,
+	// which no view projects and no event names (secret_choice.go), until
+	// CompleteSecretMissionForEffect reveals it. Empty asks nothing.
+	SecretMission []string
 	// ChooseCreatureType is a vanguard's "at the beginning of the game,
 	// choose a creature type" (Seshiro the Anointed Avatar, vanguard_pregame.go):
 	// its owner names one before the opening hand is drawn, and the answer is the
@@ -181,7 +188,7 @@ func (g *Game) openPromptKeyedLocked(key string) bool {
 // Ploy number.
 func (g *Game) dealWaitsLocked() bool {
 	return g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() || g.openPromptKeyedLocked(pregameNumberChosen.key) ||
-		g.openPromptKeyedLocked(openingHandStartChosen.key) || g.beginInGraveyardPromptsOpenLocked() ||
+		g.openPromptKeyedLocked(openingHandStartChosen.key) || g.openPromptKeyedLocked(secretMissionChosen.key) || g.beginInGraveyardPromptsOpenLocked() ||
 		g.vanguardTypePromptsOpenLocked()
 }
 
