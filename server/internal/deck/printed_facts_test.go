@@ -122,3 +122,44 @@ func TestToGameCardStampsTheReleaseHistory(t *testing.T) {
 		t.Fatalf("Printed = %+v", p)
 	}
 }
+
+// S82 seam S8-22: a double-faced card's faces each carry their own
+// artwork, so ToGameCard stamps each face's tags and the art question is
+// answered for the face that is up; a card with one artwork gets no
+// per-face entries.
+func TestToGameCardStampsEachFacesArt(t *testing.T) {
+	const front, back = "53de2234-ad4c-4a93-9a52-cbc02e7f1f99", "d307444f-0648-40d0-a06d-fcca3b874c66"
+	f, err := cards.ParseArtTags([]byte(`{"vocabulary":["fire","tree"],"illustrations":{"` + front + `":["tree"],"` + back + `":["fire"]}}`))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer cards.SwapArtTagsForTest(f)()
+
+	mdfc := basicLegal("Front // Back", "Sorcery // Land")
+	mdfc.Layout = "modal_dfc"
+	mdfc.CardFaces = []cards.CardFace{
+		{Name: "Front", TypeLine: "Sorcery", IllustrationID: front},
+		{Name: "Back", TypeLine: "Land", IllustrationID: back},
+	}
+	got := toGameCard(mdfc, false)
+	p := got.Printed
+	if p == nil || len(p.FaceArt) != 2 || p.FaceArt[1].IllustrationID != back || !p.FaceArt[1].ArtTagged {
+		t.Fatalf("Printed = %+v", p)
+	}
+	if shows, known := got.PrintedArtShows("tree"); !shows || !known {
+		t.Errorf("front: tree shows %v known %v", shows, known)
+	}
+	got.SetFace(1)
+	if shows, known := got.PrintedArtShows("fire"); !shows || !known {
+		t.Errorf("back: fire shows %v known %v", shows, known)
+	}
+	if shows, known := got.PrintedArtShows("tree"); shows || !known {
+		t.Errorf("back: tree shows %v known %v", shows, known)
+	}
+
+	one := basicLegal("Forest", "Basic Land — Forest")
+	one.IllustrationID = front
+	if p := toGameCard(one, false).Printed; p == nil || len(p.FaceArt) != 0 {
+		t.Errorf("single-art card: Printed = %+v", p)
+	}
+}

@@ -269,6 +269,9 @@ func (g *Game) becomeMonarchLocked(playerID uuid.UUID) {
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) playerCantBecomeMonarchLocked(player uuid.UUID) bool {
+	if g.battlefieldBarsMonarchLocked() {
+		return true
+	}
 	for i := range g.ScopedEffects {
 		for _, m := range g.ScopedEffects[i].Mods {
 			if m.Kind == ModCantBecomeMonarch && (m.Player == uuid.Nil || m.Player == player) {

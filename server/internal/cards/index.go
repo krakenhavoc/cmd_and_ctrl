@@ -74,6 +74,10 @@ type Card struct {
 	// "commander"; everything else is carried through as-is for
 	// future features.
 	Legalities map[string]string `json:"legalities"`
+	// GameChanger is Scryfall's game_changer flag: the card is on the
+	// Commander format's Game Changers list. Read by the catalog card pool
+	// ("a game changer at random", S82 GAP8 seam S8-03, #6479).
+	GameChanger bool `json:"game_changer"`
 	// ImageURIs is Scryfall's multi-size image map. Keys we care
 	// about: "small", "normal", "large", "png", "art_crop",
 	// "border_crop". The server picks based on Cache.DefaultSize.

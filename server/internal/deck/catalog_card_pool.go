@@ -53,7 +53,7 @@ func (col *Collection) CatalogCardFacts() []game.CatalogCardFacts {
 		if !collectible(c) || !game.IsCatalogCard(c.OracleID.String()) {
 			return
 		}
-		facts = append(facts, game.FactsOfCatalogCard(toGameCard(c, false)))
+		facts = append(facts, catalogCardFactsOf(c))
 	})
 	sort.Slice(facts, func(i, j int) bool { return facts[i].OracleID < facts[j].OracleID })
 	cache.facts, cache.builtAt = facts, loaded
@@ -75,4 +75,21 @@ func (col *Collection) CatalogCardTemplate(oracleID string) (game.Card, bool) {
 		return game.Card{}, false
 	}
 	return toGameCard(c, false), true
+}
+
+// catalogCardFactsOf is the facts of one catalog card: the template's, plus
+// what only the index record holds (S82 GAP8 seam S8-03, #6479): the formats
+// it is legal or restricted in, the set it was first printed in and the
+// game-changer flag.
+func catalogCardFactsOf(c cards.Card) game.CatalogCardFacts {
+	f := game.FactsOfCatalogCard(toGameCard(c, false))
+	for format, status := range c.Legalities {
+		if status == "legal" || status == "restricted" {
+			f.Legal = append(f.Legal, format)
+		}
+	}
+	sort.Strings(f.Legal)
+	f.OriginalSet = c.OriginalSetCode
+	f.GameChanger = c.GameChanger
+	return f
 }

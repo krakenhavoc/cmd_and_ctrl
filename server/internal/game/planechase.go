@@ -250,6 +250,21 @@ func (g *Game) PlanarDieRolledThisTurnByForEffect(player uuid.UUID) int {
 	return 0
 }
 
+// PlanarDieRolledThisTurnForEffect is how many times the planar die has
+// been rolled this turn, by anyone, by the special action or an effect
+// (Jace's Capenna, seam S8-08). 0 at a table not playing Planechase.
+func (g *Game) PlanarDieRolledThisTurnForEffect() int {
+	ps := g.Planechase
+	if ps == nil || ps.RolledTurnSeq != g.Turn.Seq {
+		return 0
+	}
+	n := 0
+	for _, r := range ps.Rolled {
+		n += r.N
+	}
+	return n
+}
+
 // PlanarDeckCards is the communal planar deck, bottom first, top last,
 // or nil when the table is not playing Planechase. The deck is face
 // down: the wire carries only its size.

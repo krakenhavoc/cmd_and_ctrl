@@ -443,6 +443,7 @@ var cardFields = plan(
 	"PrintsTapAbility", carried, "",
 	"ManaAbilityText", carried, "",
 	"NoAbilitiesText", carried, "",
+	"KeywordsOnlyText", carried, "",
 	"WarpText", carried, "",
 	"FlashbackText", carried, "",
 	"ArtifactTextRef", carried, "",
@@ -454,6 +455,10 @@ var cardFields = plan(
 	// a copy effect reading the copier's status would pick the wrong
 	// half (CR 707.3).
 	"Flipped", carried, "",
+	// Plant a Sapling: the card stays back face up in every zone, and
+	// only its back face may be cast. Carried: a restore that dropped it
+	// would reset the card to a front face it can no longer show.
+	"SleevedTransformed", carried, "",
 	"NextUntapSkips", carried, "",
 	"BattleX", carried, "",
 	"BattleY", carried, "",
@@ -687,6 +692,7 @@ var cardFields = plan(
 	// creature types, Day of the Moon's names). Player choices nothing
 	// can re-derive.
 	"Notes", carried, "",
+	"Hosted", carried, "",
 	// #6097: the words recorded for a player by this permanent (Archangel
 	// of Strife's war or peace). Player choices nothing can re-derive.
 	"PlayerNotes", carried, "",
@@ -1017,6 +1023,12 @@ var playerFields = plan(
 	// S82 #5458: the player's coolness (Rainbow Dash). Carried: it is a
 	// fact of the player, not of any permanent.
 	"Coolness", carried, "",
+	// S82 seam S8-13: the player's guild and plane affiliations. Carried:
+	// facts of the player.
+	"Affiliations", carried, "",
+	// You Compleat Me's "for the rest of the game, your maximum life
+	// total is 10". Carried: a fact of the player for the rest of the game.
+	"MaxLife", carried, "",
 	// #5465: the player's buddy list (Champion of the Hareish). Carried:
 	// a fact of the player for the rest of the game.
 	"BuddyList", carried, "",
@@ -1428,6 +1440,8 @@ var pendingChoiceFields = plan(
 	"NotBasicLandName", carried, "",
 	// #6097: Psychic Paper's "a creature card name".
 	"CreatureCardName", carried, "",
+	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
+	"NameVocabulary", carried, "",
 	"ScryCards", carried, "",
 	"LibraryPlacement", carried, "",
 	"LibraryTopCount", carried, "",

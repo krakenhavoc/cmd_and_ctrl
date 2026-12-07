@@ -26,7 +26,10 @@ import "github.com/google/uuid"
 //	        → sagaEntersWithLoreCounterLocked, from fireETBHookLocked
 //	714.3c  "As a player's precombat main phase begins, that player puts a lore counter on each Saga"
 //	        → advanceSagasForActiveSeatLocked, from the
-//	          StepPrecombatMain entry hook
+//	          StepPrecombatMain entry hook; a Saga with bedtime story
+//	          (Night of the Flying Merfolk) gets no entry counter and
+//	          gets this one as its controller's end step begins instead
+//	          (advanceBedtimeStorySagasForActiveSeatLocked)
 //	704.5s  a Saga at or past its final chapter, with no chapter
 //	        ability of its own still on the stack, is sacrificed
 //	        → sagasReadyToSacrificeLocked, from stateBasedActionsLocked
@@ -119,6 +122,10 @@ func (g *Game) sagaEntersWithLoreCounterLocked(cardID uuid.UUID) {
 	if HasKeyword(card, KeywordReadAhead) && SagaFinalChapter(*card) > 0 {
 		return
 	}
+	// Bedtime story: "Don't put a lore counter on this Saga as it enters."
+	if sagaHasBedtimeStory(card) {
+		return
+	}
 	// #1282: the chapter check rides the placement, not the next line.
 	// The placement can pause on a CR 616 ordering prompt (a Doubling
 	// Season beside a second lore-counter replacement) and return with
@@ -174,15 +181,51 @@ func (g *Game) advanceSagasForActiveSeatLocked() {
 	if active == nil || active.Eliminated {
 		return
 	}
+	g.advanceActiveSeatSagasLocked(active.ID, false)
+}
+
+// advanceBedtimeStorySagasForActiveSeatLocked is bedtime story's
+// turn-based action (Night of the Flying Merfolk, a Mystery Booster 2
+// playtest card the Comprehensive Rules do not cover): "Put a lore
+// counter on it at the beginning of your end step rather than your main
+// phase." CR 714.3c's action, moved to the beginning of the active
+// player's end step, for the Sagas with bedtime story only; the precombat
+// main phase skips them. Caller must hold g.mu.
+func (g *Game) advanceBedtimeStorySagasForActiveSeatLocked() {
+	if g.Turn.ActiveSeat < 0 || g.Turn.ActiveSeat >= len(g.Seats) {
+		return
+	}
+	active := g.Seats[g.Turn.ActiveSeat]
+	if active == nil || active.Eliminated {
+		return
+	}
+	g.advanceActiveSeatSagasLocked(active.ID, true)
+}
+
+// advanceActiveSeatSagasLocked has `active` put one lore counter on each
+// Saga they control whose bedtime story (sagaHasBedtimeStory) is
+// `bedtime`. Caller must hold g.mu.
+func (g *Game) advanceActiveSeatSagasLocked(active uuid.UUID, bedtime bool) {
 	var sagas []uuid.UUID
-	for _, c := range g.Battlefield.Cards {
-		if c.Controller == active.ID && IsSaga(c) {
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller == active && IsSaga(*c) && sagaHasBedtimeStory(c) == bedtime {
 			sagas = append(sagas, c.InstanceID)
 		}
 	}
 	for _, id := range sagas {
-		g.advanceSagaLocked(id, active.ID)
+		g.advanceSagaLocked(id, active)
 	}
+}
+
+// sagaHasBedtimeStory reports whether a Saga has bedtime story right now:
+// its catalog entry declares it (CardDef.BedtimeStory), read through the
+// ability key it has now, and it has a chapter ability. A Saga that lost
+// its abilities (CR 613.1f) is the ordinary Saga the file header
+// describes, as a read-ahead Saga with no chapters is.
+func sagaHasBedtimeStory(c *Card) bool {
+	d := catalogDef(catalogAbilityKeyOf(c))
+	return d != nil && d.BedtimeStory && SagaFinalChapter(*c) > 0
 }
 
 // advanceSagaLocked has `player` put one lore counter on the named

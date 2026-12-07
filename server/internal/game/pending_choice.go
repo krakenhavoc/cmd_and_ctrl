@@ -923,6 +923,18 @@ type PendingChoice struct {
 	// those out. False on every other prompt.
 	CreatureCardName bool
 
+	// NameVocabulary, when not empty, is the closed set a
+	// PendingChoiceCardName may be answered with (S82 GAP8 seam S8-03,
+	// #6479): "choose a creature card name with an identical mana cost"
+	// (Killer Cosplay) and "choose a legendary creature card name with the
+	// same mana value" (Gallery of Legends), read from the catalog card
+	// pool as the prompt is queued (CatalogCardNamesForEffect), so the card
+	// named is one whose copy can be made (the owner's Q2 a). The resolver
+	// refuses any other name and stores the vocabulary's spelling; the
+	// wire's name_options are exactly these names. Nil on every other
+	// prompt.
+	NameVocabulary []string
+
 	// ScryCards is the set of cards a PendingChoiceScry's chooser is
 	// looking at, in top-to-bottom library order (so the first entry
 	// is the card that would be drawn next if nothing moves).
@@ -1782,6 +1794,9 @@ type DamageAssignmentFrame struct {
 	SourceInfect bool `json:",omitempty"`
 	SourceWither bool `json:",omitempty"`
 	SourceToxic  int  `json:",omitempty"`
+	// SourceProliferatelink is the attacker's proliferatelink, cached for
+	// the same reason (S82 GAP6). Additive.
+	SourceProliferatelink bool `json:",omitempty"`
 }
 
 // replacementResumeFrame is the unexported per-prompt continuation
@@ -4058,6 +4073,7 @@ func (g *Game) queuePickTargetLocked(tc TriggerContext, source Card, lki Charact
 	lkiCopy := lki
 	g.bindDivideAmountsLocked(steps, DivideAmountArgs{
 		Controller: source.Controller, Source: source.InstanceID, SourceLKI: &lkiCopy,
+		TriggerObject: tc.Object,
 	})
 	g.queuePickTargetStepLocked(&pickTargetFrame{
 		tc:        tc,
