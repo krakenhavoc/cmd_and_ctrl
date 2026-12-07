@@ -6757,6 +6757,10 @@ tail spellbook/glimmer-hoarder-enchantment
 tail spellbook/key-to-the-archive-discard
 tail spellbook/protean-war-engine-exile
 tail spellbook/razor-demon-cast
+tail spellbook/blood-age-muster-two-two
+tail spellbook/celestial-vault-exile
+tail spellbook/key-to-the-archive-discard
+tail spellbook/loose-in-the-park-exile
 tail spellbook/relics-of-the-rubblebelt-put
 tail spellbook/relics-of-the-rubblebelt-second
 tail spellbook/saint-elenda-free-cast
@@ -6765,6 +6769,7 @@ tail spellbook/tajic-legions-valor-haste
 tail spellbook/the-hourglass-coven-put
 tail spellbook/the-hourglass-coven-second
 tail spellbook/thoughtsteal-sprites-discard
+tail spellbook/the-mystical-archive-exile
 tail spellbook/tibalt-wicked-tormentor-exile
 tail spellbook/tibalt-wicked-tormentor-may-cast
 tail spellbook/vvviza-lander-becomes
