@@ -2782,6 +2782,7 @@ confirm confirm/chain-sacrifice-a-land
 confirm confirm/champion-of-wits-loot
 confirm confirm/channel-harm-deal
 confirm confirm/charismatic-conqueror-tap
+confirm confirm/city-hall-treasures
 confirm confirm/clash-of-elements-top-or-bottom
 confirm confirm/cloak-of-confusion-no-damage
 confirm confirm/cmdr2-s45-ink-eyes-reanimate
