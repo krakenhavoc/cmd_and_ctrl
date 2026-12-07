@@ -17,18 +17,20 @@ import (
 // through the prompt a player would see.
 
 const (
-	s903BigIdea = "976fb4c7-f330-4b8b-8f87-e6839d9a2880"
-	s903Centaur = "d9590455-974f-4b7c-a1ec-fd52e3ba0618"
-	s903Sprock  = "c1b73bc0-770d-4b58-b077-b47cc82d2438"
-	s903Whacker = "af1779f8-790e-4606-a02d-9eb4589d58cf"
+	s903BigIdea  = "976fb4c7-f330-4b8b-8f87-e6839d9a2880"
+	s903Centaur  = "d9590455-974f-4b7c-a1ec-fd52e3ba0618"
+	s903Sprock   = "c1b73bc0-770d-4b58-b077-b47cc82d2438"
+	s903Whacker  = "af1779f8-790e-4606-a02d-9eb4589d58cf"
+	s903Boarding = "68a9565e-0000-49c9-8036-bc242d6d465e"
 )
 
 func TestSeam9_03CardsAreRegisteredFull(t *testing.T) {
 	for oracle, name := range map[string]string{
-		s903BigIdea: "The Big Idea",
-		s903Centaur: "Centaur of Attention",
-		s903Sprock:  "Socketed Sprocketer",
-		s903Whacker: "Vedalken Squirrel-Whacker",
+		s903BigIdea:  "The Big Idea",
+		s903Centaur:  "Centaur of Attention",
+		s903Sprock:   "Socketed Sprocketer",
+		s903Whacker:  "Vedalken Squirrel-Whacker",
+		s903Boarding: "Priority Boarding",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -521,5 +523,92 @@ func TestVedalkenSquirrelWhackerExchangesAResult(t *testing.T) {
 	}
 	if p, tough := s903BasePT(g, wh); p != second || tough != entry[1] {
 		t.Fatalf("base %d/%d, want %d/%d", p, tough, second, entry[1])
+	}
+}
+
+// --- Priority Boarding ------------------------------------------------------
+
+// s903YesToTriggers answers every open optional-trigger question yes and
+// resolves the stack.
+func s903ResolveSaying(t *testing.T, g *game.Game, yes bool) int {
+	t.Helper()
+	asked := 0
+	for i := 0; i < 20; i++ {
+		if ask := effectstest.LatestChoiceOfKind(g, game.PendingChoiceTriggerPrompt); ask != nil {
+			asked++
+			if err := g.ResolveTriggerPrompt(ask.ID, ask.Chooser, yes); err != nil {
+				t.Fatalf("ResolveTriggerPrompt: %v", err)
+			}
+			continue
+		}
+		if effectstest.StackFullyEmpty(g) {
+			return asked
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+	}
+	t.Fatal("the stack did not empty")
+	return asked
+}
+
+func s903PushTop(g *game.Game, p *game.Player, name, typeLine, cost string) uuid.UUID {
+	id := uuid.New()
+	g.WithWriteLock(func() {
+		p.Library.PushTop(game.Card{InstanceID: id, Name: name, TypeLine: typeLine, ManaCost: cost, Owner: p.ID, Controller: p.ID})
+	})
+	return id
+}
+
+// A die rolled reveals the top card; a land (mana value 0, less than any
+// result) is then exiled and may be played this turn. A second die the same
+// turn does nothing.
+func TestPriorityBoardingRevealsThenExilesALesserCard(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	effectstest.PushCatalogPermanent(g, me.ID, "Priority Boarding", "Enchantment", s903Boarding, false)
+	land := s903PushTop(g, me, "Mountain", "Basic Land — Mountain", "")
+	from := len(g.Events)
+	s903Roll(t, g, me.ID, 6, 1)
+	if asked := s903ResolveSaying(t, g, true); asked != 2 {
+		t.Fatalf("asked %d questions, want the reveal and the exile", asked)
+	}
+	revealed := false
+	g.ReadSnapshot(func() {
+		for _, ev := range g.Events[from:] {
+			if ev.Kind == game.EventRevealCards && ev.CardID == land && ev.Amount >= 1 {
+				revealed = true
+			}
+		}
+	})
+	if !revealed {
+		t.Fatal("the land was not revealed with the result")
+	}
+	if z := effectstest.ZoneOfCard(g, land); z != game.ZoneExile {
+		t.Fatalf("the land is in %s, want exile", z)
+	}
+	s903PushTop(g, me, "Forest", "Basic Land — Forest", "")
+	s903Roll(t, g, me.ID, 6, 1)
+	if !effectstest.StackFullyEmpty(g) {
+		t.Fatal("a second die the same turn triggered it")
+	}
+}
+
+// A card whose mana value is not less than the result is revealed and
+// stays; saying no to the reveal reveals nothing and leaves the turn's
+// reveal unspent.
+func TestPriorityBoardingLeavesAGreaterCard(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	effectstest.PushCatalogPermanent(g, me.ID, "Priority Boarding", "Enchantment", s903Boarding, false)
+	big := s903PushTop(g, me, "Big Spell", "Sorcery", "{7}")
+	s903Roll(t, g, me.ID, 6, 1)
+	if asked := s903ResolveSaying(t, g, false); asked != 1 {
+		t.Fatalf("asked %d, want the reveal question", asked)
+	}
+	s903Roll(t, g, me.ID, 6, 1)
+	if asked := s903ResolveSaying(t, g, true); asked != 1 {
+		t.Fatalf("asked %d, want only the reveal: 7 is not less than a d6", asked)
+	}
+	if z := effectstest.ZoneOfCard(g, big); z != game.ZoneLibrary {
+		t.Fatalf("the card is in %s", z)
 	}
 }
