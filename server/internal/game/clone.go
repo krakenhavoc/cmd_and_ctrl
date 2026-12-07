@@ -489,6 +489,8 @@ func (g *Game) cloneLocked() *Game {
 	// window between the two steps that dropped it would let every
 	// first-striker deal its damage a second time in the regular step.
 	out.firstStrikeStepParticipants = copyBoolMap(g.firstStrikeStepParticipants)
+	// S8-17: and the last-strike record.
+	out.lastStrikeStepParticipants = copyBoolMap(g.lastStrikeStepParticipants)
 	// #6098: and the record of what had to attack.
 	out.hadToAttack = copyBoolMap(g.hadToAttack)
 	// #3665: the step's damage held behind its prompts rewinds with
@@ -1532,6 +1534,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.attacksDeclared = src.attacksDeclared
 	g.combatHadAttackers = src.combatHadAttackers
 	g.firstStrikeStepParticipants = src.firstStrikeStepParticipants
+	g.lastStrikeStepParticipants = src.lastStrikeStepParticipants
 	g.hadToAttack = src.hadToAttack
 	g.heldCombatDamage = src.heldCombatDamage
 	g.Listeners = src.Listeners

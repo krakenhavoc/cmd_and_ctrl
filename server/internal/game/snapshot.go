@@ -758,6 +758,10 @@ type GameSnapshot struct {
 	// two steps, which could not exist before the steps did. No schema
 	// bump.
 	FirstStrikeStepParticipants map[uuid.UUID]bool `json:"firstStrikeStepParticipants,omitempty"`
+	// LastStrikeStepParticipants is Game.lastStrikeStepParticipants
+	// (S8-17). omitempty: absent is "no last-strike step this combat",
+	// the answer for every file written before it. No schema bump.
+	LastStrikeStepParticipants map[uuid.UUID]bool `json:"lastStrikeStepParticipants,omitempty"`
 
 	// HadToAttack is this combat's record of the creatures that had to
 	// attack (#6098, CR 508.1d): those carrying an attack requirement as
@@ -3014,6 +3018,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	s.AttacksDeclared = g.attacksDeclared
 	s.CombatHadAttackers = g.combatHadAttackers
 	s.FirstStrikeStepParticipants = copyBoolMap(g.firstStrikeStepParticipants)
+	s.LastStrikeStepParticipants = copyBoolMap(g.lastStrikeStepParticipants)
 	s.HadToAttack = copyBoolMap(g.hadToAttack)
 	cen := &s.Continuations
 
@@ -4423,6 +4428,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.attacksDeclared = s.AttacksDeclared
 	g.combatHadAttackers = s.CombatHadAttackers
 	g.firstStrikeStepParticipants = copyBoolMap(s.FirstStrikeStepParticipants)
+	g.lastStrikeStepParticipants = copyBoolMap(s.LastStrikeStepParticipants)
 	g.hadToAttack = copyBoolMap(s.HadToAttack)
 
 	g.Battlefield = restoreZone(s.Battlefield, ZoneBattlefield)

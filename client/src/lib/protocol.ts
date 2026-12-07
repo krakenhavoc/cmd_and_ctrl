@@ -1666,8 +1666,9 @@ export interface LogEvent {
   // Set only when that combat had a first-strike step; combat with no
   // first strike or double strike anywhere is untagged, so its
   // presence alone means there are two beats. Read it, don't derive it
-  // from keywords (#187, ADR 0053 Decision 1).
-  combat_step?: "first_strike" | "regular";
+  // from keywords (#187, ADR 0053 Decision 1). "last_strike" is the
+  // step after regular damage, for last and triple strike (S8-17).
+  combat_step?: "first_strike" | "regular" | "last_strike";
   // ADR 0118 §2 (#2188): a `cast` entry whose caster cast it without
   // paying its mana cost (`force_cast`). The `text` already ends
   // " without paying its mana cost"; this is for a client that wants
@@ -6760,7 +6761,9 @@ export interface TurnView {
   // The rest of this turn, in order: every step still to come, with the
   // phase it belongs to, including added phases and steps. Absent at
   // cleanup. `first_strike_damage` is listed in every combat and walked
-  // through when no combatant has first or double strike (#717).
+  // through when no combatant has first or double strike (#717);
+  // `last_strike_damage` (S8-17, last and triple strike) is listed only
+  // in a combat that has it, added as its first damage step begins.
   upcoming?: PlannedStepView[];
   // #328: seat indices that owe a declare-blockers decision — under
   // attack, holding at least one creature that could legally block

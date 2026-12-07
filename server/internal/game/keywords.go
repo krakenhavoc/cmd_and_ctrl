@@ -56,9 +56,12 @@ var canonicalKeywords = map[string]bool{
 	"reach":         true,
 	"first strike":  true,
 	"double strike": true,
-	"deathtouch":    true,
-	"lifelink":      true,
-	"trample":       true,
+	// S8-17 (last_strike.go): the Un combat damage keywords.
+	KeywordLastStrike:   true,
+	KeywordTripleStrike: true,
+	"deathtouch":        true,
+	"lifelink":          true,
+	"trample":           true,
 	// Trample over planeswalkers (CR 702.19c, #5501) is trample with one
 	// exception: attacking a planeswalker, the excess past its loyalty may
 	// go to its controller. Its consumer is the combat damage pass

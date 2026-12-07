@@ -49,7 +49,8 @@
 import type { LogEvent } from "./protocol";
 import { STRIKE_MS } from "./animations";
 
-export type BeatTag = "first_strike" | "regular";
+// S8-17: "last_strike" is the step after regular damage (last and triple strike).
+export type BeatTag = "first_strike" | "regular" | "last_strike";
 
 // "full" pulses and ghosts arrows; "still" shows only the text cue.
 export type BeatMode = "full" | "still";
@@ -85,6 +86,7 @@ export const BEAT_CUE_HOLD_MS = 1800;
 export const BEAT_LABELS: Record<BeatTag, string> = {
   first_strike: "First strike",
   regular: "Regular damage",
+  last_strike: "Last strike",
 };
 
 // The number of combat_damage steps whose cued beats are remembered.
@@ -244,7 +246,9 @@ export interface Beat {
 
 function combatTagOf(e: LogEvent): BeatTag | null {
   if (e.kind !== "damage" || !e.combat) return null;
-  return e.combat_step === "first_strike" || e.combat_step === "regular" ? e.combat_step : null;
+  return e.combat_step === "first_strike" || e.combat_step === "regular" || e.combat_step === "last_strike"
+    ? e.combat_step
+    : null;
 }
 
 // combatBeatOf is the beat a combat damage entry joins: its tag when
@@ -281,7 +285,7 @@ export function splitBeats(
       const name = e.step ?? "";
       if (name === "first_strike_damage") {
         damageStepSeq = e.seq;
-      } else if (name === "combat_damage") {
+      } else if (name === "combat_damage" || name === "last_strike_damage") {
         // Keep the first-strike step's seq when it preceded this one:
         // the two steps of one combat are one pair of beats.
         damageStepSeq ??= e.seq;
@@ -370,6 +374,7 @@ const COMBAT_PHASE_STEPS = new Set([
   "declare_blockers",
   "first_strike_damage",
   "combat_damage",
+  "last_strike_damage",
   "end_combat",
 ]);
 
@@ -815,6 +820,7 @@ const COMBAT_ARROW_STEPS = new Set([
   "declare_blockers",
   "first_strike_damage",
   "combat_damage",
+  "last_strike_damage",
 ]);
 
 // keepArrowCache: the geometry cache lives through combat and until

@@ -32455,6 +32455,8 @@ lastKnownTriggerIdentity{}.textWords[].kind	string
 lastKnownTriggerIdentity{}.textWords[].to	string
 lastKnownTriggerIdentity{}.tokenKey	string
 lastResolvedVersion	number:uint64
+lastStrikeStepParticipants	map:array
+lastStrikeStepParticipants{}	bool
 layerVersion	number:uint64
 loopNotice	object
 loopNotice.controller	custom(uuid.UUID)

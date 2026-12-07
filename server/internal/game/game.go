@@ -906,6 +906,14 @@ type Game struct {
 	// first-striker hit twice.
 	firstStrikeStepParticipants map[uuid.UUID]bool
 
+	// lastStrikeStepParticipants is THIS combat's last-strike record
+	// (S8-17, last_strike.go): the attacking and blocking creatures that
+	// had last strike or triple strike as the first combat damage step
+	// began. Non-empty is what makes StepLastStrikeDamage exist. Cleared
+	// with the rest of combat; carried by Clone / RestoreFrom and the
+	// persisted snapshot, like firstStrikeStepParticipants.
+	lastStrikeStepParticipants map[uuid.UUID]bool
+
 	// hadToAttack is THIS combat's CR 508.1d record (#6098,
 	// had_to_attack.go): the active player's creatures that carried an
 	// attack requirement as the attack declaration passed its
@@ -2716,6 +2724,9 @@ func (g *Game) stepExistsLocked(s Step) bool {
 		return g.combatHasAttackersLocked()
 	case StepFirstStrikeDamage:
 		return g.combatHasAttackersLocked() && len(g.firstStrikeStepParticipantSetLocked()) > 0
+	case StepLastStrikeDamage:
+		// S8-17: recorded as the first combat damage step began.
+		return g.combatHasAttackersLocked() && len(g.lastStrikeStepParticipants) > 0
 	}
 	return true
 }
@@ -3152,6 +3163,10 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		g.resolveFirstStrikeCombatDamageLocked()
 	case StepCombatDamage:
 		g.resolveCombatDamageLocked()
+	case StepLastStrikeDamage:
+		// S8-17: the last-strike step's turn-based action; it grants
+		// priority like the other combat damage steps.
+		g.resolveLastStrikeCombatDamageLocked()
 	case StepCleanup:
 		// CR 402.2: build the discard-pending map for any player
 		// over their per-player MaxHandSize. The cursor pauses at

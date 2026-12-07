@@ -711,7 +711,7 @@ func phaseOrdinalNote(t protocol.TurnView) string {
 		family = "ending"
 	default:
 		switch t.Step {
-		case "begin_combat", "declare_attackers", "declare_blockers", "first_strike_damage", "combat_damage", "end_combat":
+		case "begin_combat", "declare_attackers", "declare_blockers", "first_strike_damage", "combat_damage", "last_strike_damage", "end_combat":
 			family = "combat"
 		case "precombat_main", "postcombat_main":
 			family = "main"
