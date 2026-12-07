@@ -3,6 +3,8 @@ package testsru
 import (
 	"testing"
 
+	"github.com/google/uuid"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -16,6 +18,7 @@ const (
 	g062SoulServitude    = "b8949341-7a8e-402c-a05e-cf26c270cf36"
 	g062Vona             = "e78062d2-5e06-40d0-b44e-cb6a7994cc41"
 	g062Juggle           = "0ff41fce-fbd4-4892-81b2-62f9c4bc5724"
+	g062Gutmorn          = "9163a809-bab8-4807-9be8-eff836988228"
 )
 
 func TestG062CardsAreRegisteredFull(t *testing.T) {
@@ -26,6 +29,7 @@ func TestG062CardsAreRegisteredFull(t *testing.T) {
 		g062SoulServitude:    "Soul Servitude",
 		g062Vona:             "Vona de Iedo, the Antifex",
 		g062Juggle:           "Juggle the Performance",
+		g062Gutmorn:          "Gutmorn, Pactbound Servant",
 	})
 }
 
@@ -213,4 +217,59 @@ func TestG062JuggleThePerformanceSwapsHandsRightward(t *testing.T) {
 			t.Errorf("seat %d: graveyard %d, want at least %d (the discarded hand)", i, p.Graveyard.Size(), old[i])
 		}
 	}
+}
+
+// --- Gutmorn, Pactbound Servant --------------------------------------------
+
+// g062Answer answers the open choose-cards prompt owed by `who` with ids.
+func g062Answer(t *testing.T, g *game.Game, who uuid.UUID, ids ...uuid.UUID) {
+	t.Helper()
+	c := effectstest.LatestChooseCardsFor(g, who)
+	if c == nil {
+		t.Fatalf("no choose-cards prompt for %v: %+v", who, g.PendingChoices)
+	}
+	if err := g.ResolveChooseCards(c.ID, who, ids); err != nil {
+		t.Fatalf("answer: %v", err)
+	}
+}
+
+// Each player with a nonland card discards one they choose (a land is not
+// offered); each discard on my turn has its discarder choose another
+// player, who conjures a prismatic duplicate of it.
+func TestG062GutmornDiscardsAndHandsOutDuplicates(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	third := g.Seats[2]
+	for _, p := range g.Seats {
+		p.Hand.Cards = nil
+	}
+	opt := g06xHand(me, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}"})
+	land := g06xHand(opp, game.Card{Name: "Mountain", TypeLine: "Basic Land — Mountain"})
+	giant := g06xHand(opp, game.Card{Name: "Hill Giant", TypeLine: "Creature — Giant", ManaCost: "{3}{R}", Power: 3, Toughness: 3})
+	gut := g06xHand(me, game.Card{Name: "Gutmorn, Pactbound Servant", TypeLine: "Legendary Creature — Demon", ManaCost: "{2}{B}", Power: 1, Toughness: 3, OracleID: g062Gutmorn})
+	g06xCast(t, g, me, gut, "{B}{B}{B}", game.CastSpellParams{})
+	g06xSettle(t, g)
+	if c := effectstest.LatestChooseCardsFor(g, opp.ID); c == nil || effectstest.HasID(c.ChooseCards, land) {
+		t.Fatalf("the opponent's prompt is missing or offers a land: %+v", c)
+	}
+	g062Answer(t, g, me.ID, opt)
+	g062Answer(t, g, opp.ID, giant)
+	g06xSettle(t, g)
+	if !me.Graveyard.Contains(opt) || !opp.Graveyard.Contains(giant) || !opp.Hand.Contains(land) {
+		t.Fatal("the nonland cards were not the ones discarded")
+	}
+	for i := 0; i < 4; i++ {
+		if c := effectstest.LatestOptionPickFor(g, me.ID); c != nil {
+			g06xChoosePlayer(t, g, me.ID, opp.ID)
+		} else if c := effectstest.LatestOptionPickFor(g, opp.ID); c != nil {
+			for _, o := range c.PickOptions {
+				if o.Player == opp.ID {
+					t.Error("the discarding player is offered themself")
+				}
+			}
+			g06xChoosePlayer(t, g, opp.ID, third.ID)
+		}
+		g06xSettle(t, g)
+	}
+	g06xOnePrismatic(t, opp.Hand, "Opt")
+	g06xOnePrismatic(t, third.Hand, "Hill Giant")
 }
