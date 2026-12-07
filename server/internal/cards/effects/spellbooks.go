@@ -56,12 +56,14 @@ var spellbooks = map[string][]string{
 		"Fireshrieker", "Fishing Pole", "Krovod Haunch", "Leech Gauntlet",
 		"Lion Sash", "Mace of the Valiant", "Maul of the Skyclaves", "Shield of the Realm",
 		"Sigiled Sword of Valeron", "Thran Power Suit", "Thunder Lasso",
+	},
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Arms+Scavenger%22&unique=cards&order=name
 	"Arms Scavenger": {
 		"Boots of Speed", "Ceremonial Knife", "Cliffhaven Kitesail", "Colossus Hammer",
 		"Dueling Rapier", "Goldvein Pick", "Jousting Lance", "Mask of Immolation",
 		"Mirror Shield", "Relic Axe", "Rogue's Gloves", "Scavenged Blade",
 		"Shield of the Realm", "Spare Dagger", "Tormentor's Helm",
+	},
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Big+Spender%22&unique=cards&order=name
 	"Big Spender": {
 		"Arcane Encyclopedia", "Daredevil Dragster", "Diamond Mare", "Filigree Familiar",
@@ -87,10 +89,6 @@ var spellbooks = map[string][]string{
 		"Mobilized District", "Radiant Fountain", "Roadside Reliquary", "Scavenger Grounds",
 		"Secluded Courtyard", "Thriving Grove", "Treasure Vault",
 	},
-	// Charged Conjuration: Scryfall search of the published list,
-	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Charged+Conjuration%22&unique=cards&order=name
-	"Charged Conjuration": {
-		"Empty the Warrens", "Galvanic Relay", "Grapeshot",
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Brazen+Boarding%22&unique=cards&order=name
 	"Brazen Boarding": {
 		"Admiral Beckett Brass", "Corsair Captain", "Spyglass Siren", "Staunch Crewmate",
@@ -106,12 +104,18 @@ var spellbooks = map[string][]string{
 	"Brood Astronomer": {
 		"Adagia, Windswept Bastion", "Evendo, Waking Haven", "Kavaron, Memorial World", "Susur Secundi, Void Altar",
 		"Uthros, Titanic Godcore",
+	},
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Celestial+Vault%22&unique=cards&order=name
 	"Celestial Vault": {
 		"Angel of Destiny", "Angel of Invention", "Angel of Sanctions", "Angel of Vitality",
 		"Emancipation Angel", "Enduring Angel", "Resplendent Angel", "Resplendent Marshal",
 		"Righteous Valkyrie", "Segovian Angel", "Serra Angel", "Sigardian Savior",
 		"Stalwart Valkyrie", "Valkyrie Harbinger", "Youthful Valkyrie",
+	},
+	// Charged Conjuration: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Charged+Conjuration%22&unique=cards&order=name
+	"Charged Conjuration": {
+		"Empty the Warrens", "Galvanic Relay", "Grapeshot",
 	},
 	"Contagion Dispenser": {
 		"Bloom Hulk", "Cankerbloom", "Contagion Clasp", "Contagion Engine",
@@ -125,12 +129,6 @@ var spellbooks = map[string][]string{
 		"Trespasser's Curse", "Unwilling Ingredient", "Witch's Cauldron", "Witch's Cottage",
 		"Witch's Familiar", "Witch's Oven", "Witch's Vengeance",
 	},
-	// Dazzling Flameweaver: Scryfall search of the published list,
-	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Dazzling+Flameweaver%22&unique=cards&order=name
-	"Dazzling Flameweaver": {
-		"Blade Juggler", "Body Count", "Dead Revels", "Drill Bit",
-		"Hackrobat", "Light Up the Stage", "Rafter Demon", "Rix Maadi Reveler",
-		"Skewer the Critics", "Spawn of Mayhem", "Spikewheel Acrobat",
 	// Darigaaz, Shivan Champion: Scryfall search of the published list,
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Darigaaz%2C+Shivan+Champion%22&unique=cards&order=name
 	"Darigaaz, Shivan Champion": {
@@ -138,6 +136,14 @@ var spellbooks = map[string][]string{
 		"Leyline Tyrant", "Manaform Hellkite", "Moonveil Regent", "Red Dragon",
 		"Shivan Dragon", "Skarrgan Hellkite", "Skyship Stalker", "Terror of the Peaks",
 		"Thunderbreak Regent",
+	},
+	// Dazzling Flameweaver: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Dazzling+Flameweaver%22&unique=cards&order=name
+	"Dazzling Flameweaver": {
+		"Blade Juggler", "Body Count", "Dead Revels", "Drill Bit",
+		"Hackrobat", "Light Up the Stage", "Rafter Demon", "Rix Maadi Reveler",
+		"Skewer the Critics", "Spawn of Mayhem", "Spikewheel Acrobat",
+	},
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Dragon+Typhoon%22&unique=cards&order=name
 	"Dragon Typhoon": {
 		"Boltwing Marauder", "Caldera Pyremaw", "Magmatic Hellkite", "Neriv, Heart of the Storm",
@@ -177,6 +183,14 @@ var spellbooks = map[string][]string{
 	"Follow the Tracks": {
 		"Gate of the Black Dragon", "Gate to Manorborn", "Gate to Seatower", "Gate to the Citadel",
 		"Gate to Tumbledown",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Garruk%2C+Wrath+of+the+Wilds%22&unique=cards&order=name
+	"Garruk, Wrath of the Wilds": {
+		"Barkhide Troll", "Dawntreader Elk", "Dire Wolf Prowler", "Ferocious Pup",
+		"Mosscoat Goriak", "Murasa Rootgrazer", "Nessian Hornbeetle", "Pestilent Wolf",
+		"Scurrid Colony", "Sylvan Brushstrider", "Territorial Scythecat", "Trufflesnout",
+		"Underdark Basilisk", "Wary Okapi",
+	},
 	// Glimmer Hoarder: Scryfall search of the published list,
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Glimmer+Hoarder%22&unique=cards&order=name
 	"Glimmer Hoarder": {
@@ -190,12 +204,6 @@ var spellbooks = map[string][]string{
 		"Fanatical Firebrand", "Goblin Arsonist", "Goblin Chieftain", "Goblin Instigator",
 		"Goblin Trashmaster", "Goblin Warchief", "Legion Warboss", "Reckless Ringleader",
 		"Relic Robber", "Skirk Prospector", "Wily Goblin",
-	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Garruk%2C+Wrath+of+the+Wilds%22&unique=cards&order=name
-	"Garruk, Wrath of the Wilds": {
-		"Barkhide Troll", "Dawntreader Elk", "Dire Wolf Prowler", "Ferocious Pup",
-		"Mosscoat Goriak", "Murasa Rootgrazer", "Nessian Hornbeetle", "Pestilent Wolf",
-		"Scurrid Colony", "Sylvan Brushstrider", "Territorial Scythecat", "Trufflesnout",
-		"Underdark Basilisk", "Wary Okapi",
 	},
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Hinterland+Chef%22&unique=cards&order=name
 	"Hinterland Chef": {
@@ -257,21 +265,11 @@ var spellbooks = map[string][]string{
 		"Riptide Turtle", "Ruin Crab", "Sea-Dasher Octopus", "Sigiled Starfish",
 		"Spined Megalodon", "Stinging Lionfish", "Voracious Greatshark",
 	},
-	// Raddic, Tal Zealot: Scryfall search of the published list,
-	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Raddic%2C+Tal+Zealot%22&unique=cards&order=name
-	"Raddic, Tal Zealot": {
-		"Acclaimed Contender", "Benalish Marshal", "Blacklance Paragon", "Cavalier of Dawn",
-		"Cavalier of Night", "Dauntless Bodyguard", "Guardian of Faith", "History of Benalia",
-		"Knight of the Ebon Legion", "Midnight Reaper", "Murderous Rider", "Order of Midnight",
-		"Smitten Swordmaster", "The Circle of Loyalty", "Valiant Knight",
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Paradigm+Shifter%22&unique=cards&order=name
+	"Paradigm Shifter": {
+		"Decorum Dissertation", "Echocasting Symposium", "Germination Practicum", "Improvisation Capstone",
+		"Restoration Seminar",
 	},
-	// Recruit Instructor: Scryfall search of the published list,
-	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Recruit+Instructor%22&unique=cards&order=name
-	"Recruit Instructor": {
-		"Angelfire Ignition", "Barge In", "Become Brutes", "Boon of Safety",
-		"Cheeky House-Mouse", "Crumb and Get It", "Defiant Strike", "Embercleave",
-		"Feather of Flight", "Mabel's Mettle", "Might of the Meek", "Moment of Heroism",
-		"Unleash Fury", "War Squeak",
 	// Protean War Engine: Scryfall search of the published list,
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Protean+War+Engine%22&unique=cards&order=name
 	"Protean War Engine": {
@@ -280,14 +278,26 @@ var spellbooks = map[string][]string{
 		"Resplendent Angel", "Seraph of Dawn", "Serra Angel", "Serra Paragon",
 		"Skyship Stalker", "Star-Crowned Stag", "Steel-Plume Marshal",
 	},
+	// Raddic, Tal Zealot: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Raddic%2C+Tal+Zealot%22&unique=cards&order=name
+	"Raddic, Tal Zealot": {
+		"Acclaimed Contender", "Benalish Marshal", "Blacklance Paragon", "Cavalier of Dawn",
+		"Cavalier of Night", "Dauntless Bodyguard", "Guardian of Faith", "History of Benalia",
+		"Knight of the Ebon Legion", "Midnight Reaper", "Murderous Rider", "Order of Midnight",
+		"Smitten Swordmaster", "The Circle of Loyalty", "Valiant Knight",
+	},
 	// Razor Demon: Scryfall search of the published list,
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Razor+Demon%22&unique=cards&order=name
 	"Razor Demon": {
 		"Demonic Bargain", "Demonic Pact", "Ever After",
-	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Paradigm+Shifter%22&unique=cards&order=name
-	"Paradigm Shifter": {
-		"Decorum Dissertation", "Echocasting Symposium", "Germination Practicum", "Improvisation Capstone",
-		"Restoration Seminar",
+	},
+	// Recruit Instructor: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Recruit+Instructor%22&unique=cards&order=name
+	"Recruit Instructor": {
+		"Angelfire Ignition", "Barge In", "Become Brutes", "Boon of Safety",
+		"Cheeky House-Mouse", "Crumb and Get It", "Defiant Strike", "Embercleave",
+		"Feather of Flight", "Mabel's Mettle", "Might of the Meek", "Moment of Heroism",
+		"Unleash Fury", "War Squeak",
 	},
 	"Relics of the Rubblebelt": {
 		"Azorius Signet", "Boros Signet", "Dimir Signet", "Golgari Signet", "Gruul Signet",
@@ -296,6 +306,13 @@ var spellbooks = map[string][]string{
 	"Saint Elenda": {
 		"Faith's Fetters", "Inspiring Cleric", "Invoke the Divine", "Ritual of Rejuvenation",
 	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Scalespeaker+Shepherd%22&unique=cards&order=name
+	"Scalespeaker Shepherd": {
+		"Ancient Imperiosaur", "Burning Sun's Avatar", "Carnage Tyrant", "Charging Monstrosaur",
+		"Etali, Primal Conqueror", "Ghalta, Primal Hunger", "Gishath, Sun's Avatar", "Quartzwood Crasher",
+		"Regisaur Alpha", "Ripjaw Raptor", "Shifting Ceratops", "Territorial Allosaurus",
+		"Tranquil Frillback", "Verdant Sun's Avatar", "Zacama, Primal Calamity",
+	},
 	// Skywriter Djinn: Scryfall search of the published list,
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Skywriter+Djinn%22&unique=cards&order=name
 	"Skywriter Djinn": {
@@ -303,12 +320,6 @@ var spellbooks = map[string][]string{
 		"Flood of Recollection", "Ghostform", "Hampering Snare", "Hard Evidence",
 		"Keep Safe", "Majestic Metamorphosis", "See the Truth", "Startle",
 		"Stifle", "Suit Up", "Teferi's Time Twist",
-	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Scalespeaker+Shepherd%22&unique=cards&order=name
-	"Scalespeaker Shepherd": {
-		"Ancient Imperiosaur", "Burning Sun's Avatar", "Carnage Tyrant", "Charging Monstrosaur",
-		"Etali, Primal Conqueror", "Ghalta, Primal Hunger", "Gishath, Sun's Avatar", "Quartzwood Crasher",
-		"Regisaur Alpha", "Ripjaw Raptor", "Shifting Ceratops", "Territorial Allosaurus",
-		"Tranquil Frillback", "Verdant Sun's Avatar", "Zacama, Primal Calamity",
 	},
 	"Slayer's Bounty": {
 		"Bound in Gold", "Bounty Agent", "Bring to Trial", "Collar the Culprit",
@@ -324,11 +335,6 @@ var spellbooks = map[string][]string{
 		"Spore Swarm", "Swarm Shambler", "Thallid Omnivore", "Thallid Soothsayer",
 		"Verdant Embrace", "Verdant Force", "Yavimaya Sapherd",
 	},
-	// Support Skyforge: Scryfall search of the published list,
-	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Support+Skyforge%22&unique=cards&order=name
-	"Support Skyforge": {
-		"Aethersphere Harvester", "Air Response Unit", "Heart of Kiran", "High-Speed Hoverbike",
-		"Hulldrifter", "Sky Skiff", "Skysovereign, Consul Flagship", "Smuggler's Copter",
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Sliver+Weftwinder%22&unique=cards&order=name
 	"Sliver Weftwinder": {
 		"Belligerent Sliver", "Bladeback Sliver", "Blur Sliver", "Bonescythe Sliver",
@@ -337,6 +343,12 @@ var spellbooks = map[string][]string{
 		"Lavabelly Sliver", "Leeching Sliver", "Manaweft Sliver", "Predatory Sliver",
 		"Scuttling Sliver", "Sentinel Sliver", "Sliver Hivelord", "Spiteful Sliver",
 		"Steelform Sliver", "Striking Sliver", "Tempered Sliver", "The First Sliver",
+	},
+	// Support Skyforge: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Support+Skyforge%22&unique=cards&order=name
+	"Support Skyforge": {
+		"Aethersphere Harvester", "Air Response Unit", "Heart of Kiran", "High-Speed Hoverbike",
+		"Hulldrifter", "Sky Skiff", "Skysovereign, Consul Flagship", "Smuggler's Copter",
 	},
 	"Tajic, Legion's Valor": {
 		"Aurelia, the Law Above", "Boros Recruit", "Skyknight Legionnaire", "Spark Trooper",
@@ -348,13 +360,7 @@ var spellbooks = map[string][]string{
 		"Hag of Ceaseless Torment", "Hag of Dark Duress", "Hag of Death's Legion", "Hag of Inner Weakness",
 		"Hag of Mage's Doom", "Hag of Noxious Nightmares", "Hag of Scoured Thoughts", "Hag of Syphoned Breath",
 		"Hag of Twisted Visions",
-	// Thoughtsteal Sprites: Scryfall search of the published list,
-	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Thoughtsteal+Sprites%22&unique=cards&order=name
-	"Thoughtsteal Sprites": {
-		"Bitterblossom", "Brazen Borrower", "Faebloom Trick", "Faerie Fencing",
-		"Faerie Mastermind", "Flitterwing Nuisance", "Glen Elendra Guardian", "High Fae Prankster",
-		"Hypnotic Sprite", "Likeness Looter", "Pestermite", "Picklock Prankster",
-		"Spell Stutter", "Vendilion Clique", "Voracious Tome-Skimmer",
+	},
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22The+Mystical+Archive%22&unique=cards&order=name
 	"The Mystical Archive": {
 		"Abrade", "Ad Nauseam", "Armageddon", "Berserk",
@@ -364,6 +370,14 @@ var spellbooks = map[string][]string{
 		"Prismatic Ending", "Reprieve", "Requisition Raid", "Shamanic Revelation",
 		"Sheoldred's Edict", "Smallpox", "Stargaze", "Stock Up",
 		"Zombify",
+	},
+	// Thoughtsteal Sprites: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Thoughtsteal+Sprites%22&unique=cards&order=name
+	"Thoughtsteal Sprites": {
+		"Bitterblossom", "Brazen Borrower", "Faebloom Trick", "Faerie Fencing",
+		"Faerie Mastermind", "Flitterwing Nuisance", "Glen Elendra Guardian", "High Fae Prankster",
+		"Hypnotic Sprite", "Likeness Looter", "Pestermite", "Picklock Prankster",
+		"Spell Stutter", "Vendilion Clique", "Voracious Tome-Skimmer",
 	},
 	"Tibalt, Wicked Tormentor": {
 		"Brimstone Vandal", "Chained Brute", "Charmbreaker Devils", "Devil's Play",
@@ -383,6 +397,7 @@ var spellbooks = map[string][]string{
 		"Assault Strobe", "Dark Ritual", "Duress", "Fog",
 		"Force Spike", "Giant Growth", "Lightning Bolt", "Light of Hope",
 		"Ponder", "Swords to Plowshares",
+	},
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Volatile+Orbit%22&unique=cards&order=name
 	"Volatile Orbit": {
 		"Adagia, Windswept Bastion", "Evendo, Waking Haven", "Kavaron, Memorial World", "Susur Secundi, Void Altar",
@@ -392,6 +407,7 @@ var spellbooks = map[string][]string{
 	"Vv'viza, Orbital Overseer": {
 		"Adagia, Windswept Bastion", "Evendo, Waking Haven", "Kavaron, Memorial World", "Susur Secundi, Void Altar",
 		"Uthros, Titanic Godcore",
+	},
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Xander%27s+Wake%22&unique=cards&order=name
 	"Xander's Wake": {
 		"Acquisitions Expert", "Asylum Visitor", "Blade Juggler", "Bloodthirsty Aerialist",
