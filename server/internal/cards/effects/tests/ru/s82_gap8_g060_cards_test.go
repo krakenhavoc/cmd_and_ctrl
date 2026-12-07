@@ -1,6 +1,7 @@
 package testsru
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/google/uuid"
@@ -16,6 +17,12 @@ const (
 	g060Snowborn    = "a7315125-8453-46a5-8d65-e1e29ed72e85"
 	g060Laezel      = "a5fd1ba0-4416-4f02-b2be-d71be39e3f9b"
 	g060Thrall      = "042790ef-217e-4f61-aa3b-e5c2fd521a96"
+	g060Viconia     = "bfd05128-6a04-49e9-8744-e044099358e3"
+	g060Arcana      = "91fffc09-cb01-4705-afff-84a462e99e9e"
+	g060Blood       = "d2b20eb8-b80d-4dd4-ae2a-9d5b3838e3e1"
+	g060Rebirth     = "d402cfff-6245-436c-b39b-61cb62c17e4f"
+	g060Strength    = "ca9701f0-20c0-409c-9cb0-5872c8549af4"
+	g060Violence    = "c81aef10-a012-4e8a-9490-1686faeacb20"
 )
 
 func TestG060CardsAreRegisteredFull(t *testing.T) {
@@ -24,6 +31,12 @@ func TestG060CardsAreRegisteredFull(t *testing.T) {
 		g060Snowborn:    "Snowborn Simulacra",
 		g060Laezel:      "Lae'zel, Githyanki Warrior",
 		g060Thrall:      "Lae'zel, Illithid Thrall",
+		g060Viconia:     "Viconia, Nightsinger's Disciple",
+		g060Arcana:      "Viconia, Disciple of Arcana",
+		g060Blood:       "Viconia, Disciple of Blood",
+		g060Rebirth:     "Viconia, Disciple of Rebirth",
+		g060Strength:    "Viconia, Disciple of Strength",
+		g060Violence:    "Viconia, Disciple of Violence",
 	})
 }
 
@@ -204,4 +217,161 @@ func TestG060LaezelSpecializesIntoTheIllithidThrall(t *testing.T) {
 	g06xChoosePlayer(t, g, me.ID, opp.ID)
 	g06xSettle(t, g)
 	g06xOnePrismatic(t, me.Hand, "Hill Giant")
+}
+
+// --- the Viconia family ----------------------------------------------------
+
+// g060ViconiaWith puts Viconia, Nightsinger's Disciple onto my battlefield and
+// exiles each of `cards` (put into the opponent's graveyard first) with its
+// {1} ability.
+func g060ViconiaWith(t *testing.T, g *game.Game, me, opp *game.Player, cards ...game.Card) (uuid.UUID, []uuid.UUID) {
+	t.Helper()
+	viconia := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Viconia, Nightsinger's Disciple", TypeLine: "Legendary Creature — Elf Cleric", ManaCost: "{1}{B}", Power: 2, Toughness: 3, OracleID: g060Viconia})
+	var ids []uuid.UUID
+	for _, c := range cards {
+		id := effectstest.PushGraveyardPermanent(opp, c.Name, c.TypeLine, c.ManaCost)
+		ids = append(ids, id)
+		effectstest.Acrb1AddMana(t, g, me.ID, "{C}")
+		if err := g.ActivateCatalogAbility(me.ID, viconia, 1, game.ActivateAbilityParams{Targets: effectstest.Pr7bTargets(id)}); err != nil {
+			t.Fatalf("exile: %v", err)
+		}
+		g06xSettle(t, g)
+		if !g.Exile.Contains(id) {
+			t.Fatalf("%s was not exiled", c.Name)
+		}
+	}
+	return viconia, ids
+}
+
+// g060Specialize discards a card of `color` to specialize Viconia and
+// checks the Disciple it became.
+func g060Specialize(t *testing.T, g *game.Game, me *game.Player, viconia uuid.UUID, color, want string) {
+	t.Helper()
+	discard := g06xHand(me, game.Card{Name: "Colored Card", TypeLine: "Instant", ManaCost: "{1}", Colors: []string{color}})
+	effectstest.Acrb1AddMana(t, g, me.ID, "{C}{C}")
+	if err := g.ActivateCatalogAbility(me.ID, viconia, 0, game.ActivateAbilityParams{DiscardIDs: []uuid.UUID{discard}}); err != nil {
+		t.Fatalf("specialize: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	for _, c := range g.Battlefield.Cards {
+		if c.InstanceID == viconia && c.Name != want {
+			t.Fatalf("specialized into %q, want %q", c.Name, want)
+		}
+	}
+}
+
+var g060Giant = game.Card{Name: "Hill Giant", TypeLine: "Creature — Giant", ManaCost: "{3}{R}"}
+
+// Strength: the creature card exiled before specializing is still exiled
+// with it; the duplicate is +2/+2 with prismatic.
+func TestG060ViconiaDiscipleOfStrength(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	viconia, ids := g060ViconiaWith(t, g, me, opp, g060Giant)
+	g060Specialize(t, g, me, viconia, "G", "Viconia, Disciple of Strength")
+	effectstest.PickCard(t, g, me.ID, ids[0])
+	g06xSettle(t, g)
+	dup := g06xOnePrismatic(t, me.Hand, "Hill Giant")
+	if p, tt := dup.PerpetualPTDelta(); p != 2 || tt != 2 {
+		t.Errorf("perpetual delta %d/%d, want +2/+2", p, tt)
+	}
+}
+
+// Violence: +1/+0, haste and prismatic.
+func TestG060ViconiaDiscipleOfViolence(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	viconia, ids := g060ViconiaWith(t, g, me, opp, g060Giant)
+	g060Specialize(t, g, me, viconia, "R", "Viconia, Disciple of Violence")
+	effectstest.PickCard(t, g, me.ID, ids[0])
+	g06xSettle(t, g)
+	dup := g06xOnePrismatic(t, me.Hand, "Hill Giant")
+	if p, _ := dup.PerpetualPTDelta(); p != 1 || !game.HasKeyword(&dup, "haste") && !slices.Contains(dup.PerpetualKeywords, "haste") {
+		t.Errorf("delta power %d, perpetual keywords %v; want +1 and haste", p, dup.PerpetualKeywords)
+	}
+}
+
+// Blood: the duplicate, cast with black mana (prismatic), drains each
+// opponent for 2 as it enters.
+func TestG060ViconiaDiscipleOfBlood(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	viconia, ids := g060ViconiaWith(t, g, me, opp, g060Giant)
+	g060Specialize(t, g, me, viconia, "B", "Viconia, Disciple of Blood")
+	effectstest.PickCard(t, g, me.ID, ids[0])
+	g06xSettle(t, g)
+	dup := g06xOnePrismatic(t, me.Hand, "Hill Giant")
+	life, mine := opp.Life, me.Life
+	g06xCast(t, g, me, dup.InstanceID, "{B}{B}{B}{B}", game.CastSpellParams{})
+	g06xSettle(t, g)
+	if !g.Battlefield.Contains(dup.InstanceID) {
+		t.Fatal("the duplicate did not enter")
+	}
+	if opp.Life != life-2 || me.Life != mine+2 {
+		t.Errorf("life: opponent %d (was %d), me %d (was %d); want -2 and +2", opp.Life, life, me.Life, mine)
+	}
+}
+
+// Rebirth: a mana value 3 or less duplicate may be put onto the
+// battlefield; a bigger one is not offered.
+func TestG060ViconiaDiscipleOfRebirth(t *testing.T) {
+	for _, small := range []bool{true, false} {
+		g, me, opp := g06xTable(t)
+		c := g060Giant
+		if small {
+			c = game.Card{Name: "Grizzly Bears", TypeLine: "Creature — Bear", ManaCost: "{1}{G}"}
+		}
+		viconia, ids := g060ViconiaWith(t, g, me, opp, c)
+		g060Specialize(t, g, me, viconia, "W", "Viconia, Disciple of Rebirth")
+		effectstest.PickCard(t, g, me.ID, ids[0])
+		g06xSettle(t, g)
+		dup := g06xOnePrismatic(t, me.Hand, c.Name)
+		put := effectstest.LatestChooseCardsFor(g, me.ID)
+		if !small {
+			if put != nil {
+				t.Error("a mana value 4 duplicate is offered")
+			}
+			continue
+		}
+		if put == nil || len(put.ChooseCards) != 1 || put.ChooseCards[0] != dup.InstanceID {
+			t.Fatalf("put prompt %+v, want the duplicate alone", put)
+		}
+		if err := g.ResolveChooseCards(put.ID, me.ID, []uuid.UUID{dup.InstanceID}); err != nil {
+			t.Fatalf("put: %v", err)
+		}
+		g06xSettle(t, g)
+		if !g.Battlefield.Contains(dup.InstanceID) {
+			t.Error("the duplicate is not on the battlefield")
+		}
+	}
+}
+
+// Arcana: up to one creature card and up to one instant or sorcery card
+// exiled with it are duplicated with prismatic.
+func TestG060ViconiaDiscipleOfArcana(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	viconia, ids := g060ViconiaWith(t, g, me, opp, g060Giant, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}"})
+	g060Specialize(t, g, me, viconia, "U", "Viconia, Disciple of Arcana")
+	effectstest.PickCard(t, g, me.ID, ids[0])
+	effectstest.PickCard(t, g, me.ID, ids[1])
+	g06xSettle(t, g)
+	g06xOnePrismatic(t, me.Hand, "Hill Giant")
+	g06xOnePrismatic(t, me.Hand, "Opt")
+}
+
+// A card exiled by another source is not "exiled with this creature".
+func TestG060ViconiaOnlyItsOwnExiles(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	viconia, _ := g060ViconiaWith(t, g, me, opp)
+	other := effectstest.PushGraveyardPermanent(opp, "Hill Giant", "Creature — Giant", "{3}{R}")
+	g.WithWriteLock(func() {
+		if _, err := game.MoveCard(opp.Graveyard, g.Exile, other); err != nil {
+			t.Fatal(err)
+		}
+	})
+	g060Specialize(t, g, me, viconia, "G", "Viconia, Disciple of Strength")
+	g06xSettle(t, g)
+	if p := effectstest.LatestPickTarget(g, me.ID); p != nil && effectstest.HasID(p.PickTargetCards, other) {
+		t.Error("a card exiled by something else is offered")
+	}
+	if n := len(g06xConjured(me.Hand, "Hill Giant")); n != 0 {
+		t.Errorf("%d duplicates, want 0", n)
+	}
 }
