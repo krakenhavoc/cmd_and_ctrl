@@ -1129,6 +1129,12 @@ in no card index, so the ordinary counter door cannot reach it. "You can't draw
 cards" from a vanguard is `Spec.DrawLimits` with `game.DrawLimitYou`, read from
 the command zone too.
 
+A vanguard's "you may play an additional land on each of your turns"
+(`AdditionalLandPlays`), "as though they had flash" (`CastTimings`) and
+triggered mana abilities (`ManaTriggers`) work from the command zone too: those
+three gates read the face-up vanguards and conspiracies as a second source beside
+the battlefield (`game/vanguard_sources.go`).
+
 ### Rank cards (S7-21, #6479)
 
 Rank cards ride the vanguard shape (ADR 0232's 2026-12-06 amendment,
