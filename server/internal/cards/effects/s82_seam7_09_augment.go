@@ -60,6 +60,28 @@ func Augment(cost string) ActivatedAbility {
 	}
 }
 
+// CombineFromGraveyard is "{cost}: Combine this card from your graveyard
+// with target host." (Zombified, S8-24): an activated ability that works
+// from the graveyard, at any time its controller could activate one. As
+// it resolves, the card is combined with the host if it is still in that
+// graveyard and the host is still a legal target (CR 608.2b).
+func CombineFromGraveyard(cost string) ActivatedAbility {
+	return ActivatedAbility{
+		Label:   cost + ": Combine this card from your graveyard with target host.",
+		Zones:   []game.ZoneKind{game.ZoneGraveyard},
+		Cost:    ManaCost(cost),
+		Targets: TargetHost(),
+		Effect: func(g *game.Game, item *game.StackItem) error {
+			id, ok := B16FirstLegalTargetCard(NewContext(g, item))
+			if !ok {
+				return nil
+			}
+			g.CombineAugmentFromGraveyardForEffect(item.Controller, item.SourceCardID, id)
+			return nil
+		},
+	}
+}
+
 // AugmentTrigger is the shape of Spec.AugmentTrigger: it completes a
 // host's HostETB row with the augment's condition.
 type AugmentTrigger = func(host game.TriggeredAbility, label string) game.TriggeredAbility

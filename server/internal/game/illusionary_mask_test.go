@@ -169,7 +169,7 @@ func TestMaskedBlockerTurnsUpBeforeItAssignsCombatDamage(t *testing.T) {
 		c := findBattlefieldCard(g, big)
 		c.BlockingTarget = uuid.New() // a stand-in attacker that is gone: nothing to deal damage to
 	})
-	g.WithWriteLock(func() { g.unmaskCombatantsLocked(false) })
+	g.WithWriteLock(func() { g.unmaskCombatantsLocked("") })
 	if c := findBattlefieldCard(g, big); c.FaceDown {
 		t.Fatal("a masked blocker that would assign combat damage stayed face down")
 	}

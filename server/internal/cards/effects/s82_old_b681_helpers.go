@@ -49,7 +49,7 @@ func OldB681PumpThenDestroyAtEndStep(ctx *Context, name string) error {
 // combat steps after it.
 func OldB681AfterBlockersAreDeclared(g *game.Game, _, _ uuid.UUID) bool {
 	switch g.Turn.Step {
-	case game.StepDeclareBlockers, game.StepFirstStrikeDamage, game.StepCombatDamage, game.StepEndCombat:
+	case game.StepDeclareBlockers, game.StepFirstStrikeDamage, game.StepCombatDamage, game.StepLastStrikeDamage, game.StepEndCombat:
 		return true
 	}
 	return false
