@@ -19,7 +19,7 @@ import (
 // resolves (Bind to Secrecy is still on the stack then, so it is not
 // counted: SncFiveMVs, the New Capenna rule). The spellbook is the list the
 // Wizards card image gallery prints, checked in by S8-34
-// (spellbooks_s8_34.go); the duplicate is S7-13 with prismatic (S8-34).
+// (spellbooks.go); the duplicate is S7-13 with prismatic (S8-34).
 func init() {
 	book := effects.CheckSpellbook("Bind to Secrecy")
 	effects.Register(effects.Spec{

@@ -3,7 +3,7 @@ package effects
 // spellbook_cards_s8_34.go — the printed records of the cards S82 GAP8
 // seam S8-34 (#6479) conjures that conjurable_cards.go and
 // spellbook_cards.go do not already hold: Bind to Secrecy's and Ominous
-// Traveler's spellbooks (spellbooks_s8_34.go) and Davriel, Soul Broker's
+// Traveler's spellbooks (spellbooks.go) and Davriel, Soul Broker's
 // Manor Guardian. Same trimmed Scryfall shape; ConjurableRecords reads
 // all three lists and TestConjurableRecordsMatchTheDump holds every field
 // to the dump. Generated from the Scryfall dump.
