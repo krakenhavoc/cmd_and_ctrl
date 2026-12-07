@@ -1091,6 +1091,9 @@ type playerSnapshot struct {
 	// within the version: a file without it restores as 0% cool, which
 	// is where every player starts.
 	Coolness int `json:"coolness,omitempty"`
+	// MaxLife is Player.MaxLife (You Compleat Me). Additive within the
+	// version: a file without it restores as no maximum.
+	MaxLife int `json:"maxLife,omitempty"`
 	// BuddyList is Player.BuddyList (Champion of the Hareish, #5465).
 	// Additive within the version: a file without it restores as an
 	// empty list.
@@ -3750,6 +3753,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		MaxHandSizeAt:               p.MaxHandSizeAt,
 		Speed:                       p.Speed,
 		Coolness:                    p.Coolness,
+		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
@@ -5036,6 +5040,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		MaxHandSizeAt:               p.MaxHandSizeAt,
 		Speed:                       p.Speed,
 		Coolness:                    p.Coolness,
+		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}

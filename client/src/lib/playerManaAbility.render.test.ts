@@ -70,6 +70,27 @@ describe("PlayerManaAbilities", () => {
     ]);
   });
 
+  it("draws an emblem's any-color pick as one pip per color", () => {
+    const { container } = mount([
+      {
+        source: "emblem-1",
+        label: "You Compleat Me emblem",
+        life_cost: 2,
+        produced: "{W|U|B|R|G}",
+        usable: true,
+      },
+    ]);
+    const btn = container.querySelector<HTMLButtonElement>(
+      `button[aria-label='${L.playerManaAbility("You Compleat Me emblem", 2, "{W|U|B|R|G}")}']`,
+    )!;
+    expect(btn).not.toBeNull();
+    expect(btn.title).toBe("You Compleat Me emblem: pay 2 life to add one mana of any color");
+    const symbols = Array.from(btn.querySelectorAll("svg[data-symbol]")).map((s) =>
+      s.getAttribute("data-symbol"),
+    );
+    expect(symbols).toEqual(["W", "U", "B", "R", "G"]);
+  });
+
   it("is greyed and sends nothing while the life can't be paid", () => {
     const { container, sent } = mount([channel(false)]);
     const btn = button(container)!;

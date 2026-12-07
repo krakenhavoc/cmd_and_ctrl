@@ -443,6 +443,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"BeginInGraveyardAsked": true,
 		// S82 #5458: a new game starts every player at 0% coolness.
 		"Coolness": true,
+		// You Compleat Me: a new game starts with no maximum life total.
+		"MaxLife": true,
 		// #5465: a new game starts every buddy list empty.
 		"BuddyList": true,
 		// ADR 0231: the new game's archenemy is chosen and dealt a scheme
