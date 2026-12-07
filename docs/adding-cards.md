@@ -3114,6 +3114,31 @@ holds a closure, so a table waiting on a split is a restore point. A bot
 answers each pile pick from the enumerator's legal answers, as it answers
 any `reveal_pick`.
 
+### S8-27 stack and casting one-offs (S82 #6479)
+
+- **"Choose one that wasn't chosen during your last combat"** is
+  `ChooseOneNotChosenDuringYourLastCombat(...)` (`game.ModeMemoryLastCombat`,
+  wire `"last_combat"`): the bullet this object's ability chose during its
+  controller's previous combat phase is withheld. Kept on
+  `Player.CombatModes` / `LastCombatModes`, rotated with `CombatAttacks`. See
+  `by_elspeths_command.go`, `yotian_courier.go`.
+- **"Players can't cast spells by paying alternative costs or without paying
+  their mana costs"** is a `CastRestriction` whose `Forbids` reads
+  `q.PaysInsteadOfManaCost()`: the claimed alternative cost (retrace is not
+  one) or a permission with a `Cost` or an `AltCostKey`. See
+  `htbr_racetrack_referee.go`.
+- **"Whenever this spell is countered or fizzles"** is a `FromStack` trigger
+  watching `EventCounterSpell` and `EventFizzle` with `ev.CardID ==
+  source.InstanceID`; copy it with `g.CopyLastKnownSpellForEffect`. See
+  `trial_and_error.go`.
+- **"That spell gains mobilize N"** (any triggered keyword) is the trigger in
+  a `Spec.Grants` bundle given by `ThatPermanentSpellGainsBundle(key)`; it is
+  carried to the permanent (CR 400.7a). See `waystones_guidance.go`.
+- **"Reveal the top card; you may play it without paying its mana cost"**
+  with no "if you don't" is `RevealTopMayPlayFree` (the card stays on top).
+  **"Reveal until a card that shares a mana value with it; cast it free"** is
+  `RevealUntilSharesManaValueMustCastFreeThenShuffle`.
+
 ### "Players can't pay life to cast spells or to activate abilities" (#5660)
 
 "Players can't pay life to cast spells or to activate abilities that
