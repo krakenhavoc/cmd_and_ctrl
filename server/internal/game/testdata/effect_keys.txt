@@ -1437,6 +1437,7 @@ choose choose-cards/kobold-warcaller-haste
 choose choose-cards/kroxa-and-kunoros-exile-five
 choose choose-cards/lady-octopus-cast
 choose choose-cards/lamplight-phoenix-collect-evidence
+choose choose-cards/land-station-take
 choose choose-cards/last-chosen-exiled-card
 choose choose-cards/last-march-of-the-ents-put
 choose choose-cards/last-rites-reveal
