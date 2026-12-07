@@ -5,6 +5,8 @@
 # Additive changes are recorded in the CURRENT version's file with
 # -update-shape. Anything else needs a SnapshotSchemaVersion bump, and
 # once the version moves on this file is frozen history (#522).
+abilityCountsEver	map:string
+abilityCountsEver{}	number:int
 activations	object
 activations.artifact_activated	map:string
 activations.artifact_activated{}	number:int
