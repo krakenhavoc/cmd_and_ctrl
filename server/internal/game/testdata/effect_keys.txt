@@ -2366,6 +2366,7 @@ choose choose-cards/the-first-tyrannic-war-put-creature
 choose choose-cards/the-gitrog-ravenous-ride-sacrifice
 choose choose-cards/the-grand-evolution-put
 choose choose-cards/the-grim-captain-put
+choose choose-cards/the-joiner-of-cats-cat
 choose choose-cards/the-key-to-the-vault
 choose choose-cards/the-ravens-warning-top
 choose choose-cards/the-restoration-of-eiganjo-return
@@ -3111,6 +3112,7 @@ confirm confirm/the-maelstrom-reveal
 confirm confirm/the-second-doctor-draw
 confirm confirm/the-seventh-doctor-guess
 confirm confirm/the-trickster-gods-heist-exchange
+confirm confirm/the-wheeling-runner-discard-hand
 confirm confirm/thicket-elemental-reveal
 confirm confirm/thran-turbine-add-cc
 confirm confirm/titan-of-littjara-loot
@@ -3792,6 +3794,7 @@ option option-pick/sans-mercy-punisher
 option option-pick/saurons-ransom-splitter
 option option-pick/scheme-set-in-motion-choose-opponent
 option option-pick/scrying-sheets-top-card
+option option-pick/seam8-03b-tapped-attacking-catalog-copy
 option option-pick/season-of-gathering-type
 option option-pick/secret-choice
 option option-pick/seize-the-spotlight-answer
@@ -3833,6 +3836,7 @@ option option-pick/the-cloning-of-shredder-copy
 option option-pick/the-duke-of-midrange-card
 option option-pick/the-fallen-apart-remove-a-body-part
 option option-pick/the-fate-of-the-flammable-answer
+option option-pick/the-joiner-of-cats-attack
 option option-pick/the-master-gallifreys-end-opponent
 option option-pick/the-mighty-will-fall-opponent
 option option-pick/the-night-of-the-doctor-counter
@@ -7059,6 +7063,7 @@ tail thada-adel/play-the-exiled-card
 tail the-binding-of-the-titans/gain-per-creature-exiled
 tail the-day-of-the-doctor/after-mill
 tail the-deck-of-many-things/curse
+tail the-disciple-of-vess/if-you-dont
 tail the-dragon-kami-reborn/after-exile
 tail the-end/after-exile
 tail the-end/draw-for-hand
@@ -7066,6 +7071,7 @@ tail the-fifteenth-doctor/after-mill
 tail the-gitrog-ravenous-ride/sacrificed
 tail the-grand-evolution/after-mill
 tail the-invincible-iron-man/attach-equipment
+tail the-joiner-of-cats/entered
 tail the-kenriths-royal-funeral/draw-and-lose
 tail the-master-transcendent/green-mutant
 tail the-parting-of-the-ways/time-counters
