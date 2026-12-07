@@ -158,6 +158,11 @@ type PrintedValues struct {
 	// text is empty. A copy takes the copied card's text (CR 707.2).
 	NoAbilitiesText PrintedFact
 
+	// KeywordsOnlyText is Card.KeywordsOnlyText (S82 GAP6): whether the
+	// printed text prints only keyword abilities. A copy takes the copied
+	// card's text (CR 707.2).
+	KeywordsOnlyText PrintedFact
+
 	Power           int
 	Toughness       int
 	StartingLoyalty int
@@ -319,6 +324,7 @@ func printedValuesOf(src Card) PrintedValues {
 		PrintsTapAbility:     src.PrintsTapAbility,
 		ManaAbilityText:      src.ManaAbilityText,
 		NoAbilitiesText:      src.NoAbilitiesText,
+		KeywordsOnlyText:     src.KeywordsOnlyText,
 		Power:                src.Power,
 		Toughness:            src.Toughness,
 		VariableToughness:    src.VariableToughness,
@@ -807,6 +813,7 @@ func (c *Card) setPrintedValues(v PrintedValues) {
 	c.PrintsTapAbility = v.PrintsTapAbility
 	c.ManaAbilityText = v.ManaAbilityText
 	c.NoAbilitiesText = v.NoAbilitiesText
+	c.KeywordsOnlyText = v.KeywordsOnlyText
 	c.Power = v.Power
 	c.Toughness = v.Toughness
 	c.VariableToughness = v.VariableToughness
@@ -872,6 +879,7 @@ func (c *Card) restorePrintedSelf() {
 	c.PrintsTapAbility = v.PrintsTapAbility
 	c.ManaAbilityText = v.ManaAbilityText
 	c.NoAbilitiesText = v.NoAbilitiesText
+	c.KeywordsOnlyText = v.KeywordsOnlyText
 	c.Power = v.Power
 	c.Toughness = v.Toughness
 	c.VariableToughness = v.VariableToughness

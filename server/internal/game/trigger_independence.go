@@ -1824,7 +1824,9 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"CostModifiers": defFieldInert, "SelfCostModifiers": defFieldInert,
 	"ExhaustPermissions": defFieldInert, "BoastLimits": defFieldInert, "PowerUpExtras": defFieldInert,
 	"AttackTaxes": defFieldInert, "BlockTaxes": defFieldInert, "EquipCostAlternatives": defFieldInert, "CyclingCostAlternatives": defFieldInert, "TargetTaxes": defFieldInert, "ImposedSacrifices": defFieldInert, "LifePerTarget": defFieldInert, "BlockRules": defFieldInert, "AttackLimits": defFieldInert,
-	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
+	"ExertOnAttack": defFieldInert, "CastableZones": defFieldInert, "CastableZonesIf": defFieldInert, "CastWhileSearchingLibrary": defFieldInert, "CastsOnlyFromGraveyard": defFieldInert, "LandPlayPaysManaCost": defFieldInert, "CantSpendManaToCast": defFieldInert, "CantBecomeNight": defFieldInert,
+	// BedtimeStory moves a Saga's lore counter to a turn-based action at the end step.
+	"BedtimeStory":   defFieldInert,
 	"SpecialActions": defFieldInert, "SpecialActionGrants": defFieldInert,
 	"UntapStep": defFieldInert, "UntapStepRestrictions": defFieldInert, "ForetellOnAnyTurn": defFieldInert, "UntapCounterRemovals": defFieldInert,
 	"CounterRemovalLocks": defFieldInert, "UntapCaps": defFieldInert,
@@ -1866,6 +1868,9 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// #6089: River Song changes which card its controller's draws take
 	// while its permanent is there.
 	"DrawsFromBottom": defFieldOwnRules,
+	// S82 (#6479): Heart of a Duelist lets its controller pick which card
+	// of their library each draw takes while its permanent is there.
+	"DrawsFromAnywhere": defFieldOwnRules,
 	// #5846: an Equipment's "can be attached only to …" (Konda's Banner)
 	// decides what another item's attach step does and when CR 704.5n
 	// unattaches it, while its permanent is there.
@@ -1880,6 +1885,8 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"LibraryTopVisible": defFieldInert, "LibraryTopVisibleWhen": defFieldInert, "LibraryTopVisibleIf": defFieldInert, "HandsRevealed": defFieldInert, "RevealsChosenPlayersDraws": defFieldInert, "RevealsEveryPlayersDraws": defFieldInert, "AttackOnlyNearestOpponentInChosenDirection": defFieldInert, "LooksAtFaceDownCreatures": defFieldInert, "DiscardByOpponent": defFieldInert, "DiscardByOpponentForHand": defFieldInert,
 	// PrintedColorless (Ghostfire) is a colour CDA read into the printed baseline.
 	"PrintedColorless": defFieldInert,
+	// TeachCost is read as the spell resolves and by the taught creature's grant (teach.go).
+	"TeachCost": defFieldInert,
 
 	"Triggered": defFieldReactor, "Replacements": defFieldOwnRules,
 
@@ -1890,7 +1897,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"TargetingRestrictions": defFieldRules, "PlayerKeywords": defFieldRules,
 	"PlayerKeywordsIf":      defFieldRules,
 	"PlayerLifeTotalLocked": defFieldRules, "DamageCantBePrevented": defFieldRules,
-	"CantGainLife": defFieldRules, "DrawLimits": defFieldRules, "VentureLimits": defFieldRules, "DamageAsThough": defFieldRules,
+	"CantGainLife": defFieldRules, "PlayersCantBecomeMonarch": defFieldRules, "DrawLimits": defFieldRules, "VentureLimits": defFieldRules, "DamageAsThough": defFieldRules,
 	"LegendRuleExemptions": defFieldRules, "ZeroLoyaltyExemptions": defFieldRules, "DamageLastLoyalty": defFieldRules,
 	"OpponentEffectProtections": defFieldRules, "TriggerTokenProtections": defFieldRules, "GameEndGates": defFieldRules, "CoinFlipRules": defFieldRules,
 	"DealtDamageCantBeRegenerated": defFieldRules, "SingleSourceLethalOnly": defFieldRules, "PlayerLifeFloorOne": defFieldRules, "PlayerLifeFloorOneIfCreature": defFieldRules,

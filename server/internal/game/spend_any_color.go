@@ -269,6 +269,14 @@ func (g *Game) spendGrantLocked(payer uuid.UUID, ctx ManaSpendContext) spendGran
 			}
 		}
 	}
+	// A face-up plane's statics work from the command zone (CR 901.7; S82
+	// gap8 g003: Mycosynthwave's "players may spend mana as though it were
+	// mana of any color").
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			apply(&g.PlanarFaceUp.Cards[i])
+		}
+	}
 	return out
 }
 

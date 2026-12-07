@@ -3053,6 +3053,12 @@ func (g *Game) finishStepEntryLocked(canceled bool) {
 		// the stack.
 		g.ClearExpiredScopedStaticsLocked()
 		g.sweepCastPermissionsLocked(false)
+		// Bedtime story (Night of the Flying Merfolk): "Put a lore
+		// counter on it at the beginning of your end step rather than
+		// your main phase." The precombat main phase's turn-based
+		// action, moved here, ahead of the step's triggers as CR 714.3c
+		// is ahead of the phase's.
+		g.advanceBedtimeStorySagasForActiveSeatLocked()
 		if g.Turn.ActiveSeat >= 0 && g.Turn.ActiveSeat < len(g.Seats) {
 			g.EmitEvent(Event{
 				Kind:  EventBeginEndStep,

@@ -2226,7 +2226,7 @@ func CheckFlatClauses(name string, spec *game.TargetSpec) {
 				panic(fmt.Sprintf("effects.Register: %q target clause %d must relate at most one pick", name, i))
 			}
 			switch r.Kind {
-			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetSharesNoCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType, game.TargetSharesPermanentType, game.TargetControlledByDefendingPlayerOfTarget:
+			case game.TargetInControllersGraveyard, game.TargetAttachedTo, game.TargetControlledBySameController, game.TargetSharesCardType, game.TargetSharesArtifactOrCreatureType, game.TargetSharesCreatureType, game.TargetSharesNoCreatureType, game.TargetCardSharesCreatureType, game.TargetManaValueNoGreater, game.TargetPowerNoGreater, game.TargetBlockedThisTurnByTarget, game.TargetSharesArtifactCreatureOrLandType, game.TargetSharesPermanentType, game.TargetControlledByDefendingPlayerOfTarget, game.TargetControlledByPlayerTargetDamagedThisCombat:
 			case game.TargetInTargetPlayersGraveyard:
 				checkPlayersGraveyardRelation(name, i, spec.Clause(r.Slot), spec.Clause(i))
 			case game.TargetControlledByOpponentOfPlayer:
@@ -2359,8 +2359,13 @@ func checkOpponentChoice(name string, i int, c *game.TargetClause) {
 		switch {
 		case c.ChosenByOpponent:
 			panic(fmt.Sprintf("effects.Register: %q target clause %d is chosen both by an opponent and by the triggering player", name, i))
-		case c.AtRandom, c.Divide != nil, c.Relation != nil, c.Different != nil, c.Same != nil, c.Total != nil, len(c.EachOf) > 0:
-			panic(fmt.Sprintf("effects.Register: %q target clause %d is the triggering player's choice and is random, divided or related — no printed card is", name, i))
+		case c.AtRandom, c.Relation != nil, c.Different != nil, c.Same != nil, c.Total != nil, len(c.EachOf) > 0:
+			// Seam S8-08: a divided clause may be the triggering player's
+			// (Grand Ossuary's "its controller distributes … among any
+			// number of target creatures they control"): the walk asks the
+			// chooser for the targets and the division together, the
+			// amount fixed as the walk opens (CR 603.3d, 601.2d).
+			panic(fmt.Sprintf("effects.Register: %q target clause %d is the triggering player's choice and is random or related — no printed card is", name, i))
 		}
 	}
 	if !c.ChosenByOpponent {

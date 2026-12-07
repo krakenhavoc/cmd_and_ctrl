@@ -311,6 +311,12 @@ type Spec struct {
 	// (game/devoid.go). Not a keyword, so it shows no badge.
 	PrintedColorless bool
 
+	// TeachCost is "Teach {cost}" (game.CardDef.TeachCost, game/teach.go):
+	// the spell is exiled taught to a creature its controller controls as
+	// it resolves, and that creature can copy it and cast the copy for this
+	// cost.
+	TeachCost string
+
 	// Triggered is the list of CR 603 triggered abilities the card
 	// declares for the S19 auto-fire dispatcher. Each entry watches a
 	// set of EventKinds, predicates whether a specific event triggers
@@ -1223,6 +1229,13 @@ type Spec struct {
 	// it with no CastableZones entry; Register refuses the pair. Additive.
 	CastsOnlyFromGraveyard bool
 
+	// LandPlayPaysManaCost is "You have to pay [its mana cost] to play this
+	// land as your land drop" (Glade of the Pump Spells, S82 GAP6): playing
+	// the land (CR 305.1) costs its printed mana cost, paid as a spell's
+	// cost is (auto-tap, the strict and permissive modes). A land put onto
+	// the battlefield any other way costs nothing. Additive.
+	LandPlayPaysManaCost bool
+
 	// CastWhileSearchingLibrary is "While you're searching your library, you
 	// may cast this card from your library." (Panglacial Wurm, CR 701.23a,
 	// 608.2g, #6216): while its owner has an open search of their own library
@@ -1240,6 +1253,12 @@ type Spec struct {
 	// Eternal Dawn): while this permanent is on the battlefield the game
 	// does not become night.
 	CantBecomeNight bool
+
+	// BedtimeStory is the Saga keyword "Bedtime story" (Night of the Flying
+	// Merfolk): the Saga gets no lore counter as it enters, and its
+	// controller puts its lore counter on it at the beginning of their end
+	// step rather than their precombat main phase. Additive.
+	BedtimeStory bool
 
 	// SpecialActions are the CR 116.2 special actions this card
 	// offers from its owner's hand — foretell (CR 702.143) and
@@ -1669,6 +1688,13 @@ type Spec struct {
 	// Judged through CatalogAbilityKey as each draw is made.
 	DrawsFromBottom bool
 
+	// DrawsFromAnywhere declares Heart of a Duelist's "You may draw cards
+	// from anywhere in your library": each draw its controller performs
+	// asks which card, counted from the top, without looking
+	// (game/draw_from_anywhere.go). Judged through CatalogAbilityKey as
+	// each draw is made.
+	DrawsFromAnywhere bool
+
 	// DamageCantBePrevented declares this permanent's printed "damage
 	// can't be prevented" statics (CR 615.12, ADR 0107 §5):
 	//
@@ -1694,6 +1720,12 @@ type Spec struct {
 	// game" forms are stored instead (PlayersCantGainLifeThisTurn,
 	// PlayerCantGainLifeForRestOfGame).
 	CantGainLife []game.CantGainLifeStatic
+
+	// PlayersCantBecomeMonarch is a printed "Players can't become the
+	// monarch" static (Fioran Reformist's democracy, S82 seam S8-13):
+	// while this permanent is on the battlefield nobody becomes the
+	// monarch. Read through game.CatalogPlayersCantBecomeMonarch.
+	PlayersCantBecomeMonarch bool
 
 	// DrawLimits declares this permanent's printed draw restrictions
 	// (CR 121.2b, #3927):

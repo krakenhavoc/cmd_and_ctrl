@@ -1651,6 +1651,9 @@ func (e *enumerator) choiceMoves() bool {
 			if c.CreatureCardName {
 				valueKind = ValueCreatureCardName
 			}
+			// S8-03: a closed vocabulary is not an open set; each
+			// answer is one point of it and carries no `value`.
+			closed := len(c.NameVocabulary) > 0
 			for _, n := range e.cardNameAnswers(c) {
 				p := base()
 				p.CardName = n
@@ -1662,7 +1665,7 @@ func (e *enumerator) choiceMoves() bool {
 					Source:      c.Source,
 					Params:      mustJSON(p),
 					AlwaysLegal: true,
-					Value:       &MoveValue{Kind: valueKind},
+					Value:       cardNameMoveValue(closed, valueKind),
 				})
 			}
 
@@ -3002,6 +3005,16 @@ const cardNameFallback = "Pithing Needle"
 // — a name in a hand is hidden, and a name in a graveyard has no
 // ability anybody can activate.
 func (e *enumerator) cardNameAnswers(c *game.PendingChoice) []string {
+	if c != nil && len(c.NameVocabulary) > 0 {
+		// S8-03: a closed vocabulary. Every name in it is legal and no
+		// other is; the cap keeps the move list short.
+		names := append([]string(nil), c.NameVocabulary...)
+		if limit := e.capOr(cardNameAnswersCap); len(names) > limit {
+			e.noteCut(CapCardNames, len(names)-limit, false)
+			names = names[:limit]
+		}
+		return names
+	}
 	if c != nil && c.CreatureCardName {
 		return e.creatureCardNameAnswers(c)
 	}
@@ -3509,4 +3522,14 @@ func sameIDSet(a, b []uuid.UUID) bool {
 		}
 	}
 	return true
+}
+
+// cardNameMoveValue is a card-name answer's `value`: the open set it is one
+// point of, or none for a closed vocabulary (S8-03), whose answers are only
+// the names the move list offers.
+func cardNameMoveValue(closed bool, kind string) *MoveValue {
+	if closed {
+		return nil
+	}
+	return &MoveValue{Kind: kind}
 }

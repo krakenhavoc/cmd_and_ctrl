@@ -2240,6 +2240,9 @@ export interface PendingChoiceView {
   // the stack), sorted. A SUGGESTION list and not a legal set: the
   // picker filters it and also offers a free-text box, because CR
   // 201.2 lets a player name a card nobody at the table is holding.
+  // S8-03 (#6479): on a prompt whose named card is then copied (Killer
+  // Cosplay), name_options is the CLOSED legal set of catalog card names
+  // and the server refuses any other answer.
   name_options?: string[];
   // #6097: on a "choose_card_name" prompt, true when the answer must be
   // the name of a creature card (Psychic Paper). The server checks it
@@ -3078,6 +3081,13 @@ export interface PlayerView {
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
+  // S82 seam S8-13: the player's Ravnican guild as its two colour letters
+  // in WUBRG order ("WU"); absent for none. Public.
+  guild?: string;
+  // S82 seam S8-13: the clans, colleges and roles a face-up plane gave the
+  // player (Goldengrave, Strixhaven Rivalry, Showdown of the Supers);
+  // absent for none. Public.
+  affiliations?: AffiliationView[];
   library: ZoneView;
   hand: ZoneView;
   graveyard: ZoneView;
@@ -7080,4 +7090,10 @@ export interface WallTimerView {
   // True while it counts down: false once it has run out, and while the
   // table clock is held (a seat disconnected, the table paused).
   running?: boolean;
+}
+
+// S82 seam S8-13: one plane affiliation of a player.
+export interface AffiliationView {
+  kind: "clan" | "college" | "super" | string;
+  value: string;
 }

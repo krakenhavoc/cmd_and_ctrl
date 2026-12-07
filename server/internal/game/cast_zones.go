@@ -859,7 +859,15 @@ func (g *Game) validateCastPathLocked(card Card, srcKind ZoneKind, alt *Alternat
 	// card that also prints a way out. A permission with a price of its
 	// own (Snapcaster's flashback, escape, a flat Cost) is rule 4's and
 	// is not this.
-	if grant != nil && alt == nil && grant.AltCostKey == "" && !grant.NamesPrice() {
+	//
+	// The permission a card's OWN text derives in exile (ADR 0066,
+	// 2026-11-05; Source is the card itself) is not such a permission:
+	// it is the card opening the zone, so the card's own price for that
+	// zone stands (Boltfire's flashforward, ADR 0066 amendment
+	// 2026-12-02). Another effect's permission over the same card still
+	// opens the printed cost.
+	ownText := grant != nil && srcKind == ZoneExile && grant.Zone == ZoneExile && grant.Source == card.InstanceID
+	if grant != nil && !ownText && alt == nil && grant.AltCostKey == "" && !grant.NamesPrice() {
 		return nil
 	}
 	// Rule 3. Reached for a card that opens the zone itself, whether or

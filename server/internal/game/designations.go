@@ -189,6 +189,15 @@ const (
 	// while that word is one of the chosen answer's parts. Option is the
 	// word. Appended so no existing kind's value moves.
 	DesignationChosenOptionAmong
+
+	// DesignationNoted is the anchor-word gate for a permanent that makes
+	// several as-enters choices, "choose one for each of the following"
+	// (Catch of the Day, S82 GAP6): the ability printed after a word
+	// exists while that word is among the permanent's notes (Card.Notes,
+	// written by QueueNoteOptionAsEntersForEffect). DesignationChosenOption
+	// holds one answer; this holds one per question. Option is the word.
+	// Appended so no existing kind's value moves.
+	DesignationNoted
 )
 
 // ChosenOptionSeparator joins the words of one answer that chooses
@@ -263,6 +272,10 @@ func (d Designation) Active(c Card) bool {
 		return !c.DealtCombatDamage
 	case DesignationHasntDealtDamage:
 		return !c.DealtDamage
+	case DesignationNoted:
+		// An unanswered question notes nothing, so before its answer the
+		// permanent has none of that question's abilities.
+		return d.Option != "" && NotedIn(c.Notes, d.Option)
 	case DesignationRingTempted:
 		return c.RingTemptations >= d.N
 	case DesignationChosenOption:
@@ -361,6 +374,13 @@ func ChosenOptionIs(option string) Designation {
 // one of the words of the permanent's chosen answer (S8-33).
 func ChosenOptionAmong(option string) Designation {
 	return Designation{Kind: DesignationChosenOptionAmong, Option: option}
+}
+
+// NotedIs builds the gate for an ability printed after one answer of a
+// "choose one for each of the following" as-enters choice: it exists while
+// `option` is among the permanent's notes (S82 GAP6).
+func NotedIs(option string) Designation {
+	return Designation{Kind: DesignationNoted, Option: option}
 }
 
 // ClassLevelOf is the permanent's current Class level (CR 716.2b): a

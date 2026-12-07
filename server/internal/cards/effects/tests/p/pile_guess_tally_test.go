@@ -200,6 +200,9 @@ var pgReviewed = map[string]string{
 	"9b7d76c6-82a1-4c4a-96ed-ee47f0859c10": "Identify the Culprit — notes the opponent's guess (S8-21)",
 	"b40202ff-8c51-4ca5-a641-61bc5c21ba79": "Six-y Beast — notes the opponent's guess (S8-21)",
 	"e33aaabf-5720-4326-bafd-1220c37c51cf": "The Trivia Mastermind — notes the opponent's guess (S8-21)",
+	// S82 seam S8-11: "I guess" in the reminder text's joke is no guess
+	// anyone makes.
+	"416151f2-8913-4b6e-bc66-134f07da92ac": "The Charitable Kids — \"Unless they regift it, I guess\" is flavour in the reminder text",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is

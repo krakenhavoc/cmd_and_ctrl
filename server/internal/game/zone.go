@@ -601,8 +601,11 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 	// characteristics become the copy's NORMAL characteristics", so a
 	// countered All Aboard is still All Aboard in the graveyard for the
 	// moment before CR 704.5e removes it — never a Skycoach Conductor.
-	if c.ActiveFace != 0 && !c.PrepareCopy && dst.Kind != ZoneBattlefield && dst.Kind != ZoneStack {
-		c.SetFace(0)
+	//
+	// A sleeved-transformed card (Plant a Sapling) rests on its back face
+	// instead (restingFace, sleeved_transformed.go).
+	if rest := c.restingFace(); c.ActiveFace != rest && !c.PrepareCopy && dst.Kind != ZoneBattlefield && dst.Kind != ZoneStack {
+		c.SetFace(rest)
 	}
 	// CR 710.4 / 110.5d (ADR 0151 decision 1): a flipped permanent that
 	// leaves the battlefield "retains no memory of its status". Only a
