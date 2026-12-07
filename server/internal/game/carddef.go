@@ -1021,6 +1021,13 @@ type CardDef struct {
 	// the colour baseline (devoid.go printsColorlessCDA, printed_cache.go).
 	// False for every other card.
 	PrintedColorless bool
+
+	// TeachCost is a printed "Teach {cost}" (Pyromancy 101, a Mystery
+	// Booster 2 playtest Lesson; teach.go): as the spell resolves it is
+	// exiled taught to a creature its controller controls, which then has
+	// "{T}: Copy the exiled card. You may cast the copy for its teach
+	// cost." Empty for every other card.
+	TeachCost string
 }
 
 // CatalogLookup is the one production hook: the catalog's definition

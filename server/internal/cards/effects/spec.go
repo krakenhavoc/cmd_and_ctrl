@@ -311,6 +311,12 @@ type Spec struct {
 	// (game/devoid.go). Not a keyword, so it shows no badge.
 	PrintedColorless bool
 
+	// TeachCost is "Teach {cost}" (game.CardDef.TeachCost, game/teach.go):
+	// the spell is exiled taught to a creature its controller controls as
+	// it resolves, and that creature can copy it and cast the copy for this
+	// cost.
+	TeachCost string
+
 	// Triggered is the list of CR 603 triggered abilities the card
 	// declares for the S19 auto-fire dispatcher. Each entry watches a
 	// set of EventKinds, predicates whether a specific event triggers

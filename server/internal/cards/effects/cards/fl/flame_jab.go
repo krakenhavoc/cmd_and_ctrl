@@ -26,15 +26,6 @@ func init() {
 		AlternativeCosts: []game.AlternativeCost{effects.Retrace("{R}")},
 		Targets:          effects.TargetAny(),
 		Purpose:          effects.ForTargets(effects.DamageToTarget(0, 1)),
-		OnResolve: func(item *game.StackItem, ctx *effects.Context) error {
-			if len(item.Targets) == 0 {
-				return nil
-			}
-			return effects.DealDamage{
-				Source: ctx.Source(),
-				Target: item.Targets[0].ID,
-				Amount: 1,
-			}.Apply(ctx)
-		},
+		OnResolve:        effects.DealOneDamageToTheTarget,
 	})
 }

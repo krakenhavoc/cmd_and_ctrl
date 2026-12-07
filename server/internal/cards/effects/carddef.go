@@ -221,6 +221,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		EntersWithCountersFromCast:        spec.EntersWithCountersFromCast,
 		PrintedKeywords:                   spec.PrintedKeywords,
 		PrintedColorless:                  spec.PrintedColorless,
+		TeachCost:                         spec.TeachCost,
 		Triggered:                         spec.Triggered,
 		AugmentTrigger:                    spec.AugmentTrigger,
 		AugmentText:                       spec.AugmentText,

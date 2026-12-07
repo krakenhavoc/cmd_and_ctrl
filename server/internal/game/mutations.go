@@ -5018,7 +5018,8 @@ func (g *Game) finishSpellResolutionStageLocked(top Card, item *StackItem, ciphe
 	// a creature you control" is the spell's last instruction, asked once
 	// every earlier one is done. Encoded, the card has moved itself and
 	// the parked tail finds nothing to route (cipher.go).
-	if !cipherAsked && g.askCipherLocked(top, item) {
+	// Teach (teach.go) is the same last instruction, not optional.
+	if !cipherAsked && (g.askCipherLocked(top, item) || g.askTeachLocked(top, item)) {
 		return nil
 	}
 	// CR 608.3f / CR 111.13 (also CR 707.10f): a resolving copy of a
