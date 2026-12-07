@@ -3058,7 +3058,10 @@ that mana and nothing else, in the pool solver, the auto-tapper
 (`tapSource.Rainbow`), the pool top-up and a paper payment. "If rainbow mana
 was spent to cast it" is `ManaSpent.From(game.ManaSourceRainbow)`. "This card
 is all colors" needs nothing: Scryfall's colours already list all five. The
-client speaks the pip as "rainbow".
+client speaks the pip as "rainbow". The bit is never written into a recorded
+`SourceKinds` value (that would change existing snapshot fixtures): a mana token
+carries it as `ManaToken.Rainbow` and a pending colour pick as
+`PendingChoice.ManaRainbow`; read a token's kinds through `ManaToken.Kinds()`.
 
 ### The turn's pile and guess tally (#6175, CR 700.3)
 
