@@ -434,6 +434,24 @@ const conjurableRecordsJSON = `[
 		]
 	},
 	{
+		"id": "06c44fdc-1cd9-4b7d-8f58-8a7b3b61cc35",
+		"oracle_id": "567a71f0-2e7c-4f90-b763-d321d04a088c",
+		"name": "Cantor of the Refrain",
+		"layout": "normal",
+		"type_line": "Creature — Human Pilot",
+		"mana_cost": "{B}",
+		"cmc": 1.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "This creature can't block.\nWhen you cast a spell for its warp cost, return this card from your graveyard to the battlefield under its owner's control. It perpetually gets +1/+0.",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
 		"id": "f0b80608-1455-4899-9d19-1b1d2d068744",
 		"oracle_id": "4a338863-d599-46e7-9c30-e11b898ae1b0",
 		"name": "Chitterspitter",
@@ -1070,6 +1088,24 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "{T}: Add {G}.",
 		"power": "1",
 		"toughness": "1"
+	},
+	{
+		"id": "8cd64ea6-ac09-4b38-bebf-f67fb16b817d",
+		"oracle_id": "5230d0fc-2688-495d-9fd0-0d71ac27c811",
+		"name": "Lumbering Lightshield",
+		"layout": "normal",
+		"type_line": "Creature — Illusion",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "When Lumbering Lightshield enters, target opponent reveals a nonland card at random from their hand. It perpetually gains \"This spell costs {1} more to cast.\"",
+		"power": "1",
+		"toughness": "4"
 	},
 	{
 		"id": "9b1718d4-c5cd-43ae-af09-d28ff1c9803e",
@@ -1870,6 +1906,28 @@ const conjurableRecordsJSON = `[
 		"oracle_text": "At the beginning of combat on your turn, target creature you control with power 2 or less gets +1/+0 and gains deathtouch until end of turn.",
 		"power": "2",
 		"toughness": "4"
+	},
+	{
+		"id": "e228fc29-fb05-46a3-83dd-5046f2cf3357",
+		"oracle_id": "84d5269b-6d5d-4d0d-bd12-207f359fe48c",
+		"name": "Soldiers of the Watch",
+		"layout": "normal",
+		"type_line": "Creature — Human Soldier",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Double team",
+			"Conjure"
+		],
+		"oracle_text": "Double team (When this creature attacks, conjure a duplicate into your hand, then both of them perpetually lose double team.)",
+		"power": "2",
+		"toughness": "1"
 	},
 	{
 		"id": "c3b6480a-9b25-42a2-b62c-1f375216b211",

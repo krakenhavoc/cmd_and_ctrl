@@ -895,7 +895,7 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 		// CR 903.10a: combat damage from a commander accrues toward
 		// the 21-damage loss SBA.
 		if t.commanderSource != uuid.Nil {
-			p.RecordCommanderDamage(t.commanderSource, ev.DamageAmount)
+			p.RecordCommanderDamage(t.commanderSource, g.commanderDamageTallyLocked(p.ID, ev.DamageAmount))
 		}
 		g.emitDealDamageLocked(ev, t, notLost, 0)
 	} else {

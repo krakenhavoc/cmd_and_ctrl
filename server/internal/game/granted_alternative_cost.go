@@ -702,3 +702,25 @@ func requirementSymbols(c ParsedCost) []string {
 	sort.Strings(out)
 	return out
 }
+
+// SpellCastForWarpForEffect reports whether the spell `cardID` on the stack
+// was cast for its warp cost (CR 702.185): its printed warp, or a warp a
+// static gave it (GrantedAltCostWarp, Tannuk, Steadfast Second). "When you
+// cast a spell for its warp cost" (Cantor of the Refrain, S8-30, #6479)
+// reads it from EventCast.CardID, the stack item's ID for a spell. False for
+// an item not on the stack. Caller must hold g.mu.
+func (g *Game) SpellCastForWarpForEffect(cardID uuid.UUID) bool {
+	item := g.StackMeta[cardID]
+	if item == nil || item.AltCost == "" {
+		return false
+	}
+	if item.AltCost == GrantedAltCostWarp {
+		return true
+	}
+	c, ok := g.stackCardLocked(cardID)
+	if !ok {
+		return false
+	}
+	alt := AlternativeCostByKey(CatalogKey(*c), item.AltCost)
+	return alt != nil && alt.WarpExile
+}

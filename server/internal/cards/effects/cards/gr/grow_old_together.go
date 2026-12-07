@@ -44,6 +44,7 @@ func init() {
 			}
 			if len(ids) > 0 {
 				if picked := ctx.Game.ChooseAtRandomForEffect(effects.RandomDraw(ctx), ids, 2); len(picked) > 0 {
+					effects.NoteSeek(ctx, you, len(picked))
 					if err := ctx.Game.TakeFromLibraryToHandKeyedForEffect(you, picked, game.KeyedTail{}); err != nil {
 						return err
 					}

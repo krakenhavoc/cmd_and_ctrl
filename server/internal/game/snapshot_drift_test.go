@@ -822,6 +822,10 @@ var cardFields = plan(
 	"PhaseInBarredWhileTapped", carried, "",
 	"PhasedOutIndirect", carried, "",
 	"TapOnPhaseIn", carried, "",
+	// S8-07: Unyaro's phase-out until a player planeswalks, and
+	// Fractured Realities' planes whose triggers trigger twice.
+	"PhaseInOnPlaneswalk", carried, "",
+	"PlanarTriggersTwice", carried, "",
 	// S27 battles. Both are printed / chosen state with no other
 	// source: a restore that lost StartingDefense would re-stamp
 	// nothing (the stamp is idempotent and only fires on entry), and
@@ -857,6 +861,7 @@ var playerFields = plan(
 	"Name", carried, "",
 	"Seat", carried, "",
 	"StartingDeckSize", carried, "",
+	"StartingLife", carried, "",
 	"Life", carried, "",
 	"Poison", carried, "",
 	"Energy", carried, "",
@@ -933,10 +938,18 @@ var playerFields = plan(
 	// combat": the current and the previous combat phase's attacks.
 	"CombatAttacks", carried, "",
 	"LastCombatAttacks", carried, "",
+	// S8-27: "choose one that wasn't chosen during your last combat":
+	// the modes chosen in the current and the previous combat phase.
+	"CombatModes", carried, "",
+	"LastCombatModes", carried, "",
 	// #1997: Arboria's "cast a spell or put a nontoken permanent onto
 	// the battlefield during their last turn".
 	"LastTurnCastOrPut", carried, "",
 	"DrewLastTurn", carried, "",
+	// S8-30: Simic, Value Engine's lands entered and cards drawn during
+	// each player's own last turn.
+	"LastTurnLandsEntered", carried, "",
+	"LastTurnCardsDrawn", carried, "",
 	// #5652: Marchesa, Resolute Monarch's "if you haven't been dealt
 	// combat damage since your last turn".
 	"CombatDamagedSinceLastTurn", carried, "",

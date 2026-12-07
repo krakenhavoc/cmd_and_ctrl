@@ -369,6 +369,23 @@ const (
 	// the flag, as for UntilCardCast.
 	UntilTurnedFaceDown
 
+	// UntilAPlayerPlaneswalks is "until a player planeswalks" (S8-07,
+	// CR 901.11: "Continuous effects with durations that last until a
+	// player planeswalks end."): the effect lasts until ANY player
+	// planeswalks, and ends on that EVENT (CR 611.2b). Unlike
+	// UntilPlaneswalkAway it names no plane: a planeswalk that leaves
+	// every face-up plane where it is (Norn's Seedcore's) still ends it.
+	//
+	// The nineteenth kind, appended after UntilTurnedFaceDown so every
+	// persisted int keeps its meaning; a binary from before it refuses a
+	// file carrying it through Known.
+	//
+	// turnPlanarCardFaceUpLocked, the one place a player planeswalks to a
+	// card, calls endPlayerPlaneswalksDurationsLocked, which sets Ended on
+	// every scoped effect and player static of this kind and sweeps them.
+	// durationExpiredLocked reads only the flag, as for UntilCardCast.
+	UntilAPlayerPlaneswalks
+
 	// durationKindEnd is a sentinel, not a kind: every kind this binary
 	// knows is below it. Keep it LAST. DurationKind is persisted as a
 	// bare int (a restore point's `duration.Kind`), so a kind a newer
@@ -576,6 +593,9 @@ func (d Duration) Problem() string {
 	if d.Kind == UntilPlaneswalkAway && d.SourceEpoch != 0 {
 		return "an until-you-planeswalk-away duration carries an object epoch"
 	}
+	if d.Kind == UntilAPlayerPlaneswalks && d.SourceEpoch != 0 {
+		return "an until-a-player-planeswalks duration carries an object epoch"
+	}
 	if d.Kind == UntilACreatureSpellIsCast && d.SourceEpoch != 0 {
 		return "an until-a-creature-spell-is-cast duration carries an object epoch"
 	}
@@ -583,7 +603,8 @@ func (d Duration) Problem() string {
 		return "an until-it-is-turned-face-down duration names no permanent"
 	}
 	if d.Kind != UntilSourceExilesAnother && d.Kind != UntilCardCast && d.Kind != UntilPlaneswalkAway &&
-		d.Kind != UntilACreatureSpellIsCast && d.Kind != UntilTurnedFaceDown && (d.SourceEpoch != 0 || d.Ended) {
+		d.Kind != UntilACreatureSpellIsCast && d.Kind != UntilTurnedFaceDown && d.Kind != UntilAPlayerPlaneswalks &&
+		(d.SourceEpoch != 0 || d.Ended) {
 		return fmt.Sprintf("a source-exile stamp on a %s duration", d.Kind)
 	}
 	if d.Kind == UntilPlaneswalkAway && d.Source == uuid.Nil {
@@ -1637,6 +1658,9 @@ func (g *Game) durationExpiredLocked(d Duration, endOfTurn bool) bool {
 	case UntilTurnedFaceDown:
 		// Over once TurnFaceDownListedForEffect marked it (S82).
 		return d.Ended
+	case UntilAPlayerPlaneswalks:
+		// Over once a player planeswalked (S8-07, CR 901.11).
+		return d.Ended
 	case UntilEndOfYourNextUpkeep:
 		// Over once the player's next upkeep has begun and ended (#6229),
 		// or, once they have left, as the turn holding it would have
@@ -1909,6 +1933,8 @@ func (k DurationKind) String() string {
 		return "until the end of your next upkeep"
 	case UntilTurnedFaceDown:
 		return "until it is turned face down"
+	case UntilAPlayerPlaneswalks:
+		return "until a player planeswalks"
 	}
 	return "unknown duration"
 }

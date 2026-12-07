@@ -53,3 +53,21 @@ func SuspendX(cost string) game.SpecialAction {
 		Label:         game.SuspendXLabel(cost),
 	}
 }
+
+// CommanderSuspend is "Commander Suspend N — <cost> (You can suspend this
+// from your hand or the command zone. If it's your commander, command tax
+// applies to the suspend. The rest all works like suspend.)" (S8-15,
+// Groaaaaag, Hungry Monster): Suspend(n, cost) from the hand, and the same
+// offer from the command zone, where a commander pays the commander tax
+// (CR 903.8) on top of the suspend cost and the suspend counts toward the
+// next tax (game.SpecialAction.CommanderTax, game/commander_followups.go).
+//
+//	SpecialActions: CommanderSuspend(4, "{B}{G}"),
+func CommanderSuspend(n int, cost string) []game.SpecialAction {
+	hand := Suspend(n, cost)
+	hand.Label = "Commander " + hand.Label
+	command := hand
+	command.Zone = game.ZoneCommand
+	command.CommanderTax = true
+	return []game.SpecialAction{hand, command}
+}
