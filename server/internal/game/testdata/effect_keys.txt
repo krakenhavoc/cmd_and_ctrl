@@ -27,6 +27,7 @@ anyplayer any-player/counter-this-spell
 anyplayer any-player/counter-this-spell-half-life
 anyplayer any-player/desecration-demon-tap
 anyplayer any-player/distant-memories-outcome
+anyplayer any-player/gap8-g004-gitrog-tap-seek-land
 anyplayer any-player/icy-prison-sacrifice
 anyplayer any-player/innocent-traveler-transform
 anyplayer any-player/nakaya-shade-pump
@@ -335,6 +336,7 @@ body gap-b220-swashbuckler-extraordinaire/double-strike
 body gap-b55-voltstorm-angel/modes
 body gap-b82/land-damages-creature
 body gap7-f202/princess-snowfall-dwarves
+body gap8-g003-math-is-for-blockers/return
 body garruk-curse-breaker/attacker-gets-plus-two-and-trample
 body gastal-blockbuster/destroy
 body gaze-of-pain/damage-equal-to-its-power
@@ -345,6 +347,7 @@ body giant-caterpillar/butterfly
 body giant-oyster/draw-step-minus-counter
 body giant-oyster/remove-minus-counters
 body gift-of-immortality/return-aura
+body gilded-ambusher/each-opponent-exiles
 body gilgamesh/attach-equipment
 body gilraen-dunedain-protector/return-with-counters
 body gimli-mournful-avenger/fight
@@ -455,6 +458,7 @@ body mana-drain/refund
 body mana-rider/dispatch
 body mana-rider/dispatch-targeted
 body marchesa-the-black-rose/return
+body marchesas-surprise-party/reward-draw
 body massacre-girl/sweep
 body masterpiece-vault/attach
 body matt-murdock-justice-seeker/counter
@@ -668,6 +672,7 @@ body s82-gap7-f184/spellchain-scatter-duplicate
 body s82-gap7-f185/endless-corridor-first-strike
 body s82-gap7-f187/dragonsoul-prodigy-shuffle
 body s82-gap7-f188/exile-until-next-upkeep-return
+body s82-gap8-g062/soul-servitude-discard
 body s82-mid-b14/lynde-return-curse
 body s82-mid/spirit-1-1-flying
 body s82-mom-b12/flitting-guerrilla-top
@@ -821,6 +826,7 @@ body the-ancient-one/mill
 body the-balrog-of-moria/exile
 body the-bloodsky-massacre/draw-and-lose-life
 body the-deck-of-many-things/owner-loses
+body the-disciple-of-nissa/walkers
 body the-doctors-childhood-barn/those-permanents-phase-in
 body the-falcon-airship-restored/return
 body the-fire-nation-drill/destroy
@@ -911,6 +917,7 @@ castfollowup ogre-battlecaster-cast
 castfollowup pass-the-torch/lose-the-ability
 castfollowup s82-gap7-f185/chitinous-crawler-not-cast
 castfollowup s82-gap7-f188/jarsyl-intensifies
+castfollowup s82-gap8-g003/five-stages-of-grief-epic
 castfollowup share-the-spoils-played
 castfollowup soundwave/convert-if-cast
 castfollowup spellweaver-volute-exile-and-reattach
@@ -2022,6 +2029,8 @@ choose choose-cards/s82-gap8-everythingamajig-from
 choose choose-cards/s82-gap8-everythingamajig-onto
 choose choose-cards/s82-gap8-g059-cogwork-progenitor-exile
 choose choose-cards/s82-gap8-g059-unexpected-conversion-exile
+choose choose-cards/s82-gap8-g062-undercity-plunder-if-they-dont
+choose choose-cards/s82-gap8-g062-undercity-plunder-may-discard
 choose choose-cards/s82-gap8-giant-fan-from
 choose choose-cards/s82-gap8-giant-fan-onto
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
@@ -2224,6 +2233,9 @@ choose choose-cards/s82-seam-glyph-of-reincarnation
 choose choose-cards/s82-seam5-c-revealed-card-to-library-bottom
 choose choose-cards/s82-seam6-h-maestros-hideout-land-casualty
 choose choose-cards/s82-seam7-12-blood-poet-gain
+choose choose-cards/s82-seam8-11-compleated-clone-shell-imprint
+choose choose-cards/s82-seam8-11-wizened-arbiter-exchange
+choose choose-cards/s82-seam8-34-discarded-to-duplicate-with-prismatic
 choose choose-cards/s82-snc-turf-war-take
 choose choose-cards/s82-vow-b15-jacob-hauken-exile
 choose choose-cards/s82-vow-b15-runo-reveal
@@ -2498,11 +2510,15 @@ choose engine/commander-limit-keep
 choose engine/outside-pick-basic-land-of-type
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
+choose engine/outside-pick-playtest
 choose grasping-tentacles/take-pick
 choose hama/exile-pick
 choose manifest-dread/pick
 choose outside-pick/old-b891-ring-of-maruf
 choose outside-pick/s82-gap7-f185-grizzled-huntmaster
+choose outside-pick/s82-seam8-11-charitable-kids-gift
+choose outside-pick/s82-seam8-11-fear-of-the-unknown
+choose outside-pick/s82-seam8-11-wizened-arbiter
 choose resolution-cast/abstract-performance-rest-to-hand
 choose resolution-cast/baral-and-kari-zev-ragavan
 choose resolution-cast/cmdr-troi-copy-or-draw
@@ -2906,6 +2922,7 @@ confirm confirm/lorcan-warlock-collector-pay-life
 confirm confirm/lurking-predators-bottom
 confirm confirm/madame-null-pay-life-for-counters
 confirm confirm/magnanimous-magistrate-reprieve
+confirm confirm/marchesas-surprise-party-reveal
 confirm confirm/mask-of-memory-loot
 confirm confirm/master-of-predicaments-guess
 confirm confirm/megatron-tyrant-convert
@@ -3238,6 +3255,7 @@ drawthen arm-mounted-anchor-discard-two-unless-pirate
 drawthen bonny-pall-clearcutter/put-land
 drawthen brainstorm-put-back
 drawthen brainsurge-put-back
+drawthen centrifuge/next-draw
 drawthen cmdr2-b01-brainstone-put-back
 drawthen development-after-draw
 drawthen discard-two-unless-artifact
@@ -3339,6 +3357,7 @@ nextdraw old-d055/words-of-wind
 nextdraw old-d055/words-of-worship
 nextdraw words-of-war/damage-instead
 number assist/help-pay-for-a-spell
+number engine/draw-from-anywhere-position
 number esper-terra/lore-counters
 number number/aether-refinery-create-an-aetherborn
 number number/aether-spike-counter-unless-paid
@@ -3413,6 +3432,7 @@ number token/settled-split
 option cipher/encode
 option conspiracy/keep-one-hand
 option conspiracy/pre-deal-number
+option conspiracy/pre-deal-secret-mission
 option contraption/assemble-sprocket
 option contraption/reassemble-sprocket
 option dice/ignore-roll
@@ -3558,6 +3578,7 @@ option option-pick/gap7-f036-conjure-tapped-and-attacking
 option option-pick/gap7-f120-smogbelcher-chariot-keyword
 option option-pick/gap7-f131-mardu-thunderkite-keyword
 option option-pick/gap7-f131-phoenix-of-iteration-return
+option option-pick/gap8-g003-math-is-for-blockers-attacks
 option option-pick/garruk-wrath-of-the-wilds-creature
 option option-pick/garth-one-eye-name
 option option-pick/ghostly-dancers-return-or-unlock
@@ -3594,6 +3615,8 @@ option option-pick/intellectual-offering-untap
 option option-pick/interplanar-tunnel-top
 option option-pick/intrude-on-the-mind-chooser
 option option-pick/invasion-of-arcavios-zones
+option option-pick/investi-gate-first-guild
+option option-pick/investi-gate-second-guild
 option option-pick/itazura-lingering-wick-opponent
 option option-pick/jeweled-spirit-protection
 option option-pick/jhoiras-timebug-time-counter
@@ -3647,6 +3670,7 @@ option option-pick/nesting-grounds-counter-kind
 option option-pick/nick-fury-spymaster-attacks
 option option-pick/nicol-bolas-the-deceiver-punisher
 option option-pick/noctis-warp-strike-attack
+option option-pick/note-option-as-enters
 option option-pick/null-chamber-opponent
 option option-pick/oath-of-lim-dul-sacrifice-unless-discard
 option option-pick/ob-nixilis-the-adversary-answer
@@ -3716,6 +3740,7 @@ option option-pick/s82-gap-b36-assassin-initiate-keyword
 option option-pick/s82-gap8-by-gnome-means-kind
 option option-pick/s82-gap8-everythingamajig-becomes
 option option-pick/s82-gap8-everythingamajig-kind
+option option-pick/s82-gap8-g062-gutmorn-chosen-conjures
 option option-pick/s82-gap8-giant-fan-becomes
 option option-pick/s82-gap8-giant-fan-kind
 option option-pick/s82-mid-b14-lynde-attach
@@ -3771,6 +3796,12 @@ option option-pick/s82-old-f018-tunnel-of-love-opponent
 option option-pick/s82-old-f069-sawtooth-avenger-keyword
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/s82-seam5-b-callous-oppressor-opponent
+option option-pick/s82-seam8-11-charitable-kids-recipient
+option option-pick/s82-seam8-13-plane-affiliation-clan
+option option-pick/s82-seam8-13-plane-affiliation-college
+option option-pick/s82-seam8-13-plane-affiliation-super
+option option-pick/s82-seam8-34-random-card-from-an-opponents-library
+option option-pick/s82-seam8-34-random-creature-from-an-opponents-library
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
 option option-pick/sacrifice-this-unless-you-sacrifice-a-mountain
@@ -3860,6 +3891,7 @@ option option-pick/ultra-magnus-tactician-attacks
 option option-pick/unlock-a-locked-door-of-a-room-you-control
 option option-pick/urborg-loses
 option option-pick/verdant-mastery-opponent
+option option-pick/very-cryptic-command-draw-from-opponent
 option option-pick/vial-smasher-the-fierce-recipient
 option option-pick/villainous-damocles-base
 option option-pick/villainous-davros-dalek-creator
@@ -4425,6 +4457,7 @@ payunless pay-unless/teneb-the-harvester-reanimate
 payunless pay-unless/terra-herald-of-hope-return
 payunless pay-unless/terror-of-towashi-return
 payunless pay-unless/tester-of-the-tangential-move
+payunless pay-unless/the-disciple-of-nissa-walkers
 payunless pay-unless/the-great-juggernaut-sacrifice
 payunless pay-unless/the-motherlode-paid
 payunless pay-unless/the-thing-double-counters
@@ -4752,6 +4785,8 @@ run prompt-run/genesis-device-sacrifice
 run prompt-run/geothermal-kami-return
 run prompt-run/ghouls-night-out-return
 run prompt-run/gideons-sacrifice-redirect
+run prompt-run/gilded-ambusher-chosen
+run prompt-run/gilded-ambusher-sacrifice
 run prompt-run/gisas-favorite-shovel-walker
 run prompt-run/glorifier-of-suffering-sacrifice
 run prompt-run/gluttonous-hellkite-sacrificed
@@ -4763,6 +4798,7 @@ run prompt-run/greven-predator-captain-sacrifice
 run prompt-run/grist-the-hunger-tide-sacrifice
 run prompt-run/groaaaaag-sacrifice
 run prompt-run/guard-dogs-compare
+run prompt-run/happy-yargle-day-bargle
 run prompt-run/harvester-troll-sacrifice-counters
 run prompt-run/heart-piercer-manticore-sacrifice
 run prompt-run/hecatomb-four-creatures
@@ -4889,6 +4925,7 @@ run prompt-run/s82-gap-b156-kuldotha-flamefiend-sacrifice
 run prompt-run/s82-gap7-f145-chipper-chopper
 run prompt-run/s82-gap7-f146-duplication-device
 run prompt-run/s82-gap7-f184-replicating-terror
+run prompt-run/s82-gap8-g062-gutmorn-discard
 run prompt-run/s82-neo-b18-echo-of-deaths-wail
 run prompt-run/s82-neo-sokenzan-smelter-construct
 run prompt-run/s82-old-b062-master-skald-exile
@@ -5057,6 +5094,8 @@ run s82-gap7-f143/wyll-celestial-sacrificed
 run s82-gap7-f143/wyll-elder-sacrificed
 run s82-gap7-f143/wyll-fey-sacrificed
 run s82-gap7-f143/wyll-fiend-sacrificed
+run s82-gap8-g060/grave-choice-duplicate
+run s82-gap8-g062/soul-servitude-when-they-do
 run sacrifice/f015-balloon-stand
 run shire-shirriff/exile
 run soulbond/pair
@@ -5325,6 +5364,8 @@ tail cantankerous-keepers/after-mill
 tail capricious-hellraiser/choose-and-copy
 tail card-name/a-girl-and-her-dogs-name-the-dog
 tail card-name/day-of-the-moon-goad
+tail card-name/gallery-of-legends-copy
+tail card-name/killer-cosplay-copy
 tail card-name/old-d094-dementia-sliver
 tail card-name/s82-gap8-g024-mise
 tail card-name/s82-old-b321-infinite-obliteration
@@ -5840,6 +5881,7 @@ tail exile-then/skywarp-skaab-draw
 tail exile-then/trystan-penitent-culler
 tail exile-then/tymaret-calls-the-dead-zombie
 tail exile-then/venom-deadly-devourer-counters
+tail exile-until-nonland/gallery-of-legends
 tail exile-until-nonland/grant-cast
 tail exile-until-nonland/no-secret-is-hidden-from-me
 tail exile-until/record-event-return
@@ -5952,6 +5994,7 @@ tail golden-argosy/schedule-return-tapped
 tail goldwardens-gambit/after-tokens
 tail gollum-scheming-guide/looked
 tail gorging-vulture/after-mill
+tail grand-ossuary/saprolings-made
 tail grasping-tentacles/choose-artifact
 tail grave-researcher/become-prepared
 tail grave-upheaval/haste
@@ -6160,6 +6203,8 @@ tail mass/gain-life-for-each
 tail mass/gain-two-life-for-each
 tail mass/genesis-of-the-daleks-drain
 tail mass/gerrymandering-deal
+tail mass/gilded-ambusher-exiled
+tail mass/grand-ossuary-exiled
 tail mass/hour-of-glory-god-hand
 tail mass/indomitable-creativity-reveal
 tail mass/join-the-collective-borg
@@ -6592,6 +6637,8 @@ tail s82-old-f004/the-western-cloud-treasures-deal
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
+tail s82-seam8-34/then-duplicate-the-carried-card-with-prismatic
+tail s82-seam8-34/then-perpetually-gains-prismatic
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
 tail sacrificed-one/prompt-run/a-golden-opportunity-egg
@@ -6658,6 +6705,7 @@ tail sacrificed-one/prompt-run/gap-b219-gut-true-soul-zealot-sacrifice
 tail sacrificed-one/prompt-run/gastal-blockbuster-sacrifice
 tail sacrificed-one/prompt-run/gearbane-orangutan-sacrifice
 tail sacrificed-one/prompt-run/general-traag-sacrifice
+tail sacrificed-one/prompt-run/gilded-ambusher-sacrifice
 tail sacrificed-one/prompt-run/glorifier-of-suffering-sacrifice
 tail sacrificed-one/prompt-run/greven-predator-captain-sacrifice
 tail sacrificed-one/prompt-run/grist-the-hunger-tide-sacrifice
@@ -6936,6 +6984,11 @@ tail tail/gap7-f120-housemeld-exiled
 tail tail/gap7-f121-elvish-elegy-milled
 tail tail/gap7-f132-paths-of-tuinvale-less
 tail tail/gap7-f132-paths-of-tuinvale-more
+tail tail/gap8-g003-bus-runner-eight-hour-counters
+tail tail/gap8-g003-math-is-for-blockers-exiled
+tail tail/gap8-g004-pep-becomes-an-artifact
+tail tail/gap8-g004-tend-to-the-kiln-check
+tail tail/gap8-g004-tend-to-the-kiln-haste-sacrifice
 tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
@@ -7220,6 +7273,7 @@ tail then/gap-b56-charitable-levy
 tail then/gap-b92-shuffle-then-investigate
 tail then/gap5-d076-swift-silence-counter-next
 tail then/gap7-f180-countess-nail-copy
+tail then/gap8-g004-antique-collector-shuffle-investigate
 tail then/get-energy
 tail then/ghastly-conscription-exiled
 tail then/ghastly-death-tyrant-lose-life
@@ -7309,6 +7363,10 @@ tail then/manabond-discard-hand
 tail then/manhole-missile-draw-if-tucked
 tail then/manifest-dread
 tail then/manipulate-fate-searched
+tail then/many-deeds-of-belzenlok-copy-chapter-1
+tail then/many-deeds-of-belzenlok-copy-chapter-2
+tail then/many-deeds-of-belzenlok-copy-chapter-3
+tail then/map-to-lorthoss-temple-lorthos
 tail then/march-from-velis-vel-type-chosen
 tail then/marit-lages-slumber-marit-lage
 tail then/mazemind-tome-gain-life
@@ -7404,6 +7462,8 @@ tail then/photon-mighty-marvel-color-chosen
 tail then/pitchstone-wall-return
 tail then/plague-boiler-destroy
 tail then/planetary-annihilation-damage
+tail then/plant-a-sapling-sleeve-and-shuffle
+tail then/plant-a-sapling-tuck-transformed
 tail then/play-with-fire-scry
 tail then/player-protection-from-chosen-color-until-eot
 tail then/pollen-lullaby-clashed
@@ -7873,6 +7933,9 @@ vote vote/orchard-elemental
 vote vote/plea-for-power
 vote vote/prime-ministers-cabinet-room
 vote vote/prisoners-dilemma
+vote vote/s82-seam8-13-plane-affiliation-clan
+vote vote/s82-seam8-13-plane-affiliation-college
+vote vote/s82-seam8-13-plane-affiliation-super
 vote vote/sail-into-the-west
 vote vote/selvalas-stampede
 vote vote/split-decision
