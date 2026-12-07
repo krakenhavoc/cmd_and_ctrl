@@ -15,6 +15,12 @@ import (
 // card (CreateTokenCopyOfRandomOneOf, GAP7 f275) and the duration copy
 // (BecomeCopy) are the existing doors; these helpers feed them a catalog
 // template.
+//
+// "Choose a <quality> card name", when the card named is then copied (Killer
+// Cosplay, Gallery of Legends), is a card-name prompt with a closed
+// vocabulary (ChooseCatalogCardName): the catalog names the filter matches,
+// carried on the prompt as data, so the card named is always one the catalog
+// can copy.
 
 // CatalogTemplates are the printed templates of the catalog cards with these
 // oracle IDs, in order, skipping any the catalog lacks (none with no pool).
