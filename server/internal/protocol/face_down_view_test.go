@@ -412,6 +412,7 @@ func everyFieldCardView(owner string, knowers map[string]bool) CardView {
 		MeldsInto:  &CardFaceView{Name: "Hidden Whole", Image: "/cards/whole/image"},
 		// ADR 0223: a mutated permanent's components name the card too.
 		MergedFrom: []CardFaceView{{Name: "Hidden Component", Image: "/cards/component/image"}},
+		Combined:   true,
 	}
 }
 

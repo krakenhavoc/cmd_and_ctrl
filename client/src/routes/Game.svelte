@@ -1517,7 +1517,11 @@
         const begin = turnBeginCue(prevStep, step, viewerIsActive);
         if (begin) play(begin);
         play("untap_all");
-      } else if (step === "first_strike_damage" || step === "combat_damage") {
+      } else if (
+        step === "first_strike_damage" ||
+        step === "combat_damage" ||
+        step === "last_strike_damage"
+      ) {
         // Both combat damage steps get the cue (CR 510.4): a combat
         // with first strike in it is heard twice, which is what it is.
         // With combat motion on, the strike layer plays it at the first

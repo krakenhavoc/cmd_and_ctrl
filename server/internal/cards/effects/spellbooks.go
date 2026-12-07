@@ -382,6 +382,20 @@ var spellbooks = map[string][]string{
 		"Sheoldred's Edict", "Smallpox", "Stargaze", "Stock Up",
 		"Zombify",
 	},
+	// Three Pigs (S8-26, #6479; owner answer Q3 (a)): the spellbook that
+	// Drover of the Swine, Porcine Portent and Swine Rebellion name (Alchemy:
+	// Eldraine, 2023). It is named for itself, not for a card, since three
+	// cards share it. Its three cards are the set's three Boars, the Arena
+	// spellbook-only cards First, Second and Third Little Pig (Scryfall
+	// prints them in ywoe as the spellbook's cards; secondary sources: the
+	// Wizards Alchemy: Eldraine card image gallery, mtgazone's
+	// drover-of-the-swines-spellbook page and the mtg.wiki Spellbook table,
+	// which records it as the smallest spellbook, three cards). Swine
+	// Rebellion's "three or more Boars with different names ... conjure each
+	// card" reads the same three.
+	"Three Pigs": {
+		"First Little Pig", "Second Little Pig", "Third Little Pig",
+	},
 	// Thoughtsteal Sprites: Scryfall search of the published list,
 	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Thoughtsteal+Sprites%22&unique=cards&order=name
 	"Thoughtsteal Sprites": {
@@ -558,12 +572,17 @@ type ConjureFromSpellbookOfYourChoice struct {
 	CounterKind string
 	CounterN    int
 	ThenTail    game.TailRef
+	// Carry rides on the ThenTail's KeyedTail, for a second conjure that
+	// carries the first card (Swine Rebellion's "two cards of your choice
+	// ..., then put one of them onto the battlefield").
+	Carry []uuid.UUID
 }
 
 func (c ConjureFromSpellbookOfYourChoice) Apply(ctx *Context) error {
 	var then game.KeyedTail
 	if c.ThenTail != (game.TailRef{}) {
 		then = ctx.Tail(c.ThenTail)
+		then.Carry = slices.Clone(c.Carry)
 	}
 	return offerSpellbookCards(ctx, ctx.Controller(), "Conjure a card of your choice from "+c.Book+"'s spellbook", Spellbook(c.Book),
 		spellbookEntry{Zone: c.Zone, Tapped: c.Tapped, CounterKind: c.CounterKind, CounterN: c.CounterN}, then)

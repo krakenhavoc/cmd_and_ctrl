@@ -9,7 +9,7 @@
 //   watch    a spectator (not seated): the winner, without "you"
 
 import { seatColor } from "./colors";
-import { gameOverText } from "./gameOutcome";
+import { gameOverText, winnersOf } from "./gameOutcome";
 import type { GameView } from "./protocol";
 
 export type FanfareTone = "own-win" | "loss" | "draw" | "watch";
@@ -43,6 +43,23 @@ export function fanfareFor(
   // gameOverText's tail is "wins the game." or "wins the game — Source".
   const how = text.startsWith(EFFECT_PREFIX) ? text.slice(EFFECT_PREFIX.length) : "";
 
+  // S8-16: several players won at once.
+  const several = winnersOf(view);
+  if (several.length > 1) {
+    const own = viewerID !== null && several.some((s) => s.id === viewerID);
+    const tone: FanfareTone = own ? "own-win" : seated ? "loss" : "watch";
+    const source = view.outcome?.source_name;
+    const names = several.map((s) => s.name).join(" & ");
+    return {
+      tone,
+      kicker: own ? "Shared victory" : "Winners",
+      headline: names,
+      detail: source ? `Won together with ${source}.` : "Won together.",
+      color: seatColor(several[0].seat),
+      celebrate: tone !== "loss",
+      summary: text,
+    };
+  }
   if (winner) {
     const own = viewerID !== null && winner.id === viewerID;
     const tone: FanfareTone = own ? "own-win" : seated ? "loss" : "watch";

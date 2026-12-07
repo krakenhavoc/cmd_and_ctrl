@@ -58,6 +58,12 @@ type ManaToken struct {
 	// from something that is not a permanent.
 	SourceKinds ManaSourceKinds
 
+	// Rainbow is S8-19's ManaSourceRainbow for this mana: its source could
+	// add two or more colours, so it pays a {Z}. Kept out of SourceKinds,
+	// whose recorded value every existing snapshot fixes, and read with it
+	// through Kinds. Additive.
+	Rainbow bool `json:",omitempty"`
+
 	// Riders are what this mana does WHEN IT IS SPENT (#1547,
 	// mana_spend_rider.go): Cavern of Souls' "that spell can't be
 	// countered", Pyromancer's Goggles' copy, Hall of the Bandit Lord's
@@ -116,7 +122,7 @@ func (t ManaToken) withN(n int) ManaToken {
 // respect a reader can tell apart. A token with spend riders never
 // joins a run (see Count).
 func (t ManaToken) sameRun(u ManaToken) bool {
-	if t.Color != u.Color || t.Source != u.Source || t.SourceKinds != u.SourceKinds || t.ForX != u.ForX ||
+	if t.Color != u.Color || t.Source != u.Source || t.SourceKinds != u.SourceKinds || t.Rainbow != u.Rainbow || t.ForX != u.ForX ||
 		len(t.Riders) > 0 || len(u.Riders) > 0 || len(t.Restrictions) != len(u.Restrictions) {
 		return false
 	}
@@ -812,6 +818,9 @@ func formatRequirement(req ColorRequirement) string {
 	if req.Legendary {
 		return "L"
 	}
+	if req.Rainbow {
+		return "Z"
+	}
 	if len(req.Options) == 0 {
 		return "?"
 	}
@@ -823,4 +832,25 @@ func formatRequirement(req ColorRequirement) string {
 		out += "/P"
 	}
 	return out
+}
+
+// Kinds is the token's source kinds, rainbow included (S8-19): SourceKinds
+// with ManaSourceRainbow when Rainbow is set.
+func (t ManaToken) Kinds() ManaSourceKinds {
+	return withRainbow(t.SourceKinds, t.Rainbow)
+}
+
+// splitRainbow takes ManaSourceRainbow out of k, for a record that keeps it
+// in its own field (ManaToken.Rainbow, PendingChoice.ManaRainbow), and says
+// whether it was there.
+func splitRainbow(k ManaSourceKinds) (ManaSourceKinds, bool) {
+	return k &^ ManaSourceRainbow, k.Has(ManaSourceRainbow)
+}
+
+// withRainbow puts ManaSourceRainbow back into k when rainbow is set.
+func withRainbow(k ManaSourceKinds, rainbow bool) ManaSourceKinds {
+	if rainbow {
+		return k | ManaSourceRainbow
+	}
+	return k
 }

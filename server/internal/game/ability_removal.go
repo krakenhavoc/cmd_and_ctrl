@@ -142,7 +142,9 @@ func CatalogAbilityKey(c Card) string { return catalogAbilityKeyOf(&c) }
 func catalogAbilityKeyOf(c *Card) string {
 	own := ownAbilityKey(c)
 	if c.effective == nil {
-		return own
+		// S8-23: off the battlefield (and before a new permanent's first
+		// layer pass) the rows a copy exception left out are still gone.
+		return withRemovedRows(own, c.CopyLostAbilities)
 	}
 	// #1859: a row of the object's own definition switched off one at a
 	// time rides the key, ahead of the grants (own_ability_removal.go).

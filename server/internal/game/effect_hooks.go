@@ -1,6 +1,7 @@
 package game
 
 import (
+	"slices"
 	"strconv"
 
 	"github.com/google/uuid"
@@ -1205,6 +1206,12 @@ func (g *Game) fireETBHookLocked(cardID uuid.UUID, oracleID string) {
 	// guards and applies to battles the catalog has never heard of.
 	g.stampBattleEntryLocked(cardID, oracleID)
 	if ETBEffectHook == nil || oracleID == "" {
+		return
+	}
+	// S8-23, CR 707.9b: a copy whose exception left out the "as this
+	// enters" ability does not have it.
+	if i := findCardOnBattlefield(g, cardID); i >= 0 &&
+		slices.Contains(g.Battlefield.Cards[i].CopyLostAbilities, OwnAbilityRemoval{Slot: AbilitySlotAsEnters}) {
 		return
 	}
 	if err := ETBEffectHook(g, cardID, oracleID); err != nil {

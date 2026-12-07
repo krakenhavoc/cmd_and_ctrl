@@ -407,6 +407,10 @@ type PendingChoice struct {
 	// A plain value, so the clone and the snapshot carry it with the
 	// rest of the struct.
 	ManaSourceKinds ManaSourceKinds
+	// ManaRainbow is ManaSourceRainbow for the same source (S8-19), kept
+	// out of ManaSourceKinds, whose recorded value every existing snapshot
+	// fixes. Additive.
+	ManaRainbow bool
 
 	// ManaAmounts is how many mana a PendingChoiceMana adds for each
 	// colour in ColorOptions — "{T}: Add three mana of any one color"
@@ -922,6 +926,13 @@ type PendingChoice struct {
 	// resolver refuses any other name, and the wire's name_options leave
 	// those out. False on every other prompt.
 	CreatureCardName bool
+
+	// NonlandCardName marks a PendingChoiceCardName whose answer must be a
+	// nonland card's name (Mise's "choose a nonland card name", S82 seam
+	// S8-12), checked against the card database (OracleTextFacts) and
+	// stored in its spelling. The resolver refuses a land card's name, and
+	// the wire's name_options leave those out. False on every other prompt.
+	NonlandCardName bool
 
 	// NameVocabulary, when not empty, is the closed set a
 	// PendingChoiceCardName may be answered with (S82 GAP8 seam S8-03,
@@ -2155,7 +2166,7 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 		// #1212: the snapshot the CHOICE carried, not a live lookup —
 		// the source may have been sacrificed to pay for the ability
 		// whose colour is being answered here.
-		choice.ManaSourceKinds,
+		withRainbow(choice.ManaSourceKinds, choice.ManaRainbow),
 		tapped,
 		nil,
 	)

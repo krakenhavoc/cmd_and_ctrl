@@ -452,6 +452,10 @@ func (g *Game) forgetCombatRecordLocked(cardID uuid.UUID) {
 	if len(g.firstStrikeStepParticipants) == 0 {
 		g.firstStrikeStepParticipants = nil
 	}
+	delete(g.lastStrikeStepParticipants, cardID)
+	if len(g.lastStrikeStepParticipants) == 0 {
+		g.lastStrikeStepParticipants = nil
+	}
 }
 
 // performPhasingLocked is CR 502.1, the FIRST of the untap step's

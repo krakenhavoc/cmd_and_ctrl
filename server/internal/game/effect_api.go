@@ -4454,7 +4454,8 @@ func (g *Game) addManaEntriesLocked(
 				Chooser:         p.ID,
 				FromPlayer:      p.ID,
 				Source:          source,
-				ManaSourceKinds: srcKinds,
+				ManaSourceKinds: srcKinds &^ ManaSourceRainbow,
+				ManaRainbow:     srcKinds.Has(ManaSourceRainbow),
 				ManaRiders:      copyManaRiders(riders),
 			}, colorOptions, n, reason(slot))
 			continue
@@ -4510,7 +4511,8 @@ func (g *Game) addManaEntriesLocked(
 			Reason:          reason(slot),
 			ColorOptions:    colorOptions,
 			ManaAmounts:     copyManaAmounts(slot.Amounts),
-			ManaSourceKinds: srcKinds,
+			ManaSourceKinds: srcKinds &^ ManaSourceRainbow,
+			ManaRainbow:     srcKinds.Has(ManaSourceRainbow),
 			ManaRiders:      copyManaRiders(riders),
 			// "Add four mana in any combination of colors. Spend this
 			// mana only to cast Dragon spells" (Desolation of Smaug): the
