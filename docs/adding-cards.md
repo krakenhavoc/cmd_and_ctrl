@@ -977,7 +977,12 @@ hand on the bottom", Seek New Knowledge). "Seek … and exile that card" and
 `effects.SeekPick(ctx, player, match, n)` for the cards and exile them
 through the linked exile doors. The pick is `ChooseAtRandomForEffect`, the
 keyed pick stream, so an undo or a restore seeks the same card. A seek
-into the hand declares `Purpose{Tutors: n}`.
+into the hand declares `Purpose{Tutors: n}`. "Whenever you seek one or
+more cards" (Vexyr, Ich-Tekik's Heir, S8-30) watches `game.EventSeek`,
+which `SeekPick` emits once per seek that found a card (`effects.YouSought`
+is the "you" condition); a seek that picks its own cards calls
+`effects.NoteSeek`, and a random pick that is not a seek (a heist, "a random
+card from your library") is `effects.RandomLibraryCards`, which emits nothing.
 
 ### Spellbooks (S7-18, #6479)
 

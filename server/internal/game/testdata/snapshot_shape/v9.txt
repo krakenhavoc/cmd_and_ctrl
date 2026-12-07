@@ -115676,7 +115676,9 @@ seats[].lastTurnAttacks[].phaseId	number:int
 seats[].lastTurnAttacks[].planeswalkerController	custom(uuid.UUID)
 seats[].lastTurnAttacks[].subtypes	array
 seats[].lastTurnAttacks[].subtypes[]	string
+seats[].lastTurnCardsDrawn	number:int
 seats[].lastTurnCastOrPut	bool
+seats[].lastTurnLandsEntered	number:int
 seats[].library	object
 seats[].library.cards	array
 seats[].library.cards[]	object
@@ -121202,6 +121204,10 @@ turnTally.noncombatDamage[].spellTypes[]	string
 turnTally.noncombatDamage[].victim	custom(uuid.UUID)
 turnTally.nonlandPermanentsLeft	number:int
 turnTally.nontokenCreaturesDied	number:int
+turnTally.permanentDamagers	array
+turnTally.permanentDamagers[]	object
+turnTally.permanentDamagers[].name	string
+turnTally.permanentDamagers[].victim	custom(uuid.UUID)
 turnTally.permissionTypes	map:string
 turnTally.permissionTypes{}	number:int
 turnTally.phaseStarted	number:int
@@ -121266,6 +121272,10 @@ turnTally.prevLifeLosers	array
 turnTally.prevLifeLosers[]	custom(uuid.UUID)
 turnTally.prevNoncombatVictims	array
 turnTally.prevNoncombatVictims[]	custom(uuid.UUID)
+turnTally.prevPermanentDamagers	array
+turnTally.prevPermanentDamagers[]	object
+turnTally.prevPermanentDamagers[].name	string
+turnTally.prevPermanentDamagers[].victim	custom(uuid.UUID)
 turnTally.replacementsApplied	map:string
 turnTally.replacementsApplied{}	number:int
 turnTally.resolved	map:string
@@ -121289,6 +121299,7 @@ turnTally.spellNames[]	object
 turnTally.spellNames[].name	string
 turnTally.spellNames[].player	custom(uuid.UUID)
 turnTally.spellsWarped	number:int
+turnTally.stackSourcesHigh	number:int
 turnTally.stepsBegun	map:string
 turnTally.stepsBegun{}	number:int
 turnTally.tappedToPay	array

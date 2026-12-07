@@ -431,6 +431,17 @@ type Player struct {
 	// through DrewACardLastTurnForEffect.
 	DrewLastTurn bool
 
+	// LastTurnLandsEntered and LastTurnCardsDrawn are how many lands entered
+	// the battlefield under this player's control and how many cards they
+	// drew during the last turn THEY took (Simic, Value Engine's "than an
+	// opponent had enter during their last turn" and "than an opponent drew
+	// on their last turn", S8-30, last_turn_lands_draws.go). Written as each
+	// of their turns ends, from that turn's PlayerTurnTally, and kept until
+	// their next turn ends. Zero before their first turn; TurnsBegun tells
+	// that apart.
+	LastTurnLandsEntered int
+	LastTurnCardsDrawn   int
+
 	// CombatDamagedSinceLastTurn is whether this player has been dealt
 	// combat damage since the last turn they took ended (#5652,
 	// since_last_turn.go): Marchesa, Resolute Monarch's "if you haven't

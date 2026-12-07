@@ -842,6 +842,8 @@ func clonePlayer(p *Player) *Player {
 		LastCombatModes:             copyModesChosen(p.LastCombatModes),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
 		DrewLastTurn:                p.DrewLastTurn,
+		LastTurnLandsEntered:        p.LastTurnLandsEntered,
+		LastTurnCardsDrawn:          p.LastTurnCardsDrawn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   p.LossCause,

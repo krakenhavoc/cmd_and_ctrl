@@ -734,6 +734,19 @@ type TurnTally struct {
 	// snapshots and undoes with the rest of the tally. Read through
 	// Game.WasDealtNoncombatDamageLastTurn.
 	PrevNoncombatVictims []uuid.UUID `json:"prevNoncombatVictims,omitempty"`
+	// PermanentDamagers are the permanents that dealt damage to a player
+	// this turn, by name and victim, and PrevPermanentDamagers the previous
+	// turn's list, stamped in resetTurnTallyLocked (Herald of Vengeance's
+	// "a permanent that dealt damage to you last turn", S8-30,
+	// damaged_by_name_last_turn.go). Additive: a file without them restores
+	// empty lists (weaker, never stronger).
+	PermanentDamagers     []PermanentDamagerRecord `json:"permanentDamagers,omitempty"`
+	PrevPermanentDamagers []PermanentDamagerRecord `json:"prevPermanentDamagers,omitempty"`
+	// StackSourcesHigh is the greatest number of spells and abilities from
+	// different sources on the stack at once this turn (Geometric Weird,
+	// S8-30, stack_sources_tally.go). Additive: a file without it restores
+	// zero, the mark rebuilt by the next put.
+	StackSourcesHigh int `json:"stackSourcesHigh,omitempty"`
 	// PrevLifeLosers are the players who lost life during the PREVIOUS
 	// turn (Feast on the Fallen's "if an opponent lost life last turn").
 	// Stamped in resetTurnTallyLocked from the turn that is ending, like
@@ -2413,7 +2426,8 @@ func (g *Game) resetTurnTallyLocked() {
 		}
 	}
 	g.TurnTally = TurnTally{FirstEvent: len(g.Events), MonarchAtStart: g.Monarch, PrevNoncombatVictims: prevVictims,
-		PrevLifeLosers: g.lifeLosersThisTurnLocked(g.TurnTally), PrevEnteredCreatures: g.TurnTally.EnteredCreatures}
+		PrevLifeLosers: g.lifeLosersThisTurnLocked(g.TurnTally), PrevEnteredCreatures: g.TurnTally.EnteredCreatures,
+		PrevPermanentDamagers: g.TurnTally.PermanentDamagers}
 	// #628: the loop notice is a claim about THIS turn's resolutions,
 	// so it dies with the counts it was derived from. A table that
 	// stepped its way past a loop by hand starts the next turn with
@@ -2423,7 +2437,7 @@ func (g *Game) resetTurnTallyLocked() {
 
 // cloneTurnTally deep-copies the maps; the counters are plain values.
 func cloneTurnTally(t TurnTally) TurnTally {
-	out := TurnTally{LibrarySearchesBarred: t.LibrarySearchesBarred, CreaturesDied: t.CreaturesDied, NontokenCreaturesDied: t.NontokenCreaturesDied, NonlandPermanentsLeft: t.NonlandPermanentsLeft, SpellsWarped: t.SpellsWarped, FirstEvent: t.FirstEvent, MonarchAtStart: t.MonarchAtStart}
+	out := TurnTally{LibrarySearchesBarred: t.LibrarySearchesBarred, CreaturesDied: t.CreaturesDied, NontokenCreaturesDied: t.NontokenCreaturesDied, NonlandPermanentsLeft: t.NonlandPermanentsLeft, SpellsWarped: t.SpellsWarped, FirstEvent: t.FirstEvent, MonarchAtStart: t.MonarchAtStart, StackSourcesHigh: t.StackSourcesHigh}
 	if len(t.Players) > 0 {
 		out.Players = make(map[uuid.UUID]PlayerTurnTally, len(t.Players))
 		for k, v := range t.Players {
@@ -2450,6 +2464,8 @@ func cloneTurnTally(t TurnTally) TurnTally {
 	}
 	out.PrevNoncombatVictims = append([]uuid.UUID(nil), t.PrevNoncombatVictims...)
 	out.PrevLifeLosers = append([]uuid.UUID(nil), t.PrevLifeLosers...)
+	out.PermanentDamagers = append([]PermanentDamagerRecord(nil), t.PermanentDamagers...)
+	out.PrevPermanentDamagers = append([]PermanentDamagerRecord(nil), t.PrevPermanentDamagers...)
 	out.EnteredSubtypes = copyStringIntMap(t.EnteredSubtypes)
 	out.EnteredCardTypes = copyStringIntMap(t.EnteredCardTypes)
 	out.EnteredCreatureColors = copyStringIntMap(t.EnteredCreatureColors)
@@ -2555,6 +2571,9 @@ type turnTallyListener struct{}
 
 func (turnTallyListener) OnEvent(g *Game, ev Event) {
 	switch ev.Kind {
+	case EventActivateAbility, EventSpellCopied:
+		// S8-30: something was put onto the stack (Geometric Weird).
+		g.noteStackSourcesLocked()
 	case EventChangeLife:
 		if ev.Target == uuid.Nil {
 			return
@@ -2588,6 +2607,9 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		// #5674: how much this source object has dealt to this player,
 		// for "if it has dealt 10 or more damage to that player this turn".
 		g.recordDamagedPlayerLocked(ev)
+		// S8-30: the permanent's name, for "a permanent that dealt
+		// damage to you last turn" (Herald of Vengeance).
+		g.recordPermanentDamagerLocked(ev)
 		// #2105: the life the damage COST, not the damage — infect
 		// damage and damage to a locked life total lose no life.
 		if lost := ev.DamageLifeLoss(); lost > 0 {
@@ -2771,6 +2793,10 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		}
 		g.notePlayerDecisionLocked()
 	case EventCast, EventBlock:
+		if ev.Kind == EventCast {
+			// S8-30: a spell was put onto the stack (Geometric Weird).
+			g.noteStackSourcesLocked()
+		}
 		// #1238 / CR 702.40a: the turn's cast ORDER, table-wide. Taken
 		// here rather than in CastSpell so it is one record off one
 		// event, beside the rest of the tally, and so an engine-driven

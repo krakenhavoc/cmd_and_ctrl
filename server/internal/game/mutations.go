@@ -7742,6 +7742,8 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 //
 // Caller must hold g.mu.
 func (g *Game) announcePlacedTriggersLocked(bySeat map[int][]*StackItem, numSeats int) {
+	// S8-30: the batch is on the stack, watched or not (Geometric Weird).
+	g.noteStackSourcesLocked()
 	if !g.triggerPlacedWatchedLocked() {
 		return
 	}

@@ -434,6 +434,24 @@ const conjurableRecordsJSON = `[
 		]
 	},
 	{
+		"id": "06c44fdc-1cd9-4b7d-8f58-8a7b3b61cc35",
+		"oracle_id": "567a71f0-2e7c-4f90-b763-d321d04a088c",
+		"name": "Cantor of the Refrain",
+		"layout": "normal",
+		"type_line": "Creature — Human Pilot",
+		"mana_cost": "{B}",
+		"cmc": 1.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "This creature can't block.\nWhen you cast a spell for its warp cost, return this card from your graveyard to the battlefield under its owner's control. It perpetually gets +1/+0.",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
 		"id": "f0b80608-1455-4899-9d19-1b1d2d068744",
 		"oracle_id": "4a338863-d599-46e7-9c30-e11b898ae1b0",
 		"name": "Chitterspitter",
