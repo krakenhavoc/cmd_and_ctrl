@@ -2628,6 +2628,8 @@ condition damage/either-of-those-creatures-deals-combat-damage
 condition damage/gorgons-or-snakes-combat-to-player
 condition damage/old-b071-the-listed-object-dealt
 condition damage/old-d022-the-named-creature-deals-damage
+condition damage/phage-avatar-creature-combat-to-you
+condition damage/phage-avatar-target-combat-to-creature
 condition damage/that-creature-combat-to-opponent
 condition damage/that-creature-combat-to-player
 condition damage/the-chosen-creature-is-dealt-damage
@@ -4218,6 +4220,7 @@ payunless pay-unless/rings-of-brighthearth-copy-ability
 payunless pay-unless/riparian-tiger-pump
 payunless pay-unless/ripples-of-undeath-take-one
 payunless pay-unless/rise-of-the-hobgoblins-goblins
+payunless pay-unless/rith-the-awakener-avatar-dragon
 payunless pay-unless/rith-the-awakener-saprolings
 payunless pay-unless/roar-of-resistance-pump
 payunless pay-unless/rodolf-duskbringer-return
