@@ -2010,6 +2010,12 @@ type OptionalCostView struct {
 	Key string `json:"key"`
 	// Label is the clause as printed ("Kicker {4}").
 	Label string `json:"label,omitempty"`
+	// ExclusiveGroup marks the costs of which one announcement pays at
+	// most one (S9-12, game.AdditionalCost.ExclusiveGroup): Traverse
+	// Valley's "Kicker—Forage" is two offers in the group "forage". The
+	// picker unticks the others; the server refuses two. Printed, so
+	// public. Absent for every other cost.
+	ExclusiveGroup string `json:"exclusive_group,omitempty"`
 	// ManaCost is the mana half, in brace notation. Empty for a
 	// purely non-mana cost (Constant Mists' "Buyback—Sacrifice a
 	// land").
@@ -9865,14 +9871,15 @@ func viewOfOptionalCosts(g *game.Game, caster, castID uuid.UUID, src game.Target
 	out := make([]OptionalCostView, 0, len(costs))
 	for i, oc := range costs {
 		v := OptionalCostView{
-			Index:        i,
-			Key:          oc.Key,
-			Label:        oc.Label,
-			ManaCost:     oc.ManaCost,
-			MaxTimes:     oc.MaxPayments(),
-			XMin:         oc.MinX,
-			OpensFlash:   oc.AsThoughFlash,
-			DiscardCards: oc.DiscardCount(0),
+			Index:          i,
+			Key:            oc.Key,
+			Label:          oc.Label,
+			ExclusiveGroup: oc.ExclusiveGroup,
+			ManaCost:       oc.ManaCost,
+			MaxTimes:       oc.MaxPayments(),
+			XMin:           oc.MinX,
+			OpensFlash:     oc.AsThoughFlash,
+			DiscardCards:   oc.DiscardCount(0),
 		}
 		// #5626: "Buyback—Pay 3 life, Discard a card at random" — the
 		// server draws the card; nothing is picked.

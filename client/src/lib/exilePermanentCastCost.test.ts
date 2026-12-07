@@ -54,7 +54,8 @@ describe("castExilePermanentCost — an offer's battlefield half (S9-12)", () =>
     alternative_costs: [
       {
         key: "escape",
-        label: "Escape—{4}{G}{U}, Exile a land you control, Exile five other cards from your graveyard",
+        label:
+          "Escape—{4}{G}{U}, Exile a land you control, Exile five other cards from your graveyard",
         pay_options: { cards: ["g1", "g2", "g3", "g4", "g5"], min: 5, max: 5 },
         exile_permanent_label: "a land you control",
         exile_permanent_options: { cards: ["forest", "island"], min: 1, max: 1 },

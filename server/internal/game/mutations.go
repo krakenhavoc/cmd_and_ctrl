@@ -2798,7 +2798,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// Cycle), so the caster has foraged — recorded for "if you foraged"
 	// and announced for "whenever you forage", with the spell on the
 	// stack below the triggers.
-	if addCost != nil && addCost.Forage {
+	// S9-12: or a kicker paid by foraging (Traverse Valley).
+	if (addCost != nil && addCost.Forage) || planForagedOptional(costPlan) {
 		if item := g.StackMeta[cardID]; item != nil {
 			item.Paid.Foraged = true
 		}

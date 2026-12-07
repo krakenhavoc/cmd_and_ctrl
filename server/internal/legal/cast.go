@@ -712,7 +712,7 @@ func (e *enumerator) optionalCostSets(costs []game.AdditionalCost) [][]int {
 			out = append(out, set)
 		}
 	}
-	if kickers := game.KickerIndices(costs); len(kickers) == 2 {
+	if kickers := game.KickerIndices(costs); len(kickers) == 2 && !game.SameExclusiveGroup(costs, kickers[0], kickers[1]) {
 		if budget > 0 && len(out) >= budget {
 			e.budgetSpent()
 			return out

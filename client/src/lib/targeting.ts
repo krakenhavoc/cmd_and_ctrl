@@ -1492,6 +1492,25 @@ export function optionalCostMaxTimes(offer: OptionalCostView): number {
   return n < 1 ? 1 : n;
 }
 
+// withoutGroupMates is `paying` with every other cost of `index`'s
+// exclusive group dropped once `index` is being paid (S9-12): Traverse
+// Valley's "Kicker—Forage" is one kicker paid one of two ways, so ticking
+// "sacrifice a Food" unticks "exile three cards from your graveyard". The
+// server refuses an announcement that pays two of one group.
+export function withoutGroupMates(
+  offers: OptionalCostView[],
+  paying: Map<number, number>,
+  index: number,
+): Map<number, number> {
+  const group = offers.find((o) => o.index === index)?.exclusive_group;
+  if (!group || (paying.get(index) ?? 0) === 0) return paying;
+  const out = new Map(paying);
+  for (const o of offers) {
+    if (o.index !== index && o.exclusive_group === group) out.delete(o.index);
+  }
+  return out;
+}
+
 // optionalCostSelection turns the picker's per-offer counts into the
 // wire's index list: paying an offer N times is naming its index N
 // times, which is how multikicker announces its count without a
@@ -1821,7 +1840,10 @@ export function castExilePermanentCost(
   choices: CastChoices | undefined,
 ): ClaimedExilePermanentCost | undefined {
   const cost = castAdditionalCost(card, choices);
-  const mandatory = claimedPermanentCost(cost?.exile_permanent_options, cost?.exile_permanent_label);
+  const mandatory = claimedPermanentCost(
+    cost?.exile_permanent_options,
+    cost?.exile_permanent_label,
+  );
   if (mandatory) return mandatory;
   // S9-12: or the claimed alternative cost's battlefield half (Lunar
   // Hatchling's "Escape—…, Exile a land you control, …"). The server keeps

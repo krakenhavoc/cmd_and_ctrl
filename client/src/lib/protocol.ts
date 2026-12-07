@@ -3769,6 +3769,12 @@ export interface OptionalCostView {
   key: string;
   label?: string;
   mana_cost?: string;
+  // S9-12: the costs that share an exclusive group may not be paid
+  // together (Traverse Valley's "Kicker—Forage": exile three cards from
+  // your graveyard, or sacrifice a Food). The picker unticks the others
+  // when one is ticked; the server refuses two. Absent for every other
+  // cost.
+  exclusive_group?: string;
   // How many times this cost may be paid for one cast: 1 for kicker
   // and buyback, the multikicker cap above that. 1 renders a
   // checkbox, more renders a stepper.

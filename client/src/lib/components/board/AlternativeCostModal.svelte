@@ -96,6 +96,7 @@
     optionalCostPayOptions,
     optionalCostSelection,
     optionalCostsOf,
+    withoutGroupMates,
     opensFlashCostToPreselect,
     opensFlashRequired,
     printedCostCastableNow,
@@ -311,7 +312,7 @@
     const next = new Map(paying);
     if (capped === 0) next.delete(index);
     else next.set(index, capped);
-    paying = next;
+    paying = withoutGroupMates(addOns, next, index);
   }
 
   function toggle(index: number): void {

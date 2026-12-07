@@ -166,20 +166,20 @@
       ? `total exactly ${budget}`
       : budget > 0
         ? `choose up to ${budget} {P}`
-      : single
-        ? "choose one"
-        : spec.min === spec.max
-          ? `choose ${spec.max}`
-          : `choose up to ${spec.max}`}
+        : single
+          ? "choose one"
+          : spec.min === spec.max
+            ? `choose ${spec.max}`
+            : `choose up to ${spec.max}`}
     width={560}
     sheetKey={`modes:${card.instance_id}`}
     count={exact
       ? `${spent} / ${budget}`
       : budget > 0
         ? `${spent} / ${budget} {P}`
-      : single
-        ? undefined
-        : `${count} / ${spec.max} modes`}
+        : single
+          ? undefined
+          : `${count} / ${spec.max} modes`}
     primary={confirmAction(targetedCount(chosen) > 0 ? "Choose targets" : "Cast", confirm, {
       disabled: !canConfirm,
     })}
