@@ -574,3 +574,57 @@ func TestS831BowToMyCommandDeclineKeepsTheScheme(t *testing.T) {
 		t.Error("a decline abandoned the scheme")
 	}
 }
+
+const s831ShadowmoorDraw = "6b0106d1-a2a3-42f8-ae98-c27a7a9493d6"
+
+func s831ColoredCreature(g *game.Game, owner uuid.UUID, name, color string, tapped bool) uuid.UUID {
+	return effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: name, TypeLine: "Creature — Merfolk", Power: 1, Toughness: 1,
+		Colors: []string{color}, Owner: owner, Controller: owner, Tapped: tapped,
+	})
+}
+
+func TestS831ShadowmoorDrawSpellUntapsCreaturesToPay(t *testing.T) {
+	s831RegisteredFull(t, "Shadowmoor Draw Spell", s831ShadowmoorDraw)
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.AdvanceToMain(t, g)
+	effectstest.SeedLibrary(me, "A", "B", "C")
+	blue := s831ColoredCreature(g, me.ID, "Blue", "U", true)
+	green1 := s831ColoredCreature(g, me.ID, "Green One", "G", true)
+	green2 := s831ColoredCreature(g, me.ID, "Green Two", "G", true)
+	awake := s831ColoredCreature(g, me.ID, "Awake", "U", false)
+	stunned := s831ColoredCreature(g, me.ID, "Stunned", "U", true)
+	effectstest.SetCounters(g, stunned, map[string]int{game.CounterStun: 1})
+	cast := func(ids ...uuid.UUID) (uuid.UUID, error) {
+		id := uuid.New()
+		me.Hand.PushTop(game.Card{InstanceID: id, Name: "Shadowmoor Draw Spell", TypeLine: "Instant", ManaCost: "{3}{U}",
+			OracleID: s831ShadowmoorDraw, Owner: me.ID, Controller: me.ID})
+		return id, g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true, TapIDs: ids})
+	}
+	effectstest.FillPoolColored(me, "C", 1)
+	if _, err := cast(awake, green1, green2); err == nil {
+		t.Fatal("an untapped creature paid an untap convoke")
+	}
+	if _, err := cast(stunned, green1, green2); err == nil {
+		t.Fatal("a creature with a stun counter paid an untap convoke")
+	}
+	hand := me.Hand.Size()
+	from := len(g.Events)
+	if _, err := cast(blue, green1, green2); err != nil {
+		t.Fatalf("cast untapping three creatures and paying {1}: %v", err)
+	}
+	for _, id := range []uuid.UUID{blue, green1, green2} {
+		if effectstest.IsTapped(g, id) {
+			t.Error("a creature named for untap convoke is still tapped")
+		}
+	}
+	if got := effectstest.CountCatalogEvents(g, game.EventUntapCard, from); got != 3 {
+		t.Errorf("%d untap events, want 3", got)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	// The cast card was pushed after `hand` was read, so it nets out.
+	if me.Hand.Size() != hand+2 {
+		t.Errorf("hand %d -> %d, want two cards drawn", hand, me.Hand.Size())
+	}
+}
