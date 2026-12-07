@@ -66,6 +66,14 @@ import (
 // AbilitySlotTriggered.
 const AbilitySlotReplacement = "replacement"
 
+// AbilitySlotAsEnters is a card's CR 614.12 "as this enters" hook
+// (CardDef.AsEnters), which a copy exception can leave out (S8-23:
+// Mirrored Lotus's reflect, "a token copy of this except it lacks this
+// ability"). Row is always 0. Only a copy's CopyLostAbilities names it;
+// loseOwnAbility does not (an as-enters clause has done its work by the
+// time an effect could remove it).
+const AbilitySlotAsEnters = "asEnters"
+
 // OwnAbilityRemoval names one row of the object's own definition: a slot
 // and the row's index in the full declared list of that slot.
 type OwnAbilityRemoval struct {

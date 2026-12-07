@@ -247,6 +247,16 @@ type Card struct {
 	// becomes a new object.
 	LostKeywords []string
 
+	// CopyLostAbilities are rows of the object's own definition a copy
+	// exception left out: "a token that's a copy of this, except it
+	// doesn't have this ability" (Inchblade Companion, Mirrored Lotus's
+	// reflect; S8-23, CR 707.9b). Copiable, so a copy of the copy lacks
+	// them too; seeded into Characteristic.RemovedOwnAbilities as the
+	// layer-0 baseline and honoured off the battlefield by the ability
+	// key (catalogAbilityKeyOf). Carried by the snapshot; cleared when
+	// the object becomes a new object.
+	CopyLostAbilities []OwnAbilityRemoval
+
 	// PerpetualKeywords are keyword abilities an effect gave this CARD
 	// "perpetually" (ADR 0099 amendment 2026-11-24, #5948: Pearl
 	// Collector's "another target creature perpetually gains

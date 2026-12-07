@@ -631,6 +631,8 @@ var cardFields = plan(
 	// copied devoid. Carried: nothing else on the card says so.
 	"ColorCDADropped", carried, "",
 	"LostKeywords", carried, "",
+	// S8-23 / CR 707.9b: own ability rows a copy exception left out.
+	"CopyLostAbilities", carried, "",
 	"PerpetualKeywords", carried, "",
 	// S7-04 (#6479): the card's other perpetual changes (perpetual.go).
 	"Perpetual", carried, "",

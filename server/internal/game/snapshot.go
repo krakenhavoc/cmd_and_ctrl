@@ -1673,6 +1673,9 @@ type cardSnapshot struct {
 	// restore that dropped it would hand a token copy its keyword back.
 	// Additive.
 	LostKeywords []string `json:"lostKeywords,omitempty"`
+	// CopyLostAbilities are the own ability rows a copy exception left
+	// out (CR 707.9b, S8-23), carried for LostKeywords's reason. Additive.
+	CopyLostAbilities []OwnAbilityRemoval `json:"copyLostAbilities,omitempty"`
 	// PerpetualKeywords is Card.PerpetualKeywords and Conjured is
 	// Card.Conjured (ADR 0099 amendment 2026-11-24, #5948). Additive:
 	// a file without them is a card that was never perpetually changed
@@ -3634,6 +3637,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		SuspectedAt:                c.SuspectedAt,
 		PairedWith:                 c.PairedWith,
 		LostKeywords:               append([]string(nil), c.LostKeywords...),
+		CopyLostAbilities:          copyLostAbilities(c.CopyLostAbilities),
 		PerpetualKeywords:          append([]string(nil), c.PerpetualKeywords...),
 		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
@@ -4897,6 +4901,7 @@ func restoreCard(c *cardSnapshot) Card {
 		SuspectedAt:                c.SuspectedAt,
 		PairedWith:                 c.PairedWith,
 		LostKeywords:               append([]string(nil), c.LostKeywords...),
+		CopyLostAbilities:          copyLostAbilities(c.CopyLostAbilities),
 		PerpetualKeywords:          append([]string(nil), c.PerpetualKeywords...),
 		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,

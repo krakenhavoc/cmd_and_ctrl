@@ -1,6 +1,9 @@
 package game
 
-import "strings"
+import (
+	"slices"
+	"strings"
+)
 
 // copy.go — CR 707 copy effects (Clone, Phyrexian Metamorph, Spark
 // Double, Sakashima the Impostor). The S16.5 half of #159 that a
@@ -134,6 +137,10 @@ type PrintedValues struct {
 	// LostKeywords is Card.LostKeywords: the printed keywords a copy
 	// exception took away (CR 707.9b, #5675).
 	LostKeywords []string `json:",omitempty"`
+
+	// CopyLostAbilities is Card.CopyLostAbilities: own ability rows a copy
+	// exception left out (CR 707.9b, S8-23). Additive.
+	CopyLostAbilities []OwnAbilityRemoval `json:",omitempty"`
 
 	// PrintsTapAbility is Card.PrintsTapAbility (#3860): whether the
 	// printed text has an activated ability with {T} in its cost. A copy
@@ -304,6 +311,7 @@ func printedValuesOf(src Card) PrintedValues {
 		GrantedAbilities:     copyStringSlice(src.GrantedAbilities),
 		ColorCDADropped:      src.ColorCDADropped,
 		LostKeywords:         copyStringSlice(src.LostKeywords),
+		CopyLostAbilities:    copyLostAbilities(src.CopyLostAbilities),
 		PrintsTapAbility:     src.PrintsTapAbility,
 		ManaAbilityText:      src.ManaAbilityText,
 		NoAbilitiesText:      src.NoAbilitiesText,
@@ -330,8 +338,31 @@ func (v PrintedValues) Clone() PrintedValues {
 	out.ProducedMana = copyStringSlice(v.ProducedMana)
 	out.Keywords = copyStringSlice(v.Keywords)
 	out.GrantedAbilities = copyStringSlice(v.GrantedAbilities)
+	out.CopyLostAbilities = copyLostAbilities(v.CopyLostAbilities)
 	out.Faces = copyFaceSlice(v.Faces)
 	return out
+}
+
+// copyLostAbilities is a fresh copy of a CopyLostAbilities list; nil
+// stays nil.
+func copyLostAbilities(in []OwnAbilityRemoval) []OwnAbilityRemoval {
+	if len(in) == 0 {
+		return nil
+	}
+	return append([]OwnAbilityRemoval(nil), in...)
+}
+
+// LoseOwnAbility is "except it doesn't have this ability" / "except it
+// lacks this ability" (CR 707.9b, S8-23): the copy has no row `row` of
+// the copied definition's `slot` (AbilitySlotTriggered,
+// AbilitySlotReplacement, AbilitySlotActivated or AbilitySlotAsEnters),
+// and neither does a copy of it. Only the object's own row goes: a grant
+// of the same text is a different row.
+func (v *PrintedValues) LoseOwnAbility(slot string, row int) {
+	r := OwnAbilityRemoval{Slot: slot, Row: row}
+	if !slices.Contains(v.CopyLostAbilities, r) {
+		v.CopyLostAbilities = append(v.CopyLostAbilities, r)
+	}
 }
 
 // --- the "except" clause helpers ------------------------------
@@ -767,6 +798,7 @@ func (c *Card) setPrintedValues(v PrintedValues) {
 	c.GrantedAbilities = v.GrantedAbilities
 	c.ColorCDADropped = v.ColorCDADropped
 	c.LostKeywords = v.LostKeywords
+	c.CopyLostAbilities = v.CopyLostAbilities
 	c.PrintsTapAbility = v.PrintsTapAbility
 	c.ManaAbilityText = v.ManaAbilityText
 	c.NoAbilitiesText = v.NoAbilitiesText
@@ -830,6 +862,7 @@ func (c *Card) restorePrintedSelf() {
 	c.GrantedAbilities = v.GrantedAbilities
 	c.ColorCDADropped = v.ColorCDADropped
 	c.LostKeywords = v.LostKeywords
+	c.CopyLostAbilities = v.CopyLostAbilities
 	c.PrintsTapAbility = v.PrintsTapAbility
 	c.ManaAbilityText = v.ManaAbilityText
 	c.NoAbilitiesText = v.NoAbilitiesText
