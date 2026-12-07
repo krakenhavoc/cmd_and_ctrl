@@ -199,7 +199,9 @@ const ModCantAttackPlayer ModKind = "cantAttackPlayer" // layer 6
 // ModCantAttackOwner is "<affected> gains 'This creature can't attack
 // its owner'" from a resolved effect (Elrond of the White Council, ADR
 // 0180 decision 6): ADR 0106 §2's AttackTargetRestriction{NotOwner},
-// with the owner read live when an attack is declared. Reads nothing.
+// with the owner read live when an attack is declared. Reads Amount:
+// the cantAttackPlayerByEffect bit (CantAttackOwnerByEffectMod) makes it a
+// resolved effect rather than an ability the creature gains.
 //
 // Layer 6, in the record's timestamp slot. The restriction is
 // attributed to the affected creature itself, because what it gains is
@@ -1989,6 +1991,16 @@ func CantAttackOwnerMod() Mod {
 	return Mod{Kind: ModCantAttackOwner}
 }
 
+// CantAttackOwnerByEffectMod is "<it> can't attack its owner" as the
+// effect of a resolved ability rather than an ability the creature gains
+// (Captain's "Until end of turn, it gains haste and can't attack its
+// owner", S7-21): CantAttackOwnerMod with the cantAttackPlayerByEffect
+// bit, so a later "loses all abilities" (CR 613.1f) leaves it, as
+// CantAttackPlayerByEffectMod's does.
+func CantAttackOwnerByEffectMod() Mod {
+	return Mod{Kind: ModCantAttackOwner, Amount: cantAttackPlayerByEffect}
+}
+
 // DamageByToughnessMod is "assigns combat damage equal to its toughness
 // rather than its power" from a resolved effect (#5368).
 func DamageByToughnessMod() Mod {
@@ -2984,8 +2996,9 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 			ch.DefenderWaivers = append(ch.DefenderWaivers, w)
 		}
 	case ModCantAttackOwner:
+		byEffect := m.Amount&cantAttackPlayerByEffect != 0
 		return func(ch *Characteristic, c *Card, _ *Game, _ *Card) {
-			r := AttackTargetRestriction{NotOwner: true}
+			r := AttackTargetRestriction{NotOwner: true, NotAnAbility: byEffect}
 			if c != nil {
 				// The creature's own (granted) ability: see the kind.
 				r.Source, r.SourceName = c.InstanceID, c.Name

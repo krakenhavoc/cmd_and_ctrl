@@ -41,3 +41,28 @@ func (g *Game) MarkReplacementAppliedThisTurnForEffect(source *Card, label strin
 	}
 	g.TurnTally.ReplacementsApplied[ObjectTallyKey(source.InstanceID, source.ObjectEpoch, label)]++
 }
+
+// ReplacementAppliedCountThisTurnForEffect is how much the replacement
+// `label` on the object `source` names has recorded this turn: the
+// number of Mark calls plus every amount AddReplacementAppliedThisTurn
+// added. "Prevent the first 2 damage that would be dealt to you each
+// turn" (Navigator, S7-21) counts the damage it has prevented with it.
+// Caller must hold g.mu.
+func (g *Game) ReplacementAppliedCountThisTurnForEffect(source *Card, label string) int {
+	if source == nil {
+		return 0
+	}
+	return g.TurnTally.ReplacementsApplied[ObjectTallyKey(source.InstanceID, source.ObjectEpoch, label)]
+}
+
+// AddReplacementAppliedThisTurnForEffect adds n (≥ 1) to the record
+// MarkReplacementAppliedThisTurnForEffect writes. Caller must hold g.mu.
+func (g *Game) AddReplacementAppliedThisTurnForEffect(source *Card, label string, n int) {
+	if source == nil || n < 1 {
+		return
+	}
+	if g.TurnTally.ReplacementsApplied == nil {
+		g.TurnTally.ReplacementsApplied = map[string]int{}
+	}
+	g.TurnTally.ReplacementsApplied[ObjectTallyKey(source.InstanceID, source.ObjectEpoch, label)] += n
+}

@@ -880,6 +880,8 @@ func (g *Game) beginNextMatchGameLocked() {
 
 	// ADR 0232: each seat keeps its vanguard in the match's next game.
 	vanguards := g.vanguardsBySeatLocked()
+	// S7-21: and its rank.
+	ranks := g.ranksBySeatLocked()
 	g.RestoreFrom(ng)
 	g.resetTransientsForNewGameLocked()
 	if g.Settings.Planechase {
@@ -888,6 +890,9 @@ func (g *Game) beginNextMatchGameLocked() {
 		}
 	}
 	if err := g.setUpVanguardsLocked(vanguards); err != nil {
+		g.EmitEvent(Event{Kind: EventEffectError, Actor: b.Chooser, ErrorMsg: err.Error()})
+	}
+	if err := g.setUpRanksLocked(ranks); err != nil {
 		g.EmitEvent(Event{Kind: EventEffectError, Actor: b.Chooser, ErrorMsg: err.Error()})
 	}
 	g.beginPregameLocked()
@@ -902,6 +907,12 @@ func (g *Game) beginNextMatchGameLocked() {
 		Amount: next.GameNumber(),
 		Label:  choice,
 	})
+	// S7-21: "You choose the starting player" (Captain) makes the rank's
+	// owner the chooser in every game of the match, in place of the loser
+	// of the previous one (CR 103.1).
+	if g.openRankChooserLocked(false) {
+		return
+	}
 	g.dealAndBeginLocked(start)
 }
 
