@@ -390,6 +390,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedBlingEquipmentToken,
 	// The Keeper of Four Scythes' Scythe: an Equipment token, +1/+1, equip {2} (S82 gap7 f075).
 	printedScytheEquipmentToken,
+	// The Bringer of the Red Beard's Red Beard: a red Equipment token, equip {1} (S82 gap7 f262).
+	printedRedBeardEquipmentToken,
 
 	// Alien Invasion's Alien: haste, and it must attack each combat.
 	printedAlienToken,

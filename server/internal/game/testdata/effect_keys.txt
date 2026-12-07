@@ -5982,6 +5982,7 @@ tail justiciars-portal/first-strike
 tail kaervek-the-punisher/copy-exiled
 tail kaito-bane-of-nightmares/draw-per-opponent-who-lost-life
 tail kami-of-industry/entered
+tail kamigawa-charm/basic-land-to-hand
 tail kang-prime/time-counters
 tail kardum-patron-of-flames/discard-those-cards-next-turn
 tail kav-landseeker/sacrifice-the-lander-next-turn
