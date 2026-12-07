@@ -217,6 +217,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
+  - [Drawing a card from another player's library (S8-10, #6479)](#drawing-a-card-from-another-players-library-s8-10-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -18070,6 +18071,25 @@ above. Their rows are in `coverage/planar_cards.txt`.
   puts it onto the battlefield, the rest on the bottom" for another player is
   `RevealUntilThenPutOntoBattlefieldFor` (Jalira's Showroom).
 
+
+### Drawing a card from another player's library (S8-10, #6479)
+
+"Draw a card from an opponent's library" is a draw by the drawer (CR 121.1)
+whose card is the top card of another library. The draw event carries the
+library as data (`ReplacementEvent.DrawFrom`, kept on the keyed and parked
+draw frames), so every draw replacement, draw limit and draw payoff sees an
+ordinary draw by the drawer; the card goes to the drawer's hand and stays its
+owner's. A draw from an empty library is the drawer's (CR 121.4).
+
+- **One draw:** `effects.DrawACardFromLibrary(ctx, drawer, from, then)`, with
+  `then` a registered `game.DrawThen` (zero for none) that waits for any
+  prompt the draw pauses on (Spy Eye; Very Cryptic Command after a
+  `ChoosePlayer` among opponents).
+- **Each player from the player to their right** (Centrifuge):
+  `effects.DrawFromTheRightStep(g, i, step, you, source)` draws for the walk's
+  next player (the active player first, CR 121.2c) and continues on the
+  card's own registered `step` with `d.N`; it reports `done` when every
+  player has drawn.
 ### Host and augment (S7-09, #6479)
 
 Unstable's hosts and augments are on mutate's merged permanents (ADR 0223);
