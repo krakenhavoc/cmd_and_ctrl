@@ -1261,6 +1261,16 @@ permanent it becomes, and its own card again on every other move
 zone (a plane, a vanguard). A test declares with `g.PerformSpecialAction`
 and then casts with an ordinary `g.CastSpell`.
 
+A free cast an effect offers during its resolution "but only as another
+card following" a cast-as permission (Imaginary Friends' chaos ability,
+seam S9-11) is `g.OfferCastAsAnotherCardFreeForEffect(player, source, slot,
+card, name)` ([game/cast_as_free.go](../server/internal/game/cast_as_free.go)):
+the closed card-name prompt of that permission is asked first, the card is
+stamped as the card named, and only then is its free cast offered through
+the ordinary resolution_cast prompt; a card not cast is its own card again.
+`effects.ExileUntilNonlandMayCastFreeAsAnotherCard` is the exile-until run
+around it.
+
 ### Command-zone follow-ups (S8-15, #6479)
 
 The game half is `game/commander_followups.go`; every piece is data or a
