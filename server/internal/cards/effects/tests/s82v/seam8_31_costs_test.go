@@ -423,3 +423,91 @@ func TestS831LazierGoblinNewControllerMustMotivateToBlock(t *testing.T) {
 		t.Errorf("refused for another reason: %s", refused.Sentence(uuid.Nil))
 	}
 }
+
+const (
+	s831Dan   = "818bf2bb-7fb0-4270-ba6c-b32bce4528d1"
+	s831Torch = "10d33e95-3e5d-447e-ba4a-acd3c33b4045"
+)
+
+// s831CastTorchBargainingBear casts Torch the Tower at `target`, bargaining
+// a nontoken, non-artifact, non-enchantment creature.
+func s831CastTorchBargainingBear(g *game.Game, me *game.Player, bear, target uuid.UUID) (uuid.UUID, error) {
+	id := uuid.New()
+	me.Hand.PushTop(game.Card{InstanceID: id, Name: "Torch the Tower", TypeLine: "Instant", OracleID: s831Torch,
+		ManaCost: "{R}", Owner: me.ID, Controller: me.ID})
+	effectstest.FillPoolColored(me, "R", 1)
+	return id, g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true, Targets: effectstest.Pr6Card(target),
+		OptionalCosts: []int{0}, SacrificeIDs: []uuid.UUID{bear}})
+}
+
+func TestS831DanLetsAnyPermanentBargainAndCopiesTheSpell(t *testing.T) {
+	s831RegisteredFull(t, "Dan, Shrewd Trader", s831Dan)
+	// Without Dan, a plain creature can't be bargained.
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	effectstest.AdvanceToMain(t, g)
+	bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
+	big := effectstest.B12Creature(g, opp.ID, "Big", "Creature — Giant", 7, 7)
+	if _, err := s831CastTorchBargainingBear(g, me, bear, big); err == nil {
+		t.Fatal("a creature was bargained without Dan")
+	}
+
+	g = effectstest.NewCatalogGame(t)
+	me, opp = g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	effectstest.AdvanceToMain(t, g)
+	effectstest.PushCatalogPermanent(g, me.ID, "Dan, Shrewd Trader", "Legendary Creature — Human Gamer", s831Dan, false)
+	bear = effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
+	big = effectstest.B12Creature(g, opp.ID, "Big", "Creature — Giant", 7, 7)
+	other := effectstest.B12Creature(g, opp.ID, "Other", "Creature — Giant", 7, 7)
+	if _, err := s831CastTorchBargainingBear(g, me, bear, big); err != nil {
+		t.Fatalf("bargaining a creature with Dan: %v", err)
+	}
+	if effectstest.CountBattlefieldByName(g, "Bear") != 0 {
+		t.Fatal("the bargained creature is still on the battlefield")
+	}
+	// Dan's trigger copies the bargained spell; the copy takes a new target.
+	retargeted := false
+	for i := 0; i < 40 && !effectstest.StackFullyEmpty(g); i++ {
+		if p := effectstest.LatestPickTarget(g, me.ID); p != nil {
+			if err := g.ResolvePickTarget(p.ID, me.ID, effectstest.Pr6Card(other)[0]); err != nil {
+				t.Fatalf("retarget: %v", err)
+			}
+			retargeted = true
+			continue
+		}
+		if effectstest.ScryChoiceFor(g, me.ID) != nil {
+			effectstest.AnswerScryKeepAll(t, g, me.ID)
+			continue
+		}
+		if err := g.PassPriority(); err != nil {
+			t.Fatalf("pass: %v", err)
+		}
+	}
+	if !retargeted {
+		t.Fatal("no copy was offered a new target")
+	}
+	if got := effectstest.DamageOn(t, g, other); got != 3 {
+		t.Errorf("the copy's new target took %d damage, want 3 (the copy is bargained too)", got)
+	}
+	if got := effectstest.DamageOn(t, g, big); got != 3 {
+		t.Errorf("the original's target took %d damage, want 3", got)
+	}
+}
+
+func TestS831DanIgnoresAnUnbargainedSpell(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	effectstest.AdvanceToMain(t, g)
+	effectstest.PushCatalogPermanent(g, me.ID, "Dan, Shrewd Trader", "Legendary Creature — Human Gamer", s831Dan, false)
+	big := effectstest.B12Creature(g, opp.ID, "Big", "Creature — Giant", 7, 7)
+	id := uuid.New()
+	me.Hand.PushTop(game.Card{InstanceID: id, Name: "Torch the Tower", TypeLine: "Instant", OracleID: s831Torch,
+		ManaCost: "{R}", Owner: me.ID, Controller: me.ID})
+	effectstest.FillPoolColored(me, "R", 1)
+	if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true, Targets: effectstest.Pr6Card(big)}); err != nil {
+		t.Fatalf("cast: %v", err)
+	}
+	if n := len(g.StackMeta); n != 1 {
+		t.Errorf("%d items on the stack, want only the spell", n)
+	}
+}

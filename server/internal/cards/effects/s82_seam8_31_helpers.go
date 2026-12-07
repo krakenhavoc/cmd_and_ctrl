@@ -103,3 +103,53 @@ func Seam831Motivate(cost string) (ActivatedAbility, game.StaticAbility, game.Bl
 	}
 	return ab, attack, block
 }
+
+// Seam831DanShrewdTrader is Dan, Shrewd Trader's oracle ID.
+const Seam831DanShrewdTrader = "818bf2bb-7fb0-4270-ba6c-b32bce4528d1"
+
+// Seam831CasterMayBargainAnyPermanent is Dan, Shrewd Trader's "You can
+// bargain any permanent instead of just artifacts, enchantments, and
+// tokens." as a clause of the bargain cost's own sacrifice predicate
+// (G2Bargain): the caster controls a permanent with that ability (Dan, or a
+// copy of Dan; not a face-down one, CR 708.2a, nor one that has lost all its
+// abilities). The validator, the cast view's picker and the bot all read
+// the cost through this one predicate, so they cannot disagree.
+func Seam831CasterMayBargainAnyPermanent(g *game.Game, caster uuid.UUID, _ game.Card) bool {
+	if g == nil || caster == uuid.Nil {
+		return false
+	}
+	for _, c := range g.BattlefieldCardsForEffect() {
+		if c.Controller == caster && game.CatalogKey(c) == Seam831DanShrewdTrader && !c.HasLostAllAbilities() {
+			return true
+		}
+	}
+	return false
+}
+
+// Seam831YouCastABargainedSpell is "Whenever you cast a spell, if it was
+// bargained": the spell's bargain optional cost was paid, read off the
+// record its cast put on the stack. Whether a spell was bargained can't
+// change, so the CR 603.4 recheck as the trigger resolves always agrees.
+func Seam831YouCastABargainedSpell(ev game.Event, source *game.Card, ch game.Characteristic, g *game.Game) bool {
+	if !YouCast(nil)(ev, source, ch, g) {
+		return false
+	}
+	spell, ok := g.LookupCardForEffect(ev.CardID)
+	return ok && game.OptionalCostTimesPaid(spell, g.StackItemPaidForEffect(ev.CardID).OptionalCosts, g2BargainKey) > 0
+}
+
+// Seam831CopyThatSpell is "copy that spell. You may choose new targets for
+// the copy." for a cast trigger: the copy is made from the spell as it last
+// existed if it has already left the stack (CR 707.10), under the
+// trigger's controller.
+func Seam831CopyThatSpell(g *game.Game, item *game.StackItem) error {
+	if item.Trigger == nil {
+		return nil
+	}
+	return CopySpell{
+		StackID:          item.Trigger.Event.CardID,
+		Controller:       item.Controller,
+		FromLastKnown:    true,
+		ChooseNewTargets: true,
+	}.Apply(NewContext(g, item))
+}
