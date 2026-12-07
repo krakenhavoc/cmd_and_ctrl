@@ -20,13 +20,8 @@ import (
 // No simplification.
 func init() {
 	const key = "mine-security/free"
-	landed := effects.CardTail("mine-security/conjured", func(ctx *effects.Context, o game.TailOutcome) error {
-		for _, id := range o.IDs {
-			if err := effects.PerpetuallyModifyCard(ctx, id, game.GrantAbilitiesMod(key)); err != nil {
-				return err
-			}
-		}
-		return nil
+	landed := effects.PerpetualOnDuplicates("mine-security/conjured", func(*effects.Context) []game.Mod {
+		return []game.Mod{game.GrantAbilitiesMod(key)}
 	})
 	conjure := effects.CheckConjure("Mine Security", effects.Conjure{
 		Names:      []string{"Flametongue Kavu"},

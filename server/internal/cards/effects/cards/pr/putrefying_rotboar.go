@@ -35,7 +35,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.HasSubtype("Boar")
+				return ok && c.HasSubtype(source.TextSubtype("Boar"))
 			}, "Putrefying Rotboar — each nonland card in defending player's hand perpetually gains \"When you cast this spell, you lose 1 life.\"",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)

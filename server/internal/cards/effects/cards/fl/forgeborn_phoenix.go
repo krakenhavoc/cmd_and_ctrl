@@ -49,7 +49,7 @@ func init() {
 					c, ok := g.LookupCardForEffect(ev.Target)
 					return ok && c.IsPlaneswalker()
 				}, "Forgeborn Phoenix's gift — return this card from your graveyard to the battlefield tapped",
-					effects.Gap8ReturnThisFromGraveyardTapped)),
+					effects.ReturnThisFromGraveyardTapped)),
 			},
 			Text: "Whenever an equipped creature you control deals combat damage to a player or planeswalker, return this card from your graveyard to battlefield tapped.",
 		}},

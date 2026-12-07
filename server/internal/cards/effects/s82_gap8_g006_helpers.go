@@ -157,17 +157,6 @@ func Gap8TargetCreatureYouControlOrCreatureCardInYourGraveyard() *game.TargetSpe
 	}
 }
 
-// Gap8ReturnThisFromGraveyardTapped is "return this card from your graveyard
-// to the battlefield tapped" for a trigger that watches from the graveyard: a
-// card no longer in a graveyard is a new object and stays where it is
-// (CR 400.7).
-func Gap8ReturnThisFromGraveyardTapped(g *game.Game, item *game.StackItem) error {
-	if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneGraveyard {
-		return nil
-	}
-	return ReturnFromGraveyard{Target: item.SourceCardID, Dest: game.ZoneBattlefield, Tapped: true}.Apply(NewContext(g, item))
-}
-
 // Gap8GrowThenMayReturnFromExile is Tawnos Endures' gift as it resolves: if
 // this card is still exiled (the intervening if, CR 603.4), it perpetually
 // gets +1/+1, then its owner may put it onto the battlefield.
@@ -228,4 +217,37 @@ func gap8SibsigRenewEffect(g *game.Game, item *game.StackItem) error {
 		return err
 	}
 	return PerpetuallyModifyCard(ctx, id, game.GrantAbilitiesMod(Gap8SibsigRenewKey))
+}
+
+// Gap8ChooseInHand queues "choose a <kind> card in your hand" for the item's
+// controller with a match built as the effect resolves (so a colour or type
+// word can be read through the source's text, CR 612.2). `then` is a pick
+// continuation registered once (Gap7FirstPickThen). With nothing matching,
+// nothing is asked.
+func Gap8ChooseInHand(g *game.Game, item *game.StackItem, question string, then game.ChooseCardsThen, match func(game.Card) bool) error {
+	p := g.PlayerByIDForEffect(item.Controller)
+	if p == nil || p.Hand == nil {
+		return nil
+	}
+	var ids []uuid.UUID
+	for _, c := range p.Hand.Cards {
+		if match(c) {
+			ids = append(ids, c.InstanceID)
+		}
+	}
+	if len(ids) == 0 {
+		return nil
+	}
+	g.QueueChooseCardsForEffect(game.ChooseCardsPrompt{
+		Chooser:    item.Controller,
+		FromPlayer: item.Controller,
+		Source:     item.SourceCardID,
+		Question:   question,
+		Cards:      ids,
+		Min:        1,
+		Max:        1,
+		ThenKey:    then,
+		LiveZone:   game.ZoneHand,
+	})
+	return nil
 }

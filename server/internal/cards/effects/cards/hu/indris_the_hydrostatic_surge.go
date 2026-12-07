@@ -22,13 +22,8 @@ import (
 // No simplification.
 func init() {
 	const key = "indris-the-hydrostatic-surge/storm"
-	landed := effects.CardTail("indris-the-hydrostatic-surge/conjured", func(ctx *effects.Context, o game.TailOutcome) error {
-		for _, id := range o.IDs {
-			if err := effects.PerpetuallyModifyCard(ctx, id, game.GrantAbilitiesMod(key)); err != nil {
-				return err
-			}
-		}
-		return nil
+	landed := effects.PerpetualOnDuplicates("indris-the-hydrostatic-surge/conjured", func(*effects.Context) []game.Mod {
+		return []game.Mod{game.GrantAbilitiesMod(key)}
 	})
 	conjure := effects.CheckConjure("Indris, the Hydrostatic Surge", effects.Conjure{
 		Names:    []string{"Lightning Bolt", "Lightning Bolt", "Lightning Bolt", "Lightning Bolt"},

@@ -20,6 +20,7 @@ import (
 // No simplification.
 func init() {
 	const key = "cottontail-caretaker/offspring"
+	then := effects.Gap7FirstPickThen("choose-cards/cottontail-caretaker-offspring", effects.Gap7PerpetualMods("Cottontail Caretaker", game.GrantAbilitiesMod(key)))
 	effects.Register(effects.Spec{
 		OracleID:     "cc13770c-72bc-4a77-97ef-a021dbaeb9f9",
 		Name:         "Cottontail Caretaker",
@@ -36,9 +37,11 @@ func init() {
 		}},
 		Triggered: []game.TriggeredAbility{
 			effects.WhenThisEnters("Cottontail Caretaker — choose a white creature card in your hand; it perpetually gains offspring {1}",
-				effects.Gap7ChooseInHand("choose-cards/cottontail-caretaker-offspring", "Cottontail Caretaker — choose a white creature card in your hand",
-					func(c game.Card) bool { return c.IsCreature() && c.HasColor("W") },
-					effects.Gap7PerpetualMods("Cottontail Caretaker", game.GrantAbilitiesMod(key)))),
+				func(g *game.Game, item *game.StackItem) error {
+					white := effects.NewContext(g, item).TextColor("W")
+					return effects.Gap8ChooseInHand(g, item, "Cottontail Caretaker — choose a white creature card in your hand", then,
+						func(c game.Card) bool { return c.IsCreature() && c.HasColor(white) })
+				}),
 		},
 	})
 }

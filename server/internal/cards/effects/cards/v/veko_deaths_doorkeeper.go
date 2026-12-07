@@ -50,7 +50,7 @@ func init() {
 				if z := g.FindCardZoneForEffect(t.ID); z == nil || z.Kind != game.ZoneHand {
 					return nil
 				}
-				mods := append([]game.Mod{game.SetCreatureTypesMod("Spirit")}, game.SetBasePTMods(1, 1)...)
+				mods := append([]game.Mod{game.SetCreatureTypesMod(ctx.TextSubtype("Spirit"))}, game.SetBasePTMods(1, 1)...)
 				return effects.PerpetuallyModifyCard(ctx, t.ID, append(mods, game.GrantAbilitiesMod(key))...)
 			},
 		}},

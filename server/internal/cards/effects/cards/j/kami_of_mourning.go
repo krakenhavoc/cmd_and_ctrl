@@ -35,7 +35,7 @@ func init() {
 					dead, ok := effects.DiedCreature(ev, g)
 					return ok && effects.ACreatureYouControlDied(ev, source, c, g) && dead.ManaValue() > source.ManaValue()
 				}, "Kami of Mourning's gift — return this card from your graveyard to the battlefield tapped",
-					effects.Gap8ReturnThisFromGraveyardTapped)),
+					effects.ReturnThisFromGraveyardTapped)),
 			},
 			Text: "Whenever a creature you control with greater mana value than this card dies, return this card from your graveyard to the battlefield tapped.",
 		}},

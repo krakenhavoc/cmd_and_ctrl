@@ -51,7 +51,8 @@ func aquaticSubtletyBottom(ctx *effects.Context) error {
 
 // aquaticSubtletyGain is the last sentence, after the cards are on the bottom.
 func aquaticSubtletyGain(ctx *effects.Context) error {
+	blue := ctx.TextColor("U")
 	return effects.Gap8EachCardInHand(ctx, ctx.Controller(), func(c game.Card) bool {
-		return c.IsCreature() && c.HasColor("U")
+		return c.IsCreature() && c.HasColor(blue)
 	}, game.GrantAbilitiesMod("aquatic-subtlety/evoke"))
 }

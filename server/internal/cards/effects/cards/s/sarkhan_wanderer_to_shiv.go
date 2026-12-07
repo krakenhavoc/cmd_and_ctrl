@@ -57,14 +57,7 @@ func init() {
 				Cost:    effects.LoyaltyCost(-2),
 				Targets: effects.TargetCreature("target creature"),
 				Purpose: effects.ForTargets(effects.DamageToTarget(0, 3)),
-				Effect: func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					t, ok := effects.FirstLegalTarget(ctx)
-					if !ok {
-						return nil
-					}
-					return effects.DealDamage{Source: ctx.Source(), Target: t.ID, Amount: 3}.Apply(ctx)
-				},
+				Effect:  effects.DamageToFirstTarget(3),
 			},
 		},
 	})
