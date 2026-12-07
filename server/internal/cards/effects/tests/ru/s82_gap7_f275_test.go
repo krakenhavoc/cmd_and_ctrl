@@ -11,7 +11,7 @@ import (
 )
 
 // s82_gap7_f275_test.go — GAP7 batch f275 (#6479): The Scholar of Seas and
-// The Wise Sable.
+// The Wise Sable. It sits in tests/ru, where shards.txt puts it (roll-up 89).
 
 const (
 	f275Scholar = "dc347aad-d6b2-494c-95b7-90c356692a7a"
