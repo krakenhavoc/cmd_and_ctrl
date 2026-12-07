@@ -33,7 +33,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{2}{B/R}{B/R}, {T}: Roll a six-sided die. Create that many 1/1 red Brainiac tokens.",
-				Purpose: game.Purpose{Tokens: 6},
+				Purpose: game.Purpose{Answers: game.AnswerValue, Tokens: 6},
 				Cost:    effects.Plus(effects.ManaCost("{2}{B/R}{B/R}"), effects.TapCost()),
 				Effect:  effects.Do(effects.RollDice{Sides: 6, N: 1, Then: theBigIdeaBrainiacs}),
 			},

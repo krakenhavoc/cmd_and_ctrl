@@ -185,7 +185,7 @@ func (g *Game) askRerollStoredLocked(chooser uuid.UUID, c *Card, sides int, labe
 	if len(offered) == 0 {
 		return g.rollStoredLocked(chooser, c, sides, chosen)
 	}
-	nums := append([]int{sides, int(c.ObjectEpoch), len(chosen)}, chosen...)
+	nums := append([]int{sides, c.ObjectEpoch, len(chosen)}, chosen...)
 	nums = append(nums, offered...)
 	g.QueueOptionPickForEffect(OptionPickPrompt{
 		Chooser:  chooser,
@@ -212,7 +212,7 @@ func rerollStoredAnswered(g *Game, r OptionPicked) error {
 	chosen := append([]int(nil), r.Nums[3:3+n]...)
 	offered := r.Nums[3+n:]
 	c := g.diceBattlefieldCardLocked(r.Carry[0])
-	if c == nil || int(c.ObjectEpoch) != epoch {
+	if c == nil || c.ObjectEpoch != epoch {
 		return nil
 	}
 	if r.Index <= 0 || r.Index-1 >= len(offered) {
@@ -232,7 +232,7 @@ func (g *Game) rollStoredLocked(chooser uuid.UUID, c *Card, sides int, chosen []
 	}
 	return g.RollDiceThenForEffect(DiceRoll{
 		Player: chooser, Source: c.InstanceID, Sides: sides, N: len(chosen),
-		Then: KeyedTail{Ref: rerollStoredTail, Player: chooser, Source: c.InstanceID, N: int(c.ObjectEpoch), Nums: chosen},
+		Then: KeyedTail{Ref: rerollStoredTail, Player: chooser, Source: c.InstanceID, N: c.ObjectEpoch, Nums: chosen},
 	})
 }
 
@@ -240,7 +240,7 @@ func (g *Game) rollStoredLocked(chooser uuid.UUID, c *Card, sides int, chosen []
 // (its natural result plus every modifier, CR 706.2).
 func rerollStoredRolled(g *Game, o TailOutcome) error {
 	c := g.diceBattlefieldCardLocked(o.Tail.Source)
-	if c == nil || int(c.ObjectEpoch) != o.Tail.N {
+	if c == nil || c.ObjectEpoch != o.Tail.N {
 		return nil
 	}
 	stored := append([]int(nil), c.StoredDice...)
