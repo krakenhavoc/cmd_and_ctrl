@@ -121,6 +121,9 @@ var canonicalKeywords = map[string]bool{
 	"shadow":             true,
 	"horsemanship":       true,
 	"skulk":              true,
+	// ratmanship joins with Mister Cheddar, Cheese Sliver (S82 S9-20), in
+	// the change that teaches BlockPairRefusalLocked its reminder text.
+	KeywordRatmanship: true,
 	// cycling (CR 702.29) joins with #660, in the same change that
 	// teaches the engine to honour it: a cycling ability is a real
 	// CR 602 activation from hand now (effects.Cycling,

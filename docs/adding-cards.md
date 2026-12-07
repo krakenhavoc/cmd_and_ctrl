@@ -5403,6 +5403,7 @@ canonicalised forms the engine expects. Canonical tokens:
 | `"shadow"` | Shadow (CR 702.28b) — attacker and blocker must both have it or both lack it |
 | `"horsemanship"` | Horsemanship (CR 702.31b) — requires horsemanship on the blocker |
 | `"skulk"` | Skulk (CR 702.118b) — blocker power cannot exceed attacker power |
+| `"ratmanship"` | Ratmanship (no CR entry; its reminder text, S82 S9-20) — blocked only by Cats, Rats or creatures with ratmanship (`game.KeywordRatmanship`). The refusal reuses `cant_be_blocked_except_by`, so the wire gains no token |
 | `"protection from <quality>"` | Protection (CR 702.16) — #662, all four DEBT checks. The one PARAMETERISED token; see "Protection" below before writing one |
 | `"infect"` | Infect (CR 702.90) — #748, the damage tail: -1/-1 counters on a creature, poison on a player |
 | `"wither"` | Wither (CR 702.80) — #748, the damage tail: -1/-1 counters on a creature. It works from the stack (CR 702.80c), printed or given: "those spells gain wither" for a spell and the copy a trigger makes of it (Spinerock Tyrant, #4693) is `g.CopyLastKnownSpellGainingKeywordsForEffect(…, []string{game.KeywordWither}, …)` for the copy and `g.GrantKeywordsToSpellForEffect` for the original, and the damage tail reads the granted keyword like a printed one. A copy some other effect makes does not have it (CR 707.2) |
