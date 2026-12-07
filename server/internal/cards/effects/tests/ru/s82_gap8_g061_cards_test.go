@@ -17,6 +17,7 @@ const (
 	g061Slicer       = "e6ea1ff2-0cfc-46cb-845c-06faf98cd388"
 	g061Duplicator   = "3a5b8972-7e50-42aa-a922-fa476260fafd"
 	g061Tome         = "a8455d49-867d-4282-92d4-34c2bc7f69e4"
+	g061Narrative    = "f8b624b2-2064-4be5-818e-7b40dd7eb994"
 )
 
 func TestG061CardsAreRegisteredFull(t *testing.T) {
@@ -26,6 +27,7 @@ func TestG061CardsAreRegisteredFull(t *testing.T) {
 		g061Slicer:       "Nantuko Slicer",
 		g061Duplicator:   "Warzone Duplicator",
 		g061Tome:         "Tome of the Infinite",
+		g061Narrative:    "Change the Narrative",
 	})
 }
 
@@ -204,5 +206,28 @@ func TestG061TomeOfTheInfiniteConjuresAPrismaticSpellbookCard(t *testing.T) {
 	}
 	if !game.HasPrismatic(&got) {
 		t.Error("the conjured card does not have prismatic")
+	}
+}
+
+// --- Change the Narrative --------------------------------------------------
+
+// At my upkeep a random planeswalker card of the catalog is conjured into my
+// hand with prismatic, and it costs {1} less: {1}{U}{U} pays its {2}{W}{U}.
+func TestG061ChangeTheNarrativeConjuresAPrismaticPlaneswalker(t *testing.T) {
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = f205Pool{cards: []game.Card{
+		f205PoolCard("Creature Two", "Creature — Test", "{1}{G}"),
+		{Name: "Pool Walker", TypeLine: "Legendary Planeswalker — Test", ManaCost: "{2}{W}{U}", OracleID: "pool-walker"},
+	}}
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+	g, me, _ := g06xTable(t)
+	effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Change the Narrative", TypeLine: "Enchantment", OracleID: g061Narrative})
+	effectstest.AdvanceToUpkeepOfSeat(t, g, 0)
+	g06xSettle(t, g)
+	walker := g06xOnePrismatic(t, me.Hand, "Pool Walker")
+	effectstest.AdvanceToMainOf(t, g, 0)
+	effectstest.Acrb1AddMana(t, g, me.ID, "{B}{B}{B}")
+	if err := g.CastSpell(me.ID, walker.InstanceID, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("three black mana for a prismatic {2}{W}{U} planeswalker at {1} less: %v", err)
 	}
 }
