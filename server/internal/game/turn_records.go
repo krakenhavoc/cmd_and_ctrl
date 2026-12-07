@@ -184,6 +184,23 @@ func (g *Game) TappedToPaySourceThisTurnForEffect(source ObjectRef) []ObjectRef 
 	return out
 }
 
+// TappedToPayRecordsForEffect is every tap made this turn to pay a cost of
+// an activated ability of `source` (the object, CR 400.7), in the order
+// paid, with a permanent tapped twice listed twice. Monoist Gravliner's
+// reader (S8-30, #6479): "whenever a creature stations this Spacecraft"
+// triggers as the station ability is activated, before its tap-another
+// cost is paid, so the trigger notes how many taps came before it and
+// reads its own creature as the next one.
+func (g *Game) TappedToPayRecordsForEffect(source ObjectRef) []ObjectRef {
+	var out []ObjectRef
+	for _, r := range g.TurnTally.TappedToPay {
+		if r.Source == source {
+			out = append(out, r.Tapped)
+		}
+	}
+	return out
+}
+
 // SorceriesCastThisTurnForEffect is the sorcery spells `playerID` cast this
 // turn, in cast order (CR 601.2i), each once: Backdraft's "a player who cast
 // one or more sorcery spells this turn". Only casts count (a copy was never
