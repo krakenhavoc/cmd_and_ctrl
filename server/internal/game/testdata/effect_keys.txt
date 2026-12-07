@@ -4526,6 +4526,7 @@ resume replacement-resume/move-reflexive
 resume replacement-resume/move-tail
 resume replacement-resume/move-token-batch
 resume replacement-resume/move-tokens
+run battlebond/pair
 run blight/blighted-blackthorn-draw
 run blight/boggart-mischief-tokens
 run blight/dream-seizer-discard
