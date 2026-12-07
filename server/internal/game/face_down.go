@@ -414,6 +414,12 @@ type FaceDownCast struct {
 type FaceUpReturnCost struct {
 	Subtype string
 	Count   int
+
+	// Sacrifice makes the cost "sacrifice" rather than "return to hand":
+	// "Morph—Sacrifice two Mountains" (Skirk Volcanist, S82 #6479). The
+	// permanents are named the same way (SpecialActionParams.ReturnIDs) and
+	// go to their owners' graveyards as a cost (CR 701.21a). Additive.
+	Sacrifice bool `json:",omitempty"`
 }
 
 // AsTurnedFaceUpCopy is the payload of FaceDownCast.AsTurnedFaceUpMayCopy.
@@ -603,7 +609,7 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 		DiscardSubtype: alt.FaceDown.FaceUpDiscardSubtype,
 	}
 	if r := alt.FaceDown.FaceUpReturn; r != nil {
-		sa.ReturnSubtype, sa.ReturnCount = r.Subtype, r.Count
+		sa.ReturnSubtype, sa.ReturnCount, sa.ReturnSacrifices = r.Subtype, r.Count, r.Sacrifice
 	}
 	if sa.RevealColor != "" {
 		sa.Label = turnFaceUpRevealLabel(sa.RevealColor)
@@ -619,6 +625,9 @@ func keywordOffer(alt *AlternativeCost) SpecialAction {
 	}
 	if sa.ReturnCount > 0 {
 		sa.Label = turnFaceUpReturnLabel(sa.ReturnSubtype, sa.ReturnCount)
+		if sa.ReturnSacrifices {
+			sa.Label = turnFaceUpSacrificeNLabel(sa.ReturnSubtype, sa.ReturnCount)
+		}
 	}
 	if sa.PayLife > 0 {
 		sa.Label = turnFaceUpPayLifeLabel(sa.PayLife)
