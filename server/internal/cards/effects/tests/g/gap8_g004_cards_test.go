@@ -351,7 +351,9 @@ func TestG004ThornaRemovesCountersDrainsAndGrowsTheTopCreature(t *testing.T) {
 		c.Counters = map[string]int{game.CounterMinusOne: 2}
 	})
 	ally := effectstest.PushVanillaCreature(g, me.ID, "Ally", 1, 1)
-	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, ally).Counters = map[string]int{game.CounterPlusOne: 3} })
+	g.WithWriteLock(func() {
+		effectstest.FindBattlefieldCardForTest(g, ally).Counters = map[string]int{game.CounterPlusOne: 3}
+	})
 	ids := effectstest.TrekB48Library(me,
 		game.Card{Name: "Spell", TypeLine: "Instant"},
 		game.Card{Name: "Top Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2},

@@ -27,6 +27,7 @@ anyplayer any-player/counter-this-spell
 anyplayer any-player/counter-this-spell-half-life
 anyplayer any-player/desecration-demon-tap
 anyplayer any-player/distant-memories-outcome
+anyplayer any-player/gap8-g004-gitrog-tap-seek-land
 anyplayer any-player/icy-prison-sacrifice
 anyplayer any-player/innocent-traveler-transform
 anyplayer any-player/nakaya-shade-pump
@@ -6857,6 +6858,9 @@ tail tail/gap7-f120-housemeld-exiled
 tail tail/gap7-f121-elvish-elegy-milled
 tail tail/gap7-f132-paths-of-tuinvale-less
 tail tail/gap7-f132-paths-of-tuinvale-more
+tail tail/gap8-g004-pep-becomes-an-artifact
+tail tail/gap8-g004-tend-to-the-kiln-check
+tail tail/gap8-g004-tend-to-the-kiln-haste-sacrifice
 tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
@@ -7137,6 +7141,7 @@ tail then/gap-b56-charitable-levy
 tail then/gap-b92-shuffle-then-investigate
 tail then/gap5-d076-swift-silence-counter-next
 tail then/gap7-f180-countess-nail-copy
+tail then/gap8-g004-antique-collector-shuffle-investigate
 tail then/get-energy
 tail then/ghastly-conscription-exiled
 tail then/ghastly-death-tyrant-lose-life

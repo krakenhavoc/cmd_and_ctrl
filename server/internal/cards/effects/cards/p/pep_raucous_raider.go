@@ -42,33 +42,15 @@ func init() {
 			Answers:  game.AnswerSacOutlet,
 		}},
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventDealDamage, func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-				if ev.Kind != game.EventDealDamage || !ev.Combat || ev.Amount <= 0 || g.PlayerByIDForEffect(ev.Target) == nil {
-					return false
-				}
-				c, ok := g.LookupCardForEffect(ev.Source)
-				return ok && c.IsCreature() && c.Controller == source.Controller
-			}, "Pep, Raucous Raider — exile the top card of that player's library; it perpetually becomes an artifact if it's a nonland permanent card; until end of turn you may play it",
+			effects.On(game.EventDealDamage, effects.ACreatureYouControlDealtCombatDamageToAPlayer,
+				"Pep, Raucous Raider — exile the top card of that player's library; it perpetually becomes an artifact if it's a nonland permanent card; until end of turn you may play it",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
 						return nil
 					}
 					ctx := effects.NewContext(g, item)
 					e := effects.ExileTopWithPermission{From: item.Trigger.Event.Target, GrantTo: item.Controller, N: 1}
-					ids, err := g.ExileTopWithPermissionForEffect(e.From, e.GrantTo, 1, e.Permission())
-					if err != nil {
-						return err
-					}
-					for _, id := range ids {
-						c, ok := g.LookupCardForEffect(id)
-						if !ok || c.IsLand() || !c.IsPermanent() {
-							continue
-						}
-						if err := effects.Gap7PerpetuallyBecomesOnly(ctx, id, "Artifact"); err != nil {
-							return err
-						}
-					}
-					return nil
+					return g.ExileTopWithPermissionKeyedForEffect(e.From, e.GrantTo, 1, e.Permission(), ctx.Tail(effects.PepBecomesAnArtifact))
 				}),
 		},
 	})

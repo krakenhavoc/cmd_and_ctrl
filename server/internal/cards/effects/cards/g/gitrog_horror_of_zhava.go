@@ -50,9 +50,10 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: key,
 			Activated: []effects.ActivatedAbility{{
-				Label:  text,
-				Cost:   effects.Plus(effects.ManaCost("{B}{G}"), effects.TapCost(), effects.SacrificeThis()),
-				Effect: effects.Do(effects.DrawCards{N: 1}),
+				Label:   text,
+				Purpose: game.Purpose{Draws: 1, Answers: game.AnswerValue},
+				Cost:    effects.Plus(effects.ManaCost("{B}{G}"), effects.TapCost(), effects.SacrificeThis()),
+				Effect:  effects.Do(effects.DrawCards{N: 1}),
 			}},
 			Text: text,
 		}},

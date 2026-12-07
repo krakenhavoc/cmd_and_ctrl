@@ -744,7 +744,14 @@ const conjurableRecordsJSON = `[
 		],
 		"oracle_text": "{T}: Add two mana in any combination of colors. Spend this mana only to cast Elemental spells or activate abilities of Elemental sources.",
 		"power": "2",
-		"toughness": "2"
+		"toughness": "2",
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		]
 	},
 	{
 		"id": "431eca69-ba8c-47c8-a325-22a844f83e80",

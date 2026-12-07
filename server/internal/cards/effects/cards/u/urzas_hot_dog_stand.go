@@ -42,7 +42,7 @@ func init() {
 		Activated: []effects.ActivatedAbility{
 			{
 				Label:   "{7}, {T}: Create two Food tokens named Hot Dog.",
-				Purpose: game.Purpose{Tokens: 2},
+				Purpose: game.Purpose{Tokens: 2, Answers: game.AnswerValue},
 				Cost:    effects.Plus(effects.ManaCost("{7}"), effects.TapCost()),
 				Effect:  hotDogs,
 			},
