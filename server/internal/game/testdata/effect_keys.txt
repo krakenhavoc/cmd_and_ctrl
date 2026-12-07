@@ -3747,6 +3747,7 @@ option option-pick/sanctuary-warden-remove-a-counter
 option option-pick/sans-mercy-punisher
 option option-pick/saurons-ransom-splitter
 option option-pick/scrying-sheets-top-card
+option option-pick/seam8-03b-tapped-attacking-catalog-copy
 option option-pick/season-of-gathering-type
 option option-pick/secret-choice
 option option-pick/seize-the-spotlight-answer
