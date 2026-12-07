@@ -235,3 +235,85 @@ func TestS831CompleatedAnnihilatorCountsEveryOpponentsPoison(t *testing.T) {
 		t.Errorf("the defender has %d permanents left, want 2 (X = 1 + 2)", got)
 	}
 }
+
+const s831GoldenOpportunity = "4e0854f8-de38-4574-9fc9-b340c88b2945"
+
+func s831OnlyNamed(t *testing.T, g *game.Game, name string) uuid.UUID {
+	t.Helper()
+	var out uuid.UUID
+	n := 0
+	for _, c := range g.Battlefield.Cards {
+		if c.Name == name {
+			out = c.InstanceID
+			n++
+		}
+	}
+	if n != 1 {
+		t.Fatalf("%d permanents named %s, want 1", n, name)
+	}
+	return out
+}
+
+func TestS831GoldenOpportunityTapsABirdAndSacrificesAnArtifact(t *testing.T) {
+	s831RegisteredFull(t, "A Golden Opportunity", s831GoldenOpportunity)
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	saga := effectstest.CastCatalogSpell(t, g, "A Golden Opportunity", "Enchantment — Saga", s831GoldenOpportunity, nil)
+	effectstest.PassPriorityAroundTable(t, g) // the Saga resolves
+	effectstest.PassPriorityAroundTable(t, g) // chapter I
+	goose := s831OnlyNamed(t, g, "Gilded Goose")
+	relic := effectstest.B12Permanent(g, me.ID, "Relic", "Artifact")
+
+	// Chapter II: pay with the Goose and the Relic.
+	effectstest.AvacynNextChapter(t, g, me)
+	if got := effectstest.LoreCountersOn(g, saga); got != 2 {
+		t.Fatalf("%d lore counters, want 2", got)
+	}
+	effectstest.AnswerOwnPermanents(t, g, me.ID, goose)
+	if !effectstest.PermanentTapped(g, goose) {
+		t.Error("the Bird was not tapped")
+	}
+	effectstest.AnswerOwnPermanents(t, g, me.ID, relic)
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.CountBattlefieldByName(g, "Relic") != 0 {
+		t.Error("the artifact was not sacrificed")
+	}
+	s831OnlyNamed(t, g, "Golden Egg")
+
+	// Chapter III: decline (the Goose untapped in the untap step).
+	effectstest.AvacynNextChapter(t, g, me)
+	effectstest.AnswerOwnPermanents(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.CountBattlefieldByName(g, "Golden Egg") != 1 {
+		t.Error("a Golden Egg was conjured on a decline")
+	}
+	if effectstest.PermanentTapped(g, goose) {
+		t.Error("the Bird was tapped on a decline")
+	}
+}
+
+func TestS831GoldenOpportunityAsksNothingWithoutAnArtifact(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.CastCatalogSpell(t, g, "A Golden Opportunity", "Enchantment — Saga", s831GoldenOpportunity, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	s831OnlyNamed(t, g, "Gilded Goose") // a Bird, but not an artifact
+	// The Goose's Food token is an artifact: take it away.
+	g.WithWriteLock(func() {
+		kept := g.Battlefield.Cards[:0]
+		for _, c := range g.Battlefield.Cards {
+			if c.Name != "Food" {
+				kept = append(kept, c)
+			}
+		}
+		g.Battlefield.Cards = kept
+	})
+	effectstest.AvacynNextChapter(t, g, me)
+	if c := effectstest.LatestChoiceOfKindFor(g, game.PendingChoiceOwnPermanents, me.ID); c != nil {
+		t.Fatal("asked to pay with no artifact to sacrifice")
+	}
+	if effectstest.CountBattlefieldByName(g, "Golden Egg") != 0 {
+		t.Error("a Golden Egg was conjured with no payment")
+	}
+}
