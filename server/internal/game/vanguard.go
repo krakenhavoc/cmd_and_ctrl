@@ -219,11 +219,21 @@ func (g *Game) dealVanguardsLocked(pool []Card, keep map[int]Card) {
 		}
 		t, ok := keep[p.Seat]
 		if !ok {
-			if len(order) == 0 {
+			// The next card in the shuffled order whose printed
+			// requirement this seat's starting deck meets
+			// (vanguard_requirement.go); none, if none is met.
+			found := false
+			for k := 0; k < len(order); k++ {
+				cand := pool[order[(next+k)%len(order)]]
+				if g.vanguardRequirementMetLocked(cand, p) {
+					t, found = cand, true
+					next += k + 1
+					break
+				}
+			}
+			if !found {
 				continue
 			}
-			t = pool[order[next%len(order)]]
-			next++
 		}
 		c := t
 		c.InstanceID = uuid.New()
@@ -282,4 +292,39 @@ func (g *Game) GiveVanguardForTest(playerID uuid.UUID, c Card) {
 	}
 	g.dealVanguardsLocked(nil, map[int]Card{p.Seat: c})
 	g.recomputeLayersLocked()
+}
+
+// AddVanguardCounterForEffect puts delta counters of the named kind on the
+// vanguard with this instance ID (a negative delta removes them, down to
+// none). A vanguard is in no card index (CR 313.2), so the card index's
+// counter door cannot reach it; its own memory ("the amount of life paid
+// with Maralen of the Mornsong Avatar", Necropotence Avatar's death
+// counters) lives here. False when no seat has that vanguard. Caller must
+// hold g.mu.
+func (g *Game) AddVanguardCounterForEffect(id uuid.UUID, kind string, delta int) bool {
+	for _, p := range g.Seats {
+		if v := vanguardOf(p); v != nil && v.InstanceID == id {
+			if v.Counters == nil {
+				v.Counters = make(map[string]int)
+			}
+			v.Counters[kind] = max(v.Counters[kind]+delta, 0)
+			if v.Counters[kind] == 0 {
+				delete(v.Counters, kind)
+			}
+			g.layerVersion.Add(1)
+			return true
+		}
+	}
+	return false
+}
+
+// VanguardCountersForEffect is how many counters of the named kind the
+// vanguard with this instance ID has. Pure read.
+func (g *Game) VanguardCountersForEffect(id uuid.UUID, kind string) int {
+	for _, p := range g.Seats {
+		if v := vanguardOf(p); v != nil && v.InstanceID == id {
+			return v.Counters[kind]
+		}
+	}
+	return 0
 }

@@ -99,7 +99,7 @@ func (g *Game) runReplaceLocked(ev *ReplacementEvent, a activeReplacement) {
 		g.recordKeywordInsteadLocked(ev, a)
 		return
 	}
-	if a.effect.Replace == nil && a.effect.BudgetCounters == "" {
+	if a.effect.Replace == nil && a.effect.BudgetCounters == "" && a.effect.BudgetPerTurn == 0 {
 		return
 	}
 	// CR 615.5 and 615.13 both read what a prevention effect prevented:
@@ -108,12 +108,17 @@ func (g *Game) runReplaceLocked(ev *ReplacementEvent, a activeReplacement) {
 	measured := followUp || preventionMeasuredLocked(ev, a)
 	before, target := ev.DamageAmount, ev.DamageTarget
 	zoneBefore := ev.NewZone
-	if a.effect.BudgetCounters != "" {
+	if a.effect.BudgetCounters != "" || a.effect.BudgetPerTurn > 0 {
 		// S82 (budgeted_shields.go): a per-source budget static's Replace
 		// is the engine's, since it spends a division share; the card
 		// declares none.
 		if a.source != nil {
-			n := g.preventWithinBudgetLocked(a.source, ev, a.source.Counters[a.effect.BudgetCounters])
+			n := g.preventWithinBudgetLocked(a.source, ev, g.staticBudgetLocked(a.source, a.effect))
+			if a.effect.BudgetPerTurn > 0 && n > 0 {
+				// Shape 5 (Navigator, S7-21): what it prevented is spent
+				// from this turn's budget.
+				g.AddReplacementAppliedThisTurnForEffect(a.source, a.effect.Label, n)
+			}
 			if a.effect.BudgetSpent && n > 0 {
 				// Shape 4 (Rock Hydra): each 1 damage prevented removes
 				// one of the counters the budget was read from.

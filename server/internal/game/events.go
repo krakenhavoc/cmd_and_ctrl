@@ -1412,6 +1412,14 @@ const (
 	// Added in S31 sub-PR 0; opened to the harvester in #588.
 	EventStepBegan EventKind = "step_began"
 
+	// EventBeginGame — the game begins: every hand is final (the mulligan
+	// window has closed) and the opening-hand actions have been offered,
+	// just before the first turn. It is "at the beginning of the game"
+	// (a vanguard's, S82 GAP7 f228): Actor is the starting player. It is
+	// emitted once a game, from settleMulliganLocked, so a restart or the
+	// next game of a match emits it again for the game that begins.
+	EventBeginGame EventKind = "begin_game"
+
 	// EventBlock — CardID blocks Target. Actor is the blocking
 	// creature's controller, Target the attacker it is blocking. One
 	// event per (blocker, attacker) pair of the FINAL block

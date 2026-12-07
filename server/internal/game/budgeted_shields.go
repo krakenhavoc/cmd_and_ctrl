@@ -77,6 +77,15 @@ import (
 //     like a shield, removes no counter (CR 615.12: "Existing damage
 //     prevention shields won't be reduced by damage that can't be
 //     prevented").
+//
+//  5. A prevention STATIC with a budget per TURN
+//     (ReplacementEffect.BudgetPerTurn, S82 seam S7-21): "Prevent the first
+//     2 damage that would be dealt to you each turn" (Navigator, a Rank
+//     card in the command zone). Shape 4's one shared budget, but read as N
+//     less what the static has prevented this turn (the turn's replacement
+//     record for the object, under the row's Label); the apply loop adds
+//     what it prevents. The walk of budgeted statics includes the command
+//     zone's sources for it.
 
 // ModDamageRemovesCounters is "for each 1 damage that would be dealt to
 // <Player>, remove a <Text> counter from <Objects[0]> instead" (Soul Echo).
@@ -192,8 +201,9 @@ type budgetedStatic struct {
 	effect ReplacementEffect
 }
 
-// budgetedStaticsLocked lists the battlefield's live prevention statics
-// with a BudgetCounters, in battlefield order.
+// budgetedStaticsLocked lists the live prevention statics with a budget
+// (BudgetCounters, or shape 5's BudgetPerTurn): the battlefield's, in
+// battlefield order, then the command zone's (a rank's, S7-21).
 //
 // Caller must hold g.mu.
 func (g *Game) budgetedStaticsLocked() []budgetedStatic {
@@ -204,12 +214,60 @@ func (g *Game) budgetedStaticsLocked() []budgetedStatic {
 	for i := range g.Battlefield.Cards {
 		card := &g.Battlefield.Cards[i]
 		for _, eff := range CatalogReplacements(catalogAbilityKeyOf(card)) {
-			if eff.BudgetCounters != "" && eff.Prevention && eff.ActiveWhen.Active(*card) {
+			if isBudgetedStatic(eff) && eff.ActiveWhen.Active(*card) {
 				out = append(out, budgetedStatic{card: card, effect: eff})
 			}
 		}
 	}
+	g.forEachCommandSourceLocked(func(card *Card) bool {
+		key := CatalogKey(*card)
+		if key == "" {
+			return true
+		}
+		for _, eff := range CatalogReplacements(key) {
+			if isBudgetedStatic(eff) {
+				out = append(out, budgetedStatic{card: card, effect: eff})
+			}
+		}
+		return true
+	})
 	return out
+}
+
+// isBudgetedStatic reports whether eff is a prevention static with a
+// budget the apply loop spends.
+func isBudgetedStatic(eff ReplacementEffect) bool {
+	return eff.Prevention && (eff.BudgetCounters != "" || eff.BudgetPerTurn > 0)
+}
+
+// budgetShared reports whether one budget serves every source of a damage
+// instance (shapes 4 and 5) rather than each source its own (shape 2).
+func budgetShared(eff ReplacementEffect) bool {
+	return eff.BudgetSpent || eff.BudgetPerTurn > 0
+}
+
+// staticBudgetLocked is what a budgeted static may still prevent: shape
+// 5's per-turn budget less what it has prevented this turn, or the
+// counters of its kind on the permanent.
+//
+// Caller must hold g.mu.
+func (g *Game) staticBudgetLocked(card *Card, eff ReplacementEffect) int {
+	if card == nil {
+		return 0
+	}
+	if eff.BudgetPerTurn > 0 {
+		return max(0, eff.BudgetPerTurn-g.ReplacementAppliedCountThisTurnForEffect(card, eff.Label))
+	}
+	return card.Counters[eff.BudgetCounters]
+}
+
+// StaticBudgetLeftLocked is staticBudgetLocked for a card's AppliesTo:
+// "Prevent the first N damage that would be dealt to you each turn" meets
+// nothing once its N are spent this turn.
+//
+// Caller must hold g.mu.
+func (g *Game) StaticBudgetLeftLocked(static *Card, eff ReplacementEffect) int {
+	return g.staticBudgetLocked(static, eff)
 }
 
 // budgetedStaticMeetsLocked reports whether the static meets ev.
@@ -339,7 +397,7 @@ func (g *Game) budgetedStaticCouldMeetLocked(ev *ReplacementEvent) bool {
 func (g *Game) budgetedStaticNeedsLocked(evs []*ReplacementEvent, inst DamageInstance) []divideNeed {
 	var needs []divideNeed
 	for _, b := range g.budgetedStaticsLocked() {
-		budget := b.card.Counters[b.effect.BudgetCounters]
+		budget := g.staticBudgetLocked(b.card, b.effect)
 		if budget <= 0 {
 			continue
 		}
@@ -347,7 +405,7 @@ func (g *Game) budgetedStaticNeedsLocked(evs []*ReplacementEvent, inst DamageIns
 		// spent budget (shape 4) is one group, every source sharing the
 		// counters.
 		groupOf := func(ev *ReplacementEvent) uuid.UUID {
-			if b.effect.BudgetSpent {
+			if budgetShared(b.effect) {
 				return uuid.Nil
 			}
 			return ev.DamageSource
@@ -386,9 +444,9 @@ func (g *Game) budgetedStaticNeedsLocked(evs []*ReplacementEvent, inst DamageIns
 				chooser: b.card.Controller, source: b.card.InstanceID, label: b.card.Name,
 				verb: "prevention", charge: budget, entries: entries,
 			}
-			if total <= budget && b.effect.BudgetSpent {
-				// Shape 4: the counters cover it all, and are read live
-				// as each event lands; nothing to choose or to cap.
+			if total <= budget && budgetShared(b.effect) {
+				// Shapes 4 and 5: the budget covers it all, and is read
+				// live as each event lands; nothing to choose or to cap.
 				continue
 			}
 			if total <= budget {
@@ -410,6 +468,10 @@ func (g *Game) budgetedStaticNeedsLocked(evs []*ReplacementEvent, inst DamageIns
 func (g *Game) divideNeedLiveLocked(n divideNeed) bool {
 	if n.static != uuid.Nil {
 		c := findBattlefieldCard(g, n.static)
+		if c == nil {
+			// S7-21: a command-zone static (a rank's).
+			c, _ = g.emblemByIDLocked(n.static)
+		}
 		return c != nil && c.ObjectEpoch == n.staticEpoch
 	}
 	_, ok := g.scopedEffectIndexBySeqLocked(n.seq)

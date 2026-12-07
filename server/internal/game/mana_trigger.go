@@ -345,6 +345,11 @@ func (g *Game) manaTriggersExistLocked() bool {
 			return true
 		}
 	}
+	for _, c := range g.commandZoneRuleSourcesLocked() {
+		if len(manaTriggersOf(c)) > 0 {
+			return true
+		}
+	}
 	return false
 }
 
@@ -400,8 +405,16 @@ func (g *Game) manaTriggerFiringsLocked(prod ManaProduced) []manaTriggerFiring {
 		}
 		fired = append(fired, manaTriggerFiring{source: dt.SourceCardID, label: dt.Label, produced: produced})
 	}
-	for i := 0; g.Battlefield != nil && CatalogManaTriggers != nil && i < len(g.Battlefield.Cards); i++ {
-		source := &g.Battlefield.Cards[i]
+	var sources []*Card
+	if g.Battlefield != nil && CatalogManaTriggers != nil {
+		for i := range g.Battlefield.Cards {
+			sources = append(sources, &g.Battlefield.Cards[i])
+		}
+		// A face-up vanguard's triggered mana abilities work from the
+		// command zone (CR 902.7).
+		sources = append(sources, g.commandZoneRuleSourcesLocked()...)
+	}
+	for _, source := range sources {
 		triggers := manaTriggersOf(source)
 		if len(triggers) == 0 {
 			continue

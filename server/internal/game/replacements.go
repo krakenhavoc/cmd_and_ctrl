@@ -1930,6 +1930,21 @@ type ReplacementEffect struct {
 	// 615.12: a shield isn't reduced by it). Requires BudgetCounters.
 	BudgetSpent bool
 
+	// BudgetPerTurn is a Prevention static's "Prevent the first N damage
+	// that would be dealt to you each turn" (Navigator, S82 seam S7-21,
+	// budgeted_shields.go shape 5): its budget is N less what it has
+	// prevented this turn, kept on the turn's replacement record for this
+	// object (TurnTally.ReplacementsApplied under the row's Label), so it
+	// is fresh each turn, flushed with the turn and carried by undo and
+	// the snapshot. One budget serves every source of a damage instance,
+	// divided by the static's controller through divide_shield when the
+	// damage is more (CR 615.7), as BudgetSpent's is. The apply loop
+	// prevents and records; the card declares no Replace. Damage that
+	// can't be prevented spends none (CR 615.12). It works from the
+	// command zone too (a rank). Zero for every other static; never with
+	// BudgetCounters.
+	BudgetPerTurn int
+
 	// PromptQuestion is the text rendered in the yes/no Optional
 	// prompt. Short — fits in a modal header. Defaults to Label
 	// when empty.

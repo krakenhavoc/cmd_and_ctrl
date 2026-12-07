@@ -51,6 +51,16 @@ type ConspiracyPregame struct {
 	// ChooseNumber is the numbers its owner chooses among before the
 	// opening hand is drawn. Empty asks nothing.
 	ChooseNumber []int
+	// CommanderMonoColor makes this a COMMANDER's start-of-game rule rather
+	// than a conspiracy's (S7-22, #6479, the Mono Eminence commanders): "As the
+	// game begins, if Lorthos is your commander and your deck's color identity
+	// is mono-blue, your starting hand size becomes 8. (You draw 8 cards and
+	// your maximum hand size is 8.)" It applies when a card of this entry is a
+	// commander its owner has in the command zone as the game begins and the
+	// combined colour identity of that owner's commanders is this one colour
+	// (CR 903.4). StartingHandSize is then also the owner's maximum hand size
+	// from then on, a player-level grant that outlives the commander.
+	CommanderMonoColor string
 }
 
 // conspiracyHandSize is the "additional hand of seven cards" Backup Plan
@@ -77,6 +87,9 @@ func pregameOf(c Card) *ConspiracyPregame {
 // Caller must hold g.mu.
 func (g *Game) startingHandSizeLocked(p *Player) int {
 	size := vanguardHandSize(p)
+	if n, ok := g.commanderPregameHandSizeLocked(p); ok {
+		size = n
+	}
 	if p == nil || p.Emblems == nil {
 		return size
 	}
@@ -328,4 +341,54 @@ func (g *Game) GrantOutsideBasicLandPlaysForEffect(player, source uuid.UUID, sou
 	}
 	g.GrantCastPermissionForEffect(g.OutsideBasicLandPlaysPermission(player, source, sourceName))
 	return true
+}
+
+// commanderPregameHandSizeLocked is the starting hand size a commander of p's
+// sets as the game begins (Pregame.CommanderMonoColor), and whether any does:
+// the smallest such size among the commanders p owns in the command zone
+// whose deck-identity condition holds.
+//
+// Caller must hold g.mu.
+func (g *Game) commanderPregameHandSizeLocked(p *Player) (int, bool) {
+	if p == nil || p.Command == nil {
+		return 0, false
+	}
+	size, found := 0, false
+	for i := range p.Command.Cards {
+		c := &p.Command.Cards[i]
+		if !c.IsCommander || c.Owner != p.ID {
+			continue
+		}
+		d := catalogDef(CatalogKey(*c))
+		if d == nil || d.Pregame == nil || d.Pregame.CommanderMonoColor == "" || d.Pregame.StartingHandSize <= 0 {
+			continue
+		}
+		id := commanderIdentityFor(g, p)
+		if id.State != identityKnown || len(id.Colors) != 1 || id.Colors[0] != d.Pregame.CommanderMonoColor {
+			continue
+		}
+		if !found || d.Pregame.StartingHandSize < size {
+			size, found = d.Pregame.StartingHandSize, true
+		}
+	}
+	return size, found
+}
+
+// applyCommanderPregameLocked writes the maximum-hand-size half of a commander's
+// start-of-game rule as the opening hand is dealt: the hand size the card sets is
+// also p's maximum hand size, for the rest of the game.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) applyCommanderPregameLocked(p *Player) {
+	if n, ok := g.commanderPregameHandSizeLocked(p); ok {
+		_ = g.SetMaxHandSizeForEffect(p.ID, n)
+	}
+}
+
+// ApplyCommanderPregameForTest runs the start-of-game half of a commander's
+// rule for `playerID`, as the opening hand's deal would. Tests only.
+func (g *Game) ApplyCommanderPregameForTest(playerID uuid.UUID) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	g.applyCommanderPregameLocked(g.playerByIDLocked(playerID))
 }

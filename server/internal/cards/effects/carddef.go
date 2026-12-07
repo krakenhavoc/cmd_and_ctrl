@@ -383,12 +383,14 @@ func BuildDef(spec Spec) *game.CardDef {
 	d.HiddenAgenda = spec.HiddenAgenda
 	d.DraftPregameExile = spec.DraftPregameExile
 	d.StartInOpeningHand = spec.StartInOpeningHand
+	d.VanguardRequirement = spec.VanguardRequirement
 	d.BeginInGraveyard = spec.BeginInGraveyard
 	if spec.StartingIntensity != nil {
 		d.HasIntensity, d.StartingIntensity = true, *spec.StartingIntensity
 	}
 	d.StartingPlayer = spec.StartingPlayer
 	d.Pregame = spec.Pregame
+	d.Rank = spec.Rank
 	// #659 / CR 702.62b: suspend's two triggered abilities are the
 	// KEYWORD's, not the card's. Grown here from the declaration so
 	// three card files cannot spell them three ways and the fourth

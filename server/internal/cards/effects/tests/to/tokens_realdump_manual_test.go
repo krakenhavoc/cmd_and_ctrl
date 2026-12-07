@@ -54,6 +54,14 @@ import (
 // regression, and a template on this list that starts matching is a
 // stale exemption to delete.
 var knownUnmatchedTokens = map[string]string{
+	// Master of the Wild Hunt Avatar (MTGO Vanguard) creates "a green creature
+	// token that's a 2/2 Wolf, a 2/3 Antelope with forestwalk, a 3/2 Cat with
+	// shroud, or a 4/4 Rhino with trample, chosen at random". The Wolf and the
+	// Rhino are printed tokens; no Antelope or Cat token card with these
+	// characteristics was ever printed. The templates follow the oracle text.
+	"2/3 green Antelope with forestwalk": "no Antelope token card was printed for Master of the Wild Hunt Avatar",
+	"3/2 green Cat with shroud":          "no 3/2 Cat token card was printed for Master of the Wild Hunt Avatar",
+
 	// Court of Embereth (Wilds of Eldraine Commander) creates "a 3/1 red
 	// Knight creature token". The only Knight token cards in the dump are 2/2
 	// white and 3/3 white ones; no 3/1 red Knight was printed. The template

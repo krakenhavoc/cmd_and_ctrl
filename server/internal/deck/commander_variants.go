@@ -31,6 +31,8 @@ import (
 //   - "Legendary partner (You can have two commanders if this is one of
 //     them. The other one is promoted to legendary.)": the second commander
 //     is any creature card; it need not be legendary.
+//   - "Ready to run (You can have two commanders if both have ready to run.)"
+//     (the Unknown Event Runners): both commanders have the word.
 //   - "Precious (You can have two commanders if the other one is a
 //     legendary noncreature artifact.)".
 //   - "Create a Character (Any nonlegendary creature can choose this as its
@@ -56,6 +58,7 @@ const (
 	variantLegendaryPartner = "Legendary partner"
 	variantPrecious         = "Precious"
 	variantCreateCharacter  = "Create a Character"
+	variantReadyToRun       = "Ready to run"
 )
 
 // hasVariantKeyword reports whether one of c's oracle lines is `kw`, with
@@ -164,6 +167,12 @@ func variantGrants(x, y cards.Card) (paired, eligible bool) {
 	}
 	if hasVariantKeyword(x, variantCreateCharacter) && isCreatureCard(y) && !isLegendaryCard(y) {
 		return true, true
+	}
+	// "Ready to run (You can have two commanders if both have ready to run.)":
+	// the pair needs the word on both, and each is a commander on its own
+	// legendary creature type line, so nothing is made eligible.
+	if hasVariantKeyword(x, variantReadyToRun) && hasVariantKeyword(y, variantReadyToRun) {
+		return true, false
 	}
 	if hasVariantKeyword(x, variantPrecious) && isLegendaryNoncreatureArtifact(y) {
 		return true, false

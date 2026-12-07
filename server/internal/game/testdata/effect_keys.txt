@@ -1927,6 +1927,7 @@ choose choose-cards/rakdos-patron-of-chaos-sacrifice
 choose choose-cards/rals-outburst-take
 choose choose-cards/rambling-possum-return-saddlers
 choose choose-cards/rampant-frogantua-lands
+choose choose-cards/ransack-the-lab-commander-take
 choose choose-cards/read-the-runes-discarded
 choose choose-cards/reality-fracture-hand-card-on-bottom
 choose choose-cards/reality-shaping-pick
@@ -1978,6 +1979,7 @@ choose choose-cards/s82-bro-b13-play
 choose choose-cards/s82-buildable-now-soul-foundry-imprint
 choose choose-cards/s82-dmu-b10-keep-one-on-top
 choose choose-cards/s82-dmu-shadow-prophecy-take
+choose choose-cards/s82-f228-take-one-then-shuffle
 choose choose-cards/s82-gap-b138-wormfang-drake-exile
 choose choose-cards/s82-gap-b142-crosiss-catacombs-return
 choose choose-cards/s82-gap-b142-darigaazs-caldera-return
@@ -2951,6 +2953,9 @@ confirm confirm/rotisserie-elemental-sacrifice
 confirm confirm/ruin-grinder-may-wheel
 confirm confirm/ruin-grinder-wheel
 confirm confirm/rysorian-badger-exile
+confirm confirm/s82-f225-arcbound-overseer-avatar-charge
+confirm confirm/s82-f225-arcbound-overseer-avatar-plus-one
+confirm confirm/s82-f229-mayael-avatar-bottom
 confirm confirm/s82-gap-b200-ripple-reveal
 confirm confirm/s82-gap5-d116-petals-of-insight
 confirm confirm/s82-gap7-f111-choice-of-fortunes
@@ -3001,6 +3006,7 @@ confirm confirm/selfcraft-mechan-sacrifice
 confirm confirm/sephiroth-cell-counter
 confirm confirm/shaper-parasite-pump
 confirm confirm/shard-of-broken-glass-mill-two
+confirm confirm/shedding-snake-pay-life-reset-commander-tax
 confirm confirm/shessra-pay-life-draw
 confirm confirm/shirei-return
 confirm confirm/shorecrasher-elemental-pump
@@ -3018,6 +3024,7 @@ confirm confirm/sporogenesis-fungus-counter
 confirm confirm/staff-room-face-up-or-counter
 confirm confirm/star-athlete-sacrifice-or-damage
 confirm confirm/stardew-valley-gain-control
+confirm confirm/starke-vanguard-draw-and-bottom
 confirm confirm/start-the-tardis-planeswalk
 confirm confirm/stensia-uprising-sacrifice
 confirm confirm/stromgald-spy-reveal-hand
@@ -3079,6 +3086,7 @@ confirm confirm/verazol-the-split-current-copy
 confirm confirm/very-cryptic-command-reveal
 confirm confirm/vhati-il-dal-base-pt
 confirm confirm/voidmage-husher-return
+confirm confirm/volrath-vanguard-top-of-library
 confirm confirm/vrondiss-dragon-spirit
 confirm confirm/vrondiss-self-damage
 confirm confirm/wandering-archaic-copy
@@ -3327,6 +3335,7 @@ number number/plunge-into-darkness-look-at-that-many
 number number/rampaging-aetherhood-plus-one-counters-on-this
 number number/render-inert-remove-counters
 number number/resourceful-defense-move-counters
+number number/s82-f228-maralen-avatar-life-paid
 number number/s82-gap-b153-scrounging-bandar-move
 number number/s82-gap5-d113-mindblaze
 number number/s82-old-b061-blessing-of-frost-share
@@ -5337,6 +5346,7 @@ tail courier-of-comestibles/food-unless-found
 tail crabomination/cast-from-exiled
 tail creature-type/champion-of-the-hareish-buddy-list
 tail creature-type/long-list-of-the-ents-note
+tail creature-type/s82-f229-mirror-entity-avatar
 tail creature-type/volos-journal-note
 tail crypt-incursion/gain-3-per-exiled
 tail cultivate/basic-land-to-hand

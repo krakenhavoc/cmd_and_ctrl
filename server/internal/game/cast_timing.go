@@ -377,6 +377,10 @@ func (g *Game) castTimingVerdictLocked(playerID uuid.UUID, card Card, zone ZoneK
 			sources = append(sources, &g.PlanarFaceUp.Cards[i])
 		}
 	}
+	// A face-up vanguard's statics function from the command zone too
+	// (CR 902.7): Tawnos's "artifact, creature, and enchantment spells as
+	// though they had flash".
+	sources = append(sources, g.commandZoneRuleSourcesLocked()...)
 	for _, src := range sources {
 		// CatalogAbilityKey, not CatalogKey, for the reason
 		// standingCastPermissionsLocked gives: "you may cast spells
