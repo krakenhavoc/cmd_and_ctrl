@@ -486,6 +486,7 @@ body monarch/crown
 body monarch/draw
 body msc-m5/origin-of-thor-counter
 body my-undead-horde-awakens/abandon
+body myra-the-magnificent/copy-and-cast
 body narset-of-the-ancient-way/damage
 body nature-shields-its-own/abandon
 body necropotence/deliver-exiled
@@ -628,6 +629,7 @@ body red-hulk/damage
 body redirection/that-much-to-the-sources-controller
 body rediscover-the-way/double-strike
 body reflexive/gap7-f119-richlau-headmaster
+body reflexive/the-cobra-king-modes
 body regenerations-restored/extra-turn
 body remnant-of-the-rising-star/counters
 body renown/grow
@@ -2376,6 +2378,7 @@ choose choose-cards/the-ruinous-wrecking-crew-draw
 choose choose-cards/the-seventh-doctor-chosen
 choose choose-cards/the-three-seasons-graveyard
 choose choose-cards/the-ur-sphinx-cast
+choose choose-cards/the-vast-scrier-put
 choose choose-cards/the-weaver-king-reanimate
 choose choose-cards/the-wedding-of-river-song-opponent
 choose choose-cards/the-wedding-of-river-song-you
@@ -2722,6 +2725,7 @@ condition ltb/mechtitan-token
 condition ltb/the-listed-object
 condition ltb/ugin-the-ineffable-spirit
 condition monarch/an-opponent-became
+condition myra-the-magnificent/visited
 condition nuka-nuke-launcher/defender-casts-a-spell
 condition ogre-geargrabber/lost-control-of-the-equipment
 condition old-b050/any-creature-blocks
@@ -4837,6 +4841,7 @@ run prompt-run/mirkwood-trapper-pump
 run prompt-run/momentum-breaker-discard
 run prompt-run/mukotai-soulripper-grow
 run prompt-run/multiple-choice-bounce
+run prompt-run/myra-the-magnificent-attraction
 run prompt-run/myrkuls-edict-done
 run prompt-run/nahiris-lithoforming-sacrifice
 run prompt-run/namazu-trader-surveil
@@ -6159,6 +6164,7 @@ tail lucius-the-eternal/exiled
 tail lucy-maclean/draw-if-an-opponent-created
 tail lukka-coppercoat-outcast/reveal-greater-creature
 tail lulu-loyal-hollyphant/untap
+tail lurker-in-the-deep/manifest
 tail macabre-mockery/pump-haste-sacrifice
 tail maestros-hideout/sacrificed
 tail make-your-own-luck/plot-then-rest
@@ -7096,6 +7102,7 @@ tail the-master-transcendent/green-mutant
 tail the-parting-of-the-ways/time-counters
 tail the-ring/tempts-you-next
 tail the-rise-of-sozin/named
+tail the-vast-scrier/entered
 tail the-war-games/exiled
 tail the-wrath-of-khan/draw-if-exiled
 tail then/aangs-iceberg-scry

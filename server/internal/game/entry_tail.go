@@ -360,6 +360,7 @@ func (g *Game) resetAsNewObjectLocked(oldID uuid.UUID) uuid.UUID {
 		}
 		c.InstanceID = newID
 		c.Tapped = false
+		c.Unearthed = false
 		c.NextUntapSkips = nil
 		c.Counters = nil
 		c.CounterStampedAt = nil

@@ -3116,6 +3116,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		PaperPaid:     paperLogSymbols(params, paper),
 		PaperDeclared: paper.Declared && !paper.Free,
 	}
+	// S9-14: "whenever you pay an additional cost while casting a spell".
+	castEv.AdditionalCostPaid = g.castPaidAdditionalCostLocked(playerID, cardID, card, params, modeSpec)
 	// Amount is the spell's mana value as it was cast (CR 202.3, with the X
 	// chosen: CR 202.3e), for "whenever you cast a spell, ... target permanent
 	// with mana value less than or equal to that spell's mana value" (Hammerhead
