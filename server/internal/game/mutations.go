@@ -171,12 +171,20 @@ func (g *Game) actuallyDrawCardsLocked(playerID uuid.UUID, n int) error {
 // runs the same logic as the inline non-paused path. Caller must
 // hold g.mu.
 func (g *Game) actuallyDrawCardLocked(playerID uuid.UUID) error {
+	return g.actuallyDrawCardFromLocked(playerID, 0)
+}
+
+// actuallyDrawCardFromLocked is actuallyDrawCardLocked taking the
+// fromTop-th card of the library (1 is the top) instead of the usual
+// one: Heart of a Duelist's chosen position (draw_from_anywhere.go).
+// Zero is the usual card. Caller must hold g.mu.
+func (g *Game) actuallyDrawCardFromLocked(playerID uuid.UUID, fromTop int) error {
 	p := g.playerByIDLocked(playerID)
 	if p == nil {
 		return ErrPlayerNotFound
 	}
 	// #6089: River Song draws from the bottom (draw_from_bottom.go).
-	c, err := g.popDrawnCardLocked(p)
+	c, err := g.popDrawnCardLocked(p, fromTop)
 	if err != nil {
 		if err == ErrZoneEmpty {
 			p.AttemptedEmptyDraw = true

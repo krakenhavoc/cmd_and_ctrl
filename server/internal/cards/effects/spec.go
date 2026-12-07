@@ -1624,6 +1624,13 @@ type Spec struct {
 	// Judged through CatalogAbilityKey as each draw is made.
 	DrawsFromBottom bool
 
+	// DrawsFromAnywhere declares Heart of a Duelist's "You may draw cards
+	// from anywhere in your library": each draw its controller performs
+	// asks which card, counted from the top, without looking
+	// (game/draw_from_anywhere.go). Judged through CatalogAbilityKey as
+	// each draw is made.
+	DrawsFromAnywhere bool
+
 	// DamageCantBePrevented declares this permanent's printed "damage
 	// can't be prevented" statics (CR 615.12, ADR 0107 §5):
 	//

@@ -312,6 +312,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		AttackingPlayerChoosesBlocks:               spec.AttackingPlayerChoosesBlocks,
 		OpponentsCantCauseSearch:                   spec.OpponentsCantCauseSearch,
 		DrawsFromBottom:                            spec.DrawsFromBottom,
+		DrawsFromAnywhere:                          spec.DrawsFromAnywhere,
 		DamageCantBePrevented:                      spec.DamageCantBePrevented,
 		CantGainLife:                               spec.CantGainLife,
 		DrawLimits:                                 spec.DrawLimits,

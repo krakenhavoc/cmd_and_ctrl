@@ -3302,6 +3302,7 @@ nextdraw old-d055/words-of-wind
 nextdraw old-d055/words-of-worship
 nextdraw words-of-war/damage-instead
 number assist/help-pay-for-a-spell
+number engine/draw-from-anywhere-position
 number esper-terra/lore-counters
 number number/aether-refinery-create-an-aetherborn
 number number/aether-spike-counter-unless-paid

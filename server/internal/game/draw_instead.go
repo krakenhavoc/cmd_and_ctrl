@@ -347,6 +347,11 @@ func (g *Game) settleResumedDrawLocked(ev *ReplacementEvent, cancelled bool) err
 		}
 		return g.finishDrawTailLocked(ev)
 	}
+	// S82: Heart of a Duelist asks which card this draw takes
+	// (draw_from_anywhere.go); the answer draws it and pays the rest.
+	if asked, err := g.askDrawPositionLocked(ev); asked || err != nil {
+		return err
+	}
 	if err := g.actuallyDrawCardsLocked(ev.DrawPlayer, ev.DrawCount); err != nil {
 		if errors.Is(err, ErrZoneEmpty) {
 			// A failed draw still finishes its instruction. A later

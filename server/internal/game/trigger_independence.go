@@ -1857,6 +1857,9 @@ var cardDefFieldClass = map[string]defFieldClass{
 	// #6089: River Song changes which card its controller's draws take
 	// while its permanent is there.
 	"DrawsFromBottom": defFieldOwnRules,
+	// S82 (#6479): Heart of a Duelist lets its controller pick which card
+	// of their library each draw takes while its permanent is there.
+	"DrawsFromAnywhere": defFieldOwnRules,
 	// #5846: an Equipment's "can be attached only to …" (Konda's Banner)
 	// decides what another item's attach step does and when CR 704.5n
 	// unattaches it, while its permanent is there.

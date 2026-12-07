@@ -665,6 +665,11 @@ type CardDef struct {
 	// #6089). Read from the battlefield through CatalogDrawsFromBottom,
 	// keyed by CatalogAbilityKey; see draw_from_bottom.go.
 	DrawsFromBottom bool
+	// DrawsFromAnywhere is this permanent's printed "You may draw cards
+	// from anywhere in your library" (Heart of a Duelist, S82). Read from
+	// the battlefield through CatalogDrawsFromAnywhere, keyed by
+	// CatalogAbilityKey; see draw_from_anywhere.go.
+	DrawsFromAnywhere bool
 	// DamageCantBePrevented are this permanent's printed "damage can't
 	// be prevented" statics (CR 615.12, ADR 0107 §5). Read from the
 	// battlefield through CatalogUnpreventableDamage, keyed by
@@ -1636,6 +1641,10 @@ func init() {
 	CatalogDrawsFromBottom = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.DrawsFromBottom
+	}
+	CatalogDrawsFromAnywhere = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.DrawsFromAnywhere
 	}
 	CatalogUnpreventableDamage = func(key string) []UnpreventableDamageStatic {
 		if d := catalogDef(key); d != nil {
