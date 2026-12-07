@@ -1216,6 +1216,25 @@ face up (CR 903.6), so it holds for every player in the game.
 - **"The commander tax on each of your commanders is reduced back to zero"** is
   `g.ResetCommanderTaxForEffect(you)` (Shedding Snake).
 
+### Facts of a card's oracle text (S8-12, #6479)
+
+Un and playtest cards that ask about another object's TEXT ("refers to any kind
+of counter", "a card that creates a token", "a keyword or ability word", "lets a
+player roll a die", "capital letters in its rules text") read
+`game.CardOracleFacts(card)`: the facts of its oracle text, looked up by its
+oracle ID in the card database the server installs at boot
+(`game.OracleTextFacts`, a package hook like `CreatureCardNames`, never a field
+of `Game`). A copy reads the text of what it copies (CR 707.2); a face-down
+object and a token that is no copy have no known text. Readers:
+`CounterKindsReferredToBy`, `CreatesAToken`, `KeywordAndAbilityWordNames` (oracle
+keywords plus a permanent's layered ones, safe inside a layer-7 Apply),
+`RulesTextCapitalLetters`, and `PrintedCounterKinds()` for "any kind of counter
+a printed card refers to". Protection qualities `"protection from die rolls"`
+and `"protection from hybrid mana"` read the same facts and `ManaCostHasHybrid`.
+"Choose a nonland card name" is `CardNamePrompt{NonlandCardName: true}` or
+`QueueCardNameChoiceKeyedNonlandForEffect`. Card tests install
+`effectstest.InstallOracleFacts(t, effectstest.FakeOracleFacts{...})`.
+
 ### What a card's art shows (S7-31, #6479)
 
 "If there's a tree in its art", "nothing with an open mouth in its artwork":
