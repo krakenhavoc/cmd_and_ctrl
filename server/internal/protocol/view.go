@@ -4694,6 +4694,13 @@ type CardView struct {
 	// when it leaves. Absent on every other card.
 	MergedFrom []CardFaceView `json:"merged_from,omitempty"`
 
+	// Combined marks a COMBINED creature (S8-18): several cards combined
+	// into one (Monster Mash-Up, The Meld Hound), a copy of several
+	// creatures at once (It Came from Planet Glurg), or a host an augment
+	// card was combined with (S7-09). Its merged_from, when present, are
+	// the cards it is made of, each as itself. Absent on every other card.
+	Combined bool `json:"combined,omitempty"`
+
 	// MeldsInto is a meld card's combined back face (CR 712.4): the
 	// permanent this card and its partner become when they meld, for
 	// the hover panel's preview. Absent on every other card and on a
@@ -14081,6 +14088,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.MeldedFrom = nil
 	out.MeldsInto = nil
 	out.MergedFrom = nil
+	out.Combined = false
 	// #95: everything below is read off the card's own text or type
 	// line — the catalog entry, its abilities, its target prompt — and
 	// so names it as surely as the fields above. A face-down Forest
@@ -14537,6 +14545,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 		Faces:      viewOfFaces(c),
 		MeldedFrom: viewOfMeldedFrom(c),
 		MergedFrom: viewOfMergedFrom(c),
+		Combined:   game.IsCombinedPtr(c),
 		MeldsInto:  viewOfMeldsInto(c),
 		ActiveFace: c.ActiveFace,
 		// ADR 0083. A token has no printing behind it, so there is no
@@ -16116,6 +16125,13 @@ func viewOfMergedFrom(c *game.Card) []CardFaceView {
 	}
 	out := make([]CardFaceView, 0, len(c.MergedFrom))
 	for _, part := range c.MergedFrom {
+		// S8-18: a combined permanent's own entry records the combined
+		// values; the card it is when the cards separate is its own.
+		if part.InstanceID == c.InstanceID && part.Combined && c.PrintedSelf != nil {
+			self := *c.PrintedSelf
+			part.Name, part.TypeLine, part.ManaCost = self.Name, self.TypeLine, self.ManaCost
+			part.Power, part.Toughness, part.ScryfallID = self.Power, self.Toughness, self.ScryfallID
+		}
 		v := CardFaceView{
 			Name:      part.Name,
 			TypeLine:  part.TypeLine,
