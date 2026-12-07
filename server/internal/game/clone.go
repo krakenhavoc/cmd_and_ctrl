@@ -838,6 +838,8 @@ func clonePlayer(p *Player) *Player {
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
+		CombatModes:                 copyModesChosen(p.CombatModes),
+		LastCombatModes:             copyModesChosen(p.LastCombatModes),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
 		DrewLastTurn:                p.DrewLastTurn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,

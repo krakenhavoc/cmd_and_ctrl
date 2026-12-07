@@ -938,6 +938,10 @@ var playerFields = plan(
 	// combat": the current and the previous combat phase's attacks.
 	"CombatAttacks", carried, "",
 	"LastCombatAttacks", carried, "",
+	// S8-27: "choose one that wasn't chosen during your last combat":
+	// the modes chosen in the current and the previous combat phase.
+	"CombatModes", carried, "",
+	"LastCombatModes", carried, "",
 	// #1997: Arboria's "cast a spell or put a nontoken permanent onto
 	// the battlefield during their last turn".
 	"LastTurnCastOrPut", carried, "",

@@ -2632,8 +2632,9 @@ export interface PendingChoiceView {
 }
 
 // ModeNotChosen is a "that hasn't been chosen" restriction (ADR 0097):
-// once per turn, or once ever, for one object's ability.
-export type ModeNotChosen = "this_turn" | "ever";
+// once per turn, once ever, or (S8-27) not again in the controller's next
+// combat ("last_combat"), for one object's ability.
+export type ModeNotChosen = "this_turn" | "ever" | "last_combat";
 
 // ReplacementOptionView mirrors protocol.ReplacementOptionView —
 // one entry in a replacement_order prompt's candidate list. ID is
