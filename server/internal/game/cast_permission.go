@@ -1633,6 +1633,14 @@ type CastPermission struct {
 	// is every permission written before the field existed.
 	Condition *PermissionCondition `json:"condition,omitempty"`
 
+	// XIs is "If that spell has X in its mana cost, X is N" (Twenty
+	// Lessons, S9-15, #6479): the effect, not the caster, defines X
+	// (CR 107.3c), so a cast this permission is the reason for has X
+	// set to N whatever was announced, and CR 107.3b's lock at 0 does
+	// not apply to it. Zero leaves X to the caster (or to 107.3b's lock).
+	// Additive within a snapshot version.
+	XIs int `json:"xIs,omitempty"`
+
 	// --- provenance ------------------------------------------------
 
 	// Source is the card instance whose effect granted this, and

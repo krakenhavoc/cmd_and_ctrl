@@ -893,6 +893,8 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// gets the first one, as before, so a grant naming one face still
 	// settles it below.
 	grant := g.CastPermissionForFaceLocked(playerID, card, src.Kind, params.AlternativeCost, params.Face)
+	// S9-15, CR 107.3c: a permission that says what X is sets it.
+	params = withPermissionX(card, grant, params)
 	// CR 702.143c, #658. Asked here, of the card as it sits in its
 	// source zone, because the answer stops being readable the moment
 	// the card moves: CR 406.3a turns a foretold card face up as it is
@@ -1193,6 +1195,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// An alternative cost that says what X is (XIs, "If you do, X is 5") is
 	// the exception: the text, not the caster, makes X that number.
 	if params.XValue != 0 && (alt == nil || alt.XIs != params.XValue) &&
+		(grant == nil || grant.XIs != params.XValue) &&
 		CastCostFor(card, alt, grant).LocksXAtZero() {
 		slog.Warn("cast_spell rejected: X must be 0 when the mana cost isn't paid",
 			"card_name", card.Name,

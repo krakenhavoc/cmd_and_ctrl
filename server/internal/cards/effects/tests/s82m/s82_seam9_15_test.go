@@ -20,6 +20,7 @@ const (
 	s915BloodrageOracle = "fde9e060-68ae-469f-9ab4-25fccac78568"
 	s915LupineOracle    = "a0494d84-06c8-4a79-a9bc-ff4e16bbc68e"
 	s915ChampionsOracle = "628c2561-8464-49b1-bdaf-5d19f639bbd3"
+	s915TwentyOracle    = "bb5d563f-ca42-4315-a4b7-d83482066103"
 )
 
 func s915Active(g *game.Game) (*game.Player, *game.Player) {
@@ -400,5 +401,78 @@ func TestS915ChampionsOfTyrBoonCounterIsChosenAsItEnters(t *testing.T) {
 	s915Settle(t, g, me.ID)
 	if !g.Battlefield.Contains(second) || effectstest.LatestOptionPickFor(g, me.ID) != nil {
 		t.Fatal("a second creature was offered a counter")
+	}
+}
+
+// --- Twenty Lessons --------------------------------------------------------
+
+func TestS915TwentyLessonsIsRegisteredFull(t *testing.T) {
+	s915RegisteredFull(t, s915TwentyOracle, "Twenty Lessons")
+}
+
+func s915Outside(p *game.Player, name string) (game.Card, bool) {
+	if p.Sideboard == nil {
+		return game.Card{}, false
+	}
+	for _, c := range p.Sideboard.Cards {
+		if c.Name == name {
+			return c, true
+		}
+	}
+	return game.Card{}, false
+}
+
+// The only Lesson in the pool has X in its cost: it is put outside the game
+// as my card, cast free during the resolution, and its X is 3 though 0 was
+// announced. A non-Lesson is never drawn.
+func TestS915TwentyLessonsCastsARandomLessonWithXThree(t *testing.T) {
+	s915WithPool(t,
+		game.Card{Name: "Pool Lesson", TypeLine: "Sorcery — Lesson", ManaCost: "{X}{R}", OracleID: "pool-lesson"},
+		game.Card{Name: "Pool Sorcery", TypeLine: "Sorcery", ManaCost: "{X}{R}", OracleID: "pool-sorcery"},
+	)
+	g := effectstest.NewCatalogGame(t)
+	me, _ := s915Active(g)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.CastFromHandForTest(t, g, me, "Twenty Lessons", "Sorcery", "{3}", s915TwentyOracle, game.CastSpellParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	lesson, ok := s915Outside(me, "Pool Lesson")
+	if !ok || lesson.Owner != me.ID || lesson.CardCopy {
+		t.Fatalf("no Pool Lesson card of mine outside the game (%+v)", lesson)
+	}
+	if _, ok := s915Outside(me, "Pool Sorcery"); ok {
+		t.Fatal("a non-Lesson was drawn")
+	}
+	if err := g.CastSpell(me.ID, lesson.InstanceID, game.CastSpellParams{FromZone: "outside", Strict: true}); err != nil {
+		t.Fatalf("free cast of the Lesson with an empty pool: %v", err)
+	}
+	item := g.StackMeta[lesson.InstanceID]
+	if item == nil {
+		t.Fatal("the Lesson is not on the stack")
+	}
+	if item.XValue != 3 {
+		t.Fatalf("X is %d, want 3", item.XValue)
+	}
+}
+
+// The cast is an instruction: the prompt can't be declined while the Lesson
+// can be cast.
+func TestS915TwentyLessonsCastIsNotOptional(t *testing.T) {
+	s915WithPool(t, game.Card{Name: "Pool Lesson", TypeLine: "Sorcery — Lesson", ManaCost: "{1}{R}", OracleID: "pool-lesson"})
+	g := effectstest.NewCatalogGame(t)
+	me, _ := s915Active(g)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.CastFromHandForTest(t, g, me, "Twenty Lessons", "Sorcery", "{3}", s915TwentyOracle, game.CastSpellParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	var prompt *game.PendingChoice
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Chooser == me.ID && c.Kind == game.PendingChoiceResolutionCast {
+			prompt = c
+		}
+	}
+	if prompt == nil {
+		t.Fatal("no resolution cast prompt")
+	}
+	if !prompt.MustCast {
+		t.Error("the cast offer is optional")
 	}
 }

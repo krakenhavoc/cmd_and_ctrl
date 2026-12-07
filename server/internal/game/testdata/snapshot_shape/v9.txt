@@ -5019,6 +5019,7 @@ followUpParks[].then.permission.topOfLibraryOnly	bool
 followUpParks[].then.permission.undaunted	bool
 followUpParks[].then.permission.warped	bool
 followUpParks[].then.permission.waterbendManaValue	bool
+followUpParks[].then.permission.xIs	number:int
 followUpParks[].then.permission.zone	string
 followUpParks[].then.permission.zoneOwner	custom(uuid.UUID)
 followUpParks[].then.player	custom(uuid.UUID)
@@ -5836,6 +5837,7 @@ frozenEntries[].event.counterTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.counterTail.then.permission.undaunted	bool
 frozenEntries[].event.counterTail.then.permission.warped	bool
 frozenEntries[].event.counterTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.counterTail.then.permission.xIs	number:int
 frozenEntries[].event.counterTail.then.permission.zone	string
 frozenEntries[].event.counterTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.player	custom(uuid.UUID)
@@ -6629,6 +6631,7 @@ frozenEntries[].event.damageTail.each.each.permission.topOfLibraryOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.undaunted	bool
 frozenEntries[].event.damageTail.each.each.permission.warped	bool
 frozenEntries[].event.damageTail.each.each.permission.waterbendManaValue	bool
+frozenEntries[].event.damageTail.each.each.permission.xIs	number:int
 frozenEntries[].event.damageTail.each.each.permission.zone	string
 frozenEntries[].event.damageTail.each.each.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.player	custom(uuid.UUID)
@@ -7413,6 +7416,7 @@ frozenEntries[].event.damageTail.each.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.undaunted	bool
 frozenEntries[].event.damageTail.each.then.permission.warped	bool
 frozenEntries[].event.damageTail.each.then.permission.waterbendManaValue	bool
+frozenEntries[].event.damageTail.each.then.permission.xIs	number:int
 frozenEntries[].event.damageTail.each.then.permission.zone	string
 frozenEntries[].event.damageTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.player	custom(uuid.UUID)
@@ -8591,6 +8595,7 @@ frozenEntries[].event.damageTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.damageTail.then.permission.undaunted	bool
 frozenEntries[].event.damageTail.then.permission.warped	bool
 frozenEntries[].event.damageTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.damageTail.then.permission.xIs	number:int
 frozenEntries[].event.damageTail.then.permission.zone	string
 frozenEntries[].event.damageTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.player	custom(uuid.UUID)
@@ -9531,6 +9536,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.topOfLibraryO
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.undaunted	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.warped	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.waterbendManaValue	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.xIs	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.zone	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.player	custom(uuid.UUID)
@@ -10396,6 +10402,7 @@ frozenEntries[].event.entryTail.batch.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.undaunted	bool
 frozenEntries[].event.entryTail.batch.then.permission.warped	bool
 frozenEntries[].event.entryTail.batch.then.permission.waterbendManaValue	bool
+frozenEntries[].event.entryTail.batch.then.permission.xIs	number:int
 frozenEntries[].event.entryTail.batch.then.permission.zone	string
 frozenEntries[].event.entryTail.batch.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.player	custom(uuid.UUID)
@@ -11180,6 +11187,7 @@ frozenEntries[].event.entryTail.keyed.permission.topOfLibraryOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.undaunted	bool
 frozenEntries[].event.entryTail.keyed.permission.warped	bool
 frozenEntries[].event.entryTail.keyed.permission.waterbendManaValue	bool
+frozenEntries[].event.entryTail.keyed.permission.xIs	number:int
 frozenEntries[].event.entryTail.keyed.permission.zone	string
 frozenEntries[].event.entryTail.keyed.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.player	custom(uuid.UUID)
@@ -12000,6 +12008,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.topOfLibraryOnly
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.undaunted	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.warped	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.waterbendManaValue	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.xIs	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.zone	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.player	custom(uuid.UUID)
@@ -12806,6 +12815,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.undaunted	bool
 frozenEntries[].event.entryTail.tokens.then.permission.warped	bool
 frozenEntries[].event.entryTail.tokens.then.permission.waterbendManaValue	bool
+frozenEntries[].event.entryTail.tokens.then.permission.xIs	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.zone	string
 frozenEntries[].event.entryTail.tokens.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.player	custom(uuid.UUID)
@@ -14494,6 +14504,7 @@ frozenEntries[].event.keywordActionTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.undaunted	bool
 frozenEntries[].event.keywordActionTail.then.permission.warped	bool
 frozenEntries[].event.keywordActionTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.keywordActionTail.then.permission.xIs	number:int
 frozenEntries[].event.keywordActionTail.then.permission.zone	string
 frozenEntries[].event.keywordActionTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.player	custom(uuid.UUID)
@@ -15307,6 +15318,7 @@ frozenEntries[].event.lifeTail.each.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.undaunted	bool
 frozenEntries[].event.lifeTail.each.then.permission.warped	bool
 frozenEntries[].event.lifeTail.each.then.permission.waterbendManaValue	bool
+frozenEntries[].event.lifeTail.each.then.permission.xIs	number:int
 frozenEntries[].event.lifeTail.each.then.permission.zone	string
 frozenEntries[].event.lifeTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.player	custom(uuid.UUID)
@@ -16094,6 +16106,7 @@ frozenEntries[].event.lifeTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.lifeTail.then.permission.undaunted	bool
 frozenEntries[].event.lifeTail.then.permission.warped	bool
 frozenEntries[].event.lifeTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.lifeTail.then.permission.xIs	number:int
 frozenEntries[].event.lifeTail.then.permission.zone	string
 frozenEntries[].event.lifeTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.player	custom(uuid.UUID)
@@ -18635,6 +18648,7 @@ frozenEntries[].event.millTail.run.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.millTail.run.then.permission.undaunted	bool
 frozenEntries[].event.millTail.run.then.permission.warped	bool
 frozenEntries[].event.millTail.run.then.permission.waterbendManaValue	bool
+frozenEntries[].event.millTail.run.then.permission.xIs	number:int
 frozenEntries[].event.millTail.run.then.permission.zone	string
 frozenEntries[].event.millTail.run.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.player	custom(uuid.UUID)
@@ -19417,6 +19431,7 @@ frozenEntries[].event.millTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.millTail.then.permission.undaunted	bool
 frozenEntries[].event.millTail.then.permission.warped	bool
 frozenEntries[].event.millTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.millTail.then.permission.xIs	number:int
 frozenEntries[].event.millTail.then.permission.zone	string
 frozenEntries[].event.millTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.player	custom(uuid.UUID)
@@ -21925,6 +21940,7 @@ frozenEntries[].event.tokenTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.tokenTail.then.permission.undaunted	bool
 frozenEntries[].event.tokenTail.then.permission.warped	bool
 frozenEntries[].event.tokenTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.tokenTail.then.permission.xIs	number:int
 frozenEntries[].event.tokenTail.then.permission.zone	string
 frozenEntries[].event.tokenTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.player	custom(uuid.UUID)
@@ -25370,6 +25386,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.topOfLibraryOnly	
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.undaunted	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.warped	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.waterbendManaValue	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.xIs	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.zone	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.player	custom(uuid.UUID)
@@ -26190,6 +26207,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.topOfLibrar
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.undaunted	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.warped	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.waterbendManaValue	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.xIs	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.zone	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.player	custom(uuid.UUID)
@@ -26972,6 +26990,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.undaunted	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.warped	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.waterbendManaValue	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.xIs	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.zone	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.player	custom(uuid.UUID)
@@ -27774,6 +27793,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.topOfLibraryOnly	boo
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.undaunted	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.warped	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.waterbendManaValue	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.xIs	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.zone	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.player	custom(uuid.UUID)
@@ -28647,6 +28667,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.topOfLibraryOnly	bo
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.undaunted	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.warped	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.waterbendManaValue	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.xIs	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.zone	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.player	custom(uuid.UUID)
@@ -35720,6 +35741,7 @@ movesAwaitingTokens[].counterTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.undaunted	bool
 movesAwaitingTokens[].counterTail.then.permission.warped	bool
 movesAwaitingTokens[].counterTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].counterTail.then.permission.xIs	number:int
 movesAwaitingTokens[].counterTail.then.permission.zone	string
 movesAwaitingTokens[].counterTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.player	custom(uuid.UUID)
@@ -36513,6 +36535,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.undaunted	bool
 movesAwaitingTokens[].damageTail.each.each.permission.warped	bool
 movesAwaitingTokens[].damageTail.each.each.permission.waterbendManaValue	bool
+movesAwaitingTokens[].damageTail.each.each.permission.xIs	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.zone	string
 movesAwaitingTokens[].damageTail.each.each.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.player	custom(uuid.UUID)
@@ -37297,6 +37320,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.undaunted	bool
 movesAwaitingTokens[].damageTail.each.then.permission.warped	bool
 movesAwaitingTokens[].damageTail.each.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].damageTail.each.then.permission.xIs	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.zone	string
 movesAwaitingTokens[].damageTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.player	custom(uuid.UUID)
@@ -38475,6 +38499,7 @@ movesAwaitingTokens[].damageTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.undaunted	bool
 movesAwaitingTokens[].damageTail.then.permission.warped	bool
 movesAwaitingTokens[].damageTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].damageTail.then.permission.xIs	number:int
 movesAwaitingTokens[].damageTail.then.permission.zone	string
 movesAwaitingTokens[].damageTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.player	custom(uuid.UUID)
@@ -39415,6 +39440,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.topOfLibraryO
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.undaunted	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.warped	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.xIs	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.zone	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.player	custom(uuid.UUID)
@@ -40280,6 +40306,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.undaunted	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.warped	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].entryTail.batch.then.permission.xIs	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.zone	string
 movesAwaitingTokens[].entryTail.batch.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.player	custom(uuid.UUID)
@@ -41064,6 +41091,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.undaunted	bool
 movesAwaitingTokens[].entryTail.keyed.permission.warped	bool
 movesAwaitingTokens[].entryTail.keyed.permission.waterbendManaValue	bool
+movesAwaitingTokens[].entryTail.keyed.permission.xIs	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.zone	string
 movesAwaitingTokens[].entryTail.keyed.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.player	custom(uuid.UUID)
@@ -41884,6 +41912,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.topOfLibraryOnly
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.undaunted	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.warped	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.waterbendManaValue	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.xIs	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.zone	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.player	custom(uuid.UUID)
@@ -42690,6 +42719,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.undaunted	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.warped	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].entryTail.tokens.then.permission.xIs	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.zone	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.player	custom(uuid.UUID)
@@ -44378,6 +44408,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.undaunted	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.warped	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].keywordActionTail.then.permission.xIs	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.zone	string
 movesAwaitingTokens[].keywordActionTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.player	custom(uuid.UUID)
@@ -45191,6 +45222,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.undaunted	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.warped	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].lifeTail.each.then.permission.xIs	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.zone	string
 movesAwaitingTokens[].lifeTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.player	custom(uuid.UUID)
@@ -45978,6 +46010,7 @@ movesAwaitingTokens[].lifeTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.undaunted	bool
 movesAwaitingTokens[].lifeTail.then.permission.warped	bool
 movesAwaitingTokens[].lifeTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].lifeTail.then.permission.xIs	number:int
 movesAwaitingTokens[].lifeTail.then.permission.zone	string
 movesAwaitingTokens[].lifeTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.player	custom(uuid.UUID)
@@ -48519,6 +48552,7 @@ movesAwaitingTokens[].millTail.run.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.undaunted	bool
 movesAwaitingTokens[].millTail.run.then.permission.warped	bool
 movesAwaitingTokens[].millTail.run.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].millTail.run.then.permission.xIs	number:int
 movesAwaitingTokens[].millTail.run.then.permission.zone	string
 movesAwaitingTokens[].millTail.run.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.player	custom(uuid.UUID)
@@ -49301,6 +49335,7 @@ movesAwaitingTokens[].millTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].millTail.then.permission.undaunted	bool
 movesAwaitingTokens[].millTail.then.permission.warped	bool
 movesAwaitingTokens[].millTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].millTail.then.permission.xIs	number:int
 movesAwaitingTokens[].millTail.then.permission.zone	string
 movesAwaitingTokens[].millTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.player	custom(uuid.UUID)
@@ -51809,6 +51844,7 @@ movesAwaitingTokens[].tokenTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.undaunted	bool
 movesAwaitingTokens[].tokenTail.then.permission.warped	bool
 movesAwaitingTokens[].tokenTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].tokenTail.then.permission.xIs	number:int
 movesAwaitingTokens[].tokenTail.then.permission.zone	string
 movesAwaitingTokens[].tokenTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.player	custom(uuid.UUID)
@@ -55254,6 +55290,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.topOfLibraryOnly	
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.undaunted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.warped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.xIs	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.player	custom(uuid.UUID)
@@ -56074,6 +56111,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.topOfLibrar
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.undaunted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.warped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.waterbendManaValue	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.xIs	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.player	custom(uuid.UUID)
@@ -56856,6 +56894,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.undaunted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.warped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.xIs	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.player	custom(uuid.UUID)
@@ -57658,6 +57697,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.topOfLibraryOnly	boo
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.undaunted	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.warped	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.xIs	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.zone	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.player	custom(uuid.UUID)
@@ -58531,6 +58571,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.topOfLibraryOnly	bo
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.undaunted	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.warped	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.xIs	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.zone	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.player	custom(uuid.UUID)
@@ -63699,6 +63740,7 @@ pendingChoices[].attackSplit.tail.permission.topOfLibraryOnly	bool
 pendingChoices[].attackSplit.tail.permission.undaunted	bool
 pendingChoices[].attackSplit.tail.permission.warped	bool
 pendingChoices[].attackSplit.tail.permission.waterbendManaValue	bool
+pendingChoices[].attackSplit.tail.permission.xIs	number:int
 pendingChoices[].attackSplit.tail.permission.zone	string
 pendingChoices[].attackSplit.tail.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.player	custom(uuid.UUID)
@@ -67196,6 +67238,7 @@ pendingChoices[].diceRoll.then.permission.topOfLibraryOnly	bool
 pendingChoices[].diceRoll.then.permission.undaunted	bool
 pendingChoices[].diceRoll.then.permission.warped	bool
 pendingChoices[].diceRoll.then.permission.waterbendManaValue	bool
+pendingChoices[].diceRoll.then.permission.xIs	number:int
 pendingChoices[].diceRoll.then.permission.zone	string
 pendingChoices[].diceRoll.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.player	custom(uuid.UUID)
@@ -68807,6 +68850,7 @@ pendingChoices[].divideShield.walk.each.permission.topOfLibraryOnly	bool
 pendingChoices[].divideShield.walk.each.permission.undaunted	bool
 pendingChoices[].divideShield.walk.each.permission.warped	bool
 pendingChoices[].divideShield.walk.each.permission.waterbendManaValue	bool
+pendingChoices[].divideShield.walk.each.permission.xIs	number:int
 pendingChoices[].divideShield.walk.each.permission.zone	string
 pendingChoices[].divideShield.walk.each.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.player	custom(uuid.UUID)
@@ -69591,6 +69635,7 @@ pendingChoices[].divideShield.walk.then.permission.topOfLibraryOnly	bool
 pendingChoices[].divideShield.walk.then.permission.undaunted	bool
 pendingChoices[].divideShield.walk.then.permission.warped	bool
 pendingChoices[].divideShield.walk.then.permission.waterbendManaValue	bool
+pendingChoices[].divideShield.walk.then.permission.xIs	number:int
 pendingChoices[].divideShield.walk.then.permission.zone	string
 pendingChoices[].divideShield.walk.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.player	custom(uuid.UUID)
@@ -70381,6 +70426,7 @@ pendingChoices[].libraryOrder.then.permission.topOfLibraryOnly	bool
 pendingChoices[].libraryOrder.then.permission.undaunted	bool
 pendingChoices[].libraryOrder.then.permission.warped	bool
 pendingChoices[].libraryOrder.then.permission.waterbendManaValue	bool
+pendingChoices[].libraryOrder.then.permission.xIs	number:int
 pendingChoices[].libraryOrder.then.permission.zone	string
 pendingChoices[].libraryOrder.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.player	custom(uuid.UUID)
@@ -71230,6 +71276,7 @@ pendingChoices[].nameThen.permission.topOfLibraryOnly	bool
 pendingChoices[].nameThen.permission.undaunted	bool
 pendingChoices[].nameThen.permission.warped	bool
 pendingChoices[].nameThen.permission.waterbendManaValue	bool
+pendingChoices[].nameThen.permission.xIs	number:int
 pendingChoices[].nameThen.permission.zone	string
 pendingChoices[].nameThen.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].nameThen.player	custom(uuid.UUID)
@@ -72559,6 +72606,7 @@ pendingChoices[].pickTail.permission.topOfLibraryOnly	bool
 pendingChoices[].pickTail.permission.undaunted	bool
 pendingChoices[].pickTail.permission.warped	bool
 pendingChoices[].pickTail.permission.waterbendManaValue	bool
+pendingChoices[].pickTail.permission.xIs	number:int
 pendingChoices[].pickTail.permission.zone	string
 pendingChoices[].pickTail.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].pickTail.player	custom(uuid.UUID)
@@ -73391,6 +73439,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.topOfLibrar
 pendingChoices[].replacementResume.event.counterTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.counterTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.player	custom(uuid.UUID)
@@ -74184,6 +74233,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.topOfLi
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.undaunted	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.warped	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.xIs	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.zone	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.player	custom(uuid.UUID)
@@ -74968,6 +75018,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.topOfLi
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.warped	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.zone	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.player	custom(uuid.UUID)
@@ -76146,6 +76197,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.topOfLibrary
 pendingChoices[].replacementResume.event.damageTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.damageTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.player	custom(uuid.UUID)
@@ -77086,6 +77138,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.warped	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.zone	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.player	custom(uuid.UUID)
@@ -77951,6 +78004,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.topOfLi
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.warped	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.zone	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.player	custom(uuid.UUID)
@@ -78735,6 +78789,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.topOfLibrary
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.undaunted	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.warped	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.xIs	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.zone	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.player	custom(uuid.UUID)
@@ -79555,6 +79610,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.undaunted	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.warped	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.xIs	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.zone	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.player	custom(uuid.UUID)
@@ -80361,6 +80417,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.topOfL
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.warped	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.zone	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.player	custom(uuid.UUID)
@@ -82049,6 +82106,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.topOf
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.player	custom(uuid.UUID)
@@ -82862,6 +82920,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.topOfLibr
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.warped	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.zone	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.player	custom(uuid.UUID)
@@ -83649,6 +83708,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.topOfLibraryOn
 pendingChoices[].replacementResume.event.lifeTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.lifeTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.player	custom(uuid.UUID)
@@ -86190,6 +86250,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.topOfLibra
 pendingChoices[].replacementResume.event.millTail.run.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.warped	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.millTail.run.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.zone	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.player	custom(uuid.UUID)
@@ -86972,6 +87033,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.topOfLibraryOn
 pendingChoices[].replacementResume.event.millTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.millTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.millTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.player	custom(uuid.UUID)
@@ -89480,6 +89542,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.topOfLibraryO
 pendingChoices[].replacementResume.event.tokenTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.tokenTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.player	custom(uuid.UUID)
@@ -92925,6 +92988,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.warped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.player	custom(uuid.UUID)
@@ -93745,6 +93809,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.undaunted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.warped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.xIs	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.player	custom(uuid.UUID)
@@ -94527,6 +94592,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.top
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.warped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.player	custom(uuid.UUID)
@@ -95329,6 +95395,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.t
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.warped	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.zone	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.player	custom(uuid.UUID)
@@ -96202,6 +96269,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.warped	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.zone	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.player	custom(uuid.UUID)
@@ -97894,6 +97962,7 @@ pendingChoices[].scryThen.permission.topOfLibraryOnly	bool
 pendingChoices[].scryThen.permission.undaunted	bool
 pendingChoices[].scryThen.permission.warped	bool
 pendingChoices[].scryThen.permission.waterbendManaValue	bool
+pendingChoices[].scryThen.permission.xIs	number:int
 pendingChoices[].scryThen.permission.zone	string
 pendingChoices[].scryThen.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].scryThen.player	custom(uuid.UUID)
@@ -98730,6 +98799,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.topOfLibraryOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.undaunted	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.warped	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.waterbendManaValue	bool
+pendingChoices[].searchPrompt.spec.thenTail.permission.xIs	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.zone	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.player	custom(uuid.UUID)
@@ -108679,6 +108749,7 @@ seats[].castPermissions[].topOfLibraryOnly	bool
 seats[].castPermissions[].undaunted	bool
 seats[].castPermissions[].warped	bool
 seats[].castPermissions[].waterbendManaValue	bool
+seats[].castPermissions[].xIs	number:int
 seats[].castPermissions[].zone	string
 seats[].castPermissions[].zoneOwner	custom(uuid.UUID)
 seats[].citysBlessing	bool
