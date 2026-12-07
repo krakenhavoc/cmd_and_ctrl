@@ -34,11 +34,11 @@ func init() {
 		Replacements: []game.ReplacementEffect{{
 			Watches:    []game.EventKind{game.EventDealDamage},
 			Prevention: true, // CR 615.1a
-			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, _ *game.Card) bool {
+			AppliesTo: func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 				if ev.Kind != game.RepEventDamage || ev.DamageAmount <= 0 || !ev.IsCombatDamage {
 					return false
 				}
-				return kessigNonWerewolfCreature(ev, g)
+				return kessigNonWerewolfCreature(ev, g, src)
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.Cancel()
@@ -69,10 +69,10 @@ func init() {
 // kessigNonWerewolfCreature reports whether the damage's source is a
 // creature that is not a Werewolf, as it is while it deals the damage:
 // combat damage is dealt only by a creature on the battlefield (CR 510.1).
-func kessigNonWerewolfCreature(ev *game.ReplacementEvent, g *game.Game) bool {
+func kessigNonWerewolfCreature(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 	if !g.Battlefield.Contains(ev.DamageSource) {
 		return false
 	}
 	c, ok := g.LookupCardForEffect(ev.DamageSource)
-	return ok && c.IsCreature() && !c.HasSubtype("Werewolf")
+	return ok && c.IsCreature() && !c.HasSubtype(src.TextSubtype("Werewolf"))
 }

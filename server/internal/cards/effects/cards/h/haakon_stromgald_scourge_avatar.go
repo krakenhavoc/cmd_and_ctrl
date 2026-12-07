@@ -47,7 +47,7 @@ func init() {
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
 					g.ModifySpellForEffect(ctx.Source(), ctx.Trigger().Event.CardID,
-						[]game.Mod{game.SetColorsMod("B"), game.SetCreatureTypesMod("Zombie", "Knight")},
+						[]game.Mod{game.SetColorsMod(ctx.TextColor("B")), game.SetCreatureTypesMod(ctx.TextSubtypes("Zombie", "Knight")...)},
 						game.IndefiniteDuration(), "Haakon, Stromgald Scourge Avatar — it becomes a black Zombie Knight")
 					return nil
 				}),
@@ -59,7 +59,7 @@ func init() {
 					return false
 				}
 				c, ok := g.LookupCardForEffect(ev.CardID)
-				return ok && c.Owner == src.Controller && c.HasSubtype("Zombie") && c.HasSubtype("Knight")
+				return ok && c.Owner == src.Controller && c.HasSubtype(src.TextSubtype("Zombie")) && c.HasSubtype(src.TextSubtype("Knight"))
 			},
 			Replace: func(ev *game.ReplacementEvent, _ *game.Game, _ *game.Card) error {
 				ev.NewZone = game.ZoneExile

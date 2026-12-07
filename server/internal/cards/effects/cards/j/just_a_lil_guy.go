@@ -24,7 +24,7 @@ func init() {
 		OracleID:     "685f8e69-4086-4dcc-8e20-bdde069732ea",
 		Name:         "Just a Li'l Guy",
 		Completeness: effects.CompletenessFull,
-		Purpose:      game.Purpose{Answers: game.AnswerProtect},
+		Purpose:      justALilGuyPurpose(),
 		Targets:      effects.TargetCreature("target creature"),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			for _, t := range ctx.LegalTargets() {
@@ -41,4 +41,13 @@ func init() {
 			return nil
 		},
 	})
+}
+
+// justALilGuyPurpose is the protection it is, with its target entry saying
+// the change is a benefit until end of turn (#4312).
+func justALilGuyPurpose() game.Purpose {
+	p := effects.ForTargets(game.TargetPurpose{Slot: 0, UntilEndOfTurn: game.TargetBenefit,
+		Pump: &game.Pump{Keywords: []string{"hexproof", "indestructible"}}})
+	p.Answers = game.AnswerProtect
+	return p
 }
