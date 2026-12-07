@@ -46,6 +46,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"ManaAbilities":              "mana abilities: ADR 0105's drop pip and the mana menu are their surface",
 	"PrintedKeywords":            "keywords: the keyword chips",
 	"PrintedColorless":           "Ghostfire's \"is colorless\" CDA (CR 604.3), read into the colour baseline: the tile shows the colour, not a row",
+	"GraveyardManaValue":         "Irrefutable Evidence's graveyard mana value (S82 S9-20), read by manaCostForValue off the battlefield: never a permanent's row",
 	"ManaTriggers":               "triggered MANA abilities (CR 605.1b): mana, like ManaAbilities",
 	"AdditionalCost":             "the spell's own cost",
 	"OptionalCosts":              "the spell's own optional costs",

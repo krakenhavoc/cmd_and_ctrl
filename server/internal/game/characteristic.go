@@ -407,6 +407,14 @@ type Characteristic struct {
 	// leaves it where it is (CR 101.2).
 	CantBeSacrificed bool `json:",omitempty"`
 
+	// BarsControllersEffects is "Spells and abilities you control can't
+	// destroy, exile, ... or cause you to sacrifice <this>" (A Good Thing,
+	// S82 S9-20, self_effects_bar.go): a resolving spell or ability whose
+	// controller is this permanent's controller can't destroy it, exile it
+	// or make its controller sacrifice it. Set by a layer-6 static, so a
+	// permanent that loses its abilities loses it.
+	BarsControllersEffects bool `json:",omitempty"`
+
 	// NoDeathAtZeroToughness is the last clause of "can't die" (Everlasting
 	// Lich: "doesn't go to the graveyard for having 0 toughness"): the
 	// toughness state-based action, CR 704.5f, does not apply to this

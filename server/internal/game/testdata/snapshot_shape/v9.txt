@@ -8010,6 +8010,7 @@ frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].PlayerMust
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].SourceName	string
+frozenEntries[].event.damageTail.sourceLki.BarsControllersEffects	bool
 frozenEntries[].event.damageTail.sourceLki.BlockRequirements	array
 frozenEntries[].event.damageTail.sourceLki.BlockRequirements[]	object
 frozenEntries[].event.damageTail.sourceLki.BlockRequirements[].Attacker	object
@@ -8112,6 +8113,7 @@ frozenEntries[].event.damageTail.sourceLki.Supertypes[]	string
 frozenEntries[].event.damageTail.sourceLki.TargetingBars	array
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[]	object
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Abilities	bool
+frozenEntries[].event.damageTail.sourceLki.TargetingBars[].ControllersOwn	bool
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Label	string
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].OnlySubtypeClause	string
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Quality	object
@@ -20050,6 +20052,7 @@ frozenEntries[].event.sourceLki.AttackTargetRestrictions[].PlayerMustHaveActedLa
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].SourceName	string
+frozenEntries[].event.sourceLki.BarsControllersEffects	bool
 frozenEntries[].event.sourceLki.BlockRequirements	array
 frozenEntries[].event.sourceLki.BlockRequirements[]	object
 frozenEntries[].event.sourceLki.BlockRequirements[].Attacker	object
@@ -20152,6 +20155,7 @@ frozenEntries[].event.sourceLki.Supertypes[]	string
 frozenEntries[].event.sourceLki.TargetingBars	array
 frozenEntries[].event.sourceLki.TargetingBars[]	object
 frozenEntries[].event.sourceLki.TargetingBars[].Abilities	bool
+frozenEntries[].event.sourceLki.TargetingBars[].ControllersOwn	bool
 frozenEntries[].event.sourceLki.TargetingBars[].Label	string
 frozenEntries[].event.sourceLki.TargetingBars[].OnlySubtypeClause	string
 frozenEntries[].event.sourceLki.TargetingBars[].Quality	object
@@ -30148,6 +30152,7 @@ heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].PlayerMust
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].SourceName	string
+heldCombatDamage.answers[].frame.SourceLKI.BarsControllersEffects	bool
 heldCombatDamage.answers[].frame.SourceLKI.BlockRequirements	array
 heldCombatDamage.answers[].frame.SourceLKI.BlockRequirements[]	object
 heldCombatDamage.answers[].frame.SourceLKI.BlockRequirements[].Attacker	object
@@ -30250,6 +30255,7 @@ heldCombatDamage.answers[].frame.SourceLKI.Supertypes[]	string
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars	array
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[]	object
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Abilities	bool
+heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].ControllersOwn	bool
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Label	string
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].OnlySubtypeClause	string
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Quality	object
@@ -30549,6 +30555,7 @@ lastKnownBattlefield{}.AttackTargetRestrictions[].PlayerMustHaveActedLastTurn	bo
 lastKnownBattlefield{}.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 lastKnownBattlefield{}.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 lastKnownBattlefield{}.AttackTargetRestrictions[].SourceName	string
+lastKnownBattlefield{}.BarsControllersEffects	bool
 lastKnownBattlefield{}.BlockRequirements	array
 lastKnownBattlefield{}.BlockRequirements[]	object
 lastKnownBattlefield{}.BlockRequirements[].Attacker	object
@@ -30651,6 +30658,7 @@ lastKnownBattlefield{}.Supertypes[]	string
 lastKnownBattlefield{}.TargetingBars	array
 lastKnownBattlefield{}.TargetingBars[]	object
 lastKnownBattlefield{}.TargetingBars[].Abilities	bool
+lastKnownBattlefield{}.TargetingBars[].ControllersOwn	bool
 lastKnownBattlefield{}.TargetingBars[].Label	string
 lastKnownBattlefield{}.TargetingBars[].OnlySubtypeClause	string
 lastKnownBattlefield{}.TargetingBars[].Quality	object
@@ -30954,6 +30962,7 @@ lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].PlayerMustHave
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].SourceName	string
+lastKnownPermanents{}[].characteristic.BarsControllersEffects	bool
 lastKnownPermanents{}[].characteristic.BlockRequirements	array
 lastKnownPermanents{}[].characteristic.BlockRequirements[]	object
 lastKnownPermanents{}[].characteristic.BlockRequirements[].Attacker	object
@@ -31056,6 +31065,7 @@ lastKnownPermanents{}[].characteristic.Supertypes[]	string
 lastKnownPermanents{}[].characteristic.TargetingBars	array
 lastKnownPermanents{}[].characteristic.TargetingBars[]	object
 lastKnownPermanents{}[].characteristic.TargetingBars[].Abilities	bool
+lastKnownPermanents{}[].characteristic.TargetingBars[].ControllersOwn	bool
 lastKnownPermanents{}[].characteristic.TargetingBars[].Label	string
 lastKnownPermanents{}[].characteristic.TargetingBars[].OnlySubtypeClause	string
 lastKnownPermanents{}[].characteristic.TargetingBars[].Quality	object
@@ -37910,6 +37920,7 @@ movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].PlayerMust
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].SourceName	string
+movesAwaitingTokens[].damageTail.sourceLki.BarsControllersEffects	bool
 movesAwaitingTokens[].damageTail.sourceLki.BlockRequirements	array
 movesAwaitingTokens[].damageTail.sourceLki.BlockRequirements[]	object
 movesAwaitingTokens[].damageTail.sourceLki.BlockRequirements[].Attacker	object
@@ -38012,6 +38023,7 @@ movesAwaitingTokens[].damageTail.sourceLki.Supertypes[]	string
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars	array
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[]	object
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Abilities	bool
+movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].ControllersOwn	bool
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Label	string
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].OnlySubtypeClause	string
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Quality	object
@@ -49950,6 +49962,7 @@ movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].PlayerMustHaveActedLa
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].SourceName	string
+movesAwaitingTokens[].sourceLki.BarsControllersEffects	bool
 movesAwaitingTokens[].sourceLki.BlockRequirements	array
 movesAwaitingTokens[].sourceLki.BlockRequirements[]	object
 movesAwaitingTokens[].sourceLki.BlockRequirements[].Attacker	object
@@ -50052,6 +50065,7 @@ movesAwaitingTokens[].sourceLki.Supertypes[]	string
 movesAwaitingTokens[].sourceLki.TargetingBars	array
 movesAwaitingTokens[].sourceLki.TargetingBars[]	object
 movesAwaitingTokens[].sourceLki.TargetingBars[].Abilities	bool
+movesAwaitingTokens[].sourceLki.TargetingBars[].ControllersOwn	bool
 movesAwaitingTokens[].sourceLki.TargetingBars[].Label	string
 movesAwaitingTokens[].sourceLki.TargetingBars[].OnlySubtypeClause	string
 movesAwaitingTokens[].sourceLki.TargetingBars[].Quality	object
@@ -66604,6 +66618,7 @@ pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].PlayerMus
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].damageAssignment.SourceLKI.BarsControllersEffects	bool
 pendingChoices[].damageAssignment.SourceLKI.BlockRequirements	array
 pendingChoices[].damageAssignment.SourceLKI.BlockRequirements[]	object
 pendingChoices[].damageAssignment.SourceLKI.BlockRequirements[].Attacker	object
@@ -66706,6 +66721,7 @@ pendingChoices[].damageAssignment.SourceLKI.Supertypes[]	string
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars	array
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[]	object
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Abilities	bool
+pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].ControllersOwn	bool
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Label	string
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Quality	object
@@ -67855,6 +67871,7 @@ pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].PlayerMust
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].divideShield.staged[].lki.BarsControllersEffects	bool
 pendingChoices[].divideShield.staged[].lki.BlockRequirements	array
 pendingChoices[].divideShield.staged[].lki.BlockRequirements[]	object
 pendingChoices[].divideShield.staged[].lki.BlockRequirements[].Attacker	object
@@ -67957,6 +67974,7 @@ pendingChoices[].divideShield.staged[].lki.Supertypes[]	string
 pendingChoices[].divideShield.staged[].lki.TargetingBars	array
 pendingChoices[].divideShield.staged[].lki.TargetingBars[]	object
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Abilities	bool
+pendingChoices[].divideShield.staged[].lki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Label	string
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Quality	object
@@ -68244,6 +68262,7 @@ pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].Play
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].divideShield.staged[].sourceLki.BarsControllersEffects	bool
 pendingChoices[].divideShield.staged[].sourceLki.BlockRequirements	array
 pendingChoices[].divideShield.staged[].sourceLki.BlockRequirements[]	object
 pendingChoices[].divideShield.staged[].sourceLki.BlockRequirements[].Attacker	object
@@ -68346,6 +68365,7 @@ pendingChoices[].divideShield.staged[].sourceLki.Supertypes[]	string
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars	array
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[]	object
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Abilities	bool
+pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Label	string
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Quality	object
@@ -75598,6 +75618,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestri
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].replacementResume.event.damageTail.sourceLki.BarsControllersEffects	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.BlockRequirements	array
 pendingChoices[].replacementResume.event.damageTail.sourceLki.BlockRequirements[]	object
 pendingChoices[].replacementResume.event.damageTail.sourceLki.BlockRequirements[].Attacker	object
@@ -75700,6 +75721,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.Supertypes[]	strin
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars	array
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[]	object
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Abilities	bool
+pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Label	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Quality	object
@@ -87638,6 +87660,7 @@ pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].Pl
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].replacementResume.event.sourceLki.BarsControllersEffects	bool
 pendingChoices[].replacementResume.event.sourceLki.BlockRequirements	array
 pendingChoices[].replacementResume.event.sourceLki.BlockRequirements[]	object
 pendingChoices[].replacementResume.event.sourceLki.BlockRequirements[].Attacker	object
@@ -87740,6 +87763,7 @@ pendingChoices[].replacementResume.event.sourceLki.Supertypes[]	string
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars	array
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[]	object
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Abilities	bool
+pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Label	string
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Quality	object
@@ -99758,6 +99782,7 @@ pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].PlayerMustHaveA
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].targetWalk.frame.lki.BarsControllersEffects	bool
 pendingChoices[].targetWalk.frame.lki.BlockRequirements	array
 pendingChoices[].targetWalk.frame.lki.BlockRequirements[]	object
 pendingChoices[].targetWalk.frame.lki.BlockRequirements[].Attacker	object
@@ -99860,6 +99885,7 @@ pendingChoices[].targetWalk.frame.lki.Supertypes[]	string
 pendingChoices[].targetWalk.frame.lki.TargetingBars	array
 pendingChoices[].targetWalk.frame.lki.TargetingBars[]	object
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Abilities	bool
+pendingChoices[].targetWalk.frame.lki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Label	string
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Quality	object
@@ -101228,6 +101254,7 @@ pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].PlayerMustHaveActed
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].triggerFrame.lki.BarsControllersEffects	bool
 pendingChoices[].triggerFrame.lki.BlockRequirements	array
 pendingChoices[].triggerFrame.lki.BlockRequirements[]	object
 pendingChoices[].triggerFrame.lki.BlockRequirements[].Attacker	object
@@ -101330,6 +101357,7 @@ pendingChoices[].triggerFrame.lki.Supertypes[]	string
 pendingChoices[].triggerFrame.lki.TargetingBars	array
 pendingChoices[].triggerFrame.lki.TargetingBars[]	object
 pendingChoices[].triggerFrame.lki.TargetingBars[].Abilities	bool
+pendingChoices[].triggerFrame.lki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].triggerFrame.lki.TargetingBars[].Label	string
 pendingChoices[].triggerFrame.lki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].triggerFrame.lki.TargetingBars[].Quality	object
