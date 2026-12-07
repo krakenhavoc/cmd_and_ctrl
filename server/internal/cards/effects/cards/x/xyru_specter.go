@@ -59,7 +59,7 @@ var xyruAnswer = effects.MayYesNo("confirm/xyru-specter-challenge",
 		}
 		var black []uuid.UUID
 		for _, c := range p.Hand.Cards {
-			if c.HasColor("B") {
+			if c.HasColor(ctx.TextColor("B")) {
 				black = append(black, c.InstanceID)
 			}
 		}

@@ -103,7 +103,7 @@ func ureniDragon(ctx *effects.Context, id uuid.UUID) error {
 	if err := (effects.AddCounter{Target: id, Kind: game.CounterFlying, N: 1}).Apply(ctx); err != nil {
 		return err
 	}
-	mods := append([]game.Mod{game.AddSubtypesMod("Spirit", "Dragon")}, game.SetBasePTMods(5, 5)...)
+	mods := append([]game.Mod{game.AddSubtypesMod(ctx.TextSubtypes("Spirit", "Dragon")...)}, game.SetBasePTMods(5, 5)...)
 	g.RegisterScopedEffectForEffect(ctx.Source(),
 		[]game.AffectedObject{game.PinObject(id, c.EnteredBattlefieldAt)}, mods,
 		g.PinnedTo(game.IndefiniteDuration(), id),
