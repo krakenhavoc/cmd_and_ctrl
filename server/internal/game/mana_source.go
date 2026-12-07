@@ -105,6 +105,16 @@ const (
 	// one mana from a legendary source"), read by ColorRequirement.PaidBy
 	// exactly as snow pays {S}. The supertype at mint time.
 	ManaSourceLegendary
+
+	// ManaSourceRainbow is a source that "could add two or more colors of
+	// mana" (S82 seam S8-19): what pays a {Z}, rainbow mana ("one mana from
+	// any source that could add two or more colors of mana", the Unknown
+	// Event playtest cards), and what "if rainbow mana was spent" asks
+	// about (The Sayer of Don't). Read off the source at mint time
+	// (CouldAddTwoOrMoreColors): the colours its mana abilities, own,
+	// land-type and granted, could make. Colorless is not a colour (CR
+	// 105.1), so a Sol Ring is not one and a Treasure is.
+	ManaSourceRainbow
 )
 
 // Has reports whether every bit in `want` is set. The zero `want` is
@@ -165,7 +175,35 @@ func manaSourceKindsOf(c Card) ManaSourceKinds {
 	if c.HasSupertype("Legendary") {
 		k |= ManaSourceLegendary
 	}
+	if CouldAddTwoOrMoreColors(c) {
+		k |= ManaSourceRainbow
+	}
 	return k
+}
+
+// CouldAddTwoOrMoreColors reports whether c is a source that "could add
+// two or more colors of mana" (S8-19, {Z}): the colours (W, U, B, R, G;
+// CR 105.1) that its mana abilities could produce number two or more. The
+// abilities are the ones the engine reads for it (ManaAbilitiesForCard:
+// its own, its land types' intrinsic ones and any an effect granted it),
+// plus, while it still has its own abilities, the colours its printed
+// text says any of its abilities can produce (Scryfall's produced_mana,
+// Card.ProducedMana), which covers a mana spell such as Manamorphose and a
+// card whose mana ability the catalog does not hold.
+func CouldAddTwoOrMoreColors(c Card) bool {
+	colors := producibleColors(manaAbilitiesOf(&c))
+	if c.effective == nil || !c.effective.AbilitiesRemoved {
+		for _, p := range c.ProducedMana {
+			colors[p] = true
+		}
+	}
+	n := 0
+	for _, col := range []string{"W", "U", "B", "R", "G"} {
+		if colors[col] {
+			n++
+		}
+	}
+	return n >= 2
 }
 
 // manaSourceKindsLocked is manaSourceKindsOf for a caller that has an
@@ -187,6 +225,12 @@ func (g *Game) manaSourceKindsLocked(sourceID uuid.UUID) ManaSourceKinds {
 		if g.Battlefield.Cards[i].InstanceID == sourceID {
 			return manaSourceKindsOf(g.Battlefield.Cards[i])
 		}
+	}
+	// S8-19: rainbow mana is "one mana from ANY source that could add two
+	// or more colors of mana", a spell as much as a permanent, so a
+	// Manamorphose's mana is rainbow mana. No other kind is.
+	if c := g.findCardByIDLocked(sourceID); c != nil && CouldAddTwoOrMoreColors(*c) {
+		return ManaSourceRainbow
 	}
 	return 0
 }

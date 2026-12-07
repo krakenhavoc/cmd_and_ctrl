@@ -502,6 +502,11 @@ func BuildDef(spec Spec) *game.CardDef {
 		d.AsAttached = liveCardHook(asAttached)
 	}
 	d.Activated = ActivatedShapes(spec.Activated)
+	if spec.AugmentActivated != nil {
+		// S8-24: the incomplete activated ability's cost and timing.
+		shape := ActivatedShapes([]ActivatedAbility{*spec.AugmentActivated})[0]
+		d.AugmentActivated = &shape
+	}
 	d.ManaAbilities = manaShapes(spec.ManaAbilities)
 	// #4928 / CR 605.1b: a damage trigger printed beside a mana ability
 	// is an ordinary triggered ability, grown here as a Triggered row and

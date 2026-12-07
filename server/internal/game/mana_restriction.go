@@ -1003,7 +1003,7 @@ func (ctx ManaSpendContext) allowsToken(tok ManaToken) bool {
 	if ctx.NoMana {
 		return false
 	}
-	if ctx.SourceOnly != 0 && !tok.SourceKinds.HasAny(ctx.SourceOnly) {
+	if ctx.SourceOnly != 0 && !tok.Kinds().HasAny(ctx.SourceOnly) {
 		return false
 	}
 	return ctx.allows(tok.Restrictions)

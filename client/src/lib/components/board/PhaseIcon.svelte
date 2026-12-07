@@ -123,6 +123,10 @@
   {:else if step === "declare_blockers"}
     <!-- Shield. -->
     <path d="M8 1.2 L14 3.4 V8 Q14 12.4 8 14.8 Q2 12.4 2 8 V3.4 Z" />
+  {:else if step === "last_strike_damage"}
+    <!-- S8-17: a bolt that lands last, under a closing bar. -->
+    <path d="M6 0.8 L12.8 9.2 H8.6 L10.2 13 L3.2 6.6 H7.4 Z" />
+    <rect x="2.5" y="14" width="11" height="1.6" rx="0.6" />
   {:else if step === "first_strike_damage"}
     <!-- Lightning: the damage that lands first (CR 510.4). -->
     <path d="M10 0.8 L3.2 9.2 H7.4 L5.8 15.2 L12.8 6.6 H8.6 Z" />

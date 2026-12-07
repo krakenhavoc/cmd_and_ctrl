@@ -4053,6 +4053,27 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Equipped creature has double strike. (It deals both first-strike and regular combat damage.)\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)"
 	},
 	{
+		"id": "edefa124-d1ad-42ae-b173-4802a09e0aec",
+		"oracle_id": "ab711f51-71a8-4607-9e9b-aba2cb5d72b7",
+		"name": "First Little Pig",
+		"layout": "normal",
+		"type_line": "Creature — Boar",
+		"mana_cost": "{1}{G/W}",
+		"cmc": 2.0,
+		"colors": [
+			"G",
+			"W"
+		],
+		"color_identity": [
+			"G",
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "{1}{G/W}: Exile target artifact or enchantment. Activate only once.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
 		"id": "7f5c4368-4f2e-4f5f-8944-8b0d49ab3e38",
 		"oracle_id": "f664596a-9ad1-4db3-95b0-457698ad2f66",
 		"name": "First Sliver's Chosen",
@@ -8923,6 +8944,27 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "As this land enters, choose a creature type.\n{T}: Add {C}.\n{T}: Add one mana of any color. Spend this mana only to cast a creature spell of the chosen type or activate an ability of a creature source of the chosen type."
 	},
 	{
+		"id": "083f26be-0043-4e32-9f34-13a6afdd897b",
+		"oracle_id": "680cb2f5-8c1f-4129-a10d-4fcac83ca38c",
+		"name": "Second Little Pig",
+		"layout": "normal",
+		"type_line": "Creature — Boar",
+		"mana_cost": "{1}{W/B}",
+		"cmc": 2.0,
+		"colors": [
+			"B",
+			"W"
+		],
+		"color_identity": [
+			"B",
+			"W"
+		],
+		"keywords": [],
+		"oracle_text": "{2}{W/B}{W/B}: Second Little Pig perpetually becomes a Boar Spirit with base power and toughness 4/4 and gains flying. Activate only if Second Little Pig isn't a Spirit.",
+		"power": "2",
+		"toughness": "3"
+	},
+	{
 		"id": "24bad175-0d22-476e-a2e8-c3b7173cad2c",
 		"oracle_id": "b23c1f40-291d-43b3-971d-97ded8b367cb",
 		"name": "See the Truth",
@@ -11002,6 +11044,29 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Flash\nWhenever this creature or another Rogue you control enters, each opponent mills two cards.\nAs long as an opponent has eight or more cards in their graveyard, this creature gets +2/+1 and has deathtouch.",
 		"power": "1",
 		"toughness": "1"
+	},
+	{
+		"id": "91d1af95-15db-41a3-8318-999dd94b39c3",
+		"oracle_id": "9ed5d67f-f976-4a67-98ed-df91c640cd74",
+		"name": "Third Little Pig",
+		"layout": "normal",
+		"type_line": "Creature — Boar",
+		"mana_cost": "{1}{B/G}",
+		"cmc": 2.0,
+		"colors": [
+			"B",
+			"G"
+		],
+		"color_identity": [
+			"B",
+			"G"
+		],
+		"keywords": [
+			"Conjure"
+		],
+		"oracle_text": "Whenever you conjure one or more other cards, Third Little Pig perpetually gets +1/+1. This ability also triggers if Third Little Pig is in your graveyard.",
+		"power": "2",
+		"toughness": "2"
 	},
 	{
 		"id": "17bfb8c5-9105-41e4-a58f-9c9eee32b18a",
