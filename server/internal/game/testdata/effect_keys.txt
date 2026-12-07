@@ -2005,6 +2005,8 @@ choose choose-cards/s82-gap7-f186-holographic-double
 choose choose-cards/s82-gap7-f186-nashi
 choose choose-cards/s82-gap7-f188-hellion-discard-or-sacrifice
 choose choose-cards/s82-gap7-f189-legions-chant-return
+choose choose-cards/s82-gap8-g059-cogwork-progenitor-exile
+choose choose-cards/s82-gap8-g059-unexpected-conversion-exile
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -6888,6 +6890,8 @@ tail tail/rat-of-god-amass
 tail tail/reenact-the-crime-copy
 tail tail/rot-like-the-scum-you-are-counters
 tail tail/rowdy-crew-counters
+tail tail/s82-gap8-g058-guild-pact-first-color
+tail tail/s82-gap8-g058-guild-pact-second-color
 tail tail/s82-mom-b12-guerrilla-after-mill
 tail tail/s82-mom-b12-guerrilla-exiled
 tail tail/s82-mom-b12-skaab-after-mill
@@ -7378,6 +7382,14 @@ tail then/s82-gap7-f140-klement-knowledge-sought
 tail then/s82-gap7-f142-vhal-creation-shuffle
 tail then/s82-gap7-f142-vhal-creation-sought
 tail then/s82-gap7-f143/wyll-celestial-returned
+tail then/s82-gap8-g057-grand-tour-discarded
+tail then/s82-gap8-g057-grand-tour-exiled
+tail then/s82-gap8-g057-grand-tour-in-hand
+tail then/s82-gap8-g057-grand-tour-on-top
+tail then/s82-gap8-g059-cogwork-progenitor-seek
+tail then/s82-gap8-g059-smog-smasher-entered
+tail then/s82-gap8-g059-unexpected-conversion-search
+tail then/s82-gap8-g059-unexpected-conversion-seek
 tail then/s82-mid-scry-n
 tail then/s82-old-b023-kogla-indestructible
 tail then/s82-old-b061-burning-rune-demon-found
