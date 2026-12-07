@@ -2,6 +2,7 @@ package testscr
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/google/uuid"
@@ -441,5 +442,43 @@ func TestAwokenNephilimSeatedAsALegendaryCopy(t *testing.T) {
 	}
 	if got, ok := effects.Lookup(c.OracleID); !ok || got.Name != glintEye {
 		t.Errorf("the seated copy runs %q, want %s's entry", got.Name, glintEye)
+	}
+}
+
+// An instant that is both the college's colours is copied once; a
+// mono-white instant is not copied.
+func TestRoverCopiesAnInstantOfBothCollegeColors(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		colors []string
+		cost   string
+		want   int
+	}{
+		{"Boros Trick", []string{"W", "R"}, "{R}{W}", 1},
+		{"White Trick", []string{"W"}, "{W}", 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me := g.Seats[0]
+			effectstest.AdvanceToMain(t, g)
+			roverOnBattlefield(g, "Lorehold", "Kithkin")
+			spell := effectstest.HandCardFull(me, tc.name, "Instant", tc.cost, "", tc.colors)
+			effectstest.FloatForTest(g, me, strings.Join(tc.colors, ""))
+			if err := g.CastSpell(me.ID, spell, game.CastSpellParams{Strict: true}); err != nil {
+				t.Fatalf("cast: %v", err)
+			}
+			for i := 0; i < 3; i++ {
+				effectstest.PassPriorityAroundTable(t, g)
+			}
+			copied := 0
+			for _, ev := range g.Events {
+				if ev.Kind == game.EventSpellCopied {
+					copied++
+				}
+			}
+			if copied != tc.want {
+				t.Errorf("%d spell copies, want %d", copied, tc.want)
+			}
+		})
 	}
 }
