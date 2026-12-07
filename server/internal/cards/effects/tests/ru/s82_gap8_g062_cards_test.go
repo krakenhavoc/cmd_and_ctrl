@@ -12,12 +12,14 @@ import (
 const (
 	g062UndercityPlunder = "6c41f596-dde3-43d3-aca9-2ad0543d60cc"
 	g062AgentOfRaffine   = "0fc93bc8-b3d4-4161-b6a8-385fac1525b4"
+	g062Spellthief       = "2858b91a-f1c4-4730-86d5-334b7dab4978"
 )
 
 func TestG062CardsAreRegisteredFull(t *testing.T) {
 	g06xRegisteredFull(t, map[string]string{
 		g062UndercityPlunder: "Undercity Plunder",
 		g062AgentOfRaffine:   "Agent of Raffine",
+		g062Spellthief:       "Futurist Spellthief",
 	})
 }
 
@@ -81,5 +83,26 @@ func TestG062AgentOfRaffineDuplicatesThenExilesTheTopCard(t *testing.T) {
 	}
 	if !opp.Library.Contains(ids[1]) {
 		t.Error("more than the top card left the library")
+	}
+}
+
+// --- Futurist Spellthief ---------------------------------------------------
+
+// Flashed in over a spell, it conjures a prismatic duplicate of that spell's
+// card; the spell itself still resolves.
+func TestG062FuturistSpellthiefDuplicatesTargetSpell(t *testing.T) {
+	g, me, _ := g06xTable(t)
+	opt := g06xHand(me, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}"})
+	effectstest.Acrb1AddMana(t, g, me.ID, "{U}")
+	if err := g.CastSpell(me.ID, opt, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast Opt: %v", err)
+	}
+	thief := g06xHand(me, game.Card{Name: "Futurist Spellthief", TypeLine: "Creature — Moonfolk Wizard", ManaCost: "{2}{U}", Power: 3, Toughness: 2, OracleID: g062Spellthief})
+	g06xCast(t, g, me, thief, "{U}{U}{U}", game.CastSpellParams{})
+	effectstest.PickCard(t, g, me.ID, opt)
+	g06xSettle(t, g)
+	g06xOnePrismatic(t, me.Hand, "Opt")
+	if !me.Graveyard.Contains(opt) {
+		t.Error("the targeted spell did not resolve")
 	}
 }
