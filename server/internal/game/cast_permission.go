@@ -3183,6 +3183,11 @@ func (g *Game) standingCastPermissionsLocked(p *Player) []CastPermission {
 			}
 		}
 	}
+	// S8-09: the top card of the holder's own library may say it of
+	// itself (library_top_self.go).
+	if perm, ok := g.libraryTopSelfPermissionLocked(p); ok {
+		out = append(out, perm)
+	}
 	// #2528, CR 114.3: an emblem's abilities function in the command
 	// zone, so the derived home has a second address — this seat's own
 	// `Player.Emblems` — exactly as the activation-timing read has one

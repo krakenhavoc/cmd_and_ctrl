@@ -114,10 +114,16 @@ func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibili
 	if g.libraryTopRevealedByPermissionLocked(playerID) {
 		return LibraryTopRevealed
 	}
-	if g.Battlefield == nil || CatalogLibraryTopVisible == nil {
-		return LibraryTopHidden
+	// Chittering Illuminator: the top card's own "you may look at it any
+	// time" (library_top_self.go), its owner's look and no one else's.
+	self := LibraryTopHidden
+	if g.libraryTopCastsItselfLocked(playerID) != nil {
+		self = LibraryTopOwner
 	}
-	out := LibraryTopHidden
+	if g.Battlefield == nil || CatalogLibraryTopVisible == nil {
+		return self
+	}
+	out := self
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		// The gate is "has no catalog entry", not "has no oracle ID"

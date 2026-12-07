@@ -217,6 +217,11 @@ type CardDef struct {
 	// Read from the battlefield as the spell leaves the stack, through
 	// altCostExilesFromStackLocked.
 	JumpStartSpellsArentExiled bool
+	// CastableFromLibraryTop is a card's own "As long as this card is the
+	// top card of your library, you may look at it any time and you may
+	// cast it" (Chittering Illuminator, Pearl Lake Warden; S82 seam S8-09).
+	// Read off the top card of each library (library_top_self.go).
+	CastableFromLibraryTop bool
 
 	// AsYouCascadePutALand is "As you cascade, you may put a land card from
 	// among the exiled cards onto the battlefield tapped" (Averna, the Chaos
@@ -1228,6 +1233,12 @@ func init() {
 	CatalogSpellsHaveDelve = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.SpellsYouCastHaveDelve
+		}
+		return false
+	}
+	CatalogCastableFromLibraryTop = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.CastableFromLibraryTop
 		}
 		return false
 	}

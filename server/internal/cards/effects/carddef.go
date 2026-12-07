@@ -239,6 +239,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		SpellsYouCastHaveDelve:            spec.SpellsYouCastHaveDelve,
 		FirstSpellHasAssist:               spec.FirstSpellHasAssist,
 		JumpStartSpellsArentExiled:        spec.JumpStartSpellsArentExiled,
+		CastableFromLibraryTop:            spec.CastableFromLibraryTop,
 		AsYouCascadePutALand:              spec.AsYouCascadePutALand,
 		SplitSecondGrants:                 spec.SplitSecondGrants,
 		SplitSecondIfKicked:               spec.SplitSecondIfKicked,

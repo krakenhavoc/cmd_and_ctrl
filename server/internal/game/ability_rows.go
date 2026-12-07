@@ -254,6 +254,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "SpellsYouCastHaveDelve", label: boolRow("Spells you cast have delve.")},
 	{field: "FirstSpellHasAssist", label: boolRow("The first spell you cast during each of your turns has assist.")},
 	{field: "JumpStartSpellsArentExiled", label: boolRow("Spells you cast with jump-start aren't exiled.")},
+	{field: "CastableFromLibraryTop", label: boolRow("As long as this card is the top card of your library, you may look at it any time and you may cast it.")},
 	{field: "AsYouCascadePutALand", label: boolRow("As you cascade, you may put a land card from among the exiled cards onto the battlefield tapped.")},
 	{field: "SplitSecondGrants", fallback: "Your spells have split second", ownLabel: true},
 	{field: "SplitSecondIfKicked", label: boolRow("If this spell was kicked, it has split second.")},
