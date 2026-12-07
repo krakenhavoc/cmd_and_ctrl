@@ -13,6 +13,7 @@ const (
 	g062UndercityPlunder = "6c41f596-dde3-43d3-aca9-2ad0543d60cc"
 	g062AgentOfRaffine   = "0fc93bc8-b3d4-4161-b6a8-385fac1525b4"
 	g062Spellthief       = "2858b91a-f1c4-4730-86d5-334b7dab4978"
+	g062SoulServitude    = "b8949341-7a8e-402c-a05e-cf26c270cf36"
 )
 
 func TestG062CardsAreRegisteredFull(t *testing.T) {
@@ -20,6 +21,7 @@ func TestG062CardsAreRegisteredFull(t *testing.T) {
 		g062UndercityPlunder: "Undercity Plunder",
 		g062AgentOfRaffine:   "Agent of Raffine",
 		g062Spellthief:       "Futurist Spellthief",
+		g062SoulServitude:    "Soul Servitude",
 	})
 }
 
@@ -104,5 +106,36 @@ func TestG062FuturistSpellthiefDuplicatesTargetSpell(t *testing.T) {
 	g06xOnePrismatic(t, me.Hand, "Opt")
 	if !me.Graveyard.Contains(opt) {
 		t.Error("the targeted spell did not resolve")
+	}
+}
+
+// --- Soul Servitude --------------------------------------------------------
+
+// The opponent sacrifices; the reflexive trigger lets me discard; a discard
+// conjures a prismatic duplicate of the sacrificed creature, a declined one
+// does not.
+func TestG062SoulServitudeDiscardToDuplicate(t *testing.T) {
+	for _, discard := range []bool{true, false} {
+		g, me, opp := g06xTable(t)
+		giant := g06xCreature(g, opp.ID, "Hill Giant", "{3}{R}", 3, 3)
+		spell := g06xHand(me, game.Card{Name: "Soul Servitude", TypeLine: "Instant", ManaCost: "{2}{B}", OracleID: g062SoulServitude})
+		g06xCast(t, g, me, spell, "{B}{B}{B}", game.CastSpellParams{Targets: effectstest.Pr6Player(opp.ID)})
+		effectstest.AnswerSacrifice(t, g, opp.ID, giant)
+		g06xSettle(t, g)
+		if g.Battlefield.Contains(giant) {
+			t.Fatal("the creature was not sacrificed")
+		}
+		if discard {
+			effectstest.AnswerDiscard(t, g, me.ID, me.Hand.Cards[0].InstanceID)
+		} else {
+			effectstest.AnswerDiscard(t, g, me.ID)
+		}
+		g06xSettle(t, g)
+		n := len(g06xConjured(me.Hand, "Hill Giant"))
+		if discard {
+			g06xOnePrismatic(t, me.Hand, "Hill Giant")
+		} else if n != 0 {
+			t.Errorf("no discard: %d duplicates, want 0", n)
+		}
 	}
 }
