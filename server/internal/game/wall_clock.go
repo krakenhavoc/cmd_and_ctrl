@@ -86,6 +86,9 @@ type WallTimer struct {
 	Source     uuid.UUID
 	LengthMS   int64
 	StartMS    int64
+	// Fired says the timer has ended and its EventWallTimerEnded was
+	// emitted (S8-20), so it is announced once.
+	Fired bool
 }
 
 // wallTimerSnapshot is a WallTimer on disk: its running time so far in
@@ -97,6 +100,8 @@ type wallTimerSnapshot struct {
 	Source     uuid.UUID `json:"source,omitempty"`
 	LengthMS   int64     `json:"lengthMs"`
 	RanMS      int64     `json:"ranMs,omitempty"`
+	// Fired is WallTimer.Fired (S8-20). Absent from every earlier file.
+	Fired bool `json:"fired,omitempty"`
 }
 
 // SetWallClockHeld holds (true) or releases (false) the table clock. The
@@ -224,7 +229,7 @@ func snapshotWallTimers(c wallClock, in []WallTimer, now time.Time) []wallTimerS
 		if ran < 0 {
 			ran = 0
 		}
-		out[i] = wallTimerSnapshot{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, RanMS: ran}
+		out[i] = wallTimerSnapshot{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, RanMS: ran, Fired: t.Fired}
 	}
 	return out
 }
@@ -238,7 +243,7 @@ func restoreWallTimers(c wallClock, in []wallTimerSnapshot, now time.Time) []Wal
 	at := c.elapsedMS(now)
 	out := make([]WallTimer, len(in))
 	for i, t := range in {
-		out[i] = WallTimer{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, StartMS: at - t.RanMS}
+		out[i] = WallTimer{ID: t.ID, Controller: t.Controller, Source: t.Source, LengthMS: t.LengthMS, StartMS: at - t.RanMS, Fired: t.Fired}
 	}
 	return out
 }

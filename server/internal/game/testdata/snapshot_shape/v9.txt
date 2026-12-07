@@ -121324,6 +121324,7 @@ vote.Topic	string
 wallTimers	array
 wallTimers[]	object
 wallTimers[].controller	custom(uuid.UUID)
+wallTimers[].fired	bool
 wallTimers[].id	custom(uuid.UUID)
 wallTimers[].lengthMs	number:int64
 wallTimers[].ranMs	number:int64
