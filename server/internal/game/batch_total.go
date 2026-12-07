@@ -51,6 +51,13 @@ import (
 // filter such as "artifacts you control" or "cards you discard" applies
 // to the sum exactly as it applied to the first event.
 //
+// A BatchTotalEvents settle also carries the cards behind the counted
+// events: the settled event's CardIDs are each accepted event's CardID, in
+// the order the events happened (unless the opening event already names
+// CardIDs of its own). "Whenever you discard one or more land cards, you
+// may exile one of them" (Goramou the Coral-Taken) reads them. Plain data on
+// the event the stack item already persists; additive.
+//
 // The total never reports less than the first event's own amount, so a
 // log that lost events (or a restored game that dropped the transient
 // DamageInstance stamp and groups on the batch alone) errs weaker than
@@ -102,15 +109,16 @@ func (c *BatchEndCondition) group(ev Event) string {
 // still accepts.
 //
 // Caller must hold g.mu.
-func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbility, first Event) int {
+func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbility, first Event) (int, []uuid.UUID) {
 	if t.AtBatchEnd.Total == BatchTotalLifeLost {
 		// The running per-player total (life_batch.go) already counts
 		// what was LOST after every replacement, from every source. A
 		// persisted snapshot drops it, so never report less than the
 		// staged event's own loss: weaker than printed, never stronger.
-		return max(g.lifeLostInBatchLocked(first.Target), eventLifeLoss(first))
+		return max(g.lifeLostInBatchLocked(first.Target), eventLifeLoss(first)), nil
 	}
 	total := 0
+	var cards []uuid.UUID
 	// Events are appended in batch order, so walk back from the end and
 	// stop once the batch is behind us.
 	for i := len(g.Events) - 1; i >= 0; i-- {
@@ -141,6 +149,13 @@ func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbilit
 			continue
 		}
 		total += weight
+		if t.AtBatchEnd.Total == BatchTotalEvents && ev.CardID != uuid.Nil {
+			cards = append(cards, ev.CardID)
+		}
+	}
+	// The walk ran newest first; the event order is oldest first.
+	for i, j := 0, len(cards)-1; i < j; i, j = i+1, j-1 {
+		cards[i], cards[j] = cards[j], cards[i]
 	}
 	if t.AtBatchEnd.Total == BatchTotalEvents && total < 1 {
 		total = 1
@@ -148,7 +163,7 @@ func (g *Game) batchTotalLocked(src *Card, lki Characteristic, t TriggeredAbilit
 	if (t.AtBatchEnd.Total == BatchTotalDamage || t.AtBatchEnd.Total == BatchTotalDamageDealt) && total < first.Amount {
 		total = first.Amount
 	}
-	return total
+	return total, cards
 }
 
 // eventLifeLoss is the life one EventChangeLife or EventDealDamage cost

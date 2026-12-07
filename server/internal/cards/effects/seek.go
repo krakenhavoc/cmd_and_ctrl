@@ -84,15 +84,26 @@ func (s Seek) Apply(ctx *Context) error {
 // player's library that match, at random, from the effect's keyed pick
 // stream. It moves nothing; the caller puts them where the card says.
 // Nil when nothing matches.
+//
+// It is the seek itself, so it also records it: when it finds a card it
+// emits game.EventSeek (seek_event.go, S8-30) for "whenever you seek one or
+// more cards" (Vexyr, Ich-Tekik's Heir). A random pick from a library that
+// is not a seek (a heist, "a random card from your library") is
+// RandomLibraryCards, which emits nothing.
 func SeekPick(ctx *Context, player uuid.UUID, match func(c game.Card) bool, n int) []uuid.UUID {
-	if n <= 0 {
-		return nil
+	ids := RandomLibraryCards(ctx, player, match, n)
+	NoteSeek(ctx, player, len(ids))
+	return ids
+}
+
+// NoteSeek records that player sought n cards (game.EventSeek). A seek that
+// picks its cards itself rather than through SeekPick (from among the top
+// cards, one quality per card) calls it once with what it found; n of zero
+// or less is no seek and records nothing.
+func NoteSeek(ctx *Context, player uuid.UUID, n int) {
+	if n > 0 {
+		ctx.Game.EmitEvent(game.Event{Kind: game.EventSeek, Actor: player, Source: ctx.Source(), Amount: n})
 	}
-	ids := SeekCandidates(ctx.Game, player, match)
-	if len(ids) == 0 {
-		return nil
-	}
-	return ctx.Game.ChooseAtRandomForEffect(RandomDraw(ctx), ids, n)
 }
 
 // SeekCandidates lists the cards of player's library that a seek with
@@ -113,3 +124,9 @@ func SeekCandidates(g *game.Game, player uuid.UUID, match func(c game.Card) bool
 
 // SeekNonland is the quality "a nonland card".
 func SeekNonland(c game.Card) bool { return !c.IsLand() }
+
+// YouSought is the trigger condition "whenever you seek one or more cards":
+// a game.EventSeek whose seeker is the source's controller.
+func YouSought(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+	return ev.Kind == game.EventSeek && source != nil && ev.Actor == source.Controller
+}

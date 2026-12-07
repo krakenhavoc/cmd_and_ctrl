@@ -58,6 +58,17 @@ func turnFaceUpReturnLabel(subtype string, n int) string {
 	return "Turn face up — return " + what + " you control to their owner's hand"
 }
 
+// turnFaceUpSacrificeNLabel is the menu row and the log line for a
+// sacrifice of several permanents: "Turn face up — sacrifice two
+// Mountains" (Skirk Volcanist).
+func turnFaceUpSacrificeNLabel(subtype string, n int) string {
+	what := "a " + subtype
+	if n != 1 {
+		what = countWord(n) + " " + subtype + "s"
+	}
+	return "Turn face up — sacrifice " + what
+}
+
 // FaceUpDiscardOptionsForEffect is the cards in `actor`'s hand that can be
 // discarded to pay this offer, in hand order: with the offer's subtype
 // when it names one ("a Zombie card", Putrid Raptor). Nil for an offer with no
@@ -102,6 +113,10 @@ func (g *Game) FaceUpReturnOptionsForEffect(actor, source uuid.UUID, sa SpecialA
 			continue
 		}
 		out = append(out, c.InstanceID)
+	}
+	if sa.ReturnSacrifices {
+		// A permanent that can't be sacrificed can't pay (CR 701.21a).
+		out = g.sacrificeableLocked(out)
 	}
 	return out
 }
@@ -172,6 +187,9 @@ func (g *Game) payFaceUpDiscardLocked(p *Player, source uuid.UUID, sa SpecialAct
 func (g *Game) payFaceUpReturnLocked(p *Player, source uuid.UUID, sa SpecialAction, ids []uuid.UUID) error {
 	if sa.ReturnCount <= 0 || len(ids) == 0 {
 		return nil
+	}
+	if sa.ReturnSacrifices {
+		return g.payAbilityCostSacrificesLocked(source, ids, nil)
 	}
 	_, err := g.payReturnToHandCostLocked(p.ID, source, ids, nil)
 	return err

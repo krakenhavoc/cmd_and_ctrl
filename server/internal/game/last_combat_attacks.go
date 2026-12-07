@@ -34,6 +34,10 @@ func (g *Game) rotateCombatAttacksLocked() {
 	// the old record (the reason TurnTally.Attacks gives).
 	p.LastCombatAttacks = append([]AttackRecord(nil), p.CombatAttacks...)
 	p.CombatAttacks = nil
+	// ModeMemoryLastCombat (S8-27) rotates with it. The map is moved,
+	// never written through, so the undo clone's copy stays its own.
+	p.LastCombatModes = p.CombatModes
+	p.CombatModes = nil
 }
 
 // recordCombatAttackLocked files one declared attack under the active

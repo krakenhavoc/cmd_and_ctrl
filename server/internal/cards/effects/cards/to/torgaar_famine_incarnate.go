@@ -47,13 +47,13 @@ func init() {
 }
 
 // torgaarHalvesALifeTotal sets the chosen player's life total to half
-// the table's starting total, rounded down. No target chosen, or one
+// the player's own starting total (StartingLifeFor), rounded down. No target chosen, or one
 // that has left the game, does nothing.
 func torgaarHalvesALifeTotal(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
 	for _, t := range ctx.LegalTargets() {
 		if t.Kind == game.TargetPlayer {
-			return effects.B31LifeBecomes(ctx, t.ID, effects.StartingLifeOf(g)/2)
+			return effects.B31LifeBecomes(ctx, t.ID, effects.StartingLifeFor(g, t.ID)/2)
 		}
 	}
 	return nil

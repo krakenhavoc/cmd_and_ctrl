@@ -66,6 +66,17 @@ type ConspiracyPregame struct {
 	// (CR 903.4). StartingHandSize is then also the owner's maximum hand size
 	// from then on, a player-level grant that outlives the commander.
 	CommanderMonoColor string
+	// StartingLifeAdd is a commander's "your starting life total is
+	// increased by N" (S8-14, #6479: Theopholos, Order Acolyte's Mono
+	// Eminence), read only with CommanderMonoColor: it is added to the
+	// owner's starting life total as the game begins (CR 103.4), on top of
+	// the table's total and any rank or vanguard change.
+	StartingLifeAdd int
+	// MinDeckSizeReduction is a face-up conspiracy's "Your minimum deck
+	// size is reduced by N" (Advantageous Proclamation). The deck checker
+	// reads the same clause off the oracle text (internal/deck); the game
+	// reads this for "cards over the minimum" (MinimumDeckSizeOf, S8-14).
+	MinDeckSizeReduction int
 }
 
 // conspiracyHandSize is the "additional hand of seven cards" Backup Plan
@@ -349,6 +360,36 @@ func (g *Game) GrantOutsideBasicLandPlaysForEffect(player, source uuid.UUID, sou
 	return true
 }
 
+// commanderPregamesLocked is the start-of-game rules (Pregame) of the
+// commanders p owns in the command zone whose condition holds: a rule with a
+// CommanderMonoColor applies only when the combined colour identity of p's
+// commanders (CR 903.4) is that one colour. A card with no such rule, or one
+// that is not p's commander, gives nothing.
+//
+// Caller must hold g.mu.
+func (g *Game) commanderPregamesLocked(p *Player) []*ConspiracyPregame {
+	if p == nil || p.Command == nil {
+		return nil
+	}
+	var out []*ConspiracyPregame
+	for i := range p.Command.Cards {
+		c := &p.Command.Cards[i]
+		if !c.IsCommander || c.Owner != p.ID {
+			continue
+		}
+		d := catalogDef(CatalogKey(*c))
+		if d == nil || d.Pregame == nil || d.Pregame.CommanderMonoColor == "" {
+			continue
+		}
+		id := commanderIdentityFor(g, p)
+		if id.State != identityKnown || len(id.Colors) != 1 || id.Colors[0] != d.Pregame.CommanderMonoColor {
+			continue
+		}
+		out = append(out, d.Pregame)
+	}
+	return out
+}
+
 // commanderPregameHandSizeLocked is the starting hand size a commander of p's
 // sets as the game begins (Pregame.CommanderMonoColor), and whether any does:
 // the smallest such size among the commanders p owns in the command zone
@@ -356,28 +397,30 @@ func (g *Game) GrantOutsideBasicLandPlaysForEffect(player, source uuid.UUID, sou
 //
 // Caller must hold g.mu.
 func (g *Game) commanderPregameHandSizeLocked(p *Player) (int, bool) {
-	if p == nil || p.Command == nil {
-		return 0, false
-	}
 	size, found := 0, false
-	for i := range p.Command.Cards {
-		c := &p.Command.Cards[i]
-		if !c.IsCommander || c.Owner != p.ID {
+	for _, pg := range g.commanderPregamesLocked(p) {
+		if pg.StartingHandSize <= 0 {
 			continue
 		}
-		d := catalogDef(CatalogKey(*c))
-		if d == nil || d.Pregame == nil || d.Pregame.CommanderMonoColor == "" || d.Pregame.StartingHandSize <= 0 {
-			continue
-		}
-		id := commanderIdentityFor(g, p)
-		if id.State != identityKnown || len(id.Colors) != 1 || id.Colors[0] != d.Pregame.CommanderMonoColor {
-			continue
-		}
-		if !found || d.Pregame.StartingHandSize < size {
-			size, found = d.Pregame.StartingHandSize, true
+		if !found || pg.StartingHandSize < size {
+			size, found = pg.StartingHandSize, true
 		}
 	}
 	return size, found
+}
+
+// commanderPregameLifeLocked is what p's commanders add to p's starting life
+// total as the game begins (Pregame.StartingLifeAdd, S8-14): "As the game
+// begins, if Theopholos is your commander and your deck's color identity is
+// mono-white, your starting life total is increased by 10." Zero for none.
+//
+// Caller must hold g.mu.
+func (g *Game) commanderPregameLifeLocked(p *Player) int {
+	n := 0
+	for _, pg := range g.commanderPregamesLocked(p) {
+		n += pg.StartingLifeAdd
+	}
+	return n
 }
 
 // applyCommanderPregameLocked writes the maximum-hand-size half of a commander's

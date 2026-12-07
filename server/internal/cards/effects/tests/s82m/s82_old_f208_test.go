@@ -199,7 +199,18 @@ func TestF208AdaptiveArmorerDraftsAnEquipmentOntoTheBattlefieldAndAttachesItToAT
 	bear := effectstest.B12Push(g, me.ID, "Test Bear", "Creature — Bear", "", 2, 2)
 	effectstest.EnterFromHand(t, g, me.ID, "Adaptive Armorer", "Creature — Giant Warrior", f208ArmorerOracle)
 	effectstest.PassPriorityAroundTable(t, g)
-	_, took := f210Draft(t, g, me.ID, "Adaptive Armorer", 0)
+	// Citizen's Crowbar re-attaches itself to its own Citizen token as it
+	// enters, so it never stays on the target: take any other offer.
+	index := 0
+	if pick := effectstest.LatestOptionPickFor(g, me.ID); pick != nil {
+		for i, o := range pick.PickOptions {
+			if o.Label != "Citizen's Crowbar" {
+				index = i
+				break
+			}
+		}
+	}
+	_, took := f210Draft(t, g, me.ID, "Adaptive Armorer", index)
 	effectstest.PassPriorityAroundTable(t, g)
 	var eq uuid.UUID
 	g.ReadSnapshot(func() {

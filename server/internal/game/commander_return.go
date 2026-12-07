@@ -93,6 +93,11 @@ func (g *Game) commanderReturnSBALocked() bool {
 		if owner == nil || owner.Eliminated {
 			continue
 		}
+		// S8-15: a command zone at its owner's maximum (Spice Rack)
+		// takes no more; the commander stays where it is.
+		if g.commandZoneFullLocked(d.owner) {
+			continue
+		}
 		name := d.name
 		if name == "" {
 			name = "Your commander"

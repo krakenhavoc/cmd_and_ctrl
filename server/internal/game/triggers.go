@@ -769,6 +769,17 @@ func (triggerHarvester) OnEvent(g *Game, ev Event) {
 	if ev.Kind == EventCast && ev.CardID != uuid.Nil {
 		g.harvestCastFromStack(&pass)
 	}
+	// S8-27: "Whenever this spell is countered or fizzles" (Trial and
+	// Error): the spell's own FromStack triggers watching the event that
+	// names it. A fizzle (CR 608.2b) is emitted while the card is still on
+	// the stack; a counter is emitted once it has left, so the spell is
+	// read from its last-known information (CR 608.2h).
+	if ev.Kind == EventFizzle && ev.CardID != uuid.Nil {
+		g.harvestCastFromStack(&pass)
+	}
+	if ev.Kind == EventCounterSpell && ev.CardID != uuid.Nil {
+		g.harvestCounteredSpellLocked(&pass)
+	}
 	// LTB-style events: the source has already moved off the
 	// battlefield, so harvestFromZone(BF) won't find it. The card
 	// lives in its destination zone now (graveyard / exile / hand);
@@ -893,7 +904,8 @@ func harvestWalkMutated(z *Zone, walked, at int) {
 }
 
 // harvestCastFromStack fires the FromStack triggers of the spell
-// named by an EventCast — cascade's "when you cast this spell".
+// named by an EventCast — cascade's "when you cast this spell" — or by
+// its own EventFizzle (S8-27).
 //
 // Finds the one card the event names in the stack zone rather than
 // walking it, because "this spell" means exactly that object: a
@@ -923,11 +935,42 @@ func (g *Game) harvestCastFromStack(pass *harvestPass) {
 			}
 			g.harvestMatchLocked(pass, *card, lki, t, triggerOfSpell)
 		}
+		if ev.Kind != EventCast {
+			return
+		}
 		// #3245: casualty's copy is the engine's, read off the record.
 		g.harvestCasualtyLocked(pass, card, lki)
 		// #4690: and conspire's, the same way.
 		g.harvestConspireLocked(pass, card, lki)
 		return
+	}
+}
+
+// harvestCounteredSpellLocked fires the FromStack triggers that watch
+// EventCounterSpell of the spell the event names, read from the spell as it
+// last existed on the stack (S8-27, Trial and Error's "whenever this is
+// countered"). The counter has already moved the card, so the stack scan
+// cannot find it; a spell with no record is not answered.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) harvestCounteredSpellLocked(pass *harvestPass) {
+	ev := pass.ev
+	if CatalogTriggers == nil {
+		return
+	}
+	card, _, ok := g.lastKnownSpellLocked(ev.CardID)
+	if !ok {
+		return
+	}
+	lki := card.Effective()
+	for _, t := range triggersOf(&card) {
+		if !t.FromStack || !triggerWatches(t.Watches, ev.Kind) {
+			continue
+		}
+		if t.AppliesTo != nil && !t.AppliesTo(ev, &card, lki, g) {
+			continue
+		}
+		g.harvestMatchLocked(pass, card, lki, t, triggerOfSpell)
 	}
 }
 

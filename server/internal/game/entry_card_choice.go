@@ -735,6 +735,11 @@ func (g *Game) ResolveEntryCardChoice(choiceID, chooserID uuid.UUID, picks []uui
 		return g.discardCardsKeyedLocked(chooserID, append([]uuid.UUID(nil), picks...), DiscardCauseEffect, source, entryChoiceActedTail(ev, picks))
 	case spec != nil && spec.Action == EntryCardSacrifice:
 		g.freezeEntryChoiceLocked(ev, chosen)
+		if spec.Devour > 0 || spec.DevourX {
+			// S8-30: the creatures are devoured (Kresh the Bloodbraided
+			// Avatar), read before they leave.
+			g.emitDevouredLocked(source, picks)
+		}
 		return g.SacrificeAllKeyedForEffect(source, append([]uuid.UUID(nil), picks...), entryChoiceActedTail(ev, picks))
 	case spec != nil && spec.Action == EntryCardExileToGraveyard:
 		// ADR 0170 amendment 2026-11-30: one simultaneous move from exile

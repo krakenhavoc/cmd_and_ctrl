@@ -264,10 +264,11 @@ func LifeBelowStartingTotal() func(q game.CostQuery) int {
 			return 0
 		}
 		p := q.Game.PlayerByIDForEffect(q.Controller)
-		if p == nil || p.Life >= game.StartingLife {
+		start := StartingLifeOfPlayer(q.Game, p)
+		if p == nil || p.Life >= start {
 			return 0
 		}
-		return game.StartingLife - p.Life
+		return start - p.Life
 	}
 }
 

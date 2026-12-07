@@ -5289,6 +5289,11 @@ type SpecialActionView struct {
 	// is offered only while there are enough.
 	ReturnOptions []string `json:"return_options,omitempty"`
 	ReturnCount   int      `json:"return_count,omitempty"`
+	// ReturnSacrifices marks a return_options row whose permanents are
+	// sacrificed rather than returned to hand: "Morph—Sacrifice two
+	// Mountains" (S82 #6479, Skirk Volcanist). The payload is the same
+	// `return_ids`.
+	ReturnSacrifices bool `json:"return_sacrifices,omitempty"`
 	// CopyOptions marks a turn_face_up row whose card says "As this
 	// creature ... is turned face up, you may choose another creature on
 	// the battlefield. If you do, ... it becomes a copy of that creature"
@@ -10510,6 +10515,13 @@ func stampZoneAbilitiesInPile(g *game.Game, zone *ZoneView, kind game.ZoneKind, 
 		// graveyard card can carry one (Jack-o'-Lantern); the zone
 		// predicate answers no for every other pile.
 		c.stampZoneManaAbilitiesFor(you, viewOfManaAbilitiesFromZone(card, kind))
+		// S8-15: a card's own special action declared in the command
+		// zone (Commander Suspend), its owner's to take. Public like the
+		// zone (CR 400.2): the row names nothing the card does not, and
+		// the engine refuses it to anyone but the owner (CR 108.4).
+		if kind == game.ZoneCommand {
+			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
+		}
 	}
 }
 
@@ -10781,6 +10793,7 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		}
 		if sa.ReturnCount > 0 {
 			view.ReturnCount = sa.ReturnCount
+			view.ReturnSacrifices = sa.ReturnSacrifices
 			for _, id := range g.FaceUpReturnOptionsForEffect(owner, card.InstanceID, sa) {
 				view.ReturnOptions = append(view.ReturnOptions, id.String())
 			}
@@ -16476,13 +16489,16 @@ func storedFormatOf(s game.TableSettings) game.Format {
 }
 
 // modeMemoryWire is the wire spelling of a "that hasn't been chosen"
-// restriction (ADR 0097): "this_turn", "ever", or "" for none.
+// restriction (ADR 0097): "this_turn", "ever", "last_combat" (S8-27), or
+// "" for none.
 func modeMemoryWire(m game.ModeMemory) string {
 	switch m {
 	case game.ModeMemoryThisTurn:
 		return "this_turn"
 	case game.ModeMemoryEver:
 		return "ever"
+	case game.ModeMemoryLastCombat:
+		return "last_combat"
 	}
 	return ""
 }
