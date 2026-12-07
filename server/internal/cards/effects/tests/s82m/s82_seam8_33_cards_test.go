@@ -497,3 +497,88 @@ func TestS833UnexpectedConversionDeclinedOnlyDraws(t *testing.T) {
 		t.Error("declining still exiled, searched or sought")
 	}
 }
+
+// --- Ghazbán Ogress -----------------------------------------------------------
+
+const s833OgressOracle = "6eb03f6c-9293-4403-8bd1-5e32629fc791"
+
+func TestS833GhazbanOgressIsRegisteredAndWhole(t *testing.T) {
+	spec, ok := effects.Lookup(s833OgressOracle)
+	if !ok || spec.Name != "Ghazbán Ogress" || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+		t.Fatalf("Ghazbán Ogress: %v %+v", ok, spec)
+	}
+}
+
+// s833StampWins sets each seat's games won today, as the lobby's stamp
+// at Start would have.
+func s833StampWins(g *game.Game, wins map[*game.Player]int) {
+	g.WithWriteLock(func() {
+		for p, n := range wins {
+			p.GamesWonOn = map[string]int{game.Today(): n}
+		}
+	})
+}
+
+func s833OgressEnters(t *testing.T, g *game.Game, owner *game.Player) uuid.UUID {
+	t.Helper()
+	id := effectstest.EnterFromHand(t, g, owner.ID, "Ghazbán Ogress", "Creature — Ogre", s833OgressOracle)
+	effectstest.PassPriorityAroundTable(t, g)
+	return id
+}
+
+func s833ControllerOf(t *testing.T, g *game.Game, id uuid.UUID) uuid.UUID {
+	t.Helper()
+	for _, c := range g.BattlefieldCardsForEffect() {
+		if c.InstanceID == id {
+			return c.Controller
+		}
+	}
+	t.Fatal("the Ogress is not on the battlefield")
+	return uuid.Nil
+}
+
+func TestS833GhazbanOgressGoesToThePlayerWithTheMostWinsToday(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := s833Seats(g)
+	s833StampWins(g, map[*game.Player]int{me: 1, opp: 3})
+	id := s833OgressEnters(t, g, me)
+	if got := s833ControllerOf(t, g, id); got != opp.ID {
+		t.Errorf("controller = %v, want the opponent with 3 wins today", got)
+	}
+}
+
+func TestS833GhazbanOgressStaysOnATieOrWithNoWins(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		me, opp int
+	}{{"tie", 2, 2}, {"no wins", 0, 0}, {"you lead", 2, 1}} {
+		t.Run(tc.name, func(t *testing.T) {
+			g := effectstest.NewCatalogGame(t)
+			me, opp := s833Seats(g)
+			s833StampWins(g, map[*game.Player]int{me: tc.me, opp: tc.opp})
+			id := s833OgressEnters(t, g, me)
+			if got := s833ControllerOf(t, g, id); got != me.ID {
+				t.Errorf("controller = %v, want you", got)
+			}
+		})
+	}
+}
+
+// Yesterday's wins are not "that day", and this table's match game won
+// today is.
+func TestS833GhazbanOgressReadsOnlyTodayAndFoldsThisMatch(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, opp := s833Seats(g)
+	g.WithWriteLock(func() {
+		opp.GamesWonOn = map[string]int{"2001-01-01": 5}
+		me.GamesWonOn = map[string]int{game.Today(): 1}
+		g.Match = &game.Match{BestOf: 3, Games: []game.MatchGame{
+			{Kind: game.OutcomeWin, Winner: opp.ID, EndedOn: game.Today()},
+			{Kind: game.OutcomeWin, Winner: opp.ID, EndedOn: game.Today()},
+		}}
+	})
+	id := s833OgressEnters(t, g, me)
+	if got := s833ControllerOf(t, g, id); got != opp.ID {
+		t.Errorf("controller = %v, want the opponent with 2 match wins today", got)
+	}
+}

@@ -35118,6 +35118,7 @@ match.games[]	object
 match.games[].cause	string
 match.games[].chooser	custom(uuid.UUID)
 match.games[].decidedMatch	bool
+match.games[].endedOn	string
 match.games[].kind	string
 match.games[].startingSeat	number:int
 match.games[].turns	number:int
@@ -112912,6 +112913,8 @@ seats[].finalBoard.hand[].typeLine	string
 seats[].firstSpellCast	object
 seats[].firstSpellCast.epoch	number:int
 seats[].firstSpellCast.id	custom(uuid.UUID)
+seats[].gamesWonOn	map:string
+seats[].gamesWonOn{}	number:int
 seats[].graveyard	object
 seats[].graveyard.cards	array
 seats[].graveyard.cards[]	object
