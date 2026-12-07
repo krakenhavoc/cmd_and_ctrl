@@ -237,7 +237,8 @@ func (g *Game) EmblemsForPlayer(playerID uuid.UUID) []EmblemView {
 		// emblem; ConspiraciesOf reads it.
 		// ADR 0231 / 0232: nor is a scheme (SchemesOf) or a vanguard
 		// (VanguardOf).
-		if IsConspiracy(c) || IsScheme(c) || IsVanguard(c) {
+		// S7-21: nor is a rank (RankOf).
+		if IsConspiracy(c) || IsScheme(c) || IsVanguard(c) || IsRank(c) {
 			continue
 		}
 		v := EmblemView{InstanceID: c.InstanceID, Label: c.Name, Level: c.RingTemptations}

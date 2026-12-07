@@ -2361,6 +2361,12 @@ type Spec struct {
 	// Ploy). Nil for every other card. ADR 0227's 2026-11-30 amendment.
 	Pregame *game.ConspiracyPregame
 
+	// Rank is a Rank card's start-of-game rules (S82 seam S7-21,
+	// game/rank.go): "You start at 50 life", "You choose the starting
+	// player", "You start the game with a Treasure token". Nil for every
+	// other card.
+	Rank *game.RankPregame
+
 	// XMatters declares that everything this card does scales with
 	// the announced X (CR 601.2b / 602.2b), so an announcement of
 	// X=0 does nothing at all: Fireball deals no damage, Soothsaying

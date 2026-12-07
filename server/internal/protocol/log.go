@@ -3983,6 +3983,12 @@ func renderSettingsText(e LogEvent) string {
 			return fmt.Sprintf("%s turned on Vanguard", who)
 		}
 		return fmt.Sprintf("%s turned off Vanguard", who)
+	case game.SettingRanks:
+		// S7-21.
+		if e.Choice == "true" {
+			return fmt.Sprintf("%s turned on Rank cards", who)
+		}
+		return fmt.Sprintf("%s turned off Rank cards", who)
 	case game.SettingCasual:
 		// Seam S7-32.
 		if e.Choice == "true" {

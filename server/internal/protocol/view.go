@@ -3318,6 +3318,13 @@ type PlayerView struct {
 	// command zone, CR 902.7) are the owner's alone.
 	Vanguard *VanguardView `json:"vanguard,omitempty"`
 
+	// Rank is this seat's Rank card in the command zone (S82 seam S7-21),
+	// on a table with the Rank cards option only; absent otherwise.
+	// Public: it is face up from the start. Its `zone_abilities` (the
+	// abilities it lets its owner activate from the command zone) are the
+	// owner's alone, as a vanguard's are.
+	Rank *CardView `json:"rank,omitempty"`
+
 	// Sideboard is the cards this seat owns outside the game (ADR 0191
 	// §7): the deck's sideboard, which only an effect that brings a card
 	// in from outside the game can reach. OWNER-ONLY: FilterViewFor
@@ -10462,6 +10469,7 @@ func stampZoneAbilities(g *game.Game, seats []PlayerView, exile *ZoneView) {
 		stampCompanionSpecialActions(g, seat, owner)
 		stampConspiracySpecialActions(g, seat, owner)
 		stampVanguardAbilities(g, seat, owner)
+		stampRankAbilities(g, seat, owner)
 		stampZoneAbilitiesInPile(g, &seat.Graveyard, game.ZoneGraveyard, owner, restricted)
 		stampZoneAbilitiesInPile(g, &seat.Command, game.ZoneCommand, owner, restricted)
 	}
@@ -10666,6 +10674,20 @@ func stampVanguardAbilities(g *game.Game, seat *PlayerView, owner uuid.UUID) {
 	}
 	if c, ok := g.VanguardOf(owner); ok {
 		seat.Vanguard.Card.ZoneAbilities = viewOfActivatedAbilities(g, c, owner, game.ZoneCommand, g.AnyActivationRestrictionsForEffect())
+	}
+}
+
+// stampRankAbilities puts the activated abilities of the seat's rank on
+// its view (S7-21), as stampVanguardAbilities does for a vanguard.
+// FilterViewFor keeps them for the owner alone.
+//
+// Runs under the read lock ViewOfGame already holds.
+func stampRankAbilities(g *game.Game, seat *PlayerView, owner uuid.UUID) {
+	if seat.Rank == nil {
+		return
+	}
+	if c, ok := g.RankOf(owner); ok {
+		seat.Rank.ZoneAbilities = viewOfActivatedAbilities(g, c, owner, game.ZoneCommand, g.AnyActivationRestrictionsForEffect())
 	}
 }
 
@@ -12544,6 +12566,12 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 	if c, ok := g.VanguardOf(p.ID); ok {
 		vanguard = &VanguardView{Card: viewOfCard(c), HandModifier: c.HandModifier, LifeModifier: c.LifeModifier}
 	}
+	// S7-21: the rank, public.
+	var rank *CardView
+	if c, ok := g.RankOf(p.ID); ok {
+		v := viewOfCard(c)
+		rank = &v
+	}
 	// ADR 0191 §7: the sideboard. FilterViewFor keeps the cards for the
 	// owner alone; the count is public.
 	var sideboard []CardView
@@ -12615,6 +12643,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Companion:            companion,
 		Conspiracies:         conspiracies,
 		Vanguard:             vanguard,
+		Rank:                 rank,
 		Sideboard:            sideboard,
 		SideboardCount:       len(sideboard),
 		AttractionDeckCount:  len(p.AttractionDeckCards()),
@@ -13135,6 +13164,15 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 				v.Card.SpecialActions = nil
 			}
 			out.Vanguard = &v
+		}
+		// S7-21: the rank likewise.
+		if p.Rank != nil {
+			r := *p.Rank
+			if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
+				r.ZoneAbilities = nil
+				r.SpecialActions = nil
+			}
+			out.Rank = &r
 		}
 		// ADR 0191 §7: the sideboard is its owner's to read and nobody
 		// else's: not an opponent, not a spectator, not the admin view,
@@ -16307,6 +16345,9 @@ type TableSettingsView struct {
 	// Vanguard deals each player a vanguard card (ADR 0232). Fixed once
 	// the game is active.
 	Vanguard bool `json:"vanguard,omitempty"`
+	// Ranks deals each player a Rank card (S7-21). Fixed once the game is
+	// active.
+	Ranks bool `json:"ranks,omitempty"`
 	// Archenemy is the Archenemy option (ADR 0231): omitted when off, -1
 	// for an archenemy chosen at random as the game starts, or the
 	// 1-based seat the host chose. Fixed once the game is active.
@@ -16410,6 +16451,7 @@ func viewOfTableSettings(s game.TableSettings) *TableSettingsView {
 		AwayAfter:     s.EffectiveAwayAfter(),
 		Planechase:    s.Planechase,
 		Vanguard:      s.Vanguard,
+		Ranks:         s.Ranks,
 		Archenemy:     s.Archenemy,
 		Format:        string(storedFormatOf(s)),
 		BestOf:        storedBestOfOf(s),

@@ -31,6 +31,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Actualize and empower Jace (S7-16, #6479)](#actualize-and-empower-jace-s7-16-6479)
   - [Specialize (S7-07, #6479)](#specialize-s7-07-6479)
   - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
+  - [Rank cards (S7-21, #6479)](#rank-cards-s7-21-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
@@ -1113,6 +1114,18 @@ vanguard file is what puts the card in the pool. In a test,
 `effectstest.GiveVanguard(t, g, p, oracle, hand, life)` puts it in a seat's
 command zone and returns its instance ID, which `ActivateCatalogAbility`
 takes. "You begin the game with …" has no hook yet.
+
+### Rank cards (S7-21, #6479)
+
+Rank cards ride the vanguard shape (ADR 0232's 2026-12-06 amendment,
+`game/rank.go`): on a table with the Rank cards option each seat is dealt one
+at random, into the emblem container. Write the abilities as a vanguard's; an
+activated ability declares `Zones: effects.RankZone`, and "Activate only once"
+is `OnlyOnce: true`. Start-of-game text is data on `Spec.Rank`
+(`game.RankPregame`): `StartingLife`, `ChoosesStartingPlayer`,
+`StartingTokens`. Only a catalogued rank is dealt. In a test,
+`effectstest.GiveRank(t, g, p, oracle)` puts it in a seat's command zone and
+returns its instance ID.
 
 ### Commander-rule variants (S7-22, #6479)
 

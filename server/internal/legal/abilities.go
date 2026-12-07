@@ -170,6 +170,10 @@ func (e *enumerator) activatedMoves() {
 	if v, ok := g.VanguardOf(e.seat); ok {
 		e.abilityMovesForSource(&v, game.ZoneCommand, restricted)
 	}
+	// S7-21: and the seat's rank, in the same container.
+	if r, ok := g.RankOf(e.seat); ok {
+		e.abilityMovesForSource(&r, game.ZoneCommand, restricted)
+	}
 	// CR 113.6 / ADR 0106 §1 amendment 2026-10-16 (#1865): an ability of
 	// a SPELL that functions while it is on the stack (Lightning Storm).
 	// A spell has a controller (CR 112.2), so the walk is the

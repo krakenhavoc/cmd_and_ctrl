@@ -81,6 +81,10 @@ type CardDef struct {
 	// the deal. Nil for every other card. ADR 0227's 2026-11-30
 	// amendment; see conspiracy_pregame.go.
 	Pregame *ConspiracyPregame
+	// Rank is a Rank card's start-of-game rules (S82 seam S7-21,
+	// rank.go): a starting life total, "you choose the starting player",
+	// tokens its owner starts the game with. Nil for every other card.
+	Rank *RankPregame
 	// DraftPregameExile is "Before you shuffle your deck to start the
 	// game, you may reveal this card from your deck and exile ... you
 	// drafted that isn't in your deck" (draft_pregame.go, #6102). Nil for

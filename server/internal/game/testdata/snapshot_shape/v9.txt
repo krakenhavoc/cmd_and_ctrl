@@ -119530,6 +119530,7 @@ settings.format	string
 settings.freeFirstMulligan	bool
 settings.freeMulligans	number:int
 settings.planechase	bool
+settings.ranks	bool
 settings.startingLife	number:int
 settings.undoLimit	number:int
 settings.undoScope	string

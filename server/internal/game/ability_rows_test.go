@@ -36,6 +36,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"StartingIntensity":          "a number the card's effects read (S7-14, intensity.go), not an ability row",
 	"StartingPlayer":             "Power Play's \"you are the starting player\", read once as the deal begins (starting_player_conspiracy.go), not an ability row",
 	"Pregame":                    "a conspiracy's start-of-game rules (starting hand size, extra hands, a number chosen before the deal), read as the deal begins (conspiracy_pregame.go), not an ability row",
+	"Rank":                       "a Rank card's start-of-game rules (starting life, who chooses the starting player, starting tokens), read as the game begins (rank.go, S7-21), not an ability row",
 	"TargetMode":                 "the spell's target hint",
 	"Targets":                    "the spell's target clause",
 	"ReturnedAura":               "the enchant clause of the card's Aura form, read by CR 303.4f's host choice and CR 704.5m (#2809)",
