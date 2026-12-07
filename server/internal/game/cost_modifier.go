@@ -2096,9 +2096,11 @@ func manaCostForValue(c Card) string {
 		return meldedManaCost(c)
 	}
 	if c.Layout == LayoutTransform && c.ActiveFace != 0 && len(c.Faces) > 0 {
-		return c.Faces[0].ManaCost
+		return perpetualManaCostOf(&c, c.Faces[0].ManaCost)
 	}
-	return c.ManaCost
+	// S8-01: a perpetual change to the card's mana cost is its mana cost
+	// (perpetual_mana_cost.go).
+	return perpetualManaCostOf(&c, c.ManaCost)
 }
 
 // ManaValueWithX is the card's mana value as a spell on the stack,
