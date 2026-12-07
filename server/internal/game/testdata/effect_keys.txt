@@ -3416,6 +3416,8 @@ option option-pick/astarions-thirst-commander
 option option-pick/athreos-god-of-passage-pay-or-return
 option option-pick/atraxas-skitterfang-keyword
 option option-pick/attach-source-to-player
+option option-pick/auntie-ant-multiblight
+option option-pick/auntie-ant-remove-counter
 option option-pick/aven-courier-counter
 option option-pick/backdraft-player
 option option-pick/backdraft-spell
