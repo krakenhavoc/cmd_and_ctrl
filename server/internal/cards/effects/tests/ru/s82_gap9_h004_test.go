@@ -142,3 +142,142 @@ func TestGap9H004BloodbileSwarmWatchesEveryPlayer(t *testing.T) {
 		t.Error("a discarded instant was exiled")
 	}
 }
+
+// --- Dr. Julius Jumblemorph --------------------------------------------------
+
+const (
+	gap9H004Jumblemorph = "38f43685-7aab-4a0e-8a46-717632b50694"
+	gap9H004Engine      = "50e6558d-5a70-4c12-9c3e-a9657ef26222" // Gnome-Made Engine, a host
+	gap9H004Steam       = "7ddc0b0a-75f6-413c-8bcc-c7a1bccb1c2f" // Steam-Powered, an augment card
+)
+
+func TestGap9H004JumblemorphIsRegisteredFull(t *testing.T) {
+	effectstest.StdRegisteredFull(t, gap9H004Jumblemorph, "Dr. Julius Jumblemorph")
+}
+
+// gap9H004JumblemorphTable puts Jumblemorph onto my battlefield, Steam-Powered
+// and a non-augment creature into my library (and, with inYard, a second
+// Steam-Powered into my graveyard), and the host into my hand.
+func gap9H004JumblemorphTable(t *testing.T) (*game.Game, *game.Player, game.Card, game.Card, game.Card) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.B12Push(g, me.ID, "Dr. Julius Jumblemorph", "Legendary Creature", gap9H004Jumblemorph, 4, 4)
+	steam := game.Card{InstanceID: uuid.New(), Name: "Steam-Powered", TypeLine: "Artifact Creature — Construct", OracleID: gap9H004Steam, Toughness: 4, Owner: me.ID, Controller: me.ID}
+	bear := game.Card{InstanceID: uuid.New(), Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID}
+	yard := game.Card{InstanceID: uuid.New(), Name: "Steam-Powered", TypeLine: "Artifact Creature — Construct", OracleID: gap9H004Steam, Toughness: 4, Owner: me.ID, Controller: me.ID}
+	me.Library.PushTop(steam)
+	me.Library.PushTop(bear)
+	me.Graveyard.PushTop(yard)
+	return g, me, steam, bear, yard
+}
+
+func gap9H004EnterHost(t *testing.T, g *game.Game, me *game.Player) uuid.UUID {
+	t.Helper()
+	return effectstest.EnterCard(t, g, me.ID, game.Card{Name: "Gnome-Made Engine", TypeLine: "Host Artifact Creature — Construct", OracleID: gap9H004Engine, ManaCost: "{4}", Power: 2, Toughness: 2})
+}
+
+// Jumblemorph is every creature type, on the battlefield and in a library.
+func TestGap9H004JumblemorphIsEveryCreatureType(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	id := effectstest.B12Push(g, me.ID, "Dr. Julius Jumblemorph", "Legendary Creature", gap9H004Jumblemorph, 4, 4)
+	c, _ := g.LookupCardForEffect(id)
+	for _, sub := range []string{"Elf", "Sliver", "Gnome"} {
+		if !c.HasSubtype(sub) {
+			t.Errorf("Jumblemorph is not a %s", sub)
+		}
+	}
+	lib := game.Card{InstanceID: uuid.New(), Name: "Dr. Julius Jumblemorph", TypeLine: "Legendary Creature", OracleID: gap9H004Jumblemorph, Keywords: []string{game.KeywordChangeling}, Owner: me.ID, Controller: me.ID}
+	if !lib.HasSubtype("Wizard") {
+		t.Error("the card in a library is not every creature type")
+	}
+}
+
+// A host entering: yes, search the library, find Steam-Powered (the
+// non-augment creature is not offered), and it is combined with that host.
+func TestGap9H004JumblemorphCombinesAnAugmentFromTheLibrary(t *testing.T) {
+	g, me, steam, bear, yard := gap9H004JumblemorphTable(t)
+	host := gap9H004EnterHost(t, g, me)
+	gap9H004AnswerMay(t, g, me, true)
+	effectstest.AnswerSearchZones(t, g, me.ID, game.SearchZoneLibrary)
+	c := effectstest.SearchChoiceFor(g, me.ID)
+	if c == nil || !effectstest.HasID(c.SearchCards, steam.InstanceID) || effectstest.HasID(c.SearchCards, bear.InstanceID) || effectstest.HasID(c.SearchCards, yard.InstanceID) {
+		t.Fatalf("library search offered %+v, want Steam-Powered from the library only", c)
+	}
+	effectstest.AnswerSearchByID(t, g, me.ID, steam.InstanceID)
+	effectstest.PassPriorityAroundTable(t, g)
+	got := effectstest.FindBattlefieldCardForTest(g, host)
+	if got == nil || got.Name != "Steam-PoweredGnome-Made Engine" {
+		t.Fatalf("combined creature %+v", got)
+	}
+	if me.Library.Contains(steam.InstanceID) || g.Battlefield.Contains(steam.InstanceID) {
+		t.Error("Steam-Powered is still a card of its own")
+	}
+	if effectstest.SearchEventCount(g) == 0 {
+		t.Error("the library was searched but no search happened")
+	}
+}
+
+// From the graveyard alone: the library is not searched, and a creature that
+// is not a host entering does not trigger.
+func TestGap9H004JumblemorphCombinesFromTheGraveyardAndIgnoresNonHosts(t *testing.T) {
+	g, me, steam, _, yard := gap9H004JumblemorphTable(t)
+	before := effectstest.LibraryOrder(me)
+	effectstest.EnterCreature(t, g, me.ID, "Plain Bear", 2, 2)
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.SearchChoiceFor(g, me.ID) != nil || effectstest.OwedMays(g, me.ID) > 0 {
+		t.Fatal("a creature that is not a host triggered Jumblemorph")
+	}
+	host := gap9H004EnterHost(t, g, me)
+	gap9H004AnswerMay(t, g, me, true)
+	effectstest.AnswerSearchZones(t, g, me.ID, game.SearchZoneGraveyard)
+	effectstest.AnswerSearchByID(t, g, me.ID, yard.InstanceID)
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := effectstest.FindBattlefieldCardForTest(g, host); got == nil || got.Name != "Steam-PoweredGnome-Made Engine" {
+		t.Fatalf("combined creature %+v", got)
+	}
+	if me.Graveyard.Contains(yard.InstanceID) {
+		t.Error("the graveyard Steam-Powered is still in the graveyard")
+	}
+	if !me.Library.Contains(steam.InstanceID) || !slices.Equal(effectstest.LibraryOrder(me), before) || effectstest.SearchEventCount(g) != 0 {
+		t.Error("the library was touched though only the graveyard was searched")
+	}
+}
+
+// "You may": declining searches nothing and combines nothing.
+func TestGap9H004JumblemorphMayDecline(t *testing.T) {
+	g, me, _, _, _ := gap9H004JumblemorphTable(t)
+	host := gap9H004EnterHost(t, g, me)
+	gap9H004AnswerMay(t, g, me, false)
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := effectstest.FindBattlefieldCardForTest(g, host); got == nil || got.Name != "Gnome-Made Engine" {
+		t.Fatalf("host %+v, want it uncombined", got)
+	}
+	if effectstest.SearchChoiceFor(g, me.ID) != nil {
+		t.Error("a search was offered after declining")
+	}
+}
+
+// gap9H004AnswerMay passes priority until Jumblemorph's "you may" is asked and
+// answers it.
+func gap9H004AnswerMay(t *testing.T, g *game.Game, me *game.Player, yes bool) {
+	t.Helper()
+	for i := 0; i < 16; i++ {
+		if effectstest.LatestTriggerPrompt(g, me.ID) != nil {
+			effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, yes)
+			return
+		}
+		if effectstest.LatestConfirmFor(g, me.ID) != nil {
+			effectstest.AnswerMayChoice(t, g, me.ID, yes)
+			return
+		}
+		if effectstest.LatestChoiceOfKind(g, game.PendingChoiceTriggerOrder) != nil {
+			effectstest.AnswerAnyTriggerOrderPrompt(t, g, me.ID)
+			continue
+		}
+		_ = g.PassPriority()
+	}
+	t.Fatalf("Jumblemorph's may was never asked (stack %d, pending %d, choices %d)", len(g.StackMeta), len(g.PendingTriggers), len(g.PendingChoices))
+}
