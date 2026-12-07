@@ -1244,6 +1244,9 @@ type cardSnapshot struct {
 	// Additive within v8; absent means unflipped, which is true of every
 	// file written before flip cards could flip.
 	Flipped bool `json:"flipped,omitempty"`
+	// SleevedTransformed is Card.SleevedTransformed (Plant a Sapling): the
+	// card is back face up in every zone. Additive; absent means not.
+	SleevedTransformed bool `json:"sleevedTransformed,omitempty"`
 	// CounterStampedAt is Card.CounterStampedAt (ADR 0101): the CR
 	// 613.7c timestamp of each keyword counter kind. Additive within v7;
 	// an older file has none, and an unstamped keyword counter is
@@ -3506,6 +3509,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Controller:                 c.Controller,
 		Tapped:                     c.Tapped,
 		Flipped:                    c.Flipped,
+		SleevedTransformed:         c.SleevedTransformed,
 		NextUntapSkips:             snapshotUntapSkips(c.NextUntapSkips),
 		BattleX:                    c.BattleX,
 		BattleY:                    c.BattleY,
@@ -4764,6 +4768,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Controller:                 c.Controller,
 		Tapped:                     c.Tapped,
 		Flipped:                    c.Flipped,
+		SleevedTransformed:         c.SleevedTransformed,
 		NextUntapSkips:             restoreUntapSkips(c.NextUntapSkips),
 		BattleX:                    c.BattleX,
 		BattleY:                    c.BattleY,

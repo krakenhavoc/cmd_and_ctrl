@@ -342,6 +342,10 @@ func (c Card) CastableFaces() []int {
 	if len(c.Faces) < 2 {
 		return []int{0}
 	}
+	if c.sleevedBackFace() {
+		// Plant a Sapling (sleeved_transformed.go): the back face only.
+		return []int{1}
+	}
 	if c.Layout == LayoutModalDFC || c.Layout == LayoutAdventure || c.Layout == LayoutSplit || c.Layout == LayoutPrototype {
 		out := make([]int, len(c.Faces))
 		for i := range c.Faces {
@@ -394,7 +398,7 @@ func CastableFacesUnder(c Card, perm *CastPermission, player uuid.UUID) []int {
 // case and the default for every parameter that arrives unset.
 func faceCastable(c Card, i int) bool {
 	if i == 0 {
-		return true
+		return !c.sleevedBackFace()
 	}
 	for _, f := range c.CastableFaces() {
 		if f == i {
@@ -445,6 +449,11 @@ func faceForCastLocked(c Card, want int, grant *CastPermission, playerID uuid.UU
 	// question itself, ahead of both rules above. See faceForClaimLocked.
 	if offer := faceCastingClaim(c, claim); offer != nil {
 		return faceForClaimLocked(c, want, grant, playerID, offer)
+	}
+	if want == 0 && c.sleevedBackFace() {
+		// The unset face of a sleeved-transformed card is the face it
+		// shows, the only one it may be cast as (sleeved_transformed.go).
+		want = 1
 	}
 	if faces, ok := grant.GrantsFaces(playerID); ok {
 		// A grant for a face the card does not have is REFUSED, not

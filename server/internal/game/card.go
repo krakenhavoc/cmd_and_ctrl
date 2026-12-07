@@ -1881,6 +1881,9 @@ type Card struct {
 	// 110.5c). Written only by flip.go and MoveCard.
 	Flipped bool
 
+	// SleevedTransformed lives in the bool block at the end of Card, for
+	// alignment.
+
 	// IsCommander marks a card as a commander for the Commander format.
 	// Commanders live in the command zone at game start.
 	IsCommander bool
@@ -2471,6 +2474,18 @@ type Card struct {
 	// it (HasContraptionBack). It seats the card in its owner's
 	// Contraption deck and drives the scrapheap replacement.
 	ContraptionBack bool
+
+	// SleevedTransformed marks a transform card its own front face put
+	// into a library "transformed" (Plant a Sapling, a Mystery Booster 2
+	// playtest card: "shuffle this spell into its owner's library
+	// transformed. (For playtesting purposes, put it into its sleeve upside
+	// down.)"). The card is back face up from then on in every zone, an
+	// exception to CR 712.8a that the card itself prints, and it may be
+	// cast as its back face only (CastableFaces): "You can't cast this face
+	// unless it's been transformed by the front face." Written only by
+	// SleeveTransformedInLibraryForEffect; never cleared, since the card
+	// stays upside down in its sleeve. See sleeved_transformed.go.
+	SleevedTransformed bool
 
 	// ArtifactTextRef records whether the card's printed rules text
 	// uses the word artifact or Contraption, per ArtifactTextRefInText

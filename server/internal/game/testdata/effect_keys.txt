@@ -7328,6 +7328,8 @@ tail then/photon-mighty-marvel-color-chosen
 tail then/pitchstone-wall-return
 tail then/plague-boiler-destroy
 tail then/planetary-annihilation-damage
+tail then/plant-a-sapling-sleeve-and-shuffle
+tail then/plant-a-sapling-tuck-transformed
 tail then/play-with-fire-scry
 tail then/player-protection-from-chosen-color-until-eot
 tail then/pollen-lullaby-clashed

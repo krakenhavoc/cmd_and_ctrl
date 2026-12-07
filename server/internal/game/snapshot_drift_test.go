@@ -454,6 +454,10 @@ var cardFields = plan(
 	// a copy effect reading the copier's status would pick the wrong
 	// half (CR 707.3).
 	"Flipped", carried, "",
+	// Plant a Sapling: the card stays back face up in every zone, and
+	// only its back face may be cast. Carried: a restore that dropped it
+	// would reset the card to a front face it can no longer show.
+	"SleevedTransformed", carried, "",
 	"NextUntapSkips", carried, "",
 	"BattleX", carried, "",
 	"BattleY", carried, "",
