@@ -345,6 +345,7 @@ body giant-caterpillar/butterfly
 body giant-oyster/draw-step-minus-counter
 body giant-oyster/remove-minus-counters
 body gift-of-immortality/return-aura
+body gilded-ambusher/each-opponent-exiles
 body gilgamesh/attach-equipment
 body gilraen-dunedain-protector/return-with-counters
 body gimli-mournful-avenger/fight
@@ -4693,6 +4694,8 @@ run prompt-run/genesis-device-sacrifice
 run prompt-run/geothermal-kami-return
 run prompt-run/ghouls-night-out-return
 run prompt-run/gideons-sacrifice-redirect
+run prompt-run/gilded-ambusher-chosen
+run prompt-run/gilded-ambusher-sacrifice
 run prompt-run/gisas-favorite-shovel-walker
 run prompt-run/glorifier-of-suffering-sacrifice
 run prompt-run/gluttonous-hellkite-sacrificed
@@ -6089,6 +6092,7 @@ tail mass/gain-life-for-each
 tail mass/gain-two-life-for-each
 tail mass/genesis-of-the-daleks-drain
 tail mass/gerrymandering-deal
+tail mass/gilded-ambusher-exiled
 tail mass/grand-ossuary-exiled
 tail mass/hour-of-glory-god-hand
 tail mass/indomitable-creativity-reveal
@@ -6585,6 +6589,7 @@ tail sacrificed-one/prompt-run/gap-b219-gut-true-soul-zealot-sacrifice
 tail sacrificed-one/prompt-run/gastal-blockbuster-sacrifice
 tail sacrificed-one/prompt-run/gearbane-orangutan-sacrifice
 tail sacrificed-one/prompt-run/general-traag-sacrifice
+tail sacrificed-one/prompt-run/gilded-ambusher-sacrifice
 tail sacrificed-one/prompt-run/glorifier-of-suffering-sacrifice
 tail sacrificed-one/prompt-run/greven-predator-captain-sacrifice
 tail sacrificed-one/prompt-run/grist-the-hunger-tide-sacrifice
