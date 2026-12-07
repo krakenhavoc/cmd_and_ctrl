@@ -27,10 +27,13 @@ func init() {
 		Name:         "Jhoira of the Ghitu Avatar",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label:  "{3}, Discard a card: Copy three instant cards chosen at random. You may cast one of the copies without paying its mana cost.",
-			Zones:  effects.VanguardZone,
-			Cost:   effects.Plus(effects.ManaCost("{3}"), effects.DiscardACard()),
-			Effect: jhoiraAvatarCopyThree("instant"),
+			Label: "{3}, Discard a card: Copy three instant cards chosen at random. You may cast one of the copies without paying its mana cost.",
+			Zones: effects.VanguardZone,
+			Cost:  effects.Plus(effects.ManaCost("{3}"), effects.DiscardACard()),
+			// A random instant: nothing the controller can aim at a
+			// spell on the stack, so card value (ADR 0142).
+			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Effect:  jhoiraAvatarCopyThree("instant"),
 		}, {
 			Label:        "{3}, Discard a card: Copy three sorcery cards chosen at random. You may cast one of the copies without paying its mana cost. Activate only as a sorcery.",
 			Zones:        effects.VanguardZone,

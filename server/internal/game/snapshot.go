@@ -2400,10 +2400,10 @@ type pendingChoiceSnapshot struct {
 	NotBasicLandName bool `json:"notBasicLandName,omitempty"`
 	// #6097: Psychic Paper's "a creature card name". Additive within v9.
 	CreatureCardName bool        `json:"creatureCardName,omitempty"`
+	ScryCards        []uuid.UUID `json:"scryCards,omitempty"`
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
 	// Additive within the version.
 	NameVocabulary []string `json:"nameVocabulary,omitempty"`
-	ScryCards        []uuid.UUID `json:"scryCards,omitempty"`
 	// ADR 0088: which lanes a put_in_library answer may use.
 	LibraryPlacement LibraryPlacement `json:"libraryPlacement,omitempty"`
 	// #1298: the put_in_library top lane's exact count and depth.

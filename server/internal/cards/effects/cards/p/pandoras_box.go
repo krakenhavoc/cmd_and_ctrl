@@ -30,8 +30,9 @@ func init() {
 		Name:         "Pandora's Box",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label:   "{3}, {T}: Choose a random summon card from all players' decks. For each player, flip a coin. If the flip ends up heads, put a token creature into play and treat it as though an exact copy of the chosen summon card were just played.",
-			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1},
+			Label: "{3}, {T}: Choose a random summon card from all players' decks. For each player, flip a coin. If the flip ends up heads, put a token creature into play and treat it as though an exact copy of the chosen summon card were just played.",
+			// Creature tokens at instant speed: blockers (ADR 0142).
+			Purpose: game.Purpose{Tokens: 1, CreatureTokens: 1, Answers: game.AnswerMakesBlocker},
 			Cost:    effects.Plus(effects.ManaCost("{3}"), effects.TapCost()),
 			Effect:  pandorasBoxResolve,
 		}},
