@@ -1264,12 +1264,7 @@ type Card struct {
 	// Added in S42 (#653, #664).
 	Provenance CastProvenance
 
-	// Unearthed is "it was unearthed" (S9-14, #6479, Malfegor Avatar): set
-	// on the graveyard card by unearth just before it returns
-	// (MarkUnearthedForEffect), kept by that return and by the unearthed
-	// permanent's move to exile, and cleared by every other move (MoveCard,
-	// unearthedMoveKeepsMark). Additive within the snapshot version (#522).
-	Unearthed bool
+	// Unearthed (S9-14) is in the bool block at the end of Card.
 
 	// CraftedWith is CR 702.167c's link (ADR 0137): the objects the
 	// craft ability that put this permanent onto the battlefield exiled
@@ -2488,6 +2483,14 @@ type Card struct {
 	// carried by the snapshot, cleared when the permanent leaves the
 	// battlefield (CR 400.7). Not a copiable value (CR 707.2).
 	TributePaid bool
+
+	// Unearthed is "it was unearthed" (S9-14, #6479, Malfegor Avatar): set
+	// on the graveyard card by unearth just before it returns
+	// (MarkUnearthedForEffect), kept by that return and by the unearthed
+	// permanent's move to exile, and cleared by every other move (MoveCard,
+	// unearthedMoveKeepsMark). Carried by the snapshot; not a copiable
+	// value. Additive within the snapshot version (#522).
+	Unearthed bool
 
 	// stackColored says stackColors is the spell's colour (#6088,
 	// spell_colors.go; documented beside stackColors, kept here for
