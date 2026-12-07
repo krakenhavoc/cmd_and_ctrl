@@ -418,7 +418,9 @@ export function attachmentHostIDs(battlefield: readonly CardView[]): Set<string>
 
 /**
  * graveyardHostLabels names the card each Aura on the battlefield
- * enchants in a graveyard (ADR 0154 decision 8, #1780): Animate Dead
+ * enchants off the battlefield: in a graveyard (ADR 0154 decision 8,
+ * #1780), and since S9-04 in a command zone, in exile or on the stack (a
+ * Commander enchantment follows its commander there): Animate Dead
  * resolves attached to a creature card in a graveyard and stays there
  * while its enters trigger waits, which is when an opponent decides
  * whether to exile that card. Keyed by the Aura's instance id, valued
@@ -431,12 +433,25 @@ export function attachmentHostIDs(battlefield: readonly CardView[]): Set<string>
 export function graveyardHostLabels(
   battlefield: readonly CardView[] | undefined,
   seats: readonly PlayerView[] | undefined,
+  exile?: readonly CardView[],
+  stack?: readonly CardView[],
 ): Record<string, string> {
   const where = new Map<string, string>();
   for (const s of seats ?? []) {
     for (const c of s.graveyard?.cards ?? []) {
       where.set(c.instance_id, `${c.name} in ${s.name}'s graveyard`);
     }
+    // S9-04: a Commander enchantment (Taught by Serra) stays attached to
+    // its commander in the command zone, in exile and on the stack.
+    for (const c of s.command?.cards ?? []) {
+      where.set(c.instance_id, `${c.name} in ${s.name}'s command zone`);
+    }
+  }
+  for (const c of exile ?? []) {
+    if (c.name) where.set(c.instance_id, `${c.name} in exile`);
+  }
+  for (const c of stack ?? []) {
+    if (c.name) where.set(c.instance_id, `${c.name} on the stack`);
   }
   const out: Record<string, string> = {};
   for (const c of battlefield ?? []) {

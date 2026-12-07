@@ -647,9 +647,19 @@ type TargetSpec struct {
 	Players bool
 
 	// Zones lists the card zones a card target may live in
-	// (ZoneBattlefield, ZoneStack, ZoneGraveyard, ZoneExile). Empty means no
-	// card targets.
+	// (ZoneBattlefield, ZoneStack, ZoneGraveyard, ZoneExile, and since
+	// S9-02 ZoneCommand). Empty means no card targets.
 	Zones []ZoneKind
+
+	// FollowsCommander marks an Aura's enchant clause as a Commander
+	// enchantment's (S9-04, attach_commander.go): "This aura enchants a
+	// commander creature, and remains attached to the creature as it
+	// moves between any face-up zones." The Aura stays attached to the
+	// commander card across its zone changes (no CR 400.7 epoch pin) while
+	// that card is on the battlefield, in a command zone, a graveyard,
+	// face-up exile or on the stack, and is judged by this clause only on
+	// the battlefield.
+	FollowsCommander bool
 
 	// CardOK is the candidate predicate for card targets. Receives
 	// the live game, the caster, the candidate, and the zone it was
@@ -2208,6 +2218,17 @@ func (g *Game) zonesOfKindLocked(kind ZoneKind) []*Zone {
 		for _, p := range g.Seats {
 			if p != nil && p.Hand != nil {
 				out = append(out, p.Hand)
+			}
+		}
+		return out
+	case ZoneCommand:
+		// S9-04: "You can cast it on a Commander in your command zone"
+		// (the Commander enchantments). Every seat's command zone, a
+		// public zone, narrowed by the spec's own predicate.
+		out := make([]*Zone, 0, len(g.Seats))
+		for _, p := range g.Seats {
+			if p != nil && p.Command != nil {
+				out = append(out, p.Command)
 			}
 		}
 		return out

@@ -610,6 +610,11 @@ func (g *Game) attachmentLegalLocked(c *Card) bool {
 	if c.EnchantSwapped {
 		return g.swappedEnchantAdmitsLocked(c, c.AttachedTo)
 	}
+	// S9-04: a Commander enchantment follows its commander across the
+	// face-up zones, so it is judged before the CR 400.7 epoch pin.
+	if ok, judged := g.commanderEnchantmentLegalLocked(c); judged {
+		return ok
+	}
 	// ADR 0154 decision 3, CR 400.7 / CR 303.4c: a host OFF the
 	// battlefield (Animate Dead's graveyard card) is the object it was at
 	// the attach only while its epoch is unchanged. A card that left the
@@ -769,6 +774,9 @@ func (g *Game) attachmentSBALocked() bool {
 		bestowed bool
 	}
 	var doomed []doomedAttachment
+	// S9-04: a Commander enchantment's link follows its commander to the
+	// object it is now (attach_commander.go).
+	g.followCommandersLocked()
 	for i := range g.Battlefield.Cards {
 		c := &g.Battlefield.Cards[i]
 		// NOT gated on IsAttached: CR 704.5m's condition is "attached

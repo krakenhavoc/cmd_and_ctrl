@@ -375,6 +375,33 @@ describe("graveyardHostLabels", () => {
     });
   });
 
+  // S9-04: a Commander enchantment follows its commander off the board.
+  it("names a commander a Commander enchantment enchants in a command zone, exile or on the stack", () => {
+    const cmdr = card({ instance_id: "cmdr", name: "Atraxa", owner: "b" });
+    const b = seat("b", {
+      name: "Bea",
+      command: { kind: "command", owner: "b", count: 1, cards: [cmdr] },
+    });
+    const aura = card({
+      instance_id: "taught",
+      type_line: "Enchantment — Aura",
+      attached_to: { kind: "card", id: "cmdr" },
+    });
+    expect(graveyardHostLabels([aura], [seat("a"), b])).toEqual({
+      taught: "Atraxa in Bea's command zone",
+    });
+    const onStack = { ...aura, attached_to: { kind: "card" as const, id: "spell" } };
+    const spell = card({ instance_id: "spell", name: "Atraxa" });
+    expect(graveyardHostLabels([onStack], [seat("a")], [], [spell])).toEqual({
+      taught: "Atraxa on the stack",
+    });
+    const inExile = { ...aura, attached_to: { kind: "card" as const, id: "gone" } };
+    const gone = card({ instance_id: "gone", name: "Atraxa" });
+    expect(graveyardHostLabels([inExile], [seat("a")], [gone])).toEqual({
+      taught: "Atraxa in exile",
+    });
+  });
+
   it("leaves out an Aura on a permanent and a Curse on a player", () => {
     const bear = creature("bear", 2);
     const aura = card({

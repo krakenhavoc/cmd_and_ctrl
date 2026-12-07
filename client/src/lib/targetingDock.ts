@@ -68,6 +68,10 @@ function modeHint(mode: TargetingMode | string | undefined): string {
     // opens like a graveyard; the sentence says where to look.
     case "card_in_exile":
       return "a card in exile (open a player's exile pile)";
+    // S9-04: a Commander enchantment's clause reaches your command zone,
+    // which the viewer opens like a graveyard.
+    case "commander_creature":
+      return "a commander creature, or your commander (open your command zone)";
     default:
       return "a target";
   }
