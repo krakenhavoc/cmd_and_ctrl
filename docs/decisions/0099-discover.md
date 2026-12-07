@@ -484,3 +484,17 @@ The card's rulings could not be read: this session's network refused api.scryfal
 
 - Discord, Lord of Disharmony ships `Full`.
 - One package hook, one game entry point, two on-disk keys. No snapshot field, no closure-census line.
+
+## Amendment 2026-12-07: prismatic and the other digital-only definitions (S8-34, #6479)
+
+**Status:** Accepted · 2026-12-07 · S82 — Card coverage: sets outside Standard, newest first. **Decided by:** the owner, answer (a) to Q16 of `s82/GAP8PLAN.md`: transcribe the definitions Wizards published into a checked-in file with sources (`s82/data/q16_digital_definitions.json` on `work/s82-cards`); where the file marks a source secondary, the card's oracle text decides.
+
+**Decision.**
+
+1. **Prismatic is a keyword, granted perpetually.** Its reminder text is "Mana of any type can be spent to cast prismatic spells". No card prints it, so it rides `Card.PerpetualKeywords` (the 2026-11-24 amendment's item 4) as the canonical token `prismatic` (`game.KeywordPrismatic`) and follows the card through every zone. The one cast pricer (`printedCostLocked`) widens the cost of a prismatic spell exactly as a permission's "mana of any type" widens it (`asAnyTypeCost`): coloured and `{C}` symbols admit any mana, the printed colour is still preferred, a snow `{S}` still needs a snow source, and the price shown and the mana value stay the printed ones (CR 609.4b). The catalog side is `effects.GainPrismatic`, `ThenPerpetuallyGainsPrismatic` (a conjure's keyed tail) and `ConjureDuplicatesWithPrismatic`.
+2. **Spellbooks.** Bind to Secrecy's and Ominous Traveler's lists are names from the Wizards card image galleries (`effects/spellbooks_s8_34.go`), each with a printed record from Scryfall (`effects/spellbook_cards_s8_34.go`), as Q3 decided for the GAP7 spellbooks.
+3. **"An opponent's library."** A conjure from "a random card from an opponent's library" has the controller choose the opponent as it resolves (not a target), then picks on the keyed random stream (`ConjureRandomFromAnOpponentsLibraryWithPrismatic`).
+
+**Left out.** Enter the Eternities (Wizards published no ability pool), Faerie Dragon and Whimsy (no published pool), per the answer. Summitfest Closing Ceremony: covercast is the card's own trigger, the file's all-zones behaviour is secondary, and by the oracle text and CR 113.6 an instant's trigger works only while it is on the stack, where the engine walks no trigger of a spell for another spell's cast. Ominous Traveler: its drafted card perpetually gains a "when you cast this spell" trigger, a perpetual grant that works off the battlefield (seam S8-02, not landed). Davriel, Soul Broker: seven of its sixteen offers and conditions are different emblems from one card, and the engine files one emblem per card.
+
+**Snapshot impact.** None: the token is an ordinary string in `perpetualKeywords`. **Closure counts.** Unchanged; every continuation is a registered key.
