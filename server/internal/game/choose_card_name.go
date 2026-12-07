@@ -197,6 +197,25 @@ func (g *Game) QueueCardNameChoiceKeyedNotBasicForEffect(chooser, source uuid.UU
 	return g.QueueChoiceForEffect(c)
 }
 
+// QueueCardNameChoiceKeyedNonlandForEffect is QueueCardNameChoiceKeyedForEffect
+// for "choose a nonland card name" (Mise, S82 seam S8-12): the prompt
+// refuses a land card's name (NonlandCardNameOK) and stays open for another
+// answer.
+//
+// Caller must hold g.mu.
+func (g *Game) QueueCardNameChoiceKeyedNonlandForEffect(chooser, source uuid.UUID, reason string, then KeyedTail) uuid.UUID {
+	c := PendingChoice{
+		Kind:            PendingChoiceCardName,
+		Chooser:         chooser,
+		Count:           1,
+		Source:          source,
+		Reason:          reason,
+		NonlandCardName: true,
+	}
+	g.keyValueThenLocked(&c, then)
+	return g.QueueChoiceForEffect(c)
+}
+
 // ResolveCardNameChoice processes a resolve_choice action for a
 // PendingChoiceCardName entry: the chooser names a card and it is
 // stamped onto the source permanent's ChosenName.
