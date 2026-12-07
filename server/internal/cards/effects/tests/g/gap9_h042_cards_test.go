@@ -220,3 +220,78 @@ func TestH042KnightIsProtectedFromADepartedOpenMouth(t *testing.T) {
 		t.Error("an open-mouthed source that has since left dealt damage")
 	}
 }
+
+// --- Sly Spy -----------------------------------------------------------------
+
+// h042SpyHits attacks with a Sly Spy until it deals combat damage, and
+// returns the creatures its trigger offers as targets (nil when it offers
+// none, so the trigger has no target and is removed).
+func h042SpyHits(t *testing.T, g *game.Game, me, opp *game.Player, spy uuid.UUID) *game.PendingChoice {
+	t.Helper()
+	effectstest.DeclareAttack(t, g, opp.ID, spy)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AdvanceTo(t, g, game.StepCombatDamage)
+	return effectstest.LatestPickTarget(g, me.ID)
+}
+
+func TestH042SlySpyDestroysOnlyACreatureFacingItsWay(t *testing.T) {
+	for _, tc := range []struct {
+		oracle, right, wrong string
+	}{
+		{h042SpyRight, "facing-right", "facing-left"},
+		{h042SpyLeft, "facing-left", "facing-right"},
+	} {
+		t.Run(tc.right, func(t *testing.T) {
+			h042TokenArt(t, "") // tokens with no printed art
+			g, me, opp := h042Table(t)
+			spy := effectstest.B12Push(g, me.ID, "Sly Spy", "Creature — Human Spy", tc.oracle, 2, 2)
+			facing := h042Creature(g, opp.ID, "Facing", h042Art(tc.right, "open-mouth"))
+			away := h042Creature(g, opp.ID, "Away", h042Art(tc.wrong))
+			faceless := h042Creature(g, opp.ID, "Faceless", h042Art())
+			unknown := h042Creature(g, opp.ID, "Unknown", &game.PrintedFacts{IllustrationID: uuid.NewString()})
+			artless := h042Token(t, g, opp.ID, "Spirit")
+			p := h042SpyHits(t, g, me, opp, spy)
+			if p == nil {
+				t.Fatal("the combat damage trigger asked for no target")
+			}
+			if !effectstest.HasID(p.PickTargetCards, facing) {
+				t.Errorf("the creature %s is not offered", tc.right)
+			}
+			for name, id := range map[string]uuid.UUID{"facing the other way": away, "faceless": faceless, "unknown art": unknown, "an artless token": artless} {
+				if effectstest.HasID(p.PickTargetCards, id) {
+					t.Errorf("a creature %s is offered", name)
+				}
+			}
+			effectstest.PickCard(t, g, me.ID, facing)
+			effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, true)
+			effectstest.PassPriorityAroundTable(t, g)
+			if g.Battlefield.Contains(facing) {
+				t.Error("the creature facing its way survived")
+			}
+			for _, id := range []uuid.UUID{away, faceless, unknown, artless} {
+				if !g.Battlefield.Contains(id) {
+					t.Error("another creature was destroyed")
+				}
+			}
+		})
+	}
+}
+
+// A token drawn with art facing the right way is a legal target, and the
+// trigger may be declined.
+func TestH042SlySpyReachesATokenAndMayDecline(t *testing.T) {
+	h042TokenArt(t, uuid.NewString(), "facing-right")
+	g, me, opp := h042Table(t)
+	spy := effectstest.B12Push(g, me.ID, "Sly Spy", "Creature — Human Spy", h042SpyRight, 2, 2)
+	tok := h042Token(t, g, opp.ID, "Soldier")
+	p := h042SpyHits(t, g, me, opp, spy)
+	if p == nil || !effectstest.HasID(p.PickTargetCards, tok) {
+		t.Fatal("the token drawn facing right is not offered")
+	}
+	effectstest.PickCard(t, g, me.ID, tok)
+	effectstest.AnswerLatestTriggerPrompt(t, g, me.ID, false)
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g.Battlefield.Contains(tok) {
+		t.Error("declining the trigger still destroyed the token")
+	}
+}
