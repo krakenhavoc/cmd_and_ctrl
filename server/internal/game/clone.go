@@ -702,6 +702,10 @@ func deepenCard(out *Card) {
 	if len(out.AttractionLights) > 0 {
 		out.AttractionLights = append([]int(nil), out.AttractionLights...)
 	}
+	// S82 seam S9-07: the deck-building choices.
+	if len(out.DeckChoices) > 0 {
+		out.DeckChoices = append([]string(nil), out.DeckChoices...)
+	}
 	// S82 seam S7-10: the printing's facts, plain values.
 	out.Printed = out.Printed.Clone()
 	// ADR 0208: the stickers on the object, plain values.

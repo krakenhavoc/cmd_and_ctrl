@@ -68,6 +68,10 @@ type commanderDeckRules struct {
 	bigCreatures          bool
 	instantsAndSorceries  bool
 	anyNumberWithSubtypes []string
+	// anyNumberNamed are the names a commander's "your deck may have any
+	// number of cards named A, B, and C" lets the deck repeat (The
+	// Wondrous Architect, S82 seam S9-07).
+	anyNumberNamed []string
 }
 
 func commanderDeckRulesOf(commanders []cards.Card) commanderDeckRules {
@@ -93,6 +97,9 @@ func commanderDeckRulesOf(commanders []cards.Card) commanderDeckRules {
 			for _, m := range commanderAnyNumberOfType.FindAllStringSubmatch(text, -1) {
 				r.anyNumberWithSubtypes = append(r.anyNumberWithSubtypes, m[1])
 			}
+			for _, m := range commanderAnyNumberNamed.FindAllStringSubmatch(text, -1) {
+				r.anyNumberNamed = append(r.anyNumberNamed, splitNameList(m[1])...)
+			}
 		}
 	}
 	return r
@@ -117,6 +124,11 @@ func (r commanderDeckRules) identityExempt(c cards.Card) bool {
 // anyNumber reports whether c is a card the commander lets the deck hold any
 // number of (Mister Cheddar's Slivers).
 func (r commanderDeckRules) anyNumber(c cards.Card) bool {
+	for _, name := range r.anyNumberNamed {
+		if strings.EqualFold(c.Name, name) {
+			return true
+		}
+	}
 	for _, sub := range r.anyNumberWithSubtypes {
 		if cardHasSubtype(c, sub) {
 			return true
@@ -179,4 +191,23 @@ func cardHasSubtype(c cards.Card, sub string) bool {
 		}
 	}
 	return false
+}
+
+// commanderAnyNumberNamed is The Wondrous Architect's "If <Name> is your
+// commander, your deck may have any number of cards named A, B, and C."
+var commanderAnyNumberNamed = regexp.MustCompile(`is your commander, your deck may have any number of cards named ([^.]+)\.`)
+
+// splitNameList reads "A, B, and C" (or "A and B") into its names.
+func splitNameList(s string) []string {
+	var out []string
+	for _, part := range strings.Split(s, ",") {
+		part = strings.TrimSpace(part)
+		for _, name := range strings.Split(part, " and ") {
+			name = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(name), "and "))
+			if name != "" {
+				out = append(out, name)
+			}
+		}
+	}
+	return out
 }

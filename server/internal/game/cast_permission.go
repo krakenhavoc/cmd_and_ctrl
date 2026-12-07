@@ -308,6 +308,11 @@ type PermissionFilter struct {
 	// (Card.PrintedPlaytest). A card with no printing never qualifies.
 	// Additive within the snapshot version (#522).
 	PlaytestOnly bool `json:"playtestOnly,omitempty"`
+	// MysteryBoosterOrPlaytestOnly is The Mystery Booster's "a Mystery
+	// Booster or playtest spell" (S82 seam S9-07): the card's printing is
+	// from a Mystery Booster set or is a playtest card. A card with no
+	// printing never qualifies. Additive.
+	MysteryBoosterOrPlaytestOnly bool `json:"mysteryBoosterOrPlaytestOnly,omitempty"`
 
 	// PrintedRarity is Lila, Hospitality Hostess's "common spells" (S82
 	// seam S7-10): the rarity its printing shows, in Scryfall's spelling
@@ -648,6 +653,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.AuraOrEquipmentOnly && !c.HasSubtype("Aura") && !c.HasSubtype("Equipment") {
+		return false
+	}
+	if f.MysteryBoosterOrPlaytestOnly && !c.PrintedMysteryBooster() && !c.PrintedPlaytest() {
 		return false
 	}
 	if f.SecretLairOnly && !c.PrintedSecretLair() {

@@ -33,6 +33,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
   - [Rank cards (S7-21, #6479)](#rank-cards-s7-21-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
+  - [Deck-building choices on a deck row (S9-07, #6479)](#deck-building-choices-on-a-deck-row-s9-07-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
@@ -1282,6 +1283,38 @@ permanent it becomes, and its own card again on every other move
 (CR 400.7). The permission works from the battlefield and from the command
 zone (a plane, a vanguard). A test declares with `g.PerformSpecialAction`
 and then casts with an ordinary `g.CastSpell`.
+### Deck-building choices on a deck row (S9-07, #6479)
+
+A card that asks for a choice "as you create your deck" or "before the game
+begins" (owner answer Q7 (a)) has it written on its row of the deck text, after
+the name and printing: `1 Cryptic Spires (PLST) 12 {choice: W, U}`. No deck
+site exports such a field, so the marker is C2's own; the deck editor is the
+pasted text, and `List.Text` writes the marker back.
+
+- **Which choice a card asks for** is read off its oracle text by
+  `deckChoiceRules` in `deck/deck_choices.go`: a phrase, what to write, and a
+  normaliser (a colour becomes its WUBRG letter, a college its name). A
+  missing, malformed or unasked-for choice is the fatal `deck_choice`
+  violation; `commanderOnly` rules (the Historian) ask only of a commander and
+  refuse a choice anywhere else, `optional` ones ("you may") accept none.
+- **In the game** every copy of the card carries the normalised values as
+  `game.Card.DeckChoices` (snapshot `deckChoices`, additive), read with
+  `g.DeckChoicesForEffect(id)` or `game.DeckChoiceAt(card, i)`; a copy or a
+  token has none. Helpers: `effects.ProducedDeckChoiceColors` (Cryptic Spires,
+  Unknown Event Shores), `effects.SpellReleasedInSourcesChosenYear` (The
+  Generational Historian), `effects.RoverSpellMatches`.
+- **A choice that changes the deck itself** is applied by the importer:
+  the Rover's colour identity and Awoken Nephilim's (Resolve rewrites the
+  card's `ColorIdentity`), Awoken Nephilim seated as the Guildpact Nephilim it
+  names with Legendary added (`List.seatedCard`), and The Wondrous Architect's
+  `{choice: Mountain=Urza's Mine}` seating each such basic as that card.
+- **Deck rules judged by printing** (`deck/deck_by_printing.go`): The Mystery
+  Booster's (a printing in a set whose name begins "Mystery Booster", a
+  playtest promo, or a basic; as a commander and as its companion condition)
+  and the Historian's year (each printing's `released_at`). In the game,
+  `PermissionFilter.MysteryBoosterOrPlaytestOnly` reads the printing.
+- A choice is deck data, not personal data (ADR 0149): it lives in the deck
+  text the deck library already keeps.
 
 ### Command-zone follow-ups (S8-15, #6479)
 

@@ -176,6 +176,8 @@ battlefield.cards[].dealtDamageThisGameEpoch	number:int
 battlefield.cards[].dealtDamageThisGame[]	object
 battlefield.cards[].dealtDamageThisGame[].epoch	number:int
 battlefield.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+battlefield.cards[].deckChoices	array
+battlefield.cards[].deckChoices[]	string
 battlefield.cards[].devoured	number:int
 battlefield.cards[].devouredTally	number:int
 battlefield.cards[].durationCopyBase	object
@@ -1202,6 +1204,8 @@ delayedTriggers[].copiesSpell.card.dealtDamageThisGameEpoch	number:int
 delayedTriggers[].copiesSpell.card.dealtDamageThisGame[]	object
 delayedTriggers[].copiesSpell.card.dealtDamageThisGame[].epoch	number:int
 delayedTriggers[].copiesSpell.card.dealtDamageThisGame[].id	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.card.deckChoices	array
+delayedTriggers[].copiesSpell.card.deckChoices[]	string
 delayedTriggers[].copiesSpell.card.devoured	number:int
 delayedTriggers[].copiesSpell.card.devouredTally	number:int
 delayedTriggers[].copiesSpell.card.durationCopyBase	object
@@ -2646,6 +2650,8 @@ enteringTokens[].dealtDamageThisGameEpoch	number:int
 enteringTokens[].dealtDamageThisGame[]	object
 enteringTokens[].dealtDamageThisGame[].epoch	number:int
 enteringTokens[].dealtDamageThisGame[].id	custom(uuid.UUID)
+enteringTokens[].deckChoices	array
+enteringTokens[].deckChoices[]	string
 enteringTokens[].devoured	number:int
 enteringTokens[].devouredTally	number:int
 enteringTokens[].durationCopyBase	object
@@ -3731,6 +3737,8 @@ exile.cards[].dealtDamageThisGameEpoch	number:int
 exile.cards[].dealtDamageThisGame[]	object
 exile.cards[].dealtDamageThisGame[].epoch	number:int
 exile.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+exile.cards[].deckChoices	array
+exile.cards[].deckChoices[]	string
 exile.cards[].devoured	number:int
 exile.cards[].devouredTally	number:int
 exile.cards[].durationCopyBase	object
@@ -5266,6 +5274,7 @@ followUpParks[].then.permission.filter.keywordsAny	string
 followUpParks[].then.permission.filter.landsOnly	bool
 followUpParks[].then.permission.filter.legendaryOnly	bool
 followUpParks[].then.permission.filter.milledThisTurn	bool
+followUpParks[].then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 followUpParks[].then.permission.filter.named	string
 followUpParks[].then.permission.filter.nonAuraOnly	bool
 followUpParks[].then.permission.filter.nonLandOnly	bool
@@ -6090,6 +6099,7 @@ frozenEntries[].event.counterTail.then.permission.filter.keywordsAny	string
 frozenEntries[].event.counterTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.counterTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.named	string
 frozenEntries[].event.counterTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.nonLandOnly	bool
@@ -6890,6 +6900,7 @@ frozenEntries[].event.damageTail.each.each.permission.filter.keywordsAny	string
 frozenEntries[].event.damageTail.each.each.permission.filter.landsOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.legendaryOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.milledThisTurn	bool
+frozenEntries[].event.damageTail.each.each.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.named	string
 frozenEntries[].event.damageTail.each.each.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.nonLandOnly	bool
@@ -7681,6 +7692,7 @@ frozenEntries[].event.damageTail.each.then.permission.filter.keywordsAny	string
 frozenEntries[].event.damageTail.each.then.permission.filter.landsOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.damageTail.each.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.named	string
 frozenEntries[].event.damageTail.each.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.nonLandOnly	bool
@@ -8874,6 +8886,7 @@ frozenEntries[].event.damageTail.then.permission.filter.keywordsAny	string
 frozenEntries[].event.damageTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.damageTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.named	string
 frozenEntries[].event.damageTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.nonLandOnly	bool
@@ -9823,6 +9836,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.keywor
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.landsOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.named	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.nonLandOnly	bool
@@ -10695,6 +10709,7 @@ frozenEntries[].event.entryTail.batch.then.permission.filter.keywordsAny	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.landsOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.entryTail.batch.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.named	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.nonLandOnly	bool
@@ -11486,6 +11501,7 @@ frozenEntries[].event.entryTail.keyed.permission.filter.keywordsAny	string
 frozenEntries[].event.entryTail.keyed.permission.filter.landsOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.legendaryOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.milledThisTurn	bool
+frozenEntries[].event.entryTail.keyed.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.named	string
 frozenEntries[].event.entryTail.keyed.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.nonLandOnly	bool
@@ -12313,6 +12329,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.keywordsA
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.landsOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.legendaryOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.milledThisTurn	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.named	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.nonLandOnly	bool
@@ -13126,6 +13143,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.filter.keywordsAny	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.landsOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.entryTail.tokens.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.named	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.nonLandOnly	bool
@@ -13688,6 +13706,8 @@ frozenEntries[].event.keywordActionTail.armyToken.dealtDamageThisGameEpoch	numbe
 frozenEntries[].event.keywordActionTail.armyToken.dealtDamageThisGame[]	object
 frozenEntries[].event.keywordActionTail.armyToken.dealtDamageThisGame[].epoch	number:int
 frozenEntries[].event.keywordActionTail.armyToken.dealtDamageThisGame[].id	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.armyToken.deckChoices	array
+frozenEntries[].event.keywordActionTail.armyToken.deckChoices[]	string
 frozenEntries[].event.keywordActionTail.armyToken.devoured	number:int
 frozenEntries[].event.keywordActionTail.armyToken.devouredTally	number:int
 frozenEntries[].event.keywordActionTail.armyToken.durationCopyBase	object
@@ -14901,6 +14921,7 @@ frozenEntries[].event.keywordActionTail.then.permission.filter.keywordsAny	strin
 frozenEntries[].event.keywordActionTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.keywordActionTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.named	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.nonLandOnly	bool
@@ -15721,6 +15742,7 @@ frozenEntries[].event.lifeTail.each.then.permission.filter.keywordsAny	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.landsOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.lifeTail.each.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.named	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.nonLandOnly	bool
@@ -16515,6 +16537,7 @@ frozenEntries[].event.lifeTail.then.permission.filter.keywordsAny	string
 frozenEntries[].event.lifeTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.lifeTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.named	string
 frozenEntries[].event.lifeTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.nonLandOnly	bool
@@ -17061,6 +17084,8 @@ frozenEntries[].event.millTail.run.planned[].dealtDamageThisGameEpoch	number:int
 frozenEntries[].event.millTail.run.planned[].dealtDamageThisGame[]	object
 frozenEntries[].event.millTail.run.planned[].dealtDamageThisGame[].epoch	number:int
 frozenEntries[].event.millTail.run.planned[].dealtDamageThisGame[].id	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.planned[].deckChoices	array
+frozenEntries[].event.millTail.run.planned[].deckChoices[]	string
 frozenEntries[].event.millTail.run.planned[].devoured	number:int
 frozenEntries[].event.millTail.run.planned[].devouredTally	number:int
 frozenEntries[].event.millTail.run.planned[].durationCopyBase	object
@@ -18017,6 +18042,8 @@ frozenEntries[].event.millTail.run.seen[].dealtDamageThisGameEpoch	number:int
 frozenEntries[].event.millTail.run.seen[].dealtDamageThisGame[]	object
 frozenEntries[].event.millTail.run.seen[].dealtDamageThisGame[].epoch	number:int
 frozenEntries[].event.millTail.run.seen[].dealtDamageThisGame[].id	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.seen[].deckChoices	array
+frozenEntries[].event.millTail.run.seen[].deckChoices[]	string
 frozenEntries[].event.millTail.run.seen[].devoured	number:int
 frozenEntries[].event.millTail.run.seen[].devouredTally	number:int
 frozenEntries[].event.millTail.run.seen[].durationCopyBase	object
@@ -19223,6 +19250,7 @@ frozenEntries[].event.millTail.run.then.permission.filter.keywordsAny	string
 frozenEntries[].event.millTail.run.then.permission.filter.landsOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.millTail.run.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.named	string
 frozenEntries[].event.millTail.run.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.nonLandOnly	bool
@@ -20012,6 +20040,7 @@ frozenEntries[].event.millTail.then.permission.filter.keywordsAny	string
 frozenEntries[].event.millTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.millTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.named	string
 frozenEntries[].event.millTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.nonLandOnly	bool
@@ -21405,6 +21434,8 @@ frozenEntries[].event.tokenGroups[].template.dealtDamageThisGameEpoch	number:int
 frozenEntries[].event.tokenGroups[].template.dealtDamageThisGame[]	object
 frozenEntries[].event.tokenGroups[].template.dealtDamageThisGame[].epoch	number:int
 frozenEntries[].event.tokenGroups[].template.dealtDamageThisGame[].id	custom(uuid.UUID)
+frozenEntries[].event.tokenGroups[].template.deckChoices	array
+frozenEntries[].event.tokenGroups[].template.deckChoices[]	string
 frozenEntries[].event.tokenGroups[].template.devoured	number:int
 frozenEntries[].event.tokenGroups[].template.devouredTally	number:int
 frozenEntries[].event.tokenGroups[].template.durationCopyBase	object
@@ -22612,6 +22643,7 @@ frozenEntries[].event.tokenTail.then.permission.filter.keywordsAny	string
 frozenEntries[].event.tokenTail.then.permission.filter.landsOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.tokenTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.named	string
 frozenEntries[].event.tokenTail.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.nonLandOnly	bool
@@ -23172,6 +23204,8 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.dealtDamageThisGameEpo
 frozenEntries[].event.tokensAfterMove[].groups[].template.dealtDamageThisGame[]	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.dealtDamageThisGame[].epoch	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.dealtDamageThisGame[].id	custom(uuid.UUID)
+frozenEntries[].event.tokensAfterMove[].groups[].template.deckChoices	array
+frozenEntries[].event.tokensAfterMove[].groups[].template.deckChoices[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.devoured	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.devouredTally	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.durationCopyBase	object
@@ -24142,6 +24176,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].dealtDamageThisGameEpoc
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].dealtDamageThisGame[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].dealtDamageThisGame[].epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].dealtDamageThisGame[].id	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].deckChoices	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].deckChoices[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].devoured	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].devouredTally	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].durationCopyBase	object
@@ -25098,6 +25134,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].dealtDamageThisGameEpoch	n
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].dealtDamageThisGame[]	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].dealtDamageThisGame[].epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].dealtDamageThisGame[].id	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].deckChoices	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].deckChoices[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].devoured	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].devouredTally	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].durationCopyBase	object
@@ -26304,6 +26342,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.keywordsAn
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.landsOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.named	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.nonLandOnly	bool
@@ -27131,6 +27170,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.keyw
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.landsOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.legendaryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.milledThisTurn	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.named	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.nonLandOnly	bool
@@ -27920,6 +27960,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.keywordsAny	str
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.landsOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.named	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.nonLandOnly	bool
@@ -28729,6 +28770,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.keywordsAny	s
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.landsOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.named	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.nonLandOnly	bool
@@ -29610,6 +29652,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.keywordsAny	
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.landsOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.legendaryOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.milledThisTurn	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.named	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.nonAuraOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.nonLandOnly	bool
@@ -30151,6 +30194,8 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].dealtDamageThisGameEpoch	numb
 frozenEntries[].event.zoneRoute.simultaneousExit[].dealtDamageThisGame[]	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].dealtDamageThisGame[].epoch	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].dealtDamageThisGame[].id	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.simultaneousExit[].deckChoices	array
+frozenEntries[].event.zoneRoute.simultaneousExit[].deckChoices[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].devoured	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].devouredTally	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].durationCopyBase	object
@@ -32463,6 +32508,8 @@ lastKnownStack[].card.dealtDamageThisGameEpoch	number:int
 lastKnownStack[].card.dealtDamageThisGame[]	object
 lastKnownStack[].card.dealtDamageThisGame[].epoch	number:int
 lastKnownStack[].card.dealtDamageThisGame[].id	custom(uuid.UUID)
+lastKnownStack[].card.deckChoices	array
+lastKnownStack[].card.deckChoices[]	string
 lastKnownStack[].card.devoured	number:int
 lastKnownStack[].card.devouredTally	number:int
 lastKnownStack[].card.durationCopyBase	object
@@ -33955,6 +34002,8 @@ match.decks[].fixed[].dealtDamageThisGameEpoch	number:int
 match.decks[].fixed[].dealtDamageThisGame[]	object
 match.decks[].fixed[].dealtDamageThisGame[].epoch	number:int
 match.decks[].fixed[].dealtDamageThisGame[].id	custom(uuid.UUID)
+match.decks[].fixed[].deckChoices	array
+match.decks[].fixed[].deckChoices[]	string
 match.decks[].fixed[].devoured	number:int
 match.decks[].fixed[].devouredTally	number:int
 match.decks[].fixed[].durationCopyBase	object
@@ -34909,6 +34958,8 @@ match.decks[].main[].dealtDamageThisGameEpoch	number:int
 match.decks[].main[].dealtDamageThisGame[]	object
 match.decks[].main[].dealtDamageThisGame[].epoch	number:int
 match.decks[].main[].dealtDamageThisGame[].id	custom(uuid.UUID)
+match.decks[].main[].deckChoices	array
+match.decks[].main[].deckChoices[]	string
 match.decks[].main[].devoured	number:int
 match.decks[].main[].devouredTally	number:int
 match.decks[].main[].durationCopyBase	object
@@ -35866,6 +35917,8 @@ match.decks[].side[].dealtDamageThisGameEpoch	number:int
 match.decks[].side[].dealtDamageThisGame[]	object
 match.decks[].side[].dealtDamageThisGame[].epoch	number:int
 match.decks[].side[].dealtDamageThisGame[].id	custom(uuid.UUID)
+match.decks[].side[].deckChoices	array
+match.decks[].side[].deckChoices[]	string
 match.decks[].side[].devoured	number:int
 match.decks[].side[].devouredTally	number:int
 match.decks[].side[].durationCopyBase	object
@@ -37117,6 +37170,7 @@ movesAwaitingTokens[].counterTail.then.permission.filter.keywordsAny	string
 movesAwaitingTokens[].counterTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].counterTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.named	string
 movesAwaitingTokens[].counterTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.nonLandOnly	bool
@@ -37917,6 +37971,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.filter.keywordsAny	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.landsOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].damageTail.each.each.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.named	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.nonLandOnly	bool
@@ -38708,6 +38763,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.filter.keywordsAny	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].damageTail.each.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.named	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.nonLandOnly	bool
@@ -39901,6 +39957,7 @@ movesAwaitingTokens[].damageTail.then.permission.filter.keywordsAny	string
 movesAwaitingTokens[].damageTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].damageTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.named	string
 movesAwaitingTokens[].damageTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.nonLandOnly	bool
@@ -40850,6 +40907,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.keywor
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.named	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.nonLandOnly	bool
@@ -41722,6 +41780,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.filter.keywordsAny	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].entryTail.batch.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.named	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.nonLandOnly	bool
@@ -42513,6 +42572,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.filter.keywordsAny	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.landsOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].entryTail.keyed.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.named	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.nonLandOnly	bool
@@ -43340,6 +43400,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.keywordsA
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.landsOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.named	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.nonLandOnly	bool
@@ -44153,6 +44214,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.filter.keywordsAny	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].entryTail.tokens.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.named	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.nonLandOnly	bool
@@ -44715,6 +44777,8 @@ movesAwaitingTokens[].keywordActionTail.armyToken.dealtDamageThisGameEpoch	numbe
 movesAwaitingTokens[].keywordActionTail.armyToken.dealtDamageThisGame[]	object
 movesAwaitingTokens[].keywordActionTail.armyToken.dealtDamageThisGame[].epoch	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.dealtDamageThisGame[].id	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.armyToken.deckChoices	array
+movesAwaitingTokens[].keywordActionTail.armyToken.deckChoices[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.devoured	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.devouredTally	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.durationCopyBase	object
@@ -45928,6 +45992,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.filter.keywordsAny	strin
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].keywordActionTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.named	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.nonLandOnly	bool
@@ -46748,6 +46813,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.filter.keywordsAny	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].lifeTail.each.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.named	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.nonLandOnly	bool
@@ -47542,6 +47608,7 @@ movesAwaitingTokens[].lifeTail.then.permission.filter.keywordsAny	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].lifeTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.named	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.nonLandOnly	bool
@@ -48088,6 +48155,8 @@ movesAwaitingTokens[].millTail.run.planned[].dealtDamageThisGameEpoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].dealtDamageThisGame[]	object
 movesAwaitingTokens[].millTail.run.planned[].dealtDamageThisGame[].epoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].dealtDamageThisGame[].id	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.planned[].deckChoices	array
+movesAwaitingTokens[].millTail.run.planned[].deckChoices[]	string
 movesAwaitingTokens[].millTail.run.planned[].devoured	number:int
 movesAwaitingTokens[].millTail.run.planned[].devouredTally	number:int
 movesAwaitingTokens[].millTail.run.planned[].durationCopyBase	object
@@ -49044,6 +49113,8 @@ movesAwaitingTokens[].millTail.run.seen[].dealtDamageThisGameEpoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].dealtDamageThisGame[]	object
 movesAwaitingTokens[].millTail.run.seen[].dealtDamageThisGame[].epoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].dealtDamageThisGame[].id	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.seen[].deckChoices	array
+movesAwaitingTokens[].millTail.run.seen[].deckChoices[]	string
 movesAwaitingTokens[].millTail.run.seen[].devoured	number:int
 movesAwaitingTokens[].millTail.run.seen[].devouredTally	number:int
 movesAwaitingTokens[].millTail.run.seen[].durationCopyBase	object
@@ -50250,6 +50321,7 @@ movesAwaitingTokens[].millTail.run.then.permission.filter.keywordsAny	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].millTail.run.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.named	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.nonLandOnly	bool
@@ -51039,6 +51111,7 @@ movesAwaitingTokens[].millTail.then.permission.filter.keywordsAny	string
 movesAwaitingTokens[].millTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].millTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.named	string
 movesAwaitingTokens[].millTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.nonLandOnly	bool
@@ -52432,6 +52505,8 @@ movesAwaitingTokens[].tokenGroups[].template.dealtDamageThisGameEpoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.dealtDamageThisGame[]	object
 movesAwaitingTokens[].tokenGroups[].template.dealtDamageThisGame[].epoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.dealtDamageThisGame[].id	custom(uuid.UUID)
+movesAwaitingTokens[].tokenGroups[].template.deckChoices	array
+movesAwaitingTokens[].tokenGroups[].template.deckChoices[]	string
 movesAwaitingTokens[].tokenGroups[].template.devoured	number:int
 movesAwaitingTokens[].tokenGroups[].template.devouredTally	number:int
 movesAwaitingTokens[].tokenGroups[].template.durationCopyBase	object
@@ -53639,6 +53714,7 @@ movesAwaitingTokens[].tokenTail.then.permission.filter.keywordsAny	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].tokenTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.named	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.nonLandOnly	bool
@@ -54199,6 +54275,8 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.dealtDamageThisGameEpo
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.dealtDamageThisGame[]	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.dealtDamageThisGame[].epoch	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.dealtDamageThisGame[].id	custom(uuid.UUID)
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.deckChoices	array
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.deckChoices[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.devoured	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.devouredTally	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.durationCopyBase	object
@@ -55169,6 +55247,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].dealtDamageThisGameEpoc
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].dealtDamageThisGame[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].dealtDamageThisGame[].epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].dealtDamageThisGame[].id	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].deckChoices	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].deckChoices[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].devoured	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].devouredTally	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].durationCopyBase	object
@@ -56125,6 +56205,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].dealtDamageThisGameEpoch	n
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].dealtDamageThisGame[]	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].dealtDamageThisGame[].epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].dealtDamageThisGame[].id	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].deckChoices	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].deckChoices[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].devoured	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].devouredTally	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].durationCopyBase	object
@@ -57331,6 +57413,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.keywordsAn
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.named	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.nonLandOnly	bool
@@ -58158,6 +58241,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.keyw
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.landsOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.named	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.nonLandOnly	bool
@@ -58947,6 +59031,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.keywordsAny	str
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.named	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.nonLandOnly	bool
@@ -59756,6 +59841,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.keywordsAny	s
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.named	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.nonLandOnly	bool
@@ -60637,6 +60723,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.keywordsAny	
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.landsOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.legendaryOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.milledThisTurn	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.named	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.nonAuraOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.nonLandOnly	bool
@@ -61178,6 +61265,8 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].dealtDamageThisGameEpoch	numb
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].dealtDamageThisGame[]	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].dealtDamageThisGame[].epoch	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].dealtDamageThisGame[].id	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].deckChoices	array
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].deckChoices[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].devoured	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].devouredTally	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].durationCopyBase	object
@@ -63860,6 +63949,8 @@ pendingChoices[].attackSplit.settled.chosen[].template.dealtDamageThisGameEpoch	
 pendingChoices[].attackSplit.settled.chosen[].template.dealtDamageThisGame[]	object
 pendingChoices[].attackSplit.settled.chosen[].template.dealtDamageThisGame[].epoch	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.chosen[].template.deckChoices	array
+pendingChoices[].attackSplit.settled.chosen[].template.deckChoices[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.devoured	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.devouredTally	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.durationCopyBase	object
@@ -64836,6 +64927,8 @@ pendingChoices[].attackSplit.settled.groups[].template.dealtDamageThisGameEpoch	
 pendingChoices[].attackSplit.settled.groups[].template.dealtDamageThisGame[]	object
 pendingChoices[].attackSplit.settled.groups[].template.dealtDamageThisGame[].epoch	number:int
 pendingChoices[].attackSplit.settled.groups[].template.dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.groups[].template.deckChoices	array
+pendingChoices[].attackSplit.settled.groups[].template.deckChoices[]	string
 pendingChoices[].attackSplit.settled.groups[].template.devoured	number:int
 pendingChoices[].attackSplit.settled.groups[].template.devouredTally	number:int
 pendingChoices[].attackSplit.settled.groups[].template.durationCopyBase	object
@@ -66047,6 +66140,7 @@ pendingChoices[].attackSplit.tail.permission.filter.keywordsAny	string
 pendingChoices[].attackSplit.tail.permission.filter.landsOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.legendaryOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.milledThisTurn	bool
+pendingChoices[].attackSplit.tail.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.named	string
 pendingChoices[].attackSplit.tail.permission.filter.nonAuraOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.nonLandOnly	bool
@@ -66583,6 +66677,8 @@ pendingChoices[].attackSplit.template.dealtDamageThisGameEpoch	number:int
 pendingChoices[].attackSplit.template.dealtDamageThisGame[]	object
 pendingChoices[].attackSplit.template.dealtDamageThisGame[].epoch	number:int
 pendingChoices[].attackSplit.template.dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].attackSplit.template.deckChoices	array
+pendingChoices[].attackSplit.template.deckChoices[]	string
 pendingChoices[].attackSplit.template.devoured	number:int
 pendingChoices[].attackSplit.template.devouredTally	number:int
 pendingChoices[].attackSplit.template.durationCopyBase	object
@@ -67994,6 +68090,8 @@ pendingChoices[].copyWalk.src.dealtDamageThisGameEpoch	number:int
 pendingChoices[].copyWalk.src.dealtDamageThisGame[]	object
 pendingChoices[].copyWalk.src.dealtDamageThisGame[].epoch	number:int
 pendingChoices[].copyWalk.src.dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].copyWalk.src.deckChoices	array
+pendingChoices[].copyWalk.src.deckChoices[]	string
 pendingChoices[].copyWalk.src.devoured	number:int
 pendingChoices[].copyWalk.src.devouredTally	number:int
 pendingChoices[].copyWalk.src.durationCopyBase	object
@@ -69722,6 +69820,7 @@ pendingChoices[].diceRoll.then.permission.filter.keywordsAny	string
 pendingChoices[].diceRoll.then.permission.filter.landsOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.legendaryOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.milledThisTurn	bool
+pendingChoices[].diceRoll.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.named	string
 pendingChoices[].diceRoll.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.nonLandOnly	bool
@@ -71355,6 +71454,7 @@ pendingChoices[].divideShield.walk.each.permission.filter.keywordsAny	string
 pendingChoices[].divideShield.walk.each.permission.filter.landsOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.legendaryOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.milledThisTurn	bool
+pendingChoices[].divideShield.walk.each.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.named	string
 pendingChoices[].divideShield.walk.each.permission.filter.nonAuraOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.nonLandOnly	bool
@@ -72146,6 +72246,7 @@ pendingChoices[].divideShield.walk.then.permission.filter.keywordsAny	string
 pendingChoices[].divideShield.walk.then.permission.filter.landsOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.legendaryOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.milledThisTurn	bool
+pendingChoices[].divideShield.walk.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.named	string
 pendingChoices[].divideShield.walk.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.nonLandOnly	bool
@@ -72943,6 +73044,7 @@ pendingChoices[].libraryOrder.then.permission.filter.keywordsAny	string
 pendingChoices[].libraryOrder.then.permission.filter.landsOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.legendaryOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.milledThisTurn	bool
+pendingChoices[].libraryOrder.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.named	string
 pendingChoices[].libraryOrder.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.nonLandOnly	bool
@@ -73799,6 +73901,7 @@ pendingChoices[].nameThen.permission.filter.keywordsAny	string
 pendingChoices[].nameThen.permission.filter.landsOnly	bool
 pendingChoices[].nameThen.permission.filter.legendaryOnly	bool
 pendingChoices[].nameThen.permission.filter.milledThisTurn	bool
+pendingChoices[].nameThen.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].nameThen.permission.filter.named	string
 pendingChoices[].nameThen.permission.filter.nonAuraOnly	bool
 pendingChoices[].nameThen.permission.filter.nonLandOnly	bool
@@ -75138,6 +75241,7 @@ pendingChoices[].pickTail.permission.filter.keywordsAny	string
 pendingChoices[].pickTail.permission.filter.landsOnly	bool
 pendingChoices[].pickTail.permission.filter.legendaryOnly	bool
 pendingChoices[].pickTail.permission.filter.milledThisTurn	bool
+pendingChoices[].pickTail.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].pickTail.permission.filter.named	string
 pendingChoices[].pickTail.permission.filter.nonAuraOnly	bool
 pendingChoices[].pickTail.permission.filter.nonLandOnly	bool
@@ -75977,6 +76081,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.filter.keyw
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.counterTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.nonLandOnly	bool
@@ -76777,6 +76882,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.named	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.nonLandOnly	bool
@@ -77568,6 +77674,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.nonLandOnly	bool
@@ -78761,6 +78868,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.filter.keywo
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.damageTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.nonLandOnly	bool
@@ -79710,6 +79818,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.nonLandOnly	bool
@@ -80582,6 +80691,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.nonLandOnly	bool
@@ -81373,6 +81483,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.keywo
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.named	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.nonLandOnly	bool
@@ -82200,6 +82311,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.named	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.nonLandOnly	bool
@@ -83013,6 +83125,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.nonLandOnly	bool
@@ -83575,6 +83688,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.dealtDamage
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.dealtDamageThisGame[]	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.dealtDamageThisGame[].epoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.deckChoices	array
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.deckChoices[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.devoured	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.devouredTally	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.durationCopyBase	object
@@ -84788,6 +84903,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filte
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.nonLandOnly	bool
@@ -85608,6 +85724,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.ke
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.nonLandOnly	bool
@@ -86402,6 +86519,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.keyword
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.nonLandOnly	bool
@@ -86948,6 +87066,8 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].dealtDamageThisG
 pendingChoices[].replacementResume.event.millTail.run.planned[].dealtDamageThisGame[]	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].dealtDamageThisGame[].epoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.planned[].deckChoices	array
+pendingChoices[].replacementResume.event.millTail.run.planned[].deckChoices[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].devoured	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].devouredTally	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].durationCopyBase	object
@@ -87904,6 +88024,8 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].dealtDamageThisGame
 pendingChoices[].replacementResume.event.millTail.run.seen[].dealtDamageThisGame[]	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].dealtDamageThisGame[].epoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.seen[].deckChoices	array
+pendingChoices[].replacementResume.event.millTail.run.seen[].deckChoices[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].devoured	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].devouredTally	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].durationCopyBase	object
@@ -89110,6 +89232,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.key
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.nonLandOnly	bool
@@ -89899,6 +90022,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.filter.keyword
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.millTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.nonLandOnly	bool
@@ -91292,6 +91416,8 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.dealtDamageThisG
 pendingChoices[].replacementResume.event.tokenGroups[].template.dealtDamageThisGame[]	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.dealtDamageThisGame[].epoch	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenGroups[].template.deckChoices	array
+pendingChoices[].replacementResume.event.tokenGroups[].template.deckChoices[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.devoured	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.devouredTally	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.durationCopyBase	object
@@ -92499,6 +92625,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.keywor
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.nonLandOnly	bool
@@ -93059,6 +93186,8 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.dea
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.dealtDamageThisGame[]	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.dealtDamageThisGame[].epoch	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.deckChoices	array
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.deckChoices[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.devoured	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.devouredTally	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.durationCopyBase	object
@@ -94029,6 +94158,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].deal
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].dealtDamageThisGame[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].dealtDamageThisGame[].epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].deckChoices	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].deckChoices[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].devoured	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].devouredTally	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].durationCopyBase	object
@@ -94985,6 +95116,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].dealtDa
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].dealtDamageThisGame[]	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].dealtDamageThisGame[].epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].deckChoices	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].deckChoices[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].devoured	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].devouredTally	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].durationCopyBase	object
@@ -96191,6 +96324,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.nonLandOnly	bool
@@ -97018,6 +97152,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.named	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.nonLandOnly	bool
@@ -97807,6 +97942,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fil
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.nonLandOnly	bool
@@ -98616,6 +98752,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.f
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.nonLandOnly	bool
@@ -99497,6 +99634,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.landsOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.legendaryOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.milledThisTurn	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.named	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.nonAuraOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.nonLandOnly	bool
@@ -100038,6 +100176,8 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].dealtDamag
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].dealtDamageThisGame[]	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].dealtDamageThisGame[].epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].deckChoices	array
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].deckChoices[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].devoured	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].devouredTally	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].durationCopyBase	object
@@ -101276,6 +101416,7 @@ pendingChoices[].scryThen.permission.filter.keywordsAny	string
 pendingChoices[].scryThen.permission.filter.landsOnly	bool
 pendingChoices[].scryThen.permission.filter.legendaryOnly	bool
 pendingChoices[].scryThen.permission.filter.milledThisTurn	bool
+pendingChoices[].scryThen.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].scryThen.permission.filter.named	string
 pendingChoices[].scryThen.permission.filter.nonAuraOnly	bool
 pendingChoices[].scryThen.permission.filter.nonLandOnly	bool
@@ -102119,6 +102260,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.filter.keywordsAny	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.landsOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.legendaryOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.milledThisTurn	bool
+pendingChoices[].searchPrompt.spec.thenTail.permission.filter.mysteryBoosterOrPlaytestOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.named	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.nonAuraOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.nonLandOnly	bool
@@ -103486,6 +103628,8 @@ pendingChoices[].targetWalk.frame.source.dealtDamageThisGameEpoch	number:int
 pendingChoices[].targetWalk.frame.source.dealtDamageThisGame[]	object
 pendingChoices[].targetWalk.frame.source.dealtDamageThisGame[].epoch	number:int
 pendingChoices[].targetWalk.frame.source.dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].targetWalk.frame.source.deckChoices	array
+pendingChoices[].targetWalk.frame.source.deckChoices[]	string
 pendingChoices[].targetWalk.frame.source.devoured	number:int
 pendingChoices[].targetWalk.frame.source.devouredTally	number:int
 pendingChoices[].targetWalk.frame.source.durationCopyBase	object
@@ -105043,6 +105187,8 @@ pendingChoices[].triggerFrame.source.dealtDamageThisGameEpoch	number:int
 pendingChoices[].triggerFrame.source.dealtDamageThisGame[]	object
 pendingChoices[].triggerFrame.source.dealtDamageThisGame[].epoch	number:int
 pendingChoices[].triggerFrame.source.dealtDamageThisGame[].id	custom(uuid.UUID)
+pendingChoices[].triggerFrame.source.deckChoices	array
+pendingChoices[].triggerFrame.source.deckChoices[]	string
 pendingChoices[].triggerFrame.source.devoured	number:int
 pendingChoices[].triggerFrame.source.devouredTally	number:int
 pendingChoices[].triggerFrame.source.durationCopyBase	object
@@ -106885,6 +107031,8 @@ phasedOut.cards[].dealtDamageThisGameEpoch	number:int
 phasedOut.cards[].dealtDamageThisGame[]	object
 phasedOut.cards[].dealtDamageThisGame[].epoch	number:int
 phasedOut.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+phasedOut.cards[].deckChoices	array
+phasedOut.cards[].deckChoices[]	string
 phasedOut.cards[].devoured	number:int
 phasedOut.cards[].devouredTally	number:int
 phasedOut.cards[].durationCopyBase	object
@@ -107847,6 +107995,8 @@ planechase.deck.cards[].dealtDamageThisGameEpoch	number:int
 planechase.deck.cards[].dealtDamageThisGame[]	object
 planechase.deck.cards[].dealtDamageThisGame[].epoch	number:int
 planechase.deck.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+planechase.deck.cards[].deckChoices	array
+planechase.deck.cards[].deckChoices[]	string
 planechase.deck.cards[].devoured	number:int
 planechase.deck.cards[].devouredTally	number:int
 planechase.deck.cards[].durationCopyBase	object
@@ -108806,6 +108956,8 @@ planechase.faceUp.cards[].dealtDamageThisGameEpoch	number:int
 planechase.faceUp.cards[].dealtDamageThisGame[]	object
 planechase.faceUp.cards[].dealtDamageThisGame[].epoch	number:int
 planechase.faceUp.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+planechase.faceUp.cards[].deckChoices	array
+planechase.faceUp.cards[].deckChoices[]	string
 planechase.faceUp.cards[].devoured	number:int
 planechase.faceUp.cards[].devouredTally	number:int
 planechase.faceUp.cards[].durationCopyBase	object
@@ -110033,6 +110185,8 @@ resolving.card.dealtDamageThisGameEpoch	number:int
 resolving.card.dealtDamageThisGame[]	object
 resolving.card.dealtDamageThisGame[].epoch	number:int
 resolving.card.dealtDamageThisGame[].id	custom(uuid.UUID)
+resolving.card.deckChoices	array
+resolving.card.deckChoices[]	string
 resolving.card.devoured	number:int
 resolving.card.devouredTally	number:int
 resolving.card.durationCopyBase	object
@@ -111737,6 +111891,8 @@ seats[].attractionDeck.cards[].dealtDamageThisGameEpoch	number:int
 seats[].attractionDeck.cards[].dealtDamageThisGame[]	object
 seats[].attractionDeck.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].attractionDeck.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].attractionDeck.cards[].deckChoices	array
+seats[].attractionDeck.cards[].deckChoices[]	string
 seats[].attractionDeck.cards[].devoured	number:int
 seats[].attractionDeck.cards[].devouredTally	number:int
 seats[].attractionDeck.cards[].durationCopyBase	object
@@ -112671,6 +112827,7 @@ seats[].castPermissions[].filter.keywordsAny	string
 seats[].castPermissions[].filter.landsOnly	bool
 seats[].castPermissions[].filter.legendaryOnly	bool
 seats[].castPermissions[].filter.milledThisTurn	bool
+seats[].castPermissions[].filter.mysteryBoosterOrPlaytestOnly	bool
 seats[].castPermissions[].filter.named	string
 seats[].castPermissions[].filter.nonAuraOnly	bool
 seats[].castPermissions[].filter.nonLandOnly	bool
@@ -112907,6 +113064,8 @@ seats[].command.cards[].dealtDamageThisGameEpoch	number:int
 seats[].command.cards[].dealtDamageThisGame[]	object
 seats[].command.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].command.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].command.cards[].deckChoices	array
+seats[].command.cards[].deckChoices[]	string
 seats[].command.cards[].devoured	number:int
 seats[].command.cards[].devouredTally	number:int
 seats[].command.cards[].durationCopyBase	object
@@ -113868,6 +114027,8 @@ seats[].companion.cards[].dealtDamageThisGameEpoch	number:int
 seats[].companion.cards[].dealtDamageThisGame[]	object
 seats[].companion.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].companion.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].companion.cards[].deckChoices	array
+seats[].companion.cards[].deckChoices[]	string
 seats[].companion.cards[].devoured	number:int
 seats[].companion.cards[].devouredTally	number:int
 seats[].companion.cards[].durationCopyBase	object
@@ -114827,6 +114988,8 @@ seats[].contraptionDeck.cards[].dealtDamageThisGameEpoch	number:int
 seats[].contraptionDeck.cards[].dealtDamageThisGame[]	object
 seats[].contraptionDeck.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].contraptionDeck.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].contraptionDeck.cards[].deckChoices	array
+seats[].contraptionDeck.cards[].deckChoices[]	string
 seats[].contraptionDeck.cards[].devoured	number:int
 seats[].contraptionDeck.cards[].devouredTally	number:int
 seats[].contraptionDeck.cards[].durationCopyBase	object
@@ -115789,6 +115952,8 @@ seats[].departedPermanents[].source.dealtDamageThisGameEpoch	number:int
 seats[].departedPermanents[].source.dealtDamageThisGame[]	object
 seats[].departedPermanents[].source.dealtDamageThisGame[].epoch	number:int
 seats[].departedPermanents[].source.dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].departedPermanents[].source.deckChoices	array
+seats[].departedPermanents[].source.deckChoices[]	string
 seats[].departedPermanents[].source.devoured	number:int
 seats[].departedPermanents[].source.devouredTally	number:int
 seats[].departedPermanents[].source.durationCopyBase	object
@@ -116774,6 +116939,8 @@ seats[].emblems.cards[].dealtDamageThisGameEpoch	number:int
 seats[].emblems.cards[].dealtDamageThisGame[]	object
 seats[].emblems.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].emblems.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].emblems.cards[].deckChoices	array
+seats[].emblems.cards[].deckChoices[]	string
 seats[].emblems.cards[].devoured	number:int
 seats[].emblems.cards[].devouredTally	number:int
 seats[].emblems.cards[].durationCopyBase	object
@@ -117833,6 +118000,8 @@ seats[].graveyard.cards[].dealtDamageThisGameEpoch	number:int
 seats[].graveyard.cards[].dealtDamageThisGame[]	object
 seats[].graveyard.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].graveyard.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].graveyard.cards[].deckChoices	array
+seats[].graveyard.cards[].deckChoices[]	string
 seats[].graveyard.cards[].devoured	number:int
 seats[].graveyard.cards[].devouredTally	number:int
 seats[].graveyard.cards[].durationCopyBase	object
@@ -118790,6 +118959,8 @@ seats[].hand.cards[].dealtDamageThisGameEpoch	number:int
 seats[].hand.cards[].dealtDamageThisGame[]	object
 seats[].hand.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].hand.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].hand.cards[].deckChoices	array
+seats[].hand.cards[].deckChoices[]	string
 seats[].hand.cards[].devoured	number:int
 seats[].hand.cards[].devouredTally	number:int
 seats[].hand.cards[].durationCopyBase	object
@@ -119752,6 +119923,8 @@ seats[].junkyard.cards[].dealtDamageThisGameEpoch	number:int
 seats[].junkyard.cards[].dealtDamageThisGame[]	object
 seats[].junkyard.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].junkyard.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].junkyard.cards[].deckChoices	array
+seats[].junkyard.cards[].deckChoices[]	string
 seats[].junkyard.cards[].devoured	number:int
 seats[].junkyard.cards[].devouredTally	number:int
 seats[].junkyard.cards[].durationCopyBase	object
@@ -120744,6 +120917,8 @@ seats[].library.cards[].dealtDamageThisGameEpoch	number:int
 seats[].library.cards[].dealtDamageThisGame[]	object
 seats[].library.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].library.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].library.cards[].deckChoices	array
+seats[].library.cards[].deckChoices[]	string
 seats[].library.cards[].devoured	number:int
 seats[].library.cards[].devouredTally	number:int
 seats[].library.cards[].durationCopyBase	object
@@ -121754,6 +121929,8 @@ seats[].schemeDeck.cards[].dealtDamageThisGameEpoch	number:int
 seats[].schemeDeck.cards[].dealtDamageThisGame[]	object
 seats[].schemeDeck.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].schemeDeck.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].schemeDeck.cards[].deckChoices	array
+seats[].schemeDeck.cards[].deckChoices[]	string
 seats[].schemeDeck.cards[].devoured	number:int
 seats[].schemeDeck.cards[].devouredTally	number:int
 seats[].schemeDeck.cards[].durationCopyBase	object
@@ -122713,6 +122890,8 @@ seats[].scrapheap.cards[].dealtDamageThisGameEpoch	number:int
 seats[].scrapheap.cards[].dealtDamageThisGame[]	object
 seats[].scrapheap.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].scrapheap.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].scrapheap.cards[].deckChoices	array
+seats[].scrapheap.cards[].deckChoices[]	string
 seats[].scrapheap.cards[].devoured	number:int
 seats[].scrapheap.cards[].devouredTally	number:int
 seats[].scrapheap.cards[].durationCopyBase	object
@@ -123671,6 +123850,8 @@ seats[].sideboard.cards[].dealtDamageThisGameEpoch	number:int
 seats[].sideboard.cards[].dealtDamageThisGame[]	object
 seats[].sideboard.cards[].dealtDamageThisGame[].epoch	number:int
 seats[].sideboard.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+seats[].sideboard.cards[].deckChoices	array
+seats[].sideboard.cards[].deckChoices[]	string
 seats[].sideboard.cards[].devoured	number:int
 seats[].sideboard.cards[].devouredTally	number:int
 seats[].sideboard.cards[].durationCopyBase	object
@@ -124553,6 +124734,7 @@ seats[].statics[].cantBeCountered.filter.keywordsAny	string
 seats[].statics[].cantBeCountered.filter.landsOnly	bool
 seats[].statics[].cantBeCountered.filter.legendaryOnly	bool
 seats[].statics[].cantBeCountered.filter.milledThisTurn	bool
+seats[].statics[].cantBeCountered.filter.mysteryBoosterOrPlaytestOnly	bool
 seats[].statics[].cantBeCountered.filter.named	string
 seats[].statics[].cantBeCountered.filter.nonAuraOnly	bool
 seats[].statics[].cantBeCountered.filter.nonLandOnly	bool
@@ -124619,6 +124801,7 @@ seats[].statics[].castBan.filter.keywordsAny	string
 seats[].statics[].castBan.filter.landsOnly	bool
 seats[].statics[].castBan.filter.legendaryOnly	bool
 seats[].statics[].castBan.filter.milledThisTurn	bool
+seats[].statics[].castBan.filter.mysteryBoosterOrPlaytestOnly	bool
 seats[].statics[].castBan.filter.named	string
 seats[].statics[].castBan.filter.nonAuraOnly	bool
 seats[].statics[].castBan.filter.nonLandOnly	bool
@@ -124743,6 +124926,7 @@ seats[].statics[].nextSpell.filter.keywordsAny	string
 seats[].statics[].nextSpell.filter.landsOnly	bool
 seats[].statics[].nextSpell.filter.legendaryOnly	bool
 seats[].statics[].nextSpell.filter.milledThisTurn	bool
+seats[].statics[].nextSpell.filter.mysteryBoosterOrPlaytestOnly	bool
 seats[].statics[].nextSpell.filter.named	string
 seats[].statics[].nextSpell.filter.nonAuraOnly	bool
 seats[].statics[].nextSpell.filter.nonLandOnly	bool
@@ -124821,6 +125005,7 @@ seats[].statics[].timing.filter.keywordsAny	string
 seats[].statics[].timing.filter.landsOnly	bool
 seats[].statics[].timing.filter.legendaryOnly	bool
 seats[].statics[].timing.filter.milledThisTurn	bool
+seats[].statics[].timing.filter.mysteryBoosterOrPlaytestOnly	bool
 seats[].statics[].timing.filter.named	string
 seats[].statics[].timing.filter.nonAuraOnly	bool
 seats[].statics[].timing.filter.nonLandOnly	bool
@@ -125097,6 +125282,8 @@ stack.cards[].dealtDamageThisGameEpoch	number:int
 stack.cards[].dealtDamageThisGame[]	object
 stack.cards[].dealtDamageThisGame[].epoch	number:int
 stack.cards[].dealtDamageThisGame[].id	custom(uuid.UUID)
+stack.cards[].deckChoices	array
+stack.cards[].deckChoices[]	string
 stack.cards[].devoured	number:int
 stack.cards[].devouredTally	number:int
 stack.cards[].durationCopyBase	object
