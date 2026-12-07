@@ -21,16 +21,20 @@ const (
 	s803bUrza  = "d66ccf1d-6442-465d-82e7-cc4890cc79d6"
 	s803bDogro = "0631a529-4af6-47a4-b913-efbe6b2aadfd"
 
-	s803bCloak = "15397a59-70a8-441f-abf7-230405a1602b"
+	s803bJoiner = "c6b6e42c-dfd4-43c1-a301-78b07918c686"
+
+	s803bLurrus = "3bc757c1-3adb-4321-8832-8e1cc9e687f7"
+	s803bCloak  = "15397a59-70a8-441f-abf7-230405a1602b"
 )
 
 func s803bRegistered() map[string]string {
 	return map[string]string{
-		s803bBarge: "The Wizardly Barge",
-		s803bQueen: "The Queen of Wolves",
-		s803bVess:  "The Disciple of Vess",
-		s803bUrza:  "The Urza Finder",
-		s803bDogro: "The Dogronmaster",
+		s803bBarge:  "The Wizardly Barge",
+		s803bQueen:  "The Queen of Wolves",
+		s803bVess:   "The Disciple of Vess",
+		s803bUrza:   "The Urza Finder",
+		s803bDogro:  "The Dogronmaster",
+		s803bJoiner: "The Joiner of Cats",
 	}
 }
 
@@ -145,6 +149,19 @@ func s803bAnswerAttackPick(t *testing.T, g *game.Game, who uuid.UUID, label stri
 		}
 	})
 	if open {
+		var labels []string
+		g.ReadSnapshot(func() {
+			for _, c := range g.PendingChoices {
+				if c != nil && c.Kind == game.PendingChoiceOptionPick && c.Chooser == who {
+					for _, o := range c.PickOptions {
+						labels = append(labels, o.Label)
+					}
+				}
+			}
+		})
+		if slices.Contains(labels, "Attack "+label) {
+			label = "Attack " + label
+		}
 		s803PickOptionLabelled(t, g, who, label)
 		effectstest.FrSettle(t, g)
 	}
@@ -301,5 +318,68 @@ func TestS803bDogronmasterCloaksItselfAndAnotherDog(t *testing.T) {
 	}
 	if !slices.ContainsFunc(g.Battlefield.Cards, func(c game.Card) bool { return c.InstanceID == bear }) {
 		t.Fatal("the Bear is missing")
+	}
+}
+
+// --- The Joiner of Cats -----------------------------------------------------
+
+func s803bJoinerAttack(t *testing.T, cat bool) (*game.Game, *game.Player, uuid.UUID) {
+	t.Helper()
+	s803Install(t, s803Card(s803bLurrus, "Lurrus of the Dream-Den", "Legendary Creature — Cat Nightmare", "{1}{W/B}{W/B}", 3, 2))
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	for i := 0; i < 6; i++ {
+		effectstest.B10LibraryTop(me, "Filler", "Sorcery", "{1}", 0, 0)
+	}
+	var catID uuid.UUID
+	if cat {
+		catID = effectstest.B10LibraryTop(me, "Library Cat", "Creature — Cat", "{1}{W}", 2, 2)
+	}
+	joiner := effectstest.B12Push(g, me.ID, "The Joiner of Cats", "Legendary Creature — Human Warrior", s803bJoiner, 3, 4)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.DeclareAttack(t, g, g.Seats[1].ID, joiner)
+	effectstest.LockInAttacks(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	return g, me, catID
+}
+
+func TestS803bJoinerOfCatsPutsACatAttackingAndMakesNoLurrus(t *testing.T) {
+	g, me, cat := s803bJoinerAttack(t, true)
+	effectstest.AnswerChooseCards(t, g, me.ID, cat)
+	s803bAnswerAttackPick(t, g, me.ID, g.Seats[1].Name)
+	c := effectstest.FindBattlefieldCardForTest(g, cat)
+	if c == nil {
+		t.Fatal("the Cat is not on the battlefield")
+	}
+	if !c.Tapped || c.AttackingTarget != g.Seats[1].ID {
+		t.Errorf("the Cat entered tapped=%v attacking %v", c.Tapped, c.AttackingTarget)
+	}
+	if n := len(s803Tokens(g, me.ID)); n != 0 {
+		t.Errorf("%d tokens after putting a Cat, want none", n)
+	}
+}
+
+func TestS803bJoinerOfCatsDecliningMakesATappedAttackingLurrus(t *testing.T) {
+	g, me, _ := s803bJoinerAttack(t, true)
+	before := me.Library.Size()
+	effectstest.AnswerChooseCards(t, g, me.ID)
+	s803bAnswerAttackPick(t, g, me.ID, g.Seats[1].Name)
+	toks := s803Tokens(g, me.ID)
+	if len(toks) != 1 || toks[0].Name != "Lurrus of the Dream-Den" {
+		t.Fatalf("tokens %v; want one Lurrus", toks)
+	}
+	if !toks[0].Tapped || toks[0].AttackingTarget != g.Seats[1].ID {
+		t.Errorf("Lurrus entered tapped=%v attacking %v", toks[0].Tapped, toks[0].AttackingTarget)
+	}
+	if n := me.Library.Size(); n != before {
+		t.Errorf("library has %d cards, want all %d back", n, before)
+	}
+}
+
+func TestS803bJoinerOfCatsWithNoCatMakesALurrus(t *testing.T) {
+	g, me, _ := s803bJoinerAttack(t, false)
+	s803bAnswerAttackPick(t, g, me.ID, g.Seats[1].Name)
+	if toks := s803Tokens(g, me.ID); len(toks) != 1 || toks[0].Name != "Lurrus of the Dream-Den" {
+		t.Fatalf("tokens %v; want one Lurrus", toks)
 	}
 }
