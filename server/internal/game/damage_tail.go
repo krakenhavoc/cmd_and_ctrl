@@ -502,7 +502,15 @@ func (g *Game) damageSourceLKILocked(sourceID uuid.UUID) *Characteristic {
 	}
 	c, ok := g.LookupCardForEffect(sourceID)
 	if !ok {
-		return nil
+		// A planar card is outside the card index (planar_counters.go): a
+		// face-up plane dealing damage (CR 901.7), or one just planeswalked
+		// away from whose "when you planeswalk away" ability deals it, is
+		// read off the planar zones (S8-32, Mount Keralia).
+		pc := g.planarCardLocked(sourceID)
+		if pc == nil {
+			return nil
+		}
+		c = *pc
 	}
 	// CR 202.3e: a spell on the stack counts its announced X.
 	ch := SourceCharacteristicsX(&c, g.announcedXOnStackLocked(c.InstanceID))
@@ -895,7 +903,7 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 		// CR 903.10a: combat damage from a commander accrues toward
 		// the 21-damage loss SBA.
 		if t.commanderSource != uuid.Nil {
-			p.RecordCommanderDamage(t.commanderSource, ev.DamageAmount)
+			p.RecordCommanderDamage(t.commanderSource, g.commanderDamageTallyLocked(p.ID, ev.DamageAmount))
 		}
 		g.emitDealDamageLocked(ev, t, notLost, 0)
 	} else {

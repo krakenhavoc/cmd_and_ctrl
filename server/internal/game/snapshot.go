@@ -1000,6 +1000,13 @@ type playerSnapshot struct {
 	// reads as "nothing attacked in the last combat".
 	CombatAttacks     []AttackRecord `json:"combatAttacks,omitempty"`
 	LastCombatAttacks []AttackRecord `json:"lastCombatAttacks,omitempty"`
+	// CombatModes and LastCombatModes are Player.CombatModes and
+	// Player.LastCombatModes ("choose one that wasn't chosen during your
+	// last combat", S8-27). Additive within the version: a file written
+	// before them restores with none, which reads as "nothing chosen
+	// during the last combat".
+	CombatModes     map[string][]int `json:"combatModes,omitempty"`
+	LastCombatModes map[string][]int `json:"lastCombatModes,omitempty"`
 	// LastTurnCastOrPut is Player.LastTurnCastOrPut (#1997, Arboria).
 	// Additive within v9: a file written before it restores with false,
 	// which reads as "did nothing last turn" until the player's next turn
@@ -1008,6 +1015,12 @@ type playerSnapshot struct {
 	// DrewLastTurn is Player.DrewLastTurn (Mine Is the Only Truth).
 	// Additive within v9: absent is false, a turn with no draw.
 	DrewLastTurn bool `json:"drewLastTurn,omitempty"`
+	// LastTurnLandsEntered and LastTurnCardsDrawn are the Player fields
+	// (Simic, Value Engine, S8-30). Additive within v9: absent is zero, a
+	// last turn with no lands and no draws, until the player's next turn
+	// ends.
+	LastTurnLandsEntered int `json:"lastTurnLandsEntered,omitempty"`
+	LastTurnCardsDrawn   int `json:"lastTurnCardsDrawn,omitempty"`
 	// CombatDamagedSinceLastTurn is Player.CombatDamagedSinceLastTurn
 	// (#5652, Marchesa, Resolute Monarch). Additive within v9: a file
 	// written before it restores with false, which reads as "not dealt
@@ -1067,9 +1080,12 @@ type playerSnapshot struct {
 	// Additive within v9: absent restores as no history, which is what
 	// every file written before it was read means.
 	LostToSinceLastWin map[uuid.UUID]int `json:"lostToSinceLastWin,omitempty"`
-	CitysBlessing      bool              `json:"citysBlessing,omitempty"`  // CR 702.131c, #2696, additive in schema 7
-	EnduringStory      bool              `json:"enduringStory,omitempty"`  // CR 702.195b, #4475, additive in schema 9
-	TokensAreCards     bool              `json:"tokensAreCards,omitempty"` // Claire D'Loon, S82 GAP7 f177, #6479, additive
+	// GamesWonOn is Player.GamesWonOn (S8-33, Q14). Additive within the
+	// version: absent restores as no history.
+	GamesWonOn     map[string]int `json:"gamesWonOn,omitempty"`
+	CitysBlessing  bool           `json:"citysBlessing,omitempty"`  // CR 702.131c, #2696, additive in schema 7
+	EnduringStory  bool           `json:"enduringStory,omitempty"`  // CR 702.195b, #4475, additive in schema 9
+	TokensAreCards bool           `json:"tokensAreCards,omitempty"` // Claire D'Loon, S82 GAP7 f177, #6479, additive
 	// Dungeon is the player's dungeon card and venture marker (CR
 	// 309.4, ADR 0203); CompletedDungeons the dungeons they completed
 	// (CR 309.7), by key. Additive within v8: a file without them
@@ -1136,6 +1152,11 @@ type playerSnapshot struct {
 	// StartingDeckSize is Player.StartingDeckSize (Whtz, the Bibliophile).
 	// Additive within version 9 (#522): absent in older saves, read as 0.
 	StartingDeckSize int `json:"startingDeckSize,omitempty"`
+
+	// StartingLife is Player.StartingLife (S8-14, #6479). Additive within
+	// the version (#522): absent in older saves, read as 0, which
+	// StartingLifeOf reads as the table's starting total.
+	StartingLife int `json:"startingLife,omitempty"`
 }
 
 type zoneSnapshot struct {
@@ -1774,6 +1795,13 @@ type cardSnapshot struct {
 	PhaseInBarredWhileTapped bool `json:"phaseInBarredWhileTapped,omitempty"`
 	PhasedOutIndirect        bool `json:"phasedOutIndirect,omitempty"`
 	TapOnPhaseIn             bool `json:"tapOnPhaseIn,omitempty"`
+
+	// S8-07: Unyaro's "phase out until a player planeswalks". Additive;
+	// absent on every card no such effect names.
+	PhaseInOnPlaneswalk bool `json:"phaseInOnPlaneswalk,omitempty"`
+	// S8-07: Fractured Realities' planes, whose triggers trigger twice.
+	// Additive; absent on every other card.
+	PlanarTriggersTwice bool `json:"planarTriggersTwice,omitempty"`
 
 	// ManaAbilityCount / ActivatedAbilityCount record that the card
 	// HAD intrinsic ability closures, so restore can tell the
@@ -3641,6 +3669,8 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PhaseInBarredThroughPlayer: c.PhaseInBarredThroughPlayer,
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
+		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
+		PlanarTriggersTwice:        c.PlanarTriggersTwice,
 		PhasedOutIndirect:          c.PhasedOutIndirect,
 		TapOnPhaseIn:               c.TapOnPhaseIn,
 		StartingDefense:            c.StartingDefense,
@@ -3676,6 +3706,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Name:                        p.Name,
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
+		StartingLife:                p.StartingLife,
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -3715,8 +3746,12 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
+		CombatModes:                 copyModesChosen(p.CombatModes),
+		LastCombatModes:             copyModesChosen(p.LastCombatModes),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
 		DrewLastTurn:                p.DrewLastTurn,
+		LastTurnLandsEntered:        p.LastTurnLandsEntered,
+		LastTurnCardsDrawn:          p.LastTurnCardsDrawn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   string(p.LossCause),
@@ -3741,6 +3776,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
+		GamesWonOn:                  copyDayIntMap(p.GamesWonOn),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		TokensAreCards:              p.TokensAreCards,
@@ -4898,6 +4934,8 @@ func restoreCard(c *cardSnapshot) Card {
 		PhaseInBarredThroughPlayer: c.PhaseInBarredThroughPlayer,
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
+		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
+		PlanarTriggersTwice:        c.PlanarTriggersTwice,
 		PhasedOutIndirect:          c.PhasedOutIndirect,
 		TapOnPhaseIn:               c.TapOnPhaseIn,
 		StartingDefense:            c.StartingDefense,
@@ -4966,6 +5004,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Name:                        p.Name,
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
+		StartingLife:                p.StartingLife,
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -5004,8 +5043,12 @@ func restorePlayer(p *playerSnapshot) *Player {
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
+		CombatModes:                 copyModesChosen(p.CombatModes),
+		LastCombatModes:             copyModesChosen(p.LastCombatModes),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
 		DrewLastTurn:                p.DrewLastTurn,
+		LastTurnLandsEntered:        p.LastTurnLandsEntered,
+		LastTurnCardsDrawn:          p.LastTurnCardsDrawn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
 		Eliminated:                  p.Eliminated,
 		LossCause:                   LossCause(p.LossCause),
@@ -5029,6 +5072,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
+		GamesWonOn:                  copyDayIntMap(p.GamesWonOn),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		TokensAreCards:              p.TokensAreCards,

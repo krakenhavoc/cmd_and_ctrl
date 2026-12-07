@@ -14,9 +14,9 @@ import (
 //
 // Oketra's Last Mercy's life change (B31LifeBecomes: the difference is gained,
 // so "can't gain life" stops it) behind an intervening "if" (CR 603.4): the
-// trigger exists only while your life is below the table's starting total and
+// trigger exists only while your life is below the player's own starting total (StartingLifeFor) and
 // does nothing if it has stopped being so as it resolves. The starting life
-// total is the table's (ADR 0075).
+// total is your own (StartingLifeFor, S8-14).
 //
 // No simplification.
 func init() {
@@ -30,7 +30,7 @@ func init() {
 				effects.WhenThisEnters("Resolute Archangel — your life total becomes equal to your starting life total",
 					func(g *game.Game, item *game.StackItem) error {
 						ctx := effects.NewContext(g, item)
-						return effects.B31LifeBecomes(ctx, ctx.Controller(), effects.StartingLifeOf(g))
+						return effects.B31LifeBecomes(ctx, ctx.Controller(), effects.StartingLifeFor(g, ctx.Controller()))
 					})),
 		},
 	})

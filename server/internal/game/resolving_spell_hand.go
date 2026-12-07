@@ -52,7 +52,7 @@ func (g *Game) ReturnResolvingSpellToHandForEffect(spellID uuid.UUID) bool {
 //
 // Caller must hold g.mu (write), inside the spell's resolution.
 func (g *Game) ReturnResolvingSpellToHandNowKeyedForEffect(spellID uuid.UUID, then KeyedTail) error {
-	if c, item, ok := g.resolvingSpellLocked(spellID); ok && !item.IsCopy && altCostExilesFromStack(c, item) {
+	if c, item, ok := g.resolvingSpellLocked(spellID); ok && !item.IsCopy && g.altCostExilesFromStackLocked(c, item) {
 		return g.routeAllKeyedLocked(exileRoute, []uuid.UUID{spellID}, then)
 	}
 	return g.routeAllKeyedLocked(bounceRoute, []uuid.UUID{spellID}, then)

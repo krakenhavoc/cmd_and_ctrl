@@ -44,3 +44,25 @@ func (g *Game) PutCountersOnFaceUpPlanarCardForEffect(id uuid.UUID, kind string,
 	}
 	return 0, false
 }
+
+// planarCardLocked finds a planar card by instance ID among the face-up
+// cards and the planar deck, nil if it is in neither. The planar zones
+// are outside the card index, so LookupCardForEffect never reaches one.
+//
+// Caller must hold g.mu.
+func (g *Game) planarCardLocked(id uuid.UUID) *Card {
+	if g.Planechase == nil || id == uuid.Nil {
+		return nil
+	}
+	for _, z := range []*Zone{g.PlanarFaceUp, g.PlanarDeck} {
+		if z == nil {
+			continue
+		}
+		for i := range z.Cards {
+			if z.Cards[i].InstanceID == id {
+				return &z.Cards[i]
+			}
+		}
+	}
+	return nil
+}

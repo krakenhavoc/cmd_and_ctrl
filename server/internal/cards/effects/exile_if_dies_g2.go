@@ -125,7 +125,7 @@ func G2Bargain() game.AdditionalCost {
 	return game.AdditionalCost{
 		Optional:  true,
 		Key:       g2BargainKey,
-		Sacrifice: SacrificeSpec("an artifact, enchantment, or token", Or(Artifact(), Enchantment(), IsTokenPredicate())),
+		Sacrifice: SacrificeSpec("an artifact, enchantment, or token", Or(Artifact(), Enchantment(), IsTokenPredicate(), Seam831CasterMayBargainAnyPermanent)),
 		Label:     "Bargain—Sacrifice an artifact, enchantment, or token",
 	}
 }

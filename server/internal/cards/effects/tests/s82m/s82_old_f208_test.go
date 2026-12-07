@@ -199,7 +199,18 @@ func TestF208AdaptiveArmorerDraftsAnEquipmentOntoTheBattlefieldAndAttachesItToAT
 	bear := effectstest.B12Push(g, me.ID, "Test Bear", "Creature — Bear", "", 2, 2)
 	effectstest.EnterFromHand(t, g, me.ID, "Adaptive Armorer", "Creature — Giant Warrior", f208ArmorerOracle)
 	effectstest.PassPriorityAroundTable(t, g)
-	_, took := f210Draft(t, g, me.ID, "Adaptive Armorer", 0)
+	// Citizen's Crowbar re-attaches itself to its own Citizen token as it
+	// enters, so it never stays on the target: take any other offer.
+	index := 0
+	if pick := effectstest.LatestOptionPickFor(g, me.ID); pick != nil {
+		for i, o := range pick.PickOptions {
+			if o.Label != "Citizen's Crowbar" {
+				index = i
+				break
+			}
+		}
+	}
+	_, took := f210Draft(t, g, me.ID, "Adaptive Armorer", index)
 	effectstest.PassPriorityAroundTable(t, g)
 	var eq uuid.UUID
 	g.ReadSnapshot(func() {
@@ -221,7 +232,25 @@ func TestF208AdaptiveArmorerDraftsAnEquipmentOntoTheBattlefieldAndAttachesItToAT
 		effectstest.AnswerPickTargetIfOpen(t, g, bear)
 		effectstest.PassPriorityAroundTable(t, g)
 	}
-	if !effectstest.AttachedTo(t, g, eq, bear) {
+	if effectstest.AttachedTo(t, g, eq, bear) {
+		return
+	}
+	// An Equipment whose own enters trigger makes a token and attaches
+	// itself to it (Citizen's Crowbar) resolves after the Armorer's
+	// attach and moves on: then it rides that new token.
+	var onToken bool
+	g.ReadSnapshot(func() {
+		for _, c := range g.Battlefield.Cards {
+			if c.InstanceID == eq && c.AttachedTo.ID != uuid.Nil {
+				for _, h := range g.Battlefield.Cards {
+					if h.InstanceID == c.AttachedTo.ID && h.IsToken() {
+						onToken = true
+					}
+				}
+			}
+		}
+	})
+	if !onToken {
 		t.Fatalf("%q is not attached to the target", took)
 	}
 }

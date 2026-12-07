@@ -2635,8 +2635,9 @@ export interface PendingChoiceView {
 }
 
 // ModeNotChosen is a "that hasn't been chosen" restriction (ADR 0097):
-// once per turn, or once ever, for one object's ability.
-export type ModeNotChosen = "this_turn" | "ever";
+// once per turn, once ever, or (S8-27) not again in the controller's next
+// combat ("last_combat"), for one object's ability.
+export type ModeNotChosen = "this_turn" | "ever" | "last_combat";
 
 // ReplacementOptionView mirrors protocol.ReplacementOptionView —
 // one entry in a replacement_order prompt's candidate list. ID is
@@ -4222,6 +4223,10 @@ export interface TapCostView {
   // picker's hint. Absent for waterbend, where each permanent pays
   // exactly {1}.
   color_clause?: boolean;
+  // Untap convoke (Shadowmoor Draw Spell): `options` are the viewer's
+  // TAPPED creatures, and each one picked is untapped to pay. Absent for
+  // every other tap cost.
+  untaps?: boolean;
   // How many permanents may be tapped — the mana value of what the
   // cast owes. 0 means "as many as the announced X", which is how a
   // waterbend {X} cost arrives (its size isn't chosen yet when the
@@ -4305,6 +4310,10 @@ export interface SpecialActionView {
   // sends them as `return_ids`.
   return_options?: string[];
   return_count?: number;
+  // S82 #6479 (Skirk Volcanist): the return_options are sacrificed rather
+  // than returned ("Morph—Sacrifice two Mountains"); still sent as
+  // `return_ids`.
+  return_sacrifices?: boolean;
   // S82 (Vesuvan Shapeshifter): "As this creature ... is turned face up, you
   // may choose another creature on the battlefield" (CR 708.11) lists the
   // creatures it could become a copy of; the client asks (none allowed) and
@@ -6040,7 +6049,9 @@ export interface CardView extends CastSurfaceView {
   // not casts: they use no stack and there is nothing to respond to,
   // so a row fires `special_action` directly with no picker in
   // between. Hidden from every seat but the hand's owner, like
-  // `zone_abilities`.
+  // `zone_abilities`. S8-15: a card in its owner's COMMAND ZONE may
+  // carry one too (Commander Suspend's suspend, priced with the
+  // commander tax). Public like the zone; only the owner may take it.
   special_actions?: SpecialActionView[];
   // S21 sub-PR 2: CR 302.6 summoning sickness — entered this turn
   // without haste, so it can't attack or pay a {T} cost.
@@ -6191,7 +6202,10 @@ export interface CardView extends CastSurfaceView {
   // rendered as a read-only chip on hand-zone cards. Omitted for
   // lands and for placeholder / demo-seed cards. Also zeroed on the
   // per-viewer redaction path when the viewer is not a knower of the
-  // card (so opponent hand-counts don't leak cost shapes).
+  // card (so opponent hand-counts don't leak cost shapes). S82 S8-01
+  // (#6479): the card's CURRENT mana cost, so an Alchemy "its mana cost
+  // perpetually becomes {5}" or "perpetually incorporates {1}{G}" shows
+  // the changed cost in every zone. Same field and type.
   mana_cost?: string;
   // S15: activated mana abilities on this permanent. Populated for
   // catalog mana rocks (Sol Ring, Arcane Signet, Birds of Paradise)

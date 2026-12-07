@@ -2713,10 +2713,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// already on the stack, so anything watching the taps triggers
 	// above it. The mana side of the payment was already folded into
 	// the cost gate above; this is the board half.
-	g.payTapPermanentsCostLocked(playerID, params.TapIDs)
+	castTapCost := g.tapCostForCastParamsLocked(playerID, card, params)
+	g.payTapPermanentsCostForLocked(playerID, castTapCost, params.TapIDs)
 	// #3172: convoke records WHO tapped, for "each creature that
 	// convoked this spell" (Lethal Scheme). Waterbend is not convoke.
-	castTapCost := g.tapCostForCastParamsLocked(playerID, card, params)
 	if convoked := g.tapConvokersForCastLocked(p, card, castTapCost, params); len(convoked) > 0 {
 		if item := g.StackMeta[cardID]; item != nil {
 			item.Paid.Convoked = convoked
@@ -4905,6 +4905,11 @@ func (g *Game) resolveTopOfStackLocked() error {
 		// alike go to the owner's graveyard (CR 608.2b). The
 		// announce-time choices on StackMeta are discarded along
 		// with the item.
+		//
+		// S8-27: the spell as it last existed is recorded first, as a
+		// countered one is, so "whenever this fizzles, copy it" (Trial
+		// and Error) copies it from its last-known information.
+		g.rememberSpellLocked(top, item)
 		g.EmitEvent(Event{
 			Kind:   EventFizzle,
 			Actor:  item.Controller,
@@ -5514,7 +5519,7 @@ func (g *Game) routeStackCardToGraveyardLocked(c Card, item *StackItem, resolved
 		// resolution, so nothing is left for flashback, rebound,
 		// buyback or the Adventure to replace (paradigm.go).
 		then = paradigmRouteLocked(c, item, &r)
-	} else if altCostExilesFromStack(c, item) {
+	} else if g.altCostExilesFromStackLocked(c, item) {
 		r.Dst, r.DstOwner, r.Actor = ZoneExile, uuid.Nil, c.Owner
 	} else if !resolved && exilesInsteadOfGraveyard(item) {
 		// #3863: "if that spell would be put into your graveyard,
@@ -6367,6 +6372,13 @@ func (g *Game) stateBasedActionsLocked() (fired, left bool) {
 	// to pick between two legends when one of them was about to leave
 	// anyway. See legend_rule.go.
 	if g.queueLegendRuleChoicesLocked() {
+		fired = true
+	}
+	// S8-15: a player over a maximum commander count (Spice Rack) chooses
+	// which commanders stay in their command zone; the excess go to the
+	// graveyard (commander_followups.go). A choice, so beside the legend
+	// rule.
+	if g.queueCommanderLimitChoicesLocked() {
 		fired = true
 	}
 
@@ -7730,6 +7742,8 @@ func (g *Game) drainPendingTriggersAPNAPLocked() bool {
 //
 // Caller must hold g.mu.
 func (g *Game) announcePlacedTriggersLocked(bySeat map[int][]*StackItem, numSeats int) {
+	// S8-30: the batch is on the stack, watched or not (Geometric Weird).
+	g.noteStackSourcesLocked()
 	if !g.triggerPlacedWatchedLocked() {
 		return
 	}
@@ -9509,6 +9523,14 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 				ErrorMsg: err.Error(),
 			})
 		}
+	}
+	// S8-06: an output decided by a die or a coin (mana_random.go) takes
+	// the rest of the resolution over: the face adds its mana (or does
+	// what it says) through the one production body.
+	if ab.Random != nil {
+		needStateChecks = true
+		g.startManaRandomLocked(playerID, cardID, ab)
+		return nil
 	}
 	// Materialise the produced mana. An ability with a ProducedFunc
 	// computes its output now, from the board as it stands AFTER the

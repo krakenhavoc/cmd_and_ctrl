@@ -230,6 +230,10 @@ type SpecialAction struct {
 	// SpecialActionParams.ReturnIDs.
 	ReturnSubtype string
 	ReturnCount   int
+	// ReturnSacrifices makes the ReturnCount permanents a sacrifice rather
+	// than a return to hand: "Morph—Sacrifice two Mountains" (Skirk
+	// Volcanist, FaceUpReturnCost.Sacrifice).
+	ReturnSacrifices bool
 
 	// CopyOf is the creature named, as the action was taken, for Vesuvan
 	// Shapeshifter's "As this creature ... is turned face up, you may
@@ -241,6 +245,14 @@ type SpecialAction struct {
 	// Cutthroat, FaceDownCast.FaceUpPayLife): N, or zero. Nothing is named on
 	// the payload.
 	PayLife int
+
+	// CommanderTax is a suspend offer whose "command tax applies to the
+	// suspend" (S8-15, Commander Suspend, commander_followups.go). It is
+	// declared with Zone set to the command zone: taken there on a
+	// commander, it costs {2} more for each previous time its actor has
+	// cast the card from the command zone (CR 903.8), and it counts as
+	// one of those times for the next.
+	CommanderTax bool
 
 	// AttachTo is the creature named, as the action was taken, for "As
 	// this Aura is turned face up, you may attach it to a creature"
@@ -835,6 +847,11 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if err := g.payFaceUpLifeLocked(p, cardID, taken); err != nil {
 		return err
 	}
+	// S8-15: a commander-taxed suspend from the command zone is counted
+	// with the casts, once it is paid and before the card moves.
+	if taken.CommanderTax && taken.Zone == ZoneCommand {
+		g.noteCommanderTaxPaidLocked(playerID, cardID)
+	}
 	if err := perform(g, p, cardID, taken); err != nil {
 		return err
 	}
@@ -953,6 +970,11 @@ func (g *Game) specialActionCardLocked(p *Player, cardID uuid.UUID, kind Special
 			}
 		}
 		return Card{}, "", ErrCardNotFound
+	}
+	// S8-15: a card's own offer declared in its owner's command zone
+	// (Commander Suspend).
+	if c, ok := commandZoneOwnOfferCard(p, cardID, kind); ok {
+		return c, ZoneCommand, nil
 	}
 	for _, zone := range g.specialActionGrantZonesLocked(p.ID, kind) {
 		if c, ok := grantedZoneCard(p, zone); ok && c.InstanceID == cardID {

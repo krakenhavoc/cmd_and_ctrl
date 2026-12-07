@@ -41,6 +41,11 @@ type CastColorRecord struct {
 	// Colors are the colour letters the spell had as it was cast (CR 601.2i),
 	// in WUBRG order ("UR"); empty for a colourless spell.
 	Colors string `json:"colors,omitempty"`
+	// Artifact says the spell was an artifact spell as it was cast (CR
+	// 601.2i): Enigma Sphinx Avatar's "whenever you cast a colored artifact
+	// spell for the first time each turn" (S8-33). Additive within the
+	// snapshot version; a record written before it reads as not one.
+	Artifact bool `json:"artifact,omitempty"`
 }
 
 // LastSpellCastRecord is the spell most recently cast this turn.
@@ -85,7 +90,8 @@ func (g *Game) noteSpellCastLocked(playerID, cardID uuid.UUID) {
 			g.TurnTally.SpellNames = append(g.TurnTally.SpellNames, CastNameRecord{Player: playerID, Name: n})
 		}
 		g.TurnTally.SpellColors = append(g.TurnTally.SpellColors,
-			CastColorRecord{Player: playerID, Spell: cardID, Colors: unionColorLetters("", ch.Colors)})
+			CastColorRecord{Player: playerID, Spell: cardID, Colors: unionColorLetters("", ch.Colors),
+				Artifact: slices.ContainsFunc(ch.Types, func(t string) bool { return strings.EqualFold(t, "artifact") })})
 		g.TurnTally.LastSpellCast = &LastSpellCastRecord{Colors: append([]string(nil), ch.Colors...)}
 		return
 	}
@@ -184,6 +190,23 @@ func (g *Game) TappedToPaySourceThisTurnForEffect(source ObjectRef) []ObjectRef 
 	return out
 }
 
+// TappedToPayRecordsForEffect is every tap made this turn to pay a cost of
+// an activated ability of `source` (the object, CR 400.7), in the order
+// paid, with a permanent tapped twice listed twice. Monoist Gravliner's
+// reader (S8-30, #6479): "whenever a creature stations this Spacecraft"
+// triggers as the station ability is activated, before its tap-another
+// cost is paid, so the trigger notes how many taps came before it and
+// reads its own creature as the next one.
+func (g *Game) TappedToPayRecordsForEffect(source ObjectRef) []ObjectRef {
+	var out []ObjectRef
+	for _, r := range g.TurnTally.TappedToPay {
+		if r.Source == source {
+			out = append(out, r.Tapped)
+		}
+	}
+	return out
+}
+
 // SorceriesCastThisTurnForEffect is the sorcery spells `playerID` cast this
 // turn, in cast order (CR 601.2i), each once: Backdraft's "a player who cast
 // one or more sorcery spells this turn". Only casts count (a copy was never
@@ -212,6 +235,20 @@ func (g *Game) NoncombatDamageDealtBySourceThisTurnForEffect(source uuid.UUID) i
 	for _, r := range g.TurnTally.NoncombatDamage {
 		if r.Source == source {
 			n += r.Amount
+		}
+	}
+	return n
+}
+
+// ColoredArtifactSpellsCastThisTurnForEffect is how many colored artifact
+// spells `playerID` cast this turn, each read as it was cast (CR 601.2i):
+// Enigma Sphinx Avatar's "for the first time each turn" is this reading
+// one as its spell is announced (S8-33). Caller must hold g.mu.
+func (g *Game) ColoredArtifactSpellsCastThisTurnForEffect(playerID uuid.UUID) int {
+	n := 0
+	for _, r := range g.TurnTally.SpellColors {
+		if r.Player == playerID && r.Artifact && r.Colors != "" {
+			n++
 		}
 	}
 	return n

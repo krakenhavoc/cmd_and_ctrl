@@ -401,12 +401,15 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"StickerSheetPool": true,
 		// S7-30: C2's game history from before the table started.
 		"LostToSinceLastWin": true,
+		// S8-33: the games won today, from before the table started.
+		"GamesWonOn": true,
 	}
 	reset := map[string]bool{
-		"Life": true, "Poison": true, "Energy": true, "Speed": true,
+		// S8-14: StartingLife is recomputed as the new game begins.
+		"Life": true, "StartingLife": true, "Poison": true, "Energy": true, "Speed": true,
 		"Library": true, "Hand": true, "Graveyard": true, "Command": true, "Emblems": true,
 		"CommanderDamage": true, "LifeHistory": true, "TurnsBegun": true, "UpkeepsBegun": true, "ExtraTurnsBegun": true, "LifeGainedThisGame": true,
-		"EndStepTurn": true, "LastTurnAttacks": true, "CombatAttacks": true, "LastCombatAttacks": true, "LastTurnCastOrPut": true, "DrewLastTurn": true, "CombatDamagedSinceLastTurn": true, "Eliminated": true, "Removed": true,
+		"EndStepTurn": true, "LastTurnAttacks": true, "CombatAttacks": true, "LastCombatAttacks": true, "CombatModes": true, "LastCombatModes": true, "LastTurnCastOrPut": true, "DrewLastTurn": true, "LastTurnLandsEntered": true, "LastTurnCardsDrawn": true, "CombatDamagedSinceLastTurn": true, "Eliminated": true, "Removed": true,
 		"LossCause":          true, // #4879: why they left goes with Eliminated.
 		"FinalBoard":         true, // #4912: what they had when they left, too.
 		"DepartedPermanents": true, // #6123: what they controlled when they left, too.

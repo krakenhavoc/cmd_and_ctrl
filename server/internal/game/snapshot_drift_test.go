@@ -822,6 +822,10 @@ var cardFields = plan(
 	"PhaseInBarredWhileTapped", carried, "",
 	"PhasedOutIndirect", carried, "",
 	"TapOnPhaseIn", carried, "",
+	// S8-07: Unyaro's phase-out until a player planeswalks, and
+	// Fractured Realities' planes whose triggers trigger twice.
+	"PhaseInOnPlaneswalk", carried, "",
+	"PlanarTriggersTwice", carried, "",
 	// S27 battles. Both are printed / chosen state with no other
 	// source: a restore that lost StartingDefense would re-stamp
 	// nothing (the stamp is idempotent and only fires on entry), and
@@ -847,6 +851,8 @@ var cardFields = plan(
 	"baseToughness", rebuilt, "the layer pass's toughness after layer 7b (CR 208.4b, Card.BaseToughness); derived, rebuilt by the recompute restore forces",
 	"stackColors", rebuilt, "the colour the stack step set on a spell (#6088, spell_colors.go); rebuilt from the ScopedEffect records by the recompute restore forces",
 	"stackColored", rebuilt, "whether stackColors is set (#6088); rebuilt with it",
+	"stackSubtypes", rebuilt, "the creature types the stack step set on a spell (S8-32, spell_creature_types.go); rebuilt from the ScopedEffect records by the recompute restore forces",
+	"stackSubtyped", rebuilt, "whether stackSubtypes is set (S8-32); rebuilt with it",
 	"stackGranted", rebuilt, "the keywords the stack step gave a spell (ADR 0107 §3); rebuilt from the ScopedEffect records and battlefield statics by the recompute restore forces",
 	"zoneGranted", rebuilt, "the ability bundles a battlefield static gave this card in a hand, graveyard or exile (ADR 0093 amendment 2026-10-13); rebuilt from the battlefield statics by the recompute restore forces",
 	"zoneLayered", rebuilt, "the types and colours a battlefield static gave this object off the battlefield (#3862, zone_layers.go); rebuilt from the battlefield statics by the recompute restore forces",
@@ -857,6 +863,7 @@ var playerFields = plan(
 	"Name", carried, "",
 	"Seat", carried, "",
 	"StartingDeckSize", carried, "",
+	"StartingLife", carried, "",
 	"Life", carried, "",
 	"Poison", carried, "",
 	"Energy", carried, "",
@@ -933,10 +940,18 @@ var playerFields = plan(
 	// combat": the current and the previous combat phase's attacks.
 	"CombatAttacks", carried, "",
 	"LastCombatAttacks", carried, "",
+	// S8-27: "choose one that wasn't chosen during your last combat":
+	// the modes chosen in the current and the previous combat phase.
+	"CombatModes", carried, "",
+	"LastCombatModes", carried, "",
 	// #1997: Arboria's "cast a spell or put a nontoken permanent onto
 	// the battlefield during their last turn".
 	"LastTurnCastOrPut", carried, "",
 	"DrewLastTurn", carried, "",
+	// S8-30: Simic, Value Engine's lands entered and cards drawn during
+	// each player's own last turn.
+	"LastTurnLandsEntered", carried, "",
+	"LastTurnCardsDrawn", carried, "",
 	// #5652: Marchesa, Resolute Monarch's "if you haven't been dealt
 	// combat damage since your last turn".
 	"CombatDamagedSinceLastTurn", carried, "",
@@ -979,6 +994,7 @@ var playerFields = plan(
 	"Agent", carried, "",
 	"AgentClient", carried, "",
 	"LostToSinceLastWin", carried, "",
+	"GamesWonOn", carried, "",
 	"CitysBlessing", carried, "",
 	"EnduringStory", carried, "",
 	"TokensAreCards", carried, "",

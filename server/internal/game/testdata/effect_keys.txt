@@ -414,6 +414,7 @@ body isareth/return-with-corpse-counter
 body itzquinth/dinosaur-bites
 body jace-architect-of-thought/attacker-gets-minus-one-zero
 body jace-reality-sculptor/attacker-gets-minus-five
+body jaces-bloomburrow/bite
 body jailbreak/return-equal-or-lesser
 body jaya-fiery-negotiator/damage
 body kardum-patron-of-flames/discard-those-cards
@@ -802,6 +803,7 @@ body talions-messenger/counter
 body tamiyo-meets-the-story-circle/attacker-gets-minus-two
 body tamiyo-seasoned-scholar/attacker-gets-minus-one
 body tarkir/damage
+body tasha-unholy-archmage/minus-one-counter-on-attacker
 body tatsumasa/return-the-equipment
 body teferi-akosa/shuffle-into-library
 body teferi-hero/untap-two-lands
@@ -1027,6 +1029,7 @@ choose choose-cards/brutal-command-the-brute
 choose choose-cards/bull-elephant-return-two-forests
 choose choose-cards/burning-wish-take
 choose choose-cards/buster-sword-cast
+choose choose-cards/by-elspeths-command-soldier
 choose choose-cards/cabal-interrogator-discard
 choose choose-cards/cabal-interrogator-reveal
 choose choose-cards/calamity-galloping-inferno-copy
@@ -1130,6 +1133,7 @@ choose choose-cards/connive-discarded
 choose choose-cards/connive-x-discarded
 choose choose-cards/conspiracy-theorist-draw
 choose choose-cards/conspiracy-theorist-exile
+choose choose-cards/construction-arsonist-incorporate
 choose choose-cards/contagious-vorrac-take
 choose choose-cards/conundrum-sphinx-take
 choose choose-cards/coral-atoll-return-an-untapped-island
@@ -1317,6 +1321,7 @@ choose choose-cards/gap7-f126-sap-vitality-pump
 choose choose-cards/gap7-f126-scour-the-scene
 choose choose-cards/garnet-princess-of-alexandria-remove
 choose choose-cards/gather-the-pack-take
+choose choose-cards/geistchanneler-cost
 choose choose-cards/gerrards-verdict-life
 choose choose-cards/gert-and-old-lace-search
 choose choose-cards/ghitu-embercoiler-seek-and-exile
@@ -1338,6 +1343,7 @@ choose choose-cards/godsend-exile
 choose choose-cards/golden-wish-take
 choose choose-cards/goldwardens-gambit-attach
 choose choose-cards/goliath-hatchery-draw
+choose choose-cards/goramou-exile-a-discarded-land
 choose choose-cards/granted-take
 choose choose-cards/grave-endeavor-pick
 choose choose-cards/grave-sifter-return
@@ -1354,6 +1360,7 @@ choose choose-cards/grime-gorger-exile
 choose choose-cards/gruesome-menagerie
 choose choose-cards/guided-passage-picked
 choose choose-cards/guild-summit-tap-gates
+choose choose-cards/guildpact-greenwalker-incorporate
 choose choose-cards/gurmag-nightwatch-rest
 choose choose-cards/gut-copy-exiled-creature
 choose choose-cards/gyruda-reanimate
@@ -1536,6 +1543,7 @@ choose choose-cards/lorwyn-arena-cast
 choose choose-cards/lost-monarch-of-ifnir-return-creature
 choose choose-cards/ludevic-olag-copy
 choose choose-cards/lumbering-battlement-exile
+choose choose-cards/lurking-spinecrawler-incorporate
 choose choose-cards/mad-wizards-lair-cast
 choose choose-cards/maelstrom-archangel-cast
 choose choose-cards/magnetic-mountain-untap
@@ -1544,6 +1552,7 @@ choose choose-cards/make-your-own-luck-plot
 choose choose-cards/malcolm-free-cast-offer
 choose choose-cards/manhole-missile-bottom
 choose choose-cards/manifold-insights-pick
+choose choose-cards/mapping-the-maze-incorporate
 choose choose-cards/marina-vendrells-grimoire-lose-if-empty
 choose choose-cards/marvo-deep-operative-cast
 choose choose-cards/masked-vandal-exile
@@ -1892,6 +1901,7 @@ choose choose-cards/processing-plant-picked
 choose choose-cards/professor-onyx-discard-or-lose
 choose choose-cards/professor-onyx-take
 choose choose-cards/proliferate
+choose choose-cards/prophet-of-the-planeswalker-behold
 choose choose-cards/pulsar-squadron-ace-take
 choose choose-cards/put-from-hand-on-top-in-any-order
 choose choose-cards/put-from-hand-onto-battlefield
@@ -2006,6 +2016,8 @@ choose choose-cards/s82-gap7-f186-holographic-double
 choose choose-cards/s82-gap7-f186-nashi
 choose choose-cards/s82-gap7-f188-hellion-discard-or-sacrifice
 choose choose-cards/s82-gap7-f189-legions-chant-return
+choose choose-cards/s82-gap8-g059-cogwork-progenitor-exile
+choose choose-cards/s82-gap8-g059-unexpected-conversion-exile
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -2218,6 +2230,7 @@ choose choose-cards/sakashimas-will-copy
 choose choose-cards/sakashimas-will-steal
 choose choose-cards/sample-collector-collect-evidence
 choose choose-cards/sanar-innovative-first-year-exile
+choose choose-cards/sandbox-black-market-next-player
 choose choose-cards/sans-mercy-punisher-discarded
 choose choose-cards/sarkhan-dragon-ascendant-behold
 choose choose-cards/scavengers-talent-return
@@ -2312,6 +2325,7 @@ choose choose-cards/take-reveal-rest-bottom-random
 choose choose-cards/take-reveal-then-shuffle
 choose choose-cards/talions-messenger-counter
 choose choose-cards/tangle-wire-tap
+choose choose-cards/tasha-unholy-archmage
 choose choose-cards/tasigur-the-golden-fang-return
 choose choose-cards/taster-of-wares-exile
 choose choose-cards/taster-of-wares-reveal
@@ -2330,6 +2344,7 @@ choose choose-cards/tezzeret-betrayer-of-flesh-discard-the-one
 choose choose-cards/tezzeret-betrayer-of-flesh-discard-two-or-artifact
 choose choose-cards/tezzeret-cruel-machinist-face-down
 choose choose-cards/thassas-oracle-arranged
+choose choose-cards/that-which-was-compleated-picked
 choose choose-cards/the-ancient-one-discard
 choose choose-cards/the-conundrum-of-bowls-cast
 choose choose-cards/the-day-of-the-doctor-spare
@@ -2393,6 +2408,7 @@ choose choose-cards/underrealm-lich-take
 choose choose-cards/unification-put-spacecraft
 choose choose-cards/untap-choice
 choose choose-cards/untap-up-to-lands
+choose choose-cards/urenis-lair-pick
 choose choose-cards/uvilda-refine
 choose choose-cards/valakut-awakening-put-back
 choose choose-cards/vapor-snare-return-a-land
@@ -2445,10 +2461,12 @@ choose choose-cards/worlds-within-worlds-pick
 choose choose-cards/worldsouls-rage-lands
 choose choose-cards/would-you-have-done-the-same-arrest
 choose choose-cards/xenagos-the-reveler-put
+choose choose-cards/xyru-specter-show
 choose choose-cards/yahennis-expertise-cast
 choose choose-cards/yggdrasil-return
 choose choose-cards/yorion-sky-nomad-exile
 choose choose-cards/yotia-declares-war-tap
+choose choose-cards/you-encounter-a-beholder-next
 choose choose-cards/young-necromancer-exile-two
 choose choose-cards/your-mistake-is-my-triumph-reanimate
 choose choose-cards/your-nightmares-are-delicious-discarded
@@ -2469,6 +2487,7 @@ choose choose-source/shield
 choose contraption/crank
 choose contraption/crank-move
 choose discard-then/old-d066-pulse-of-the-grid
+choose engine/commander-limit-keep
 choose engine/outside-pick-basic-land-of-type
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
@@ -2509,6 +2528,8 @@ choose resolution-cast/yennett-draw-if-not-cast
 choose sticker/choose-object
 choose take/old-b051-the-biblioplex
 choose take/s82-old-f169-sneak-dispatcher
+choose year-end-review/command-zone
+choose year-end-review/promote
 coinflip coin-flip/aleatory
 coinflip coin-flip/bbd-flip-until-you-lose
 coinflip coin-flip/boompile
@@ -2576,6 +2597,7 @@ coinflip coin-flip/volatile-rig-died
 coinflip coin-flip/wild-wurm-enters
 coinflip coin-flip/wirefly-hive
 coinflip coin-flip/yusri-fortunes-flame
+coinflip mana-random/coin
 condition activate/you-activate-an-ability-of-a-planeswalker-type
 condition activate/you-next-activate-a-loyalty-ability
 condition attach/this-aura-left
@@ -2587,6 +2609,7 @@ condition attack/an-assassin-you-control-attacks
 condition attack/any-attacker-has-subtype
 condition attack/attacks-an-opponent-of-the-controller
 condition attack/attacks-you-or-a-planeswalker-you-control
+condition attack/attacks-you-or-tasha-unholy-archmage
 condition attack/each-assassin-you-control
 condition attack/each-creature-you-control-unblocked
 condition attack/nontoken-creatures-attack
@@ -3121,6 +3144,7 @@ confirm confirm/wild-endeavor-result
 confirm confirm/will-of-the-jeskai-may-wheel
 confirm confirm/willie-lumpkin-postman-draw
 confirm confirm/witch-maw-nephilim-counters
+confirm confirm/xyru-specter-challenge
 confirm confirm/zagorka-sanctum
 confirm confirm/zareth-san-reanimate
 confirm confirm/zealot-il-vec-damage
@@ -3160,6 +3184,7 @@ confirm s82-old-b877/visions-shuffle
 confirm s82-rpr-b04/aid-from-the-cowl-bottom
 confirm s82-rpr-b04/aid-from-the-cowl-put
 confirm spark-of-creativity/damage-or-play
+confirm stairs-to-infinity/bottom-revealed-planar-card
 confirm std-b9/traveling-botanist-take-land
 confirm then/forsaken-crossroads-untap-instead
 drawafter breathstealers-crypt/reveal
@@ -3379,6 +3404,8 @@ option conspiracy/pre-deal-number
 option contraption/assemble-sprocket
 option contraption/reassemble-sprocket
 option dice/ignore-roll
+option dice/modify
+option dice/modify-more
 option dice/order-replacements
 option meld/order
 option mutate/over-under
@@ -3735,6 +3762,7 @@ option option-pick/sacrifice-this-unless-you-sacrifice-an-enchantment
 option option-pick/sanctuary-warden-remove-a-counter
 option option-pick/sans-mercy-punisher
 option option-pick/saurons-ransom-splitter
+option option-pick/scheme-set-in-motion-choose-opponent
 option option-pick/scrying-sheets-top-card
 option option-pick/season-of-gathering-type
 option option-pick/secret-choice
@@ -4471,6 +4499,7 @@ pick revealed-pick/solve-for-disappointment-empower-jace
 pick revealed-pick/soul-search-spirit
 pick revealed-pick/specters-shriek-exile-from-hand
 pick revealed-pick/talaras-bane-gain-toughness
+pick revealed-pick/thought-partition-perpetual
 pick revealed-pick/tourachs-canticle-discard-at-random
 pick revealed-pick/traumatic-revelation-incubate
 pick revealed-pick/treacherous-urge-put
@@ -4523,6 +4552,8 @@ run leviathan/sacrifice-two-islands
 run old-b814/lord-of-tresserhorn-sacrifice-two
 run permanents-pick/s82-old-b432-sunken-hope-bounce
 run permanents-pick/s82-old-c020-return-together
+run prompt-run/a-golden-opportunity-bird
+run prompt-run/a-golden-opportunity-egg
 run prompt-run/ace-fearless-rebel-sacrifice
 run prompt-run/acererak-the-archlich-sacrificed
 run prompt-run/aclazotz-draw
@@ -4557,6 +4588,7 @@ run prompt-run/bob-bevy-of-beebles-sacrifice
 run prompt-run/boilerbilges-ripper-sacrifice
 run prompt-run/bolg-of-the-north-sacrifice
 run prompt-run/bound-sacrificed
+run prompt-run/bow-to-my-command-tap
 run prompt-run/brawl-bash-ogre-sacrifice
 run prompt-run/breath-of-fury-attach
 run prompt-run/breena-the-demagogue-counters
@@ -4706,6 +4738,7 @@ run prompt-run/grab-the-reins-damage
 run prompt-run/grenzos-rebuttal-destroy
 run prompt-run/greven-predator-captain-sacrifice
 run prompt-run/grist-the-hunger-tide-sacrifice
+run prompt-run/groaaaaag-sacrifice
 run prompt-run/guard-dogs-compare
 run prompt-run/happy-yargle-day-bargle
 run prompt-run/harvester-troll-sacrifice-counters
@@ -4750,6 +4783,7 @@ run prompt-run/lord-of-the-pit-cant-sacrifice
 run prompt-run/lord-skitters-butcher-sacrifice
 run prompt-run/lotus-field-sacrifice
 run prompt-run/loyal-gryff-return
+run prompt-run/lurking-spinecrawler-discard
 run prompt-run/malevolent-witchkite-sacrifice
 run prompt-run/mana-seism-sacrifice
 run prompt-run/manifest-from-hand
@@ -5588,6 +5622,8 @@ tail dice/roll-to-visit
 tail dice/s82-gap7-f145-boomflinger
 tail dice/s82-gap7-f146-gift-horse
 tail dice/s82-gap7-f147-hard-hat-area
+tail dice/s82-gap8-g015-jumbo-imp-end-step
+tail dice/s82-gap8-g015-jumbo-imp-upkeep
 tail dice/s82-old-f020-chicken-egg
 tail dice/s82-old-f020-krazy-kow
 tail dice/s82-old-f020-mr-monopoly-loyalty
@@ -5649,6 +5685,7 @@ tail dune-chanter/after-mill
 tail each-player/exile-top-step
 tail each-player/mill-step
 tail each-player/mill-until-land-step
+tail each-player/year-end-review
 tail eager-construct/ask-next
 tail earthbender-ascension/search
 tail earthen-arms/awaken
@@ -5692,6 +5729,7 @@ tail engine/discard-then-done
 tail engine/discovered-to-hand
 tail engine/earthbend-counters-placed
 tail engine/entry-choice-acted
+tail engine/entry-roll
 tail engine/evolved
 tail engine/exile-card-granted
 tail engine/exile-return-transformed
@@ -5825,6 +5863,7 @@ tail firion-wild-rose-warrior/sacrifice-the-copy
 tail first-responder/counters
 tail fishing-gear/after-exile
 tail fishing-gear/entered
+tail five-finger-discount/any-color
 tail flameshadow-conjuring/haste-and-exile-copy
 tail flameskull/after-exile
 tail flare-of-cultivation/basic-land-to-hand
@@ -5843,6 +5882,7 @@ tail forgotten-creation/draw-per-discarded
 tail fork-in-the-road/choose
 tail fortune-loyal-steed/return-exiled-together
 tail forum-filibuster/inkling-created
+tail fossilize/artifact-not-creature
 tail founding-the-third-path/copy-exiled
 tail fractal-harness/attach
 tail fractal-harness/fractal-created
@@ -6070,6 +6110,7 @@ tail maestros-hideout/sacrificed
 tail make-your-own-luck/plot-then-rest
 tail makeshift-mannequin/grant-while-counter
 tail malcolm/draw-after-counter
+tail mana-random/die
 tail manaform-hellkite/exile-the-token
 tail mandatory-free-cast/exiled-top
 tail mangaras-tome/shuffle-pile
@@ -6323,6 +6364,7 @@ tail pinnacle-starcage/robots-then-sacrifice
 tail planar-genesis/after-land
 tail planebound-accomplice/entered
 tail plargg-and-nassari/after-mill
+tail plunderers-prize/entered
 tail ponder/ask-shuffle
 tail port-of-karfell/after-mill
 tail portal-to-phyrexia/phyrexian
@@ -6434,6 +6476,7 @@ tail roving-actuator/copy-exiled
 tail rowans-grim-search/ordered
 tail ruinous-intrusion/after-exile
 tail rulik-mons/goblin-if-none-entered
+tail runeblade-raiser/loses-dies-return
 tail s82-bns-b02/grindstone-after-mill
 tail s82-bns-b05/mistbind-clique-championed
 tail s82-bns-b27/cavalier-of-gales-shuffle-scry
@@ -6528,6 +6571,7 @@ tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
+tail sacrificed-one/prompt-run/a-golden-opportunity-egg
 tail sacrificed-one/prompt-run/ace-fearless-rebel-sacrifice
 tail sacrificed-one/prompt-run/ashnod-flesh-mechanist-powerstone
 tail sacrificed-one/prompt-run/automated-warfare-system-draw
@@ -6682,6 +6726,8 @@ tail saheeli-rai/ping-each-opponent
 tail saheeli-the-gifted/haste-and-exile-copies
 tail saheeli-the-suns-brilliance/haste-and-sacrifice-copy
 tail salt-road-skirmish/warriors-haste-and-sacrifice
+tail sandbox-black-market/cast-exiled
+tail sandbox-black-market/chaos-exiled
 tail sanwell-avenger-ace/after-exile
 tail saprazzan-breaker/after-mill
 tail saruman-of-many-colors/after-mill
@@ -6869,6 +6915,7 @@ tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
 tail tail/hide-in-plain-sight-rest
+tail tail/highland-runner-shuffle
 tail tail/induced-amnesia-draw
 tail tail/intrude-on-the-mind-rest
 tail tail/kathril-next-keyword
@@ -6896,6 +6943,8 @@ tail tail/rat-of-god-amass
 tail tail/reenact-the-crime-copy
 tail tail/rot-like-the-scum-you-are-counters
 tail tail/rowdy-crew-counters
+tail tail/s82-gap8-g058-guild-pact-first-color
+tail tail/s82-gap8-g058-guild-pact-second-color
 tail tail/s82-mom-b12-guerrilla-after-mill
 tail tail/s82-mom-b12-guerrilla-exiled
 tail tail/s82-mom-b12-skaab-after-mill
@@ -6944,6 +6993,7 @@ tail tail/your-own-face-mocks-you-shortfall
 tail tainted-pact/after-mill
 tail take/each-moved
 tail take/moved
+tail tasha-unholy-archmage/gains-ward
 tail tashas-hideous-laughter/exile-step
 tail taster-of-wares/grant-cast-of-exiled-spell
 tail tatsumasa/the-dragon-is-created
@@ -7386,6 +7436,14 @@ tail then/s82-gap7-f140-klement-knowledge-sought
 tail then/s82-gap7-f142-vhal-creation-shuffle
 tail then/s82-gap7-f142-vhal-creation-sought
 tail then/s82-gap7-f143/wyll-celestial-returned
+tail then/s82-gap8-g057-grand-tour-discarded
+tail then/s82-gap8-g057-grand-tour-exiled
+tail then/s82-gap8-g057-grand-tour-in-hand
+tail then/s82-gap8-g057-grand-tour-on-top
+tail then/s82-gap8-g059-cogwork-progenitor-seek
+tail then/s82-gap8-g059-smog-smasher-entered
+tail then/s82-gap8-g059-unexpected-conversion-search
+tail then/s82-gap8-g059-unexpected-conversion-seek
 tail then/s82-mid-scry-n
 tail then/s82-old-b023-kogla-indestructible
 tail then/s82-old-b061-burning-rune-demon-found
@@ -7538,6 +7596,7 @@ tail then/tamiyo-compleated-sage-copy
 tail then/teferi-temporal-pilgrim-shuffle-nonland
 tail then/temporary-lockdown-exiled-one
 tail then/thalia-and-the-gitrog-monster-draw
+tail then/that-which-was-compleated-poison
 tail then/the-black-arrow-destroy-dragon
 tail then/the-cloning-of-shredder-copy
 tail then/the-curse-of-fenric-mutants
@@ -7741,6 +7800,7 @@ tail yavimaya-bloomsage/prepare
 tail yawgmoths-vile-offering/destroy-then-exile-this
 tail yenna-redtooth-regent/after-copy
 tail yggdrasil/haste
+tail you-encounter-a-beholder/result
 tail zara-renegade-recruiter/return-at-end-step
 tail zen/elemental-appeal-token
 tail zethi/kick-counters

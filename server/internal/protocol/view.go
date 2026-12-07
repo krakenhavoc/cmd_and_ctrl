@@ -2505,6 +2505,10 @@ type TapCostView struct {
 	// than tapping a colorless one. Absent for waterbend, where every
 	// permanent pays exactly {1}.
 	ColorClause bool `json:"color_clause,omitempty"`
+	// Untaps marks untap convoke (Shadowmoor Draw Spell, S8-31): the
+	// options are the viewer's TAPPED creatures, and each one picked is
+	// untapped to pay. Absent for every other tap cost.
+	Untaps bool `json:"untaps,omitempty"`
 	// Max is how many permanents may be tapped: the mana value of
 	// what the cast owes. 0 means "derive it from the announced X" —
 	// a waterbend {X} cost, whose size the caster has not chosen yet
@@ -5289,6 +5293,11 @@ type SpecialActionView struct {
 	// is offered only while there are enough.
 	ReturnOptions []string `json:"return_options,omitempty"`
 	ReturnCount   int      `json:"return_count,omitempty"`
+	// ReturnSacrifices marks a return_options row whose permanents are
+	// sacrificed rather than returned to hand: "Morph—Sacrifice two
+	// Mountains" (S82 #6479, Skirk Volcanist). The payload is the same
+	// `return_ids`.
+	ReturnSacrifices bool `json:"return_sacrifices,omitempty"`
 	// CopyOptions marks a turn_face_up row whose card says "As this
 	// creature ... is turned face up, you may choose another creature on
 	// the battlefield. If you do, ... it becomes a copy of that creature"
@@ -9307,6 +9316,7 @@ func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.Tap
 		Key:         tc.Key,
 		Label:       tc.ChainLabel(),
 		ColorClause: tc.ColorClause,
+		Untaps:      tc.Untaps,
 		DemandsX:    tc.DemandsX(),
 	}
 	// SpecCandidatesForEffect, not LegalTargetsForEffect: tapping a
@@ -10510,6 +10520,13 @@ func stampZoneAbilitiesInPile(g *game.Game, zone *ZoneView, kind game.ZoneKind, 
 		// graveyard card can carry one (Jack-o'-Lantern); the zone
 		// predicate answers no for every other pile.
 		c.stampZoneManaAbilitiesFor(you, viewOfManaAbilitiesFromZone(card, kind))
+		// S8-15: a card's own special action declared in the command
+		// zone (Commander Suspend), its owner's to take. Public like the
+		// zone (CR 400.2): the row names nothing the card does not, and
+		// the engine refuses it to anyone but the owner (CR 108.4).
+		if kind == game.ZoneCommand {
+			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
+		}
 	}
 }
 
@@ -10781,6 +10798,7 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 		}
 		if sa.ReturnCount > 0 {
 			view.ReturnCount = sa.ReturnCount
+			view.ReturnSacrifices = sa.ReturnSacrifices
 			for _, id := range g.FaceUpReturnOptionsForEffect(owner, card.InstanceID, sa) {
 				view.ReturnOptions = append(view.ReturnOptions, id.String())
 			}
@@ -14501,7 +14519,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 			TargetMode: game.TargetModeFor(game.CatalogKeyOf(c)),
 		},
 		oracleID:      c.OracleID,
-		ManaCost:      c.ManaCost,
+		ManaCost:      c.CurrentManaCost(),
 		ManaAbilities: viewOfManaAbilities(c),
 		SummoningSick: game.HasSummoningSickness(c),
 		Abilities:     viewOfAbilityBadges(eff),
@@ -16482,13 +16500,16 @@ func storedFormatOf(s game.TableSettings) game.Format {
 }
 
 // modeMemoryWire is the wire spelling of a "that hasn't been chosen"
-// restriction (ADR 0097): "this_turn", "ever", or "" for none.
+// restriction (ADR 0097): "this_turn", "ever", "last_combat" (S8-27), or
+// "" for none.
 func modeMemoryWire(m game.ModeMemory) string {
 	switch m {
 	case game.ModeMemoryThisTurn:
 		return "this_turn"
 	case game.ModeMemoryEver:
 		return "ever"
+	case game.ModeMemoryLastCombat:
+		return "last_combat"
 	}
 	return ""
 }

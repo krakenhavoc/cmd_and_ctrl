@@ -3566,6 +3566,12 @@ type RevealedHandDiscard struct {
 	// Mortal Limits, S82 #6479). The chooser learns those cards and no
 	// other. Read when the pick is raised; never stored.
 	LookOnlyMatching bool
+	// RevealOnlyMatching narrows the reveal to the cards Filter passes:
+	// "target opponent reveals each nonland card in their hand" (Cackling
+	// Observer, S8-33 #6479). Every player learns those cards and no
+	// other; the rest of the hand stays hidden. Ignored with Look or
+	// Revealed. Read when the pick is raised; never stored.
+	RevealOnlyMatching bool
 	// FromGraveyard is "or a card from their graveyard" (Agonizing
 	// Remorse): every card in FromPlayer's graveyard is a candidate as
 	// well as the hand's matches. Filter applies to the hand only.

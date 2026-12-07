@@ -45,6 +45,20 @@ type AbilityCost struct {
 	// and, for a creature, past summoning sickness (CR 302.6).
 	UntapSelf bool
 
+	// TapUntapPairs is the number of further "{Q}, {T}" pairs printed
+	// after the {T} of a cost that alternates the two symbols (S8-31,
+	// #6479): Snow Mercy's "{T}, {Q}, {T}, {Q}, {T}" is Tap with
+	// TapUntapPairs 2. It is read only with Tap set. An untapped source
+	// is the only one that can pay such a cost in any order (CR 601.2h
+	// via CR 602.2b: each {T} needs it untapped and each {Q} needs it
+	// tapped, CR 107.5 and CR 107.6), so it pays in printed order: it
+	// taps, then untaps and taps again once per pair, each step its own
+	// tap or untap event, and ends tapped. A source that can't become
+	// untapped, or whose untap a stun counter would replace (CR 122.1d),
+	// cannot pay the {Q} that follows its first {T} and so cannot
+	// activate. Zero on every other ability.
+	TapUntapPairs int
+
 	// TapOthers taps OTHER untapped permanents the activator
 	// controls — Earthcraft's "tap an untapped creature you
 	// control", Heritage Druid's three Elves, the station ability's
@@ -176,6 +190,16 @@ type AbilityCost struct {
 	// reader of a granted row sees a plain string. Mana stays empty on the
 	// bundle itself.
 	ManaValueFromSource bool
+
+	// ManaFromSourceReducedBy is ManaFromSource less that much generic
+	// mana: Sue, Everlasting Dinosaur's "Each creature card in your
+	// graveyard has fossilize. Its fossilize cost is equal to its mana cost
+	// minus {2}" (S82 seam S8-09, #6479). The row builder takes the generic
+	// off the card's mana cost as it writes Mana, never below {0} and never
+	// touching a coloured symbol (the reduction a granted miracle's
+	// ManaCostReducedBy makes, CR 118.7, 118.7a). Zero is no reduction; read only
+	// beside ManaFromSource. Additive within the snapshot version (#522).
+	ManaFromSourceReducedBy int `json:",omitempty"`
 
 	// ManaFromExiledCard is "Exile a creature card from your graveyard and
 	// pay its mana cost" (#6270, Back from the Brink): the mana component
@@ -344,6 +368,17 @@ type AbilityCost struct {
 	//
 	// SorcerySpeed therefore does not need to be set alongside it.
 	Loyalty *int
+
+	// LoyaltyCounterKind is the counter a loyalty cost puts on or removes
+	// instead of loyalty counters, when a card's reminder text says so
+	// (S8-31, #6479): Invasion Specialist's granted battle ability "-3:
+	// You draw a card and lose 1 life. (Activate by removing three
+	// defense counters.)" is Loyalty -3 with CounterDefense. Everything
+	// else about a loyalty ability is unchanged (CR 606.3 timing and once
+	// per turn, CR 606.6 read against this counter). Empty means loyalty
+	// counters, which is every other loyalty ability. Read it with
+	// LoyaltyCounter.
+	LoyaltyCounterKind string
 
 	// LoyaltyX is a loyalty cost of −X (CR 107.3a, CR 606.4; ADR 0032's
 	// amendment of 2026-10-10, #1944): Chandra, Awakened Inferno's
@@ -969,6 +1004,15 @@ func (c AbilityCost) DemandsX() bool {
 		ExileTotalManaValueX(c.ExilePermanents) || ExileManaValueX(c.ExileCards)
 }
 
+// LoyaltyCounter is the counter kind a loyalty cost is paid in:
+// LoyaltyCounterKind when set, otherwise loyalty (CR 606.4).
+func (c AbilityCost) LoyaltyCounter() string {
+	if c.LoyaltyCounterKind != "" {
+		return c.LoyaltyCounterKind
+	}
+	return CounterLoyalty
+}
+
 // LoyaltyDelta is the loyalty counters an activation of this cost puts
 // on (positive) or removes from (negative) its source when X is
 // announced as x (CR 606.4): the printed amount, less x for a −X cost
@@ -1270,6 +1314,14 @@ type ActivatedAbilityShape struct {
 	// modifier that prices "ninjutsu abilities" (Silver-Fur Master,
 	// AbilityCostSubject.Ninjutsu) and must not match on label prose.
 	Ninjutsu bool
+
+	// CommanderTax is "the commander tax applies" on an ability that
+	// works from the command zone (S8-15, commander_followups.go): fixed
+	// commander ninjutsu (The Multifaceted Phyrexian). Activated from the
+	// command zone, the ability costs {2} more for each previous time its
+	// activator has cast the card from the command zone (CR 903.8), and
+	// the activation counts as one of those times for the next.
+	CommanderTax bool
 
 	// OnlyOnce is the ability's own "Activate only once." without the
 	// exhaust keyword (#5221, CR 602.1b / 602.5b): Possessed Goat,
@@ -2108,7 +2160,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// a planeswalker, which is the one place that rule does ask.
 		// A −X cost is the same rule at the announced X (#1944): X may
 		// not exceed the loyalty there.
-		if n := ab.Cost.LoyaltyDelta(params.XValue); n < 0 && source.Counters[CounterLoyalty] < -n {
+		if n := ab.Cost.LoyaltyDelta(params.XValue); n < 0 && source.Counters[ab.Cost.LoyaltyCounter()] < -n {
 			return ErrInsufficientLoyalty
 		}
 		// #4692, CR 118.3: a +N cost puts loyalty counters on, which a
@@ -2135,6 +2187,9 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// (#3928, CR 609.4).
 		if g.ActivationSummoningSickLocked(source, playerID) {
 			return ErrSummoningSick
+		}
+		if !g.TapUntapPairsPayableLocked(source, ab.Cost) {
+			return ErrNotTapped
 		}
 	}
 	if ab.Cost.UntapSelf {
@@ -2745,6 +2800,12 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		}
 		source.Tapped = true
 		g.EmitEvent(Event{Kind: EventTapCard, Actor: playerID, CardID: cardID})
+		// S8-31: Snow Mercy's further "{Q}, {T}" pairs, in printed order.
+		for range ab.Cost.TapUntapPairs {
+			g.untapPermanentLocked(source)
+			source.Tapped = true
+			g.EmitEvent(Event{Kind: EventTapCard, Actor: playerID, CardID: cardID})
+		}
 	}
 	// CR 107.6: the untap symbol untaps the source as a cost.
 	if ab.Cost.UntapSelf {
@@ -2822,7 +2883,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// (Vorinclex, Monstrous Raider) does apply, which is why this
 		// goes through the CR 614 window at all rather than writing the
 		// map directly. ADR 0073's 2026-09-28 amendment, #1710.
-		if _, err := g.payCostCounterLocked(playerID, cardID, CounterLoyalty, ab.Cost.LoyaltyDelta(params.XValue)); err != nil {
+		if _, err := g.payCostCounterLocked(playerID, cardID, ab.Cost.LoyaltyCounter(), ab.Cost.LoyaltyDelta(params.XValue)); err != nil {
 			return err
 		}
 		g.recordLoyaltyActivationLocked(cardID)
@@ -3153,6 +3214,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// taken above, before the costs ran, so a sacrifice-this cost has
 	// not moved the object out from under it.
 	g.noteAbilityActivationLocked(activationKey)
+	g.noteActivatorLocked(activationKey, playerID)
 	g.noteArtifactActivationLocked(playerID, sourceWasArtifact)
 	// #4475: "the first equip ability you activate each turn" counts
 	// every equip announce, either row, resolved or not.
@@ -3164,6 +3226,11 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// resolved or not, as the equip count above does.
 	if ab.PowerUp {
 		g.bumpPlayerTally(playerID, func(p *PlayerTurnTally) { p.PowerUpActivations++ })
+	}
+	// S8-15: a commander-taxed activation from the command zone counts
+	// toward the tax of the next (commander_followups.go).
+	if ab.CommanderTax && srcZone == ZoneCommand {
+		g.noteCommanderTaxPaidLocked(playerID, cardID)
 	}
 	g.noteBorrowedActivationLocked(borrowedKey)
 	// #3779: and whether it targeted a creature of the activator's own

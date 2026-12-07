@@ -57,6 +57,15 @@ const (
 	// ModeMemoryEver — "choose one that hasn't been chosen": each
 	// option once, ever, for this object's ability.
 	ModeMemoryEver
+	// ModeMemoryLastCombat — "choose one that wasn't chosen during your
+	// last combat" (By Elspeth's Command, Yotian Courier; S8-27): the
+	// options this object's ability chose during its controller's
+	// previous combat phase are withheld. Kept on the player as
+	// Player.CombatModes / LastCombatModes, rotated as each of the
+	// player's combat phases begins with CombatAttacks (#5368), so an
+	// extra combat is a combat of its own and a turn whose combat was
+	// skipped changes nothing. On-disk value 3, never renumbered.
+	ModeMemoryLastCombat
 )
 
 // ModeAbility names the ability whose mode memory narrows a choice:
@@ -100,6 +109,14 @@ func (g *Game) modesChosenLocked(ms *ModeSpec, ab ModeAbility) []int {
 	case ModeMemoryEver:
 		if c := g.modeMemoryCardLocked(ab); c != nil {
 			return c.ModesChosen[ab.Label]
+		}
+	case ModeMemoryLastCombat:
+		// "Your" last combat: the object's controller now. An object that
+		// has changed zones is a new one and remembers nothing (CR 400.7).
+		if c := g.modeMemoryCardLocked(ab); c != nil {
+			if p := g.playerByIDLocked(c.Controller); p != nil {
+				return p.LastCombatModes[ObjectTallyKey(ab.Source, ab.Epoch, ab.Label)]
+			}
 		}
 	}
 	return nil
@@ -173,6 +190,27 @@ func (g *Game) recordModesChosenLocked(ms *ModeSpec, ab ModeAbility, modes []int
 			c.ModesChosen = map[string][]int{}
 		}
 		c.ModesChosen[ab.Label] = mergeChosenModes(c.ModesChosen[ab.Label], modes, len(ms.Options))
+	case ModeMemoryLastCombat:
+		// Filed under the combat phase in progress, the active player's
+		// (CR 506.1: a combat phase is its turn's). Outside a combat
+		// there is no combat to file it under, and no later combat's
+		// "last combat" is this moment.
+		if g.Turn.Phase != PhaseCombat {
+			break
+		}
+		seat := g.Turn.ActiveSeat
+		if seat < 0 || seat >= len(g.Seats) || g.Seats[seat] == nil {
+			break
+		}
+		p := g.Seats[seat]
+		key := ObjectTallyKey(ab.Source, ab.Epoch, ab.Label)
+		// A fresh map: the undo clone may share the old one.
+		next := copyModesChosen(p.CombatModes)
+		if next == nil {
+			next = map[string][]int{}
+		}
+		next[key] = mergeChosenModes(next[key], modes, len(ms.Options))
+		p.CombatModes = next
 	}
 	g.renarrowModePicksLocked(ab)
 }

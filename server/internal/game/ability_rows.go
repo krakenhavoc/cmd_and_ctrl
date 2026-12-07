@@ -253,6 +253,8 @@ var staticRowSlots = []staticRowSlot{
 	{field: "TriggerSuppressors", fallback: "Stops abilities from triggering", ownLabel: true},
 	{field: "SpellsYouCastHaveDelve", label: boolRow("Spells you cast have delve.")},
 	{field: "FirstSpellHasAssist", label: boolRow("The first spell you cast during each of your turns has assist.")},
+	{field: "JumpStartSpellsArentExiled", label: boolRow("Spells you cast with jump-start aren't exiled.")},
+	{field: "CastableFromLibraryTop", label: boolRow("As long as this card is the top card of your library, you may look at it any time and you may cast it.")},
 	{field: "AsYouCascadePutALand", label: boolRow("As you cascade, you may put a land card from among the exiled cards onto the battlefield tapped.")},
 	{field: "SplitSecondGrants", fallback: "Your spells have split second", ownLabel: true},
 	{field: "SplitSecondIfKicked", label: boolRow("If this spell was kicked, it has split second.")},
@@ -338,6 +340,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "GameEndGates", label: gameEndGateRows},
 	{field: "GameActionReplacements", label: gameActionReplacementRows},
 	{field: "CoinFlipRules", fallback: "Coin flips come up heads", ownLabel: true},
+	{field: "DiceModifiers", fallback: "Lets you change dice results", ownLabel: true},
 	{field: "AdditionalLandPlays", label: additionalLandPlayRows},
 	{field: "ConditionalLandPlays", label: conditionalLandPlayRows},
 	{field: "CastPermissions", fallback: "Lets you play cards from another zone", ownLabel: true},
@@ -347,6 +350,10 @@ var staticRowSlots = []staticRowSlot{
 	{field: "LibraryTopVisible", label: libraryTopRows},
 	{field: "HandsRevealed", label: handsRevealedRows},
 	{field: "RevealsChosenPlayersDraws", label: revealsChosenPlayersDrawsRows},
+	// S8-15: Triple Threat's and Spice Rack's statics.
+	{field: "OpponentCommanderDamageMultiplier", label: opponentCommanderDamageMultiplierRows},
+	{field: "ChosenPlayerCommanderLimit", label: chosenPlayerCommanderLimitRows},
+	{field: "RevealsEveryPlayersDraws", label: revealsEveryPlayersDrawsRows},
 	{field: "AttackOnlyNearestOpponentInChosenDirection", label: boolRow("Each player may attack only the nearest opponent in the chosen direction and planeswalkers controlled by that opponent.")},
 	{field: "LooksAtFaceDownCreatures", label: boolRow("You may look at face-down creatures your opponents control any time.")},
 }
@@ -556,10 +563,34 @@ func handsRevealedRows(v reflect.Value) []string {
 	return nil
 }
 
+// opponentCommanderDamageMultiplierRows is Triple Threat's static (S8-15).
+func opponentCommanderDamageMultiplierRows(v reflect.Value) []string {
+	if v.Kind() == reflect.Int && v.Int() > 1 {
+		return []string{fmt.Sprintf("Opponents receive %d times the commander damage they would be dealt.", v.Int())}
+	}
+	return nil
+}
+
+// chosenPlayerCommanderLimitRows is Spice Rack's static (S8-15).
+func chosenPlayerCommanderLimitRows(v reflect.Value) []string {
+	if v.Kind() == reflect.Int && v.Int() > 0 {
+		return []string{fmt.Sprintf("The chosen player's maximum commander size is %d.", v.Int())}
+	}
+	return nil
+}
+
 // revealsChosenPlayersDrawsRows is Booby Trap's static (#6238).
 func revealsChosenPlayersDrawsRows(v reflect.Value) []string {
 	if on, _ := v.Interface().(bool); on {
 		return []string{"The chosen player reveals each card they draw."}
+	}
+	return nil
+}
+
+// revealsEveryPlayersDrawsRows is Sea of Sand's static (S8-32).
+func revealsEveryPlayersDrawsRows(v reflect.Value) []string {
+	if on, _ := v.Interface().(bool); on {
+		return []string{"Players reveal each card they draw."}
 	}
 	return nil
 }

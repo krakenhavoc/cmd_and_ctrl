@@ -60,7 +60,7 @@ func init() {
 
 func happilyEverAfterHolds(g *game.Game, you uuid.UUID) bool {
 	p := g.PlayerByIDForEffect(you)
-	if p == nil || p.Eliminated || p.Life < g.Settings.StartingLife {
+	if p == nil || p.Eliminated || p.Life < effects.StartingLifeOfPlayer(g, p) {
 		return false
 	}
 	colors := map[string]bool{}

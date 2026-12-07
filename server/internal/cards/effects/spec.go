@@ -836,6 +836,26 @@ type Spec struct {
 	//	FirstSpellHasAssist: true, // Yume, Chronicler of Valor
 	FirstSpellHasAssist bool
 
+	// JumpStartSpellsArentExiled is a permanent's "Spells you cast with
+	// jump-start aren't exiled" (Jiffy, Vehicle Repairer; S82 seam S8-09):
+	// a static ability of the permanent (CR 604.1), read off the
+	// battlefield as a spell its controller cast with jump-start leaves the
+	// stack, so the spell goes where it otherwise would (a permanent spell
+	// resolves onto the battlefield) instead of into exile (CR 702.133a):
+	//
+	//	JumpStartSpellsArentExiled: true, // Jiffy, Vehicle Repairer
+	JumpStartSpellsArentExiled bool
+
+	// CastableFromLibraryTop is a card's own "As long as this card is the
+	// top card of your library, you may look at it any time and you may
+	// cast it" (Chittering Illuminator, Pearl Lake Warden; S82 seam S8-09):
+	// an ability that functions from the library (CR 113.6b), read off the
+	// top card of each library, so its owner sees it and may cast it at its
+	// own timing and price while it is there and not once another card is:
+	//
+	//	CastableFromLibraryTop: true, // Chittering Illuminator
+	CastableFromLibraryTop bool
+
 	// AsYouCascadePutALand is "As you cascade, you may put a land card from
 	// among the exiled cards onto the battlefield tapped" (Averna, the Chaos
 	// Bloom): cascade's land step for this permanent's controller.
@@ -922,6 +942,12 @@ type Spec struct {
 	// here panics at Register: no printed card sets a floor on its own
 	// cost. Nil for nearly every card.
 	SelfCostModifiers []game.CostModifier
+
+	// SetInMotionChoosesOpponent is a scheme's "As you set this scheme in
+	// motion, choose an opponent." (game.CardDef.SetInMotionChoosesOpponent,
+	// S8-31): the archenemy is asked as the scheme turns face up, and the
+	// answer is the scheme's Card.ChosenPlayer.
+	SetInMotionChoosesOpponent bool
 
 	// ExhaustPermissions is "you may activate exhaust abilities as
 	// though they haven't been activated" (#1184, CR 609.4) — Elvish
@@ -1285,6 +1311,18 @@ type Spec struct {
 	// that many times" (Liesa, Shroud of Dusk, #6151): the commander tax
 	// (CR 903.8) is charged as 2 life per previous cast instead of {2}.
 	CommanderTaxInLife bool
+
+	// OpponentCommanderDamageMultiplier is "If an opponent would be dealt
+	// commander damage, they receive triple that amount of commander
+	// damage instead" (Triple Threat, S8-15): 3. A static of the
+	// permanent, read while it is on the battlefield with its abilities.
+	OpponentCommanderDamageMultiplier int
+
+	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
+	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
+	// chosen player (AsEnters ChoosePlayerAsEnters). A static of the
+	// permanent, read while it is on the battlefield with its abilities.
+	ChosenPlayerCommanderLimit int
 
 	// Activated is the list of CR 602 activated abilities the card
 	// offers from the battlefield — the fourth ability type, added
@@ -1807,6 +1845,18 @@ type Spec struct {
 	// permanent or its abilities. See game/coin_flip_rules.go.
 	CoinFlipRules []game.CoinFlipRule
 
+	// DiceModifiers declares a printed "you may ... to reroll / increase /
+	// decrease a die" (CR 706.2a, 706.2b): Monitor Monitor's "Once each
+	// turn, you may pay {1} to reroll one or more dice you rolled."
+	//
+	//	DiceModifiers: []game.DiceModifier{{Label: "Monitor Monitor", Reroll: true, Several: true, OncePerTurn: true, Mana: "{1}"}},
+	//
+	// DERIVED, not stored: every roll through the dice door asks the
+	// battlefield, through game.CatalogDiceModifiers keyed by
+	// CatalogAbilityKey, in the window between the roll and its result.
+	// See game/dice_modifiers.go.
+	DiceModifiers []game.DiceModifier
+
 	// WantsDistinctColors declares a spell that READS the colours of
 	// the mana that paid for it: converge (CR 207.2c — Painful
 	// Truths, Bring to Light) and sunburst (CR 702.44 — Etched
@@ -2125,6 +2175,10 @@ type Spec struct {
 	// (game.CardDef.RevealsChosenPlayersDraws). The player is the one
 	// its "as this enters, choose an opponent" stored.
 	RevealsChosenPlayersDraws bool
+
+	// RevealsEveryPlayersDraws declares "Players reveal each card they
+	// draw" (Sea of Sand, S8-32; game.CardDef.RevealsEveryPlayersDraws).
+	RevealsEveryPlayersDraws bool
 
 	// AttackOnlyNearestOpponentInChosenDirection declares "each player
 	// may attack only the nearest opponent in the chosen direction and
@@ -2529,6 +2583,11 @@ type ActivatedAbility struct {
 	// Ninjutsu and CommanderNinjutsu constructors (ninjutsu.go), which
 	// also write the label.
 	Ninjutsu bool
+
+	// CommanderTax is "the commander tax applies" on an ability that
+	// works from the command zone (S8-15): fixed commander ninjutsu. Set
+	// it through FixedCommanderNinjutsu (ninjutsu.go).
+	CommanderTax bool
 	// OnlyOnce is the printed "Activate only once." on an ability that
 	// is not an exhaust ability (CR 602.5b, #5221): Possessed Goat,
 	// Haunted Screen. One bit, no card logic: the engine reads the
@@ -2859,6 +2918,12 @@ type ManaAbility struct {
 	// Nil for every mana ability but Empowered Autogenerator today.
 	//
 	// Added in the #1370 fix.
+	// Random is an output decided by a die or a coin (S8-06,
+	// game.ManaRandom): Jack-in-the-Mox, Mana Screw. Produced is then
+	// ignored. A called coin asks a question, so its row must also be
+	// OnlyAsAnInstant.
+	Random *game.ManaRandom
+
 	PreRider func(g *game.Game, controller, source uuid.UUID) error
 
 	// NarrowToCommanderIdentity intersects a pipe-syntax Produced

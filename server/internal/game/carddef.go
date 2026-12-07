@@ -212,6 +212,16 @@ type CardDef struct {
 	// each of your turns has assist" (Yume, Chronicler of Valor). Read from
 	// the battlefield through SpellHasAssistLocked.
 	FirstSpellHasAssist bool
+	// JumpStartSpellsArentExiled is a permanent's "Spells you cast with
+	// jump-start aren't exiled" (Jiffy, Vehicle Repairer; S82 seam S8-09).
+	// Read from the battlefield as the spell leaves the stack, through
+	// altCostExilesFromStackLocked.
+	JumpStartSpellsArentExiled bool
+	// CastableFromLibraryTop is a card's own "As long as this card is the
+	// top card of your library, you may look at it any time and you may
+	// cast it" (Chittering Illuminator, Pearl Lake Warden; S82 seam S8-09).
+	// Read off the top card of each library (library_top_self.go).
+	CastableFromLibraryTop bool
 
 	// AsYouCascadePutALand is "As you cascade, you may put a land card from
 	// among the exiled cards onto the battlefield tapped" (Averna, the Chaos
@@ -240,6 +250,13 @@ type CardDef struct {
 	// addendum §11), read by SelfCostModifiersFor for the spell being
 	// priced and never from the battlefield.
 	SelfCostModifiers []CostModifier
+
+	// SetInMotionChoosesOpponent is a scheme's "As you set this scheme in
+	// motion, choose an opponent." (Bow to My Command, S8-31, #6479):
+	// turnSchemeFaceUpLocked asks the archenemy as the scheme turns face
+	// up, and the answer lands on the face-up scheme's Card.ChosenPlayer.
+	// False for every other card.
+	SetInMotionChoosesOpponent bool
 	// ExhaustPermissions are the "you may activate exhaust abilities
 	// as though they haven't been activated" statics this permanent
 	// contributes (#1184) — Elvish Refueler. Read from the
@@ -743,6 +760,11 @@ type CardDef struct {
 	// controller flips (Edgar, King of Figaro's Two-Headed Coin), read from
 	// the battlefield through CatalogAbilityKey; see coin_flip_rules.go.
 	CoinFlipRules []CoinFlipRule
+	// DiceModifiers are this permanent's printed "you may ... to reroll /
+	// increase / decrease a die" (Monitor Monitor, Wall of Fortune), read
+	// from the battlefield through CatalogAbilityKey in a dice roll's modify
+	// window; see dice_modifiers.go.
+	DiceModifiers []DiceModifier
 	// Emblem is the presentation half of an EMBLEM's catalog entry
 	// (CR 114) — its board label and its printed ability text. Set
 	// only on an emblem's own def, the one effects.Register files
@@ -826,6 +848,19 @@ type CardDef struct {
 	// you've cast this spell from the command zone this game, pay 2 life
 	// that many times" (#6151), read through CommanderTaxInLifeFor.
 	CommanderTaxInLife bool
+
+	// OpponentCommanderDamageMultiplier is "If an opponent would be dealt
+	// commander damage, they receive triple that amount of commander
+	// damage instead" (Triple Threat, S8-15): 3. Read through
+	// CatalogOpponentCommanderDamageMultiplier off the battlefield
+	// permanent. Zero is no such static.
+	OpponentCommanderDamageMultiplier int
+
+	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
+	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
+	// ChosenPlayer. Read through CatalogChosenPlayerCommanderLimit off the
+	// battlefield permanent. Zero is no such static.
+	ChosenPlayerCommanderLimit int
 
 	// XCeiling is the spell's printed "X can't be greater than
 	// <count>" (#2581), read at announce through XCeilingFor; see
@@ -985,6 +1020,12 @@ type CardDef struct {
 	// 701.20a), while the permanent is on the battlefield with its
 	// abilities. Read in the draw path (draw_reveal.go).
 	RevealsChosenPlayersDraws bool
+
+	// RevealsEveryPlayersDraws is "Players reveal each card they draw"
+	// (Sea of Sand, S8-32): every card any player draws is revealed as
+	// it is drawn (CR 701.20a), from a permanent with its abilities or a
+	// face-up plane (CR 901.7). Read in the draw path (draw_reveal.go).
+	RevealsEveryPlayersDraws bool
 
 	// AttackOnlyNearestOpponentInChosenDirection is "each player may
 	// attack only the nearest opponent in the chosen direction and
@@ -1223,6 +1264,18 @@ func init() {
 	CatalogSpellsHaveDelve = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.SpellsYouCastHaveDelve
+		}
+		return false
+	}
+	CatalogCastableFromLibraryTop = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.CastableFromLibraryTop
+		}
+		return false
+	}
+	CatalogJumpStartSpellsArentExiled = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.JumpStartSpellsArentExiled
 		}
 		return false
 	}
@@ -1721,6 +1774,12 @@ func init() {
 		}
 		return nil
 	}
+	CatalogDiceModifiers = func(key string) []DiceModifier {
+		if d := catalogDef(key); d != nil {
+			return d.DiceModifiers
+		}
+		return nil
+	}
 	CatalogWantsDistinctColors = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.WantsDistinctColors
@@ -1778,6 +1837,18 @@ func init() {
 	CatalogCommanderTaxInLife = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.CommanderTaxInLife
+	}
+	CatalogChosenPlayerCommanderLimit = func(key string) int {
+		if d := catalogDef(key); d != nil {
+			return d.ChosenPlayerCommanderLimit
+		}
+		return 0
+	}
+	CatalogOpponentCommanderDamageMultiplier = func(key string) int {
+		if d := catalogDef(key); d != nil {
+			return d.OpponentCommanderDamageMultiplier
+		}
+		return 0
 	}
 	CatalogMadnessLife = func(key string) int {
 		if d := catalogDef(key); d != nil {
