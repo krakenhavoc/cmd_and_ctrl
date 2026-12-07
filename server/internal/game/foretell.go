@@ -117,6 +117,9 @@ var foretoldExiled = RegisterTail("engine/foretold-exiled", func(g *Game, o Tail
 		g.ForetoldThisTurn = make(map[uuid.UUID]int)
 	}
 	g.ForetoldThisTurn[owner]++
+	// S9-15 (#6479): stamp the owner's turn count on the foretold card
+	// (Lupine Harbingers counts the turns begun since).
+	exiled.ForetoldOnTurnsBegun = g.turnsBegunForLocked(owner)
 	// CR 702.143a: "Cast it on a LATER turn for its foretell
 	// cost." NotBeforeSeq is a FLOOR and composes with the
 	// Duration rather than replacing it (#945), which is exactly
@@ -245,4 +248,35 @@ func CardHasForetell(c Card) bool {
 		}
 	}
 	return false
+}
+
+// foretoldStamp is the turn stamp a spell cast from `card` carries: the
+// card's Card.ForetoldOnTurnsBegun when it was cast as a foretold card
+// (S9-15, #6479), zero otherwise.
+func foretoldStamp(card Card, foretold bool) int {
+	if !foretold {
+		return 0
+	}
+	return card.ForetoldOnTurnsBegun
+}
+
+// TurnsBegunSinceForetoldForEffect is "the number of turns you've begun
+// since it was foretold" for a spell on the stack (Lupine Harbingers,
+// S9-15, #6479): `player`'s turns begun now less the foretell's stamp. The
+// stamp is the owner's count, and only the owner can cast a foretold card
+// (the foretell permission is theirs, CR 702.143a), so the two are the same
+// player's. Zero for a spell that was not foretold, or for another player.
+//
+// Caller must hold g.mu (read or write).
+func (g *Game) TurnsBegunSinceForetoldForEffect(item *StackItem, player uuid.UUID) int {
+	if item == nil || !item.Foretold || item.ForetoldOnTurnsBegun <= 0 {
+		return 0
+	}
+	if c := g.findCardByIDLocked(item.SourceCardID); c != nil && c.Owner != player {
+		return 0
+	}
+	if n := g.turnsBegunForLocked(player) - item.ForetoldOnTurnsBegun; n > 0 {
+		return n
+	}
+	return 0
 }

@@ -229,6 +229,7 @@ battlefield.cards[].faces[].TypeLine	string
 battlefield.cards[].faces[].VariableToughness	bool
 battlefield.cards[].flashbackText	number:uint8
 battlefield.cards[].flipped	bool
+battlefield.cards[].foretoldOnTurnsBegun	number:int
 battlefield.cards[].fullTextBase	object
 battlefield.cards[].fullTextBase.ActiveFace	number:int
 battlefield.cards[].fullTextBase.ColorCDADropped	bool
@@ -1174,6 +1175,7 @@ delayedTriggers[].copiesSpell.card.faces[].TypeLine	string
 delayedTriggers[].copiesSpell.card.faces[].VariableToughness	bool
 delayedTriggers[].copiesSpell.card.flashbackText	number:uint8
 delayedTriggers[].copiesSpell.card.flipped	bool
+delayedTriggers[].copiesSpell.card.foretoldOnTurnsBegun	number:int
 delayedTriggers[].copiesSpell.card.fullTextBase	object
 delayedTriggers[].copiesSpell.card.fullTextBase.ActiveFace	number:int
 delayedTriggers[].copiesSpell.card.fullTextBase.ColorCDADropped	bool
@@ -1893,6 +1895,7 @@ delayedTriggers[].copiesSpell.item.exileLinkedTo.id	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.exileWithCounter	string
 delayedTriggers[].copiesSpell.item.faceDown	string
 delayedTriggers[].copiesSpell.item.foretold	bool
+delayedTriggers[].copiesSpell.item.foretoldOnTurnsBegun	number:int
 delayedTriggers[].copiesSpell.item.grantedBy	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.hadConvoke	bool
 delayedTriggers[].copiesSpell.item.handInsteadOfGraveyard	bool
@@ -2537,6 +2540,7 @@ enteringTokens[].faces[].TypeLine	string
 enteringTokens[].faces[].VariableToughness	bool
 enteringTokens[].flashbackText	number:uint8
 enteringTokens[].flipped	bool
+enteringTokens[].foretoldOnTurnsBegun	number:int
 enteringTokens[].fullTextBase	object
 enteringTokens[].fullTextBase.ActiveFace	number:int
 enteringTokens[].fullTextBase.ColorCDADropped	bool
@@ -3541,6 +3545,7 @@ exile.cards[].faces[].TypeLine	string
 exile.cards[].faces[].VariableToughness	bool
 exile.cards[].flashbackText	number:uint8
 exile.cards[].flipped	bool
+exile.cards[].foretoldOnTurnsBegun	number:int
 exile.cards[].fullTextBase	object
 exile.cards[].fullTextBase.ActiveFace	number:int
 exile.cards[].fullTextBase.ColorCDADropped	bool
@@ -13332,6 +13337,7 @@ frozenEntries[].event.keywordActionTail.armyToken.faces[].TypeLine	string
 frozenEntries[].event.keywordActionTail.armyToken.faces[].VariableToughness	bool
 frozenEntries[].event.keywordActionTail.armyToken.flashbackText	number:uint8
 frozenEntries[].event.keywordActionTail.armyToken.flipped	bool
+frozenEntries[].event.keywordActionTail.armyToken.foretoldOnTurnsBegun	number:int
 frozenEntries[].event.keywordActionTail.armyToken.fullTextBase	object
 frozenEntries[].event.keywordActionTail.armyToken.fullTextBase.ActiveFace	number:int
 frozenEntries[].event.keywordActionTail.armyToken.fullTextBase.ColorCDADropped	bool
@@ -16603,6 +16609,7 @@ frozenEntries[].event.millTail.run.planned[].faces[].TypeLine	string
 frozenEntries[].event.millTail.run.planned[].faces[].VariableToughness	bool
 frozenEntries[].event.millTail.run.planned[].flashbackText	number:uint8
 frozenEntries[].event.millTail.run.planned[].flipped	bool
+frozenEntries[].event.millTail.run.planned[].foretoldOnTurnsBegun	number:int
 frozenEntries[].event.millTail.run.planned[].fullTextBase	object
 frozenEntries[].event.millTail.run.planned[].fullTextBase.ActiveFace	number:int
 frozenEntries[].event.millTail.run.planned[].fullTextBase.ColorCDADropped	bool
@@ -17478,6 +17485,7 @@ frozenEntries[].event.millTail.run.seen[].faces[].TypeLine	string
 frozenEntries[].event.millTail.run.seen[].faces[].VariableToughness	bool
 frozenEntries[].event.millTail.run.seen[].flashbackText	number:uint8
 frozenEntries[].event.millTail.run.seen[].flipped	bool
+frozenEntries[].event.millTail.run.seen[].foretoldOnTurnsBegun	number:int
 frozenEntries[].event.millTail.run.seen[].fullTextBase	object
 frozenEntries[].event.millTail.run.seen[].fullTextBase.ActiveFace	number:int
 frozenEntries[].event.millTail.run.seen[].fullTextBase.ColorCDADropped	bool
@@ -20181,6 +20189,7 @@ frozenEntries[].event.stackItem.exileLinkedTo.id	custom(uuid.UUID)
 frozenEntries[].event.stackItem.exileWithCounter	string
 frozenEntries[].event.stackItem.faceDown	string
 frozenEntries[].event.stackItem.foretold	bool
+frozenEntries[].event.stackItem.foretoldOnTurnsBegun	number:int
 frozenEntries[].event.stackItem.grantedBy	custom(uuid.UUID)
 frozenEntries[].event.stackItem.hadConvoke	bool
 frozenEntries[].event.stackItem.handInsteadOfGraveyard	bool
@@ -20764,6 +20773,7 @@ frozenEntries[].event.tokenGroups[].template.faces[].TypeLine	string
 frozenEntries[].event.tokenGroups[].template.faces[].VariableToughness	bool
 frozenEntries[].event.tokenGroups[].template.flashbackText	number:uint8
 frozenEntries[].event.tokenGroups[].template.flipped	bool
+frozenEntries[].event.tokenGroups[].template.foretoldOnTurnsBegun	number:int
 frozenEntries[].event.tokenGroups[].template.fullTextBase	object
 frozenEntries[].event.tokenGroups[].template.fullTextBase.ActiveFace	number:int
 frozenEntries[].event.tokenGroups[].template.fullTextBase.ColorCDADropped	bool
@@ -22443,6 +22453,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.faces[].TypeLine	strin
 frozenEntries[].event.tokensAfterMove[].groups[].template.faces[].VariableToughness	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.flashbackText	number:uint8
 frozenEntries[].event.tokensAfterMove[].groups[].template.flipped	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.foretoldOnTurnsBegun	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.fullTextBase	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.fullTextBase.ActiveFace	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.fullTextBase.ColorCDADropped	bool
@@ -23332,6 +23343,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faces[].TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faces[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].flashbackText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].flipped	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].foretoldOnTurnsBegun	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].fullTextBase	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].fullTextBase.ActiveFace	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].fullTextBase.ColorCDADropped	bool
@@ -24207,6 +24219,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faces[].TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faces[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].flashbackText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].flipped	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].foretoldOnTurnsBegun	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].fullTextBase	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].fullTextBase.ActiveFace	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].fullTextBase.ColorCDADropped	bool
@@ -29143,6 +29156,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].faces[].TypeLine	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].faces[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].flashbackText	number:uint8
 frozenEntries[].event.zoneRoute.simultaneousExit[].flipped	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].foretoldOnTurnsBegun	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].fullTextBase	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].fullTextBase.ActiveFace	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].fullTextBase.ColorCDADropped	bool
@@ -31345,6 +31359,7 @@ lastKnownStack[].card.faces[].TypeLine	string
 lastKnownStack[].card.faces[].VariableToughness	bool
 lastKnownStack[].card.flashbackText	number:uint8
 lastKnownStack[].card.flipped	bool
+lastKnownStack[].card.foretoldOnTurnsBegun	number:int
 lastKnownStack[].card.fullTextBase	object
 lastKnownStack[].card.fullTextBase.ActiveFace	number:int
 lastKnownStack[].card.fullTextBase.ColorCDADropped	bool
@@ -32064,6 +32079,7 @@ lastKnownStack[].item.exileLinkedTo.id	custom(uuid.UUID)
 lastKnownStack[].item.exileWithCounter	string
 lastKnownStack[].item.faceDown	string
 lastKnownStack[].item.foretold	bool
+lastKnownStack[].item.foretoldOnTurnsBegun	number:int
 lastKnownStack[].item.grantedBy	custom(uuid.UUID)
 lastKnownStack[].item.hadConvoke	bool
 lastKnownStack[].item.handInsteadOfGraveyard	bool
@@ -32756,6 +32772,7 @@ match.decks[].fixed[].faces[].TypeLine	string
 match.decks[].fixed[].faces[].VariableToughness	bool
 match.decks[].fixed[].flashbackText	number:uint8
 match.decks[].fixed[].flipped	bool
+match.decks[].fixed[].foretoldOnTurnsBegun	number:int
 match.decks[].fixed[].fullTextBase	object
 match.decks[].fixed[].fullTextBase.ActiveFace	number:int
 match.decks[].fixed[].fullTextBase.ColorCDADropped	bool
@@ -33629,6 +33646,7 @@ match.decks[].main[].faces[].TypeLine	string
 match.decks[].main[].faces[].VariableToughness	bool
 match.decks[].main[].flashbackText	number:uint8
 match.decks[].main[].flipped	bool
+match.decks[].main[].foretoldOnTurnsBegun	number:int
 match.decks[].main[].fullTextBase	object
 match.decks[].main[].fullTextBase.ActiveFace	number:int
 match.decks[].main[].fullTextBase.ColorCDADropped	bool
@@ -34505,6 +34523,7 @@ match.decks[].side[].faces[].TypeLine	string
 match.decks[].side[].faces[].VariableToughness	bool
 match.decks[].side[].flashbackText	number:uint8
 match.decks[].side[].flipped	bool
+match.decks[].side[].foretoldOnTurnsBegun	number:int
 match.decks[].side[].fullTextBase	object
 match.decks[].side[].fullTextBase.ActiveFace	number:int
 match.decks[].side[].fullTextBase.ColorCDADropped	bool
@@ -43200,6 +43219,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.faces[].TypeLine	string
 movesAwaitingTokens[].keywordActionTail.armyToken.faces[].VariableToughness	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.flashbackText	number:uint8
 movesAwaitingTokens[].keywordActionTail.armyToken.flipped	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.fullTextBase	object
 movesAwaitingTokens[].keywordActionTail.armyToken.fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.fullTextBase.ColorCDADropped	bool
@@ -46471,6 +46491,7 @@ movesAwaitingTokens[].millTail.run.planned[].faces[].TypeLine	string
 movesAwaitingTokens[].millTail.run.planned[].faces[].VariableToughness	bool
 movesAwaitingTokens[].millTail.run.planned[].flashbackText	number:uint8
 movesAwaitingTokens[].millTail.run.planned[].flipped	bool
+movesAwaitingTokens[].millTail.run.planned[].foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].millTail.run.planned[].fullTextBase	object
 movesAwaitingTokens[].millTail.run.planned[].fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].millTail.run.planned[].fullTextBase.ColorCDADropped	bool
@@ -47346,6 +47367,7 @@ movesAwaitingTokens[].millTail.run.seen[].faces[].TypeLine	string
 movesAwaitingTokens[].millTail.run.seen[].faces[].VariableToughness	bool
 movesAwaitingTokens[].millTail.run.seen[].flashbackText	number:uint8
 movesAwaitingTokens[].millTail.run.seen[].flipped	bool
+movesAwaitingTokens[].millTail.run.seen[].foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].millTail.run.seen[].fullTextBase	object
 movesAwaitingTokens[].millTail.run.seen[].fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].millTail.run.seen[].fullTextBase.ColorCDADropped	bool
@@ -50049,6 +50071,7 @@ movesAwaitingTokens[].stackItem.exileLinkedTo.id	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.exileWithCounter	string
 movesAwaitingTokens[].stackItem.faceDown	string
 movesAwaitingTokens[].stackItem.foretold	bool
+movesAwaitingTokens[].stackItem.foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].stackItem.grantedBy	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.hadConvoke	bool
 movesAwaitingTokens[].stackItem.handInsteadOfGraveyard	bool
@@ -50632,6 +50655,7 @@ movesAwaitingTokens[].tokenGroups[].template.faces[].TypeLine	string
 movesAwaitingTokens[].tokenGroups[].template.faces[].VariableToughness	bool
 movesAwaitingTokens[].tokenGroups[].template.flashbackText	number:uint8
 movesAwaitingTokens[].tokenGroups[].template.flipped	bool
+movesAwaitingTokens[].tokenGroups[].template.foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].tokenGroups[].template.fullTextBase	object
 movesAwaitingTokens[].tokenGroups[].template.fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].tokenGroups[].template.fullTextBase.ColorCDADropped	bool
@@ -52311,6 +52335,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.faces[].TypeLine	strin
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.faces[].VariableToughness	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.flashbackText	number:uint8
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.flipped	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.fullTextBase	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.fullTextBase.ColorCDADropped	bool
@@ -53200,6 +53225,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faces[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faces[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].flashbackText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].flipped	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].fullTextBase	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].fullTextBase.ColorCDADropped	bool
@@ -54075,6 +54101,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faces[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faces[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].flashbackText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].flipped	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].fullTextBase	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].fullTextBase.ColorCDADropped	bool
@@ -59011,6 +59038,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].faces[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].faces[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].flashbackText	number:uint8
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].flipped	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].fullTextBase	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].fullTextBase.ColorCDADropped	bool
@@ -59807,6 +59835,7 @@ pausedModeWalk.item.exileLinkedTo.id	custom(uuid.UUID)
 pausedModeWalk.item.exileWithCounter	string
 pausedModeWalk.item.faceDown	string
 pausedModeWalk.item.foretold	bool
+pausedModeWalk.item.foretoldOnTurnsBegun	number:int
 pausedModeWalk.item.grantedBy	custom(uuid.UUID)
 pausedModeWalk.item.hadConvoke	bool
 pausedModeWalk.item.handInsteadOfGraveyard	bool
@@ -60216,6 +60245,7 @@ pausedResolutionTail.item.exileLinkedTo.id	custom(uuid.UUID)
 pausedResolutionTail.item.exileWithCounter	string
 pausedResolutionTail.item.faceDown	string
 pausedResolutionTail.item.foretold	bool
+pausedResolutionTail.item.foretoldOnTurnsBegun	number:int
 pausedResolutionTail.item.grantedBy	custom(uuid.UUID)
 pausedResolutionTail.item.hadConvoke	bool
 pausedResolutionTail.item.handInsteadOfGraveyard	bool
@@ -60619,6 +60649,7 @@ pausedStepWalk.item.exileLinkedTo.id	custom(uuid.UUID)
 pausedStepWalk.item.exileWithCounter	string
 pausedStepWalk.item.faceDown	string
 pausedStepWalk.item.foretold	bool
+pausedStepWalk.item.foretoldOnTurnsBegun	number:int
 pausedStepWalk.item.grantedBy	custom(uuid.UUID)
 pausedStepWalk.item.hadConvoke	bool
 pausedStepWalk.item.handInsteadOfGraveyard	bool
@@ -61611,6 +61642,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.faces[].TypeLine	string
 pendingChoices[].attackSplit.settled.chosen[].template.faces[].VariableToughness	bool
 pendingChoices[].attackSplit.settled.chosen[].template.flashbackText	number:uint8
 pendingChoices[].attackSplit.settled.chosen[].template.flipped	bool
+pendingChoices[].attackSplit.settled.chosen[].template.foretoldOnTurnsBegun	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.fullTextBase	object
 pendingChoices[].attackSplit.settled.chosen[].template.fullTextBase.ActiveFace	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.fullTextBase.ColorCDADropped	bool
@@ -62506,6 +62538,7 @@ pendingChoices[].attackSplit.settled.groups[].template.faces[].TypeLine	string
 pendingChoices[].attackSplit.settled.groups[].template.faces[].VariableToughness	bool
 pendingChoices[].attackSplit.settled.groups[].template.flashbackText	number:uint8
 pendingChoices[].attackSplit.settled.groups[].template.flipped	bool
+pendingChoices[].attackSplit.settled.groups[].template.foretoldOnTurnsBegun	number:int
 pendingChoices[].attackSplit.settled.groups[].template.fullTextBase	object
 pendingChoices[].attackSplit.settled.groups[].template.fullTextBase.ActiveFace	number:int
 pendingChoices[].attackSplit.settled.groups[].template.fullTextBase.ColorCDADropped	bool
@@ -64165,6 +64198,7 @@ pendingChoices[].attackSplit.template.faces[].TypeLine	string
 pendingChoices[].attackSplit.template.faces[].VariableToughness	bool
 pendingChoices[].attackSplit.template.flashbackText	number:uint8
 pendingChoices[].attackSplit.template.flipped	bool
+pendingChoices[].attackSplit.template.foretoldOnTurnsBegun	number:int
 pendingChoices[].attackSplit.template.fullTextBase	object
 pendingChoices[].attackSplit.template.fullTextBase.ActiveFace	number:int
 pendingChoices[].attackSplit.template.fullTextBase.ColorCDADropped	bool
@@ -64924,6 +64958,7 @@ pendingChoices[].copyWalk.item.exileLinkedTo.id	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.exileWithCounter	string
 pendingChoices[].copyWalk.item.faceDown	string
 pendingChoices[].copyWalk.item.foretold	bool
+pendingChoices[].copyWalk.item.foretoldOnTurnsBegun	number:int
 pendingChoices[].copyWalk.item.grantedBy	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.hadConvoke	bool
 pendingChoices[].copyWalk.item.handInsteadOfGraveyard	bool
@@ -65495,6 +65530,7 @@ pendingChoices[].copyWalk.src.faces[].TypeLine	string
 pendingChoices[].copyWalk.src.faces[].VariableToughness	bool
 pendingChoices[].copyWalk.src.flashbackText	number:uint8
 pendingChoices[].copyWalk.src.flipped	bool
+pendingChoices[].copyWalk.src.foretoldOnTurnsBegun	number:int
 pendingChoices[].copyWalk.src.fullTextBase	object
 pendingChoices[].copyWalk.src.fullTextBase.ActiveFace	number:int
 pendingChoices[].copyWalk.src.fullTextBase.ColorCDADropped	bool
@@ -80849,6 +80885,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faces[].Typ
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.flashbackText	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.flipped	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.fullTextBase	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.fullTextBase.ColorCDADropped	bool
@@ -84120,6 +84157,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].faces[].TypeLine
 pendingChoices[].replacementResume.event.millTail.run.planned[].faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].flashbackText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.planned[].flipped	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].fullTextBase	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].fullTextBase.ColorCDADropped	bool
@@ -84995,6 +85033,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].faces[].TypeLine	st
 pendingChoices[].replacementResume.event.millTail.run.seen[].faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].flashbackText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.seen[].flipped	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].fullTextBase	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].fullTextBase.ColorCDADropped	bool
@@ -87698,6 +87737,7 @@ pendingChoices[].replacementResume.event.stackItem.exileLinkedTo.id	custom(uuid.
 pendingChoices[].replacementResume.event.stackItem.exileWithCounter	string
 pendingChoices[].replacementResume.event.stackItem.faceDown	string
 pendingChoices[].replacementResume.event.stackItem.foretold	bool
+pendingChoices[].replacementResume.event.stackItem.foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.stackItem.grantedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.hadConvoke	bool
 pendingChoices[].replacementResume.event.stackItem.handInsteadOfGraveyard	bool
@@ -88281,6 +88321,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.faces[].TypeLine
 pendingChoices[].replacementResume.event.tokenGroups[].template.faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.flashbackText	number:uint8
 pendingChoices[].replacementResume.event.tokenGroups[].template.flipped	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.fullTextBase	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.fullTextBase.ColorCDADropped	bool
@@ -89960,6 +90001,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.fac
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.flashbackText	number:uint8
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.flipped	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.fullTextBase	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.fullTextBase.ColorCDADropped	bool
@@ -90849,6 +90891,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].face
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].flashbackText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].flipped	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].fullTextBase	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].fullTextBase.ColorCDADropped	bool
@@ -91724,6 +91767,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faces[]
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].flashbackText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].flipped	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].fullTextBase	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].fullTextBase.ColorCDADropped	bool
@@ -96660,6 +96704,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faces[].Ty
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].flashbackText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].flipped	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].fullTextBase	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].fullTextBase.ColorCDADropped	bool
@@ -99998,6 +100043,7 @@ pendingChoices[].targetWalk.frame.source.faces[].TypeLine	string
 pendingChoices[].targetWalk.frame.source.faces[].VariableToughness	bool
 pendingChoices[].targetWalk.frame.source.flashbackText	number:uint8
 pendingChoices[].targetWalk.frame.source.flipped	bool
+pendingChoices[].targetWalk.frame.source.foretoldOnTurnsBegun	number:int
 pendingChoices[].targetWalk.frame.source.fullTextBase	object
 pendingChoices[].targetWalk.frame.source.fullTextBase.ActiveFace	number:int
 pendingChoices[].targetWalk.frame.source.fullTextBase.ColorCDADropped	bool
@@ -101467,6 +101513,7 @@ pendingChoices[].triggerFrame.source.faces[].TypeLine	string
 pendingChoices[].triggerFrame.source.faces[].VariableToughness	bool
 pendingChoices[].triggerFrame.source.flashbackText	number:uint8
 pendingChoices[].triggerFrame.source.flipped	bool
+pendingChoices[].triggerFrame.source.foretoldOnTurnsBegun	number:int
 pendingChoices[].triggerFrame.source.fullTextBase	object
 pendingChoices[].triggerFrame.source.fullTextBase.ActiveFace	number:int
 pendingChoices[].triggerFrame.source.fullTextBase.ColorCDADropped	bool
@@ -102355,6 +102402,7 @@ pendingTriggers[].exileLinkedTo.id	custom(uuid.UUID)
 pendingTriggers[].exileWithCounter	string
 pendingTriggers[].faceDown	string
 pendingTriggers[].foretold	bool
+pendingTriggers[].foretoldOnTurnsBegun	number:int
 pendingTriggers[].grantedBy	custom(uuid.UUID)
 pendingTriggers[].hadConvoke	bool
 pendingTriggers[].handInsteadOfGraveyard	bool
@@ -103223,6 +103271,7 @@ phasedOut.cards[].faces[].TypeLine	string
 phasedOut.cards[].faces[].VariableToughness	bool
 phasedOut.cards[].flashbackText	number:uint8
 phasedOut.cards[].flipped	bool
+phasedOut.cards[].foretoldOnTurnsBegun	number:int
 phasedOut.cards[].fullTextBase	object
 phasedOut.cards[].fullTextBase.ActiveFace	number:int
 phasedOut.cards[].fullTextBase.ColorCDADropped	bool
@@ -104104,6 +104153,7 @@ planechase.deck.cards[].faces[].TypeLine	string
 planechase.deck.cards[].faces[].VariableToughness	bool
 planechase.deck.cards[].flashbackText	number:uint8
 planechase.deck.cards[].flipped	bool
+planechase.deck.cards[].foretoldOnTurnsBegun	number:int
 planechase.deck.cards[].fullTextBase	object
 planechase.deck.cards[].fullTextBase.ActiveFace	number:int
 planechase.deck.cards[].fullTextBase.ColorCDADropped	bool
@@ -104982,6 +105032,7 @@ planechase.faceUp.cards[].faces[].TypeLine	string
 planechase.faceUp.cards[].faces[].VariableToughness	bool
 planechase.faceUp.cards[].flashbackText	number:uint8
 planechase.faceUp.cards[].flipped	bool
+planechase.faceUp.cards[].foretoldOnTurnsBegun	number:int
 planechase.faceUp.cards[].fullTextBase	object
 planechase.faceUp.cards[].fullTextBase.ActiveFace	number:int
 planechase.faceUp.cards[].fullTextBase.ColorCDADropped	bool
@@ -106128,6 +106179,7 @@ resolving.card.faces[].TypeLine	string
 resolving.card.faces[].VariableToughness	bool
 resolving.card.flashbackText	number:uint8
 resolving.card.flipped	bool
+resolving.card.foretoldOnTurnsBegun	number:int
 resolving.card.fullTextBase	object
 resolving.card.fullTextBase.ActiveFace	number:int
 resolving.card.fullTextBase.ColorCDADropped	bool
@@ -106847,6 +106899,7 @@ resolving.item.exileLinkedTo.id	custom(uuid.UUID)
 resolving.item.exileWithCounter	string
 resolving.item.faceDown	string
 resolving.item.foretold	bool
+resolving.item.foretoldOnTurnsBegun	number:int
 resolving.item.grantedBy	custom(uuid.UUID)
 resolving.item.hadConvoke	bool
 resolving.item.handInsteadOfGraveyard	bool
@@ -107737,6 +107790,7 @@ seats[].attractionDeck.cards[].faces[].TypeLine	string
 seats[].attractionDeck.cards[].faces[].VariableToughness	bool
 seats[].attractionDeck.cards[].flashbackText	number:uint8
 seats[].attractionDeck.cards[].flipped	bool
+seats[].attractionDeck.cards[].foretoldOnTurnsBegun	number:int
 seats[].attractionDeck.cards[].fullTextBase	object
 seats[].attractionDeck.cards[].fullTextBase.ActiveFace	number:int
 seats[].attractionDeck.cards[].fullTextBase.ColorCDADropped	bool
@@ -108825,6 +108879,7 @@ seats[].command.cards[].faces[].TypeLine	string
 seats[].command.cards[].faces[].VariableToughness	bool
 seats[].command.cards[].flashbackText	number:uint8
 seats[].command.cards[].flipped	bool
+seats[].command.cards[].foretoldOnTurnsBegun	number:int
 seats[].command.cards[].fullTextBase	object
 seats[].command.cards[].fullTextBase.ActiveFace	number:int
 seats[].command.cards[].fullTextBase.ColorCDADropped	bool
@@ -109705,6 +109760,7 @@ seats[].companion.cards[].faces[].TypeLine	string
 seats[].companion.cards[].faces[].VariableToughness	bool
 seats[].companion.cards[].flashbackText	number:uint8
 seats[].companion.cards[].flipped	bool
+seats[].companion.cards[].foretoldOnTurnsBegun	number:int
 seats[].companion.cards[].fullTextBase	object
 seats[].companion.cards[].fullTextBase.ActiveFace	number:int
 seats[].companion.cards[].fullTextBase.ColorCDADropped	bool
@@ -110583,6 +110639,7 @@ seats[].contraptionDeck.cards[].faces[].TypeLine	string
 seats[].contraptionDeck.cards[].faces[].VariableToughness	bool
 seats[].contraptionDeck.cards[].flashbackText	number:uint8
 seats[].contraptionDeck.cards[].flipped	bool
+seats[].contraptionDeck.cards[].foretoldOnTurnsBegun	number:int
 seats[].contraptionDeck.cards[].fullTextBase	object
 seats[].contraptionDeck.cards[].fullTextBase.ActiveFace	number:int
 seats[].contraptionDeck.cards[].fullTextBase.ColorCDADropped	bool
@@ -111464,6 +111521,7 @@ seats[].departedPermanents[].source.faces[].TypeLine	string
 seats[].departedPermanents[].source.faces[].VariableToughness	bool
 seats[].departedPermanents[].source.flashbackText	number:uint8
 seats[].departedPermanents[].source.flipped	bool
+seats[].departedPermanents[].source.foretoldOnTurnsBegun	number:int
 seats[].departedPermanents[].source.fullTextBase	object
 seats[].departedPermanents[].source.fullTextBase.ActiveFace	number:int
 seats[].departedPermanents[].source.fullTextBase.ColorCDADropped	bool
@@ -112368,6 +112426,7 @@ seats[].emblems.cards[].faces[].TypeLine	string
 seats[].emblems.cards[].faces[].VariableToughness	bool
 seats[].emblems.cards[].flashbackText	number:uint8
 seats[].emblems.cards[].flipped	bool
+seats[].emblems.cards[].foretoldOnTurnsBegun	number:int
 seats[].emblems.cards[].fullTextBase	object
 seats[].emblems.cards[].fullTextBase.ActiveFace	number:int
 seats[].emblems.cards[].fullTextBase.ColorCDADropped	bool
@@ -113346,6 +113405,7 @@ seats[].graveyard.cards[].faces[].TypeLine	string
 seats[].graveyard.cards[].faces[].VariableToughness	bool
 seats[].graveyard.cards[].flashbackText	number:uint8
 seats[].graveyard.cards[].flipped	bool
+seats[].graveyard.cards[].foretoldOnTurnsBegun	number:int
 seats[].graveyard.cards[].fullTextBase	object
 seats[].graveyard.cards[].fullTextBase.ActiveFace	number:int
 seats[].graveyard.cards[].fullTextBase.ColorCDADropped	bool
@@ -114222,6 +114282,7 @@ seats[].hand.cards[].faces[].TypeLine	string
 seats[].hand.cards[].faces[].VariableToughness	bool
 seats[].hand.cards[].flashbackText	number:uint8
 seats[].hand.cards[].flipped	bool
+seats[].hand.cards[].foretoldOnTurnsBegun	number:int
 seats[].hand.cards[].fullTextBase	object
 seats[].hand.cards[].fullTextBase.ActiveFace	number:int
 seats[].hand.cards[].fullTextBase.ColorCDADropped	bool
@@ -115103,6 +115164,7 @@ seats[].junkyard.cards[].faces[].TypeLine	string
 seats[].junkyard.cards[].faces[].VariableToughness	bool
 seats[].junkyard.cards[].flashbackText	number:uint8
 seats[].junkyard.cards[].flipped	bool
+seats[].junkyard.cards[].foretoldOnTurnsBegun	number:int
 seats[].junkyard.cards[].fullTextBase	object
 seats[].junkyard.cards[].fullTextBase.ActiveFace	number:int
 seats[].junkyard.cards[].fullTextBase.ColorCDADropped	bool
@@ -116014,6 +116076,7 @@ seats[].library.cards[].faces[].TypeLine	string
 seats[].library.cards[].faces[].VariableToughness	bool
 seats[].library.cards[].flashbackText	number:uint8
 seats[].library.cards[].flipped	bool
+seats[].library.cards[].foretoldOnTurnsBegun	number:int
 seats[].library.cards[].fullTextBase	object
 seats[].library.cards[].fullTextBase.ActiveFace	number:int
 seats[].library.cards[].fullTextBase.ColorCDADropped	bool
@@ -116942,6 +117005,7 @@ seats[].schemeDeck.cards[].faces[].TypeLine	string
 seats[].schemeDeck.cards[].faces[].VariableToughness	bool
 seats[].schemeDeck.cards[].flashbackText	number:uint8
 seats[].schemeDeck.cards[].flipped	bool
+seats[].schemeDeck.cards[].foretoldOnTurnsBegun	number:int
 seats[].schemeDeck.cards[].fullTextBase	object
 seats[].schemeDeck.cards[].fullTextBase.ActiveFace	number:int
 seats[].schemeDeck.cards[].fullTextBase.ColorCDADropped	bool
@@ -117820,6 +117884,7 @@ seats[].scrapheap.cards[].faces[].TypeLine	string
 seats[].scrapheap.cards[].faces[].VariableToughness	bool
 seats[].scrapheap.cards[].flashbackText	number:uint8
 seats[].scrapheap.cards[].flipped	bool
+seats[].scrapheap.cards[].foretoldOnTurnsBegun	number:int
 seats[].scrapheap.cards[].fullTextBase	object
 seats[].scrapheap.cards[].fullTextBase.ActiveFace	number:int
 seats[].scrapheap.cards[].fullTextBase.ColorCDADropped	bool
@@ -118697,6 +118762,7 @@ seats[].sideboard.cards[].faces[].TypeLine	string
 seats[].sideboard.cards[].faces[].VariableToughness	bool
 seats[].sideboard.cards[].flashbackText	number:uint8
 seats[].sideboard.cards[].flipped	bool
+seats[].sideboard.cards[].foretoldOnTurnsBegun	number:int
 seats[].sideboard.cards[].fullTextBase	object
 seats[].sideboard.cards[].fullTextBase.ActiveFace	number:int
 seats[].sideboard.cards[].fullTextBase.ColorCDADropped	bool
@@ -120038,6 +120104,7 @@ stack.cards[].faces[].TypeLine	string
 stack.cards[].faces[].VariableToughness	bool
 stack.cards[].flashbackText	number:uint8
 stack.cards[].flipped	bool
+stack.cards[].foretoldOnTurnsBegun	number:int
 stack.cards[].fullTextBase	object
 stack.cards[].fullTextBase.ActiveFace	number:int
 stack.cards[].fullTextBase.ColorCDADropped	bool
@@ -120760,6 +120827,7 @@ stackMeta[].exileLinkedTo.id	custom(uuid.UUID)
 stackMeta[].exileWithCounter	string
 stackMeta[].faceDown	string
 stackMeta[].foretold	bool
+stackMeta[].foretoldOnTurnsBegun	number:int
 stackMeta[].grantedBy	custom(uuid.UUID)
 stackMeta[].hadConvoke	bool
 stackMeta[].handInsteadOfGraveyard	bool

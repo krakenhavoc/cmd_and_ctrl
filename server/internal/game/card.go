@@ -1089,6 +1089,17 @@ type Card struct {
 	// PermanentInfo.ChosenNumber once the permanent has gone.
 	ChosenNumber int
 
+	// ForetoldOnTurnsBegun is S9-15's stamp on a foretold card (#6479):
+	// its owner's Player.TurnsBegun as the foretell exile landed, so
+	// "the number of turns you've begun since it was foretold" (Lupine
+	// Harbingers) can be counted when the card is cast. Foretelling is
+	// done during its owner's turn (CR 702.143a), so a stamp is at least
+	// 1 and zero is "never foretold". Written by the foretell exile's
+	// tail and nothing else; read only through StackItem.Foretold, so a
+	// stamp left on a card that later left exile some other way is
+	// never read. Additive within a snapshot version.
+	ForetoldOnTurnsBegun int
+
 	// TimesAttacked is how many times this OBJECT has been declared as an
 	// attacker this game (Rampaging Ursaguana's "+2/+2 for each time this
 	// creature attacked this game", S82 GAP7 f098). Counted once per attack

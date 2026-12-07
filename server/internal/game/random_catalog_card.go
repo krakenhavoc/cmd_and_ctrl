@@ -182,6 +182,14 @@ func (g *Game) ConjureRandomCatalogCardForEffect(spec ConjureSpec, filters ...Ca
 	switch spec.Zone {
 	case ZoneHand, ZoneLibrary, ZoneGraveyard:
 		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
+	case ZoneExile:
+		// S9-15 (#6479): "conjure a random Dinosaur card into exile"
+		// (Etali, Primal Garden), the shared exile zone face up, as
+		// ConjureForEffect lands a named card there.
+		if spec.TokenCard {
+			return nil, ErrInvalidParam
+		}
+		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
 	case ZoneBattlefield:
 		return g.conjureOntoBattlefieldLocked(p, spec, templates)
 	}

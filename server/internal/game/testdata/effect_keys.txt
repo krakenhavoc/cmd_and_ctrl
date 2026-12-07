@@ -115,6 +115,7 @@ body breeches/copy-that-spell
 body bullseye-death-dealer/damage
 body burning-cinder-fury/give-control
 body caesar-legions-emperor/modes
+body caffeinated-runner/untap-that-creature
 body cait-sith/boost
 body caldera-breaker/strike
 body calibrated-blast/damage
@@ -2715,6 +2716,7 @@ condition s82-old-b843/krovikan-vampire-lost
 condition s82-old-d043/false-cure-a-player-gains-life
 condition stolen-uniform/lost-control-of-the-equipment
 condition tap/a-creature-becomes-tapped
+condition tap/caffeinated-runner-that-creature-becomes-tapped
 condition the-doctors-childhood-barn/a-player-planeswalks
 condition the-pandorica/untapped-or-left
 condition untap-or-ltb/giant-oyster

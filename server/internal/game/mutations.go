@@ -2457,6 +2457,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// CR 406.3a turns the card face up as it is cast, and
 		// MoveCard has already done so by here.
 		Foretold: foretold,
+		// S9-15 (#6479): the foretell's turn stamp, from the same value
+		// copy (Lupine Harbingers' "turns you've begun since it was
+		// foretold").
+		ForetoldOnTurnsBegun: foretoldStamp(card, foretold),
 		// #3156: cast with its own flash when a sorcery couldn't have
 		// been (flash_cleanup_sacrifice.go).
 		OwnFlashCast: ownFlashCast,
