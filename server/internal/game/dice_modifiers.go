@@ -123,6 +123,14 @@ type DiceModifier struct {
 	// (CR 706.2b's first kind: it replaces what the die shows, it does
 	// not add to it). The cost is the stored result itself.
 	UseStored bool
+
+	// Exchange is "if you would roll one or more <Sides>-sided dice,
+	// instead roll them and you may exchange one result with this
+	// creature's base power or base toughness" (Vedalken Squirrel-Whacker,
+	// S9-03, dice_exchange.go): a replacement of its controller's roll, so
+	// it is answered once per roll and permanent, before the modify window
+	// (CR 614.1a, 706.2b), and it is never offered as a modifier.
+	Exchange bool
 }
 
 // CatalogDiceModifiers returns the dice modifiers a permanent with the
@@ -194,6 +202,11 @@ func (g *Game) modifyDiceLocked(p diceRollPause) error {
 		return g.finishDiceRollPauseLocked(p)
 	}
 	if p.Stage == 0 {
+		// S9-03: an exchange replaces the roll itself, so it is answered
+		// before any modifier is considered.
+		if offers := g.diceExchangeOffersLocked(&p); len(offers) > 0 {
+			return g.askDiceExchangeLocked(p, offers)
+		}
 		p.Stage = diceStageReroll
 	}
 	if p.Several != nil {
@@ -275,6 +288,9 @@ func (g *Game) diceOffersLocked(p *diceRollPause, player uuid.UUID) []diceOffer 
 			continue
 		}
 		for slot, m := range CatalogDiceModifiers(key) {
+			if m.Exchange {
+				continue
+			}
 			if (m.Reroll || m.UseStored) != (p.Stage == diceStageReroll) {
 				continue
 			}

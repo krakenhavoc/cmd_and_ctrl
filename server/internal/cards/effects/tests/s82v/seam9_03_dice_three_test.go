@@ -1,6 +1,7 @@
 package testss82v
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -19,6 +20,7 @@ const (
 	s903BigIdea = "976fb4c7-f330-4b8b-8f87-e6839d9a2880"
 	s903Centaur = "d9590455-974f-4b7c-a1ec-fd52e3ba0618"
 	s903Sprock  = "c1b73bc0-770d-4b58-b077-b47cc82d2438"
+	s903Whacker = "af1779f8-790e-4606-a02d-9eb4589d58cf"
 )
 
 func TestSeam9_03CardsAreRegisteredFull(t *testing.T) {
@@ -26,6 +28,7 @@ func TestSeam9_03CardsAreRegisteredFull(t *testing.T) {
 		s903BigIdea: "The Big Idea",
 		s903Centaur: "Centaur of Attention",
 		s903Sprock:  "Socketed Sprocketer",
+		s903Whacker: "Vedalken Squirrel-Whacker",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -437,5 +440,86 @@ func TestSocketedSprocketerUninstallsASixToDraw(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	if len(me.Hand.Cards) != hand+1 {
 		t.Fatalf("hand %d, want %d", len(me.Hand.Cards), hand+1)
+	}
+}
+
+// --- Vedalken Squirrel-Whacker ----------------------------------------------
+
+func s903BasePT(g *game.Game, id uuid.UUID) (int, int) {
+	var p, tough int
+	g.WithWriteLock(func() {
+		g.RecomputeLayersIfStaleLocked()
+		for _, c := range g.Battlefield.Cards {
+			if c.InstanceID == id {
+				p, tough = c.BasePower(), c.BaseToughness()
+			}
+		}
+	})
+	return p, tough
+}
+
+// It enters with the two d6 as its base power and toughness (its own
+// entry roll asks no exchange); its controller's next d6 may be exchanged
+// with its base power, across a restore; a d20 and an opponent's d6 are
+// left alone, and declining changes nothing.
+func TestVedalkenSquirrelWhackerExchangesAResult(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	them := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	from := len(g.Events)
+	wh := s805PutOntoBattlefield(t, g, me, "Vedalken Squirrel-Whacker", "Creature — Vedalken Guest", s903Whacker, 0, 0)
+	if c := s903Prompt(g, "dice/exchange"); c != nil {
+		t.Fatalf("its own entry roll asked %+v", c.PickOptions)
+	}
+	entry := effectstest.S5682Rolls(t, g, from, me.ID, wh, 6)
+	if len(entry) != 2 {
+		t.Fatalf("entry rolled %v", entry)
+	}
+	if p, tough := s903BasePT(g, wh); p != entry[0] || tough != entry[1] {
+		t.Fatalf("base %d/%d, want %d/%d", p, tough, entry[0], entry[1])
+	}
+	s903Roll(t, g, them.ID, 6, 1)
+	s903Roll(t, g, me.ID, 20, 1)
+	if c := s903Prompt(g, "dice/exchange"); c != nil {
+		t.Fatalf("offered on a d20 or an opponent's d6: %+v", c.PickOptions)
+	}
+	// Declining changes nothing.
+	from = len(g.Events)
+	s903Roll(t, g, me.ID, 6, 1)
+	c := s903Prompt(g, "dice/exchange")
+	if c == nil || c.Chooser != me.ID || len(c.PickOptions) != 3 {
+		t.Fatalf("prompt %+v, want power and toughness offered", c)
+	}
+	s903Answer(t, g, c, 0)
+	if p, tough := s903BasePT(g, wh); p != entry[0] || tough != entry[1] || len(s903Rolls(g, from)) != 1 {
+		t.Fatalf("declined and base became %d/%d", p, tough)
+	}
+	// Exchanging with base power, across a restore.
+	from = len(g.Events)
+	s903Roll(t, g, me.ID, 6, 2)
+	c = s903Prompt(g, "dice/exchange")
+	if c == nil || len(c.PickOptions) != 5 {
+		t.Fatalf("prompt %+v, want two dice times power and toughness", c)
+	}
+	g = s903Restore(t, g)
+	c = s903Prompt(g, "dice/exchange")
+	if c == nil || !strings.Contains(c.PickOptions[3].Label, "die 2") || !strings.Contains(c.PickOptions[3].Label, "base power") {
+		t.Fatalf("prompt %+v", c)
+	}
+	var second int
+	if _, err := fmt.Sscanf(c.PickOptions[3].Label, "Vedalken Squirrel-Whacker: exchange the %d", &second); err != nil {
+		t.Fatalf("label %q: %v", c.PickOptions[3].Label, err)
+	}
+	s903Answer(t, g, c, 3)
+	if c := s903Prompt(g, "dice/exchange"); c != nil {
+		t.Fatalf("asked again: %+v", c.PickOptions)
+	}
+	ev := s903Rolls(g, from)
+	if len(ev) != 2 || ev[1].Amount != entry[0] {
+		t.Fatalf("announced %+v, want the second die showing the old base power %d", ev, entry[0])
+	}
+	if p, tough := s903BasePT(g, wh); p != second || tough != entry[1] {
+		t.Fatalf("base %d/%d, want %d/%d", p, tough, second, entry[1])
 	}
 }

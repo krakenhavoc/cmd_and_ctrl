@@ -3402,6 +3402,7 @@ option conspiracy/keep-one-hand
 option conspiracy/pre-deal-number
 option contraption/assemble-sprocket
 option contraption/reassemble-sprocket
+option dice/exchange
 option dice/ignore-roll
 option dice/modify
 option dice/modify-more
