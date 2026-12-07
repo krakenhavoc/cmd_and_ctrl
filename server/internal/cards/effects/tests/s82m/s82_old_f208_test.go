@@ -221,7 +221,25 @@ func TestF208AdaptiveArmorerDraftsAnEquipmentOntoTheBattlefieldAndAttachesItToAT
 		effectstest.AnswerPickTargetIfOpen(t, g, bear)
 		effectstest.PassPriorityAroundTable(t, g)
 	}
-	if !effectstest.AttachedTo(t, g, eq, bear) {
+	if effectstest.AttachedTo(t, g, eq, bear) {
+		return
+	}
+	// An Equipment whose own enters trigger makes a token and attaches
+	// itself to it (Citizen's Crowbar) resolves after the Armorer's
+	// attach and moves on: then it rides that new token.
+	var onToken bool
+	g.ReadSnapshot(func() {
+		for _, c := range g.Battlefield.Cards {
+			if c.InstanceID == eq && c.AttachedTo.ID != uuid.Nil {
+				for _, h := range g.Battlefield.Cards {
+					if h.InstanceID == c.AttachedTo.ID && h.IsToken() {
+						onToken = true
+					}
+				}
+			}
+		}
+	})
+	if !onToken {
 		t.Fatalf("%q is not attached to the target", took)
 	}
 }

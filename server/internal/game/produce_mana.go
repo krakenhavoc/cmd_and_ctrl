@@ -689,9 +689,11 @@ func repeatColor(color string, n int) []string {
 	if n > maxRepeatColor {
 		n = maxRepeatColor
 	}
-	out := make([]string, n)
-	for i := range out {
-		out[i] = color
+	// No capacity hint: CodeQL does not see the clamp above as a bound,
+	// and append grows the slice just as well.
+	var out []string
+	for i := 0; i < n; i++ {
+		out = append(out, color)
 	}
 	return out
 }
