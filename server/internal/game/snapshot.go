@@ -1108,6 +1108,9 @@ type playerSnapshot struct {
 	// within the version: a file without it restores as a player with no
 	// guild, clan, college or role.
 	Affiliations *Affiliations `json:"affiliations,omitempty"`
+	// MaxLife is Player.MaxLife (You Compleat Me). Additive within the
+	// version: a file without it restores as no maximum.
+	MaxLife int `json:"maxLife,omitempty"`
 	// BuddyList is Player.BuddyList (Champion of the Hareish, #5465).
 	// Additive within the version: a file without it restores as an
 	// empty list.
@@ -1266,6 +1269,9 @@ type cardSnapshot struct {
 	// Additive within v8; absent means unflipped, which is true of every
 	// file written before flip cards could flip.
 	Flipped bool `json:"flipped,omitempty"`
+	// SleevedTransformed is Card.SleevedTransformed (Plant a Sapling): the
+	// card is back face up in every zone. Additive; absent means not.
+	SleevedTransformed bool `json:"sleevedTransformed,omitempty"`
 	// CounterStampedAt is Card.CounterStampedAt (ADR 0101): the CR
 	// 613.7c timestamp of each keyword counter kind. Additive within v7;
 	// an older file has none, and an unstamped keyword counter is
@@ -3542,6 +3548,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Controller:                 c.Controller,
 		Tapped:                     c.Tapped,
 		Flipped:                    c.Flipped,
+		SleevedTransformed:         c.SleevedTransformed,
 		NextUntapSkips:             snapshotUntapSkips(c.NextUntapSkips),
 		BattleX:                    c.BattleX,
 		BattleY:                    c.BattleY,
@@ -3798,6 +3805,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Speed:                       p.Speed,
 		Coolness:                    p.Coolness,
 		Affiliations:                p.Affiliations.Clone(),
+		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
@@ -4810,6 +4818,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Controller:                 c.Controller,
 		Tapped:                     c.Tapped,
 		Flipped:                    c.Flipped,
+		SleevedTransformed:         c.SleevedTransformed,
 		NextUntapSkips:             restoreUntapSkips(c.NextUntapSkips),
 		BattleX:                    c.BattleX,
 		BattleY:                    c.BattleY,
@@ -5095,6 +5104,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Speed:                       p.Speed,
 		Coolness:                    p.Coolness,
 		Affiliations:                p.Affiliations.Clone(),
+		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}

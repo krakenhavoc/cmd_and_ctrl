@@ -42,10 +42,16 @@ func (g *Game) drawsFromBottomLocked(player uuid.UUID) bool {
 }
 
 // popDrawnCardLocked takes the card p's next draw takes out of their
-// library: the top one, or the bottom one under DrawsFromBottom.
+// library: the top one, or the bottom one under DrawsFromBottom. A
+// positive fromTop is the position chosen under DrawsFromAnywhere (1 is
+// the top card), clamped to the library.
 //
 // Caller must hold g.mu.
-func (g *Game) popDrawnCardLocked(p *Player) (Card, error) {
+func (g *Game) popDrawnCardLocked(p *Player, fromTop int) (Card, error) {
+	if size := p.Library.Size(); fromTop > 0 && size > 0 {
+		idx := size - min(fromTop, size)
+		return p.Library.Remove(p.Library.Cards[idx].InstanceID)
+	}
 	if !g.drawsFromBottomLocked(p.ID) && !g.takeBottomDrawLocked(p.ID) {
 		return p.Library.PopTop()
 	}

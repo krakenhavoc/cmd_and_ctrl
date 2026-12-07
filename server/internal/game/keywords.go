@@ -500,6 +500,12 @@ var canonicalKeywords = map[string]bool{
 	// (aggressive.go): the additional combat phase after the first, in
 	// which only creatures with aggressive may attack.
 	KeywordAggressive: true,
+
+	// deworded (Mystery Booster 2's Muraganda Eldrazi, S82 GAP8b, #6479)
+	// joins with its consumer, Card.HasNoAbilities (deworded.go): a
+	// creature with it counts as having no abilities while every ability
+	// it has still works.
+	KeywordDeworded: true,
 }
 
 // KeywordChangeling is the canonical token for changeling (CR

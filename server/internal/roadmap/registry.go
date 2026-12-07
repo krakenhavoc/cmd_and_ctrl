@@ -1695,6 +1695,17 @@ var items = []Item{
 		Examples: []string{"Phyrexian Seedling"},
 	},
 	{
+		// S82 GAP8b, #6479: Mystery Booster 2's deworded (game/deworded.go),
+		// read by Card.HasNoAbilities. In no Comprehensive Rules edition C2
+		// pins; the card's reminder text is the rule.
+		Slug: "deworded", Name: "Deworded", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with deworded counts as having no abilities, so cards like Muraganda Petroglyphs treat it as a creature with no abilities. Its abilities still work.",
+		Rules:    []string{"113.1"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordDeworded},
+		Examples: []string{"Muraganda Eldrazi"},
+	},
+	{
 		// #5723 (ADR 0224): banding is the engine's (game/banding.go). The
 		// bands are announced on declare_attackers, the block lock-in
 		// widens a blocker of one member to the band, and the damage
@@ -2448,6 +2459,17 @@ var items = []Item{
 		ADR:         "0170-choosing-other-permanents-as-a-permanent-enters.md",
 		Examples:    []string{"Phylactery Lich", "Sin, Unending Cataclysm"},
 		EngineNotes: "**Shipped** (#1893, ADR 0170): `EntryCardChoice` gains a fourth action, `EntryCardChoose`, asked through the `entry_choose_permanents` prompt while the entry is paused (CR 614.1c / 614.12). The engine does nothing to what is named; the declaration's `Then`, now handed the entering event, does (`ev.AddCounterAtETB` for \"enters with X counters\"), settling inline with the `MustSettleNow` counter forms. `AnyController` widens the candidates to anyone's permanents, `AnyNumber` makes the floor zero, and `SuggestKey` (a registered suggestion, not a closure) rides the prompt as `ChooseSuggested` for the client's pre-selection and the bot. Built with `effects.AsEntersChoosePermanents`. Phylactery Lich's sacrifice is an ADR 0107 §1 state trigger; Sin's dies trigger reads its last-known counters.",
+	},
+	{
+		// S82 GAP8b, #6479: Mystery Booster 2's primeval counter
+		// (game/primeval_counters.go). In no Comprehensive Rules edition C2
+		// pins; the card's reminder text is the rule.
+		Slug: "primeval-counters", Name: "Primeval counters", Kind: KindSeam, Status: StatusImplemented,
+		Summary:     "A creature with a primeval counter loses all abilities and can't gain abilities.",
+		Rules:       []string{"613.1f"},
+		Issue:       6479,
+		Examples:    []string{"Muraganda Eldrazi"},
+		EngineNotes: "**Shipped** (S82 GAP8b, #6479). One layer-6 ability-removing effect per creature carrying the counter, with no source permanent (keyword counters' shape), so it goes before every effect whose source it silences; after the layer-6 bucket (and before its borrow step) the engine empties the creature's keyword, grant and borrow lists, so no grant of any timestamp and no keyword counter gives one back. Only while the permanent is a creature. No snapshot or wire change: `game.CounterPrimeval` is a counter like any other.",
 	},
 	{
 		Slug: "shield-counters", Name: "Shield counters", Kind: KindSeam, Status: StatusImplemented,

@@ -311,6 +311,12 @@ type Spec struct {
 	// (game/devoid.go). Not a keyword, so it shows no badge.
 	PrintedColorless bool
 
+	// TeachCost is "Teach {cost}" (game.CardDef.TeachCost, game/teach.go):
+	// the spell is exiled taught to a creature its controller controls as
+	// it resolves, and that creature can copy it and cast the copy for this
+	// cost.
+	TeachCost string
+
 	// Triggered is the list of CR 603 triggered abilities the card
 	// declares for the S19 auto-fire dispatcher. Each entry watches a
 	// set of EventKinds, predicates whether a specific event triggers
@@ -1215,6 +1221,12 @@ type Spec struct {
 	// does not become night.
 	CantBecomeNight bool
 
+	// BedtimeStory is the Saga keyword "Bedtime story" (Night of the Flying
+	// Merfolk): the Saga gets no lore counter as it enters, and its
+	// controller puts its lore counter on it at the beginning of their end
+	// step rather than their precombat main phase. Additive.
+	BedtimeStory bool
+
 	// SpecialActions are the CR 116.2 special actions this card
 	// offers from its owner's hand — foretell (CR 702.143) and
 	// suspend (CR 702.62). A special action does NOT use the stack
@@ -1642,6 +1654,13 @@ type Spec struct {
 	// controller performs takes the bottom card (game/draw_from_bottom.go).
 	// Judged through CatalogAbilityKey as each draw is made.
 	DrawsFromBottom bool
+
+	// DrawsFromAnywhere declares Heart of a Duelist's "You may draw cards
+	// from anywhere in your library": each draw its controller performs
+	// asks which card, counted from the top, without looking
+	// (game/draw_from_anywhere.go). Judged through CatalogAbilityKey as
+	// each draw is made.
+	DrawsFromAnywhere bool
 
 	// DamageCantBePrevented declares this permanent's printed "damage
 	// can't be prevented" statics (CR 615.12, ADR 0107 §5):

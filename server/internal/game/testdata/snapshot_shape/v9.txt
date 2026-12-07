@@ -846,6 +846,7 @@ battlefield.cards[].saddledBy[].id	custom(uuid.UUID)
 battlefield.cards[].scryfallId	string
 battlefield.cards[].secretChoice	string
 battlefield.cards[].secretChoiceBy	custom(uuid.UUID)
+battlefield.cards[].sleevedTransformed	bool
 battlefield.cards[].solved	bool
 battlefield.cards[].specializedFrom	object
 battlefield.cards[].specializedFrom.ActiveFace	number:int
@@ -1811,6 +1812,7 @@ delayedTriggers[].copiesSpell.card.saddledBy[].id	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.scryfallId	string
 delayedTriggers[].copiesSpell.card.secretChoice	string
 delayedTriggers[].copiesSpell.card.secretChoiceBy	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.card.sleevedTransformed	bool
 delayedTriggers[].copiesSpell.card.solved	bool
 delayedTriggers[].copiesSpell.card.specializedFrom	object
 delayedTriggers[].copiesSpell.card.specializedFrom.ActiveFace	number:int
@@ -3194,6 +3196,7 @@ enteringTokens[].saddledBy[].id	custom(uuid.UUID)
 enteringTokens[].scryfallId	string
 enteringTokens[].secretChoice	string
 enteringTokens[].secretChoiceBy	custom(uuid.UUID)
+enteringTokens[].sleevedTransformed	bool
 enteringTokens[].solved	bool
 enteringTokens[].specializedFrom	object
 enteringTokens[].specializedFrom.ActiveFace	number:int
@@ -4218,6 +4221,7 @@ exile.cards[].saddledBy[].id	custom(uuid.UUID)
 exile.cards[].scryfallId	string
 exile.cards[].secretChoice	string
 exile.cards[].secretChoiceBy	custom(uuid.UUID)
+exile.cards[].sleevedTransformed	bool
 exile.cards[].solved	bool
 exile.cards[].specializedFrom	object
 exile.cards[].specializedFrom.ActiveFace	number:int
@@ -14099,6 +14103,7 @@ frozenEntries[].event.keywordActionTail.armyToken.saddledBy[].id	custom(uuid.UUI
 frozenEntries[].event.keywordActionTail.armyToken.scryfallId	string
 frozenEntries[].event.keywordActionTail.armyToken.secretChoice	string
 frozenEntries[].event.keywordActionTail.armyToken.secretChoiceBy	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.armyToken.sleevedTransformed	bool
 frozenEntries[].event.keywordActionTail.armyToken.solved	bool
 frozenEntries[].event.keywordActionTail.armyToken.specializedFrom	object
 frozenEntries[].event.keywordActionTail.armyToken.specializedFrom.ActiveFace	number:int
@@ -17408,6 +17413,7 @@ frozenEntries[].event.millTail.run.planned[].saddledBy[].id	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].scryfallId	string
 frozenEntries[].event.millTail.run.planned[].secretChoice	string
 frozenEntries[].event.millTail.run.planned[].secretChoiceBy	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.planned[].sleevedTransformed	bool
 frozenEntries[].event.millTail.run.planned[].solved	bool
 frozenEntries[].event.millTail.run.planned[].specializedFrom	object
 frozenEntries[].event.millTail.run.planned[].specializedFrom.ActiveFace	number:int
@@ -18303,6 +18309,7 @@ frozenEntries[].event.millTail.run.seen[].saddledBy[].id	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].scryfallId	string
 frozenEntries[].event.millTail.run.seen[].secretChoice	string
 frozenEntries[].event.millTail.run.seen[].secretChoiceBy	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.seen[].sleevedTransformed	bool
 frozenEntries[].event.millTail.run.seen[].solved	bool
 frozenEntries[].event.millTail.run.seen[].specializedFrom	object
 frozenEntries[].event.millTail.run.seen[].specializedFrom.ActiveFace	number:int
@@ -21624,6 +21631,7 @@ frozenEntries[].event.tokenGroups[].template.saddledBy[].id	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.scryfallId	string
 frozenEntries[].event.tokenGroups[].template.secretChoice	string
 frozenEntries[].event.tokenGroups[].template.secretChoiceBy	custom(uuid.UUID)
+frozenEntries[].event.tokenGroups[].template.sleevedTransformed	bool
 frozenEntries[].event.tokenGroups[].template.solved	bool
 frozenEntries[].event.tokenGroups[].template.specializedFrom	object
 frozenEntries[].event.tokenGroups[].template.specializedFrom.ActiveFace	number:int
@@ -23329,6 +23337,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.saddledBy[].id	custom(
 frozenEntries[].event.tokensAfterMove[].groups[].template.scryfallId	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.secretChoice	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.secretChoiceBy	custom(uuid.UUID)
+frozenEntries[].event.tokensAfterMove[].groups[].template.sleevedTransformed	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.solved	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.specializedFrom	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.specializedFrom.ActiveFace	number:int
@@ -24238,6 +24247,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].saddledBy[].id	custom(u
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].scryfallId	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].secretChoice	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].secretChoiceBy	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].sleevedTransformed	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].solved	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].specializedFrom	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].specializedFrom.ActiveFace	number:int
@@ -25133,6 +25143,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].saddledBy[].id	custom(uuid
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].scryfallId	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].secretChoice	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].secretChoiceBy	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].sleevedTransformed	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].solved	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].specializedFrom	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].specializedFrom.ActiveFace	number:int
@@ -30120,6 +30131,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].saddledBy[].id	custom(uuid.UU
 frozenEntries[].event.zoneRoute.simultaneousExit[].scryfallId	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].secretChoice	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].secretChoiceBy	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.simultaneousExit[].sleevedTransformed	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].solved	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].specializedFrom	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].specializedFrom.ActiveFace	number:int
@@ -32359,6 +32371,7 @@ lastKnownStack[].card.saddledBy[].id	custom(uuid.UUID)
 lastKnownStack[].card.scryfallId	string
 lastKnownStack[].card.secretChoice	string
 lastKnownStack[].card.secretChoiceBy	custom(uuid.UUID)
+lastKnownStack[].card.sleevedTransformed	bool
 lastKnownStack[].card.solved	bool
 lastKnownStack[].card.specializedFrom	object
 lastKnownStack[].card.specializedFrom.ActiveFace	number:int
@@ -33790,6 +33803,7 @@ match.decks[].fixed[].saddledBy[].id	custom(uuid.UUID)
 match.decks[].fixed[].scryfallId	string
 match.decks[].fixed[].secretChoice	string
 match.decks[].fixed[].secretChoiceBy	custom(uuid.UUID)
+match.decks[].fixed[].sleevedTransformed	bool
 match.decks[].fixed[].solved	bool
 match.decks[].fixed[].specializedFrom	object
 match.decks[].fixed[].specializedFrom.ActiveFace	number:int
@@ -34683,6 +34697,7 @@ match.decks[].main[].saddledBy[].id	custom(uuid.UUID)
 match.decks[].main[].scryfallId	string
 match.decks[].main[].secretChoice	string
 match.decks[].main[].secretChoiceBy	custom(uuid.UUID)
+match.decks[].main[].sleevedTransformed	bool
 match.decks[].main[].solved	bool
 match.decks[].main[].specializedFrom	object
 match.decks[].main[].specializedFrom.ActiveFace	number:int
@@ -35579,6 +35594,7 @@ match.decks[].side[].saddledBy[].id	custom(uuid.UUID)
 match.decks[].side[].scryfallId	string
 match.decks[].side[].secretChoice	string
 match.decks[].side[].secretChoiceBy	custom(uuid.UUID)
+match.decks[].side[].sleevedTransformed	bool
 match.decks[].side[].solved	bool
 match.decks[].side[].specializedFrom	object
 match.decks[].side[].specializedFrom.ActiveFace	number:int
@@ -44352,6 +44368,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.saddledBy[].id	custom(uuid.UUI
 movesAwaitingTokens[].keywordActionTail.armyToken.scryfallId	string
 movesAwaitingTokens[].keywordActionTail.armyToken.secretChoice	string
 movesAwaitingTokens[].keywordActionTail.armyToken.secretChoiceBy	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.armyToken.sleevedTransformed	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.solved	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.specializedFrom	object
 movesAwaitingTokens[].keywordActionTail.armyToken.specializedFrom.ActiveFace	number:int
@@ -47661,6 +47678,7 @@ movesAwaitingTokens[].millTail.run.planned[].saddledBy[].id	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].scryfallId	string
 movesAwaitingTokens[].millTail.run.planned[].secretChoice	string
 movesAwaitingTokens[].millTail.run.planned[].secretChoiceBy	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.planned[].sleevedTransformed	bool
 movesAwaitingTokens[].millTail.run.planned[].solved	bool
 movesAwaitingTokens[].millTail.run.planned[].specializedFrom	object
 movesAwaitingTokens[].millTail.run.planned[].specializedFrom.ActiveFace	number:int
@@ -48556,6 +48574,7 @@ movesAwaitingTokens[].millTail.run.seen[].saddledBy[].id	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].scryfallId	string
 movesAwaitingTokens[].millTail.run.seen[].secretChoice	string
 movesAwaitingTokens[].millTail.run.seen[].secretChoiceBy	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.seen[].sleevedTransformed	bool
 movesAwaitingTokens[].millTail.run.seen[].solved	bool
 movesAwaitingTokens[].millTail.run.seen[].specializedFrom	object
 movesAwaitingTokens[].millTail.run.seen[].specializedFrom.ActiveFace	number:int
@@ -51877,6 +51896,7 @@ movesAwaitingTokens[].tokenGroups[].template.saddledBy[].id	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.scryfallId	string
 movesAwaitingTokens[].tokenGroups[].template.secretChoice	string
 movesAwaitingTokens[].tokenGroups[].template.secretChoiceBy	custom(uuid.UUID)
+movesAwaitingTokens[].tokenGroups[].template.sleevedTransformed	bool
 movesAwaitingTokens[].tokenGroups[].template.solved	bool
 movesAwaitingTokens[].tokenGroups[].template.specializedFrom	object
 movesAwaitingTokens[].tokenGroups[].template.specializedFrom.ActiveFace	number:int
@@ -53582,6 +53602,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.saddledBy[].id	custom(
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.scryfallId	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.secretChoice	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.secretChoiceBy	custom(uuid.UUID)
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.sleevedTransformed	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.solved	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.specializedFrom	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.specializedFrom.ActiveFace	number:int
@@ -54491,6 +54512,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].saddledBy[].id	custom(u
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].scryfallId	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].secretChoice	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].secretChoiceBy	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].sleevedTransformed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].solved	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].specializedFrom	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].specializedFrom.ActiveFace	number:int
@@ -55386,6 +55408,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].saddledBy[].id	custom(uuid
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].scryfallId	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].secretChoice	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].secretChoiceBy	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].sleevedTransformed	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].solved	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].specializedFrom	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].specializedFrom.ActiveFace	number:int
@@ -60373,6 +60396,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].saddledBy[].id	custom(uuid.UU
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].scryfallId	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].secretChoice	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].secretChoiceBy	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].sleevedTransformed	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].solved	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].specializedFrom	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].specializedFrom.ActiveFace	number:int
@@ -62994,6 +63018,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.saddledBy[].id	custom(uui
 pendingChoices[].attackSplit.settled.chosen[].template.scryfallId	string
 pendingChoices[].attackSplit.settled.chosen[].template.secretChoice	string
 pendingChoices[].attackSplit.settled.chosen[].template.secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.chosen[].template.sleevedTransformed	bool
 pendingChoices[].attackSplit.settled.chosen[].template.solved	bool
 pendingChoices[].attackSplit.settled.chosen[].template.specializedFrom	object
 pendingChoices[].attackSplit.settled.chosen[].template.specializedFrom.ActiveFace	number:int
@@ -63909,6 +63934,7 @@ pendingChoices[].attackSplit.settled.groups[].template.saddledBy[].id	custom(uui
 pendingChoices[].attackSplit.settled.groups[].template.scryfallId	string
 pendingChoices[].attackSplit.settled.groups[].template.secretChoice	string
 pendingChoices[].attackSplit.settled.groups[].template.secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.groups[].template.sleevedTransformed	bool
 pendingChoices[].attackSplit.settled.groups[].template.solved	bool
 pendingChoices[].attackSplit.settled.groups[].template.specializedFrom	object
 pendingChoices[].attackSplit.settled.groups[].template.specializedFrom.ActiveFace	number:int
@@ -65594,6 +65620,7 @@ pendingChoices[].attackSplit.template.saddledBy[].id	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.scryfallId	string
 pendingChoices[].attackSplit.template.secretChoice	string
 pendingChoices[].attackSplit.template.secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].attackSplit.template.sleevedTransformed	bool
 pendingChoices[].attackSplit.template.solved	bool
 pendingChoices[].attackSplit.template.specializedFrom	object
 pendingChoices[].attackSplit.template.specializedFrom.ActiveFace	number:int
@@ -66944,6 +66971,7 @@ pendingChoices[].copyWalk.src.saddledBy[].id	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.scryfallId	string
 pendingChoices[].copyWalk.src.secretChoice	string
 pendingChoices[].copyWalk.src.secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].copyWalk.src.sleevedTransformed	bool
 pendingChoices[].copyWalk.src.solved	bool
 pendingChoices[].copyWalk.src.specializedFrom	object
 pendingChoices[].copyWalk.src.specializedFrom.ActiveFace	number:int
@@ -82417,6 +82445,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.saddledBy[]
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.scryfallId	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.secretChoice	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.sleevedTransformed	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.solved	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.specializedFrom	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.specializedFrom.ActiveFace	number:int
@@ -85726,6 +85755,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].saddledBy[].id	c
 pendingChoices[].replacementResume.event.millTail.run.planned[].scryfallId	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].secretChoice	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.planned[].sleevedTransformed	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].solved	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].specializedFrom	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].specializedFrom.ActiveFace	number:int
@@ -86621,6 +86651,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].saddledBy[].id	cust
 pendingChoices[].replacementResume.event.millTail.run.seen[].scryfallId	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].secretChoice	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.seen[].sleevedTransformed	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].solved	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].specializedFrom	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].specializedFrom.ActiveFace	number:int
@@ -89942,6 +89973,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.saddledBy[].id	c
 pendingChoices[].replacementResume.event.tokenGroups[].template.scryfallId	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.secretChoice	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenGroups[].template.sleevedTransformed	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.solved	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.specializedFrom	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.specializedFrom.ActiveFace	number:int
@@ -91647,6 +91679,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.sad
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.scryfallId	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.secretChoice	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.sleevedTransformed	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.solved	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.specializedFrom	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.specializedFrom.ActiveFace	number:int
@@ -92556,6 +92589,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].sadd
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].scryfallId	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].secretChoice	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].sleevedTransformed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].solved	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].specializedFrom	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].specializedFrom.ActiveFace	number:int
@@ -93451,6 +93485,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].saddled
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].scryfallId	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].secretChoice	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].sleevedTransformed	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].solved	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].specializedFrom	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].specializedFrom.ActiveFace	number:int
@@ -98438,6 +98473,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].saddledBy[
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].scryfallId	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].secretChoice	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].sleevedTransformed	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].solved	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].specializedFrom	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].specializedFrom.ActiveFace	number:int
@@ -101819,6 +101855,7 @@ pendingChoices[].targetWalk.frame.source.saddledBy[].id	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.scryfallId	string
 pendingChoices[].targetWalk.frame.source.secretChoice	string
 pendingChoices[].targetWalk.frame.source.secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].targetWalk.frame.source.sleevedTransformed	bool
 pendingChoices[].targetWalk.frame.source.solved	bool
 pendingChoices[].targetWalk.frame.source.specializedFrom	object
 pendingChoices[].targetWalk.frame.source.specializedFrom.ActiveFace	number:int
@@ -103311,6 +103348,7 @@ pendingChoices[].triggerFrame.source.saddledBy[].id	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.scryfallId	string
 pendingChoices[].triggerFrame.source.secretChoice	string
 pendingChoices[].triggerFrame.source.secretChoiceBy	custom(uuid.UUID)
+pendingChoices[].triggerFrame.source.sleevedTransformed	bool
 pendingChoices[].triggerFrame.source.solved	bool
 pendingChoices[].triggerFrame.source.specializedFrom	object
 pendingChoices[].triggerFrame.source.specializedFrom.ActiveFace	number:int
@@ -105092,6 +105130,7 @@ phasedOut.cards[].saddledBy[].id	custom(uuid.UUID)
 phasedOut.cards[].scryfallId	string
 phasedOut.cards[].secretChoice	string
 phasedOut.cards[].secretChoiceBy	custom(uuid.UUID)
+phasedOut.cards[].sleevedTransformed	bool
 phasedOut.cards[].solved	bool
 phasedOut.cards[].specializedFrom	object
 phasedOut.cards[].specializedFrom.ActiveFace	number:int
@@ -105993,6 +106032,7 @@ planechase.deck.cards[].saddledBy[].id	custom(uuid.UUID)
 planechase.deck.cards[].scryfallId	string
 planechase.deck.cards[].secretChoice	string
 planechase.deck.cards[].secretChoiceBy	custom(uuid.UUID)
+planechase.deck.cards[].sleevedTransformed	bool
 planechase.deck.cards[].solved	bool
 planechase.deck.cards[].specializedFrom	object
 planechase.deck.cards[].specializedFrom.ActiveFace	number:int
@@ -106891,6 +106931,7 @@ planechase.faceUp.cards[].saddledBy[].id	custom(uuid.UUID)
 planechase.faceUp.cards[].scryfallId	string
 planechase.faceUp.cards[].secretChoice	string
 planechase.faceUp.cards[].secretChoiceBy	custom(uuid.UUID)
+planechase.faceUp.cards[].sleevedTransformed	bool
 planechase.faceUp.cards[].solved	bool
 planechase.faceUp.cards[].specializedFrom	object
 planechase.faceUp.cards[].specializedFrom.ActiveFace	number:int
@@ -108057,6 +108098,7 @@ resolving.card.saddledBy[].id	custom(uuid.UUID)
 resolving.card.scryfallId	string
 resolving.card.secretChoice	string
 resolving.card.secretChoiceBy	custom(uuid.UUID)
+resolving.card.sleevedTransformed	bool
 resolving.card.solved	bool
 resolving.card.specializedFrom	object
 resolving.card.specializedFrom.ActiveFace	number:int
@@ -109700,6 +109742,7 @@ seats[].attractionDeck.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].attractionDeck.cards[].scryfallId	string
 seats[].attractionDeck.cards[].secretChoice	string
 seats[].attractionDeck.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].attractionDeck.cards[].sleevedTransformed	bool
 seats[].attractionDeck.cards[].solved	bool
 seats[].attractionDeck.cards[].specializedFrom	object
 seats[].attractionDeck.cards[].specializedFrom.ActiveFace	number:int
@@ -110808,6 +110851,7 @@ seats[].command.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].command.cards[].scryfallId	string
 seats[].command.cards[].secretChoice	string
 seats[].command.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].command.cards[].sleevedTransformed	bool
 seats[].command.cards[].solved	bool
 seats[].command.cards[].specializedFrom	object
 seats[].command.cards[].specializedFrom.ActiveFace	number:int
@@ -111708,6 +111752,7 @@ seats[].companion.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].companion.cards[].scryfallId	string
 seats[].companion.cards[].secretChoice	string
 seats[].companion.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].companion.cards[].sleevedTransformed	bool
 seats[].companion.cards[].solved	bool
 seats[].companion.cards[].specializedFrom	object
 seats[].companion.cards[].specializedFrom.ActiveFace	number:int
@@ -112606,6 +112651,7 @@ seats[].contraptionDeck.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].scryfallId	string
 seats[].contraptionDeck.cards[].secretChoice	string
 seats[].contraptionDeck.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].contraptionDeck.cards[].sleevedTransformed	bool
 seats[].contraptionDeck.cards[].solved	bool
 seats[].contraptionDeck.cards[].specializedFrom	object
 seats[].contraptionDeck.cards[].specializedFrom.ActiveFace	number:int
@@ -113507,6 +113553,7 @@ seats[].departedPermanents[].source.saddledBy[].id	custom(uuid.UUID)
 seats[].departedPermanents[].source.scryfallId	string
 seats[].departedPermanents[].source.secretChoice	string
 seats[].departedPermanents[].source.secretChoiceBy	custom(uuid.UUID)
+seats[].departedPermanents[].source.sleevedTransformed	bool
 seats[].departedPermanents[].source.solved	bool
 seats[].departedPermanents[].source.specializedFrom	object
 seats[].departedPermanents[].source.specializedFrom.ActiveFace	number:int
@@ -114431,6 +114478,7 @@ seats[].emblems.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].emblems.cards[].scryfallId	string
 seats[].emblems.cards[].secretChoice	string
 seats[].emblems.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].emblems.cards[].sleevedTransformed	bool
 seats[].emblems.cards[].solved	bool
 seats[].emblems.cards[].specializedFrom	object
 seats[].emblems.cards[].specializedFrom.ActiveFace	number:int
@@ -115427,6 +115475,7 @@ seats[].graveyard.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].graveyard.cards[].scryfallId	string
 seats[].graveyard.cards[].secretChoice	string
 seats[].graveyard.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].graveyard.cards[].sleevedTransformed	bool
 seats[].graveyard.cards[].solved	bool
 seats[].graveyard.cards[].specializedFrom	object
 seats[].graveyard.cards[].specializedFrom.ActiveFace	number:int
@@ -116323,6 +116372,7 @@ seats[].hand.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].hand.cards[].scryfallId	string
 seats[].hand.cards[].secretChoice	string
 seats[].hand.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].hand.cards[].sleevedTransformed	bool
 seats[].hand.cards[].solved	bool
 seats[].hand.cards[].specializedFrom	object
 seats[].hand.cards[].specializedFrom.ActiveFace	number:int
@@ -117224,6 +117274,7 @@ seats[].junkyard.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].junkyard.cards[].scryfallId	string
 seats[].junkyard.cards[].secretChoice	string
 seats[].junkyard.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].junkyard.cards[].sleevedTransformed	bool
 seats[].junkyard.cards[].solved	bool
 seats[].junkyard.cards[].specializedFrom	object
 seats[].junkyard.cards[].specializedFrom.ActiveFace	number:int
@@ -118155,6 +118206,7 @@ seats[].library.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].library.cards[].scryfallId	string
 seats[].library.cards[].secretChoice	string
 seats[].library.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].library.cards[].sleevedTransformed	bool
 seats[].library.cards[].solved	bool
 seats[].library.cards[].specializedFrom	object
 seats[].library.cards[].specializedFrom.ActiveFace	number:int
@@ -118285,6 +118337,7 @@ seats[].manaPool[].riders[].when	array
 seats[].manaPool[].riders[].when[]	string
 seats[].maxHandSize	number:int
 seats[].maxHandSizeAt	number:int64
+seats[].maxLife	number:int
 seats[].mulliganBottoming	bool
 seats[].mulliganDecided	bool
 seats[].mulligansTaken	number:int
@@ -119103,6 +119156,7 @@ seats[].schemeDeck.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].schemeDeck.cards[].scryfallId	string
 seats[].schemeDeck.cards[].secretChoice	string
 seats[].schemeDeck.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].schemeDeck.cards[].sleevedTransformed	bool
 seats[].schemeDeck.cards[].solved	bool
 seats[].schemeDeck.cards[].specializedFrom	object
 seats[].schemeDeck.cards[].specializedFrom.ActiveFace	number:int
@@ -120001,6 +120055,7 @@ seats[].scrapheap.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].scrapheap.cards[].scryfallId	string
 seats[].scrapheap.cards[].secretChoice	string
 seats[].scrapheap.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].scrapheap.cards[].sleevedTransformed	bool
 seats[].scrapheap.cards[].solved	bool
 seats[].scrapheap.cards[].specializedFrom	object
 seats[].scrapheap.cards[].specializedFrom.ActiveFace	number:int
@@ -120898,6 +120953,7 @@ seats[].sideboard.cards[].saddledBy[].id	custom(uuid.UUID)
 seats[].sideboard.cards[].scryfallId	string
 seats[].sideboard.cards[].secretChoice	string
 seats[].sideboard.cards[].secretChoiceBy	custom(uuid.UUID)
+seats[].sideboard.cards[].sleevedTransformed	bool
 seats[].sideboard.cards[].solved	bool
 seats[].sideboard.cards[].specializedFrom	object
 seats[].sideboard.cards[].specializedFrom.ActiveFace	number:int
@@ -122263,6 +122319,7 @@ stack.cards[].saddledBy[].id	custom(uuid.UUID)
 stack.cards[].scryfallId	string
 stack.cards[].secretChoice	string
 stack.cards[].secretChoiceBy	custom(uuid.UUID)
+stack.cards[].sleevedTransformed	bool
 stack.cards[].solved	bool
 stack.cards[].specializedFrom	object
 stack.cards[].specializedFrom.ActiveFace	number:int

@@ -1757,7 +1757,7 @@ func asCardInZone(c Card) Card {
 	if len(c.Faces) < 2 {
 		return c
 	}
-	c.SetFace(0)
+	c.SetFace(c.restingFace())
 	if isSplitCard(&c) {
 		c.materialiseSplitWhole()
 	}

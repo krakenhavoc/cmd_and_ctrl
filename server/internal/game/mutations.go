@@ -181,6 +181,15 @@ func (g *Game) actuallyDrawCardsLocked(playerID, from uuid.UUID, n int) error {
 // The card is the top card of that library; a drawer's draw-from-the-bottom
 // static is about their own library and is not read for another's.
 func (g *Game) actuallyDrawCardLocked(playerID, from uuid.UUID) error {
+	return g.actuallyDrawCardFromLocked(playerID, from, 0)
+}
+
+// actuallyDrawCardFromLocked is actuallyDrawCardLocked taking the
+// fromTop-th card of the library (1 is the top) instead of the usual
+// one: Heart of a Duelist's chosen position (draw_from_anywhere.go).
+// Zero is the usual card. A chosen position is only ever asked about the
+// drawer's own library. Caller must hold g.mu.
+func (g *Game) actuallyDrawCardFromLocked(playerID, from uuid.UUID, fromTop int) error {
 	p := g.playerByIDLocked(playerID)
 	if p == nil {
 		return ErrPlayerNotFound
@@ -196,7 +205,7 @@ func (g *Game) actuallyDrawCardLocked(playerID, from uuid.UUID) error {
 		}
 	} else {
 		// #6089: River Song draws from the bottom (draw_from_bottom.go).
-		c, err = g.popDrawnCardLocked(p)
+		c, err = g.popDrawnCardLocked(p, fromTop)
 	}
 	if err != nil {
 		if err == ErrZoneEmpty {
@@ -5051,7 +5060,8 @@ func (g *Game) finishSpellResolutionStageLocked(top Card, item *StackItem, ciphe
 	// a creature you control" is the spell's last instruction, asked once
 	// every earlier one is done. Encoded, the card has moved itself and
 	// the parked tail finds nothing to route (cipher.go).
-	if !cipherAsked && g.askCipherLocked(top, item) {
+	// Teach (teach.go) is the same last instruction, not optional.
+	if !cipherAsked && (g.askCipherLocked(top, item) || g.askTeachLocked(top, item)) {
 		return nil
 	}
 	// CR 608.3f / CR 111.13 (also CR 707.10f): a resolving copy of a

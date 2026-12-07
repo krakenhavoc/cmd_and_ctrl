@@ -455,6 +455,10 @@ var cardFields = plan(
 	// a copy effect reading the copier's status would pick the wrong
 	// half (CR 707.3).
 	"Flipped", carried, "",
+	// Plant a Sapling: the card stays back face up in every zone, and
+	// only its back face may be cast. Carried: a restore that dropped it
+	// would reset the card to a front face it can no longer show.
+	"SleevedTransformed", carried, "",
 	"NextUntapSkips", carried, "",
 	"BattleX", carried, "",
 	"BattleY", carried, "",
@@ -1019,6 +1023,9 @@ var playerFields = plan(
 	// S82 seam S8-13: the player's guild and plane affiliations. Carried:
 	// facts of the player.
 	"Affiliations", carried, "",
+	// You Compleat Me's "for the rest of the game, your maximum life
+	// total is 10". Carried: a fact of the player for the rest of the game.
+	"MaxLife", carried, "",
 	// #5465: the player's buddy list (Champion of the Hareish). Carried:
 	// a fact of the player for the rest of the game.
 	"BuddyList", carried, "",

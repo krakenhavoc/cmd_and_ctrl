@@ -369,6 +369,13 @@ type CardDef struct {
 	// change is asked for (becomeDayNightLocked). Read through
 	// CatalogCantBecomeNight.
 	CantBecomeNight bool
+	// BedtimeStory is the Saga keyword "Bedtime story" (Night of the Flying
+	// Merfolk, Mystery Booster 2 playtest; Spec.BedtimeStory): "Don't put a
+	// lore counter on this Saga as it enters. Put a lore counter on it at
+	// the beginning of your end step rather than your main phase." Read
+	// through the ability key the Saga has now (sagaHasBedtimeStoryLocked),
+	// so a Saga that lost its abilities (CR 613.1f) is an ordinary one.
+	BedtimeStory bool
 
 	// SpecialActions are the CR 116.2 special actions the card offers
 	// from its owner's hand — foretell (CR 702.143a) and suspend
@@ -670,6 +677,11 @@ type CardDef struct {
 	// #6089). Read from the battlefield through CatalogDrawsFromBottom,
 	// keyed by CatalogAbilityKey; see draw_from_bottom.go.
 	DrawsFromBottom bool
+	// DrawsFromAnywhere is this permanent's printed "You may draw cards
+	// from anywhere in your library" (Heart of a Duelist, S82). Read from
+	// the battlefield through CatalogDrawsFromAnywhere, keyed by
+	// CatalogAbilityKey; see draw_from_anywhere.go.
+	DrawsFromAnywhere bool
 	// DamageCantBePrevented are this permanent's printed "damage can't
 	// be prevented" statics (CR 615.12, ADR 0107 §5). Read from the
 	// battlefield through CatalogUnpreventableDamage, keyed by
@@ -1039,6 +1051,13 @@ type CardDef struct {
 	// the colour baseline (devoid.go printsColorlessCDA, printed_cache.go).
 	// False for every other card.
 	PrintedColorless bool
+
+	// TeachCost is a printed "Teach {cost}" (Pyromancy 101, a Mystery
+	// Booster 2 playtest Lesson; teach.go): as the spell resolves it is
+	// exiled taught to a creature its controller controls, which then has
+	// "{T}: Copy the exiled card. You may cast the copy for its teach
+	// cost." Empty for every other card.
+	TeachCost string
 }
 
 // CatalogLookup is the one production hook: the catalog's definition
@@ -1665,6 +1684,10 @@ func init() {
 	CatalogDrawsFromBottom = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.DrawsFromBottom
+	}
+	CatalogDrawsFromAnywhere = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.DrawsFromAnywhere
 	}
 	CatalogUnpreventableDamage = func(key string) []UnpreventableDamageStatic {
 		if d := catalogDef(key); d != nil {

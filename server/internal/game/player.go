@@ -131,6 +131,13 @@ type Player struct {
 	// roles a face-up plane gave them (S82 seam S8-13, affiliations.go).
 	// Nil until the first one. Written only by affiliations.go.
 	Affiliations *Affiliations
+	// MaxLife is the player's maximum life total, 0 for none (You
+	// Compleat Me, a Mystery Booster 2 playtest card: "For the rest of
+	// the game, your maximum life total is 10"). A life gain raises the
+	// total only up to it, and a gain at or above it gains nothing
+	// (max_life.go). Written only by LimitMaxLifeTotalForEffect, which
+	// keeps the lowest cap; it lasts for the rest of the game.
+	MaxLife int
 
 	// BuddyList is the creature types written on the player's buddy list
 	// (Champion of the Hareish, a Mystery Booster 2 playtest card, #5465),

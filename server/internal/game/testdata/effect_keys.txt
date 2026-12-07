@@ -456,6 +456,7 @@ body mana-drain/refund
 body mana-rider/dispatch
 body mana-rider/dispatch-targeted
 body marchesa-the-black-rose/return
+body marchesas-surprise-party/reward-draw
 body massacre-girl/sweep
 body masterpiece-vault/attach
 body matt-murdock-justice-seeker/counter
@@ -2896,6 +2897,7 @@ confirm confirm/lorcan-warlock-collector-pay-life
 confirm confirm/lurking-predators-bottom
 confirm confirm/madame-null-pay-life-for-counters
 confirm confirm/magnanimous-magistrate-reprieve
+confirm confirm/marchesas-surprise-party-reveal
 confirm confirm/mask-of-memory-loot
 confirm confirm/master-of-predicaments-guess
 confirm confirm/megatron-tyrant-convert
@@ -3329,6 +3331,7 @@ nextdraw old-d055/words-of-wind
 nextdraw old-d055/words-of-worship
 nextdraw words-of-war/damage-instead
 number assist/help-pay-for-a-spell
+number engine/draw-from-anywhere-position
 number esper-terra/lore-counters
 number number/aether-refinery-create-an-aetherborn
 number number/aether-spike-counter-unless-paid
@@ -3402,6 +3405,7 @@ number token/settled-split
 option cipher/encode
 option conspiracy/keep-one-hand
 option conspiracy/pre-deal-number
+option conspiracy/pre-deal-secret-mission
 option contraption/assemble-sprocket
 option contraption/reassemble-sprocket
 option dice/ignore-roll
@@ -7293,6 +7297,9 @@ tail then/manhole-missile-draw-if-tucked
 tail then/manifest-dread
 tail then/manipulate-fate-searched
 tail then/map-to-lorthoss-temple-lorthos
+tail then/many-deeds-of-belzenlok-copy-chapter-1
+tail then/many-deeds-of-belzenlok-copy-chapter-2
+tail then/many-deeds-of-belzenlok-copy-chapter-3
 tail then/march-from-velis-vel-type-chosen
 tail then/marit-lages-slumber-marit-lage
 tail then/mazemind-tome-gain-life
@@ -7388,6 +7395,8 @@ tail then/photon-mighty-marvel-color-chosen
 tail then/pitchstone-wall-return
 tail then/plague-boiler-destroy
 tail then/planetary-annihilation-damage
+tail then/plant-a-sapling-sleeve-and-shuffle
+tail then/plant-a-sapling-tuck-transformed
 tail then/play-with-fire-scry
 tail then/player-protection-from-chosen-color-until-eot
 tail then/pollen-lullaby-clashed
