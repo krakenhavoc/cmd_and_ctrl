@@ -167,6 +167,26 @@ func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibili
 			out = v
 		}
 	}
+	// A face-up plane says it too (CR 901.7: its abilities function from
+	// the command zone; its controller is the planar controller, CR
+	// 901.6): Windriddle Palaces' "Players play with the top card of their
+	// libraries revealed" (S82 seam S8-09).
+	if g.PlanarFaceUp != nil {
+		for i := range g.PlanarFaceUp.Cards {
+			src := &g.PlanarFaceUp.Cards[i]
+			key := CatalogKey(*src)
+			if key == "" {
+				continue
+			}
+			v := CatalogLibraryTopVisible(key)
+			if v == LibraryTopRevealedEachPlayer {
+				return LibraryTopRevealed
+			}
+			if src.Controller == playerID && v > out {
+				out = v
+			}
+		}
+	}
 	// A card in the player's command zone says it too: a vanguard's "play with
 	// the top card of your library revealed" (Vampire Nocturnus Avatar, ADR
 	// 0232, CR 902.7) works from there, as the permanents' clauses above work

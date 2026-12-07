@@ -1034,6 +1034,15 @@ type CastPermission struct {
 	// which cards. Meaningless on any other zone. A derived permission
 	// stores nothing, so the key is never written for it; additive.
 	AllGraveyards bool `json:"allGraveyards,omitempty"`
+	// AllLibraries is AllGraveyards' library twin: a STANDING permission
+	// over the top of every library, not only its holder's: Windriddle
+	// Palaces' "You may play lands and cast spells from the top of any
+	// player's library" (S82 seam S8-09, #6479). permissionReachesPileLocked
+	// lets it reach a card in any player's library; TopOfLibraryOnly and
+	// the visibility rule (permissionPositionOKLocked, CR 401.5) still hold
+	// it to a top card its holder can see. Meaningless on any other zone.
+	// Additive.
+	AllLibraries bool `json:"allLibraries,omitempty"`
 
 	// DiscardLandCard is retrace's "discarding a land card in addition
 	// to paying its other costs" (CR 702.81a), Six's grant. It makes
@@ -2992,6 +3001,10 @@ func (g *Game) permissionReachesPileLocked(holder uuid.UUID, perm *CastPermissio
 	}
 	// #6092: "cards in graveyards" (Coram, the Undertaker).
 	if zone == ZoneGraveyard && perm.AllGraveyards {
+		return true
+	}
+	// S8-09: "the top of any player's library" (Windriddle Palaces).
+	if zone == ZoneLibrary && perm.AllLibraries {
 		return true
 	}
 	// Shaman's Trance (#4177): "as though those cards were in your
