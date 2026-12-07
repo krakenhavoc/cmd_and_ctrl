@@ -231,6 +231,37 @@ describe("a card grid is a sheet", () => {
     ]);
   });
 
+  it("search: a timed prompt shows its countdown from the chooser's seat timer (S9-09)", () => {
+    const view = snap({
+      kind: "search_library",
+      reason: "Scavenger Hunt — you have ten seconds to reveal a card with teeth in its art",
+      search_max: 1,
+      options: [card("f", "Forest")],
+    });
+    (view.seats[0] as { timers?: unknown }).timers = [
+      {
+        id: "t1",
+        source_name: "Scavenger Hunt",
+        length_ms: 10_000,
+        remaining_ms: 7_400,
+        running: false,
+        prompt_id: "choice-1",
+      },
+    ];
+    mount(view);
+    const timer = sheetPanel()!.querySelector("[role=timer]");
+    expect(timer?.textContent).toContain("0:08 left");
+    cleanup();
+
+    // A prompt with no timer of its own shows none, whatever else is ticking.
+    const untimed = snap({ kind: "search_library", search_max: 1, options: [card("f", "Forest")] });
+    (untimed.seats[0] as { timers?: unknown }).timers = [
+      { id: "t2", length_ms: 1_800_000, remaining_ms: 60_000, running: true },
+    ];
+    mount(untimed);
+    expect(sheetPanel()!.querySelector("[role=timer]")).toBeNull();
+  });
+
   it("search: a lone match opens taken; Enter takes it, Find nothing declines (#3053)", () => {
     // The search the engine used to resolve without asking. It asks now
     // (CR 701.23b), and the default is the answer nearly everyone gives.
