@@ -396,6 +396,12 @@ func (g *Game) objectSnapshotLocked(cardID uuid.UUID) *ObjectSnapshot {
 	}
 	card := g.findCardByIDLocked(cardID)
 	if card == nil {
+		// A planar card is outside the card index: the plane just
+		// planeswalked away from, for its "when you planeswalk away"
+		// ability (S8-32).
+		card = g.planarCardLocked(cardID)
+	}
+	if card == nil {
 		return nil
 	}
 	// CR 202.3e: a spell on the stack counts {X} as the value chosen for

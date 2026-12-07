@@ -76,3 +76,34 @@ func TestPrintedIllustrationIDFallsBackToTheFrontFace(t *testing.T) {
 		t.Errorf("none: %q", got)
 	}
 }
+
+// S82 seam S8-22: the checked-in file holds the Tagger data the lead pulled
+// on 2026-12-07 (s82/data/art_tag_lists.json): its source is named, its
+// vocabulary is the slugs the catalog's art cards read, and the artworks of
+// those cards answer as Tagger tags them.
+func TestEmbeddedArtTagsHoldTheTaggerData(t *testing.T) {
+	f, err := ParseArtTags(artTagsJSON)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if f.Source == "" || f.Updated == "" {
+		t.Errorf("source %q, updated %q", f.Source, f.Updated)
+	}
+	want := []string{"armor", "blood", "book", "bottle", "construct", "fang", "fire", "robot", "scroll", "spear", "squirrel", "sword", "water"}
+	if !slices.Equal(f.Vocabulary, want) {
+		t.Errorf("vocabulary %v, want %v", f.Vocabulary, want)
+	}
+	if len(f.Illustrations) < 30000 {
+		t.Errorf("only %d illustrations listed", len(f.Illustrations))
+	}
+	for id, tags := range map[string][]string{
+		"9209c1a6-bc1b-4e03-9011-c9485c0adb96": {"fang", "fire"},            // Ignacio of Myra's Marvels
+		"58a2b093-24a8-41f9-b496-781ea945dbb3": {"robot"},                   // Assembled Ensemble
+		"9027e19f-4264-40d9-89ab-d2194efbc9be": {"squirrel"},                // Acornelia, Fashionable Filcher
+		"d307444f-0648-40d0-a06d-fcca3b874c66": {"armor", "robot", "sword"}, // Knight of the Kitchen Sink
+	} {
+		if got, ok := ArtTagsOf(id); !ok || !slices.Equal(got, tags) {
+			t.Errorf("%s: %v %v, want %v", id, got, ok, tags)
+		}
+	}
+}

@@ -352,7 +352,7 @@ func activatedAbilityRows(c *Card, wantOrigins bool) ([]ActivatedAbilityShape, A
 			// Wrappings): one bundle serves every card, so the cost is read
 			// off the card that has the row.
 			if a.Cost.ManaFromSource && a.Cost.Mana == "" {
-				a.Cost.Mana = c.ManaCost
+				a.Cost.Mana = manaCostReducedBy(c.ManaCost, a.Cost.ManaFromSourceReducedBy)
 			}
 			// "{X}, where X is its mana value" (Graywater's Fixer's encore):
 			// the same, read off the card's mana value (CR 202.3).
@@ -708,4 +708,24 @@ func eventTargetIsGrantActivator(t TriggeredAbility, source *Card, ev Event) boo
 		n++
 	}
 	return false
+}
+
+// manaCostReducedBy is `cost` with `n` generic mana taken off it, never
+// below {0} and never touching a coloured symbol (CR 118.7, 118.7a): the price a
+// granted row's ManaFromSourceReducedBy names (Sue, Everlasting Dinosaur's
+// "its mana cost minus {2}", S82 seam S8-09). An empty cost, a zero
+// reduction or a cost that does not parse is returned unchanged.
+func manaCostReducedBy(cost string, n int) string {
+	if n <= 0 || cost == "" {
+		return cost
+	}
+	pc, err := ParseCost(cost)
+	if err != nil {
+		return cost
+	}
+	// CR 118.7: a mana component reduced to nothing is {0}.
+	if out := reduceGeneric(pc, n).String(); out != "" {
+		return out
+	}
+	return "{0}"
 }

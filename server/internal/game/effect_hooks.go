@@ -847,6 +847,12 @@ type ManaAbilityShape struct {
 	// auto-tapper never plans it. Empty for every other row.
 	UnlessAnyPlayerPays string
 
+	// Random, when non-nil, makes the ability's output depend on a die
+	// or a coin (S8-06, mana_random.go): Jack-in-the-Mox's d6 table,
+	// Mana Screw's "Flip a coin. If you win the flip, add {C}{C}".
+	// Produced is then ignored. Data only.
+	Random *ManaRandom
+
 	// AnyPlayer is the mana ability's printed "Any player may activate
 	// this ability" (CR 602.2, CR 602.1b; ADR 0106 §1 amendment
 	// 2026-10-16, #1864) — Mana Cache's "Remove a charge counter from

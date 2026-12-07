@@ -311,6 +311,12 @@ type Spec struct {
 	// (game/devoid.go). Not a keyword, so it shows no badge.
 	PrintedColorless bool
 
+	// TeachCost is "Teach {cost}" (game.CardDef.TeachCost, game/teach.go):
+	// the spell is exiled taught to a creature its controller controls as
+	// it resolves, and that creature can copy it and cast the copy for this
+	// cost.
+	TeachCost string
+
 	// Triggered is the list of CR 603 triggered abilities the card
 	// declares for the S19 auto-fire dispatcher. Each entry watches a
 	// set of EventKinds, predicates whether a specific event triggers
@@ -836,6 +842,26 @@ type Spec struct {
 	//	FirstSpellHasAssist: true, // Yume, Chronicler of Valor
 	FirstSpellHasAssist bool
 
+	// JumpStartSpellsArentExiled is a permanent's "Spells you cast with
+	// jump-start aren't exiled" (Jiffy, Vehicle Repairer; S82 seam S8-09):
+	// a static ability of the permanent (CR 604.1), read off the
+	// battlefield as a spell its controller cast with jump-start leaves the
+	// stack, so the spell goes where it otherwise would (a permanent spell
+	// resolves onto the battlefield) instead of into exile (CR 702.133a):
+	//
+	//	JumpStartSpellsArentExiled: true, // Jiffy, Vehicle Repairer
+	JumpStartSpellsArentExiled bool
+
+	// CastableFromLibraryTop is a card's own "As long as this card is the
+	// top card of your library, you may look at it any time and you may
+	// cast it" (Chittering Illuminator, Pearl Lake Warden; S82 seam S8-09):
+	// an ability that functions from the library (CR 113.6b), read off the
+	// top card of each library, so its owner sees it and may cast it at its
+	// own timing and price while it is there and not once another card is:
+	//
+	//	CastableFromLibraryTop: true, // Chittering Illuminator
+	CastableFromLibraryTop bool
+
 	// AsYouCascadePutALand is "As you cascade, you may put a land card from
 	// among the exiled cards onto the battlefield tapped" (Averna, the Chaos
 	// Bloom): cascade's land step for this permanent's controller.
@@ -922,6 +948,12 @@ type Spec struct {
 	// here panics at Register: no printed card sets a floor on its own
 	// cost. Nil for nearly every card.
 	SelfCostModifiers []game.CostModifier
+
+	// SetInMotionChoosesOpponent is a scheme's "As you set this scheme in
+	// motion, choose an opponent." (game.CardDef.SetInMotionChoosesOpponent,
+	// S8-31): the archenemy is asked as the scheme turns face up, and the
+	// answer is the scheme's Card.ChosenPlayer.
+	SetInMotionChoosesOpponent bool
 
 	// ExhaustPermissions is "you may activate exhaust abilities as
 	// though they haven't been activated" (#1184, CR 609.4) — Elvish
@@ -1190,6 +1222,13 @@ type Spec struct {
 	// it with no CastableZones entry; Register refuses the pair. Additive.
 	CastsOnlyFromGraveyard bool
 
+	// LandPlayPaysManaCost is "You have to pay [its mana cost] to play this
+	// land as your land drop" (Glade of the Pump Spells, S82 GAP6): playing
+	// the land (CR 305.1) costs its printed mana cost, paid as a spell's
+	// cost is (auto-tap, the strict and permissive modes). A land put onto
+	// the battlefield any other way costs nothing. Additive.
+	LandPlayPaysManaCost bool
+
 	// CastWhileSearchingLibrary is "While you're searching your library, you
 	// may cast this card from your library." (Panglacial Wurm, CR 701.23a,
 	// 608.2g, #6216): while its owner has an open search of their own library
@@ -1207,6 +1246,12 @@ type Spec struct {
 	// Eternal Dawn): while this permanent is on the battlefield the game
 	// does not become night.
 	CantBecomeNight bool
+
+	// BedtimeStory is the Saga keyword "Bedtime story" (Night of the Flying
+	// Merfolk): the Saga gets no lore counter as it enters, and its
+	// controller puts its lore counter on it at the beginning of their end
+	// step rather than their precombat main phase. Additive.
+	BedtimeStory bool
 
 	// SpecialActions are the CR 116.2 special actions this card
 	// offers from its owner's hand — foretell (CR 702.143) and
@@ -1636,6 +1681,13 @@ type Spec struct {
 	// Judged through CatalogAbilityKey as each draw is made.
 	DrawsFromBottom bool
 
+	// DrawsFromAnywhere declares Heart of a Duelist's "You may draw cards
+	// from anywhere in your library": each draw its controller performs
+	// asks which card, counted from the top, without looking
+	// (game/draw_from_anywhere.go). Judged through CatalogAbilityKey as
+	// each draw is made.
+	DrawsFromAnywhere bool
+
 	// DamageCantBePrevented declares this permanent's printed "damage
 	// can't be prevented" statics (CR 615.12, ADR 0107 §5):
 	//
@@ -1661,6 +1713,12 @@ type Spec struct {
 	// game" forms are stored instead (PlayersCantGainLifeThisTurn,
 	// PlayerCantGainLifeForRestOfGame).
 	CantGainLife []game.CantGainLifeStatic
+
+	// PlayersCantBecomeMonarch is a printed "Players can't become the
+	// monarch" static (Fioran Reformist's democracy, S82 seam S8-13):
+	// while this permanent is on the battlefield nobody becomes the
+	// monarch. Read through game.CatalogPlayersCantBecomeMonarch.
+	PlayersCantBecomeMonarch bool
 
 	// DrawLimits declares this permanent's printed draw restrictions
 	// (CR 121.2b, #3927):
@@ -1818,6 +1876,18 @@ type Spec struct {
 	// controller flips (called or uncalled), so the rule ends with the
 	// permanent or its abilities. See game/coin_flip_rules.go.
 	CoinFlipRules []game.CoinFlipRule
+
+	// DiceModifiers declares a printed "you may ... to reroll / increase /
+	// decrease a die" (CR 706.2a, 706.2b): Monitor Monitor's "Once each
+	// turn, you may pay {1} to reroll one or more dice you rolled."
+	//
+	//	DiceModifiers: []game.DiceModifier{{Label: "Monitor Monitor", Reroll: true, Several: true, OncePerTurn: true, Mana: "{1}"}},
+	//
+	// DERIVED, not stored: every roll through the dice door asks the
+	// battlefield, through game.CatalogDiceModifiers keyed by
+	// CatalogAbilityKey, in the window between the roll and its result.
+	// See game/dice_modifiers.go.
+	DiceModifiers []game.DiceModifier
 
 	// WantsDistinctColors declares a spell that READS the colours of
 	// the mana that paid for it: converge (CR 207.2c — Painful
@@ -2137,6 +2207,10 @@ type Spec struct {
 	// (game.CardDef.RevealsChosenPlayersDraws). The player is the one
 	// its "as this enters, choose an opponent" stored.
 	RevealsChosenPlayersDraws bool
+
+	// RevealsEveryPlayersDraws declares "Players reveal each card they
+	// draw" (Sea of Sand, S8-32; game.CardDef.RevealsEveryPlayersDraws).
+	RevealsEveryPlayersDraws bool
 
 	// AttackOnlyNearestOpponentInChosenDirection declares "each player
 	// may attack only the nearest opponent in the chosen direction and
@@ -2876,6 +2950,12 @@ type ManaAbility struct {
 	// Nil for every mana ability but Empowered Autogenerator today.
 	//
 	// Added in the #1370 fix.
+	// Random is an output decided by a die or a coin (S8-06,
+	// game.ManaRandom): Jack-in-the-Mox, Mana Screw. Produced is then
+	// ignored. A called coin asks a question, so its row must also be
+	// OnlyAsAnInstant.
+	Random *game.ManaRandom
+
 	PreRider func(g *game.Game, controller, source uuid.UUID) error
 
 	// NarrowToCommanderIdentity intersects a pipe-syntax Produced

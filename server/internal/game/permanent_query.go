@@ -109,6 +109,12 @@ type PermanentQuery struct {
 	// false). Set it with WithManaValue.
 	HasManaValue bool `json:",omitempty"`
 	ManaValue    int  `json:",omitempty"`
+	// Nontoken asks for a permanent that is not a token: "any opponent may
+	// sacrifice a nontoken creature" (Gitrog, Horror of Zhava, S82 gap8
+	// g004). A fact about the battlefield object, so a snapshot of a
+	// Characteristic never matches it. Additive within the snapshot schema
+	// (omitted when false).
+	Nontoken bool `json:",omitempty"`
 }
 
 // WithManaValue is q that also asks for exactly mana value n.
@@ -156,7 +162,8 @@ func (q PermanentQuery) Equal(o PermanentQuery) bool {
 		q.Monocolored == o.Monocolored &&
 		slices.Equal(q.WithoutTypes, o.WithoutTypes) &&
 		q.HasManaValue == o.HasManaValue && q.ManaValue == o.ManaValue &&
-		q.WithoutKeyword == o.WithoutKeyword
+		q.WithoutKeyword == o.WithoutKeyword &&
+		q.Nontoken == o.Nontoken
 }
 
 // samePermanentQueries compares two any-of lists in order.
@@ -212,6 +219,9 @@ func (q PermanentQuery) matchesLocked(g *Game, c *Card) bool {
 		return false
 	}
 	if q.HasManaValue && c.ManaValue() != q.ManaValue {
+		return false
+	}
+	if q.Nontoken && c.IsToken() {
 		return false
 	}
 	if q.boundsPower() {
@@ -360,6 +370,9 @@ func permanentQueriesPlural(qs []PermanentQuery) string {
 // Island").
 func (q PermanentQuery) Noun() string {
 	var words []string
+	if q.Nontoken {
+		words = append(words, "nontoken")
+	}
 	if q.Untapped {
 		words = append(words, "untapped")
 	}

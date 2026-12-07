@@ -411,6 +411,7 @@ func restartedPlayer(p *Player) *Player {
 	// The history before the table started does not change (S7-30); a
 	// game of this match that ends is read from Match.Games instead.
 	np.LostToSinceLastWin = copyIntMap(p.LostToSinceLastWin)
+	np.GamesWonOn = copyDayIntMap(p.GamesWonOn)
 	np.TriggerOrder = p.TriggerOrder
 	np.AutoAnswers = copyAutoAnswers(p.AutoAnswers)
 	// Outside the game is outside every game (CR 400.11): a companion

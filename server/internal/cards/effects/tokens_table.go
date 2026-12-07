@@ -970,4 +970,6 @@ var TokenTable = map[string]game.Card{
 	// a Gift, My Forces Are Innumerable, There Is No Refuge) and Golem (The Iron Guardian Stirs).
 	"3/3 black Horror":                      {Name: "Horror", TypeLine: "Token Creature — Horror", Power: 3, Toughness: 3, Colors: []string{"B"}},
 	"4/6 colorless Golem artifact creature": {Name: "Golem", TypeLine: "Token Artifact Creature — Golem", Power: 4, Toughness: 6},
+	// S82 gap8 g014 (#6479): Night Shift of the Living Dead's Zombie Employee.
+	"2/2 black Zombie Employee": {Name: "Zombie Employee", TypeLine: "Token Creature — Zombie Employee", Power: 2, Toughness: 2, Colors: []string{"B"}},
 }

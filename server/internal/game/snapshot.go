@@ -1080,9 +1080,12 @@ type playerSnapshot struct {
 	// Additive within v9: absent restores as no history, which is what
 	// every file written before it was read means.
 	LostToSinceLastWin map[uuid.UUID]int `json:"lostToSinceLastWin,omitempty"`
-	CitysBlessing      bool              `json:"citysBlessing,omitempty"`  // CR 702.131c, #2696, additive in schema 7
-	EnduringStory      bool              `json:"enduringStory,omitempty"`  // CR 702.195b, #4475, additive in schema 9
-	TokensAreCards     bool              `json:"tokensAreCards,omitempty"` // Claire D'Loon, S82 GAP7 f177, #6479, additive
+	// GamesWonOn is Player.GamesWonOn (S8-33, Q14). Additive within the
+	// version: absent restores as no history.
+	GamesWonOn     map[string]int `json:"gamesWonOn,omitempty"`
+	CitysBlessing  bool           `json:"citysBlessing,omitempty"`  // CR 702.131c, #2696, additive in schema 7
+	EnduringStory  bool           `json:"enduringStory,omitempty"`  // CR 702.195b, #4475, additive in schema 9
+	TokensAreCards bool           `json:"tokensAreCards,omitempty"` // Claire D'Loon, S82 GAP7 f177, #6479, additive
 	// Dungeon is the player's dungeon card and venture marker (CR
 	// 309.4, ADR 0203); CompletedDungeons the dungeons they completed
 	// (CR 309.7), by key. Additive within v8: a file without them
@@ -1104,6 +1107,13 @@ type playerSnapshot struct {
 	// within the version: a file without it restores as 0% cool, which
 	// is where every player starts.
 	Coolness int `json:"coolness,omitempty"`
+	// Affiliations is Player.Affiliations (S82 seam S8-13). Additive
+	// within the version: a file without it restores as a player with no
+	// guild, clan, college or role.
+	Affiliations *Affiliations `json:"affiliations,omitempty"`
+	// MaxLife is Player.MaxLife (You Compleat Me). Additive within the
+	// version: a file without it restores as no maximum.
+	MaxLife int `json:"maxLife,omitempty"`
 	// BuddyList is Player.BuddyList (Champion of the Hareish, #5465).
 	// Additive within the version: a file without it restores as an
 	// empty list.
@@ -1247,18 +1257,24 @@ type cardSnapshot struct {
 	ArtifactTextRef PrintedFact `json:"artifactTextRef,omitempty"`
 	// NoAbilitiesText is Card.NoAbilitiesText (#4464). Additive; absent
 	// means PrintedUnknown, which is what every older file says.
-	NoAbilitiesText PrintedFact         `json:"noAbilitiesText,omitempty"`
-	Owner           uuid.UUID           `json:"owner"`
-	Controller      uuid.UUID           `json:"controller"`
-	Tapped          bool                `json:"tapped"`
-	NextUntapSkips  []untapSkipSnapshot `json:"nextUntapSkips,omitempty"`
-	BattleX         float64             `json:"battleX"`
-	BattleY         float64             `json:"battleY"`
-	Counters        map[string]int      `json:"counters,omitempty"`
+	NoAbilitiesText PrintedFact `json:"noAbilitiesText,omitempty"`
+	// KeywordsOnlyText is Card.KeywordsOnlyText (S82 GAP6). Additive;
+	// absent means PrintedUnknown, which is what every older file says.
+	KeywordsOnlyText PrintedFact         `json:"keywordsOnlyText,omitempty"`
+	Owner            uuid.UUID           `json:"owner"`
+	Controller       uuid.UUID           `json:"controller"`
+	Tapped           bool                `json:"tapped"`
+	NextUntapSkips   []untapSkipSnapshot `json:"nextUntapSkips,omitempty"`
+	BattleX          float64             `json:"battleX"`
+	BattleY          float64             `json:"battleY"`
+	Counters         map[string]int      `json:"counters,omitempty"`
 	// Flipped is Card.Flipped (ADR 0151, CR 110.5): the flipped status.
 	// Additive within v8; absent means unflipped, which is true of every
 	// file written before flip cards could flip.
 	Flipped bool `json:"flipped,omitempty"`
+	// SleevedTransformed is Card.SleevedTransformed (Plant a Sapling): the
+	// card is back face up in every zone. Additive; absent means not.
+	SleevedTransformed bool `json:"sleevedTransformed,omitempty"`
 	// CounterStampedAt is Card.CounterStampedAt (ADR 0101): the CR
 	// 613.7c timestamp of each keyword counter kind. Additive within v7;
 	// an older file has none, and an unstamped keyword counter is
@@ -1508,6 +1524,9 @@ type cardSnapshot struct {
 	// nothing can re-derive them. Old snapshots have no key and read
 	// "nothing noted".
 	Notes []string `json:"notes,omitempty"`
+	// Hosted are the creatures this Realm hosts (Card.Hosted, S82 GAP6).
+	// Carried for Notes' reason. Old snapshots have no key and host none.
+	Hosted []ObjectRef `json:"hosted,omitempty"`
 	// PlayerNotes are the words this permanent's abilities recorded for
 	// players (#6097): Archangel of Strife's war or peace, Diseased
 	// Vermin's damaged players. Carried for Notes' reason. Old snapshots
@@ -2429,6 +2448,9 @@ type pendingChoiceSnapshot struct {
 	// #6097: Psychic Paper's "a creature card name". Additive within v9.
 	CreatureCardName bool        `json:"creatureCardName,omitempty"`
 	ScryCards        []uuid.UUID `json:"scryCards,omitempty"`
+	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
+	// Additive within the version.
+	NameVocabulary []string `json:"nameVocabulary,omitempty"`
 	// ADR 0088: which lanes a put_in_library answer may use.
 	LibraryPlacement LibraryPlacement `json:"libraryPlacement,omitempty"`
 	// #1298: the put_in_library top lane's exact count and depth.
@@ -3524,6 +3546,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PrintsTapAbility:           c.PrintsTapAbility,
 		ManaAbilityText:            c.ManaAbilityText,
 		NoAbilitiesText:            c.NoAbilitiesText,
+		KeywordsOnlyText:           c.KeywordsOnlyText,
 		WarpText:                   c.WarpText,
 		FlashbackText:              c.FlashbackText,
 		ArtifactTextRef:            c.ArtifactTextRef,
@@ -3531,6 +3554,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Controller:                 c.Controller,
 		Tapped:                     c.Tapped,
 		Flipped:                    c.Flipped,
+		SleevedTransformed:         c.SleevedTransformed,
 		NextUntapSkips:             snapshotUntapSkips(c.NextUntapSkips),
 		BattleX:                    c.BattleX,
 		BattleY:                    c.BattleY,
@@ -3613,6 +3637,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		LinkedPermanent:            objectRefPtr(c.LinkedPermanent),
 		ChosenCard:                 objectRefPtr(c.ChosenCard),
 		Notes:                      append([]string(nil), c.Notes...),
+		Hosted:                     cloneObjectRefs(c.Hosted),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
@@ -3774,6 +3799,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
+		GamesWonOn:                  copyDayIntMap(p.GamesWonOn),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		TokensAreCards:              p.TokensAreCards,
@@ -3786,6 +3812,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		MaxHandSizeAt:               p.MaxHandSizeAt,
 		Speed:                       p.Speed,
 		Coolness:                    p.Coolness,
+		Affiliations:                p.Affiliations.Clone(),
+		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
@@ -4124,6 +4152,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		SecondName:            c.SecondName,
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
+		NameVocabulary:        copyStrings(c.NameVocabulary),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,
@@ -4789,6 +4818,7 @@ func restoreCard(c *cardSnapshot) Card {
 		PrintsTapAbility:           c.PrintsTapAbility,
 		ManaAbilityText:            c.ManaAbilityText,
 		NoAbilitiesText:            c.NoAbilitiesText,
+		KeywordsOnlyText:           c.KeywordsOnlyText,
 		WarpText:                   c.WarpText,
 		FlashbackText:              c.FlashbackText,
 		ArtifactTextRef:            c.ArtifactTextRef,
@@ -4796,6 +4826,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Controller:                 c.Controller,
 		Tapped:                     c.Tapped,
 		Flipped:                    c.Flipped,
+		SleevedTransformed:         c.SleevedTransformed,
 		NextUntapSkips:             restoreUntapSkips(c.NextUntapSkips),
 		BattleX:                    c.BattleX,
 		BattleY:                    c.BattleY,
@@ -4877,6 +4908,7 @@ func restoreCard(c *cardSnapshot) Card {
 		LinkedPermanent:            objectRefValue(c.LinkedPermanent),
 		ChosenCard:                 objectRefValue(c.ChosenCard),
 		Notes:                      append([]string(nil), c.Notes...),
+		Hosted:                     cloneObjectRefs(c.Hosted),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
@@ -5069,6 +5101,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
+		GamesWonOn:                  copyDayIntMap(p.GamesWonOn),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		TokensAreCards:              p.TokensAreCards,
@@ -5080,6 +5113,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		MaxHandSizeAt:               p.MaxHandSizeAt,
 		Speed:                       p.Speed,
 		Coolness:                    p.Coolness,
+		Affiliations:                p.Affiliations.Clone(),
+		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
@@ -5364,6 +5399,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		SecondName:            c.SecondName,
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
+		NameVocabulary:        copyStrings(c.NameVocabulary),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
 		LibraryTopCount:       c.LibraryTopCount,

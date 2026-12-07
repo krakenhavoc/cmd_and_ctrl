@@ -280,6 +280,9 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// ADR 0114 PR 5: There and Back Again's Smaug.
 	printedSmaugToken,
 
+	// S82 GAP6: Map to Lorthos's Temple's Lorthos, the Tidemaker.
+	printedLorthosToken,
+
 	// S82: Wildfire Awakener's Elemental.
 	printedWildfireElementalToken,
 
@@ -375,7 +378,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	// #3767: the first Vehicle tokens, with crew.
 	printedBlackjackToken,
 	printedVehicleCrew1Token,
-	printedBearForceVehicleToken, // GAP7 f241
+	printedBearForceVehicleToken,  // GAP7 f241
+	printedDesertVehicleHourToken, // GAP8 g003: The Bus Runner's Desert Vehicle
 
 	// #2090: Awaken the Blood Avatar's Avatar, with an attack trigger.
 	printedBloodAvatarToken,

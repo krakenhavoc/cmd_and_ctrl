@@ -351,6 +351,7 @@ func (g *Game) cloneLocked() *Game {
 			cloned.nameThen = copyKeyedTail(c.nameThen)
 			cloned.sourceShield = cloneSourceShield(c.sourceShield)
 			cloned.PickWords = copyStrings(c.PickWords)
+			cloned.NameVocabulary = copyStrings(c.NameVocabulary)
 			cloned.PickNums = copyInts(c.PickNums)
 			cloned.OptionObjects = cloneObjectRefs(c.OptionObjects)
 			// ADR 0146: a ballot's vote is mutated as it is cast.
@@ -868,6 +869,7 @@ func clonePlayer(p *Player) *Player {
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
+		GamesWonOn:                  copyDayIntMap(p.GamesWonOn),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		TokensAreCards:              p.TokensAreCards,
@@ -928,6 +930,8 @@ func clonePlayer(p *Player) *Player {
 	out.MaxHandSizeAt = p.MaxHandSizeAt
 	out.Speed = p.Speed
 	out.Coolness = p.Coolness
+	out.Affiliations = p.Affiliations.Clone()
+	out.MaxLife = p.MaxLife
 	out.BuddyList = append([]string(nil), p.BuddyList...)
 	out.LandDropsPerTurn = p.LandDropsPerTurn
 	if len(p.LifeHistory) > 0 {

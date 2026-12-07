@@ -684,6 +684,14 @@ type Characteristic struct {
 	// before the switch: it crosses their deltas. Written only through
 	// SwitchPowerAndToughness.
 	PTSwitched bool `json:",omitempty"`
+
+	// PTLocked records that a ModLockPT record applies (pt_lock.go): the
+	// object can't have any power and toughness but PTLockPower and
+	// PTLockToughness, whatever else layer 7 and its counters say (CR
+	// 101.2). Written only by the record's Apply.
+	PTLocked        bool `json:",omitempty"`
+	PTLockPower     int  `json:",omitempty"`
+	PTLockToughness int  `json:",omitempty"`
 }
 
 // SwitchPowerAndToughness is CR 613.4d's switch on a characteristic in
@@ -1077,6 +1085,10 @@ func effectiveOf(c *Card) Characteristic {
 	// the same answer EffectiveColors gives.
 	if c.stackColored {
 		ch.Colors = append([]string(nil), c.stackColors...)
+	}
+	// S8-32: and the creature types the stack step set on a spell.
+	if c.stackSubtyped {
+		ch.Subtypes = append([]string(nil), c.stackSubtypes...)
 	}
 	// ADR 0107 §3: and a keyword the stack step gave a spell, the same
 	// list forEachAbilityToken reads, so the stack view shows the

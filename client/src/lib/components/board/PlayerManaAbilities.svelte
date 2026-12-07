@@ -12,7 +12,8 @@
   // with priority, or while a "pay {N}" prompt is open. The mana lands in
   // the pool beside this button and pays the next cost from there. The
   // auto-tapper never spends the life for you; this button is the only
-  // way it is spent.
+  // way it is spent. An emblem's "Pay 2 life: Add one mana of any color"
+  // (You Compleat Me) is one too; its colour is asked once it is paid.
   //
   // Renders nothing when the seat has none, which is almost always.
   import type { ActionPayload, ActionType, PlayerManaAbilityView } from "../../protocol";
@@ -29,6 +30,24 @@
 
   const { seatID, abilities, sendAction }: Props = $props();
 
+  // A pick ("{W|U|B|R|G}", an emblem's "one mana of any color") is drawn
+  // as one pip per colour it may be, and named in words.
+  function pips(produced: string): string {
+    return produced.replace(/\{([^}]*\|[^}]*)\}/g, (_m, opts: string) =>
+      opts
+        .split("|")
+        .map((o) => `{${o}}`)
+        .join(""),
+    );
+  }
+  function words(produced: string): string {
+    const pick = /^\{([^}]*\|[^}]*)\}$/.exec(produced);
+    if (!pick) return produced;
+    const options = pick[1].split("|");
+    if (options.length === 5) return "one mana of any color";
+    return `one of ${options.map((o) => `{${o}}`).join(" or ")}`;
+  }
+
   function activate(row: PlayerManaAbilityView): void {
     if (!row.usable) return;
     sendAction("activate_mana_ability", { player_ability: row.source }, seatID);
@@ -43,14 +62,14 @@
         class="player-mana-ability"
         aria-label={L.playerManaAbility(row.label, row.life_cost, row.produced)}
         title={row.usable
-          ? `${row.label}: pay ${row.life_cost} life to add ${row.produced}, until end of turn`
+          ? `${row.label}: pay ${row.life_cost} life to add ${words(row.produced)}`
           : `You can't pay ${row.life_cost} life`}
         disabled={!row.usable}
         onclick={() => activate(row)}
       >
         <span class="name">{row.label}</span>
         <span class="price">{row.life_cost} life →</span>
-        <ManaCost cost={row.produced} size={12} label={`adds ${row.produced}`} />
+        <ManaCost cost={pips(row.produced)} size={12} label={`adds ${words(row.produced)}`} />
       </button>
     {/each}
   </div>

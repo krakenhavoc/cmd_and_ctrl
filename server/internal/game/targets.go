@@ -1035,6 +1035,21 @@ type TargetSpec struct {
 	// effects.ThatPlayerControls.
 	ControlledByModeChooser bool
 
+	// IsModeChooser is "target opponent" on a bullet of a spell whose mode
+	// that opponent chooses: Truth or Dare's "Target opponent chooses one
+	// —" (seam S8-08). The mode is chosen first (CR 601.2b, CR 700.2e) by
+	// the opponent the caster names, and the target is chosen after (CR
+	// 601.2c): the only player this clause admits is that opponent, judged
+	// for the caster like any target (hexproof and shroud keep an opponent
+	// from being named at all, since then no bullet is choosable with them,
+	// CR 700.2a), and re-checked as the spell resolves (CR 608.2b). Read
+	// off the walk's source (TargetSource.modeChooser) as
+	// ControlledByModeChooser is; a walk with no chooser yet admits any
+	// opponent of the controller, the superset. Meaningless outside such
+	// a bullet; effects.Register refuses it there. Build it with
+	// effects.TheOpponentWhoChoseTheMode.
+	IsModeChooser bool
+
 	// afterOpponentMode marks a per-announcement clause copy that belongs
 	// to a bullet an opponent chose (#5771): the caster's payload could
 	// not name its targets, because the mode was not known when it was
@@ -1975,7 +1990,7 @@ func (g *Game) specMatchesLocked(src TargetSource, spec *TargetSpec, targeting b
 			if spec.PlayerOK != nil && !spec.PlayerOK(g, src.Controller, p) {
 				continue
 			}
-			if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) {
+			if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.isModeChooserAdmits(src, p) {
 				continue
 			}
 			out.Players = append(out.Players, p.ID)
@@ -2263,7 +2278,7 @@ func (g *Game) specMatchLocked(src TargetSource, spec *TargetSpec, ref TargetRef
 		if targeting && !g.canPlayerBeTargetedByLocked(p, src) {
 			return false
 		}
-		if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) {
+		if !spec.playerChooserAdmits(g, src, p) || !spec.moreCreaturesAsActivatedAdmits(g, src, p) || !spec.moreLifeAdmits(g, src, p) || !spec.playerDamagedBySourceAdmits(g, src, p) || !spec.notSourceOwnerAdmits(src, p) || !spec.isModeChooserAdmits(src, p) {
 			return false
 		}
 		return spec.PlayerOK == nil || spec.PlayerOK(g, src.Controller, p)
@@ -2837,6 +2852,23 @@ func (s *TargetSpec) modeChooserAdmits(src TargetSource, c Card) bool {
 		return c.Controller == src.modeChooser
 	}
 	return c.Controller != uuid.Nil && c.Controller != src.Controller
+}
+
+// isModeChooserAdmits is IsModeChooser's gate on one player candidate
+// (seam S8-08): true without the flag; with it, the opponent who chose
+// the spell's mode, or -- before one has -- any player other than the
+// walk's controller.
+func (s *TargetSpec) isModeChooserAdmits(src TargetSource, p *Player) bool {
+	if !s.IsModeChooser {
+		return true
+	}
+	if p == nil {
+		return false
+	}
+	if src.modeChooser != uuid.Nil {
+		return p.ID == src.modeChooser
+	}
+	return p.ID != src.Controller
 }
 
 // otherThanChooserAdmits is ControlledByAnotherThanChooser's gate

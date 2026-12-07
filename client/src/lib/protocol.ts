@@ -2234,6 +2234,9 @@ export interface PendingChoiceView {
   // the stack), sorted. A SUGGESTION list and not a legal set: the
   // picker filters it and also offers a free-text box, because CR
   // 201.2 lets a player name a card nobody at the table is holding.
+  // S8-03 (#6479): on a prompt whose named card is then copied (Killer
+  // Cosplay), name_options is the CLOSED legal set of catalog card names
+  // and the server refuses any other answer.
   name_options?: string[];
   // #6097: on a "choose_card_name" prompt, true when the answer must be
   // the name of a creature card (Psychic Paper). The server checks it
@@ -3072,6 +3075,13 @@ export interface PlayerView {
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
+  // S82 seam S8-13: the player's Ravnican guild as its two colour letters
+  // in WUBRG order ("WU"); absent for none. Public.
+  guild?: string;
+  // S82 seam S8-13: the clans, colleges and roles a face-up plane gave the
+  // player (Goldengrave, Strixhaven Rivalry, Showdown of the Supers);
+  // absent for none. Public.
+  affiliations?: AffiliationView[];
   library: ZoneView;
   hand: ZoneView;
   graveyard: ZoneView;
@@ -4220,6 +4230,10 @@ export interface TapCostView {
   // picker's hint. Absent for waterbend, where each permanent pays
   // exactly {1}.
   color_clause?: boolean;
+  // Untap convoke (Shadowmoor Draw Spell): `options` are the viewer's
+  // TAPPED creatures, and each one picked is untapped to pay. Absent for
+  // every other tap cost.
+  untaps?: boolean;
   // How many permanents may be tapped — the mana value of what the
   // cast owes. 0 means "as many as the announced X", which is how a
   // waterbend {X} cost arrives (its size isn't chosen yet when the
@@ -6195,7 +6209,10 @@ export interface CardView extends CastSurfaceView {
   // rendered as a read-only chip on hand-zone cards. Omitted for
   // lands and for placeholder / demo-seed cards. Also zeroed on the
   // per-viewer redaction path when the viewer is not a knower of the
-  // card (so opponent hand-counts don't leak cost shapes).
+  // card (so opponent hand-counts don't leak cost shapes). S82 S8-01
+  // (#6479): the card's CURRENT mana cost, so an Alchemy "its mana cost
+  // perpetually becomes {5}" or "perpetually incorporates {1}{G}" shows
+  // the changed cost in every zone. Same field and type.
   mana_cost?: string;
   // S15: activated mana abilities on this permanent. Populated for
   // catalog mana rocks (Sol Ring, Arcane Signet, Birds of Paradise)
@@ -7042,4 +7059,10 @@ export interface VanguardView {
   hand_modifier: number;
   // Added to the owner's starting life.
   life_modifier: number;
+}
+
+// S82 seam S8-13: one plane affiliation of a player.
+export interface AffiliationView {
+  kind: "clan" | "college" | "super" | string;
+  value: string;
 }

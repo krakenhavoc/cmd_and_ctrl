@@ -118,6 +118,8 @@ var xMattersAllowlist = map[string]string{
 	"flaming_gambit.go Flaming Gambit": "reads the announced X through S82OldD003FlamingGambit (a core helper the scan does not follow); at X=0 it deals nothing, so it declares XMatters",
 	// S82 GAP5 seams, group A.
 	"liquid_fire.go Liquid Fire": "X is the number chosen as an additional cost, 0 through 5, and every choice does something: at X=0 the creature is dealt nothing and its controller all 5",
+	// S82 GAP8 seam S8-01, batch g005.
+	"plunderers_prize.go Plunderer's Prize": "at X=0 it still seeks a nonland artifact card with mana value 0 and puts it onto the battlefield, as Tezzeret the Seeker's -X does",
 }
 
 // xMattersFinding is one disagreement between a Spec's source and its
