@@ -364,6 +364,13 @@ type CardDef struct {
 	// change is asked for (becomeDayNightLocked). Read through
 	// CatalogCantBecomeNight.
 	CantBecomeNight bool
+	// BedtimeStory is the Saga keyword "Bedtime story" (Night of the Flying
+	// Merfolk, Mystery Booster 2 playtest; Spec.BedtimeStory): "Don't put a
+	// lore counter on this Saga as it enters. Put a lore counter on it at
+	// the beginning of your end step rather than your main phase." Read
+	// through the ability key the Saga has now (sagaHasBedtimeStoryLocked),
+	// so a Saga that lost its abilities (CR 613.1f) is an ordinary one.
+	BedtimeStory bool
 
 	// SpecialActions are the CR 116.2 special actions the card offers
 	// from its owner's hand — foretell (CR 702.143a) and suspend

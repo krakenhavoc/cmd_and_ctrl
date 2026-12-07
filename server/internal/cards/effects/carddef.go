@@ -268,6 +268,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		CastWhileSearchingLibrary:         spec.CastWhileSearchingLibrary,
 		CantSpendManaToCast:               spec.CantSpendManaToCast,
 		CantBecomeNight:                   spec.CantBecomeNight,
+		BedtimeStory:                      spec.BedtimeStory,
 		SpecialActions:                    spec.SpecialActions,
 		SpecialActionGrants:               spec.SpecialActionGrants,
 		UntapStep:                         spec.UntapStep,

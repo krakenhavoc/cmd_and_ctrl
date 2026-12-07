@@ -1214,6 +1214,12 @@ type Spec struct {
 	// does not become night.
 	CantBecomeNight bool
 
+	// BedtimeStory is the Saga keyword "Bedtime story" (Night of the Flying
+	// Merfolk): the Saga gets no lore counter as it enters, and its
+	// controller puts its lore counter on it at the beginning of their end
+	// step rather than their precombat main phase. Additive.
+	BedtimeStory bool
+
 	// SpecialActions are the CR 116.2 special actions this card
 	// offers from its owner's hand — foretell (CR 702.143) and
 	// suspend (CR 702.62). A special action does NOT use the stack
