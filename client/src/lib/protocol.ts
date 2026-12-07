@@ -3204,6 +3204,12 @@ export interface PlayerView {
   // next turns they will skip. Public, identical for every viewer; absent
   // at zero.
   turn_skips?: number;
+  // S8-20 (owner answer Q11 (a)): this player's real-time timers a card
+  // started (Noyd, Keeper of the Void's 30 minutes), on the table clock.
+  // Each says how much was left as the frame was made and whether it is
+  // counting down; the client counts down from it locally. Public.
+  // Absent when none.
+  timers?: WallTimerView[];
   // The playmat the seat's signed-in owner chose (ADR 0128): a
   // same-origin path, /playmats/<uuid>, drawn behind that seat's
   // battlefield. Public and identical for every viewer. Absent for a
@@ -7061,4 +7067,17 @@ export interface VanguardView {
   hand_modifier: number;
   // Added to the owner's starting life.
   life_modifier: number;
+}
+
+// S8-20: one real-time timer a card started (PlayerView.timers).
+export interface WallTimerView {
+  id: string;
+  // The card that started it, as it was then; absent when it was hidden.
+  source_name?: string;
+  length_ms: number;
+  // How much of the table clock was left as the frame was made.
+  remaining_ms: number;
+  // True while it counts down: false once it has run out, and while the
+  // table clock is held (a seat disconnected, the table paused).
+  running?: boolean;
 }

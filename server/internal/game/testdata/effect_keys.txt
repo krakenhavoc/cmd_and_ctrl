@@ -502,6 +502,7 @@ body nine-lives/incarnation-counter
 body noctis/warp-strike-return
 body north-pole-research-base/tap-stun
 body novel-nunchaku/fight
+body noyd-keeper-of-the-void/delivers
 body nuka-nuke-launcher/defender-gets-two-rad-counters
 body numa-joraga-chieftain/distribute
 body nyssa-of-traken/sonic-booster
@@ -2701,6 +2702,7 @@ condition ltb/mechtitan-token
 condition ltb/the-listed-object
 condition ltb/ugin-the-ineffable-spirit
 condition monarch/an-opponent-became
+condition noyd-keeper-of-the-void/timer-ran-out
 condition nuka-nuke-launcher/defender-casts-a-spell
 condition ogre-geargrabber/lost-control-of-the-equipment
 condition old-b050/any-creature-blocks

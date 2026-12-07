@@ -35,6 +35,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
+  - [A trigger when a timer runs out (S8-20, #6479)](#a-trigger-when-a-timer-runs-out-s8-20-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [A mana ability that rolls a die or flips a coin (S8-06, #6479)](#a-mana-ability-that-rolls-a-die-or-flips-a-coin-s8-06-6479)
@@ -1307,6 +1308,25 @@ cards separate when it leaves the battlefield, each to its own owner's zone.
   times, the picks carried by a restore point.
 - **"Combined creatures"** is `effects.IsCombinedCreature`: a combined object or
   an augmented host (S7-09). The wire marks one `CardView.combined`.
+
+### A trigger when a timer runs out (S8-20, #6479)
+
+Owner answer Q11 (a): real time is the table clock (`game/wall_clock.go`,
+S7-27), which stands still while the table is paused or a seat is
+disconnected. A card starts a timer with `g.StartWallTimerForEffect(player,
+source, length)`; "if you don't have a timer running" is
+`g.WallTimerRunningLocked(player)`.
+
+- **"When it runs out"** is an event-conditioned delayed trigger on
+  `game.EventWallTimerEnded` whose condition matches the timer's ID
+  (`ev.Source`), as Noyd, Keeper of the Void does. The lobby's away tick
+  announces an ended timer through the room (`Game.FireEndedWallTimers`), so
+  the trigger goes on the stack while nobody acts, up to one tick
+  (`AwayTickEvery`) after it ends.
+- **The table sees it** on `PlayerView.timers`, which the seat's marker
+  counts down.
+- **"Can't create <subtype> tokens"** for a duration is
+  `g.CantCreateTokensOfSubtypeForEffect` (`ModPlayerCantCreateTokensOfSubtype`).
 
 ### What a card's art shows (S7-31, #6479)
 

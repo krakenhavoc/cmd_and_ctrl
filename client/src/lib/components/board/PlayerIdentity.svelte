@@ -38,6 +38,7 @@
   import { draftNotesText } from "../../draftNotes";
   import { coolnessTitle, FULLY_COOL } from "../../coolness";
   import { turnSkipChip } from "../../turn";
+  import { formatTimerLeft, timerLeftNow, timerTitle } from "../../wallTimers";
   import { avatarExpand } from "../../boardExpand";
   import EmblemLevelChip from "./EmblemLevelChip.svelte";
   import { emblemAbilityBlocked, emblemAbilityCost, emblemAsCard } from "../../emblemAbilities";
@@ -315,6 +316,21 @@
   const standIn = $derived(!isBot && Boolean(seat.stand_in));
   // ADR 0188 Decision 9 (#3559): the "Skips next turn" chip.
   const skipChip = $derived(turnSkipChip(seat.turn_skips));
+  // S8-20: a card's real-time timer counts down between frames from what
+  // the frame said was left, ticking once a second while one runs.
+  let timersAt = $state(Date.now());
+  let timersNow = $state(Date.now());
+  $effect(() => {
+    void seat.timers;
+    const at = Date.now();
+    timersAt = at;
+    timersNow = at;
+  });
+  $effect(() => {
+    if (!seat.timers?.some((t) => t.running)) return;
+    const tick = setInterval(() => (timersNow = Date.now()), 1000);
+    return () => clearInterval(tick);
+  });
   // ADR 0208: the seat's tickets and its three sticker sheets.
   const tickets = $derived(seat.counters?.ticket ?? 0);
   const stickerSheets = $derived(seat.sticker_sheets ?? []);
@@ -555,6 +571,18 @@
           >{skipChip}</span
         >
       {/if}
+      {#each seat.timers ?? [] as timer (timer.id)}
+        {@const left = timerLeftNow(timer, timersAt, timersNow)}
+        <span
+          class="marker wall-timer"
+          class:ended={left <= 0}
+          class:paused={!timer.running && left > 0}
+          data-wall-timer={timer.id}
+          title={timerTitle(timer, left)}
+          aria-label={timerTitle(timer, left)}
+          ><Icon name="clock" size={11} />{formatTimerLeft(left)}</span
+        >
+      {/each}
       {#if seat.citys_blessing}
         <span
           class="marker citys-blessing active"
@@ -1259,6 +1287,17 @@
   .marker.turn-skips {
     color: var(--accent);
     white-space: nowrap;
+  }
+  .marker.wall-timer {
+    color: var(--accent);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  .marker.wall-timer.paused {
+    opacity: 0.7;
+  }
+  .marker.wall-timer.ended {
+    color: var(--danger);
   }
   .marker.active.citys-blessing {
     color: var(--accent);
