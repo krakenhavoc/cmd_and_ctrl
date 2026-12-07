@@ -23,18 +23,22 @@ const (
 
 	s803bJoiner = "c6b6e42c-dfd4-43c1-a301-78b07918c686"
 
-	s803bLurrus = "3bc757c1-3adb-4321-8832-8e1cc9e687f7"
-	s803bCloak  = "15397a59-70a8-441f-abf7-230405a1602b"
+	s803bInspector = "73d4f654-ecb3-4c8a-abcf-376fc8526cb1"
+
+	s803bThraben = "caa02547-66e3-4e27-a2d3-5e94f3e7a069"
+	s803bLurrus  = "3bc757c1-3adb-4321-8832-8e1cc9e687f7"
+	s803bCloak   = "15397a59-70a8-441f-abf7-230405a1602b"
 )
 
 func s803bRegistered() map[string]string {
 	return map[string]string{
-		s803bBarge:  "The Wizardly Barge",
-		s803bQueen:  "The Queen of Wolves",
-		s803bVess:   "The Disciple of Vess",
-		s803bUrza:   "The Urza Finder",
-		s803bDogro:  "The Dogronmaster",
-		s803bJoiner: "The Joiner of Cats",
+		s803bBarge:     "The Wizardly Barge",
+		s803bQueen:     "The Queen of Wolves",
+		s803bVess:      "The Disciple of Vess",
+		s803bUrza:      "The Urza Finder",
+		s803bDogro:     "The Dogronmaster",
+		s803bJoiner:    "The Joiner of Cats",
+		s803bInspector: "The Inspector Inspector",
 	}
 }
 
@@ -382,4 +386,85 @@ func TestS803bJoinerOfCatsWithNoCatMakesALurrus(t *testing.T) {
 	if toks := s803Tokens(g, me.ID); len(toks) != 1 || toks[0].Name != "Lurrus of the Dream-Den" {
 		t.Fatalf("tokens %v; want one Lurrus", toks)
 	}
+}
+
+// --- The Inspector Inspector ------------------------------------------------
+
+func TestS803bInspectorInspectorMakesOtherCreaturesThrabenInspectors(t *testing.T) {
+	s803Install(t, s803Card(s803bThraben, "Thraben Inspector", "Creature — Human Soldier", "{W}", 1, 2))
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	effectstest.AdvanceToMain(t, g)
+	insp := effectstest.EnterFromHand(t, g, me.ID, "The Inspector Inspector", "Legendary Creature — Human Detective", s803bInspector)
+	if c := effectstest.FindBattlefieldCardForTest(g, insp); c == nil || c.Name != "The Inspector Inspector" {
+		t.Fatal("the Inspector Inspector copied Thraben Inspector itself")
+	}
+	ogre := s803bCastFreeCreature(t, g, me, "An Ogre", "Creature — Ogre")
+	effectstest.PassPriorityAroundTable(t, g)
+	theirs := effectstest.B12Creature(g, opp.ID, "Their Ogre", "Creature — Ogre", 2, 2)
+	c := effectstest.FindBattlefieldCardForTest(g, ogre)
+	if c == nil || c.Name != "Thraben Inspector" || c.OracleID != s803bThraben {
+		t.Fatalf("my Ogre entered as %+v, want a Thraben Inspector", c)
+	}
+	if p, tough := effectstest.EffectivePTOf(t, g, ogre); p != 1 || tough != 2 {
+		t.Errorf("the copy is %d/%d, want 1/2", p, tough)
+	}
+	if o := effectstest.FindBattlefieldCardForTest(g, theirs); o == nil || o.Name != "Their Ogre" {
+		t.Error("an opponent's creature entered as a copy")
+	}
+	clues := 0
+	for _, tok := range s803Tokens(g, me.ID) {
+		if tok.Name == "Clue" {
+			clues++
+		}
+	}
+	if clues != 1 {
+		t.Errorf("%d Clues, want 1 (the copy's own enters trigger)", clues)
+	}
+	land := effectstest.EnterFromHand(t, g, me.ID, "A Land", "Land", "")
+	_ = land
+	if l := effectstest.FindBattlefieldCardForTest(g, land); l == nil || l.Name != "A Land" {
+		t.Error("a noncreature permanent entered as a copy")
+	}
+}
+
+func TestS803bInspectorInspectorSacrificesToDraw(t *testing.T) {
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = nil
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	insp := effectstest.B12Push(g, me.ID, "The Inspector Inspector", "Legendary Creature — Human Detective", s803bInspector, 1, 2)
+	effectstest.B10LibraryTop(me, "Drawn", "Sorcery", "{1}", 0, 0)
+	hand := me.Hand.Size()
+	effectstest.AdvanceToMain(t, g)
+	effectstest.B06AddMana(me, "C")
+	if err := g.ActivateCatalogAbility(me.ID, insp, 0, game.ActivateAbilityParams{Strict: true}); err == nil {
+		t.Fatal("activated with one mana")
+	}
+	effectstest.B06AddMana(me, "C")
+	effectstest.B16Activate(t, g, me.ID, insp, 0, game.ActivateAbilityParams{Strict: true})
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Hand.Size() != hand+1 {
+		t.Errorf("hand %d, want %d", me.Hand.Size(), hand+1)
+	}
+	if effectstest.FindBattlefieldCardForTest(g, insp) != nil {
+		t.Error("the Inspector Inspector was not sacrificed")
+	}
+}
+
+// s803bCastFreeCreature casts a vanilla creature with no mana cost from
+// `p`'s hand and lets it resolve.
+func s803bCastFreeCreature(t *testing.T, g *game.Game, p *game.Player, name, typeLine string) uuid.UUID {
+	t.Helper()
+	id := uuid.New()
+	g.WithWriteLock(func() {
+		p.Hand.PushTop(game.Card{InstanceID: id, Name: name, TypeLine: typeLine, Power: 2, Toughness: 2,
+			PrintedPTKnown: true, Owner: p.ID, Controller: p.ID})
+	})
+	if err := g.CastSpell(p.ID, id, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast %s: %v", name, err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	return id
 }
