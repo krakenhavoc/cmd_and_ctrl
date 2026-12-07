@@ -7737,6 +7737,7 @@ tail winota/entered-indestructible
 tail winter-soldier-icy-assassin/attach
 tail wishclaw-talisman/hand-it-over
 tail wondrous-crucible/copy-and-cast
+tail word/noted-as-enters
 tail words-of-war/draw-resumes
 tail worlds-within-worlds/return
 tail wormhole-warp/reveal

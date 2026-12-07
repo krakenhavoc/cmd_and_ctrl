@@ -447,7 +447,7 @@ func RulesTextOf(c *Card) string {
 			return t
 		}
 	}
-	if OracleRulesText == nil || c.OracleID == "" {
+	if OracleRulesText == nil {
 		return ""
 	}
 	t, _ := OracleRulesText(c.OracleID)
