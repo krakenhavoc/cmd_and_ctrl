@@ -6483,7 +6483,10 @@ export interface ProtectionView {
   // (#4307), "multicolored" (#4834), "mana_value_at_least" (value = N)
   // or "colorless" (a source with no colour, #5650), "mana_value"
   // (exactly N, #6149) or "permanents_with_counter" (value = the
-  // counter kind, #6149).
+  // counter kind, #6149). S82 S9-20 adds "name_sticker_letter" (value =
+  // the lowercase first letters of the name stickers on the permanent,
+  // empty for none; Knight in _____ Armor) and "modified_creatures"
+  // (no value; Louvaq, the Aberrant). Others show `printed` alone.
   kind: string;
   // What the rules compare — the wire colour ("R"), the lowercase
   // card type ("artifact"), the canonical singular subtype

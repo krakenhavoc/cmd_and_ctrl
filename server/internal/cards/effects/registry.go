@@ -1176,6 +1176,12 @@ func Register(spec Spec) {
 	if spec.Emblem != nil {
 		FileDef(game.EmblemKey(spec.OracleID), buildEmblemDef(*spec.Emblem))
 	}
+	if len(spec.MoreEmblems) > 0 && spec.Emblem == nil {
+		panic("effects: " + spec.Name + " declares MoreEmblems without an Emblem")
+	}
+	for i, e := range spec.MoreEmblems {
+		FileDef(game.EmblemVariantKey(spec.OracleID, i+2), buildEmblemDef(e))
+	}
 	// #665 / CR 707.9a: a card whose copy effect GRANTS an ability
 	// files that ability's own def, under "grant:<key>". Same map,
 	// same reason as the emblem: the copy carries the key in its

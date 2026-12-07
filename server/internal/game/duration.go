@@ -545,6 +545,12 @@ const (
 	// inserted: the enum's integer values are written into snapshot
 	// files.
 	WhilePinnedIsEnchanted
+	// WhilePinnedIsHaunted — "for as long as it remains haunted" (Kaya,
+	// Ghost Haunter's emblem, S82 S9-20): a card in exile haunts the pinned
+	// permanent as the object it is (IsHauntedForEffect, CR 702.55b). Once it
+	// is no longer haunted the effect is over for good (CR 611.2b).
+	// Appended, never inserted.
+	WhilePinnedIsHaunted
 
 	// durationConditionEnd is a sentinel, not a condition. Keep it
 	// LAST, for the reason durationKindEnd gives: an unknown condition
@@ -559,7 +565,7 @@ func (c DurationCondition) Known() bool { return c >= 0 && c < durationCondition
 // using it must name one.
 func (c DurationCondition) readsPin() bool {
 	return c == WhilePinnedHasCounter || c == WhilePinnedRemainsTapped || c == WhilePinnedPowerAtMostSource ||
-		c == WhileSourceAttachedToPinned || c == WhilePinnedIsEnchanted
+		c == WhileSourceAttachedToPinned || c == WhilePinnedIsEnchanted || c == WhilePinnedIsHaunted
 }
 
 // Known reports whether this binary can interpret the duration: its
@@ -1289,6 +1295,19 @@ func (g *Game) ForAsLongAsPinnedEnchantedDuration(object uuid.UUID) (Duration, b
 	return g.PinnedTo(Duration{Kind: ForAsLongAs, Condition: WhilePinnedIsEnchanted}, object), true
 }
 
+// ForAsLongAsPinnedHauntedDuration is "for as long as it remains haunted"
+// (Kaya, Ghost Haunter, S82 S9-20), pinned to `object` as the object it is
+// now. False when `object` is not on the battlefield or is not haunted: the
+// duration never starts (CR 611.2b).
+//
+// Caller must hold g.mu.
+func (g *Game) ForAsLongAsPinnedHauntedDuration(object uuid.UUID) (Duration, bool) {
+	if !g.IsHauntedForEffect(object) {
+		return Duration{}, false
+	}
+	return g.PinnedTo(Duration{Kind: ForAsLongAs, Condition: WhilePinnedIsHaunted}, object), true
+}
+
 // WhileAttachedToDuration is "for as long as <source> is attached to
 // <host>" (#2709): Dinosaur Headdress's copy of the equipped creature,
 // pinned to the host. False, so nothing is registered, when the source
@@ -1750,6 +1769,9 @@ func (g *Game) conditionHoldsLocked(d Duration, cond DurationCondition) bool {
 	case WhilePinnedIsEnchanted:
 		c, ok := g.pinnedOnBattlefieldLocked(d)
 		return ok && g.isEnchantedLocked(c.InstanceID)
+	case WhilePinnedIsHaunted:
+		c, ok := g.pinnedOnBattlefieldLocked(d)
+		return ok && g.IsHauntedForEffect(c.InstanceID)
 	case WhileSourceOnBattlefield, WhileYouControlSource, WhileYouControlSourceOnceItLands, WhileSourceRemainsTapped, WhileSourceOnceItLands:
 		return g.sourceConditionHoldsLocked(d, cond)
 	}

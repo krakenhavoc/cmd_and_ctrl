@@ -1887,6 +1887,9 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"PrintedColorless": defFieldInert,
 	// TeachCost is read as the spell resolves and by the taught creature's grant (teach.go).
 	"TeachCost": defFieldInert,
+	// GraveyardManaValue (Irrefutable Evidence, S82 S9-20) is a mana value
+	// read of a card in a graveyard; it triggers nothing.
+	"GraveyardManaValue": defFieldInert,
 
 	"Triggered": defFieldReactor, "Replacements": defFieldOwnRules,
 

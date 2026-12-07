@@ -2355,6 +2355,20 @@ type Spec struct {
 	// reach the harvester. See emblem.go and ADR 0064.
 	Emblem *EmblemSpec
 
+	// MoreEmblems are the further emblems this card's abilities create,
+	// for the rare card with more than one (Kaya, Ghost Haunter's −1 and
+	// −2, S82 S9-20). The i-th is filed under game.EmblemVariantKey(OracleID,
+	// i+2) and made by CreateEmblem{Variant: i+2}. Needs Emblem. Nil for
+	// every other card.
+	MoreEmblems []EmblemSpec
+
+	// GraveyardManaValue is "Treat this card's mana value as N while it's
+	// in your graveyard" (Irrefutable Evidence, S82 S9-20): every mana
+	// value read of the card in a graveyard (a collect evidence total, a
+	// "mana value N or less" predicate) sees N. A graveyard is always its
+	// owner's (CR 404.2). Zero for every other card.
+	GraveyardManaValue int
+
 	// Grants are the ability bundles this card's COPY effect can give
 	// the copy — "except … it has '<ability>'" (CR 707.9a). Nil for
 	// every card that grants none, which is nearly all of them.

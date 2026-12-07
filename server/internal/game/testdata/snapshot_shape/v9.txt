@@ -485,6 +485,7 @@ battlefield.cards[].perpetual[].mod.copy[].Toughness	number:int
 battlefield.cards[].perpetual[].mod.copy[].TypeLine	string
 battlefield.cards[].perpetual[].mod.copy[].VariableToughness	bool
 battlefield.cards[].perpetual[].mod.damageSince	number:int
+battlefield.cards[].perpetual[].mod.eachRandomUpTo	number:int
 battlefield.cards[].perpetual[].mod.exileLinked	bool
 battlefield.cards[].perpetual[].mod.extraRestrictions	number:uint8
 battlefield.cards[].perpetual[].mod.extraTurn	number:int
@@ -1483,6 +1484,7 @@ delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].Toughness	number:int
 delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].TypeLine	string
 delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].VariableToughness	bool
 delayedTriggers[].copiesSpell.card.perpetual[].mod.damageSince	number:int
+delayedTriggers[].copiesSpell.card.perpetual[].mod.eachRandomUpTo	number:int
 delayedTriggers[].copiesSpell.card.perpetual[].mod.exileLinked	bool
 delayedTriggers[].copiesSpell.card.perpetual[].mod.extraRestrictions	number:uint8
 delayedTriggers[].copiesSpell.card.perpetual[].mod.extraTurn	number:int
@@ -2900,6 +2902,7 @@ enteringTokens[].perpetual[].mod.copy[].Toughness	number:int
 enteringTokens[].perpetual[].mod.copy[].TypeLine	string
 enteringTokens[].perpetual[].mod.copy[].VariableToughness	bool
 enteringTokens[].perpetual[].mod.damageSince	number:int
+enteringTokens[].perpetual[].mod.eachRandomUpTo	number:int
 enteringTokens[].perpetual[].mod.exileLinked	bool
 enteringTokens[].perpetual[].mod.extraRestrictions	number:uint8
 enteringTokens[].perpetual[].mod.extraTurn	number:int
@@ -3957,6 +3960,7 @@ exile.cards[].perpetual[].mod.copy[].Toughness	number:int
 exile.cards[].perpetual[].mod.copy[].TypeLine	string
 exile.cards[].perpetual[].mod.copy[].VariableToughness	bool
 exile.cards[].perpetual[].mod.damageSince	number:int
+exile.cards[].perpetual[].mod.eachRandomUpTo	number:int
 exile.cards[].perpetual[].mod.exileLinked	bool
 exile.cards[].perpetual[].mod.extraRestrictions	number:uint8
 exile.cards[].perpetual[].mod.extraTurn	number:int
@@ -4552,6 +4556,7 @@ extraTurns[].effects[].mods[].copy[].Toughness	number:int
 extraTurns[].effects[].mods[].copy[].TypeLine	string
 extraTurns[].effects[].mods[].copy[].VariableToughness	bool
 extraTurns[].effects[].mods[].damageSince	number:int
+extraTurns[].effects[].mods[].eachRandomUpTo	number:int
 extraTurns[].effects[].mods[].exileLinked	bool
 extraTurns[].effects[].mods[].extraRestrictions	number:uint8
 extraTurns[].effects[].mods[].extraTurn	number:int
@@ -5349,6 +5354,7 @@ followUpParks[].then.records[].mods[].copy[].Toughness	number:int
 followUpParks[].then.records[].mods[].copy[].TypeLine	string
 followUpParks[].then.records[].mods[].copy[].VariableToughness	bool
 followUpParks[].then.records[].mods[].damageSince	number:int
+followUpParks[].then.records[].mods[].eachRandomUpTo	number:int
 followUpParks[].then.records[].mods[].exileLinked	bool
 followUpParks[].then.records[].mods[].extraRestrictions	number:uint8
 followUpParks[].then.records[].mods[].extraTurn	number:int
@@ -6180,6 +6186,7 @@ frozenEntries[].event.counterTail.then.records[].mods[].copy[].Toughness	number:
 frozenEntries[].event.counterTail.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.counterTail.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.counterTail.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.counterTail.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.counterTail.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.counterTail.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.counterTail.then.records[].mods[].extraTurn	number:int
@@ -6985,6 +6992,7 @@ frozenEntries[].event.damageTail.each.each.records[].mods[].copy[].Toughness	num
 frozenEntries[].event.damageTail.each.each.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.damageTail.each.each.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.damageTail.each.each.records[].mods[].damageSince	number:int
+frozenEntries[].event.damageTail.each.each.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.damageTail.each.each.records[].mods[].exileLinked	bool
 frozenEntries[].event.damageTail.each.each.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.damageTail.each.each.records[].mods[].extraTurn	number:int
@@ -7781,6 +7789,7 @@ frozenEntries[].event.damageTail.each.then.records[].mods[].copy[].Toughness	num
 frozenEntries[].event.damageTail.each.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.damageTail.each.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.damageTail.each.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.damageTail.each.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.damageTail.each.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.damageTail.each.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.damageTail.each.then.records[].mods[].extraTurn	number:int
@@ -8282,6 +8291,7 @@ frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].PlayerMust
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 frozenEntries[].event.damageTail.sourceLki.AttackTargetRestrictions[].SourceName	string
+frozenEntries[].event.damageTail.sourceLki.BarsControllersEffects	bool
 frozenEntries[].event.damageTail.sourceLki.BlockRequirements	array
 frozenEntries[].event.damageTail.sourceLki.BlockRequirements[]	object
 frozenEntries[].event.damageTail.sourceLki.BlockRequirements[].Attacker	object
@@ -8384,6 +8394,7 @@ frozenEntries[].event.damageTail.sourceLki.Supertypes[]	string
 frozenEntries[].event.damageTail.sourceLki.TargetingBars	array
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[]	object
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Abilities	bool
+frozenEntries[].event.damageTail.sourceLki.TargetingBars[].ControllersOwn	bool
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Label	string
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].OnlySubtypeClause	string
 frozenEntries[].event.damageTail.sourceLki.TargetingBars[].Quality	object
@@ -8979,6 +8990,7 @@ frozenEntries[].event.damageTail.then.records[].mods[].copy[].Toughness	number:i
 frozenEntries[].event.damageTail.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.damageTail.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.damageTail.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.damageTail.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.damageTail.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.damageTail.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.damageTail.then.records[].mods[].extraTurn	number:int
@@ -9938,6 +9950,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].copy[].
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.entryTail.batch.discard.legs.then.records[].mods[].extraTurn	number:int
@@ -10815,6 +10828,7 @@ frozenEntries[].event.entryTail.batch.then.records[].mods[].copy[].Toughness	num
 frozenEntries[].event.entryTail.batch.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.entryTail.batch.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.entryTail.batch.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.entryTail.batch.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.entryTail.batch.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.entryTail.batch.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.entryTail.batch.then.records[].mods[].extraTurn	number:int
@@ -11611,6 +11625,7 @@ frozenEntries[].event.entryTail.keyed.records[].mods[].copy[].Toughness	number:i
 frozenEntries[].event.entryTail.keyed.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.entryTail.keyed.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.entryTail.keyed.records[].mods[].damageSince	number:int
+frozenEntries[].event.entryTail.keyed.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.entryTail.keyed.records[].mods[].exileLinked	bool
 frozenEntries[].event.entryTail.keyed.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.entryTail.keyed.records[].mods[].extraTurn	number:int
@@ -12443,6 +12458,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].copy[].Tou
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].damageSince	number:int
+frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].exileLinked	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.entryTail.search.spec.thenTail.records[].mods[].extraTurn	number:int
@@ -13261,6 +13277,7 @@ frozenEntries[].event.entryTail.tokens.then.records[].mods[].copy[].Toughness	nu
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.entryTail.tokens.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.entryTail.tokens.then.records[].mods[].extraTurn	number:int
@@ -13948,6 +13965,7 @@ frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].Toughne
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].TypeLine	string
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].VariableToughness	bool
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.damageSince	number:int
+frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.eachRandomUpTo	number:int
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.exileLinked	bool
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.extraRestrictions	number:uint8
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.extraTurn	number:int
@@ -15013,6 +15031,7 @@ frozenEntries[].event.keywordActionTail.then.records[].mods[].copy[].Toughness	n
 frozenEntries[].event.keywordActionTail.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.keywordActionTail.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.keywordActionTail.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.keywordActionTail.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.keywordActionTail.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.keywordActionTail.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.keywordActionTail.then.records[].mods[].extraTurn	number:int
@@ -15838,6 +15857,7 @@ frozenEntries[].event.lifeTail.each.then.records[].mods[].copy[].Toughness	numbe
 frozenEntries[].event.lifeTail.each.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.lifeTail.each.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.lifeTail.each.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.lifeTail.each.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.lifeTail.each.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.lifeTail.each.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.lifeTail.each.then.records[].mods[].extraTurn	number:int
@@ -16637,6 +16657,7 @@ frozenEntries[].event.lifeTail.then.records[].mods[].copy[].Toughness	number:int
 frozenEntries[].event.lifeTail.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.lifeTail.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.lifeTail.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.lifeTail.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.lifeTail.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.lifeTail.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.lifeTail.then.records[].mods[].extraTurn	number:int
@@ -17308,6 +17329,7 @@ frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].Toughness	nu
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].TypeLine	string
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].VariableToughness	bool
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.damageSince	number:int
+frozenEntries[].event.millTail.run.planned[].perpetual[].mod.eachRandomUpTo	number:int
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.exileLinked	bool
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.extraRestrictions	number:uint8
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.extraTurn	number:int
@@ -18236,6 +18258,7 @@ frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].Toughness	numbe
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].TypeLine	string
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].VariableToughness	bool
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.damageSince	number:int
+frozenEntries[].event.millTail.run.seen[].perpetual[].mod.eachRandomUpTo	number:int
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.exileLinked	bool
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.extraRestrictions	number:uint8
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.extraTurn	number:int
@@ -19294,6 +19317,7 @@ frozenEntries[].event.millTail.run.then.records[].mods[].copy[].Toughness	number
 frozenEntries[].event.millTail.run.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.millTail.run.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.millTail.run.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.millTail.run.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.millTail.run.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.millTail.run.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.millTail.run.then.records[].mods[].extraTurn	number:int
@@ -20088,6 +20112,7 @@ frozenEntries[].event.millTail.then.records[].mods[].copy[].Toughness	number:int
 frozenEntries[].event.millTail.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.millTail.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.millTail.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.millTail.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.millTail.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.millTail.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.millTail.then.records[].mods[].extraTurn	number:int
@@ -20613,6 +20638,7 @@ frozenEntries[].event.sourceLki.AttackTargetRestrictions[].PlayerMustHaveActedLa
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 frozenEntries[].event.sourceLki.AttackTargetRestrictions[].SourceName	string
+frozenEntries[].event.sourceLki.BarsControllersEffects	bool
 frozenEntries[].event.sourceLki.BlockRequirements	array
 frozenEntries[].event.sourceLki.BlockRequirements[]	object
 frozenEntries[].event.sourceLki.BlockRequirements[].Attacker	object
@@ -20715,6 +20741,7 @@ frozenEntries[].event.sourceLki.Supertypes[]	string
 frozenEntries[].event.sourceLki.TargetingBars	array
 frozenEntries[].event.sourceLki.TargetingBars[]	object
 frozenEntries[].event.sourceLki.TargetingBars[].Abilities	bool
+frozenEntries[].event.sourceLki.TargetingBars[].ControllersOwn	bool
 frozenEntries[].event.sourceLki.TargetingBars[].Label	string
 frozenEntries[].event.sourceLki.TargetingBars[].OnlySubtypeClause	string
 frozenEntries[].event.sourceLki.TargetingBars[].Quality	object
@@ -21607,6 +21634,7 @@ frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].Toughness	nu
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].TypeLine	string
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].VariableToughness	bool
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.damageSince	number:int
+frozenEntries[].event.tokenGroups[].template.perpetual[].mod.eachRandomUpTo	number:int
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.exileLinked	bool
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.extraRestrictions	number:uint8
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.extraTurn	number:int
@@ -22666,6 +22694,7 @@ frozenEntries[].event.tokenTail.then.records[].mods[].copy[].Toughness	number:in
 frozenEntries[].event.tokenTail.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.tokenTail.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.tokenTail.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.tokenTail.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.tokenTail.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.tokenTail.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.tokenTail.then.records[].mods[].extraTurn	number:int
@@ -23351,6 +23380,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[]
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].TypeLine	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].VariableToughness	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.damageSince	number:int
+frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.eachRandomUpTo	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.exileLinked	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.extraRestrictions	number:uint8
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.extraTurn	number:int
@@ -24293,6 +24323,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.damageSince	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.eachRandomUpTo	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.exileLinked	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.extraRestrictions	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.extraTurn	number:int
@@ -25221,6 +25252,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Tou
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.damageSince	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.eachRandomUpTo	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.exileLinked	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.extraRestrictions	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.extraTurn	number:int
@@ -26279,6 +26311,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].copy[].Toug
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.records[].mods[].extraTurn	number:int
@@ -27111,6 +27144,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].copy[
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].damageSince	number:int
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].exileLinked	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.records[].mods[].extraTurn	number:int
@@ -27905,6 +27939,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].copy[].Toughness
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.then.records[].mods[].extraTurn	number:int
@@ -28719,6 +28754,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].copy[].Toughne
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.zoneRoute.discardLegs.then.records[].mods[].extraTurn	number:int
@@ -29610,6 +29646,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].copy[].Toughn
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].copy[].TypeLine	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].copy[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].damageSince	number:int
+frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].eachRandomUpTo	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].exileLinked	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].extraRestrictions	number:uint8
 frozenEntries[].event.zoneRoute.faceDownLegs.then.records[].mods[].extraTurn	number:int
@@ -30276,6 +30313,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Toughn
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].TypeLine	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.damageSince	number:int
+frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.eachRandomUpTo	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.exileLinked	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.extraRestrictions	number:uint8
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.extraTurn	number:int
@@ -31051,6 +31089,7 @@ heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].PlayerMust
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 heldCombatDamage.answers[].frame.SourceLKI.AttackTargetRestrictions[].SourceName	string
+heldCombatDamage.answers[].frame.SourceLKI.BarsControllersEffects	bool
 heldCombatDamage.answers[].frame.SourceLKI.BlockRequirements	array
 heldCombatDamage.answers[].frame.SourceLKI.BlockRequirements[]	object
 heldCombatDamage.answers[].frame.SourceLKI.BlockRequirements[].Attacker	object
@@ -31153,6 +31192,7 @@ heldCombatDamage.answers[].frame.SourceLKI.Supertypes[]	string
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars	array
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[]	object
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Abilities	bool
+heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].ControllersOwn	bool
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Label	string
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].OnlySubtypeClause	string
 heldCombatDamage.answers[].frame.SourceLKI.TargetingBars[].Quality	object
@@ -31460,6 +31500,7 @@ lastKnownBattlefield{}.AttackTargetRestrictions[].PlayerMustHaveActedLastTurn	bo
 lastKnownBattlefield{}.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 lastKnownBattlefield{}.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 lastKnownBattlefield{}.AttackTargetRestrictions[].SourceName	string
+lastKnownBattlefield{}.BarsControllersEffects	bool
 lastKnownBattlefield{}.BlockRequirements	array
 lastKnownBattlefield{}.BlockRequirements[]	object
 lastKnownBattlefield{}.BlockRequirements[].Attacker	object
@@ -31562,6 +31603,7 @@ lastKnownBattlefield{}.Supertypes[]	string
 lastKnownBattlefield{}.TargetingBars	array
 lastKnownBattlefield{}.TargetingBars[]	object
 lastKnownBattlefield{}.TargetingBars[].Abilities	bool
+lastKnownBattlefield{}.TargetingBars[].ControllersOwn	bool
 lastKnownBattlefield{}.TargetingBars[].Label	string
 lastKnownBattlefield{}.TargetingBars[].OnlySubtypeClause	string
 lastKnownBattlefield{}.TargetingBars[].Quality	object
@@ -31872,6 +31914,7 @@ lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].PlayerMustHave
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 lastKnownPermanents{}[].characteristic.AttackTargetRestrictions[].SourceName	string
+lastKnownPermanents{}[].characteristic.BarsControllersEffects	bool
 lastKnownPermanents{}[].characteristic.BlockRequirements	array
 lastKnownPermanents{}[].characteristic.BlockRequirements[]	object
 lastKnownPermanents{}[].characteristic.BlockRequirements[].Attacker	object
@@ -31974,6 +32017,7 @@ lastKnownPermanents{}[].characteristic.Supertypes[]	string
 lastKnownPermanents{}[].characteristic.TargetingBars	array
 lastKnownPermanents{}[].characteristic.TargetingBars[]	object
 lastKnownPermanents{}[].characteristic.TargetingBars[].Abilities	bool
+lastKnownPermanents{}[].characteristic.TargetingBars[].ControllersOwn	bool
 lastKnownPermanents{}[].characteristic.TargetingBars[].Label	string
 lastKnownPermanents{}[].characteristic.TargetingBars[].OnlySubtypeClause	string
 lastKnownPermanents{}[].characteristic.TargetingBars[].Quality	object
@@ -32068,6 +32112,7 @@ lastKnownPermanents{}[].linkedPermanent	object
 lastKnownPermanents{}[].linkedPermanent.epoch	number:int
 lastKnownPermanents{}[].linkedPermanent.id	custom(uuid.UUID)
 lastKnownPermanents{}[].manaValue	number:int
+lastKnownPermanents{}[].modified	bool
 lastKnownPermanents{}[].monstrous	bool
 lastKnownPermanents{}[].namedTribe	string
 lastKnownPermanents{}[].notes	array
@@ -32565,6 +32610,7 @@ lastKnownStack[].card.perpetual[].mod.copy[].Toughness	number:int
 lastKnownStack[].card.perpetual[].mod.copy[].TypeLine	string
 lastKnownStack[].card.perpetual[].mod.copy[].VariableToughness	bool
 lastKnownStack[].card.perpetual[].mod.damageSince	number:int
+lastKnownStack[].card.perpetual[].mod.eachRandomUpTo	number:int
 lastKnownStack[].card.perpetual[].mod.exileLinked	bool
 lastKnownStack[].card.perpetual[].mod.extraRestrictions	number:uint8
 lastKnownStack[].card.perpetual[].mod.extraTurn	number:int
@@ -34032,6 +34078,7 @@ match.decks[].fixed[].perpetual[].mod.copy[].Toughness	number:int
 match.decks[].fixed[].perpetual[].mod.copy[].TypeLine	string
 match.decks[].fixed[].perpetual[].mod.copy[].VariableToughness	bool
 match.decks[].fixed[].perpetual[].mod.damageSince	number:int
+match.decks[].fixed[].perpetual[].mod.eachRandomUpTo	number:int
 match.decks[].fixed[].perpetual[].mod.exileLinked	bool
 match.decks[].fixed[].perpetual[].mod.extraRestrictions	number:uint8
 match.decks[].fixed[].perpetual[].mod.extraTurn	number:int
@@ -34958,6 +35005,7 @@ match.decks[].main[].perpetual[].mod.copy[].Toughness	number:int
 match.decks[].main[].perpetual[].mod.copy[].TypeLine	string
 match.decks[].main[].perpetual[].mod.copy[].VariableToughness	bool
 match.decks[].main[].perpetual[].mod.damageSince	number:int
+match.decks[].main[].perpetual[].mod.eachRandomUpTo	number:int
 match.decks[].main[].perpetual[].mod.exileLinked	bool
 match.decks[].main[].perpetual[].mod.extraRestrictions	number:uint8
 match.decks[].main[].perpetual[].mod.extraTurn	number:int
@@ -35887,6 +35935,7 @@ match.decks[].side[].perpetual[].mod.copy[].Toughness	number:int
 match.decks[].side[].perpetual[].mod.copy[].TypeLine	string
 match.decks[].side[].perpetual[].mod.copy[].VariableToughness	bool
 match.decks[].side[].perpetual[].mod.damageSince	number:int
+match.decks[].side[].perpetual[].mod.eachRandomUpTo	number:int
 match.decks[].side[].perpetual[].mod.exileLinked	bool
 match.decks[].side[].perpetual[].mod.extraRestrictions	number:uint8
 match.decks[].side[].perpetual[].mod.extraTurn	number:int
@@ -36993,6 +37042,7 @@ movesAwaitingTokens[].counterTail.then.records[].mods[].copy[].Toughness	number:
 movesAwaitingTokens[].counterTail.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].counterTail.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].counterTail.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].counterTail.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].counterTail.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].counterTail.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].counterTail.then.records[].mods[].extraTurn	number:int
@@ -37798,6 +37848,7 @@ movesAwaitingTokens[].damageTail.each.each.records[].mods[].copy[].Toughness	num
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].damageTail.each.each.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].damageTail.each.each.records[].mods[].extraTurn	number:int
@@ -38594,6 +38645,7 @@ movesAwaitingTokens[].damageTail.each.then.records[].mods[].copy[].Toughness	num
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].damageTail.each.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].damageTail.each.then.records[].mods[].extraTurn	number:int
@@ -39095,6 +39147,7 @@ movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].PlayerMust
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.sourceLki.AttackTargetRestrictions[].SourceName	string
+movesAwaitingTokens[].damageTail.sourceLki.BarsControllersEffects	bool
 movesAwaitingTokens[].damageTail.sourceLki.BlockRequirements	array
 movesAwaitingTokens[].damageTail.sourceLki.BlockRequirements[]	object
 movesAwaitingTokens[].damageTail.sourceLki.BlockRequirements[].Attacker	object
@@ -39197,6 +39250,7 @@ movesAwaitingTokens[].damageTail.sourceLki.Supertypes[]	string
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars	array
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[]	object
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Abilities	bool
+movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].ControllersOwn	bool
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Label	string
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].OnlySubtypeClause	string
 movesAwaitingTokens[].damageTail.sourceLki.TargetingBars[].Quality	object
@@ -39792,6 +39846,7 @@ movesAwaitingTokens[].damageTail.then.records[].mods[].copy[].Toughness	number:i
 movesAwaitingTokens[].damageTail.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].damageTail.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].damageTail.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].damageTail.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].damageTail.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].damageTail.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].damageTail.then.records[].mods[].extraTurn	number:int
@@ -40751,6 +40806,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].copy[].
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.records[].mods[].extraTurn	number:int
@@ -41628,6 +41684,7 @@ movesAwaitingTokens[].entryTail.batch.then.records[].mods[].copy[].Toughness	num
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].entryTail.batch.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].entryTail.batch.then.records[].mods[].extraTurn	number:int
@@ -42424,6 +42481,7 @@ movesAwaitingTokens[].entryTail.keyed.records[].mods[].copy[].Toughness	number:i
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].entryTail.keyed.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].entryTail.keyed.records[].mods[].extraTurn	number:int
@@ -43256,6 +43314,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].copy[].Tou
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].entryTail.search.spec.thenTail.records[].mods[].extraTurn	number:int
@@ -44074,6 +44133,7 @@ movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].copy[].Toughness	nu
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].entryTail.tokens.then.records[].mods[].extraTurn	number:int
@@ -44761,6 +44821,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].Toughne
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].TypeLine	string
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].VariableToughness	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.damageSince	number:int
+movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.eachRandomUpTo	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.exileLinked	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.extraRestrictions	number:uint8
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.extraTurn	number:int
@@ -45826,6 +45887,7 @@ movesAwaitingTokens[].keywordActionTail.then.records[].mods[].copy[].Toughness	n
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].keywordActionTail.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].keywordActionTail.then.records[].mods[].extraTurn	number:int
@@ -46651,6 +46713,7 @@ movesAwaitingTokens[].lifeTail.each.then.records[].mods[].copy[].Toughness	numbe
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].lifeTail.each.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].lifeTail.each.then.records[].mods[].extraTurn	number:int
@@ -47450,6 +47513,7 @@ movesAwaitingTokens[].lifeTail.then.records[].mods[].copy[].Toughness	number:int
 movesAwaitingTokens[].lifeTail.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].lifeTail.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].lifeTail.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].lifeTail.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].lifeTail.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].lifeTail.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].lifeTail.then.records[].mods[].extraTurn	number:int
@@ -48121,6 +48185,7 @@ movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].Toughness	nu
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].TypeLine	string
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].VariableToughness	bool
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.damageSince	number:int
+movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.eachRandomUpTo	number:int
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.exileLinked	bool
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.extraRestrictions	number:uint8
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.extraTurn	number:int
@@ -49049,6 +49114,7 @@ movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].Toughness	numbe
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].TypeLine	string
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].VariableToughness	bool
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.damageSince	number:int
+movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.eachRandomUpTo	number:int
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.exileLinked	bool
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.extraRestrictions	number:uint8
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.extraTurn	number:int
@@ -50107,6 +50173,7 @@ movesAwaitingTokens[].millTail.run.then.records[].mods[].copy[].Toughness	number
 movesAwaitingTokens[].millTail.run.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].millTail.run.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].millTail.run.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].millTail.run.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].millTail.run.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].millTail.run.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].millTail.run.then.records[].mods[].extraTurn	number:int
@@ -50901,6 +50968,7 @@ movesAwaitingTokens[].millTail.then.records[].mods[].copy[].Toughness	number:int
 movesAwaitingTokens[].millTail.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].millTail.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].millTail.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].millTail.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].millTail.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].millTail.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].millTail.then.records[].mods[].extraTurn	number:int
@@ -51426,6 +51494,7 @@ movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].PlayerMustHaveActedLa
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 movesAwaitingTokens[].sourceLki.AttackTargetRestrictions[].SourceName	string
+movesAwaitingTokens[].sourceLki.BarsControllersEffects	bool
 movesAwaitingTokens[].sourceLki.BlockRequirements	array
 movesAwaitingTokens[].sourceLki.BlockRequirements[]	object
 movesAwaitingTokens[].sourceLki.BlockRequirements[].Attacker	object
@@ -51528,6 +51597,7 @@ movesAwaitingTokens[].sourceLki.Supertypes[]	string
 movesAwaitingTokens[].sourceLki.TargetingBars	array
 movesAwaitingTokens[].sourceLki.TargetingBars[]	object
 movesAwaitingTokens[].sourceLki.TargetingBars[].Abilities	bool
+movesAwaitingTokens[].sourceLki.TargetingBars[].ControllersOwn	bool
 movesAwaitingTokens[].sourceLki.TargetingBars[].Label	string
 movesAwaitingTokens[].sourceLki.TargetingBars[].OnlySubtypeClause	string
 movesAwaitingTokens[].sourceLki.TargetingBars[].Quality	object
@@ -52420,6 +52490,7 @@ movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].Toughness	nu
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].TypeLine	string
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].VariableToughness	bool
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.damageSince	number:int
+movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.eachRandomUpTo	number:int
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.exileLinked	bool
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.extraRestrictions	number:uint8
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.extraTurn	number:int
@@ -53479,6 +53550,7 @@ movesAwaitingTokens[].tokenTail.then.records[].mods[].copy[].Toughness	number:in
 movesAwaitingTokens[].tokenTail.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].tokenTail.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].tokenTail.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].tokenTail.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].tokenTail.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].tokenTail.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].tokenTail.then.records[].mods[].extraTurn	number:int
@@ -54164,6 +54236,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[]
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[].TypeLine	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[].VariableToughness	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.damageSince	number:int
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.eachRandomUpTo	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.exileLinked	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.extraRestrictions	number:uint8
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.extraTurn	number:int
@@ -55106,6 +55179,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.damageSince	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.eachRandomUpTo	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.exileLinked	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.extraRestrictions	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.extraTurn	number:int
@@ -56034,6 +56108,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Tou
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.damageSince	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.eachRandomUpTo	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.exileLinked	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.extraRestrictions	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.extraTurn	number:int
@@ -57092,6 +57167,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].copy[].Toug
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.records[].mods[].extraTurn	number:int
@@ -57924,6 +58000,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].copy[
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.records[].mods[].extraTurn	number:int
@@ -58718,6 +58795,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].copy[].Toughness
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.then.records[].mods[].extraTurn	number:int
@@ -59532,6 +59610,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].copy[].Toughne
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].zoneRoute.discardLegs.then.records[].mods[].extraTurn	number:int
@@ -60423,6 +60502,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].copy[].Toughn
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].copy[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].copy[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].damageSince	number:int
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].eachRandomUpTo	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].exileLinked	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].extraRestrictions	number:uint8
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.records[].mods[].extraTurn	number:int
@@ -61089,6 +61169,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Toughn
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.damageSince	number:int
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.eachRandomUpTo	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.exileLinked	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.extraRestrictions	number:uint8
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.extraTurn	number:int
@@ -63749,6 +63830,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].To
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.damageSince	number:int
+pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.exileLinked	bool
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.extraTurn	number:int
@@ -64697,6 +64779,7 @@ pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].To
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.damageSince	number:int
+pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.exileLinked	bool
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.extraTurn	number:int
@@ -65760,6 +65843,7 @@ pendingChoices[].attackSplit.tail.records[].mods[].copy[].Toughness	number:int
 pendingChoices[].attackSplit.tail.records[].mods[].copy[].TypeLine	string
 pendingChoices[].attackSplit.tail.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].attackSplit.tail.records[].mods[].damageSince	number:int
+pendingChoices[].attackSplit.tail.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].attackSplit.tail.records[].mods[].exileLinked	bool
 pendingChoices[].attackSplit.tail.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].attackSplit.tail.records[].mods[].extraTurn	number:int
@@ -66421,6 +66505,7 @@ pendingChoices[].attackSplit.template.perpetual[].mod.copy[].Toughness	number:in
 pendingChoices[].attackSplit.template.perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].attackSplit.template.perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].attackSplit.template.perpetual[].mod.damageSince	number:int
+pendingChoices[].attackSplit.template.perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].attackSplit.template.perpetual[].mod.exileLinked	bool
 pendingChoices[].attackSplit.template.perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].attackSplit.template.perpetual[].mod.extraTurn	number:int
@@ -67805,6 +67890,7 @@ pendingChoices[].copyWalk.src.perpetual[].mod.copy[].Toughness	number:int
 pendingChoices[].copyWalk.src.perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].copyWalk.src.perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].copyWalk.src.perpetual[].mod.damageSince	number:int
+pendingChoices[].copyWalk.src.perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].copyWalk.src.perpetual[].mod.exileLinked	bool
 pendingChoices[].copyWalk.src.perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].copyWalk.src.perpetual[].mod.extraTurn	number:int
@@ -68647,6 +68733,7 @@ pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].PlayerMus
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].damageAssignment.SourceLKI.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].damageAssignment.SourceLKI.BarsControllersEffects	bool
 pendingChoices[].damageAssignment.SourceLKI.BlockRequirements	array
 pendingChoices[].damageAssignment.SourceLKI.BlockRequirements[]	object
 pendingChoices[].damageAssignment.SourceLKI.BlockRequirements[].Attacker	object
@@ -68749,6 +68836,7 @@ pendingChoices[].damageAssignment.SourceLKI.Supertypes[]	string
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars	array
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[]	object
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Abilities	bool
+pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].ControllersOwn	bool
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Label	string
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].damageAssignment.SourceLKI.TargetingBars[].Quality	object
@@ -69380,6 +69468,7 @@ pendingChoices[].diceRoll.then.records[].mods[].copy[].Toughness	number:int
 pendingChoices[].diceRoll.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].diceRoll.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].diceRoll.then.records[].mods[].damageSince	number:int
+pendingChoices[].diceRoll.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].diceRoll.then.records[].mods[].exileLinked	bool
 pendingChoices[].diceRoll.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].diceRoll.then.records[].mods[].extraTurn	number:int
@@ -69917,6 +70006,7 @@ pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].PlayerMust
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].lki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].divideShield.staged[].lki.BarsControllersEffects	bool
 pendingChoices[].divideShield.staged[].lki.BlockRequirements	array
 pendingChoices[].divideShield.staged[].lki.BlockRequirements[]	object
 pendingChoices[].divideShield.staged[].lki.BlockRequirements[].Attacker	object
@@ -70019,6 +70109,7 @@ pendingChoices[].divideShield.staged[].lki.Supertypes[]	string
 pendingChoices[].divideShield.staged[].lki.TargetingBars	array
 pendingChoices[].divideShield.staged[].lki.TargetingBars[]	object
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Abilities	bool
+pendingChoices[].divideShield.staged[].lki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Label	string
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].divideShield.staged[].lki.TargetingBars[].Quality	object
@@ -70314,6 +70405,7 @@ pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].Play
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].divideShield.staged[].sourceLki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].divideShield.staged[].sourceLki.BarsControllersEffects	bool
 pendingChoices[].divideShield.staged[].sourceLki.BlockRequirements	array
 pendingChoices[].divideShield.staged[].sourceLki.BlockRequirements[]	object
 pendingChoices[].divideShield.staged[].sourceLki.BlockRequirements[].Attacker	object
@@ -70416,6 +70508,7 @@ pendingChoices[].divideShield.staged[].sourceLki.Supertypes[]	string
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars	array
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[]	object
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Abilities	bool
+pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Label	string
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].divideShield.staged[].sourceLki.TargetingBars[].Quality	object
@@ -71018,6 +71111,7 @@ pendingChoices[].divideShield.walk.each.records[].mods[].copy[].Toughness	number
 pendingChoices[].divideShield.walk.each.records[].mods[].copy[].TypeLine	string
 pendingChoices[].divideShield.walk.each.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].divideShield.walk.each.records[].mods[].damageSince	number:int
+pendingChoices[].divideShield.walk.each.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].divideShield.walk.each.records[].mods[].exileLinked	bool
 pendingChoices[].divideShield.walk.each.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].divideShield.walk.each.records[].mods[].extraTurn	number:int
@@ -71814,6 +71908,7 @@ pendingChoices[].divideShield.walk.then.records[].mods[].copy[].Toughness	number
 pendingChoices[].divideShield.walk.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].divideShield.walk.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].divideShield.walk.then.records[].mods[].damageSince	number:int
+pendingChoices[].divideShield.walk.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].divideShield.walk.then.records[].mods[].exileLinked	bool
 pendingChoices[].divideShield.walk.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].divideShield.walk.then.records[].mods[].extraTurn	number:int
@@ -72616,6 +72711,7 @@ pendingChoices[].libraryOrder.then.records[].mods[].copy[].Toughness	number:int
 pendingChoices[].libraryOrder.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].libraryOrder.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].libraryOrder.then.records[].mods[].damageSince	number:int
+pendingChoices[].libraryOrder.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].libraryOrder.then.records[].mods[].exileLinked	bool
 pendingChoices[].libraryOrder.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].libraryOrder.then.records[].mods[].extraTurn	number:int
@@ -73478,6 +73574,7 @@ pendingChoices[].nameThen.records[].mods[].copy[].Toughness	number:int
 pendingChoices[].nameThen.records[].mods[].copy[].TypeLine	string
 pendingChoices[].nameThen.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].nameThen.records[].mods[].damageSince	number:int
+pendingChoices[].nameThen.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].nameThen.records[].mods[].exileLinked	bool
 pendingChoices[].nameThen.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].nameThen.records[].mods[].extraTurn	number:int
@@ -74824,6 +74921,7 @@ pendingChoices[].pickTail.records[].mods[].copy[].Toughness	number:int
 pendingChoices[].pickTail.records[].mods[].copy[].TypeLine	string
 pendingChoices[].pickTail.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].pickTail.records[].mods[].damageSince	number:int
+pendingChoices[].pickTail.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].pickTail.records[].mods[].exileLinked	bool
 pendingChoices[].pickTail.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].pickTail.records[].mods[].extraTurn	number:int
@@ -75670,6 +75768,7 @@ pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].copy[
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.counterTail.then.records[].mods[].extraTurn	number:int
@@ -76475,6 +76574,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].c
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.damageTail.each.each.records[].mods[].extraTurn	number:int
@@ -77271,6 +77371,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].c
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.damageTail.each.then.records[].mods[].extraTurn	number:int
@@ -77772,6 +77873,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestri
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.sourceLki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].replacementResume.event.damageTail.sourceLki.BarsControllersEffects	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.BlockRequirements	array
 pendingChoices[].replacementResume.event.damageTail.sourceLki.BlockRequirements[]	object
 pendingChoices[].replacementResume.event.damageTail.sourceLki.BlockRequirements[].Attacker	object
@@ -77874,6 +77976,7 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.Supertypes[]	strin
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars	array
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[]	object
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Abilities	bool
+pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Label	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.TargetingBars[].Quality	object
@@ -78469,6 +78572,7 @@ pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].copy[]
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.damageTail.then.records[].mods[].extraTurn	number:int
@@ -79428,6 +79532,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.recor
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.records[].mods[].extraTurn	number:int
@@ -80305,6 +80410,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].c
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.entryTail.batch.then.records[].mods[].extraTurn	number:int
@@ -81101,6 +81207,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].copy[]
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.entryTail.keyed.records[].mods[].extraTurn	number:int
@@ -81933,6 +82040,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.records[].mods[].extraTurn	number:int
@@ -82751,6 +82859,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.entryTail.tokens.then.records[].mods[].extraTurn	number:int
@@ -83438,6 +83547,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[]
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.damageSince	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.exileLinked	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.extraTurn	number:int
@@ -84503,6 +84613,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[]
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.then.records[].mods[].extraTurn	number:int
@@ -85328,6 +85439,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].cop
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.lifeTail.each.then.records[].mods[].extraTurn	number:int
@@ -86127,6 +86239,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].copy[].T
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.lifeTail.then.records[].mods[].extraTurn	number:int
@@ -86798,6 +86911,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.damageSince	number:int
+pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.exileLinked	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.extraTurn	number:int
@@ -87726,6 +87840,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.cop
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.damageSince	number:int
+pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.exileLinked	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.extraTurn	number:int
@@ -88784,6 +88899,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].copy
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.then.records[].mods[].extraTurn	number:int
@@ -89578,6 +89694,7 @@ pendingChoices[].replacementResume.event.millTail.then.records[].mods[].copy[].T
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.millTail.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.millTail.then.records[].mods[].extraTurn	number:int
@@ -90103,6 +90220,7 @@ pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].Pl
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.sourceLki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].replacementResume.event.sourceLki.BarsControllersEffects	bool
 pendingChoices[].replacementResume.event.sourceLki.BlockRequirements	array
 pendingChoices[].replacementResume.event.sourceLki.BlockRequirements[]	object
 pendingChoices[].replacementResume.event.sourceLki.BlockRequirements[].Attacker	object
@@ -90205,6 +90323,7 @@ pendingChoices[].replacementResume.event.sourceLki.Supertypes[]	string
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars	array
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[]	object
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Abilities	bool
+pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Label	string
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].replacementResume.event.sourceLki.TargetingBars[].Quality	object
@@ -91097,6 +91216,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.damageSince	number:int
+pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.exileLinked	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.extraTurn	number:int
@@ -92156,6 +92276,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].copy[].
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.tokenTail.then.records[].mods[].extraTurn	number:int
@@ -92841,6 +92962,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.per
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.damageSince	number:int
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.exileLinked	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.extraTurn	number:int
@@ -93783,6 +93905,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perp
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.damageSince	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.exileLinked	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.extraTurn	number:int
@@ -94711,6 +94834,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetu
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.damageSince	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.exileLinked	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.extraTurn	number:int
@@ -95769,6 +95893,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[]
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.records[].mods[].extraTurn	number:int
@@ -96601,6 +96726,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.rec
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.records[].mods[].extraTurn	number:int
@@ -97395,6 +97521,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.records[].mods[].extraTurn	number:int
@@ -98209,6 +98336,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mo
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.records[].mods[].extraTurn	number:int
@@ -99100,6 +99228,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].m
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].copy[].TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].damageSince	number:int
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].exileLinked	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.records[].mods[].extraTurn	number:int
@@ -99766,6 +99895,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.damageSince	number:int
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.exileLinked	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.extraTurn	number:int
@@ -100856,6 +100986,7 @@ pendingChoices[].scryThen.records[].mods[].copy[].Toughness	number:int
 pendingChoices[].scryThen.records[].mods[].copy[].TypeLine	string
 pendingChoices[].scryThen.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].scryThen.records[].mods[].damageSince	number:int
+pendingChoices[].scryThen.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].scryThen.records[].mods[].exileLinked	bool
 pendingChoices[].scryThen.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].scryThen.records[].mods[].extraTurn	number:int
@@ -101704,6 +101835,7 @@ pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].copy[].Toughness	nu
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].copy[].TypeLine	string
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].copy[].VariableToughness	bool
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].damageSince	number:int
+pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].eachRandomUpTo	number:int
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].exileLinked	bool
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].extraRestrictions	number:uint8
 pendingChoices[].searchPrompt.spec.thenTail.records[].mods[].extraTurn	number:int
@@ -102045,6 +102177,7 @@ pendingChoices[].sourceShield.prevent.Duration.Player	custom(uuid.UUID)
 pendingChoices[].sourceShield.prevent.Duration.Source	custom(uuid.UUID)
 pendingChoices[].sourceShield.prevent.Duration.SourceEnteredAt	number:int64
 pendingChoices[].sourceShield.prevent.Duration.SourceEpoch	number:int
+pendingChoices[].sourceShield.prevent.EachRandomUpTo	number:int
 pendingChoices[].sourceShield.prevent.EffectSource	custom(uuid.UUID)
 pendingChoices[].sourceShield.prevent.Filter	object
 pendingChoices[].sourceShield.prevent.Filter.causedByTargeting	bool
@@ -102592,6 +102725,7 @@ pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].PlayerMustHaveA
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.lki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].targetWalk.frame.lki.BarsControllersEffects	bool
 pendingChoices[].targetWalk.frame.lki.BlockRequirements	array
 pendingChoices[].targetWalk.frame.lki.BlockRequirements[]	object
 pendingChoices[].targetWalk.frame.lki.BlockRequirements[].Attacker	object
@@ -102694,6 +102828,7 @@ pendingChoices[].targetWalk.frame.lki.Supertypes[]	string
 pendingChoices[].targetWalk.frame.lki.TargetingBars	array
 pendingChoices[].targetWalk.frame.lki.TargetingBars[]	object
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Abilities	bool
+pendingChoices[].targetWalk.frame.lki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Label	string
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].targetWalk.frame.lki.TargetingBars[].Quality	object
@@ -103196,6 +103331,7 @@ pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].Toughness	number
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.damageSince	number:int
+pendingChoices[].targetWalk.frame.source.perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.exileLinked	bool
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.extraTurn	number:int
@@ -104121,6 +104257,7 @@ pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].PlayerMustHaveActed
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].PowerAtMostHandOf	custom(uuid.UUID)
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].Source	custom(uuid.UUID)
 pendingChoices[].triggerFrame.lki.AttackTargetRestrictions[].SourceName	string
+pendingChoices[].triggerFrame.lki.BarsControllersEffects	bool
 pendingChoices[].triggerFrame.lki.BlockRequirements	array
 pendingChoices[].triggerFrame.lki.BlockRequirements[]	object
 pendingChoices[].triggerFrame.lki.BlockRequirements[].Attacker	object
@@ -104223,6 +104360,7 @@ pendingChoices[].triggerFrame.lki.Supertypes[]	string
 pendingChoices[].triggerFrame.lki.TargetingBars	array
 pendingChoices[].triggerFrame.lki.TargetingBars[]	object
 pendingChoices[].triggerFrame.lki.TargetingBars[].Abilities	bool
+pendingChoices[].triggerFrame.lki.TargetingBars[].ControllersOwn	bool
 pendingChoices[].triggerFrame.lki.TargetingBars[].Label	string
 pendingChoices[].triggerFrame.lki.TargetingBars[].OnlySubtypeClause	string
 pendingChoices[].triggerFrame.lki.TargetingBars[].Quality	object
@@ -104725,6 +104863,7 @@ pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].Toughness	number:int
 pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].TypeLine	string
 pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].VariableToughness	bool
 pendingChoices[].triggerFrame.source.perpetual[].mod.damageSince	number:int
+pendingChoices[].triggerFrame.source.perpetual[].mod.eachRandomUpTo	number:int
 pendingChoices[].triggerFrame.source.perpetual[].mod.exileLinked	bool
 pendingChoices[].triggerFrame.source.perpetual[].mod.extraRestrictions	number:uint8
 pendingChoices[].triggerFrame.source.perpetual[].mod.extraTurn	number:int
@@ -105887,6 +106026,7 @@ phaseEffects[].effect.mods[].copy[].Toughness	number:int
 phaseEffects[].effect.mods[].copy[].TypeLine	string
 phaseEffects[].effect.mods[].copy[].VariableToughness	bool
 phaseEffects[].effect.mods[].damageSince	number:int
+phaseEffects[].effect.mods[].eachRandomUpTo	number:int
 phaseEffects[].effect.mods[].exileLinked	bool
 phaseEffects[].effect.mods[].extraRestrictions	number:uint8
 phaseEffects[].effect.mods[].extraTurn	number:int
@@ -106545,6 +106685,7 @@ phasedOut.cards[].perpetual[].mod.copy[].Toughness	number:int
 phasedOut.cards[].perpetual[].mod.copy[].TypeLine	string
 phasedOut.cards[].perpetual[].mod.copy[].VariableToughness	bool
 phasedOut.cards[].perpetual[].mod.damageSince	number:int
+phasedOut.cards[].perpetual[].mod.eachRandomUpTo	number:int
 phasedOut.cards[].perpetual[].mod.exileLinked	bool
 phasedOut.cards[].perpetual[].mod.extraRestrictions	number:uint8
 phasedOut.cards[].perpetual[].mod.extraTurn	number:int
@@ -107479,6 +107620,7 @@ planechase.deck.cards[].perpetual[].mod.copy[].Toughness	number:int
 planechase.deck.cards[].perpetual[].mod.copy[].TypeLine	string
 planechase.deck.cards[].perpetual[].mod.copy[].VariableToughness	bool
 planechase.deck.cards[].perpetual[].mod.damageSince	number:int
+planechase.deck.cards[].perpetual[].mod.eachRandomUpTo	number:int
 planechase.deck.cards[].perpetual[].mod.exileLinked	bool
 planechase.deck.cards[].perpetual[].mod.extraRestrictions	number:uint8
 planechase.deck.cards[].perpetual[].mod.extraTurn	number:int
@@ -108410,6 +108552,7 @@ planechase.faceUp.cards[].perpetual[].mod.copy[].Toughness	number:int
 planechase.faceUp.cards[].perpetual[].mod.copy[].TypeLine	string
 planechase.faceUp.cards[].perpetual[].mod.copy[].VariableToughness	bool
 planechase.faceUp.cards[].perpetual[].mod.damageSince	number:int
+planechase.faceUp.cards[].perpetual[].mod.eachRandomUpTo	number:int
 planechase.faceUp.cards[].perpetual[].mod.exileLinked	bool
 planechase.faceUp.cards[].perpetual[].mod.extraRestrictions	number:uint8
 planechase.faceUp.cards[].perpetual[].mod.extraTurn	number:int
@@ -109609,6 +109752,7 @@ resolving.card.perpetual[].mod.copy[].Toughness	number:int
 resolving.card.perpetual[].mod.copy[].TypeLine	string
 resolving.card.perpetual[].mod.copy[].VariableToughness	bool
 resolving.card.perpetual[].mod.damageSince	number:int
+resolving.card.perpetual[].mod.eachRandomUpTo	number:int
 resolving.card.perpetual[].mod.exileLinked	bool
 resolving.card.perpetual[].mod.extraRestrictions	number:uint8
 resolving.card.perpetual[].mod.extraTurn	number:int
@@ -110622,6 +110766,7 @@ scopedEffects[].mods[].copy[].Toughness	number:int
 scopedEffects[].mods[].copy[].TypeLine	string
 scopedEffects[].mods[].copy[].VariableToughness	bool
 scopedEffects[].mods[].damageSince	number:int
+scopedEffects[].mods[].eachRandomUpTo	number:int
 scopedEffects[].mods[].exileLinked	bool
 scopedEffects[].mods[].extraRestrictions	number:uint8
 scopedEffects[].mods[].extraTurn	number:int
@@ -111291,6 +111436,7 @@ seats[].attractionDeck.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].attractionDeck.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].attractionDeck.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].attractionDeck.cards[].perpetual[].mod.damageSince	number:int
+seats[].attractionDeck.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].attractionDeck.cards[].perpetual[].mod.exileLinked	bool
 seats[].attractionDeck.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].attractionDeck.cards[].perpetual[].mod.extraTurn	number:int
@@ -112433,6 +112579,7 @@ seats[].command.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].command.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].command.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].command.cards[].perpetual[].mod.damageSince	number:int
+seats[].command.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].command.cards[].perpetual[].mod.exileLinked	bool
 seats[].command.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].command.cards[].perpetual[].mod.extraTurn	number:int
@@ -113366,6 +113513,7 @@ seats[].companion.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].companion.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].companion.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].companion.cards[].perpetual[].mod.damageSince	number:int
+seats[].companion.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].companion.cards[].perpetual[].mod.exileLinked	bool
 seats[].companion.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].companion.cards[].perpetual[].mod.extraTurn	number:int
@@ -114297,6 +114445,7 @@ seats[].contraptionDeck.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].contraptionDeck.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].contraptionDeck.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].contraptionDeck.cards[].perpetual[].mod.damageSince	number:int
+seats[].contraptionDeck.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].contraptionDeck.cards[].perpetual[].mod.exileLinked	bool
 seats[].contraptionDeck.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].contraptionDeck.cards[].perpetual[].mod.extraTurn	number:int
@@ -115231,6 +115380,7 @@ seats[].departedPermanents[].source.perpetual[].mod.copy[].Toughness	number:int
 seats[].departedPermanents[].source.perpetual[].mod.copy[].TypeLine	string
 seats[].departedPermanents[].source.perpetual[].mod.copy[].VariableToughness	bool
 seats[].departedPermanents[].source.perpetual[].mod.damageSince	number:int
+seats[].departedPermanents[].source.perpetual[].mod.eachRandomUpTo	number:int
 seats[].departedPermanents[].source.perpetual[].mod.exileLinked	bool
 seats[].departedPermanents[].source.perpetual[].mod.extraRestrictions	number:uint8
 seats[].departedPermanents[].source.perpetual[].mod.extraTurn	number:int
@@ -116188,6 +116338,7 @@ seats[].emblems.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].emblems.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].emblems.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].emblems.cards[].perpetual[].mod.damageSince	number:int
+seats[].emblems.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].emblems.cards[].perpetual[].mod.exileLinked	bool
 seats[].emblems.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].emblems.cards[].perpetual[].mod.extraTurn	number:int
@@ -117219,6 +117370,7 @@ seats[].graveyard.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].graveyard.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].graveyard.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].graveyard.cards[].perpetual[].mod.damageSince	number:int
+seats[].graveyard.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].graveyard.cards[].perpetual[].mod.exileLinked	bool
 seats[].graveyard.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].graveyard.cards[].perpetual[].mod.extraTurn	number:int
@@ -118148,6 +118300,7 @@ seats[].hand.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].hand.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].hand.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].hand.cards[].perpetual[].mod.damageSince	number:int
+seats[].hand.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].hand.cards[].perpetual[].mod.exileLinked	bool
 seats[].hand.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].hand.cards[].perpetual[].mod.extraTurn	number:int
@@ -119082,6 +119235,7 @@ seats[].junkyard.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].junkyard.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].junkyard.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].junkyard.cards[].perpetual[].mod.damageSince	number:int
+seats[].junkyard.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].junkyard.cards[].perpetual[].mod.exileLinked	bool
 seats[].junkyard.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].junkyard.cards[].perpetual[].mod.extraTurn	number:int
@@ -120046,6 +120200,7 @@ seats[].library.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].library.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].library.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].library.cards[].perpetual[].mod.damageSince	number:int
+seats[].library.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].library.cards[].perpetual[].mod.exileLinked	bool
 seats[].library.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].library.cards[].perpetual[].mod.extraTurn	number:int
@@ -121029,6 +121184,7 @@ seats[].schemeDeck.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].schemeDeck.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].schemeDeck.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].schemeDeck.cards[].perpetual[].mod.damageSince	number:int
+seats[].schemeDeck.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].schemeDeck.cards[].perpetual[].mod.exileLinked	bool
 seats[].schemeDeck.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].schemeDeck.cards[].perpetual[].mod.extraTurn	number:int
@@ -121960,6 +122116,7 @@ seats[].scrapheap.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].scrapheap.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].scrapheap.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].scrapheap.cards[].perpetual[].mod.damageSince	number:int
+seats[].scrapheap.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].scrapheap.cards[].perpetual[].mod.exileLinked	bool
 seats[].scrapheap.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].scrapheap.cards[].perpetual[].mod.extraTurn	number:int
@@ -122890,6 +123047,7 @@ seats[].sideboard.cards[].perpetual[].mod.copy[].Toughness	number:int
 seats[].sideboard.cards[].perpetual[].mod.copy[].TypeLine	string
 seats[].sideboard.cards[].perpetual[].mod.copy[].VariableToughness	bool
 seats[].sideboard.cards[].perpetual[].mod.damageSince	number:int
+seats[].sideboard.cards[].perpetual[].mod.eachRandomUpTo	number:int
 seats[].sideboard.cards[].perpetual[].mod.exileLinked	bool
 seats[].sideboard.cards[].perpetual[].mod.extraRestrictions	number:uint8
 seats[].sideboard.cards[].perpetual[].mod.extraTurn	number:int
@@ -124289,6 +124447,7 @@ stack.cards[].perpetual[].mod.copy[].Toughness	number:int
 stack.cards[].perpetual[].mod.copy[].TypeLine	string
 stack.cards[].perpetual[].mod.copy[].VariableToughness	bool
 stack.cards[].perpetual[].mod.damageSince	number:int
+stack.cards[].perpetual[].mod.eachRandomUpTo	number:int
 stack.cards[].perpetual[].mod.exileLinked	bool
 stack.cards[].perpetual[].mod.extraRestrictions	number:uint8
 stack.cards[].perpetual[].mod.extraTurn	number:int

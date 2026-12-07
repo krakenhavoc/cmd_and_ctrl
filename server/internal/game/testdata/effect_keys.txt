@@ -5631,6 +5631,7 @@ tail dice/big-boa-constrictor-life-loss
 tail dice/boing
 tail dice/box-of-free-range-goblins-tokens
 tail dice/bucknards-everfull-purse
+tail dice/captain-rex-nebula-crash-land
 tail dice/celebr-8000
 tail dice/chaos-channeler-exile
 tail dice/chaos-dragon-each-player-rolls
@@ -6652,6 +6653,7 @@ tail s82-seam-subset/put-the-rest-back-in-any-order
 tail s82-seam8-34/then-duplicate-the-carried-card-with-prismatic
 tail s82-seam8-34/then-perpetually-gains-prismatic
 tail s82-snc/life-of-the-party-goad-then-next
+tail sacrifice/captain-rex-nebula-crash-land-damage
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
 tail sacrificed-one/prompt-run/a-golden-opportunity-egg
 tail sacrificed-one/prompt-run/ace-fearless-rebel-sacrifice

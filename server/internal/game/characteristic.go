@@ -109,6 +109,10 @@ type Characteristic struct {
 	// were cast this turn" reads it (Emrakul, the World Anew, #6098).
 	// Written only by the source-snapshot builders, like the facts above.
 	SourceCastThisTurn bool `json:"-"`
+	// SourceModified says the source is a permanent that is "modified"
+	// (modified.go, Louvaq, the Aberrant): "protection from modified
+	// creatures" reads it. Written only by the source-snapshot builders.
+	SourceModified bool `json:"-"`
 	// SourceCounters are the counters on a permanent source (#6149):
 	// "protection from permanents with corruption counters on them" reads
 	// it. Written only by the source-snapshot builders, like the facts
@@ -414,6 +418,14 @@ type Characteristic struct {
 	// the permanent, an effect can't choose it and the sacrifice route
 	// leaves it where it is (CR 101.2).
 	CantBeSacrificed bool `json:",omitempty"`
+
+	// BarsControllersEffects is "Spells and abilities you control can't
+	// destroy, exile, ... or cause you to sacrifice <this>" (A Good Thing,
+	// S82 S9-20, self_effects_bar.go): a resolving spell or ability whose
+	// controller is this permanent's controller can't destroy it, exile it
+	// or make its controller sacrifice it. Set by a layer-6 static, so a
+	// permanent that loses its abilities loses it.
+	BarsControllersEffects bool `json:",omitempty"`
 
 	// NoDeathAtZeroToughness is the last clause of "can't die" (Everlasting
 	// Lich: "doesn't go to the graveyard for having 0 toughness"): the

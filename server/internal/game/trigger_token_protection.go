@@ -121,7 +121,8 @@ func (g *Game) routeExileBarredLocked(r zoneRoute, id uuid.UUID) bool {
 	if cause.Kind == "" {
 		cause = g.resolutionCauseLocked()
 	}
-	return g.triggerProtectsTokenFromLocked(cause, findBattlefieldCard(g, id))
+	c := findBattlefieldCard(g, id)
+	return g.triggerProtectsTokenFromLocked(cause, c) || g.barsControllersEffectLocked(cause, c)
 }
 
 // TriggerCantExileForEffect reports whether the triggered ability now
@@ -133,5 +134,6 @@ func (g *Game) routeExileBarredLocked(r zoneRoute, id uuid.UUID) bool {
 //
 // Caller must hold g.mu (read or write).
 func (g *Game) TriggerCantExileForEffect(cardID uuid.UUID) bool {
-	return g.triggerProtectsTokenLocked(findBattlefieldCard(g, cardID))
+	c := findBattlefieldCard(g, cardID)
+	return g.triggerProtectsTokenLocked(c) || g.barsResolvingEffectLocked(c)
 }

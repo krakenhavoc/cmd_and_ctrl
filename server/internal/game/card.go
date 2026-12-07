@@ -1689,6 +1689,15 @@ type Card struct {
 	// snapshotted, rebuilt by the recompute a restore forces.
 	basePower int
 
+	// modified is what the last layer pass found about whether this
+	// permanent is "modified" as Louvaq, the Aberrant's reminder text
+	// defines it (modified.go): its printed power and toughness, and
+	// whether its abilities differ from its printed ones. Written at the
+	// end of a layer pass only while some permanent has protection from
+	// modified creatures, and zero otherwise; IsModified reads it with the
+	// live counters. A derived cache like basePower: never snapshotted.
+	modified modifiedFacts
+
 	// baseToughness is basePower's twin for toughness: the toughness after
 	// layer 7b (CR 208.4b), read through BaseToughness. A derived cache like
 	// basePower: never snapshotted.

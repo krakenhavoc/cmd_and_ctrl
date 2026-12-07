@@ -7379,7 +7379,8 @@ func (g *Game) finishBattlefieldLeaveLocked(ev *ReplacementEvent, owner *Player)
 		// ignored and the token stays. A state-based action is nobody's
 		// trigger.
 		if ev.NewZone == ZoneExile && ev.LeaveCause != LeaveCauseSBA &&
-			g.triggerProtectsTokenFromLocked(cause, findBattlefieldCard(g, ev.CardID)) {
+			(g.triggerProtectsTokenFromLocked(cause, findBattlefieldCard(g, ev.CardID)) ||
+				g.barsControllersEffectLocked(cause, findBattlefieldCard(g, ev.CardID))) {
 			return g.runMoveTailLocked(ev)
 		}
 	}

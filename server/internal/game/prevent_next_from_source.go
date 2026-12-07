@@ -315,13 +315,13 @@ func nextFromSourceModProblem(m Mod) string {
 		if m.Kind == ModRedirectDamage {
 			sourced, queries, filtered = false, false, false
 		}
-		if sourced || queries || m.Half || m.AllBut != 0 || m.AndDealtBy || filtered {
+		if sourced || queries || m.Half || m.AllBut != 0 || m.AndDealtBy || filtered || m.EachRandomUpTo != 0 {
 			return fmt.Sprintf("mod %q carries a damage-source field only preventNextFromSource reads", m.Kind)
 		}
 		return ""
 	}
-	if m.AndDealtBy {
-		return fmt.Sprintf("a %s shield carries andDealtBy, which only preventFromSource reads", m.Kind)
+	if m.AndDealtBy || m.EachRandomUpTo != 0 {
+		return fmt.Sprintf("a %s shield carries andDealtBy or eachRandomUpTo, which only preventFromSource reads", m.Kind)
 	}
 	if len(m.SourceFilter) > 1 {
 		return fmt.Sprintf("a %s shield carries %d source filters; at most one", m.Kind, len(m.SourceFilter))

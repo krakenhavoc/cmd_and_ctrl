@@ -260,6 +260,15 @@ var items = []Item{
 		Printed:  printedKeyword("horsemanship"),
 	},
 	{
+		// No CR entry: Mister Cheddar, Cheese Sliver's reminder text is the
+		// rule (S82 S9-20).
+		Slug: "ratmanship", Name: "Ratmanship", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with ratmanship can be blocked only by Cats, Rats, or other creatures with ratmanship.",
+		Keywords: []string{"ratmanship"},
+		// No card prints it; Mister Cheddar grants it.
+		Examples: []string{"Mister Cheddar, Cheese Sliver"},
+	},
+	{
 		Slug: "skulk", Name: "Skulk", Kind: KindKeyword, Status: StatusImplemented,
 		Summary:  "A creature with skulk can't be blocked by creatures with greater power.",
 		Rules:    []string{"702.118"},

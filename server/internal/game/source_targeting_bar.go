@@ -1,5 +1,7 @@
 package game
 
+import "github.com/google/uuid"
+
 // source_targeting_bar.go — #6196: "can't be the target of" a SPELL OR
 // ABILITY WITH A QUALITY, as a static on the permanent.
 //
@@ -90,6 +92,13 @@ type SourceTargetingBar struct {
 	// when the creature is no longer attacking anything.
 	UnlessAttackedOrBlockedThisTurn bool `json:",omitempty"`
 
+	// ControllersOwn bars the spells and abilities the barred permanent's
+	// own controller controls (A Good Thing's "Spells and abilities you
+	// control can't ... target", S82 S9-20), read off TargetSource.
+	// Controller rather than the source's characteristics; Quality is
+	// not read.
+	ControllersOwn bool `json:",omitempty"`
+
 	// OnlySubtypeClause, when set, narrows the bar to a spell or ability
 	// whose target clause can target only this subtype (Wall of Shadows'
 	// "spells that can target only Walls or ... abilities that can target
@@ -107,20 +116,22 @@ type SourceTargetingBar struct {
 // into: the engine's third kind, a triggered ability (#5718), is an
 // ability here.
 func (b SourceTargetingBar) barsSource(src TargetSource) bool {
-	if !b.Spells && !b.Abilities {
-		return false
-	}
-	if src.IsSpell() {
-		if !b.Spells {
-			return false
-		}
-	} else if !b.Abilities {
+	if !b.barsHalf(src) {
 		return false
 	}
 	if b.OnlySubtypeClause != "" && !src.CanTargetOnlySubtype(b.OnlySubtypeClause) {
 		return false
 	}
 	return b.Quality.Matches(src.Characteristics())
+}
+
+// barsHalf reports whether the bar names the half `src` is: a spell, or
+// an ability (anything that is not a spell).
+func (b SourceTargetingBar) barsHalf(src TargetSource) bool {
+	if src.IsSpell() {
+		return b.Spells
+	}
+	return b.Abilities
 }
 
 // sourceTargetingBarLocked reports whether a static on `c` bars a spell
@@ -138,6 +149,14 @@ func (g *Game) sourceTargetingBarLocked(c *Card, src TargetSource) (string, bool
 		return "", false
 	}
 	for _, b := range c.effective.TargetingBars {
+		if b.ControllersOwn {
+			// A Good Thing (S82 S9-20): the spell's or ability's
+			// controller, not its source's characteristics, is "you".
+			if b.barsHalf(src) && src.Controller != uuid.Nil && src.Controller == c.Controller {
+				return b.Label, true
+			}
+			continue
+		}
 		if !b.barsSource(src) {
 			continue
 		}
