@@ -1,0 +1,70 @@
+package effects
+
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// s82_seam8_08_helpers.go — seam S8-08 (#6479): triggers and effects
+// whose targets or picks are made by a player other than the ability's
+// controller. The engine half of "its controller chooses" on a trigger is
+// game.TargetSpec.ChosenByTriggerActor (OfThatPlayersChoice); this file
+// holds the shapes the S8-08 cards share.
+
+// ACreatureOfTypeDied is "whenever a <subtype> dies": any player's creature
+// that had the subtype as it last existed on the battlefield (CR 603.10a), a
+// changeling included. The word is read from the source's text (CR 612.2).
+// Jace's Capenna's "Whenever an Angel dies".
+func ACreatureOfTypeDied(subtype string) When {
+	return func(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+		dead, ok := DiedCreature(ev, g)
+		return ok && LeftAsSubtype(ev, dead, source.TextSubtype(subtype))
+	}
+}
+
+// ThatCreaturesControllerMayHaveItDealDamage is "Whenever a creature enters,
+// that creature's controller may have it deal damage equal to its power to
+// any target of their choice" (Pandemonium; Immersturm's first ability). The
+// ability is the source's controller's, but the entering creature's
+// controller chooses the "any target" (OfThatPlayersChoice, read off the
+// trigger's snapshot of the creature, CR 603.3d) and is asked whether to have
+// it deal the damage. The creature is the source and the damage equals its
+// power as the ability resolves (its last-known power if it has left, CR
+// 608.2h); a target that is no longer legal makes the ability do nothing
+// (CR 608.2b).
+func ThatCreaturesControllerMayHaveItDealDamage(name string) game.TriggeredAbility {
+	return Targeting(
+		On(game.EventETB, S82OldD041ACreatureEntered, name+" — that creature's controller may have it deal damage equal to its power to any target of their choice",
+			func(g *game.Game, item *game.StackItem) error {
+				if item.Trigger == nil || item.Trigger.Object == nil {
+					return nil
+				}
+				chooser := item.Trigger.Object.Controller
+				if chooser == uuid.Nil || g.PlayerByIDForEffect(chooser) == nil {
+					return nil
+				}
+				return MayChoice{
+					Player:   chooser,
+					Question: name + " — have that creature deal damage equal to its power to the target?",
+					Then:     thatCreatureDealsDamageEqualToItsPower,
+				}.Apply(NewContext(g, item))
+			}),
+		OfThatPlayersChoice(TargetAny()),
+	)
+}
+
+// thatCreatureDealsDamageEqualToItsPower is the "yes": the creature deals
+// damage equal to its power to the chosen target, if still legal. An on-disk
+// key (first registered by Pandemonium): never renamed, never reused.
+var thatCreatureDealsDamageEqualToItsPower = MayYes("confirm/pandemonium-damage", func(ctx *Context, _ game.ConfirmAnswer) error {
+	creature, ok := ctx.TriggeringPermanent()
+	if !ok || ctx.Trigger().Object == nil {
+		return nil
+	}
+	ref := ctx.Trigger().Object.Ref()
+	for _, t := range ctx.LegalTargets() {
+		return DealDamage{SourceObject: &ref, Target: t.ID, Amount: creature.Power}.Apply(ctx)
+	}
+	return nil
+})
