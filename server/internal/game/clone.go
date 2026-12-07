@@ -53,6 +53,8 @@ func (g *Game) cloneLocked() *Game {
 		StartingSeat:      g.StartingSeat,
 		SplitSecondActive: g.SplitSecondActive,
 		TurnOrderReversed: g.TurnOrderReversed,
+		// S8-16: Team-Up!'s rule.
+		NeighboursOutWinSource: g.NeighboursOutWinSource,
 		// ADR 0057: the result of an ended game (its own pointer, so an
 		// undo snapshot never shares it) and the deferred departure of
 		// an active player who lost mid-resolution.
@@ -1420,6 +1422,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.StartingSeat = src.StartingSeat
 	g.SplitSecondActive = src.SplitSecondActive
 	g.TurnOrderReversed = src.TurnOrderReversed
+	g.NeighboursOutWinSource = src.NeighboursOutWinSource
 	g.Outcome = src.Outcome
 	g.ActiveSeatLeftPending = src.ActiveSeatLeftPending
 	g.TurnChangePending = src.TurnChangePending

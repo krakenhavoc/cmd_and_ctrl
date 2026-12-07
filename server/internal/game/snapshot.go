@@ -346,6 +346,9 @@ type GameSnapshot struct {
 	// TurnOrderReversed is Game.TurnOrderReversed (#6223). omitempty:
 	// absent is the default order, so no schema bump.
 	TurnOrderReversed bool `json:"turnOrderReversed,omitempty"`
+	// NeighboursOutWinSource is Game.NeighboursOutWinSource (S8-16,
+	// Team-Up!). omitempty: absent is "not in force", so no schema bump.
+	NeighboursOutWinSource uuid.UUID `json:"neighboursOutWinSource,omitempty"`
 
 	// Outcome is the result of an ended game (ADR 0057 Decision 5):
 	// nil while active and for a table ended by End(). omitempty, so
@@ -2969,34 +2972,35 @@ func (g *Game) captureSnapshotLocked() *GameSnapshot {
 // length (CaptureRestorePoint). Caller must hold g.mu.
 func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	s := &GameSnapshot{
-		Schema:                SnapshotSchemaVersion,
-		TakenAt:               time.Now().UTC(),
-		ID:                    g.ID,
-		CreatedAt:             g.CreatedAt,
-		State:                 g.State,
-		Turn:                  g.Turn,
-		MulligansOpen:         g.MulligansOpen,
-		OpeningRoll:           cloneOpeningRoll(g.OpeningRoll),
-		PendingDealSeat:       cloneIntPtr(g.PendingDealSeat),
-		Monarch:               g.Monarch,
-		Initiative:            g.Initiative,
-		DayNight:              snapshotDayNight(g.DayNight),
-		Settings:              g.Settings,
-		StartingSeat:          g.StartingSeat,
-		SplitSecondActive:     g.SplitSecondActive,
-		TurnOrderReversed:     g.TurnOrderReversed,
-		Outcome:               cloneGameOutcome(g.Outcome),
-		EventSeq:              g.eventSeq,
-		EventBatch:            g.eventBatch,
-		ResolutionOpen:        g.resolutionOpen,
-		ActiveSeatLeftPending: g.ActiveSeatLeftPending,
-		TurnChangePending:     g.TurnChangePending,
-		TurnEndPending:        g.TurnEndPending,
-		WallTimers:            snapshotWallTimers(g.wallClock, g.WallTimers, wallNow()),
-		RestartPending:        cloneGameRestart(g.RestartPending),
-		RestartTail:           cloneGameRestart(g.RestartTail),
-		Match:                 cloneMatch(g.Match),
-		turnSeqPresent:        true,
+		Schema:                 SnapshotSchemaVersion,
+		TakenAt:                time.Now().UTC(),
+		ID:                     g.ID,
+		CreatedAt:              g.CreatedAt,
+		State:                  g.State,
+		Turn:                   g.Turn,
+		MulligansOpen:          g.MulligansOpen,
+		OpeningRoll:            cloneOpeningRoll(g.OpeningRoll),
+		PendingDealSeat:        cloneIntPtr(g.PendingDealSeat),
+		Monarch:                g.Monarch,
+		Initiative:             g.Initiative,
+		DayNight:               snapshotDayNight(g.DayNight),
+		Settings:               g.Settings,
+		StartingSeat:           g.StartingSeat,
+		SplitSecondActive:      g.SplitSecondActive,
+		TurnOrderReversed:      g.TurnOrderReversed,
+		NeighboursOutWinSource: g.NeighboursOutWinSource,
+		Outcome:                cloneGameOutcome(g.Outcome),
+		EventSeq:               g.eventSeq,
+		EventBatch:             g.eventBatch,
+		ResolutionOpen:         g.resolutionOpen,
+		ActiveSeatLeftPending:  g.ActiveSeatLeftPending,
+		TurnChangePending:      g.TurnChangePending,
+		TurnEndPending:         g.TurnEndPending,
+		WallTimers:             snapshotWallTimers(g.wallClock, g.WallTimers, wallNow()),
+		RestartPending:         cloneGameRestart(g.RestartPending),
+		RestartTail:            cloneGameRestart(g.RestartTail),
+		Match:                  cloneMatch(g.Match),
+		turnSeqPresent:         true,
 	}
 	s.OncePerBatchFired = copyStringUint64Map(g.oncePerBatchFired)
 	s.PreventionFollowUps = clonePreventionFollowUps(g.preventionFollowUps)
@@ -4384,6 +4388,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.StartingSeat = s.StartingSeat
 	g.SplitSecondActive = s.SplitSecondActive
 	g.TurnOrderReversed = s.TurnOrderReversed
+	g.NeighboursOutWinSource = s.NeighboursOutWinSource
 	g.Outcome = cloneGameOutcome(s.Outcome)
 	g.ActiveSeatLeftPending = s.ActiveSeatLeftPending
 	g.TurnChangePending = s.TurnChangePending

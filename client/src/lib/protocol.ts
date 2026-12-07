@@ -812,6 +812,11 @@ export interface OutcomeView {
   // The winner of a win.
   winner?: string;
   winner_seat?: number;
+  // S8-16: every winner of a game several players won at once
+  // (Princess Twilight Sparkle, Team-Up!), in seat order; `winner` and
+  // `winner_seat` are then absent.
+  winners?: string[];
+  winner_seats?: number[];
   // "last_standing" (every opponent left, CR 104.2a), "effect" (an
   // effect said this player wins, CR 104.2b) or "all_lost" (everyone
   // left lost at once, CR 104.4a — a draw) or "mandatory_loop" (a loop

@@ -383,7 +383,7 @@ func Compute(in Input) Game {
 		sort.Slice(s.Cards, func(a, b int) bool { return s.Cards[a].Name < s.Cards[b].Name })
 	}
 
-	placeAndResult(out.Seats, at, eliminated, in.Outcome, in.WinnerSeat)
+	placeAndResult(out.Seats, at, eliminated, in.Outcome, winnerSeatsOf(in))
 
 	// ADR 0222 §3: the games of a best-of-three, from the final view,
 	// so a record computed from a replay keeps them too. The seats'
@@ -463,22 +463,45 @@ func Compute(in Input) Game {
 }
 
 // placeAndResult fills Result and Place (ADR 0165 §3).
-func placeAndResult(seats []Seat, at map[int]*Seat, eliminated []int, outcome string, winner *int) {
+// winnerSeatsOf is the game's winning seats: games.winner_seat when
+// there is one, else every winner of a game several players won at once
+// (S8-16, the final view's outcome.winner_seats). Nil for none.
+func winnerSeatsOf(in Input) []int {
+	if in.WinnerSeat != nil {
+		return []int{*in.WinnerSeat}
+	}
+	if o := in.View.Outcome; o != nil && o.Kind == "win" && in.View.Match == nil {
+		return append([]int(nil), o.WinnerSeats...)
+	}
+	return nil
+}
+
+func placeAndResult(seats []Seat, at map[int]*Seat, eliminated []int, outcome string, winners []int) {
 	n := len(seats)
 	out := make(map[int]bool, len(eliminated))
 	for _, s := range eliminated {
 		out[s] = true
 	}
+	won := make(map[int]bool, len(winners))
+	for _, w := range winners {
+		if at[w] != nil {
+			won[w] = true
+		}
+	}
 	switch {
-	case outcome == "win" && winner != nil && at[*winner] != nil:
+	case outcome == "win" && len(won) > 0:
 		for i := range seats {
 			seats[i].Result = ResultLoss
 		}
-		at[*winner].Result = ResultWin
-		at[*winner].Place = ptr(1)
-		// Standing but not the winner (an alternate win): second, shared.
+		// S8-16: every winner of a game several players won places
+		// first, shared.
+		for w := range won {
+			at[w].Result = ResultWin
+			at[w].Place = ptr(1)
+		}
+		// Standing but not a winner (an alternate win): next, shared.
 		for i := range seats {
-			if s := &seats[i]; s.Seat != *winner && !out[s.Seat] {
+			if s := &seats[i]; !won[s.Seat] && !out[s.Seat] {
 				s.Place = ptr(2)
 			}
 		}

@@ -268,6 +268,12 @@ type Game struct {
 	// SeatInTurnOrderForEffect; see turn_direction.go.
 	TurnOrderReversed bool
 
+	// NeighboursOutWinSource is Team-Up!'s "for the rest of the game,
+	// each player wins the game if the players to their left and right
+	// are eliminated" (S8-16, multi_winner.go): the encountered card's
+	// ID, uuid.Nil while the rule is not in force. Plain data.
+	NeighboursOutWinSource uuid.UUID
+
 	// StackMeta is the per-stack-item metadata map (S13.1). Keyed by
 	// the item's ID — for spells this equals the underlying Card's
 	// InstanceID (the card itself lives in Game.Stack); for abilities
