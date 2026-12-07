@@ -2323,6 +2323,13 @@ type Spec struct {
 	// every other card.
 	MoreEmblems []EmblemSpec
 
+	// GraveyardManaValue is "Treat this card's mana value as N while it's
+	// in your graveyard" (Irrefutable Evidence, S82 S9-20): every mana
+	// value read of the card in a graveyard (a collect evidence total, a
+	// "mana value N or less" predicate) sees N. A graveyard is always its
+	// owner's (CR 404.2). Zero for every other card.
+	GraveyardManaValue int
+
 	// Grants are the ability bundles this card's COPY effect can give
 	// the copy — "except … it has '<ability>'" (CR 707.9a). Nil for
 	// every card that grants none, which is nearly all of them.

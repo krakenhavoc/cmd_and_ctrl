@@ -2094,6 +2094,15 @@ func manaCostForValue(c Card) string {
 	if c.faceDownPermanent() {
 		return ""
 	}
+	// S82 S9-20: "Treat this card's mana value as N while it's in your
+	// graveyard" (Irrefutable Evidence, CardDef.GraveyardManaValue). A card
+	// in a graveyard is the one whose arrival stampGraveyardArrival
+	// recorded; every other destination clears it.
+	if c.PutInGraveyardFrom != "" {
+		if d := catalogDef(catalogKeyOf(&c)); d != nil && d.GraveyardManaValue > 0 {
+			return "{" + strconv.Itoa(d.GraveyardManaValue) + "}"
+		}
+	}
 	// CR 712.8g, 202.3c (ADR 0145): a melded permanent's mana value is
 	// the sum of its cards' front-face mana values. A copy of one has
 	// no cards behind it, and its printed cost is the back face's

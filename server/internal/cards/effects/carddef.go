@@ -222,6 +222,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		Replacements:                      spec.Replacements,
 		EntersWithCountersFromCast:        spec.EntersWithCountersFromCast,
 		PrintedKeywords:                   spec.PrintedKeywords,
+		GraveyardManaValue:                spec.GraveyardManaValue,
 		PrintedColorless:                  spec.PrintedColorless,
 		Triggered:                         spec.Triggered,
 		AugmentTrigger:                    spec.AugmentTrigger,

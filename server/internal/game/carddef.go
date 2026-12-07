@@ -33,6 +33,11 @@ import (
 // precomputed. Built once per card; never mutated after boot, so the
 // slices it hands out are shared and read-only.
 type CardDef struct {
+	// GraveyardManaValue is "Treat this card's mana value as N while it's
+	// in your graveyard" (Irrefutable Evidence, S82 S9-20): N, read by
+	// manaCostForValue for a card in a graveyard. Zero for every other
+	// card.
+	GraveyardManaValue int
 	// Resolve runs the card's OnResolve; nil when it has none.
 	Resolve func(g *Game, item *StackItem) error
 	// ResumeResolve runs the card's OnResolve steps from the position
