@@ -18,6 +18,8 @@ const (
 	s910Misty       = "e875898b-a6cf-437b-970b-457fc8620c6a"
 	s910EnsoulRing  = "e0e9eaae-ecb0-4f2f-8f61-6a15319ebd36"
 	s910Zone        = "4761bc3e-ded5-45c9-be05-8a143c30eb39"
+	s910Cosplayzer  = "6a82d247-749f-48ff-acad-414553f02fcd"
+	s910Pyromancer  = "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd"
 )
 
 func TestS910CardsAreRegisteredFull(t *testing.T) {
@@ -26,6 +28,7 @@ func TestS910CardsAreRegisteredFull(t *testing.T) {
 		s910Misty:       "The Misty Stepper",
 		s910EnsoulRing:  "Ensoul Ring",
 		s910Zone:        "Higher Level Zone Monster",
+		s910Cosplayzer:  "The Cosplayzer",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -393,5 +396,86 @@ func TestHigherLevelZoneMonsterColorQuestionSurvivesARestore(t *testing.T) {
 	if mc.Name != "Hill Giant" || mc.Counters[game.CounterPlusOne] != 1 || len(mc.Colors) != 1 || mc.Colors[0] != "G" {
 		t.Errorf("after the restore the Monster is %q, counters %v, colours %v; want a green Hill Giant with a counter",
 			mc.Name, mc.Counters, mc.Colors)
+	}
+}
+
+// --- The Cosplayzer ----------------------------------------------------
+
+// s910Settle passes priority until the stack is empty, answering every
+// re-target prompt with `keep`.
+func s910Settle(t *testing.T, g *game.Game, keep game.TargetRef) {
+	t.Helper()
+	for i := 0; i < 64; i++ {
+		if c := effectstest.PendingOfKind(g, game.PendingChoicePickTarget); c != nil {
+			if err := g.ResolvePickTargets(c.ID, c.Chooser, []game.TargetRef{keep}); err != nil {
+				t.Fatalf("ResolvePickTargets: %v", err)
+			}
+			continue
+		}
+		if effectstest.StackFullyEmpty(g) {
+			return
+		}
+		if err := g.PassPriority(); err != nil {
+			t.Fatalf("pass: %v", err)
+		}
+	}
+	t.Fatal("the stack never settled")
+}
+
+func TestTheCosplayzerCopiesTheFirstAbilityEachTurn(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	pyro := effectstest.B12Push(g, opp.ID, "Prodigal Pyromancer", "Creature — Human Wizard", s910Pyromancer, 1, 1)
+
+	z := effectstest.CastCatalogSpell(t, g, "The Cosplayzer", "Legendary Creature — Shapeshifter", s910Cosplayzer, nil)
+	effectstest.ResolveWithCopyChoice(t, g, pyro)
+	c := effectstest.DcCard(t, g, z)
+	if c.Name != "Zrodigal Pyromancer" || c.OracleID != s910Pyromancer || c.HasSupertype("Legendary") {
+		t.Fatalf("the Cosplayzer is %q (oracle %q, %s), want a nonlegendary Zrodigal Pyromancer", c.Name, c.OracleID, c.TypeLine)
+	}
+	g.WithWriteLock(func() {
+		for i := range g.Battlefield.Cards {
+			if g.Battlefield.Cards[i].InstanceID == z {
+				g.Battlefield.Cards[i].SummonedThisTurn = false
+			}
+		}
+	})
+
+	life := opp.Life
+	ping := func() {
+		t.Helper()
+		if err := g.ActivateCatalogAbility(me.ID, z, 0, game.ActivateAbilityParams{
+			Targets: []game.TargetRef{{Kind: game.TargetPlayer, ID: opp.ID}},
+		}); err != nil {
+			t.Fatalf("activate the copied ping: %v", err)
+		}
+		s910Settle(t, g, game.TargetRef{Kind: game.TargetPlayer, ID: opp.ID})
+	}
+	ping()
+	if got := life - opp.Life; got != 2 {
+		t.Fatalf("the first activation this turn dealt %d, want 2 (it and its copy)", got)
+	}
+	// The second activation this turn is not the first: no copy.
+	effectstest.UntapForTest(g, z)
+	life = opp.Life
+	ping()
+	if got := life - opp.Life; got != 1 {
+		t.Errorf("the second activation this turn dealt %d, want 1", got)
+	}
+	// The copied Pyromancer itself is untouched.
+	if pc := effectstest.DcCard(t, g, pyro); pc.Name != "Prodigal Pyromancer" {
+		t.Errorf("the original became %q", pc.Name)
+	}
+}
+
+func TestFirstLetterZ(t *testing.T) {
+	for in, want := range map[string]string{
+		"Hill Giant": "Zill Giant", "Zombie": "Zombie", "\"Ach! Hans, Run!\"": "\"Zch! Hans, Run!\"", "": "",
+	} {
+		if got := effects.FirstLetterZ(in); got != want {
+			t.Errorf("FirstLetterZ(%q) = %q, want %q", in, got, want)
+		}
 	}
 }

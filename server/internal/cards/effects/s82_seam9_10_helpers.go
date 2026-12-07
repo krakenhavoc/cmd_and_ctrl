@@ -1,6 +1,11 @@
 package effects
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"unicode"
+	"unicode/utf8"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // s82_seam9_10_helpers.go — S9-10 (#6479): copy effects II, the catalog
 // half. The engine half is game/copy.go and game/enter_as_copy_static.go.
@@ -21,4 +26,23 @@ func CreatureTokensYouControlEnterAsCopyOfThis(label string) game.ReplacementEff
 		return ok && entering.IsToken()
 	}
 	return r
+}
+
+// FirstLetterZ is "the first letter of its name is Z" (The Cosplayzer,
+// S9-10): the name's first letter becomes a capital Z; everything before
+// it (a quote mark) and after it stays.
+func FirstLetterZ(name string) string {
+	for i, r := range name {
+		if unicode.IsLetter(r) {
+			return name[:i] + "Z" + name[i+utf8.RuneLen(r):]
+		}
+	}
+	return name
+}
+
+// AbilityOfThisActivatedOrTriggered is "an ability of this creature is
+// activated or triggered": an activation (a mana ability's too) or a
+// triggered ability put on the stack whose source is this object.
+func AbilityOfThisActivatedOrTriggered(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+	return source != nil && ev.Source == source.InstanceID
 }

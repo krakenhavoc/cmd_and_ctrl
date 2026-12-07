@@ -336,14 +336,19 @@ func keyedReplacementPromptKind(k PendingChoiceKind) bool {
 		// Kira Nerys, Firebrand: CR 508.4's defender (entry_attack.go).
 		PendingChoiceEntryAttackTarget,
 		// Frankenstein's Monster: the per-card counter (entry_counter_kind.go).
-		PendingChoiceEntryCounterKind,
-		// S9-10: an entering copy's added colours (entry_copy_colors.go).
-		// Keyed only when the prompt carries an entry's frame; an
-		// ordinary colour prompt carries none.
-		PendingChoiceColor:
+		PendingChoiceEntryCounterKind:
 		return true
 	}
 	return isEntryCardChoiceKind(k)
+}
+
+// keyedReplacementFrameKind is keyedReplacementPromptKind plus the kinds
+// that carry an entry's frame only sometimes: a choose_color prompt does
+// when it asks an entering copy's added colours (S9-10,
+// entry_copy_colors.go), and an ordinary colour prompt carries none, so
+// its own keyed "then" keeps its reading.
+func keyedReplacementFrameKind(k PendingChoiceKind) bool {
+	return keyedReplacementPromptKind(k) || k == PendingChoiceColor
 }
 
 // keyedPromptNeedsApplicable reports whether a keyed prompt kind's
@@ -668,7 +673,7 @@ func replacementEventGatesClear(ev *ReplacementEvent) bool {
 //
 // Caller must hold g.mu (a read lock is enough).
 func (g *Game) replacementFrameKeyable(c *PendingChoice) string {
-	if c == nil || !keyedReplacementPromptKind(c.Kind) || c.costCommanderResume != nil {
+	if c == nil || !keyedReplacementFrameKind(c.Kind) || c.costCommanderResume != nil {
 		return ""
 	}
 	f := c.replacementResume
