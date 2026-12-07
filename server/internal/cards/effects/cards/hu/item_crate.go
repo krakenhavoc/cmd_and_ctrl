@@ -85,7 +85,7 @@ func init() {
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				pick := tokens[g.ChooseIndexAtRandomForEffect(effects.RandomDraw(ctx), len(tokens))]
-				return g.CreateTokenForEffect(ctx.Controller(), pick, 1)
+				return g.CreateTokenForEffect(ctx.Controller(), ctx.TextToken(pick), 1)
 			},
 		}},
 	})

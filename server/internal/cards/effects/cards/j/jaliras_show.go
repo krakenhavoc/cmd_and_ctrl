@@ -48,18 +48,10 @@ func init() {
 				if !ok {
 					return nil
 				}
-				victim := c.Controller
-				if err := (effects.DestroyTarget{Target: id}).Apply(ctx); err != nil {
-					return err
-				}
-				if effects.OnBattlefield(g, id) {
-					return nil
-				}
-				return effects.ReflexiveTrigger{
-					Label:   "Jalira's Show — its controller reveals until a creature card and puts it onto the battlefield",
-					Players: []uuid.UUID{victim},
-					Body:    jalirasShowReveal,
-				}.Apply(ctx)
+				// The reflexive half exists only if the creature was
+				// destroyed: the keyed destroy reports what it destroyed.
+				then := effects.WithCarry(ctx.ItemTail(jalirasShowDestroyed), c.Controller)
+				return g.DestroyPermanentsKeyedForEffect([]uuid.UUID{id}, then)
 			}),
 		effects.TargetCreature("up to one target creature").WithCount(0, 1))
 	effects.Register(effects.Spec{
@@ -69,6 +61,20 @@ func init() {
 		Triggered:    []game.TriggeredAbility{attack, destroy},
 	})
 }
+
+// jalirasShowDestroyed starts the reflexive trigger when the creature was
+// destroyed (o.IDs holds it); Carry is its controller as the ability
+// resolved. An on-disk key: never renamed, never reused.
+var jalirasShowDestroyed = effects.CardTail("then/jaliras-show-destroyed", func(ctx *effects.Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 || len(o.Tail.Carry) == 0 {
+		return nil
+	}
+	return effects.ReflexiveTrigger{
+		Label:   "Jalira's Show — its controller reveals until a creature card and puts it onto the battlefield",
+		Players: []uuid.UUID{o.Tail.Carry[0]},
+		Body:    jalirasShowReveal,
+	}.Apply(ctx)
+})
 
 // jalirasShowReveal is the reflexive half: the destroyed creature's
 // controller reveals until a creature card, puts it onto the battlefield
