@@ -73,7 +73,7 @@ const SadCreaturezSharedFeelings = "shared its feelings"
 // ability came from (CR 400.7); the life is its controller's either way.
 func sadCreaturezShareFeelings(g *game.Game, item *game.StackItem) error {
 	ctx := effects.NewContext(g, item)
-	still := effects.SourceIsStillThisPermanent(g, item)
+	still := !effects.SourceIsNewObject(g, item) && effects.SourceIsStillThisPermanent(g, item)
 	if still {
 		if err := g.AddCounterForEffect(item.SourceCardID, game.CounterPlusOne, 1); err != nil {
 			return err
