@@ -47,6 +47,14 @@ import (
 // named by its full name, as its conjurable record is. Add an owner when
 // its card is built; never change a published list without a source.
 var spellbooks = map[string][]string{
+	// Adaptive Armorer: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Adaptive+Armorer%22&unique=cards&order=name
+	"Adaptive Armorer": {
+		"Amorphous Axe", "Citizen's Crowbar", "Cloudsteel Kirin", "Conqueror's Flail",
+		"Fireshrieker", "Fishing Pole", "Krovod Haunch", "Leech Gauntlet",
+		"Lion Sash", "Mace of the Valiant", "Maul of the Skyclaves", "Shield of the Realm",
+		"Sigiled Sword of Valeron", "Thran Power Suit", "Thunder Lasso",
+	},
 	"Bladehold Cleaver": {
 		"Accorder Paladin", "Ardent Recruit", "Auriok Sunchaser", "Barbed Batterfist",
 		"Blade-Tribe Berserkers", "Bladehold War-Whip", "Dragonwing Glider", "Goblin Gaveleer",
@@ -71,6 +79,14 @@ var spellbooks = map[string][]string{
 		"Trespasser's Curse", "Unwilling Ingredient", "Witch's Cauldron", "Witch's Cottage",
 		"Witch's Familiar", "Witch's Oven", "Witch's Vengeance",
 	},
+	// Darigaaz, Shivan Champion: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Darigaaz%2C+Shivan+Champion%22&unique=cards&order=name
+	"Darigaaz, Shivan Champion": {
+		"Black Dragon", "Bone Dragon", "Demanding Dragon", "Immersturm Predator",
+		"Leyline Tyrant", "Manaform Hellkite", "Moonveil Regent", "Red Dragon",
+		"Shivan Dragon", "Skarrgan Hellkite", "Skyship Stalker", "Terror of the Peaks",
+		"Thunderbreak Regent",
+	},
 	"Emmara, Voice of the Conclave": {
 		"Ancient Imperiosaur", "Conclave Tribunal", "Knight-Errant of Eos", "Loxodon Restorer",
 		"March of the Multitudes", "Nissa's Expedition", "Overwhelm", "Triplicate Spirits",
@@ -87,6 +103,20 @@ var spellbooks = map[string][]string{
 		"Authority of the Consuls", "Banishing Light", "Cathars' Crusade", "Cleric Class",
 		"Divine Visitation", "Duelist's Heritage", "Gauntlets of Light", "Glorious Anthem",
 		"Sigil of the Empty Throne", "Spectral Steel", "Teleportation Circle",
+	},
+	// Glimmer Hoarder: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Glimmer+Hoarder%22&unique=cards&order=name
+	"Glimmer Hoarder": {
+		"Angel of Suffering", "Balemurk Leech", "Chitinous Crawler", "Defiler of Flesh",
+		"Gravebreaker Lamia", "Mindwrack Harpy", "Puppet Raiser", "Starving Revenant",
+	},
+	// Goblin Influx Array: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Goblin+Influx+Array%22&unique=cards&order=name
+	"Goblin Influx Array": {
+		"Battle Cry Goblin", "Beetleback Chief", "Brash Taunter", "Ember Hauler",
+		"Fanatical Firebrand", "Goblin Arsonist", "Goblin Chieftain", "Goblin Instigator",
+		"Goblin Trashmaster", "Goblin Warchief", "Legion Warboss", "Reckless Ringleader",
+		"Relic Robber", "Skirk Prospector", "Wily Goblin",
 	},
 	"Imperial Blademaster": {
 		"Adamant Will", "Akki Ronin", "Ancestral Katana", "Asari Captain",
@@ -112,6 +142,19 @@ var spellbooks = map[string][]string{
 		"Phyrexian Rager", "Phyrexian Revoker", "Scrapwork Rager", "Soulless Jailer",
 		"Toxic Abomination", "Vault Skirge", "Zenith Chronicler",
 	},
+	// Protean War Engine: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Protean+War+Engine%22&unique=cards&order=name
+	"Protean War Engine": {
+		"Benalish Marshal", "Blade Historian", "Captivating Crew", "Duelcraft Trainer",
+		"Falconer Adept", "Manaform Hellkite", "Moonveil Regent", "Ogre Battledriver",
+		"Resplendent Angel", "Seraph of Dawn", "Serra Angel", "Serra Paragon",
+		"Skyship Stalker", "Star-Crowned Stag", "Steel-Plume Marshal",
+	},
+	// Razor Demon: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Razor+Demon%22&unique=cards&order=name
+	"Razor Demon": {
+		"Demonic Bargain", "Demonic Pact", "Ever After",
+	},
 	"Relics of the Rubblebelt": {
 		"Azorius Signet", "Boros Signet", "Dimir Signet", "Golgari Signet", "Gruul Signet",
 		"Izzet Signet", "Orzhov Signet", "Rakdos Signet", "Selesnya Signet", "Simic Signet",
@@ -119,15 +162,45 @@ var spellbooks = map[string][]string{
 	"Saint Elenda": {
 		"Faith's Fetters", "Inspiring Cleric", "Invoke the Divine", "Ritual of Rejuvenation",
 	},
+	// Skywriter Djinn: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Skywriter+Djinn%22&unique=cards&order=name
+	"Skywriter Djinn": {
+		"Befuddle", "Bury in Books", "Choking Tethers", "Contentious Plan",
+		"Flood of Recollection", "Ghostform", "Hampering Snare", "Hard Evidence",
+		"Keep Safe", "Majestic Metamorphosis", "See the Truth", "Startle",
+		"Stifle", "Suit Up", "Teferi's Time Twist",
+	},
 	"Slayer's Bounty": {
 		"Bound in Gold", "Bounty Agent", "Bring to Trial", "Collar the Culprit",
 		"Compulsory Rest", "Expel", "Fairgrounds Warden", "Glass Casket",
 		"Iron Verdict", "Luminous Bonds", "Outflank", "Raise the Alarm",
 		"Reprobation", "Seal Away", "Summary Judgment",
 	},
+	// Slimefoot, Thallid Transplant: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Slimefoot%2C+Thallid+Transplant%22&unique=cards&order=name
+	"Slimefoot, Thallid Transplant": {
+		"Deathbloom Thallid", "Deathbonnet Sprout", "Fungal Plots", "Rhizome Lurcher",
+		"Saproling Migration", "Spore Crawler", "Sporecrown Thallid", "Sporemound",
+		"Spore Swarm", "Swarm Shambler", "Thallid Omnivore", "Thallid Soothsayer",
+		"Verdant Embrace", "Verdant Force", "Yavimaya Sapherd",
+	},
+	// Support Skyforge: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Support+Skyforge%22&unique=cards&order=name
+	"Support Skyforge": {
+		"Aethersphere Harvester", "Air Response Unit", "Heart of Kiran", "High-Speed Hoverbike",
+		"Hulldrifter", "Sky Skiff", "Skysovereign, Consul Flagship", "Smuggler's Copter",
+	},
 	"Tajic, Legion's Valor": {
 		"Aurelia, the Law Above", "Boros Recruit", "Skyknight Legionnaire", "Spark Trooper",
 		"Swiftblade Vindicator",
+	},
+	// Thoughtsteal Sprites: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Thoughtsteal+Sprites%22&unique=cards&order=name
+	"Thoughtsteal Sprites": {
+		"Bitterblossom", "Brazen Borrower", "Faebloom Trick", "Faerie Fencing",
+		"Faerie Mastermind", "Flitterwing Nuisance", "Glen Elendra Guardian", "High Fae Prankster",
+		"Hypnotic Sprite", "Likeness Looter", "Pestermite", "Picklock Prankster",
+		"Spell Stutter", "Vendilion Clique", "Voracious Tome-Skimmer",
 	},
 	"Tibalt, Wicked Tormentor": {
 		"Brimstone Vandal", "Chained Brute", "Charmbreaker Devils", "Devil's Play",
@@ -198,17 +271,29 @@ type DraftFromSpellbook struct {
 	// draft carries the first card).
 	Carry []uuid.UUID
 	N     int
+	// Asked carries the resolving item with the tail, for a tail that
+	// queues a reflexive trigger ("When an Equipment enters this way,
+	// attach it to up to one target creature you control").
+	Asked bool
+	// For is the player who drafts when it is not the effect's controller
+	// ("target opponent drafts a card from Razor Demon's spellbook"): they
+	// are shown the three cards, keep one, and it is conjured into their
+	// own hand. Zero is the controller.
+	For uuid.UUID
 }
 
 func (d DraftFromSpellbook) Apply(ctx *Context) error {
 	var then game.KeyedTail
 	if d.ThenTail != (game.TailRef{}) {
 		then = ctx.Tail(d.ThenTail)
+		if d.Asked {
+			then = ctx.ItemTail(d.ThenTail)
+		}
 		then.Carry = slices.Clone(d.Carry)
 		then.N = d.N
 	}
 	names := DrawFromSpellbook(ctx, d.Book, SpellbookDraftSize)
-	return offerSpellbookCards(ctx, "Draft a card from "+d.Book+"'s spellbook", names, d.Zone, d.Tapped, then)
+	return offerSpellbookCards(ctx, d.For, "Draft a card from "+d.Book+"'s spellbook", names, d.Zone, d.Tapped, then)
 }
 
 // ConjureFromSpellbookOfYourChoice is "conjure a card of your choice from
@@ -226,7 +311,7 @@ func (c ConjureFromSpellbookOfYourChoice) Apply(ctx *Context) error {
 	if c.ThenTail != (game.TailRef{}) {
 		then = ctx.Tail(c.ThenTail)
 	}
-	return offerSpellbookCards(ctx, "Conjure a card of your choice from "+c.Book+"'s spellbook", Spellbook(c.Book), c.Zone, false, then)
+	return offerSpellbookCards(ctx, uuid.Nil, "Conjure a card of your choice from "+c.Book+"'s spellbook", Spellbook(c.Book), c.Zone, false, then)
 }
 
 // SpellbookCardsWithManaValue lists the cards of `owner`'s spellbook whose
@@ -268,7 +353,7 @@ func spellbookPickZone(z game.ZoneKind) game.ZoneKind {
 // offerSpellbookCards asks the controller to pick one of names and
 // conjures it. The prompt's Words are the destination zone, "tapped" or
 // "", then the offered names, which is everything the keyed answer reads.
-func offerSpellbookCards(ctx *Context, question string, names []string, zone game.ZoneKind, tapped bool, then game.KeyedTail) error {
+func offerSpellbookCards(ctx *Context, chooser uuid.UUID, question string, names []string, zone game.ZoneKind, tapped bool, then game.KeyedTail) error {
 	if len(names) == 0 {
 		return nil
 	}
@@ -282,6 +367,7 @@ func offerSpellbookCards(ctx *Context, question string, names []string, zone gam
 	}
 	words := append([]string{string(spellbookPickZone(zone)), tappedWord}, names...)
 	return PickOption{
+		Player:   chooser,
 		Question: question,
 		Options:  opts,
 		ThenKey:  spellbookPicked,
@@ -302,7 +388,7 @@ var spellbookPicked = OptionPickThen("option-pick/spellbook-draft", func(ctx *Co
 		return fmt.Errorf("%w: spellbook pick %q was not offered", game.ErrInvalidParam, name)
 	}
 	_, err := ctx.Game.ConjureForEffect(game.ConjureSpec{
-		Player: ctx.Controller(),
+		Player: r.Chooser,
 		Source: ctx.Source(),
 		Names:  []string{name},
 		Zone:   game.ZoneKind(r.Words[0]),

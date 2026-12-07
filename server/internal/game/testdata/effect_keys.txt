@@ -59,6 +59,7 @@ body a-premonition-of-your-demise/damage
 body aang-at-the-crossroads/transform
 body ace-fearless-rebel/counter-and-fight
 body activation-count/sacrifice-this-creature
+body adaptive-armorer/attach
 body agathas-soul-cauldron/counter
 body agyrem/return-to-hand
 body agyrem/return-to-the-battlefield
@@ -6723,11 +6724,17 @@ tail spark-of-creativity/exiled
 tail sparring-dummy/after-mill
 tail speak-secrets/after-mill
 tail specter-of-mortality/after-exile
+tail spellbook/adaptive-armorer-entered
+tail spellbook/glimmer-hoarder-enchantment
 tail spellbook/key-to-the-archive-discard
+tail spellbook/protean-war-engine-exile
+tail spellbook/razor-demon-cast
 tail spellbook/relics-of-the-rubblebelt-put
 tail spellbook/relics-of-the-rubblebelt-second
 tail spellbook/saint-elenda-free-cast
+tail spellbook/support-skyforge-creature
 tail spellbook/tajic-legions-valor-haste
+tail spellbook/thoughtsteal-sprites-discard
 tail spellbook/tibalt-wicked-tormentor-exile
 tail spellbook/tibalt-wicked-tormentor-may-cast
 tail spelunking/gain-life-for-a-cave
