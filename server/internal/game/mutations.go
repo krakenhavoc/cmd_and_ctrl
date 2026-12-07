@@ -848,6 +848,11 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	if err != nil {
 		return err
 	}
+	// S8-25: a card declared as another card (cast_as.go) is cast as
+	// that card only while its permission still allows it.
+	if err := g.checkCastAsDeclarationLocked(playerID, cardID, src); err != nil {
+		return err
+	}
 	// Find the card in the source zone so we can inspect its type
 	// before moving anything. Pre-S13.1 PlayCard moved first then
 	// stamped — for cast we need the type *before* deciding the
@@ -2185,6 +2190,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 			// #2167: the play is made; only its entry waits on a
 			// prompt, so the type it used is spent now.
 			g.spendPermissionTypeLocked(playerID, grantCard, grant, permType)
+			if card.CastAs != nil {
+				g.noteCastAsCastLocked(card.CastAs, card.OracleID)
+			}
 			if spendsGrant {
 				g.consumeLimitedGrantLocked(playerID, grantCard, grant)
 			}
@@ -2224,6 +2232,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// #2167: Muldrotha's land play spends "land" — beside the turn's
 		// land drop, which the entry above has already counted.
 		g.spendPermissionTypeLocked(playerID, grantCard, grant, permType)
+		// S8-25: so does a land played as another card.
+		if card.CastAs != nil {
+			g.noteCastAsCastLocked(card.CastAs, card.OracleID)
+		}
 		// #3955: a land played under a one-use permission (Wish) spends
 		// it, as a spell cast through it does at the end of this function.
 		if spendsGrant {
@@ -2411,6 +2423,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// Game.Stack; the announce-time choices live in StackMeta.
 	if _, err := MoveCard(src, g.Stack, cardID); err != nil {
 		return err
+	}
+	// S8-25: a cast as another card spends its permission's limits.
+	if card.CastAs != nil {
+		g.noteCastAsCastLocked(card.CastAs, card.OracleID)
 	}
 	for i := range g.Stack.Cards {
 		if g.Stack.Cards[i].InstanceID == cardID {
@@ -10809,6 +10825,11 @@ func (g *Game) passPriorityAsHolderLocked() error {
 func (g *Game) passPriorityLocked() error {
 	if g.State != StateActive {
 		return ErrGameNotActive
+	}
+	// S8-25: a declaration to cast a card as another card that its
+	// holder passes on without casting is undone (cast_as.go).
+	if h := g.Turn.PriorityHolder; h >= 0 && h < len(g.Seats) && g.Seats[h] != nil {
+		g.revertCastAsDeclarationsLocked(g.Seats[h].ID)
 	}
 	// #730: an unanswered prompt gates the table. Every pass is
 	// refused, not only the one that would wrap into a step advance —

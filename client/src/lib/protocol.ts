@@ -4256,6 +4256,9 @@ export interface TapCostView {
 // client greys the row rather than re-deriving a rule it would get
 // backwards (foretell is legal under split second; suspend is not).
 export interface SpecialActionView {
+  // S8-25 (#6479): also "cast_as", "cast_as_chosen" and
+  // "play_as_basic_land", the free declarations of a cast as another card
+  // (game/cast_as.go): sent like any other row, with no cost, door or route.
   kind: string;
   label: string;
   cost?: string;

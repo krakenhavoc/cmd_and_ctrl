@@ -34,6 +34,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Rank cards (S7-21, #6479)](#rank-cards-s7-21-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
+  - [Casting a card as another card (S8-25, #6479)](#casting-a-card-as-another-card-s8-25-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
@@ -1260,6 +1261,25 @@ face up (CR 903.6), so it holds for every player in the game.
   your deck have "Your deck may contain any number of this card."" (Mister
   Cheddar). "Partner with Knight (You may select any legendary Knight …)" is a
   pair rule in `commander_variants.go`. In the game these lines do nothing.
+
+### Casting a card as another card (S8-25, #6479)
+
+"You may cast creature cards from your hand as though they were the card
+Mulldrifter", "you may play cards as though they were other cards of your
+choice with the same mana cost": declare it as data on the card's `Spec`,
+`CastAs: []game.CastAsPermission{...}`
+([game/cast_as.go](../server/internal/game/cast_as.go)). `To` says what the
+card may be cast as (`CastAsNamedCard` with the catalog oracle ID in `Card`,
+`CastAsSameManaCost`, `CastAsRandomBasicLand`); `CardType`, `NonLand`,
+`Lands`, `Colored` and `FromHand` say which cards it reaches; `SameTypes` and
+`LegalIn` narrow the choice; `OncePerTurn` and `NotTwice` are the source
+object's limits. The engine does the rest: a declaration row on the card
+(`cast_as`, `cast_as_chosen`, `play_as_basic_land`), the closed card-name
+prompt, the card stamped as the other catalog card for its cast and as the
+permanent it becomes, and its own card again on every other move
+(CR 400.7). The permission works from the battlefield and from the command
+zone (a plane, a vanguard). A test declares with `g.PerformSpecialAction`
+and then casts with an ordinary `g.CastSpell`.
 
 ### Command-zone follow-ups (S8-15, #6479)
 

@@ -625,6 +625,12 @@ var cardFields = plan(
 	// S7-07 (#6479): the card's own printed values from before it
 	// specialized. Carried for DurationCopyBase's reason.
 	"SpecializedFrom", carried, "",
+	// S8-25 (#6479): a card cast as another card keeps its own values
+	// here, and a cast-as source its memory. Carried for
+	// DurationCopyBase's reason.
+	"CastAs", carried, "",
+	"CastAsChosen", carried, "",
+	"CastAsTurn", carried, "",
 	// #665 / CR 707.9a: the ability bundles a copy effect's "except"
 	// clause granted. Carried, and carriable at all, because it holds
 	// catalog KEYS rather than closures — the abilities themselves

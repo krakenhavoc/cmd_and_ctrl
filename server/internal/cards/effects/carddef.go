@@ -328,6 +328,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		VentureLimits:                              spec.VentureLimits,
 		DamageAsThough:                             spec.DamageAsThough,
 		AnyColorSpend:                              spec.AnyColorSpend,
+		CastAs:                                     spec.CastAs,
 		LifeForMana:                                spec.LifeForMana,
 		LegendRuleExemptions:                       spec.LegendRuleExemptions,
 		ZeroLoyaltyExemptions:                      spec.ZeroLoyaltyExemptions,

@@ -1233,7 +1233,14 @@ type cardSnapshot struct {
 	// means the card has not specialized, which is what every older file
 	// says.
 	SpecializedFrom *PrintedValues `json:"specializedFrom,omitempty"`
-	NeedsEffect     bool           `json:"needsEffect"`
+	// CastAs is Card.CastAs (S82 GAP8 seam S8-25, #6479): a card cast as
+	// though it were another card, with its own values. CastAsChosen and
+	// CastAsTurn are a cast-as permission's memory on its source object.
+	// Additive; absent means none, which is what every older file says.
+	CastAs       *CastAsRecord `json:"castAs,omitempty"`
+	CastAsChosen []string      `json:"castAsChosen,omitempty"`
+	CastAsTurn   int           `json:"castAsTurn,omitempty"`
+	NeedsEffect  bool          `json:"needsEffect"`
 	// PrintsManaAbility is Card.PrintsManaAbility (#2258). Additive;
 	// absent means false, which is what every older file says.
 	PrintsManaAbility bool `json:"printsManaAbility,omitempty"`
@@ -3538,6 +3545,9 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		DurationCopyBase:           copyPrintedValues(c.DurationCopyBase),
 		FullTextBase:               copyPrintedValues(c.FullTextBase),
 		SpecializedFrom:            copyPrintedValues(c.SpecializedFrom),
+		CastAs:                     c.CastAs.clone(),
+		CastAsChosen:               copyStrings(c.CastAsChosen),
+		CastAsTurn:                 c.CastAsTurn,
 		NeedsEffect:                c.NeedsEffect,
 		PrintsManaAbility:          c.PrintsManaAbility,
 		PrintsTapAbility:           c.PrintsTapAbility,
@@ -4809,6 +4819,9 @@ func restoreCard(c *cardSnapshot) Card {
 		DurationCopyBase:           copyPrintedValues(c.DurationCopyBase),
 		FullTextBase:               copyPrintedValues(c.FullTextBase),
 		SpecializedFrom:            copyPrintedValues(c.SpecializedFrom),
+		CastAs:                     c.CastAs.clone(),
+		CastAsChosen:               copyStrings(c.CastAsChosen),
+		CastAsTurn:                 c.CastAsTurn,
 		NeedsEffect:                c.NeedsEffect,
 		PrintsManaAbility:          c.PrintsManaAbility,
 		PrintsTapAbility:           c.PrintsTapAbility,
