@@ -14097,6 +14097,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.AdditionalCost = nil
 	out.LegalTargets = nil
 	out.CastCreatureTypes = nil
+	out.ReductionColors = nil
 	out.Clauses = nil
 	out.CantCast = ""
 	out.TapCost = nil
@@ -14212,6 +14213,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// prompt, an additional-cost label, a target clause's bounds.
 	out.LegalTargets = nil
 	out.CastCreatureTypes = nil
+	// S9-12: the colours of the card's cost a reduction may take off.
+	out.ReductionColors = nil
 	// #764: the per-clause legal sets name the card as loudly as the
 	// single one does — "target creature you control, then target
 	// creature or planeswalker you don't control" is the card.
