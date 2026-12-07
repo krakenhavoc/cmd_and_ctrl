@@ -263,3 +263,69 @@ func DifferentlyNamedTokensControlledBy(g *game.Game, player uuid.UUID) int {
 	}
 	return len(seen)
 }
+
+// SpellSharesNoKeywordWithYourBoard is Second Stage of Magic Design's "a
+// spell with a keyword or ability word ... [that] doesn't share a keyword or
+// ability word with a permanent you control or a card in your graveyard":
+// the spell has at least one keyword or ability word (S8-12's
+// game.KeywordAndAbilityWordNames: its oracle text's, through its oracle ID,
+// and any it was given), and none of them is one of a permanent `you`
+// control (layered, granted ones included) or of a card in your graveyard.
+func SpellSharesNoKeywordWithYourBoard(g *game.Game, you uuid.UUID, spell game.Card) bool {
+	mine := game.KeywordAndAbilityWordNames(spell)
+	if len(mine) == 0 {
+		return false
+	}
+	shares := func(c game.Card) bool {
+		for _, k := range game.KeywordAndAbilityWordNames(c) {
+			if slices.Contains(mine, k) {
+				return true
+			}
+		}
+		return false
+	}
+	for _, c := range g.BattlefieldCardsForEffect() {
+		if c.Controller == you && c.InstanceID != spell.InstanceID && shares(c) {
+			return false
+		}
+	}
+	if p := g.PlayerByIDForEffect(you); p != nil && p.Graveyard != nil {
+		for _, c := range p.Graveyard.Cards {
+			if c.InstanceID != spell.InstanceID && shares(c) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// DifferentKeywordsAmongYourPermanentsAndGraveyardSpells is The Horizon
+// Seeker's count: the different named keywords and ability words among the
+// permanents `you` control and the instant and sorcery cards in your
+// graveyard. "Enchant creature" is a game term, the card says, not a named
+// keyword, so enchant is not counted. It walks the battlefield directly and
+// reads each permanent's keywords as the last layer pass left them, as a
+// layer-7 Apply must.
+func DifferentKeywordsAmongYourPermanentsAndGraveyardSpells(g *game.Game, you uuid.UUID) int {
+	seen := map[string]bool{}
+	add := func(c game.Card) {
+		for _, k := range game.KeywordAndAbilityWordNames(c) {
+			if k != "enchant" {
+				seen[k] = true
+			}
+		}
+	}
+	for i := range g.Battlefield.Cards {
+		if c := g.Battlefield.Cards[i]; c.Controller == you {
+			add(c)
+		}
+	}
+	if p := g.PlayerByIDForEffect(you); p != nil && p.Graveyard != nil {
+		for _, c := range p.Graveyard.Cards {
+			if c.IsInstant() || c.IsSorcery() {
+				add(c)
+			}
+		}
+	}
+	return len(seen)
+}

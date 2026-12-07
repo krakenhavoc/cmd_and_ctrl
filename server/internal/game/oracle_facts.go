@@ -118,7 +118,7 @@ func CreatesAToken(c Card) bool {
 // (capital offense), reminder text left out. An object that lost all its
 // abilities (CR 613.1f) has no rules text left to count.
 func RulesTextCapitalLetters(c Card) int {
-	if c.effective != nil && c.Effective().AbilitiesRemoved {
+	if c.effective != nil && c.effective.AbilitiesRemoved {
 		return 0
 	}
 	f, _ := CardOracleFacts(c)
@@ -132,17 +132,17 @@ func RulesTextCapitalLetters(c Card) int {
 // abilities (CR 613.1f) has only those an effect granted it afterwards.
 func KeywordAndAbilityWordNames(c Card) []string {
 	seen := map[string]bool{}
-	removed := false
-	if c.effective != nil {
-		ch := c.Effective()
-		removed = ch.AbilitiesRemoved
-		for _, a := range ch.Abilities {
-			if k := keywordFamilyOf(a); k != "" {
-				seen[k] = true
-			}
+	// The keyword tokens the object has in its zone, read the way HasKeyword
+	// reads them (a permanent's layered list, as the last layer pass left it,
+	// so a layer-7 count may call this; a spell's grants; a card's printed
+	// keywords elsewhere).
+	forEachAbilityToken(&c, func(a string) bool {
+		if k := keywordFamilyOf(a); k != "" {
+			seen[k] = true
 		}
-	}
-	if !removed {
+		return true
+	})
+	if c.effective == nil || !c.effective.AbilitiesRemoved {
 		f, _ := CardOracleFacts(c)
 		for _, k := range f.Keywords {
 			seen[k] = true
