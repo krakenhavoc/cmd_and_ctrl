@@ -2363,6 +2363,7 @@ choose choose-cards/the-ruinous-wrecking-crew-draw
 choose choose-cards/the-seventh-doctor-chosen
 choose choose-cards/the-three-seasons-graveyard
 choose choose-cards/the-ur-sphinx-cast
+choose choose-cards/the-vast-scrier-put
 choose choose-cards/the-weaver-king-reanimate
 choose choose-cards/the-wedding-of-river-song-opponent
 choose choose-cards/the-wedding-of-river-song-you
@@ -7023,6 +7024,7 @@ tail the-master-transcendent/green-mutant
 tail the-parting-of-the-ways/time-counters
 tail the-ring/tempts-you-next
 tail the-rise-of-sozin/named
+tail the-vast-scrier/entered
 tail the-war-games/exiled
 tail the-wrath-of-khan/draw-if-exiled
 tail then/aangs-iceberg-scry
