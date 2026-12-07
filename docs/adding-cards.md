@@ -63,6 +63,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [Paying {L}: mana from a legendary source (S82 #6479)](#paying-l-mana-from-a-legendary-source-s82-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
+  - [Hidden picks and guesses (S8-21, #6479)](#hidden-picks-and-guesses-s8-21-6479)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
   - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
@@ -3124,6 +3125,28 @@ the note is keyed by the resolving stack item.
 holds every catalog card whose printed text says "pile" or "guess" to one
 of those two: it fails on a new one until it either notes itself or is
 listed with the reason it does not.
+
+### Hidden picks and guesses (S8-21, #6479)
+
+A secret number or pick that another player guesses is a secret choice
+round (`effects.SecretChoices`, game/secret_choice_round.go): every answer
+is hidden from every other seat until the last one is in, then all are
+revealed together, and the engine, not a player, compares them.
+
+- `effects.SecretNumberAsk(voter, question, lo, hi, goal)` is one number
+  ask; `effects.SecretNumberAnswer(r, ask)` reads it back (Six-y Beast,
+  Power Level Analyzer).
+- A round asked "as this enters" starts from `effects.AsEntersStandIn(g,
+  card)` (the controller and the permanent, no stack item). The prompts
+  hold the resolution that put the permanent there, so a 0/0 waiting for
+  its counters is not swept first.
+- "Target opponent" asked outside a stack item is
+  `effects.TargetableOpponents(ctx, controller, source)`.
+- "You can't cast it again this turn" is a granted cast ban on one card:
+  `game.CastBanRule{Kind: game.CastBanThisCard, Card: id.String()}`
+  (Identify the Culprit).
+- A card that asks a guess notes itself for the turn's tally
+  (`effects.NotePileOrGuess`) and is listed in `pgReviewed`.
 
 ### Two face-down piles (#5458, CR 700.3)
 
