@@ -3040,6 +3040,17 @@ export interface PayToCancelView {
   at: string;
 }
 
+// RansomView is a ransomed card the seat owns in exile (S9-12; Frogkin
+// Kidnapper's "Ransom that card. (Exile it. Its owner may pay {3} at any
+// time to return it to their hand.)"): a button on the seat's own panel
+// that sends `special_action { kind: "ransom", card_id: id, strict: true,
+// auto_tap: true }` while the seat has priority.
+export interface RansomView {
+  id: string;
+  name: string;
+  cost: string;
+}
+
 // PayToPreventView is Guardian Angel's "until end of turn, you may pay {1}
 // any time you could cast an instant. If you do, prevent the next 1 damage
 // that would be dealt to that permanent or player this turn" (S82, #5458):
@@ -3417,6 +3428,11 @@ export interface PlayerView {
   // `special_action { kind: "pay_to_cancel", card_id: id, strict: true,
   // auto_tap: true }`; live while the seat's legal_moves carry that move.
   pay_to_cancel?: PayToCancelView[];
+  // S9-12: the cards this seat owns in exile with a ransom on them. Its
+  // own frame only. Each row is a button that sends `special_action {
+  // kind: "ransom", card_id: id, strict: true, auto_tap: true }`; live
+  // while the seat's legal_moves carry that move.
+  ransoms?: RansomView[];
   // S82 (#5458): Guardian Angel's pay-{1} shields this seat may buy until
   // end of turn. Its own frame only. Each row is a button that sends
   // `special_action { kind: "pay_to_prevent", card_id: target, strict:
@@ -3560,6 +3576,11 @@ export interface ModeSpecView {
   // to more; the server refuses a selection that does. Absent for a
   // modal card without pawprints.
   pawprints?: number;
+  // S9-12: "Choose any number of modes that total exactly 4" (Pick Your
+  // Poison). `pawprints` is then a total the chosen options' weights
+  // must reach exactly, and each option's `pawprints` is the number
+  // printed in brackets before it ("[2]"), not a {P} count.
+  exact_total?: boolean;
   // #5771, CR 700.2e: "An opponent chooses one —" (Fatal Lore). The
   // caster does not choose the mode: the card is cast with no mode and
   // no target and no picker opens. The server asks the caster which
@@ -3786,6 +3807,12 @@ export interface OptionalCostView {
   key: string;
   label?: string;
   mana_cost?: string;
+  // S9-12: the costs that share an exclusive group may not be paid
+  // together (Traverse Valley's "Kicker—Forage": exile three cards from
+  // your graveyard, or sacrifice a Food). The picker unticks the others
+  // when one is ticked; the server refuses two. Absent for every other
+  // cost.
+  exclusive_group?: string;
   // How many times this cost may be paid for one cast: 1 for kicker
   // and buyback, the multikicker cap above that. 1 renders a
   // checkbox, more renders a stepper.
@@ -3975,6 +4002,13 @@ export interface AlternativeCostView {
   // the cast flow opens SacrificeCostModal for it. The picked IDs
   // still ride `alt_cost_ids`, not `sacrifice_ids`.
   sacrifice_options?: LegalTargetsView;
+  // S9-12: an offer's second, battlefield component (Lunar Hatchling's
+  // "Escape—{4}{G}{U}, Exile a land you control, Exile five other cards
+  // from your graveyard"). The additional cost's fields of the same names:
+  // the cast flow opens the same exile picker after the offer's own, and
+  // the picks ride cast_spell as `exile_permanent_ids`. Own seat only.
+  exile_permanent_label?: string;
+  exile_permanent_options?: LegalTargetsView;
   // ADR 0135 §2: the `pay_options` cards are DISCARDED, not exiled or
   // returned (retrace's land, Snag's Forest card, Foil's two cards). The
   // picker words its prompt "Discard". A discard with a set rule (Foil's
@@ -4610,6 +4644,13 @@ export interface ActivatedAbilityView {
   // cannot be paid (CR 701.68b).
   blight?: number;
   blight_options?: LegalTargetsView;
+  // S9-12: "Blight X", "X can't be greater than the greatest toughness
+  // among creatures you control" (Blighted Nightmare). `demands_x` is set
+  // too; the announced X is the number of -1/-1 counters, put on the one
+  // creature picked from `blight_options` (none needed at X = 0).
+  // `blight_x_max` is the ceiling, absent at 0.
+  blight_x?: boolean;
+  blight_x_max?: number;
   // #1310: the CR 701.67 clause of a "Waterbend {N}:" cost (Aang,
   // Swift Savior; Katara, Water Tribe's Hope), in the same TapCostView
   // shape a hand card's convoke / waterbend ships as `tap_cost`, so
@@ -5392,6 +5433,12 @@ export interface CastSurfaceView {
   // asks for the type before the targets, narrows the picker to that
   // type's cards and sends the type as `chosen_creature_type`.
   cast_creature_types?: BeholdTypeOption[];
+  // S9-12: a chosen-colour cost reduction applies to this cast (Lona,
+  // Tracker of the Known's "cost {W}, {U}, {B}, {R}, or {G} less"): the
+  // colours of the cost the caster may take the mana off, W, U, B, R, G
+  // order. The client asks which and sends `reduction_color`. Absent when
+  // none applies or the cost has one colour (the server takes it).
+  reduction_colors?: string[];
   legal_targets?: LegalTargetsView;
   // #764: every clause of a MULTI-clause target statement, in
   // printed order, each with its own legal set, count and printed

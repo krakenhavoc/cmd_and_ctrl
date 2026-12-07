@@ -193,6 +193,10 @@ export interface CastChoices {
   // (`cast_creature_types`). Chosen before the targets, which are then
   // that type's cards; rides cast_spell as `chosen_creature_type`.
   chosenCreatureType?: string;
+  // S9-12: the colour a chosen-colour cost reduction takes off (Lona,
+  // Tracker of the Known's "cost {W}, {U}, {B}, {R}, or {G} less"), one of
+  // the card's `reduction_colors`; rides cast_spell as `reduction_color`.
+  reductionColor?: string;
   // CR 107.4f (#916): how many of the cost's Phyrexian symbols are
   // being paid with 2 life each instead of mana. Collected after the
   // X picker — an {X} cost has to be sized before the rest of it can
@@ -347,6 +351,8 @@ export function applyCastChoices(
     params.behold_type = choices.beholdType;
   if (choices.chosenCreatureType !== undefined && choices.chosenCreatureType !== "")
     params.chosen_creature_type = choices.chosenCreatureType;
+  if (choices.reductionColor !== undefined && choices.reductionColor !== "")
+    params.reduction_color = choices.reductionColor;
   if (choices.exilePermanentIDs !== undefined && choices.exilePermanentIDs.length > 0)
     params.exile_permanent_ids = choices.exilePermanentIDs;
   if (choices.returnIDs !== undefined && choices.returnIDs.length > 0)
@@ -1492,6 +1498,25 @@ export function optionalCostMaxTimes(offer: OptionalCostView): number {
   return n < 1 ? 1 : n;
 }
 
+// withoutGroupMates is `paying` with every other cost of `index`'s
+// exclusive group dropped once `index` is being paid (S9-12): Traverse
+// Valley's "Kicker—Forage" is one kicker paid one of two ways, so ticking
+// "sacrifice a Food" unticks "exile three cards from your graveyard". The
+// server refuses an announcement that pays two of one group.
+export function withoutGroupMates(
+  offers: OptionalCostView[],
+  paying: Map<number, number>,
+  index: number,
+): Map<number, number> {
+  const group = offers.find((o) => o.index === index)?.exclusive_group;
+  if (!group || (paying.get(index) ?? 0) === 0) return paying;
+  const out = new Map(paying);
+  for (const o of offers) {
+    if (o.index !== index && o.exclusive_group === group) out.delete(o.index);
+  }
+  return out;
+}
+
 // optionalCostSelection turns the picker's per-offer counts into the
 // wire's index list: paying an offer N times is naming its index N
 // times, which is how multikicker announces its count without a
@@ -1821,7 +1846,16 @@ export function castExilePermanentCost(
   choices: CastChoices | undefined,
 ): ClaimedExilePermanentCost | undefined {
   const cost = castAdditionalCost(card, choices);
-  return claimedPermanentCost(cost?.exile_permanent_options, cost?.exile_permanent_label);
+  const mandatory = claimedPermanentCost(
+    cost?.exile_permanent_options,
+    cost?.exile_permanent_label,
+  );
+  if (mandatory) return mandatory;
+  // S9-12: or the claimed alternative cost's battlefield half (Lunar
+  // Hatchling's "Escape—…, Exile a land you control, …"). The server keeps
+  // the two apart, so at most one is ever present.
+  const offer = alternativeCostByKey(card, choices?.altCost);
+  return claimedPermanentCost(offer?.exile_permanent_options, offer?.exile_permanent_label);
 }
 
 // castReturnCost is the return-a-permanent cost a cast pays, if any (#5247,

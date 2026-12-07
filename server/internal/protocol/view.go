@@ -1646,6 +1646,12 @@ type ModeSpecView struct {
 	// counted again, may not add up to more. Absent for a modal card
 	// without pawprints. Printed text, so public.
 	Pawprints int `json:"pawprints,omitempty"`
+	// ExactTotal is "Choose any number of modes that total exactly 4"
+	// (Pick Your Poison, S9-12): `pawprints` is then a total the chosen
+	// options' weights must reach exactly, and each option's `pawprints`
+	// is the number printed in brackets before it, not a {P} count.
+	// Printed text, so public.
+	ExactTotal bool `json:"exact_total,omitempty"`
 	// ChosenByOpponent is "An opponent chooses one —" (#5771, CR
 	// 700.2e): the caster does not choose the mode. The client casts
 	// the card with no mode and opens no picker; the server asks the
@@ -2004,6 +2010,12 @@ type OptionalCostView struct {
 	Key string `json:"key"`
 	// Label is the clause as printed ("Kicker {4}").
 	Label string `json:"label,omitempty"`
+	// ExclusiveGroup marks the costs of which one announcement pays at
+	// most one (S9-12, game.AdditionalCost.ExclusiveGroup): Traverse
+	// Valley's "Kicker—Forage" is two offers in the group "forage". The
+	// picker unticks the others; the server refuses two. Printed, so
+	// public. Absent for every other cost.
+	ExclusiveGroup string `json:"exclusive_group,omitempty"`
 	// ManaCost is the mana half, in brace notation. Empty for a
 	// purely non-mana cost (Constant Mists' "Buyback—Sacrifice a
 	// land").
@@ -2291,6 +2303,16 @@ type AlternativeCostView struct {
 	// flashback that cannot be paid is a card that is not castable
 	// from the graveyard. Per viewer, like `pay_options` (#1172).
 	SacrificeOptions *LegalTargetsView `json:"sacrifice_options,omitempty"`
+	// ExilePermanentLabel / ExilePermanentOptions are an offer's second,
+	// battlefield component (S9-12): Lunar Hatchling's "Escape—{4}{G}{U},
+	// Exile a land you control, Exile five other cards from your
+	// graveyard". The additional cost's two fields of the same names, off
+	// the same walk (exilePermanentCostOptions): the client opens the same
+	// picker after the offer's own, and the picks ride cast_spell as
+	// `exile_permanent_ids`. Beside `pay_options`. Absent for every other
+	// offer; the options are per viewer, so the public copy drops them.
+	ExilePermanentLabel   string            `json:"exile_permanent_label,omitempty"`
+	ExilePermanentOptions *LegalTargetsView `json:"exile_permanent_options,omitempty"`
 
 	// Discards marks an offer whose `pay_options` are DISCARDED rather
 	// than exiled or returned (ADR 0135 §2): retrace's land card, Snag's
@@ -3500,6 +3522,14 @@ type PlayerView struct {
 	// The seat's own (and its controller's), as pay_to_cancel is. Empty
 	// for almost every seat.
 	PayToPrevent []PayToPreventView `json:"pay_to_prevent,omitempty"`
+
+	// Ransoms are the cards this player owns that sit in exile ransomed
+	// (S9-12, Frogkin Kidnapper's "Its owner may pay {3} at any time to
+	// return it to their hand"): each a button on the seat's own panel
+	// that sends `special_action {kind: "ransom", card_id: id, strict:
+	// true, auto_tap: true}` while they have priority. The seat's own (and
+	// its controller's), as pay_to_cancel is. Empty for almost every seat.
+	Ransoms []RansomView `json:"ransoms,omitempty"`
 
 	// HandRevealed names why this player plays with their hand revealed
 	// right now ("Telepathy", "Stromgald Spy"), or is empty (ADR 0199,
@@ -4829,7 +4859,16 @@ type CastSurfaceView struct {
 	// narrows the picker to that type's cards and sends the type as
 	// `chosen_creature_type`. Absent on every other spell.
 	CastCreatureTypes []BeholdTypeOption `json:"cast_creature_types,omitempty"`
-	LegalTargets      *LegalTargetsView  `json:"legal_targets,omitempty"`
+	// ReductionColors marks a spell a chosen-colour cost reduction applies
+	// to (S9-12, Lona, Tracker of the Known's "cost {W}, {U}, {B}, {R},
+	// or {G} less"): the colours of its mana cost the caster may take the
+	// mana off, in W, U, B, R, G order. The client asks which and sends it
+	// as cast_spell's `reduction_color`. Absent when no such reduction
+	// applies, or when the cost has fewer than two colours (the server
+	// then takes the one colour, which leaves the least to pay). The
+	// holder's own answer, so the public copy drops it.
+	ReductionColors []string          `json:"reduction_colors,omitempty"`
+	LegalTargets    *LegalTargetsView `json:"legal_targets,omitempty"`
 	// Clauses is every clause of a MULTI-clause target statement, in
 	// printed order, each with its own legal set, count and printed
 	// wording — Bite Down's "target creature you control" then
@@ -5959,6 +5998,16 @@ type ActivatedAbilityView struct {
 	// control is on it.
 	Blight        int               `json:"blight,omitempty"`
 	BlightOptions *LegalTargetsView `json:"blight_options,omitempty"`
+	// BlightX / BlightXMax are "Blight X", "X can't be greater than the
+	// greatest toughness among creatures you control" (Blighted
+	// Nightmare, S9-12): `demands_x` is set too, so the X prompt opens,
+	// and the announced X is the number of -1/-1 counters, put on the
+	// one creature named in `blight_ids` out of `blight_options`.
+	// BlightXMax is that ceiling for the viewer right now, absent at 0
+	// (X = 0 is then the only announcement, which puts nothing and may
+	// name no creature). The server refuses a larger X.
+	BlightX    bool `json:"blight_x,omitempty"`
+	BlightXMax int  `json:"blight_x_max,omitempty"`
 	// Waterbend is the CR 701.67 clause of a "Waterbend {N}:" cost
 	// (#1310) — Aang, Swift Savior, Katara, Water Tribe's Hope — in
 	// the SAME TapCostView shape a hand card's convoke / waterbend
@@ -7746,6 +7795,7 @@ func (s castStamps) publicIn(kind game.ZoneKind) castStamps {
 	s.PermissionTypes = nil
 	s.LegalTargets = nil
 	s.CastCreatureTypes = nil
+	s.ReductionColors = nil
 	s.Clauses = nil
 	// #1389: a price is one seat's answer — a cost modifier may be
 	// scoped to one player.
@@ -7856,6 +7906,8 @@ func publicAlternativeCosts(offers []AlternativeCostView) []AlternativeCostView 
 		o.PayCardTypes = nil
 		// #1727: "the creatures YOU control", one seat's answer.
 		o.SacrificeOptions = nil
+		// S9-12: the permanents YOU control that could be exiled.
+		o.ExilePermanentOptions = nil
 		// ADR 0135 §1: "untapped creatures YOU control", likewise.
 		o.TapOptions = nil
 		// #5390: the creatures YOU control holding counters, and the
@@ -8760,6 +8812,10 @@ func castStampsBaseFor(g *game.Game, caster uuid.UUID, c *CardView, f castFace, 
 			out.CastPrices = viewOfCastPrices(g, caster, live, offers, kind)
 		}
 	}
+	// S9-12: a chosen-colour reduction (Lona) on this cast.
+	if haveLive {
+		out.ReductionColors = g.ChosenReductionColorsForEffect(caster, live, kind)
+	}
 	if spec == nil {
 		// #5458: a spell with no target that names a creature type as it
 		// is cast (Caller of the Hunt's additional cost) still asks for it.
@@ -9661,6 +9717,17 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			v.CounterCostLabel, v.CounterCostAmong, v.CounterCostVariable = cv.CounterCostLabel, cv.CounterCostAmong, cv.CounterCostVariable
 			v.CounterCostMax, v.CounterCostOptions = cv.CounterCostMax, cv.CounterCostOptions
 		}
+		if ec := ac.ExilePermanents; !ec.Empty() {
+			// S9-12: the offer's battlefield half (Lunar Hatchling's
+			// "Exile a land you control"), the additional cost's own
+			// picker, beside the card component above.
+			castID, _ := uuid.Parse(self)
+			v.ExilePermanentLabel = ec.Label
+			v.ExilePermanentOptions = exilePermanentCostOptions(g, caster, castID, ec)
+			if v.ExilePermanentOptions == nil {
+				v.ExilePermanentOptions = &LegalTargetsView{Min: ec.Count, Max: ec.Count}
+			}
+		}
 		out = append(out, v)
 	}
 	return out
@@ -9856,14 +9923,15 @@ func viewOfOptionalCosts(g *game.Game, caster, castID uuid.UUID, src game.Target
 	out := make([]OptionalCostView, 0, len(costs))
 	for i, oc := range costs {
 		v := OptionalCostView{
-			Index:        i,
-			Key:          oc.Key,
-			Label:        oc.Label,
-			ManaCost:     oc.ManaCost,
-			MaxTimes:     oc.MaxPayments(),
-			XMin:         oc.MinX,
-			OpensFlash:   oc.AsThoughFlash,
-			DiscardCards: oc.DiscardCount(0),
+			Index:          i,
+			Key:            oc.Key,
+			Label:          oc.Label,
+			ExclusiveGroup: oc.ExclusiveGroup,
+			ManaCost:       oc.ManaCost,
+			MaxTimes:       oc.MaxPayments(),
+			XMin:           oc.MinX,
+			OpensFlash:     oc.AsThoughFlash,
+			DiscardCards:   oc.DiscardCount(0),
 		}
 		// #5626: "Buyback—Pay 3 life, Discard a card at random" — the
 		// server draws the card; nothing is picked.
@@ -10100,6 +10168,7 @@ func viewOfModeSpec(g *game.Game, q game.ModeCountQuery, src game.TargetSource, 
 		CountIsX:   ms.CountIsX,
 		NotChosen:  modeMemoryWire(ms.NotChosen),
 		Pawprints:  ms.Pawprints,
+		ExactTotal: ms.ExactTotal,
 		Options:    make([]ModeOptionView, 0, len(ms.Options)),
 		// #5771: the opponent chooses.
 		ChosenByOpponent: ms.ChosenByOpponent,
@@ -12717,6 +12786,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		IgnorableEffects:     viewOfIgnorableEffects(g, p.ID),
 		PayToCancel:          viewOfPayToCancel(g, p.ID),
 		PayToPrevent:         viewOfPayToPrevent(g, p.ID),
+		Ransoms:              viewOfRansoms(g, p.ID),
 		HandRevealed:         g.HandRevealedLocked(p.ID),
 		CantLose:             lossCauseStrings(g.CantLoseCausesForEffect(p)),
 		CantWin:              g.CantWinForEffect(p),
@@ -13151,6 +13221,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 			out.IgnorableEffects = nil
 			out.PayToCancel = nil
 			out.PayToPrevent = nil
+			out.Ransoms = nil
 		}
 		// #5868: an emblem's ability rows are its owner's (or the
 		// controller's of the owner's whole turn), for the reason a
@@ -14074,6 +14145,7 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	out.AdditionalCost = nil
 	out.LegalTargets = nil
 	out.CastCreatureTypes = nil
+	out.ReductionColors = nil
 	out.Clauses = nil
 	out.CantCast = ""
 	out.TapCost = nil
@@ -14190,6 +14262,8 @@ func redactCardForViewer(c CardView, known bool) CardView {
 	// prompt, an additional-cost label, a target clause's bounds.
 	out.LegalTargets = nil
 	out.CastCreatureTypes = nil
+	// S9-12: the colours of the card's cost a reduction may take off.
+	out.ReductionColors = nil
 	// #764: the per-clause legal sets name the card as loudly as the
 	// single one does — "target creature you control, then target
 	// creature or planeswalker you don't control" is the card.
@@ -15594,6 +15668,12 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 		if n := a.Cost.Blight; n > 0 {
 			v.Blight = n
 			v.BlightOptions = &LegalTargetsView{Min: 1, Max: 1, Cards: cardIDStrings(g.BlightOptionsForEffect(caster))}
+		}
+		// S9-12: "Blight X" — the same picker, and the X ceiling.
+		if a.Cost.BlightX {
+			v.BlightX = true
+			v.BlightXMax = g.BlightXCeilingForEffect(caster)
+			v.BlightOptions = &LegalTargetsView{Min: 0, Max: 1, Cards: cardIDStrings(g.BlightOptionsForEffect(caster))}
 		}
 		// #1310: the waterbend clause, sized against the same priced
 		// cost the activation path charges. X is not announced yet,

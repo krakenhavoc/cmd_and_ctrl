@@ -2992,6 +2992,11 @@ func castParamsFromPreviewQuery(r *http.Request, xValue int) (game.CastSpellPara
 	if params.ExilePermanentIDs, err = uuidListParam(q.Get("exile_permanent_ids"), "exile_permanent_ids"); err != nil {
 		return params, err
 	}
+	// S9-12: and the colour a chosen-colour reduction takes off (Lona),
+	// which changes the price.
+	if params.ReductionColor = q.Get("reduction_color"); !game.ValidReductionColor(params.ReductionColor) {
+		return params, httpError(http.StatusBadRequest, "reduction_color must be W, U, B, R or G")
+	}
 	// #5247: and the permanents a return-a-permanent cost returns. A land
 	// named there may still tap for mana first (CastAutoTapExclusions).
 	if params.ReturnIDs, err = uuidListParam(q.Get("return_ids"), "return_ids"); err != nil {

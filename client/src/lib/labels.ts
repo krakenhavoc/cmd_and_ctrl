@@ -415,6 +415,17 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PayToCancel.svelte`],
     doc: '#6220: pay a cost now so a delayed trigger waiting on you never happens ("… unless they pay {1} before that draw step", Nafs Asp); on your own panel while it waits, live while you have priority and can pay',
   }),
+  payRansom: dynamicLabel({
+    stem: "Pay ransom for ",
+    match: "prefix",
+    shape: "Pay ransom for <card name>",
+    make: (card: string) => `Pay ransom for ${card}`,
+    example: ["Lightning Bolt"],
+    kind: "aria",
+    role: "button",
+    owners: [`${BOARD}Ransoms.svelte`],
+    doc: 'S9-12: pay a ransom to return your exiled card to your hand ("Its owner may pay {3} at any time to return it to their hand", Frogkin Kidnapper); on your own panel while the card is ransomed, live while you have priority and can pay',
+  }),
   payToPrevent: dynamicLabel({
     stem: "Pay to prevent damage to ",
     match: "prefix",

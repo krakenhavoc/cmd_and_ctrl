@@ -305,6 +305,21 @@ func Escape(cost string, n int) game.AlternativeCost {
 	}
 }
 
+// EscapeExilingAPermanent is "Escape—{cost}, Exile <a permanent> you
+// control, Exile N other cards from your graveyard" (Lunar Hatchling's
+// "Exile a land you control", S9-12): Escape with a second, battlefield
+// component (game.AlternativeCost.ExilePermanents). The permanent rides
+// cast_spell's exile_permanent_ids, the mandatory exile cost's list;
+// `label` is the clause without the verb ("a land you control") and
+// `cardType` the card type it must have, read off the permanent's current
+// characteristics.
+func EscapeExilingAPermanent(cost, label, cardType string, n int) game.AlternativeCost {
+	a := Escape(cost, n)
+	a.ExilePermanents = &game.ExilePermanentsCost{Count: 1, CardType: cardType, Label: label}
+	a.Label = "Escape—" + cost + ", Exile " + label + ", Exile " + NumberWord(n) + " other cards from your graveyard"
+	return a
+}
+
 // EscapeWithCardTypes is "Escape—{cost}, Exile any number of other cards
 // from your graveyard with N or more card types among them" (Nethergoyf,
 // #6084; CR 702.138a). Escape's sibling with no printed count: the caster

@@ -354,6 +354,11 @@ type CostQuery struct {
 	// Nil adds nothing.
 	GrantIncreaseMana *ParsedCost
 
+	// ReductionColor is the colour the caster chose for a reduction
+	// marked UnitChosenColor (S9-12, Lona): "W", "U", "B", "R" or "G",
+	// or "" for the default (chosenReductionUnit).
+	ReductionColor string
+
 	// Cost is the cost as it stands at the moment this modifier is
 	// consulted: after the alternative-cost swap and the commander
 	// tax, after every increase for a reduction, after everything
@@ -600,6 +605,19 @@ type CostModifier struct {
 	// reduction with a Unit of coloured symbols.
 	UnitColorsOnly bool
 
+	// UnitChosenColor is a CostReduction whose Unit is ONE coloured mana
+	// symbol of the caster's choice: Lona, Tracker of the Known's "cost
+	// {W}, {U}, {B}, {R}, or {G} less to cast" (S9-12). The caster chooses
+	// as the total cost is determined (CR 601.2f), announced on
+	// CastSpellParams.ReductionColor; each point of Amount takes one mana
+	// of that colour off the cost, or one generic mana when the cost
+	// requires none of it (CR 118.7b). With no colour announced the first
+	// of W, U, B, R, G the cost requires is taken (with none required,
+	// generic), the choice that leaves the least to pay when the cost has
+	// one colour; a cost with two or more coloured kinds is one the
+	// client asks about (ChosenReductionColorsForEffect). Unit stays nil.
+	UnitChosenColor bool
+
 	// ActiveWhen is the CR 716 / 719 / 721 / 709.5 designation gate:
 	// this modifier applies only while its source permanent has the
 	// designation named. Fortune Teller's Talent's "Spells you cast
@@ -775,6 +793,10 @@ func (m CostModifier) UnitProblem() string {
 	u := m.Unit
 	if m.UnitColorsOnly && (m.Kind != CostReduction || u == nil || u.Generic > 0 || len(u.Required) == 0) {
 		return "a colours-only reduction that is not a reduction by coloured symbols alone"
+	}
+	// S9-12: a chosen-colour reduction picks its own one-symbol Unit.
+	if m.UnitChosenColor && (m.Kind != CostReduction || u != nil || m.UnitColorsOnly || m.KeepsOneMana) {
+		return "a chosen-colour reduction that is not a plain reduction with no Unit of its own"
 	}
 	if u == nil {
 		return ""
@@ -1238,7 +1260,12 @@ func (g *Game) applyCostModifiersLocked(base ParsedCost, q CostQuery) (ParsedCos
 			return ParsedCost{}, err
 		}
 		if ok {
-			cost = reduceBy(cost, n, bm.modifier.Unit)
+			unit := bm.modifier.Unit
+			if bm.modifier.UnitChosenColor {
+				// S9-12: the colour the caster chose (Lona).
+				unit = chosenReductionUnit(cost, q.ReductionColor)
+			}
+			cost = reduceBy(cost, n, unit)
 		}
 	}
 	// CR 702.193a/b: the power-up reduction, with the others and in

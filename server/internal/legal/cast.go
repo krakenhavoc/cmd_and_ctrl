@@ -712,7 +712,7 @@ func (e *enumerator) optionalCostSets(costs []game.AdditionalCost) [][]int {
 			out = append(out, set)
 		}
 	}
-	if kickers := game.KickerIndices(costs); len(kickers) == 2 {
+	if kickers := game.KickerIndices(costs); len(kickers) == 2 && !game.SameExclusiveGroup(costs, kickers[0], kickers[1]) {
 		if budget > 0 && len(out) >= budget {
 			e.budgetSpent()
 			return out
@@ -1427,6 +1427,13 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	exileIDs, ok := e.exileCastPayment(card.InstanceID, addCost)
 	if !ok {
 		return
+	}
+	// S9-12: or the claimed offer's exile-a-permanent half (Lunar
+	// Hatchling's escape); effects.Register keeps the two apart.
+	if offer != nil && !offer.ExilePermanents.Empty() {
+		if exileIDs, ok = e.exileCastPayment(card.InstanceID, &game.AdditionalCost{ExilePermanents: offer.ExilePermanents}); !ok {
+			return
+		}
 	}
 	// #5247: and a return-a-permanent cost names its permanent the same
 	// way. A seat with nothing to return is not offered the cast (CR 118.3).
@@ -2669,6 +2676,11 @@ func (e *enumerator) legalModeSets(src game.TargetSource, ms *game.ModeSpec, q g
 	}
 	limit := e.opts.MaxExpansionPerSource
 	out := modeSelections(options, lo, hi, ms.Repeatable, limit+1, ms.WithinPawprints)
+	if ms.ExactTotal {
+		// S9-12: "that total exactly 4" — the walk prunes by the ceiling,
+		// and only a selection that reaches the total is a move.
+		out = slices.DeleteFunc(out, func(sel []int) bool { return !ms.TotalReached(sel) })
+	}
 	if len(out) > limit {
 		// ADR 0122 §6.2: the walk was asked for one selection past the
 		// budget, which leaves the first ones as they were; a spare one

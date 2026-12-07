@@ -136,6 +136,26 @@ func ChooseUpToPawprints(budget int, repeatable bool, options ...game.ModeOption
 	}
 }
 
+// ChooseTotalExactly — "Choose any number of modes that total exactly N"
+// (Pick Your Poison, S9-12). Each option is built with Pawprint, its
+// weight being the number printed in brackets before it ("[2] ..."),
+// and the selection's weights must add up to exactly `total`
+// (game.ModeSpec.ExactTotal). Min is 1, since every weight is at least
+// one and the total is not zero; Max is the total, as under a pawprint
+// budget. `repeatable` is CR 700.2d's "You may choose the same mode more
+// than once". For a spell only, as a pawprint budget.
+func ChooseTotalExactly(total int, repeatable bool, options ...game.ModeOption) *game.ModeSpec {
+	return &game.ModeSpec{
+		Prompt:     "Choose any number of modes that total exactly " + strconv.Itoa(total),
+		Options:    options,
+		Min:        1,
+		Max:        total,
+		Repeatable: repeatable,
+		Pawprints:  total,
+		ExactTotal: true,
+	}
+}
+
 // Pawprint is a pawprint mode: `o` printed after n {P} (CR 107.18).
 func Pawprint(n int, o game.ModeOption) game.ModeOption {
 	o.Pawprints = n

@@ -576,6 +576,13 @@ func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind S
 		// the trigger waits, on any turn, with anything on the stack.
 		return true
 
+	case SpecialActionRansom:
+		// S9-12: "Its owner may pay {3} at any time" — any time they have
+		// priority, on any turn, with anything on the stack, and under
+		// split second (a special action is neither a cast nor an
+		// activation, CR 702.61b). See ransom.go.
+		return true
+
 	case SpecialActionIgnoreEffect:
 		// CR 116.2d: "any time they have priority". No turn restriction,
 		// no empty-stack requirement, and LEGAL UNDER SPLIT SECOND for
@@ -671,6 +678,10 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	// delayed trigger, named by its ID, not on a card.
 	if kind == SpecialActionPayToCancel {
 		return g.performPayToCancelLocked(p, cardID, params)
+	}
+	// S9-12: a ransom is paid on the owner's exiled card.
+	if kind == SpecialActionRansom {
+		return g.performRansomLocked(p, cardID, params)
 	}
 	// S82 (#5458): Guardian Angel's payment is made on its recipient, a
 	// permanent or a player, named by its ID.

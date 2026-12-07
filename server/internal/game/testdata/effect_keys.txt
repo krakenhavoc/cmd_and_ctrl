@@ -4543,6 +4543,7 @@ pick revealed-pick/revealing-eye-draw
 pick revealed-pick/reversal-of-fortune-copy-and-cast
 pick revealed-pick/s82-gap7-f185-bend-mortal-limits-exiled
 pick revealed-pick/s82-gap7-f185-grizzled-huntmaster-exiled
+pick revealed-pick/s82-gap9-frogkin-kidnapper-ransom
 pick revealed-pick/s82-old-b108-kitesail-freebooter-return
 pick revealed-pick/s82-old-b369-brain-maggot-return
 pick revealed-pick/s82-old-b662-lobotomy-search

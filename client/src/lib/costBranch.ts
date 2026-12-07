@@ -77,3 +77,15 @@ export function payableCostBranches(a: BranchedRow): number[] {
   });
   return out;
 }
+
+// reductionColorModeSpec is the question a chosen-colour cost reduction
+// asks (S9-12, Lona): one option per colour the card's cost requires, in
+// the shape the mode picker reads.
+export function reductionColorModeSpec(colors: string[]): ModeSpecView {
+  return {
+    prompt: "Choose which colored mana the spell costs less",
+    min: 1,
+    max: 1,
+    options: colors.map((c) => ({ label: `{${c}} less` })),
+  };
+}

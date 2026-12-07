@@ -85,3 +85,27 @@ func (g *Game) payAbilityBlightLocked(playerID uuid.UUID, n int, ids []uuid.UUID
 	_, err := g.blightLocked(playerID, ids[0], n)
 	return err
 }
+
+// validateAbilityBlightXLocked checks an activation's "Blight X" (S9-12,
+// Blighted Nightmare): X from 0 to the greatest toughness among the
+// activator's creatures (BlightXCeilingForEffect, the cast path's
+// ceiling), and the creature named for it. At X = 0 nothing is put
+// anywhere, so zero or one creature is accepted, as the cast path's
+// "blight 0" is; above it, exactly one, as for "Blight N".
+//
+// Caller must hold g.mu.
+func (g *Game) validateAbilityBlightXLocked(playerID uuid.UUID, x int, ids []uuid.UUID) error {
+	if x < 0 || x > g.BlightXCeilingForEffect(playerID) {
+		return ErrInvalidParam
+	}
+	if x == 0 {
+		switch len(ids) {
+		case 0:
+			return nil
+		case 1:
+			return g.validateBlightCreatureLocked(playerID, ids[0])
+		}
+		return ErrInvalidParam
+	}
+	return g.validateAbilityBlightLocked(playerID, x, ids)
+}

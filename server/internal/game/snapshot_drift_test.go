@@ -799,6 +799,7 @@ var cardFields = plan(
 	// a real card beside a permission that was meant to expire.
 	"CardCopy", carried, "",
 	"PreparedBy", carried, "",
+	"Ransom", carried, "",
 	// ADR 0091 (#1331): the hideaway link. Carried — the zero value is
 	// a legal state ("not hidden by anything"), so a restore that
 	// dropped it would say nothing and leave the card orphaned.

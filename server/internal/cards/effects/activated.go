@@ -584,6 +584,10 @@ func Plus(costs ...game.AbilityCost) game.AbilityCost {
 		// #4684: and the blight component; dropped, Gristle Glutton
 		// would loot for a tap alone — stronger than printed, the #259
 		// direction.
+		// S9-12: "Blight X".
+		if c.BlightX {
+			out.BlightX = true
+		}
 		if c.Blight != 0 {
 			out.Blight = c.Blight
 		}
@@ -869,6 +873,15 @@ func ExileYourPermanentsNamed(cardType string, names ...string) game.AbilityCost
 // from any other zone, and beside a sacrifice-this or exile-this cost.
 // Compose it with Plus like any other component.
 func ReturnThis() game.AbilityCost { return game.AbilityCost{ReturnSelf: true} }
+
+// AbilityBlightXCost is "Blight X" as part of an activated ability's cost, "X
+// can't be greater than the greatest toughness among creatures you
+// control" (Blighted Nightmare, S9-12; CR 701.68a): X -1/-1 counters on
+// one creature the activator controls, X announced with the activation.
+// The ceiling is part of the component, as on the cast path's BlightX.
+// Pair it with a clause bounded by X (WithManaValueAtMostX) and read X
+// with ctx.X().
+func AbilityBlightXCost() game.AbilityCost { return game.AbilityCost{BlightX: true} }
 
 // ExileTheGrantor is "Exile <the permanent that grants this ability>"
 // as a cost (#4000): The Dominion Bracelet's equipped creature has
