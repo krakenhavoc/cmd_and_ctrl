@@ -1121,10 +1121,34 @@ func printedFacts(c cards.Card) *game.PrintedFacts {
 	// S82 seam S7-31: the artwork's Scryfall Tagger tags, when the
 	// checked-in file knows them (owner answer Q15).
 	p.ArtTags, p.ArtTagged = cards.ArtTagsOf(p.IllustrationID)
+	p.FaceArt = printedFaceArt(c)
 	if p.Empty() {
 		return nil
 	}
 	return p
+}
+
+// printedFaceArt is each face's artwork and its Tagger tags (S82 seam
+// S8-22), indexed like the game card's Faces, for a card whose faces carry
+// their own illustration_id (modal and transforming double-faced cards);
+// nil for every other card, which has one artwork for the whole card.
+func printedFaceArt(c cards.Card) []game.FaceArtFacts {
+	own := false
+	for _, f := range c.CardFaces {
+		if f.IllustrationID != "" {
+			own = true
+			break
+		}
+	}
+	if !own {
+		return nil
+	}
+	out := make([]game.FaceArtFacts, len(c.CardFaces))
+	for i, f := range c.CardFaces {
+		out[i].IllustrationID = f.IllustrationID
+		out[i].ArtTags, out[i].ArtTagged = cards.ArtTagsOf(f.IllustrationID)
+	}
+	return out
 }
 
 // printedMeld is a meld card's game.MeldPrint (CR 712.4, ADR 0145):

@@ -1303,6 +1303,19 @@ deck that seated none, as Wormhole Warp reads it). "A playtest card" is
 Wish's right is `GrantOutsidePlayPlaytestRightForEffect`. Casting a card from
 ANOTHER player's sideboard (Command the Chaff) and a pile of cards underneath
 a permanent (Mountain Mover, upgrade) are not built.
+S8-22 (#6479, GAP8 plan) filled the file from the Scryfall Tagger lists the
+lead pulled on 2026-12-07 (`s82/data/art_tag_lists.json` on `work/s82-cards`,
+43 slugs): every illustration in at least one of those lists is listed (it is
+known), with the vocabulary tags it carries. An illustration in none of them
+stays unknown. A double-faced card whose faces carry their own artwork has
+`PrintedFacts.FaceArt`, one entry per face, and the art question reads the
+face that is up (the back face of a modal double-faced card cast as that face
+is judged by its own art). A face-down card shows no art. A positive question
+over spells ("whenever you cast a spell with a squirrel in its art") is
+answered by the tag's list alone; a question with an "otherwise", or one that
+can reach a token, an art sticker or a player, still needs every artwork it
+can reach to be known. To add a slug, add it to `vocabulary` and give each
+listed illustration its tag from the same lists.
 
 ### Adding a mana ability (S15+)
 
