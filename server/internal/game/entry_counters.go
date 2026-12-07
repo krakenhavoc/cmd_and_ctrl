@@ -69,6 +69,13 @@ import (
 // reach anything else, so the engine keeps one reader of the
 // announcement record instead of thirteen.
 type CastCounts struct {
+	// TurnsBegunSinceForetold is "the number of turns you've begun since
+	// it was foretold" (Lupine Harbingers, S9-15, #6479): the spell's
+	// controller's turns begun since the foretell stamped the card
+	// (TurnsBegunSinceForetoldForEffect). Zero for a spell that was not
+	// foretold and for every entry that was not a resolving spell.
+	TurnsBegunSinceForetold int
+
 	// X is the value announced for X when the spell was cast
 	// (CR 601.2b) — StackItem.XValue. Zero for a permanent that came
 	// from a spell with no {X} in its cost, and a real zero for one
@@ -292,6 +299,7 @@ func castCountsFor(card Card, item *StackItem) CastCounts {
 func (g *Game) castCountsLocked(card Card, item *StackItem) CastCounts {
 	cast := castCountsFor(card, item)
 	if item != nil {
+		cast.TurnsBegunSinceForetold = g.TurnsBegunSinceForetoldForEffect(item, item.Controller)
 		cast.Delved = g.DelvedCardsForEffect(item.Paid.Delved)
 		// #5615: the discarded cards, found by instance ID wherever they
 		// went (PaidCost.Discarded).

@@ -343,8 +343,9 @@ func (g *Game) ConjureCatalogCardsForEffect(spec ConjureSpec, templates []Card) 
 		return g.conjureIntoOwnedZoneLocked(p, spec, templates)
 	case ZoneExile:
 		// "Conjure a random <quality> card into exile" (S82 GAP8 g012:
-		// Limitless Rekindling, Oko, Lord of the Fae's emblem): the shared
-		// exile zone, face up, as ConjureForEffect does for a named card.
+		// Limitless Rekindling, Oko, Lord of the Fae's emblem; S9-15,
+		// Etali, Primal Garden): the shared exile zone, face up, as
+		// ConjureForEffect does for a named card.
 		if spec.TokenCard {
 			return nil, ErrInvalidParam
 		}

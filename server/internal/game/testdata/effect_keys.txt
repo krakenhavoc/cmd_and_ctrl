@@ -116,6 +116,7 @@ body breeches/copy-that-spell
 body bullseye-death-dealer/damage
 body burning-cinder-fury/give-control
 body caesar-legions-emperor/modes
+body caffeinated-runner/untap-that-creature
 body cait-sith/boost
 body caldera-breaker/strike
 body calibrated-blast/damage
@@ -377,6 +378,7 @@ body grishnakh-brash-instigator/steal-body
 body grist-the-hunger-tide/destroy
 body guide-of-souls/angel
 body gurmag-drowner/look
+body halana-and-alena/it-gains-haste-becomes-a-zombie-enters-with-counters
 body halana-kessig-ranger/damage
 body halo-forager/cast
 body harald-unites-the-elves/shrink
@@ -2550,6 +2552,7 @@ choose resolution-cast/yennett-draw-if-not-cast
 choose sticker/choose-object
 choose take/old-b051-the-biblioplex
 choose take/s82-old-f169-sneak-dispatcher
+choose then/halana-and-alena-when-you-do
 choose year-end-review/command-zone
 choose year-end-review/promote
 coinflip coin-flip/aleatory
@@ -2740,6 +2743,7 @@ condition s82-old-b843/krovikan-vampire-lost
 condition s82-old-d043/false-cure-a-player-gains-life
 condition stolen-uniform/lost-control-of-the-equipment
 condition tap/a-creature-becomes-tapped
+condition tap/caffeinated-runner-that-creature-becomes-tapped
 condition the-doctors-childhood-barn/a-player-planeswalks
 condition the-pandorica/untapped-or-left
 condition untap-or-ltb/giant-oyster
@@ -3921,6 +3925,7 @@ option planechase/bottom-order
 option planechase/order-top-two
 option planechase/revealed-bottom-order
 option retarget/pinned-slot
+option spell-mark/enters-with-chosen-counter
 option starting-deck/start-in-opening-hand
 option sticker/choose-sticker
 option sticker/name-position
@@ -7297,6 +7302,7 @@ tail then/gut-sacrifice-at-your-next-end-step
 tail then/gyrus-waker-of-corpses-copy
 tail then/hadanas-climb-transform
 tail then/hag-of-ceaseless-torment-punisher-sacrificed
+tail then/halana-and-alena-cast-a-milled-creature
 tail then/hall-of-gemstone-color-chosen
 tail then/harmonized-crescendo-type-chosen
 tail then/harrowing-swarm-grant-face-down

@@ -685,6 +685,7 @@ var cardFields = plan(
 	// (Phyrexian Processor's life paid). A player's choice, so nothing
 	// can rebuild it — and it is the size of every token it makes.
 	"ChosenNumber", carried, "",
+	"ForetoldOnTurnsBegun", carried, "",
 	// S82 GAP7 f098: how many times the object has attacked this game
 	// (Rampaging Ursaguana). Nothing can rebuild it.
 	"TimesAttacked", carried, "",
@@ -1171,6 +1172,7 @@ var stackItemFields = plan(
 	// stack, and the fact cannot be recomputed — the card turned face
 	// up as it was cast, so the object it was read from is gone.
 	"Foretold", carried, "",
+	"ForetoldOnTurnsBegun", carried, "",
 	// #3156. Carried: whether a spell was cast with its own flash at a
 	// time a sorcery couldn't have been is known only at announce.
 	"OwnFlashCast", carried, "",

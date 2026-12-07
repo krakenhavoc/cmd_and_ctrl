@@ -288,6 +288,7 @@ battlefield.cards[].faces[].TypeLine	string
 battlefield.cards[].faces[].VariableToughness	bool
 battlefield.cards[].flashbackText	number:uint8
 battlefield.cards[].flipped	bool
+battlefield.cards[].foretoldOnTurnsBegun	number:int
 battlefield.cards[].fullTextBase	object
 battlefield.cards[].fullTextBase.ActiveFace	number:int
 battlefield.cards[].fullTextBase.ColorCDADropped	bool
@@ -1317,6 +1318,7 @@ delayedTriggers[].copiesSpell.card.faces[].TypeLine	string
 delayedTriggers[].copiesSpell.card.faces[].VariableToughness	bool
 delayedTriggers[].copiesSpell.card.flashbackText	number:uint8
 delayedTriggers[].copiesSpell.card.flipped	bool
+delayedTriggers[].copiesSpell.card.foretoldOnTurnsBegun	number:int
 delayedTriggers[].copiesSpell.card.fullTextBase	object
 delayedTriggers[].copiesSpell.card.fullTextBase.ActiveFace	number:int
 delayedTriggers[].copiesSpell.card.fullTextBase.ColorCDADropped	bool
@@ -2061,6 +2063,7 @@ delayedTriggers[].copiesSpell.item.exileLinkedTo.id	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.exileWithCounter	string
 delayedTriggers[].copiesSpell.item.faceDown	string
 delayedTriggers[].copiesSpell.item.foretold	bool
+delayedTriggers[].copiesSpell.item.foretoldOnTurnsBegun	number:int
 delayedTriggers[].copiesSpell.item.grantedBy	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.item.hadConvoke	bool
 delayedTriggers[].copiesSpell.item.handInsteadOfGraveyard	bool
@@ -2226,6 +2229,7 @@ delayedTriggers[].copiesSpell.item.payload[].epoch	number:int
 delayedTriggers[].copiesSpell.item.payload[].splice	number:int
 delayedTriggers[].copiesSpell.item.promisedCounters	array
 delayedTriggers[].copiesSpell.item.promisedCounters[]	object
+delayedTriggers[].copiesSpell.item.promisedCounters[].choose	string
 delayedTriggers[].copiesSpell.item.promisedCounters[].count	number:int
 delayedTriggers[].copiesSpell.item.promisedCounters[].ifOpponentDealtDamage	bool
 delayedTriggers[].copiesSpell.item.promisedCounters[].kind	string
@@ -2765,6 +2769,7 @@ enteringTokens[].faces[].TypeLine	string
 enteringTokens[].faces[].VariableToughness	bool
 enteringTokens[].flashbackText	number:uint8
 enteringTokens[].flipped	bool
+enteringTokens[].foretoldOnTurnsBegun	number:int
 enteringTokens[].fullTextBase	object
 enteringTokens[].fullTextBase.ActiveFace	number:int
 enteringTokens[].fullTextBase.ColorCDADropped	bool
@@ -3854,6 +3859,7 @@ exile.cards[].faces[].TypeLine	string
 exile.cards[].faces[].VariableToughness	bool
 exile.cards[].flashbackText	number:uint8
 exile.cards[].flipped	bool
+exile.cards[].foretoldOnTurnsBegun	number:int
 exile.cards[].fullTextBase	object
 exile.cards[].fullTextBase.ActiveFace	number:int
 exile.cards[].fullTextBase.ColorCDADropped	bool
@@ -5360,6 +5366,7 @@ followUpParks[].then.permission.topOfLibraryOnly	bool
 followUpParks[].then.permission.undaunted	bool
 followUpParks[].then.permission.warped	bool
 followUpParks[].then.permission.waterbendManaValue	bool
+followUpParks[].then.permission.xIs	number:int
 followUpParks[].then.permission.zone	string
 followUpParks[].then.permission.zoneOwner	custom(uuid.UUID)
 followUpParks[].then.player	custom(uuid.UUID)
@@ -6186,6 +6193,7 @@ frozenEntries[].event.counterTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.counterTail.then.permission.undaunted	bool
 frozenEntries[].event.counterTail.then.permission.warped	bool
 frozenEntries[].event.counterTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.counterTail.then.permission.xIs	number:int
 frozenEntries[].event.counterTail.then.permission.zone	string
 frozenEntries[].event.counterTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.counterTail.then.player	custom(uuid.UUID)
@@ -6988,6 +6996,7 @@ frozenEntries[].event.damageTail.each.each.permission.topOfLibraryOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.undaunted	bool
 frozenEntries[].event.damageTail.each.each.permission.warped	bool
 frozenEntries[].event.damageTail.each.each.permission.waterbendManaValue	bool
+frozenEntries[].event.damageTail.each.each.permission.xIs	number:int
 frozenEntries[].event.damageTail.each.each.permission.zone	string
 frozenEntries[].event.damageTail.each.each.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.each.player	custom(uuid.UUID)
@@ -7781,6 +7790,7 @@ frozenEntries[].event.damageTail.each.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.undaunted	bool
 frozenEntries[].event.damageTail.each.then.permission.warped	bool
 frozenEntries[].event.damageTail.each.then.permission.waterbendManaValue	bool
+frozenEntries[].event.damageTail.each.then.permission.xIs	number:int
 frozenEntries[].event.damageTail.each.then.permission.zone	string
 frozenEntries[].event.damageTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.damageTail.each.then.player	custom(uuid.UUID)
@@ -8976,6 +8986,7 @@ frozenEntries[].event.damageTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.damageTail.then.permission.undaunted	bool
 frozenEntries[].event.damageTail.then.permission.warped	bool
 frozenEntries[].event.damageTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.damageTail.then.permission.xIs	number:int
 frozenEntries[].event.damageTail.then.permission.zone	string
 frozenEntries[].event.damageTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.damageTail.then.player	custom(uuid.UUID)
@@ -9927,6 +9938,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.topOfLibraryO
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.undaunted	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.warped	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.waterbendManaValue	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.xIs	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.zone	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.discard.legs.then.player	custom(uuid.UUID)
@@ -10801,6 +10813,7 @@ frozenEntries[].event.entryTail.batch.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.undaunted	bool
 frozenEntries[].event.entryTail.batch.then.permission.warped	bool
 frozenEntries[].event.entryTail.batch.then.permission.waterbendManaValue	bool
+frozenEntries[].event.entryTail.batch.then.permission.xIs	number:int
 frozenEntries[].event.entryTail.batch.then.permission.zone	string
 frozenEntries[].event.entryTail.batch.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.batch.then.player	custom(uuid.UUID)
@@ -11594,6 +11607,7 @@ frozenEntries[].event.entryTail.keyed.permission.topOfLibraryOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.undaunted	bool
 frozenEntries[].event.entryTail.keyed.permission.warped	bool
 frozenEntries[].event.entryTail.keyed.permission.waterbendManaValue	bool
+frozenEntries[].event.entryTail.keyed.permission.xIs	number:int
 frozenEntries[].event.entryTail.keyed.permission.zone	string
 frozenEntries[].event.entryTail.keyed.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.keyed.player	custom(uuid.UUID)
@@ -12423,6 +12437,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.topOfLibraryOnly
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.undaunted	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.warped	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.waterbendManaValue	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.xIs	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.zone	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.search.spec.thenTail.player	custom(uuid.UUID)
@@ -13238,6 +13253,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.undaunted	bool
 frozenEntries[].event.entryTail.tokens.then.permission.warped	bool
 frozenEntries[].event.entryTail.tokens.then.permission.waterbendManaValue	bool
+frozenEntries[].event.entryTail.tokens.then.permission.xIs	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.zone	string
 frozenEntries[].event.entryTail.tokens.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.entryTail.tokens.then.player	custom(uuid.UUID)
@@ -13834,6 +13850,7 @@ frozenEntries[].event.keywordActionTail.armyToken.faces[].TypeLine	string
 frozenEntries[].event.keywordActionTail.armyToken.faces[].VariableToughness	bool
 frozenEntries[].event.keywordActionTail.armyToken.flashbackText	number:uint8
 frozenEntries[].event.keywordActionTail.armyToken.flipped	bool
+frozenEntries[].event.keywordActionTail.armyToken.foretoldOnTurnsBegun	number:int
 frozenEntries[].event.keywordActionTail.armyToken.fullTextBase	object
 frozenEntries[].event.keywordActionTail.armyToken.fullTextBase.ActiveFace	number:int
 frozenEntries[].event.keywordActionTail.armyToken.fullTextBase.ColorCDADropped	bool
@@ -15018,6 +15035,7 @@ frozenEntries[].event.keywordActionTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.undaunted	bool
 frozenEntries[].event.keywordActionTail.then.permission.warped	bool
 frozenEntries[].event.keywordActionTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.keywordActionTail.then.permission.xIs	number:int
 frozenEntries[].event.keywordActionTail.then.permission.zone	string
 frozenEntries[].event.keywordActionTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.then.player	custom(uuid.UUID)
@@ -15840,6 +15858,7 @@ frozenEntries[].event.lifeTail.each.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.undaunted	bool
 frozenEntries[].event.lifeTail.each.then.permission.warped	bool
 frozenEntries[].event.lifeTail.each.then.permission.waterbendManaValue	bool
+frozenEntries[].event.lifeTail.each.then.permission.xIs	number:int
 frozenEntries[].event.lifeTail.each.then.permission.zone	string
 frozenEntries[].event.lifeTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.each.then.player	custom(uuid.UUID)
@@ -16636,6 +16655,7 @@ frozenEntries[].event.lifeTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.lifeTail.then.permission.undaunted	bool
 frozenEntries[].event.lifeTail.then.permission.warped	bool
 frozenEntries[].event.lifeTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.lifeTail.then.permission.xIs	number:int
 frozenEntries[].event.lifeTail.then.permission.zone	string
 frozenEntries[].event.lifeTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.lifeTail.then.player	custom(uuid.UUID)
@@ -17216,6 +17236,7 @@ frozenEntries[].event.millTail.run.planned[].faces[].TypeLine	string
 frozenEntries[].event.millTail.run.planned[].faces[].VariableToughness	bool
 frozenEntries[].event.millTail.run.planned[].flashbackText	number:uint8
 frozenEntries[].event.millTail.run.planned[].flipped	bool
+frozenEntries[].event.millTail.run.planned[].foretoldOnTurnsBegun	number:int
 frozenEntries[].event.millTail.run.planned[].fullTextBase	object
 frozenEntries[].event.millTail.run.planned[].fullTextBase.ActiveFace	number:int
 frozenEntries[].event.millTail.run.planned[].fullTextBase.ColorCDADropped	bool
@@ -18175,6 +18196,7 @@ frozenEntries[].event.millTail.run.seen[].faces[].TypeLine	string
 frozenEntries[].event.millTail.run.seen[].faces[].VariableToughness	bool
 frozenEntries[].event.millTail.run.seen[].flashbackText	number:uint8
 frozenEntries[].event.millTail.run.seen[].flipped	bool
+frozenEntries[].event.millTail.run.seen[].foretoldOnTurnsBegun	number:int
 frozenEntries[].event.millTail.run.seen[].fullTextBase	object
 frozenEntries[].event.millTail.run.seen[].fullTextBase.ActiveFace	number:int
 frozenEntries[].event.millTail.run.seen[].fullTextBase.ColorCDADropped	bool
@@ -19352,6 +19374,7 @@ frozenEntries[].event.millTail.run.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.millTail.run.then.permission.undaunted	bool
 frozenEntries[].event.millTail.run.then.permission.warped	bool
 frozenEntries[].event.millTail.run.then.permission.waterbendManaValue	bool
+frozenEntries[].event.millTail.run.then.permission.xIs	number:int
 frozenEntries[].event.millTail.run.then.permission.zone	string
 frozenEntries[].event.millTail.run.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.then.player	custom(uuid.UUID)
@@ -20143,6 +20166,7 @@ frozenEntries[].event.millTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.millTail.then.permission.undaunted	bool
 frozenEntries[].event.millTail.then.permission.warped	bool
 frozenEntries[].event.millTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.millTail.then.permission.xIs	number:int
 frozenEntries[].event.millTail.then.permission.zone	string
 frozenEntries[].event.millTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.millTail.then.player	custom(uuid.UUID)
@@ -20928,6 +20952,7 @@ frozenEntries[].event.stackItem.exileLinkedTo.id	custom(uuid.UUID)
 frozenEntries[].event.stackItem.exileWithCounter	string
 frozenEntries[].event.stackItem.faceDown	string
 frozenEntries[].event.stackItem.foretold	bool
+frozenEntries[].event.stackItem.foretoldOnTurnsBegun	number:int
 frozenEntries[].event.stackItem.grantedBy	custom(uuid.UUID)
 frozenEntries[].event.stackItem.hadConvoke	bool
 frozenEntries[].event.stackItem.handInsteadOfGraveyard	bool
@@ -21093,6 +21118,7 @@ frozenEntries[].event.stackItem.payload[].epoch	number:int
 frozenEntries[].event.stackItem.payload[].splice	number:int
 frozenEntries[].event.stackItem.promisedCounters	array
 frozenEntries[].event.stackItem.promisedCounters[]	object
+frozenEntries[].event.stackItem.promisedCounters[].choose	string
 frozenEntries[].event.stackItem.promisedCounters[].count	number:int
 frozenEntries[].event.stackItem.promisedCounters[].ifOpponentDealtDamage	bool
 frozenEntries[].event.stackItem.promisedCounters[].kind	string
@@ -21571,6 +21597,7 @@ frozenEntries[].event.tokenGroups[].template.faces[].TypeLine	string
 frozenEntries[].event.tokenGroups[].template.faces[].VariableToughness	bool
 frozenEntries[].event.tokenGroups[].template.flashbackText	number:uint8
 frozenEntries[].event.tokenGroups[].template.flipped	bool
+frozenEntries[].event.tokenGroups[].template.foretoldOnTurnsBegun	number:int
 frozenEntries[].event.tokenGroups[].template.fullTextBase	object
 frozenEntries[].event.tokenGroups[].template.fullTextBase.ActiveFace	number:int
 frozenEntries[].event.tokenGroups[].template.fullTextBase.ColorCDADropped	bool
@@ -22749,6 +22776,7 @@ frozenEntries[].event.tokenTail.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.tokenTail.then.permission.undaunted	bool
 frozenEntries[].event.tokenTail.then.permission.warped	bool
 frozenEntries[].event.tokenTail.then.permission.waterbendManaValue	bool
+frozenEntries[].event.tokenTail.then.permission.xIs	number:int
 frozenEntries[].event.tokenTail.then.permission.zone	string
 frozenEntries[].event.tokenTail.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.tokenTail.then.player	custom(uuid.UUID)
@@ -23343,6 +23371,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.faces[].TypeLine	strin
 frozenEntries[].event.tokensAfterMove[].groups[].template.faces[].VariableToughness	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.flashbackText	number:uint8
 frozenEntries[].event.tokensAfterMove[].groups[].template.flipped	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.foretoldOnTurnsBegun	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.fullTextBase	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.fullTextBase.ActiveFace	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.fullTextBase.ColorCDADropped	bool
@@ -24316,6 +24345,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faces[].TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].faces[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].flashbackText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].flipped	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].foretoldOnTurnsBegun	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].fullTextBase	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].fullTextBase.ActiveFace	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].fullTextBase.ColorCDADropped	bool
@@ -25275,6 +25305,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faces[].TypeLine	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].faces[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].flashbackText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].flipped	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].foretoldOnTurnsBegun	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].fullTextBase	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].fullTextBase.ActiveFace	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].fullTextBase.ColorCDADropped	bool
@@ -26452,6 +26483,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.topOfLibraryOnly	
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.undaunted	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.warped	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.waterbendManaValue	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.xIs	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.zone	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.player	custom(uuid.UUID)
@@ -27281,6 +27313,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.topOfLibrar
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.undaunted	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.warped	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.waterbendManaValue	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.xIs	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.zone	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.player	custom(uuid.UUID)
@@ -28072,6 +28105,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.topOfLibraryOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.undaunted	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.warped	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.waterbendManaValue	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.xIs	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.zone	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.then.player	custom(uuid.UUID)
@@ -28883,6 +28917,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.topOfLibraryOnly	boo
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.undaunted	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.warped	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.waterbendManaValue	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.xIs	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.zone	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.discardLegs.then.player	custom(uuid.UUID)
@@ -29766,6 +29801,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.topOfLibraryOnly	bo
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.undaunted	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.warped	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.waterbendManaValue	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.xIs	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.zone	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.zoneOwner	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.faceDownLegs.then.player	custom(uuid.UUID)
@@ -30341,6 +30377,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].faces[].TypeLine	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].faces[].VariableToughness	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].flashbackText	number:uint8
 frozenEntries[].event.zoneRoute.simultaneousExit[].flipped	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].foretoldOnTurnsBegun	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].fullTextBase	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].fullTextBase.ActiveFace	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].fullTextBase.ColorCDADropped	bool
@@ -32656,6 +32693,7 @@ lastKnownStack[].card.faces[].TypeLine	string
 lastKnownStack[].card.faces[].VariableToughness	bool
 lastKnownStack[].card.flashbackText	number:uint8
 lastKnownStack[].card.flipped	bool
+lastKnownStack[].card.foretoldOnTurnsBegun	number:int
 lastKnownStack[].card.fullTextBase	object
 lastKnownStack[].card.fullTextBase.ActiveFace	number:int
 lastKnownStack[].card.fullTextBase.ColorCDADropped	bool
@@ -33400,6 +33438,7 @@ lastKnownStack[].item.exileLinkedTo.id	custom(uuid.UUID)
 lastKnownStack[].item.exileWithCounter	string
 lastKnownStack[].item.faceDown	string
 lastKnownStack[].item.foretold	bool
+lastKnownStack[].item.foretoldOnTurnsBegun	number:int
 lastKnownStack[].item.grantedBy	custom(uuid.UUID)
 lastKnownStack[].item.hadConvoke	bool
 lastKnownStack[].item.handInsteadOfGraveyard	bool
@@ -33565,6 +33604,7 @@ lastKnownStack[].item.payload[].epoch	number:int
 lastKnownStack[].item.payload[].splice	number:int
 lastKnownStack[].item.promisedCounters	array
 lastKnownStack[].item.promisedCounters[]	object
+lastKnownStack[].item.promisedCounters[].choose	string
 lastKnownStack[].item.promisedCounters[].count	number:int
 lastKnownStack[].item.promisedCounters[].ifOpponentDealtDamage	bool
 lastKnownStack[].item.promisedCounters[].kind	string
@@ -34152,6 +34192,7 @@ match.decks[].fixed[].faces[].TypeLine	string
 match.decks[].fixed[].faces[].VariableToughness	bool
 match.decks[].fixed[].flashbackText	number:uint8
 match.decks[].fixed[].flipped	bool
+match.decks[].fixed[].foretoldOnTurnsBegun	number:int
 match.decks[].fixed[].fullTextBase	object
 match.decks[].fixed[].fullTextBase.ActiveFace	number:int
 match.decks[].fixed[].fullTextBase.ColorCDADropped	bool
@@ -35109,6 +35150,7 @@ match.decks[].main[].faces[].TypeLine	string
 match.decks[].main[].faces[].VariableToughness	bool
 match.decks[].main[].flashbackText	number:uint8
 match.decks[].main[].flipped	bool
+match.decks[].main[].foretoldOnTurnsBegun	number:int
 match.decks[].main[].fullTextBase	object
 match.decks[].main[].fullTextBase.ActiveFace	number:int
 match.decks[].main[].fullTextBase.ColorCDADropped	bool
@@ -36069,6 +36111,7 @@ match.decks[].side[].faces[].TypeLine	string
 match.decks[].side[].faces[].VariableToughness	bool
 match.decks[].side[].flashbackText	number:uint8
 match.decks[].side[].flipped	bool
+match.decks[].side[].foretoldOnTurnsBegun	number:int
 match.decks[].side[].fullTextBase	object
 match.decks[].side[].fullTextBase.ActiveFace	number:int
 match.decks[].side[].fullTextBase.ColorCDADropped	bool
@@ -37291,6 +37334,7 @@ movesAwaitingTokens[].counterTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.undaunted	bool
 movesAwaitingTokens[].counterTail.then.permission.warped	bool
 movesAwaitingTokens[].counterTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].counterTail.then.permission.xIs	number:int
 movesAwaitingTokens[].counterTail.then.permission.zone	string
 movesAwaitingTokens[].counterTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].counterTail.then.player	custom(uuid.UUID)
@@ -38093,6 +38137,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.undaunted	bool
 movesAwaitingTokens[].damageTail.each.each.permission.warped	bool
 movesAwaitingTokens[].damageTail.each.each.permission.waterbendManaValue	bool
+movesAwaitingTokens[].damageTail.each.each.permission.xIs	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.zone	string
 movesAwaitingTokens[].damageTail.each.each.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.each.player	custom(uuid.UUID)
@@ -38886,6 +38931,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.undaunted	bool
 movesAwaitingTokens[].damageTail.each.then.permission.warped	bool
 movesAwaitingTokens[].damageTail.each.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].damageTail.each.then.permission.xIs	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.zone	string
 movesAwaitingTokens[].damageTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.each.then.player	custom(uuid.UUID)
@@ -40081,6 +40127,7 @@ movesAwaitingTokens[].damageTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.undaunted	bool
 movesAwaitingTokens[].damageTail.then.permission.warped	bool
 movesAwaitingTokens[].damageTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].damageTail.then.permission.xIs	number:int
 movesAwaitingTokens[].damageTail.then.permission.zone	string
 movesAwaitingTokens[].damageTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].damageTail.then.player	custom(uuid.UUID)
@@ -41032,6 +41079,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.topOfLibraryO
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.undaunted	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.warped	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.xIs	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.zone	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.player	custom(uuid.UUID)
@@ -41906,6 +41954,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.undaunted	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.warped	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].entryTail.batch.then.permission.xIs	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.zone	string
 movesAwaitingTokens[].entryTail.batch.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.batch.then.player	custom(uuid.UUID)
@@ -42699,6 +42748,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.undaunted	bool
 movesAwaitingTokens[].entryTail.keyed.permission.warped	bool
 movesAwaitingTokens[].entryTail.keyed.permission.waterbendManaValue	bool
+movesAwaitingTokens[].entryTail.keyed.permission.xIs	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.zone	string
 movesAwaitingTokens[].entryTail.keyed.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.keyed.player	custom(uuid.UUID)
@@ -43528,6 +43578,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.topOfLibraryOnly
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.undaunted	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.warped	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.waterbendManaValue	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.xIs	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.zone	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.search.spec.thenTail.player	custom(uuid.UUID)
@@ -44343,6 +44394,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.undaunted	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.warped	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].entryTail.tokens.then.permission.xIs	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.zone	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].entryTail.tokens.then.player	custom(uuid.UUID)
@@ -44939,6 +44991,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.faces[].TypeLine	string
 movesAwaitingTokens[].keywordActionTail.armyToken.faces[].VariableToughness	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.flashbackText	number:uint8
 movesAwaitingTokens[].keywordActionTail.armyToken.flipped	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.fullTextBase	object
 movesAwaitingTokens[].keywordActionTail.armyToken.fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.fullTextBase.ColorCDADropped	bool
@@ -46123,6 +46176,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.undaunted	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.warped	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].keywordActionTail.then.permission.xIs	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.zone	string
 movesAwaitingTokens[].keywordActionTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.then.player	custom(uuid.UUID)
@@ -46945,6 +46999,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.undaunted	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.warped	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].lifeTail.each.then.permission.xIs	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.zone	string
 movesAwaitingTokens[].lifeTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.each.then.player	custom(uuid.UUID)
@@ -47741,6 +47796,7 @@ movesAwaitingTokens[].lifeTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.undaunted	bool
 movesAwaitingTokens[].lifeTail.then.permission.warped	bool
 movesAwaitingTokens[].lifeTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].lifeTail.then.permission.xIs	number:int
 movesAwaitingTokens[].lifeTail.then.permission.zone	string
 movesAwaitingTokens[].lifeTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].lifeTail.then.player	custom(uuid.UUID)
@@ -48321,6 +48377,7 @@ movesAwaitingTokens[].millTail.run.planned[].faces[].TypeLine	string
 movesAwaitingTokens[].millTail.run.planned[].faces[].VariableToughness	bool
 movesAwaitingTokens[].millTail.run.planned[].flashbackText	number:uint8
 movesAwaitingTokens[].millTail.run.planned[].flipped	bool
+movesAwaitingTokens[].millTail.run.planned[].foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].millTail.run.planned[].fullTextBase	object
 movesAwaitingTokens[].millTail.run.planned[].fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].millTail.run.planned[].fullTextBase.ColorCDADropped	bool
@@ -49280,6 +49337,7 @@ movesAwaitingTokens[].millTail.run.seen[].faces[].TypeLine	string
 movesAwaitingTokens[].millTail.run.seen[].faces[].VariableToughness	bool
 movesAwaitingTokens[].millTail.run.seen[].flashbackText	number:uint8
 movesAwaitingTokens[].millTail.run.seen[].flipped	bool
+movesAwaitingTokens[].millTail.run.seen[].foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].millTail.run.seen[].fullTextBase	object
 movesAwaitingTokens[].millTail.run.seen[].fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].millTail.run.seen[].fullTextBase.ColorCDADropped	bool
@@ -50457,6 +50515,7 @@ movesAwaitingTokens[].millTail.run.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.undaunted	bool
 movesAwaitingTokens[].millTail.run.then.permission.warped	bool
 movesAwaitingTokens[].millTail.run.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].millTail.run.then.permission.xIs	number:int
 movesAwaitingTokens[].millTail.run.then.permission.zone	string
 movesAwaitingTokens[].millTail.run.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.then.player	custom(uuid.UUID)
@@ -51248,6 +51307,7 @@ movesAwaitingTokens[].millTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].millTail.then.permission.undaunted	bool
 movesAwaitingTokens[].millTail.then.permission.warped	bool
 movesAwaitingTokens[].millTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].millTail.then.permission.xIs	number:int
 movesAwaitingTokens[].millTail.then.permission.zone	string
 movesAwaitingTokens[].millTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.then.player	custom(uuid.UUID)
@@ -52033,6 +52093,7 @@ movesAwaitingTokens[].stackItem.exileLinkedTo.id	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.exileWithCounter	string
 movesAwaitingTokens[].stackItem.faceDown	string
 movesAwaitingTokens[].stackItem.foretold	bool
+movesAwaitingTokens[].stackItem.foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].stackItem.grantedBy	custom(uuid.UUID)
 movesAwaitingTokens[].stackItem.hadConvoke	bool
 movesAwaitingTokens[].stackItem.handInsteadOfGraveyard	bool
@@ -52198,6 +52259,7 @@ movesAwaitingTokens[].stackItem.payload[].epoch	number:int
 movesAwaitingTokens[].stackItem.payload[].splice	number:int
 movesAwaitingTokens[].stackItem.promisedCounters	array
 movesAwaitingTokens[].stackItem.promisedCounters[]	object
+movesAwaitingTokens[].stackItem.promisedCounters[].choose	string
 movesAwaitingTokens[].stackItem.promisedCounters[].count	number:int
 movesAwaitingTokens[].stackItem.promisedCounters[].ifOpponentDealtDamage	bool
 movesAwaitingTokens[].stackItem.promisedCounters[].kind	string
@@ -52676,6 +52738,7 @@ movesAwaitingTokens[].tokenGroups[].template.faces[].TypeLine	string
 movesAwaitingTokens[].tokenGroups[].template.faces[].VariableToughness	bool
 movesAwaitingTokens[].tokenGroups[].template.flashbackText	number:uint8
 movesAwaitingTokens[].tokenGroups[].template.flipped	bool
+movesAwaitingTokens[].tokenGroups[].template.foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].tokenGroups[].template.fullTextBase	object
 movesAwaitingTokens[].tokenGroups[].template.fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].tokenGroups[].template.fullTextBase.ColorCDADropped	bool
@@ -53854,6 +53917,7 @@ movesAwaitingTokens[].tokenTail.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.undaunted	bool
 movesAwaitingTokens[].tokenTail.then.permission.warped	bool
 movesAwaitingTokens[].tokenTail.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].tokenTail.then.permission.xIs	number:int
 movesAwaitingTokens[].tokenTail.then.permission.zone	string
 movesAwaitingTokens[].tokenTail.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].tokenTail.then.player	custom(uuid.UUID)
@@ -54448,6 +54512,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.faces[].TypeLine	strin
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.faces[].VariableToughness	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.flashbackText	number:uint8
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.flipped	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.fullTextBase	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.fullTextBase.ColorCDADropped	bool
@@ -55421,6 +55486,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faces[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].faces[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].flashbackText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].flipped	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].fullTextBase	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].fullTextBase.ColorCDADropped	bool
@@ -56380,6 +56446,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faces[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].faces[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].flashbackText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].flipped	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].fullTextBase	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].fullTextBase.ColorCDADropped	bool
@@ -57557,6 +57624,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.topOfLibraryOnly	
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.undaunted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.warped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.xIs	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.player	custom(uuid.UUID)
@@ -58386,6 +58454,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.topOfLibrar
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.undaunted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.warped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.waterbendManaValue	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.xIs	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.player	custom(uuid.UUID)
@@ -59177,6 +59246,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.topOfLibraryOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.undaunted	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.warped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.xIs	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.zone	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.then.player	custom(uuid.UUID)
@@ -59988,6 +60058,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.topOfLibraryOnly	boo
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.undaunted	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.warped	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.xIs	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.zone	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.discardLegs.then.player	custom(uuid.UUID)
@@ -60871,6 +60942,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.topOfLibraryOnly	bo
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.undaunted	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.warped	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.waterbendManaValue	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.xIs	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.zone	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.zoneOwner	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.player	custom(uuid.UUID)
@@ -61446,6 +61518,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].faces[].TypeLine	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].faces[].VariableToughness	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].flashbackText	number:uint8
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].flipped	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].foretoldOnTurnsBegun	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].fullTextBase	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].fullTextBase.ActiveFace	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].fullTextBase.ColorCDADropped	bool
@@ -62268,6 +62341,7 @@ pausedModeWalk.item.exileLinkedTo.id	custom(uuid.UUID)
 pausedModeWalk.item.exileWithCounter	string
 pausedModeWalk.item.faceDown	string
 pausedModeWalk.item.foretold	bool
+pausedModeWalk.item.foretoldOnTurnsBegun	number:int
 pausedModeWalk.item.grantedBy	custom(uuid.UUID)
 pausedModeWalk.item.hadConvoke	bool
 pausedModeWalk.item.handInsteadOfGraveyard	bool
@@ -62433,6 +62507,7 @@ pausedModeWalk.item.payload[].epoch	number:int
 pausedModeWalk.item.payload[].splice	number:int
 pausedModeWalk.item.promisedCounters	array
 pausedModeWalk.item.promisedCounters[]	object
+pausedModeWalk.item.promisedCounters[].choose	string
 pausedModeWalk.item.promisedCounters[].count	number:int
 pausedModeWalk.item.promisedCounters[].ifOpponentDealtDamage	bool
 pausedModeWalk.item.promisedCounters[].kind	string
@@ -62678,6 +62753,7 @@ pausedResolutionTail.item.exileLinkedTo.id	custom(uuid.UUID)
 pausedResolutionTail.item.exileWithCounter	string
 pausedResolutionTail.item.faceDown	string
 pausedResolutionTail.item.foretold	bool
+pausedResolutionTail.item.foretoldOnTurnsBegun	number:int
 pausedResolutionTail.item.grantedBy	custom(uuid.UUID)
 pausedResolutionTail.item.hadConvoke	bool
 pausedResolutionTail.item.handInsteadOfGraveyard	bool
@@ -62843,6 +62919,7 @@ pausedResolutionTail.item.payload[].epoch	number:int
 pausedResolutionTail.item.payload[].splice	number:int
 pausedResolutionTail.item.promisedCounters	array
 pausedResolutionTail.item.promisedCounters[]	object
+pausedResolutionTail.item.promisedCounters[].choose	string
 pausedResolutionTail.item.promisedCounters[].count	number:int
 pausedResolutionTail.item.promisedCounters[].ifOpponentDealtDamage	bool
 pausedResolutionTail.item.promisedCounters[].kind	string
@@ -63082,6 +63159,7 @@ pausedStepWalk.item.exileLinkedTo.id	custom(uuid.UUID)
 pausedStepWalk.item.exileWithCounter	string
 pausedStepWalk.item.faceDown	string
 pausedStepWalk.item.foretold	bool
+pausedStepWalk.item.foretoldOnTurnsBegun	number:int
 pausedStepWalk.item.grantedBy	custom(uuid.UUID)
 pausedStepWalk.item.hadConvoke	bool
 pausedStepWalk.item.handInsteadOfGraveyard	bool
@@ -63247,6 +63325,7 @@ pausedStepWalk.item.payload[].epoch	number:int
 pausedStepWalk.item.payload[].splice	number:int
 pausedStepWalk.item.promisedCounters	array
 pausedStepWalk.item.promisedCounters[]	object
+pausedStepWalk.item.promisedCounters[].choose	string
 pausedStepWalk.item.promisedCounters[].count	number:int
 pausedStepWalk.item.promisedCounters[].ifOpponentDealtDamage	bool
 pausedStepWalk.item.promisedCounters[].kind	string
@@ -64135,6 +64214,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.faces[].TypeLine	string
 pendingChoices[].attackSplit.settled.chosen[].template.faces[].VariableToughness	bool
 pendingChoices[].attackSplit.settled.chosen[].template.flashbackText	number:uint8
 pendingChoices[].attackSplit.settled.chosen[].template.flipped	bool
+pendingChoices[].attackSplit.settled.chosen[].template.foretoldOnTurnsBegun	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.fullTextBase	object
 pendingChoices[].attackSplit.settled.chosen[].template.fullTextBase.ActiveFace	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.fullTextBase.ColorCDADropped	bool
@@ -65114,6 +65194,7 @@ pendingChoices[].attackSplit.settled.groups[].template.faces[].TypeLine	string
 pendingChoices[].attackSplit.settled.groups[].template.faces[].VariableToughness	bool
 pendingChoices[].attackSplit.settled.groups[].template.flashbackText	number:uint8
 pendingChoices[].attackSplit.settled.groups[].template.flipped	bool
+pendingChoices[].attackSplit.settled.groups[].template.foretoldOnTurnsBegun	number:int
 pendingChoices[].attackSplit.settled.groups[].template.fullTextBase	object
 pendingChoices[].attackSplit.settled.groups[].template.fullTextBase.ActiveFace	number:int
 pendingChoices[].attackSplit.settled.groups[].template.fullTextBase.ColorCDADropped	bool
@@ -66296,6 +66377,7 @@ pendingChoices[].attackSplit.tail.permission.topOfLibraryOnly	bool
 pendingChoices[].attackSplit.tail.permission.undaunted	bool
 pendingChoices[].attackSplit.tail.permission.warped	bool
 pendingChoices[].attackSplit.tail.permission.waterbendManaValue	bool
+pendingChoices[].attackSplit.tail.permission.xIs	number:int
 pendingChoices[].attackSplit.tail.permission.zone	string
 pendingChoices[].attackSplit.tail.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].attackSplit.tail.player	custom(uuid.UUID)
@@ -66866,6 +66948,7 @@ pendingChoices[].attackSplit.template.faces[].TypeLine	string
 pendingChoices[].attackSplit.template.faces[].VariableToughness	bool
 pendingChoices[].attackSplit.template.flashbackText	number:uint8
 pendingChoices[].attackSplit.template.flipped	bool
+pendingChoices[].attackSplit.template.foretoldOnTurnsBegun	number:int
 pendingChoices[].attackSplit.template.fullTextBase	object
 pendingChoices[].attackSplit.template.fullTextBase.ActiveFace	number:int
 pendingChoices[].attackSplit.template.fullTextBase.ColorCDADropped	bool
@@ -67650,6 +67733,7 @@ pendingChoices[].copyWalk.item.exileLinkedTo.id	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.exileWithCounter	string
 pendingChoices[].copyWalk.item.faceDown	string
 pendingChoices[].copyWalk.item.foretold	bool
+pendingChoices[].copyWalk.item.foretoldOnTurnsBegun	number:int
 pendingChoices[].copyWalk.item.grantedBy	custom(uuid.UUID)
 pendingChoices[].copyWalk.item.hadConvoke	bool
 pendingChoices[].copyWalk.item.handInsteadOfGraveyard	bool
@@ -67815,6 +67899,7 @@ pendingChoices[].copyWalk.item.payload[].epoch	number:int
 pendingChoices[].copyWalk.item.payload[].splice	number:int
 pendingChoices[].copyWalk.item.promisedCounters	array
 pendingChoices[].copyWalk.item.promisedCounters[]	object
+pendingChoices[].copyWalk.item.promisedCounters[].choose	string
 pendingChoices[].copyWalk.item.promisedCounters[].count	number:int
 pendingChoices[].copyWalk.item.promisedCounters[].ifOpponentDealtDamage	bool
 pendingChoices[].copyWalk.item.promisedCounters[].kind	string
@@ -68281,6 +68366,7 @@ pendingChoices[].copyWalk.src.faces[].TypeLine	string
 pendingChoices[].copyWalk.src.faces[].VariableToughness	bool
 pendingChoices[].copyWalk.src.flashbackText	number:uint8
 pendingChoices[].copyWalk.src.flipped	bool
+pendingChoices[].copyWalk.src.foretoldOnTurnsBegun	number:int
 pendingChoices[].copyWalk.src.fullTextBase	object
 pendingChoices[].copyWalk.src.fullTextBase.ActiveFace	number:int
 pendingChoices[].copyWalk.src.fullTextBase.ColorCDADropped	bool
@@ -69980,6 +70066,7 @@ pendingChoices[].diceRoll.then.permission.topOfLibraryOnly	bool
 pendingChoices[].diceRoll.then.permission.undaunted	bool
 pendingChoices[].diceRoll.then.permission.warped	bool
 pendingChoices[].diceRoll.then.permission.waterbendManaValue	bool
+pendingChoices[].diceRoll.then.permission.xIs	number:int
 pendingChoices[].diceRoll.then.permission.zone	string
 pendingChoices[].diceRoll.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].diceRoll.then.player	custom(uuid.UUID)
@@ -71615,6 +71702,7 @@ pendingChoices[].divideShield.walk.each.permission.topOfLibraryOnly	bool
 pendingChoices[].divideShield.walk.each.permission.undaunted	bool
 pendingChoices[].divideShield.walk.each.permission.warped	bool
 pendingChoices[].divideShield.walk.each.permission.waterbendManaValue	bool
+pendingChoices[].divideShield.walk.each.permission.xIs	number:int
 pendingChoices[].divideShield.walk.each.permission.zone	string
 pendingChoices[].divideShield.walk.each.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.each.player	custom(uuid.UUID)
@@ -72408,6 +72496,7 @@ pendingChoices[].divideShield.walk.then.permission.topOfLibraryOnly	bool
 pendingChoices[].divideShield.walk.then.permission.undaunted	bool
 pendingChoices[].divideShield.walk.then.permission.warped	bool
 pendingChoices[].divideShield.walk.then.permission.waterbendManaValue	bool
+pendingChoices[].divideShield.walk.then.permission.xIs	number:int
 pendingChoices[].divideShield.walk.then.permission.zone	string
 pendingChoices[].divideShield.walk.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].divideShield.walk.then.player	custom(uuid.UUID)
@@ -73207,6 +73296,7 @@ pendingChoices[].libraryOrder.then.permission.topOfLibraryOnly	bool
 pendingChoices[].libraryOrder.then.permission.undaunted	bool
 pendingChoices[].libraryOrder.then.permission.warped	bool
 pendingChoices[].libraryOrder.then.permission.waterbendManaValue	bool
+pendingChoices[].libraryOrder.then.permission.xIs	number:int
 pendingChoices[].libraryOrder.then.permission.zone	string
 pendingChoices[].libraryOrder.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].libraryOrder.then.player	custom(uuid.UUID)
@@ -74065,6 +74155,7 @@ pendingChoices[].nameThen.permission.topOfLibraryOnly	bool
 pendingChoices[].nameThen.permission.undaunted	bool
 pendingChoices[].nameThen.permission.warped	bool
 pendingChoices[].nameThen.permission.waterbendManaValue	bool
+pendingChoices[].nameThen.permission.xIs	number:int
 pendingChoices[].nameThen.permission.zone	string
 pendingChoices[].nameThen.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].nameThen.player	custom(uuid.UUID)
@@ -75407,6 +75498,7 @@ pendingChoices[].pickTail.permission.topOfLibraryOnly	bool
 pendingChoices[].pickTail.permission.undaunted	bool
 pendingChoices[].pickTail.permission.warped	bool
 pendingChoices[].pickTail.permission.waterbendManaValue	bool
+pendingChoices[].pickTail.permission.xIs	number:int
 pendingChoices[].pickTail.permission.zone	string
 pendingChoices[].pickTail.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].pickTail.player	custom(uuid.UUID)
@@ -76248,6 +76340,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.topOfLibrar
 pendingChoices[].replacementResume.event.counterTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.counterTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.counterTail.then.player	custom(uuid.UUID)
@@ -77050,6 +77143,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.topOfLi
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.undaunted	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.warped	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.xIs	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.zone	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.each.player	custom(uuid.UUID)
@@ -77843,6 +77937,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.topOfLi
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.warped	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.zone	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.each.then.player	custom(uuid.UUID)
@@ -79038,6 +79133,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.topOfLibrary
 pendingChoices[].replacementResume.event.damageTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.damageTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.damageTail.then.player	custom(uuid.UUID)
@@ -79989,6 +80085,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.warped	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.zone	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.player	custom(uuid.UUID)
@@ -80863,6 +80960,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.topOfLi
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.warped	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.zone	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.batch.then.player	custom(uuid.UUID)
@@ -81656,6 +81754,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.topOfLibrary
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.undaunted	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.warped	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.xIs	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.zone	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.keyed.player	custom(uuid.UUID)
@@ -82485,6 +82584,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.undaunted	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.warped	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.xIs	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.zone	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.player	custom(uuid.UUID)
@@ -83300,6 +83400,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.topOfL
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.warped	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.zone	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryTail.tokens.then.player	custom(uuid.UUID)
@@ -83896,6 +83997,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faces[].Typ
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.flashbackText	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.flipped	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.fullTextBase	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.fullTextBase.ColorCDADropped	bool
@@ -85080,6 +85182,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.topOf
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.then.player	custom(uuid.UUID)
@@ -85902,6 +86005,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.topOfLibr
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.warped	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.zone	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.each.then.player	custom(uuid.UUID)
@@ -86698,6 +86802,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.topOfLibraryOn
 pendingChoices[].replacementResume.event.lifeTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.lifeTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.lifeTail.then.player	custom(uuid.UUID)
@@ -87278,6 +87383,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].faces[].TypeLine
 pendingChoices[].replacementResume.event.millTail.run.planned[].faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].flashbackText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.planned[].flipped	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].fullTextBase	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].fullTextBase.ColorCDADropped	bool
@@ -88237,6 +88343,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].faces[].TypeLine	st
 pendingChoices[].replacementResume.event.millTail.run.seen[].faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].flashbackText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.seen[].flipped	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].fullTextBase	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].fullTextBase.ColorCDADropped	bool
@@ -89414,6 +89521,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.topOfLibra
 pendingChoices[].replacementResume.event.millTail.run.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.warped	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.millTail.run.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.zone	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.then.player	custom(uuid.UUID)
@@ -90205,6 +90313,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.topOfLibraryOn
 pendingChoices[].replacementResume.event.millTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.millTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.millTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.then.player	custom(uuid.UUID)
@@ -90990,6 +91099,7 @@ pendingChoices[].replacementResume.event.stackItem.exileLinkedTo.id	custom(uuid.
 pendingChoices[].replacementResume.event.stackItem.exileWithCounter	string
 pendingChoices[].replacementResume.event.stackItem.faceDown	string
 pendingChoices[].replacementResume.event.stackItem.foretold	bool
+pendingChoices[].replacementResume.event.stackItem.foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.stackItem.grantedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.stackItem.hadConvoke	bool
 pendingChoices[].replacementResume.event.stackItem.handInsteadOfGraveyard	bool
@@ -91155,6 +91265,7 @@ pendingChoices[].replacementResume.event.stackItem.payload[].epoch	number:int
 pendingChoices[].replacementResume.event.stackItem.payload[].splice	number:int
 pendingChoices[].replacementResume.event.stackItem.promisedCounters	array
 pendingChoices[].replacementResume.event.stackItem.promisedCounters[]	object
+pendingChoices[].replacementResume.event.stackItem.promisedCounters[].choose	string
 pendingChoices[].replacementResume.event.stackItem.promisedCounters[].count	number:int
 pendingChoices[].replacementResume.event.stackItem.promisedCounters[].ifOpponentDealtDamage	bool
 pendingChoices[].replacementResume.event.stackItem.promisedCounters[].kind	string
@@ -91633,6 +91744,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.faces[].TypeLine
 pendingChoices[].replacementResume.event.tokenGroups[].template.faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.flashbackText	number:uint8
 pendingChoices[].replacementResume.event.tokenGroups[].template.flipped	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.fullTextBase	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.fullTextBase.ColorCDADropped	bool
@@ -92811,6 +92923,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.topOfLibraryO
 pendingChoices[].replacementResume.event.tokenTail.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.warped	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.tokenTail.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.zone	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenTail.then.player	custom(uuid.UUID)
@@ -93405,6 +93518,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.fac
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.flashbackText	number:uint8
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.flipped	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.fullTextBase	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.fullTextBase.ColorCDADropped	bool
@@ -94378,6 +94492,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].face
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].flashbackText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].flipped	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].fullTextBase	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].fullTextBase.ColorCDADropped	bool
@@ -95337,6 +95452,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faces[]
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].flashbackText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].flipped	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].fullTextBase	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].fullTextBase.ColorCDADropped	bool
@@ -96514,6 +96630,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.warped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.player	custom(uuid.UUID)
@@ -97343,6 +97460,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.undaunted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.warped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.xIs	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.player	custom(uuid.UUID)
@@ -98134,6 +98252,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.top
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.warped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.zone	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.player	custom(uuid.UUID)
@@ -98945,6 +99064,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.t
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.warped	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.zone	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.player	custom(uuid.UUID)
@@ -99828,6 +99948,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.undaunted	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.warped	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.waterbendManaValue	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.xIs	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.zone	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.player	custom(uuid.UUID)
@@ -100403,6 +100524,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faces[].Ty
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].faces[].VariableToughness	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].flashbackText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].flipped	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].foretoldOnTurnsBegun	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].fullTextBase	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].fullTextBase.ActiveFace	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].fullTextBase.ColorCDADropped	bool
@@ -101612,6 +101734,7 @@ pendingChoices[].scryThen.permission.topOfLibraryOnly	bool
 pendingChoices[].scryThen.permission.undaunted	bool
 pendingChoices[].scryThen.permission.warped	bool
 pendingChoices[].scryThen.permission.waterbendManaValue	bool
+pendingChoices[].scryThen.permission.xIs	number:int
 pendingChoices[].scryThen.permission.zone	string
 pendingChoices[].scryThen.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].scryThen.player	custom(uuid.UUID)
@@ -102458,6 +102581,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.topOfLibraryOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.undaunted	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.warped	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.waterbendManaValue	bool
+pendingChoices[].searchPrompt.spec.thenTail.permission.xIs	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.zone	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.zoneOwner	custom(uuid.UUID)
 pendingChoices[].searchPrompt.spec.thenTail.player	custom(uuid.UUID)
@@ -103859,6 +103983,7 @@ pendingChoices[].targetWalk.frame.source.faces[].TypeLine	string
 pendingChoices[].targetWalk.frame.source.faces[].VariableToughness	bool
 pendingChoices[].targetWalk.frame.source.flashbackText	number:uint8
 pendingChoices[].targetWalk.frame.source.flipped	bool
+pendingChoices[].targetWalk.frame.source.foretoldOnTurnsBegun	number:int
 pendingChoices[].targetWalk.frame.source.fullTextBase	object
 pendingChoices[].targetWalk.frame.source.fullTextBase.ActiveFace	number:int
 pendingChoices[].targetWalk.frame.source.fullTextBase.ColorCDADropped	bool
@@ -105420,6 +105545,7 @@ pendingChoices[].triggerFrame.source.faces[].TypeLine	string
 pendingChoices[].triggerFrame.source.faces[].VariableToughness	bool
 pendingChoices[].triggerFrame.source.flashbackText	number:uint8
 pendingChoices[].triggerFrame.source.flipped	bool
+pendingChoices[].triggerFrame.source.foretoldOnTurnsBegun	number:int
 pendingChoices[].triggerFrame.source.fullTextBase	object
 pendingChoices[].triggerFrame.source.fullTextBase.ActiveFace	number:int
 pendingChoices[].triggerFrame.source.fullTextBase.ColorCDADropped	bool
@@ -106334,6 +106460,7 @@ pendingTriggers[].exileLinkedTo.id	custom(uuid.UUID)
 pendingTriggers[].exileWithCounter	string
 pendingTriggers[].faceDown	string
 pendingTriggers[].foretold	bool
+pendingTriggers[].foretoldOnTurnsBegun	number:int
 pendingTriggers[].grantedBy	custom(uuid.UUID)
 pendingTriggers[].hadConvoke	bool
 pendingTriggers[].handInsteadOfGraveyard	bool
@@ -106499,6 +106626,7 @@ pendingTriggers[].payload[].epoch	number:int
 pendingTriggers[].payload[].splice	number:int
 pendingTriggers[].promisedCounters	array
 pendingTriggers[].promisedCounters[]	object
+pendingTriggers[].promisedCounters[].choose	string
 pendingTriggers[].promisedCounters[].count	number:int
 pendingTriggers[].promisedCounters[].ifOpponentDealtDamage	bool
 pendingTriggers[].promisedCounters[].kind	string
@@ -107267,6 +107395,7 @@ phasedOut.cards[].faces[].TypeLine	string
 phasedOut.cards[].faces[].VariableToughness	bool
 phasedOut.cards[].flashbackText	number:uint8
 phasedOut.cards[].flipped	bool
+phasedOut.cards[].foretoldOnTurnsBegun	number:int
 phasedOut.cards[].fullTextBase	object
 phasedOut.cards[].fullTextBase.ActiveFace	number:int
 phasedOut.cards[].fullTextBase.ColorCDADropped	bool
@@ -108232,6 +108361,7 @@ planechase.deck.cards[].faces[].TypeLine	string
 planechase.deck.cards[].faces[].VariableToughness	bool
 planechase.deck.cards[].flashbackText	number:uint8
 planechase.deck.cards[].flipped	bool
+planechase.deck.cards[].foretoldOnTurnsBegun	number:int
 planechase.deck.cards[].fullTextBase	object
 planechase.deck.cards[].fullTextBase.ActiveFace	number:int
 planechase.deck.cards[].fullTextBase.ColorCDADropped	bool
@@ -109194,6 +109324,7 @@ planechase.faceUp.cards[].faces[].TypeLine	string
 planechase.faceUp.cards[].faces[].VariableToughness	bool
 planechase.faceUp.cards[].flashbackText	number:uint8
 planechase.faceUp.cards[].flipped	bool
+planechase.faceUp.cards[].foretoldOnTurnsBegun	number:int
 planechase.faceUp.cards[].fullTextBase	object
 planechase.faceUp.cards[].fullTextBase.ActiveFace	number:int
 planechase.faceUp.cards[].fullTextBase.ColorCDADropped	bool
@@ -110425,6 +110556,7 @@ resolving.card.faces[].TypeLine	string
 resolving.card.faces[].VariableToughness	bool
 resolving.card.flashbackText	number:uint8
 resolving.card.flipped	bool
+resolving.card.foretoldOnTurnsBegun	number:int
 resolving.card.fullTextBase	object
 resolving.card.fullTextBase.ActiveFace	number:int
 resolving.card.fullTextBase.ColorCDADropped	bool
@@ -111169,6 +111301,7 @@ resolving.item.exileLinkedTo.id	custom(uuid.UUID)
 resolving.item.exileWithCounter	string
 resolving.item.faceDown	string
 resolving.item.foretold	bool
+resolving.item.foretoldOnTurnsBegun	number:int
 resolving.item.grantedBy	custom(uuid.UUID)
 resolving.item.hadConvoke	bool
 resolving.item.handInsteadOfGraveyard	bool
@@ -111334,6 +111467,7 @@ resolving.item.payload[].epoch	number:int
 resolving.item.payload[].splice	number:int
 resolving.item.promisedCounters	array
 resolving.item.promisedCounters[]	object
+resolving.item.promisedCounters[].choose	string
 resolving.item.promisedCounters[].count	number:int
 resolving.item.promisedCounters[].ifOpponentDealtDamage	bool
 resolving.item.promisedCounters[].kind	string
@@ -112133,6 +112267,7 @@ seats[].attractionDeck.cards[].faces[].TypeLine	string
 seats[].attractionDeck.cards[].faces[].VariableToughness	bool
 seats[].attractionDeck.cards[].flashbackText	number:uint8
 seats[].attractionDeck.cards[].flipped	bool
+seats[].attractionDeck.cards[].foretoldOnTurnsBegun	number:int
 seats[].attractionDeck.cards[].fullTextBase	object
 seats[].attractionDeck.cards[].fullTextBase.ActiveFace	number:int
 seats[].attractionDeck.cards[].fullTextBase.ColorCDADropped	bool
@@ -113037,6 +113172,7 @@ seats[].castPermissions[].topOfLibraryOnly	bool
 seats[].castPermissions[].undaunted	bool
 seats[].castPermissions[].warped	bool
 seats[].castPermissions[].waterbendManaValue	bool
+seats[].castPermissions[].xIs	number:int
 seats[].castPermissions[].zone	string
 seats[].castPermissions[].zoneOwner	custom(uuid.UUID)
 seats[].citysBlessing	bool
@@ -113307,6 +113443,7 @@ seats[].command.cards[].faces[].TypeLine	string
 seats[].command.cards[].faces[].VariableToughness	bool
 seats[].command.cards[].flashbackText	number:uint8
 seats[].command.cards[].flipped	bool
+seats[].command.cards[].foretoldOnTurnsBegun	number:int
 seats[].command.cards[].fullTextBase	object
 seats[].command.cards[].fullTextBase.ActiveFace	number:int
 seats[].command.cards[].fullTextBase.ColorCDADropped	bool
@@ -114271,6 +114408,7 @@ seats[].companion.cards[].faces[].TypeLine	string
 seats[].companion.cards[].faces[].VariableToughness	bool
 seats[].companion.cards[].flashbackText	number:uint8
 seats[].companion.cards[].flipped	bool
+seats[].companion.cards[].foretoldOnTurnsBegun	number:int
 seats[].companion.cards[].fullTextBase	object
 seats[].companion.cards[].fullTextBase.ActiveFace	number:int
 seats[].companion.cards[].fullTextBase.ColorCDADropped	bool
@@ -115233,6 +115371,7 @@ seats[].contraptionDeck.cards[].faces[].TypeLine	string
 seats[].contraptionDeck.cards[].faces[].VariableToughness	bool
 seats[].contraptionDeck.cards[].flashbackText	number:uint8
 seats[].contraptionDeck.cards[].flipped	bool
+seats[].contraptionDeck.cards[].foretoldOnTurnsBegun	number:int
 seats[].contraptionDeck.cards[].fullTextBase	object
 seats[].contraptionDeck.cards[].fullTextBase.ActiveFace	number:int
 seats[].contraptionDeck.cards[].fullTextBase.ColorCDADropped	bool
@@ -116198,6 +116337,7 @@ seats[].departedPermanents[].source.faces[].TypeLine	string
 seats[].departedPermanents[].source.faces[].VariableToughness	bool
 seats[].departedPermanents[].source.flashbackText	number:uint8
 seats[].departedPermanents[].source.flipped	bool
+seats[].departedPermanents[].source.foretoldOnTurnsBegun	number:int
 seats[].departedPermanents[].source.fullTextBase	object
 seats[].departedPermanents[].source.fullTextBase.ActiveFace	number:int
 seats[].departedPermanents[].source.fullTextBase.ColorCDADropped	bool
@@ -117186,6 +117326,7 @@ seats[].emblems.cards[].faces[].TypeLine	string
 seats[].emblems.cards[].faces[].VariableToughness	bool
 seats[].emblems.cards[].flashbackText	number:uint8
 seats[].emblems.cards[].flipped	bool
+seats[].emblems.cards[].foretoldOnTurnsBegun	number:int
 seats[].emblems.cards[].fullTextBase	object
 seats[].emblems.cards[].fullTextBase.ActiveFace	number:int
 seats[].emblems.cards[].fullTextBase.ColorCDADropped	bool
@@ -118248,6 +118389,7 @@ seats[].graveyard.cards[].faces[].TypeLine	string
 seats[].graveyard.cards[].faces[].VariableToughness	bool
 seats[].graveyard.cards[].flashbackText	number:uint8
 seats[].graveyard.cards[].flipped	bool
+seats[].graveyard.cards[].foretoldOnTurnsBegun	number:int
 seats[].graveyard.cards[].fullTextBase	object
 seats[].graveyard.cards[].fullTextBase.ActiveFace	number:int
 seats[].graveyard.cards[].fullTextBase.ColorCDADropped	bool
@@ -119208,6 +119350,7 @@ seats[].hand.cards[].faces[].TypeLine	string
 seats[].hand.cards[].faces[].VariableToughness	bool
 seats[].hand.cards[].flashbackText	number:uint8
 seats[].hand.cards[].flipped	bool
+seats[].hand.cards[].foretoldOnTurnsBegun	number:int
 seats[].hand.cards[].fullTextBase	object
 seats[].hand.cards[].fullTextBase.ActiveFace	number:int
 seats[].hand.cards[].fullTextBase.ColorCDADropped	bool
@@ -120173,6 +120316,7 @@ seats[].junkyard.cards[].faces[].TypeLine	string
 seats[].junkyard.cards[].faces[].VariableToughness	bool
 seats[].junkyard.cards[].flashbackText	number:uint8
 seats[].junkyard.cards[].flipped	bool
+seats[].junkyard.cards[].foretoldOnTurnsBegun	number:int
 seats[].junkyard.cards[].fullTextBase	object
 seats[].junkyard.cards[].fullTextBase.ActiveFace	number:int
 seats[].junkyard.cards[].fullTextBase.ColorCDADropped	bool
@@ -121168,6 +121312,7 @@ seats[].library.cards[].faces[].TypeLine	string
 seats[].library.cards[].faces[].VariableToughness	bool
 seats[].library.cards[].flashbackText	number:uint8
 seats[].library.cards[].flipped	bool
+seats[].library.cards[].foretoldOnTurnsBegun	number:int
 seats[].library.cards[].fullTextBase	object
 seats[].library.cards[].fullTextBase.ActiveFace	number:int
 seats[].library.cards[].fullTextBase.ColorCDADropped	bool
@@ -122181,6 +122326,7 @@ seats[].schemeDeck.cards[].faces[].TypeLine	string
 seats[].schemeDeck.cards[].faces[].VariableToughness	bool
 seats[].schemeDeck.cards[].flashbackText	number:uint8
 seats[].schemeDeck.cards[].flipped	bool
+seats[].schemeDeck.cards[].foretoldOnTurnsBegun	number:int
 seats[].schemeDeck.cards[].fullTextBase	object
 seats[].schemeDeck.cards[].fullTextBase.ActiveFace	number:int
 seats[].schemeDeck.cards[].fullTextBase.ColorCDADropped	bool
@@ -123143,6 +123289,7 @@ seats[].scrapheap.cards[].faces[].TypeLine	string
 seats[].scrapheap.cards[].faces[].VariableToughness	bool
 seats[].scrapheap.cards[].flashbackText	number:uint8
 seats[].scrapheap.cards[].flipped	bool
+seats[].scrapheap.cards[].foretoldOnTurnsBegun	number:int
 seats[].scrapheap.cards[].fullTextBase	object
 seats[].scrapheap.cards[].fullTextBase.ActiveFace	number:int
 seats[].scrapheap.cards[].fullTextBase.ColorCDADropped	bool
@@ -124104,6 +124251,7 @@ seats[].sideboard.cards[].faces[].TypeLine	string
 seats[].sideboard.cards[].faces[].VariableToughness	bool
 seats[].sideboard.cards[].flashbackText	number:uint8
 seats[].sideboard.cards[].flipped	bool
+seats[].sideboard.cards[].foretoldOnTurnsBegun	number:int
 seats[].sideboard.cards[].fullTextBase	object
 seats[].sideboard.cards[].fullTextBase.ActiveFace	number:int
 seats[].sideboard.cards[].fullTextBase.ColorCDADropped	bool
@@ -125537,6 +125685,7 @@ stack.cards[].faces[].TypeLine	string
 stack.cards[].faces[].VariableToughness	bool
 stack.cards[].flashbackText	number:uint8
 stack.cards[].flipped	bool
+stack.cards[].foretoldOnTurnsBegun	number:int
 stack.cards[].fullTextBase	object
 stack.cards[].fullTextBase.ActiveFace	number:int
 stack.cards[].fullTextBase.ColorCDADropped	bool
@@ -126284,6 +126433,7 @@ stackMeta[].exileLinkedTo.id	custom(uuid.UUID)
 stackMeta[].exileWithCounter	string
 stackMeta[].faceDown	string
 stackMeta[].foretold	bool
+stackMeta[].foretoldOnTurnsBegun	number:int
 stackMeta[].grantedBy	custom(uuid.UUID)
 stackMeta[].hadConvoke	bool
 stackMeta[].handInsteadOfGraveyard	bool
@@ -126449,6 +126599,7 @@ stackMeta[].payload[].epoch	number:int
 stackMeta[].payload[].splice	number:int
 stackMeta[].promisedCounters	array
 stackMeta[].promisedCounters[]	object
+stackMeta[].promisedCounters[].choose	string
 stackMeta[].promisedCounters[].count	number:int
 stackMeta[].promisedCounters[].ifOpponentDealtDamage	bool
 stackMeta[].promisedCounters[].kind	string
@@ -126754,7 +126905,9 @@ turnTally.crews[].saddle	bool
 turnTally.damageDealers	array
 turnTally.damageDealers[]	object
 turnTally.damageDealers[].combat	bool
+turnTally.damageDealers[].controller	custom(uuid.UUID)
 turnTally.damageDealers[].epoch	number:int
+turnTally.damageDealers[].manaCost	string
 turnTally.damageDealers[].source	custom(uuid.UUID)
 turnTally.damageDealers[].types	string
 turnTally.damageDealers[].victim	custom(uuid.UUID)
