@@ -2354,6 +2354,7 @@ choose choose-cards/the-first-tyrannic-war-put-creature
 choose choose-cards/the-gitrog-ravenous-ride-sacrifice
 choose choose-cards/the-grand-evolution-put
 choose choose-cards/the-grim-captain-put
+choose choose-cards/the-karst-enchanted-split
 choose choose-cards/the-key-to-the-vault
 choose choose-cards/the-ravens-warning-top
 choose choose-cards/the-restoration-of-eiganjo-return
@@ -5046,6 +5047,7 @@ searchrule search/one-card-per-color
 searchrule search/s82-old-b428-island-swamp-mountain
 searchrule search/s82-old-b506-plains-island-swamp-mountain
 searchrule search/s82-old-b629-land-of-each-basic-type
+searchrule search/the-karst-enchanted-pairwise-distinct
 searchrule search/total-mana-value-at-most
 searchrule search/yasharn-forest-and-plains
 steps steps/ad-nauseam-pass
@@ -7014,6 +7016,9 @@ tail the-fifteenth-doctor/after-mill
 tail the-gitrog-ravenous-ride/sacrificed
 tail the-grand-evolution/after-mill
 tail the-invincible-iron-man/attach-equipment
+tail the-karst-enchanted/found
+tail the-karst-enchanted/shuffle
+tail the-karst-enchanted/to-hand
 tail the-kenriths-royal-funeral/draw-and-lose
 tail the-master-transcendent/green-mutant
 tail the-parting-of-the-ways/time-counters
