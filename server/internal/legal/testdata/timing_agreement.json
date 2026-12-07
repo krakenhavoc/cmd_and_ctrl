@@ -331,6 +331,10 @@
             "phase_id": 3
           },
           {
+            "step": "last_strike_damage",
+            "phase_id": 3
+          },
+          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -919,6 +923,10 @@
             "phase_id": 3
           },
           {
+            "step": "last_strike_damage",
+            "phase_id": 3
+          },
+          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -1496,6 +1504,10 @@
           },
           {
             "step": "combat_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -2100,6 +2112,10 @@
             "phase_id": 3
           },
           {
+            "step": "last_strike_damage",
+            "phase_id": 3
+          },
+          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -2656,6 +2672,10 @@
             "phase_id": 3
           },
           {
+            "step": "last_strike_damage",
+            "phase_id": 3
+          },
+          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -2975,6 +2995,10 @@
           },
           {
             "step": "combat_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -3382,6 +3406,10 @@
           },
           {
             "step": "combat_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -3808,6 +3836,10 @@
           },
           {
             "step": "combat_damage",
+            "phase_id": 3
+          },
+          {
+            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
