@@ -375,6 +375,7 @@ body grishnakh-brash-instigator/steal-body
 body grist-the-hunger-tide/destroy
 body guide-of-souls/angel
 body gurmag-drowner/look
+body halana-and-alena/it-gains-haste-becomes-a-zombie-enters-with-counters
 body halana-kessig-ranger/damage
 body halo-forager/cast
 body harald-unites-the-elves/shrink
@@ -2528,6 +2529,7 @@ choose resolution-cast/yennett-draw-if-not-cast
 choose sticker/choose-object
 choose take/old-b051-the-biblioplex
 choose take/s82-old-f169-sneak-dispatcher
+choose then/halana-and-alena-when-you-do
 choose year-end-review/command-zone
 choose year-end-review/promote
 coinflip coin-flip/aleatory
@@ -7214,6 +7216,7 @@ tail then/gut-sacrifice-at-your-next-end-step
 tail then/gyrus-waker-of-corpses-copy
 tail then/hadanas-climb-transform
 tail then/hag-of-ceaseless-torment-punisher-sacrificed
+tail then/halana-and-alena-cast-a-milled-creature
 tail then/hall-of-gemstone-color-chosen
 tail then/harmonized-crescendo-type-chosen
 tail then/harrowing-swarm-grant-face-down

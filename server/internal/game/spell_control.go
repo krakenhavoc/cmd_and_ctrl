@@ -541,9 +541,10 @@ func stackPinProblem(affected []AffectedObject, mods []Mod) string {
 		// apply (a spell's printed values are its own) and the permanent it
 		// becomes carries (CR 400.7a, 613.4b, spell_base_pt.go).
 		// S8-32: and creature types set on a spell (layer 4,
-		// spell_creature_types.go).
+		// spell_creature_types.go), and S9-15: subtypes added to one
+		// ("becomes a Zombie in addition to its other types").
 		if m.Kind != ModSetController && m.Kind != ModAddKeywords && m.Kind != ModChangeText && m.Kind != ModSetColors && m.Kind != ModGrantAbilities &&
-			m.Kind != ModSetBasePower && m.Kind != ModSetBaseToughness && m.Kind != ModSetCreatureTypes {
+			m.Kind != ModSetBasePower && m.Kind != ModSetBaseToughness && m.Kind != ModSetCreatureTypes && m.Kind != ModAddSubtypes {
 			return "pins a spell on the stack with a " + string(m.Kind) +
 				" mod; the stack step of the layer pass applies layer 2 (setController), layer-5 colour setting (setColors) and layer-6 keyword grants (addKeywords) only, and the text pass changed words (changeText)"
 		}

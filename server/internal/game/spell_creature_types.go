@@ -1,5 +1,10 @@
 package game
 
+import (
+	"slices"
+	"sort"
+)
+
 // spell_creature_types.go — layer 4 creature types for SPELLS (S8-32):
 // "Whenever you cast a creature spell from your graveyard, it becomes a
 // black Zombie Knight" (Haakon, Stromgald Scourge Avatar). The colour half
@@ -17,28 +22,41 @@ package game
 //
 // Caller must hold g.mu (write).
 func (g *Game) spellSetCreatureTypesLocked(c *Card) ([]string, bool) {
-	var (
-		types []string
-		ts    int64
-		found bool
-	)
+	type rec struct {
+		ts  int64
+		mod Mod
+	}
+	var recs []rec
 	for i := range g.ScopedEffects {
 		e := &g.ScopedEffects[i]
 		if !pinsStackObject(e.Affected, c.InstanceID, c.ObjectEpoch) {
 			continue
 		}
 		for _, m := range e.Mods {
-			if m.Kind != ModSetCreatureTypes || (found && e.Timestamp < ts) {
-				continue
+			// S9-15 (#6479): "becomes a Zombie in addition to its other
+			// types" (Halana and Alena and Gisa and Geralf) adds a subtype
+			// to the spell, in timestamp order with any set (CR 613.7).
+			if m.Kind == ModSetCreatureTypes || m.Kind == ModAddSubtypes {
+				recs = append(recs, rec{e.Timestamp, m})
 			}
-			types, ts, found = m.Subtypes, e.Timestamp, true
 		}
 	}
-	if !found {
+	if len(recs) == 0 {
 		return nil, false
 	}
+	sort.SliceStable(recs, func(i, j int) bool { return recs[i].ts < recs[j].ts })
 	ch := effectiveOf(c)
 	ch.Subtypes = copyStrings(ch.Subtypes)
-	ch.setCreatureTypes(types)
+	for _, r := range recs {
+		if r.mod.Kind == ModSetCreatureTypes {
+			ch.setCreatureTypes(r.mod.Subtypes)
+			continue
+		}
+		for _, sub := range r.mod.Subtypes {
+			if !slices.Contains(ch.Subtypes, sub) {
+				ch.Subtypes = append(ch.Subtypes, sub)
+			}
+		}
+	}
 	return ch.Subtypes, true
 }

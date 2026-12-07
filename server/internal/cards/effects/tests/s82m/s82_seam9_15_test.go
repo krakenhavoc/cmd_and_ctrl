@@ -21,6 +21,7 @@ const (
 	s915LupineOracle    = "a0494d84-06c8-4a79-a9bc-ff4e16bbc68e"
 	s915ChampionsOracle = "628c2561-8464-49b1-bdaf-5d19f639bbd3"
 	s915TwentyOracle    = "bb5d563f-ca42-4315-a4b7-d83482066103"
+	s915HalanaOracle    = "65b9b9f2-f356-4ede-88dc-b191af2dc1e3"
 )
 
 func s915Active(g *game.Game) (*game.Player, *game.Player) {
@@ -474,5 +475,66 @@ func TestS915TwentyLessonsCastIsNotOptional(t *testing.T) {
 	}
 	if !prompt.MustCast {
 		t.Error("the cast offer is optional")
+	}
+}
+
+// --- Halana and Alena and Gisa and Geralf -------------------------------
+
+func TestS915HalanaIsRegisteredFull(t *testing.T) {
+	s915RegisteredFull(t, s915HalanaOracle, "Halana and Alena and Gisa and Geralf")
+}
+
+// At the beginning of combat four cards are milled; the creature card among
+// them is cast from the graveyard, and "when you do" makes it a hasty Zombie
+// that enters with three +1/+1 counters (Halana's power).
+func TestS915HalanaCastsAMilledCreatureAsAHastyZombieWithCounters(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me, _ := s915Active(g)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.B27Push(g, me.ID, "Halana and Alena and Gisa and Geralf", "Legendary Creature — Human Ranger Wizard", s915HalanaOracle, "{R}{G}{U}{B}", 3, 5)
+	ogre := uuid.New()
+	g.WithWriteLock(func() {
+		for i := 0; i < 3; i++ {
+			me.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Filler Sorcery", TypeLine: "Sorcery", ManaCost: "{1}", Owner: me.ID, Controller: me.ID})
+		}
+		me.Library.PushTop(game.Card{InstanceID: ogre, Name: "Gray Ogre", TypeLine: "Creature — Ogre", ManaCost: "{2}{R}",
+			Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID})
+	})
+	effectstest.AdvanceTo(t, g, game.StepBeginCombat)
+	var prompt *game.PendingChoice
+	for i := 0; i < 8 && prompt == nil; i++ {
+		for _, c := range g.PendingChoices {
+			if c != nil && c.Chooser == me.ID && c.Kind == game.PendingChoiceResolutionCast {
+				prompt = c
+			}
+		}
+		if prompt == nil {
+			effectstest.PassPriorityAroundTable(t, g)
+		}
+	}
+	if prompt == nil {
+		t.Fatal("no offer to cast a milled creature")
+	}
+	if !me.Graveyard.Contains(ogre) || me.Graveyard.Size() < 4 {
+		t.Fatalf("the mill did not put four cards, the Ogre among them, into the graveyard (%d)", me.Graveyard.Size())
+	}
+	effectstest.B06AddMana(me, "R", "R", "R")
+	if err := g.CastSpell(me.ID, ogre, game.CastSpellParams{FromZone: "graveyard", AlternativeCost: game.AltCostKeyGrantedCost}); err != nil {
+		t.Fatalf("cast the Ogre from the graveyard: %v", err)
+	}
+	s915Settle(t, g, me.ID)
+	c, ok := effectstest.BattlefieldCard(g, ogre)
+	if !ok {
+		t.Fatal("the Ogre is not on the battlefield")
+	}
+	eff := game.EffectiveOf(&c)
+	if !slices.Contains(eff.Abilities, "haste") {
+		t.Error("the Ogre did not gain haste")
+	}
+	if !slices.Contains(eff.Subtypes, "Zombie") || !slices.Contains(eff.Subtypes, "Ogre") {
+		t.Errorf("subtypes %v, want Ogre and Zombie", eff.Subtypes)
+	}
+	if n := effectstest.CounterCount(g, ogre, game.CounterPlusOne); n != 3 {
+		t.Errorf("%d +1/+1 counters, want 3", n)
 	}
 }
