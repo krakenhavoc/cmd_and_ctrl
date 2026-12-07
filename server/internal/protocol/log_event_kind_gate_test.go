@@ -121,6 +121,8 @@ var silentEventKinds = map[string]string{
 	"EventKeywordAction": silentImpliedByAnotherLine,
 	"EventExplored":      "every step of an explore is already a line: the reveal, the land's move to hand, the +1/+1 counter and the card's move to the graveyard (CR 701.44a); the event exists for \"whenever a creature you control explores\" triggers (#2720)",
 	"EventInvestigate":   "the Clue token's creation is already a line (CR 701.16a); the event exists for \"whenever you investigate\" triggers (Erdwal Illuminator, #5425), whose own LogTrigger line follows",
+	"EventSeek":          "the sought cards' moves out of the library are already lines, and the cards stay hidden as a draw's do; the event exists for \"whenever you seek one or more cards\" triggers (Vexyr, Ich-Tekik's Heir, S8-30), whose own LogTrigger line follows",
+	"EventDevoured":      "the devour's sacrifice is already a line (CR 702.82a); the event exists for \"whenever a creature you control is devoured\" triggers (Kresh the Bloodbraided Avatar, S8-30), whose own LogTrigger line follows",
 	"EventGiftGiven":     "the gift's own effect (the card drawn, the token created) is already a line; the event exists for \"whenever you give a gift\" triggers (Jolly Gerbils, #4467)",
 	"EventExploited":     "the sacrifice is already a line (CR 702.110b); the event exists for \"whenever a creature you control exploits\" triggers (Skull Skaab, #5676), whose own LogTrigger line follows",
 	"EventMentored":      "the +1/+1 counter is already a line (CR 702.134a); the event exists for \"whenever equipped creature mentors a creature\" triggers (Aegis of the Legion, #5932), whose own LogTrigger line follows",
