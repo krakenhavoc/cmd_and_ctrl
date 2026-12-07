@@ -575,6 +575,7 @@ func lastKnownSourceCharacteristics(rec PermanentInfo) *Characteristic {
 	ch.SourceRingBearer = rec.RingBearer
 	ch.SourceIsPermanent = true
 	ch.SourceCastThisTurn = rec.CastThisTurn
+	ch.SourceModified = rec.Modified
 	ch.SourceCounters = copyCounterMap(rec.Counters)
 	ch.SourcePrinted = rec.Printed
 	return ch

@@ -320,7 +320,16 @@ const (
 	// sticker binds nothing, which matches no source. Appended last so every
 	// earlier kind keeps its value.
 	ProtectionQualityNameStickerLetter
+	// ProtectionQualityModifiedCreatures is "protection from modified
+	// creatures" (Louvaq, the Aberrant, S82 S9-20): a creature source
+	// whose power, toughness or abilities differ from its printed ones
+	// (modified.go, Characteristic.SourceModified). Appended last.
+	ProtectionQualityModifiedCreatures
 )
+
+// ProtectionFromModifiedCreatures is the token for "protection from
+// modified creatures" (Louvaq, the Aberrant).
+const ProtectionFromModifiedCreatures = protectionPrefix + "modified creatures"
 
 // ProtectionFromNameStickerLetters is the token for "protection from names
 // that start with the same letter as a name sticker on it" (Knight in _____
@@ -493,6 +502,8 @@ func (k ProtectionQualityKind) String() string {
 		return "nameless_creatures"
 	case ProtectionQualityNameStickerLetter:
 		return "name_sticker_letter"
+	case ProtectionQualityModifiedCreatures:
+		return "modified_creatures"
 	}
 	return ""
 }
@@ -821,6 +832,8 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityTwoWordNames, Printed: printed}, true
 	case protectionNameStickerLetters:
 		return ProtectionQuality{Kind: ProtectionQualityNameStickerLetter, Printed: printed}, true
+	case "modified creatures":
+		return ProtectionQuality{Kind: ProtectionQualityModifiedCreatures, Printed: printed}, true
 	case protectionColorless:
 		return ProtectionQuality{Kind: ProtectionQualityColorless, Printed: printed}, true
 	}
@@ -1339,6 +1352,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return ok && n%2 == 0
 	case ProtectionQualityTwoWordNames:
 		return len(strings.Fields(src.Name)) == 2
+	case ProtectionQualityModifiedCreatures:
+		return typeListHas(src.Types, "creature") && src.SourceModified
 	case ProtectionQualityNameStickerLetter:
 		// The name's first character: a name that starts with no letter
 		// ("_____ Goblin") starts with none of the stickers' letters.
@@ -1509,6 +1524,8 @@ func stampSourceFacts(ch *Characteristic, c *Card, x int) {
 	ch.SourceIsPermanent = c.effective != nil
 	// #6098: a permanent whose spell was cast this turn.
 	ch.SourceCastThisTurn = c.effective != nil && c.Provenance.CastThisTurn
+	// S82 S9-20: a permanent the last layer pass found modified.
+	ch.SourceModified = c.effective != nil && c.IsModified()
 	// The counters on the source (#6149). Only a permanent's are read
 	// (ProtectionQualityPermanentsWithCounter asks SourceIsPermanent too).
 	ch.SourceCounters = copyCounterMap(c.Counters)

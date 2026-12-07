@@ -109,6 +109,10 @@ type Characteristic struct {
 	// were cast this turn" reads it (Emrakul, the World Anew, #6098).
 	// Written only by the source-snapshot builders, like the facts above.
 	SourceCastThisTurn bool `json:"-"`
+	// SourceModified says the source is a permanent that is "modified"
+	// (modified.go, Louvaq, the Aberrant): "protection from modified
+	// creatures" reads it. Written only by the source-snapshot builders.
+	SourceModified bool `json:"-"`
 	// SourceCounters are the counters on a permanent source (#6149):
 	// "protection from permanents with corruption counters on them" reads
 	// it. Written only by the source-snapshot builders, like the facts
