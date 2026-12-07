@@ -16,6 +16,7 @@ var (
 	PlaneJacesCapenna = effectstest.PlaneFixture{Oracle: "ac410778-30be-4f32-9731-0df2e066871a", Name: "Jace's Capenna", TypeLine: "Plane — New Capenna"}
 	PlaneGrandOssuary = effectstest.PlaneFixture{Oracle: "fb9651f5-1aec-4812-a044-3c1b60e6651f", Name: "Grand Ossuary", TypeLine: "Plane — Ravnica"}
 	PlaneOrzhova      = effectstest.PlaneFixture{Oracle: "c7241e4b-d2c7-4801-96a3-91bb998953a1", Name: "Orzhova", TypeLine: "Plane — Ravnica"}
+	PlaneIzzetMaze    = effectstest.PlaneFixture{Oracle: "e5f8b2bb-e9bb-4a0a-aa88-7fa0299f52a9", Name: "Izzet Steam Maze", TypeLine: "Plane — Ravnica"}
 	PlaneImmersturm   = effectstest.PlaneFixture{Oracle: "ece3b5ed-3c07-4586-bf99-72bc1aa6ccef", Name: "Immersturm", TypeLine: "Plane — Valla"}
 )
 
@@ -317,5 +318,68 @@ func TestOrzhovaPlaneswalkingAwayReturnsEveryCreatureCardToItsOwner(t *testing.T
 	}
 	if !opp.Graveyard.Contains(spell) {
 		t.Error("a noncreature card left the graveyard")
+	}
+}
+
+func TestIzzetSteamMazeTheCasterCopiesTheirOwnSpell(t *testing.T) {
+	requirePlaneRegisteredFull(t, PlaneIzzetMaze)
+	g, _ := effectstest.NewPlaneGame(t, PlaneIzzetMaze)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	before := me.Life
+	effectstest.Batch01OpponentCasts(t, g, opp, "Lightning Bolt", effectstest.LightningBoltOracle, "{R}",
+		[]game.TargetRef{{Kind: game.TargetPlayer, ID: me.ID}})
+	asked := false
+	for range 48 {
+		if p := effectstest.TriggerOrderPromptFor(g, me.ID); p != nil {
+			if err := g.ResolveTriggerOrder(p.ID, me.ID, append([]uuid.UUID(nil), p.TriggerOrderIDs...)); err != nil {
+				t.Fatalf("ResolveTriggerOrder: %v", err)
+			}
+			continue
+		}
+		if p := effectstest.LatestPickTarget(g, me.ID); p != nil {
+			t.Fatal("the planar controller was asked about the caster's copy")
+		}
+		if p := effectstest.LatestPickTarget(g, opp.ID); p != nil {
+			asked = true
+			if err := g.ResolvePickTarget(p.ID, opp.ID, game.TargetRef{Kind: game.TargetPlayer, ID: me.ID}); err != nil {
+				t.Fatalf("ResolvePickTarget: %v", err)
+			}
+			continue
+		}
+		if effectstest.StackFullyEmpty(g) {
+			break
+		}
+		if err := g.PassPriority(); err != nil {
+			t.Fatalf("PassPriority: %v", err)
+		}
+	}
+	if !asked {
+		t.Error("the caster, who copied the spell, was not asked for new targets")
+	}
+	if me.Life != before-6 {
+		t.Errorf("life %d -> %d, want 6 damage (the Bolt and its copy)", before, me.Life)
+	}
+}
+
+func TestIzzetSteamMazeChaosMakesYourInstantsAndSorceriesCostThreeLessThisTurn(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, PlaneIzzetMaze)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	early := effectstest.TrekB39Hand(g, me, "Early Ponder", "Sorcery", "{3}{U}", "", 0, 0)
+	effectstest.FloatMana(t, g, me, "{U}")
+	if err := g.CastSpell(me.ID, early, game.CastSpellParams{Strict: true}); err == nil {
+		t.Fatal("a sorcery cost {3} less before chaos ensued")
+	}
+	rollChaos(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	g.WithWriteLock(func() { _ = g.PlaneswalkForEffect(me.ID) })
+	bear := effectstest.TrekB39Hand(g, me, "Bear", "Creature — Bear", "{3}{U}", "", 2, 2)
+	if err := g.CastSpell(me.ID, bear, game.CastSpellParams{Strict: true}); err == nil {
+		t.Error("a creature spell was reduced")
+	}
+	spell := effectstest.TrekB39Hand(g, me, "Ponder Later", "Sorcery", "{3}{U}", "", 0, 0)
+	if err := g.CastSpell(me.ID, spell, game.CastSpellParams{Strict: true}); err != nil {
+		t.Errorf("the sorcery did not cost {3} less this turn after planeswalking away: %v", err)
 	}
 }

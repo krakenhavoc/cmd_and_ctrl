@@ -106,3 +106,24 @@ func EachPlayerReturnsAllCreatureCardsFromTheirGraveyard(g *game.Game, item *gam
 	}
 	return ReturnFromGraveyardTogether{Targets: ids}.Apply(ctx)
 }
+
+// ThatPlayerCopiesIt is "whenever a player casts a spell, that player copies
+// it. The player may choose new targets for the copy" (Izzet Steam Maze): the
+// copy is created and controlled by the spell's caster, not by the ability's
+// controller (CR 707.10), and the caster is asked about new targets (CR
+// 707.10c). The spell is named, not targeted, so a spell already gone is
+// copied from last-known information (CR 608.2h).
+func ThatPlayerCopiesIt(g *game.Game, item *game.StackItem) error {
+	if item.Trigger == nil {
+		return nil
+	}
+	spell := item.Trigger.Event.CardID
+	caster := item.Trigger.Event.Actor
+	if s := g.StackItemForEffect(spell); s != nil {
+		caster = s.Controller
+	}
+	if spell == uuid.Nil || caster == uuid.Nil {
+		return nil
+	}
+	return CopySpell{StackID: spell, Controller: caster, ChooseNewTargets: true, FromLastKnown: true}.Apply(NewContext(g, item))
+}
