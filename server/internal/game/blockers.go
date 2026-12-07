@@ -488,7 +488,7 @@ func (g *Game) BlockedAttackerForEffect(id uuid.UUID) bool {
 // Caller must hold g.mu (read or write).
 func (g *Game) blockersDeclaredStepLocked() bool {
 	switch g.Turn.Step {
-	case StepDeclareBlockers, StepFirstStrikeDamage, StepCombatDamage, StepEndCombat:
+	case StepDeclareBlockers, StepFirstStrikeDamage, StepCombatDamage, StepLastStrikeDamage, StepEndCombat:
 		return true
 	}
 	return false

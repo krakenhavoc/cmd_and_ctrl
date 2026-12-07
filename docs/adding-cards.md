@@ -34,6 +34,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Rank cards (S7-21, #6479)](#rank-cards-s7-21-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
+  - [Combined creatures (S8-18, #6479)](#combined-creatures-s8-18-6479)
   - [A trigger when a timer runs out (S8-20, #6479)](#a-trigger-when-a-timer-runs-out-s8-20-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
@@ -67,6 +68,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [Paying {L}: mana from a legendary source (S82 #6479)](#paying-l-mana-from-a-legendary-source-s82-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
+  - [Hidden picks and guesses (S8-21, #6479)](#hidden-picks-and-guesses-s8-21-6479)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
   - ["Players can't pay life or sacrifice nonland permanents to cast spells or activate abilities" (#6167)](#players-cant-pay-life-or-sacrifice-nonland-permanents-to-cast-spells-or-activate-abilities-6167)
   - [Shields with an amount budget (ADR 0108 amendment 2026-11-30, #5458)](#shields-with-an-amount-budget-adr-0108-amendment-2026-11-30-5458)
@@ -1270,6 +1272,47 @@ from `Game`.
   `g.PutCommanderIntoCommandZoneForEffect(owner, id)` moves a new commander from
   the battlefield, hand or graveyard into the command zone (Year-End Review, The
   Highland Runner). "The first upkeep" of the game is `g.Turn.Seq == 1`.
+
+### Facts of a card's oracle text (S8-12, #6479)
+
+Un and playtest cards that ask about another object's TEXT ("refers to any kind
+of counter", "a card that creates a token", "a keyword or ability word", "lets a
+player roll a die", "capital letters in its rules text") read
+`game.CardOracleFacts(card)`: the facts of its oracle text, looked up by its
+oracle ID in the card database the server installs at boot
+(`game.OracleTextFacts`, a package hook like `CreatureCardNames`, never a field
+of `Game`). A copy reads the text of what it copies (CR 707.2); a face-down
+object and a token that is no copy have no known text. Readers:
+`CounterKindsReferredToBy`, `CreatesAToken`, `KeywordAndAbilityWordNames` (oracle
+keywords plus a permanent's layered ones, safe inside a layer-7 Apply),
+`RulesTextCapitalLetters`, and `PrintedCounterKinds()` for "any kind of counter
+a printed card refers to". Protection qualities `"protection from die rolls"`
+and `"protection from hybrid mana"` read the same facts and `ManaCostHasHybrid`.
+"Choose a nonland card name" is `CardNamePrompt{NonlandCardName: true}` or
+`QueueCardNameChoiceKeyedNonlandForEffect`. Card tests install
+`effectstest.InstallOracleFacts(t, effectstest.FakeOracleFacts{...})`.
+
+### Combined creatures (S8-18, #6479)
+
+"Combined into one creature" (Unknown Event, Unfinity) is ADR 0223's merged
+permanent with every component's characteristics instead of the topmost
+one's (`game/combined.go`): total power and toughness, every mana cost, type
+and text box, and each card's name (`Card.Combined`, a copiable value; `Name`
+joins the names with `game.CombinedNameSeparator`, and `NamesOf`, `HasName`,
+`CardNameMatches`, `PermanentHasName` and the legend rule read each one). The
+cards separate when it leaves the battlefield, each to its own owner's zone.
+
+- **From graveyards:** `effects.CombineTwoTargetCreatureCards` with
+  `effects.TargetTwoCreatureCardsFromGraveyards()` (Monster Mash-Up, Grusilda,
+  Monster Masher), on `g.CombineFromGraveyardsToBattlefieldForEffect`. It enters
+  as one creature, so every component's enters triggers fire.
+- **Into a spell on the stack:** `g.CombineIntoSpellForEffect(spell, card)` and
+  `g.RenameCombinedSpellForEffect` (The Meld Hound).
+- **Enter as a copy of X creatures:** `effects.EntersAsCopyOfXDifferentCreatures`
+  (`CopySelector.CopyOfX`, It Came from Planet Glurg): the copy prompt asked X
+  times, the picks carried by a restore point.
+- **"Combined creatures"** is `effects.IsCombinedCreature`: a combined object or
+  an augmented host (S7-09). The wire marks one `CardView.combined`.
 
 ### A trigger when a timer runs out (S8-20, #6479)
 
@@ -3221,6 +3264,24 @@ reduction, a spend-as-any-colour grant, convoke) asks `SourceOnly()` and
 leaves an `{L}` alone too. The client draws it as a grey "L" pip read as
 "legendary".
 
+### Paying {Z}: rainbow mana (S82 seam S8-19, #6479)
+
+`{Z}` (the Unknown Event playtest cards: "{Z} is rainbow mana, one mana from
+any source that could add two or more colors of mana") is `{L}`'s twin.
+`ParseCost` makes it a `ColorRequirement` with `Rainbow` set; the mint records
+`ManaSourceRainbow` when the producing object could add two or more colours
+(`game.CouldAddTwoOrMoreColors`: the colours of its mana abilities, own,
+land-type and granted, plus its printed `ProducedMana` while it keeps its
+abilities), a spell's mana too (Manamorphose); and `PaidBy` pays the slot with
+that mana and nothing else, in the pool solver, the auto-tapper
+(`tapSource.Rainbow`), the pool top-up and a paper payment. "If rainbow mana
+was spent to cast it" is `ManaSpent.From(game.ManaSourceRainbow)`. "This card
+is all colors" needs nothing: Scryfall's colours already list all five. The
+client speaks the pip as "rainbow". The bit is never written into a recorded
+`SourceKinds` value (that would change existing snapshot fixtures): a mana token
+carries it as `ManaToken.Rainbow` and a pending colour pick as
+`PendingChoice.ManaRainbow`; read a token's kinds through `ManaToken.Kinds()`.
+
 ### The turn's pile and guess tally (#6175, CR 700.3)
 
 "Each spell or ability that caused one or more players to guess or to
@@ -3254,6 +3315,28 @@ the note is keyed by the resolving stack item.
 holds every catalog card whose printed text says "pile" or "guess" to one
 of those two: it fails on a new one until it either notes itself or is
 listed with the reason it does not.
+
+### Hidden picks and guesses (S8-21, #6479)
+
+A secret number or pick that another player guesses is a secret choice
+round (`effects.SecretChoices`, game/secret_choice_round.go): every answer
+is hidden from every other seat until the last one is in, then all are
+revealed together, and the engine, not a player, compares them.
+
+- `effects.SecretNumberAsk(voter, question, lo, hi, goal)` is one number
+  ask; `effects.SecretNumberAnswer(r, ask)` reads it back (Six-y Beast,
+  Power Level Analyzer).
+- A round asked "as this enters" starts from `effects.AsEntersStandIn(g,
+  card)` (the controller and the permanent, no stack item). The prompts
+  hold the resolution that put the permanent there, so a 0/0 waiting for
+  its counters is not swept first.
+- "Target opponent" asked outside a stack item is
+  `effects.TargetableOpponents(ctx, controller, source)`.
+- "You can't cast it again this turn" is a granted cast ban on one card:
+  `game.CastBanRule{Kind: game.CastBanThisCard, Card: id.String()}`
+  (Identify the Culprit).
+- A card that asks a guess notes itself for the turn's tally
+  (`effects.NotePileOrGuess`) and is listed in `pgReviewed`.
 
 ### Two face-down piles (#5458, CR 700.3)
 
@@ -4848,6 +4931,7 @@ Replacements: []game.ReplacementEffect{
 | "except it's an Illusion in addition to its other types" | `v.AddSubtype("Illusion")` (CR 707.9b). An ADD: the copied Bear stays a Bear. The SET form ("except it's a 4/4 black Zombie") is `retypedTypeLine` in `token_copy.go`, not this |
 | "except it has '\<ability\>'" | `v.GrantAbility("<card>/<what>")` (CR 707.9a), naming a bundle the card declared in `Spec.Grants` — see below |
 | "except … it has flying" (a KEYWORD) | `v.AddKeyword("flying")` (Mockingbird, Cursed Mirror's haste) |
+| "except it doesn't have this ability" / "except it lacks this ability" (one of the copied card's OWN rows) | `v.LoseOwnAbility(game.AbilitySlotTriggered, row)` on a `PrintedValues`, or `Except: effects.ExceptLacksOwnAbility(slot, row)` on `CreateTokenCopy` (S8-23, CR 707.9b). Copiable: a copy of the copy lacks it too (`Card.CopyLostAbilities`). Slots: triggered, replacement, activated, and `game.AbilitySlotAsEnters` (row 0) for the card's "as this enters" clause (Inchblade Companion, Mirrored Lotus) |
 | branch on what was copied | `v.HasCardType("Creature")` / `"Planeswalker"` / `v.HasSubtype("Illusion")` |
 
 **A candidate filter that reads the CAST (#1735).** "Any creature on the

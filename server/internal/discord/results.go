@@ -193,6 +193,9 @@ func (p ResultsPost) verdict() string {
 		}
 	}
 	switch {
+	case len(winners) > 1:
+		// S8-16: a game several players won at once.
+		return "**Winners:** " + strings.Join(winners, ", ")
 	case len(winners) > 0:
 		return "**Winner:** " + strings.Join(winners, ", ")
 	case len(drawn) > 0:

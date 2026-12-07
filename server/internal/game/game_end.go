@@ -86,8 +86,19 @@ const (
 type GameOutcome struct {
 	// Kind is OutcomeWin or OutcomeDraw.
 	Kind string `json:"kind"`
-	// Winner is the winning player when Kind is OutcomeWin.
+	// Winner is the winning player when Kind is OutcomeWin and one
+	// player won. uuid.Nil when several players won at once.
 	Winner uuid.UUID `json:"winner,omitempty"`
+	// WinnerSeats is every winning seat, one bit per seat (bit i is
+	// seat i), when more than one player won the game at once (S8-16,
+	// #6479): an effect that says several players win (Princess Twilight
+	// Sparkle's "everypony wins the game") or Team-Up!'s "each player
+	// wins the game if the players to their left and right are
+	// eliminated". Zero for a game with one winner (Winner) and for a
+	// draw. A mask rather than a list so GameOutcome stays comparable;
+	// additive: an outcome written before it has none. Read it through
+	// WinnerSeatList.
+	WinnerSeats uint8 `json:"winnerSeats,omitempty"`
 	// Cause is OutcomeCauseLastStanding, OutcomeCauseEffect,
 	// OutcomeCauseAllLost or OutcomeCauseMandatoryLoop.
 	Cause string `json:"cause"`
@@ -195,6 +206,12 @@ func (g *Game) checkGameOverLocked() bool {
 	if g.State != StateActive {
 		return g.State == StateEnded || g.State == StateBetweenGames
 	}
+	// S8-16: Team-Up!'s rule is read before the last-standing count,
+	// so a four-seat game in which both of two opposite seats' neighbours
+	// leave ends with both of them winning.
+	if g.neighboursOutWinLocked() {
+		return true
+	}
 	var last *Player
 	left := 0
 	for _, p := range g.Seats {
@@ -249,6 +266,8 @@ func (g *Game) endGameLocked(o GameOutcome) {
 		Source: o.Source,
 		CardID: o.Source,
 		Label:  o.Cause,
+		// S8-16: several winners ride as their seats.
+		Seats: o.WinnerSeatList(),
 	})
 	// ADR 0222 §3: at a table playing a match, the game that ended is
 	// one of its games. The match is over with it, or the table goes

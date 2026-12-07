@@ -1,6 +1,10 @@
 package game
 
-import "github.com/google/uuid"
+import (
+	"slices"
+
+	"github.com/google/uuid"
+)
 
 // legend_rule.go is the CR 704.5j state-based action: if a player
 // controls two or more legendary permanents with the same NAME, that
@@ -108,6 +112,15 @@ func (g *Game) legendRuleChoicesLocked() map[uuid.UUID][]uuid.UUID {
 			(NonlegendaryCreatureCardName != nil && NonlegendaryCreatureCardName(name))) {
 			name = allNames
 		}
+		if name != allNames && c.Combined && !c.FaceDown {
+			// S8-18: a combined permanent has each of its cards' names,
+			// and shares a name with a legend that has any one of them.
+			for _, n := range combinedNames(&c) {
+				k := key{controller: c.Controller, name: n}
+				groups[k] = append(groups[k], c.InstanceID)
+			}
+			continue
+		}
 		k := key{controller: c.Controller, name: name}
 		groups[k] = append(groups[k], c.InstanceID)
 	}
@@ -119,7 +132,12 @@ func (g *Game) legendRuleChoicesLocked() map[uuid.UUID][]uuid.UUID {
 		if g.legendRulePromptOpenLocked(k.controller, ids) {
 			continue
 		}
-		out[k.controller] = append(out[k.controller], ids...)
+		for _, id := range ids {
+			// S8-18: a combined permanent can be in two groups.
+			if !slices.Contains(out[k.controller], id) {
+				out[k.controller] = append(out[k.controller], id)
+			}
+		}
 	}
 	return out
 }

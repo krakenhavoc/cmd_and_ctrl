@@ -92,6 +92,15 @@ const (
 	// ban would then forbid every spell. Under an unknown kind it forbids
 	// nothing, so a rollback only ends the ban early, weaker than printed.
 	CastBanManaValue CastBanKind = "mana_value"
+
+	// CastBanThisCard is "you can't cast it again this turn" (Identify the
+	// Culprit, S8-21): the rule's Card is the one card the ban reaches, by
+	// its instance ID, which a card keeps as it moves between zones. A
+	// kind of its own, for CastBanNamed's reason: a binary from before it
+	// drops `card` on a restore point it did not write, and under an
+	// unknown kind it forbids nothing, so a rollback only ends the ban
+	// early, weaker than printed.
+	CastBanThisCard CastBanKind = "this_card"
 )
 
 // CastBanRule is the RULES half of a granted per-player "can't cast"
@@ -145,6 +154,11 @@ type CastBanRule struct {
 	// ends the effect with that turn (UntilEndOfYourNextTurnDuration).
 	// Additive; zero is a ban with no turn limit.
 	OnTurnBegun int `json:"onTurnBegun,omitempty"`
+
+	// Card is CastBanThisCard's one card, its instance ID as text (a
+	// string so an unset rule writes nothing, and a Clone copies it by
+	// value). Ignored by every other kind. Additive (S8-21).
+	Card string `json:"card,omitempty"`
 }
 
 // NextTurnNumberForEffect is the TurnsBegun value `player` has during their
@@ -173,6 +187,8 @@ func (r CastBanRule) forbids(g *Game, playerID uuid.UUID, card Card, zone ZoneKi
 	case CastBanManaValue:
 		mv, ok := g.ManaValueForEffect(card)
 		return ok && mv == r.ManaValue && r.Filter.Matches(card)
+	case CastBanThisCard:
+		return r.Card != "" && r.Card == card.InstanceID.String()
 	case CastBanMaxPerTurn:
 		if !r.Filter.Matches(card) {
 			return false

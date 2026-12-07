@@ -346,6 +346,9 @@ type GameSnapshot struct {
 	// TurnOrderReversed is Game.TurnOrderReversed (#6223). omitempty:
 	// absent is the default order, so no schema bump.
 	TurnOrderReversed bool `json:"turnOrderReversed,omitempty"`
+	// NeighboursOutWinSource is Game.NeighboursOutWinSource (S8-16,
+	// Team-Up!). omitempty: absent is "not in force", so no schema bump.
+	NeighboursOutWinSource uuid.UUID `json:"neighboursOutWinSource,omitempty"`
 
 	// Outcome is the result of an ended game (ADR 0057 Decision 5):
 	// nil while active and for a table ended by End(). omitempty, so
@@ -755,6 +758,10 @@ type GameSnapshot struct {
 	// two steps, which could not exist before the steps did. No schema
 	// bump.
 	FirstStrikeStepParticipants map[uuid.UUID]bool `json:"firstStrikeStepParticipants,omitempty"`
+	// LastStrikeStepParticipants is Game.lastStrikeStepParticipants
+	// (S8-17). omitempty: absent is "no last-strike step this combat",
+	// the answer for every file written before it. No schema bump.
+	LastStrikeStepParticipants map[uuid.UUID]bool `json:"lastStrikeStepParticipants,omitempty"`
 
 	// HadToAttack is this combat's record of the creatures that had to
 	// attack (#6098, CR 508.1d): those carrying an attack requirement as
@@ -1221,6 +1228,9 @@ type cardSnapshot struct {
 	Faces                []Face         `json:"faces,omitempty"`
 	ActiveFace           int            `json:"activeFace,omitempty"`
 	PrintedSelf          *PrintedValues `json:"printedSelf,omitempty"`
+	// Combined is Card.Combined (S8-18). Absent from every earlier file,
+	// which restores as "not combined".
+	Combined bool `json:"combined,omitempty"`
 	// DurationCopyBase is Card.DurationCopyBase (#1593): the layer-1
 	// baseline under a duration copy. Additive; absent means no
 	// duration copy applies, which is what every older file says.
@@ -1692,6 +1702,9 @@ type cardSnapshot struct {
 	// restore that dropped it would hand a token copy its keyword back.
 	// Additive.
 	LostKeywords []string `json:"lostKeywords,omitempty"`
+	// CopyLostAbilities are the own ability rows a copy exception left
+	// out (CR 707.9b, S8-23), carried for LostKeywords's reason. Additive.
+	CopyLostAbilities []OwnAbilityRemoval `json:"copyLostAbilities,omitempty"`
 	// PerpetualKeywords is Card.PerpetualKeywords and Conjured is
 	// Card.Conjured (ADR 0099 amendment 2026-11-24, #5948). Additive:
 	// a file without them is a card that was never perpetually changed
@@ -2328,24 +2341,26 @@ type delayedTriggerSnapshot struct {
 // The data comes back; the continuation does not, which is precisely
 // why a snapshot holding one is not a restore point.
 type pendingChoiceSnapshot struct {
-	ID                   uuid.UUID              `json:"id"`
-	Kind                 PendingChoiceKind      `json:"kind"`
-	Chooser              uuid.UUID              `json:"chooser"`
-	FromPlayer           uuid.UUID              `json:"fromPlayer"`
-	Count                int                    `json:"count"`
-	Source               uuid.UUID              `json:"source"`
-	Reason               string                 `json:"reason,omitempty"`
-	CoinAllowStop        bool                   `json:"coinAllowStop,omitempty"`
-	CoinCount            int                    `json:"coinCount,omitempty"`
-	CoinMaxUsefulWins    int                    `json:"coinMaxUsefulWins,omitempty"`
-	CoinWins             int                    `json:"coinWins,omitempty"`
-	ColorOptions         []string               `json:"colorOptions,omitempty"`
-	ColorPurpose         ColorPurpose           `json:"colorPurpose,omitempty"`
-	ColorMulti           bool                   `json:"colorMulti,omitempty"`
-	ControlPurpose       ControlPurpose         `json:"controlPurpose,omitempty"`
-	ManaRestrictions     []string               `json:"manaRestrictions,omitempty"`
-	ManaRiders           []ManaSpendRider       `json:"manaRiders,omitempty"`
-	ManaSourceKinds      ManaSourceKinds        `json:"manaSourceKinds,omitempty"`
+	ID                uuid.UUID         `json:"id"`
+	Kind              PendingChoiceKind `json:"kind"`
+	Chooser           uuid.UUID         `json:"chooser"`
+	FromPlayer        uuid.UUID         `json:"fromPlayer"`
+	Count             int               `json:"count"`
+	Source            uuid.UUID         `json:"source"`
+	Reason            string            `json:"reason,omitempty"`
+	CoinAllowStop     bool              `json:"coinAllowStop,omitempty"`
+	CoinCount         int               `json:"coinCount,omitempty"`
+	CoinMaxUsefulWins int               `json:"coinMaxUsefulWins,omitempty"`
+	CoinWins          int               `json:"coinWins,omitempty"`
+	ColorOptions      []string          `json:"colorOptions,omitempty"`
+	ColorPurpose      ColorPurpose      `json:"colorPurpose,omitempty"`
+	ColorMulti        bool              `json:"colorMulti,omitempty"`
+	ControlPurpose    ControlPurpose    `json:"controlPurpose,omitempty"`
+	ManaRestrictions  []string          `json:"manaRestrictions,omitempty"`
+	ManaRiders        []ManaSpendRider  `json:"manaRiders,omitempty"`
+	ManaSourceKinds   ManaSourceKinds   `json:"manaSourceKinds,omitempty"`
+	// S8-19: rainbow mana's source fact, beside ManaSourceKinds. Additive.
+	ManaRainbow          bool                   `json:"manaRainbow,omitempty"`
 	ManaAmounts          map[string]int         `json:"manaAmounts,omitempty"`
 	ManaDifferent        int                    `json:"manaDifferent,omitempty"`
 	ManaChosen           []string               `json:"manaChosen,omitempty"`
@@ -2443,8 +2458,10 @@ type pendingChoiceSnapshot struct {
 	SecondName       bool `json:"secondName,omitempty"`
 	NotBasicLandName bool `json:"notBasicLandName,omitempty"`
 	// #6097: Psychic Paper's "a creature card name". Additive within v9.
-	CreatureCardName bool        `json:"creatureCardName,omitempty"`
-	ScryCards        []uuid.UUID `json:"scryCards,omitempty"`
+	CreatureCardName bool `json:"creatureCardName,omitempty"`
+	// S8-12: Mise's "a nonland card name". Additive within the version.
+	NonlandCardName bool        `json:"nonlandCardName,omitempty"`
+	ScryCards       []uuid.UUID `json:"scryCards,omitempty"`
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
 	// Additive within the version.
 	NameVocabulary []string `json:"nameVocabulary,omitempty"`
@@ -2986,34 +3003,35 @@ func (g *Game) captureSnapshotLocked() *GameSnapshot {
 // length (CaptureRestorePoint). Caller must hold g.mu.
 func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	s := &GameSnapshot{
-		Schema:                SnapshotSchemaVersion,
-		TakenAt:               time.Now().UTC(),
-		ID:                    g.ID,
-		CreatedAt:             g.CreatedAt,
-		State:                 g.State,
-		Turn:                  g.Turn,
-		MulligansOpen:         g.MulligansOpen,
-		OpeningRoll:           cloneOpeningRoll(g.OpeningRoll),
-		PendingDealSeat:       cloneIntPtr(g.PendingDealSeat),
-		Monarch:               g.Monarch,
-		Initiative:            g.Initiative,
-		DayNight:              snapshotDayNight(g.DayNight),
-		Settings:              g.Settings,
-		StartingSeat:          g.StartingSeat,
-		SplitSecondActive:     g.SplitSecondActive,
-		TurnOrderReversed:     g.TurnOrderReversed,
-		Outcome:               cloneGameOutcome(g.Outcome),
-		EventSeq:              g.eventSeq,
-		EventBatch:            g.eventBatch,
-		ResolutionOpen:        g.resolutionOpen,
-		ActiveSeatLeftPending: g.ActiveSeatLeftPending,
-		TurnChangePending:     g.TurnChangePending,
-		TurnEndPending:        g.TurnEndPending,
-		WallTimers:            snapshotWallTimers(g.wallClock, g.WallTimers, wallNow()),
-		RestartPending:        cloneGameRestart(g.RestartPending),
-		RestartTail:           cloneGameRestart(g.RestartTail),
-		Match:                 cloneMatch(g.Match),
-		turnSeqPresent:        true,
+		Schema:                 SnapshotSchemaVersion,
+		TakenAt:                time.Now().UTC(),
+		ID:                     g.ID,
+		CreatedAt:              g.CreatedAt,
+		State:                  g.State,
+		Turn:                   g.Turn,
+		MulligansOpen:          g.MulligansOpen,
+		OpeningRoll:            cloneOpeningRoll(g.OpeningRoll),
+		PendingDealSeat:        cloneIntPtr(g.PendingDealSeat),
+		Monarch:                g.Monarch,
+		Initiative:             g.Initiative,
+		DayNight:               snapshotDayNight(g.DayNight),
+		Settings:               g.Settings,
+		StartingSeat:           g.StartingSeat,
+		SplitSecondActive:      g.SplitSecondActive,
+		TurnOrderReversed:      g.TurnOrderReversed,
+		NeighboursOutWinSource: g.NeighboursOutWinSource,
+		Outcome:                cloneGameOutcome(g.Outcome),
+		EventSeq:               g.eventSeq,
+		EventBatch:             g.eventBatch,
+		ResolutionOpen:         g.resolutionOpen,
+		ActiveSeatLeftPending:  g.ActiveSeatLeftPending,
+		TurnChangePending:      g.TurnChangePending,
+		TurnEndPending:         g.TurnEndPending,
+		WallTimers:             snapshotWallTimers(g.wallClock, g.WallTimers, wallNow()),
+		RestartPending:         cloneGameRestart(g.RestartPending),
+		RestartTail:            cloneGameRestart(g.RestartTail),
+		Match:                  cloneMatch(g.Match),
+		turnSeqPresent:         true,
 	}
 	s.OncePerBatchFired = copyStringUint64Map(g.oncePerBatchFired)
 	s.PreventionFollowUps = clonePreventionFollowUps(g.preventionFollowUps)
@@ -3027,6 +3045,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	s.AttacksDeclared = g.attacksDeclared
 	s.CombatHadAttackers = g.combatHadAttackers
 	s.FirstStrikeStepParticipants = copyBoolMap(g.firstStrikeStepParticipants)
+	s.LastStrikeStepParticipants = copyBoolMap(g.lastStrikeStepParticipants)
 	s.HadToAttack = copyBoolMap(g.hadToAttack)
 	cen := &s.Continuations
 
@@ -3528,6 +3547,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		ColorIdentity:              copyStrings(c.ColorIdentity),
 		StartingLoyalty:            c.StartingLoyalty,
 		StartingLoyaltyKnown:       c.StartingLoyaltyKnown,
+		Combined:                   c.Combined,
 		Keywords:                   copyStrings(c.Keywords),
 		GrantedAbilities:           copyStrings(c.GrantedAbilities),
 		ColorCDADropped:            c.ColorCDADropped,
@@ -3659,6 +3679,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		SuspectedAt:                c.SuspectedAt,
 		PairedWith:                 c.PairedWith,
 		LostKeywords:               append([]string(nil), c.LostKeywords...),
+		CopyLostAbilities:          copyLostAbilities(c.CopyLostAbilities),
 		PerpetualKeywords:          append([]string(nil), c.PerpetualKeywords...),
 		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
@@ -4090,6 +4111,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		ManaRestrictions:      copyStrings(c.ManaRestrictions),
 		ManaRiders:            copyManaRiders(c.ManaRiders),
 		ManaSourceKinds:       c.ManaSourceKinds,
+		ManaRainbow:           c.ManaRainbow,
 		ManaAmounts:           copyManaAmounts(c.ManaAmounts),
 		ManaDifferent:         c.ManaDifferent,
 		ManaChosen:            copyStrings(c.ManaChosen),
@@ -4148,6 +4170,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		SecondName:            c.SecondName,
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
+		NonlandCardName:       c.NonlandCardName,
 		NameVocabulary:        copyStrings(c.NameVocabulary),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
@@ -4406,6 +4429,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.StartingSeat = s.StartingSeat
 	g.SplitSecondActive = s.SplitSecondActive
 	g.TurnOrderReversed = s.TurnOrderReversed
+	g.NeighboursOutWinSource = s.NeighboursOutWinSource
 	g.Outcome = cloneGameOutcome(s.Outcome)
 	g.ActiveSeatLeftPending = s.ActiveSeatLeftPending
 	g.TurnChangePending = s.TurnChangePending
@@ -4440,6 +4464,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	g.attacksDeclared = s.AttacksDeclared
 	g.combatHadAttackers = s.CombatHadAttackers
 	g.firstStrikeStepParticipants = copyBoolMap(s.FirstStrikeStepParticipants)
+	g.lastStrikeStepParticipants = copyBoolMap(s.LastStrikeStepParticipants)
 	g.hadToAttack = copyBoolMap(s.HadToAttack)
 
 	g.Battlefield = restoreZone(s.Battlefield, ZoneBattlefield)
@@ -4799,6 +4824,7 @@ func restoreCard(c *cardSnapshot) Card {
 		ColorIdentity:              copyStrings(c.ColorIdentity),
 		StartingLoyalty:            c.StartingLoyalty,
 		StartingLoyaltyKnown:       c.StartingLoyaltyKnown,
+		Combined:                   c.Combined,
 		Keywords:                   copyStrings(c.Keywords),
 		GrantedAbilities:           copyStrings(c.GrantedAbilities),
 		ColorCDADropped:            c.ColorCDADropped,
@@ -4929,6 +4955,7 @@ func restoreCard(c *cardSnapshot) Card {
 		SuspectedAt:                c.SuspectedAt,
 		PairedWith:                 c.PairedWith,
 		LostKeywords:               append([]string(nil), c.LostKeywords...),
+		CopyLostAbilities:          copyLostAbilities(c.CopyLostAbilities),
 		PerpetualKeywords:          append([]string(nil), c.PerpetualKeywords...),
 		Perpetual:                  append([]PerpetualMod(nil), c.Perpetual...),
 		Conjured:                   c.Conjured,
@@ -5336,6 +5363,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		ManaRestrictions:      copyStrings(c.ManaRestrictions),
 		ManaRiders:            copyManaRiders(c.ManaRiders),
 		ManaSourceKinds:       c.ManaSourceKinds,
+		ManaRainbow:           c.ManaRainbow,
 		ManaAmounts:           copyManaAmounts(c.ManaAmounts),
 		ManaDifferent:         c.ManaDifferent,
 		ManaChosen:            copyStrings(c.ManaChosen),
@@ -5394,6 +5422,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		SecondName:            c.SecondName,
 		NotBasicLandName:      c.NotBasicLandName,
 		CreatureCardName:      c.CreatureCardName,
+		NonlandCardName:       c.NonlandCardName,
 		NameVocabulary:        copyStrings(c.NameVocabulary),
 		ScryCards:             copyUUIDs(c.ScryCards),
 		LibraryPlacement:      c.LibraryPlacement,
