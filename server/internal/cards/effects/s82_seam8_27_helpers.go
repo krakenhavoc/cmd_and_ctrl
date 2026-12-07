@@ -72,3 +72,54 @@ func ChooseOneNotChosenDuringYourLastCombat(options ...game.ModeOption) *game.Mo
 		NotChosen: game.ModeMemoryLastCombat,
 	}
 }
+
+// RevealTopMayPlayFree is "reveal the top card of your library. You may play
+// it without paying its mana cost." for `player` (Quicksilver Sea's chaos
+// ability), where a card not played stays on top: nothing moves it. A land
+// is offered as a land play during the resolution only when the player could
+// play a land now (CR 305.2b, 305.3: their turn, a land play left); any other
+// card is offered as a free cast from the library during the resolution
+// (CR 608.2g), whatever its mana value. Leaf-Crowned Elder's pieces, with the
+// reveal unconditional.
+func RevealTopMayPlayFree(ctx *Context, player uuid.UUID, name string) error {
+	g := ctx.Game
+	ids := g.RevealTopOfLibraryForEffect(player, ctx.Source(), 1, name+" — the top card of the library")
+	if len(ids) == 0 {
+		return nil
+	}
+	id := ids[0]
+	c, ok := g.LookupCardForEffect(id)
+	if !ok {
+		return nil
+	}
+	if c.IsLand() {
+		if !g.CanPlayLandDuringResolutionForEffect(player, id) {
+			return nil
+		}
+		return MayChoice{
+			Player:   player,
+			Question: name + " — play the revealed land without paying its mana cost?",
+			YesLabel: "Play it",
+			NoLabel:  "Leave it on top",
+			Then:     oldC002KinshipPlayLand,
+			Carry:    []uuid.UUID{id},
+		}.Apply(ctx)
+	}
+	perm := AnySpell.On(g.FreeCastFromLibraryPermission(player, ctx.Source(), name))
+	perm.LapseOnPass = game.LapseStaysInHand
+	if len(FreeCastCandidates(g, &perm, []uuid.UUID{id})) == 0 {
+		return nil
+	}
+	g.OfferResolutionCastForEffect(game.ResolutionCastOffer{
+		Chooser:      player,
+		Source:       ctx.Source(),
+		Reason:       name,
+		Cards:        []uuid.UUID{id},
+		Permission:   &perm,
+		Keyword:      game.MayCastKeywordFreeCast,
+		AcceptLabel:  "Cast it free",
+		DeclineLabel: "Leave it on top",
+		Carry:        []uuid.UUID{id},
+	})
+	return nil
+}
