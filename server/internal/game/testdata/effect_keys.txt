@@ -3771,6 +3771,7 @@ option option-pick/step-between-worlds-shuffle
 option option-pick/strefan-maurer-progenitor-attacks
 option option-pick/surrender-your-thoughts-answer
 option option-pick/swiftspears-teachings-keyword
+option option-pick/swine-rebellion-put
 option option-pick/sylvan-offering-elves
 option option-pick/sylvan-offering-treefolk
 option option-pick/tahngarth-first-mate-defender
@@ -6778,6 +6779,8 @@ tail spellbook/relics-of-the-rubblebelt-put
 tail spellbook/relics-of-the-rubblebelt-second
 tail spellbook/saint-elenda-free-cast
 tail spellbook/support-skyforge-creature
+tail spellbook/swine-rebellion-put
+tail spellbook/swine-rebellion-second
 tail spellbook/tajic-legions-valor-haste
 tail spellbook/the-hourglass-coven-put
 tail spellbook/the-hourglass-coven-second
