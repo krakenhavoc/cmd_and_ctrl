@@ -141,3 +141,97 @@ func TestS831AffinitycyclingFindsACardWithAffinity(t *testing.T) {
 		t.Error("Myr Enforcer did not reach the hand")
 	}
 }
+
+const (
+	s831Compleated     = "8dcccb10-7f10-4be8-b945-4c87b6d2f052"
+	s831CompleatedType = "Artifact Creature — Eldrazi Phyrexian Processor"
+)
+
+func s831SetPoison(g *game.Game, p *game.Player, n int) {
+	g.WithWriteLock(func() {
+		if p.Counters == nil {
+			p.Counters = map[string]int{}
+		}
+		p.Counters[game.CounterPoison] = n
+	})
+}
+
+func TestS831CompleatedCastTriggerMovesAnExiledCardAndPoisonsItsOwner(t *testing.T) {
+	s831RegisteredFull(t, "That Which Was Compleated", s831Compleated)
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	theirs := uuid.New()
+	mine := uuid.New()
+	g.Exile.PushTop(game.Card{InstanceID: theirs, Name: "Their Exiled", TypeLine: "Sorcery", Owner: opp.ID, Controller: opp.ID})
+	g.Exile.PushTop(game.Card{InstanceID: mine, Name: "My Exiled", TypeLine: "Sorcery", Owner: me.ID, Controller: me.ID})
+	id := uuid.New()
+	me.Hand.PushTop(game.Card{InstanceID: id, Name: "That Which Was Compleated", TypeLine: s831CompleatedType,
+		ManaCost: "{8}{C/P}{C/P}", Power: 10, Toughness: 10, OracleID: s831Compleated, Owner: me.ID, Controller: me.ID})
+	effectstest.ToMainForCost(t, g)
+	effectstest.FloatForTest(g, me, "CCCCCCCCC")
+	if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true, PhyrexianLife: 1}); err != nil {
+		t.Fatalf("cast paying one {C/P} with life: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	c := effectstest.ChooseCardsChoiceFor(g, me.ID)
+	if c == nil {
+		t.Fatal("no pick of an exiled card")
+	}
+	for _, o := range c.ChooseCards {
+		if o == mine {
+			t.Error("a card the caster owns was offered")
+		}
+	}
+	effectstest.AnswerChooseCards(t, g, me.ID, theirs)
+	if !opp.Graveyard.Contains(theirs) {
+		t.Fatal("the picked card is not in its owner's graveyard")
+	}
+	if got := opp.Counters[game.CounterPoison]; got != 2 {
+		t.Errorf("its owner has %d poison counters, want 2", got)
+	}
+	if got := me.Counters[game.CounterPoison]; got != 0 {
+		t.Errorf("the caster has %d poison counters, want 0", got)
+	}
+}
+
+func TestS831CompleatedDeclinesThePick(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	theirs := uuid.New()
+	g.Exile.PushTop(game.Card{InstanceID: theirs, Name: "Their Exiled", TypeLine: "Sorcery", Owner: opp.ID, Controller: opp.ID})
+	id := uuid.New()
+	me.Hand.PushTop(game.Card{InstanceID: id, Name: "That Which Was Compleated", TypeLine: s831CompleatedType,
+		ManaCost: "{8}{C/P}{C/P}", Power: 10, Toughness: 10, OracleID: s831Compleated, Owner: me.ID, Controller: me.ID})
+	effectstest.ToMainForCost(t, g)
+	effectstest.FloatForTest(g, me, "CCCCCCCCCC")
+	if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("cast: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerChooseCards(t, g, me.ID)
+	if !g.Exile.Contains(theirs) {
+		t.Error("the card left exile on a decline")
+	}
+	if got := opp.Counters[game.CounterPoison]; got != 0 {
+		t.Errorf("%d poison counters on a decline, want 0", got)
+	}
+}
+
+func TestS831CompleatedAnnihilatorCountsEveryOpponentsPoison(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	third := g.Seats[(g.Turn.ActiveSeat+2)%len(g.Seats)]
+	tw := effectstest.PushCatalogPermanent(g, me.ID, "That Which Was Compleated", s831CompleatedType, s831Compleated, false)
+	effectstest.PushAnnFodder(g, opp.ID, 5)
+	s831SetPoison(g, opp, 1)
+	s831SetPoison(g, third, 2)
+	s831SetPoison(g, me, 4) // its controller's own poison does not count
+	effectstest.DeclareAttack(t, g, opp.ID, tw)
+	effectstest.AnnSettle(t, g, nil)
+	if got := effectstest.AnnCountOn(g, opp.ID); got != 2 {
+		t.Errorf("the defender has %d permanents left, want 2 (X = 1 + 2)", got)
+	}
+}

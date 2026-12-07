@@ -2329,6 +2329,7 @@ choose choose-cards/tezzeret-betrayer-of-flesh-discard-the-one
 choose choose-cards/tezzeret-betrayer-of-flesh-discard-two-or-artifact
 choose choose-cards/tezzeret-cruel-machinist-face-down
 choose choose-cards/thassas-oracle-arranged
+choose choose-cards/that-which-was-compleated-picked
 choose choose-cards/the-ancient-one-discard
 choose choose-cards/the-conundrum-of-bowls-cast
 choose choose-cards/the-day-of-the-doctor-spare
@@ -7530,6 +7531,7 @@ tail then/tamiyo-compleated-sage-copy
 tail then/teferi-temporal-pilgrim-shuffle-nonland
 tail then/temporary-lockdown-exiled-one
 tail then/thalia-and-the-gitrog-monster-draw
+tail then/that-which-was-compleated-poison
 tail then/the-black-arrow-destroy-dragon
 tail then/the-cloning-of-shredder-copy
 tail then/the-curse-of-fenric-mutants
