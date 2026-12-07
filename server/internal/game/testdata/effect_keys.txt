@@ -2218,6 +2218,7 @@ choose choose-cards/sakashimas-will-copy
 choose choose-cards/sakashimas-will-steal
 choose choose-cards/sample-collector-collect-evidence
 choose choose-cards/sanar-innovative-first-year-exile
+choose choose-cards/sandbox-black-market-next-player
 choose choose-cards/sans-mercy-punisher-discarded
 choose choose-cards/sarkhan-dragon-ascendant-behold
 choose choose-cards/scavengers-talent-return
@@ -2393,6 +2394,7 @@ choose choose-cards/underrealm-lich-take
 choose choose-cards/unification-put-spacecraft
 choose choose-cards/untap-choice
 choose choose-cards/untap-up-to-lands
+choose choose-cards/urenis-lair-pick
 choose choose-cards/uvilda-refine
 choose choose-cards/valakut-awakening-put-back
 choose choose-cards/vapor-snare-return-a-land
@@ -2450,6 +2452,7 @@ choose choose-cards/yahennis-expertise-cast
 choose choose-cards/yggdrasil-return
 choose choose-cards/yorion-sky-nomad-exile
 choose choose-cards/yotia-declares-war-tap
+choose choose-cards/you-encounter-a-beholder-next
 choose choose-cards/young-necromancer-exile-two
 choose choose-cards/your-mistake-is-my-triumph-reanimate
 choose choose-cards/your-nightmares-are-delicious-discarded
@@ -6683,6 +6686,8 @@ tail saheeli-rai/ping-each-opponent
 tail saheeli-the-gifted/haste-and-exile-copies
 tail saheeli-the-suns-brilliance/haste-and-sacrifice-copy
 tail salt-road-skirmish/warriors-haste-and-sacrifice
+tail sandbox-black-market/cast-exiled
+tail sandbox-black-market/chaos-exiled
 tail sanwell-avenger-ace/after-exile
 tail saprazzan-breaker/after-mill
 tail saruman-of-many-colors/after-mill
@@ -7743,6 +7748,7 @@ tail yavimaya-bloomsage/prepare
 tail yawgmoths-vile-offering/destroy-then-exile-this
 tail yenna-redtooth-regent/after-copy
 tail yggdrasil/haste
+tail you-encounter-a-beholder/result
 tail zara-renegade-recruiter/return-at-end-step
 tail zen/elemental-appeal-token
 tail zethi/kick-counters
