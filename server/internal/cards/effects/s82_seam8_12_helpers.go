@@ -198,3 +198,50 @@ func moveCounterAs(ctx *Context, from, to uuid.UUID, kind, as string) error {
 	}
 	return AddCounter{Target: to, Kind: as, N: 1}.Apply(ctx)
 }
+
+// ByGnomeMeansKindPicked puts one counter of the chosen kind on the permanent
+// carried. An on-disk key: never renamed, never reused.
+var ByGnomeMeansKindPicked = OptionPickThen("option-pick/s82-gap8-by-gnome-means-kind", putChosenCounterOnCarried)
+
+func putChosenCounterOnCarried(ctx *Context, r game.OptionPicked) error {
+	if r.Option == nil || len(r.Carry) == 0 || !OnBattlefield(ctx.Game, r.Carry[0]) {
+		return nil
+	}
+	return AddCounter{Target: r.Carry[0], Kind: r.Option.Label, N: 1}.Apply(ctx)
+}
+
+// ChooseAPrintedCounterKindForTheTarget is "Choose any kind of counter a
+// printed card refers to, then put one of that counter on target permanent"
+// (By Gnome Means; S8-12): the kinds are the card database's
+// (game.OracleTextFacts.PrintedCounterKinds), asked as the ability resolves
+// with the target carried to `then`. A target no longer legal, or no
+// database to name kinds from, does nothing (CR 608.2b).
+func ChooseAPrintedCounterKindForTheTarget(name string, then game.OptionPickThen) Effect {
+	return func(g *game.Game, item *game.StackItem) error {
+		ctx := NewContext(g, item)
+		var target uuid.UUID
+		for _, t := range ctx.LegalTargets() {
+			if t.Kind == game.TargetCard {
+				target = t.ID
+				break
+			}
+		}
+		if target == uuid.Nil || game.OracleTextFacts == nil {
+			return nil
+		}
+		kinds := game.OracleTextFacts.PrintedCounterKinds()
+		if len(kinds) == 0 {
+			return nil
+		}
+		options := make([]game.ChoiceOption, 0, len(kinds))
+		for _, k := range kinds {
+			options = append(options, game.ChoiceOption{Label: k})
+		}
+		return PickOption{
+			Question: name + " — choose a kind of counter a printed card refers to",
+			Options:  options,
+			ThenKey:  then,
+			Carry:    []uuid.UUID{target},
+		}.Apply(ctx)
+	}
+}
