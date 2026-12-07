@@ -636,6 +636,9 @@ describe("targeting an ability on the stack — #1211, CR 115.4", () => {
       "stack_item",
       "card_in_graveyard",
       "card_in_exile",
+      // S9-04: the Commander enchantments and Don't Worry About It.
+      "commander_creature",
+      "card_in_your_hand",
     ] as const) {
       expect(opensTargetPicker(mode)).toBe(true);
     }
