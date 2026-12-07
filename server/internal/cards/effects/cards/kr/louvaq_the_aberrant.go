@@ -34,15 +34,7 @@ func init() {
 		PrintedKeywords: []string{game.ProtectionFromModifiedCreatures},
 		Triggered: []game.TriggeredAbility{effects.Targeting(effects.Optional(
 			effects.On(game.EventBeginEndStep, func(game.Event, *game.Card, game.Characteristic, *game.Game) bool { return true }, label,
-				func(g *game.Game, item *game.StackItem) error {
-					ctx := effects.NewContext(g, item)
-					for _, t := range ctx.LegalTargets() {
-						if t.Kind == game.TargetCard {
-							return effects.AddCounter{Target: t.ID, Kind: game.CounterPlusOne, N: 1}.Apply(ctx)
-						}
-					}
-					return nil
-				}),
+				effects.PlusOneCounterOnTheTarget),
 			"Put a +1/+1 counter on the target creature?"),
 			effects.TargetCreature("target creature that player controls", func(g *game.Game, _ uuid.UUID, c game.Card) bool {
 				return len(g.Seats) > 0 && c.Controller == g.Seats[g.Turn.ActiveSeat].ID
