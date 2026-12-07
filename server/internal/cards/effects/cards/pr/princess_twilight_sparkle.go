@@ -35,9 +35,10 @@ func init() {
 			effects.TribalAnthem(effects.TribeFilter{Tribes: []string{"Alicorn", "Horse", "Pegasus", "Pony", "Unicorn"}, Others: true, YoursOnly: true}, 1, 1),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:  "{W}{U}{B}{R}{G}: If you control Applejack, Fluttershy, Pinkie Pie, Rainbow Dash, and Rarity, everypony wins the game.",
-			Cost:   effects.ManaCost("{W}{U}{B}{R}{G}"),
-			Effect: princessTwilightSparkleEverypony,
+			Label:   "{W}{U}{B}{R}{G}: If you control Applejack, Fluttershy, Pinkie Pie, Rainbow Dash, and Rarity, everypony wins the game.",
+			Cost:    effects.ManaCost("{W}{U}{B}{R}{G}"),
+			Effect:  princessTwilightSparkleEverypony,
+			Purpose: game.Purpose{Answers: game.AnswerValue}, // ADR 0142: winning the game answers no opponent's spell
 		}},
 	})
 }
