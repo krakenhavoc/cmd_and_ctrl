@@ -215,6 +215,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Adding a `Spec` slot (#622)](#adding-a-spec-slot-622)
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
+  - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
 
@@ -17980,6 +17981,51 @@ trigger never joins a communal deck.
   `encounterPhenomenon` plays the real planeswalk to it and checks the
   encounter ability is waiting, controlled by the planar controller;
   `resolveEncounter` resolves it and checks the planeswalk away.
+
+### Planechase slice 6 (S8-07, #6479)
+
+The engine half is `game/planechase_slice6.go`; the card shapes are in
+`cards/effects/s82_seam8_07_helpers.go`; the tests are
+`game/planechase_slice6_test.go` and `tests/p/planes_s8_07_test.go`.
+
+- **Triggered mana abilities of a plane** (CR 901.7, 605.1b) are ordinary
+  `ManaTriggers` rows: the mana-trigger walk reads the face-up planar cards
+  beside the battlefield. Mana Flare's `WheneverAPlayerTapsALandForMana`
+  (The Fertile Lands of Saulvinia), or `WheneverAPlayerTapsAPermanentForMana`
+  for "a permanent" (Eloren Wilds).
+- **"Until a player planeswalks"** (CR 901.11) is
+  `effects.DurationUntilAPlayerPlaneswalks()` (`game.UntilAPlayerPlaneswalks`):
+  any planeswalk ends it, one that leaves every plane face up (Norn's
+  Seedcore) included, unlike `UntilYouPlaneswalkAway`, which names the plane.
+  It takes any player static (`GrantGameEndGateForEffect`, Celestine Reef;
+  `RestrictCasting`, Eloren Wilds) or scoped effect. "They phase out until a
+  player planeswalks" is `g.PhaseOutUntilAPlayerPlaneswalksForEffect` (Unyaro):
+  off the untap step's clock, in as the next player planeswalks.
+- **"If you planeswalked to ~ this turn"** is
+  `AtYourEndStepIfYouPlaneswalkedHereThisTurn` (an intervening if, read off
+  the turn's `EventPlaneswalkTo`; the starting plane was not planeswalked to).
+- **"Chaos ensues on that plane"** (CR 311.7's last case) is
+  `g.ChaosEnsuesForPlanarCardForEffect(player, source, card)`: the one card's
+  chaos ability triggers where it is, the planar deck included, under the
+  planar controller. `WheneverChaosEnsues` fires only on the card named.
+  `RevealUntilAPlaneChaosEnsuesOnItThenBottom` (The Fertile Lands of
+  Saulvinia) and `RevealTopPlanarCardsEachChaosTriggersThenBottom(n)` (Pools
+  of Becoming) are the two printed shapes.
+- **The top of the planar deck**: `g.RevealTopPlanarCardsForEffect(player, n)`
+  reveals without moving; `g.PutRevealedPlanarCardsOnBottomForEffect` asks
+  the order (Stairs to Infinity's "you may put it on the bottom" is a
+  `MayChoice` over `PutPlanarCardsOnBottomForEffect`).
+- **"Its triggered abilities trigger an additional time"** for a plane
+  (Fractured Realities) is `g.PlaneswalkToRevealedTriggeringTwiceForEffect`:
+  the planes are marked (`Card.PlanarTriggersTwice`) before they are turned
+  face up, so their "when you planeswalk to" abilities double too, and the
+  mark ends as each is planeswalked away from.
+- **Not built**: activated abilities of a face-up plane (CR 901.7's last
+  clause: station, `{5}: … fights`, a sacrifice-for-mana ability, a
+  sorcery-speed special action). The activation verb could find the card
+  as it finds an emblem, but nothing offers the row: the plane's
+  `CardView` carries no `zone_abilities`, the planar panel has no button,
+  and the legal-move enumerator does not walk the planar zone.
 
 ### Wall-clock timers (S7-27, #6479)
 

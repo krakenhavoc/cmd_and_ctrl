@@ -229,6 +229,9 @@ func (g *Game) planeswalkAwayFromLocked(player, cardID uuid.UUID) {
 	// second (Lake Silencio) loses it here (ADR 0216 slice 4).
 	g.refreshSplitSecondForBoardChangeLocked()
 	g.EmitEvent(Event{Kind: EventPlaneswalkFrom, Actor: player, CardID: cardID, PublicNames: map[uuid.UUID]string{cardID: c.Name}})
+	// Fractured Realities' doubling ends with the object it was on (S8-07),
+	// after its "when you planeswalk away" abilities looked back at it.
+	g.clearPlanarTriggersTwiceLocked(cardID)
 }
 
 // planeswalkToTopLocked turns the top card of the planar deck face up

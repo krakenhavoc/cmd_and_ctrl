@@ -350,6 +350,12 @@ func (g *Game) manaTriggersExistLocked() bool {
 			return true
 		}
 	}
+	// A face-up plane's triggered mana abilities (CR 901.7, S8-07).
+	for _, c := range g.planarManaTriggerSourcesLocked() {
+		if len(manaTriggersOf(c)) > 0 {
+			return true
+		}
+	}
 	return false
 }
 
@@ -413,6 +419,8 @@ func (g *Game) manaTriggerFiringsLocked(prod ManaProduced) []manaTriggerFiring {
 		// A face-up vanguard's triggered mana abilities work from the
 		// command zone (CR 902.7).
 		sources = append(sources, g.commandZoneRuleSourcesLocked()...)
+		// So do a face-up plane's (CR 901.7, S8-07).
+		sources = append(sources, g.planarManaTriggerSourcesLocked()...)
 	}
 	for _, source := range sources {
 		triggers := manaTriggersOf(source)

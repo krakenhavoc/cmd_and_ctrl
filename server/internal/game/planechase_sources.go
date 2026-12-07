@@ -21,8 +21,9 @@ package game
 // planar controller (setPlanarControllerLocked stamps it), so "you" on a
 // plane is the planar controller with no special case anywhere.
 //
-// Activated abilities of planes (CR 901.7's last clause) are not walked:
-// no plane the slices plan prints one (ADR 0216 §6). A table without
+// Activated abilities of planes (CR 901.7's last clause) are not walked
+// (ADR 0216 §6). Triggered mana abilities of planes are, by the
+// mana-trigger walk (planechase_slice6.go). A table without
 // Planechase has no face-up zone, so every walk here is an empty loop.
 
 // planarContinuousEffectsLocked is the planar half of the layer pass's
@@ -76,6 +77,9 @@ func (g *Game) harvestFromPlanesLocked(pass *harvestPass) {
 	if g.Planechase == nil {
 		return
 	}
+	// CR 311.7's last case (slice 6): chaos ensues on a card still in
+	// the planar deck.
+	g.harvestChaosForPlanarDeckCardLocked(pass)
 	if g.PlanarFaceUp != nil && len(g.PlanarFaceUp.Cards) > 0 {
 		g.harvestFromZone(pass, g.PlanarFaceUp)
 	}

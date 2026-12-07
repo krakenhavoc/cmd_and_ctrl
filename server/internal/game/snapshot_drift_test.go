@@ -822,6 +822,10 @@ var cardFields = plan(
 	"PhaseInBarredWhileTapped", carried, "",
 	"PhasedOutIndirect", carried, "",
 	"TapOnPhaseIn", carried, "",
+	// S8-07: Unyaro's phase-out until a player planeswalks, and
+	// Fractured Realities' planes whose triggers trigger twice.
+	"PhaseInOnPlaneswalk", carried, "",
+	"PlanarTriggersTwice", carried, "",
 	// S27 battles. Both are printed / chosen state with no other
 	// source: a restore that lost StartingDefense would re-stamp
 	// nothing (the stamp is idempotent and only fires on entry), and

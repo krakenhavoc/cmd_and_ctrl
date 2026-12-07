@@ -1775,6 +1775,13 @@ type cardSnapshot struct {
 	PhasedOutIndirect        bool `json:"phasedOutIndirect,omitempty"`
 	TapOnPhaseIn             bool `json:"tapOnPhaseIn,omitempty"`
 
+	// S8-07: Unyaro's "phase out until a player planeswalks". Additive;
+	// absent on every card no such effect names.
+	PhaseInOnPlaneswalk bool `json:"phaseInOnPlaneswalk,omitempty"`
+	// S8-07: Fractured Realities' planes, whose triggers trigger twice.
+	// Additive; absent on every other card.
+	PlanarTriggersTwice bool `json:"planarTriggersTwice,omitempty"`
+
 	// ManaAbilityCount / ActivatedAbilityCount record that the card
 	// HAD intrinsic ability closures, so restore can tell the
 	// difference between "none" and "some it must rebuild", and so
@@ -3638,6 +3645,8 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PhaseInBarredThroughPlayer: c.PhaseInBarredThroughPlayer,
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
+		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
+		PlanarTriggersTwice:        c.PlanarTriggersTwice,
 		PhasedOutIndirect:          c.PhasedOutIndirect,
 		TapOnPhaseIn:               c.TapOnPhaseIn,
 		StartingDefense:            c.StartingDefense,
@@ -4894,6 +4903,8 @@ func restoreCard(c *cardSnapshot) Card {
 		PhaseInBarredThroughPlayer: c.PhaseInBarredThroughPlayer,
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
+		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
+		PlanarTriggersTwice:        c.PlanarTriggersTwice,
 		PhasedOutIndirect:          c.PhasedOutIndirect,
 		TapOnPhaseIn:               c.TapOnPhaseIn,
 		StartingDefense:            c.StartingDefense,
