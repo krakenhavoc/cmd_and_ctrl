@@ -108,3 +108,53 @@ func TestClashWithEachOpponentTieHasNoWinner(t *testing.T) {
 		t.Errorf("the tail was told %v / %d, want nobody", clashEachToldIDs, clashEachToldAmount)
 	}
 }
+
+// TestClashWithEachOpponentLeavesOutAPlayerWhoLeft — a player who has
+// left the game is not an opponent to clash with (CR 800.4a), and a
+// clash with nobody left to clash with runs the rest of the card with no
+// winner.
+func TestClashWithEachOpponentLeavesOutAPlayerWhoLeft(t *testing.T) {
+	g := newFourPlayerActiveGame(t)
+	n := len(g.Seats)
+	seat := func(i int) *Player { return g.Seats[(g.Turn.ActiveSeat+i)%n] }
+	for i := range n {
+		clashTestTop(seat(i), "One", "{U}")
+	}
+	seat(2).Eliminated = true
+	clashEachToldIDs, clashEachToldAmount = nil, -1
+	g.WithWriteLock(func() {
+		if err := g.ClashWithEachOpponentForEffect(uuid.Nil, seat(0).ID, KeyedTail{Ref: clashEachTold, Player: seat(0).ID}); err != nil {
+			t.Fatalf("ClashWithEachOpponentForEffect: %v", err)
+		}
+	})
+	asked := map[uuid.UUID]bool{}
+	for range n {
+		open := clashTestPrompts(g)
+		if len(open) == 0 {
+			break
+		}
+		asked[open[0].Chooser] = true
+		if err := g.ResolveOptionPick(open[0].ID, open[0].Chooser, 0); err != nil {
+			t.Fatalf("ResolveOptionPick: %v", err)
+		}
+	}
+	if len(asked) != n-1 || asked[seat(2).ID] {
+		t.Errorf("asked %d players (the one who left: %v), want the %d still in the game", len(asked), asked[seat(2).ID], n-1)
+	}
+	if clashEachToldAmount != 0 || len(clashEachToldIDs) != 0 {
+		t.Errorf("a four-way tie told %v / %d, want nobody", clashEachToldIDs, clashEachToldAmount)
+	}
+
+	// Alone at the table: no clash, and the card goes on.
+	g2 := newActiveGame(t)
+	g2.Seats[1].Eliminated = true
+	clashEachToldIDs, clashEachToldAmount = []uuid.UUID{uuid.New()}, -1
+	g2.WithWriteLock(func() {
+		if err := g2.ClashWithEachOpponentForEffect(uuid.Nil, g2.Seats[0].ID, KeyedTail{Ref: clashEachTold, Player: g2.Seats[0].ID}); err != nil {
+			t.Fatalf("ClashWithEachOpponentForEffect: %v", err)
+		}
+	})
+	if len(clashTestPrompts(g2)) != 0 || clashEachToldAmount != 0 || len(clashEachToldIDs) != 0 {
+		t.Error("a clash with no opponent asked a question or named a winner")
+	}
+}
