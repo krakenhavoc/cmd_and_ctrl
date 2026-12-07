@@ -1104,6 +1104,10 @@ type playerSnapshot struct {
 	// within the version: a file without it restores as 0% cool, which
 	// is where every player starts.
 	Coolness int `json:"coolness,omitempty"`
+	// Affiliations is Player.Affiliations (S82 seam S8-13). Additive
+	// within the version: a file without it restores as a player with no
+	// guild, clan, college or role.
+	Affiliations *Affiliations `json:"affiliations,omitempty"`
 	// BuddyList is Player.BuddyList (Champion of the Hareish, #5465).
 	// Additive within the version: a file without it restores as an
 	// empty list.
@@ -3785,6 +3789,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		MaxHandSizeAt:               p.MaxHandSizeAt,
 		Speed:                       p.Speed,
 		Coolness:                    p.Coolness,
+		Affiliations:                p.Affiliations.Clone(),
 		BuddyList:                   append([]string(nil), p.BuddyList...),
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
@@ -5079,6 +5084,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		MaxHandSizeAt:               p.MaxHandSizeAt,
 		Speed:                       p.Speed,
 		Coolness:                    p.Coolness,
+		Affiliations:                p.Affiliations.Clone(),
 		BuddyList:                   append([]string(nil), p.BuddyList...),
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}

@@ -3008,11 +3008,20 @@ type PlayerView struct {
 	Speed int `json:"speed,omitempty"`
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
-	Coolness  int      `json:"coolness,omitempty"`
-	Library   ZoneView `json:"library"`
-	Hand      ZoneView `json:"hand"`
-	Graveyard ZoneView `json:"graveyard"`
-	Command   ZoneView `json:"command"`
+	Coolness int `json:"coolness,omitempty"`
+	// Guild is the player's Ravnican guild as its two colour letters in
+	// WUBRG order ("WU"), omitted for none (S82 seam S8-13, The Roaming
+	// Guild Pack). Public.
+	Guild string `json:"guild,omitempty"`
+	// Affiliations are the clans, colleges and roles a face-up plane gave
+	// the player, omitted for none (S82 seam S8-13: Goldengrave,
+	// Strixhaven Rivalry, Showdown of the Supers). Only revealed answers
+	// are ever stored, so every viewer gets the same list. Public.
+	Affiliations []AffiliationView `json:"affiliations,omitempty"`
+	Library      ZoneView          `json:"library"`
+	Hand         ZoneView          `json:"hand"`
+	Graveyard    ZoneView          `json:"graveyard"`
+	Command      ZoneView          `json:"command"`
 	// CommanderDamage maps commander card instance ID → total damage
 	// that commander has dealt to this player (CR 903.10a). Keyed by
 	// COMMANDER, not by opposing player, since S25 (#77) — which is
@@ -12616,6 +12625,8 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Energy:                p.Energy,
 		Speed:                 p.Speed,
 		Coolness:              p.Coolness,
+		Guild:                 g.GuildForEffect(p.ID),
+		Affiliations:          viewOfAffiliations(g.LivePlaneAffiliationsForEffect(p.ID)),
 		Library:               viewOfZone(p.Library, ids),
 		Hand:                  viewOfZone(p.Hand, ids),
 		Graveyard:             viewOfZone(p.Graveyard, ids),
@@ -16928,4 +16939,24 @@ func filterArchenemyFor(v *ArchenemyView, isKnower func(CardView) bool) *Archene
 		out.Schemes = []CardView{}
 	}
 	return &out
+}
+
+// AffiliationView is one plane affiliation of a player (S82 seam S8-13):
+// its kind ("clan", "college", "super") and value ("Abzan", "Lorehold",
+// "Super Hero").
+type AffiliationView struct {
+	Kind  string `json:"kind"`
+	Value string `json:"value"`
+}
+
+// viewOfAffiliations projects a player's live plane affiliations.
+func viewOfAffiliations(in []game.PlaneAffiliation) []AffiliationView {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]AffiliationView, 0, len(in))
+	for _, a := range in {
+		out = append(out, AffiliationView{Kind: a.Kind, Value: a.Value})
+	}
+	return out
 }

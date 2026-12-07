@@ -1662,6 +1662,12 @@ type Spec struct {
 	// PlayerCantGainLifeForRestOfGame).
 	CantGainLife []game.CantGainLifeStatic
 
+	// PlayersCantBecomeMonarch is a printed "Players can't become the
+	// monarch" static (Fioran Reformist's democracy, S82 seam S8-13):
+	// while this permanent is on the battlefield nobody becomes the
+	// monarch. Read through game.CatalogPlayersCantBecomeMonarch.
+	PlayersCantBecomeMonarch bool
+
 	// DrawLimits declares this permanent's printed draw restrictions
 	// (CR 121.2b, #3927):
 	//

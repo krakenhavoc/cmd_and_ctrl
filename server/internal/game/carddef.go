@@ -674,6 +674,11 @@ type CardDef struct {
 	// statics (CR 119.7, ADR 0107 §5). Read from the battlefield
 	// through CatalogCantGainLife; see cant_gain_life.go.
 	CantGainLife []CantGainLifeStatic
+	// PlayersCantBecomeMonarch is this permanent's printed "Players can't
+	// become the monarch" (Fioran Reformist's democracy, S82 seam S8-13).
+	// Read from the battlefield through CatalogPlayersCantBecomeMonarch;
+	// see affiliations.go.
+	PlayersCantBecomeMonarch bool
 	// DrawLimits are this permanent's printed "can't draw more than one
 	// card each turn" and "can't draw cards" statics (CR 121.2b, #3927).
 	// Read from the battlefield through CatalogDrawLimits; see
@@ -1655,6 +1660,10 @@ func init() {
 			return d.DamageCantBePrevented
 		}
 		return nil
+	}
+	CatalogPlayersCantBecomeMonarch = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.PlayersCantBecomeMonarch
 	}
 	CatalogCantGainLife = func(key string) []CantGainLifeStatic {
 		if d := catalogDef(key); d != nil {

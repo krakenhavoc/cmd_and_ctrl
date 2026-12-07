@@ -1881,7 +1881,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"TargetingRestrictions": defFieldRules, "PlayerKeywords": defFieldRules,
 	"PlayerKeywordsIf":      defFieldRules,
 	"PlayerLifeTotalLocked": defFieldRules, "DamageCantBePrevented": defFieldRules,
-	"CantGainLife": defFieldRules, "DrawLimits": defFieldRules, "VentureLimits": defFieldRules, "DamageAsThough": defFieldRules,
+	"CantGainLife": defFieldRules, "PlayersCantBecomeMonarch": defFieldRules, "DrawLimits": defFieldRules, "VentureLimits": defFieldRules, "DamageAsThough": defFieldRules,
 	"LegendRuleExemptions": defFieldRules, "ZeroLoyaltyExemptions": defFieldRules, "DamageLastLoyalty": defFieldRules,
 	"OpponentEffectProtections": defFieldRules, "TriggerTokenProtections": defFieldRules, "GameEndGates": defFieldRules, "CoinFlipRules": defFieldRules,
 	"DealtDamageCantBeRegenerated": defFieldRules, "SingleSourceLethalOnly": defFieldRules, "PlayerLifeFloorOne": defFieldRules, "PlayerLifeFloorOneIfCreature": defFieldRules,

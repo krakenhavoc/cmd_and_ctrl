@@ -222,6 +222,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
   - [Targets and picks made by another player (S8-08, #6479)](#targets-and-picks-made-by-another-player-s8-08-6479)
   - [Drawing a card from another player's library (S8-10, #6479)](#drawing-a-card-from-another-players-library-s8-10-6479)
+  - [Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)](#player-affiliations-guilds-clans-colleges-roles-s8-13-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -18257,6 +18258,23 @@ owner's. A draw from an empty library is the drawer's (CR 121.4).
   next player (the active player first, CR 121.2c) and continues on the
   card's own registered `step` with `d.N`; it reports `done` when every
   player has drawn.
+
+### Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)
+
+`game/affiliations.go` keeps `Player.Affiliations`: a Ravnican guild
+(`JoinGuildForEffect(player, "UW")` answers the guild left;
+`InGuildOfColorForEffect` reads "a white guild" — pass the colour through
+`ctx.TextColor`), and the affiliations a face-up plane gives
+(`JoinOnPlaneForEffect`, read with `PlaneAffiliationForEffect`), which last
+exactly while that plane object is face up. A plane's "each player
+(secretly) chooses a clan / college / role" is
+`effects.PlaneAffiliationChoice{Kind, Values, Secret, Question}`: secret is
+the secret choice round, open is a chain of option picks in turn order from
+the planar controller. The wire carries `PlayerView.guild` and
+`PlayerView.affiliations`. "Get rid of the monarchy" is
+`ClearMonarchForEffect`; a printed "players can't become the monarch" is
+`Spec.PlayersCantBecomeMonarch`. Pledge (no printed timing), new spendable
+player resources (The Merch Booth's ❖) and the head chef are not built.
 
 ### Host and augment (S7-09, #6479)
 

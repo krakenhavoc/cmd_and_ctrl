@@ -1014,6 +1014,9 @@ var playerFields = plan(
 	// S82 #5458: the player's coolness (Rainbow Dash). Carried: it is a
 	// fact of the player, not of any permanent.
 	"Coolness", carried, "",
+	// S82 seam S8-13: the player's guild and plane affiliations. Carried:
+	// facts of the player.
+	"Affiliations", carried, "",
 	// #5465: the player's buddy list (Champion of the Hareish). Carried:
 	// a fact of the player for the rest of the game.
 	"BuddyList", carried, "",

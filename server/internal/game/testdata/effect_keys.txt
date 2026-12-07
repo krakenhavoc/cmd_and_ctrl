@@ -3745,6 +3745,9 @@ option option-pick/s82-old-f069-sawtooth-avenger-keyword
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/s82-seam5-b-callous-oppressor-opponent
 option option-pick/s82-seam8-11-charitable-kids-recipient
+option option-pick/s82-seam8-13-plane-affiliation-clan
+option option-pick/s82-seam8-13-plane-affiliation-college
+option option-pick/s82-seam8-13-plane-affiliation-super
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
 option option-pick/sacrifice-this-unless-you-sacrifice-a-mountain
@@ -7818,6 +7821,9 @@ vote vote/orchard-elemental
 vote vote/plea-for-power
 vote vote/prime-ministers-cabinet-room
 vote vote/prisoners-dilemma
+vote vote/s82-seam8-13-plane-affiliation-clan
+vote vote/s82-seam8-13-plane-affiliation-college
+vote vote/s82-seam8-13-plane-affiliation-super
 vote vote/sail-into-the-west
 vote vote/selvalas-stampede
 vote vote/split-decision

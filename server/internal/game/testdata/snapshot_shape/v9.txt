@@ -107479,6 +107479,15 @@ scopedEffects[].sourceName	string
 scopedEffects[].timestamp	number:int64
 seats	array
 seats[]	object
+seats[].affiliations	object
+seats[].affiliations.guild	string
+seats[].affiliations.onPlane	array
+seats[].affiliations.onPlane[]	object
+seats[].affiliations.onPlane[].kind	string
+seats[].affiliations.onPlane[].plane	object
+seats[].affiliations.onPlane[].plane.epoch	number:int
+seats[].affiliations.onPlane[].plane.id	custom(uuid.UUID)
+seats[].affiliations.onPlane[].value	string
 seats[].agentClient	string
 seats[].archenemy	bool
 seats[].attractionDeck	object
