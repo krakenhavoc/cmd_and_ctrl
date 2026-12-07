@@ -68,3 +68,28 @@ var thatCreatureDealsDamageEqualToItsPower = MayYes("confirm/pandemonium-damage"
 	}
 	return nil
 })
+
+// DivideTriggerObjectPower is "a number of … equal to its power", where "it"
+// is the object the triggering event is about: the creature that died, for
+// Grand Ossuary (seam S8-08). Read as the trigger is put on the stack (CR
+// 603.3d, 601.2d) from the creature as it last existed on the battlefield,
+// counters and continuous effects included (CR 608.2h); a power below zero
+// divides nothing (CR 107.1b).
+var DivideTriggerObjectPower = game.RegisterDivideAmount("s8-08/trigger-object-power",
+	func(g *game.Game, a game.DivideAmountArgs) game.DivideSpec {
+		if a.TriggerObject == nil {
+			return game.DivideSpec{}
+		}
+		info, ok := g.PermanentForEffect(a.TriggerObject.Ref())
+		if !ok || info.Power < 0 {
+			return game.DivideSpec{}
+		}
+		return game.DivideSpec{Total: info.Power}
+	})
+
+// AnyCreatureDied is "whenever a creature dies": any player's creature, as
+// it last existed on the battlefield (CR 603.10a). Grand Ossuary's watch.
+func AnyCreatureDied(ev game.Event, _ *game.Card, _ game.Characteristic, g *game.Game) bool {
+	_, ok := DiedCreature(ev, g)
+	return ok
+}

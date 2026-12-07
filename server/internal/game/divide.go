@@ -133,6 +133,15 @@ type DivideAmountArgs struct {
 	// the protocol view and the move enumerator pass one candidate at a
 	// time to size the division each pick would announce.
 	Unattached []uuid.UUID
+
+	// TriggerObject is a trigger's CR 603.10 snapshot of the object its
+	// event is about (TriggerContext.Object): the creature that died, for
+	// Grand Ossuary's "a number of +1/+1 counters equal to its power"
+	// (seam S8-08). Nil for a cast, an activation and a trigger whose
+	// event names no object. Read through PermanentForEffect(obj.Ref()),
+	// which answers with the last-known power, counters included, once
+	// the object has gone.
+	TriggerObject *ObjectSnapshot
 }
 
 // DivideAmountFunc computes a divided amount. It answers in the DATA
