@@ -591,6 +591,7 @@ body prevention/remove-that-many-eyestalk-counters-or-sacrifice-this
 body prevention/ria-ivor-create-mites
 body prevention/s82-old-b592-sekki-counters-for-spirits
 body prevention/shield-gain-life-equal
+body prevention/stuffy-doll-avatar-half-to-you-and-the-target
 body prevention/that-many-counters-on-it
 body prevention/that-many-counters-on-this
 body primal-adversary/counters-and-wolves
@@ -4339,6 +4340,7 @@ payunless pay-unless/spirit-bonds-spirit
 payunless pay-unless/spirit-cairn-spirit
 payunless pay-unless/spitting-slug-first-strike
 payunless pay-unless/springheart-nantuko-copy-or-insect
+payunless pay-unless/stalking-tiger-avatar-draw
 payunless pay-unless/starks-ingenuity-draw-x
 payunless pay-unless/steamflogger-service-rep-assemble
 payunless pay-unless/string-of-disappearances-copy
@@ -4850,6 +4852,7 @@ run prompt-run/s82-old-d071-hit-damage
 run prompt-run/s82-old-f004-the-wilds-food
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
+run prompt-run/sakashima-the-impostor-avatar-copy
 run prompt-run/saw-sacrifice-draw
 run prompt-run/scapeshift-sacrifice
 run prompt-run/sculpted-sunburst-exile
@@ -6695,6 +6698,7 @@ tail skyclave-invader/land-declined-into-hand
 tail skyline-savior/angelify
 tail skyserpent-seeker/rest-on-bottom-then-counter
 tail slip-on-the-ring/after-exile
+tail sliver-queen-avatar/exiled
 tail smile-at-death/plus-one-counters
 tail smoldering-egg/check-ember
 tail smoldering-egg/transform
@@ -7621,6 +7625,7 @@ tail vaevictis-asmadi/sacrificed
 tail valduk-keeper-of-the-flame/exile-the-elementals
 tail valgavoths-onslaught/manifest-again
 tail valkyries-call/angel
+tail vanguard/pre-deal-creature-type
 tail vanille-cheerful-lcie/after-mill
 tail vanish-into-memory/entered
 tail vault-101/entered

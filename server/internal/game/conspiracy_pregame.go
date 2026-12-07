@@ -51,6 +51,11 @@ type ConspiracyPregame struct {
 	// ChooseNumber is the numbers its owner chooses among before the
 	// opening hand is drawn. Empty asks nothing.
 	ChooseNumber []int
+	// ChooseCreatureType is a vanguard's "at the beginning of the game,
+	// choose a creature type" (Seshiro the Anointed Avatar, vanguard_pregame.go):
+	// its owner names one before the opening hand is drawn, and the answer is the
+	// vanguard's Card.NamedTribe. Read for a vanguard only.
+	ChooseCreatureType bool
 }
 
 // conspiracyHandSize is the "additional hand of seven cards" Backup Plan
@@ -163,7 +168,8 @@ func (g *Game) openPromptKeyedLocked(key string) bool {
 // Ploy number.
 func (g *Game) dealWaitsLocked() bool {
 	return g.agendaPromptsOpenLocked() || g.draftExilePromptsOpenLocked() || g.openPromptKeyedLocked(pregameNumberChosen.key) ||
-		g.openPromptKeyedLocked(openingHandStartChosen.key) || g.beginInGraveyardPromptsOpenLocked()
+		g.openPromptKeyedLocked(openingHandStartChosen.key) || g.beginInGraveyardPromptsOpenLocked() ||
+		g.vanguardTypePromptsOpenLocked()
 }
 
 // handKept is a Backup Plan owner's answer: the chosen hand stays, and

@@ -1112,7 +1112,13 @@ declaration (they work from the emblem container, as a conspiracy's do), and
 vanguard file is what puts the card in the pool. In a test,
 `effectstest.GiveVanguard(t, g, p, oracle, hand, life)` puts it in a seat's
 command zone and returns its instance ID, which `ActivateCatalogAbility`
-takes. "You begin the game with …" has no hook yet.
+takes. "You begin the game with …" has no hook yet. "At the beginning of the
+game, choose a creature type" (Seshiro the Anointed Avatar, #6479) is
+`Pregame: &game.ConspiracyPregame{ChooseCreatureType: true}` on the `Spec`: the
+deal waits for each seat's answer (`game/vanguard_pregame.go`), which is the
+vanguard's own `Card.NamedTribe`, read from a static's `source`. A command-zone
+card's statics reach cards off the battlefield and spells too
+(`AffectsZones`, as Biotransference's do).
 
 ### Commander-rule variants (S7-22, #6479)
 
