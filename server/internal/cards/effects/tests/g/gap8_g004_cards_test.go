@@ -13,6 +13,9 @@ import (
 const (
 	g4Assemble = "13c97cb2-fc77-4d4b-8cfb-747f4d448151"
 	g4Antique  = "f002dd34-a58d-4bd2-a914-39042f7f264a"
+	g4Gitrog   = "04ea8ccf-e565-4f4e-b842-56e7fac5679f"
+	g4Thorna   = "302be741-0bf0-4fe7-817f-6a3f3511c28e"
+	g4Pep      = "355ed68c-1b8f-4f30-acab-1d214ccd86d8"
 )
 
 func g4SeatIndex(g *game.Game, id uuid.UUID) int {
@@ -37,6 +40,9 @@ func TestG004CardsAreFullWithNoCaveats(t *testing.T) {
 	for oracle, name := range map[string]string{
 		g4Assemble: "Assemble from Parts",
 		g4Antique:  "Antique Collector",
+		g4Gitrog:   "Gitrog, Horror of Zhava",
+		g4Thorna:   "Thorna and Twigtooth",
+		g4Pep:      "Pep, Raucous Raider",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -198,5 +204,219 @@ func TestG004AntiqueCollectorDecliningLeavesTheCreatureInTheGraveyard(t *testing
 		if c.Name == "Clue" {
 			t.Error("a Clue was made after declining")
 		}
+	}
+}
+
+// g4ToCombat advances to the beginning of combat of the current turn.
+func g4ToBeginCombat(t *testing.T, g *game.Game) {
+	t.Helper()
+	for i := 0; g.Turn.Step != game.StepBeginCombat; i++ {
+		if i > 40 {
+			t.Fatalf("never reached the beginning of combat (at %v)", g.Turn.Step)
+		}
+		if _, err := g.AdvanceStep(); err != nil {
+			t.Fatalf("AdvanceStep: %v", err)
+		}
+	}
+}
+
+func g4Gitrog4(t *testing.T) (*game.Game, *game.Player, *game.Player, uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	gitrog := effectstest.PushCatalogPermanent(g, me.ID, "Gitrog, Horror of Zhava", "Legendary Creature — Frog Horror", g4Gitrog, false)
+	effectstest.TrekB48Library(me, game.Card{Name: "Forest", TypeLine: "Basic Land — Forest"})
+	return g, me, opp, gitrog
+}
+
+func TestG004GitrogTapsAndSeeksALandWhenAnOpponentSacrificesANontokenCreature(t *testing.T) {
+	g, me, opp, gitrog := g4Gitrog4(t)
+	victim := effectstest.ApaPush(g, opp.ID, opp.ID, game.Card{Name: "Villager", TypeLine: "Creature — Human", Power: 1, Toughness: 1})
+	g4ToBeginCombat(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	asked := effectstest.AppAnswerWith(t, g, effectstest.AppOnly(opp.ID, victim))
+	if len(asked) == 0 || asked[0] != opp.ID {
+		t.Fatalf("asked %v, want the opponent first", asked)
+	}
+	if !effectstest.AppInZone(g, victim, game.ZoneGraveyard) {
+		t.Error("the Villager was not sacrificed")
+	}
+	if !effectstest.RvBattlefieldCard(g, gitrog).Tapped {
+		t.Error("Gitrog is untapped")
+	}
+	lands := 0
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == me.ID && c.Name == "Forest" {
+			lands++
+			if !c.Tapped {
+				t.Error("the sought land is untapped")
+			}
+		}
+	}
+	if lands != 1 {
+		t.Errorf("%d Forests on the battlefield, want 1", lands)
+	}
+}
+
+func TestG004GitrogDoesNothingWhenNoOpponentSacrifices(t *testing.T) {
+	g, me, opp, gitrog := g4Gitrog4(t)
+	effectstest.ApaPush(g, opp.ID, opp.ID, game.Card{Name: "Villager", TypeLine: "Creature — Human", Power: 1, Toughness: 1})
+	g4ToBeginCombat(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AppAnswerWith(t, g, effectstest.AppOnly(uuid.Nil))
+	if effectstest.RvBattlefieldCard(g, gitrog).Tapped {
+		t.Error("Gitrog was tapped")
+	}
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == me.ID && c.Name == "Forest" {
+			t.Error("a land was sought")
+		}
+	}
+}
+
+func TestG004GitrogWhileTappedDoesNotTrigger(t *testing.T) {
+	g, _, opp, gitrog := g4Gitrog4(t)
+	effectstest.ApaPush(g, opp.ID, opp.ID, game.Card{Name: "Villager", TypeLine: "Creature — Human", Power: 1, Toughness: 1})
+	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, gitrog).Tapped = true })
+	g4ToBeginCombat(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	if link := effectstest.AppOpenLink(g); link != nil {
+		t.Errorf("an offer was made with Gitrog tapped: %+v", link)
+	}
+}
+
+func TestG004GitrogRefusesATokenAsTheSacrifice(t *testing.T) {
+	g, _, opp, gitrog := g4Gitrog4(t)
+	token := effectstest.ApaPush(g, opp.ID, opp.ID, game.Card{Name: "Soldier", TypeLine: "Token Creature — Soldier", Power: 1, Toughness: 1})
+	g4ToBeginCombat(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	link := effectstest.AppOpenLink(g)
+	if link == nil {
+		return // no offer is made when nothing can be sacrificed
+	}
+	if err := g.ResolvePayUnlessWithCards(link.ID, link.Chooser, true, []uuid.UUID{token}); err == nil && effectstest.AppInZone(g, token, game.ZoneGraveyard) {
+		t.Error("a token was sacrificed to Gitrog's offer")
+	}
+	if effectstest.RvBattlefieldCard(g, gitrog).Tapped {
+		t.Error("Gitrog was tapped by a token sacrifice")
+	}
+}
+
+func TestG004GitrogGivesEveryLandYouPlayADrawAbility(t *testing.T) {
+	g, me, _, _ := g4Gitrog4(t)
+	land := g4Enter(t, g, me, game.Card{Name: "Swamp", TypeLine: "Basic Land — Swamp"})
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(g4Find(g, land).Perpetual); n != 1 {
+		t.Fatalf("the land has %d perpetual changes, want 1", n)
+	}
+	effectstest.AdvanceToMainOf(t, g, g4SeatIndex(g, me.ID))
+	effectstest.TrekB48Library(me, game.Card{Name: "Top", TypeLine: "Instant"})
+	effectstest.B06AddMana(me, "B", "G")
+	hand := len(me.Hand.Cards)
+	if err := g.ActivateCatalogAbility(me.ID, land, 0, game.ActivateAbilityParams{}); err != nil {
+		t.Fatalf("{B}{G}, {T}, Sacrifice this land: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if g.Battlefield.Contains(land) {
+		t.Error("the land was not sacrificed")
+	}
+	if len(me.Hand.Cards) != hand+1 {
+		t.Errorf("hand %d, want %d", len(me.Hand.Cards), hand+1)
+	}
+}
+
+func TestG004ThornaEntersWithTwoMinusCounters(t *testing.T) {
+	g, me, _ := effectstest.EoTable(t)
+	thorna := g4Enter(t, g, me, game.Card{Name: "Thorna and Twigtooth", TypeLine: "Legendary Creature — Giant Treefolk", OracleID: g4Thorna,
+		ManaCost: "{1}{R}{W}{B}", Power: 6, Toughness: 7})
+	if n := effectstest.CounterCountOf(t, g, thorna, game.CounterMinusOne); n != 2 {
+		t.Errorf("%d -1/-1 counters, want 2", n)
+	}
+	if p, tt := effectstest.PtOf(t, g, thorna); p != 4 || tt != 5 {
+		t.Errorf("Thorna is %d/%d, want 4/5", p, tt)
+	}
+}
+
+func TestG004ThornaRemovesCountersDrainsAndGrowsTheTopCreature(t *testing.T) {
+	g, me, opp := effectstest.EoTable(t)
+	g.WithWriteLock(func() { g.RecomputeLayersIfStaleLocked() })
+	thorna := effectstest.PushCatalogPermanent(g, me.ID, "Thorna and Twigtooth", "Legendary Creature — Giant Treefolk", g4Thorna, false)
+	g.WithWriteLock(func() {
+		c := effectstest.FindBattlefieldCardForTest(g, thorna)
+		c.Power, c.Toughness = 6, 7
+		c.Counters = map[string]int{game.CounterMinusOne: 2}
+	})
+	ally := effectstest.PushVanillaCreature(g, me.ID, "Ally", 1, 1)
+	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, ally).Counters = map[string]int{game.CounterPlusOne: 3} })
+	ids := effectstest.TrekB48Library(me,
+		game.Card{Name: "Spell", TypeLine: "Instant"},
+		game.Card{Name: "Top Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2},
+	)
+	_ = ids
+	life, oppLife := me.Life, opp.Life
+	effectstest.AttackWithTrigger(t, g, thorna, opp.ID, ally)
+	if n := effectstest.CounterCountOf(t, g, ally, game.CounterPlusOne); n != 0 {
+		t.Errorf("%d counters left on the ally, want 0", n)
+	}
+	if me.Life != life+3 || opp.Life != oppLife-3 {
+		t.Errorf("life me %d (was %d), opponent %d (was %d), want +3 and -3", me.Life, life, opp.Life, oppLife)
+	}
+	var bear game.Card
+	for _, c := range me.Library.Cards {
+		if c.Name == "Top Bear" {
+			bear = c
+		}
+	}
+	if len(bear.Perpetual) != 1 {
+		t.Fatalf("the top creature card has %d perpetual changes, want 1", len(bear.Perpetual))
+	}
+	if eff := g4Find(g, bear.InstanceID).Effective(); eff.Power != 5 || eff.Toughness != 5 {
+		t.Errorf("the top creature card is %d/%d, want 5/5", eff.Power, eff.Toughness)
+	}
+}
+
+func TestG004PepExilesTheTopCardMakesItAnArtifactAndMayPlayIt(t *testing.T) {
+	for _, tc := range []struct {
+		name, typeLine string
+		wantArtifact   bool
+	}{{"Bear", "Creature — Bear", true}, {"Forest", "Basic Land — Forest", false}, {"Bolt", "Instant", false}} {
+		g, me, opp := effectstest.EoTable(t)
+		effectstest.PushCatalogPermanent(g, me.ID, "Pep, Raucous Raider", "Legendary Creature — Noggle Rogue", g4Pep, false)
+		bear := effectstest.PushVanillaCreature(g, me.ID, "Ally", 2, 2)
+		top := effectstest.TrekB48Library(opp, game.Card{Name: tc.name, TypeLine: tc.typeLine, Power: 2, Toughness: 2})[0]
+		effectstest.DealCombatDamageToPlayer(g, bear, opp.ID, 2)
+		effectstest.PassPriorityAroundTable(t, g)
+		if !g.Exile.Contains(top) {
+			t.Fatalf("%s: the top card was not exiled", tc.name)
+		}
+		c := g4Find(g, top)
+		isArtifact := false
+		for _, ty := range c.Effective().Types {
+			isArtifact = isArtifact || ty == "Artifact"
+		}
+		if isArtifact != tc.wantArtifact {
+			t.Errorf("%s: artifact = %v, want %v (types %v)", tc.name, isArtifact, tc.wantArtifact, c.Effective().Types)
+		}
+		for _, ty := range c.Effective().Types {
+			if tc.wantArtifact && ty == "Creature" {
+				t.Errorf("%s: still a creature after becoming an artifact", tc.name)
+			}
+		}
+	}
+}
+
+func TestG004PepSacrificesAnArtifactForThreeManaOfOneColor(t *testing.T) {
+	g, me, _ := effectstest.EoTable(t)
+	pep := effectstest.PushCatalogPermanent(g, me.ID, "Pep, Raucous Raider", "Legendary Creature — Noggle Rogue", g4Pep, false)
+	rock := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Rock", TypeLine: "Artifact"})
+	if err := g.ActivateManaAbility(me.ID, pep, 0, game.ManaAbilityParams{SacrificeIDs: []uuid.UUID{rock}}); err != nil {
+		t.Fatalf("ActivateManaAbility: %v", err)
+	}
+	effectstest.B10ResolveAllManaPicks(t, g, me.ID, "R")
+	if got := len(effectstest.PoolColors(me)); got != 3 {
+		t.Errorf("%d mana, want 3", got)
+	}
+	if g.Battlefield.Contains(rock) {
+		t.Error("the artifact was not sacrificed")
 	}
 }
