@@ -1501,7 +1501,7 @@ func (g *Game) triggerOrderBoardOpaqueLocked() (card string, opaque bool) {
 var characteristicModKinds = map[ModKind]bool{
 	ModSetController: true, ModAddTypes: true, ModRemoveTypes: true,
 	ModAddSubtypes: true, ModAllCreatureTypes: true, ModSetColors: true, ModAddColors: true,
-	ModAddKeywords: true, ModRemoveKeywords: true, ModRemoveKeywordPrefixes: true, ModLoseAllAbilities: true,
+	ModAddKeywords: true, ModRemoveKeywords: true, ModRemoveKeywordPrefixes: true, ModLoseAllAbilities: true, ModLoseAllAbilitiesExceptMana: true,
 	ModLoseOwnAbility: true, ModAddRestrictions: true, ModSetBasePower: true,
 	ModSetBaseToughness: true, ModModifyPT: true, ModSwitchPT: true, ModLockPT: true, ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
 	ModAddBlockRequirement: true, ModAddBlockCapacity: true, ModBlockAnyNumber: true,
@@ -1840,7 +1840,7 @@ var cardDefFieldClass = map[string]defFieldClass{
 	"FlashWithCleanupSacrifice": defFieldInert, "FlashIf": defFieldInert, "CastTimeValues": defFieldInert, "ChoosesCreatureTypeAsCast": defFieldInert,
 	"SpellDamageCantBePrevented": defFieldInert, "SpellsCantBeCountered": defFieldInert,
 	"HandSize": defFieldInert, "ManaPool": defFieldInert, "PoisonTolerance": defFieldInert, "SpeedUncapped": defFieldInert,
-	"CreaturesKeepDamageThroughCleanup": defFieldInert, "OpponentsCreaturesKeepDamageThroughCleanup": defFieldInert, "DamageStaysThroughCleanup": defFieldInert, "AnyColorSpend": defFieldInert, "LoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceEachTurn": defFieldInert, "YouAssignAttackersDamage": defFieldInert, "UnblockedAssignsToACreature": defFieldInert, "ActivateAsThoughHaste": defFieldInert, "ActivateAsThoughHasteOthers": defFieldInert,
+	"CreaturesKeepDamageThroughCleanup": defFieldInert, "OpponentsCreaturesKeepDamageThroughCleanup": defFieldInert, "DamageStaysThroughCleanup": defFieldInert, "AnyColorSpend": defFieldInert, "LoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceEachTurn": defFieldInert, "YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn": defFieldInert, "YouAssignAttackersDamage": defFieldInert, "UnblockedAssignsToACreature": defFieldInert, "ActivateAsThoughHaste": defFieldInert, "ActivateAsThoughHasteOthers": defFieldInert,
 	// #6233: the permanent's whole text follows its controller's graveyard, which an item can write.
 	"FullTextOfTopGraveyardCreature": defFieldOwnRules,
 	// ADR 0146: an extra vote changes how a vote resolves while its

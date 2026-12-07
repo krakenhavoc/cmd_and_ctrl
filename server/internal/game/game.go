@@ -509,6 +509,15 @@ type Game struct {
 	// Nil until the first such trigger. See trigger_only_once.go (#5245).
 	OnlyOnceTriggered map[string]int
 
+	// AbilityCountsEver is a count an ability keeps for the rest of the
+	// game, keyed by AbilityCountKey(card, key): the CARD's instance and
+	// the ability's key, with no epoch, so it survives the card leaving
+	// and returning (The Keeper of Dark Pacts' "double the amount ... for
+	// the rest of the game from this ability (This is true even if this
+	// leaves the battlefield and returns.)", S8-32). Never reset. Nil
+	// until the first count. See ability_counts_ever.go.
+	AbilityCountsEver map[string]int
+
 	// LoopNotice is the CR 732 loop breaker's flag: set when the
 	// same triggered ability has resolved LoopThreshold times this
 	// turn with no player decision in between, nil otherwise. While

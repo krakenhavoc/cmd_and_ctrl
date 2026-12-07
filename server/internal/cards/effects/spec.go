@@ -1568,6 +1568,13 @@ type Spec struct {
 	// #4184.
 	YourPlaneswalkersLoyaltyTwiceEachTurn bool
 
+	// YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn declares "As long
+	// as <this> entered this turn, you may activate the loyalty abilities
+	// of planeswalkers you control twice this turn rather than only once"
+	// (Quintorius, Fate Splitter): YourPlaneswalkersLoyaltyTwiceEachTurn
+	// gated on the source's entry this turn (S8-32).
+	YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn bool
+
 	// YouAssignAttackersDamage declares the printed static "Rather than
 	// the attacking player, you assign the combat damage of each creature
 	// attacking you. You can divide that creature's combat damage as you

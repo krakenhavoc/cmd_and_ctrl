@@ -18801,3 +18801,17 @@ else is needed for that sentence.
 - **"That creature gains ward {2}" with no duration** is a granted bundle in a
   scoped record pinned to the creature with `game.IndefiniteDuration()`
   (Tasha, Unholy Archmage).
+- **"As long as ~ entered this turn, you may activate the loyalty abilities of
+  planeswalkers you control twice"** is
+  `YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn: true` (Quintorius, Fate
+  Splitter): Oath of Teferi's static gated on the turn tally's entry.
+- **"Loses all abilities except mana abilities" as a one-shot** is
+  `game.LoseAllAbilitiesExceptManaMod()` in a scoped record, before any grant
+  in the same record (Town-Razer Tyrant): Blood Sun's narrowing.
+- **A count "for the rest of the game from this ability (even if this leaves
+  the battlefield and returns)"** is `g.AbilityCountEver(card, key)` and
+  `g.AddAbilityCountEverForEffect(card, key, n)`: keyed by the card's instance,
+  not the object (The Keeper of Dark Pacts).
+- **"It becomes a black Bird in addition to its other colors and types"** said
+  of a spell is `AddColorsMod` and `AddSubtypesMod` in
+  `g.ModifySpellForEffect`; the stack step applies both (Wickerwing Effigy).

@@ -490,6 +490,11 @@ type GameSnapshot struct {
 	// spent, which is what such a file's game had.
 	OnlyOnceTriggered map[string]int `json:"onlyOnceTriggered,omitempty"`
 
+	// AbilityCountsEver is Game.AbilityCountsEver (S8-32): the counts an
+	// ability keeps for the rest of the game, per card. Additive: a file
+	// written before it restores with none, which is what its game had.
+	AbilityCountsEver map[string]int `json:"abilityCountsEver,omitempty"`
+
 	// LoopNotice / LoopThreshold are the CR 732 loop breaker (#628).
 	// Both carried: a restore that dropped the notice would resume a
 	// table into a live loop with automatic passing back on, and one
@@ -3099,6 +3104,7 @@ func (g *Game) captureSnapshotEventsLocked(copyEvents bool) *GameSnapshot {
 	s.TurnTally = cloneTurnTally(g.TurnTally)
 	s.Activations = cloneActivationTally(g.Activations)
 	s.OnlyOnceTriggered = copyStringIntMap(g.OnlyOnceTriggered)
+	s.AbilityCountsEver = copyStringIntMap(g.AbilityCountsEver)
 	s.LoopNotice = cloneLoopNotice(g.LoopNotice)
 	s.LoopThreshold = g.LoopThreshold
 	s.LoopRecording = cloneLoopRecording(g.LoopRecording)
@@ -4578,6 +4584,7 @@ func (s *GameSnapshot) restoreGame() *Game {
 	}
 	g.Activations = cloneActivationTally(s.Activations)
 	g.OnlyOnceTriggered = copyStringIntMap(s.OnlyOnceTriggered)
+	g.AbilityCountsEver = copyStringIntMap(s.AbilityCountsEver)
 	g.LoopNotice = cloneLoopNotice(s.LoopNotice)
 	g.LoopThreshold = s.LoopThreshold
 	g.LoopRecording = cloneLoopRecording(s.LoopRecording)
