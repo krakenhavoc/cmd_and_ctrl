@@ -11,11 +11,13 @@ import (
 
 const (
 	g062UndercityPlunder = "6c41f596-dde3-43d3-aca9-2ad0543d60cc"
+	g062AgentOfRaffine   = "0fc93bc8-b3d4-4161-b6a8-385fac1525b4"
 )
 
 func TestG062CardsAreRegisteredFull(t *testing.T) {
 	g06xRegisteredFull(t, map[string]string{
 		g062UndercityPlunder: "Undercity Plunder",
+		g062AgentOfRaffine:   "Agent of Raffine",
 	})
 }
 
@@ -51,5 +53,33 @@ func TestG062UndercityPlunderSecondDiscardStopsTheConjure(t *testing.T) {
 	g06xSettle(t, g)
 	if n := len(g06xConjured(me.Hand, "Opt")); n != 0 {
 		t.Errorf("%d duplicates after a second discard, want 0", n)
+	}
+}
+
+// --- Agent of Raffine ------------------------------------------------------
+
+// I get a prismatic duplicate of their top card, and then that card is
+// exiled face down.
+func TestG062AgentOfRaffineDuplicatesThenExilesTheTopCard(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	ids := g06xLibrary(opp, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}"},
+		game.Card{Name: "Mountain", TypeLine: "Basic Land — Mountain"})
+	agent := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Agent of Raffine", TypeLine: "Creature — Human Rogue", OracleID: g062AgentOfRaffine, Power: 1, Toughness: 2})
+	effectstest.Acrb1AddMana(t, g, me.ID, "{U}{U}")
+	if err := g.ActivateCatalogAbility(me.ID, agent, 0, game.ActivateAbilityParams{Targets: effectstest.Pr6Player(opp.ID)}); err != nil {
+		t.Fatalf("activate: %v", err)
+	}
+	g06xSettle(t, g)
+	g06xOnePrismatic(t, me.Hand, "Opt")
+	if opp.Library.Contains(ids[0]) || !g.Exile.Contains(ids[0]) {
+		t.Fatal("the top card was not exiled")
+	}
+	for _, c := range g.Exile.Cards {
+		if c.InstanceID == ids[0] && !c.FaceDown {
+			t.Error("the exiled card is face up")
+		}
+	}
+	if !opp.Library.Contains(ids[1]) {
+		t.Error("more than the top card left the library")
 	}
 }
