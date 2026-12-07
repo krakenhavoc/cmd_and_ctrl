@@ -14,6 +14,7 @@ const (
 	g062AgentOfRaffine   = "0fc93bc8-b3d4-4161-b6a8-385fac1525b4"
 	g062Spellthief       = "2858b91a-f1c4-4730-86d5-334b7dab4978"
 	g062SoulServitude    = "b8949341-7a8e-402c-a05e-cf26c270cf36"
+	g062Vona             = "e78062d2-5e06-40d0-b44e-cb6a7994cc41"
 )
 
 func TestG062CardsAreRegisteredFull(t *testing.T) {
@@ -22,6 +23,7 @@ func TestG062CardsAreRegisteredFull(t *testing.T) {
 		g062AgentOfRaffine:   "Agent of Raffine",
 		g062Spellthief:       "Futurist Spellthief",
 		g062SoulServitude:    "Soul Servitude",
+		g062Vona:             "Vona de Iedo, the Antifex",
 	})
 }
 
@@ -124,6 +126,36 @@ func TestG062SoulServitudeDiscardToDuplicate(t *testing.T) {
 		g06xSettle(t, g)
 		if g.Battlefield.Contains(giant) {
 			t.Fatal("the creature was not sacrificed")
+		}
+		if discard {
+			effectstest.AnswerDiscard(t, g, me.ID, me.Hand.Cards[0].InstanceID)
+		} else {
+			effectstest.AnswerDiscard(t, g, me.ID)
+		}
+		g06xSettle(t, g)
+		n := len(g06xConjured(me.Hand, "Hill Giant"))
+		if discard {
+			g06xOnePrismatic(t, me.Hand, "Hill Giant")
+		} else if n != 0 {
+			t.Errorf("no discard: %d duplicates, want 0", n)
+		}
+	}
+}
+
+// --- Vona de Iedo, the Antifex ---------------------------------------------
+
+// The permanent is destroyed; discarding then conjures a prismatic duplicate
+// of it, declining does not.
+func TestG062VonaDestroysThenMayDuplicate(t *testing.T) {
+	for _, discard := range []bool{true, false} {
+		g, me, opp := g06xTable(t)
+		giant := g06xCreature(g, opp.ID, "Hill Giant", "{3}{R}", 3, 3)
+		vona := g06xHand(me, game.Card{Name: "Vona de Iedo, the Antifex", TypeLine: "Legendary Creature — Vampire Cleric Knight", ManaCost: "{2}{W}{B}{B}", Power: 4, Toughness: 2, OracleID: g062Vona})
+		g06xCast(t, g, me, vona, "{W}{B}{B}{B}{B}", game.CastSpellParams{})
+		effectstest.PickCard(t, g, me.ID, giant)
+		g06xSettle(t, g)
+		if g.Battlefield.Contains(giant) {
+			t.Fatal("the permanent was not destroyed")
 		}
 		if discard {
 			effectstest.AnswerDiscard(t, g, me.ID, me.Hand.Cards[0].InstanceID)

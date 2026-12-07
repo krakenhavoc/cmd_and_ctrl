@@ -127,3 +127,28 @@ var ThenDuplicateTheCarriedCardWithPrismatic = CardTail("s82-seam8-34/then-dupli
 	_, err := ConjureDuplicatesWithPrismatic(ctx, ctx.Controller(), game.ZoneHand, o.Tail.Carry[0])
 	return err
 })
+
+// MayDiscardToDuplicateWithPrismatic is "you may discard a card. If you do,
+// conjure a duplicate of <of> into your hand. It perpetually gains
+// prismatic." for the resolving item's controller (Soul Servitude, Vona de
+// Iedo): a keyed "up to one" discard whose continuation duplicates `of`
+// (S7-13) with prismatic when a card was discarded. An empty hand discards
+// nothing and conjures nothing.
+func MayDiscardToDuplicateWithPrismatic(ctx *Context, of uuid.UUID, question string) error {
+	return ctx.Game.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
+		Player: ctx.Controller(), Source: ctx.Source(), N: 1, UpTo: true,
+		Question: question,
+		Asked:    game.NewAskedItem(ctx.Item),
+	}, discardedToDuplicateWithPrismatic, []uuid.UUID{of})
+}
+
+// discardedToDuplicateWithPrismatic is MayDiscardToDuplicateWithPrismatic's
+// "If you do". An on-disk key.
+var discardedToDuplicateWithPrismatic = game.RegisterDiscardThen("choose-cards/s82-seam8-34-discarded-to-duplicate-with-prismatic", func(g *game.Game, r game.DiscardsDone) error {
+	if r.Discarded.Count() == 0 || r.Item == nil || len(r.Carry) == 0 {
+		return nil
+	}
+	ctx := NewContext(g, r.Item)
+	_, err := ConjureDuplicatesWithPrismatic(ctx, ctx.Controller(), game.ZoneHand, r.Carry[0])
+	return err
+})

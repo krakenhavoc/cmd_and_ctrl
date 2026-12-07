@@ -1,8 +1,6 @@
 package cardsso
 
 import (
-	"github.com/google/uuid"
-
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -61,20 +59,6 @@ var soulServitudeBody = game.ReflexiveBody("s82-gap8-g062/soul-servitude-discard
 	if len(sacrificed) == 0 {
 		return nil
 	}
-	return g.PlayerDiscardsThenKeyedForEffect(game.DiscardPrompt{
-		Player: ctx.Controller(), Source: ctx.Source(), N: 1, UpTo: true,
-		Question: "Soul Servitude — you may discard a card. If you do, conjure a duplicate of the sacrificed creature into your hand",
-		Asked:    game.NewAskedItem(item),
-	}, soulServitudeIfYouDo, []uuid.UUID{sacrificed[0]})
+	return effects.MayDiscardToDuplicateWithPrismatic(ctx, sacrificed[0],
+		"Soul Servitude — you may discard a card. If you do, conjure a duplicate of the sacrificed creature into your hand")
 }), nil)
-
-// soulServitudeIfYouDo is "If you do, conjure a duplicate of the sacrificed
-// creature into your hand. It perpetually gains prismatic." An on-disk key.
-var soulServitudeIfYouDo = game.RegisterDiscardThen("choose-cards/s82-gap8-g062-soul-servitude-if-you-do", func(g *game.Game, r game.DiscardsDone) error {
-	if r.Discarded.Count() == 0 || r.Item == nil || len(r.Carry) == 0 {
-		return nil
-	}
-	ctx := effects.NewContext(g, r.Item)
-	_, err := effects.ConjureDuplicatesWithPrismatic(ctx, ctx.Controller(), game.ZoneHand, r.Carry[0])
-	return err
-})
