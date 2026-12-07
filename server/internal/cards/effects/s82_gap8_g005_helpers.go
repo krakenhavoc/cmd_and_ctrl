@@ -73,3 +73,28 @@ func Gap8EachOpponentWhoCouldntDiscards(question string) func(ctx *Context, sacr
 		return nil
 	}
 }
+
+// Gap8DrainItemAmount is "for each <thing counted as the trigger was put on
+// the stack>, each opponent loses 1 life and you gain 1 life": a drain of
+// item.Params.Amount, the count the row's Build froze (Lurking Spinecrawler's
+// "for each of that spell's colors"). Its footprint is the drain's, with the
+// loss read off the item (game.FootprintStep.AmountFromItem).
+type Gap8DrainItemAmount struct{}
+
+func (Gap8DrainItemAmount) Apply(ctx *Context) error {
+	if ctx.Item == nil || ctx.Item.Params.Amount <= 0 {
+		return nil
+	}
+	n := ctx.Item.Params.Amount
+	if err := EachOpponentLosesLifeNow(ctx.Game, ctx.Item, n); err != nil {
+		return err
+	}
+	return GainLife{Amount: n}.Apply(ctx)
+}
+
+func (Gap8DrainItemAmount) footprints() ([]game.FootprintStep, bool) {
+	return []game.FootprintStep{
+		{Kind: game.FootprintLoseLifeEachOpponent, AmountFromItem: true},
+		{Kind: game.FootprintGainLife},
+	}, true
+}

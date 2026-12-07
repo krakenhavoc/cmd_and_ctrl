@@ -50,16 +50,7 @@ func init() {
 					func(c game.Card) bool { return !c.IsLand() },
 					effects.Gap8IncorporateAndGrant("Lurking Spinecrawler", "{1}{B}", key))),
 			effects.Gap8WheneverYouCastAMulticoloredSpell("Lurking Spinecrawler — for each of that spell's colors, each opponent loses 1 life and you gain 1 life",
-				func(g *game.Game, item *game.StackItem) error {
-					n := item.Params.Amount
-					if n <= 0 {
-						return nil
-					}
-					if err := effects.EachOpponentLosesLifeNow(g, item, n); err != nil {
-						return err
-					}
-					return effects.GainLife{Player: item.Controller, Amount: n}.Apply(effects.NewContext(g, item))
-				}),
+				effects.Do(effects.Gap8DrainItemAmount{})),
 		},
 	})
 }
