@@ -4064,6 +4064,7 @@ func (g *Game) queuePickTargetLocked(tc TriggerContext, source Card, lki Charact
 	lkiCopy := lki
 	g.bindDivideAmountsLocked(steps, DivideAmountArgs{
 		Controller: source.Controller, Source: source.InstanceID, SourceLKI: &lkiCopy,
+		TriggerObject: tc.Object,
 	})
 	g.queuePickTargetStepLocked(&pickTargetFrame{
 		tc:        tc,

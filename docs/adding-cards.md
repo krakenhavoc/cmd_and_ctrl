@@ -219,6 +219,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
+  - [Targets and picks made by another player (S8-08, #6479)](#targets-and-picks-made-by-another-player-s8-08-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -18195,6 +18196,29 @@ above. Their rows are in `coverage/planar_cards.txt`.
   `On(EventClashWon, YouWonAClash)` (Lorwyn Arena). "Reveals until a creature card,
   puts it onto the battlefield, the rest on the bottom" for another player is
   `RevealUntilThenPutOntoBattlefieldFor` (Jalira's Showroom).
+
+### Targets and picks made by another player (S8-08, #6479)
+
+The player who chooses is data on the clause, never a func; the ability's
+controller still controls it and legality is judged for them (CR 115.1).
+
+- **"Its controller chooses"** on a trigger is `OfThatPlayersChoice` (the
+  event's player: an entering permanent's controller, a dead creature's last
+  controller). It may be divided: Grand Ossuary's
+  `TheyControl(OfThatPlayersChoice(TargetCreature(…).WithCount(0, 0).Dividing(DivideBy(DivideTriggerObjectPower))))`,
+  whose amount reads the trigger's object (`DivideAmountArgs.TriggerObject`).
+  Pandemonium's trigger is `ThatCreaturesControllerMayHaveItDealDamage`.
+- **"Target opponent chooses one"** (Truth or Dare) is `OpponentChoosesOne`
+  with `TheOpponentWhoChoseTheMode(TargetPlayer("target opponent", Opponent()))`
+  on every bullet: an opponent who can't be targeted is never offered as the
+  chooser (CR 700.2a).
+- **"That player copies it"** (Izzet Steam Maze) is `ThatPlayerCopiesIt`.
+- **Each opponent picks their own** is a keyed run with one leg per
+  opponent (`ChooseCardsRunThenKeyedForEffect`, Gilded Ambusher).
+- **"Dealt combat damage to a player this combat" and "that player
+  controls"** (Glen Elendra) are `DealtCombatDamageToAPlayerThisCombat()` and
+  `ControlledByThePlayerItDamagedThisCombat(slot, …)`, read off
+  `TurnTally.CombatDamageByPhase` (one record per combat phase).
 
 ### Host and augment (S7-09, #6479)
 

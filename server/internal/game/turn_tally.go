@@ -592,6 +592,16 @@ type TurnTally struct {
 	// state-based check, and the list outlives it. Additive: omitted
 	// when empty, so an older snapshot reads back as no records.
 	DamageDealers []DamageDealtRecord `json:"damageDealers,omitempty"`
+	// CombatDamageByPhase records each creature object that dealt combat
+	// damage to a player, with the combat phase it was dealt in
+	// (Turn.PhaseID, unique within the turn): "a creature you control
+	// that dealt combat damage to a player this combat" (Glen Elendra,
+	// seam S8-08). One entry per (object, victim, phase). DamageDealers
+	// keeps one per (object, victim) for the turn, so its readers never
+	// count a creature twice; this list is read only through
+	// PlayersDealtCombatDamageThisCombatForEffect. Additive: omitted when
+	// empty.
+	CombatDamageByPhase []CombatDamagePhaseRecord `json:"combatDamageByPhase,omitempty"`
 	// NoncombatDamage records every amount of noncombat damage dealt
 	// this turn, to any player or permanent, with the source's colours
 	// and controller as they were when it dealt the damage (#2662,
@@ -1616,6 +1626,39 @@ type DamageDealtRecord struct {
 	Types string `json:"types,omitempty"`
 }
 
+// CombatDamagePhaseRecord is one creature object that dealt combat damage
+// to a player in one combat phase of the turn (Turn.PhaseID), seam S8-08.
+type CombatDamagePhaseRecord struct {
+	Source uuid.UUID `json:"source"`
+	Epoch  int       `json:"epoch,omitempty"`
+	Victim uuid.UUID `json:"victim"`
+	Phase  int       `json:"phase"`
+}
+
+// PlayersDealtCombatDamageThisCombatForEffect is the players the creature
+// `cardID` names right now dealt combat damage to in the combat phase in
+// progress: "that dealt combat damage to a player this combat" and "that
+// player" (Glen Elendra). Nil outside a combat phase, and for a creature
+// that left and came back since (a new object, CR 400.7).
+//
+// Caller must hold g.mu.
+func (g *Game) PlayersDealtCombatDamageThisCombatForEffect(cardID uuid.UUID) []uuid.UUID {
+	if PhaseOf(g.Turn.Step) != PhaseCombat {
+		return nil
+	}
+	c := findBattlefieldCard(g, cardID)
+	if c == nil {
+		return nil
+	}
+	var out []uuid.UUID
+	for _, r := range g.TurnTally.CombatDamageByPhase {
+		if r.Source == cardID && r.Epoch == c.ObjectEpoch && r.Phase == g.Turn.PhaseID && !slices.Contains(out, r.Victim) {
+			out = append(out, r.Victim)
+		}
+	}
+	return out
+}
+
 // NoncombatDamageRecord is one amount of noncombat damage dealt
 // (#2662). Controller and Colors are the source's as it dealt the
 // damage — the damage event's snapshot of it, so a burn spell is read
@@ -1765,6 +1808,12 @@ func (g *Game) LastSpellDamageToPlayerThisTurnForEffect(victim uuid.UUID, color 
 func (g *Game) recordDamageDealerLocked(dealer *Card, victim uuid.UUID, combat bool) {
 	if dealer == nil || victim == uuid.Nil || !dealer.IsCreature() {
 		return
+	}
+	if combat && g.playerByIDLocked(victim) != nil {
+		ph := CombatDamagePhaseRecord{Source: dealer.InstanceID, Epoch: dealer.ObjectEpoch, Victim: victim, Phase: g.Turn.PhaseID}
+		if !slices.Contains(g.TurnTally.CombatDamageByPhase, ph) {
+			g.TurnTally.CombatDamageByPhase = append(g.TurnTally.CombatDamageByPhase, ph)
+		}
 	}
 	rec := DamageDealtRecord{Source: dealer.InstanceID, Epoch: dealer.ObjectEpoch, Victim: victim, Combat: combat,
 		Types: damageDealerTypesKey(dealer)}
@@ -2491,6 +2540,9 @@ func cloneTurnTally(t TurnTally) TurnTally {
 	out.CombatDamagedPlayers = copyStringIntMap(t.CombatDamagedPlayers)
 	if len(t.DamageDealers) > 0 {
 		out.DamageDealers = append([]DamageDealtRecord(nil), t.DamageDealers...)
+	}
+	if len(t.CombatDamageByPhase) > 0 {
+		out.CombatDamageByPhase = append([]CombatDamagePhaseRecord(nil), t.CombatDamageByPhase...)
 	}
 	if len(t.DamagedObjects) > 0 {
 		out.DamagedObjects = append([]ObjectDamageRecord(nil), t.DamagedObjects...)
