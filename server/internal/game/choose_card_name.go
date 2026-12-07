@@ -408,6 +408,10 @@ func CardNameMatches(c Card, named string) bool {
 			return true
 		}
 	}
+	// S8-18: a combined object has each of its cards' names.
+	if combinedNameMatches(&c, want) {
+		return true
+	}
 	// #6257, CR 201.2a: Spy Kit's "all names of nonlegendary creature
 	// cards in addition to its name".
 	return hasNameOfNonlegendaryCreatureCard(c, want)
@@ -434,6 +438,7 @@ func PermanentHasName(c Card, named string) bool {
 		return false
 	}
 	return strings.EqualFold(strings.TrimSpace(c.Effective().Name), want) ||
+		combinedNameMatches(&c, want) ||
 		hasNameOfNonlegendaryCreatureCard(c, want)
 }
 

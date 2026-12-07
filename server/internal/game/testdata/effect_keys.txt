@@ -5687,6 +5687,7 @@ tail engine/awaken-animate
 tail engine/become-monstrous
 tail engine/become-renowned
 tail engine/cleanup-discarded
+tail engine/combined-entered
 tail engine/commander-color-chosen
 tail engine/counter-exiled-instead
 tail engine/countered-onto-battlefield

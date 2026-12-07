@@ -392,6 +392,11 @@ func (c *Card) applyMergedValues() {
 		if IsAugmentDef(CatalogLookup(BaseCatalogKey(catalogKeyOf(part)))) {
 			continue
 		}
+		// S8-18: a card combined into the permanent already lends its
+		// abilities through the permanent's own entry.
+		if combinedPassenger(c, part) {
+			continue
+		}
 		if p := MergedPartKey(catalogKeyOf(part)); p != "" {
 			v.GrantedAbilities = append(v.GrantedAbilities, p)
 		}
