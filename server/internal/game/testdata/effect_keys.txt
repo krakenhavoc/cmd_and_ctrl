@@ -4298,6 +4298,7 @@ payunless pay-unless/ripples-of-undeath-take-one
 payunless pay-unless/rise-of-the-hobgoblins-goblins
 payunless pay-unless/rith-the-awakener-avatar-dragon
 payunless pay-unless/rith-the-awakener-saprolings
+payunless pay-unless/roalesk-prime-specimen-conjure-cloak
 payunless pay-unless/roar-of-resistance-pump
 payunless pay-unless/rodolf-duskbringer-return
 payunless pay-unless/rogue-skycaptain-wages
@@ -6499,6 +6500,7 @@ tail rionya-fire-dancer/exile-the-copies
 tail ripples-of-undeath/after-mill
 tail risen-reef/rest-into-hand
 tail riverwheel-sweep/choose-one
+tail roalesk-prime-specimen/cloaked-gains-turn-face-up
 tail rogue-skycaptain/pay-wages
 tail rohirrim-chargers/attach-then-rest
 tail role-tokens/attach-to-host
