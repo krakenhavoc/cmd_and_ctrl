@@ -2583,6 +2583,7 @@ coinflip coin-flip/s82-old-d002-crazed-firecat
 coinflip coin-flip/s82-old-d049-risky-move
 coinflip coin-flip/s82-old-d051-skittish-valesk
 coinflip coin-flip/s82-old-d064-goblin-archaeologist
+coinflip coin-flip/s9-02-mirrored-depths
 coinflip coin-flip/scoria-wurm-upkeep
 coinflip coin-flip/skyclaw-thrash
 coinflip coin-flip/sorcerers-strongbox

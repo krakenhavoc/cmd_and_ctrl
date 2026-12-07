@@ -64,13 +64,14 @@ func init() {
 							ids = append(ids, c.InstanceID)
 						}
 					}
+					member := ctx.AsGroupMember()
 					for _, id := range ids {
-						if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(ctx); err != nil {
+						if err := (effects.AddCounter{Target: id, Kind: game.CounterPlusOne, N: 1}).Apply(member); err != nil {
 							return err
 						}
 					}
 					for _, id := range ids {
-						if err := (effects.UntapTarget{Target: id}).Apply(ctx); err != nil {
+						if err := (effects.UntapTarget{Target: id}).Apply(member); err != nil {
 							return err
 						}
 					}

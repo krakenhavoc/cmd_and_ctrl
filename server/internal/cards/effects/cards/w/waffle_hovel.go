@@ -39,9 +39,7 @@ func init() {
 			return ev.Actor == source.Controller
 		},
 		name+" — create a Food token",
-		func(g *game.Game, item *game.StackItem) error {
-			return effects.CreateToken{Controller: item.Controller, Template: effects.FoodToken(), N: 1}.Apply(effects.NewContext(g, item))
-		}))
+		effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})))
 	food.BatchKey = func(ev game.Event, _ *game.Card, _ *game.Game) string {
 		if ev.Kind == game.EventAttack {
 			return "attack"
