@@ -3516,6 +3516,7 @@ option option-pick/gap7-f036-conjure-tapped-and-attacking
 option option-pick/gap7-f120-smogbelcher-chariot-keyword
 option option-pick/gap7-f131-mardu-thunderkite-keyword
 option option-pick/gap7-f131-phoenix-of-iteration-return
+option option-pick/garruk-wrath-of-the-wilds-creature
 option option-pick/garth-one-eye-name
 option option-pick/ghostly-dancers-return-or-unlock
 option option-pick/gideon-blackblade-keyword
@@ -6747,6 +6748,7 @@ tail spellbook/kaylas-kindling-exile
 tail spellbook/kaylas-kindling-may-cast
 tail spellbook/arms-scavenger-exile
 tail spellbook/arms-scavenger-may-play
+tail spellbook/hinterland-chef-food
 tail spellbook/key-to-the-archive-discard
 tail spellbook/masterpiece-vault-entered
 tail spellbook/oyaminartok-drafted

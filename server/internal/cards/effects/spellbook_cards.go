@@ -183,6 +183,27 @@ const spellbookRecordsJSON = `[
 		"toughness": "3"
 	},
 	{
+		"id": "71f2b7ac-8742-468d-b6a3-87881cb522ff",
+		"oracle_id": "d8a3a89d-9d27-40ae-a1aa-d55cc6a79b0b",
+		"name": "Almighty Brushwagg",
+		"layout": "normal",
+		"type_line": "Creature — Brushwagg",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Trample"
+		],
+		"oracle_text": "Trample\n{3}{G}: This creature gets +3/+3 until end of turn.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
 		"id": "2de53345-5809-4704-bd60-682b0c3c3999",
 		"oracle_id": "fe340efa-6b69-4ccc-a13c-3688f1c44c29",
 		"name": "Amorphous Axe",
@@ -640,6 +661,24 @@ const spellbookRecordsJSON = `[
 		],
 		"keywords": [],
 		"oracle_text": "Target attacking creature gets +2/+2 until end of turn. Each attacking non-Human creature gains trample until end of turn."
+	},
+	{
+		"id": "0cfd2e76-ad64-42ff-a6a2-c4cf1bec5932",
+		"oracle_id": "b7d231eb-255d-4505-89a9-0c6824622209",
+		"name": "Barkhide Troll",
+		"layout": "normal",
+		"type_line": "Creature — Troll",
+		"mana_cost": "{G}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "This creature enters with a +1/+1 counter on it.\n{1}, Remove a +1/+1 counter from this creature: This creature gains hexproof until end of turn. (It can't be the target of spells or abilities your opponents control.)",
+		"power": "2",
+		"toughness": "2"
 	},
 	{
 		"id": "ba41ec1b-e631-4882-b897-df26e26ada04",
@@ -1373,6 +1412,27 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Reach\nWhen this creature dies, create a 1/2 green Spider creature token with reach.",
 		"power": "2",
 		"toughness": "4"
+	},
+	{
+		"id": "41a230ed-7e2a-44a7-b7ee-802462c0851d",
+		"oracle_id": "6dfcc4bb-7cd5-4b3e-ad79-3c246a3af2a8",
+		"name": "Brushstrider",
+		"layout": "normal",
+		"type_line": "Creature — Beast",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance (Attacking doesn't cause this creature to tap.)",
+		"power": "3",
+		"toughness": "1"
 	},
 	{
 		"id": "146c0cab-5f6b-425d-9f50-33d8da266235",
@@ -2260,6 +2320,24 @@ const spellbookRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "336d3fb6-7bd3-42eb-b3a8-f80908cab810",
+		"oracle_id": "de6d0248-79f6-48df-bdca-8ce207b2ec08",
+		"name": "Dawntreader Elk",
+		"layout": "normal",
+		"type_line": "Creature — Elk",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "{G}, Sacrifice this creature: Search your library for a basic land card, put it onto the battlefield tapped, then shuffle.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
 		"id": "3b3307b6-e597-4f2c-8ad8-f8602e0ac461",
 		"oracle_id": "d057289d-5e28-43d5-8ff3-4a1bc723477d",
 		"name": "Day of Judgment",
@@ -2566,6 +2644,24 @@ const spellbookRecordsJSON = `[
 			"U"
 		],
 		"oracle_text": "{1}, {T}: Add {U}{B}."
+	},
+	{
+		"id": "bf3919bb-f44a-44fb-a0cb-46f207ed7b5a",
+		"oracle_id": "d558b465-75c6-450e-b1f2-5843ad67de71",
+		"name": "Dire Wolf Prowler",
+		"layout": "normal",
+		"type_line": "Creature — Wolf",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "{1}{G}: This creature gets +2/+2 and gains haste until end of turn. Activate only once each turn.",
+		"power": "2",
+		"toughness": "2"
 	},
 	{
 		"id": "aff6a7f9-9258-4247-9d17-09c9c2cf0c2e",
@@ -3266,6 +3362,24 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Flash\nEnchant creature\nWhen this Aura enters, draw a card.\nEnchanted creature gets +1/+0 and has flying."
 	},
 	{
+		"id": "eee53763-7344-4627-93c3-b4a5b26b1f16",
+		"oracle_id": "a1112750-8d38-49e0-ab1c-77110b2bbc4d",
+		"name": "Ferocious Pup",
+		"layout": "normal",
+		"type_line": "Creature — Wolf",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, create a 2/2 green Wolf creature token.",
+		"power": "0",
+		"toughness": "1"
+	},
+	{
 		"id": "d8d050c1-ae0c-46c1-8aa7-7cde4606105b",
 		"oracle_id": "e6ddea98-b23f-44de-a63d-5d5dfad60e71",
 		"name": "Festival Crasher",
@@ -3513,6 +3627,24 @@ const spellbookRecordsJSON = `[
 		"toughness": "3"
 	},
 	{
+		"id": "73c755ff-3fbb-4128-9357-0874eb61ff4c",
+		"oracle_id": "3315aa42-d3ae-425e-9c12-191d26e67a0a",
+		"name": "Frilled Sandwalla",
+		"layout": "normal",
+		"type_line": "Creature — Lizard",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "{1}{G}: This creature gets +2/+2 until end of turn. Activate only once each turn.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
 		"id": "cc306b05-d991-4048-8390-6f404268d249",
 		"oracle_id": "0a85402a-e3be-4ebb-8001-9d9a20dde7e8",
 		"name": "Fungal Plots",
@@ -3742,6 +3874,35 @@ const spellbookRecordsJSON = `[
 		],
 		"keywords": [],
 		"oracle_text": "Target creature gets +3/+3 until end of turn."
+	},
+	{
+		"id": "5ea59511-24b1-4925-9948-9d4c0d27d1c5",
+		"oracle_id": "f2f09757-1931-47c0-a5f0-39280445489d",
+		"name": "Gilded Goose",
+		"layout": "normal",
+		"type_line": "Creature — Bird",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Flying",
+			"Food"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Flying\nWhen this creature enters, create a Food token. (It's an artifact with \"{2}, {T}, Sacrifice this token: You gain 3 life.\")\n{1}{G}, {T}: Create a Food token.\n{T}, Sacrifice a Food: Add one mana of any color.",
+		"power": "0",
+		"toughness": "2"
 	},
 	{
 		"id": "3b583cc8-95e6-4772-afe3-d405b65836e0",
@@ -4598,6 +4759,24 @@ const spellbookRecordsJSON = `[
 		"toughness": "2"
 	},
 	{
+		"id": "4ec59964-42c1-4c29-8c60-37b7f376c347",
+		"oracle_id": "0e0d40a6-e0a4-4fb2-be72-314f7d66b7eb",
+		"name": "Highland Game",
+		"layout": "normal",
+		"type_line": "Creature — Elk",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature dies, you gain 2 life.",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
 		"id": "d2df1477-d865-4f2d-806f-ed7e319c84c7",
 		"oracle_id": "c15bb7eb-aaaa-4468-9641-8f706d6137e8",
 		"name": "History of Benalia",
@@ -4825,6 +5004,24 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Iron Verdict deals 5 damage to target tapped creature.\nForetell {W} (During your turn, you may pay {2} and exile this card from your hand face down. Cast it on a later turn for its foretell cost.)"
 	},
 	{
+		"id": "99ffe5ca-9b60-4882-ad17-5657bff0ae20",
+		"oracle_id": "693ca077-2b91-4de1-8136-8fe45f8ea5a7",
+		"name": "Ironshell Beetle",
+		"layout": "normal",
+		"type_line": "Creature — Insect",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, put a +1/+1 counter on target creature.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
 		"id": "d5e141ad-5cb8-416b-9acf-bce1baeb6b6b",
 		"oracle_id": "2fda4fe7-8b0c-489c-a000-6d358e614e34",
 		"name": "Izzet Signet",
@@ -4920,6 +5117,27 @@ const spellbookRecordsJSON = `[
 			"R"
 		],
 		"oracle_text": "This land enters tapped.\n{T}: Add {R}.\nStation (Tap another creature you control: Put charge counters equal to its power on this Planet. Station only as a sorcery.)\n12+ | {1}{R}, {T}, Sacrifice a land: Create a 2/2 colorless Robot artifact creature token, then creatures you control get +1/+0 and gain haste until end of turn."
+	},
+	{
+		"id": "e8cbfe30-cc77-4d50-a012-55159d114ab5",
+		"oracle_id": "263b526c-8b81-44ee-a7c4-5c24bf9b42a4",
+		"name": "Kazandu Nectarpot",
+		"layout": "normal",
+		"type_line": "Creature — Insect",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Landfall"
+		],
+		"oracle_text": "Landfall — Whenever a land you control enters, you gain 1 life.",
+		"power": "1",
+		"toughness": "3"
 	},
 	{
 		"id": "febfa682-76ae-4979-a40c-c1eae1121f3c",
@@ -5278,6 +5496,34 @@ const spellbookRecordsJSON = `[
 		],
 		"oracle_text": "{W}: Exile target card from a graveyard. If it was a permanent card, put a +1/+1 counter on this permanent.\nEquipped creature gets +1/+1 for each +1/+1 counter on this Equipment.\nReconfigure {2} ({2}: Attach to target creature you control; or unattach from a creature. Reconfigure only as a sorcery. While attached, this isn't a creature.)",
 		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "b1b30129-70d9-40f2-94c1-536bf7b8012c",
+		"oracle_id": "8ad91f64-ccab-4edc-bd54-b2ee9267d614",
+		"name": "Lotus Cobra",
+		"layout": "normal",
+		"type_line": "Creature — Snake",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Landfall"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Landfall — Whenever a land you control enters, add one mana of any color.",
+		"power": "2",
 		"toughness": "1"
 	},
 	{
@@ -5731,6 +5977,27 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "{T}: Add {C}.\n{4}: This land becomes a 3/3 Citizen creature with vigilance until end of turn. It's still a land. This ability costs {1} less to activate for each legendary creature and planeswalker you control."
 	},
 	{
+		"id": "3a163ec7-4c9a-4d45-965c-e5ddeb07a3e0",
+		"oracle_id": "48edac92-0dd8-4274-bf1b-122243770540",
+		"name": "Moldgraf Millipede",
+		"layout": "normal",
+		"type_line": "Creature — Insect Horror",
+		"mana_cost": "{4}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Mill"
+		],
+		"oracle_text": "When this creature enters, mill three cards, then put a +1/+1 counter on this creature for each creature card in your graveyard. (To mill three cards, put the top three cards of your library into your graveyard.)",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
 		"id": "0bc29ce4-1741-477b-8c25-040e30e5dd24",
 		"oracle_id": "a167d593-cded-43e1-b9bb-2287dbd0cbec",
 		"name": "Moment of Heroism",
@@ -5767,6 +6034,71 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Flying\nWhenever you cast a spell, you may discard your hand. If you do, draw a card for each of that spell's colors.\nWhen this creature dies, it deals X damage to any target, where X is the number of colors among permanents you control.",
 		"power": "4",
 		"toughness": "4"
+	},
+	{
+		"id": "a4d35ec4-0e0d-4611-8ad9-39d2c8a2ad6e",
+		"oracle_id": "7d6f6ee4-77c2-4986-91c7-7dee962fc1a7",
+		"name": "Moss Viper",
+		"layout": "normal",
+		"type_line": "Creature — Snake",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Deathtouch"
+		],
+		"oracle_text": "Deathtouch",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "c23139d4-0db5-4683-8d49-f4600fbe29e2",
+		"oracle_id": "28cc015f-1f3e-417a-9762-de25109fee5c",
+		"name": "Mosscoat Goriak",
+		"layout": "normal",
+		"type_line": "Creature — Beast",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance",
+		"power": "2",
+		"toughness": "4"
+	},
+	{
+		"id": "e70b3b78-9bdc-449b-82a9-c2fc3dd7f120",
+		"oracle_id": "ca7964a1-b4ce-412b-bcae-e0dfbb95389a",
+		"name": "Murasa Rootgrazer",
+		"layout": "normal",
+		"type_line": "Creature — Beast",
+		"mana_cost": "{G}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"G",
+			"W"
+		],
+		"color_identity": [
+			"G",
+			"W"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance\n{T}: You may put a basic land card from your hand onto the battlefield.\n{T}: Return target basic land you control to its owner's hand.",
+		"power": "2",
+		"toughness": "3"
 	},
 	{
 		"id": "dd239710-62ef-43b5-aea2-e82bb385744d",
@@ -5875,6 +6207,24 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Whenever you draw a card, you may pay {1}. If you do, put a +1/+1 counter on this creature and create a 1/1 blue Tentacle creature token.",
 		"power": "2",
 		"toughness": "3"
+	},
+	{
+		"id": "3d4d93de-85c6-4653-8ddd-d8bf21516d44",
+		"oracle_id": "ab097f46-a7bf-4cf1-a96c-36b681fe79da",
+		"name": "Nessian Hornbeetle",
+		"layout": "normal",
+		"type_line": "Creature — Insect",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "At the beginning of combat on your turn, if you control another creature with power 4 or greater, put a +1/+1 counter on this creature.",
+		"power": "2",
+		"toughness": "2"
 	},
 	{
 		"id": "c25ad164-4076-496d-833c-d607391b1ac8",
@@ -6195,6 +6545,24 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Flash\nFlying\nWhen this creature enters, you may tap or untap target permanent.",
 		"power": "2",
 		"toughness": "1"
+	},
+	{
+		"id": "ed46aa9c-bcf1-4853-abbe-8bae3499aa2d",
+		"oracle_id": "39940633-ef64-408e-ae8f-ade201fe7f06",
+		"name": "Pestilent Wolf",
+		"layout": "normal",
+		"type_line": "Creature — Wolf",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "{2}{G}: This creature gains deathtouch until end of turn.",
+		"power": "2",
+		"toughness": "2"
 	},
 	{
 		"id": "37dc4676-5e8e-4ce8-a7f7-8cb956bd5a10",
@@ -7071,6 +7439,27 @@ const spellbookRecordsJSON = `[
 			"Unearth"
 		],
 		"oracle_text": "When this creature enters, you draw a card and you lose 1 life.\nUnearth {3}{B} ({3}{B}: Return this card from your graveyard to the battlefield. It gains haste. Exile it at the beginning of the next end step or if it would leave the battlefield. Unearth only as a sorcery.)",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "c9c0a096-870d-443c-92d3-f7ec1f362616",
+		"oracle_id": "7dd68fd9-f5a7-49ee-aa36-93d646254335",
+		"name": "Scurrid Colony",
+		"layout": "normal",
+		"type_line": "Creature — Squirrel",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Reach"
+		],
+		"oracle_text": "Reach\nThis creature gets +2/+2 as long as you control eight or more lands.",
 		"power": "2",
 		"toughness": "2"
 	},
@@ -8584,6 +8973,24 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Exile target creature. Its controller gains life equal to its power."
 	},
 	{
+		"id": "16482e12-7a8d-4999-8438-da227e6d1305",
+		"oracle_id": "67a494dc-deac-43ee-9e47-20fae9788a9f",
+		"name": "Sylvan Brushstrider",
+		"layout": "normal",
+		"type_line": "Creature — Beast",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, you gain 2 life.",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
 		"id": "c878bdc0-d697-4a2f-bba5-758b27f4247a",
 		"oracle_id": "f5479d4f-bc4b-4452-a944-41be623f8367",
 		"name": "Teferi's Time Twist",
@@ -8685,6 +9092,46 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Kicker {2}{G} (You may pay an additional {2}{G} as you cast this spell.)\nWhen this creature enters, if it was kicked, it fights another target creature.",
 		"power": "5",
 		"toughness": "5"
+	},
+	{
+		"id": "5c8e201d-b182-47fc-830e-a2d0345a5e98",
+		"oracle_id": "848fc2b8-7208-4415-8be1-add84c780f6e",
+		"name": "Territorial Boar",
+		"layout": "normal",
+		"type_line": "Creature — Boar",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Whenever a creature you control with power 4 or greater enters, this creature gets +1/+1 and gains vigilance until end of turn.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "262ab852-b066-4e69-8d33-32755197ba96",
+		"oracle_id": "75d38954-6148-4d95-bf4b-cb82efcbe8df",
+		"name": "Territorial Scythecat",
+		"layout": "normal",
+		"type_line": "Creature — Cat",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Trample",
+			"Landfall"
+		],
+		"oracle_text": "Trample (This creature can deal excess combat damage to the player or planeswalker it's attacking.)\nLandfall — Whenever a land you control enters, put a +1/+1 counter on this creature.",
+		"power": "2",
+		"toughness": "1"
 	},
 	{
 		"id": "2febfa1b-5a5e-411a-a7aa-f2ca6ee66f51",
@@ -9123,6 +9570,24 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Convoke (Your creatures can help cast this spell. Each creature you tap while casting this spell pays for {1} or one mana of that creature's color.)\nCreate three 1/1 white Spirit creature tokens with flying."
 	},
 	{
+		"id": "8bba47c1-a874-456e-bea3-e99e2d61cfba",
+		"oracle_id": "8a15841a-dcb6-454a-b865-43a067f42b4e",
+		"name": "Trufflesnout",
+		"layout": "normal",
+		"type_line": "Creature — Boar",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature enters, choose one —\n• Put a +1/+1 counter on this creature.\n• You gain 4 life.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
 		"id": "68e9ba91-9bab-4b2f-a82d-05b333b8deed",
 		"oracle_id": "a2193302-402a-4cf0-8014-5facecad647b",
 		"name": "Twin-Silk Spider",
@@ -9140,6 +9605,27 @@ const spellbookRecordsJSON = `[
 			"Reach"
 		],
 		"oracle_text": "Reach\nWhen this creature enters, create a 1/2 green Spider creature token with reach.",
+		"power": "1",
+		"toughness": "2"
+	},
+	{
+		"id": "96116efa-b580-4764-aba5-09cb8ce24806",
+		"oracle_id": "3b61b6da-44ed-4766-8134-fca37afd3f2a",
+		"name": "Underdark Basilisk",
+		"layout": "normal",
+		"type_line": "Creature — Basilisk",
+		"mana_cost": "{1}{G}",
+		"cmc": 2.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Deathtouch"
+		],
+		"oracle_text": "Deathtouch",
 		"power": "1",
 		"toughness": "2"
 	},
@@ -9463,6 +9949,27 @@ const spellbookRecordsJSON = `[
 			"Enchant"
 		],
 		"oracle_text": "Enchant creature\nWhen this Aura enters, target creature an opponent controls can't block this turn.\nEnchanted creature gets +1/+1 and has haste."
+	},
+	{
+		"id": "54f26697-0d4b-4af4-a644-3d0ae13f1d2e",
+		"oracle_id": "46f01d1c-7ab6-4a58-97ce-57a4eb99843c",
+		"name": "Wary Okapi",
+		"layout": "normal",
+		"type_line": "Creature — Antelope",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance",
+		"power": "3",
+		"toughness": "2"
 	},
 	{
 		"id": "5a6baaf6-832c-4352-8b7b-872ca559fe3b",

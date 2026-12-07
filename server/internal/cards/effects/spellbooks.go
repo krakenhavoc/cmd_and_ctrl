@@ -163,6 +163,19 @@ var spellbooks = map[string][]string{
 		"Fanatical Firebrand", "Goblin Arsonist", "Goblin Chieftain", "Goblin Instigator",
 		"Goblin Trashmaster", "Goblin Warchief", "Legion Warboss", "Reckless Ringleader",
 		"Relic Robber", "Skirk Prospector", "Wily Goblin",
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Garruk%2C+Wrath+of+the+Wilds%22&unique=cards&order=name
+	"Garruk, Wrath of the Wilds": {
+		"Barkhide Troll", "Dawntreader Elk", "Dire Wolf Prowler", "Ferocious Pup",
+		"Mosscoat Goriak", "Murasa Rootgrazer", "Nessian Hornbeetle", "Pestilent Wolf",
+		"Scurrid Colony", "Sylvan Brushstrider", "Territorial Scythecat", "Trufflesnout",
+		"Underdark Basilisk", "Wary Okapi",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Hinterland+Chef%22&unique=cards&order=name
+	"Hinterland Chef": {
+		"Almighty Brushwagg", "Brushstrider", "Deathbonnet Sprout", "Frilled Sandwalla",
+		"Gilded Goose", "Highland Game", "Ironshell Beetle", "Kazandu Nectarpot",
+		"Lotus Cobra", "Moldgraf Millipede", "Moss Viper", "Nessian Hornbeetle",
+		"Scurrid Colony", "Spore Crawler", "Territorial Boar",
 	},
 	"Imperial Blademaster": {
 		"Adamant Will", "Akki Ronin", "Ancestral Katana", "Asari Captain",
