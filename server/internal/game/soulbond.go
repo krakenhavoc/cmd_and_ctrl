@@ -171,7 +171,7 @@ func (g *Game) sweepBrokenPairsLocked(changed []controlChange) bool {
 			ended = true
 			continue
 		}
-		if p.PairedWith == c.InstanceID && c.IsCreature() && p.IsCreature() && c.Controller == p.Controller &&
+		if p.PairedWith == c.InstanceID && (battlebondPair(c, p) || (c.IsCreature() && p.IsCreature())) && c.Controller == p.Controller &&
 			!controlChanged(changed, c.InstanceID) && !controlChanged(changed, p.InstanceID) {
 			continue
 		}
@@ -208,4 +208,66 @@ func controlChanged(changed []controlChange, id uuid.UUID) bool {
 		}
 	}
 	return false
+}
+
+// Battlebond (S9-18, Azra Matchthrower): "You may pair this creature with
+// an unpaired battle you control when either enters the battlefield. They
+// remain paired for as long as you control both of them." It is the same
+// link as soulbond's (Card.PairedWith, PairedPartner), with one partner a
+// battle; the pair ends only when control of either changes or either
+// leaves the battlefield, not when either stops being a creature or a
+// battle, which the printed text does not say.
+
+// battlebondPair reports whether c and p are a battlebond pair: one of
+// them a battle.
+func battlebondPair(c, p *Card) bool { return c.IsBattle() || p.IsBattle() }
+
+// CanPairBattlebondForEffect reports whether a battlebond ability
+// controlled by `controller` may pair `creature` with `battle` now: an
+// unpaired creature and an unpaired battle on the battlefield, both under
+// that player's control.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) CanPairBattlebondForEffect(controller, creature, battle uuid.UUID) bool {
+	if creature == battle {
+		return false
+	}
+	g.RecomputeLayersIfStaleLocked()
+	c, b := findBattlefieldCard(g, creature), findBattlefieldCard(g, battle)
+	return c != nil && b != nil && c.Controller == controller && b.Controller == controller &&
+		c.IsCreature() && b.IsBattle() && g.PairedPartner(c) == nil && g.PairedPartner(b) == nil
+}
+
+// PairBattlebondForEffect pairs a creature with a battle for a resolving
+// battlebond ability. It reports whether it did; when
+// CanPairBattlebondForEffect says no, neither becomes paired.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) PairBattlebondForEffect(controller, creature, battle uuid.UUID) bool {
+	if !g.CanPairBattlebondForEffect(controller, creature, battle) {
+		return false
+	}
+	findBattlefieldCard(g, creature).PairedWith = battle
+	findBattlefieldCard(g, battle).PairedWith = creature
+	g.layerVersion.Add(1)
+	return true
+}
+
+// UnpairedBattlesForEffect lists the unpaired battles `controller`
+// controls, in battlefield order.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) UnpairedBattlesForEffect(controller uuid.UUID) []uuid.UUID {
+	if g.Battlefield == nil {
+		return nil
+	}
+	g.RecomputeLayersIfStaleLocked()
+	var out []uuid.UUID
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller == controller && c.IsBattle() && g.PairedPartner(c) == nil {
+			out = append(out, c.InstanceID)
+		}
+	}
+	return out
 }

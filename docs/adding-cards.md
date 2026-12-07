@@ -3383,6 +3383,27 @@ any `reveal_pick`.
   **"Reveal until a card that shares a mana value with it; cast it free"** is
   `RevealUntilSharesManaValueMustCastFreeThenShuffle`.
 
+### S9-18 combat one-offs (S82 #6479)
+
+- **A Control Point battle** ("Any opponent may attack this battle. When an
+  opponent defeats this, exile it, then put it onto the battlefield under
+  that player's control") chooses no protector: `game.IsControlPoint` skips
+  the prompt in `stampBattleEntryLocked`, so its controller defends it and
+  every opponent may attack it (CR 310.9a-b). The defeat half is
+  `WhenAnOpponentDefeatsThisControlPoint(label, defense)`, which reads the
+  defeater off `EventBattleDefeated` (`game.BattleDefeaterOf`, carried as
+  `CauseController`): the controller of the source whose damage, or the
+  player whose effect, removed the last defense counter. Pass `defense`
+  for "with N defense counters", 0 for the printed defense. See
+  `occupation_of_kulrath.go`, `occupation_of_llanowar.go`.
+- **Battlebond** ("You may pair this creature with an unpaired battle you
+  control when either enters the battlefield") is `Battlebond(name)`, on
+  soulbond's link (`game.PairBattlebondForEffect`); a pair with a battle in
+  it lasts while one player controls both. Grant to the pair with
+  `PairedPermanentsHave`. "Whenever this permanent is dealt combat damage"
+  is `WheneverThisIsDealtCombatDamage`, once per batch. See
+  `azra_matchthrower.go`.
+
 ### "Players can't pay life to cast spells or to activate abilities" (#5660)
 
 "Players can't pay life to cast spells or to activate abilities that
