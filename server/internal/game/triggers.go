@@ -399,6 +399,17 @@ type TriggeredAbility struct {
 	// Added in S28.
 	FromStack bool
 
+	// FromStackOnOtherCasts marks a trigger that fires while its source
+	// is a spell on the stack, for EventCast of ANOTHER spell (S82 GAP9
+	// seam S9-22, #6479): Summitfest Closing Ceremony's covercast,
+	// "Whenever you cast another instant or sorcery spell, if five or
+	// more mana was spent to cast it, this card intensifies." An instant's
+	// triggered ability functions only while it is on the stack (CR
+	// 113.6), so the harvest walks the other spells on the stack for
+	// rows with this flag (harvestOtherCastsFromStackLocked); the spell
+	// just cast never answers its own cast here. Plain catalog data.
+	FromStackOnOtherCasts bool
+
 	// Keyword is the machine-readable name of the KEYWORD ability this
 	// trigger is — "cascade" (CR 702.85), "storm" (CR 702.40),
 	// "prowess" (CR 702.108) — and empty for every hand-written
@@ -768,6 +779,7 @@ func (triggerHarvester) OnEvent(g *Game, ev Event) {
 	// abilities that declared FromStack.
 	if ev.Kind == EventCast && ev.CardID != uuid.Nil {
 		g.harvestCastFromStack(&pass)
+		g.harvestOtherCastsFromStackLocked(&pass)
 	}
 	// S8-27: "Whenever this spell is countered or fizzles" (Trial and
 	// Error): the spell's own FromStack triggers watching the event that
@@ -943,6 +955,43 @@ func (g *Game) harvestCastFromStack(pass *harvestPass) {
 		// #4690: and conspire's, the same way.
 		g.harvestConspireLocked(pass, card, lki)
 		return
+	}
+}
+
+// harvestOtherCastsFromStackLocked fires the FromStackOnOtherCasts
+// triggers of every spell on the stack other than the one the cast event
+// names (S9-22, Summitfest Closing Ceremony's covercast). A spell's
+// triggers are read off the spell as it is (its rows and its layered
+// view); an ability on the stack is not a spell and has none.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) harvestOtherCastsFromStackLocked(pass *harvestPass) {
+	ev := pass.ev
+	if g.Stack == nil || CatalogTriggers == nil {
+		return
+	}
+	for i := range g.Stack.Cards {
+		card := &g.Stack.Cards[i]
+		if card.InstanceID == ev.CardID {
+			continue
+		}
+		if item := g.StackMeta[card.InstanceID]; item == nil || item.Kind != StackItemSpell {
+			continue
+		}
+		var lki Characteristic
+		read := false
+		for _, t := range triggersOf(card) {
+			if !t.FromStackOnOtherCasts || !triggerWatches(t.Watches, ev.Kind) {
+				continue
+			}
+			if !read {
+				lki, read = card.Effective(), true
+			}
+			if t.AppliesTo != nil && !t.AppliesTo(ev, card, lki, g) {
+				continue
+			}
+			g.harvestMatchLocked(pass, *card, lki, t, triggerOfSpell)
+		}
 	}
 }
 
