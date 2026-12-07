@@ -2205,6 +2205,8 @@ choose choose-cards/s82-seam-glyph-of-reincarnation
 choose choose-cards/s82-seam5-c-revealed-card-to-library-bottom
 choose choose-cards/s82-seam6-h-maestros-hideout-land-casualty
 choose choose-cards/s82-seam7-12-blood-poet-gain
+choose choose-cards/s82-seam8-11-compleated-clone-shell-imprint
+choose choose-cards/s82-seam8-11-wizened-arbiter-exchange
 choose choose-cards/s82-snc-turf-war-take
 choose choose-cards/s82-vow-b15-jacob-hauken-exile
 choose choose-cards/s82-vow-b15-runo-reveal
@@ -2471,11 +2473,15 @@ choose discard-then/old-d066-pulse-of-the-grid
 choose engine/outside-pick-basic-land-of-type
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
+choose engine/outside-pick-playtest
 choose grasping-tentacles/take-pick
 choose hama/exile-pick
 choose manifest-dread/pick
 choose outside-pick/old-b891-ring-of-maruf
 choose outside-pick/s82-gap7-f185-grizzled-huntmaster
+choose outside-pick/s82-seam8-11-charitable-kids-gift
+choose outside-pick/s82-seam8-11-fear-of-the-unknown
+choose outside-pick/s82-seam8-11-wizened-arbiter
 choose resolution-cast/abstract-performance-rest-to-hand
 choose resolution-cast/baral-and-kari-zev-ragavan
 choose resolution-cast/cmdr-troi-copy-or-draw
@@ -3722,6 +3728,7 @@ option option-pick/s82-old-f018-tunnel-of-love-opponent
 option option-pick/s82-old-f069-sawtooth-avenger-keyword
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/s82-seam5-b-callous-oppressor-opponent
+option option-pick/s82-seam8-11-charitable-kids-recipient
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
 option option-pick/sacrifice-this-unless-you-sacrifice-a-mountain
