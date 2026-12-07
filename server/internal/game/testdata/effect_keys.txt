@@ -2018,8 +2018,12 @@ choose choose-cards/s82-gap7-f186-holographic-double
 choose choose-cards/s82-gap7-f186-nashi
 choose choose-cards/s82-gap7-f188-hellion-discard-or-sacrifice
 choose choose-cards/s82-gap7-f189-legions-chant-return
+choose choose-cards/s82-gap8-everythingamajig-from
+choose choose-cards/s82-gap8-everythingamajig-onto
 choose choose-cards/s82-gap8-g059-cogwork-progenitor-exile
 choose choose-cards/s82-gap8-g059-unexpected-conversion-exile
+choose choose-cards/s82-gap8-giant-fan-from
+choose choose-cards/s82-gap8-giant-fan-onto
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -2363,6 +2367,7 @@ choose choose-cards/the-restoration-of-eiganjo-return
 choose choose-cards/the-ruinous-wrecking-crew-draw
 choose choose-cards/the-seventh-doctor-chosen
 choose choose-cards/the-three-seasons-graveyard
+choose choose-cards/the-trivia-mastermind-chosen
 choose choose-cards/the-ur-sphinx-cast
 choose choose-cards/the-weaver-king-reanimate
 choose choose-cards/the-wedding-of-river-song-opponent
@@ -3396,6 +3401,7 @@ number number/store-the-life-paid-as-it-enters
 number number/suppression-ray-stun-counters
 number number/temporary-truce-draw-up-to-two
 number number/territorial-aetherkite-damage-each-other-creature
+number number/the-trivia-mastermind-guess
 number number/truce-draw-up-to-two
 number number/vault-112-shuffle-exile-play-one-free
 number number/volcano-hellion-damage-to-you-and-target
@@ -3672,6 +3678,7 @@ option option-pick/plague-boiler-put-or-remove
 option option-pick/plargg-and-nassari-opponent
 option option-pick/polygraph-orb-punisher
 option option-pick/polymorphous-rush-model
+option option-pick/power-level-analyzer-opponent
 option option-pick/practiced-offense-keyword
 option option-pick/preeminent-captain-attacks
 option option-pick/primeval-force-three-forests-or-this
@@ -3706,6 +3713,11 @@ option option-pick/s82-bns-b45-alchemists-gift-keyword
 option option-pick/s82-bro-b11-argivian-avenger-keyword
 option option-pick/s82-gap-b154-kenessos-top-card
 option option-pick/s82-gap-b36-assassin-initiate-keyword
+option option-pick/s82-gap8-by-gnome-means-kind
+option option-pick/s82-gap8-everythingamajig-becomes
+option option-pick/s82-gap8-everythingamajig-kind
+option option-pick/s82-gap8-giant-fan-becomes
+option option-pick/s82-gap8-giant-fan-kind
 option option-pick/s82-mid-b14-lynde-attach
 option option-pick/s82-neo-b18-long-reach-of-night
 option option-pick/s82-old-b005-karn-scion-chooser
@@ -3780,6 +3792,7 @@ option option-pick/shah-of-naar-isle-draw
 option option-pick/shifting-ceratops-keyword
 option option-pick/sigurd-boast-lore
 option option-pick/silverquill-pledgemage-keyword
+option option-pick/six-y-beast-guesser
 option option-pick/skullwinder-opponent
 option option-pick/slithermuse-opponent
 option option-pick/slumbering-walker-remove-a-counter
@@ -3817,6 +3830,8 @@ option option-pick/the-master-gallifreys-end-opponent
 option option-pick/the-mighty-will-fall-opponent
 option option-pick/the-night-of-the-doctor-counter
 option option-pick/the-third-doctor-token
+option option-pick/the-trivia-mastermind-category
+option option-pick/the-trivia-mastermind-guesser
 option option-pick/the-unluckiest-planeswalker-attach
 option option-pick/thornplate-intimidator-punisher
 option option-pick/threats-undetected-opponent
@@ -4506,6 +4521,7 @@ pick revealed-pick/solve-for-disappointment-empower-jace
 pick revealed-pick/soul-search-spirit
 pick revealed-pick/specters-shriek-exile-from-hand
 pick revealed-pick/talaras-bane-gain-toughness
+pick revealed-pick/the-river-warlock-return
 pick revealed-pick/thought-partition-perpetual
 pick revealed-pick/tourachs-canticle-discard-at-random
 pick revealed-pick/traumatic-revelation-incubate
@@ -4978,6 +4994,7 @@ run prompt-run/the-legend-of-yangchen-exile
 run prompt-run/the-master-formed-anew-body-thief
 run prompt-run/the-meep-base-power-and-toughness
 run prompt-run/the-promise-of-kahless-sacrifice-return
+run prompt-run/the-river-warlock-discarded
 run prompt-run/the-sackville-bagginses-sacrifice
 run prompt-run/the-underworld-fantasy-queen-sacrifice
 run prompt-run/the-war-games-exile
@@ -5309,6 +5326,7 @@ tail capricious-hellraiser/choose-and-copy
 tail card-name/a-girl-and-her-dogs-name-the-dog
 tail card-name/day-of-the-moon-goad
 tail card-name/old-d094-dementia-sliver
+tail card-name/s82-gap8-g024-mise
 tail card-name/s82-old-b321-infinite-obliteration
 tail card-name/s82-old-b426-slaughter-games
 tail card-name/s82-old-b581-tunnel-vision
@@ -7822,10 +7840,13 @@ vote secret/cunning-azurescale
 vote secret/divining-dive
 vote secret/goblin-game
 vote secret/gollum-scheming-guide
+vote secret/identify-the-culprit
 vote secret/itazura-lingering-wick
 vote secret/life-at-stake
 vote secret/mana-conference
 vote secret/menacing-ogre
+vote secret/power-level-analyzer
+vote secret/six-y-beast
 vote secret/toymakers-trap
 vote secret/wheel-of-misfortune
 vote vote/bite-of-the-black-rose
