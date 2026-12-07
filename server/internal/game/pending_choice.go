@@ -407,6 +407,10 @@ type PendingChoice struct {
 	// A plain value, so the clone and the snapshot carry it with the
 	// rest of the struct.
 	ManaSourceKinds ManaSourceKinds
+	// ManaRainbow is ManaSourceRainbow for the same source (S8-19), kept
+	// out of ManaSourceKinds, whose recorded value every existing snapshot
+	// fixes. Additive.
+	ManaRainbow bool
 
 	// ManaAmounts is how many mana a PendingChoiceMana adds for each
 	// colour in ColorOptions — "{T}: Add three mana of any one color"
@@ -2129,7 +2133,7 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 		// #1212: the snapshot the CHOICE carried, not a live lookup —
 		// the source may have been sacrificed to pay for the ability
 		// whose colour is being answered here.
-		choice.ManaSourceKinds,
+		withRainbow(choice.ManaSourceKinds, choice.ManaRainbow),
 		tapped,
 		nil,
 	)

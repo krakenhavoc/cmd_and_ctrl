@@ -101,7 +101,7 @@ func poolShortfalls(pool ManaPool, cost ParsedCost, xValue int, ctx ManaSpendCon
 	for _, tok := range pool {
 		if ctx.allowsToken(tok) {
 			n := tok.N()
-			k := creditKey{color: tok.Color, ng: tok.noGeneric(), snow: tok.SourceKinds.Has(ManaSourceSnow), legendary: tok.SourceKinds.Has(ManaSourceLegendary), rainbow: tok.SourceKinds.Has(ManaSourceRainbow)}
+			k := creditKey{color: tok.Color, ng: tok.noGeneric(), snow: tok.SourceKinds.Has(ManaSourceSnow), legendary: tok.SourceKinds.Has(ManaSourceLegendary), rainbow: tok.Rainbow}
 			buckets[k] += n
 			if k.ng {
 				ngTotal += n

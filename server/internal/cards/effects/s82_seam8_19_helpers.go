@@ -22,8 +22,10 @@ func AlienSpellslayerTransform(g *game.Game, item *game.StackItem) error {
 			return err
 		}
 		return ScopedEffectFor{
-			Target:   t.ID,
-			Mods:     []game.Mod{game.SetCreatureTypesMod("Alien"), game.SetColorsMod("W", "U", "B", "R", "G")},
+			Target: t.ID,
+			// "Alien" is a word of the card's text (CR 612.2); "all colors"
+			// names no colour a text change could swap.
+			Mods:     []game.Mod{game.SetCreatureTypesMod(ctx.TextSubtypes("Alien")...), game.SetColorsMod(game.AllColors...)},
 			Duration: g.PinnedTo(game.IndefiniteDuration(), t.ID),
 			Label:    "The Alien Spellslayer — an Alien that's all colors",
 		}.Apply(ctx)

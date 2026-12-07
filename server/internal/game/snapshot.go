@@ -2284,24 +2284,26 @@ type delayedTriggerSnapshot struct {
 // The data comes back; the continuation does not, which is precisely
 // why a snapshot holding one is not a restore point.
 type pendingChoiceSnapshot struct {
-	ID                   uuid.UUID              `json:"id"`
-	Kind                 PendingChoiceKind      `json:"kind"`
-	Chooser              uuid.UUID              `json:"chooser"`
-	FromPlayer           uuid.UUID              `json:"fromPlayer"`
-	Count                int                    `json:"count"`
-	Source               uuid.UUID              `json:"source"`
-	Reason               string                 `json:"reason,omitempty"`
-	CoinAllowStop        bool                   `json:"coinAllowStop,omitempty"`
-	CoinCount            int                    `json:"coinCount,omitempty"`
-	CoinMaxUsefulWins    int                    `json:"coinMaxUsefulWins,omitempty"`
-	CoinWins             int                    `json:"coinWins,omitempty"`
-	ColorOptions         []string               `json:"colorOptions,omitempty"`
-	ColorPurpose         ColorPurpose           `json:"colorPurpose,omitempty"`
-	ColorMulti           bool                   `json:"colorMulti,omitempty"`
-	ControlPurpose       ControlPurpose         `json:"controlPurpose,omitempty"`
-	ManaRestrictions     []string               `json:"manaRestrictions,omitempty"`
-	ManaRiders           []ManaSpendRider       `json:"manaRiders,omitempty"`
-	ManaSourceKinds      ManaSourceKinds        `json:"manaSourceKinds,omitempty"`
+	ID                uuid.UUID         `json:"id"`
+	Kind              PendingChoiceKind `json:"kind"`
+	Chooser           uuid.UUID         `json:"chooser"`
+	FromPlayer        uuid.UUID         `json:"fromPlayer"`
+	Count             int               `json:"count"`
+	Source            uuid.UUID         `json:"source"`
+	Reason            string            `json:"reason,omitempty"`
+	CoinAllowStop     bool              `json:"coinAllowStop,omitempty"`
+	CoinCount         int               `json:"coinCount,omitempty"`
+	CoinMaxUsefulWins int               `json:"coinMaxUsefulWins,omitempty"`
+	CoinWins          int               `json:"coinWins,omitempty"`
+	ColorOptions      []string          `json:"colorOptions,omitempty"`
+	ColorPurpose      ColorPurpose      `json:"colorPurpose,omitempty"`
+	ColorMulti        bool              `json:"colorMulti,omitempty"`
+	ControlPurpose    ControlPurpose    `json:"controlPurpose,omitempty"`
+	ManaRestrictions  []string          `json:"manaRestrictions,omitempty"`
+	ManaRiders        []ManaSpendRider  `json:"manaRiders,omitempty"`
+	ManaSourceKinds   ManaSourceKinds   `json:"manaSourceKinds,omitempty"`
+	// S8-19: rainbow mana's source fact, beside ManaSourceKinds. Additive.
+	ManaRainbow          bool                   `json:"manaRainbow,omitempty"`
 	ManaAmounts          map[string]int         `json:"manaAmounts,omitempty"`
 	ManaDifferent        int                    `json:"manaDifferent,omitempty"`
 	ManaChosen           []string               `json:"manaChosen,omitempty"`
@@ -4030,6 +4032,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		ManaRestrictions:      copyStrings(c.ManaRestrictions),
 		ManaRiders:            copyManaRiders(c.ManaRiders),
 		ManaSourceKinds:       c.ManaSourceKinds,
+		ManaRainbow:           c.ManaRainbow,
 		ManaAmounts:           copyManaAmounts(c.ManaAmounts),
 		ManaDifferent:         c.ManaDifferent,
 		ManaChosen:            copyStrings(c.ManaChosen),
@@ -5262,6 +5265,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		ManaRestrictions:      copyStrings(c.ManaRestrictions),
 		ManaRiders:            copyManaRiders(c.ManaRiders),
 		ManaSourceKinds:       c.ManaSourceKinds,
+		ManaRainbow:           c.ManaRainbow,
 		ManaAmounts:           copyManaAmounts(c.ManaAmounts),
 		ManaDifferent:         c.ManaDifferent,
 		ManaChosen:            copyStrings(c.ManaChosen),

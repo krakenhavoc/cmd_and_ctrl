@@ -261,7 +261,7 @@ func (ctx ManaSpendContext) tokenRank(tok ManaToken) int8 {
 	if ctx.wish == nil {
 		return 0
 	}
-	if ctx.wish.kinds != 0 && tok.SourceKinds.HasAny(ctx.wish.kinds) {
+	if ctx.wish.kinds != 0 && tok.Kinds().HasAny(ctx.wish.kinds) {
 		return -1
 	}
 	return ctx.ridersRank(tok.Riders, ctx.verdictAsker())

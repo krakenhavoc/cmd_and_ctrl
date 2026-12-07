@@ -369,7 +369,7 @@ func colouredPassX(pool ManaPool, used []int, order []int, reqs []reqRun, favor 
 	s := colourSolver{reqs: reqs, runs: make([]colourRun, 0, len(order)), favor: favor}
 	for _, i := range order {
 		if free := pool[i].N() - used[i]; free > 0 {
-			s.runs = append(s.runs, colourRun{pool: i, color: pool[i].Color, kinds: pool[i].SourceKinds & (ManaSourceSnow | ManaSourceLegendary | ManaSourceRainbow), free: free})
+			s.runs = append(s.runs, colourRun{pool: i, color: pool[i].Color, kinds: pool[i].Kinds() & (ManaSourceSnow | ManaSourceLegendary | ManaSourceRainbow), free: free})
 		}
 	}
 	for ri, rr := range reqs {
