@@ -747,6 +747,24 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "ec03a66f-2ca0-443a-867f-a4752aa0dd55",
+		"oracle_id": "b215196a-3716-451f-bdbd-d16c05ace5b4",
+		"name": "Flametongue Kavu",
+		"layout": "normal",
+		"type_line": "Creature — Kavu",
+		"mana_cost": "{3}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "When this creature enters, it deals 4 damage to target creature.",
+		"power": "4",
+		"toughness": "2"
+	},
+	{
 		"id": "431eca69-ba8c-47c8-a325-22a844f83e80",
 		"oracle_id": "f3c7af78-a77d-4134-82a2-a5ce84285a84",
 		"name": "Flooded Strand",
@@ -1744,6 +1762,22 @@ const conjurableRecordsJSON = `[
 			"W"
 		],
 		"oracle_text": "({T}: Add {R} or {W}.)\nAs this land enters, you may pay 2 life. If you don't, it enters tapped."
+	},
+	{
+		"id": "48a3356c-738e-4dd9-b25a-3f10f923d0df",
+		"oracle_id": "73089a39-a2f6-4aa2-a058-e6551475153d",
+		"name": "Sanguine Bond",
+		"layout": "normal",
+		"type_line": "Enchantment",
+		"mana_cost": "{3}{B}{B}",
+		"cmc": 5.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Whenever you gain life, target opponent loses that much life."
 	},
 	{
 		"id": "541dc998-abdd-42dc-8dc5-a373e500961c",
