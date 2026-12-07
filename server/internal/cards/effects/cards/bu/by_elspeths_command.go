@@ -23,7 +23,7 @@ import (
 func init() {
 	pick := effects.Gap7ChooseInHand("choose-cards/by-elspeths-command-soldier",
 		"By Elspeth's Command — choose a Soldier card in your hand; it perpetually gets +1/+1 and gains vigilance",
-		func(c game.Card) bool { return c.HasSubtype("Soldier") },
+		func(c game.Card) bool { return c.HasSubtypeWord("Soldier") },
 		func(g *game.Game, id uuid.UUID) error {
 			if err := g.PerpetuallyModifyForEffect(id, "By Elspeth's Command", game.ModifyPTMod(1, 1)); err != nil {
 				return err
