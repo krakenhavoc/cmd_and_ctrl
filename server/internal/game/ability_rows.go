@@ -338,6 +338,7 @@ var staticRowSlots = []staticRowSlot{
 	{field: "GameEndGates", label: gameEndGateRows},
 	{field: "GameActionReplacements", label: gameActionReplacementRows},
 	{field: "CoinFlipRules", fallback: "Coin flips come up heads", ownLabel: true},
+	{field: "DiceModifiers", fallback: "Lets you change dice results", ownLabel: true},
 	{field: "AdditionalLandPlays", label: additionalLandPlayRows},
 	{field: "ConditionalLandPlays", label: conditionalLandPlayRows},
 	{field: "CastPermissions", fallback: "Lets you play cards from another zone", ownLabel: true},

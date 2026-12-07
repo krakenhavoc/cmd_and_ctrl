@@ -1819,6 +1819,18 @@ type Spec struct {
 	// permanent or its abilities. See game/coin_flip_rules.go.
 	CoinFlipRules []game.CoinFlipRule
 
+	// DiceModifiers declares a printed "you may ... to reroll / increase /
+	// decrease a die" (CR 706.2a, 706.2b): Monitor Monitor's "Once each
+	// turn, you may pay {1} to reroll one or more dice you rolled."
+	//
+	//	DiceModifiers: []game.DiceModifier{{Label: "Monitor Monitor", Reroll: true, Several: true, OncePerTurn: true, Mana: "{1}"}},
+	//
+	// DERIVED, not stored: every roll through the dice door asks the
+	// battlefield, through game.CatalogDiceModifiers keyed by
+	// CatalogAbilityKey, in the window between the roll and its result.
+	// See game/dice_modifiers.go.
+	DiceModifiers []game.DiceModifier
+
 	// WantsDistinctColors declares a spell that READS the colours of
 	// the mana that paid for it: converge (CR 207.2c — Painful
 	// Truths, Bring to Light) and sunburst (CR 702.44 — Etched
