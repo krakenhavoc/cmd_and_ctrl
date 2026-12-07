@@ -69,14 +69,7 @@ func SpacecraftAt(n, power, toughness int) []game.StaticAbility {
 			Layer:      game.Layer4Type,
 			ActiveWhen: gate,
 			AppliesTo:  SelfOnly,
-			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, _ *game.Card) {
-				for _, t := range c.Types {
-					if t == "Creature" {
-						return
-					}
-				}
-				c.Types = append(c.Types, "Creature")
-			},
+			Apply:      AddTheCreatureTypeOnce,
 		},
 		{
 			Layer:      game.Layer7PT,

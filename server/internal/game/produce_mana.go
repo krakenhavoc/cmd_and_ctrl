@@ -386,7 +386,20 @@ func (g *Game) producesManaReplacementsExistLocked() bool {
 			}
 		}
 	}
-	return false
+	// A replacement of a card in a command zone works from there (a
+	// vanguard's, CR 902.7, ADR 0232), and the window gathers it as it does a
+	// permanent's, so the planner must price it too.
+	found := false
+	g.forEachEmblemLocked(func(src *Card) bool {
+		for _, eff := range CatalogReplacements(CatalogAbilityKey(*src)) {
+			if eff.ActiveWhen.Active(*src) && eventKindMatches(eff.Watches, RepEventProduceMana) {
+				found = true
+				return false
+			}
+		}
+		return true
+	})
+	return found
 }
 
 // priceProducedSlotsLocked rewrites a source's produced-mana slots with
