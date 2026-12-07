@@ -186,3 +186,63 @@ func TestKessigChaosMakesYourCreaturesBigTramplingWerewolves(t *testing.T) {
 		t.Errorf("the defender lost %d to the Werewolf Bear, want 4", lost)
 	}
 }
+
+var PlaneMountKeralia = effectstest.PlaneFixture{Oracle: "e0dc9986-1099-4189-bfff-8f41bab9019d", Name: "Mount Keralia", TypeLine: "Plane — Regatha"}
+
+func g053Marked(t *testing.T, g *game.Game, id uuid.UUID) int {
+	t.Helper()
+	return effectstest.TmtB1Card(t, g, id).DamageMarked
+}
+
+func TestMountKeraliaGetsAPressureCounterAtYourEndStep(t *testing.T) {
+	requirePlaneRegisteredFull(t, PlaneMountKeralia)
+	g, plane := effectstest.NewPlaneGame(t, PlaneMountKeralia)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.AdvanceTo(t, g, game.StepEnd)
+	effectstest.PassPriorityAroundTable(t, g)
+	up, _ := effectstest.FaceUpPlane(g, PlaneMountKeralia.Oracle)
+	if up.InstanceID != plane.InstanceID || up.Counters["pressure"] != 1 {
+		t.Errorf("pressure counters %d, want 1", up.Counters["pressure"])
+	}
+}
+
+func TestMountKeraliaEruptsAsYouPlaneswalkAway(t *testing.T) {
+	g, plane := effectstest.NewPlaneGame(t, PlaneMountKeralia)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	mine := effectstest.SfPush(g, me.ID, "Mine", "Creature — Bear", 2, nil)
+	theirs := effectstest.SfPush(g, opp.ID, "Theirs", "Creature — Bear", 2, nil)
+	land := effectstest.B12Permanent(g, opp.ID, "Forest", "Basic Land — Forest")
+	g.WithWriteLock(func() { g.PutCountersOnFaceUpPlanarCardForEffect(plane.InstanceID, "pressure", 3) })
+	life := opp.Life
+	g.WithWriteLock(func() { _ = g.PlaneswalkForEffect(me.ID) })
+	effectstest.PassPriorityAroundTable(t, g)
+	if g053Marked(t, g, mine) != 3 || g053Marked(t, g, theirs) != 3 {
+		t.Errorf("damage marked %d and %d, want 3 on each creature", g053Marked(t, g, mine), g053Marked(t, g, theirs))
+	}
+	if g053Marked(t, g, land) != 0 || opp.Life != life {
+		t.Error("a land or a player was dealt damage")
+	}
+}
+
+func TestMountKeraliaChaosShieldsYourPermanentsForTheGame(t *testing.T) {
+	g, plane := effectstest.NewPlaneGame(t, PlaneMountKeralia)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	mine := effectstest.SfPush(g, me.ID, "Mine", "Creature — Bear", 2, nil)
+	theirs := effectstest.SfPush(g, opp.ID, "Theirs", "Creature — Bear", 2, nil)
+	rollChaos(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	// The shield outlives the turn.
+	effectstest.ToNextUpkeep(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	g.WithWriteLock(func() { g.PutCountersOnFaceUpPlanarCardForEffect(plane.InstanceID, "pressure", 2) })
+	g.WithWriteLock(func() { _ = g.PlaneswalkForEffect(g.Seats[g.Turn.ActiveSeat].ID) })
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := g053Marked(t, g, mine); got != 0 {
+		t.Errorf("the chaos controller's creature took %d from Mount Keralia", got)
+	}
+	if got := g053Marked(t, g, theirs); got != 2 {
+		t.Errorf("an opponent's creature took %d, want 2", got)
+	}
+}
