@@ -1857,6 +1857,7 @@ choose choose-cards/old-d118-sift-through-sands
 choose choose-cards/old-d119-struggle-for-sanity-pick
 choose choose-cards/old-man-willow-sacrifice
 choose choose-cards/old-one-eye-discard-two
+choose choose-cards/ominous-traveler-return
 choose choose-cards/omnispell-adept-cast
 choose choose-cards/one-last-job-host
 choose choose-cards/only-i-know-what-awaits-type
@@ -7444,6 +7445,7 @@ tail then/old-d060-clash-won-return-spell
 tail then/old-d060-recross-the-paths-ordered
 tail then/old-man-willow-sacrificed
 tail then/olivia-crimson-bride-grant
+tail then/ominous-traveler-drafted
 tail then/one-ring-to-rule-them-all-mill
 tail then/oona-queen-of-the-fae-color-chosen
 tail then/optimus-prime-bolstered

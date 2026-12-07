@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -280,4 +281,105 @@ func gap9H004AnswerMay(t *testing.T, g *game.Game, me *game.Player, yes bool) {
 		_ = g.PassPriority()
 	}
 	t.Fatalf("Jumblemorph's may was never asked (stack %d, pending %d, choices %d)", len(g.StackMeta), len(g.PendingTriggers), len(g.PendingChoices))
+}
+
+// --- Ominous Traveler ---------------------------------------------------------
+
+const gap9H004Traveler = "52c768a0-0ac6-48df-95f5-1b6e5308caa4"
+
+func TestGap9H004OminousTravelerIsRegisteredFull(t *testing.T) {
+	effectstest.StdRegisteredFull(t, gap9H004Traveler, "Ominous Traveler")
+}
+
+// gap9H004Draft enters an Ominous Traveler, drafts the first card offered
+// and returns the Traveler and the drafted card.
+func gap9H004Draft(t *testing.T, g *game.Game, me *game.Player) (uuid.UUID, uuid.UUID) {
+	t.Helper()
+	before := map[uuid.UUID]bool{}
+	for _, c := range me.Hand.Cards {
+		before[c.InstanceID] = true
+	}
+	traveler := effectstest.EnterCard(t, g, me.ID, game.Card{Name: "Ominous Traveler", TypeLine: "Creature — Human", OracleID: gap9H004Traveler, ManaCost: "{2}", Power: 1, Toughness: 1})
+	var pick *game.PendingChoice
+	for i := 0; i < 8 && pick == nil; i++ {
+		if pick = effectstest.LatestOptionPickFor(g, me.ID); pick == nil {
+			_ = g.PassPriority()
+		}
+	}
+	if pick == nil || len(pick.PickOptions) != 3 {
+		t.Fatalf("draft prompt %+v, want three cards", pick)
+	}
+	name := pick.PickOptions[0].Label
+	if !slices.Contains(effects.Spellbook("Ominous Traveler"), name) {
+		t.Fatalf("offered %q, not a card of the spellbook", name)
+	}
+	effectstest.AnswerOptionPick(t, g, me.ID, 0)
+	effectstest.PassPriorityAroundTable(t, g)
+	for _, c := range me.Hand.Cards {
+		if !before[c.InstanceID] && c.Name == name {
+			return traveler, c.InstanceID
+		}
+	}
+	t.Fatalf("the drafted %s is not in my hand", name)
+	return uuid.Nil, uuid.Nil
+}
+
+// The drafted card is prismatic (paid here with colourless mana only) and,
+// cast, returns the Ominous Traveler I control to my hand.
+func TestGap9H004OminousTravelerDraftsAPrismaticCardThatBouncesTheTraveler(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	traveler, drafted := gap9H004Draft(t, g, me)
+	c, _ := g.LookupCardForEffect(drafted)
+	if !game.HasPrismatic(&c) {
+		t.Fatal("the drafted card did not gain prismatic")
+	}
+	effectstest.FillPool(me, 8)
+	if err := g.CastSpell(me.ID, drafted, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast the drafted card with colourless mana: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if g.Battlefield.Contains(traveler) || !me.Hand.Contains(traveler) {
+		t.Errorf("the Ominous Traveler is in %v, want my hand", effectstest.ZoneOf(g, traveler))
+	}
+	if !g.Battlefield.Contains(drafted) {
+		t.Errorf("the drafted creature is in %v, want the battlefield", effectstest.ZoneOf(g, drafted))
+	}
+}
+
+// With two Travelers the caster picks the one to return; with none, the cast
+// returns nothing.
+func TestGap9H004OminousTravelerReturnsTheChosenOneOrNothing(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	first, drafted := gap9H004Draft(t, g, me)
+	second, other := gap9H004Draft(t, g, me)
+	effectstest.FillPool(me, 8)
+	if err := g.CastSpell(me.ID, drafted, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	p := effectstest.Cmdr2WaitForChooseCards(t, g, me.ID)
+	if len(p.ChooseCards) != 2 {
+		t.Fatalf("offered %v, want both Travelers", p.ChooseCards)
+	}
+	if err := g.ResolveChooseCards(p.ID, me.ID, []uuid.UUID{second}); err != nil {
+		t.Fatalf("ResolveChooseCards: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g.Battlefield.Contains(first) || !me.Hand.Contains(second) {
+		t.Fatal("the chosen Traveler did not return, or the other one did")
+	}
+	// The first Traveler is bounced by hand; the next cast finds none.
+	g.WithWriteLock(func() { _ = g.BounceToHandForEffect(first) })
+	effectstest.FillPool(me, 8)
+	if err := g.CastSpell(me.ID, other, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast the second drafted card: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.LatestChoiceOfKindFor(g, game.PendingChoiceChooseCards, me.ID) != nil {
+		t.Error("a return was asked with no Traveler on the battlefield")
+	}
 }
