@@ -2005,6 +2005,10 @@ choose choose-cards/s82-gap7-f186-holographic-double
 choose choose-cards/s82-gap7-f186-nashi
 choose choose-cards/s82-gap7-f188-hellion-discard-or-sacrifice
 choose choose-cards/s82-gap7-f189-legions-chant-return
+choose choose-cards/s82-gap8-everythingamajig-from
+choose choose-cards/s82-gap8-everythingamajig-onto
+choose choose-cards/s82-gap8-giant-fan-from
+choose choose-cards/s82-gap8-giant-fan-onto
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -3669,6 +3673,11 @@ option option-pick/s82-bns-b45-alchemists-gift-keyword
 option option-pick/s82-bro-b11-argivian-avenger-keyword
 option option-pick/s82-gap-b154-kenessos-top-card
 option option-pick/s82-gap-b36-assassin-initiate-keyword
+option option-pick/s82-gap8-by-gnome-means-kind
+option option-pick/s82-gap8-everythingamajig-becomes
+option option-pick/s82-gap8-everythingamajig-kind
+option option-pick/s82-gap8-giant-fan-becomes
+option option-pick/s82-gap8-giant-fan-kind
 option option-pick/s82-mid-b14-lynde-attach
 option option-pick/s82-neo-b18-long-reach-of-night
 option option-pick/s82-old-b005-karn-scion-chooser
@@ -5264,6 +5273,7 @@ tail capricious-hellraiser/choose-and-copy
 tail card-name/a-girl-and-her-dogs-name-the-dog
 tail card-name/day-of-the-moon-goad
 tail card-name/old-d094-dementia-sliver
+tail card-name/s82-gap8-g024-mise
 tail card-name/s82-old-b321-infinite-obliteration
 tail card-name/s82-old-b426-slaughter-games
 tail card-name/s82-old-b581-tunnel-vision
