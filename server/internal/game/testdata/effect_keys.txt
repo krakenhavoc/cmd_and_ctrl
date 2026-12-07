@@ -482,6 +482,7 @@ body monarch/crown
 body monarch/draw
 body msc-m5/origin-of-thor-counter
 body my-undead-horde-awakens/abandon
+body myra-the-magnificent/copy-and-cast
 body narset-of-the-ancient-way/damage
 body nature-shields-its-own/abandon
 body necropotence/deliver-exiled
@@ -2702,6 +2703,7 @@ condition ltb/mechtitan-token
 condition ltb/the-listed-object
 condition ltb/ugin-the-ineffable-spirit
 condition monarch/an-opponent-became
+condition myra-the-magnificent/visited
 condition nuka-nuke-launcher/defender-casts-a-spell
 condition ogre-geargrabber/lost-control-of-the-equipment
 condition old-b050/any-creature-blocks
@@ -4791,6 +4793,7 @@ run prompt-run/mirkwood-trapper-pump
 run prompt-run/momentum-breaker-discard
 run prompt-run/mukotai-soulripper-grow
 run prompt-run/multiple-choice-bounce
+run prompt-run/myra-the-magnificent-attraction
 run prompt-run/myrkuls-edict-done
 run prompt-run/nahiris-lithoforming-sacrifice
 run prompt-run/namazu-trader-surveil
