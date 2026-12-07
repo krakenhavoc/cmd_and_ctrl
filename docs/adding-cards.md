@@ -220,6 +220,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Plane cards (ADR 0216 slice 4, #4870)](#plane-cards-adr-0216-slice-4-4870)
   - [Phenomenon cards (ADR 0216 slice 5, #6479)](#phenomenon-cards-adr-0216-slice-5-6479)
   - [Planechase slice 6 (S8-07, #6479)](#planechase-slice-6-s8-07-6479)
+  - [Planar zone II: a plane's activated abilities and granted suspend (S9-02, #6479)](#planar-zone-ii-a-planes-activated-abilities-and-granted-suspend-s9-02-6479)
   - [Wall-clock timers (S7-27, #6479)](#wall-clock-timers-s7-27-6479)
   - [Playtest and Secret Lair planes (S7-02, #6479)](#playtest-and-secret-lair-planes-s7-02-6479)
   - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
@@ -18184,6 +18185,29 @@ The engine half is `game/planechase_slice6.go`; the card shapes are in
   as it finds an emblem, but nothing offers the row: the plane's
   `CardView` carries no `zone_abilities`, the planar panel has no button,
   and the legal-move enumerator does not walk the planar zone.
+
+### Planar zone II: a plane's activated abilities and granted suspend (S9-02, #6479)
+
+- **A plane's activated ability** (CR 311.4) is an ordinary `Activated` row with
+  `Zones: []game.ZoneKind{game.ZoneCommand}` (Waffle Hovel's `{5}` fight,
+  Mysterious Planet's station). `ActivateCatalogAbility` finds the face-up plane
+  after the card index and the emblems (`game/planar_activation.go`), and only the
+  planar controller may activate it (CR 901.6, `MayActivate`). The legal-move
+  enumerator walks the face-up planes the seat controls, the view stamps the rows
+  on the plane's CardView for that seat alone, and the planar zone draws a button
+  per row (`L.planeAbility`). Counters an ability puts on "this Planet" go through
+  `g.PutCountersOnFaceUpPlanarCardForEffect`; a trigger that reads them reads
+  `source.Counters` (the harvester hands it the face-up card).
+- **Mana abilities of a plane are not walked**: the mana path, its enumerator walk
+  and the view visit only `game.supportedManaAbilityZones`. The Food Court waits on
+  that.
+- **"Any time you could cast a sorcery, you may exile a nonland card from your hand
+  with X time counters on it, where X is its mana value. If the exiled card doesn't
+  have suspend, it gains suspend."** (Talon Gates) is a `SpecialActionGrant` of
+  suspend in the hand with `SuspendAtManaValue`: an offer at cost `"{0}"`
+  (`game.GrantedSuspendCost`) taken at sorcery timing whatever the card's own
+  window (`SpecialActionOfferTimingOKLocked`), exiling the card through
+  `GainSuspendExileTail`.
 
 ### Wall-clock timers (S7-27, #6479)
 
