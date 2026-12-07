@@ -38,6 +38,7 @@ package game
 import (
 	"strconv"
 	"strings"
+	"unicode"
 
 	"github.com/google/uuid"
 )
@@ -310,7 +311,49 @@ const (
 	// name, or a face-down one (CR 708.2). Appended last so every earlier kind
 	// keeps its value.
 	ProtectionQualityNamelessCreatures
+	// ProtectionQualityNameStickerLetter is "protection from names that
+	// start with the same letter as a name sticker on it" (Knight in _____
+	// Armor, S82 S9-20): the source's name as the layers give it starts
+	// with the first letter of a name sticker on the protected object (CR
+	// 123.6). The letters live on the protected card, not in the token, so
+	// the reader binds them into Value (bindProtectionQuality), and no
+	// sticker binds nothing, which matches no source. Appended last so every
+	// earlier kind keeps its value.
+	ProtectionQualityNameStickerLetter
 )
+
+// ProtectionFromNameStickerLetters is the token for "protection from names
+// that start with the same letter as a name sticker on it" (Knight in _____
+// Armor).
+const ProtectionFromNameStickerLetters = protectionPrefix + protectionNameStickerLetters
+
+// protectionNameStickerLetters is the quality of ProtectionFromNameStickerLetters,
+// lowercase.
+const protectionNameStickerLetters = "names that start with the same letter as a name sticker on it"
+
+// nameStickerInitials are the first letters, lowercased, of the name
+// stickers on c, without repeats, in the order they went on.
+func nameStickerInitials(c *Card) string {
+	var out []rune
+	for _, w := range nameStickerWords(c.Stickers) {
+		if r, ok := firstLetter(w); ok && !strings.ContainsRune(string(out), r) {
+			out = append(out, r)
+		}
+	}
+	return string(out)
+}
+
+// firstLetter is the first letter of s, lowercased, skipping anything that
+// is not a letter (CR 123.6d's reading of a sticker's letters, as
+// StickerBeginsWith).
+func firstLetter(s string) (rune, bool) {
+	for _, r := range s {
+		if unicode.IsLetter(r) {
+			return unicode.ToLower(r), true
+		}
+	}
+	return 0, false
+}
 
 // ProtectionFromNamelessCreatures is the token for "protection from creatures
 // with no names" (Fear of Forgetting Names).
@@ -448,6 +491,8 @@ func (k ProtectionQualityKind) String() string {
 		return "two_word_names"
 	case ProtectionQualityNamelessCreatures:
 		return "nameless_creatures"
+	case ProtectionQualityNameStickerLetter:
+		return "name_sticker_letter"
 	}
 	return ""
 }
@@ -774,6 +819,8 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityCollectorEven, Printed: printed}, true
 	case "two-word names":
 		return ProtectionQuality{Kind: ProtectionQualityTwoWordNames, Printed: printed}, true
+	case protectionNameStickerLetters:
+		return ProtectionQuality{Kind: ProtectionQualityNameStickerLetter, Printed: printed}, true
 	case protectionColorless:
 		return ProtectionQuality{Kind: ProtectionQualityColorless, Printed: printed}, true
 	}
@@ -1160,6 +1207,8 @@ func bindProtectionQuality(c *Card, q ProtectionQuality) ProtectionQuality {
 		if q.Holder == uuid.Nil {
 			q.Holder = c.Controller
 		}
+	case ProtectionQualityNameStickerLetter:
+		q.Value = nameStickerInitials(c)
 	}
 	return q
 }
@@ -1290,6 +1339,13 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return ok && n%2 == 0
 	case ProtectionQualityTwoWordNames:
 		return len(strings.Fields(src.Name)) == 2
+	case ProtectionQualityNameStickerLetter:
+		// The name's first character: a name that starts with no letter
+		// ("_____ Goblin") starts with none of the stickers' letters.
+		for _, r := range strings.TrimSpace(src.Name) {
+			return unicode.IsLetter(r) && strings.ContainsRune(q.Value, unicode.ToLower(r))
+		}
+		return false
 	case ProtectionQualityColorless:
 		// CR 105.2c. The snapshot's colours are the post-layer ones, so
 		// an artifact an effect made red is not colourless and a
