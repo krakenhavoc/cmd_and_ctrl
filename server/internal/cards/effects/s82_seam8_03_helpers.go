@@ -136,3 +136,21 @@ func SacrificeTokensCreatedWithSource(g *game.Game, item *game.StackItem) error 
 	}
 	return g.SacrificeAllKeyedForEffect(item.SourceCardID, mine, game.KeyedTail{})
 }
+
+// ChooseCatalogCardName asks ctx's controller, as the effect resolves, to
+// choose a card name among the catalog cards with the filter's quality ("choose
+// a creature card name with an identical mana cost", Killer Cosplay), and
+// hands the chosen name to `then` as its Word. The vocabulary is closed: the
+// card named is then copied, so it must be a catalog card (the owner's Q2 a).
+// False, with nothing queued and `then` not run, when no catalog card matches.
+func ChooseCatalogCardName(ctx *Context, f game.CatalogCardFilter, reason string, then game.KeyedTail) bool {
+	names := game.CatalogCardNamesForEffect(f)
+	return ctx.Game.QueueCatalogCardNameChoiceKeyedForEffect(ctx.Controller(), ctx.Source(), reason, names, then) != uuid.Nil
+}
+
+// CatalogTemplateNamed is the printed template of the catalog card with the
+// chosen name and the filter's quality ("the card with the chosen name"), or
+// false.
+func CatalogTemplateNamed(name string, f game.CatalogCardFilter) (game.Card, bool) {
+	return game.CatalogTemplateNamedForEffect(name, f)
+}

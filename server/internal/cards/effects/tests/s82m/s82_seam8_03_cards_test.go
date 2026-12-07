@@ -35,6 +35,7 @@ func TestS803CardsAreRegisteredFull(t *testing.T) {
 		s803Yargle: "Happy Yargle Day!", s803Pandora: "Pandora's Box", s803Stax: "Form of the Stax Player",
 		s803Confluence: "Mysterious Confluence", s803Prince: "Really Charming Prince",
 		s803AshLizard: "The Ash Lizard", s803CrabQueen: "The Crab Queen",
+		s803KillerCosplay: "Killer Cosplay",
 	} {
 		effectstest.StdRegisteredFull(t, oracle, name)
 	}
@@ -562,4 +563,85 @@ func TestS803HappyYargleDayChaosOffersAFreeCopyOfOneOfFive(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	s803FreeOfferOfOne(t, g, active, five)
 	effectstest.DeclineResolutionCast(t, g, active.ID)
+}
+
+// --- the closed card-name prompt -------------------------------------------
+
+const s803KillerCosplay = "b6117038-b491-448a-ac06-f9fa618eb7ac"
+
+// s803NamePrompt is the open card-name prompt addressed to `who`, or nil.
+func s803NamePrompt(g *game.Game, who uuid.UUID) *game.PendingChoice {
+	var out *game.PendingChoice
+	g.ReadSnapshot(func() {
+		for _, c := range g.PendingChoices {
+			if c != nil && c.Kind == game.PendingChoiceCardName && c.Chooser == who {
+				cp := *c
+				out = &cp
+			}
+		}
+	})
+	return out
+}
+
+// --- Killer Cosplay --------------------------------------------------------
+
+func TestS803KillerCosplayMakesTheCreatureACopyOfANamedCardWithItsManaCost(t *testing.T) {
+	s803Install(t,
+		s803Card("pool-elf", "Pool Elf", "Creature — Elf", "{G}{1}", 1, 4),
+		s803Card("pool-bear", "Pool Bear", "Creature — Bear", "{1}{G}", 2, 2),
+		s803Card("pool-growth", "Pool Growth", "Instant", "{1}{G}", 0, 0),
+		s803Card("pool-ogre", "Pool Ogre", "Creature — Ogre", "{2}", 3, 3))
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	bear := effectstest.B27Push(g, me.ID, "Grizzly Bears", "Creature — Bear", "", "{1}{G}", 2, 2, "G")
+	other := effectstest.B27Push(g, me.ID, "Hill Giant", "Creature — Giant", "", "{3}{R}", 3, 3, "R")
+	cosplay := effectstest.PushCatalogPermanent(g, me.ID, "Killer Cosplay", "Artifact — Equipment", s803KillerCosplay, false)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.B06AddMana(me, "C", "C", "C")
+	effectstest.EquipTo(t, g, me.ID, cosplay, bear)
+	effectstest.PassPriorityAroundTable(t, g)
+
+	prompt := s803NamePrompt(g, me.ID)
+	if prompt == nil {
+		t.Fatal("no card-name prompt after Killer Cosplay became attached")
+	}
+	if !slices.Equal(prompt.NameVocabulary, []string{"Pool Bear", "Pool Elf"}) {
+		t.Errorf("offered %v, want the creature cards costing {1}{G}: [Pool Bear Pool Elf]", prompt.NameVocabulary)
+	}
+	for _, bad := range []string{"Pool Ogre", "Pool Growth", "Grizzly Bears"} {
+		if err := g.ResolveCardNameChoice(prompt.ID, me.ID, bad); err == nil {
+			t.Errorf("the prompt took %q", bad)
+		}
+	}
+	if err := g.ResolveCardNameChoice(prompt.ID, me.ID, "Pool Elf"); err != nil {
+		t.Fatalf("name Pool Elf: %v", err)
+	}
+	now := effectstest.AegisCardNow(g, bear)
+	if now.Name != "Pool Elf" || now.Power != 1 || now.Toughness != 4 {
+		t.Fatalf("the creature is %q %d/%d, want a 1/4 Pool Elf", now.Name, now.Power, now.Toughness)
+	}
+	// Moving the Equipment ends the copy (the creature is unattached).
+	effectstest.B06AddMana(me, "C", "C", "C")
+	effectstest.EquipTo(t, g, me.ID, cosplay, other)
+	if got := effectstest.AegisCardNow(g, bear).Name; got != "Grizzly Bears" {
+		t.Errorf("the old host is still %q after Killer Cosplay moved", got)
+	}
+}
+
+func TestS803KillerCosplayWithNoCreatureCardOfThatCostAsksNothing(t *testing.T) {
+	s803Install(t, s803Card("pool-ogre", "Pool Ogre", "Creature — Ogre", "{2}", 3, 3))
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	bear := effectstest.B27Push(g, me.ID, "Grizzly Bears", "Creature — Bear", "", "{1}{G}", 2, 2, "G")
+	cosplay := effectstest.PushCatalogPermanent(g, me.ID, "Killer Cosplay", "Artifact — Equipment", s803KillerCosplay, false)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.B06AddMana(me, "C", "C", "C")
+	effectstest.EquipTo(t, g, me.ID, cosplay, bear)
+	effectstest.PassPriorityAroundTable(t, g)
+	if p := s803NamePrompt(g, me.ID); p != nil {
+		t.Errorf("asked for a name with nothing to name: %v", p.NameVocabulary)
+	}
+	if got := effectstest.AegisCardNow(g, bear).Name; got != "Grizzly Bears" {
+		t.Errorf("the creature is %q", got)
+	}
 }
