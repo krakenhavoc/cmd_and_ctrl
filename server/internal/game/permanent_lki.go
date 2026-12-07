@@ -376,7 +376,7 @@ func permanentInfoOf(c *Card) PermanentInfo {
 		ManaValue:       c.ManaValue(),
 		RingBearer:      IsRingBearerOf(*c, c.Controller),
 		CastThisTurn:    c.Provenance.CastThisTurn,
-		Printed:         c.Printed.ProtectionFacts(),
+		Printed:         lastKnownPrintedFacts(c),
 		Goaded:          c.Goaded(),
 		Suspected:       c.Suspected,
 		Renowned:        c.Renowned,

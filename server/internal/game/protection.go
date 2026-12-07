@@ -36,6 +36,7 @@ package game
 // See docs/decisions/0072-protection.md.
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 
@@ -310,7 +311,25 @@ const (
 	// name, or a face-down one (CR 708.2). Appended last so every earlier kind
 	// keeps its value.
 	ProtectionQualityNamelessCreatures
+	// ProtectionQualityArtTag is a quality of the source's artwork: Value is
+	// a Scryfall Tagger slug (cards/art_tags.json) the art is known to show.
+	// "Protection from loose lips" (Knight of the Kitchen Sink, Unstable:
+	// "Nothing with an open mouth in its artwork can block, target, deal
+	// damage to, or attach to this creature.") is the slug "open-mouth". An
+	// artwork whose tags are unknown is not stopped. S82 GAP9, owner answer
+	// Q25 (b). Appended last.
+	ProtectionQualityArtTag
 )
+
+// ProtectionFromLooseLips is the token for "protection from loose lips"
+// (Knight of the Kitchen Sink): nothing with an open mouth in its artwork.
+const ProtectionFromLooseLips = protectionPrefix + "loose lips"
+
+// protectionArtQualities maps an art quality's printed words to the Tagger
+// slug it reads.
+var protectionArtQualities = map[string]string{
+	"loose lips": "open-mouth",
+}
 
 // ProtectionFromNamelessCreatures is the token for "protection from creatures
 // with no names" (Fear of Forgetting Names).
@@ -448,6 +467,8 @@ func (k ProtectionQualityKind) String() string {
 		return "two_word_names"
 	case ProtectionQualityNamelessCreatures:
 		return "nameless_creatures"
+	case ProtectionQualityArtTag:
+		return "art_tag"
 	}
 	return ""
 }
@@ -774,6 +795,11 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityCollectorEven, Printed: printed}, true
 	case "two-word names":
 		return ProtectionQuality{Kind: ProtectionQualityTwoWordNames, Printed: printed}, true
+	}
+	if slug, ok := protectionArtQualities[lower]; ok {
+		return ProtectionQuality{Kind: ProtectionQualityArtTag, Value: slug, Printed: printed}, true
+	}
+	switch lower {
 	case protectionColorless:
 		return ProtectionQuality{Kind: ProtectionQualityColorless, Printed: printed}, true
 	}
@@ -1290,6 +1316,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return ok && n%2 == 0
 	case ProtectionQualityTwoWordNames:
 		return len(strings.Fields(src.Name)) == 2
+	case ProtectionQualityArtTag:
+		return src.SourceArtTagged && slices.ContainsFunc(src.SourceArtTags, func(t string) bool { return strings.EqualFold(t, q.Value) })
 	case ProtectionQualityColorless:
 		// CR 105.2c. The snapshot's colours are the post-layer ones, so
 		// an artifact an effect made red is not colourless and a
@@ -1459,4 +1487,6 @@ func stampSourceFacts(ch *Characteristic, c *Card, x int) {
 	// The printing's facts (S7-10): the border, watermark and collector
 	// number qualities of S82 gap7 f168.
 	ch.SourcePrinted = c.Printed
+	// What its artwork shows, for the face that is up (S82 GAP9, Q25 b).
+	ch.SourceArtTags, ch.SourceArtTagged = c.printedArt()
 }

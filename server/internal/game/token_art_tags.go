@@ -52,3 +52,23 @@ func tokenArtFacts(scryfallID string) *PrintedFacts {
 	}
 	return p
 }
+
+// lastKnownPrintedFacts is the part of c's printed facts a departed
+// permanent keeps (PermanentInfo.Printed): the protection facts of S82 gap7
+// f168, and what its artwork showed for the face that was up, so
+// "protection from loose lips" still reads a source that has left.
+func lastKnownPrintedFacts(c *Card) *PrintedFacts {
+	p := c.Printed.ProtectionFacts()
+	tags, tagged := c.printedArt()
+	if !tagged {
+		return p
+	}
+	if p == nil {
+		p = &PrintedFacts{}
+	}
+	p.ArtTagged = true
+	if len(tags) > 0 {
+		p.ArtTags = append([]string(nil), tags...)
+	}
+	return p
+}

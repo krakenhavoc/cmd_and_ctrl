@@ -124,6 +124,15 @@ type Characteristic struct {
 	// printing (a token, a copy of a card, an ability of one), which matches
 	// none of those qualities. Never serialized and never mutated.
 	SourcePrinted *PrintedFacts `json:"-"`
+	// SourceArtTagged and SourceArtTags are what the source's artwork shows
+	// (Card.PrintedArtShows' answer, for the face that is up, or as a
+	// departed permanent last had it): "protection from loose lips" (Knight
+	// of the Kitchen Sink, "nothing with an open mouth in its artwork", S82
+	// GAP9 Q25 b) reads them. A token is judged by its own art
+	// (token_art_tags.go). Written only by the source-snapshot builders, like
+	// the facts above; never serialized and never mutated.
+	SourceArtTagged bool     `json:"-"`
+	SourceArtTags   []string `json:"-"`
 
 	// AbilitiesRemoved records that a CR 613.1f ability-removing
 	// continuous effect ("loses all abilities", "is a colorless

@@ -577,6 +577,9 @@ func lastKnownSourceCharacteristics(rec PermanentInfo) *Characteristic {
 	ch.SourceCastThisTurn = rec.CastThisTurn
 	ch.SourceCounters = copyCounterMap(rec.Counters)
 	ch.SourcePrinted = rec.Printed
+	if rec.Printed != nil {
+		ch.SourceArtTags, ch.SourceArtTagged = rec.Printed.ArtTags, rec.Printed.ArtTagged
+	}
 	return ch
 }
 

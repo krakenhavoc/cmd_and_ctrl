@@ -1,0 +1,222 @@
+package testsg
+
+import (
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// gap9_h042_cards_test.go — S82 GAP9 batch h042 (owner answer Q25 (b)): the
+// token-reaching art cards, on the token illustrations added to the art tags.
+// Knight of the Kitchen Sink (loose lips), Sly Spy x2, Don't Try This at Home.
+
+const (
+	h042Knight     = "2e4009bf-6afc-43b6-8812-1f1d3b20d8e2"
+	h042SpyRight   = "8ca76d15-a3b8-424e-920a-66d28da6ef62"
+	h042SpyLeft    = "25aa7281-faf7-44a0-8969-112f40419796"
+	h042DontTryOID = "850e5010-9cd1-42bf-9309-14058714cc75"
+)
+
+func h042Table(t *testing.T) (*game.Game, *game.Player, *game.Player) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	return g, g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+}
+
+// h042Art is a printing whose art is known to show `tags` (none for a known
+// artwork that shows nothing).
+func h042Art(tags ...string) *game.PrintedFacts {
+	return &game.PrintedFacts{IllustrationID: uuid.NewString(), ArtTagged: true, ArtTags: tags}
+}
+
+// h042Creature puts a 2/2 with that printing on the battlefield.
+func h042Creature(g *game.Game, owner uuid.UUID, name string, p *game.PrintedFacts) uuid.UUID {
+	id := effectstest.B12Creature(g, owner, name, "Creature — Bear", 2, 2)
+	g.WithWriteLock(func() {
+		if c := effectstest.FindBattlefieldCardForTest(g, id); c != nil {
+			c.Printed = p
+		}
+	})
+	return id
+}
+
+// h042TokenArt draws every token with one printing whose art shows `tags`
+// (known), for the rest of the test; printing "" draws tokens with no art.
+func h042TokenArt(t *testing.T, printing string, tags ...string) {
+	t.Helper()
+	prevResolver, prevTags := game.TokenArtResolver, game.PrintingArtTags
+	t.Cleanup(func() { game.TokenArtResolver, game.PrintingArtTags = prevResolver, prevTags })
+	game.TokenArtResolver = func(game.TokenArtRequest) string { return printing }
+	game.PrintingArtTags = func(id string) (string, []string, bool) {
+		if id != printing {
+			return "", nil, false
+		}
+		return "ill-" + printing, tags, true
+	}
+}
+
+// h042Token creates one 2/2 creature token for `owner`.
+func h042Token(t *testing.T, g *game.Game, owner uuid.UUID, name string) uuid.UUID {
+	t.Helper()
+	var id uuid.UUID
+	g.WithWriteLock(func() {
+		made, err := g.CreateTokensForEffect(owner, game.Card{Name: name, TypeLine: "Token Creature — " + name, Power: 2, Toughness: 2}, 1, game.TokenEntryOptions{})
+		if err != nil || len(made) != 1 {
+			t.Fatalf("create token: %v %v", made, err)
+		}
+		id = made[0]
+	})
+	return id
+}
+
+func TestH042CardsAreFullWithNoCaveats(t *testing.T) {
+	for oracle, name := range map[string]string{
+		h042Knight: "Knight of the Kitchen Sink", h042SpyRight: "Sly Spy", h042SpyLeft: "Sly Spy",
+		h042DontTryOID: "Don't Try This at Home",
+	} {
+		spec, ok := effects.Lookup(oracle)
+		if !ok {
+			t.Errorf("%s (%s) is not in the catalog", name, oracle)
+			continue
+		}
+		if spec.Name != name || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+			t.Errorf("%s: name %q, completeness %v, caveats %v", oracle, spec.Name, spec.Completeness, spec.Caveats)
+		}
+	}
+}
+
+// --- Knight of the Kitchen Sink (loose lips) --------------------------------
+
+func h042Knight2(g *game.Game, owner uuid.UUID) uuid.UUID {
+	knight := effectstest.PushCatalogPermanent(g, owner, "Knight of the Kitchen Sink", "Artifact Creature — Cyborg Knight", h042Knight, false)
+	g.WithWriteLock(func() {
+		c := effectstest.FindBattlefieldCardForTest(g, knight)
+		c.Power, c.Toughness = 2, 2
+	})
+	return knight
+}
+
+func TestH042KnightIsAFirstStrikerWithProtectionFromLooseLips(t *testing.T) {
+	g, me, _ := h042Table(t)
+	knight := h042Knight2(g, me.ID)
+	for _, kw := range []string{"first strike", "protection from loose lips"} {
+		if !effectstest.HasKeywordOnBattlefield(t, g, knight, kw) {
+			t.Errorf("no %q", kw)
+		}
+	}
+	q, ok := game.ParseProtectionQuality("protection from loose lips")
+	if !ok || q.Kind != game.ProtectionQualityArtTag || q.Value != "open-mouth" {
+		t.Fatalf("parsed %+v %v", q, ok)
+	}
+	for _, tc := range []struct {
+		name string
+		ch   game.Characteristic
+		want bool
+	}{
+		{"an open mouth", game.Characteristic{SourceArtTagged: true, SourceArtTags: []string{"fire", "open-mouth"}}, true},
+		{"a closed mouth", game.Characteristic{SourceArtTagged: true, SourceArtTags: []string{"fire"}}, false},
+		{"unknown art", game.Characteristic{}, false},
+	} {
+		if got := q.Matches(&tc.ch); got != tc.want {
+			t.Errorf("%s: %v, want %v", tc.name, got, tc.want)
+		}
+	}
+}
+
+func TestH042KnightIsProtectedFromOpenMouthedSourcesDamageAndTargets(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		p         *game.PrintedFacts
+		protected bool
+	}{
+		{"open mouth", h042Art("open-mouth", "teeth"), true},
+		{"known, no open mouth", h042Art("sword"), false},
+		{"unknown art", &game.PrintedFacts{IllustrationID: uuid.NewString()}, false},
+		{"no printing", nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g, me, opp := h042Table(t)
+			knight := h042Knight2(g, me.ID)
+			src := h042Creature(g, opp.ID, "Source", tc.p)
+			effectstest.Pr6Damage(t, g, src, knight, 1)
+			if dealt := effectstest.Pr6Marked(g, knight) > 0; dealt == tc.protected {
+				t.Errorf("damage dealt=%v, protected=%v", dealt, tc.protected)
+			}
+			var targetable bool
+			g.WithWriteLock(func() {
+				kc := effectstest.FindBattlefieldCardForTest(g, knight)
+				sc := effectstest.FindBattlefieldCardForTest(g, src)
+				targetable = game.CanBeTargetedBy(kc, game.ZoneBattlefield, game.SourceObject(opp.ID, sc))
+			})
+			if targetable == tc.protected {
+				t.Errorf("targetable=%v, protected=%v", targetable, tc.protected)
+			}
+		})
+	}
+}
+
+// A token is judged by the art it is drawn with; one with no printed art has
+// no open mouth.
+func TestH042KnightReadsATokensArt(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		printing  string
+		tags      []string
+		protected bool
+	}{
+		{"a token drawn with an open mouth", uuid.NewString(), []string{"open-mouth"}, true},
+		{"a token drawn with a shut mouth", uuid.NewString(), []string{"fang"}, false},
+		{"a token with no printed art", "", nil, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h042TokenArt(t, tc.printing, tc.tags...)
+			g, me, opp := h042Table(t)
+			knight := h042Knight2(g, me.ID)
+			tok := h042Token(t, g, opp.ID, "Goblin")
+			effectstest.Pr6Damage(t, g, tok, knight, 1)
+			if dealt := effectstest.Pr6Marked(g, knight) > 0; dealt == tc.protected {
+				t.Errorf("damage dealt=%v, protected=%v", dealt, tc.protected)
+			}
+		})
+	}
+}
+
+func TestH042KnightCantBeBlockedByAnOpenMouth(t *testing.T) {
+	g, me, opp := h042Table(t)
+	knight := h042Knight2(g, me.ID)
+	mouth := h042Creature(g, opp.ID, "Mouth", h042Art("open-mouth"))
+	shut := h042Creature(g, opp.ID, "Shut", h042Art())
+	effectstest.AdvanceTo(t, g, game.StepBeginCombat)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+	if err := g.DeclareAttacker(knight, opp.ID); err != nil {
+		t.Fatalf("DeclareAttacker: %v", err)
+	}
+	effectstest.LockInAttacks(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AdvanceTo(t, g, game.StepDeclareBlockers)
+	effectstest.BrRefusal(t, g.DeclareBlocker(mouth, knight), game.BlockReasonProtection)
+	if err := g.DeclareBlocker(shut, knight); err != nil {
+		t.Errorf("a creature with a shut mouth was refused: %v", err)
+	}
+}
+
+// A source that has left is judged by its art as it last existed.
+func TestH042KnightIsProtectedFromADepartedOpenMouth(t *testing.T) {
+	g, me, opp := h042Table(t)
+	knight := h042Knight2(g, me.ID)
+	src := h042Creature(g, opp.ID, "Source", h042Art("open-mouth"))
+	effectstest.P1Destroy(t, g, src)
+	if _, ok := effectstest.BattlefieldCard(g, src); ok {
+		t.Fatal("the source did not die")
+	}
+	effectstest.Pr6Damage(t, g, src, knight, 1)
+	if effectstest.Pr6Marked(g, knight) != 0 {
+		t.Error("an open-mouthed source that has since left dealt damage")
+	}
+}
