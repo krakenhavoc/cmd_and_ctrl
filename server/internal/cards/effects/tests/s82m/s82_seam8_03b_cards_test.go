@@ -25,6 +25,8 @@ const (
 
 	s803bInspector = "73d4f654-ecb3-4c8a-abcf-376fc8526cb1"
 
+	s803bRekindling = "85923c82-16c8-4291-b7c0-b8a4b9355804"
+
 	s803bThraben = "caa02547-66e3-4e27-a2d3-5e94f3e7a069"
 	s803bLurrus  = "3bc757c1-3adb-4321-8832-8e1cc9e687f7"
 	s803bCloak   = "15397a59-70a8-441f-abf7-230405a1602b"
@@ -32,13 +34,14 @@ const (
 
 func s803bRegistered() map[string]string {
 	return map[string]string{
-		s803bBarge:     "The Wizardly Barge",
-		s803bQueen:     "The Queen of Wolves",
-		s803bVess:      "The Disciple of Vess",
-		s803bUrza:      "The Urza Finder",
-		s803bDogro:     "The Dogronmaster",
-		s803bJoiner:    "The Joiner of Cats",
-		s803bInspector: "The Inspector Inspector",
+		s803bBarge:      "The Wizardly Barge",
+		s803bQueen:      "The Queen of Wolves",
+		s803bVess:       "The Disciple of Vess",
+		s803bUrza:       "The Urza Finder",
+		s803bDogro:      "The Dogronmaster",
+		s803bJoiner:     "The Joiner of Cats",
+		s803bInspector:  "The Inspector Inspector",
+		s803bRekindling: "Limitless Rekindling",
 	}
 }
 
@@ -52,12 +55,14 @@ func TestS803bCardsAreRegisteredFull(t *testing.T) {
 type s803bFactsPool struct {
 	s803Pool
 	legal map[string][]string
+	sets  map[string][]string
 }
 
 func (p s803bFactsPool) CatalogCardFacts() []game.CatalogCardFacts {
 	out := p.s803Pool.CatalogCardFacts()
 	for i := range out {
 		out[i].Legal = p.legal[out[i].OracleID]
+		out[i].Sets = p.sets[out[i].OracleID]
 	}
 	return out
 }
@@ -467,4 +472,47 @@ func s803bCastFreeCreature(t *testing.T, g *game.Game, p *game.Player, name, typ
 	}
 	effectstest.PassPriorityAroundTable(t, g)
 	return id
+}
+
+// --- Limitless Rekindling ---------------------------------------------------
+
+func TestS803bLimitlessRekindlingConjuresAnEclipsedSpellIntoExileToCastFree(t *testing.T) {
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = s803bFactsPool{
+		s803Pool: s803Pool{cards: []game.Card{
+			s803Card("pool-reprint", "Old Reprint", "Instant", "{1}{R}", 0, 0),
+			s803Card("pool-other-set", "Other Set Sorcery", "Sorcery", "{1}{R}", 0, 0),
+			s803Card("pool-creature", "Eclipsed Creature", "Creature — Elf", "{1}{G}", 2, 2),
+		}},
+		sets: map[string][]string{
+			"pool-reprint":   {"lrw", "ecl"},
+			"pool-other-set": {"lrw"},
+			"pool-creature":  {"ecl"},
+		},
+	}
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	effectstest.B06AddMana(me, "R", "R", "C", "C", "C")
+	effectstest.CastCatalogSpell(t, g, "Limitless Rekindling", "Kindred Sorcery — Elemental", s803bRekindling, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+	var conjured *game.Card
+	for i := range g.Exile.Cards {
+		if g.Exile.Cards[i].Conjured {
+			conjured = &g.Exile.Cards[i]
+		}
+	}
+	if conjured == nil || conjured.Name != "Old Reprint" || conjured.Owner != me.ID {
+		t.Fatalf("conjured %+v, want my Old Reprint (the only instant or sorcery printed in Lorwyn Eclipsed)", conjured)
+	}
+	free := false
+	for _, p := range me.CastPermissions {
+		if p.Zone == game.ZoneExile && p.Cost == "{0}" && len(p.Cards) == 1 && p.Cards[0].ID == conjured.InstanceID {
+			free = true
+		}
+	}
+	if !free {
+		t.Error("the conjured card may not be cast without paying its mana cost")
+	}
 }

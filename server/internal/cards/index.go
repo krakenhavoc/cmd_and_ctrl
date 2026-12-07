@@ -228,6 +228,11 @@ type Card struct {
 	// Zero on a card built by hand and on a record the dump holds only once.
 	OriginalSetCode string `json:"-"`
 	PrintingSets    int    `json:"-"`
+	// PrintedInSets is the codes of those different sets, sorted (S82 GAP8
+	// g012, #6479): "a card from the <set> expansion" is a card printed in
+	// it, a reprint included. Shared by every printing of the oracle ID;
+	// never mutated.
+	PrintedInSets []string `json:"-"`
 	// FrameEffects is Scryfall's frame_effects list ("showcase",
 	// "extendedart", "legendary", ...).
 	FrameEffects []string `json:"frame_effects,omitempty"`
@@ -1236,6 +1241,8 @@ type printHistory struct {
 	original string
 	released string
 	sets     map[string]struct{}
+	// list is sets, sorted, built once by patchPrintHistory.
+	list []string
 }
 
 // historyExcludedSetTypes are the set types whose printings are not releases of
@@ -1272,7 +1279,14 @@ func printHistories(all map[uuid.UUID]Card) map[uuid.UUID]*printHistory {
 func patchPrintHistory[K comparable](m map[K]Card, hist map[uuid.UUID]*printHistory) {
 	for k, c := range m {
 		if h := hist[c.OracleID]; h != nil {
-			c.OriginalSetCode, c.PrintingSets = h.original, len(h.sets)
+			if h.list == nil {
+				h.list = make([]string, 0, len(h.sets))
+				for code := range h.sets {
+					h.list = append(h.list, code)
+				}
+				sort.Strings(h.list)
+			}
+			c.OriginalSetCode, c.PrintingSets, c.PrintedInSets = h.original, len(h.sets), h.list
 			m[k] = c
 		}
 	}

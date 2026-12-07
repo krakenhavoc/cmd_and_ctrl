@@ -97,3 +97,41 @@ var tappedAttackingCatalogCopyChosen = OptionPickThen("option-pick/seam8-03b-tap
 	}
 	return createTappedAttackingCatalogCopy(ctx, r.Words[0], r.Carry[r.Index])
 })
+
+// ConjureRandomCatalogCardIntoExileCastFree is "conjure a random <quality>
+// card into exile. Until end of turn, you may cast that card without paying
+// its mana cost" (Limitless Rekindling; Oko, Lord of the Fae's emblem): one
+// catalog card with the filter's quality, drawn on the keyed pick stream,
+// conjured face up into exile for ctx's controller, and a cast permission
+// over that one object, free, at its normal timing, until end of turn
+// (CR 601.2). Nothing with no pool or no match.
+func ConjureRandomCatalogCardIntoExileCastFree(ctx *Context, f game.CatalogCardFilter, sourceName, label string) error {
+	ids, err := ctx.Game.ConjureRandomCatalogCardForEffect(game.ConjureSpec{
+		Player: ctx.Controller(),
+		Source: ctx.Source(),
+		Zone:   game.ZoneExile,
+	}, f)
+	if err != nil || len(ids) == 0 {
+		return err
+	}
+	var cards []game.Card
+	for _, id := range ids {
+		if c, ok := ctx.Game.LookupCardForEffect(id); ok {
+			cards = append(cards, c)
+		}
+	}
+	if len(cards) == 0 {
+		return nil
+	}
+	ctx.Game.GrantCastPermissionToCardsForEffect(game.CastPermission{
+		Player:     ctx.Controller(),
+		Zone:       game.ZoneExile,
+		Duration:   ctx.Game.UntilEndOfTurnDuration(),
+		Cost:       "{0}",
+		CastOnly:   true,
+		Source:     ctx.Source(),
+		SourceName: sourceName,
+		Label:      label,
+	}, cards)
+	return nil
+}
