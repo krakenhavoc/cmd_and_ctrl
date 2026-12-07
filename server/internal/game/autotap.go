@@ -933,6 +933,9 @@ type tapSource struct {
 	// Legendary is Snow for {L} (S82 #6479): the source's own slots make
 	// mana from a legendary source.
 	Legendary bool
+	// Rainbow is Snow for {Z} (S8-19): the source could add two or more
+	// colours of mana, so its own slots make rainbow mana.
+	Rainbow bool
 
 	// PinnedSlots fixes the colour of each of the source's own slots
 	// for a candidate the planner expanded per pick (ADR 0074 amendment,
@@ -1172,6 +1175,7 @@ func gatherSourcesRaw(g *Game, controller uuid.UUID, excluded map[uuid.UUID]bool
 				// #5986: what pays an {S} (CR 107.4h).
 				Snow:      kinds.Has(ManaSourceSnow),
 				Legendary: kinds.Has(ManaSourceLegendary),
+				Rainbow:   kinds.Has(ManaSourceRainbow),
 				// #3853: what this ability's spend riders would do for
 				// the spell being cast.
 				RiderRank: wish.riderRank(picked.SpendRiders),
@@ -2485,6 +2489,9 @@ func (s tapSource) slotKinds(k int) ManaSourceKinds {
 	}
 	if s.Legendary {
 		out |= ManaSourceLegendary
+	}
+	if s.Rainbow {
+		out |= ManaSourceRainbow
 	}
 	return out
 }

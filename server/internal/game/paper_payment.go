@@ -200,6 +200,9 @@ func (s paperShortfall) sourceKinds() ManaSourceKinds {
 		if r.req.Legendary {
 			k |= ManaSourceLegendary
 		}
+		if r.req.Rainbow {
+			k |= ManaSourceRainbow
+		}
 	}
 	return k
 }
