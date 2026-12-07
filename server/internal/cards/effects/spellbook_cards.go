@@ -4079,5 +4079,2207 @@ const spellbookRecordsJSON = `[
 		"oracle_text": "Whenever a player casts their first multicolored spell each turn, each other player draws a card.",
 		"power": "3",
 		"toughness": "1"
+	},
+	{
+		"id": "00ff4cb8-a0e0-4527-a77d-03394065ffe0",
+		"oracle_id": "d91ea728-2d69-42cb-bb5d-e2b058f0d7b1",
+		"name": "Arcane Encyclopedia",
+		"layout": "normal",
+		"type_line": "Artifact — Book",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "{3}, {T}: Draw a card."
+	},
+	{
+		"id": "3c39b0ce-db4c-472c-b68e-07e6ba3a4588",
+		"oracle_id": "9a440122-a015-4af2-b270-37f019884458",
+		"name": "Diamond Mare",
+		"layout": "normal",
+		"type_line": "Artifact Creature — Horse",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "As this creature enters, choose a color.\nWhenever you cast a spell of the chosen color, you gain 1 life.",
+		"power": "1",
+		"toughness": "3"
+	},
+	{
+		"id": "875df3ef-fab4-455f-bfdb-8f6361b27bf6",
+		"oracle_id": "b544f690-e4bf-4a5b-984d-9256518fd574",
+		"name": "Filigree Familiar",
+		"layout": "normal",
+		"type_line": "Artifact Creature — Fox",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "When this creature enters, you gain 2 life.\nWhen this creature dies, draw a card.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "6f730cc5-828a-4015-a33b-a6c86a50e477",
+		"oracle_id": "df024c55-c008-48ec-a1a5-02ce336e3de6",
+		"name": "Fountain of Renewal",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "At the beginning of your upkeep, you gain 1 life.\n{3}, Sacrifice this artifact: Draw a card."
+	},
+	{
+		"id": "28e619e6-ecc1-49c3-8fa9-ce42becdb9ba",
+		"oracle_id": "9a02a9a7-39d9-4763-85d3-747a0540b60b",
+		"name": "Gilded Lotus",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{5}",
+		"cmc": 5.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "{T}: Add three mana of any one color."
+	},
+	{
+		"id": "525142c3-f17c-4e02-a02d-fa385215aa12",
+		"oracle_id": "25977c02-e2d4-4afd-b12d-37ce4d58f453",
+		"name": "Golden Egg",
+		"layout": "normal",
+		"type_line": "Artifact — Food",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "When this artifact enters, draw a card.\n{1}, {T}, Sacrifice this artifact: Add one mana of any color.\n{2}, {T}, Sacrifice this artifact: You gain 3 life."
+	},
+	{
+		"id": "a7faf99e-f61f-46cb-a275-2e12c41f1e31",
+		"oracle_id": "a7e7cacf-cc2f-45ce-abb1-7b66d1e2fabc",
+		"name": "Guild Globe",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "When this artifact enters, draw a card.\n{2}, {T}, Sacrifice this artifact: Add two mana of different colors."
+	},
+	{
+		"id": "eb25d007-aeff-4282-9623-621302b99bfe",
+		"oracle_id": "3525e263-e29a-49bf-a29f-fb3ce43bbd33",
+		"name": "Heraldic Banner",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "As this artifact enters, choose a color.\nCreatures you control of the chosen color get +1/+0.\n{T}: Add one mana of the chosen color."
+	},
+	{
+		"id": "0364dedb-bdad-405f-b4f1-0a94af79824c",
+		"oracle_id": "4bf0427e-5e87-4d32-ad34-1d8946ab96fd",
+		"name": "Honored Heirloom",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{3}",
+		"cmc": 3.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "{T}: Add one mana of any color.\n{2}, {T}: Exile target card from a graveyard."
+	},
+	{
+		"id": "df087751-b8bf-4db0-a571-fb32f596fc2e",
+		"oracle_id": "a242c9bf-dab6-4996-bb3a-b4356f9ed0c9",
+		"name": "Key to the City",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "{T}, Discard a card: Up to one target creature can't be blocked this turn.\nWhenever this artifact becomes untapped, you may pay {2}. If you do, draw a card."
+	},
+	{
+		"id": "261d621b-4dc3-49a0-a08b-40618270bec6",
+		"oracle_id": "134a9877-5cfb-4a2a-a0f0-930dce45f58b",
+		"name": "Prophetic Prism",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "When this artifact enters, draw a card.\n{1}, {T}: Add one mana of any color."
+	},
+	{
+		"id": "d47544c3-6f49-446c-8e1d-b2969e3b6ece",
+		"oracle_id": "1402c116-194e-49ca-a8c1-09ca659c220c",
+		"name": "Stuffed Bear",
+		"layout": "normal",
+		"type_line": "Artifact",
+		"mana_cost": "{2}",
+		"cmc": 2.0,
+		"colors": [],
+		"color_identity": [],
+		"oracle_text": "{2}: This artifact becomes a 4/4 green Bear artifact creature until end of turn."
+	},
+	{
+		"id": "4d0566fd-3775-48f1-ba22-6e659558c3d3",
+		"oracle_id": "02f3b9c3-f611-4f05-ab3e-b296916efdad",
+		"name": "Zephyr Boots",
+		"layout": "normal",
+		"type_line": "Artifact — Equipment",
+		"mana_cost": "{1}",
+		"cmc": 1.0,
+		"colors": [],
+		"color_identity": [],
+		"keywords": [
+			"Equip"
+		],
+		"oracle_text": "Equipped creature has flying.\nWhenever equipped creature deals combat damage to a player, draw a card, then discard a card.\nEquip {2} ({2}: Attach to target creature you control. Equip only as a sorcery.)"
+	},
+	{
+		"id": "74c6f0ea-689c-4fa7-a350-f5527b4ee2f5",
+		"oracle_id": "02f46271-c90d-4318-9004-74e7bee64a89",
+		"name": "Angel of Destiny",
+		"layout": "normal",
+		"type_line": "Creature — Angel Cleric",
+		"mana_cost": "{3}{W}{W}",
+		"cmc": 5.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying",
+			"Double strike"
+		],
+		"oracle_text": "Flying, double strike\nWhenever a creature you control deals combat damage to a player, you and that player each gain that much life.\nAt the beginning of your end step, if you have at least 15 life more than your starting life total, each player this creature attacked this turn loses the game.",
+		"power": "2",
+		"toughness": "6"
+	},
+	{
+		"id": "98c42f02-6eda-4ef7-929f-b3a2ece9f650",
+		"oracle_id": "28c7f2b6-ba67-4ccf-9e1b-99c89a9d1f72",
+		"name": "Angel of Invention",
+		"layout": "normal",
+		"type_line": "Creature — Angel",
+		"mana_cost": "{3}{W}{W}",
+		"cmc": 5.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying",
+			"Lifelink",
+			"Vigilance",
+			"Fabricate"
+		],
+		"oracle_text": "Flying, vigilance, lifelink\nFabricate 2 (When this creature enters, put two +1/+1 counters on it or create two 1/1 colorless Servo artifact creature tokens.)\nOther creatures you control get +1/+1.",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
+		"id": "546b6ffc-44e3-4994-b84b-6282c6474a1a",
+		"oracle_id": "3c49e98d-d33b-47fa-8b07-b38b367de2c7",
+		"name": "Angel of Sanctions",
+		"layout": "normal",
+		"type_line": "Creature — Angel",
+		"mana_cost": "{3}{W}{W}",
+		"cmc": 5.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying",
+			"Embalm"
+		],
+		"oracle_text": "Flying\nWhen this creature enters, you may exile target nonland permanent an opponent controls until this creature leaves the battlefield.\nEmbalm {5}{W} ({5}{W}, Exile this card from your graveyard: Create a token that's a copy of it, except it's a white Zombie Angel with no mana cost. Embalm only as a sorcery.)",
+		"power": "3",
+		"toughness": "4"
+	},
+	{
+		"id": "dbb38f33-9f51-48cb-9f69-9a62f2c4b907",
+		"oracle_id": "635fe908-6f58-4c9e-ac55-0775a7c6f278",
+		"name": "Angel of Vitality",
+		"layout": "normal",
+		"type_line": "Creature — Angel",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nIf you would gain life, you gain that much life plus 1 instead.\nThis creature gets +2/+2 as long as you have 25 or more life.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "2d5927be-dd6b-4ebb-a7f9-affd66d78b3a",
+		"oracle_id": "3834d3b0-9b66-465a-a8dc-22875a819fd9",
+		"name": "Emancipation Angel",
+		"layout": "normal",
+		"type_line": "Creature — Angel",
+		"mana_cost": "{1}{W}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nWhen this creature enters, return a permanent you control to its owner's hand.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "97a12555-b587-4028-ae23-8085052f0aeb",
+		"oracle_id": "93d1e21b-7326-4aad-9f6e-e0e391845a18",
+		"name": "Enduring Angel // Angelic Enforcer",
+		"layout": "transform",
+		"type_line": "Creature — Angel // Creature — Angel",
+		"cmc": 5.0,
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying",
+			"Transform",
+			"Double strike",
+			"Double"
+		],
+		"card_faces": [
+			{
+				"name": "Enduring Angel",
+				"type_line": "Creature — Angel",
+				"mana_cost": "{2}{W}{W}{W}",
+				"oracle_text": "Flying, double strike\nYou have hexproof.\nIf your life total would be reduced to 0 or less, instead transform this creature and your life total becomes 3. Then if this creature didn't transform this way, you lose the game.",
+				"power": "3",
+				"toughness": "3",
+				"colors": [
+					"W"
+				]
+			},
+			{
+				"name": "Angelic Enforcer",
+				"type_line": "Creature — Angel",
+				"oracle_text": "Flying\nYou have hexproof.\nAngelic Enforcer's power and toughness are each equal to your life total.\nWhenever this creature attacks, double your life total.",
+				"power": "*",
+				"toughness": "*",
+				"colors": [
+					"W"
+				],
+				"color_indicator": [
+					"W"
+				]
+			}
+		]
+	},
+	{
+		"id": "1740ef90-42a6-454d-bb85-b495bb149ca6",
+		"oracle_id": "2ac93092-1a57-4cf7-8f03-1dca86d5c476",
+		"name": "Resplendent Angel",
+		"layout": "normal",
+		"type_line": "Creature — Angel",
+		"mana_cost": "{1}{W}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nAt the beginning of each end step, if you gained 5 or more life this turn, create a 4/4 white Angel creature token with flying and vigilance.\n{3}{W}{W}{W}: Until end of turn, this creature gets +2/+2 and gains lifelink.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "39906ca0-0f52-42fa-8266-add1860c7a4d",
+		"oracle_id": "1fb4c1c1-b10c-463f-a97d-eca9f978e371",
+		"name": "Resplendent Marshal",
+		"layout": "normal",
+		"type_line": "Creature — Angel Warrior",
+		"mana_cost": "{1}{W}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nWhen this creature enters or dies, you may exile another creature card from your graveyard. When you do, put a +1/+1 counter on each creature you control other than this creature that shares a creature type with the exiled card.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "c43a1592-2d28-4244-a579-4deab02e92b5",
+		"oracle_id": "891d2690-7144-4f87-b6ef-96f2469780a9",
+		"name": "Righteous Valkyrie",
+		"layout": "normal",
+		"type_line": "Creature — Angel Cleric",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nWhenever another Angel or Cleric you control enters, you gain life equal to that creature's toughness.\nAs long as you have at least 7 life more than your starting life total, creatures you control get +2/+2.",
+		"power": "2",
+		"toughness": "4"
+	},
+	{
+		"id": "675c227e-3da0-452c-aea2-5c9a7c55f5ca",
+		"oracle_id": "50372c54-359c-4ee6-9e21-1e40ba53652d",
+		"name": "Segovian Angel",
+		"layout": "normal",
+		"type_line": "Creature — Angel",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying",
+			"Vigilance"
+		],
+		"oracle_text": "Flying, vigilance",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "1a57a11f-80ed-46b8-96ce-c8b18cc728b6",
+		"oracle_id": "4b7ac066-e5c7-43e6-9e7e-2739b24a905d",
+		"name": "Serra Angel",
+		"layout": "normal",
+		"type_line": "Creature — Angel",
+		"mana_cost": "{3}{W}{W}",
+		"cmc": 5.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying",
+			"Vigilance"
+		],
+		"oracle_text": "Flying\nVigilance (Attacking doesn't cause this creature to tap.)",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "45b763f8-da38-4cef-933a-d8541745aec5",
+		"oracle_id": "14bc9e20-a6ad-4eca-8c5c-5459ce078d9a",
+		"name": "Sigardian Savior",
+		"layout": "normal",
+		"type_line": "Creature — Angel",
+		"mana_cost": "{3}{W}{W}",
+		"cmc": 5.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nWhen this creature enters, if you cast it, return up to two target creature cards with mana value 2 or less from your graveyard to the battlefield.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "0af326f4-2eaa-44d1-b8d6-2e835f3850b7",
+		"oracle_id": "b6b4c459-9c8b-4b95-8706-05d972b8daea",
+		"name": "Stalwart Valkyrie",
+		"layout": "normal",
+		"type_line": "Creature — Angel Warrior",
+		"mana_cost": "{3}{W}",
+		"cmc": 4.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "You may pay {1}{W} and exile a creature card from your graveyard rather than pay this spell's mana cost.\nFlying",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
+		"id": "e976523b-55cf-4cc0-b537-bb7c629004b4",
+		"oracle_id": "18a5e71e-eb75-4ac7-bedd-2220aaa24f78",
+		"name": "Valkyrie Harbinger",
+		"layout": "normal",
+		"type_line": "Creature — Angel Cleric",
+		"mana_cost": "{4}{W}{W}",
+		"cmc": 6.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying",
+			"Lifelink"
+		],
+		"oracle_text": "Flying\nLifelink (Damage dealt by this creature also causes you to gain that much life.)\nAt the beginning of each end step, if you gained 4 or more life this turn, create a 4/4 white Angel creature token with flying and vigilance.",
+		"power": "4",
+		"toughness": "5"
+	},
+	{
+		"id": "9577d16a-e6ed-4d98-b90f-2abfc9b9586a",
+		"oracle_id": "6d37ba4b-ff56-4eec-9dc2-2d7f357dc9c9",
+		"name": "Youthful Valkyrie",
+		"layout": "normal",
+		"type_line": "Creature — Angel",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nWhenever another Angel you control enters, put a +1/+1 counter on this creature.",
+		"power": "1",
+		"toughness": "3"
+	},
+	{
+		"id": "27591452-2750-4eed-bded-832bdee79e00",
+		"oracle_id": "f4aed3d2-04f5-49a4-a6be-d3cf097903f8",
+		"name": "Bristling Boar",
+		"layout": "normal",
+		"type_line": "Creature — Boar",
+		"mana_cost": "{3}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "This creature can't be blocked by more than one creature.",
+		"power": "4",
+		"toughness": "3"
+	},
+	{
+		"id": "bcab8f40-aa49-47c0-a065-2e09286adfef",
+		"oracle_id": "e1f3f377-c7b1-474c-aed6-78b061d138c1",
+		"name": "Enraged Ceratok",
+		"layout": "normal",
+		"type_line": "Creature — Rhino",
+		"mana_cost": "{2}{G}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "This creature can't be blocked by creatures with power 2 or less.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "08a02f87-73b3-4b02-8eb0-119704a84844",
+		"oracle_id": "40f5f8b9-5c2c-41d4-8b83-55a2e51ced64",
+		"name": "Exuberant Wolfbear",
+		"layout": "normal",
+		"type_line": "Creature — Wolf Bear",
+		"mana_cost": "{3}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Whenever this creature attacks, you may have the base power and toughness of target Human you control become equal to this creature's power and toughness until end of turn.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "0b1b335f-16f3-474e-8bdc-7453b2fc62bc",
+		"oracle_id": "d91d5d22-9f94-4a41-9970-0a8ddd2f7711",
+		"name": "Gaea's Protector",
+		"layout": "normal",
+		"type_line": "Creature — Elemental Warrior",
+		"mana_cost": "{3}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "This creature must be blocked if able.",
+		"power": "4",
+		"toughness": "2"
+	},
+	{
+		"id": "255cdc39-6ad8-4831-9718-6712cb17654c",
+		"oracle_id": "ffce416c-90c6-43ed-9019-e5a32accad6d",
+		"name": "Master Symmetrist",
+		"layout": "normal",
+		"type_line": "Creature — Rhino Druid",
+		"mana_cost": "{2}{G}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Reach"
+		],
+		"oracle_text": "Reach\nWhenever a creature you control with power equal to its toughness attacks, it gains trample until end of turn.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "2ac24ccd-8db0-4c93-9542-0eac3b369d61",
+		"oracle_id": "8291bc2e-ef58-4bd4-b261-b587142bbb1c",
+		"name": "Ornery Dilophosaur",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{3}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Deathtouch"
+		],
+		"oracle_text": "Deathtouch (Any amount of damage this deals to a creature is enough to destroy it.)\nWhenever this creature attacks, if you control a creature with power 4 or greater, this creature gets +2/+2 until end of turn.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "cec16eaa-ae9c-4301-a813-3db0328ca270",
+		"oracle_id": "9e104718-1f74-4414-977a-82def93b5a8e",
+		"name": "Overgrown Armasaur",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{3}{G}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Enrage"
+		],
+		"oracle_text": "Enrage — Whenever this creature is dealt damage, create a 1/1 green Saproling creature token.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "4073cbc6-11de-4d4a-bcd7-792f9b7c5219",
+		"oracle_id": "99ed6e18-7f14-4ea8-baee-ad6c081388ff",
+		"name": "Predatory Wurm",
+		"layout": "normal",
+		"type_line": "Creature — Wurm",
+		"mana_cost": "{3}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance (Attacking doesn't cause this creature to tap.)\nThis creature gets +2/+2 as long as you control a Garruk planeswalker.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "baac1604-379f-4f03-97ae-9ec10921167c",
+		"oracle_id": "766787ef-654a-4544-b5d7-d2f96949edf1",
+		"name": "Prized Unicorn",
+		"layout": "normal",
+		"type_line": "Creature — Unicorn",
+		"mana_cost": "{3}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "All creatures able to block this creature do so.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "fe39e38e-76e5-4883-b530-d3e30e88ccad",
+		"oracle_id": "da4f4094-b0ce-4b5b-8ac3-8c0a5159220f",
+		"name": "Sabertooth Mauler",
+		"layout": "normal",
+		"type_line": "Creature — Cat",
+		"mana_cost": "{3}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "At the beginning of your end step, if a creature died this turn, put a +1/+1 counter on this creature and untap it.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "41a3b5f2-0b0b-42e0-a15b-4bb2fce05927",
+		"oracle_id": "399ea8a4-55f5-4f14-ad7a-7af306959496",
+		"name": "Spike-Tailed Ceratops",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{4}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "This creature can block an additional creature each combat.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "a2a37c40-6d33-4e32-ab7b-4a7c2d10b757",
+		"oracle_id": "fa7c13c0-350b-4ed6-8c16-590d2b988184",
+		"name": "Spore Crawler",
+		"layout": "normal",
+		"type_line": "Creature — Fungus",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "When this creature dies, draw a card.",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
+		"id": "d268088d-a929-44eb-804c-02d625a7b019",
+		"oracle_id": "60bc63dc-ac9f-4a2f-aef5-c90d0aa31553",
+		"name": "Thrashing Brontodon",
+		"layout": "normal",
+		"type_line": "Creature — Dinosaur",
+		"mana_cost": "{1}{G}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "{1}, Sacrifice this creature: Destroy target artifact or enchantment.",
+		"power": "3",
+		"toughness": "4"
+	},
+	{
+		"id": "aa5341b9-06e4-4360-a75d-f405d468276e",
+		"oracle_id": "86f725f6-b48b-4dcc-9a02-e258a226e31c",
+		"name": "Wardscale Crocodile",
+		"layout": "normal",
+		"type_line": "Creature — Crocodile",
+		"mana_cost": "{4}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Hexproof"
+		],
+		"oracle_text": "Hexproof (This creature can't be the target of spells or abilities your opponents control.)",
+		"power": "5",
+		"toughness": "3"
+	},
+	{
+		"id": "2a6e2897-5f9e-4227-bf31-7903482d0467",
+		"oracle_id": "3c075bb6-1831-4521-bd8d-4ed2825ae796",
+		"name": "World Shaper",
+		"layout": "normal",
+		"type_line": "Creature — Merfolk Shaman",
+		"mana_cost": "{3}{G}",
+		"cmc": 4.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Mill"
+		],
+		"oracle_text": "Whenever this creature attacks, you may mill three cards.\nWhen this creature dies, return all land cards from your graveyard to the battlefield tapped.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "281336c7-ca7c-4c91-bdfb-d253a965cb7c",
+		"oracle_id": "07e5f59e-3a98-4e01-a368-0be60e0463ba",
+		"name": "Acquisitions Expert",
+		"layout": "normal",
+		"type_line": "Creature — Human Rogue",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "When this creature enters, target opponent reveals a number of cards from their hand equal to the number of creatures in your party. You choose one of those cards. That player discards that card. (Your party consists of up to one each of Cleric, Rogue, Warrior, and Wizard.)",
+		"power": "1",
+		"toughness": "2"
+	},
+	{
+		"id": "02046824-6c48-40bb-9f0b-4fd280c6ed85",
+		"oracle_id": "870deab4-8570-40e9-aeda-ac3726cebb84",
+		"name": "Asylum Visitor",
+		"layout": "normal",
+		"type_line": "Creature — Vampire Wizard",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Madness"
+		],
+		"oracle_text": "At the beginning of each player's upkeep, if that player has no cards in hand, you draw a card and you lose 1 life.\nMadness {1}{B} (If you discard this card, discard it into exile. When you do, cast it for its madness cost or put it into your graveyard.)",
+		"power": "3",
+		"toughness": "1"
+	},
+	{
+		"id": "42665f2d-0815-44d9-a5a9-c7ec4226bcf0",
+		"oracle_id": "34400cf5-b8c4-4cf2-9186-51f12037cc51",
+		"name": "Blade Juggler",
+		"layout": "normal",
+		"type_line": "Creature — Human Rogue",
+		"mana_cost": "{4}{B}",
+		"cmc": 5.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Spectacle"
+		],
+		"oracle_text": "Spectacle {2}{B} (You may cast this spell for its spectacle cost rather than its mana cost if an opponent lost life this turn.)\nWhen this creature enters, it deals 1 damage to you and you draw a card.",
+		"power": "3",
+		"toughness": "2"
+	},
+	{
+		"id": "156fce8f-1a7e-49eb-a9dd-6402373ab63e",
+		"oracle_id": "ae78b6f9-8334-479e-8111-8e3acb2b7ca7",
+		"name": "Bloodthirsty Aerialist",
+		"layout": "normal",
+		"type_line": "Creature — Vampire Rogue",
+		"mana_cost": "{1}{B}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nWhenever you gain life, put a +1/+1 counter on this creature.",
+		"power": "2",
+		"toughness": "3"
+	},
+	{
+		"id": "39f8e986-30a5-4184-a717-e30b0bc2a419",
+		"oracle_id": "6494e3c4-5489-44a5-94b6-4ee2d7830896",
+		"name": "Boneclad Necromancer",
+		"layout": "normal",
+		"type_line": "Creature — Human Wizard",
+		"mana_cost": "{3}{B}{B}",
+		"cmc": 5.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "When this creature enters, you may exile target creature card from a graveyard. If you do, create a 2/2 black Zombie creature token.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "b723d9cd-05f5-4894-9f2b-52a434a3019c",
+		"oracle_id": "1a04f70c-288d-4010-a6d5-24e9778b9b45",
+		"name": "Hoard Robber",
+		"layout": "normal",
+		"type_line": "Creature — Tiefling Rogue",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Treasure"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "Whenever this creature deals combat damage to a player, create a Treasure token. (It's an artifact with \"{T}, Sacrifice this token: Add one mana of any color.\")",
+		"power": "1",
+		"toughness": "3"
+	},
+	{
+		"id": "bbbd64da-6071-49f4-87aa-066209ec1ae9",
+		"oracle_id": "3a3cb6fe-24ef-4c09-8ff8-f303fc472a8b",
+		"name": "Malakir Blood-Priest",
+		"layout": "normal",
+		"type_line": "Creature — Vampire Cleric",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "When this creature enters, each opponent loses X life and you gain X life, where X is the number of creatures in your party. (Your party consists of up to one each of Cleric, Rogue, Warrior, and Wizard.)",
+		"power": "2",
+		"toughness": "1"
+	},
+	{
+		"id": "70861692-1eb2-4cb1-8d7f-b881386c37d1",
+		"oracle_id": "4fbaf052-a8c3-4395-8f40-0cb3a10d5ccd",
+		"name": "Malakir Cullblade",
+		"layout": "normal",
+		"type_line": "Creature — Vampire Warrior",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Whenever a creature an opponent controls dies, put a +1/+1 counter on this creature.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "08838865-a9b6-4323-96a2-0d3a7aba9d3d",
+		"oracle_id": "322f44f0-e6da-4ee0-b474-e7d5e9a461c5",
+		"name": "Morbid Opportunist",
+		"layout": "normal",
+		"type_line": "Creature — Human Rogue",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Whenever one or more other creatures die, draw a card. This ability triggers only once each turn.",
+		"power": "1",
+		"toughness": "3"
+	},
+	{
+		"id": "18386c30-b2c1-41b4-a3a6-90493d1c9c2d",
+		"oracle_id": "ab431f93-73bb-49d9-9321-a0712f096ed7",
+		"name": "Slaughter Specialist",
+		"layout": "normal",
+		"type_line": "Creature — Vampire Warrior",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "When this creature enters, each opponent creates a 1/1 white Human creature token.\nWhenever a creature an opponent controls dies, put a +1/+1 counter on this creature.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "b17114ed-f98f-4b82-ba03-ef7ec5f572ba",
+		"oracle_id": "81674138-08d0-4126-9e6d-27f6e7dd2403",
+		"name": "Tavern Swindler",
+		"layout": "normal",
+		"type_line": "Creature — Human Rogue",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "{T}, Pay 3 life: Flip a coin. If you win the flip, you gain 6 life.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "331a66e3-301c-4f91-9076-46f7634419c0",
+		"oracle_id": "84c0db59-255d-41af-a3d4-3f3548f1195f",
+		"name": "Thieves' Guild Enforcer",
+		"layout": "normal",
+		"type_line": "Creature — Human Rogue",
+		"mana_cost": "{B}",
+		"cmc": 1.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Flash",
+			"Mill"
+		],
+		"oracle_text": "Flash\nWhenever this creature or another Rogue you control enters, each opponent mills two cards.\nAs long as an opponent has eight or more cards in their graveyard, this creature gets +2/+1 and has deathtouch.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "4f1db7bc-30c5-45fd-9a45-ede37716736d",
+		"oracle_id": "475aaf7c-b0f8-40f3-ad91-3e7d414de933",
+		"name": "Tithebearer Giant",
+		"layout": "normal",
+		"type_line": "Creature — Giant Warrior",
+		"mana_cost": "{5}{B}",
+		"cmc": 6.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "When this creature enters, you draw a card and you lose 1 life.",
+		"power": "4",
+		"toughness": "5"
+	},
+	{
+		"id": "d405e1bc-bf58-4cce-8abe-57fb40ef0996",
+		"oracle_id": "be3dd4f6-794d-4bce-b71e-4b3477d5d388",
+		"name": "Vengeful Warchief",
+		"layout": "normal",
+		"type_line": "Creature — Orc Warrior",
+		"mana_cost": "{4}{B}",
+		"cmc": 5.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Whenever you lose life for the first time each turn, put a +1/+1 counter on this creature. (Damage causes loss of life.)",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "a7e0e09c-ed43-4a37-85f2-c60bdfdb2624",
+		"oracle_id": "8ef06396-861d-4599-9976-6e5c04575456",
+		"name": "Yuan-Ti Fang-Blade",
+		"layout": "normal",
+		"type_line": "Creature — Snake Rogue",
+		"mana_cost": "{2}{B}",
+		"cmc": 3.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Venture into the dungeon",
+			"Deathtouch"
+		],
+		"oracle_text": "Deathtouch\nWhenever this creature deals combat damage to a player, venture into the dungeon. (Enter the first room or advance to the next room.)",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "f30237cc-27c8-4075-acbd-d75a16588a68",
+		"oracle_id": "10ea73c8-7cf8-4a48-a0cc-072bb541880f",
+		"name": "Blood Age General",
+		"layout": "normal",
+		"type_line": "Creature — Spirit Warrior",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "{T}: Attacking Spirits get +1/+0 until end of turn.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "9940d992-1ba1-40ec-9b93-17d773452c4b",
+		"oracle_id": "b0b9a7c1-f515-4627-a050-b595d6641611",
+		"name": "Charging Strifeknight",
+		"layout": "normal",
+		"type_line": "Creature — Spirit Knight",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Haste"
+		],
+		"oracle_text": "Haste\n{T}, Discard a card: Draw a card.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "7ce76a38-fc5f-4e29-ba24-4a877179a62c",
+		"oracle_id": "37d48f9b-0286-4c5b-b549-baccb473aea3",
+		"name": "Fuming Effigy",
+		"layout": "normal",
+		"type_line": "Creature — Spirit",
+		"mana_cost": "{3}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Whenever one or more cards leave your graveyard, this creature deals 1 damage to each opponent.",
+		"power": "4",
+		"toughness": "3"
+	},
+	{
+		"id": "7d509f73-cd62-4116-9652-0ed801ed8b36",
+		"oracle_id": "6ee2a7ba-a676-4d05-b214-7db52e41afe7",
+		"name": "Pillardrop Warden",
+		"layout": "normal",
+		"type_line": "Creature — Spirit Dwarf",
+		"mana_cost": "{3}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Reach"
+		],
+		"oracle_text": "Reach\n{2}, {T}, Sacrifice this creature: Return target instant or sorcery card from your graveyard to your hand. Activate only as a sorcery.",
+		"power": "1",
+		"toughness": "5"
+	},
+	{
+		"id": "123f1fde-d8de-4640-baa1-bb3781713168",
+		"oracle_id": "34c572b2-dccf-43d9-a9c4-846653ad22da",
+		"name": "Spirit Mascot",
+		"layout": "normal",
+		"type_line": "Creature — Spirit Ox",
+		"mana_cost": "{R}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"R",
+			"W"
+		],
+		"color_identity": [
+			"R",
+			"W"
+		],
+		"oracle_text": "Whenever one or more cards leave your graveyard, put a +1/+1 counter on this creature.",
+		"power": "2",
+		"toughness": "2"
+	},
+	{
+		"id": "21de4a01-98d3-4af3-9c6e-29e16d2c1767",
+		"oracle_id": "87266dec-ac03-4f21-b235-67c14c3024db",
+		"name": "Stonebinder's Familiar",
+		"layout": "normal",
+		"type_line": "Creature — Spirit Dog",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Whenever one or more cards are put into exile during your turn, put a +1/+1 counter on this creature. This ability triggers only once each turn.",
+		"power": "1",
+		"toughness": "1"
+	},
+	{
+		"id": "9c64e954-adfc-40a2-a3b2-85f1b4626976",
+		"oracle_id": "7c4b4dd4-4a80-436a-8526-5c58c1751ccd",
+		"name": "Stonebound Mentor",
+		"layout": "normal",
+		"type_line": "Creature — Spirit Advisor",
+		"mana_cost": "{1}{R}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"R",
+			"W"
+		],
+		"color_identity": [
+			"R",
+			"W"
+		],
+		"keywords": [
+			"Scry"
+		],
+		"oracle_text": "Whenever one or more cards leave your graveyard, scry 1.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "c2abfffb-bf36-44af-9a27-6e109e4d77dd",
+		"oracle_id": "dbb1690a-f6f5-459c-9d7f-cb6541fb6688",
+		"name": "Stone Docent",
+		"layout": "normal",
+		"type_line": "Creature — Spirit Chimera",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Surveil"
+		],
+		"oracle_text": "{W}, Exile this card from your graveyard: You gain 2 life. Surveil 1. Activate only as a sorcery. (Look at the top card of your library. You may put it into your graveyard.)",
+		"power": "3",
+		"toughness": "1"
+	},
+	{
+		"id": "388f2e45-570f-4a35-b205-37e1345b5d06",
+		"oracle_id": "9fbab5bc-c651-46dc-89b6-0bcfeadb3891",
+		"name": "Stonerise Spirit",
+		"layout": "normal",
+		"type_line": "Creature — Spirit Bird",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\n{4}, Exile a card from your graveyard: Target creature gains flying until end of turn.",
+		"power": "1",
+		"toughness": "2"
+	},
+	{
+		"id": "44d0277c-ca82-4334-a15a-cd67a9db0d02",
+		"oracle_id": "697b14c6-fe6a-4880-9cf2-b6602a52ca0b",
+		"name": "Summoned Dromedary",
+		"layout": "normal",
+		"type_line": "Creature — Spirit Camel",
+		"mana_cost": "{3}{W}",
+		"cmc": 4.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Vigilance"
+		],
+		"oracle_text": "Vigilance\n{1}{W}: Return this card from your graveyard to your hand. Activate only as a sorcery.",
+		"power": "4",
+		"toughness": "3"
+	},
+	{
+		"id": "6040e27f-ed10-410c-8ae5-cfcba35c0d4c",
+		"oracle_id": "f4c57454-d36f-4f38-b7ac-76477a516c3e",
+		"name": "Decorum Dissertation",
+		"layout": "normal",
+		"type_line": "Sorcery — Lesson",
+		"mana_cost": "{3}{B}{B}",
+		"cmc": 5.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"keywords": [
+			"Paradigm"
+		],
+		"oracle_text": "Target player draws two cards and loses 2 life.\nParadigm (Then exile this spell. After you first resolve a spell with this name, you may cast a copy of it from exile without paying its mana cost at the beginning of each of your first main phases.)"
+	},
+	{
+		"id": "5d7086a7-dc42-468a-a2cf-a6f89030f947",
+		"oracle_id": "d88c3554-18db-4e5e-a979-2402990a0311",
+		"name": "Echocasting Symposium",
+		"layout": "normal",
+		"type_line": "Sorcery — Lesson",
+		"mana_cost": "{4}{U}{U}",
+		"cmc": 6.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Paradigm"
+		],
+		"oracle_text": "Target player creates a token that's a copy of target creature you control.\nParadigm (Then exile this spell. After you first resolve a spell with this name, you may cast a copy of it from exile without paying its mana cost at the beginning of each of your first main phases.)"
+	},
+	{
+		"id": "9a1d12c2-6eff-482d-abc2-859009e33da4",
+		"oracle_id": "c8d22139-7b25-4bb1-b0d9-d4c622401edf",
+		"name": "Germination Practicum",
+		"layout": "normal",
+		"type_line": "Sorcery — Lesson",
+		"mana_cost": "{3}{G}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Paradigm"
+		],
+		"oracle_text": "Put two +1/+1 counters on each creature you control.\nParadigm (Then exile this spell. After you first resolve a spell with this name, you may cast a copy of it from exile without paying its mana cost at the beginning of each of your first main phases.)"
+	},
+	{
+		"id": "36985a8e-dcc0-4349-93d7-071370a75615",
+		"oracle_id": "fd4f0315-567a-4cc5-bc7e-88a9d2cee910",
+		"name": "Improvisation Capstone",
+		"layout": "normal",
+		"type_line": "Sorcery — Lesson",
+		"mana_cost": "{5}{R}{R}",
+		"cmc": 7.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Paradigm"
+		],
+		"oracle_text": "Exile cards from the top of your library until you exile cards with total mana value 4 or greater. You may cast any number of spells from among them without paying their mana costs.\nParadigm (Then exile this spell. After you first resolve a spell with this name, you may cast a copy of it from exile without paying its mana cost at the beginning of each of your first main phases.)"
+	},
+	{
+		"id": "048a44ee-8568-4b6a-867b-15a882b3aa34",
+		"oracle_id": "fd0a27a9-7d7e-4a16-9dd0-0715e6c97b36",
+		"name": "Restoration Seminar",
+		"layout": "normal",
+		"type_line": "Sorcery — Lesson",
+		"mana_cost": "{5}{W}{W}",
+		"cmc": 7.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Paradigm"
+		],
+		"oracle_text": "Return target nonland permanent card from your graveyard to the battlefield.\nParadigm (Then exile this spell. After you first resolve a spell with this name, you may cast a copy of it from exile without paying its mana cost at the beginning of each of your first main phases.)"
+	},
+	{
+		"id": "847b4081-25c9-4a9a-a2f3-d5fdadbfe81b",
+		"oracle_id": "f9db72dc-9a5b-48a4-a86e-7464d9a2166a",
+		"name": "Abrade",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Choose one —\n• Abrade deals 3 damage to target creature.\n• Destroy target artifact."
+	},
+	{
+		"id": "763fb195-6fd1-428a-b129-ec688f7b0066",
+		"oracle_id": "981b0e21-e5e6-4a1e-bfde-679d56623f7f",
+		"name": "Ad Nauseam",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{3}{B}{B}",
+		"cmc": 5.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Reveal the top card of your library and put that card into your hand. You lose life equal to its mana value. You may repeat this process any number of times."
+	},
+	{
+		"id": "41954132-2c71-4b3a-8893-20e0df68a848",
+		"oracle_id": "c9ed8b01-959a-47d6-891e-0abbdccf6e4f",
+		"name": "Armageddon",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{3}{W}",
+		"cmc": 4.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Destroy all lands."
+	},
+	{
+		"id": "0fe6e7d3-7e33-4e6b-91c8-47fd4ba3cb5b",
+		"oracle_id": "8b67d192-9a05-4a47-82ae-5fc4b7834d88",
+		"name": "Berserk",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Cast this spell only before the combat damage step.\nTarget creature gains trample and gets +X/+0 until end of turn, where X is its power. At the beginning of the next end step, destroy that creature if it attacked this turn."
+	},
+	{
+		"id": "843795d1-8f12-43af-bac6-319fbdaa0b18",
+		"oracle_id": "a5cbd257-c836-493e-bb1a-76242619dea2",
+		"name": "Big Score",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{3}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Treasure"
+		],
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		],
+		"oracle_text": "As an additional cost to cast this spell, discard a card.\nDraw two cards and create two Treasure tokens. (They're artifacts with \"{T}, Sacrifice this token: Add one mana of any color.\")"
+	},
+	{
+		"id": "c86134b1-fb66-437e-a10c-6b97d0c9c80a",
+		"oracle_id": "fade8af0-5fdb-4237-9dd6-48bfd1d62767",
+		"name": "Bulk Up",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Flashback",
+			"Double"
+		],
+		"oracle_text": "Double target creature's power until end of turn.\nFlashback {4}{R}{R} (You may cast this card from your graveyard for its flashback cost. Then exile it.)"
+	},
+	{
+		"id": "50032873-9afe-4240-bf9f-e37cb452fd84",
+		"oracle_id": "273f5483-b67e-4dd6-bba8-c0a047fa34d7",
+		"name": "Crackle with Power",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{X}{X}{X}{R}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Crackle with Power deals five times X damage to each of up to X targets."
+	},
+	{
+		"id": "a6813cd2-7151-459a-a2f1-52808584de53",
+		"oracle_id": "eeae4161-9f35-45df-8b3c-c55e37f49cd1",
+		"name": "Deduce",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"keywords": [
+			"Investigate"
+		],
+		"oracle_text": "Draw a card. Investigate. (Create a Clue token. It's an artifact with \"{2}, Sacrifice this token: Draw a card.\")"
+	},
+	{
+		"id": "3a057032-6ece-4aa7-8e99-df2a07359b2b",
+		"oracle_id": "11e02134-7b1a-46a4-a89e-7539dd1efada",
+		"name": "Disdainful Stroke",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{U}",
+		"cmc": 2.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "Counter target spell with mana value 4 or greater."
+	},
+	{
+		"id": "e9116aa0-1993-4f4a-9a1d-0561d0fbcba9",
+		"oracle_id": "3a59c882-8bb8-49ba-862f-125020dd5bec",
+		"name": "Empty the Warrens",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{3}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Storm"
+		],
+		"oracle_text": "Create two 1/1 red Goblin creature tokens.\nStorm (When you cast this spell, copy it for each spell cast before it this turn.)"
+	},
+	{
+		"id": "7a87f8bc-1b3e-4cb2-9343-5f008e942411",
+		"oracle_id": "956381ba-6d37-4a8a-846c-bad79222dbee",
+		"name": "Force of Will",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{3}{U}{U}",
+		"cmc": 5.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "You may pay 1 life and exile a blue card from your hand rather than pay this spell's mana cost.\nCounter target spell."
+	},
+	{
+		"id": "fd1f95bf-48ea-455a-8a6c-0249b11c8900",
+		"oracle_id": "5748ebf1-24e3-499d-ab7c-c2cebd462a24",
+		"name": "Giant Growth",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Target creature gets +3/+3 until end of turn."
+	},
+	{
+		"id": "16fabbbf-e35b-468c-9aea-09aa6a388dee",
+		"oracle_id": "e8a9350a-07c1-47ed-8c4f-88e4b3b17545",
+		"name": "Hop to It",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{W}",
+		"cmc": 3.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Create three 1/1 white Rabbit creature tokens."
+	},
+	{
+		"id": "42d90959-b88c-4321-b2af-78ac7aab9909",
+		"oracle_id": "7e4931f4-f518-4200-aad4-4ac8acf202e5",
+		"name": "Knockout Maneuver",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{G}",
+		"cmc": 3.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Put a +1/+1 counter on target creature you control, then it deals damage equal to its power to target creature an opponent controls."
+	},
+	{
+		"id": "0261b9b1-c6a9-4dcb-af87-8e948e686e23",
+		"oracle_id": "9af4a832-d634-47aa-91ed-79d44fe08864",
+		"name": "Pick Your Poison",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{G}",
+		"cmc": 1.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"oracle_text": "Choose one —\n• Each opponent sacrifices an artifact of their choice.\n• Each opponent sacrifices an enchantment of their choice.\n• Each opponent sacrifices a creature with flying of their choice."
+	},
+	{
+		"id": "299aa687-97a4-4fdd-8e73-2069e20fae43",
+		"oracle_id": "05849bd6-8f38-4031-be2b-e2aa03beb8cc",
+		"name": "Pongify",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{U}",
+		"cmc": 1.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "Destroy target creature. It can't be regenerated. Its controller creates a 3/3 green Ape creature token."
+	},
+	{
+		"id": "8d047ce8-1efd-462a-88c3-db761fef7e16",
+		"oracle_id": "2cb98ca9-d7bb-416b-a17e-ee5f8e4d78f2",
+		"name": "Prismatic Ending",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{X}{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Converge"
+		],
+		"oracle_text": "Converge — Exile target nonland permanent if its mana value is less than or equal to the number of colors of mana spent to cast this spell."
+	},
+	{
+		"id": "d2afc2b0-bd68-494b-9952-1fe53213552f",
+		"oracle_id": "f0449cbd-855c-4c20-a1f5-f76a395d8d39",
+		"name": "Reprieve",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{W}",
+		"cmc": 2.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"oracle_text": "Return target spell to its owner's hand.\nDraw a card."
+	},
+	{
+		"id": "951a32b0-f4a6-4942-bad3-e4708e976de6",
+		"oracle_id": "09669283-eb14-46a2-b37a-51d7a52da891",
+		"name": "Requisition Raid",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{W}",
+		"cmc": 1.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"W"
+		],
+		"keywords": [
+			"Spree"
+		],
+		"oracle_text": "Spree (Choose one or more additional costs.)\n+ {1} — Destroy target artifact.\n+ {1} — Destroy target enchantment.\n+ {1} — Put a +1/+1 counter on each creature target player controls."
+	},
+	{
+		"id": "db3b5708-9f41-48f7-99b5-cb30b191ee71",
+		"oracle_id": "d1d171de-1c6d-4fb9-817a-9c689c709f3d",
+		"name": "Shamanic Revelation",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{3}{G}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"G"
+		],
+		"keywords": [
+			"Ferocious"
+		],
+		"oracle_text": "Draw a card for each creature you control.\nFerocious — You gain 4 life for each creature you control with power 4 or greater."
+	},
+	{
+		"id": "dca66a1b-0acd-4b79-b5fe-16f2930f9c1b",
+		"oracle_id": "217062f5-96f1-454c-9507-17f34ef37070",
+		"name": "Sheoldred's Edict",
+		"layout": "normal",
+		"type_line": "Instant",
+		"mana_cost": "{1}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Choose one —\n• Each opponent sacrifices a nontoken creature of their choice.\n• Each opponent sacrifices a creature token of their choice.\n• Each opponent sacrifices a planeswalker of their choice."
+	},
+	{
+		"id": "0f6f64b9-145c-4ed2-b90c-cbcf021b353d",
+		"oracle_id": "7bd22c98-0782-447f-a5fa-4281585a3eab",
+		"name": "Smallpox",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{B}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Each player loses 1 life, discards a card, sacrifices a creature of their choice, then sacrifices a land of their choice."
+	},
+	{
+		"id": "5c9caa7b-0268-4606-a71d-82dff16e6418",
+		"oracle_id": "db8b4869-f898-40ad-bbad-62390a02d1b1",
+		"name": "Stargaze",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{X}{B}{B}",
+		"cmc": 2.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Look at twice X cards from the top of your library. Put X cards from among them into your hand and the rest into your graveyard. You lose X life."
+	},
+	{
+		"id": "1d956ce6-740c-4a43-852e-a70a3c5b8a35",
+		"oracle_id": "2251e34e-4ce8-4452-9dc6-d8cce8583996",
+		"name": "Stock Up",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{U}",
+		"cmc": 3.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"U"
+		],
+		"oracle_text": "Look at the top five cards of your library. Put two of them into your hand and the rest on the bottom of your library in any order."
+	},
+	{
+		"id": "05b50907-41e2-4613-b030-7c6556874bd2",
+		"oracle_id": "bb95db4d-5017-4121-bf79-d68476602d8c",
+		"name": "Zombify",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{3}{B}",
+		"cmc": 4.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B"
+		],
+		"oracle_text": "Return target creature card from your graveyard to the battlefield."
+	},
+	{
+		"id": "4ed1c3c9-9471-423d-aff8-051cb2587b7b",
+		"oracle_id": "1a0162b9-7a7a-4ed9-9a70-189433932449",
+		"name": "Boltwing Marauder",
+		"layout": "normal",
+		"type_line": "Creature — Dragon",
+		"mana_cost": "{3}{B}{R}",
+		"cmc": 5.0,
+		"colors": [
+			"B",
+			"R"
+		],
+		"color_identity": [
+			"B",
+			"R"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nWhenever another creature you control enters, target creature gets +2/+0 until end of turn.",
+		"power": "5",
+		"toughness": "4"
+	},
+	{
+		"id": "ec76d618-9e92-438c-9fbc-16994b805511",
+		"oracle_id": "3eb5ae68-7f76-4874-80a4-80058b10fc7a",
+		"name": "Caldera Pyremaw",
+		"layout": "normal",
+		"type_line": "Creature — Dragon",
+		"mana_cost": "{3}{R}{R}",
+		"cmc": 5.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nWhenever you cast an instant or sorcery spell, put a +1/+1 counter on this creature. Then this creature deals damage equal to its power to target opponent.",
+		"power": "3",
+		"toughness": "3"
+	},
+	{
+		"id": "9dc53504-0eab-4ed2-b498-d8a5267bd40f",
+		"oracle_id": "66290104-ac65-4eb5-bf00-89b944249e07",
+		"name": "Neriv, Heart of the Storm",
+		"layout": "normal",
+		"type_line": "Legendary Creature — Spirit Dragon",
+		"mana_cost": "{1}{R}{W}{B}",
+		"cmc": 4.0,
+		"colors": [
+			"B",
+			"R",
+			"W"
+		],
+		"color_identity": [
+			"B",
+			"R",
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nIf a creature you control that entered this turn would deal damage, it deals twice that much damage instead.",
+		"power": "4",
+		"toughness": "5"
+	},
+	{
+		"id": "0ac43386-bd32-425c-8776-cec00b064cbc",
+		"oracle_id": "cf37426d-b0ad-42c3-81be-79701aa4e0cf",
+		"name": "Stormscale Scion",
+		"layout": "normal",
+		"type_line": "Creature — Dragon",
+		"mana_cost": "{4}{R}{R}",
+		"cmc": 6.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Flying",
+			"Storm"
+		],
+		"oracle_text": "Flying\nOther Dragons you control get +1/+1.\nStorm (When you cast this spell, copy it for each spell cast before it this turn. Copies become tokens.)",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "2e650882-8ce9-4836-9b4a-f9e526cb9931",
+		"oracle_id": "bb04f927-0348-4a14-9e74-381f18083f6a",
+		"name": "Thunderbreak Regent",
+		"layout": "normal",
+		"type_line": "Creature — Dragon",
+		"mana_cost": "{2}{R}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nWhenever a Dragon you control becomes the target of a spell or ability an opponent controls, this creature deals 3 damage to that player.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "63752806-2186-46c5-9faa-f0835ab3b5d1",
+		"oracle_id": "a1602bd0-f346-43cf-86ec-1dd300a7f2ed",
+		"name": "Thundermane Dragon",
+		"layout": "normal",
+		"type_line": "Creature — Dragon",
+		"mana_cost": "{3}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nYou may look at the top card of your library any time.\nYou may cast creature spells with power 4 or greater from the top of your library. If you cast a creature spell this way, it gains haste until end of turn.",
+		"power": "4",
+		"toughness": "4"
+	},
+	{
+		"id": "72adc822-38d5-4a46-ad47-090fa8ea40c7",
+		"oracle_id": "ec74ae5d-1284-443c-9842-18954f8cf5a8",
+		"name": "Disruptive Stormbrood // Petty Revenge",
+		"layout": "adventure",
+		"type_line": "Creature — Dragon // Sorcery — Omen",
+		"mana_cost": "{4}{G} // {1}{B}",
+		"cmc": 5.0,
+		"colors": [
+			"G"
+		],
+		"color_identity": [
+			"B",
+			"G"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"power": "3",
+		"toughness": "3",
+		"card_faces": [
+			{
+				"name": "Disruptive Stormbrood",
+				"type_line": "Creature — Dragon",
+				"mana_cost": "{4}{G}",
+				"oracle_text": "Flying\nWhen this creature enters, destroy up to one target artifact or enchantment.",
+				"power": "3",
+				"toughness": "3"
+			},
+			{
+				"name": "Petty Revenge",
+				"type_line": "Sorcery — Omen",
+				"mana_cost": "{1}{B}",
+				"oracle_text": "Destroy target creature with power 3 or less. (Then shuffle this card into its owner's library.)"
+			}
+		]
+	},
+	{
+		"id": "3988dc76-072c-4f43-849d-2e73c6f6ff58",
+		"oracle_id": "5e8086d5-ea48-4555-b65a-a33d08ba4afd",
+		"name": "Purging Stormbrood // Absorb Essence",
+		"layout": "adventure",
+		"type_line": "Creature — Dragon // Instant — Omen",
+		"mana_cost": "{4}{B} // {1}{W}",
+		"cmc": 5.0,
+		"colors": [
+			"B"
+		],
+		"color_identity": [
+			"B",
+			"W"
+		],
+		"keywords": [
+			"Flying",
+			"Ward"
+		],
+		"power": "4",
+		"toughness": "4",
+		"card_faces": [
+			{
+				"name": "Purging Stormbrood",
+				"type_line": "Creature — Dragon",
+				"mana_cost": "{4}{B}",
+				"oracle_text": "Flying\nWard—Pay 2 life.\nWhen this creature enters, remove all counters from up to one target creature.",
+				"power": "4",
+				"toughness": "4"
+			},
+			{
+				"name": "Absorb Essence",
+				"type_line": "Instant — Omen",
+				"mana_cost": "{1}{W}",
+				"oracle_text": "Target creature gets +2/+2 and gains lifelink and hexproof until end of turn. (Then shuffle this card into its owner's library.)"
+			}
+		]
+	},
+	{
+		"id": "317744d1-ed78-4b53-a4d8-8c7ecfd9c4ae",
+		"oracle_id": "af7db15c-93af-4c7e-a028-42181d91a923",
+		"name": "Runescale Stormbrood // Chilling Screech",
+		"layout": "adventure",
+		"type_line": "Creature — Dragon // Instant — Omen",
+		"mana_cost": "{3}{R} // {1}{U}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R",
+			"U"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"power": "2",
+		"toughness": "4",
+		"card_faces": [
+			{
+				"name": "Runescale Stormbrood",
+				"type_line": "Creature — Dragon",
+				"mana_cost": "{3}{R}",
+				"oracle_text": "Flying\nWhenever you cast a noncreature spell or a Dragon spell, this creature gets +2/+0 until end of turn.",
+				"power": "2",
+				"toughness": "4"
+			},
+			{
+				"name": "Chilling Screech",
+				"type_line": "Instant — Omen",
+				"mana_cost": "{1}{U}",
+				"oracle_text": "Counter target spell with mana value 2 or less. (Then shuffle this card into its owner's library.)"
+			}
+		]
+	},
+	{
+		"id": "65bc57a6-146f-4b7a-8966-1fbb991de356",
+		"oracle_id": "ff812a78-3fe7-47bc-9984-1c2380cff5b1",
+		"name": "Twinmaw Stormbrood // Charring Bite",
+		"layout": "adventure",
+		"type_line": "Creature — Dragon // Sorcery — Omen",
+		"mana_cost": "{5}{W} // {1}{R}",
+		"cmc": 6.0,
+		"colors": [
+			"W"
+		],
+		"color_identity": [
+			"R",
+			"W"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"power": "5",
+		"toughness": "4",
+		"card_faces": [
+			{
+				"name": "Twinmaw Stormbrood",
+				"type_line": "Creature — Dragon",
+				"mana_cost": "{5}{W}",
+				"oracle_text": "Flying\nWhen this creature enters, you gain 5 life.",
+				"power": "5",
+				"toughness": "4"
+			},
+			{
+				"name": "Charring Bite",
+				"type_line": "Sorcery — Omen",
+				"mana_cost": "{1}{R}",
+				"oracle_text": "Charring Bite deals 5 damage to target creature without flying. (Then shuffle this card into its owner's library.)"
+			}
+		]
+	},
+	{
+		"id": "56a25eb1-bdb8-4f86-8d9a-3055ad1b2a13",
+		"oracle_id": "4fbfc814-df10-4d61-ada9-c96cc8ee8d8c",
+		"name": "Whirlwing Stormbrood // Dynamic Soar",
+		"layout": "adventure",
+		"type_line": "Creature — Dragon // Sorcery — Omen",
+		"mana_cost": "{4}{U} // {2}{G}",
+		"cmc": 5.0,
+		"colors": [
+			"U"
+		],
+		"color_identity": [
+			"G",
+			"U"
+		],
+		"keywords": [
+			"Flying",
+			"Flash"
+		],
+		"power": "4",
+		"toughness": "3",
+		"card_faces": [
+			{
+				"name": "Whirlwing Stormbrood",
+				"type_line": "Creature — Dragon",
+				"mana_cost": "{4}{U}",
+				"oracle_text": "Flash\nFlying\nYou may cast sorcery spells and Dragon spells as though they had flash.",
+				"power": "4",
+				"toughness": "3"
+			},
+			{
+				"name": "Dynamic Soar",
+				"type_line": "Sorcery — Omen",
+				"mana_cost": "{2}{G}",
+				"oracle_text": "Put three +1/+1 counters on target creature you control. (Then shuffle this card into its owner's library.)"
+			}
+		]
+	},
+	{
+		"id": "4981dc79-4efd-40e1-9fc1-c08e284aff22",
+		"oracle_id": "2a3b29c3-f69d-4671-8907-600d21528153",
+		"name": "Magmatic Hellkite",
+		"layout": "normal",
+		"type_line": "Creature — Dragon",
+		"mana_cost": "{2}{R}{R}",
+		"cmc": 4.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"keywords": [
+			"Flying"
+		],
+		"oracle_text": "Flying\nWhen this creature enters, destroy target nonbasic land an opponent controls. Its controller searches their library for a basic land card, puts it onto the battlefield tapped with a stun counter on it, then shuffles. (If a permanent with a stun counter would become untapped, remove one from it instead.)",
+		"power": "4",
+		"toughness": "5"
 	}
 ]`

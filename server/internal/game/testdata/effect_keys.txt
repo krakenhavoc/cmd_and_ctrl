@@ -6723,11 +6723,15 @@ tail spark-of-creativity/exiled
 tail sparring-dummy/after-mill
 tail speak-secrets/after-mill
 tail specter-of-mortality/after-exile
+tail spellbook/blood-age-muster-two-two
+tail spellbook/celestial-vault-exile
 tail spellbook/key-to-the-archive-discard
+tail spellbook/loose-in-the-park-exile
 tail spellbook/relics-of-the-rubblebelt-put
 tail spellbook/relics-of-the-rubblebelt-second
 tail spellbook/saint-elenda-free-cast
 tail spellbook/tajic-legions-valor-haste
+tail spellbook/the-mystical-archive-exile
 tail spellbook/tibalt-wicked-tormentor-exile
 tail spellbook/tibalt-wicked-tormentor-may-cast
 tail spelunking/gain-life-for-a-cave

@@ -47,17 +47,37 @@ import (
 // named by its full name, as its conjurable record is. Add an owner when
 // its card is built; never change a published list without a source.
 var spellbooks = map[string][]string{
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Big+Spender%22&unique=cards&order=name
+	"Big Spender": {
+		"Arcane Encyclopedia", "Daredevil Dragster", "Diamond Mare", "Filigree Familiar",
+		"Fountain of Renewal", "Gilded Lotus", "Golden Egg", "Guild Globe",
+		"Heraldic Banner", "Honored Heirloom", "Key to the City", "Prophetic Prism",
+		"Stuffed Bear", "Treasure Vault", "Zephyr Boots",
+	},
 	"Bladehold Cleaver": {
 		"Accorder Paladin", "Ardent Recruit", "Auriok Sunchaser", "Barbed Batterfist",
 		"Blade-Tribe Berserkers", "Bladehold War-Whip", "Dragonwing Glider", "Goblin Gaveleer",
 		"Hero of Bladehold", "Hero of Oxid Ridge", "Jor Kadeen, the Prevailer", "Mirran Crusader",
 		"Oxidda Finisher", "Oxidda Scrapmelter", "Sunspear Shikari",
 	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Blood+Age+Muster%22&unique=cards&order=name
+	"Blood Age Muster": {
+		"Blood Age General", "Charging Strifeknight", "Fuming Effigy", "Pillardrop Warden",
+		"Spirit Mascot", "Stonebinder's Familiar", "Stonebound Mentor", "Stone Docent",
+		"Stonerise Spirit", "Summoned Dromedary",
+	},
 	"Boseiju Pathlighter": {
 		"Bonders' Enclave", "Boseiju, Who Endures", "Emergence Zone", "Field of Ruin",
 		"Gingerbread Cabin", "Hall of Oracles", "Khalni Garden", "Memorial to Unity",
 		"Mobilized District", "Radiant Fountain", "Roadside Reliquary", "Scavenger Grounds",
 		"Secluded Courtyard", "Thriving Grove", "Treasure Vault",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Celestial+Vault%22&unique=cards&order=name
+	"Celestial Vault": {
+		"Angel of Destiny", "Angel of Invention", "Angel of Sanctions", "Angel of Vitality",
+		"Emancipation Angel", "Enduring Angel", "Resplendent Angel", "Resplendent Marshal",
+		"Righteous Valkyrie", "Segovian Angel", "Serra Angel", "Sigardian Savior",
+		"Stalwart Valkyrie", "Valkyrie Harbinger", "Youthful Valkyrie",
 	},
 	"Contagion Dispenser": {
 		"Bloom Hulk", "Cankerbloom", "Contagion Clasp", "Contagion Engine",
@@ -70,6 +90,16 @@ var spellbooks = map[string][]string{
 		"Curse of Leeches", "Expanded Anatomy", "Sorcerer's Broom", "Torment of Scarabs",
 		"Trespasser's Curse", "Unwilling Ingredient", "Witch's Cauldron", "Witch's Cottage",
 		"Witch's Familiar", "Witch's Oven", "Witch's Vengeance",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Dragon+Typhoon%22&unique=cards&order=name
+	"Dragon Typhoon": {
+		"Boltwing Marauder", "Caldera Pyremaw", "Magmatic Hellkite", "Neriv, Heart of the Storm",
+		"Stormscale Scion", "Thunderbreak Regent", "Thundermane Dragon",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Dragonweave+Tapestry%22&unique=cards&order=name
+	"Dragonweave Tapestry": {
+		"Disruptive Stormbrood", "Purging Stormbrood", "Runescale Stormbrood", "Twinmaw Stormbrood",
+		"Whirlwing Stormbrood",
 	},
 	"Emmara, Voice of the Conclave": {
 		"Ancient Imperiosaur", "Conclave Tribunal", "Knight-Errant of Eos", "Loxodon Restorer",
@@ -106,11 +136,23 @@ var spellbooks = map[string][]string{
 		"Growth Spiral", "Krosan Grip", "Lightning Bolt", "Lightning Helix",
 		"Putrefy", "Regrowth", "Time Warp",
 	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Loose+in+the+Park%22&unique=cards&order=name
+	"Loose in the Park": {
+		"Bristling Boar", "Enraged Ceratok", "Exuberant Wolfbear", "Gaea's Protector",
+		"Master Symmetrist", "Ornery Dilophosaur", "Overgrown Armasaur", "Predatory Wurm",
+		"Prized Unicorn", "Sabertooth Mauler", "Spike-Tailed Ceratops", "Spore Crawler",
+		"Thrashing Brontodon", "Wardscale Crocodile", "World Shaper",
+	},
 	"March Toward Perfection": {
 		"Archfiend of the Dross", "Bilious Skulldweller", "Diminished Returner", "Entomber Exarch",
 		"Myr Convert", "Phyrexian Fleshgorger", "Phyrexian Gargantua", "Phyrexian Obliterator",
 		"Phyrexian Rager", "Phyrexian Revoker", "Scrapwork Rager", "Soulless Jailer",
 		"Toxic Abomination", "Vault Skirge", "Zenith Chronicler",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Paradigm+Shifter%22&unique=cards&order=name
+	"Paradigm Shifter": {
+		"Decorum Dissertation", "Echocasting Symposium", "Germination Practicum", "Improvisation Capstone",
+		"Restoration Seminar",
 	},
 	"Relics of the Rubblebelt": {
 		"Azorius Signet", "Boros Signet", "Dimir Signet", "Golgari Signet", "Gruul Signet",
@@ -129,6 +171,16 @@ var spellbooks = map[string][]string{
 		"Aurelia, the Law Above", "Boros Recruit", "Skyknight Legionnaire", "Spark Trooper",
 		"Swiftblade Vindicator",
 	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22The+Mystical+Archive%22&unique=cards&order=name
+	"The Mystical Archive": {
+		"Abrade", "Ad Nauseam", "Armageddon", "Berserk",
+		"Big Score", "Bulk Up", "Crackle with Power", "Deduce",
+		"Disdainful Stroke", "Empty the Warrens", "Force of Will", "Giant Growth",
+		"Hop to It", "Knockout Maneuver", "Pick Your Poison", "Pongify",
+		"Prismatic Ending", "Reprieve", "Requisition Raid", "Shamanic Revelation",
+		"Sheoldred's Edict", "Smallpox", "Stargaze", "Stock Up",
+		"Zombify",
+	},
 	"Tibalt, Wicked Tormentor": {
 		"Brimstone Vandal", "Chained Brute", "Charmbreaker Devils", "Devil's Play",
 		"Festival Crasher", "Forge Devil", "Frenzied Devils", "Havoc Jester",
@@ -140,6 +192,13 @@ var spellbooks = map[string][]string{
 		"Nadir Kraken", "Pouncing Shoreshark", "Riptide Turtle", "Ruin Crab",
 		"Sea-Dasher Octopus", "Serpent of Yawning Depths", "Sigiled Starfish", "Spined Megalodon",
 		"Stinging Lionfish", "Voracious Greatshark", "Wormhole Serpent",
+	},
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Xander%27s+Wake%22&unique=cards&order=name
+	"Xander's Wake": {
+		"Acquisitions Expert", "Asylum Visitor", "Blade Juggler", "Bloodthirsty Aerialist",
+		"Boneclad Necromancer", "Hoard Robber", "Malakir Blood-Priest", "Malakir Cullblade",
+		"Morbid Opportunist", "Slaughter Specialist", "Tavern Swindler", "Thieves' Guild Enforcer",
+		"Tithebearer Giant", "Vengeful Warchief", "Yuan-Ti Fang-Blade",
 	},
 }
 

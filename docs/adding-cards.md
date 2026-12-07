@@ -997,7 +997,13 @@ it", "then discard a card"), and `Carry`/`N` ride on that tail (Relics of the
 Rubblebelt's second draft carries the first). "Conjure a card of your choice
 from <card>'s spellbook" is `effects.ConjureFromSpellbookOfYourChoice`;
 "a card with mana value N from <card>'s spellbook" is
-`effects.SpellbookCardsWithManaValue`. The random names come from the keyed
+`effects.SpellbookCardsWithManaValue`. A draft "as this land enters" (The Mystical
+Archive) is `Spec.AsEnters` over `effects.KeyedContext(g, card.Controller,
+card.InstanceID)` with a `DraftFromSpellbook`, whose
+`ThenTail` exiles the card face down and linked to the permanent
+(`g.ExileFaceDownLinkedForEffect`; "all cards exiled with this" is
+`g.ExiledWithForEffect(game.PermissionCardRef(ref))` over `ctx.SourceRef()`). The
+random names come from the keyed
 pick stream and the pick is a keyed option pick, so a table waiting on a
 draft is a restore point.
 
@@ -6835,6 +6841,12 @@ carried by the snapshot and the last-known record (CR 608.2h).
   conjured card, a card minted from the card database. The commander is from it
   (CR 702.139b); a token, a copy of a card and another player's card never are;
   a restart clears the mark (CR 727.2).
+- **"Spend this mana only to cast spells that aren't from your starting deck"**
+  (The Mystical Archive) is `Restrictions: []string{game.ManaRestrictSpellNotFromStartingDeck}`
+  on the mana ability. A spell is not from its caster's starting deck when it is a
+  conjured card, a sideboard or companion card, a token or a copy of a card
+  (`ManaSpendContext.NotFromStartingDeckSpell`, read off the card as it is cast),
+  or when the player paying does not own it; an activation never satisfies it.
 - **"Cards you own named X"** in every zone of the game is
   `OwnedCardsNamed(g, owner, name)`: battlefield, stack, exile and every
   library, hand, graveyard and command zone; not outside the game, not a token.
