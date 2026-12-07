@@ -164,3 +164,25 @@ func TestS919LargepoxDoesEveryStepToEveryPlayer(t *testing.T) {
 		t.Error("no graveyard card was exiled")
 	}
 }
+
+// TestS919LargepoxOnAnEmptyBoardStillTakesLifeAndGivesPoison — with no
+// permanents, no counters and nothing in any graveyard, every step a
+// player can't do is skipped (CR 608.2c) and the chain still reaches the
+// life loss, the mill and the poison counter.
+func TestS919LargepoxOnAnEmptyBoardStillTakesLifeAndGivesPoison(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	lives, libs := map[uuid.UUID]int{}, map[uuid.UUID]int{}
+	for _, p := range g.Seats {
+		lives[p.ID], libs[p.ID] = p.Life, p.Library.Size()
+	}
+	effectstest.CastCatalogSpell(t, g, "Largepox", "Sorcery", s919Largepox, nil)
+	effectstest.PassPriorityAroundTable(t, g)
+	if s919Answer(t, g, "") {
+		t.Error("a counter kind was asked with no counters on the board")
+	}
+	for _, p := range g.Seats {
+		if p.Life != lives[p.ID]-1 || p.Counters[game.CounterPoison] != 1 || p.Library.Size() != libs[p.ID]-1 {
+			t.Errorf("%s: life %d (was %d), poison %d, library %d (was %d)", p.Name, p.Life, lives[p.ID], p.Counters[game.CounterPoison], p.Library.Size(), libs[p.ID])
+		}
+	}
+}
