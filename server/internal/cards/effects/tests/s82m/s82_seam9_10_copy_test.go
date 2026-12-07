@@ -17,6 +17,7 @@ const (
 	s910Thunderbond = "5728bbea-74ae-4f55-9d59-43ce8d11c895"
 	s910Misty       = "e875898b-a6cf-437b-970b-457fc8620c6a"
 	s910EnsoulRing  = "e0e9eaae-ecb0-4f2f-8f61-6a15319ebd36"
+	s910Zone        = "4761bc3e-ded5-45c9-be05-8a143c30eb39"
 )
 
 func TestS910CardsAreRegisteredFull(t *testing.T) {
@@ -24,6 +25,7 @@ func TestS910CardsAreRegisteredFull(t *testing.T) {
 		s910Thunderbond: "Thunderbond Vanguard",
 		s910Misty:       "The Misty Stepper",
 		s910EnsoulRing:  "Ensoul Ring",
+		s910Zone:        "Higher Level Zone Monster",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -268,5 +270,128 @@ func TestEnsoulRingCannotEnchantALand(t *testing.T) {
 	if err := g.CastSpell(me.ID, id, game.CastSpellParams{Strict: true,
 		Targets: []game.TargetRef{{Kind: game.TargetCard, ID: land}}}); err == nil {
 		t.Fatal("Ensoul Ring was cast targeting a land")
+	}
+}
+
+// --- Higher Level Zone Monster -----------------------------------------
+
+func s910ColorPrompt(g *game.Game) *game.PendingChoice {
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Kind == game.PendingChoiceColor {
+			return c
+		}
+	}
+	return nil
+}
+
+// s910CastZoneMonster casts the Monster, picks `pick` to copy and answers
+// the colour question with `colors`. It returns the Monster's ID.
+func s910CastZoneMonster(t *testing.T, g *game.Game, pick uuid.UUID, colors string) uuid.UUID {
+	t.Helper()
+	id := effectstest.CastCatalogSpell(t, g, "Higher Level Zone Monster", "Creature — Shapeshifter", s910Zone, nil)
+	for i := 0; i < 32 && effectstest.CopyPrompt(g) == nil; i++ {
+		if err := g.PassPriority(); err != nil {
+			t.Fatalf("pass: %v", err)
+		}
+	}
+	c := effectstest.CopyPrompt(g)
+	if c == nil {
+		t.Fatal("no copy prompt")
+	}
+	if err := g.ResolveCopyTarget(c.ID, c.Chooser, pick); err != nil {
+		t.Fatalf("ResolveCopyTarget: %v", err)
+	}
+	if pick == uuid.Nil {
+		return id
+	}
+	cp := s910ColorPrompt(g)
+	if cp == nil || !cp.ColorMulti {
+		t.Fatal("no colour question after the copy pick")
+	}
+	if effectstest.OnBattlefieldNow(g, id) {
+		t.Fatal("the Monster entered before its colours were chosen")
+	}
+	if err := g.ResolveColorChoice(cp.ID, cp.Chooser, colors); err != nil {
+		t.Fatalf("ResolveColorChoice: %v", err)
+	}
+	return id
+}
+
+func TestHigherLevelZoneMonsterCopiesWithACounterAndAddedColors(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	giant := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: "Hill Giant", TypeLine: "Creature — Giant", OracleID: "oracle-Hill Giant",
+		ManaCost: "{3}{R}", Colors: []string{"R"}, Power: 3, Toughness: 3, PrintedPTKnown: true,
+		Owner: opp.ID, Controller: opp.ID,
+	})
+	id := s910CastZoneMonster(t, g, giant, "wu")
+	c := effectstest.DcCard(t, g, id)
+	if c.Name != "Hill Giant" || c.Counters[game.CounterPlusOne] != 1 {
+		t.Fatalf("Monster entered as %q with counters %v, want a Hill Giant with one +1/+1 counter", c.Name, c.Counters)
+	}
+	if got := c.Colors; len(got) != 3 || got[0] != "W" || got[1] != "U" || got[2] != "R" {
+		t.Errorf("colours %v, want W U R (the copied red plus white and blue)", got)
+	}
+	// The colours are copiable (CR 707.9b): a Clone of it is white, blue
+	// and red, with no counter.
+	clone := effectstest.CastCatalogSpell(t, g, "Clone", "Creature — Shapeshifter", effectstest.OracleClone, nil)
+	effectstest.ResolveWithCopyChoice(t, g, id)
+	cc := effectstest.DcCard(t, g, clone)
+	if len(cc.Colors) != 3 || cc.Counters[game.CounterPlusOne] != 0 {
+		t.Errorf("a Clone of the Monster: colours %v counters %v, want W U R and no counter", cc.Colors, cc.Counters)
+	}
+	// The original Giant is untouched.
+	if gc := effectstest.DcCard(t, g, giant); len(gc.Colors) != 1 {
+		t.Errorf("the copied Hill Giant's colours changed: %v", gc.Colors)
+	}
+}
+
+// Declined, the Monster enters as itself: a 0/0 that dies, with no
+// colour question.
+func TestHigherLevelZoneMonsterDeclinedAsksNoColors(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.SeedCopyableCreature(g, me.ID, "Hill Giant", "Creature — Giant", 3, 3)
+	s910CastZoneMonster(t, g, uuid.Nil, "")
+	if s910ColorPrompt(g) != nil {
+		t.Error("a declined copy asked for colours")
+	}
+}
+
+// A restore point taken on the colour question resumes the paused entry:
+// the frame is the keyed entry frame, written as data.
+func TestHigherLevelZoneMonsterColorQuestionSurvivesARestore(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	giant := effectstest.SeedCopyableCreature(g, me.ID, "Hill Giant", "Creature — Giant", 3, 3)
+	id := effectstest.CastCatalogSpell(t, g, "Higher Level Zone Monster", "Creature — Shapeshifter", s910Zone, nil)
+	for i := 0; i < 32 && effectstest.CopyPrompt(g) == nil; i++ {
+		if err := g.PassPriority(); err != nil {
+			t.Fatalf("pass: %v", err)
+		}
+	}
+	c := effectstest.CopyPrompt(g)
+	if c == nil {
+		t.Fatal("no copy prompt")
+	}
+	if err := g.ResolveCopyTarget(c.ID, c.Chooser, giant); err != nil {
+		t.Fatalf("ResolveCopyTarget: %v", err)
+	}
+	r := effectstest.RestoreThroughJSON(t, g)
+	cp := s910ColorPrompt(r)
+	if cp == nil {
+		t.Fatal("the restored game has no colour question")
+	}
+	if err := r.ResolveColorChoice(cp.ID, cp.Chooser, "G"); err != nil {
+		t.Fatalf("ResolveColorChoice after restore: %v", err)
+	}
+	mc := effectstest.DcCard(t, r, id)
+	if mc.Name != "Hill Giant" || mc.Counters[game.CounterPlusOne] != 1 || len(mc.Colors) != 1 || mc.Colors[0] != "G" {
+		t.Errorf("after the restore the Monster is %q, counters %v, colours %v; want a green Hill Giant with a counter",
+			mc.Name, mc.Counters, mc.Colors)
 	}
 }

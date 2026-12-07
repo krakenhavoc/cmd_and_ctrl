@@ -336,7 +336,11 @@ func keyedReplacementPromptKind(k PendingChoiceKind) bool {
 		// Kira Nerys, Firebrand: CR 508.4's defender (entry_attack.go).
 		PendingChoiceEntryAttackTarget,
 		// Frankenstein's Monster: the per-card counter (entry_counter_kind.go).
-		PendingChoiceEntryCounterKind:
+		PendingChoiceEntryCounterKind,
+		// S9-10: an entering copy's added colours (entry_copy_colors.go).
+		// Keyed only when the prompt carries an entry's frame; an
+		// ordinary colour prompt carries none.
+		PendingChoiceColor:
 		return true
 	}
 	return isEntryCardChoiceKind(k)
@@ -351,7 +355,7 @@ func keyedPromptNeedsApplicable(k PendingChoiceKind) bool {
 	// entry_counter_kind is asked after its effect has applied (CR
 	// 614.5), so a restored binary could not gather it; its resolver
 	// reads the event and its own options only.
-	return k != PendingChoiceAuraHost && k != PendingChoiceEntryCounterKind
+	return k != PendingChoiceAuraHost && k != PendingChoiceEntryCounterKind && k != PendingChoiceColor
 }
 
 // entryCardChoiceZone is the zone an entry card choice's prompt kind
