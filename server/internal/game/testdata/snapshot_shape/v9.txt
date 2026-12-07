@@ -121180,6 +121180,7 @@ turnTally.spellNames[]	object
 turnTally.spellNames[].name	string
 turnTally.spellNames[].player	custom(uuid.UUID)
 turnTally.spellsWarped	number:int
+turnTally.stackSourcesHigh	number:int
 turnTally.stepsBegun	map:string
 turnTally.stepsBegun{}	number:int
 turnTally.tappedToPay	array
