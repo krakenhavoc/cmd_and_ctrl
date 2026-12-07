@@ -25,6 +25,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:     "a7315125-8453-46a5-8d65-e1e29ed72e85",
 		Name:         "Snowborn Simulacra",
+		XMatters:     true,
 		Completeness: effects.CompletenessFull,
 		Targets:      effects.TargetsCountedByX(effects.TargetPermanent("X target nontoken permanents", effects.Not(effects.IsTokenPredicate()))),
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {

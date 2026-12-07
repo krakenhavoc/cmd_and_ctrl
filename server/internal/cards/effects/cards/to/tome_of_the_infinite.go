@@ -21,8 +21,9 @@ func init() {
 		Name:         "Tome of the Infinite",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label: "{U}, {T}: Conjure a random card from Tome of the Infinite's spellbook into your hand. It perpetually gains prismatic.",
-			Cost:  effects.Plus(effects.ManaCost("{U}"), effects.TapCost()),
+			Label:   "{U}, {T}: Conjure a random card from Tome of the Infinite's spellbook into your hand. It perpetually gains prismatic.",
+			Purpose: game.Purpose{Answers: game.AnswerValue},
+			Cost:    effects.Plus(effects.ManaCost("{U}"), effects.TapCost()),
 			Effect: effects.Do(effects.ConjureRandomFromSpellbook{
 				Book: book, Zone: game.ZoneHand, ThenTail: effects.ThenPerpetuallyGainsPrismatic,
 			}),
