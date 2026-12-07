@@ -827,6 +827,19 @@ type CardDef struct {
 	// that many times" (#6151), read through CommanderTaxInLifeFor.
 	CommanderTaxInLife bool
 
+	// OpponentCommanderDamageMultiplier is "If an opponent would be dealt
+	// commander damage, they receive triple that amount of commander
+	// damage instead" (Triple Threat, S8-15): 3. Read through
+	// CatalogOpponentCommanderDamageMultiplier off the battlefield
+	// permanent. Zero is no such static.
+	OpponentCommanderDamageMultiplier int
+
+	// ChosenPlayerCommanderLimit is "The chosen player's maximum Commander
+	// size is one" (Spice Rack, S8-15): 1. The player is the permanent's
+	// ChosenPlayer. Read through CatalogChosenPlayerCommanderLimit off the
+	// battlefield permanent. Zero is no such static.
+	ChosenPlayerCommanderLimit int
+
 	// XCeiling is the spell's printed "X can't be greater than
 	// <count>" (#2581), read at announce through XCeilingFor; see
 	// x_ceiling.go. Nil for nearly every card.
@@ -1778,6 +1791,18 @@ func init() {
 	CatalogCommanderTaxInLife = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.CommanderTaxInLife
+	}
+	CatalogChosenPlayerCommanderLimit = func(key string) int {
+		if d := catalogDef(key); d != nil {
+			return d.ChosenPlayerCommanderLimit
+		}
+		return 0
+	}
+	CatalogOpponentCommanderDamageMultiplier = func(key string) int {
+		if d := catalogDef(key); d != nil {
+			return d.OpponentCommanderDamageMultiplier
+		}
+		return 0
 	}
 	CatalogMadnessLife = func(key string) int {
 		if d := catalogDef(key); d != nil {

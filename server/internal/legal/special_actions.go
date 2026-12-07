@@ -100,7 +100,14 @@ func (e *enumerator) specialActionMoves() {
 	if c, ok := p.CompanionCard(); ok {
 		e.specialActionMovesForCard(c, game.ZoneOutside)
 	}
-	// ADR 0227: the seat's face-down conspiracies, revealed with
+	// S8-15: the seat's own command zone, where a card may declare its
+	// own offer (Commander Suspend). The engine answers for the zone.
+	if p.Command != nil {
+		for i := range p.Command.Cards {
+			e.specialActionMovesForCard(p.Command.Cards[i], game.ZoneCommand)
+		}
+	}
+		// ADR 0227: the seat's face-down conspiracies, revealed with
 	// reveal_agenda (CR 702.106c), asked about the command zone.
 	for _, c := range g.ConspiraciesOf(e.seat) {
 		if c.FaceDown {

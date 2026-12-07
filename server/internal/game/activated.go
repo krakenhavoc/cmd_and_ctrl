@@ -1271,6 +1271,14 @@ type ActivatedAbilityShape struct {
 	// AbilityCostSubject.Ninjutsu) and must not match on label prose.
 	Ninjutsu bool
 
+	// CommanderTax is "the commander tax applies" on an ability that
+	// works from the command zone (S8-15, commander_followups.go): fixed
+	// commander ninjutsu (The Multifaceted Phyrexian). Activated from the
+	// command zone, the ability costs {2} more for each previous time its
+	// activator has cast the card from the command zone (CR 903.8), and
+	// the activation counts as one of those times for the next.
+	CommanderTax bool
+
 	// OnlyOnce is the ability's own "Activate only once." without the
 	// exhaust keyword (#5221, CR 602.1b / 602.5b): Possessed Goat,
 	// Haunted Screen. Once per OBJECT for as long as it stays one, read
@@ -3164,6 +3172,11 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// resolved or not, as the equip count above does.
 	if ab.PowerUp {
 		g.bumpPlayerTally(playerID, func(p *PlayerTurnTally) { p.PowerUpActivations++ })
+	}
+	// S8-15: a commander-taxed activation from the command zone counts
+	// toward the tax of the next (commander_followups.go).
+	if ab.CommanderTax && srcZone == ZoneCommand {
+		g.noteCommanderTaxPaidLocked(playerID, cardID)
 	}
 	g.noteBorrowedActivationLocked(borrowedKey)
 	// #3779: and whether it targeted a creature of the activator's own

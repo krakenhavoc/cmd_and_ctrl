@@ -2468,6 +2468,7 @@ choose choose-source/shield
 choose contraption/crank
 choose contraption/crank-move
 choose discard-then/old-d066-pulse-of-the-grid
+choose engine/commander-limit-keep
 choose engine/outside-pick-basic-land-of-type
 choose engine/outside-pick-permanent
 choose engine/outside-pick-plain
@@ -4702,6 +4703,7 @@ run prompt-run/grab-the-reins-damage
 run prompt-run/grenzos-rebuttal-destroy
 run prompt-run/greven-predator-captain-sacrifice
 run prompt-run/grist-the-hunger-tide-sacrifice
+run prompt-run/groaaaaag-sacrifice
 run prompt-run/guard-dogs-compare
 run prompt-run/harvester-troll-sacrifice-counters
 run prompt-run/heart-piercer-manticore-sacrifice
