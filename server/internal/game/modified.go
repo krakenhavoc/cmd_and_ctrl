@@ -33,16 +33,21 @@ import "slices"
 // (Characteristic.SourceModified) and the departure record
 // (PermanentInfo.Modified) read. No func is stored.
 
-// modifiedFacts is Card.modified.
+// modifiedFacts is Card.modified. All words, so Card keeps no interior
+// padding (card_layout_test.go).
 type modifiedFacts struct {
-	// ready says the last layer pass computed the rest.
-	ready bool
-	// other is a difference that is not power or toughness: abilities, a
-	// copy of another card, a face-down card.
-	other bool
 	// power and toughness are the printed version's.
 	power, toughness int
+	// flags: modifiedReady says the last layer pass computed the rest;
+	// modifiedOther is a difference that is not power or toughness
+	// (abilities, a copy of another card, a face-down card).
+	flags int
 }
+
+const (
+	modifiedReady = 1 << iota
+	modifiedOther
+)
 
 // IsModified reports whether the permanent is modified (see the file
 // comment), as the last layer pass and its counters now leave it. False
@@ -50,10 +55,10 @@ type modifiedFacts struct {
 // noncreature, or any permanent while nothing has protection from modified
 // creatures.
 func (c *Card) IsModified() bool {
-	if c == nil || !c.modified.ready {
+	if c == nil || c.modified.flags&modifiedReady == 0 {
 		return false
 	}
-	return c.modified.other || c.PowerForComparison() != c.modified.power || c.CurrentToughness() != c.modified.toughness
+	return c.modified.flags&modifiedOther != 0 || c.PowerForComparison() != c.modified.power || c.CurrentToughness() != c.modified.toughness
 }
 
 // foldModifiedLocked writes Card.modified for every permanent. It asks the
@@ -92,22 +97,26 @@ func (g *Game) modifiedFactsLocked(c *Card) modifiedFacts {
 	}
 	ch := c.effective
 	base := g.printedVersionLocked(c)
-	f := modifiedFacts{ready: true, power: base.Power, toughness: base.Toughness}
+	f := modifiedFacts{flags: modifiedReady, power: base.Power, toughness: base.Toughness}
+	other := false
 	switch {
 	case c.PrintedSelf != nil && c.PrintedSelf.OracleID != c.OracleID:
-		f.other = true
+		other = true
 	case c.faceDownPermanent() && (c.Power != 2 || c.Toughness != 2 || c.NoAbilitiesText != PrintedYes):
-		f.other = true
+		other = true
 	case len(ch.GrantedAbilities) > 0 || len(ch.BorrowedAbilities) > 0:
-		f.other = true
+		other = true
 	case (ch.AbilitiesRemoved || len(ch.RemovedOwnAbilities) > 0) && c.NoAbilitiesText != PrintedYes:
-		f.other = true
+		other = true
 	default:
 		now := slices.Clone(ch.Abilities)
 		printed := slices.Clone(base.Abilities)
 		slices.Sort(now)
 		slices.Sort(printed)
-		f.other = !slices.Equal(now, printed)
+		other = !slices.Equal(now, printed)
+	}
+	if other {
+		f.flags |= modifiedOther
 	}
 	return f
 }

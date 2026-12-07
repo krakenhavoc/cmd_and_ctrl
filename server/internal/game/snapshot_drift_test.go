@@ -848,6 +848,7 @@ var cardFields = plan(
 	"ptAnywhere", rebuilt, "#4964: set only on a value copy handed to a cast permission lookup (withPTAnywhereLocked), never on a card in a zone",
 	"printed", rebuilt, "printed-characteristic cache (#1498); self-validating, rebuilt by restoreZone's stamp or on the next zone insertion",
 	"basePower", rebuilt, "the layer pass's power after layer 7b (CR 208.4b, Card.BasePower); derived, rebuilt by the recompute restore forces",
+	"modified", rebuilt, "modified.go's printed P/T and ability verdict (Louvaq, S82 S9-20); derived, rebuilt by the recompute restore forces",
 	"baseToughness", rebuilt, "the layer pass's toughness after layer 7b (CR 208.4b, Card.BaseToughness); derived, rebuilt by the recompute restore forces",
 	"stackColors", rebuilt, "the colour the stack step set on a spell (#6088, spell_colors.go); rebuilt from the ScopedEffect records by the recompute restore forces",
 	"stackColored", rebuilt, "whether stackColors is set (#6088); rebuilt with it",
