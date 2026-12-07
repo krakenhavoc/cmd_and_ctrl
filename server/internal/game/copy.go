@@ -160,6 +160,10 @@ type PrintedValues struct {
 	// with the number it describes (CR 707.9b).
 	StartingLoyaltyKnown bool `json:",omitempty"`
 
+	// Combined is Card.Combined: the values are several cards' combined
+	// (S8-18), and Name joins each of their names.
+	Combined bool `json:",omitempty"`
+
 	// VariableToughness travels with Toughness: a Clone of a `*`
 	// creature copies the 0 stand-in, so it copies the bit that says
 	// the 0 is a stand-in too.
@@ -313,6 +317,7 @@ func printedValuesOf(src Card) PrintedValues {
 		PrintedPTKnown:       src.PrintedPTKnown,
 		StartingLoyalty:      src.StartingLoyalty,
 		StartingLoyaltyKnown: src.StartingLoyaltyKnown,
+		Combined:             src.Combined,
 		Layout:               src.Layout,
 		Faces:                copyFaceSlice(src.Faces),
 		ActiveFace:           src.ActiveFace,
@@ -776,6 +781,7 @@ func (c *Card) setPrintedValues(v PrintedValues) {
 	c.PrintedPTKnown = v.PrintedPTKnown
 	c.StartingLoyalty = v.StartingLoyalty
 	c.StartingLoyaltyKnown = v.StartingLoyaltyKnown
+	c.Combined = v.Combined
 	c.Layout = v.Layout
 	c.Faces = v.Faces
 	c.ActiveFace = v.ActiveFace
@@ -839,6 +845,7 @@ func (c *Card) restorePrintedSelf() {
 	c.PrintedPTKnown = v.PrintedPTKnown
 	c.StartingLoyalty = v.StartingLoyalty
 	c.StartingLoyaltyKnown = v.StartingLoyaltyKnown
+	c.Combined = v.Combined
 	c.Layout = v.Layout
 	c.Faces = v.Faces
 	c.ActiveFace = v.ActiveFace

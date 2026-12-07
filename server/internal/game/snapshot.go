@@ -1221,6 +1221,9 @@ type cardSnapshot struct {
 	Faces                []Face         `json:"faces,omitempty"`
 	ActiveFace           int            `json:"activeFace,omitempty"`
 	PrintedSelf          *PrintedValues `json:"printedSelf,omitempty"`
+	// Combined is Card.Combined (S8-18). Absent from every earlier file,
+	// which restores as "not combined".
+	Combined bool `json:"combined,omitempty"`
 	// DurationCopyBase is Card.DurationCopyBase (#1593): the layer-1
 	// baseline under a duration copy. Additive; absent means no
 	// duration copy applies, which is what every older file says.
@@ -3520,6 +3523,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		ColorIdentity:              copyStrings(c.ColorIdentity),
 		StartingLoyalty:            c.StartingLoyalty,
 		StartingLoyaltyKnown:       c.StartingLoyaltyKnown,
+		Combined:                   c.Combined,
 		Keywords:                   copyStrings(c.Keywords),
 		GrantedAbilities:           copyStrings(c.GrantedAbilities),
 		ColorCDADropped:            c.ColorCDADropped,
@@ -4788,6 +4792,7 @@ func restoreCard(c *cardSnapshot) Card {
 		ColorIdentity:              copyStrings(c.ColorIdentity),
 		StartingLoyalty:            c.StartingLoyalty,
 		StartingLoyaltyKnown:       c.StartingLoyaltyKnown,
+		Combined:                   c.Combined,
 		Keywords:                   copyStrings(c.Keywords),
 		GrantedAbilities:           copyStrings(c.GrantedAbilities),
 		ColorCDADropped:            c.ColorCDADropped,

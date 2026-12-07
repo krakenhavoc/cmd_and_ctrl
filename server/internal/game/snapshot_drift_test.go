@@ -435,6 +435,8 @@ var cardFields = plan(
 	// would let a copy with starting loyalty 0 enter with the printed
 	// number.
 	"StartingLoyaltyKnown", carried, "",
+	// S8-18: travels with the combined name it says how to read.
+	"Combined", carried, "",
 	"Keywords", carried, "",
 	// Multi-face model (#357). Printed per-face data: which face is
 	// up decides TypeLine, ManaCost and P/T, so a restore that lost

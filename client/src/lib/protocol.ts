@@ -6331,6 +6331,10 @@ export interface CardView extends CastSurfaceView {
   // of, and what its owner gets back when it leaves. Absent on every
   // other card.
   merged_from?: CardFaceView[];
+  // S8-18: a COMBINED creature — several cards combined into one, a copy
+  // of several creatures at once, or an augmented host. Its merged_from,
+  // when present, are the cards it is made of. Absent on every other card.
+  combined?: boolean;
   // ADR 0145 (CR 712.4): a meld card's combined back face — the
   // permanent it and its partner become when they meld. Absent on
   // every other card and on a melded permanent.

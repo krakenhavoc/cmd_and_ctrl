@@ -3091,6 +3091,7 @@ confirm confirm/the-falcon-sacrifice
 confirm confirm/the-hippodrome-destroy
 confirm confirm/the-legend-of-yangchen-draw
 confirm confirm/the-maelstrom-reveal
+confirm confirm/the-meld-hound-new-name
 confirm confirm/the-second-doctor-draw
 confirm confirm/the-seventh-doctor-guess
 confirm confirm/the-trickster-gods-heist-exchange
@@ -5305,6 +5306,7 @@ tail card-name/s82-old-b757-cursed-scroll
 tail card-name/s82-old-b865-nebuchadnezzar
 tail card-name/s82-old-d097-magus-of-the-scroll
 tail card-name/s82-old-d107-cranial-extraction
+tail card-name/the-meld-hound-new-name
 tail card-name/wood-sage-reveal
 tail card/break-the-spell-draw
 tail card/cosmic-horror-damage
@@ -5711,6 +5713,7 @@ tail engine/awaken-animate
 tail engine/become-monstrous
 tail engine/become-renowned
 tail engine/cleanup-discarded
+tail engine/combined-entered
 tail engine/commander-color-chosen
 tail engine/counter-exiled-instead
 tail engine/countered-onto-battlefield
