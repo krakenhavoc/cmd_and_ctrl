@@ -108403,6 +108403,9 @@ seats[].combatAttacks[].planeswalkerController	custom(uuid.UUID)
 seats[].combatAttacks[].subtypes	array
 seats[].combatAttacks[].subtypes[]	string
 seats[].combatDamagedSinceLastTurn	bool
+seats[].combatModes	map:string
+seats[].combatModes{}	array
+seats[].combatModes{}[]	number:int
 seats[].command	object
 seats[].command.cards	array
 seats[].command.cards[]	object
@@ -115554,6 +115557,9 @@ seats[].lastCombatAttacks[].phaseId	number:int
 seats[].lastCombatAttacks[].planeswalkerController	custom(uuid.UUID)
 seats[].lastCombatAttacks[].subtypes	array
 seats[].lastCombatAttacks[].subtypes[]	string
+seats[].lastCombatModes	map:string
+seats[].lastCombatModes{}	array
+seats[].lastCombatModes{}[]	number:int
 seats[].lastTurnAttacks	array
 seats[].lastTurnAttacks[]	object
 seats[].lastTurnAttacks[].allTypes	bool

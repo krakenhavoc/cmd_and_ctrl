@@ -399,6 +399,14 @@ type Player struct {
 	CombatAttacks     []AttackRecord
 	LastCombatAttacks []AttackRecord
 
+	// CombatModes and LastCombatModes are the options each ability with
+	// "choose one that wasn't chosen during your last combat" chose in
+	// this player's combat phase in progress and in the one before it
+	// (ModeMemoryLastCombat, S8-27), keyed by ObjectTallyKey. They rotate
+	// with CombatAttacks as each of the player's combat phases begins.
+	CombatModes     map[string][]int
+	LastCombatModes map[string][]int
+
 	// LastTurnCastOrPut is whether this player cast a spell or put a
 	// nontoken permanent onto the battlefield during the last turn they
 	// took (#1997, last_turn_actions.go): Arboria's "unless that player

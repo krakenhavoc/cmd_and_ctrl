@@ -1000,6 +1000,13 @@ type playerSnapshot struct {
 	// reads as "nothing attacked in the last combat".
 	CombatAttacks     []AttackRecord `json:"combatAttacks,omitempty"`
 	LastCombatAttacks []AttackRecord `json:"lastCombatAttacks,omitempty"`
+	// CombatModes and LastCombatModes are Player.CombatModes and
+	// Player.LastCombatModes ("choose one that wasn't chosen during your
+	// last combat", S8-27). Additive within the version: a file written
+	// before them restores with none, which reads as "nothing chosen
+	// during the last combat".
+	CombatModes     map[string][]int `json:"combatModes,omitempty"`
+	LastCombatModes map[string][]int `json:"lastCombatModes,omitempty"`
 	// LastTurnCastOrPut is Player.LastTurnCastOrPut (#1997, Arboria).
 	// Additive within v9: a file written before it restores with false,
 	// which reads as "did nothing last turn" until the player's next turn
@@ -3712,6 +3719,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
+		CombatModes:                 copyModesChosen(p.CombatModes),
+		LastCombatModes:             copyModesChosen(p.LastCombatModes),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
 		DrewLastTurn:                p.DrewLastTurn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,
@@ -5000,6 +5009,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		LastTurnAttacks:             append([]AttackRecord(nil), p.LastTurnAttacks...),
 		CombatAttacks:               append([]AttackRecord(nil), p.CombatAttacks...),
 		LastCombatAttacks:           append([]AttackRecord(nil), p.LastCombatAttacks...),
+		CombatModes:                 copyModesChosen(p.CombatModes),
+		LastCombatModes:             copyModesChosen(p.LastCombatModes),
 		LastTurnCastOrPut:           p.LastTurnCastOrPut,
 		DrewLastTurn:                p.DrewLastTurn,
 		CombatDamagedSinceLastTurn:  p.CombatDamagedSinceLastTurn,

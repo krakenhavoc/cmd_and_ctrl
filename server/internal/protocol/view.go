@@ -16476,13 +16476,16 @@ func storedFormatOf(s game.TableSettings) game.Format {
 }
 
 // modeMemoryWire is the wire spelling of a "that hasn't been chosen"
-// restriction (ADR 0097): "this_turn", "ever", or "" for none.
+// restriction (ADR 0097): "this_turn", "ever", "last_combat" (S8-27), or
+// "" for none.
 func modeMemoryWire(m game.ModeMemory) string {
 	switch m {
 	case game.ModeMemoryThisTurn:
 		return "this_turn"
 	case game.ModeMemoryEver:
 		return "ever"
+	case game.ModeMemoryLastCombat:
+		return "last_combat"
 	}
 	return ""
 }
