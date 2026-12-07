@@ -390,7 +390,8 @@ describe("ActionDock", () => {
       "postcombat main phase",
       "ending phase",
     ]);
-    expect(d.container.querySelectorAll("#dock-phase-track button.step-icon")).toHaveLength(13);
+    // 14 since S8-17's last-strike step.
+    expect(d.container.querySelectorAll("#dock-phase-track button.step-icon")).toHaveLength(14);
     click(toggle);
     expect(toggle.getAttribute("aria-expanded")).toBe("true");
     expect(d.q(".phase-display")!.classList.contains("track-open")).toBe(true);
