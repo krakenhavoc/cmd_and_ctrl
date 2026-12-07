@@ -1264,6 +1264,13 @@ type Card struct {
 	// Added in S42 (#653, #664).
 	Provenance CastProvenance
 
+	// Unearthed is "it was unearthed" (S9-14, #6479, Malfegor Avatar): set
+	// on the graveyard card by unearth just before it returns
+	// (MarkUnearthedForEffect), kept by that return and by the unearthed
+	// permanent's move to exile, and cleared by every other move (MoveCard,
+	// unearthedMoveKeepsMark). Additive within the snapshot version (#522).
+	Unearthed bool
+
 	// CraftedWith is CR 702.167c's link (ADR 0137): the objects the
 	// craft ability that put this permanent onto the battlefield exiled
 	// as its materials, as they landed in exile, in the order named.

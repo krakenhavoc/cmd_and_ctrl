@@ -694,6 +694,8 @@ var cardFields = plan(
 	"DevouredTally", carried, "",
 	// #6251, CR 702.104b: whether the chosen opponent paid the tribute.
 	"TributePaid", carried, "",
+	// S9-14: the unearthed mark, kept from the unearth return to the exile.
+	"Unearthed", carried, "",
 	// ADR 0097: the "hasn't been chosen" memory with no duration —
 	// player choices nothing can re-derive.
 	"ModesChosen", carried, "",

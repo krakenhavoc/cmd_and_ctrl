@@ -1525,6 +1525,9 @@ type cardSnapshot struct {
 	// TributePaid is CR 702.104a's paid tribute (#6251). Old snapshots
 	// have no key and read "not paid", which only a tribute card reads.
 	TributePaid bool `json:"tributePaid,omitempty"`
+	// Unearthed is S9-14's "it was unearthed" mark (Card.Unearthed). Old
+	// snapshots have no key and read "not unearthed".
+	Unearthed bool `json:"unearthed,omitempty"`
 	// ModesChosen is ADR 0097's "hasn't been chosen" memory with no
 	// duration. Carried for ChosenPlayer's reason: a player made the
 	// choices and nothing can re-derive them, so a restore that lost
@@ -3617,6 +3620,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
 		TributePaid:                c.TributePaid,
+		Unearthed:                  c.Unearthed,
 		ModesChosen:                copyModesChosen(c.ModesChosen),
 		ClassLevel:                 c.ClassLevel,
 		Solved:                     c.Solved,
@@ -4881,6 +4885,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
 		TributePaid:                c.TributePaid,
+		Unearthed:                  c.Unearthed,
 		ModesChosen:                copyModesChosen(c.ModesChosen),
 		ClassLevel:                 c.ClassLevel,
 		Solved:                     c.Solved,
