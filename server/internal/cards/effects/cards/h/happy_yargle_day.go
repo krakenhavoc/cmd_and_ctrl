@@ -48,7 +48,7 @@ func init() {
 			}, "Happy Yargle Day! — that player puts a bargle counter on a creature they control; it becomes a copy of Yargle, Glutton of Urborg, except it isn't legendary",
 				effects.Do(effects.ChoosePermanents{
 					Question:   "Happy Yargle Day! — choose a creature you control to put a bargle counter on; it becomes a copy of Yargle, Glutton of Urborg",
-					Candidates: happyYargleDayCreatures,
+					Candidates: effects.OneCreatureTheyControl,
 					Keyed:      happyYargleDayChosen,
 				}))),
 			effects.WheneverChaosEnsues("Happy Yargle Day! — choose one of five cards at random; you may cast a copy of it without paying its mana cost",
@@ -63,16 +63,6 @@ func init() {
 				}),
 		},
 	})
-}
-
-// happyYargleDayCreatures offers one creature the chooser controls; none
-// skips the choice.
-func happyYargleDayCreatures(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-	ids := effects.PermanentsControlledByMatching(g, of, effects.Creature())
-	if len(ids) == 0 {
-		return nil, 0, 0
-	}
-	return ids, 1, 1
 }
 
 // happyYargleDayChosen puts the bargle counter on the chosen creature and

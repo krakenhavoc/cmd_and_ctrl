@@ -204,3 +204,14 @@ func CreateTokenCopiesOfRandomCatalogCards(ctx *Context, f game.CatalogCardFilte
 		Groups:     groups,
 	}, game.KeyedTail{})
 }
+
+// OneCreatureTheyControl is a ChoosePermanents candidate list: one creature
+// the chooser controls, the choice skipped when they control none (Sunken
+// Hope, Happy Yargle Day!).
+func OneCreatureTheyControl(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
+	ids := PermanentsControlledByMatching(g, of, Creature())
+	if len(ids) == 0 {
+		return nil, 0, 0
+	}
+	return ids, 1, 1
+}
