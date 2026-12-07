@@ -622,6 +622,12 @@ GAP7's Q0–Q15 and GAP8's Q16–Q22 are answered and stand. Q0's "Casual: any c
 - **Sly Spy** (ust): Sly Spy x2 (8ca76d15-a3b8-424e-920a-66d28da6ef62, 25aa7281-faf7-44a0-8969-112f40419796): "target creature facing right/left in its art". Its targets include tokens, which have no Tagger row.
 - **T.A.P.P.E.R.** (unf): Park Re-Entry (965d8b97-340d-4c9b-b75b-61ccbe9a54a3), Rat in the Hat (b18489a8-d5c1-4ae4-a419-ba0868cf2653), T.A.P.P.E.R. (6fe49c8d-478e-4240-92fd-8eac66b2e15e): "has a hat" includes a hat art sticker, and stickers stay on cards in public zones (CR 123.5). The engine does not record which art sticker shows a hat. T.A.P.P.E.R.'s …
 
+## Owner answers (2026-12-07)
+
+- **Q23:** (a). Adopt the planner's readings above. Check them into `s82/data/q23_readings.md` (the first worker to build one of these cards writes it from this plan's text) and build the 14 cards; each names its reading in a one-sentence caveat.
+- **Q24:** (a). A land commander may be played from the command zone as the turn's land play, paying commander tax in generic mana as an additional cost of that play, and returns to the command zone as a commander does. Build both cards (The Waffle Restaurant also needs S8-12's Food fact).
+- **Q25:** (b). The lead pulls Tagger tags for token illustrations too (`s82/data/art_tag_lists_tokens.json`, same shape as `art_tag_lists.json`); a token with no printed art reads as having nothing in its art. The four token-only cards (Knight of the Kitchen Sink, Sly Spy x2, Don't Try This at Home) are built. The five sticker-reading cards (Goblin Haberdasher, T.A.P.P.E.R., Park Re-Entry, Rat in the Hat, Haberthrasher) stay out under Q15 (b).
+
 ## Data pending
 
 - **"Zekes, Acid Rock Fan"** (nac): all-cards.json.gz has its text but power and toughness are "?": the card data is not out yet. Re-check after the next Scryfall refresh.
