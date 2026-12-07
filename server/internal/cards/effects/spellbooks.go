@@ -59,6 +59,11 @@ var spellbooks = map[string][]string{
 		"Mobilized District", "Radiant Fountain", "Roadside Reliquary", "Scavenger Grounds",
 		"Secluded Courtyard", "Thriving Grove", "Treasure Vault",
 	},
+	// Charged Conjuration: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Charged+Conjuration%22&unique=cards&order=name
+	"Charged Conjuration": {
+		"Empty the Warrens", "Galvanic Relay", "Grapeshot",
+	},
 	"Contagion Dispenser": {
 		"Bloom Hulk", "Cankerbloom", "Contagion Clasp", "Contagion Engine",
 		"Contentious Plan", "Evolution Sage", "Flux Channeler", "Inexorable Tide",
@@ -70,6 +75,13 @@ var spellbooks = map[string][]string{
 		"Curse of Leeches", "Expanded Anatomy", "Sorcerer's Broom", "Torment of Scarabs",
 		"Trespasser's Curse", "Unwilling Ingredient", "Witch's Cauldron", "Witch's Cottage",
 		"Witch's Familiar", "Witch's Oven", "Witch's Vengeance",
+	},
+	// Dazzling Flameweaver: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Dazzling+Flameweaver%22&unique=cards&order=name
+	"Dazzling Flameweaver": {
+		"Blade Juggler", "Body Count", "Dead Revels", "Drill Bit",
+		"Hackrobat", "Light Up the Stage", "Rafter Demon", "Rix Maadi Reveler",
+		"Skewer the Critics", "Spawn of Mayhem", "Spikewheel Acrobat",
 	},
 	"Emmara, Voice of the Conclave": {
 		"Ancient Imperiosaur", "Conclave Tribunal", "Knight-Errant of Eos", "Loxodon Restorer",
@@ -88,6 +100,12 @@ var spellbooks = map[string][]string{
 		"Divine Visitation", "Duelist's Heritage", "Gauntlets of Light", "Glorious Anthem",
 		"Sigil of the Empty Throne", "Spectral Steel", "Teleportation Circle",
 	},
+	// Follow the Tracks: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Follow+the+Tracks%22&unique=cards&order=name
+	"Follow the Tracks": {
+		"Gate of the Black Dragon", "Gate to Manorborn", "Gate to Seatower", "Gate to the Citadel",
+		"Gate to Tumbledown",
+	},
 	"Imperial Blademaster": {
 		"Adamant Will", "Akki Ronin", "Ancestral Katana", "Asari Captain",
 		"Eater of Virtue", "Eiganjo Exemplar", "Eiganjo Uprising", "Heiko Yamazaki, the General",
@@ -100,6 +118,14 @@ var spellbooks = map[string][]string{
 		"Prey Upon", "Sentinel Spider", "Snarespinner", "Spider Spawning",
 		"Spidery Grasp", "Sporecap Spider", "Twin-Silk Spider",
 	},
+	// Kayla's Kindling: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Kayla%27s+Kindling%22&unique=cards&order=name
+	"Kayla's Kindling": {
+		"Abrade", "Banefire", "Cleansing Wildfire", "Crackle with Power",
+		"Dualcaster Mage", "Electrodominance", "Explosive Singularity", "Guttersnipe",
+		"Lightning Bolt", "Seasoned Pyromancer", "Siege-Gang Commander", "Terror of the Peaks",
+		"Unexpected Windfall", "Volcanic Fallout", "Young Pyromancer",
+	},
 	"Key to the Archive": {
 		"Approach of the Second Sun", "Claim the Firstborn", "Counterspell", "Day of Judgment",
 		"Demonic Tutor", "Despark", "Doom Blade", "Electrolyze",
@@ -111,6 +137,36 @@ var spellbooks = map[string][]string{
 		"Myr Convert", "Phyrexian Fleshgorger", "Phyrexian Gargantua", "Phyrexian Obliterator",
 		"Phyrexian Rager", "Phyrexian Revoker", "Scrapwork Rager", "Soulless Jailer",
 		"Toxic Abomination", "Vault Skirge", "Zenith Chronicler",
+	},
+	// Masterpiece Vault: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Masterpiece+Vault%22&unique=cards&order=name
+	"Masterpiece Vault": {
+		"Champion's Helm", "Lightning Greaves", "Sword of Body and Mind", "Sword of Feast and Famine",
+		"Sword of Fire and Ice", "Sword of Light and Shadow", "Sword of War and Peace",
+	},
+	// Oyaminartok, Polar Werebear: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Oyaminartok%2C+Polar+Werebear%22&unique=cards&order=name
+	"Oyaminartok, Polar Werebear": {
+		"Archipelagore", "Junk Winder", "Moat Piranhas", "Mystic Skyfish",
+		"Nadir Kraken", "Nezahal, Primal Tide", "Pouncing Shoreshark", "Pursued Whale",
+		"Riptide Turtle", "Ruin Crab", "Sea-Dasher Octopus", "Sigiled Starfish",
+		"Spined Megalodon", "Stinging Lionfish", "Voracious Greatshark",
+	},
+	// Raddic, Tal Zealot: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Raddic%2C+Tal+Zealot%22&unique=cards&order=name
+	"Raddic, Tal Zealot": {
+		"Acclaimed Contender", "Benalish Marshal", "Blacklance Paragon", "Cavalier of Dawn",
+		"Cavalier of Night", "Dauntless Bodyguard", "Guardian of Faith", "History of Benalia",
+		"Knight of the Ebon Legion", "Midnight Reaper", "Murderous Rider", "Order of Midnight",
+		"Smitten Swordmaster", "The Circle of Loyalty", "Valiant Knight",
+	},
+	// Recruit Instructor: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Recruit+Instructor%22&unique=cards&order=name
+	"Recruit Instructor": {
+		"Angelfire Ignition", "Barge In", "Become Brutes", "Boon of Safety",
+		"Cheeky House-Mouse", "Crumb and Get It", "Defiant Strike", "Embercleave",
+		"Feather of Flight", "Mabel's Mettle", "Might of the Meek", "Moment of Heroism",
+		"Unleash Fury", "War Squeak",
 	},
 	"Relics of the Rubblebelt": {
 		"Azorius Signet", "Boros Signet", "Dimir Signet", "Golgari Signet", "Gruul Signet",
@@ -129,6 +185,13 @@ var spellbooks = map[string][]string{
 		"Aurelia, the Law Above", "Boros Recruit", "Skyknight Legionnaire", "Spark Trooper",
 		"Swiftblade Vindicator",
 	},
+	// The Hourglass Coven: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22The+Hourglass+Coven%22&unique=cards&order=name
+	"The Hourglass Coven": {
+		"Hag of Ceaseless Torment", "Hag of Dark Duress", "Hag of Death's Legion", "Hag of Inner Weakness",
+		"Hag of Mage's Doom", "Hag of Noxious Nightmares", "Hag of Scoured Thoughts", "Hag of Syphoned Breath",
+		"Hag of Twisted Visions",
+	},
 	"Tibalt, Wicked Tormentor": {
 		"Brimstone Vandal", "Chained Brute", "Charmbreaker Devils", "Devil's Play",
 		"Festival Crasher", "Forge Devil", "Frenzied Devils", "Havoc Jester",
@@ -140,6 +203,13 @@ var spellbooks = map[string][]string{
 		"Nadir Kraken", "Pouncing Shoreshark", "Riptide Turtle", "Ruin Crab",
 		"Sea-Dasher Octopus", "Serpent of Yawning Depths", "Sigiled Starfish", "Spined Megalodon",
 		"Stinging Lionfish", "Voracious Greatshark", "Wormhole Serpent",
+	},
+	// Tome of the Infinite: Scryfall search of the published list,
+	// https://api.scryfall.com/cards/search?q=spellbook%3A%22Tome+of+the+Infinite%22&unique=cards&order=name
+	"Tome of the Infinite": {
+		"Assault Strobe", "Dark Ritual", "Duress", "Fog",
+		"Force Spike", "Giant Growth", "Lightning Bolt", "Light of Hope",
+		"Ponder", "Swords to Plowshares",
 	},
 }
 
@@ -198,12 +268,19 @@ type DraftFromSpellbook struct {
 	// draft carries the first card).
 	Carry []uuid.UUID
 	N     int
+	// Asked carries the resolving item with the tail, for a tail that
+	// queues a reflexive trigger ("When an Equipment enters this way,
+	// attach it to up to one target creature you control").
+	Asked bool
 }
 
 func (d DraftFromSpellbook) Apply(ctx *Context) error {
 	var then game.KeyedTail
 	if d.ThenTail != (game.TailRef{}) {
 		then = ctx.Tail(d.ThenTail)
+		if d.Asked {
+			then = ctx.ItemTail(d.ThenTail)
+		}
 		then.Carry = slices.Clone(d.Carry)
 		then.N = d.N
 	}

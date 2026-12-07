@@ -453,6 +453,7 @@ body mana-rider/dispatch
 body mana-rider/dispatch-targeted
 body marchesa-the-black-rose/return
 body massacre-girl/sweep
+body masterpiece-vault/attach
 body matt-murdock-justice-seeker/counter
 body meandered-towershell/return
 body meandering-towershell/return
@@ -551,6 +552,7 @@ body overlook/maestros-theater-fetch
 body overlook/obscura-storefront-fetch
 body overlook/riveteers-overlook-fetch
 body overseer-of-vault-76/counters-and-vigilance
+body oyaminartok/mana
 body pact/pay-or-lose
 body paradigm/copy
 body paramecia-coloniex/tuck
@@ -6736,11 +6738,18 @@ tail spark-of-creativity/exiled
 tail sparring-dummy/after-mill
 tail speak-secrets/after-mill
 tail specter-of-mortality/after-exile
+tail spellbook/dazzling-flameweaver-play
+tail spellbook/kaylas-kindling-exile
+tail spellbook/kaylas-kindling-may-cast
 tail spellbook/key-to-the-archive-discard
+tail spellbook/masterpiece-vault-entered
+tail spellbook/oyaminartok-drafted
 tail spellbook/relics-of-the-rubblebelt-put
 tail spellbook/relics-of-the-rubblebelt-second
 tail spellbook/saint-elenda-free-cast
 tail spellbook/tajic-legions-valor-haste
+tail spellbook/the-hourglass-coven-put
+tail spellbook/the-hourglass-coven-second
 tail spellbook/tibalt-wicked-tormentor-exile
 tail spellbook/tibalt-wicked-tormentor-may-cast
 tail spelunking/gain-life-for-a-cave
