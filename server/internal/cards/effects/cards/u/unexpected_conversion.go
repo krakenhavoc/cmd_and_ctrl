@@ -30,6 +30,7 @@ func init() {
 		OracleID:     "071fc287-c492-469c-8146-0570565231f2",
 		Name:         "Unexpected Conversion",
 		Completeness: effects.CompletenessFull,
+		Purpose:      game.Purpose{Draws: 2},
 		OnResolve: func(_ *game.StackItem, ctx *effects.Context) error {
 			you := ctx.Controller()
 			if err := (effects.DrawCards{Player: you, N: 2}).Apply(ctx); err != nil {

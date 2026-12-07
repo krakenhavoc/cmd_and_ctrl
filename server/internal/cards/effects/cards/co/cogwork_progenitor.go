@@ -108,7 +108,7 @@ var (
 		if err := ctx.Game.TakeFromLibraryToHandKeyedForEffect(you, ids, game.KeyedTail{}); err != nil {
 			return err
 		}
-		mods := append(game.SetBasePTMods(1, 1), game.AddTypesMod("Creature"), game.AddSubtypesMod("Gnome"))
+		mods := append(game.SetBasePTMods(1, 1), game.AddTypesMod("Creature"), game.AddSubtypesMod(ctx.TextSubtype("Gnome")))
 		return ctx.Game.PerpetuallyModifyForEffect(ids[0], "Cogwork Progenitor", mods...)
 	})
 )
