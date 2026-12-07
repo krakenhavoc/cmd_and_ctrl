@@ -2297,6 +2297,16 @@ type AlternativeCostView struct {
 	// flashback that cannot be paid is a card that is not castable
 	// from the graveyard. Per viewer, like `pay_options` (#1172).
 	SacrificeOptions *LegalTargetsView `json:"sacrifice_options,omitempty"`
+	// ExilePermanentLabel / ExilePermanentOptions are an offer's second,
+	// battlefield component (S9-12): Lunar Hatchling's "Escape—{4}{G}{U},
+	// Exile a land you control, Exile five other cards from your
+	// graveyard". The additional cost's two fields of the same names, off
+	// the same walk (exilePermanentCostOptions): the client opens the same
+	// picker after the offer's own, and the picks ride cast_spell as
+	// `exile_permanent_ids`. Beside `pay_options`. Absent for every other
+	// offer; the options are per viewer, so the public copy drops them.
+	ExilePermanentLabel   string            `json:"exile_permanent_label,omitempty"`
+	ExilePermanentOptions *LegalTargetsView `json:"exile_permanent_options,omitempty"`
 
 	// Discards marks an offer whose `pay_options` are DISCARDED rather
 	// than exiled or returned (ADR 0135 §2): retrace's land card, Snag's
@@ -7832,6 +7842,8 @@ func publicAlternativeCosts(offers []AlternativeCostView) []AlternativeCostView 
 		o.PayCardTypes = nil
 		// #1727: "the creatures YOU control", one seat's answer.
 		o.SacrificeOptions = nil
+		// S9-12: the permanents YOU control that could be exiled.
+		o.ExilePermanentOptions = nil
 		// ADR 0135 §1: "untapped creatures YOU control", likewise.
 		o.TapOptions = nil
 		// #5390: the creatures YOU control holding counters, and the
@@ -9636,6 +9648,17 @@ func viewOfAlternativeCosts(g *game.Game, caster uuid.UUID, src game.TargetSourc
 			v.CounterCostN, v.CounterCostKind, v.CounterCostSelf = cv.CounterCostN, cv.CounterCostKind, cv.CounterCostSelf
 			v.CounterCostLabel, v.CounterCostAmong, v.CounterCostVariable = cv.CounterCostLabel, cv.CounterCostAmong, cv.CounterCostVariable
 			v.CounterCostMax, v.CounterCostOptions = cv.CounterCostMax, cv.CounterCostOptions
+		}
+		if ec := ac.ExilePermanents; !ec.Empty() {
+			// S9-12: the offer's battlefield half (Lunar Hatchling's
+			// "Exile a land you control"), the additional cost's own
+			// picker, beside the card component above.
+			castID, _ := uuid.Parse(self)
+			v.ExilePermanentLabel = ec.Label
+			v.ExilePermanentOptions = exilePermanentCostOptions(g, caster, castID, ec)
+			if v.ExilePermanentOptions == nil {
+				v.ExilePermanentOptions = &LegalTargetsView{Min: ec.Count, Max: ec.Count}
+			}
 		}
 		out = append(out, v)
 	}

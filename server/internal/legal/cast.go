@@ -1428,6 +1428,13 @@ func (e *enumerator) castMovesPayingOptional(card game.Card, from string, perm *
 	if !ok {
 		return
 	}
+	// S9-12: or the claimed offer's exile-a-permanent half (Lunar
+	// Hatchling's escape); effects.Register keeps the two apart.
+	if offer != nil && !offer.ExilePermanents.Empty() {
+		if exileIDs, ok = e.exileCastPayment(card.InstanceID, &game.AdditionalCost{ExilePermanents: offer.ExilePermanents}); !ok {
+			return
+		}
+	}
 	// #5247: and a return-a-permanent cost names its permanent the same
 	// way. A seat with nothing to return is not offered the cast (CR 118.3).
 	// #5358: the clause may be an announced kicker's.

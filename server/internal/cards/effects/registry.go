@@ -247,6 +247,14 @@ func Register(spec Spec) {
 		CheckAltCostXBound(spec, ac)
 		checkAltCostExileX(spec, ac)
 		checkAltCostTapOthers(spec.Name, ac)
+		// S9-12: an offer's exile-a-permanent half rides the mandatory
+		// cost's one list, so the two may not both exile permanents.
+		if !ac.ExilePermanents.Empty() && spec.AdditionalCost != nil && !spec.AdditionalCost.ExilePermanents.Empty() {
+			panic(fmt.Sprintf("effects.Register: %q offer %q exiles a permanent beside a mandatory exile-a-permanent cost — one exile_permanent_ids list cannot pay both", spec.Name, ac.Key))
+		}
+		if ec := ac.ExilePermanents; !ec.Empty() && (ec.Count < 1 || ec.Label == "") {
+			panic(fmt.Sprintf("effects.Register: %q offer %q exiles permanents with no count or label — build it with EscapeExilingAPermanent", spec.Name, ac.Key))
+		}
 		checkAltCostExileAnyNumber(spec.Name, ac)
 		checkAltCostRemoveCounters(spec.Name, ac)
 		checkEmerge(spec.Name, ac)

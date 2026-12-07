@@ -1670,6 +1670,9 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// first, join the same plan so the one validator and the one payer
 	// see them (#2126).
 	costPlan = append(costPlan, escalatePayments(modeSpec, params.Modes)...)
+	// S9-12: the claimed offer's exile-a-permanent half (Lunar Hatchling's
+	// escape) joins the plan too.
+	costPlan = append(costPlan, altCostPlanPayments(alt)...)
 	// #5688: conspire's creatures have their own list; a cast that names
 	// them on teamwork_ids with nothing else there is read as before.
 	params.TeamworkIDs, params.ConspireIDs = castTapLists(costPlan, params.TeamworkIDs, params.ConspireIDs)

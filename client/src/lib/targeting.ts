@@ -1821,7 +1821,13 @@ export function castExilePermanentCost(
   choices: CastChoices | undefined,
 ): ClaimedExilePermanentCost | undefined {
   const cost = castAdditionalCost(card, choices);
-  return claimedPermanentCost(cost?.exile_permanent_options, cost?.exile_permanent_label);
+  const mandatory = claimedPermanentCost(cost?.exile_permanent_options, cost?.exile_permanent_label);
+  if (mandatory) return mandatory;
+  // S9-12: or the claimed alternative cost's battlefield half (Lunar
+  // Hatchling's "Escape—…, Exile a land you control, …"). The server keeps
+  // the two apart, so at most one is ever present.
+  const offer = alternativeCostByKey(card, choices?.altCost);
+  return claimedPermanentCost(offer?.exile_permanent_options, offer?.exile_permanent_label);
 }
 
 // castReturnCost is the return-a-permanent cost a cast pays, if any (#5247,

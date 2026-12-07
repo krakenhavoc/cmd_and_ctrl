@@ -3958,6 +3958,13 @@ export interface AlternativeCostView {
   // the cast flow opens SacrificeCostModal for it. The picked IDs
   // still ride `alt_cost_ids`, not `sacrifice_ids`.
   sacrifice_options?: LegalTargetsView;
+  // S9-12: an offer's second, battlefield component (Lunar Hatchling's
+  // "Escape—{4}{G}{U}, Exile a land you control, Exile five other cards
+  // from your graveyard"). The additional cost's fields of the same names:
+  // the cast flow opens the same exile picker after the offer's own, and
+  // the picks ride cast_spell as `exile_permanent_ids`. Own seat only.
+  exile_permanent_label?: string;
+  exile_permanent_options?: LegalTargetsView;
   // ADR 0135 §2: the `pay_options` cards are DISCARDED, not exiled or
   // returned (retrace's land, Snag's Forest card, Foil's two cards). The
   // picker words its prompt "Discard". A discard with a set rule (Foil's
