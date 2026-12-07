@@ -36,6 +36,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
+  - [A mana ability that rolls a die or flips a coin (S8-06, #6479)](#a-mana-ability-that-rolls-a-die-or-flips-a-coin-s8-06-6479)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
   - [A static whose effect outlives its source, and one set across layers (ADR 0067 amendment 2026-12-01, #5640)](#a-static-whose-effect-outlives-its-source-and-one-set-across-layers-adr-0067-amendment-2026-12-01-5640)
@@ -1724,6 +1725,20 @@ printed output, and the card declares nothing more:
 Costs compose as on any other mana ability (Valleymaker's
 `SacrificeOther: B27SacrificeAForest()`). The auto-tapper never plans the
 row.
+
+
+### A mana ability that rolls a die or flips a coin (S8-06, #6479)
+
+`ManaAbility.Random` (`game.ManaRandom`, game/mana_random.go) decides the
+output: `DieSides` with one `ManaRandomFace` per result (Jack-in-the-Mox: a
+face may sacrifice the source and lose life instead of adding mana), or
+`CallCoin` with faces `[lost, won]` (`effects.FlipToWinColorless`, Mana
+Screw). A die is rolled settled (`DiceRoll.Settle`): replacements of the roll
+apply, nobody is asked, since a mana ability may run mid-payment (CR 605.3a).
+A called coin asks for the call, so its row must also carry
+`OnlyAsAnInstant()`. The auto-tapper never plans a `Random` row, and
+`Produced` is ignored. A row whose printed line never says "Add" is pinned in
+`knownOracleMismatches` (coverage/oracle_test.go).
 
 ### Words for the ◆ chip (#2410)
 

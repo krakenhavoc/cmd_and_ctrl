@@ -2589,6 +2589,7 @@ coinflip coin-flip/volatile-rig-died
 coinflip coin-flip/wild-wurm-enters
 coinflip coin-flip/wirefly-hive
 coinflip coin-flip/yusri-fortunes-flame
+coinflip mana-random/coin
 condition activate/you-activate-an-ability-of-a-planeswalker-type
 condition activate/you-next-activate-a-loyalty-ability
 condition attach/this-aura-left
@@ -6087,6 +6088,7 @@ tail maestros-hideout/sacrificed
 tail make-your-own-luck/plot-then-rest
 tail makeshift-mannequin/grant-while-counter
 tail malcolm/draw-after-counter
+tail mana-random/die
 tail manaform-hellkite/exile-the-token
 tail mandatory-free-cast/exiled-top
 tail mangaras-tome/shuffle-pile

@@ -9524,6 +9524,14 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 			})
 		}
 	}
+	// S8-06: an output decided by a die or a coin (mana_random.go) takes
+	// the rest of the resolution over: the face adds its mana (or does
+	// what it says) through the one production body.
+	if ab.Random != nil {
+		needStateChecks = true
+		g.startManaRandomLocked(playerID, cardID, ab)
+		return nil
+	}
 	// Materialise the produced mana. An ability with a ProducedFunc
 	// computes its output now, from the board as it stands AFTER the
 	// cost was paid AND after any PreRider has landed — which is what

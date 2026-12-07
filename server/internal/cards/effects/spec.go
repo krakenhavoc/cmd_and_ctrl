@@ -2888,6 +2888,12 @@ type ManaAbility struct {
 	// Nil for every mana ability but Empowered Autogenerator today.
 	//
 	// Added in the #1370 fix.
+	// Random is an output decided by a die or a coin (S8-06,
+	// game.ManaRandom): Jack-in-the-Mox, Mana Screw. Produced is then
+	// ignored. A called coin asks a question, so its row must also be
+	// OnlyAsAnInstant.
+	Random *game.ManaRandom
+
 	PreRider func(g *game.Game, controller, source uuid.UUID) error
 
 	// NarrowToCommanderIdentity intersects a pipe-syntax Produced
