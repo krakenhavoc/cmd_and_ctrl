@@ -80,7 +80,7 @@ const CecilOracleID = "e4719557-d94e-490f-8a56-c1867a01d2ef"
 // the life loss is settled. An on-disk key.
 var cecilDarknessThen = effects.CardTail("then/cecil-dark-knight-darkness", func(ctx *effects.Context, o game.TailOutcome) error {
 	p := ctx.Game.PlayerByIDForEffect(o.Tail.Player)
-	if p == nil || p.Life*2 > effects.StartingLifeOf(ctx.Game) {
+	if p == nil || p.Life*2 > effects.StartingLifeOfPlayer(ctx.Game, p) {
 		return nil
 	}
 	// A second Darkness that resolves after the first already turned Cecil

@@ -93,7 +93,9 @@ var commanderZoneReplacement = ReplacementEffect{
 		if !ok {
 			return false
 		}
-		return card.IsCommander
+		// S8-15: not into a command zone that already holds its
+		// owner's maximum (Spice Rack, commander_followups.go).
+		return card.IsCommander && !g.commandZoneFullLocked(card.Owner)
 	},
 	Replace: func(ev *ReplacementEvent, g *Game, _ *Card) error {
 		card, ok := g.LookupCardForEffect(ev.CardID)

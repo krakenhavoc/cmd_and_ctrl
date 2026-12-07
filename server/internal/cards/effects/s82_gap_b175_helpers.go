@@ -30,9 +30,9 @@ func TargetsACreatureOrPlaneswalkerYouControl() CostPredicate {
 }
 
 // YouHaveAtLeastLifeAboveStarting reports whether `player` has at least n
-// life more than the table's starting life total (ADR 0075) — Ajani,
+// life more than the player's own starting life total (ADR 0075) — Ajani,
 // Strength of the Pride's 0. Read as the ability resolves.
 func YouHaveAtLeastLifeAboveStarting(g *game.Game, player uuid.UUID, n int) bool {
 	p := g.PlayerByIDForEffect(player)
-	return p != nil && p.Life >= StartingLifeOf(g)+n
+	return p != nil && p.Life >= StartingLifeOfPlayer(g, p)+n
 }

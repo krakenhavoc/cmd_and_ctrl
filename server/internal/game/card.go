@@ -2451,6 +2451,23 @@ type Card struct {
 	// cleared for good once it stops holding (CR 611.2b).
 	PhaseInBarredWhileTapped bool
 
+	// PhaseInOnPlaneswalk is "phase out until a player planeswalks"
+	// (Unyaro, S8-07, CR 901.11): the permanent is not on the untap
+	// step's clock (CR 502.1); it phases in as the next player
+	// planeswalks, whenever that is (endPlayerPlaneswalksDurationsLocked).
+	// Meaningful only while the card sits in Game.PhasedOut.
+	PhaseInOnPlaneswalk bool
+
+	// PlanarTriggersTwice is Fractured Realities' "if a triggered ability
+	// of that plane triggers, that ability triggers an additional time"
+	// (S8-07), on a planar card it planeswalks to: each of the card's own
+	// triggered abilities triggers once more (CR 603.2d), the "when you
+	// planeswalk to" ones included. Set while the card is still in the
+	// planar deck, so the planeswalk to it sees it; cleared as the card is
+	// planeswalked away from (CR 901.7a: a new object), once its "when you
+	// planeswalk away" abilities have looked back at it.
+	PlanarTriggersTwice bool
+
 	// TributePaid records that the opponent chosen for this permanent's
 	// tribute put the +1/+1 counters on it as it entered (CR 702.104a);
 	// "if tribute wasn't paid" (CR 702.104b) is its negation. Stamped at

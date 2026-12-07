@@ -1,6 +1,10 @@
 package effects
 
-import "github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
 
 // life_gated_statics.go — the shared shape of "as long as <somebody>
 // has N or more / fewer life, …" (#1117).
@@ -59,15 +63,15 @@ func SelfWhileYourLifeAtLeast(n int) func(target *game.Card, g *game.Game, sourc
 // least N life more than your starting life total, creatures you
 // control …" (Righteous Valkyrie).
 //
-// The starting total is the TABLE's (ADR 0075), not the constant: a
-// game configured for 20 puts the line at 27, which is what the card
-// says.
+// The starting total is the controller's own (StartingLifeFor, S8-14),
+// not the constant: a game configured for 20 puts the line at 27, which
+// is what the card says.
 func YourCreaturesWhileYourLifeAboveStarting(n int) func(target *game.Card, g *game.Game, source *game.Card) bool {
 	return func(target *game.Card, g *game.Game, source *game.Card) bool {
 		if !target.IsCreature() || target.Controller != source.Controller {
 			return false
 		}
-		return ControllerLifeAtLeast(g, source, StartingLifeOf(g)+n)
+		return ControllerLifeAtLeast(g, source, controllerStartingLife(g, source)+n)
 	}
 }
 
@@ -100,12 +104,42 @@ func ControllerLifeAtLeast(g *game.Game, source *game.Card, n int) bool {
 	return p != nil && p.Life >= n
 }
 
-// startingLifeOf is the table's configured starting total, falling
+// StartingLifeOf is the table's configured starting total, falling
 // back to the format default for a fixture that never went through
-// Start.
+// Start. A card that reads a player's own starting life total reads
+// StartingLifeFor, which this is the fallback of.
 func StartingLifeOf(g *game.Game) int {
 	if g == nil || g.Settings.StartingLife <= 0 {
 		return game.StartingLife
 	}
 	return g.Settings.StartingLife
+}
+
+// StartingLifeFor is the player's own starting life total (CR 103.4,
+// S8-14 #6479): Player.StartingLife, set as the game begins with what an
+// archenemy, a rank, a vanguard or a commander (Theopholos, Order Acolyte)
+// did to the table's total. A player that never began a game (a test
+// fixture) reads the table's total, StartingLifeOf.
+func StartingLifeFor(g *game.Game, player uuid.UUID) int {
+	if g == nil {
+		return game.StartingLife
+	}
+	return StartingLifeOfPlayer(g, g.PlayerByIDForEffect(player))
+}
+
+// StartingLifeOfPlayer is StartingLifeFor for a player already in hand.
+func StartingLifeOfPlayer(g *game.Game, p *game.Player) int {
+	if p != nil && p.StartingLife > 0 {
+		return p.StartingLife
+	}
+	return StartingLifeOf(g)
+}
+
+// controllerStartingLife is the starting life total of source's
+// controller (StartingLifeFor).
+func controllerStartingLife(g *game.Game, source *game.Card) int {
+	if source == nil {
+		return StartingLifeOf(g)
+	}
+	return StartingLifeFor(g, source.Controller)
 }

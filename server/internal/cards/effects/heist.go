@@ -25,7 +25,8 @@ import (
 // The seam is the smallest one the engine allows, and it adds nothing to
 // internal/game that a card stores:
 //
-//   - the random three are SeekPick's (seek.go): ChooseAtRandomForEffect
+//   - the random three are RandomLibraryCards (random_catalog_card.go, the
+//     seek pick without its EventSeek: a heist is not a seek): ChooseAtRandomForEffect
 //     over the nonland cards of the library, the keyed and persisted pick
 //     stream (ADR 0054), so an undo or a restore replays the same three.
 //     Two heists in one resolution ("heist target opponent's library
@@ -74,7 +75,7 @@ func (h Heist) Apply(ctx *Context) error {
 		return nil
 	}
 	heister, source := ctx.Controller(), ctx.Source()
-	looked := SeekPick(ctx, victim, SeekNonland, HeistCount)
+	looked := RandomLibraryCards(ctx, victim, SeekNonland, HeistCount)
 	if len(looked) == 0 {
 		return nil
 	}

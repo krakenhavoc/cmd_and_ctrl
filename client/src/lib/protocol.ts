@@ -2632,8 +2632,9 @@ export interface PendingChoiceView {
 }
 
 // ModeNotChosen is a "that hasn't been chosen" restriction (ADR 0097):
-// once per turn, or once ever, for one object's ability.
-export type ModeNotChosen = "this_turn" | "ever";
+// once per turn, once ever, or (S8-27) not again in the controller's next
+// combat ("last_combat"), for one object's ability.
+export type ModeNotChosen = "this_turn" | "ever" | "last_combat";
 
 // ReplacementOptionView mirrors protocol.ReplacementOptionView —
 // one entry in a replacement_order prompt's candidate list. ID is
@@ -4302,6 +4303,10 @@ export interface SpecialActionView {
   // sends them as `return_ids`.
   return_options?: string[];
   return_count?: number;
+  // S82 #6479 (Skirk Volcanist): the return_options are sacrificed rather
+  // than returned ("Morph—Sacrifice two Mountains"); still sent as
+  // `return_ids`.
+  return_sacrifices?: boolean;
   // S82 (Vesuvan Shapeshifter): "As this creature ... is turned face up, you
   // may choose another creature on the battlefield" (CR 708.11) lists the
   // creatures it could become a copy of; the client asks (none allowed) and
@@ -6037,7 +6042,9 @@ export interface CardView extends CastSurfaceView {
   // not casts: they use no stack and there is nothing to respond to,
   // so a row fires `special_action` directly with no picker in
   // between. Hidden from every seat but the hand's owner, like
-  // `zone_abilities`.
+  // `zone_abilities`. S8-15: a card in its owner's COMMAND ZONE may
+  // carry one too (Commander Suspend's suspend, priced with the
+  // commander tax). Public like the zone; only the owner may take it.
   special_actions?: SpecialActionView[];
   // S21 sub-PR 2: CR 302.6 summoning sickness — entered this turn
   // without haste, so it can't attack or pay a {T} cost.

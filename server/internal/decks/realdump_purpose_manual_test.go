@@ -585,6 +585,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 gap7 batch f272 (#6479).
 	"Zzzyxas's Abyss": "destroys only the nonland permanents that share the first name alphabetically, usually one permanent: removal, never a board",
+
+	// S8-30 (#6479).
+	"Herald of Vengeance": "destroys only the permanents you don't control that share a name with a permanent that dealt you damage last turn: a few named cards, not a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.

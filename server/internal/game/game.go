@@ -1867,7 +1867,11 @@ func (g *Game) beginPregameLocked() {
 		// S7-21: a rank that sets the starting life ("You start at 50
 		// life") replaces the base, and a vanguard's modifier still
 		// applies on top of it.
-		p.Life = vanguardStartingLife(p, rankStartingLife(p, base))
+		// S8-14: a commander's "your starting life total is increased by
+		// N" (Theopholos) adds to it too, and the result is the player's
+		// own starting life total for the rest of the game.
+		p.Life = vanguardStartingLife(p, rankStartingLife(p, base)) + g.commanderPregameLifeLocked(p)
+		p.StartingLife = p.Life
 		// Command-zone cards are public — every seated player sees
 		// them per CR 400.2.
 		for i := range p.Command.Cards {

@@ -39,9 +39,14 @@ func WheneverChaosEnsues(label string, effect Effect) game.TriggeredAbility {
 }
 
 // chaosEnsued is the chaos face of the planar die (CR 901.9b) or an
-// effect's "chaos ensues" (CR 311.7).
-func chaosEnsued(ev game.Event, _ *game.Card, _ game.Characteristic, _ *game.Game) bool {
-	return ev.Kind == game.EventChaosEnsues || ev.PlanarFace == game.PlanarFaceChaos
+// effect's "chaos ensues" (CR 311.7). Chaos that ensues for one named
+// planar card (CR 311.7's last case, S8-07: ev.CardID set) triggers that
+// card's chaos ability alone.
+func chaosEnsued(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+	if ev.Kind == game.EventChaosEnsues {
+		return ev.CardID == uuid.Nil || (source != nil && ev.CardID == source.InstanceID)
+	}
+	return ev.PlanarFace == game.PlanarFaceChaos
 }
 
 // WhenYouPlaneswalkToThisAndAtYourUpkeep is "When you planeswalk to ~ and

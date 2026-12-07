@@ -51,6 +51,11 @@ var (
 	// variantAlongside is "You may have <Self> as your commander alongside
 	// <Other>."
 	variantAlongside = regexp.MustCompile(`You may have ([^.]+?) as your commander alongside ([^.]+?)\.`)
+	// variantPartnerWithType is "Partner with Knight (You may select any
+	// legendary Knight to be this creature's partner. ...)" (S8-14, The
+	// Knight of Land Drops): the second commander is any legendary card
+	// with that subtype.
+	variantPartnerWithType = regexp.MustCompile(`Partner with (\w+) \(You may select any legendary (\w+) to be this creature's partner`)
 )
 
 // variantKeyword lines, as Scryfall prints them (reminder text dropped).
@@ -153,6 +158,11 @@ func variantGrants(x, y cards.Card) (paired, eligible bool) {
 		for _, m := range variantAlsoCommander.FindAllStringSubmatch(text, -1) {
 			if isWordCard(y, m[1]) {
 				return true, true
+			}
+		}
+		for _, m := range variantPartnerWithType.FindAllStringSubmatch(text, -1) {
+			if m[1] == m[2] && isLegendaryCard(y) && cardHasSubtype(y, m[2]) {
+				return true, false
 			}
 		}
 		for _, m := range variantAlongside.FindAllStringSubmatch(text, -1) {

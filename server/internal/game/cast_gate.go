@@ -113,6 +113,41 @@ type CastQuery struct {
 	// SpellManaValue (cast_gate_x.go). Zero from the enumerator's and
 	// the view's "is ANY cast open" query, which is X's least value.
 	XValue int
+
+	// AlternativeCost and Face are the alternative-cost claim and the face
+	// the announcement names (CastSpellParams.AlternativeCost and .Face;
+	// S8-27). Read through PaysInsteadOfManaCost. Empty and 0 from the
+	// view's "is ANY cast open" query, which then asks only about the
+	// permission the card's zone holds.
+	AlternativeCost string
+	Face            int
+}
+
+// PaysInsteadOfManaCost reports whether this cast pays something other
+// than the card's mana cost (CR 118.9): an alternative cost it claims
+// (flashback, evoke, a face-down cast, "without paying its mana cost"),
+// or a cast permission that names a price or an alternative-cost key of
+// its own (cascade's {0}, an impulse grant "without paying its mana
+// cost", granted flashback). Retrace is the one key that is not: it is
+// an additional cost paid with the mana cost (CR 702.81a). Htbr, Racetrack
+// Referee's "Players can't cast spells by paying alternative costs or
+// without paying their mana costs" (S8-27). Caller holds g.mu.
+func (q CastQuery) PaysInsteadOfManaCost() bool {
+	if k := AltCostKeyword(q.AlternativeCost); k != "" && k != AltCostKeyRetrace {
+		return true
+	}
+	if q.Game == nil {
+		return false
+	}
+	grant := q.Game.CastPermissionForFaceLocked(q.Controller, q.Card, q.FromZone, q.AlternativeCost, q.Face)
+	if grant == nil {
+		return false
+	}
+	if grant.Cost != "" {
+		return true
+	}
+	k := AltCostKeyword(grant.AltCostKey)
+	return k != "" && k != AltCostKeyRetrace
 }
 
 // CastRestriction is one "can't cast" static ability contributed by a
@@ -280,6 +315,9 @@ func (g *Game) CastGateLocked(caster uuid.UUID, card Card, zone ZoneKind, params
 		FromZone:      zone,
 		OptionalCosts: params.OptionalCosts,
 		XValue:        params.XValue,
+		// S8-27: the claim and the face, for PaysInsteadOfManaCost.
+		AlternativeCost: params.AlternativeCost,
+		Face:            params.Face,
 	}
 	// The statics first: a restriction from the board beats the
 	// card's own permission to exist, and it is the cheaper check on

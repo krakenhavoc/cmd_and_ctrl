@@ -32,7 +32,7 @@ func init() {
 			},
 		}))
 	trigger.AppliesTo = effects.AllOf(trigger.AppliesTo, func(_ game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-		return effects.ControllerLifeAtLeast(g, source, effects.StartingLifeOf(g)+10)
+		return effects.ControllerLifeAtLeast(g, source, effects.StartingLifeFor(g, source.Controller)+10)
 	})
 	effects.Register(effects.Spec{
 		OracleID:        "43c31a03-2bbd-49a6-8b78-c5f3cab04a07",
@@ -52,6 +52,6 @@ var msc7TenAboveStarting = effects.CondBoard{
 	Name: "at least 10 life more than your starting life total",
 	Test: func(ctx *effects.Context) bool {
 		p := ctx.PlayerByID(ctx.Controller())
-		return p != nil && p.Life >= effects.StartingLifeOf(ctx.Game)+10
+		return p != nil && p.Life >= effects.StartingLifeOfPlayer(ctx.Game, p)+10
 	},
 }

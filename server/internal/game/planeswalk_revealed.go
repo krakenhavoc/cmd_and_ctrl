@@ -85,6 +85,8 @@ func (g *Game) turnPlanarCardFaceUpLocked(player uuid.UUID, c Card) {
 	c.EnteredBattlefieldAt = timeNowUnixNano()
 	g.planarFaceUpLocked().PushTop(c)
 	g.refreshSplitSecondForBoardChangeLocked()
+	// CR 901.11: effects that last until a player planeswalks end (S8-07).
+	g.endPlayerPlaneswalksDurationsLocked()
 	g.EmitEvent(Event{Kind: EventPlaneswalkTo, Actor: player, CardID: c.InstanceID, PublicNames: map[uuid.UUID]string{c.InstanceID: c.Name}})
 }
 

@@ -39,8 +39,8 @@ func Cmdr2S52CombatDamageToPlayerDoubler(name string) game.TriggerDoubler {
 
 // cmdr2S52OpponentsBelowHalfStarting counts the source controller's living
 // opponents whose life total is less than half their starting life total
-// (Anya, Merciless Angel). The table's starting total is read through
-// startingLifeOf; the comparison is life*2 < starting so an odd starting
+// (Anya, Merciless Angel). Each player's own starting total is read
+// (StartingLifeOfPlayer); the comparison is life*2 < starting so an odd starting
 // total has no rounding.
 func Cmdr2S52OpponentsBelowHalfStarting(g *game.Game, source *game.Card) int {
 	if g == nil || source == nil {
@@ -51,7 +51,7 @@ func Cmdr2S52OpponentsBelowHalfStarting(g *game.Game, source *game.Card) int {
 		if p == nil || p.ID == source.Controller || p.Eliminated {
 			continue
 		}
-		if p.Life*2 < StartingLifeOf(g) {
+		if p.Life*2 < StartingLifeOfPlayer(g, p) {
 			n++
 		}
 	}

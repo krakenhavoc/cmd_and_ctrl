@@ -172,6 +172,7 @@ func offIdentity(c cards.Card, allowed map[string]struct{}) []string {
 // judged as it always was: one violation for any symbol outside the identity.
 func colorIdentityViolations(list *List, allowed map[string]struct{}) []Violation {
 	rb := commanderRulebreaker(list.Commanders)
+	deckRules := commanderDeckRulesOf(list.Commanders) // S8-14, commander_deck_rules.go
 	allowedList := commanderIdentityList(allowed)
 	var vs []Violation
 	spellColor := map[string][]cards.Card{} // the one off-identity colour of an instant or sorcery
@@ -187,7 +188,7 @@ func colorIdentityViolations(list *List, allowed map[string]struct{}) []Violatio
 			continue
 		case rb.landsAnyIdentity && strings.Contains(c.TypeLine, "Land"):
 			continue
-		case rb.typeExempt(c), rb.bigCreatureExempt(c):
+		case rb.typeExempt(c), rb.bigCreatureExempt(c), deckRules.identityExempt(c):
 			continue
 		case rb.oneSpellColor && isInstantOrSorcery(c) && len(off) == 1:
 			spellColor[off[0]] = append(spellColor[off[0]], c)

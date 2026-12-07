@@ -5706,11 +5706,17 @@
     source={morphCostPrompt && morphCostPrompt.stage !== "discard" ? morphCostPrompt.card : null}
     label={morphCostPrompt?.stage === "copy"
       ? "a creature to become a copy of"
-      : "Islands you control"}
+      : morphCostPrompt?.row.return_sacrifices
+        ? "permanents you control to sacrifice"
+        : "Islands you control"}
     options={morphCostOptions}
     count={morphCostPrompt?.stage === "return" ? (morphCostPrompt.row.return_count ?? 1) : 1}
     min={morphCostPrompt?.stage === "copy" ? 0 : undefined}
-    verb={morphCostPrompt?.stage === "copy" ? "Copy" : "Return"}
+    verb={morphCostPrompt?.stage === "copy"
+      ? "Copy"
+      : morphCostPrompt?.row.return_sacrifices
+        ? "Sacrifice"
+        : "Return"}
     onConfirm={confirmMorphCost}
     onCancel={() => (morphCostPrompt = null)}
   />

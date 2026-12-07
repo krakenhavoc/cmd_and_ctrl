@@ -202,11 +202,11 @@ func SourceHasCountersAtLeast(kind string, n int) ActivationCondition {
 
 // LifeAtLeastAboveStarting — "Activate only if you have at least 7
 // life more than your starting life total" (Speaker of the Heavens).
-// The starting total is the format's, game.StartingLife.
+// The starting total is the player's own (StartingLifeFor).
 func LifeAtLeastAboveStarting(n int) ActivationCondition {
 	return func(g *game.Game, controller, _ uuid.UUID) bool {
 		p := g.PlayerByIDForEffect(controller)
-		return p != nil && p.Life >= game.StartingLife+n
+		return p != nil && p.Life >= StartingLifeOfPlayer(g, p)+n
 	}
 }
 

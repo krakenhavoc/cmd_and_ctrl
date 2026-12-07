@@ -8,10 +8,10 @@ import (
 
 // S82 (#5517): UntilTurnedFaceDown is appended after every kind a restore
 // point may already carry, so their persisted ints keep their meaning, and
-// it is the last kind this binary knows.
+// UntilAPlayerPlaneswalks (S8-07) is appended after it.
 func TestUntilTurnedFaceDownKeepsItsPersistedInt(t *testing.T) {
-	if int(UntilTurnedFaceDown) != 17 || !UntilTurnedFaceDown.Known() || (UntilTurnedFaceDown + 1).Known() {
-		t.Errorf("UntilTurnedFaceDown = %d; want 17 and the last known kind", UntilTurnedFaceDown)
+	if int(UntilTurnedFaceDown) != 17 || !UntilTurnedFaceDown.Known() {
+		t.Errorf("UntilTurnedFaceDown = %d; want 17", UntilTurnedFaceDown)
 	}
 	if UntilTurnedFaceDown.String() == "unknown duration" {
 		t.Error("UntilTurnedFaceDown has no words")
