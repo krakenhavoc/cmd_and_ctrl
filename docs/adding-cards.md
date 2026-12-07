@@ -1142,6 +1142,28 @@ commander that is not legendary gets a perpetual `ModAddSupertypes` record.
 have been revealed" is `g.CommandersAllRevealedForEffect`: commanders begin
 face up (CR 903.6), so it holds for every player in the game.
 
+- **Spell commanders** ("Spell commander (This card can be your commander.)") are
+  ordinary spells: the deck checker reads the clause, the engine casts the card
+  from the command zone with the tax (`CastSpellParams{FromZone: "command"}`) and
+  returns it by CR 903.9a. A spell commander that is also a printed card shares one
+  body with it (`effects.ShuffleTargetsGraveyardThenDraw`,
+  `effects.TwoHumansOrFiveAtFatefulHour`).
+- **Mono Eminence** is "If this card is on the battlefield or in the command zone
+  and your deck's color identity is mono-<colour>, <static>":
+  `Static: effects.MonoEminenceStatics("R", label, static)` declares the static for
+  the battlefield and again for the command zone (`StaticAbility.Zones =
+  {ZoneCommand}`, `game/static_zones.go`), gated on `effects.DeckColorIdentityIs`,
+  the combined colour identity of the commanders the player owns (CR 903.4). A
+  trigger that works from the command zone sets `TriggeredAbility.Zones =
+  {ZoneCommand}` (Mr. Wiggles: the first upkeep, `g.TurnsBegunFor(you) == 1`).
+- **"As the game begins, if X is your commander and your deck's color identity is
+  mono-<colour>, your starting hand size becomes N"** is
+  `Spec.Pregame: &game.ConspiracyPregame{StartingHandSize: N, CommanderMonoColor: "U"}`
+  (Lorthos): the deal and each mulligan draw N, and the owner's maximum hand size is N
+  for the rest of the game.
+- **"The commander tax on each of your commanders is reduced back to zero"** is
+  `g.ResetCommanderTaxForEffect(you)` (Shedding Snake).
+
 ### What a card's art shows (S7-31, #6479)
 
 "If there's a tree in its art", "nothing with an open mouth in its artwork":
@@ -6787,7 +6809,8 @@ carried by the snapshot and the last-known record (CR 608.2h).
   hand. If you do, draw one fewer card."** (Rift) is `Spec.StartInOpeningHand`.
   The owner is asked as the deal begins, the deal waits, and a yes puts the card
   in the hand after the shuffle with one card fewer drawn; mulligans are unchanged.
-- Not built yet: a starting life total or starting hand size set by a commander
+- A starting hand size set by a commander is built (Lorthos, "Commander-rule
+  variants" below). Not built yet: a starting life total set by a commander
   ("If X is your commander, your starting life total is 30"). Sixteen catalog
   readers use the table's `StartingLifeOf(g)`, and a per-player value has to
   replace them together; the first card that needs it builds it.

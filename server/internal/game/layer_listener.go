@@ -185,6 +185,15 @@ func (layerVersionBump) OnEvent(g *Game, ev Event) {
 			g.layerVersion.Add(1)
 		}
 	}
+	// S7-22 (#6479), CR 113.6: a card moving into or out of the command
+	// zone, while some catalog card declares a static that functions from
+	// there (the Mono Eminence commanders). Gated like the stack's: only the
+	// card that declares it moving matters.
+	if (ev.OldZone == ZoneCommand) != (ev.NewZone == ZoneCommand) && staticZones.hasZone(ZoneCommand) {
+		if c := g.findCardByIDLocked(ev.CardID); c == nil || staticZones.declares(catalogKeyOf(c)) {
+			g.layerVersion.Add(1)
+		}
+	}
 	// ADR 0100 sub-PR 2, a fifth CONDITIONAL bump in the hand one's
 	// mould: a card LEAVING exile, while something declares
 	// StaticAbility.DependsOnExile. Soulflayer is the card — its

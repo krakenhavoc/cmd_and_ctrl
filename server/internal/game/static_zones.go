@@ -67,7 +67,13 @@ var defaultStaticZones = []ZoneKind{ZoneBattlefield}
 // Torrent of Lava is on the stack, each creature has '{T}: Prevent the
 // next 1 damage …'". A spell on the stack is bound with its controller
 // as "you" (CR 108.4), not its owner.
-var supportedStaticZones = []ZoneKind{ZoneGraveyard, ZoneStack}
+//
+// S7-22 (#6479) adds the COMMAND ZONE (CR 113.6, CR 903.6): the Mono Eminence
+// commanders' "if this card is on the battlefield or in the command zone and
+// your deck's color identity is mono-red, creatures you control have haste".
+// A commander sits in its owner's Command zone (the commander designation
+// follows the card); its owner is the "you" of its abilities (CR 108.4).
+var supportedStaticZones = []ZoneKind{ZoneGraveyard, ZoneStack, ZoneCommand}
 
 // StaticZones is the zones a static ability functions from. Never
 // empty.
@@ -260,7 +266,7 @@ func (g *Game) declaredZoneStaticsLocked() []ContinuousEffect {
 	}
 	var out []ContinuousEffect
 	for _, kind := range staticZones.zones() {
-		for _, z := range g.zonesOfKindLocked(kind) {
+		for _, z := range g.staticZonesOfKindLocked(kind) {
 			if z == nil {
 				continue
 			}
@@ -303,6 +309,25 @@ func (g *Game) declaredZoneStaticsLocked() []ContinuousEffect {
 					})
 				}
 			}
+		}
+	}
+	return out
+}
+
+// staticZonesOfKindLocked is zonesOfKindLocked for the gather above: the
+// command zone is every seat's Command zone (the commander cards; the
+// emblem container is a separate walk). A seat that has left the game has no
+// command zone to walk (CR 800.4a).
+//
+// Caller must hold g.mu.
+func (g *Game) staticZonesOfKindLocked(kind ZoneKind) []*Zone {
+	if kind != ZoneCommand {
+		return g.zonesOfKindLocked(kind)
+	}
+	out := make([]*Zone, 0, len(g.Seats))
+	for _, p := range g.Seats {
+		if p != nil && !p.Eliminated && p.Command != nil {
+			out = append(out, p.Command)
 		}
 	}
 	return out
