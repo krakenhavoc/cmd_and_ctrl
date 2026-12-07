@@ -111,4 +111,3 @@ func PushArtHandCard(g *game.Game, p *game.Player, name, typeLine, artist string
 	})
 	return id
 }
-

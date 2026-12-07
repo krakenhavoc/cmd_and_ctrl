@@ -66,8 +66,9 @@ func init() {
 			},
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label: "{B/R}{B/R}: Choose a name. Creatures you control with the chosen name get +1/+1 and gain your choice of deathtouch, menace, or haste until end of turn.",
-			Cost:  effects.ManaCost("{B/R}{B/R}"),
+			Label:   "{B/R}{B/R}: Choose a name. Creatures you control with the chosen name get +1/+1 and gain your choice of deathtouch, menace, or haste until end of turn.",
+			Cost:    effects.ManaCost("{B/R}{B/R}"),
+			Purpose: game.Purpose{Answers: game.AnswerPump},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				g.QueueCardNameChoiceKeyedForEffect(ctx.Controller(), ctx.Source(), "Xantcha — choose a name", ctx.ItemTail(xantchaNameChosen))

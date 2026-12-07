@@ -25,8 +25,9 @@ func init() {
 		Name:         "Fascist Art Director",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label: "{W}{W}: This creature gains protection from the artist of your choice until end of turn.",
-			Cost:  effects.ManaCost("{W}{W}"),
+			Label:   "{W}{W}: This creature gains protection from the artist of your choice until end of turn.",
+			Cost:    effects.ManaCost("{W}{W}"),
+			Purpose: game.Purpose{Answers: game.AnswerProtect},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				if !effects.SourceIsStillThisPermanent(g, item) {
 					return nil
