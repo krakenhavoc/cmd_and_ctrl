@@ -2280,6 +2280,29 @@ grant or when the recipient loses its abilities. Hish of the Snake Cult's
 `CantBeBlockedBy(OnSelf(), PowerLE(2), "creatures with power 2 or less")`
 in a bundle given by `TribalAbilityGrant`.
 
+### S9-20 continuous-effect one-offs (S82 #6479)
+
+Small seams built for the S9-20 cards; reuse them before writing another.
+
+- **Ratmanship** (`game.KeywordRatmanship`): a keyword in the table and in
+  the block-pair check, refused as `cant_be_blocked_except_by`. Mister Cheddar.
+- **Protection from a name sticker's letter** and **from modified creatures**
+  (`game.ProtectionFromNameStickerLetters`, `game.ProtectionFromModifiedCreatures`):
+  two protection qualities. "Modified" is Louvaq's reminder text, judged by
+  `modified.go` only while a permanent has the quality.
+- **A random amount per damage event** (`DamageShield.EachRandomUpTo`): a
+  never-spent preventFromSource shield. Tornellan Protector.
+- **"Haunted creature"** (`IsHauntedForEffect`, `MarkHauntingForEffect`, the
+  duration condition `WhilePinnedIsHaunted`) and **a card's second emblem**
+  (`Spec.MoreEmblems`, `CreateEmblem{Variant: 2}`). Kaya, Ghost Haunter.
+- **A graveyard mana value** (`Spec.GraveyardManaValue`), read by
+  `manaCostForValue` for a card in a graveyard. Irrefutable Evidence.
+- **"Spells and abilities you control can't destroy, exile, target, or cause
+  you to sacrifice"** (`Characteristic.BarsControllersEffects` plus
+  `SourceTargetingBar.ControllersOwn`, `self_effects_bar.go`): read against
+  the resolving effect's controller at the same call sites as The Master,
+  Multiplied's bar. A Good Thing.
+
 ### "Target card in a graveyard becomes …" until end of turn (S82 #6479)
 
 `game.GraveyardCardBecomesForEffect(source, card, GraveyardBecomesRecord{…})`

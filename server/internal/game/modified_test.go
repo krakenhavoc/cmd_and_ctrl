@@ -19,7 +19,9 @@ func TestModifiedReadsThePrintedVersion(t *testing.T) {
 		selfFlier: {Static: []StaticAbility{{
 			Label: "This creature has flying.", Layer: Layer6Ability,
 			AppliesTo: func(target *Card, _ *Game, source *Card) bool { return target.InstanceID == source.InstanceID },
-			Apply:     func(c *Characteristic, _ *Card, _ *Game, _ *Card) { c.Abilities = AppendKeywordAbility(c.Abilities, "flying") },
+			Apply: func(c *Characteristic, _ *Card, _ *Game, _ *Card) {
+				c.Abilities = AppendKeywordAbility(c.Abilities, "flying")
+			},
 		}}},
 	})
 	g := newActiveGame(t)
