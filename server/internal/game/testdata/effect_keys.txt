@@ -408,6 +408,7 @@ body intrepid-adversary/valor
 body invasion-of-new-capenna/exile
 body invasion-of-the-giants/damage
 body investigate/controller
+body investigate/impressive-rat
 body invisible-woman/pump
 body iroh-tea-master/ally
 body isareth/return-with-corpse-counter
@@ -2718,6 +2719,7 @@ condition s82-old-b843/krovikan-vampire-lost
 condition s82-old-d043/false-cure-a-player-gains-life
 condition stolen-uniform/lost-control-of-the-equipment
 condition tap/a-creature-becomes-tapped
+condition tap/impressive-rat-that-land
 condition the-doctors-childhood-barn/a-player-planeswalks
 condition the-pandorica/untapped-or-left
 condition untap-or-ltb/giant-oyster
@@ -3435,6 +3437,8 @@ option option-pick/astarions-thirst-commander
 option option-pick/athreos-god-of-passage-pay-or-return
 option option-pick/atraxas-skitterfang-keyword
 option option-pick/attach-source-to-player
+option option-pick/auntie-ant-multiblight
+option option-pick/auntie-ant-remove-counter
 option option-pick/aven-courier-counter
 option option-pick/backdraft-player
 option option-pick/backdraft-spell
