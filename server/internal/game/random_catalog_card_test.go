@@ -46,6 +46,8 @@ func TestCatalogCardFilterReadsTypeSubtypeLandAndManaValue(t *testing.T) {
 	bears := FactsOfCatalogCard(poolCard("Grizzly Bears", "Creature — Bear", "{1}{G}"))
 	shrine := FactsOfCatalogCard(poolCard("Honden of Life's Web", "Legendary Enchantment — Shrine", "{4}{G}"))
 	land := FactsOfCatalogCard(poolCard("Dryad Arbor", "Land Creature — Forest Dryad", ""))
+	sliver := FactsOfCatalogCard(poolCard("Muscle Sliver", "Creature — Sliver", "{G}"))
+	shifter := FactsOfCatalogCard(poolCard("Mistform Sliver", "Creature — Shapeshifter Sliver", "{2}{U}"))
 	cases := []struct {
 		name string
 		f    CatalogCardFilter
@@ -59,6 +61,14 @@ func TestCatalogCardFilterReadsTypeSubtypeLandAndManaValue(t *testing.T) {
 		{"Shrine is not a Bear", CatalogCardFilter{Subtype: "Shrine"}, bears, false},
 		{"nonland creature", CatalogCardFilter{CardType: "creature", NonLand: true}, land, false},
 		{"creature MV 0", CatalogCardFilter{CardType: "creature", ManaValue: 0, HasManaValue: true}, land, true},
+		// Sliver Queen Avatar's "non-Shapeshifter Sliver" and Stonehewer Giant
+		// Avatar's "mana value less than".
+		{"Sliver", CatalogCardFilter{Subtype: "Sliver", NotSubtype: "Shapeshifter"}, sliver, true},
+		{"Shapeshifter Sliver", CatalogCardFilter{Subtype: "Sliver", NotSubtype: "Shapeshifter"}, shifter, false},
+		{"not a Shapeshifter", CatalogCardFilter{NotSubtype: "Shapeshifter"}, bears, true},
+		{"MV 2 is less than 3", CatalogCardFilter{LessThanManaValue: 3, HasLessThanManaValue: true}, bears, true},
+		{"MV 2 is not less than 2", CatalogCardFilter{LessThanManaValue: 2, HasLessThanManaValue: true}, bears, false},
+		{"nothing is less than 0", CatalogCardFilter{LessThanManaValue: 0, HasLessThanManaValue: true}, land, false},
 	}
 	for _, tc := range cases {
 		if got := tc.f.Matches(tc.c); got != tc.want {

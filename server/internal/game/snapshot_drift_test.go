@@ -356,6 +356,7 @@ var gameFields = plan(
 	"layerVersion", carried, "advanced by one on restore to force a recompute",
 	"lastResolvedVersion", carried, "",
 	"libraryTopWatch", rebuilt, "the library tops the last layer pass read while a DependsOnLibraryTop static was in play (ADR 0155 §8); a restored game's first recompute re-arms it",
+	"calendarHourWatch", rebuilt, "the hour the last layer pass read while a DependsOnCalendarHour static was in play (calendar_hour_watch.go); a restored game's first recompute re-arms it",
 
 	"Listeners", rebuilt, "process-lifetime singletons installed by NewGame; a new binary's listener set wins",
 	"BuiltinReplacements", rebuilt, "registered by NewGame, not per-game state",

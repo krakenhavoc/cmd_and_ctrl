@@ -459,6 +459,13 @@ type StaticAbility struct {
 	// one differs. Opt-in for the flags' reason.
 	DependsOnLibrarySize bool
 
+	// DependsOnCalendarHour is DependsOnLibraryTop for the clock: Elvish House Party's power and
+	// toughness are "equal to the current hour" (S82 gap7 f267), which changes with no game event.
+	// A pass that finds such a static on the battlefield records the hour it read
+	// (calendarHourWatch), and the staleness check re-runs the pass the moment the hour differs.
+	// Opt-in for the flags' reason.
+	DependsOnCalendarHour bool
+
 	// DependsOnManaPool is DependsOnHandSize for a player's mana pool —
 	// Omnath, Locus of Mana's "gets +1/+1 for each unspent green mana
 	// you have" (#2363). The pool changes with every land tap and every
@@ -1151,7 +1158,7 @@ func DistinctCardTypesInAllGraveyards(g *Game) int {
 // completion, and bumps the recompute counter so the fast-path test
 // can assert it ran exactly once.
 func (g *Game) RecomputeLayersIfStaleLocked() {
-	if g.layerVersion.Load() == g.lastResolvedVersion.Load() && !g.libraryTopMovedLocked() {
+	if g.layerVersion.Load() == g.lastResolvedVersion.Load() && !g.libraryTopMovedLocked() && !g.calendarHourMovedLocked() {
 		return
 	}
 	g.recomputeLayersLocked()
@@ -1279,6 +1286,7 @@ func (g *Game) recomputeLayersLocked() {
 	// ADR 0155 §8: the library tops this pass read, while something
 	// reads them (library_top_watch.go).
 	g.armLibraryTopWatchLocked()
+	g.armCalendarHourWatchLocked()
 	g.lastResolvedVersion.Store(g.layerVersion.Load())
 	// ADR 0109 §3: a duration that compares powers (Old Man of the Sea)
 	// reads this pass's OUTPUT, which the sweep at the top of it could

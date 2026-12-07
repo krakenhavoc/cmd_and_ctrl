@@ -483,6 +483,11 @@ func (g *Game) dealAndBeginLocked(startingSeat int) {
 	if g.placeBeginInGraveyardLocked() {
 		asked = true
 	}
+	// ADR 0232: and a vanguard's "at the beginning of the game, choose a
+	// creature type" (Seshiro the Anointed Avatar), before any hand is drawn.
+	if g.askVanguardStartChoicesLocked() {
+		asked = true
+	}
 	if placed || asked || opening || g.dealWaitsLocked() {
 		seat := startingSeat
 		g.PendingDealSeat = &seat

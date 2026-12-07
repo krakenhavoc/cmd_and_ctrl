@@ -591,6 +591,7 @@ body prevention/remove-that-many-eyestalk-counters-or-sacrifice-this
 body prevention/ria-ivor-create-mites
 body prevention/s82-old-b592-sekki-counters-for-spirits
 body prevention/shield-gain-life-equal
+body prevention/stuffy-doll-avatar-half-to-you-and-the-target
 body prevention/that-many-counters-on-it
 body prevention/that-many-counters-on-this
 body primal-adversary/counters-and-wolves
@@ -1437,6 +1438,7 @@ choose choose-cards/kobold-warcaller-haste
 choose choose-cards/kroxa-and-kunoros-exile-five
 choose choose-cards/lady-octopus-cast
 choose choose-cards/lamplight-phoenix-collect-evidence
+choose choose-cards/land-station-take
 choose choose-cards/last-chosen-exiled-card
 choose choose-cards/last-march-of-the-ents-put
 choose choose-cards/last-rites-reveal
@@ -2630,6 +2632,8 @@ condition damage/either-of-those-creatures-deals-combat-damage
 condition damage/gorgons-or-snakes-combat-to-player
 condition damage/old-b071-the-listed-object-dealt
 condition damage/old-d022-the-named-creature-deals-damage
+condition damage/phage-avatar-creature-combat-to-you
+condition damage/phage-avatar-target-combat-to-creature
 condition damage/that-creature-combat-to-opponent
 condition damage/that-creature-combat-to-player
 condition damage/the-chosen-creature-is-dealt-damage
@@ -3415,6 +3419,7 @@ option option-pick/braids-arisen-nightmare-sacrifice-or-lose-life
 option option-pick/bribe-taker-counter
 option option-pick/bucolic-ranch-top-card
 option option-pick/burning-cinder-fury-chosen
+option option-pick/buzzing-whack-a-doodle-opponent
 option option-pick/cabaretti-ascendancy-top-card
 option option-pick/catastrophe-lands-or-creatures
 option option-pick/celestial-toymaker-pile
@@ -4227,6 +4232,7 @@ payunless pay-unless/rings-of-brighthearth-copy-ability
 payunless pay-unless/riparian-tiger-pump
 payunless pay-unless/ripples-of-undeath-take-one
 payunless pay-unless/rise-of-the-hobgoblins-goblins
+payunless pay-unless/rith-the-awakener-avatar-dragon
 payunless pay-unless/rith-the-awakener-saprolings
 payunless pay-unless/roar-of-resistance-pump
 payunless pay-unless/rodolf-duskbringer-return
@@ -4345,6 +4351,7 @@ payunless pay-unless/spirit-bonds-spirit
 payunless pay-unless/spirit-cairn-spirit
 payunless pay-unless/spitting-slug-first-strike
 payunless pay-unless/springheart-nantuko-copy-or-insect
+payunless pay-unless/stalking-tiger-avatar-draw
 payunless pay-unless/starks-ingenuity-draw-x
 payunless pay-unless/steamflogger-service-rep-assemble
 payunless pay-unless/string-of-disappearances-copy
@@ -4369,6 +4376,7 @@ payunless pay-unless/thunderblade-charge-cast
 payunless pay-unless/tibalt-wicked-tormentor
 payunless pay-unless/tilonallis-summoner-attacking-elementals
 payunless pay-unless/tolarian-kraken-tap-or-untap
+payunless pay-unless/tradewind-rider-avatar-life
 payunless pay-unless/trail-of-crumbs-look-at-top-two
 payunless pay-unless/tranquil-frillback-pay-g
 payunless pay-unless/treva-the-renewer-life
@@ -4768,6 +4776,7 @@ run prompt-run/old-doom-foretold-after
 run prompt-run/olorins-searing-light-exile
 run prompt-run/only-blood-ends-your-nightmares-discard
 run prompt-run/opponent-takes-control-picked
+run prompt-run/organ-harvest-sacrifice
 run prompt-run/osseous-sticktwister-discarded
 run prompt-run/osseous-sticktwister-sacrificed
 run prompt-run/pay-tribute-to-me-second-edict
@@ -4856,6 +4865,7 @@ run prompt-run/s82-old-d071-hit-damage
 run prompt-run/s82-old-f004-the-wilds-food
 run prompt-run/s82-one-b04-vraskas-fall-poison
 run prompt-run/sacrifice-enchanted-and-attach-granting-aura
+run prompt-run/sakashima-the-impostor-avatar-copy
 run prompt-run/saw-sacrifice-draw
 run prompt-run/scapeshift-sacrifice
 run prompt-run/sculpted-sunburst-exile
@@ -4932,6 +4942,7 @@ run prompt-run/tomb-of-annihilation-oubliette-creature
 run prompt-run/tomb-of-annihilation-oubliette-land
 run prompt-run/tomb-of-annihilation-sandfall-sacrificed
 run prompt-run/tovolar-dire-overlord-transform
+run prompt-run/tradewind-rider-avatar-return
 run prompt-run/tragic-arrogance-sacrifice-the-rest
 run prompt-run/undercity-eliminator-sacrificed
 run prompt-run/undercity-scavenger-counters-and-scry
@@ -5984,6 +5995,7 @@ tail justiciars-portal/first-strike
 tail kaervek-the-punisher/copy-exiled
 tail kaito-bane-of-nightmares/draw-per-opponent-who-lost-life
 tail kami-of-industry/entered
+tail kamigawa-charm/basic-land-to-hand
 tail kang-prime/time-counters
 tail kardum-patron-of-flames/discard-those-cards-next-turn
 tail kav-landseeker/sacrifice-the-lander-next-turn
@@ -6702,6 +6714,7 @@ tail skyclave-invader/land-declined-into-hand
 tail skyline-savior/angelify
 tail skyserpent-seeker/rest-on-bottom-then-counter
 tail slip-on-the-ring/after-exile
+tail sliver-queen-avatar/exiled
 tail smile-at-death/plus-one-counters
 tail smoldering-egg/check-ember
 tail smoldering-egg/transform
@@ -7066,6 +7079,7 @@ tail then/expose-the-culprit-cloak
 tail then/expressive-iteration-exile
 tail then/extinction-type-chosen
 tail then/f155-combine-found-augment
+tail then/f269-shuffle-hand-next
 tail then/face-down-piles-to-hand
 tail then/fact-or-fiction-take
 tail then/faiths-shield-fateful-hour-protection
@@ -7628,6 +7642,7 @@ tail vaevictis-asmadi/sacrificed
 tail valduk-keeper-of-the-flame/exile-the-elementals
 tail valgavoths-onslaught/manifest-again
 tail valkyries-call/angel
+tail vanguard/pre-deal-creature-type
 tail vanille-cheerful-lcie/after-mill
 tail vanish-into-memory/entered
 tail vault-101/entered
@@ -7698,6 +7713,7 @@ tail zombie-apocalypse/destroy-humans
 tail zukos-exile/after-exile
 tail zurs-weirding/card-to-graveyard
 tapcost waterbend
+vote secret/buzzing-whack-a-doodle
 vote secret/call-to-the-void
 vote secret/cunning-azurescale
 vote secret/divining-dive

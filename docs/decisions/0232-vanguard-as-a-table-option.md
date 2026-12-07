@@ -38,7 +38,7 @@ A command-zone source's static now also counts for the layer-cache invalidation 
 ## What this does not decide
 
 - A lobby pick of a vanguard, and a deck list that names one (Q5(d)).
-- "You begin the game with …" clauses (Elvish Champion Avatar): a start-of-game action from a vanguard is not built.
+- "You begin the game with …" clauses (Elvish Champion Avatar): a start-of-game action from a vanguard is not built. The one start-of-game *choice* a vanguard makes, "At the beginning of the game, choose a creature type" (Seshiro the Anointed Avatar, GAP7 batch f231), is: `ConspiracyPregame.ChooseCreatureType` on the card's catalog entry, asked before the opening hands are drawn (`game/vanguard_pregame.go`) and stored as the vanguard's `NamedTribe`.
 
 ## Amendment 2026-12-06 — Rank cards (seam S7-21, owner answer Q6(a))
 

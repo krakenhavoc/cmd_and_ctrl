@@ -41,12 +41,20 @@ type CatalogCardFilter struct {
 	CardType string
 	// Subtype is a subtype the card has ("Shrine"); empty is any.
 	Subtype string
+	// NotSubtype excludes a card that has this subtype ("a random
+	// non-Shapeshifter Sliver creature card", Sliver Queen Avatar).
+	NotSubtype string
 	// NonLand excludes land cards ("a random nonland card").
 	NonLand bool
 	// ManaValue, with HasManaValue, is the exact mana value ("with mana
 	// value X"). A card whose cost the engine cannot read never matches it.
 	ManaValue    int
 	HasManaValue bool
+	// LessThanManaValue, with HasLessThanManaValue, is "with mana value less
+	// than N" (Stonehewer Giant Avatar). A card whose cost the engine cannot
+	// read never matches it.
+	LessThanManaValue    int
+	HasLessThanManaValue bool
 }
 
 // CatalogCardFacts are the characteristics a CatalogCardFilter reads of one
@@ -80,10 +88,16 @@ func (f CatalogCardFilter) Matches(c CatalogCardFacts) bool {
 	if f.Subtype != "" && !catalogSubtypeHas(c.TypeLine, f.Subtype) {
 		return false
 	}
+	if f.NotSubtype != "" && catalogSubtypeHas(c.TypeLine, f.NotSubtype) {
+		return false
+	}
 	if f.NonLand && typeLineHas(c.TypeLine, "land") {
 		return false
 	}
 	if f.HasManaValue && (!c.ManaValueKnown || c.ManaValue != f.ManaValue) {
+		return false
+	}
+	if f.HasLessThanManaValue && (!c.ManaValueKnown || c.ManaValue >= f.LessThanManaValue) {
 		return false
 	}
 	return true

@@ -394,6 +394,10 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedBlingEquipmentToken,
 	// The Keeper of Four Scythes' Scythe: an Equipment token, +1/+1, equip {2} (S82 gap7 f075).
 	printedScytheEquipmentToken,
+	// The Bringer of the Red Beard's Red Beard: a red Equipment token, equip {1} (S82 gap7 f262).
+	printedRedBeardEquipmentToken,
+	// The Keeper of the Yellow Hat's Yellow Hat: a legendary Equipment token, +4/+4 and lifelink, equip {2} (S82 gap7 f263).
+	printedYellowHatEquipmentToken,
 
 	// Alien Invasion's Alien: haste, and it must attack each combat.
 	printedAlienToken,
@@ -684,6 +688,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	PrintedOldB818Splinter,
 	// Faerie Aerie's Faerie Spy (S82 GAP7 f146, #6479).
 	PrintedGap7F146FaerieSpy,
+	// Critter, Behind the Camera's Camera (S82 GAP7 f280, #6479).
+	printedGap7F280CameraToken,
 
 	// Tetravus's Tetravite: flying and "This token can't be enchanted." (S82 OLD batch 888, #5640).
 	PrintedOldB888Tetravite,
