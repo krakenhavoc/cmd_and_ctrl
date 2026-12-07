@@ -1,8 +1,10 @@
 package testsru
 
 import (
+	"slices"
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -14,6 +16,7 @@ const (
 	g061VesuvanMist  = "994342ec-9e03-4b67-aa62-ef67d08b12ce"
 	g061Slicer       = "e6ea1ff2-0cfc-46cb-845c-06faf98cd388"
 	g061Duplicator   = "3a5b8972-7e50-42aa-a922-fa476260fafd"
+	g061Tome         = "a8455d49-867d-4282-92d4-34c2bc7f69e4"
 )
 
 func TestG061CardsAreRegisteredFull(t *testing.T) {
@@ -22,6 +25,7 @@ func TestG061CardsAreRegisteredFull(t *testing.T) {
 		g061VesuvanMist:  "Vesuvan Mist",
 		g061Slicer:       "Nantuko Slicer",
 		g061Duplicator:   "Warzone Duplicator",
+		g061Tome:         "Tome of the Infinite",
 	})
 }
 
@@ -171,5 +175,34 @@ func TestG061WarzoneDuplicatorDoesNotDuplicateAToken(t *testing.T) {
 	}
 	if n := len(g06xConjured(me.Hand, "Soldier")); n != 0 {
 		t.Errorf("%d duplicates of a token, want 0", n)
+	}
+}
+
+// --- Tome of the Infinite --------------------------------------------------
+
+// One card of the Tome's spellbook is conjured into my hand with prismatic.
+func TestG061TomeOfTheInfiniteConjuresAPrismaticSpellbookCard(t *testing.T) {
+	g, me, _ := g06xTable(t)
+	tome := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Tome of the Infinite", TypeLine: "Legendary Artifact — Book", OracleID: g061Tome})
+	before := me.Hand.Size()
+	effectstest.Acrb1AddMana(t, g, me.ID, "{U}")
+	if err := g.ActivateCatalogAbility(me.ID, tome, 0, game.ActivateAbilityParams{}); err != nil {
+		t.Fatalf("activate: %v", err)
+	}
+	g06xSettle(t, g)
+	if me.Hand.Size() != before+1 {
+		t.Fatalf("hand %d, want %d", me.Hand.Size(), before+1)
+	}
+	got := me.Hand.Cards[len(me.Hand.Cards)-1]
+	for _, c := range me.Hand.Cards {
+		if c.Conjured {
+			got = c
+		}
+	}
+	if !got.Conjured || !slices.Contains(effects.Spellbook("Tome of the Infinite"), got.Name) {
+		t.Fatalf("conjured %q (conjured %v), not a card of the spellbook", got.Name, got.Conjured)
+	}
+	if !game.HasPrismatic(&got) {
+		t.Error("the conjured card does not have prismatic")
 	}
 }
