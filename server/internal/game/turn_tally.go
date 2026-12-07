@@ -1614,6 +1614,14 @@ type DamageDealtRecord struct {
 	// the dealers have died or, for tokens, ceased to exist. Additive:
 	// omitted on a record taken before it existed.
 	Types string `json:"types,omitempty"`
+	// Controller and ManaCost are the dealer's controller and mana cost
+	// as it dealt the damage (CR 608.2h; S9-15, #6479): "for each
+	// creature you controlled at the time it dealt combat damage to a
+	// player this turn, copy a random card with the same mana cost as
+	// that creature" (Maelstrom Archangel Avatar). Additive: omitted on a
+	// record taken before they existed.
+	Controller uuid.UUID `json:"controller,omitempty"`
+	ManaCost   string    `json:"manaCost,omitempty"`
 }
 
 // NoncombatDamageRecord is one amount of noncombat damage dealt
@@ -1767,13 +1775,42 @@ func (g *Game) recordDamageDealerLocked(dealer *Card, victim uuid.UUID, combat b
 		return
 	}
 	rec := DamageDealtRecord{Source: dealer.InstanceID, Epoch: dealer.ObjectEpoch, Victim: victim, Combat: combat,
-		Types: damageDealerTypesKey(dealer)}
+		Types: damageDealerTypesKey(dealer), Controller: dealer.Controller, ManaCost: damageDealerManaCost(dealer)}
 	for _, r := range g.TurnTally.DamageDealers {
 		if r == rec {
 			return
 		}
 	}
 	g.TurnTally.DamageDealers = append(g.TurnTally.DamageDealers, rec)
+}
+
+// damageDealerManaCost is DamageDealtRecord.ManaCost: the dealer's mana
+// cost now, none for a face-down permanent (CR 708.2a).
+func damageDealerManaCost(dealer *Card) string {
+	if dealer.FaceDown {
+		return ""
+	}
+	return dealer.CurrentManaCost()
+}
+
+// CombatDamageToPlayersByCreaturesYouControlledForEffect lists the
+// creature objects that dealt combat damage to a player this turn while
+// `controller` controlled them, once per object, each with its mana cost as
+// it dealt the damage (Maelstrom Archangel Avatar's "for each creature you
+// controlled at the time it dealt combat damage to a player this turn";
+// S9-15, #6479). Caller must hold g.mu.
+func (g *Game) CombatDamageToPlayersByCreaturesYouControlledForEffect(controller uuid.UUID) []DamageDealtRecord {
+	var out []DamageDealtRecord
+	for _, r := range g.TurnTally.DamageDealers {
+		if !r.Combat || r.Controller != controller || g.playerByIDLocked(r.Victim) == nil {
+			continue
+		}
+		if slices.ContainsFunc(out, func(o DamageDealtRecord) bool { return o.Source == r.Source && o.Epoch == r.Epoch }) {
+			continue
+		}
+		out = append(out, r)
+	}
+	return out
 }
 
 // damageDealerTypesKey is DamageDealtRecord.Types for `dealer`: its

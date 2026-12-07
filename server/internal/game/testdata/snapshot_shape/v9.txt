@@ -121374,7 +121374,9 @@ turnTally.crews[].saddle	bool
 turnTally.damageDealers	array
 turnTally.damageDealers[]	object
 turnTally.damageDealers[].combat	bool
+turnTally.damageDealers[].controller	custom(uuid.UUID)
 turnTally.damageDealers[].epoch	number:int
+turnTally.damageDealers[].manaCost	string
 turnTally.damageDealers[].source	custom(uuid.UUID)
 turnTally.damageDealers[].types	string
 turnTally.damageDealers[].victim	custom(uuid.UUID)
