@@ -1,0 +1,60 @@
+package testsru
+
+import (
+	"testing"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// s82_gap8_g061_cards_test.go — S82 GAP8 batch g061 (#6479), seam S8-34.
+
+const (
+	g061CloneCrafter = "78d5694e-14ec-4e6b-9519-13ba0ccb853b"
+)
+
+func TestG061CardsAreRegisteredFull(t *testing.T) {
+	g06xRegisteredFull(t, map[string]string{
+		g061CloneCrafter: "Clone Crafter",
+	})
+}
+
+// --- Clone Crafter ---------------------------------------------------------
+
+// The controller chooses the opponent; the duplicate is of a creature card
+// of THAT library (the only creature there), has prismatic, and the library
+// is untouched.
+func TestG061CloneCrafterDuplicatesARandomCreatureOfTheChosenOpponent(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	third := g.Seats[2]
+	g06xLibrary(opp, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}"},
+		game.Card{Name: "Hill Giant", TypeLine: "Creature — Giant", ManaCost: "{3}{R}", Power: 3, Toughness: 3},
+		game.Card{Name: "Mountain", TypeLine: "Basic Land — Mountain"})
+	g06xLibrary(third, game.Card{Name: "Grizzly Bears", TypeLine: "Creature — Bear", ManaCost: "{1}{G}", Power: 2, Toughness: 2})
+	crafter := g06xHand(me, game.Card{Name: "Clone Crafter", TypeLine: "Creature — Human Wizard", ManaCost: "{1}{U}", Power: 1, Toughness: 2, OracleID: g061CloneCrafter})
+	g06xCast(t, g, me, crafter, "{U}{U}", game.CastSpellParams{})
+	g06xSettle(t, g)
+	g06xChoosePlayer(t, g, me.ID, opp.ID)
+	g06xSettle(t, g)
+	g06xOnePrismatic(t, me.Hand, "Hill Giant")
+	if n := len(g06xConjured(me.Hand, "Grizzly Bears")); n != 0 {
+		t.Errorf("a card of the other opponent's library was duplicated")
+	}
+	if opp.Library.Size() != 3 {
+		t.Errorf("the opponent's library has %d cards, want 3 (a duplicate moves nothing)", opp.Library.Size())
+	}
+}
+
+// A library with no creature card conjures nothing.
+func TestG061CloneCrafterFindsNoCreature(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	g06xLibrary(opp, game.Card{Name: "Opt", TypeLine: "Instant", ManaCost: "{U}"})
+	crafter := g06xHand(me, game.Card{Name: "Clone Crafter", TypeLine: "Creature — Human Wizard", ManaCost: "{1}{U}", Power: 1, Toughness: 2, OracleID: g061CloneCrafter})
+	before := me.Hand.Size()
+	g06xCast(t, g, me, crafter, "{U}{U}", game.CastSpellParams{})
+	g06xSettle(t, g)
+	g06xChoosePlayer(t, g, me.ID, opp.ID)
+	g06xSettle(t, g)
+	if me.Hand.Size() != before-1 {
+		t.Errorf("hand %d, want %d: nothing is conjured", me.Hand.Size(), before-1)
+	}
+}

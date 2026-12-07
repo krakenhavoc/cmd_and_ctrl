@@ -108,3 +108,34 @@ func g06xSettle(t *testing.T, g *game.Game) {
 		}
 	}
 }
+
+// g06xChoosePlayer answers the open "choose a player" option pick owed by
+// chooser with `who`.
+func g06xChoosePlayer(t *testing.T, g *game.Game, chooser, who uuid.UUID) {
+	t.Helper()
+	c := effectstest.LatestOptionPickFor(g, chooser)
+	if c == nil {
+		t.Fatalf("no option pick for %v: %+v", chooser, g.PendingChoices)
+	}
+	for i, o := range c.PickOptions {
+		if o.Player == who {
+			effectstest.AnswerOptionPick(t, g, chooser, i)
+			return
+		}
+	}
+	t.Fatalf("player %v is not offered: %+v", who, c.PickOptions)
+}
+
+// g06xLibrary replaces p's library with the given cards, top first.
+func g06xLibrary(p *game.Player, cards ...game.Card) []uuid.UUID {
+	p.Library.Cards = nil
+	ids := make([]uuid.UUID, len(cards))
+	for i := len(cards) - 1; i >= 0; i-- {
+		c := cards[i]
+		c.InstanceID = uuid.New()
+		c.Owner, c.Controller = p.ID, p.ID
+		p.Library.PushTop(c)
+		ids[i] = c.InstanceID
+	}
+	return ids
+}

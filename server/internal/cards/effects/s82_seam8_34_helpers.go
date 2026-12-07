@@ -60,3 +60,56 @@ func ConjureDuplicatesOfCardsWithPrismatic(ctx *Context, who uuid.UUID, zone gam
 		Then:   ctx.Tail(ThenPerpetuallyGainsPrismatic),
 	}, of...)
 }
+
+// ConjureRandomFromAnOpponentsLibraryWithPrismatic is "conjure a duplicate
+// of a random <Match> card from an opponent's library into your hand. It
+// perpetually gains prismatic." (Clone Crafter, Lae'zel, Illithid Thrall).
+// "An opponent" is not a target: the controller chooses one as the effect
+// resolves (Baleful Mastery's reading), then one card of that library that
+// Match admits is picked on the effect's keyed random stream. A library
+// with no such card conjures nothing. Match nil is any card.
+type ConjureRandomFromAnOpponentsLibraryWithPrismatic struct {
+	Question string
+	// Creature narrows the pick to creature cards.
+	Creature bool
+}
+
+func (c ConjureRandomFromAnOpponentsLibraryWithPrismatic) Apply(ctx *Context) error {
+	then := randomCardFromChosenOpponentsLibrary
+	if c.Creature {
+		then = randomCreatureFromChosenOpponentsLibrary
+	}
+	return ChoosePlayer{Among: Opponents, Question: c.Question, ThenKey: then}.Apply(ctx)
+}
+
+// conjureRandomLibraryDuplicateWithPrismatic is the rest of it, once the
+// library's owner is known: one random card of `owner`'s library that
+// match admits, duplicated into the controller's hand with prismatic.
+func conjureRandomLibraryDuplicateWithPrismatic(ctx *Context, owner uuid.UUID, match func(game.Card) bool) error {
+	if owner == uuid.Nil {
+		return nil
+	}
+	ids := RandomLibraryCards(ctx, owner, match, 1)
+	if len(ids) == 0 {
+		return nil
+	}
+	_, err := ConjureDuplicatesWithPrismatic(ctx, ctx.Controller(), game.ZoneHand, ids...)
+	return err
+}
+
+// The chosen-opponent continuations. On-disk keys.
+var (
+	randomCreatureFromChosenOpponentsLibrary = ChoosePlayerThen("option-pick/s82-seam8-34-random-creature-from-an-opponents-library", func(ctx *Context, p uuid.UUID, _ []uuid.UUID) error {
+		return conjureRandomLibraryDuplicateWithPrismatic(ctx, p, func(c game.Card) bool { return c.IsCreature() })
+	})
+	randomCardFromChosenOpponentsLibrary = ChoosePlayerThen("option-pick/s82-seam8-34-random-card-from-an-opponents-library", func(ctx *Context, p uuid.UUID, _ []uuid.UUID) error {
+		return conjureRandomLibraryDuplicateWithPrismatic(ctx, p, nil)
+	})
+)
+
+// ConjureRandomFromLibraryWithPrismatic is the same for a library whose
+// owner the card already names ("a random card from their library",
+// Undercity Plunder): no choice is asked.
+func ConjureRandomFromLibraryWithPrismatic(ctx *Context, owner uuid.UUID, match func(game.Card) bool) error {
+	return conjureRandomLibraryDuplicateWithPrismatic(ctx, owner, match)
+}
