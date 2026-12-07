@@ -17927,8 +17927,22 @@ while the table is paused or a seat is disconnected. The engine half is
   when its own clause is checked. A timer the table should see needs a view
   field (protocol.md) added with the first card that shows one.
 - **Tests** set the clock with `game.SetWallClockNowForTest`.
-- Dates and the hour of the day ("if it's December") are not part of this
-  seam.
+- Dates and the hour of the day ("if it's December") are not timers: they
+  are the calendar clock below.
+
+**The calendar clock** (`game/calendar_clock.go`, S82 gap7 f265 and f267).
+A card that asks the real date ("if today's date is May 6th", "while it's
+October 25th, 2024"), the season or the hour reads the same server clock,
+in UTC, whoever is at the table: `g.CalendarNowForEffect()`. A season is
+`game.CalendarSeason(t)` (meteorological, northern hemisphere) and the
+hour in the twelve-hour system is `game.CalendarHourTwelve(t)`. Read it
+when the clause is checked (as the spell or trigger resolves, as the
+replacement applies); nothing is stored, and a test sets the date with
+`game.SetWallClockNowForTest`. A static whose value follows the hour
+(Elvish House Party) declares `DependsOnCalendarHour`, which re-runs the
+layer pass when the hour changes (`game/calendar_hour_watch.go`). Cards:
+Spirit of the Season, May of the Machine, Hosting Season, Elvish House
+Party.
 
 ### Playtest and Secret Lair planes (S7-02, #6479)
 
