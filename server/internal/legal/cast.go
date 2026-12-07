@@ -389,10 +389,18 @@ func (e *enumerator) landPlayMove(card game.Card, kind game.ZoneKind, from strin
 	if !landOwed || !(speed || e.g.LandPlayWindowOpenLocked(e.seat, card.InstanceID)) {
 		return
 	}
-	// CR 903.4 is a permission to CAST a commander, not to play a land
-	// out of the command zone, and no other rule opens that door.
+	// CR 903.8 is a permission to CAST a commander, and a land is never
+	// cast. The one door is a land commander's own (S82 GAP9, Q24 a): the
+	// engine's land-play gate below refuses every other land in the
+	// command zone, and the play's commander tax must be payable.
+	tax := 0
 	if kind == game.ZoneCommand {
-		return
+		tax = e.g.LandCommanderTaxForEffect(e.seat, card)
+		if tax > 0 {
+			if _, ok := e.affordableXFrom(game.ParsedCost{Generic: tax}, game.LandCommanderSpendContext(), 0); !ok {
+				return
+			}
+		}
 	}
 	// CR 305.1: playing a land is not casting, so a cast-only
 	// permission strands it.
@@ -416,6 +424,11 @@ func (e *enumerator) landPlayMove(card game.Card, kind game.ZoneKind, from strin
 	case game.ZoneHand:
 	case game.ZoneOutside:
 		label += " from outside the game"
+	case game.ZoneCommand:
+		label += " from the command zone"
+		if tax > 0 {
+			label += fmt.Sprintf(" for {%d}", tax)
+		}
 	default:
 		label += " from " + from
 	}
@@ -429,6 +442,10 @@ func (e *enumerator) landPlayMove(card game.Card, kind game.ZoneKind, from strin
 			InstanceID: card.InstanceID.String(),
 			FromZone:   from,
 			Face:       card.ActiveFace,
+			// A taxed play from the command zone pays strictly and lets
+			// the engine tap for the tax, as a priced cast does.
+			Strict:  tax > 0,
+			AutoTap: tax > 0,
 		}),
 	})
 }

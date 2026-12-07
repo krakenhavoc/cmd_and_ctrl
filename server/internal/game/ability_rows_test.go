@@ -63,6 +63,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"CastableZones":              "where the card may be cast from, shown by the cast surface",
 	"CastsOnlyFromGraveyard":     "the card may be cast from a graveyard and nowhere else (Haakon, Stromgald Scourge), shown by the cast surface",
 	"LandPlayPaysManaCost":       "playing the land costs its mana cost (Glade of the Pump Spells), paid by the land play itself",
+	"LandCommander":              "a land commander may be played from the command zone (The Magical City, New; Q24 a), offered by the move list",
 	"CantSpendManaToCast":        "the spell cannot be paid for with mana (Hogaak, Arisen Necropolis), shown by the cast surface",
 	"BedtimeStory":               "when a Saga's lore counters are put (bedtime story), read by the entry counter and the turn-based actions; the printed text is the row",
 	"CantBecomeNight":            "a rule of the game's day/night designation (Angel of Eternal Dawn), read where the designation changes",

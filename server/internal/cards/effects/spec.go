@@ -1236,6 +1236,15 @@ type Spec struct {
 	// the battlefield any other way costs nothing. Additive.
 	LandPlayPaysManaCost bool
 
+	// LandCommander is "<this land> can be your commander" printed on a
+	// land (The Magical City, New; S82 GAP9, owner answer Q24 a). The deck
+	// checker reads the clause from the Oracle text; in the game, the land
+	// as a commander may be played from the command zone as the turn's land
+	// play, paying its commander tax in generic mana (CR 903.8's {2} per
+	// previous cast or play from there), and it returns to the command zone
+	// as any commander does. Additive.
+	LandCommander bool
+
 	// CastWhileSearchingLibrary is "While you're searching your library, you
 	// may cast this card from your library." (Panglacial Wurm, CR 701.23a,
 	// 608.2g, #6216): while its owner has an open search of their own library

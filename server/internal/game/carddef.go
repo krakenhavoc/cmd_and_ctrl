@@ -380,6 +380,11 @@ type CardDef struct {
 	// Spec.LandPlayPaysManaCost), read through CatalogLandPlayPaysManaCost
 	// by the land-play branch of CastSpell.
 	LandPlayPaysManaCost bool
+	// LandCommander is "<this land> can be your commander" on a land (The
+	// Magical City, New; S82 GAP9, Q24 a; Spec.LandCommander), read through
+	// CatalogLandCommander: as a commander it may be played from the
+	// command zone, paying its commander tax (land_commander.go).
+	LandCommander bool
 	// CantSpendManaToCast is "You can't spend mana to cast this spell"
 	// (Hogaak, Arisen Necropolis; Spec.CantSpendManaToCast), read through
 	// cantSpendManaToCastLocked: the spell can be cast only when convoke,
@@ -1469,6 +1474,12 @@ func init() {
 	CatalogLandPlayPaysManaCost = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.LandPlayPaysManaCost
+		}
+		return false
+	}
+	CatalogLandCommander = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.LandCommander
 		}
 		return false
 	}
