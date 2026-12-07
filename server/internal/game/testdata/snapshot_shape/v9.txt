@@ -5379,6 +5379,8 @@ frozenEntries[].event.cardId	custom(uuid.UUID)
 frozenEntries[].event.commanderAnswer	number:uint8
 frozenEntries[].event.conniveExtraDraws	number:int
 frozenEntries[].event.copySource	custom(uuid.UUID)
+frozenEntries[].event.copySourcesChosen	array
+frozenEntries[].event.copySourcesChosen[]	custom(uuid.UUID)
 frozenEntries[].event.copyUntilEndOfTurn	bool
 frozenEntries[].event.copyUntilTurnedFaceDown	bool
 frozenEntries[].event.counterDelta	number:int
@@ -35300,6 +35302,8 @@ movesAwaitingTokens[].cardId	custom(uuid.UUID)
 movesAwaitingTokens[].commanderAnswer	number:uint8
 movesAwaitingTokens[].conniveExtraDraws	number:int
 movesAwaitingTokens[].copySource	custom(uuid.UUID)
+movesAwaitingTokens[].copySourcesChosen	array
+movesAwaitingTokens[].copySourcesChosen[]	custom(uuid.UUID)
 movesAwaitingTokens[].copyUntilEndOfTurn	bool
 movesAwaitingTokens[].copyUntilTurnedFaceDown	bool
 movesAwaitingTokens[].counterDelta	number:int
@@ -72992,6 +72996,8 @@ pendingChoices[].replacementResume.event.cardId	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.commanderAnswer	number:uint8
 pendingChoices[].replacementResume.event.conniveExtraDraws	number:int
 pendingChoices[].replacementResume.event.copySource	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.copySourcesChosen	array
+pendingChoices[].replacementResume.event.copySourcesChosen[]	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.copyUntilEndOfTurn	bool
 pendingChoices[].replacementResume.event.copyUntilTurnedFaceDown	bool
 pendingChoices[].replacementResume.event.counterDelta	number:int

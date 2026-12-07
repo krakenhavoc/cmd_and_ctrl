@@ -2035,14 +2035,8 @@ type Card struct {
 	// every card and every copy made without such an exception.
 	StartingLoyaltyKnown bool
 
-	// Combined says this object's printed values are several cards'
-	// combined into one (S8-18, combined.go): it has each of their names,
-	// which Name joins with CombinedNameSeparator, and their total power
-	// and toughness, combined mana costs, types and text boxes. A
-	// copiable value (PrintedValues.Combined): a copy of a combined
-	// creature has every one of its names too. False for every other
-	// object.
-	Combined bool
+	// Combined (S8-18) is in the bool block at the end of Card, for
+	// alignment.
 
 	// Solved is the CR 719.3 designation on a Case permanent — the
 	// marker that switches its printed "Solved — [ability]" clauses
@@ -2484,6 +2478,15 @@ type Card struct {
 	// carried by the snapshot, cleared when the permanent leaves the
 	// battlefield (CR 400.7). Not a copiable value (CR 707.2).
 	TributePaid bool
+
+	// Combined says this object's printed values are several cards'
+	// combined into one (S8-18, combined.go): it has each of their names,
+	// which Name joins with CombinedNameSeparator, and their total power
+	// and toughness, combined mana costs, types and text boxes. A
+	// copiable value (PrintedValues.Combined): a copy of a combined
+	// creature has every one of its names too. False for every other
+	// object.
+	Combined bool
 
 	// stackColored says stackColors is the spell's colour (#6088,
 	// spell_colors.go; documented beside stackColors, kept here for

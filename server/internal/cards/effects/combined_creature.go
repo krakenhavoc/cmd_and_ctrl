@@ -39,3 +39,16 @@ func CombineTwoTargetCreatureCards(g *game.Game, item *game.StackItem) error {
 func IsCombinedCreature(c *game.Card) bool {
 	return c != nil && c.IsCreature() && game.IsCombinedPtr(c)
 }
+
+// EntersAsCopyOfXDifferentCreatures is "You may have <name> enter as a copy
+// of X different creatures on the battlefield" (It Came from Planet Glurg,
+// S8-18): X picks among the creatures on the battlefield, X being the
+// entering spell's X, and the copiable values are theirs combined (total
+// power and toughness, combined mana costs, every text box and name).
+func EntersAsCopyOfXDifferentCreatures(name string) game.ReplacementEffect {
+	r := EntersAsCopyOf(name, AnyCreatureOnBattlefield, nil)
+	r.RowLabel = "May enter as a copy of X different creatures."
+	r.PromptQuestion = name + " — enter as a copy of X different creatures: choose one"
+	r.CopySelector.CopyOfX = true
+	return r
+}

@@ -523,6 +523,7 @@ var replacementEventFields = map[string]replacementEventField{
 	"FaceDownListed":            repFieldCarried,
 	"EntersAsCopyOf":            repFieldCarried,
 	"copySourceID":              repFieldCarried,
+	"copySourcesChosen":         repFieldCarried,
 	"copyUntilEndOfTurn":        repFieldCarried,
 	"copyUntilTurnedFaceDown":   repFieldCarried,
 	"auraHost":                  repFieldCarried,
@@ -912,6 +913,9 @@ type replacementEventSnapshot struct {
 	// Land Equilibrium (ADR 0170 amendment 2026-11-30): sacrifices a
 	// replacement declared on a battlefield entry.
 	SacrificeAfterEntry []moveTurnSnapshot `json:"sacrificeAfterEntry,omitempty"`
+	// S8-18: CopySelector.CopyOfX's picks so far (It Came from Planet
+	// Glurg).
+	CopySourcesChosen []uuid.UUID `json:"copySourcesChosen,omitempty"`
 
 	// #4253 slice 2: a keyword action's tail (its data half), a counter
 	// placement and a life change.
@@ -1396,6 +1400,7 @@ func (g *Game) snapshotReplacementEvent(ev *ReplacementEvent, cen *ContinuationC
 		FaceDown:                  ev.FaceDown,
 		EntersAsCopyOf:            copyPrintedValues(ev.EntersAsCopyOf),
 		CopySource:                uuidPtrOrNil(ev.copySourceID),
+		CopySourcesChosen:         append([]uuid.UUID(nil), ev.copySourcesChosen...),
 		CopyUntilEndOfTurn:        ev.copyUntilEndOfTurn,
 		CopyUntilTurnedFaceDown:   ev.copyUntilTurnedFaceDown,
 		AuraHostFixed:             ev.auraHostFixed,
@@ -1594,6 +1599,7 @@ func restoreReplacementEvent(s *replacementEventSnapshot) *ReplacementEvent {
 		FaceDown:                  s.FaceDown,
 		EntersAsCopyOf:            copyPrintedValues(s.EntersAsCopyOf),
 		copySourceID:              uuidOrNil(s.CopySource),
+		copySourcesChosen:         append([]uuid.UUID(nil), s.CopySourcesChosen...),
 		copyUntilEndOfTurn:        s.CopyUntilEndOfTurn,
 		copyUntilTurnedFaceDown:   s.CopyUntilTurnedFaceDown,
 		auraHostFixed:             s.AuraHostFixed,
