@@ -11582,7 +11582,7 @@ func (g *Game) resolveCombatDamageLocked() {
 	// S8-17: with no first-strike step this is the first combat damage
 	// step, so the last-strike record is taken now.
 	if len(g.firstStrikeStepParticipants) == 0 {
-		g.lastStrikeStepParticipants = g.lastStrikeStepParticipantSetLocked()
+		g.recordLastStrikeStepLocked()
 	}
 	step := ""
 	if len(g.firstStrikeStepParticipants) > 0 || len(g.lastStrikeStepParticipants) > 0 {
@@ -11626,7 +11626,7 @@ func (g *Game) resolveFirstStrikeCombatDamageLocked() {
 	g.RecomputeLayersIfStaleLocked()
 	g.firstStrikeStepParticipants = g.firstStrikeStepParticipantSetLocked()
 	// S8-17: the last-strike record is taken at the same moment.
-	g.lastStrikeStepParticipants = g.lastStrikeStepParticipantSetLocked()
+	g.recordLastStrikeStepLocked()
 	g.assignAndDealCombatDamageLocked(CombatStepFirstStrike)
 	// SBA + trigger drain so creatures that died to first-strike
 	// damage exit, and the triggers that damage caused go on the

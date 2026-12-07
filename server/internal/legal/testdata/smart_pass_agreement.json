@@ -549,10 +549,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -1321,10 +1317,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -2087,10 +2079,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -2933,10 +2921,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -3733,10 +3717,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -4716,7 +4696,7 @@
           "turn": 1,
           "round": 1,
           "step": "end_combat",
-          "batch": 11,
+          "batch": 10,
           "seat": 0,
           "text": "Turn 1 (round 1) — Slysloth · end combat"
         },
@@ -4726,7 +4706,7 @@
           "turn": 1,
           "round": 1,
           "step": "postcombat_main",
-          "batch": 12,
+          "batch": 11,
           "seat": 0,
           "text": "Turn 1 (round 1) — Slysloth · postcombat main"
         },
@@ -4736,7 +4716,7 @@
           "turn": 1,
           "round": 1,
           "step": "end",
-          "batch": 13,
+          "batch": 12,
           "seat": 0,
           "text": "Turn 1 (round 1) — Slysloth · end"
         }
@@ -5390,10 +5370,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -6305,7 +6281,7 @@
           "turn": 1,
           "round": 1,
           "step": "end_combat",
-          "batch": 11,
+          "batch": 10,
           "seat": 0,
           "text": "Turn 1 (round 1) — krakenhavoc · end combat"
         },
@@ -6315,7 +6291,7 @@
           "turn": 1,
           "round": 1,
           "step": "postcombat_main",
-          "batch": 12,
+          "batch": 11,
           "seat": 0,
           "text": "Turn 1 (round 1) — krakenhavoc · postcombat main"
         },
@@ -6325,7 +6301,7 @@
           "turn": 1,
           "round": 1,
           "step": "end",
-          "batch": 13,
+          "batch": 12,
           "seat": 0,
           "text": "Turn 1 (round 1) — krakenhavoc · end"
         }
@@ -6945,10 +6921,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -7758,10 +7730,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -8568,10 +8536,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -9343,10 +9307,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -10137,10 +10097,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -10879,10 +10835,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -11586,10 +11538,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -12149,10 +12097,6 @@
         "upcoming": [
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -12716,10 +12660,6 @@
         "phase_id": 3,
         "phase_ordinal": 1,
         "upcoming": [
-          {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
           {
             "step": "end_combat",
             "phase_id": 3
@@ -13321,10 +13261,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -13820,10 +13756,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -14351,10 +14283,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -14877,10 +14805,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -15516,7 +15440,7 @@
           "turn": 1,
           "round": 1,
           "step": "end_combat",
-          "batch": 11,
+          "batch": 10,
           "seat": 0,
           "text": "Turn 1 (round 1) — krakenhavoc · end combat"
         },
@@ -15526,7 +15450,7 @@
           "turn": 1,
           "round": 1,
           "step": "postcombat_main",
-          "batch": 12,
+          "batch": 11,
           "seat": 0,
           "text": "Turn 1 (round 1) — krakenhavoc · postcombat main"
         },
@@ -15536,7 +15460,7 @@
           "turn": 1,
           "round": 1,
           "step": "end",
-          "batch": 13,
+          "batch": 12,
           "seat": 0,
           "text": "Turn 1 (round 1) — krakenhavoc · end"
         }
@@ -15962,10 +15886,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -16528,10 +16448,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -17051,10 +16967,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -17561,10 +17473,6 @@
             "phase_id": 3
           },
           {
-            "step": "last_strike_damage",
-            "phase_id": 3
-          },
-          {
             "step": "end_combat",
             "phase_id": 3
           },
@@ -18052,10 +17960,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -18643,10 +18547,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -19238,10 +19138,6 @@
           },
           {
             "step": "combat_damage",
-            "phase_id": 3
-          },
-          {
-            "step": "last_strike_damage",
             "phase_id": 3
           },
           {
@@ -19957,7 +19853,7 @@
           "turn": 1,
           "round": 1,
           "step": "end_combat",
-          "batch": 11,
+          "batch": 10,
           "seat": 0,
           "text": "Turn 1 (round 1) — krakenhavoc · end combat"
         },
@@ -19967,7 +19863,7 @@
           "turn": 1,
           "round": 1,
           "step": "postcombat_main",
-          "batch": 12,
+          "batch": 11,
           "seat": 0,
           "text": "Turn 1 (round 1) — krakenhavoc · postcombat main"
         },
@@ -19977,7 +19873,7 @@
           "turn": 1,
           "round": 1,
           "step": "end",
-          "batch": 13,
+          "batch": 12,
           "seat": 0,
           "text": "Turn 1 (round 1) — krakenhavoc · end"
         }

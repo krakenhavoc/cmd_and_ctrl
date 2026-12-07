@@ -6743,7 +6743,8 @@ export interface TurnView {
   // phase it belongs to, including added phases and steps. Absent at
   // cleanup. `first_strike_damage` is listed in every combat and walked
   // through when no combatant has first or double strike (#717);
-  // `last_strike_damage` likewise for last and triple strike (S8-17).
+  // `last_strike_damage` (S8-17, last and triple strike) is listed only
+  // in a combat that has it, added as its first damage step begins.
   upcoming?: PlannedStepView[];
   // #328: seat indices that owe a declare-blockers decision — under
   // attack, holding at least one creature that could legally block

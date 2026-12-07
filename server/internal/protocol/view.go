@@ -6578,8 +6578,9 @@ type TurnView struct {
 	// steps effects have added. Empty at cleanup. Public: the turn's
 	// structure is public information. `first_strike_damage` is listed
 	// in every combat and walked through when no combatant has first or
-	// double strike as it would begin (#717); `last_strike_damage`
-	// likewise, for last and triple strike (S8-17).
+	// double strike as it would begin (#717). `last_strike_damage`
+	// (S8-17) is listed only in a combat that has it: it is added after
+	// the regular step as the first combat damage step begins.
 	Upcoming []PlannedStepView `json:"upcoming,omitempty"`
 	// BlockDecisionSeats lists the seat indices that owe a
 	// declare-blockers decision right now — under attack, with at

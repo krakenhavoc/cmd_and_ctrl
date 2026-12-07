@@ -58,10 +58,12 @@ const (
 	// and Unfinity: "Last strike (This creature deals combat damage
 	// after creatures without last strike.)", "Triple strike (This
 	// creature deals first-strike, regular, and last-strike combat
-	// damage.)"). Like the first-strike step it exists only when a
-	// combatant had one of the two keywords as the first combat damage
-	// step began (Game.lastStrikeStepParticipants); otherwise the cursor
-	// walks through it, so every other combat is unchanged.
+	// damage.)"). It is NOT in turnSequence: a combat gets it only when
+	// a combatant had one of the two keywords as the first combat damage
+	// step began (Game.lastStrikeStepParticipants), and then it is
+	// spliced into the turn plan after that combat's regular step
+	// (last_strike.go), so every other turn's plan, and every restore
+	// point written before it, is unchanged.
 	StepLastStrikeDamage Step = "last_strike_damage"
 	StepEndCombat        Step = "end_combat"
 	StepPostcombatMain   Step = "postcombat_main"
@@ -82,7 +84,6 @@ var turnSequence = []Step{
 	StepDeclareBlockers,
 	StepFirstStrikeDamage,
 	StepCombatDamage,
-	StepLastStrikeDamage,
 	StepEndCombat,
 	StepPostcombatMain,
 	StepEnd,

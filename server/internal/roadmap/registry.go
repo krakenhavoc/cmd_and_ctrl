@@ -67,6 +67,22 @@ var items = []Item{
 		Printed:  printedKeyword("double strike"),
 	},
 	{
+		Slug: "last-strike", Name: "Last strike", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with last strike deals its combat damage after creatures without it, in a combat damage step of its own after regular damage (an Unstable keyword).",
+		Keywords: []string{"last strike"},
+		Probe:    hasKeyword("last strike"),
+		Printed:  printedKeyword("last strike"),
+		Examples: []string{"Extremely Slow Zombie"},
+	},
+	{
+		Slug: "triple-strike", Name: "Triple strike", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "A creature with triple strike deals combat damage three times: alongside first strike, as normal, and alongside last strike (an Unfinity keyword).",
+		Keywords: []string{"triple strike"},
+		Probe:    hasKeyword("triple strike"),
+		Printed:  printedKeyword("triple strike"),
+		Examples: []string{"Three-Headed Goblin"},
+	},
+	{
 		Slug: "deathtouch", Name: "Deathtouch", Kind: KindKeyword, Status: StatusImplemented,
 		Summary:  "Any amount of damage a source with deathtouch deals to a creature is enough to destroy it.",
 		Rules:    []string{"702.2"},

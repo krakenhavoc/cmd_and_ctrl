@@ -18,7 +18,9 @@ import "github.com/google/uuid"
 // when it exists, else the regular one), the combatants with last strike
 // or triple strike are recorded (lastStrikeStepParticipants). A non-empty
 // record gives the combat a last-strike step after the regular one
-// (StepLastStrikeDamage); its participants are the record plus any
+// (StepLastStrikeDamage), spliced into the turn plan then: the step is
+// not part of the template, so a turn without it, and every restore
+// point written before it, has the plan it always had. Its participants are the record plus any
 // combatant that has triple strike now, as the regular step's are "the
 // rest plus any that has double strike now". A creature in the record
 // deals no regular damage unless it has triple strike. Triple strike also
@@ -58,6 +60,40 @@ func (g *Game) lastStrikeStepParticipantSetLocked() map[uuid.UUID]bool {
 		out[c.InstanceID] = true
 	}
 	return out
+}
+
+// recordLastStrikeStepLocked takes the last-strike record as the first
+// combat damage step begins and, when it is not empty, splices the
+// last-strike step into the turn plan directly after this combat's
+// regular combat damage step.
+//
+// Caller must hold g.mu (write), with layers recomputed.
+func (g *Game) recordLastStrikeStepLocked() {
+	g.lastStrikeStepParticipants = g.lastStrikeStepParticipantSetLocked()
+	if len(g.lastStrikeStepParticipants) == 0 {
+		return
+	}
+	// Only from the cursor's own combat damage steps: a caller that
+	// deals combat damage past the cursor has no combat in the plan.
+	if g.Turn.Step != StepCombatDamage && g.Turn.Step != StepFirstStrikeDamage {
+		return
+	}
+	g.ensureTurnPlanLocked()
+	at := 0
+	if g.Turn.Step != StepCombatDamage {
+		for i, p := range g.TurnPlan {
+			if p.PhaseID == g.Turn.PhaseID && p.Step == StepCombatDamage {
+				at = i + 1
+				break
+			}
+		}
+	}
+	for _, p := range g.TurnPlan {
+		if p.PhaseID == g.Turn.PhaseID && p.Step == StepLastStrikeDamage {
+			return
+		}
+	}
+	g.TurnPlan = splicePlan(g.TurnPlan, at, []PlannedStep{{Step: StepLastStrikeDamage, PhaseID: g.Turn.PhaseID}})
 }
 
 // resolveLastStrikeCombatDamageLocked is the last-strike step's

@@ -6,10 +6,9 @@ func TestTurnSequenceLength(t *testing.T) {
 	seq := TurnSequence()
 	// Thirteen since #717: the first-strike combat damage step
 	// (CR 510.4) is in the sequence like any other, and is skipped in
-	// the turns that do not have it. Fourteen since S8-17: the
-	// last-strike step follows the regular one the same way.
-	if len(seq) != 14 {
-		t.Errorf("turn sequence: got %d steps, want 14", len(seq))
+	// the turns that do not have it.
+	if len(seq) != 13 {
+		t.Errorf("turn sequence: got %d steps, want 13", len(seq))
 	}
 }
 
@@ -24,7 +23,6 @@ func TestTurnSequenceExactOrder(t *testing.T) {
 		StepDeclareBlockers,
 		StepFirstStrikeDamage,
 		StepCombatDamage,
-		StepLastStrikeDamage,
 		StepEndCombat,
 		StepPostcombatMain,
 		StepEnd,
@@ -177,8 +175,7 @@ func TestTurnAdvanceIntoPriorityStepsSetsActiveSeat(t *testing.T) {
 		{StepDeclareAttackers, StepDeclareBlockers},
 		{StepDeclareBlockers, StepFirstStrikeDamage},
 		{StepFirstStrikeDamage, StepCombatDamage},
-		{StepCombatDamage, StepLastStrikeDamage},
-		{StepLastStrikeDamage, StepEndCombat},
+		{StepCombatDamage, StepEndCombat},
 		{StepEndCombat, StepPostcombatMain},
 		{StepPostcombatMain, StepEnd},
 	}
