@@ -128,7 +128,7 @@ var halanaReflexiveBody = game.ReflexiveBody("halana-and-alena/it-gains-haste-be
 		}
 		label := halanaName + " — it gains haste and becomes a Zombie in addition to its other types"
 		g.GrantKeywordsToSpellForEffect(ctx.Source(), obj.ID, []string{"haste"}, game.IndefiniteDuration(), label)
-		g.ModifySpellForEffect(ctx.Source(), obj.ID, []game.Mod{game.AddSubtypesMod("Zombie")}, game.IndefiniteDuration(), label)
+		g.ModifySpellForEffect(ctx.Source(), obj.ID, []game.Mod{game.AddSubtypesMod(ctx.TextSubtype("Zombie"))}, game.IndefiniteDuration(), label)
 		if x := effects.SourcePowerNow(ctx); x > 0 {
 			g.MarkSpellEntersWithCountersForEffect(obj, game.PromisedCounter{
 				Kind: game.CounterPlusOne, Count: x, Source: ctx.Source(), SourceName: halanaName,

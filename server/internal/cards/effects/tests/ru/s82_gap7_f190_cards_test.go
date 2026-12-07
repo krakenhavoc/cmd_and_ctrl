@@ -48,11 +48,13 @@ func TestF190EveryCardIsRegisteredFull(t *testing.T) {
 			t.Errorf("%s: name %q, completeness %s, caveats %v", name, spec.Name, spec.Completeness, spec.Caveats)
 		}
 	}
-	// Champions of Tyr is a declared skip: its boon's "enters the
+	// Champions of Tyr was a declared skip here: its boon's "enters the
 	// battlefield with your choice of a +1/+1 counter, a flying counter,
-	// or a lifelink counter" needs a choice made as the creature enters.
-	if _, ok := effects.Lookup(f190ChampionsOracle); ok {
-		t.Error("Champions of Tyr is registered; it is a declared skip")
+	// or a lifelink counter" needed a choice made as the creature enters.
+	// S9-15 (GAP9 h026) built that choice mark and the card; its tests are
+	// in tests/s82m/s82_seam9_15_test.go.
+	if spec, ok := effects.Lookup(f190ChampionsOracle); !ok || spec.Completeness != effects.CompletenessFull {
+		t.Error("Champions of Tyr is not registered Full (S9-15)")
 	}
 }
 

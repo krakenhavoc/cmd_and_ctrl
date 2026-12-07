@@ -39,7 +39,11 @@ func init() {
 				effects.Do(effects.CreateToken{Template: effects.FoodToken(), N: 1})),
 		},
 		Activated: []effects.ActivatedAbility{{
-			Label:   "Sacrifice a Food: Target creature gains haste until end of turn. Whenever it next becomes tapped this turn, untap it.",
+			Label: "Sacrifice a Food: Target creature gains haste until end of turn. Whenever it next becomes tapped this turn, untap it.",
+			Purpose: game.Purpose{
+				Answers: game.AnswerCombatGrant,
+				Targets: game.ForTargets(effects.BenefitUntilEOT(0, 0, 0, "haste")),
+			},
 			Cost:    game.AbilityCost{SacrificeOther: effects.SacrificeSpec("a Food", effects.HasSubtype("Food"))},
 			Targets: effects.TargetCreature("target creature"),
 			Effect:  caffeinatedRunnerActivate,
