@@ -937,6 +937,10 @@ var playerFields = plan(
 	// the battlefield during their last turn".
 	"LastTurnCastOrPut", carried, "",
 	"DrewLastTurn", carried, "",
+	// S8-30: Simic, Value Engine's lands entered and cards drawn during
+	// each player's own last turn.
+	"LastTurnLandsEntered", carried, "",
+	"LastTurnCardsDrawn", carried, "",
 	// #5652: Marchesa, Resolute Monarch's "if you haven't been dealt
 	// combat damage since your last turn".
 	"CombatDamagedSinceLastTurn", carried, "",

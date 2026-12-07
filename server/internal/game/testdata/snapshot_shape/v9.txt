@@ -115568,7 +115568,9 @@ seats[].lastTurnAttacks[].phaseId	number:int
 seats[].lastTurnAttacks[].planeswalkerController	custom(uuid.UUID)
 seats[].lastTurnAttacks[].subtypes	array
 seats[].lastTurnAttacks[].subtypes[]	string
+seats[].lastTurnCardsDrawn	number:int
 seats[].lastTurnCastOrPut	bool
+seats[].lastTurnLandsEntered	number:int
 seats[].library	object
 seats[].library.cards	array
 seats[].library.cards[]	object
