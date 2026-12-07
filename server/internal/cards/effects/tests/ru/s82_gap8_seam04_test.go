@@ -293,3 +293,56 @@ func TestG8XenosquirrelsSpendsCounters(t *testing.T) {
 		t.Fatalf("announced %+v, want -2", ev)
 	}
 }
+
+const g8DropTower = "54c4fd18-adf5-408b-a529-019ebc24ca8d"
+
+// Drop Tower: the visit gives flying until any player rolls a 1, or until
+// end of turn.
+func TestG8DropTowerFlyingEndsOnAnyPlayersOne(t *testing.T) {
+	if spec, ok := effects.Lookup(g8DropTower); !ok || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+		t.Fatalf("Drop Tower is not registered Full: %+v", spec)
+	}
+	g := effectstest.InMainPhase(t)
+	me, them := g.Seats[0], g.Seats[1]
+	bear := effectstest.PushVanillaCreature(g, them.ID, "Their Bear", 2, 2)
+	effectstest.PushAttraction(g, me.ID, "Drop Tower", g8DropTower, effectstest.EveryNumber...)
+	effectstest.RollToVisit(t, g, me.ID)
+	effectstest.FrSettle(t, g, effectstest.FrCard(bear))
+	if !effectstest.HasKeywordOf(g, bear, "flying") {
+		t.Fatal("the target did not gain flying")
+	}
+	ended := false
+	for i := 0; i < 200 && !ended; i++ {
+		from := len(g.Events)
+		g8Roll(t, g, them.ID, 6, 1)
+		one := false
+		for _, ev := range g8RollEvents(g, from) {
+			one = one || ev.RollResult() == 1
+		}
+		flying := effectstest.HasKeywordOf(g, bear, "flying")
+		if one == flying {
+			t.Fatalf("rolled a 1: %v, still flying: %v", one, flying)
+		}
+		ended = one
+	}
+	if !ended {
+		t.Fatal("two hundred d6 and no 1")
+	}
+}
+
+// With no 1 rolled, the flying ends with the turn.
+func TestG8DropTowerFlyingEndsWithTheTurn(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	bear := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
+	effectstest.PushAttraction(g, me.ID, "Drop Tower", g8DropTower, effectstest.EveryNumber...)
+	effectstest.RollToVisit(t, g, me.ID)
+	effectstest.FrSettle(t, g, effectstest.FrCard(bear))
+	if !effectstest.HasKeywordOf(g, bear, "flying") {
+		t.Fatal("the target did not gain flying")
+	}
+	effectstest.EndTurn(t, g)
+	if effectstest.HasKeywordOf(g, bear, "flying") {
+		t.Error("the flying outlived the turn")
+	}
+}
