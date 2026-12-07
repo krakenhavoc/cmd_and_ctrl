@@ -6972,6 +6972,7 @@ tail tail/lazav-investigate
 tail tail/lord-of-the-void-exiled
 tail tail/lost-legacy-exiled
 tail tail/mohiam-imperial-truthsayer-exiled
+tail tail/mojave-desert-snake
 tail tail/mordenkainen-hand-to-library
 tail tail/mordenkainen-shuffle
 tail tail/morphic-tide-bottom
