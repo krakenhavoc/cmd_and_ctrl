@@ -10,7 +10,7 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
-// s82_gap7_f245_test.go — GAP7 batch f245 (cross-mode references, #6479):
+// conspiracy_s82_gap7_f245_test.go — GAP7 batch f245 (cross-mode references, #6479):
 // Everyone's an Impostor, The Weekly Princess and Syr Cadian, Knight Owl.
 
 const (
