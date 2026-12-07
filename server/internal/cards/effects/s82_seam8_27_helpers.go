@@ -123,3 +123,37 @@ func RevealTopMayPlayFree(ctx *Context, player uuid.UUID, name string) error {
 	})
 	return nil
 }
+
+// YouCastYourFirstCreatureSpellEachTurn is "whenever you cast your first
+// creature spell each turn" (Waystone's Guidance): the cast is a creature
+// spell and the caster's tally shows it is their only creature spell this
+// turn (Total less Noncreature, counted as the spell became cast).
+func YouCastYourFirstCreatureSpellEachTurn(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	if ev.Kind != game.EventCast || ev.Actor != source.Controller {
+		return false
+	}
+	c, ok := g.LookupCardForEffect(ev.CardID)
+	if !ok || !c.IsCreature() {
+		return false
+	}
+	t := g.CastTallyFor(ev.Actor)
+	return t.Total-t.Noncreature == 1
+}
+
+// ThatPermanentSpellGainsBundle is "that spell gains <ability>" for a cast
+// trigger whose ability is a triggered ability a permanent uses (Waystone's
+// Guidance's mobilize 1): the catalog bundle `key` (ADR 0093) is granted to
+// the spell the EventCast named, pinned to it, and carried to the permanent
+// it becomes (CR 400.7a) for as long as that permanent exists. A spell that
+// left the stack before this resolves gains nothing (CR 400.7).
+func ThatPermanentSpellGainsBundle(key string) Effect {
+	return func(g *game.Game, item *game.StackItem) error {
+		ctx := NewContext(g, item)
+		spell := ctx.Trigger().Event.CardID
+		if spell == uuid.Nil {
+			return nil
+		}
+		g.GrantAbilitiesToPermanentSpellForEffect(ctx.Source(), spell, []string{key}, game.IndefiniteDuration(), item.Label)
+		return nil
+	}
+}
