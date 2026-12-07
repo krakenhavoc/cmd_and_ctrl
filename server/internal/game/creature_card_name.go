@@ -123,7 +123,12 @@ func CardNameChoiceAccepts(c *PendingChoice, name string) bool {
 		return false
 	}
 	if c.CreatureCardName {
-		_, ok := CanonicalCreatureCardName(chosen)
+		if _, ok := CanonicalCreatureCardName(chosen); !ok {
+			return false
+		}
+	}
+	if c.NonlandCardName {
+		_, ok := NonlandCardNameOK(chosen)
 		return ok
 	}
 	if len(c.NameVocabulary) > 0 {

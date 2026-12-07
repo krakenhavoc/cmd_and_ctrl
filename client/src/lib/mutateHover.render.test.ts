@@ -81,4 +81,26 @@ describe("mutate in the hover panel", () => {
     await settle();
     expect(container.textContent ?? "").not.toContain("mutated:");
   });
+
+  it("names a combined creature's cards, not as a mutation (S8-18)", async () => {
+    const { container } = render(HoverZoomOverlay as never, { view } as never);
+    hoveredCard.set({
+      instance_id: "angel",
+      name: "Serra Angel // Elvish Visionary",
+      owner: "me",
+      controller: "me",
+      known_by_you: true,
+      scryfall_id: "angel",
+      type_line: "Creature — Angel Elf Shaman",
+      combined: true,
+      merged_from: [
+        { name: "Serra Angel", image: "/cards/angel/image" },
+        { name: "Elvish Visionary", image: "/cards/elf/image" },
+      ],
+    } as unknown as CardView);
+    await settle();
+    const foot = container.querySelector(".info-foot")?.textContent ?? "";
+    expect(foot).toContain("combined: Serra Angel + Elvish Visionary");
+    expect(foot).not.toContain("mutated:");
+  });
 });

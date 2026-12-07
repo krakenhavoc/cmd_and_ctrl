@@ -3034,6 +3034,11 @@ func (e *enumerator) cardNameAnswers(c *game.PendingChoice) []string {
 		if c != nil && c.NotBasicLandName && game.IsBasicLandCardName(card.Name) {
 			continue
 		}
+		// S8-12: a prompt that asks for a nonland card name (Mise) is never
+		// offered a land's.
+		if c != nil && c.NonlandCardName && !game.CardNameChoiceAccepts(c, card.Name) {
+			continue
+		}
 		if len(game.ActivatedAbilitiesForCard(*card)) == 0 &&
 			len(game.ManaAbilitiesForCard(*card)) == 0 {
 			continue

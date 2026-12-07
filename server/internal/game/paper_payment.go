@@ -200,6 +200,9 @@ func (s paperShortfall) sourceKinds() ManaSourceKinds {
 		if r.req.Legendary {
 			k |= ManaSourceLegendary
 		}
+		if r.req.Rainbow {
+			k |= ManaSourceRainbow
+		}
 	}
 	return k
 }
@@ -308,7 +311,8 @@ func (s paperShortfall) tokensFor(d PaperPayment) ([]ManaToken, error) {
 	// S82 #6479: an {L} likewise, declared paid by legendary mana.
 	if k := s.sourceKinds(); k != 0 {
 		for i := range pool {
-			pool[i].SourceKinds |= k
+			pool[i].SourceKinds |= k &^ ManaSourceRainbow
+			pool[i].Rainbow = pool[i].Rainbow || k.Has(ManaSourceRainbow)
 		}
 	}
 	if marked > 0 {

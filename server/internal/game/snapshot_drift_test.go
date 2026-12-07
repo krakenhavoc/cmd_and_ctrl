@@ -135,6 +135,8 @@ var gameFields = plan(
 	"Settings", carried, "",
 	"StartingSeat", carried, "",
 	"TurnOrderReversed", carried, "",
+	// S8-16: Team-Up!'s rule, plain data.
+	"NeighboursOutWinSource", carried, "",
 	"StackMeta", carried, "",
 	"PendingTriggers", carried, "",
 	"DelayedTriggers", carried, "",
@@ -321,6 +323,8 @@ var gameFields = plan(
 	// record would let every first-striker deal its damage again in
 	// the regular step.
 	"firstStrikeStepParticipants", carried, "",
+	// S8-17: the last-strike record, the same shape.
+	"lastStrikeStepParticipants", carried, "",
 	"hadToAttack", carried, "#6098: the creatures that carried a CR 508.1d requirement as this combat's attack declaration passed its checkpoint (GameSnapshot.HadToAttack); Clone copies it for undo",
 	"followUpParks", carried, "#2040: the rest of a damage instruction parked behind a prompt its prevention follow-up asked, as data (GameSnapshot.FollowUpParks, #4253; the closure park went in #4361 S8); Clone shares it (copy on write) for undo",
 	"heldCombatDamage", carried, "#3665: a combat damage step's damage held behind its damage_assignment prompts, as data (GameSnapshot.HeldCombatDamage, #4362); Clone shares it (copy on write) for undo",
@@ -431,6 +435,8 @@ var cardFields = plan(
 	// would let a copy with starting loyalty 0 enter with the printed
 	// number.
 	"StartingLoyaltyKnown", carried, "",
+	// S8-18: travels with the combined name it says how to read.
+	"Combined", carried, "",
 	"Keywords", carried, "",
 	// Multi-face model (#357). Printed per-face data: which face is
 	// up decides TypeLine, ManaCost and P/T, so a restore that lost
@@ -1442,6 +1448,8 @@ var pendingChoiceFields = plan(
 	"NotBasicLandName", carried, "",
 	// #6097: Psychic Paper's "a creature card name".
 	"CreatureCardName", carried, "",
+	"NonlandCardName", carried, "",
+	"ManaRainbow", carried, "",
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
 	"NameVocabulary", carried, "",
 	"ScryCards", carried, "",
