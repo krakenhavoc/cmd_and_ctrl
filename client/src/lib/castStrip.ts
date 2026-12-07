@@ -73,7 +73,9 @@ export function commanderStripEntries(
     // S82 GAP9 (Q24 a): a land commander is played from the command zone
     // as the turn's land play, not cast; the server's move list decides
     // whether it may be, and its `cast_prices` tag is the commander tax.
-    verb: (card.type_line ?? "").toLowerCase().includes("land") ? ("play" as const) : ("cast" as const),
+    verb: (card.type_line ?? "").toLowerCase().includes("land")
+      ? ("play" as const)
+      : ("cast" as const),
     casts: seat.commander_casts?.[card.instance_id] ?? 0,
   }));
 }

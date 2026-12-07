@@ -97,7 +97,10 @@ describe("commanderStripEntries", () => {
   });
 
   it("plays a land commander rather than casting it (Q24 a)", () => {
-    const city = { ...commander("c", "The Magical City, New"), type_line: "Legendary Land" } as CardView;
+    const city = {
+      ...commander("c", "The Magical City, New"),
+      type_line: "Legendary Land",
+    } as CardView;
     const e = commanderStripEntries(snap({ mine: [city] }), ME);
     expect(e[0]).toMatchObject({ zone: "command", verb: "play" });
   });
