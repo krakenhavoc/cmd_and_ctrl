@@ -1069,10 +1069,10 @@ type playerSnapshot struct {
 	LostToSinceLastWin map[uuid.UUID]int `json:"lostToSinceLastWin,omitempty"`
 	// GamesWonOn is Player.GamesWonOn (S8-33, Q14). Additive within the
 	// version: absent restores as no history.
-	GamesWonOn map[string]int `json:"gamesWonOn,omitempty"`
-	CitysBlessing      bool              `json:"citysBlessing,omitempty"`  // CR 702.131c, #2696, additive in schema 7
-	EnduringStory      bool              `json:"enduringStory,omitempty"`  // CR 702.195b, #4475, additive in schema 9
-	TokensAreCards     bool              `json:"tokensAreCards,omitempty"` // Claire D'Loon, S82 GAP7 f177, #6479, additive
+	GamesWonOn     map[string]int `json:"gamesWonOn,omitempty"`
+	CitysBlessing  bool           `json:"citysBlessing,omitempty"`  // CR 702.131c, #2696, additive in schema 7
+	EnduringStory  bool           `json:"enduringStory,omitempty"`  // CR 702.195b, #4475, additive in schema 9
+	TokensAreCards bool           `json:"tokensAreCards,omitempty"` // Claire D'Loon, S82 GAP7 f177, #6479, additive
 	// Dungeon is the player's dungeon card and venture marker (CR
 	// 309.4, ADR 0203); CompletedDungeons the dungeons they completed
 	// (CR 309.7), by key. Additive within v8: a file without them

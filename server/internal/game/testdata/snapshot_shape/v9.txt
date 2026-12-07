@@ -121160,6 +121160,7 @@ turnTally.sacrificedSubtypes	map:string
 turnTally.sacrificedSubtypes{}	number:int
 turnTally.spellColors	array
 turnTally.spellColors[]	object
+turnTally.spellColors[].artifact	bool
 turnTally.spellColors[].colors	string
 turnTally.spellColors[].player	custom(uuid.UUID)
 turnTally.spellColors[].spell	custom(uuid.UUID)

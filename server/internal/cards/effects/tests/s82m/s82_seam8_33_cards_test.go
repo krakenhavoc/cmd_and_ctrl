@@ -582,3 +582,133 @@ func TestS833GhazbanOgressReadsOnlyTodayAndFoldsThisMatch(t *testing.T) {
 		t.Errorf("controller = %v, want the opponent with 2 match wins today", got)
 	}
 }
+
+// --- Enigma Sphinx Avatar -----------------------------------------------------
+
+const s833EnigmaOracle = "139efb5c-55a1-4890-9212-ac2e8ea4ee7d"
+
+func TestS833EnigmaSphinxAvatarIsRegisteredAndWhole(t *testing.T) {
+	spec, ok := effects.Lookup(s833EnigmaOracle)
+	if !ok || spec.Name != "Enigma Sphinx Avatar" || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+		t.Fatalf("Enigma Sphinx Avatar: %v %+v", ok, spec)
+	}
+}
+
+func s833Artifact(name, cost string, colors ...string) game.Card {
+	return game.Card{Name: name, TypeLine: "Artifact", ManaCost: cost, Colors: colors}
+}
+
+// s833EnigmaTable is a table at main phase with the Avatar and a library
+// whose only colored artifact card of mana value below 2 is "Trinket".
+func s833EnigmaTable(t *testing.T) (*game.Game, *game.Player, []uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.GiveVanguard(t, g, me, s833EnigmaOracle, -1, 5)
+	effectstest.AdvanceToMain(t, g)
+	var lib []uuid.UUID
+	g.WithWriteLock(func() {
+		lib = effectstest.GsSetLibrary(me,
+			s833Artifact("Bauble", "{1}"),            // colorless
+			s833Artifact("Big Relic", "{2}{U}", "U"), // mana value 3, not less
+			effectstest.GsForest(),                   // a land
+			s833Artifact("Trinket", "{U}", "U"),      // the one
+			game.Card{Name: "Spell", TypeLine: "Instant", ManaCost: "{U}", Colors: []string{"U"}},
+		)
+	})
+	return g, me, lib
+}
+
+func s833CastBlueRelic(t *testing.T, g *game.Game, me *game.Player, name, cost string, n int) {
+	t.Helper()
+	c := s833Artifact(name, cost, "U")
+	if err := effectstest.SocB19CastWithPool(g, me, c, "U", n, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast %s: %v", name, err)
+	}
+}
+
+func TestS833EnigmaSphinxAvatarOffersALesserColoredArtifactFree(t *testing.T) {
+	g, me, lib := s833EnigmaTable(t)
+	s833CastBlueRelic(t, g, me, "Blue Relic", "{1}{U}", 2)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.MustResolutionCastOffer(t, g, me.ID, game.MayCastKeywordFreeCast, lib[3])
+	if c := effectstest.ResolutionCastOfferFor(g, me.ID); len(c.DiscardOptions) != 1 {
+		t.Fatalf("offered %v, want only Trinket", c.DiscardOptions)
+	}
+	if err := effectstest.CastThroughResolutionCast(t, g, me.ID, lib[3], game.CastSpellParams{}); err != nil {
+		t.Fatalf("free cast: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	if !effectstest.CardInPlay(g, lib[3]) {
+		t.Error("Trinket was not cast onto the battlefield")
+	}
+	if me.ManaPool.Total() != 0 {
+		t.Errorf("the free cast left %d mana in the pool", me.ManaPool.Total())
+	}
+}
+
+func TestS833EnigmaSphinxAvatarDeclinedGoesToTheBottom(t *testing.T) {
+	g, me, lib := s833EnigmaTable(t)
+	s833CastBlueRelic(t, g, me, "Blue Relic", "{1}{U}", 2)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.DeclineResolutionCast(t, g, me.ID)
+	if got := me.Library.Cards[0].InstanceID; got != lib[3] {
+		t.Errorf("the bottom card is %v, want Trinket", got)
+	}
+	if me.Library.Size() != len(lib) {
+		t.Errorf("library has %d cards, want %d", me.Library.Size(), len(lib))
+	}
+}
+
+// Only the first colored artifact spell of the turn triggers it; a
+// colorless artifact spell or a colored nonartifact spell before it does
+// not use the turn's trigger.
+func TestS833EnigmaSphinxAvatarTriggersOnlyOnTheFirstColoredArtifactSpell(t *testing.T) {
+	g, me, _ := s833EnigmaTable(t)
+	offered := func() bool {
+		effectstest.PassPriorityAroundTable(t, g)
+		return effectstest.ResolutionCastOfferFor(g, me.ID) != nil
+	}
+	if err := effectstest.SocB19CastWithPool(g, me, s833Artifact("Grey Relic", "{2}"), "U", 2, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast a colorless artifact: %v", err)
+	}
+	if offered() {
+		t.Fatal("a colorless artifact spell triggered it")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if err := effectstest.SocB19CastWithPool(g, me, game.Card{Name: "Bolt", TypeLine: "Instant", ManaCost: "{1}{U}", Colors: []string{"U"}}, "U", 2, game.CastSpellParams{}); err != nil {
+		t.Fatalf("cast an instant: %v", err)
+	}
+	if offered() {
+		t.Fatal("a colored instant triggered it")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	s833CastBlueRelic(t, g, me, "Blue Relic", "{1}{U}", 2)
+	if !offered() {
+		t.Fatal("the first colored artifact spell did not trigger it")
+	}
+	effectstest.DeclineResolutionCast(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	s833CastBlueRelic(t, g, me, "Second Relic", "{1}{U}", 2)
+	if offered() {
+		t.Error("the second colored artifact spell triggered it again")
+	}
+}
+
+// A spell of mana value 1 leaves nothing lesser but mana value 0, and no
+// colored artifact card has it: nothing is found or moved.
+func TestS833EnigmaSphinxAvatarFindsNothingBelowTheSpell(t *testing.T) {
+	g, me, lib := s833EnigmaTable(t)
+	s833CastBlueRelic(t, g, me, "Tiny Relic", "{U}", 1)
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.ResolutionCastOfferFor(g, me.ID) != nil {
+		t.Fatal("an offer was made with no lesser colored artifact card")
+	}
+	for i, id := range lib {
+		if me.Library.Cards[len(lib)-1-i].InstanceID != id {
+			t.Fatalf("the library moved: %v", me.Library.Cards)
+		}
+	}
+}
