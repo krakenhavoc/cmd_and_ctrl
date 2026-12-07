@@ -446,6 +446,11 @@ export function graveyardHostLabels(
     for (const c of s.command?.cards ?? []) {
       where.set(c.instance_id, `${c.name} in ${s.name}'s command zone`);
     }
+    // S9-04: an Aura that enchants a card in a hand (Don't Worry About
+    // It). The card's name reaches only a viewer who knows it.
+    for (const c of s.hand?.cards ?? []) {
+      where.set(c.instance_id, `${c.name || "a card"} in ${s.name}'s hand`);
+    }
   }
   for (const c of exile ?? []) {
     if (c.name) where.set(c.instance_id, `${c.name} in exile`);

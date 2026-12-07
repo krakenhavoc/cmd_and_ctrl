@@ -72,6 +72,8 @@ function modeHint(mode: TargetingMode | string | undefined): string {
     // which the viewer opens like a graveyard.
     case "commander_creature":
       return "a commander creature, or your commander (open your command zone)";
+    case "card_in_your_hand":
+      return "a card in your hand";
     default:
       return "a target";
   }

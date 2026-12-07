@@ -1313,6 +1313,7 @@
         onDragCast={isSelf ? (c) => onPlayCard(c, undefined, undefined, !isLand(c)) : undefined}
         onActivateAbility={isSelf ? onActivateAbility : undefined}
         onActivateManaAbility={activateManaAbility}
+        onTargetCard={isSelf ? onTargetCard : undefined}
         {sorcerySpeedBlocked}
         snap={view}
         {viewerID}

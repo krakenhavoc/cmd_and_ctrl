@@ -402,6 +402,29 @@ describe("graveyardHostLabels", () => {
     });
   });
 
+  it("names a card an Aura enchants in a hand, and only by name to a viewer who knows it", () => {
+    const known = card({ instance_id: "k", name: "Lightning Bolt", owner: "b" });
+    const hidden = card({ instance_id: "h", name: "", owner: "b" });
+    const b = seat("b", {
+      name: "Bea",
+      hand: { kind: "hand", owner: "b", count: 2, cards: [known, hidden] },
+    });
+    const onKnown = card({
+      instance_id: "dw1",
+      type_line: "Enchantment — Aura",
+      attached_to: { kind: "card", id: "k" },
+    });
+    const onHidden = card({
+      instance_id: "dw2",
+      type_line: "Enchantment — Aura",
+      attached_to: { kind: "card", id: "h" },
+    });
+    expect(graveyardHostLabels([onKnown, onHidden], [seat("a"), b])).toEqual({
+      dw1: "Lightning Bolt in Bea's hand",
+      dw2: "a card in Bea's hand",
+    });
+  });
+
   it("leaves out an Aura on a permanent and a Curse on a player", () => {
     const bear = creature("bear", 2);
     const aura = card({

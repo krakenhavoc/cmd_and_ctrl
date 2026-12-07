@@ -235,3 +235,89 @@ func TestTaughtByGrantsTheirAbilitiesOnTheBattlefield(t *testing.T) {
 		}
 	}
 }
+
+// --- Don't Worry About It ---------------------------------------------------
+
+const h011DontWorry = "ff57cf4a-be86-4ef6-9165-dc1e2324615e"
+
+func TestDontWorryAboutItIsRegisteredFull(t *testing.T) {
+	spec, ok := effects.Lookup(h011DontWorry)
+	if !ok || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+		t.Fatalf("Don't Worry About It: registered %v", ok)
+	}
+}
+
+// Enchant a card in your hand: it costs {1} less, and casting it copies it;
+// then the Aura goes to the graveyard.
+func TestDontWorryAboutItDiscountsAndCopiesTheEnchantedCard(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	aura := h011HandAura(g, me, h011DontWorry, "Don't Worry About It", "{1}{G}{U}")
+	elk := effectstest.HandSpell(me, "Test Elk", "Creature — Elk", "{2}{G}")
+	theirs := effectstest.HandSpell(opp, "Their Elk", "Creature — Elk", "{2}{G}")
+	effectstest.B06AddMana(me, "G", "U", "C")
+	// Not a card in another player's hand.
+	if err := g.CastSpell(me.ID, aura, game.CastSpellParams{Strict: true, Targets: []game.TargetRef{{Kind: game.TargetCard, ID: theirs}}}); err == nil {
+		t.Fatal("enchanted a card in an opponent's hand")
+	}
+	if err := g.CastSpell(me.ID, aura, game.CastSpellParams{Strict: true, Targets: []game.TargetRef{{Kind: game.TargetCard, ID: elk}}}); err != nil {
+		t.Fatalf("cast on a card in your hand: %v", err)
+	}
+	h011Settle(t, g, me.ID)
+	a, ok := h011Aura(g, aura)
+	if !ok || !a.IsAttachedTo(elk) {
+		t.Fatalf("the Aura is not on the battlefield attached to the card in hand (on battlefield %v)", ok)
+	}
+	// {2}{G} less {1}: two mana casts it.
+	effectstest.B06AddMana(me, "G", "C")
+	if err := g.CastSpell(me.ID, elk, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("cast the enchanted card for {1}{G}: %v", err)
+	}
+	g.RunStateChecksForTest()
+	if _, ok := h011Aura(g, aura); ok {
+		t.Error("the Aura stayed on the battlefield after its card left the hand")
+	}
+	if !me.Graveyard.Contains(aura) {
+		t.Error("the Aura is not in its owner's graveyard")
+	}
+	h011Settle(t, g, me.ID)
+	elks := 0
+	for _, c := range g.Battlefield.Cards {
+		if c.Name == "Test Elk" && c.Controller == me.ID {
+			elks++
+		}
+	}
+	if elks != 2 {
+		t.Errorf("%d Test Elks on the battlefield, want 2 (the card and its copy)", elks)
+	}
+}
+
+// Any other way out of the hand buries it too, and the discount and the
+// copy are for the enchanted card alone.
+func TestDontWorryAboutItFallsOffWhenTheCardLeavesTheHand(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	aura := h011HandAura(g, me, h011DontWorry, "Don't Worry About It", "{1}{G}{U}")
+	elk := effectstest.HandSpell(me, "Test Elk", "Creature — Elk", "{2}{G}")
+	other := effectstest.HandSpell(me, "Other Elk", "Creature — Elk", "{1}{G}")
+	effectstest.B06AddMana(me, "G", "U", "C")
+	if err := g.CastSpell(me.ID, aura, game.CastSpellParams{Strict: true, Targets: []game.TargetRef{{Kind: game.TargetCard, ID: elk}}}); err != nil {
+		t.Fatalf("cast: %v", err)
+	}
+	h011Settle(t, g, me.ID)
+	// The other card is not discounted: {1}{G} with one green mana fails.
+	effectstest.B06AddMana(me, "G")
+	if err := g.CastSpell(me.ID, other, game.CastSpellParams{Strict: true}); err == nil {
+		t.Fatal("a card the Aura does not enchant was discounted")
+	}
+	if err := g.MoveCardByID(game.ZoneRef{Kind: game.ZoneHand, Owner: me.ID}, game.ZoneRef{Kind: game.ZoneGraveyard, Owner: me.ID}, elk); err != nil {
+		t.Fatalf("discard: %v", err)
+	}
+	g.RunStateChecksForTest()
+	if _, ok := h011Aura(g, aura); ok {
+		t.Error("the Aura stayed after its card was discarded")
+	}
+}
