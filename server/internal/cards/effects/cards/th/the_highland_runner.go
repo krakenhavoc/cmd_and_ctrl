@@ -79,24 +79,28 @@ func highlandRunnerResolve(g *game.Game, item *game.StackItem) error {
 	if len(commanders) == 0 {
 		return nil
 	}
-	moved := false
 	for _, id := range commanders {
 		g.StopBeingCommanderForEffect(you, id)
 	}
+	var tuck []uuid.UUID
 	for _, id := range commanders {
-		if highlandRunnerInLibrary(g, you, id) {
-			continue
+		if !highlandRunnerInLibrary(g, you, id) {
+			tuck = append(tuck, id)
 		}
-		if err := g.TuckToLibraryForEffect(id, false); err != nil {
-			return err
-		}
-		moved = true
 	}
-	if !moved {
-		return nil
+	if len(tuck) == 0 {
+		return g.ShuffleLibraryForEffect(you)
 	}
-	return g.ShuffleLibraryForEffect(you)
+	// Keyed, so the shuffle runs once the cards have landed, whatever a
+	// replacement on the way asked (#911).
+	return g.TuckCardsToLibraryKeyedForEffect(tuck, game.TuckOptions{}, ctx.ItemTail(highlandRunnerShuffle))
 }
+
+// highlandRunnerShuffle shuffles your library once your former
+// commanders are in it. An on-disk key.
+var highlandRunnerShuffle = effects.CardTail("tail/highland-runner-shuffle", func(ctx *effects.Context, _ game.TailOutcome) error {
+	return ctx.Game.ShuffleLibraryForEffect(ctx.Controller())
+})
 
 func highlandRunnerInLibrary(g *game.Game, you, id uuid.UUID) bool {
 	z := g.FindCardZoneForEffect(id)

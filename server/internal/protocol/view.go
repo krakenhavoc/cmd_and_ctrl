@@ -10511,8 +10511,9 @@ func stampZoneAbilitiesInPile(g *game.Game, zone *ZoneView, kind game.ZoneKind, 
 		// predicate answers no for every other pile.
 		c.stampZoneManaAbilitiesFor(you, viewOfManaAbilitiesFromZone(card, kind))
 		// S8-15: a card's own special action declared in the command
-		// zone (Commander Suspend), its owner's to take. FilterViewFor
-		// strips it from every other seat's view.
+		// zone (Commander Suspend), its owner's to take. Public like the
+		// zone (CR 400.2): the row names nothing the card does not, and
+		// the engine refuses it to anyone but the owner (CR 108.4).
 		if kind == game.ZoneCommand {
 			c.SpecialActions = viewOfSpecialActions(g, *card, you, kind)
 		}
@@ -13136,13 +13137,6 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// commander's price list is a fact about the card, and the
 		// legal targets of a cast only that seat may make are not.
 		out.Command = applyCastStampsFor(redactZone(p.Command, isKnower), viewerID, playingFor...)
-		// S8-15: a commander's own command-zone special action (Commander
-		// Suspend) is its owner's to take, as the companion's row is.
-		if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
-			for i := range out.Command.Cards {
-				out.Command.Cards[i].SpecialActions = nil
-			}
-		}
 		// ADR 0172 §5: the companion is public, and its {3} row is its
 		// owner's to take — or the controller's, while they play the
 		// owner's whole turn (ADR 0167 §9).

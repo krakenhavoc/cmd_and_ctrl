@@ -45,17 +45,9 @@ func init() {
 func groaaaaagAttack(g *game.Game, item *game.StackItem) error {
 	self := item.SourceCardID
 	return effects.ChoosePermanents{
-		Question: "Groaaaaag, Hungry Monster — sacrifice any number of other creatures",
-		Keyed:    groaaaaagSacrificed,
-		Candidates: func(g *game.Game, of uuid.UUID) ([]uuid.UUID, int, int) {
-			var out []uuid.UUID
-			for _, c := range g.BattlefieldCardsForEffect() {
-				if c.Controller == of && c.InstanceID != self && c.IsCreature() {
-					out = append(out, c.InstanceID)
-				}
-			}
-			return out, 0, 0
-		},
+		Question:   "Groaaaaag, Hungry Monster — sacrifice any number of other creatures",
+		Keyed:      groaaaaagSacrificed,
+		Candidates: effects.AnyNumberOfOtherCreaturesYouControl(self),
 	}.Apply(effects.NewContext(g, item))
 }
 

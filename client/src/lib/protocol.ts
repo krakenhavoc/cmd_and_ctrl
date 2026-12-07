@@ -6039,7 +6039,7 @@ export interface CardView extends CastSurfaceView {
   // between. Hidden from every seat but the hand's owner, like
   // `zone_abilities`. S8-15: a card in its owner's COMMAND ZONE may
   // carry one too (Commander Suspend's suspend, priced with the
-  // commander tax), owner-only as well.
+  // commander tax). Public like the zone; only the owner may take it.
   special_actions?: SpecialActionView[];
   // S21 sub-PR 2: CR 302.6 summoning sickness — entered this turn
   // without haste, so it can't attack or pay a {T} cost.

@@ -33,6 +33,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Vanguard cards (S7-20, #6479)](#vanguard-cards-s7-20-6479)
   - [Rank cards (S7-21, #6479)](#rank-cards-s7-21-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
+  - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
@@ -1215,6 +1216,35 @@ face up (CR 903.6), so it holds for every player in the game.
   for the rest of the game.
 - **"The commander tax on each of your commanders is reduced back to zero"** is
   `g.ResetCommanderTaxForEffect(you)` (Shedding Snake).
+
+### Command-zone follow-ups (S8-15, #6479)
+
+The game half is `game/commander_followups.go`; every piece is data or a
+catalog field read through a package-level hook, so nothing new is reachable
+from `Game`.
+
+- **"The commander tax applies"** to an ability that works from the command
+  zone: `ActivatedAbility.CommanderTax` (built by
+  `effects.FixedCommanderNinjutsu(printed, cost)`, The Multifaceted Phyrexian).
+  Activated from the command zone it costs {2} more per previous cast from
+  there (CR 903.8), and the activation is counted with the casts.
+- **Commander Suspend** is `SpecialActions: effects.CommanderSuspend(n, cost)`
+  (Groaaaaag): suspend from the hand, and the same offer declared in the
+  command zone (`SpecialAction.Zone`, `SpecialAction.CommanderTax`), taxed and
+  counted the same way. The row rides `special_actions` on the owner's
+  command-zone card and the command-zone browser shows it.
+- **Commander damage multiplied** for opponents: `Spec.OpponentCommanderDamageMultiplier`
+  (Triple Threat), read where the CR 903.10a tally is written; the damage is
+  unchanged.
+- **A maximum commander count** for the chosen player:
+  `Spec.ChosenPlayerCommanderLimit` with `AsEnters: effects.ChoosePlayerAsEnters`
+  (Spice Rack). A full command zone gets no CR 903.9a/903.9b offer, and one over
+  the limit is a state-based choose_cards pick of the commanders to keep.
+- **"Stop being commanders"** and **"promoted to commander"** are S7-22's
+  `StopBeingCommanderForEffect` and `MakeCommanderForEffect`;
+  `g.PutCommanderIntoCommandZoneForEffect(owner, id)` moves a new commander from
+  the battlefield, hand or graveyard into the command zone (Year-End Review, The
+  Highland Runner). "The first upkeep" of the game is `g.Turn.Seq == 1`.
 
 ### What a card's art shows (S7-31, #6479)
 

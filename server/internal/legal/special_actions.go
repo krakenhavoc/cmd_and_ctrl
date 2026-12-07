@@ -107,7 +107,7 @@ func (e *enumerator) specialActionMoves() {
 			e.specialActionMovesForCard(p.Command.Cards[i], game.ZoneCommand)
 		}
 	}
-		// ADR 0227: the seat's face-down conspiracies, revealed with
+	// ADR 0227: the seat's face-down conspiracies, revealed with
 	// reveal_agenda (CR 702.106c), asked about the command zone.
 	for _, c := range g.ConspiraciesOf(e.seat) {
 		if c.FaceDown {

@@ -2509,6 +2509,8 @@ choose resolution-cast/yennett-draw-if-not-cast
 choose sticker/choose-object
 choose take/old-b051-the-biblioplex
 choose take/s82-old-f169-sneak-dispatcher
+choose year-end-review/command-zone
+choose year-end-review/promote
 coinflip coin-flip/aleatory
 coinflip coin-flip/bbd-flip-until-you-lose
 coinflip coin-flip/boompile
@@ -5644,6 +5646,7 @@ tail dune-chanter/after-mill
 tail each-player/exile-top-step
 tail each-player/mill-step
 tail each-player/mill-until-land-step
+tail each-player/year-end-review
 tail eager-construct/ask-next
 tail earthbender-ascension/search
 tail earthen-arms/awaken
@@ -6863,6 +6866,7 @@ tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
 tail tail/hide-in-plain-sight-rest
+tail tail/highland-runner-shuffle
 tail tail/induced-amnesia-draw
 tail tail/intrude-on-the-mind-rest
 tail tail/kathril-next-keyword

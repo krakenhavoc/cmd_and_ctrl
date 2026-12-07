@@ -145,11 +145,12 @@
   }
 
   // S8-15: a card in the viewer's own command zone may declare a CR 116.2
-  // special action there (Commander Suspend). The server stamps
-  // `special_actions` on the owner's frame alone, so a bystander's copy
-  // carries none and gets no rows. Closes first, as an activation does.
+  // special action there (Commander Suspend). The command zone is public,
+  // so every frame carries the row; only the owner gets the menu (the
+  // server refuses anyone else). Closes first, as an activation does.
   function specialHandlerFor(card: CardView): ((action: MenuAction) => void) | undefined {
-    if (zoneKind !== "command" || !viewerID || (card.special_actions?.length ?? 0) === 0) return undefined;
+    if (zoneKind !== "command" || !viewerID || card.owner !== viewerID) return undefined;
+    if ((card.special_actions?.length ?? 0) === 0) return undefined;
     return (action: MenuAction) => {
       onClose();
       sendAction(action.type, action.params as ActionPayload["params"], action.player ?? viewerID);

@@ -53,7 +53,12 @@ func TestCommandZoneSuspendRowIsTheOwnersAndCarriesTheTax(t *testing.T) {
 	if got := mustChargedCost(t, mine[0].ChargedCost); got != "{2}{B}{G}" {
 		t.Errorf("charged cost %q, want {2}{B}{G} (one previous cast)", got)
 	}
-	if theirs := row(opp.ID); len(theirs) != 0 {
-		t.Errorf("an opponent sees the owner's rows: %+v", theirs)
+	// The command zone is public, and so is the row; only the owner may
+	// take it (the engine's check, PerformSpecialAction).
+	if theirs := row(opp.ID); len(theirs) != 1 {
+		t.Errorf("an opponent's view of the row: %+v", theirs)
+	}
+	if err := g.PerformSpecialAction(opp.ID, id, game.SpecialActionSuspend, game.SpecialActionParams{}); err == nil {
+		t.Error("an opponent suspended my commander")
 	}
 }
