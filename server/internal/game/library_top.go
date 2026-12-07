@@ -161,6 +161,35 @@ func (g *Game) LibraryTopVisibilityLocked(playerID uuid.UUID) LibraryTopVisibili
 			out = v
 		}
 	}
+	// A card in the player's command zone says it too: a vanguard's "play with
+	// the top card of your library revealed" (Vampire Nocturnus Avatar, ADR
+	// 0232, CR 902.7) works from there, as the permanents' clauses above work
+	// from the battlefield.
+	g.forEachEmblemLocked(func(src *Card) bool {
+		if src.Controller != playerID {
+			return true
+		}
+		key := catalogAbilityKeyOf(src)
+		if key == "" {
+			return true
+		}
+		v := CatalogLibraryTopVisible(key)
+		if v == LibraryTopHidden {
+			return true
+		}
+		if CatalogLibraryTopVisibleIf != nil {
+			if gate := CatalogLibraryTopVisibleIf(key); gate != nil && !g.topOfLibraryPassesLocked(playerID, gate) {
+				return true
+			}
+		}
+		if v == LibraryTopRevealedEachPlayer {
+			v = LibraryTopRevealed
+		}
+		if v > out {
+			out = v
+		}
+		return true
+	})
 	return out
 }
 

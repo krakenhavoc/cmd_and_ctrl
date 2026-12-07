@@ -4360,6 +4360,7 @@ payunless pay-unless/thunderblade-charge-cast
 payunless pay-unless/tibalt-wicked-tormentor
 payunless pay-unless/tilonallis-summoner-attacking-elementals
 payunless pay-unless/tolarian-kraken-tap-or-untap
+payunless pay-unless/tradewind-rider-avatar-life
 payunless pay-unless/trail-of-crumbs-look-at-top-two
 payunless pay-unless/tranquil-frillback-pay-g
 payunless pay-unless/treva-the-renewer-life
@@ -4923,6 +4924,7 @@ run prompt-run/tomb-of-annihilation-oubliette-creature
 run prompt-run/tomb-of-annihilation-oubliette-land
 run prompt-run/tomb-of-annihilation-sandfall-sacrificed
 run prompt-run/tovolar-dire-overlord-transform
+run prompt-run/tradewind-rider-avatar-return
 run prompt-run/tragic-arrogance-sacrifice-the-rest
 run prompt-run/undercity-eliminator-sacrificed
 run prompt-run/undercity-scavenger-counters-and-scry
