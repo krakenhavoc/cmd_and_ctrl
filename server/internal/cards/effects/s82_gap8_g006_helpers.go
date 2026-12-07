@@ -133,3 +133,99 @@ func Gap8HasBlitz(c game.Card) bool {
 	}
 	return false
 }
+
+// Gap8TargetCreatureYouControlOrCreatureCardInYourGraveyard is "target
+// creature you control or creature card in your graveyard" (Kami of Mourning):
+// one pick from either zone, judged per zone. Mode "any" lets the client open
+// both surfaces; the server's legal set decides what is clickable, and
+// Players stays false.
+func Gap8TargetCreatureYouControlOrCreatureCardInYourGraveyard() *game.TargetSpec {
+	return &game.TargetSpec{
+		Mode:  "any",
+		Label: "target creature you control or creature card in your graveyard",
+		Zones: []game.ZoneKind{game.ZoneBattlefield, game.ZoneGraveyard},
+		CardOK: func(_ *game.Game, caster uuid.UUID, c game.Card, zone game.ZoneKind) bool {
+			if !c.IsCreature() {
+				return false
+			}
+			if zone == game.ZoneGraveyard {
+				return c.Owner == caster
+			}
+			return c.Controller == caster
+		},
+		Min: 1, Max: 1,
+	}
+}
+
+// Gap8ReturnThisFromGraveyardTapped is "return this card from your graveyard
+// to the battlefield tapped" for a trigger that watches from the graveyard: a
+// card no longer in a graveyard is a new object and stays where it is
+// (CR 400.7).
+func Gap8ReturnThisFromGraveyardTapped(g *game.Game, item *game.StackItem) error {
+	if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneGraveyard {
+		return nil
+	}
+	return ReturnFromGraveyard{Target: item.SourceCardID, Dest: game.ZoneBattlefield, Tapped: true}.Apply(NewContext(g, item))
+}
+
+// Gap8GrowThenMayReturnFromExile is Tawnos Endures' gift as it resolves: if
+// this card is still exiled (the intervening if, CR 603.4), it perpetually
+// gets +1/+1, then its owner may put it onto the battlefield.
+func Gap8GrowThenMayReturnFromExile(g *game.Game, item *game.StackItem) error {
+	id := item.SourceCardID
+	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
+		return nil
+	}
+	if err := PerpetuallyModifyCard(NewContext(g, item), id, game.ModifyPTMod(1, 1)); err != nil {
+		return err
+	}
+	_, err := g.QueueConfirmKeyedForEffect(game.ConfirmPrompt{
+		Chooser:      item.Controller,
+		Source:       id,
+		Question:     "Put it onto the battlefield?",
+		AcceptLabel:  "Put it onto the battlefield",
+		DeclineLabel: "Leave it in exile",
+	}, gap8ReturnFromExileAnswer, []uuid.UUID{id})
+	return err
+}
+
+// gap8ReturnFromExileAnswer is the yes/no of Gap8GrowThenMayReturnFromExile.
+// An on-disk key.
+var gap8ReturnFromExileAnswer = game.RegisterConfirmThen("confirm/s82-gap8-put-exiled-card-onto-battlefield", func(g *game.Game, r game.ConfirmAnswer) error {
+	if !r.Accepted || len(r.Carry) == 0 {
+		return nil
+	}
+	id := r.Carry[0]
+	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
+		return nil
+	}
+	_, err := g.ReturnFromExileToBattlefieldForEffect(id, r.Chooser, false)
+	return err
+})
+
+// Gap8SibsigRenewKey is the bundle Sibsig's Artisan's renew gives ("It
+// perpetually gains this ability"): the same renew ability, from a graveyard.
+const Gap8SibsigRenewKey = "sibsigs-artisan/renew"
+
+// Gap8SibsigRenew is "Renew — {1}{B}{B}, Exile this card from your graveyard:
+// Put three +1/+1 counters on target creature you control. It perpetually
+// gains this ability. Activate only as a sorcery."
+func Gap8SibsigRenew() ActivatedAbility {
+	return Renew("{1}{B}{B}", "Put three +1/+1 counters on target creature you control. It perpetually gains this ability.",
+		TargetCreature("target creature you control", YouControl()), gap8SibsigRenewEffect)
+}
+
+func gap8SibsigRenewEffect(g *game.Game, item *game.StackItem) error {
+	if len(item.Targets) == 0 || item.Targets[0].Kind != game.TargetCard {
+		return nil
+	}
+	ctx := NewContext(g, item)
+	if !ctx.IsTargetLegal(item.Targets[0]) {
+		return nil
+	}
+	id := item.Targets[0].ID
+	if err := (AddCounter{Target: id, Kind: game.CounterPlusOne, N: 3}).Apply(ctx); err != nil {
+		return err
+	}
+	return PerpetuallyModifyCard(ctx, id, game.GrantAbilitiesMod(Gap8SibsigRenewKey))
+}
