@@ -1,6 +1,8 @@
 package game
 
 import (
+	"strings"
+
 	"github.com/google/uuid"
 )
 
@@ -73,56 +75,63 @@ const (
 )
 
 // clashRun is one clash in flight. Index 0 is the player whose effect
-// said to clash, index 1 the player they clash with.
+// said to clash, the others are the players they clash with: one for
+// "clash with an opponent" (CR 701.30b), every opponent for "clash with
+// each opponent" (S9-17, Clash Me Outside).
 type clashRun struct {
 	source  uuid.UUID
-	players [2]uuid.UUID
+	players []uuid.UUID
 	// cards are the revealed cards, uuid.Nil for a player who revealed
-	// none.
-	cards [2]uuid.UUID
+	// none, in the order of players.
+	cards []uuid.UUID
 	// winner is the index of the player who won, or -1.
 	winner int
-	// asked and bottom are what has been asked and answered so far.
-	asked, bottom [2]bool
+	// asked and bottom are what has been asked and answered so far, as
+	// masks over the indexes of players.
+	asked, bottom int
+	// each marks "clash with each opponent": the rest of the card is told
+	// the winner and the card they revealed, not the one opponent.
+	each bool
 	// then is the rest of the card.
 	then KeyedTail
 }
 
 // carry and nums are the run as a prompt's plain data; clashRunFrom reads
-// it back. nums is the winner, the two masks and the index being asked.
+// it back. carry is the players then their cards; nums is the winner, the
+// two masks, the index being asked and, for a clash with each opponent
+// only, a fifth entry 1. A two-player clash's data is laid out as it
+// always was.
 func (r clashRun) carry() []uuid.UUID {
-	return []uuid.UUID{r.players[0], r.players[1], r.cards[0], r.cards[1]}
+	out := make([]uuid.UUID, 0, 2*len(r.players))
+	out = append(out, r.players...)
+	return append(out, r.cards...)
 }
 
 func (r clashRun) nums(asking int) []int {
-	return []int{r.winner, clashMask(r.asked), clashMask(r.bottom), asking}
-}
-
-func clashMask(b [2]bool) int {
-	m := 0
-	for i, set := range b {
-		if set {
-			m |= 1 << i
-		}
+	n := []int{r.winner, r.asked, r.bottom, asking}
+	if r.each {
+		n = append(n, 1)
 	}
-	return m
+	return n
 }
 
-func clashUnmask(m int) [2]bool { return [2]bool{m&1 != 0, m&2 != 0} }
+func clashBit(m, i int) bool { return m&(1<<i) != 0 }
 
 // clashRunFrom rebuilds the run a clash question carried, and the index
 // of the player it was asked of. False for a prompt that carries no run.
 func clashRunFrom(r OptionPicked) (clashRun, int, bool) {
-	if len(r.Carry) < 4 || len(r.Nums) < 4 || r.Nums[3] < 0 || r.Nums[3] > 1 {
+	n := len(r.Carry) / 2
+	if n < 2 || len(r.Carry) != 2*n || len(r.Nums) < 4 || r.Nums[3] < 0 || r.Nums[3] >= n {
 		return clashRun{}, 0, false
 	}
 	return clashRun{
 		source:  r.Source,
-		players: [2]uuid.UUID{r.Carry[0], r.Carry[1]},
-		cards:   [2]uuid.UUID{r.Carry[2], r.Carry[3]},
+		players: append([]uuid.UUID(nil), r.Carry[:n]...),
+		cards:   append([]uuid.UUID(nil), r.Carry[n:]...),
 		winner:  r.Nums[0],
-		asked:   clashUnmask(r.Nums[1]),
-		bottom:  clashUnmask(r.Nums[2]),
+		asked:   r.Nums[1],
+		bottom:  r.Nums[2],
+		each:    len(r.Nums) > 4 && r.Nums[4] == 1,
 		then:    r.Tail,
 	}, r.Nums[3], true
 }
@@ -142,9 +151,44 @@ func clashRunFrom(r OptionPicked) (clashRun, int, bool) {
 //
 // Caller must hold g.mu.
 func (g *Game) ClashForEffect(source, player, opponent uuid.UUID, then KeyedTail) error {
-	run := clashRun{source: source, players: [2]uuid.UUID{player, opponent}, winner: -1, then: then}
-	// CR 701.30c: both reveal at the same time, before either decides.
-	var values [2]int
+	return g.clashAmongLocked(source, []uuid.UUID{player, opponent}, false, then)
+}
+
+// ClashWithEachOpponentForEffect is "clash with each opponent" (S9-17,
+// Clash Me Outside): `player` and every opponent still in the game clash
+// in ONE clash. Each reveals the top card of their library at the same
+// time, each then decides in APNAP order whether that card goes to the
+// bottom, and the cards move together (CR 701.30c). A player wins if
+// their card had a higher mana value than all other cards revealed in
+// that clash (CR 701.30d), so at most one player wins.
+//
+// `then` runs once the clash is over: its TailOutcome.Amount is 1 when
+// `player` won and 0 otherwise, and its TailOutcome.IDs is the winner and
+// the card they revealed, in that order, or empty when nobody won. With
+// no opponent there is no clash and `then` is told nobody won.
+//
+// Caller must hold g.mu.
+func (g *Game) ClashWithEachOpponentForEffect(source, player uuid.UUID, then KeyedTail) error {
+	players := []uuid.UUID{player}
+	for _, id := range g.apnapSeatsExceptLocked(player) {
+		if g.playerInGameLocked(id) {
+			players = append(players, id)
+		}
+	}
+	if len(players) < 2 || !g.playerInGameLocked(player) {
+		return then.RunTold(g, nil, 0)
+	}
+	return g.clashAmongLocked(source, players, true, then)
+}
+
+// clashAmongLocked reveals for every clasher (CR 701.30c: at the same
+// time, before anyone decides), settles the winner (CR 701.30d) and asks
+// the first question.
+//
+// Caller must hold g.mu.
+func (g *Game) clashAmongLocked(source uuid.UUID, players []uuid.UUID, each bool, then KeyedTail) error {
+	run := clashRun{source: source, players: players, cards: make([]uuid.UUID, len(players)), winner: -1, each: each, then: then}
+	values := make([]int, len(players))
 	for i, id := range run.players {
 		p := g.playerByIDLocked(id)
 		if p == nil || p.Eliminated {
@@ -162,12 +206,23 @@ func (g *Game) ClashForEffect(source, player, opponent uuid.UUID, then KeyedTail
 		// A card with no mana cost has mana value 0 (CR 202.3a).
 		values[i] = top.ManaValue()
 	}
-	// CR 701.30d.
-	switch {
-	case run.cards[0] != uuid.Nil && (run.cards[1] == uuid.Nil || values[0] > values[1]):
-		run.winner = 0
-	case run.cards[1] != uuid.Nil && (run.cards[0] == uuid.Nil || values[1] > values[0]):
-		run.winner = 1
+	// CR 701.30d: higher than ALL other cards revealed. A player who
+	// revealed nothing cannot win.
+	for i := range run.players {
+		if run.cards[i] == uuid.Nil {
+			continue
+		}
+		higher := true
+		for j := range run.players {
+			if j != i && run.cards[j] != uuid.Nil && values[j] >= values[i] {
+				higher = false
+				break
+			}
+		}
+		if higher {
+			run.winner = i
+			break
+		}
 	}
 	return g.clashAskNextLocked(run)
 }
@@ -211,10 +266,10 @@ var clashOpponentChosen = RegisterOptionPickThen("option-pick/engine-clash-oppon
 func (g *Game) clashAskNextLocked(run clashRun) error {
 	for _, seat := range g.apnapSeatsExceptLocked(uuid.Nil) {
 		for i, id := range run.players {
-			if id != seat || run.asked[i] || run.cards[i] == uuid.Nil {
+			if id != seat || clashBit(run.asked, i) || run.cards[i] == uuid.Nil {
 				continue
 			}
-			run.asked[i] = true
+			run.asked |= 1 << i
 			if g.QueueOptionPickForEffect(OptionPickPrompt{
 				Chooser:  id,
 				Source:   run.source,
@@ -240,15 +295,21 @@ func (g *Game) clashAskNextLocked(run clashRun) error {
 // Caller must hold g.mu.
 func (g *Game) clashQuestionLocked(run clashRun, i int) string {
 	q := "Clash — you revealed " + g.clashCardNameLocked(run, i) + ". Where do you put it?"
-	other := 1 - i
-	if !run.asked[other] || run.cards[other] == uuid.Nil {
+	var told []string
+	for other := range run.players {
+		if other == i || !clashBit(run.asked, other) || run.cards[other] == uuid.Nil {
+			continue
+		}
+		where := "left " + g.clashCardNameLocked(run, other) + " on top of their library"
+		if clashBit(run.bottom, other) {
+			where = "is putting " + g.clashCardNameLocked(run, other) + " on the bottom of their library"
+		}
+		told = append(told, g.seatLabelLocked(run.players[other])+" "+where)
+	}
+	if len(told) == 0 {
 		return q
 	}
-	where := "left " + g.clashCardNameLocked(run, other) + " on top of their library"
-	if run.bottom[other] {
-		where = "is putting " + g.clashCardNameLocked(run, other) + " on the bottom of their library"
-	}
-	return q + " (" + g.seatLabelLocked(run.players[other]) + " " + where + ".)"
+	return q + " (" + strings.Join(told, "; ") + ".)"
 }
 
 // clashCardNameLocked is the name of clasher i's revealed card.
@@ -272,7 +333,9 @@ var clashDecided = RegisterOptionPickThen("option-pick/engine-clash", func(g *Ga
 	if !ok {
 		return nil
 	}
-	run.bottom[i] = r.Option != nil && r.Option.Label == clashBottomLabel
+	if r.Option != nil && r.Option.Label == clashBottomLabel {
+		run.bottom |= 1 << i
+	}
 	return clashAskNext(g, run)
 })
 
@@ -298,14 +361,14 @@ func init() {
 //
 // Caller must hold g.mu.
 func (g *Game) clashFinishLocked(run clashRun) error {
-	var where [2]string
+	where := make([]string, len(run.players))
 	for i, id := range run.players {
 		if run.cards[i] == uuid.Nil {
 			continue
 		}
 		where[i] = ClashKeptOnTop
 		p := g.playerByIDLocked(id)
-		if !run.bottom[i] || p == nil || p.Eliminated || p.Library == nil {
+		if !clashBit(run.bottom, i) || p == nil || p.Eliminated || p.Library == nil {
 			continue
 		}
 		if n := p.Library.Size(); n == 0 || p.Library.Cards[n-1].InstanceID != run.cards[i] {
@@ -326,14 +389,36 @@ func (g *Game) clashFinishLocked(run clashRun) error {
 		if run.winner == i {
 			won = 1
 		}
-		g.EmitEvent(Event{Kind: EventClashed, Actor: id, Target: run.players[1-i], Source: run.source, Label: where[i], Amount: won})
+		g.EmitEvent(Event{Kind: EventClashed, Actor: id, Target: run.clashedWith(i), Source: run.source, Label: where[i], Amount: won})
 	}
 	if w := run.winner; w >= 0 && g.playerInGameLocked(run.players[w]) {
-		g.EmitEvent(Event{Kind: EventClashWon, Actor: run.players[w], Target: run.players[1-w], Source: run.source})
+		g.EmitEvent(Event{Kind: EventClashWon, Actor: run.players[w], Target: run.clashedWith(w), Source: run.source})
 	}
 	won := 0
 	if run.winner == 0 {
 		won = 1
 	}
+	if run.each {
+		var ids []uuid.UUID
+		if w := run.winner; w >= 0 {
+			ids = []uuid.UUID{run.players[w], run.cards[w]}
+		}
+		return run.then.RunTold(g, ids, won)
+	}
 	return run.then.RunTold(g, []uuid.UUID{run.players[1]}, won)
+}
+
+// clashedWith is the player clasher i clashed with, an event's Target: the
+// other clasher of a two-player clash. In a clash with each opponent an
+// opponent clashed with the player whose effect it was, and that player
+// clashed with everyone, so their events name no one.
+func (r clashRun) clashedWith(i int) uuid.UUID {
+	switch {
+	case len(r.players) == 2:
+		return r.players[1-i]
+	case i == 0:
+		return uuid.Nil
+	default:
+		return r.players[0]
+	}
 }

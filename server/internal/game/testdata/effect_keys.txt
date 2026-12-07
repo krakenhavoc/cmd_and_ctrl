@@ -7092,6 +7092,8 @@ tail then/chaos-warp-shuffle-reveal
 tail then/cheering-fanatic-named
 tail then/choose-your-demise-hand-and-bottom
 tail then/cindervines-damage
+tail then/clash-me-outside-cast
+tail then/clash-me-outside-omenpath
 tail then/clone-saga-named
 tail then/clutch-of-the-undercity-controller-loses-3
 tail then/cmdr2-s43-tectonic-giant-choose
