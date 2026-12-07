@@ -287,7 +287,10 @@ describe("several winners (S8-16)", () => {
   it("names every winner and no single winner", () => {
     expect(winnersOf(v).map((s) => s.name)).toEqual(["Alice", "Carol"]);
     expect(winnerOf(v)).toBeNull();
-    expect(gameOverText(v)).toEqual({ winner: null, text: "Alice and Carol win the game — Team-Up!" });
+    expect(gameOverText(v)).toEqual({
+      winner: null,
+      text: "Alice and Carol win the game — Team-Up!",
+    });
   });
 
   it("plays the win cue for each winner and the loss cue for the others", () => {

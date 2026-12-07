@@ -246,7 +246,9 @@ export interface Beat {
 
 function combatTagOf(e: LogEvent): BeatTag | null {
   if (e.kind !== "damage" || !e.combat) return null;
-  return e.combat_step === "first_strike" || e.combat_step === "regular" || e.combat_step === "last_strike"
+  return e.combat_step === "first_strike" ||
+    e.combat_step === "regular" ||
+    e.combat_step === "last_strike"
     ? e.combat_step
     : null;
 }
