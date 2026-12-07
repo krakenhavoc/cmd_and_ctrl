@@ -13,6 +13,7 @@ const (
 	g061CloneCrafter = "78d5694e-14ec-4e6b-9519-13ba0ccb853b"
 	g061VesuvanMist  = "994342ec-9e03-4b67-aa62-ef67d08b12ce"
 	g061Slicer       = "e6ea1ff2-0cfc-46cb-845c-06faf98cd388"
+	g061Duplicator   = "3a5b8972-7e50-42aa-a922-fa476260fafd"
 )
 
 func TestG061CardsAreRegisteredFull(t *testing.T) {
@@ -20,6 +21,7 @@ func TestG061CardsAreRegisteredFull(t *testing.T) {
 		g061CloneCrafter: "Clone Crafter",
 		g061VesuvanMist:  "Vesuvan Mist",
 		g061Slicer:       "Nantuko Slicer",
+		g061Duplicator:   "Warzone Duplicator",
 	})
 }
 
@@ -128,5 +130,46 @@ func TestG061NantukoSlicerKickedTakesASecondTarget(t *testing.T) {
 		} else if n := len(g06xConjured(me.Hand, "Hill Giant")); n != 0 {
 			t.Errorf("unkicked: %d duplicates, want 0", n)
 		}
+	}
+}
+
+// --- Warzone Duplicator ----------------------------------------------------
+
+// A 6/6 returns a smaller creature and duplicates it with prismatic; a
+// bigger one is not a legal target.
+func TestG061WarzoneDuplicatorReturnsAndDuplicates(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	giant := g06xCreature(g, opp.ID, "Hill Giant", "{3}{R}", 3, 3)
+	huge := g06xCreature(g, opp.ID, "Colossal Dreadmaw", "{4}{G}{G}", 6, 6)
+	dup := g06xHand(me, game.Card{Name: "Warzone Duplicator", TypeLine: "Artifact Creature — Construct", ManaCost: "{6}", Power: 6, Toughness: 6, OracleID: g061Duplicator})
+	g06xCast(t, g, me, dup, "{C}{C}{C}{C}{C}{C}", game.CastSpellParams{})
+	p := effectstest.LatestPickTarget(g, me.ID)
+	if p == nil {
+		t.Fatal("no target prompt")
+	}
+	if effectstest.HasID(p.PickTargetCards, huge) {
+		t.Error("a 6/6 is offered against a 6/6 Duplicator")
+	}
+	effectstest.PickCard(t, g, me.ID, giant)
+	g06xSettle(t, g)
+	if !opp.Hand.Contains(giant) {
+		t.Fatal("the creature was not returned")
+	}
+	g06xOnePrismatic(t, me.Hand, "Hill Giant")
+}
+
+// A token is returned and duplicates nothing.
+func TestG061WarzoneDuplicatorDoesNotDuplicateAToken(t *testing.T) {
+	g, me, opp := g06xTable(t)
+	tok := effectstest.ApaPush(g, opp.ID, opp.ID, game.Card{Name: "Soldier", TypeLine: "Token Creature — Soldier", Power: 1, Toughness: 1, TokenKey: "soldier-1-1-w"})
+	dup := g06xHand(me, game.Card{Name: "Warzone Duplicator", TypeLine: "Artifact Creature — Construct", ManaCost: "{6}", Power: 6, Toughness: 6, OracleID: g061Duplicator})
+	g06xCast(t, g, me, dup, "{C}{C}{C}{C}{C}{C}", game.CastSpellParams{})
+	effectstest.PickCard(t, g, me.ID, tok)
+	g06xSettle(t, g)
+	if g.Battlefield.Contains(tok) {
+		t.Fatal("the token was not returned")
+	}
+	if n := len(g06xConjured(me.Hand, "Soldier")); n != 0 {
+		t.Errorf("%d duplicates of a token, want 0", n)
 	}
 }

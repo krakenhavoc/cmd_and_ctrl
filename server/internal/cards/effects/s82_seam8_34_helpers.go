@@ -113,3 +113,17 @@ var (
 func ConjureRandomFromLibraryWithPrismatic(ctx *Context, owner uuid.UUID, match func(game.Card) bool) error {
 	return conjureRandomLibraryDuplicateWithPrismatic(ctx, owner, match)
 }
+
+// ThenDuplicateTheCarriedCardWithPrismatic is the keyed tail of a move whose
+// text goes on "conjure a duplicate of that card into your hand. It
+// perpetually gains prismatic." (Vesuvan Mist, Warzone Duplicator): the
+// card the tail carries is duplicated into the controller's hand wherever
+// the move left it. A token has ceased to exist and duplicates nothing
+// (S7-13). An on-disk key.
+var ThenDuplicateTheCarriedCardWithPrismatic = CardTail("s82-seam8-34/then-duplicate-the-carried-card-with-prismatic", func(ctx *Context, o game.TailOutcome) error {
+	if len(o.Tail.Carry) == 0 {
+		return nil
+	}
+	_, err := ConjureDuplicatesWithPrismatic(ctx, ctx.Controller(), game.ZoneHand, o.Tail.Carry[0])
+	return err
+})

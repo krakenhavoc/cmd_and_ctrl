@@ -35,20 +35,9 @@ func init() {
 				if !ctx.WasKicked() {
 					return effects.BounceToHand{Target: t.ID}.Apply(ctx)
 				}
-				return effects.BounceToHand{Target: t.ID, ThenTail: effects.WithCarry(ctx.ItemTail(vesuvanMistKicked), t.ID)}.Apply(ctx)
+				return effects.BounceToHand{Target: t.ID, ThenTail: effects.WithCarry(ctx.ItemTail(effects.ThenDuplicateTheCarriedCardWithPrismatic), t.ID)}.Apply(ctx)
 			}
 			return nil
 		},
 	})
 }
-
-// vesuvanMistKicked is "If this spell was kicked, conjure a duplicate of
-// that card into your hand. It perpetually gains prismatic.", queued only
-// for a kicked spell. An on-disk key.
-var vesuvanMistKicked = effects.CardTail("s82-gap8-g061/vesuvan-mist-kicked", func(ctx *effects.Context, o game.TailOutcome) error {
-	if len(o.Tail.Carry) == 0 {
-		return nil
-	}
-	_, err := effects.ConjureDuplicatesWithPrismatic(ctx, ctx.Controller(), game.ZoneHand, o.Tail.Carry[0])
-	return err
-})
