@@ -137,19 +137,3 @@ func Seam831YouCastABargainedSpell(ev game.Event, source *game.Card, ch game.Cha
 	spell, ok := g.LookupCardForEffect(ev.CardID)
 	return ok && game.OptionalCostTimesPaid(spell, g.StackItemPaidForEffect(ev.CardID).OptionalCosts, g2BargainKey) > 0
 }
-
-// Seam831CopyThatSpell is "copy that spell. You may choose new targets for
-// the copy." for a cast trigger: the copy is made from the spell as it last
-// existed if it has already left the stack (CR 707.10), under the
-// trigger's controller.
-func Seam831CopyThatSpell(g *game.Game, item *game.StackItem) error {
-	if item.Trigger == nil {
-		return nil
-	}
-	return CopySpell{
-		StackID:          item.Trigger.Event.CardID,
-		Controller:       item.Controller,
-		FromLastKnown:    true,
-		ChooseNewTargets: true,
-	}.Apply(NewContext(g, item))
-}

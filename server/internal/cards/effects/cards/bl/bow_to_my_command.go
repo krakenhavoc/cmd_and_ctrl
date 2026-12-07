@@ -43,14 +43,7 @@ func init() {
 				return source != nil && source.ChosenPlayer != uuid.Nil && target.IsCreature() && target.Controller == source.ChosenPlayer
 			},
 			Apply: func(c *game.Characteristic, _ *game.Card, _ *game.Game, source *game.Card) {
-				if source == nil {
-					return
-				}
-				c.AttackTargetRestrictions = append(c.AttackTargetRestrictions, game.AttackTargetRestriction{
-					Source:     source.InstanceID,
-					SourceName: source.Name,
-					NotPlayer:  source.Controller,
-				})
+				effects.Cmdr2B19BarAttackingSourcesController(c, source)
 			},
 		}},
 		Triggered: []game.TriggeredAbility{

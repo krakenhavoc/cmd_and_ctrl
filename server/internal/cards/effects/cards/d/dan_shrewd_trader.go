@@ -28,7 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		Triggered: []game.TriggeredAbility{
 			effects.On(game.EventCast, effects.Seam831YouCastABargainedSpell,
-				"Dan, Shrewd Trader — copy that bargained spell", effects.Seam831CopyThatSpell),
+				"Dan, Shrewd Trader — copy that bargained spell", effects.Old493CopyThatSpell),
 		},
 	})
 }
