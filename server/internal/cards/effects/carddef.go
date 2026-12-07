@@ -314,6 +314,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		DrawsFromBottom:                            spec.DrawsFromBottom,
 		DamageCantBePrevented:                      spec.DamageCantBePrevented,
 		CantGainLife:                               spec.CantGainLife,
+		PlayersCantBecomeMonarch:                   spec.PlayersCantBecomeMonarch,
 		DrawLimits:                                 spec.DrawLimits,
 		VentureLimits:                              spec.VentureLimits,
 		DamageAsThough:                             spec.DamageAsThough,

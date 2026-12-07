@@ -3071,6 +3071,13 @@ export interface PlayerView {
   // S82 #5458 (Rainbow Dash): the player's coolness, a percentage;
   // absent at 0%. Not a counter. Public.
   coolness?: number;
+  // S82 seam S8-13: the player's Ravnican guild as its two colour letters
+  // in WUBRG order ("WU"); absent for none. Public.
+  guild?: string;
+  // S82 seam S8-13: the clans, colleges and roles a face-up plane gave the
+  // player (Goldengrave, Strixhaven Rivalry, Showdown of the Supers);
+  // absent for none. Public.
+  affiliations?: AffiliationView[];
   library: ZoneView;
   hand: ZoneView;
   graveyard: ZoneView;
@@ -7035,4 +7042,10 @@ export interface VanguardView {
   hand_modifier: number;
   // Added to the owner's starting life.
   life_modifier: number;
+}
+
+// S82 seam S8-13: one plane affiliation of a player.
+export interface AffiliationView {
+  kind: "clan" | "college" | "super" | string;
+  value: string;
 }

@@ -120,6 +120,11 @@ type Player struct {
 	// coolness.go.
 	Coolness int
 
+	// Affiliations is the player's guild and the clans, colleges and
+	// roles a face-up plane gave them (S82 seam S8-13, affiliations.go).
+	// Nil until the first one. Written only by affiliations.go.
+	Affiliations *Affiliations
+
 	// BuddyList is the creature types written on the player's buddy list
 	// (Champion of the Hareish, a Mystery Booster 2 playtest card, #5465),
 	// in the order written, each once. Written only by
