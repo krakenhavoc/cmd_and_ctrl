@@ -138,6 +138,18 @@ type phaseOutOptions struct {
 	// (S8-07): off the untap step's clock, in as the next player
 	// planeswalks (Card.PhaseInOnPlaneswalk).
 	UntilPlaneswalk bool
+
+	// UntilVisitRollBy and UntilVisitRollAtMost are Ferris Wheel's "phases
+	// out until you roll a 3 or less while rolling to visit your
+	// Attractions" (S9-03, dice_visit_phase.go): off the untap step's
+	// clock, in when that player's roll to visit is at most the number.
+	// Cause is the object whose effect it is: the phase-out event names it
+	// (Event.CauseSource) and carries the permanent's object epoch
+	// (Event.Amount), so "hasn't been phased out with this Attraction" reads
+	// the game's log (CR 400.7: a new object of either never was).
+	UntilVisitRollBy     uuid.UUID
+	UntilVisitRollAtMost int
+	Cause                *ObjectRef
 }
 
 // phaseOutSetLocked expands a list of named permanents into the full
@@ -258,6 +270,7 @@ func (g *Game) phaseOutLocked(source uuid.UUID, ids []uuid.UUID, opts phaseOutOp
 		c.PhasedOutIndirect = indirect[id]
 		c.PhaseInLockedBy = opts.LockedBy
 		c.PhaseInOnPlaneswalk = opts.UntilPlaneswalk
+		c.PhaseInOnVisitRollBy, c.PhaseInOnVisitRollAtMost = opts.UntilVisitRollBy, opts.UntilVisitRollAtMost
 		c.TapOnPhaseIn = opts.TapOnPhaseIn
 		// The layer cache is a battlefield-only cache and this object
 		// is leaving the battlefield SLICE. Nilled here rather than in
@@ -286,12 +299,21 @@ func (g *Game) phaseOutLocked(source uuid.UUID, ids []uuid.UUID, opts phaseOutOp
 	}
 	defer func() { g.phasingOut = nil }()
 	for _, id := range moved {
-		g.EmitEvent(Event{
+		ev := Event{
 			Kind:   EventPhaseOut,
 			Actor:  g.phasedOutControllerLocked(id),
 			Source: source,
 			CardID: id,
-		})
+		}
+		if opts.Cause != nil {
+			// S9-03: the effect's object, and the permanent's epoch.
+			cause := *opts.Cause
+			ev.CauseSource = &cause
+			if epoch, ok := g.permanentEpochLocked(id); ok {
+				ev.Amount = epoch
+			}
+		}
+		g.EmitEvent(ev)
 	}
 }
 
@@ -332,6 +354,7 @@ func (g *Game) phaseInLocked(ids []uuid.UUID) []uuid.UUID {
 		c.PhaseInBarredBy, c.PhaseInBarredEpoch, c.PhaseInBarredFor = uuid.Nil, 0, uuid.Nil
 		c.PhaseInBarredWhileTapped = false
 		c.PhaseInOnPlaneswalk = false
+		c.PhaseInOnVisitRollBy, c.PhaseInOnVisitRollAtMost = uuid.Nil, 0
 		c.PhaseInBarredThroughPlayer, c.PhaseInBarredThroughTurn = uuid.Nil, 0
 		if c.TapOnPhaseIn {
 			// Oubliette. Written directly rather than through
@@ -477,7 +500,7 @@ func (g *Game) performPhasingLocked(activePlayer uuid.UUID) {
 			// The "phases out until ~ leaves the battlefield" family
 			// is not on the untap step's clock at all; its phase-in is
 			// sweepPhaseInLocksLocked.
-			if c.PhaseInLockedBy != uuid.Nil || c.PhaseInOnPlaneswalk {
+			if c.PhaseInLockedBy != uuid.Nil || c.PhaseInOnPlaneswalk || c.PhaseInOnVisitRollBy != uuid.Nil {
 				continue
 			}
 			// "It can't phase in for as long as you control ~"

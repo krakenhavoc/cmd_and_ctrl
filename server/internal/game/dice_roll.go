@@ -571,6 +571,9 @@ func rollToVisitSettled(g *Game, o TailOutcome) error {
 		return nil
 	}
 	player, source, result := o.Tail.Player, o.Tail.Source, o.Rolls[0]
+	// S9-03: "until you roll a 3 or less while rolling to visit your
+	// Attractions" ends with the roll, before its visits (Ferris Wheel).
+	g.endVisitRollPhaseOutsLocked(player, result)
 	// Collected before anything is announced: the harvester runs inside
 	// EmitEvent, so the board read is the one the roll was made on.
 	var visited []uuid.UUID

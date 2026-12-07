@@ -828,6 +828,9 @@ var cardFields = plan(
 	// S8-07: Unyaro's phase-out until a player planeswalks, and
 	// Fractured Realities' planes whose triggers trigger twice.
 	"PhaseInOnPlaneswalk", carried, "",
+	// S9-03: Ferris Wheel's phase-out until a roll to visit of n or less.
+	"PhaseInOnVisitRollBy", carried, "",
+	"PhaseInOnVisitRollAtMost", carried, "",
 	"PlanarTriggersTwice", carried, "",
 	// S27 battles. Both are printed / chosen state with no other
 	// source: a restore that lost StartingDefense would re-stamp

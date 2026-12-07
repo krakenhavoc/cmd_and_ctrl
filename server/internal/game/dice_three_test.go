@@ -158,3 +158,51 @@ func TestRollEachPlayerForLowestPausesAndRestores(t *testing.T) {
 		}
 	}
 }
+
+// A permanent phased out until a roll to visit stays out through its
+// controller's untap step, phases in on that player's roll of the number or
+// less only, and the log remembers which object phased it out.
+func TestPhaseOutUntilVisitRoll(t *testing.T) {
+	g := newActiveGame(t)
+	p, q := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	bear := Card{InstanceID: uuid.New(), Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2, PrintedPTKnown: true, Owner: p.ID, Controller: p.ID}
+	g.Battlefield.PushTop(bear)
+	wheel := ObjectRef{ID: uuid.New(), Epoch: 0}
+	g.WithWriteLock(func() {
+		if g.PhasedOutWithForEffect(wheel, bear.InstanceID) {
+			t.Fatal("phased out with it before anything happened")
+		}
+		g.PhaseOutUntilVisitRollForEffect(wheel, p.ID, 3, bear.InstanceID)
+	})
+	out := func() bool {
+		o := false
+		g.ReadSnapshot(func() { o = g.PhasedOut.Contains(bear.InstanceID) })
+		return o
+	}
+	if !out() {
+		t.Fatal("not phased out")
+	}
+	g.WithWriteLock(func() {
+		if !g.PhasedOutWithForEffect(wheel, bear.InstanceID) || g.PhasedOutWithForEffect(ObjectRef{ID: wheel.ID, Epoch: 1}, bear.InstanceID) {
+			t.Fatal("the log does not name the Attraction as the object it was")
+		}
+		g.performPhasingLocked(p.ID)
+		g.endVisitRollPhaseOutsLocked(q.ID, 1)
+		g.endVisitRollPhaseOutsLocked(p.ID, 4)
+	})
+	if !out() {
+		t.Fatal("phased in on the untap step, another player's roll or a 4")
+	}
+	_, g = roundTrip(t, g)
+	g.WithWriteLock(func() { g.endVisitRollPhaseOutsLocked(p.ID, 3) })
+	if out() {
+		t.Fatal("a 3 did not phase it in")
+	}
+	g.ReadSnapshot(func() {
+		for _, c := range g.Battlefield.Cards {
+			if c.InstanceID == bear.InstanceID && (c.PhaseInOnVisitRollBy != uuid.Nil || c.PhaseInOnVisitRollAtMost != 0) {
+				t.Fatalf("the duration was not cleared: %+v", c.PhaseInOnVisitRollBy)
+			}
+		}
+	})
+}

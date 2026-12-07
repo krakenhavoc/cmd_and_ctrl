@@ -24,6 +24,7 @@ const (
 	s903Boarding  = "68a9565e-0000-49c9-8036-bc242d6d465e"
 	s903Ricochet  = "6fef4204-8fa8-4225-96c7-2394ed3a9ed5"
 	s903LavaSpike = "2837888c-bfa8-4955-9334-0605ad409f7e"
+	s903Ferris    = "9a41a4ad-944f-4326-b53b-1176f98bcce4"
 )
 
 func TestSeam9_03CardsAreRegisteredFull(t *testing.T) {
@@ -34,6 +35,7 @@ func TestSeam9_03CardsAreRegisteredFull(t *testing.T) {
 		s903Whacker:  "Vedalken Squirrel-Whacker",
 		s903Boarding: "Priority Boarding",
 		s903Ricochet: "Ricochet",
+		s903Ferris:   "Ferris Wheel",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -698,5 +700,52 @@ func TestRicochetIgnoresASpellWithoutAPlayerTarget(t *testing.T) {
 	g.ReadSnapshot(func() { stack = len(g.StackMeta) })
 	if stack != 1 {
 		t.Fatalf("%d items on the stack, want only the creature spell", stack)
+	}
+}
+
+// --- Ferris Wheel -----------------------------------------------------------
+
+func s903PhasedOut(g *game.Game, id uuid.UUID) bool {
+	out := false
+	g.ReadSnapshot(func() { out = g.PhasedOut != nil && g.PhasedOut.Contains(id) })
+	return out
+}
+
+// Lit on 4–6: a visit phases the creature out; it stays out through rolls
+// of 4 or more (whose visits find no other target) and phases in on a roll
+// to visit of 3 or less. Having been phased out with this Attraction, it is
+// never its target again.
+func TestFerrisWheelPhasesOutUntilALowVisitRoll(t *testing.T) {
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	bear := effectstest.PushVanillaCreature(g, me.ID, "Bear", 2, 2)
+	effectstest.PushAttraction(g, me.ID, "Ferris Wheel", s903Ferris, 4, 5, 6)
+	for i := 0; i < 60 && !s903PhasedOut(g, bear); i++ {
+		effectstest.RollToVisit(t, g, me.ID)
+		effectstest.FrSettle(t, g, effectstest.FrCard(bear))
+	}
+	if !s903PhasedOut(g, bear) {
+		t.Fatal("never visited")
+	}
+	g = s903Restore(t, g)
+	me = g.Seats[0]
+	back := false
+	for i := 0; i < 60 && !back; i++ {
+		r := effectstest.RollToVisit(t, g, me.ID)
+		effectstest.FrSettle(t, g)
+		back = !s903PhasedOut(g, bear)
+		if back != (r <= 3) {
+			t.Fatalf("rolled %d and the creature is phased in: %v", r, back)
+		}
+	}
+	if !back {
+		t.Fatal("never rolled 3 or less")
+	}
+	for i := 0; i < 20; i++ {
+		effectstest.RollToVisit(t, g, me.ID)
+		effectstest.FrSettle(t, g)
+		if s903PhasedOut(g, bear) {
+			t.Fatal("phased out with this Attraction a second time")
+		}
 	}
 }

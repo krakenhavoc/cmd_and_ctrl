@@ -1804,6 +1804,11 @@ type cardSnapshot struct {
 	// S8-07: Unyaro's "phase out until a player planeswalks". Additive;
 	// absent on every card no such effect names.
 	PhaseInOnPlaneswalk bool `json:"phaseInOnPlaneswalk,omitempty"`
+	// S9-03: Ferris Wheel's "phases out until you roll a 3 or less while
+	// rolling to visit your Attractions". Additive; absent on every card
+	// no such effect names.
+	PhaseInOnVisitRollBy     *uuid.UUID `json:"phaseInOnVisitRollBy,omitempty"`
+	PhaseInOnVisitRollAtMost int        `json:"phaseInOnVisitRollAtMost,omitempty"`
 	// S8-07: Fractured Realities' planes, whose triggers trigger twice.
 	// Additive; absent on every other card.
 	PlanarTriggersTwice bool `json:"planarTriggersTwice,omitempty"`
@@ -3673,6 +3678,8 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
 		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
+		PhaseInOnVisitRollBy:       uuidPtrOrNil(c.PhaseInOnVisitRollBy),
+		PhaseInOnVisitRollAtMost:   c.PhaseInOnVisitRollAtMost,
 		PlanarTriggersTwice:        c.PlanarTriggersTwice,
 		PhasedOutIndirect:          c.PhasedOutIndirect,
 		TapOnPhaseIn:               c.TapOnPhaseIn,
@@ -4938,6 +4945,8 @@ func restoreCard(c *cardSnapshot) Card {
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
 		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
+		PhaseInOnVisitRollBy:       uuidOrNil(c.PhaseInOnVisitRollBy),
+		PhaseInOnVisitRollAtMost:   c.PhaseInOnVisitRollAtMost,
 		PlanarTriggersTwice:        c.PlanarTriggersTwice,
 		PhasedOutIndirect:          c.PhasedOutIndirect,
 		TapOnPhaseIn:               c.TapOnPhaseIn,

@@ -2473,6 +2473,15 @@ type Card struct {
 	// Meaningful only while the card sits in Game.PhasedOut.
 	PhaseInOnPlaneswalk bool
 
+	// PhaseInOnVisitRollBy and PhaseInOnVisitRollAtMost are "phases out
+	// until you roll <n> or less while rolling to visit your Attractions"
+	// (Ferris Wheel, S9-03, dice_visit_phase.go): off the untap step's
+	// clock (CR 502.1), the permanent phases in when that player's roll to
+	// visit has a result of at most n. uuid.Nil is no such effect.
+	// Meaningful only while the card sits in Game.PhasedOut.
+	PhaseInOnVisitRollBy     uuid.UUID
+	PhaseInOnVisitRollAtMost int
+
 	// PlanarTriggersTwice is Fractured Realities' "if a triggered ability
 	// of that plane triggers, that ability triggers an additional time"
 	// (S8-07), on a planar card it planeswalks to: each of the card's own
