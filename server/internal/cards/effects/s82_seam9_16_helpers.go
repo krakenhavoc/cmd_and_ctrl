@@ -74,3 +74,16 @@ func ChooseCreatureYouControl(g *game.Game, item *game.StackItem, question strin
 		Keyed: keyed,
 	}.Apply(NewContext(g, item))
 }
+
+// CardHasWordInNameTypeOrText reports whether `word` is in `c`'s name,
+// type line or rules text ("with the chosen word in its name, type line,
+// and/or rules text", Bicycle Elemental): each matched as a whole word,
+// case-insensitively (game.TextHasWord, the owner's Q17 (a) reading). The
+// rules text is the card's Oracle text (game.RulesTextOf). False for an
+// empty word, so nothing matches before a word is chosen.
+func CardHasWordInNameTypeOrText(c *game.Card, word string) bool {
+	if c == nil || word == "" {
+		return false
+	}
+	return game.TextHasWord(c.Name, word) || game.TextHasWord(c.TypeLine, word) || game.RulesTextHasWord(c, word)
+}
