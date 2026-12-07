@@ -440,6 +440,7 @@ battlefield.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 battlefield.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 battlefield.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 battlefield.cards[].perpetual[].mod.copy[].Keywords	array
+battlefield.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 battlefield.cards[].perpetual[].mod.copy[].Keywords[]	string
 battlefield.cards[].perpetual[].mod.copy[].Layout	string
 battlefield.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -859,6 +860,7 @@ battlefield.cards[].specializedFrom.Faces[].VariableToughness	bool
 battlefield.cards[].specializedFrom.GrantedAbilities	array
 battlefield.cards[].specializedFrom.GrantedAbilities[]	string
 battlefield.cards[].specializedFrom.Keywords	array
+battlefield.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 battlefield.cards[].specializedFrom.Keywords[]	string
 battlefield.cards[].specializedFrom.Layout	string
 battlefield.cards[].specializedFrom.LostKeywords	array
@@ -1391,6 +1393,7 @@ delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].Faces[].VariableToughn
 delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].GrantedAbilities	array
 delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].GrantedAbilities[]	string
 delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].Keywords	array
+delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].Keywords[]	string
 delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].Layout	string
 delayedTriggers[].copiesSpell.card.perpetual[].mod.copy[].LostKeywords	array
@@ -1810,6 +1813,7 @@ delayedTriggers[].copiesSpell.card.specializedFrom.Faces[].VariableToughness	boo
 delayedTriggers[].copiesSpell.card.specializedFrom.GrantedAbilities	array
 delayedTriggers[].copiesSpell.card.specializedFrom.GrantedAbilities[]	string
 delayedTriggers[].copiesSpell.card.specializedFrom.Keywords	array
+delayedTriggers[].copiesSpell.card.specializedFrom.KeywordsOnlyText	number:uint8
 delayedTriggers[].copiesSpell.card.specializedFrom.Keywords[]	string
 delayedTriggers[].copiesSpell.card.specializedFrom.Layout	string
 delayedTriggers[].copiesSpell.card.specializedFrom.LostKeywords	array
@@ -2760,6 +2764,7 @@ enteringTokens[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 enteringTokens[].perpetual[].mod.copy[].GrantedAbilities	array
 enteringTokens[].perpetual[].mod.copy[].GrantedAbilities[]	string
 enteringTokens[].perpetual[].mod.copy[].Keywords	array
+enteringTokens[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 enteringTokens[].perpetual[].mod.copy[].Keywords[]	string
 enteringTokens[].perpetual[].mod.copy[].Layout	string
 enteringTokens[].perpetual[].mod.copy[].LostKeywords	array
@@ -3179,6 +3184,7 @@ enteringTokens[].specializedFrom.Faces[].VariableToughness	bool
 enteringTokens[].specializedFrom.GrantedAbilities	array
 enteringTokens[].specializedFrom.GrantedAbilities[]	string
 enteringTokens[].specializedFrom.Keywords	array
+enteringTokens[].specializedFrom.KeywordsOnlyText	number:uint8
 enteringTokens[].specializedFrom.Keywords[]	string
 enteringTokens[].specializedFrom.Layout	string
 enteringTokens[].specializedFrom.LostKeywords	array
@@ -3770,6 +3776,7 @@ exile.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 exile.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 exile.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 exile.cards[].perpetual[].mod.copy[].Keywords	array
+exile.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 exile.cards[].perpetual[].mod.copy[].Keywords[]	string
 exile.cards[].perpetual[].mod.copy[].Layout	string
 exile.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -4189,6 +4196,7 @@ exile.cards[].specializedFrom.Faces[].VariableToughness	bool
 exile.cards[].specializedFrom.GrantedAbilities	array
 exile.cards[].specializedFrom.GrantedAbilities[]	string
 exile.cards[].specializedFrom.Keywords	array
+exile.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 exile.cards[].specializedFrom.Keywords[]	string
 exile.cards[].specializedFrom.Layout	string
 exile.cards[].specializedFrom.LostKeywords	array
@@ -13565,6 +13573,7 @@ frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].Faces[]
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].GrantedAbilities	array
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].GrantedAbilities[]	string
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].Keywords	array
+frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].Keywords[]	string
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].Layout	string
 frozenEntries[].event.keywordActionTail.armyToken.perpetual[].mod.copy[].LostKeywords	array
@@ -13984,6 +13993,7 @@ frozenEntries[].event.keywordActionTail.armyToken.specializedFrom.Faces[].Variab
 frozenEntries[].event.keywordActionTail.armyToken.specializedFrom.GrantedAbilities	array
 frozenEntries[].event.keywordActionTail.armyToken.specializedFrom.GrantedAbilities[]	string
 frozenEntries[].event.keywordActionTail.armyToken.specializedFrom.Keywords	array
+frozenEntries[].event.keywordActionTail.armyToken.specializedFrom.KeywordsOnlyText	number:uint8
 frozenEntries[].event.keywordActionTail.armyToken.specializedFrom.Keywords[]	string
 frozenEntries[].event.keywordActionTail.armyToken.specializedFrom.Layout	string
 frozenEntries[].event.keywordActionTail.armyToken.specializedFrom.LostKeywords	array
@@ -16842,6 +16852,7 @@ frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].Faces[].Vari
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].GrantedAbilities	array
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].GrantedAbilities[]	string
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].Keywords	array
+frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].Keywords[]	string
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].Layout	string
 frozenEntries[].event.millTail.run.planned[].perpetual[].mod.copy[].LostKeywords	array
@@ -17261,6 +17272,7 @@ frozenEntries[].event.millTail.run.planned[].specializedFrom.Faces[].VariableTou
 frozenEntries[].event.millTail.run.planned[].specializedFrom.GrantedAbilities	array
 frozenEntries[].event.millTail.run.planned[].specializedFrom.GrantedAbilities[]	string
 frozenEntries[].event.millTail.run.planned[].specializedFrom.Keywords	array
+frozenEntries[].event.millTail.run.planned[].specializedFrom.KeywordsOnlyText	number:uint8
 frozenEntries[].event.millTail.run.planned[].specializedFrom.Keywords[]	string
 frozenEntries[].event.millTail.run.planned[].specializedFrom.Layout	string
 frozenEntries[].event.millTail.run.planned[].specializedFrom.LostKeywords	array
@@ -17723,6 +17735,7 @@ frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].Faces[].Variabl
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].GrantedAbilities	array
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].GrantedAbilities[]	string
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].Keywords	array
+frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].Keywords[]	string
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].Layout	string
 frozenEntries[].event.millTail.run.seen[].perpetual[].mod.copy[].LostKeywords	array
@@ -18142,6 +18155,7 @@ frozenEntries[].event.millTail.run.seen[].specializedFrom.Faces[].VariableToughn
 frozenEntries[].event.millTail.run.seen[].specializedFrom.GrantedAbilities	array
 frozenEntries[].event.millTail.run.seen[].specializedFrom.GrantedAbilities[]	string
 frozenEntries[].event.millTail.run.seen[].specializedFrom.Keywords	array
+frozenEntries[].event.millTail.run.seen[].specializedFrom.KeywordsOnlyText	number:uint8
 frozenEntries[].event.millTail.run.seen[].specializedFrom.Keywords[]	string
 frozenEntries[].event.millTail.run.seen[].specializedFrom.Layout	string
 frozenEntries[].event.millTail.run.seen[].specializedFrom.LostKeywords	array
@@ -21011,6 +21025,7 @@ frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].Faces[].Vari
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].GrantedAbilities	array
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].GrantedAbilities[]	string
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].Keywords	array
+frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].Keywords[]	string
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].Layout	string
 frozenEntries[].event.tokenGroups[].template.perpetual[].mod.copy[].LostKeywords	array
@@ -21430,6 +21445,7 @@ frozenEntries[].event.tokenGroups[].template.specializedFrom.Faces[].VariableTou
 frozenEntries[].event.tokenGroups[].template.specializedFrom.GrantedAbilities	array
 frozenEntries[].event.tokenGroups[].template.specializedFrom.GrantedAbilities[]	string
 frozenEntries[].event.tokenGroups[].template.specializedFrom.Keywords	array
+frozenEntries[].event.tokenGroups[].template.specializedFrom.KeywordsOnlyText	number:uint8
 frozenEntries[].event.tokenGroups[].template.specializedFrom.Keywords[]	string
 frozenEntries[].event.tokenGroups[].template.specializedFrom.Layout	string
 frozenEntries[].event.tokenGroups[].template.specializedFrom.LostKeywords	array
@@ -22696,6 +22712,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[]
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].GrantedAbilities	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].GrantedAbilities[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].Keywords	array
+frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].Keywords[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].Layout	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].LostKeywords	array
@@ -23115,6 +23132,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.specializedFrom.Faces[
 frozenEntries[].event.tokensAfterMove[].groups[].template.specializedFrom.GrantedAbilities	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.specializedFrom.GrantedAbilities[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.specializedFrom.Keywords	array
+frozenEntries[].event.tokensAfterMove[].groups[].template.specializedFrom.KeywordsOnlyText	number:uint8
 frozenEntries[].event.tokensAfterMove[].groups[].template.specializedFrom.Keywords[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.specializedFrom.Layout	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.specializedFrom.LostKeywords	array
@@ -23591,6 +23609,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].GrantedAbilities	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].GrantedAbilities[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].Keywords	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].Keywords[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].Layout	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].LostKeywords	array
@@ -24010,6 +24029,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].specializedFrom.Faces[]
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].specializedFrom.GrantedAbilities	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].specializedFrom.GrantedAbilities[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].specializedFrom.Keywords	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].specializedFrom.KeywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].specializedFrom.Keywords[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].specializedFrom.Layout	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].specializedFrom.LostKeywords	array
@@ -24472,6 +24492,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Fac
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].GrantedAbilities	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].GrantedAbilities[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Keywords	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Keywords[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Layout	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].LostKeywords	array
@@ -24891,6 +24912,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].specializedFrom.Faces[].Va
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].specializedFrom.GrantedAbilities	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].specializedFrom.GrantedAbilities[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].specializedFrom.Keywords	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].specializedFrom.KeywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].specializedFrom.Keywords[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].specializedFrom.Layout	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].specializedFrom.LostKeywords	array
@@ -29415,6 +29437,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Faces[
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].GrantedAbilities	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].GrantedAbilities[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Keywords	array
+frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Keywords[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Layout	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].LostKeywords	array
@@ -29834,6 +29857,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].specializedFrom.Faces[].Varia
 frozenEntries[].event.zoneRoute.simultaneousExit[].specializedFrom.GrantedAbilities	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].specializedFrom.GrantedAbilities[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].specializedFrom.Keywords	array
+frozenEntries[].event.zoneRoute.simultaneousExit[].specializedFrom.KeywordsOnlyText	number:uint8
 frozenEntries[].event.zoneRoute.simultaneousExit[].specializedFrom.Keywords[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].specializedFrom.Layout	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].specializedFrom.LostKeywords	array
@@ -31613,6 +31637,7 @@ lastKnownStack[].card.perpetual[].mod.copy[].Faces[].VariableToughness	bool
 lastKnownStack[].card.perpetual[].mod.copy[].GrantedAbilities	array
 lastKnownStack[].card.perpetual[].mod.copy[].GrantedAbilities[]	string
 lastKnownStack[].card.perpetual[].mod.copy[].Keywords	array
+lastKnownStack[].card.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 lastKnownStack[].card.perpetual[].mod.copy[].Keywords[]	string
 lastKnownStack[].card.perpetual[].mod.copy[].Layout	string
 lastKnownStack[].card.perpetual[].mod.copy[].LostKeywords	array
@@ -32032,6 +32057,7 @@ lastKnownStack[].card.specializedFrom.Faces[].VariableToughness	bool
 lastKnownStack[].card.specializedFrom.GrantedAbilities	array
 lastKnownStack[].card.specializedFrom.GrantedAbilities[]	string
 lastKnownStack[].card.specializedFrom.Keywords	array
+lastKnownStack[].card.specializedFrom.KeywordsOnlyText	number:uint8
 lastKnownStack[].card.specializedFrom.Keywords[]	string
 lastKnownStack[].card.specializedFrom.Layout	string
 lastKnownStack[].card.specializedFrom.LostKeywords	array
@@ -33030,6 +33056,7 @@ match.decks[].fixed[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 match.decks[].fixed[].perpetual[].mod.copy[].GrantedAbilities	array
 match.decks[].fixed[].perpetual[].mod.copy[].GrantedAbilities[]	string
 match.decks[].fixed[].perpetual[].mod.copy[].Keywords	array
+match.decks[].fixed[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 match.decks[].fixed[].perpetual[].mod.copy[].Keywords[]	string
 match.decks[].fixed[].perpetual[].mod.copy[].Layout	string
 match.decks[].fixed[].perpetual[].mod.copy[].LostKeywords	array
@@ -33449,6 +33476,7 @@ match.decks[].fixed[].specializedFrom.Faces[].VariableToughness	bool
 match.decks[].fixed[].specializedFrom.GrantedAbilities	array
 match.decks[].fixed[].specializedFrom.GrantedAbilities[]	string
 match.decks[].fixed[].specializedFrom.Keywords	array
+match.decks[].fixed[].specializedFrom.KeywordsOnlyText	number:uint8
 match.decks[].fixed[].specializedFrom.Keywords[]	string
 match.decks[].fixed[].specializedFrom.Layout	string
 match.decks[].fixed[].specializedFrom.LostKeywords	array
@@ -33909,6 +33937,7 @@ match.decks[].main[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 match.decks[].main[].perpetual[].mod.copy[].GrantedAbilities	array
 match.decks[].main[].perpetual[].mod.copy[].GrantedAbilities[]	string
 match.decks[].main[].perpetual[].mod.copy[].Keywords	array
+match.decks[].main[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 match.decks[].main[].perpetual[].mod.copy[].Keywords[]	string
 match.decks[].main[].perpetual[].mod.copy[].Layout	string
 match.decks[].main[].perpetual[].mod.copy[].LostKeywords	array
@@ -34328,6 +34357,7 @@ match.decks[].main[].specializedFrom.Faces[].VariableToughness	bool
 match.decks[].main[].specializedFrom.GrantedAbilities	array
 match.decks[].main[].specializedFrom.GrantedAbilities[]	string
 match.decks[].main[].specializedFrom.Keywords	array
+match.decks[].main[].specializedFrom.KeywordsOnlyText	number:uint8
 match.decks[].main[].specializedFrom.Keywords[]	string
 match.decks[].main[].specializedFrom.Layout	string
 match.decks[].main[].specializedFrom.LostKeywords	array
@@ -34791,6 +34821,7 @@ match.decks[].side[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 match.decks[].side[].perpetual[].mod.copy[].GrantedAbilities	array
 match.decks[].side[].perpetual[].mod.copy[].GrantedAbilities[]	string
 match.decks[].side[].perpetual[].mod.copy[].Keywords	array
+match.decks[].side[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 match.decks[].side[].perpetual[].mod.copy[].Keywords[]	string
 match.decks[].side[].perpetual[].mod.copy[].Layout	string
 match.decks[].side[].perpetual[].mod.copy[].LostKeywords	array
@@ -35210,6 +35241,7 @@ match.decks[].side[].specializedFrom.Faces[].VariableToughness	bool
 match.decks[].side[].specializedFrom.GrantedAbilities	array
 match.decks[].side[].specializedFrom.GrantedAbilities[]	string
 match.decks[].side[].specializedFrom.Keywords	array
+match.decks[].side[].specializedFrom.KeywordsOnlyText	number:uint8
 match.decks[].side[].specializedFrom.Keywords[]	string
 match.decks[].side[].specializedFrom.Layout	string
 match.decks[].side[].specializedFrom.LostKeywords	array
@@ -43488,6 +43520,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].Faces[]
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].GrantedAbilities	array
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].GrantedAbilities[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].Keywords	array
+movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].Keywords[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].Layout	string
 movesAwaitingTokens[].keywordActionTail.armyToken.perpetual[].mod.copy[].LostKeywords	array
@@ -43907,6 +43940,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.specializedFrom.Faces[].Variab
 movesAwaitingTokens[].keywordActionTail.armyToken.specializedFrom.GrantedAbilities	array
 movesAwaitingTokens[].keywordActionTail.armyToken.specializedFrom.GrantedAbilities[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.specializedFrom.Keywords	array
+movesAwaitingTokens[].keywordActionTail.armyToken.specializedFrom.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].keywordActionTail.armyToken.specializedFrom.Keywords[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.specializedFrom.Layout	string
 movesAwaitingTokens[].keywordActionTail.armyToken.specializedFrom.LostKeywords	array
@@ -46765,6 +46799,7 @@ movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].Faces[].Vari
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].GrantedAbilities	array
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].GrantedAbilities[]	string
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].Keywords	array
+movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].Keywords[]	string
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].Layout	string
 movesAwaitingTokens[].millTail.run.planned[].perpetual[].mod.copy[].LostKeywords	array
@@ -47184,6 +47219,7 @@ movesAwaitingTokens[].millTail.run.planned[].specializedFrom.Faces[].VariableTou
 movesAwaitingTokens[].millTail.run.planned[].specializedFrom.GrantedAbilities	array
 movesAwaitingTokens[].millTail.run.planned[].specializedFrom.GrantedAbilities[]	string
 movesAwaitingTokens[].millTail.run.planned[].specializedFrom.Keywords	array
+movesAwaitingTokens[].millTail.run.planned[].specializedFrom.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].millTail.run.planned[].specializedFrom.Keywords[]	string
 movesAwaitingTokens[].millTail.run.planned[].specializedFrom.Layout	string
 movesAwaitingTokens[].millTail.run.planned[].specializedFrom.LostKeywords	array
@@ -47646,6 +47682,7 @@ movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].Faces[].Variabl
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].GrantedAbilities	array
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].GrantedAbilities[]	string
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].Keywords	array
+movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].Keywords[]	string
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].Layout	string
 movesAwaitingTokens[].millTail.run.seen[].perpetual[].mod.copy[].LostKeywords	array
@@ -48065,6 +48102,7 @@ movesAwaitingTokens[].millTail.run.seen[].specializedFrom.Faces[].VariableToughn
 movesAwaitingTokens[].millTail.run.seen[].specializedFrom.GrantedAbilities	array
 movesAwaitingTokens[].millTail.run.seen[].specializedFrom.GrantedAbilities[]	string
 movesAwaitingTokens[].millTail.run.seen[].specializedFrom.Keywords	array
+movesAwaitingTokens[].millTail.run.seen[].specializedFrom.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].millTail.run.seen[].specializedFrom.Keywords[]	string
 movesAwaitingTokens[].millTail.run.seen[].specializedFrom.Layout	string
 movesAwaitingTokens[].millTail.run.seen[].specializedFrom.LostKeywords	array
@@ -50934,6 +50972,7 @@ movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].Faces[].Vari
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].GrantedAbilities	array
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].GrantedAbilities[]	string
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].Keywords	array
+movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].Keywords[]	string
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].Layout	string
 movesAwaitingTokens[].tokenGroups[].template.perpetual[].mod.copy[].LostKeywords	array
@@ -51353,6 +51392,7 @@ movesAwaitingTokens[].tokenGroups[].template.specializedFrom.Faces[].VariableTou
 movesAwaitingTokens[].tokenGroups[].template.specializedFrom.GrantedAbilities	array
 movesAwaitingTokens[].tokenGroups[].template.specializedFrom.GrantedAbilities[]	string
 movesAwaitingTokens[].tokenGroups[].template.specializedFrom.Keywords	array
+movesAwaitingTokens[].tokenGroups[].template.specializedFrom.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].tokenGroups[].template.specializedFrom.Keywords[]	string
 movesAwaitingTokens[].tokenGroups[].template.specializedFrom.Layout	string
 movesAwaitingTokens[].tokenGroups[].template.specializedFrom.LostKeywords	array
@@ -52619,6 +52659,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[]
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[].GrantedAbilities	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[].GrantedAbilities[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[].Keywords	array
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[].Keywords[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[].Layout	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.perpetual[].mod.copy[].LostKeywords	array
@@ -53038,6 +53079,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.specializedFrom.Faces[
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.specializedFrom.GrantedAbilities	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.specializedFrom.GrantedAbilities[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.specializedFrom.Keywords	array
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.specializedFrom.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.specializedFrom.Keywords[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.specializedFrom.Layout	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.specializedFrom.LostKeywords	array
@@ -53514,6 +53556,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].GrantedAbilities	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].GrantedAbilities[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].Keywords	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].Keywords[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].Layout	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].LostKeywords	array
@@ -53933,6 +53976,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].specializedFrom.Faces[]
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].specializedFrom.GrantedAbilities	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].specializedFrom.GrantedAbilities[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].specializedFrom.Keywords	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].specializedFrom.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].specializedFrom.Keywords[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].specializedFrom.Layout	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].specializedFrom.LostKeywords	array
@@ -54395,6 +54439,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Fac
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].GrantedAbilities	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].GrantedAbilities[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Keywords	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Keywords[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Layout	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].LostKeywords	array
@@ -54814,6 +54859,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].specializedFrom.Faces[].Va
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].specializedFrom.GrantedAbilities	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].specializedFrom.GrantedAbilities[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].specializedFrom.Keywords	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].specializedFrom.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].specializedFrom.Keywords[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].specializedFrom.Layout	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].specializedFrom.LostKeywords	array
@@ -59338,6 +59384,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Faces[
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].GrantedAbilities	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].GrantedAbilities[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Keywords	array
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Keywords[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Layout	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].perpetual[].mod.copy[].LostKeywords	array
@@ -59757,6 +59804,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].specializedFrom.Faces[].Varia
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].specializedFrom.GrantedAbilities	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].specializedFrom.GrantedAbilities[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].specializedFrom.Keywords	array
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].specializedFrom.KeywordsOnlyText	number:uint8
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].specializedFrom.Keywords[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].specializedFrom.Layout	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].specializedFrom.LostKeywords	array
@@ -61944,6 +61992,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].Fa
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].Keywords	array
+pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].Layout	string
 pendingChoices[].attackSplit.settled.chosen[].template.perpetual[].mod.copy[].LostKeywords	array
@@ -62363,6 +62412,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.specializedFrom.Faces[].V
 pendingChoices[].attackSplit.settled.chosen[].template.specializedFrom.GrantedAbilities	array
 pendingChoices[].attackSplit.settled.chosen[].template.specializedFrom.GrantedAbilities[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.specializedFrom.Keywords	array
+pendingChoices[].attackSplit.settled.chosen[].template.specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.settled.chosen[].template.specializedFrom.Keywords[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.specializedFrom.Layout	string
 pendingChoices[].attackSplit.settled.chosen[].template.specializedFrom.LostKeywords	array
@@ -62845,6 +62895,7 @@ pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].Fa
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].Keywords	array
+pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].Layout	string
 pendingChoices[].attackSplit.settled.groups[].template.perpetual[].mod.copy[].LostKeywords	array
@@ -63264,6 +63315,7 @@ pendingChoices[].attackSplit.settled.groups[].template.specializedFrom.Faces[].V
 pendingChoices[].attackSplit.settled.groups[].template.specializedFrom.GrantedAbilities	array
 pendingChoices[].attackSplit.settled.groups[].template.specializedFrom.GrantedAbilities[]	string
 pendingChoices[].attackSplit.settled.groups[].template.specializedFrom.Keywords	array
+pendingChoices[].attackSplit.settled.groups[].template.specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.settled.groups[].template.specializedFrom.Keywords[]	string
 pendingChoices[].attackSplit.settled.groups[].template.specializedFrom.Layout	string
 pendingChoices[].attackSplit.settled.groups[].template.specializedFrom.LostKeywords	array
@@ -64510,6 +64562,7 @@ pendingChoices[].attackSplit.template.perpetual[].mod.copy[].Faces[].VariableTou
 pendingChoices[].attackSplit.template.perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].attackSplit.template.perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].attackSplit.template.perpetual[].mod.copy[].Keywords	array
+pendingChoices[].attackSplit.template.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.template.perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].attackSplit.template.perpetual[].mod.copy[].Layout	string
 pendingChoices[].attackSplit.template.perpetual[].mod.copy[].LostKeywords	array
@@ -64929,6 +64982,7 @@ pendingChoices[].attackSplit.template.specializedFrom.Faces[].VariableToughness	
 pendingChoices[].attackSplit.template.specializedFrom.GrantedAbilities	array
 pendingChoices[].attackSplit.template.specializedFrom.GrantedAbilities[]	string
 pendingChoices[].attackSplit.template.specializedFrom.Keywords	array
+pendingChoices[].attackSplit.template.specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].attackSplit.template.specializedFrom.Keywords[]	string
 pendingChoices[].attackSplit.template.specializedFrom.Layout	string
 pendingChoices[].attackSplit.template.specializedFrom.LostKeywords	array
@@ -65846,6 +65900,7 @@ pendingChoices[].copyWalk.src.perpetual[].mod.copy[].Faces[].VariableToughness	b
 pendingChoices[].copyWalk.src.perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].copyWalk.src.perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].copyWalk.src.perpetual[].mod.copy[].Keywords	array
+pendingChoices[].copyWalk.src.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].copyWalk.src.perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].copyWalk.src.perpetual[].mod.copy[].Layout	string
 pendingChoices[].copyWalk.src.perpetual[].mod.copy[].LostKeywords	array
@@ -66265,6 +66320,7 @@ pendingChoices[].copyWalk.src.specializedFrom.Faces[].VariableToughness	bool
 pendingChoices[].copyWalk.src.specializedFrom.GrantedAbilities	array
 pendingChoices[].copyWalk.src.specializedFrom.GrantedAbilities[]	string
 pendingChoices[].copyWalk.src.specializedFrom.Keywords	array
+pendingChoices[].copyWalk.src.specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].copyWalk.src.specializedFrom.Keywords[]	string
 pendingChoices[].copyWalk.src.specializedFrom.Layout	string
 pendingChoices[].copyWalk.src.specializedFrom.LostKeywords	array
@@ -81183,6 +81239,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[]
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.copy[].Keywords	array
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.copy[].Layout	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.perpetual[].mod.copy[].LostKeywords	array
@@ -81602,6 +81659,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.specialized
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.specializedFrom.GrantedAbilities	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.specializedFrom.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.specializedFrom.Keywords	array
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.specializedFrom.Keywords[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.specializedFrom.Layout	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.specializedFrom.LostKeywords	array
@@ -84460,6 +84518,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.copy[].Keywords	array
+pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.copy[].Layout	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].perpetual[].mod.copy[].LostKeywords	array
@@ -84879,6 +84938,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].specializedFrom.
 pendingChoices[].replacementResume.event.millTail.run.planned[].specializedFrom.GrantedAbilities	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].specializedFrom.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].specializedFrom.Keywords	array
+pendingChoices[].replacementResume.event.millTail.run.planned[].specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.planned[].specializedFrom.Keywords[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].specializedFrom.Layout	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].specializedFrom.LostKeywords	array
@@ -85341,6 +85401,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.cop
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.copy[].Keywords	array
+pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.copy[].Layout	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].perpetual[].mod.copy[].LostKeywords	array
@@ -85760,6 +85821,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].specializedFrom.Fac
 pendingChoices[].replacementResume.event.millTail.run.seen[].specializedFrom.GrantedAbilities	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].specializedFrom.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].specializedFrom.Keywords	array
+pendingChoices[].replacementResume.event.millTail.run.seen[].specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.millTail.run.seen[].specializedFrom.Keywords[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].specializedFrom.Layout	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].specializedFrom.LostKeywords	array
@@ -88629,6 +88691,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.copy[].Keywords	array
+pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.copy[].Layout	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.perpetual[].mod.copy[].LostKeywords	array
@@ -89048,6 +89111,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.specializedFrom.
 pendingChoices[].replacementResume.event.tokenGroups[].template.specializedFrom.GrantedAbilities	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.specializedFrom.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.specializedFrom.Keywords	array
+pendingChoices[].replacementResume.event.tokenGroups[].template.specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.tokenGroups[].template.specializedFrom.Keywords[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.specializedFrom.Layout	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.specializedFrom.LostKeywords	array
@@ -90314,6 +90378,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.per
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].Keywords	array
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].Layout	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.perpetual[].mod.copy[].LostKeywords	array
@@ -90733,6 +90798,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.spe
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.specializedFrom.GrantedAbilities	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.specializedFrom.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.specializedFrom.Keywords	array
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.specializedFrom.Keywords[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.specializedFrom.Layout	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.specializedFrom.LostKeywords	array
@@ -91209,6 +91275,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perp
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].Keywords	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].Layout	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].perpetual[].mod.copy[].LostKeywords	array
@@ -91628,6 +91695,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].spec
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].specializedFrom.GrantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].specializedFrom.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].specializedFrom.Keywords	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].specializedFrom.Keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].specializedFrom.Layout	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].specializedFrom.LostKeywords	array
@@ -92090,6 +92158,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetu
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Keywords	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].Layout	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].perpetual[].mod.copy[].LostKeywords	array
@@ -92509,6 +92578,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].special
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].specializedFrom.GrantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].specializedFrom.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].specializedFrom.Keywords	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].specializedFrom.Keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].specializedFrom.Layout	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].specializedFrom.LostKeywords	array
@@ -97033,6 +97103,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Keywords	array
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].Layout	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].perpetual[].mod.copy[].LostKeywords	array
@@ -97452,6 +97523,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].specialize
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].specializedFrom.GrantedAbilities	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].specializedFrom.GrantedAbilities[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].specializedFrom.Keywords	array
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].specializedFrom.Keywords[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].specializedFrom.Layout	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].specializedFrom.LostKeywords	array
@@ -100373,6 +100445,7 @@ pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].Faces[].Variable
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].Keywords	array
+pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].Layout	string
 pendingChoices[].targetWalk.frame.source.perpetual[].mod.copy[].LostKeywords	array
@@ -100792,6 +100865,7 @@ pendingChoices[].targetWalk.frame.source.specializedFrom.Faces[].VariableToughne
 pendingChoices[].targetWalk.frame.source.specializedFrom.GrantedAbilities	array
 pendingChoices[].targetWalk.frame.source.specializedFrom.GrantedAbilities[]	string
 pendingChoices[].targetWalk.frame.source.specializedFrom.Keywords	array
+pendingChoices[].targetWalk.frame.source.specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].targetWalk.frame.source.specializedFrom.Keywords[]	string
 pendingChoices[].targetWalk.frame.source.specializedFrom.Layout	string
 pendingChoices[].targetWalk.frame.source.specializedFrom.LostKeywords	array
@@ -101844,6 +101918,7 @@ pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].Faces[].VariableToug
 pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].GrantedAbilities	array
 pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].GrantedAbilities[]	string
 pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].Keywords	array
+pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].Keywords[]	string
 pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].Layout	string
 pendingChoices[].triggerFrame.source.perpetual[].mod.copy[].LostKeywords	array
@@ -102263,6 +102338,7 @@ pendingChoices[].triggerFrame.source.specializedFrom.Faces[].VariableToughness	b
 pendingChoices[].triggerFrame.source.specializedFrom.GrantedAbilities	array
 pendingChoices[].triggerFrame.source.specializedFrom.GrantedAbilities[]	string
 pendingChoices[].triggerFrame.source.specializedFrom.Keywords	array
+pendingChoices[].triggerFrame.source.specializedFrom.KeywordsOnlyText	number:uint8
 pendingChoices[].triggerFrame.source.specializedFrom.Keywords[]	string
 pendingChoices[].triggerFrame.source.specializedFrom.Layout	string
 pendingChoices[].triggerFrame.source.specializedFrom.LostKeywords	array
@@ -103607,6 +103683,7 @@ phasedOut.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 phasedOut.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 phasedOut.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 phasedOut.cards[].perpetual[].mod.copy[].Keywords	array
+phasedOut.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 phasedOut.cards[].perpetual[].mod.copy[].Keywords[]	string
 phasedOut.cards[].perpetual[].mod.copy[].Layout	string
 phasedOut.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -104026,6 +104103,7 @@ phasedOut.cards[].specializedFrom.Faces[].VariableToughness	bool
 phasedOut.cards[].specializedFrom.GrantedAbilities	array
 phasedOut.cards[].specializedFrom.GrantedAbilities[]	string
 phasedOut.cards[].specializedFrom.Keywords	array
+phasedOut.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 phasedOut.cards[].specializedFrom.Keywords[]	string
 phasedOut.cards[].specializedFrom.Layout	string
 phasedOut.cards[].specializedFrom.LostKeywords	array
@@ -104494,6 +104572,7 @@ planechase.deck.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 planechase.deck.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 planechase.deck.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 planechase.deck.cards[].perpetual[].mod.copy[].Keywords	array
+planechase.deck.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 planechase.deck.cards[].perpetual[].mod.copy[].Keywords[]	string
 planechase.deck.cards[].perpetual[].mod.copy[].Layout	string
 planechase.deck.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -104913,6 +104992,7 @@ planechase.deck.cards[].specializedFrom.Faces[].VariableToughness	bool
 planechase.deck.cards[].specializedFrom.GrantedAbilities	array
 planechase.deck.cards[].specializedFrom.GrantedAbilities[]	string
 planechase.deck.cards[].specializedFrom.Keywords	array
+planechase.deck.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 planechase.deck.cards[].specializedFrom.Keywords[]	string
 planechase.deck.cards[].specializedFrom.Layout	string
 planechase.deck.cards[].specializedFrom.LostKeywords	array
@@ -105378,6 +105458,7 @@ planechase.faceUp.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 planechase.faceUp.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 planechase.faceUp.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 planechase.faceUp.cards[].perpetual[].mod.copy[].Keywords	array
+planechase.faceUp.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 planechase.faceUp.cards[].perpetual[].mod.copy[].Keywords[]	string
 planechase.faceUp.cards[].perpetual[].mod.copy[].Layout	string
 planechase.faceUp.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -105797,6 +105878,7 @@ planechase.faceUp.cards[].specializedFrom.Faces[].VariableToughness	bool
 planechase.faceUp.cards[].specializedFrom.GrantedAbilities	array
 planechase.faceUp.cards[].specializedFrom.GrantedAbilities[]	string
 planechase.faceUp.cards[].specializedFrom.Keywords	array
+planechase.faceUp.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 planechase.faceUp.cards[].specializedFrom.Keywords[]	string
 planechase.faceUp.cards[].specializedFrom.Layout	string
 planechase.faceUp.cards[].specializedFrom.LostKeywords	array
@@ -106530,6 +106612,7 @@ resolving.card.perpetual[].mod.copy[].Faces[].VariableToughness	bool
 resolving.card.perpetual[].mod.copy[].GrantedAbilities	array
 resolving.card.perpetual[].mod.copy[].GrantedAbilities[]	string
 resolving.card.perpetual[].mod.copy[].Keywords	array
+resolving.card.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 resolving.card.perpetual[].mod.copy[].Keywords[]	string
 resolving.card.perpetual[].mod.copy[].Layout	string
 resolving.card.perpetual[].mod.copy[].LostKeywords	array
@@ -106949,6 +107032,7 @@ resolving.card.specializedFrom.Faces[].VariableToughness	bool
 resolving.card.specializedFrom.GrantedAbilities	array
 resolving.card.specializedFrom.GrantedAbilities[]	string
 resolving.card.specializedFrom.Keywords	array
+resolving.card.specializedFrom.KeywordsOnlyText	number:uint8
 resolving.card.specializedFrom.Keywords[]	string
 resolving.card.specializedFrom.Layout	string
 resolving.card.specializedFrom.LostKeywords	array
@@ -108146,6 +108230,7 @@ seats[].attractionDeck.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	
 seats[].attractionDeck.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].attractionDeck.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].attractionDeck.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].attractionDeck.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].attractionDeck.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].attractionDeck.cards[].perpetual[].mod.copy[].Layout	string
 seats[].attractionDeck.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -108565,6 +108650,7 @@ seats[].attractionDeck.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].attractionDeck.cards[].specializedFrom.GrantedAbilities	array
 seats[].attractionDeck.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].attractionDeck.cards[].specializedFrom.Keywords	array
+seats[].attractionDeck.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].attractionDeck.cards[].specializedFrom.Keywords[]	string
 seats[].attractionDeck.cards[].specializedFrom.Layout	string
 seats[].attractionDeck.cards[].specializedFrom.LostKeywords	array
@@ -109236,6 +109322,7 @@ seats[].command.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 seats[].command.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].command.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].command.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].command.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].command.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].command.cards[].perpetual[].mod.copy[].Layout	string
 seats[].command.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -109655,6 +109742,7 @@ seats[].command.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].command.cards[].specializedFrom.GrantedAbilities	array
 seats[].command.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].command.cards[].specializedFrom.Keywords	array
+seats[].command.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].command.cards[].specializedFrom.Keywords[]	string
 seats[].command.cards[].specializedFrom.Layout	string
 seats[].command.cards[].specializedFrom.LostKeywords	array
@@ -110122,6 +110210,7 @@ seats[].companion.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 seats[].companion.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].companion.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].companion.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].companion.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].companion.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].companion.cards[].perpetual[].mod.copy[].Layout	string
 seats[].companion.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -110541,6 +110630,7 @@ seats[].companion.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].companion.cards[].specializedFrom.GrantedAbilities	array
 seats[].companion.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].companion.cards[].specializedFrom.Keywords	array
+seats[].companion.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].companion.cards[].specializedFrom.Keywords[]	string
 seats[].companion.cards[].specializedFrom.Layout	string
 seats[].companion.cards[].specializedFrom.LostKeywords	array
@@ -110711,6 +110801,7 @@ seats[].contraptionDeck.cards[].durationCopyBase.Faces[].VariableToughness	bool
 seats[].contraptionDeck.cards[].durationCopyBase.GrantedAbilities	array
 seats[].contraptionDeck.cards[].durationCopyBase.GrantedAbilities[]	string
 seats[].contraptionDeck.cards[].durationCopyBase.Keywords	array
+seats[].contraptionDeck.cards[].durationCopyBase.KeywordsOnlyText	number:uint8
 seats[].contraptionDeck.cards[].durationCopyBase.Keywords[]	string
 seats[].contraptionDeck.cards[].durationCopyBase.Layout	string
 seats[].contraptionDeck.cards[].durationCopyBase.LostKeywords	array
@@ -110818,6 +110909,7 @@ seats[].contraptionDeck.cards[].fullTextBase.Faces[].VariableToughness	bool
 seats[].contraptionDeck.cards[].fullTextBase.GrantedAbilities	array
 seats[].contraptionDeck.cards[].fullTextBase.GrantedAbilities[]	string
 seats[].contraptionDeck.cards[].fullTextBase.Keywords	array
+seats[].contraptionDeck.cards[].fullTextBase.KeywordsOnlyText	number:uint8
 seats[].contraptionDeck.cards[].fullTextBase.Keywords[]	string
 seats[].contraptionDeck.cards[].fullTextBase.Layout	string
 seats[].contraptionDeck.cards[].fullTextBase.LostKeywords	array
@@ -110856,11 +110948,16 @@ seats[].contraptionDeck.cards[].hauntingEpoch	number:int
 seats[].contraptionDeck.cards[].hiddenBy	object
 seats[].contraptionDeck.cards[].hiddenBy.epoch	number:int
 seats[].contraptionDeck.cards[].hiddenBy.id	custom(uuid.UUID)
+seats[].contraptionDeck.cards[].hosted	array
+seats[].contraptionDeck.cards[].hosted[]	object
+seats[].contraptionDeck.cards[].hosted[].epoch	number:int
+seats[].contraptionDeck.cards[].hosted[].id	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].instanceId	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].isCommander	bool
 seats[].contraptionDeck.cards[].isCompanion	bool
 seats[].contraptionDeck.cards[].isSideboard	bool
 seats[].contraptionDeck.cards[].keywords	array
+seats[].contraptionDeck.cards[].keywordsOnlyText	number:uint8
 seats[].contraptionDeck.cards[].keywords[]	string
 seats[].contraptionDeck.cards[].knownBy	map:array
 seats[].contraptionDeck.cards[].knownBy{}	bool
@@ -110999,6 +111096,7 @@ seats[].contraptionDeck.cards[].perpetual[].mod.copy[].Faces[].VariableToughness
 seats[].contraptionDeck.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].contraptionDeck.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].contraptionDeck.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].contraptionDeck.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].contraptionDeck.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].contraptionDeck.cards[].perpetual[].mod.copy[].Layout	string
 seats[].contraptionDeck.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -111293,6 +111391,7 @@ seats[].contraptionDeck.cards[].printedSelf.Faces[].VariableToughness	bool
 seats[].contraptionDeck.cards[].printedSelf.GrantedAbilities	array
 seats[].contraptionDeck.cards[].printedSelf.GrantedAbilities[]	string
 seats[].contraptionDeck.cards[].printedSelf.Keywords	array
+seats[].contraptionDeck.cards[].printedSelf.KeywordsOnlyText	number:uint8
 seats[].contraptionDeck.cards[].printedSelf.Keywords[]	string
 seats[].contraptionDeck.cards[].printedSelf.Layout	string
 seats[].contraptionDeck.cards[].printedSelf.LostKeywords	array
@@ -111417,6 +111516,7 @@ seats[].contraptionDeck.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].contraptionDeck.cards[].specializedFrom.GrantedAbilities	array
 seats[].contraptionDeck.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].contraptionDeck.cards[].specializedFrom.Keywords	array
+seats[].contraptionDeck.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].contraptionDeck.cards[].specializedFrom.Keywords[]	string
 seats[].contraptionDeck.cards[].specializedFrom.Layout	string
 seats[].contraptionDeck.cards[].specializedFrom.LostKeywords	array
@@ -111885,6 +111985,7 @@ seats[].departedPermanents[].source.perpetual[].mod.copy[].Faces[].VariableTough
 seats[].departedPermanents[].source.perpetual[].mod.copy[].GrantedAbilities	array
 seats[].departedPermanents[].source.perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].departedPermanents[].source.perpetual[].mod.copy[].Keywords	array
+seats[].departedPermanents[].source.perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].departedPermanents[].source.perpetual[].mod.copy[].Keywords[]	string
 seats[].departedPermanents[].source.perpetual[].mod.copy[].Layout	string
 seats[].departedPermanents[].source.perpetual[].mod.copy[].LostKeywords	array
@@ -112304,6 +112405,7 @@ seats[].departedPermanents[].source.specializedFrom.Faces[].VariableToughness	bo
 seats[].departedPermanents[].source.specializedFrom.GrantedAbilities	array
 seats[].departedPermanents[].source.specializedFrom.GrantedAbilities[]	string
 seats[].departedPermanents[].source.specializedFrom.Keywords	array
+seats[].departedPermanents[].source.specializedFrom.KeywordsOnlyText	number:uint8
 seats[].departedPermanents[].source.specializedFrom.Keywords[]	string
 seats[].departedPermanents[].source.specializedFrom.Layout	string
 seats[].departedPermanents[].source.specializedFrom.LostKeywords	array
@@ -112795,6 +112897,7 @@ seats[].emblems.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 seats[].emblems.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].emblems.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].emblems.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].emblems.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].emblems.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].emblems.cards[].perpetual[].mod.copy[].Layout	string
 seats[].emblems.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -113214,6 +113317,7 @@ seats[].emblems.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].emblems.cards[].specializedFrom.GrantedAbilities	array
 seats[].emblems.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].emblems.cards[].specializedFrom.Keywords	array
+seats[].emblems.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].emblems.cards[].specializedFrom.Keywords[]	string
 seats[].emblems.cards[].specializedFrom.Layout	string
 seats[].emblems.cards[].specializedFrom.LostKeywords	array
@@ -113777,6 +113881,7 @@ seats[].graveyard.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 seats[].graveyard.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].graveyard.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].graveyard.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].graveyard.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].graveyard.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].graveyard.cards[].perpetual[].mod.copy[].Layout	string
 seats[].graveyard.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -114196,6 +114301,7 @@ seats[].graveyard.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].graveyard.cards[].specializedFrom.GrantedAbilities	array
 seats[].graveyard.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].graveyard.cards[].specializedFrom.Keywords	array
+seats[].graveyard.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].graveyard.cards[].specializedFrom.Keywords[]	string
 seats[].graveyard.cards[].specializedFrom.Layout	string
 seats[].graveyard.cards[].specializedFrom.LostKeywords	array
@@ -114659,6 +114765,7 @@ seats[].hand.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 seats[].hand.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].hand.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].hand.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].hand.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].hand.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].hand.cards[].perpetual[].mod.copy[].Layout	string
 seats[].hand.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -115078,6 +115185,7 @@ seats[].hand.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].hand.cards[].specializedFrom.GrantedAbilities	array
 seats[].hand.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].hand.cards[].specializedFrom.Keywords	array
+seats[].hand.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].hand.cards[].specializedFrom.Keywords[]	string
 seats[].hand.cards[].specializedFrom.Layout	string
 seats[].hand.cards[].specializedFrom.LostKeywords	array
@@ -115546,6 +115654,7 @@ seats[].junkyard.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 seats[].junkyard.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].junkyard.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].junkyard.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].junkyard.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].junkyard.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].junkyard.cards[].perpetual[].mod.copy[].Layout	string
 seats[].junkyard.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -115965,6 +116074,7 @@ seats[].junkyard.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].junkyard.cards[].specializedFrom.GrantedAbilities	array
 seats[].junkyard.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].junkyard.cards[].specializedFrom.Keywords	array
+seats[].junkyard.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].junkyard.cards[].specializedFrom.Keywords[]	string
 seats[].junkyard.cards[].specializedFrom.Layout	string
 seats[].junkyard.cards[].specializedFrom.LostKeywords	array
@@ -116458,6 +116568,7 @@ seats[].library.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 seats[].library.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].library.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].library.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].library.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].library.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].library.cards[].perpetual[].mod.copy[].Layout	string
 seats[].library.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -116877,6 +116988,7 @@ seats[].library.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].library.cards[].specializedFrom.GrantedAbilities	array
 seats[].library.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].library.cards[].specializedFrom.Keywords	array
+seats[].library.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].library.cards[].specializedFrom.Keywords[]	string
 seats[].library.cards[].specializedFrom.Layout	string
 seats[].library.cards[].specializedFrom.LostKeywords	array
@@ -117097,6 +117209,7 @@ seats[].schemeDeck.cards[].durationCopyBase.Faces[].VariableToughness	bool
 seats[].schemeDeck.cards[].durationCopyBase.GrantedAbilities	array
 seats[].schemeDeck.cards[].durationCopyBase.GrantedAbilities[]	string
 seats[].schemeDeck.cards[].durationCopyBase.Keywords	array
+seats[].schemeDeck.cards[].durationCopyBase.KeywordsOnlyText	number:uint8
 seats[].schemeDeck.cards[].durationCopyBase.Keywords[]	string
 seats[].schemeDeck.cards[].durationCopyBase.Layout	string
 seats[].schemeDeck.cards[].durationCopyBase.LostKeywords	array
@@ -117204,6 +117317,7 @@ seats[].schemeDeck.cards[].fullTextBase.Faces[].VariableToughness	bool
 seats[].schemeDeck.cards[].fullTextBase.GrantedAbilities	array
 seats[].schemeDeck.cards[].fullTextBase.GrantedAbilities[]	string
 seats[].schemeDeck.cards[].fullTextBase.Keywords	array
+seats[].schemeDeck.cards[].fullTextBase.KeywordsOnlyText	number:uint8
 seats[].schemeDeck.cards[].fullTextBase.Keywords[]	string
 seats[].schemeDeck.cards[].fullTextBase.Layout	string
 seats[].schemeDeck.cards[].fullTextBase.LostKeywords	array
@@ -117242,11 +117356,16 @@ seats[].schemeDeck.cards[].hauntingEpoch	number:int
 seats[].schemeDeck.cards[].hiddenBy	object
 seats[].schemeDeck.cards[].hiddenBy.epoch	number:int
 seats[].schemeDeck.cards[].hiddenBy.id	custom(uuid.UUID)
+seats[].schemeDeck.cards[].hosted	array
+seats[].schemeDeck.cards[].hosted[]	object
+seats[].schemeDeck.cards[].hosted[].epoch	number:int
+seats[].schemeDeck.cards[].hosted[].id	custom(uuid.UUID)
 seats[].schemeDeck.cards[].instanceId	custom(uuid.UUID)
 seats[].schemeDeck.cards[].isCommander	bool
 seats[].schemeDeck.cards[].isCompanion	bool
 seats[].schemeDeck.cards[].isSideboard	bool
 seats[].schemeDeck.cards[].keywords	array
+seats[].schemeDeck.cards[].keywordsOnlyText	number:uint8
 seats[].schemeDeck.cards[].keywords[]	string
 seats[].schemeDeck.cards[].knownBy	map:array
 seats[].schemeDeck.cards[].knownBy{}	bool
@@ -117385,6 +117504,7 @@ seats[].schemeDeck.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 seats[].schemeDeck.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].schemeDeck.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].schemeDeck.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].schemeDeck.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].schemeDeck.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].schemeDeck.cards[].perpetual[].mod.copy[].Layout	string
 seats[].schemeDeck.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -117679,6 +117799,7 @@ seats[].schemeDeck.cards[].printedSelf.Faces[].VariableToughness	bool
 seats[].schemeDeck.cards[].printedSelf.GrantedAbilities	array
 seats[].schemeDeck.cards[].printedSelf.GrantedAbilities[]	string
 seats[].schemeDeck.cards[].printedSelf.Keywords	array
+seats[].schemeDeck.cards[].printedSelf.KeywordsOnlyText	number:uint8
 seats[].schemeDeck.cards[].printedSelf.Keywords[]	string
 seats[].schemeDeck.cards[].printedSelf.Layout	string
 seats[].schemeDeck.cards[].printedSelf.LostKeywords	array
@@ -117803,6 +117924,7 @@ seats[].schemeDeck.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].schemeDeck.cards[].specializedFrom.GrantedAbilities	array
 seats[].schemeDeck.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].schemeDeck.cards[].specializedFrom.Keywords	array
+seats[].schemeDeck.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].schemeDeck.cards[].specializedFrom.Keywords[]	string
 seats[].schemeDeck.cards[].specializedFrom.Layout	string
 seats[].schemeDeck.cards[].specializedFrom.LostKeywords	array
@@ -117973,6 +118095,7 @@ seats[].scrapheap.cards[].durationCopyBase.Faces[].VariableToughness	bool
 seats[].scrapheap.cards[].durationCopyBase.GrantedAbilities	array
 seats[].scrapheap.cards[].durationCopyBase.GrantedAbilities[]	string
 seats[].scrapheap.cards[].durationCopyBase.Keywords	array
+seats[].scrapheap.cards[].durationCopyBase.KeywordsOnlyText	number:uint8
 seats[].scrapheap.cards[].durationCopyBase.Keywords[]	string
 seats[].scrapheap.cards[].durationCopyBase.Layout	string
 seats[].scrapheap.cards[].durationCopyBase.LostKeywords	array
@@ -118080,6 +118203,7 @@ seats[].scrapheap.cards[].fullTextBase.Faces[].VariableToughness	bool
 seats[].scrapheap.cards[].fullTextBase.GrantedAbilities	array
 seats[].scrapheap.cards[].fullTextBase.GrantedAbilities[]	string
 seats[].scrapheap.cards[].fullTextBase.Keywords	array
+seats[].scrapheap.cards[].fullTextBase.KeywordsOnlyText	number:uint8
 seats[].scrapheap.cards[].fullTextBase.Keywords[]	string
 seats[].scrapheap.cards[].fullTextBase.Layout	string
 seats[].scrapheap.cards[].fullTextBase.LostKeywords	array
@@ -118118,11 +118242,16 @@ seats[].scrapheap.cards[].hauntingEpoch	number:int
 seats[].scrapheap.cards[].hiddenBy	object
 seats[].scrapheap.cards[].hiddenBy.epoch	number:int
 seats[].scrapheap.cards[].hiddenBy.id	custom(uuid.UUID)
+seats[].scrapheap.cards[].hosted	array
+seats[].scrapheap.cards[].hosted[]	object
+seats[].scrapheap.cards[].hosted[].epoch	number:int
+seats[].scrapheap.cards[].hosted[].id	custom(uuid.UUID)
 seats[].scrapheap.cards[].instanceId	custom(uuid.UUID)
 seats[].scrapheap.cards[].isCommander	bool
 seats[].scrapheap.cards[].isCompanion	bool
 seats[].scrapheap.cards[].isSideboard	bool
 seats[].scrapheap.cards[].keywords	array
+seats[].scrapheap.cards[].keywordsOnlyText	number:uint8
 seats[].scrapheap.cards[].keywords[]	string
 seats[].scrapheap.cards[].knownBy	map:array
 seats[].scrapheap.cards[].knownBy{}	bool
@@ -118261,6 +118390,7 @@ seats[].scrapheap.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 seats[].scrapheap.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].scrapheap.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].scrapheap.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].scrapheap.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].scrapheap.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].scrapheap.cards[].perpetual[].mod.copy[].Layout	string
 seats[].scrapheap.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -118555,6 +118685,7 @@ seats[].scrapheap.cards[].printedSelf.Faces[].VariableToughness	bool
 seats[].scrapheap.cards[].printedSelf.GrantedAbilities	array
 seats[].scrapheap.cards[].printedSelf.GrantedAbilities[]	string
 seats[].scrapheap.cards[].printedSelf.Keywords	array
+seats[].scrapheap.cards[].printedSelf.KeywordsOnlyText	number:uint8
 seats[].scrapheap.cards[].printedSelf.Keywords[]	string
 seats[].scrapheap.cards[].printedSelf.Layout	string
 seats[].scrapheap.cards[].printedSelf.LostKeywords	array
@@ -118679,6 +118810,7 @@ seats[].scrapheap.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].scrapheap.cards[].specializedFrom.GrantedAbilities	array
 seats[].scrapheap.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].scrapheap.cards[].specializedFrom.Keywords	array
+seats[].scrapheap.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].scrapheap.cards[].specializedFrom.Keywords[]	string
 seats[].scrapheap.cards[].specializedFrom.Layout	string
 seats[].scrapheap.cards[].specializedFrom.LostKeywords	array
@@ -119143,6 +119275,7 @@ seats[].sideboard.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 seats[].sideboard.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 seats[].sideboard.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 seats[].sideboard.cards[].perpetual[].mod.copy[].Keywords	array
+seats[].sideboard.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 seats[].sideboard.cards[].perpetual[].mod.copy[].Keywords[]	string
 seats[].sideboard.cards[].perpetual[].mod.copy[].Layout	string
 seats[].sideboard.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -119562,6 +119695,7 @@ seats[].sideboard.cards[].specializedFrom.Faces[].VariableToughness	bool
 seats[].sideboard.cards[].specializedFrom.GrantedAbilities	array
 seats[].sideboard.cards[].specializedFrom.GrantedAbilities[]	string
 seats[].sideboard.cards[].specializedFrom.Keywords	array
+seats[].sideboard.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 seats[].sideboard.cards[].specializedFrom.Keywords[]	string
 seats[].sideboard.cards[].specializedFrom.Layout	string
 seats[].sideboard.cards[].specializedFrom.LostKeywords	array
@@ -120489,6 +120623,7 @@ stack.cards[].perpetual[].mod.copy[].Faces[].VariableToughness	bool
 stack.cards[].perpetual[].mod.copy[].GrantedAbilities	array
 stack.cards[].perpetual[].mod.copy[].GrantedAbilities[]	string
 stack.cards[].perpetual[].mod.copy[].Keywords	array
+stack.cards[].perpetual[].mod.copy[].KeywordsOnlyText	number:uint8
 stack.cards[].perpetual[].mod.copy[].Keywords[]	string
 stack.cards[].perpetual[].mod.copy[].Layout	string
 stack.cards[].perpetual[].mod.copy[].LostKeywords	array
@@ -120908,6 +121043,7 @@ stack.cards[].specializedFrom.Faces[].VariableToughness	bool
 stack.cards[].specializedFrom.GrantedAbilities	array
 stack.cards[].specializedFrom.GrantedAbilities[]	string
 stack.cards[].specializedFrom.Keywords	array
+stack.cards[].specializedFrom.KeywordsOnlyText	number:uint8
 stack.cards[].specializedFrom.Keywords[]	string
 stack.cards[].specializedFrom.Layout	string
 stack.cards[].specializedFrom.LostKeywords	array
