@@ -734,6 +734,8 @@ battlefield.cards[].phaseInBarredThroughTurn	number:int
 battlefield.cards[].phaseInBarredWhileTapped	bool
 battlefield.cards[].phaseInLockedBy	custom(uuid.UUID)
 battlefield.cards[].phaseInOnPlaneswalk	bool
+battlefield.cards[].phaseInOnVisitRollAtMost	number:int
+battlefield.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 battlefield.cards[].phasedOutBy	custom(uuid.UUID)
 battlefield.cards[].phasedOutIndirect	bool
 battlefield.cards[].planarChoices	map:string
@@ -971,6 +973,8 @@ battlefield.cards[].stickers[].print.ticketCost	number:int
 battlefield.cards[].stickers[].print.toughness	number:int
 battlefield.cards[].stickers[].sheet	string
 battlefield.cards[].stickers[].sheetName	string
+battlefield.cards[].storedDice	array
+battlefield.cards[].storedDice[]	number:int
 battlefield.cards[].summonedThisTurn	bool
 battlefield.cards[].surveilled	bool
 battlefield.cards[].suspected	bool
@@ -1756,6 +1760,8 @@ delayedTriggers[].copiesSpell.card.phaseInBarredThroughTurn	number:int
 delayedTriggers[].copiesSpell.card.phaseInBarredWhileTapped	bool
 delayedTriggers[].copiesSpell.card.phaseInLockedBy	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.phaseInOnPlaneswalk	bool
+delayedTriggers[].copiesSpell.card.phaseInOnVisitRollAtMost	number:int
+delayedTriggers[].copiesSpell.card.phaseInOnVisitRollBy	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.phasedOutBy	custom(uuid.UUID)
 delayedTriggers[].copiesSpell.card.phasedOutIndirect	bool
 delayedTriggers[].copiesSpell.card.planarChoices	map:string
@@ -1993,6 +1999,8 @@ delayedTriggers[].copiesSpell.card.stickers[].print.ticketCost	number:int
 delayedTriggers[].copiesSpell.card.stickers[].print.toughness	number:int
 delayedTriggers[].copiesSpell.card.stickers[].sheet	string
 delayedTriggers[].copiesSpell.card.stickers[].sheetName	string
+delayedTriggers[].copiesSpell.card.storedDice	array
+delayedTriggers[].copiesSpell.card.storedDice[]	number:int
 delayedTriggers[].copiesSpell.card.summonedThisTurn	bool
 delayedTriggers[].copiesSpell.card.surveilled	bool
 delayedTriggers[].copiesSpell.card.suspected	bool
@@ -3196,6 +3204,8 @@ enteringTokens[].phaseInBarredThroughTurn	number:int
 enteringTokens[].phaseInBarredWhileTapped	bool
 enteringTokens[].phaseInLockedBy	custom(uuid.UUID)
 enteringTokens[].phaseInOnPlaneswalk	bool
+enteringTokens[].phaseInOnVisitRollAtMost	number:int
+enteringTokens[].phaseInOnVisitRollBy	custom(uuid.UUID)
 enteringTokens[].phasedOutBy	custom(uuid.UUID)
 enteringTokens[].phasedOutIndirect	bool
 enteringTokens[].planarChoices	map:string
@@ -3433,6 +3443,8 @@ enteringTokens[].stickers[].print.ticketCost	number:int
 enteringTokens[].stickers[].print.toughness	number:int
 enteringTokens[].stickers[].sheet	string
 enteringTokens[].stickers[].sheetName	string
+enteringTokens[].storedDice	array
+enteringTokens[].storedDice[]	number:int
 enteringTokens[].summonedThisTurn	bool
 enteringTokens[].surveilled	bool
 enteringTokens[].suspected	bool
@@ -4277,6 +4289,8 @@ exile.cards[].phaseInBarredThroughTurn	number:int
 exile.cards[].phaseInBarredWhileTapped	bool
 exile.cards[].phaseInLockedBy	custom(uuid.UUID)
 exile.cards[].phaseInOnPlaneswalk	bool
+exile.cards[].phaseInOnVisitRollAtMost	number:int
+exile.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 exile.cards[].phasedOutBy	custom(uuid.UUID)
 exile.cards[].phasedOutIndirect	bool
 exile.cards[].planarChoices	map:string
@@ -4514,6 +4528,8 @@ exile.cards[].stickers[].print.ticketCost	number:int
 exile.cards[].stickers[].print.toughness	number:int
 exile.cards[].stickers[].sheet	string
 exile.cards[].stickers[].sheetName	string
+exile.cards[].storedDice	array
+exile.cards[].storedDice[]	number:int
 exile.cards[].summonedThisTurn	bool
 exile.cards[].surveilled	bool
 exile.cards[].suspected	bool
@@ -14230,6 +14246,8 @@ frozenEntries[].event.keywordActionTail.armyToken.phaseInBarredThroughTurn	numbe
 frozenEntries[].event.keywordActionTail.armyToken.phaseInBarredWhileTapped	bool
 frozenEntries[].event.keywordActionTail.armyToken.phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.phaseInOnPlaneswalk	bool
+frozenEntries[].event.keywordActionTail.armyToken.phaseInOnVisitRollAtMost	number:int
+frozenEntries[].event.keywordActionTail.armyToken.phaseInOnVisitRollBy	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.keywordActionTail.armyToken.phasedOutIndirect	bool
 frozenEntries[].event.keywordActionTail.armyToken.planarChoices	map:string
@@ -14467,6 +14485,8 @@ frozenEntries[].event.keywordActionTail.armyToken.stickers[].print.ticketCost	nu
 frozenEntries[].event.keywordActionTail.armyToken.stickers[].print.toughness	number:int
 frozenEntries[].event.keywordActionTail.armyToken.stickers[].sheet	string
 frozenEntries[].event.keywordActionTail.armyToken.stickers[].sheetName	string
+frozenEntries[].event.keywordActionTail.armyToken.storedDice	array
+frozenEntries[].event.keywordActionTail.armyToken.storedDice[]	number:int
 frozenEntries[].event.keywordActionTail.armyToken.summonedThisTurn	bool
 frozenEntries[].event.keywordActionTail.armyToken.surveilled	bool
 frozenEntries[].event.keywordActionTail.armyToken.suspected	bool
@@ -17599,6 +17619,8 @@ frozenEntries[].event.millTail.run.planned[].phaseInBarredThroughTurn	number:int
 frozenEntries[].event.millTail.run.planned[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.millTail.run.planned[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].phaseInOnPlaneswalk	bool
+frozenEntries[].event.millTail.run.planned[].phaseInOnVisitRollAtMost	number:int
+frozenEntries[].event.millTail.run.planned[].phaseInOnVisitRollBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.planned[].phasedOutIndirect	bool
 frozenEntries[].event.millTail.run.planned[].planarChoices	map:string
@@ -17836,6 +17858,8 @@ frozenEntries[].event.millTail.run.planned[].stickers[].print.ticketCost	number:
 frozenEntries[].event.millTail.run.planned[].stickers[].print.toughness	number:int
 frozenEntries[].event.millTail.run.planned[].stickers[].sheet	string
 frozenEntries[].event.millTail.run.planned[].stickers[].sheetName	string
+frozenEntries[].event.millTail.run.planned[].storedDice	array
+frozenEntries[].event.millTail.run.planned[].storedDice[]	number:int
 frozenEntries[].event.millTail.run.planned[].summonedThisTurn	bool
 frozenEntries[].event.millTail.run.planned[].surveilled	bool
 frozenEntries[].event.millTail.run.planned[].suspected	bool
@@ -18551,6 +18575,8 @@ frozenEntries[].event.millTail.run.seen[].phaseInBarredThroughTurn	number:int
 frozenEntries[].event.millTail.run.seen[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.millTail.run.seen[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].phaseInOnPlaneswalk	bool
+frozenEntries[].event.millTail.run.seen[].phaseInOnVisitRollAtMost	number:int
+frozenEntries[].event.millTail.run.seen[].phaseInOnVisitRollBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.millTail.run.seen[].phasedOutIndirect	bool
 frozenEntries[].event.millTail.run.seen[].planarChoices	map:string
@@ -18788,6 +18814,8 @@ frozenEntries[].event.millTail.run.seen[].stickers[].print.ticketCost	number:int
 frozenEntries[].event.millTail.run.seen[].stickers[].print.toughness	number:int
 frozenEntries[].event.millTail.run.seen[].stickers[].sheet	string
 frozenEntries[].event.millTail.run.seen[].stickers[].sheetName	string
+frozenEntries[].event.millTail.run.seen[].storedDice	array
+frozenEntries[].event.millTail.run.seen[].storedDice[]	number:int
 frozenEntries[].event.millTail.run.seen[].summonedThisTurn	bool
 frozenEntries[].event.millTail.run.seen[].surveilled	bool
 frozenEntries[].event.millTail.run.seen[].suspected	bool
@@ -21935,6 +21963,8 @@ frozenEntries[].event.tokenGroups[].template.phaseInBarredThroughTurn	number:int
 frozenEntries[].event.tokenGroups[].template.phaseInBarredWhileTapped	bool
 frozenEntries[].event.tokenGroups[].template.phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.phaseInOnPlaneswalk	bool
+frozenEntries[].event.tokenGroups[].template.phaseInOnVisitRollAtMost	number:int
+frozenEntries[].event.tokenGroups[].template.phaseInOnVisitRollBy	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.tokenGroups[].template.phasedOutIndirect	bool
 frozenEntries[].event.tokenGroups[].template.planarChoices	map:string
@@ -22172,6 +22202,8 @@ frozenEntries[].event.tokenGroups[].template.stickers[].print.ticketCost	number:
 frozenEntries[].event.tokenGroups[].template.stickers[].print.toughness	number:int
 frozenEntries[].event.tokenGroups[].template.stickers[].sheet	string
 frozenEntries[].event.tokenGroups[].template.stickers[].sheetName	string
+frozenEntries[].event.tokenGroups[].template.storedDice	array
+frozenEntries[].event.tokenGroups[].template.storedDice[]	number:int
 frozenEntries[].event.tokenGroups[].template.summonedThisTurn	bool
 frozenEntries[].event.tokenGroups[].template.surveilled	bool
 frozenEntries[].event.tokenGroups[].template.suspected	bool
@@ -23698,6 +23730,8 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInBarredThroughTu
 frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInBarredWhileTapped	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInOnPlaneswalk	bool
+frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInOnVisitRollAtMost	number:int
+frozenEntries[].event.tokensAfterMove[].groups[].template.phaseInOnVisitRollBy	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.tokensAfterMove[].groups[].template.phasedOutIndirect	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.planarChoices	map:string
@@ -23935,6 +23969,8 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.stickers[].print.ticke
 frozenEntries[].event.tokensAfterMove[].groups[].template.stickers[].print.toughness	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.stickers[].sheet	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.stickers[].sheetName	string
+frozenEntries[].event.tokensAfterMove[].groups[].template.storedDice	array
+frozenEntries[].event.tokensAfterMove[].groups[].template.storedDice[]	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.summonedThisTurn	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.surveilled	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.suspected	bool
@@ -24664,6 +24700,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInBarredThroughTur
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInOnPlaneswalk	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInOnVisitRollAtMost	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phaseInOnVisitRollBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].phasedOutIndirect	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].planarChoices	map:string
@@ -24901,6 +24939,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].stickers[].print.ticket
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].stickers[].print.toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].stickers[].sheet	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].stickers[].sheetName	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].storedDice	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].storedDice[]	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].summonedThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].surveilled	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].suspected	bool
@@ -25616,6 +25656,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInBarredThroughTurn	n
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInOnPlaneswalk	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInOnVisitRollAtMost	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phaseInOnVisitRollBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].phasedOutIndirect	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].planarChoices	map:string
@@ -25853,6 +25895,8 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].stickers[].print.ticketCos
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].stickers[].print.toughness	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].stickers[].sheet	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].stickers[].sheetName	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].storedDice	array
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].storedDice[]	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].summonedThisTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].surveilled	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].suspected	bool
@@ -30665,6 +30709,8 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInBarredThroughTurn	numb
 frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInBarredWhileTapped	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInLockedBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInOnPlaneswalk	bool
+frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInOnVisitRollAtMost	number:int
+frozenEntries[].event.zoneRoute.simultaneousExit[].phaseInOnVisitRollBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].phasedOutBy	custom(uuid.UUID)
 frozenEntries[].event.zoneRoute.simultaneousExit[].phasedOutIndirect	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].planarChoices	map:string
@@ -30902,6 +30948,8 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].stickers[].print.ticketCost	n
 frozenEntries[].event.zoneRoute.simultaneousExit[].stickers[].print.toughness	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].stickers[].sheet	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].stickers[].sheetName	string
+frozenEntries[].event.zoneRoute.simultaneousExit[].storedDice	array
+frozenEntries[].event.zoneRoute.simultaneousExit[].storedDice[]	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].summonedThisTurn	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].surveilled	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].suspected	bool
@@ -32973,6 +33021,8 @@ lastKnownStack[].card.phaseInBarredThroughTurn	number:int
 lastKnownStack[].card.phaseInBarredWhileTapped	bool
 lastKnownStack[].card.phaseInLockedBy	custom(uuid.UUID)
 lastKnownStack[].card.phaseInOnPlaneswalk	bool
+lastKnownStack[].card.phaseInOnVisitRollAtMost	number:int
+lastKnownStack[].card.phaseInOnVisitRollBy	custom(uuid.UUID)
 lastKnownStack[].card.phasedOutBy	custom(uuid.UUID)
 lastKnownStack[].card.phasedOutIndirect	bool
 lastKnownStack[].card.planarChoices	map:string
@@ -33210,6 +33260,8 @@ lastKnownStack[].card.stickers[].print.ticketCost	number:int
 lastKnownStack[].card.stickers[].print.toughness	number:int
 lastKnownStack[].card.stickers[].sheet	string
 lastKnownStack[].card.stickers[].sheetName	string
+lastKnownStack[].card.storedDice	array
+lastKnownStack[].card.storedDice[]	number:int
 lastKnownStack[].card.summonedThisTurn	bool
 lastKnownStack[].card.surveilled	bool
 lastKnownStack[].card.suspected	bool
@@ -34461,6 +34513,8 @@ match.decks[].fixed[].phaseInBarredThroughTurn	number:int
 match.decks[].fixed[].phaseInBarredWhileTapped	bool
 match.decks[].fixed[].phaseInLockedBy	custom(uuid.UUID)
 match.decks[].fixed[].phaseInOnPlaneswalk	bool
+match.decks[].fixed[].phaseInOnVisitRollAtMost	number:int
+match.decks[].fixed[].phaseInOnVisitRollBy	custom(uuid.UUID)
 match.decks[].fixed[].phasedOutBy	custom(uuid.UUID)
 match.decks[].fixed[].phasedOutIndirect	bool
 match.decks[].fixed[].planarChoices	map:string
@@ -34698,6 +34752,8 @@ match.decks[].fixed[].stickers[].print.ticketCost	number:int
 match.decks[].fixed[].stickers[].print.toughness	number:int
 match.decks[].fixed[].stickers[].sheet	string
 match.decks[].fixed[].stickers[].sheetName	string
+match.decks[].fixed[].storedDice	array
+match.decks[].fixed[].storedDice[]	number:int
 match.decks[].fixed[].summonedThisTurn	bool
 match.decks[].fixed[].surveilled	bool
 match.decks[].fixed[].suspected	bool
@@ -35411,6 +35467,8 @@ match.decks[].main[].phaseInBarredThroughTurn	number:int
 match.decks[].main[].phaseInBarredWhileTapped	bool
 match.decks[].main[].phaseInLockedBy	custom(uuid.UUID)
 match.decks[].main[].phaseInOnPlaneswalk	bool
+match.decks[].main[].phaseInOnVisitRollAtMost	number:int
+match.decks[].main[].phaseInOnVisitRollBy	custom(uuid.UUID)
 match.decks[].main[].phasedOutBy	custom(uuid.UUID)
 match.decks[].main[].phasedOutIndirect	bool
 match.decks[].main[].planarChoices	map:string
@@ -35648,6 +35706,8 @@ match.decks[].main[].stickers[].print.ticketCost	number:int
 match.decks[].main[].stickers[].print.toughness	number:int
 match.decks[].main[].stickers[].sheet	string
 match.decks[].main[].stickers[].sheetName	string
+match.decks[].main[].storedDice	array
+match.decks[].main[].storedDice[]	number:int
 match.decks[].main[].summonedThisTurn	bool
 match.decks[].main[].surveilled	bool
 match.decks[].main[].suspected	bool
@@ -36364,6 +36424,8 @@ match.decks[].side[].phaseInBarredThroughTurn	number:int
 match.decks[].side[].phaseInBarredWhileTapped	bool
 match.decks[].side[].phaseInLockedBy	custom(uuid.UUID)
 match.decks[].side[].phaseInOnPlaneswalk	bool
+match.decks[].side[].phaseInOnVisitRollAtMost	number:int
+match.decks[].side[].phaseInOnVisitRollBy	custom(uuid.UUID)
 match.decks[].side[].phasedOutBy	custom(uuid.UUID)
 match.decks[].side[].phasedOutIndirect	bool
 match.decks[].side[].planarChoices	map:string
@@ -36601,6 +36663,8 @@ match.decks[].side[].stickers[].print.ticketCost	number:int
 match.decks[].side[].stickers[].print.toughness	number:int
 match.decks[].side[].stickers[].sheet	string
 match.decks[].side[].stickers[].sheetName	string
+match.decks[].side[].storedDice	array
+match.decks[].side[].storedDice[]	number:int
 match.decks[].side[].summonedThisTurn	bool
 match.decks[].side[].surveilled	bool
 match.decks[].side[].suspected	bool
@@ -45209,6 +45273,8 @@ movesAwaitingTokens[].keywordActionTail.armyToken.phaseInBarredThroughTurn	numbe
 movesAwaitingTokens[].keywordActionTail.armyToken.phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.phaseInOnPlaneswalk	bool
+movesAwaitingTokens[].keywordActionTail.armyToken.phaseInOnVisitRollAtMost	number:int
+movesAwaitingTokens[].keywordActionTail.armyToken.phaseInOnVisitRollBy	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].keywordActionTail.armyToken.phasedOutIndirect	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.planarChoices	map:string
@@ -45446,6 +45512,8 @@ movesAwaitingTokens[].keywordActionTail.armyToken.stickers[].print.ticketCost	nu
 movesAwaitingTokens[].keywordActionTail.armyToken.stickers[].print.toughness	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.stickers[].sheet	string
 movesAwaitingTokens[].keywordActionTail.armyToken.stickers[].sheetName	string
+movesAwaitingTokens[].keywordActionTail.armyToken.storedDice	array
+movesAwaitingTokens[].keywordActionTail.armyToken.storedDice[]	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.summonedThisTurn	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.surveilled	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.suspected	bool
@@ -48578,6 +48646,8 @@ movesAwaitingTokens[].millTail.run.planned[].phaseInBarredThroughTurn	number:int
 movesAwaitingTokens[].millTail.run.planned[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].millTail.run.planned[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].phaseInOnPlaneswalk	bool
+movesAwaitingTokens[].millTail.run.planned[].phaseInOnVisitRollAtMost	number:int
+movesAwaitingTokens[].millTail.run.planned[].phaseInOnVisitRollBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.planned[].phasedOutIndirect	bool
 movesAwaitingTokens[].millTail.run.planned[].planarChoices	map:string
@@ -48815,6 +48885,8 @@ movesAwaitingTokens[].millTail.run.planned[].stickers[].print.ticketCost	number:
 movesAwaitingTokens[].millTail.run.planned[].stickers[].print.toughness	number:int
 movesAwaitingTokens[].millTail.run.planned[].stickers[].sheet	string
 movesAwaitingTokens[].millTail.run.planned[].stickers[].sheetName	string
+movesAwaitingTokens[].millTail.run.planned[].storedDice	array
+movesAwaitingTokens[].millTail.run.planned[].storedDice[]	number:int
 movesAwaitingTokens[].millTail.run.planned[].summonedThisTurn	bool
 movesAwaitingTokens[].millTail.run.planned[].surveilled	bool
 movesAwaitingTokens[].millTail.run.planned[].suspected	bool
@@ -49530,6 +49602,8 @@ movesAwaitingTokens[].millTail.run.seen[].phaseInBarredThroughTurn	number:int
 movesAwaitingTokens[].millTail.run.seen[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].millTail.run.seen[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].phaseInOnPlaneswalk	bool
+movesAwaitingTokens[].millTail.run.seen[].phaseInOnVisitRollAtMost	number:int
+movesAwaitingTokens[].millTail.run.seen[].phaseInOnVisitRollBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].millTail.run.seen[].phasedOutIndirect	bool
 movesAwaitingTokens[].millTail.run.seen[].planarChoices	map:string
@@ -49767,6 +49841,8 @@ movesAwaitingTokens[].millTail.run.seen[].stickers[].print.ticketCost	number:int
 movesAwaitingTokens[].millTail.run.seen[].stickers[].print.toughness	number:int
 movesAwaitingTokens[].millTail.run.seen[].stickers[].sheet	string
 movesAwaitingTokens[].millTail.run.seen[].stickers[].sheetName	string
+movesAwaitingTokens[].millTail.run.seen[].storedDice	array
+movesAwaitingTokens[].millTail.run.seen[].storedDice[]	number:int
 movesAwaitingTokens[].millTail.run.seen[].summonedThisTurn	bool
 movesAwaitingTokens[].millTail.run.seen[].surveilled	bool
 movesAwaitingTokens[].millTail.run.seen[].suspected	bool
@@ -52914,6 +52990,8 @@ movesAwaitingTokens[].tokenGroups[].template.phaseInBarredThroughTurn	number:int
 movesAwaitingTokens[].tokenGroups[].template.phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].tokenGroups[].template.phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.phaseInOnPlaneswalk	bool
+movesAwaitingTokens[].tokenGroups[].template.phaseInOnVisitRollAtMost	number:int
+movesAwaitingTokens[].tokenGroups[].template.phaseInOnVisitRollBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokenGroups[].template.phasedOutIndirect	bool
 movesAwaitingTokens[].tokenGroups[].template.planarChoices	map:string
@@ -53151,6 +53229,8 @@ movesAwaitingTokens[].tokenGroups[].template.stickers[].print.ticketCost	number:
 movesAwaitingTokens[].tokenGroups[].template.stickers[].print.toughness	number:int
 movesAwaitingTokens[].tokenGroups[].template.stickers[].sheet	string
 movesAwaitingTokens[].tokenGroups[].template.stickers[].sheetName	string
+movesAwaitingTokens[].tokenGroups[].template.storedDice	array
+movesAwaitingTokens[].tokenGroups[].template.storedDice[]	number:int
 movesAwaitingTokens[].tokenGroups[].template.summonedThisTurn	bool
 movesAwaitingTokens[].tokenGroups[].template.surveilled	bool
 movesAwaitingTokens[].tokenGroups[].template.suspected	bool
@@ -54677,6 +54757,8 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInBarredThroughTu
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInOnPlaneswalk	bool
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInOnVisitRollAtMost	number:int
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.phaseInOnVisitRollBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.phasedOutIndirect	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.planarChoices	map:string
@@ -54914,6 +54996,8 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.stickers[].print.ticke
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.stickers[].print.toughness	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.stickers[].sheet	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.stickers[].sheetName	string
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.storedDice	array
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.storedDice[]	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.summonedThisTurn	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.surveilled	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.suspected	bool
@@ -55643,6 +55727,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInBarredThroughTur
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInOnPlaneswalk	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInOnVisitRollAtMost	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phaseInOnVisitRollBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].phasedOutIndirect	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].planarChoices	map:string
@@ -55880,6 +55966,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].stickers[].print.ticket
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].stickers[].print.toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].stickers[].sheet	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].stickers[].sheetName	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].storedDice	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].storedDice[]	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].summonedThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].surveilled	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].suspected	bool
@@ -56595,6 +56683,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInBarredThroughTurn	n
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInOnPlaneswalk	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInOnVisitRollAtMost	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phaseInOnVisitRollBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].phasedOutIndirect	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].planarChoices	map:string
@@ -56832,6 +56922,8 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].stickers[].print.ticketCos
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].stickers[].print.toughness	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].stickers[].sheet	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].stickers[].sheetName	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].storedDice	array
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].storedDice[]	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].summonedThisTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].surveilled	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].suspected	bool
@@ -61644,6 +61736,8 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInBarredThroughTurn	numb
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInBarredWhileTapped	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInLockedBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInOnPlaneswalk	bool
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInOnVisitRollAtMost	number:int
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].phaseInOnVisitRollBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phasedOutBy	custom(uuid.UUID)
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].phasedOutIndirect	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].planarChoices	map:string
@@ -61881,6 +61975,8 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].stickers[].print.ticketCost	n
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].stickers[].print.toughness	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].stickers[].sheet	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].stickers[].sheetName	string
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].storedDice	array
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].storedDice[]	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].summonedThisTurn	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].surveilled	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].suspected	bool
@@ -64322,6 +64418,8 @@ pendingChoices[].attackSplit.settled.chosen[].template.phaseInBarredThroughTurn	
 pendingChoices[].attackSplit.settled.chosen[].template.phaseInBarredWhileTapped	bool
 pendingChoices[].attackSplit.settled.chosen[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.phaseInOnPlaneswalk	bool
+pendingChoices[].attackSplit.settled.chosen[].template.phaseInOnVisitRollAtMost	number:int
+pendingChoices[].attackSplit.settled.chosen[].template.phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.chosen[].template.phasedOutIndirect	bool
 pendingChoices[].attackSplit.settled.chosen[].template.planarChoices	map:string
@@ -64559,6 +64657,8 @@ pendingChoices[].attackSplit.settled.chosen[].template.stickers[].print.ticketCo
 pendingChoices[].attackSplit.settled.chosen[].template.stickers[].print.toughness	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.stickers[].sheet	string
 pendingChoices[].attackSplit.settled.chosen[].template.stickers[].sheetName	string
+pendingChoices[].attackSplit.settled.chosen[].template.storedDice	array
+pendingChoices[].attackSplit.settled.chosen[].template.storedDice[]	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.summonedThisTurn	bool
 pendingChoices[].attackSplit.settled.chosen[].template.surveilled	bool
 pendingChoices[].attackSplit.settled.chosen[].template.suspected	bool
@@ -65294,6 +65394,8 @@ pendingChoices[].attackSplit.settled.groups[].template.phaseInBarredThroughTurn	
 pendingChoices[].attackSplit.settled.groups[].template.phaseInBarredWhileTapped	bool
 pendingChoices[].attackSplit.settled.groups[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.phaseInOnPlaneswalk	bool
+pendingChoices[].attackSplit.settled.groups[].template.phaseInOnVisitRollAtMost	number:int
+pendingChoices[].attackSplit.settled.groups[].template.phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.settled.groups[].template.phasedOutIndirect	bool
 pendingChoices[].attackSplit.settled.groups[].template.planarChoices	map:string
@@ -65531,6 +65633,8 @@ pendingChoices[].attackSplit.settled.groups[].template.stickers[].print.ticketCo
 pendingChoices[].attackSplit.settled.groups[].template.stickers[].print.toughness	number:int
 pendingChoices[].attackSplit.settled.groups[].template.stickers[].sheet	string
 pendingChoices[].attackSplit.settled.groups[].template.stickers[].sheetName	string
+pendingChoices[].attackSplit.settled.groups[].template.storedDice	array
+pendingChoices[].attackSplit.settled.groups[].template.storedDice[]	number:int
 pendingChoices[].attackSplit.settled.groups[].template.summonedThisTurn	bool
 pendingChoices[].attackSplit.settled.groups[].template.surveilled	bool
 pendingChoices[].attackSplit.settled.groups[].template.suspected	bool
@@ -67037,6 +67141,8 @@ pendingChoices[].attackSplit.template.phaseInBarredThroughTurn	number:int
 pendingChoices[].attackSplit.template.phaseInBarredWhileTapped	bool
 pendingChoices[].attackSplit.template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.phaseInOnPlaneswalk	bool
+pendingChoices[].attackSplit.template.phaseInOnVisitRollAtMost	number:int
+pendingChoices[].attackSplit.template.phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].attackSplit.template.phasedOutIndirect	bool
 pendingChoices[].attackSplit.template.planarChoices	map:string
@@ -67274,6 +67380,8 @@ pendingChoices[].attackSplit.template.stickers[].print.ticketCost	number:int
 pendingChoices[].attackSplit.template.stickers[].print.toughness	number:int
 pendingChoices[].attackSplit.template.stickers[].sheet	string
 pendingChoices[].attackSplit.template.stickers[].sheetName	string
+pendingChoices[].attackSplit.template.storedDice	array
+pendingChoices[].attackSplit.template.storedDice[]	number:int
 pendingChoices[].attackSplit.template.summonedThisTurn	bool
 pendingChoices[].attackSplit.template.surveilled	bool
 pendingChoices[].attackSplit.template.suspected	bool
@@ -68444,6 +68552,8 @@ pendingChoices[].copyWalk.src.phaseInBarredThroughTurn	number:int
 pendingChoices[].copyWalk.src.phaseInBarredWhileTapped	bool
 pendingChoices[].copyWalk.src.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.phaseInOnPlaneswalk	bool
+pendingChoices[].copyWalk.src.phaseInOnVisitRollAtMost	number:int
+pendingChoices[].copyWalk.src.phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].copyWalk.src.phasedOutIndirect	bool
 pendingChoices[].copyWalk.src.planarChoices	map:string
@@ -68681,6 +68791,8 @@ pendingChoices[].copyWalk.src.stickers[].print.ticketCost	number:int
 pendingChoices[].copyWalk.src.stickers[].print.toughness	number:int
 pendingChoices[].copyWalk.src.stickers[].sheet	string
 pendingChoices[].copyWalk.src.stickers[].sheetName	string
+pendingChoices[].copyWalk.src.storedDice	array
+pendingChoices[].copyWalk.src.storedDice[]	number:int
 pendingChoices[].copyWalk.src.summonedThisTurn	bool
 pendingChoices[].copyWalk.src.surveilled	bool
 pendingChoices[].copyWalk.src.suspected	bool
@@ -69190,6 +69302,8 @@ pendingChoices[].declineLabel	string
 pendingChoices[].diceRoll	object
 pendingChoices[].diceRoll.adjust	array
 pendingChoices[].diceRoll.adjust[]	number:int
+pendingChoices[].diceRoll.exchanged	array
+pendingChoices[].diceRoll.exchanged[]	custom(uuid.UUID)
 pendingChoices[].diceRoll.ignoreLowest	number:int
 pendingChoices[].diceRoll.modifier	number:int
 pendingChoices[].diceRoll.n	number:int
@@ -69198,6 +69312,8 @@ pendingChoices[].diceRoll.ordered[]	object
 pendingChoices[].diceRoll.ordered[].chooser	custom(uuid.UUID)
 pendingChoices[].diceRoll.ordered[].label	string
 pendingChoices[].diceRoll.ordered[].source	custom(uuid.UUID)
+pendingChoices[].diceRoll.pairs	array
+pendingChoices[].diceRoll.pairs[]	bool
 pendingChoices[].diceRoll.passed	array
 pendingChoices[].diceRoll.passed[]	custom(uuid.UUID)
 pendingChoices[].diceRoll.pending	array
@@ -69217,6 +69333,7 @@ pendingChoices[].diceRoll.several.slot	number:int
 pendingChoices[].diceRoll.sides	number:int
 pendingChoices[].diceRoll.source	custom(uuid.UUID)
 pendingChoices[].diceRoll.stage	number:int
+pendingChoices[].diceRoll.summed	number:int
 pendingChoices[].diceRoll.then	object
 pendingChoices[].diceRoll.then.asked	object
 pendingChoices[].diceRoll.then.asked.controller	custom(uuid.UUID)
@@ -84016,6 +84133,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInBarr
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInOnPlaneswalk	bool
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInOnVisitRollAtMost	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.phasedOutIndirect	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.planarChoices	map:string
@@ -84253,6 +84372,8 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.stickers[].
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.stickers[].sheet	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.stickers[].sheetName	string
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.storedDice	array
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.storedDice[]	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.summonedThisTurn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.surveilled	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.suspected	bool
@@ -87385,6 +87506,8 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInBarredThr
 pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInOnPlaneswalk	bool
+pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInOnVisitRollAtMost	number:int
+pendingChoices[].replacementResume.event.millTail.run.planned[].phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.planned[].phasedOutIndirect	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].planarChoices	map:string
@@ -87622,6 +87745,8 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].stickers[].print
 pendingChoices[].replacementResume.event.millTail.run.planned[].stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].stickers[].sheet	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].stickers[].sheetName	string
+pendingChoices[].replacementResume.event.millTail.run.planned[].storedDice	array
+pendingChoices[].replacementResume.event.millTail.run.planned[].storedDice[]	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].summonedThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].surveilled	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].suspected	bool
@@ -88337,6 +88462,8 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInBarredThroug
 pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInOnPlaneswalk	bool
+pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInOnVisitRollAtMost	number:int
+pendingChoices[].replacementResume.event.millTail.run.seen[].phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.millTail.run.seen[].phasedOutIndirect	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].planarChoices	map:string
@@ -88574,6 +88701,8 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].stickers[].print.ti
 pendingChoices[].replacementResume.event.millTail.run.seen[].stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].stickers[].sheet	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].stickers[].sheetName	string
+pendingChoices[].replacementResume.event.millTail.run.seen[].storedDice	array
+pendingChoices[].replacementResume.event.millTail.run.seen[].storedDice[]	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].summonedThisTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].surveilled	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].suspected	bool
@@ -91721,6 +91850,8 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInBarredThr
 pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInOnPlaneswalk	bool
+pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInOnVisitRollAtMost	number:int
+pendingChoices[].replacementResume.event.tokenGroups[].template.phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokenGroups[].template.phasedOutIndirect	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.planarChoices	map:string
@@ -91958,6 +92089,8 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.stickers[].print
 pendingChoices[].replacementResume.event.tokenGroups[].template.stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.stickers[].sheet	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.stickers[].sheetName	string
+pendingChoices[].replacementResume.event.tokenGroups[].template.storedDice	array
+pendingChoices[].replacementResume.event.tokenGroups[].template.storedDice[]	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.summonedThisTurn	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.surveilled	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.suspected	bool
@@ -93484,6 +93617,8 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.pha
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInOnPlaneswalk	bool
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInOnVisitRollAtMost	number:int
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.phasedOutIndirect	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.planarChoices	map:string
@@ -93721,6 +93856,8 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.sti
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.stickers[].sheet	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.stickers[].sheetName	string
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.storedDice	array
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.storedDice[]	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.summonedThisTurn	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.surveilled	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.suspected	bool
@@ -94450,6 +94587,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phas
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInOnPlaneswalk	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInOnVisitRollAtMost	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].phasedOutIndirect	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].planarChoices	map:string
@@ -94687,6 +94826,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].stic
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].stickers[].sheet	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].stickers[].sheetName	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].storedDice	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].storedDice[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].summonedThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].surveilled	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].suspected	bool
@@ -95402,6 +95543,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseIn
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInOnPlaneswalk	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInOnVisitRollAtMost	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].phasedOutIndirect	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].planarChoices	map:string
@@ -95639,6 +95782,8 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].sticker
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].stickers[].sheet	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].stickers[].sheetName	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].storedDice	array
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].storedDice[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].summonedThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].surveilled	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].suspected	bool
@@ -100451,6 +100596,8 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInBar
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInBarredWhileTapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInOnPlaneswalk	bool
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInOnVisitRollAtMost	number:int
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phasedOutBy	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].phasedOutIndirect	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].planarChoices	map:string
@@ -100688,6 +100835,8 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].stickers[]
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].stickers[].print.toughness	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].stickers[].sheet	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].stickers[].sheetName	string
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].storedDice	array
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].storedDice[]	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].summonedThisTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].surveilled	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].suspected	bool
@@ -103895,6 +104044,8 @@ pendingChoices[].targetWalk.frame.source.phaseInBarredThroughTurn	number:int
 pendingChoices[].targetWalk.frame.source.phaseInBarredWhileTapped	bool
 pendingChoices[].targetWalk.frame.source.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.phaseInOnPlaneswalk	bool
+pendingChoices[].targetWalk.frame.source.phaseInOnVisitRollAtMost	number:int
+pendingChoices[].targetWalk.frame.source.phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].targetWalk.frame.source.phasedOutIndirect	bool
 pendingChoices[].targetWalk.frame.source.planarChoices	map:string
@@ -104132,6 +104283,8 @@ pendingChoices[].targetWalk.frame.source.stickers[].print.ticketCost	number:int
 pendingChoices[].targetWalk.frame.source.stickers[].print.toughness	number:int
 pendingChoices[].targetWalk.frame.source.stickers[].sheet	string
 pendingChoices[].targetWalk.frame.source.stickers[].sheetName	string
+pendingChoices[].targetWalk.frame.source.storedDice	array
+pendingChoices[].targetWalk.frame.source.storedDice[]	number:int
 pendingChoices[].targetWalk.frame.source.summonedThisTurn	bool
 pendingChoices[].targetWalk.frame.source.surveilled	bool
 pendingChoices[].targetWalk.frame.source.suspected	bool
@@ -105448,6 +105601,8 @@ pendingChoices[].triggerFrame.source.phaseInBarredThroughTurn	number:int
 pendingChoices[].triggerFrame.source.phaseInBarredWhileTapped	bool
 pendingChoices[].triggerFrame.source.phaseInLockedBy	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.phaseInOnPlaneswalk	bool
+pendingChoices[].triggerFrame.source.phaseInOnVisitRollAtMost	number:int
+pendingChoices[].triggerFrame.source.phaseInOnVisitRollBy	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.phasedOutBy	custom(uuid.UUID)
 pendingChoices[].triggerFrame.source.phasedOutIndirect	bool
 pendingChoices[].triggerFrame.source.planarChoices	map:string
@@ -105685,6 +105840,8 @@ pendingChoices[].triggerFrame.source.stickers[].print.ticketCost	number:int
 pendingChoices[].triggerFrame.source.stickers[].print.toughness	number:int
 pendingChoices[].triggerFrame.source.stickers[].sheet	string
 pendingChoices[].triggerFrame.source.stickers[].sheetName	string
+pendingChoices[].triggerFrame.source.storedDice	array
+pendingChoices[].triggerFrame.source.storedDice[]	number:int
 pendingChoices[].triggerFrame.source.summonedThisTurn	bool
 pendingChoices[].triggerFrame.source.surveilled	bool
 pendingChoices[].triggerFrame.source.suspected	bool
@@ -107286,6 +107443,8 @@ phasedOut.cards[].phaseInBarredThroughTurn	number:int
 phasedOut.cards[].phaseInBarredWhileTapped	bool
 phasedOut.cards[].phaseInLockedBy	custom(uuid.UUID)
 phasedOut.cards[].phaseInOnPlaneswalk	bool
+phasedOut.cards[].phaseInOnVisitRollAtMost	number:int
+phasedOut.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 phasedOut.cards[].phasedOutBy	custom(uuid.UUID)
 phasedOut.cards[].phasedOutIndirect	bool
 phasedOut.cards[].planarChoices	map:string
@@ -107523,6 +107682,8 @@ phasedOut.cards[].stickers[].print.ticketCost	number:int
 phasedOut.cards[].stickers[].print.toughness	number:int
 phasedOut.cards[].stickers[].sheet	string
 phasedOut.cards[].stickers[].sheetName	string
+phasedOut.cards[].storedDice	array
+phasedOut.cards[].storedDice[]	number:int
 phasedOut.cards[].summonedThisTurn	bool
 phasedOut.cards[].surveilled	bool
 phasedOut.cards[].suspected	bool
@@ -108244,6 +108405,8 @@ planechase.deck.cards[].phaseInBarredThroughTurn	number:int
 planechase.deck.cards[].phaseInBarredWhileTapped	bool
 planechase.deck.cards[].phaseInLockedBy	custom(uuid.UUID)
 planechase.deck.cards[].phaseInOnPlaneswalk	bool
+planechase.deck.cards[].phaseInOnVisitRollAtMost	number:int
+planechase.deck.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 planechase.deck.cards[].phasedOutBy	custom(uuid.UUID)
 planechase.deck.cards[].phasedOutIndirect	bool
 planechase.deck.cards[].planarChoices	map:string
@@ -108481,6 +108644,8 @@ planechase.deck.cards[].stickers[].print.ticketCost	number:int
 planechase.deck.cards[].stickers[].print.toughness	number:int
 planechase.deck.cards[].stickers[].sheet	string
 planechase.deck.cards[].stickers[].sheetName	string
+planechase.deck.cards[].storedDice	array
+planechase.deck.cards[].storedDice[]	number:int
 planechase.deck.cards[].summonedThisTurn	bool
 planechase.deck.cards[].surveilled	bool
 planechase.deck.cards[].suspected	bool
@@ -109199,6 +109364,8 @@ planechase.faceUp.cards[].phaseInBarredThroughTurn	number:int
 planechase.faceUp.cards[].phaseInBarredWhileTapped	bool
 planechase.faceUp.cards[].phaseInLockedBy	custom(uuid.UUID)
 planechase.faceUp.cards[].phaseInOnPlaneswalk	bool
+planechase.faceUp.cards[].phaseInOnVisitRollAtMost	number:int
+planechase.faceUp.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 planechase.faceUp.cards[].phasedOutBy	custom(uuid.UUID)
 planechase.faceUp.cards[].phasedOutIndirect	bool
 planechase.faceUp.cards[].planarChoices	map:string
@@ -109436,6 +109603,8 @@ planechase.faceUp.cards[].stickers[].print.ticketCost	number:int
 planechase.faceUp.cards[].stickers[].print.toughness	number:int
 planechase.faceUp.cards[].stickers[].sheet	string
 planechase.faceUp.cards[].stickers[].sheetName	string
+planechase.faceUp.cards[].storedDice	array
+planechase.faceUp.cards[].storedDice[]	number:int
 planechase.faceUp.cards[].summonedThisTurn	bool
 planechase.faceUp.cards[].surveilled	bool
 planechase.faceUp.cards[].suspected	bool
@@ -110422,6 +110591,8 @@ resolving.card.phaseInBarredThroughTurn	number:int
 resolving.card.phaseInBarredWhileTapped	bool
 resolving.card.phaseInLockedBy	custom(uuid.UUID)
 resolving.card.phaseInOnPlaneswalk	bool
+resolving.card.phaseInOnVisitRollAtMost	number:int
+resolving.card.phaseInOnVisitRollBy	custom(uuid.UUID)
 resolving.card.phasedOutBy	custom(uuid.UUID)
 resolving.card.phasedOutIndirect	bool
 resolving.card.planarChoices	map:string
@@ -110659,6 +110830,8 @@ resolving.card.stickers[].print.ticketCost	number:int
 resolving.card.stickers[].print.toughness	number:int
 resolving.card.stickers[].sheet	string
 resolving.card.stickers[].sheetName	string
+resolving.card.storedDice	array
+resolving.card.storedDice[]	number:int
 resolving.card.summonedThisTurn	bool
 resolving.card.surveilled	bool
 resolving.card.suspected	bool
@@ -112122,6 +112295,8 @@ seats[].attractionDeck.cards[].phaseInBarredThroughTurn	number:int
 seats[].attractionDeck.cards[].phaseInBarredWhileTapped	bool
 seats[].attractionDeck.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].attractionDeck.cards[].phaseInOnPlaneswalk	bool
+seats[].attractionDeck.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].attractionDeck.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].attractionDeck.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].attractionDeck.cards[].phasedOutIndirect	bool
 seats[].attractionDeck.cards[].planarChoices	map:string
@@ -112359,6 +112534,8 @@ seats[].attractionDeck.cards[].stickers[].print.ticketCost	number:int
 seats[].attractionDeck.cards[].stickers[].print.toughness	number:int
 seats[].attractionDeck.cards[].stickers[].sheet	string
 seats[].attractionDeck.cards[].stickers[].sheetName	string
+seats[].attractionDeck.cards[].storedDice	array
+seats[].attractionDeck.cards[].storedDice[]	number:int
 seats[].attractionDeck.cards[].summonedThisTurn	bool
 seats[].attractionDeck.cards[].surveilled	bool
 seats[].attractionDeck.cards[].suspected	bool
@@ -113288,6 +113465,8 @@ seats[].command.cards[].phaseInBarredThroughTurn	number:int
 seats[].command.cards[].phaseInBarredWhileTapped	bool
 seats[].command.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].command.cards[].phaseInOnPlaneswalk	bool
+seats[].command.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].command.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].command.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].command.cards[].phasedOutIndirect	bool
 seats[].command.cards[].planarChoices	map:string
@@ -113525,6 +113704,8 @@ seats[].command.cards[].stickers[].print.ticketCost	number:int
 seats[].command.cards[].stickers[].print.toughness	number:int
 seats[].command.cards[].stickers[].sheet	string
 seats[].command.cards[].stickers[].sheetName	string
+seats[].command.cards[].storedDice	array
+seats[].command.cards[].storedDice[]	number:int
 seats[].command.cards[].summonedThisTurn	bool
 seats[].command.cards[].surveilled	bool
 seats[].command.cards[].suspected	bool
@@ -114245,6 +114426,8 @@ seats[].companion.cards[].phaseInBarredThroughTurn	number:int
 seats[].companion.cards[].phaseInBarredWhileTapped	bool
 seats[].companion.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].companion.cards[].phaseInOnPlaneswalk	bool
+seats[].companion.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].companion.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].companion.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].companion.cards[].phasedOutIndirect	bool
 seats[].companion.cards[].planarChoices	map:string
@@ -114482,6 +114665,8 @@ seats[].companion.cards[].stickers[].print.ticketCost	number:int
 seats[].companion.cards[].stickers[].print.toughness	number:int
 seats[].companion.cards[].stickers[].sheet	string
 seats[].companion.cards[].stickers[].sheetName	string
+seats[].companion.cards[].storedDice	array
+seats[].companion.cards[].storedDice[]	number:int
 seats[].companion.cards[].summonedThisTurn	bool
 seats[].companion.cards[].surveilled	bool
 seats[].companion.cards[].suspected	bool
@@ -115200,6 +115385,8 @@ seats[].contraptionDeck.cards[].phaseInBarredThroughTurn	number:int
 seats[].contraptionDeck.cards[].phaseInBarredWhileTapped	bool
 seats[].contraptionDeck.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].phaseInOnPlaneswalk	bool
+seats[].contraptionDeck.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].contraptionDeck.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].contraptionDeck.cards[].phasedOutIndirect	bool
 seats[].contraptionDeck.cards[].planarChoices	map:string
@@ -115437,6 +115624,8 @@ seats[].contraptionDeck.cards[].stickers[].print.ticketCost	number:int
 seats[].contraptionDeck.cards[].stickers[].print.toughness	number:int
 seats[].contraptionDeck.cards[].stickers[].sheet	string
 seats[].contraptionDeck.cards[].stickers[].sheetName	string
+seats[].contraptionDeck.cards[].storedDice	array
+seats[].contraptionDeck.cards[].storedDice[]	number:int
 seats[].contraptionDeck.cards[].summonedThisTurn	bool
 seats[].contraptionDeck.cards[].surveilled	bool
 seats[].contraptionDeck.cards[].suspected	bool
@@ -116158,6 +116347,8 @@ seats[].departedPermanents[].source.phaseInBarredThroughTurn	number:int
 seats[].departedPermanents[].source.phaseInBarredWhileTapped	bool
 seats[].departedPermanents[].source.phaseInLockedBy	custom(uuid.UUID)
 seats[].departedPermanents[].source.phaseInOnPlaneswalk	bool
+seats[].departedPermanents[].source.phaseInOnVisitRollAtMost	number:int
+seats[].departedPermanents[].source.phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].departedPermanents[].source.phasedOutBy	custom(uuid.UUID)
 seats[].departedPermanents[].source.phasedOutIndirect	bool
 seats[].departedPermanents[].source.planarChoices	map:string
@@ -116395,6 +116586,8 @@ seats[].departedPermanents[].source.stickers[].print.ticketCost	number:int
 seats[].departedPermanents[].source.stickers[].print.toughness	number:int
 seats[].departedPermanents[].source.stickers[].sheet	string
 seats[].departedPermanents[].source.stickers[].sheetName	string
+seats[].departedPermanents[].source.storedDice	array
+seats[].departedPermanents[].source.storedDice[]	number:int
 seats[].departedPermanents[].source.summonedThisTurn	bool
 seats[].departedPermanents[].source.surveilled	bool
 seats[].departedPermanents[].source.suspected	bool
@@ -117139,6 +117332,8 @@ seats[].emblems.cards[].phaseInBarredThroughTurn	number:int
 seats[].emblems.cards[].phaseInBarredWhileTapped	bool
 seats[].emblems.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].emblems.cards[].phaseInOnPlaneswalk	bool
+seats[].emblems.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].emblems.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].emblems.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].emblems.cards[].phasedOutIndirect	bool
 seats[].emblems.cards[].planarChoices	map:string
@@ -117376,6 +117571,8 @@ seats[].emblems.cards[].stickers[].print.ticketCost	number:int
 seats[].emblems.cards[].stickers[].print.toughness	number:int
 seats[].emblems.cards[].stickers[].sheet	string
 seats[].emblems.cards[].stickers[].sheetName	string
+seats[].emblems.cards[].storedDice	array
+seats[].emblems.cards[].storedDice[]	number:int
 seats[].emblems.cards[].summonedThisTurn	bool
 seats[].emblems.cards[].surveilled	bool
 seats[].emblems.cards[].suspected	bool
@@ -118194,6 +118391,8 @@ seats[].graveyard.cards[].phaseInBarredThroughTurn	number:int
 seats[].graveyard.cards[].phaseInBarredWhileTapped	bool
 seats[].graveyard.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].graveyard.cards[].phaseInOnPlaneswalk	bool
+seats[].graveyard.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].graveyard.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].graveyard.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].graveyard.cards[].phasedOutIndirect	bool
 seats[].graveyard.cards[].planarChoices	map:string
@@ -118431,6 +118630,8 @@ seats[].graveyard.cards[].stickers[].print.ticketCost	number:int
 seats[].graveyard.cards[].stickers[].print.toughness	number:int
 seats[].graveyard.cards[].stickers[].sheet	string
 seats[].graveyard.cards[].stickers[].sheetName	string
+seats[].graveyard.cards[].storedDice	array
+seats[].graveyard.cards[].storedDice[]	number:int
 seats[].graveyard.cards[].summonedThisTurn	bool
 seats[].graveyard.cards[].surveilled	bool
 seats[].graveyard.cards[].suspected	bool
@@ -119147,6 +119348,8 @@ seats[].hand.cards[].phaseInBarredThroughTurn	number:int
 seats[].hand.cards[].phaseInBarredWhileTapped	bool
 seats[].hand.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].hand.cards[].phaseInOnPlaneswalk	bool
+seats[].hand.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].hand.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].hand.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].hand.cards[].phasedOutIndirect	bool
 seats[].hand.cards[].planarChoices	map:string
@@ -119384,6 +119587,8 @@ seats[].hand.cards[].stickers[].print.ticketCost	number:int
 seats[].hand.cards[].stickers[].print.toughness	number:int
 seats[].hand.cards[].stickers[].sheet	string
 seats[].hand.cards[].stickers[].sheetName	string
+seats[].hand.cards[].storedDice	array
+seats[].hand.cards[].storedDice[]	number:int
 seats[].hand.cards[].summonedThisTurn	bool
 seats[].hand.cards[].surveilled	bool
 seats[].hand.cards[].suspected	bool
@@ -120105,6 +120310,8 @@ seats[].junkyard.cards[].phaseInBarredThroughTurn	number:int
 seats[].junkyard.cards[].phaseInBarredWhileTapped	bool
 seats[].junkyard.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].junkyard.cards[].phaseInOnPlaneswalk	bool
+seats[].junkyard.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].junkyard.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].junkyard.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].junkyard.cards[].phasedOutIndirect	bool
 seats[].junkyard.cards[].planarChoices	map:string
@@ -120342,6 +120549,8 @@ seats[].junkyard.cards[].stickers[].print.ticketCost	number:int
 seats[].junkyard.cards[].stickers[].print.toughness	number:int
 seats[].junkyard.cards[].stickers[].sheet	string
 seats[].junkyard.cards[].stickers[].sheetName	string
+seats[].junkyard.cards[].storedDice	array
+seats[].junkyard.cards[].storedDice[]	number:int
 seats[].junkyard.cards[].summonedThisTurn	bool
 seats[].junkyard.cards[].surveilled	bool
 seats[].junkyard.cards[].suspected	bool
@@ -121093,6 +121302,8 @@ seats[].library.cards[].phaseInBarredThroughTurn	number:int
 seats[].library.cards[].phaseInBarredWhileTapped	bool
 seats[].library.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].library.cards[].phaseInOnPlaneswalk	bool
+seats[].library.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].library.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].library.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].library.cards[].phasedOutIndirect	bool
 seats[].library.cards[].planarChoices	map:string
@@ -121330,6 +121541,8 @@ seats[].library.cards[].stickers[].print.ticketCost	number:int
 seats[].library.cards[].stickers[].print.toughness	number:int
 seats[].library.cards[].stickers[].sheet	string
 seats[].library.cards[].stickers[].sheetName	string
+seats[].library.cards[].storedDice	array
+seats[].library.cards[].storedDice[]	number:int
 seats[].library.cards[].summonedThisTurn	bool
 seats[].library.cards[].surveilled	bool
 seats[].library.cards[].suspected	bool
@@ -122099,6 +122312,8 @@ seats[].schemeDeck.cards[].phaseInBarredThroughTurn	number:int
 seats[].schemeDeck.cards[].phaseInBarredWhileTapped	bool
 seats[].schemeDeck.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].schemeDeck.cards[].phaseInOnPlaneswalk	bool
+seats[].schemeDeck.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].schemeDeck.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].schemeDeck.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].schemeDeck.cards[].phasedOutIndirect	bool
 seats[].schemeDeck.cards[].planarChoices	map:string
@@ -122336,6 +122551,8 @@ seats[].schemeDeck.cards[].stickers[].print.ticketCost	number:int
 seats[].schemeDeck.cards[].stickers[].print.toughness	number:int
 seats[].schemeDeck.cards[].stickers[].sheet	string
 seats[].schemeDeck.cards[].stickers[].sheetName	string
+seats[].schemeDeck.cards[].storedDice	array
+seats[].schemeDeck.cards[].storedDice[]	number:int
 seats[].schemeDeck.cards[].summonedThisTurn	bool
 seats[].schemeDeck.cards[].surveilled	bool
 seats[].schemeDeck.cards[].suspected	bool
@@ -123054,6 +123271,8 @@ seats[].scrapheap.cards[].phaseInBarredThroughTurn	number:int
 seats[].scrapheap.cards[].phaseInBarredWhileTapped	bool
 seats[].scrapheap.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].scrapheap.cards[].phaseInOnPlaneswalk	bool
+seats[].scrapheap.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].scrapheap.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].scrapheap.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].scrapheap.cards[].phasedOutIndirect	bool
 seats[].scrapheap.cards[].planarChoices	map:string
@@ -123291,6 +123510,8 @@ seats[].scrapheap.cards[].stickers[].print.ticketCost	number:int
 seats[].scrapheap.cards[].stickers[].print.toughness	number:int
 seats[].scrapheap.cards[].stickers[].sheet	string
 seats[].scrapheap.cards[].stickers[].sheetName	string
+seats[].scrapheap.cards[].storedDice	array
+seats[].scrapheap.cards[].storedDice[]	number:int
 seats[].scrapheap.cards[].summonedThisTurn	bool
 seats[].scrapheap.cards[].surveilled	bool
 seats[].scrapheap.cards[].suspected	bool
@@ -124008,6 +124229,8 @@ seats[].sideboard.cards[].phaseInBarredThroughTurn	number:int
 seats[].sideboard.cards[].phaseInBarredWhileTapped	bool
 seats[].sideboard.cards[].phaseInLockedBy	custom(uuid.UUID)
 seats[].sideboard.cards[].phaseInOnPlaneswalk	bool
+seats[].sideboard.cards[].phaseInOnVisitRollAtMost	number:int
+seats[].sideboard.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 seats[].sideboard.cards[].phasedOutBy	custom(uuid.UUID)
 seats[].sideboard.cards[].phasedOutIndirect	bool
 seats[].sideboard.cards[].planarChoices	map:string
@@ -124245,6 +124468,8 @@ seats[].sideboard.cards[].stickers[].print.ticketCost	number:int
 seats[].sideboard.cards[].stickers[].print.toughness	number:int
 seats[].sideboard.cards[].stickers[].sheet	string
 seats[].sideboard.cards[].stickers[].sheetName	string
+seats[].sideboard.cards[].storedDice	array
+seats[].sideboard.cards[].storedDice[]	number:int
 seats[].sideboard.cards[].summonedThisTurn	bool
 seats[].sideboard.cards[].surveilled	bool
 seats[].sideboard.cards[].suspected	bool
@@ -125430,6 +125655,8 @@ stack.cards[].phaseInBarredThroughTurn	number:int
 stack.cards[].phaseInBarredWhileTapped	bool
 stack.cards[].phaseInLockedBy	custom(uuid.UUID)
 stack.cards[].phaseInOnPlaneswalk	bool
+stack.cards[].phaseInOnVisitRollAtMost	number:int
+stack.cards[].phaseInOnVisitRollBy	custom(uuid.UUID)
 stack.cards[].phasedOutBy	custom(uuid.UUID)
 stack.cards[].phasedOutIndirect	bool
 stack.cards[].planarChoices	map:string
@@ -125667,6 +125894,8 @@ stack.cards[].stickers[].print.ticketCost	number:int
 stack.cards[].stickers[].print.toughness	number:int
 stack.cards[].stickers[].sheet	string
 stack.cards[].stickers[].sheetName	string
+stack.cards[].storedDice	array
+stack.cards[].storedDice[]	number:int
 stack.cards[].summonedThisTurn	bool
 stack.cards[].surveilled	bool
 stack.cards[].suspected	bool

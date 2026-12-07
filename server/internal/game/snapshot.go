@@ -1539,6 +1539,11 @@ type cardSnapshot struct {
 	// Vermin's damaged players. Carried for Notes' reason. Old snapshots
 	// have no key and read "nothing recorded".
 	PlayerNotes []PlayerNote `json:"playerNotes,omitempty"`
+	// StoredDice are the dice results stored on this permanent (S9-03):
+	// Centaur of Attention's, Socketed Sprocketer's. Carried for Notes'
+	// reason: they were rolled and nothing can re-derive them. Old
+	// snapshots have no key and read "none stored".
+	StoredDice []int `json:"storedDice,omitempty"`
 	// Devoured is CR 702.82b's count of creatures this permanent
 	// devoured as it entered. Old snapshots have no key and read zero.
 	Devoured int `json:"devoured,omitempty"`
@@ -1822,6 +1827,11 @@ type cardSnapshot struct {
 	// S8-07: Unyaro's "phase out until a player planeswalks". Additive;
 	// absent on every card no such effect names.
 	PhaseInOnPlaneswalk bool `json:"phaseInOnPlaneswalk,omitempty"`
+	// S9-03: Ferris Wheel's "phases out until you roll a 3 or less while
+	// rolling to visit your Attractions". Additive; absent on every card
+	// no such effect names.
+	PhaseInOnVisitRollBy     *uuid.UUID `json:"phaseInOnVisitRollBy,omitempty"`
+	PhaseInOnVisitRollAtMost int        `json:"phaseInOnVisitRollAtMost,omitempty"`
 	// S8-07: Fractured Realities' planes, whose triggers trigger twice.
 	// Additive; absent on every other card.
 	PlanarTriggersTwice bool `json:"planarTriggersTwice,omitempty"`
@@ -3646,6 +3656,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Notes:                      append([]string(nil), c.Notes...),
 		Hosted:                     cloneObjectRefs(c.Hosted),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
+		StoredDice:                 append([]int(nil), c.StoredDice...),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
 		TributePaid:                c.TributePaid,
@@ -3699,6 +3710,8 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
 		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
+		PhaseInOnVisitRollBy:       uuidPtrOrNil(c.PhaseInOnVisitRollBy),
+		PhaseInOnVisitRollAtMost:   c.PhaseInOnVisitRollAtMost,
 		PlanarTriggersTwice:        c.PlanarTriggersTwice,
 		PhasedOutIndirect:          c.PhasedOutIndirect,
 		TapOnPhaseIn:               c.TapOnPhaseIn,
@@ -4919,6 +4932,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Notes:                      append([]string(nil), c.Notes...),
 		Hosted:                     cloneObjectRefs(c.Hosted),
 		PlayerNotes:                copyPlayerNotes(c.PlayerNotes),
+		StoredDice:                 append([]int(nil), c.StoredDice...),
 		Devoured:                   c.Devoured,
 		DevouredTally:              c.DevouredTally,
 		TributePaid:                c.TributePaid,
@@ -4972,6 +4986,8 @@ func restoreCard(c *cardSnapshot) Card {
 		PhaseInBarredThroughTurn:   c.PhaseInBarredThroughTurn,
 		PhaseInBarredWhileTapped:   c.PhaseInBarredWhileTapped,
 		PhaseInOnPlaneswalk:        c.PhaseInOnPlaneswalk,
+		PhaseInOnVisitRollBy:       uuidOrNil(c.PhaseInOnVisitRollBy),
+		PhaseInOnVisitRollAtMost:   c.PhaseInOnVisitRollAtMost,
 		PlanarTriggersTwice:        c.PlanarTriggersTwice,
 		PhasedOutIndirect:          c.PhasedOutIndirect,
 		TapOnPhaseIn:               c.TapOnPhaseIn,

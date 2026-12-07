@@ -164,6 +164,11 @@ func replacementModProblem(m Mod) string {
 		if m.Player == uuid.Nil {
 			return "a rollExtraDieIgnoreOne replacement names no player"
 		}
+	case ModRollTwoSummedNext:
+		// S9-03: The Big Idea names the player who rolls.
+		if m.Player == uuid.Nil {
+			return "a rollTwoSummedNext replacement names no player"
+		}
 	case ModNextDrawExileTopPlay:
 		// #5875: Urabrask, Heretic Praetor names the player who draws.
 		if m.Player == uuid.Nil {
@@ -277,7 +282,7 @@ func scopedReplacementWatches(kind ModKind) []EventKind {
 		return watchZoneMove
 	case ModGainNoLife:
 		return watchLife
-	case ModRollExtraDieIgnoreOne, ModEachRollExtraDieIgnoreOne:
+	case ModRollExtraDieIgnoreOne, ModEachRollExtraDieIgnoreOne, ModRollTwoSummedNext:
 		return watchRollDie
 	case ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
 		return watchDraw
@@ -814,7 +819,7 @@ func scopedReplacementEffect(seq int64, mod int, kind ModKind, label string) Rep
 			case ModPreventCombatDamage, ModPreventDamage, ModPreventNextFromSource, ModPreventNextCombatFromSource,
 				ModPreventFromSource, ModRedirectDamage, ModDamageRemovesCounters,
 				// #4307: the roller orders dice replacements (CR 616.1).
-				ModRollExtraDieIgnoreOne, ModEachRollExtraDieIgnoreOne,
+				ModRollExtraDieIgnoreOne, ModEachRollExtraDieIgnoreOne, ModRollTwoSummedNext,
 				// #5875: and the drawer draw replacements.
 				ModNextDrawExileTopPlay, ModNextDrawInstead, ModNextDrawFromLinkedPile, ModDrawsGoToController:
 				// CR 616.1 gives the ordering choice to the AFFECTED
@@ -978,6 +983,8 @@ func scopedReplacementMeetsLocked(g *Game, e ScopedEffect, m Mod, ev *Replacemen
 		return rollExtraDieAppliesLocked(m, ev)
 	case ModEachRollExtraDieIgnoreOne:
 		return ev.Kind == RepEventRollDice && ev.RollCount > 0
+	case ModRollTwoSummedNext:
+		return rollTwoSummedAppliesLocked(m, ev)
 	case ModNextDrawExileTopPlay:
 		return nextDrawExileTopAppliesLocked(m, ev)
 	case ModNextDrawInstead:
@@ -1144,6 +1151,8 @@ func (g *Game) applyScopedReplacementLocked(e ScopedEffect, mod int, m Mod, ev *
 		g.applyRollExtraDieLocked(e, ev)
 	case ModEachRollExtraDieIgnoreOne:
 		applyEachRollExtraDie(e, ev)
+	case ModRollTwoSummedNext:
+		g.applyRollTwoSummedLocked(e, ev)
 	case ModNextDrawExileTopPlay:
 		g.applyNextDrawExileTopLocked(e, ev)
 	case ModNextDrawInstead:

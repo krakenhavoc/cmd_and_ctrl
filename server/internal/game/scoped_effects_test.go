@@ -637,6 +637,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// Probability Flux's stored rules; cases in phenomena_test.go.
 		ModPlanarDieWalkIsChaos:      true,
 		ModEachRollExtraDieIgnoreOne: true,
+		// S9-03: The Big Idea's summed d6, read by no layer; cases in
+		// dice_three_test.go and cards/effects.
+		ModRollTwoSummedNext: true,
 	}
 	for _, k := range ModKinds() {
 		if !covered[k] {

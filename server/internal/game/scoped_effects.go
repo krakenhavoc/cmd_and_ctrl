@@ -1432,6 +1432,8 @@ var modKinds = map[ModKind]modKindSpec{
 	// ADR 0216 slice 5: Probability Flux's every roll one die more, the
 	// roller ignoring one (phenomena.go).
 	ModEachRollExtraDieIgnoreOne: {reader: readerReplacement},
+	// S9-03: The Big Idea's next d6 rolled as two summed (dice_summed.go).
+	ModRollTwoSummedNext: {reader: readerReplacement},
 	// #5875: the next draw replaced by an impulse exile this turn.
 	ModNextDrawExileTopPlay: {reader: readerReplacement},
 	// #5641: the next draw replaced by a registered body this turn.

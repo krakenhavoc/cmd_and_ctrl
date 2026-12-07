@@ -493,6 +493,15 @@ type Card struct {
 	// ordinary clock (CR 502.1). uuid.Nil is "no such effect". Additive.
 	PhaseInBarredThroughPlayer uuid.UUID
 	PhaseInBarredThroughTurn   int
+
+	// PhaseInOnVisitRollBy and PhaseInOnVisitRollAtMost are "phases out
+	// until you roll <n> or less while rolling to visit your Attractions"
+	// (Ferris Wheel, S9-03, dice_visit_phase.go): off the untap step's
+	// clock (CR 502.1), the permanent phases in when that player's roll to
+	// visit has a result of at most n. uuid.Nil is no such effect.
+	// Meaningful only while the card sits in Game.PhasedOut.
+	PhaseInOnVisitRollBy     uuid.UUID
+	PhaseInOnVisitRollAtMost int
 	// PhaseInBarredWhileTapped lives in the bool block at the end of
 	// Card, for alignment.
 
@@ -1183,6 +1192,15 @@ type Card struct {
 	// Card.PlayerNoted, Card.PlayersNoted or Game.PlayerNotesForEffect
 	// (player_notes.go).
 	PlayerNotes []PlayerNote
+
+	// StoredDice are the dice results stored ("installed") on this
+	// permanent, in order (S9-03, dice_stored.go): Centaur of Attention's
+	// five d6, Socketed Sprocketer's installed result. Notes' lifecycle:
+	// per INSTANCE, carried by the snapshot and by clone, cleared when this
+	// permanent leaves the battlefield (CR 400.7), NOT a copiable value
+	// (CR 707.2), always replaced and never changed in place. Written by
+	// Game.SetStoredDiceForEffect and read with Game.StoredDiceForEffect.
+	StoredDice []int
 
 	// Devoured is how many creatures this permanent devoured as it
 	// entered (CR 702.82a), the number CR 702.82b's "each creature it
@@ -2495,6 +2513,9 @@ type Card struct {
 	// planeswalks, whenever that is (endPlayerPlaneswalksDurationsLocked).
 	// Meaningful only while the card sits in Game.PhasedOut.
 	PhaseInOnPlaneswalk bool
+
+	// PhaseInOnVisitRollBy and PhaseInOnVisitRollAtMost sit beside
+	// PhaseInBarredThroughTurn, for alignment (S9-03).
 
 	// PlanarTriggersTwice is Fractured Realities' "if a triggered ability
 	// of that plane triggers, that ability triggers an additional time"

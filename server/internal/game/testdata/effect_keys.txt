@@ -3425,10 +3425,12 @@ option conspiracy/pre-deal-number
 option conspiracy/pre-deal-secret-mission
 option contraption/assemble-sprocket
 option contraption/reassemble-sprocket
+option dice/exchange
 option dice/ignore-roll
 option dice/modify
 option dice/modify-more
 option dice/order-replacements
+option dice/reroll-stored
 option meld/order
 option mutate/over-under
 option option-pick/abstract-performance-opponent
@@ -5596,6 +5598,7 @@ tail dice/boing
 tail dice/box-of-free-range-goblins-tokens
 tail dice/bucknards-everfull-purse
 tail dice/celebr-8000
+tail dice/centaur-of-attention-store
 tail dice/chaos-channeler-exile
 tail dice/chaos-dragon-each-player-rolls
 tail dice/circuits-act
@@ -5605,6 +5608,7 @@ tail dice/comet-stellar-pup-roll
 tail dice/component-pouch-counters
 tail dice/cone-of-cold-rolled
 tail dice/contact-other-plane-table
+tail dice/contested-lowest
 tail dice/contraband-livestock-rolled
 tail dice/danse-macabre-result
 tail dice/delina-rolled
@@ -5656,7 +5660,9 @@ tail dice/poultrygeist
 tail dice/power-of-persuasion-rolled
 tail dice/reckless-endeavor-rolled
 tail dice/recruitment-drive-table
+tail dice/reroll-stored-rolled
 tail dice/revivify-result
+tail dice/ricochet-retarget
 tail dice/roll-cost
 tail dice/roll-to-visit
 tail dice/s82-gap7-f145-boomflinger
@@ -5674,6 +5680,7 @@ tail dice/scion-of-stygia-table
 tail dice/six-sided-die-table
 tail dice/slight-malfunction-rolled
 tail dice/sly-spy-life-loss
+tail dice/socketed-sprocketer-install
 tail dice/song-of-inspiration-result
 tail dice/spiked-pit-trap-table
 tail dice/steamfloggery-assemble
@@ -5683,6 +5690,7 @@ tail dice/swarming-goblins-tokens
 tail dice/sword-of-dungeons-and-dragons
 tail dice/sword-of-hours-double
 tail dice/sylvan-shepherd-life
+tail dice/the-big-idea-brainiacs
 tail dice/the-deck-of-many-things-result
 tail dice/thud-for-duds-damage
 tail dice/thunderwave-rolled

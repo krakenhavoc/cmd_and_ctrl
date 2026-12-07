@@ -702,6 +702,9 @@ var cardFields = plan(
 	// #6097: the words recorded for a player by this permanent (Archangel
 	// of Strife's war or peace). Player choices nothing can re-derive.
 	"PlayerNotes", carried, "",
+	// S9-03: dice results stored on this permanent (Centaur of
+	// Attention, Socketed Sprocketer). Rolled; nothing can re-derive them.
+	"StoredDice", carried, "",
 	"Devoured", carried, "",
 	"DevouredTally", carried, "",
 	// #6251, CR 702.104b: whether the chosen opponent paid the tribute.
@@ -837,6 +840,9 @@ var cardFields = plan(
 	// S8-07: Unyaro's phase-out until a player planeswalks, and
 	// Fractured Realities' planes whose triggers trigger twice.
 	"PhaseInOnPlaneswalk", carried, "",
+	// S9-03: Ferris Wheel's phase-out until a roll to visit of n or less.
+	"PhaseInOnVisitRollBy", carried, "",
+	"PhaseInOnVisitRollAtMost", carried, "",
 	"PlanarTriggersTwice", carried, "",
 	// S27 battles. Both are printed / chosen state with no other
 	// source: a restore that lost StartingDefense would re-stamp
