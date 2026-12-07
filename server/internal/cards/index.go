@@ -224,6 +224,11 @@ type Card struct {
 	// Zero on a card built by hand and on a record the dump holds only once.
 	OriginalSetCode string `json:"-"`
 	PrintingSets    int    `json:"-"`
+	// Foil is set by deck.Resolve, never read from the record (Scryfall's
+	// own "foil" key says only that a printing exists in foil): the deck
+	// entry this copy came from carries the foil mark (S8-39, owner answer
+	// Q21 c). False on every index record.
+	Foil bool `json:"-"`
 	// FrameEffects is Scryfall's frame_effects list ("showcase",
 	// "extendedart", "legendary", ...).
 	FrameEffects []string `json:"frame_effects,omitempty"`

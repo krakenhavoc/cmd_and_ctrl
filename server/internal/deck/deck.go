@@ -136,6 +136,14 @@ type Entry struct {
 	PrintingID  uuid.UUID
 	SetCode     string
 	CollectorNo string
+	// Foil is the deck source's foil mark on the row: a premium finish
+	// (foil or etched foil) on the copies it names, as Moxfield and
+	// Archidekt record it and their text exports write it ("*F*",
+	// "*E*"). Unlike the printing it is not only a picture: it is carried
+	// into the game as a printed fact (game.PrintedFacts.Foil) for the
+	// cards that ask whether a card is premium or shiny (S8-39, owner
+	// answer Q21 c). Deck data, not data about a person.
+	Foil bool
 }
 
 // UnknownCardError is returned when a decklist references a card the
@@ -199,6 +207,8 @@ func Resolve(idx *cards.Index, name string, entries []Entry) (*List, error) {
 		if p, found := idx.FindPrintingOf(c, e.PrintingID, e.SetCode, e.CollectorNo); found {
 			c = p
 		}
+		// S8-39: the row's foil mark rides on its copies.
+		c.Foil = e.Foil
 		switch {
 		case e.IsCommander:
 			for range e.Count {
@@ -1113,6 +1123,7 @@ func printedFacts(c cards.Card) *game.PrintedFacts {
 		PromoTypes:      append([]string(nil), c.PromoTypes...),
 		Promo:           c.Promo,
 		FullArt:         c.FullArt,
+		Foil:            c.Foil,
 		ReminderText:    game.ReminderTextIn(oracleTexts(c)...),
 		IllustrationID:  c.PrintedIllustrationID(),
 		OriginalSet:     c.OriginalSetCode,

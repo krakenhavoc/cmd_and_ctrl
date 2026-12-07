@@ -67,6 +67,12 @@ type PrintedFacts struct {
 	// (S82 gap7 f164). Additive.
 	OriginalSet  string `json:"originalSet,omitempty"`
 	PrintingSets int    `json:"printingSets,omitempty"`
+	// Foil is the deck entry's foil mark (foil or etched foil): the copy
+	// the player brought is a premium finish (S82 seam S8-39, owner answer
+	// Q21 c). It comes from the deck list, not from Scryfall, and is read
+	// by "premium" (Super Secret Tech), "shiny" (Secret Lair) and
+	// "decorated" (Topdeck the Halls). Additive.
+	Foil bool `json:"foil,omitempty"`
 }
 
 // Clone returns a deep copy; nil stays nil.
@@ -89,7 +95,7 @@ func (p *PrintedFacts) Empty() bool {
 		p.SecurityStamp == "" && p.Watermark == "" && p.FlavorText == "" &&
 		len(p.FrameEffects) == 0 && len(p.PromoTypes) == 0 && !p.Promo && !p.FullArt && !p.ReminderText &&
 		p.IllustrationID == "" && !p.ArtTagged && len(p.ArtTags) == 0 &&
-		p.OriginalSet == "" && p.PrintingSets == 0)
+		p.OriginalSet == "" && p.PrintingSets == 0 && !p.Foil)
 }
 
 // Facts returns c's printed facts, or nil when it has none.
@@ -126,6 +132,14 @@ func (c *Card) PrintedInSet(code string) bool {
 // on Scryfall ("Secret Lair Drop", "Secret Lair: Ultimate Edition",
 // "Secret Lair Showdown", "Secret Lair Commander", ...).
 const SecretLairSetPrefix = "Secret Lair"
+
+// PrintedFoil reports whether the copy c is, as its deck entry marked it,
+// a premium (foil or etched foil) finish (S8-39, owner answer Q21 c).
+// Tokens and cards no deck list named carry no mark.
+func (c *Card) PrintedFoil() bool {
+	p := c.Facts()
+	return p != nil && p.Foil
+}
 
 // PrintedSecretLair reports whether c's printing is a Secret Lair one.
 func (c *Card) PrintedSecretLair() bool {
