@@ -56,3 +56,27 @@ func SourcesChosenYearInThe1990s() CostPredicate {
 		return len(year) == 4 && strings.HasPrefix(year, "199")
 	}
 }
+
+// StrixhavenCollegeColors are the five Strixhaven colleges' colours (The
+// Strixhaven-Lorwyn Rover), as the deck checker reads them
+// (deck.StrixhavenColleges); the choice reaches the game normalised, so
+// the names match exactly.
+var StrixhavenCollegeColors = map[string][2]string{
+	"Lorehold":    {"W", "R"},
+	"Prismari":    {"U", "R"},
+	"Quandrix":    {"U", "G"},
+	"Silverquill": {"W", "B"},
+	"Witherbloom": {"B", "G"},
+}
+
+// RoverSpellMatches is the Rover's spell test against its own deck choice: an
+// instant or sorcery that is both the college's colours, or a creature
+// spell of the chosen type. With no choice it matches nothing.
+func RoverSpellMatches(spell, rover game.Card) bool {
+	college, typ := game.DeckChoiceAt(rover, 0), game.DeckChoiceAt(rover, 1)
+	if colors, ok := StrixhavenCollegeColors[college]; ok && (spell.IsInstant() || spell.IsSorcery()) &&
+		spell.HasColor(colors[0]) && spell.HasColor(colors[1]) {
+		return true
+	}
+	return typ != "" && spell.IsCreature() && spell.HasSubtype(typ)
+}

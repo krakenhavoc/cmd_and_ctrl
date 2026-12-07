@@ -6,6 +6,7 @@ import (
 
 	"github.com/google/uuid"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
@@ -258,5 +259,61 @@ func TestTheMysteryBoosterCastsTheChosenSpellFree(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	if _, ok := effectstest.BattlefieldCard(g, lib[0]); !ok {
 		t.Error("the Mystery Booster giant was not cast for free")
+	}
+}
+
+const strixhavenLorwynRoverOracle = "db0c209c-f17e-4897-9989-05e17dbaf261"
+
+func roverOnBattlefield(g *game.Game, choice ...string) uuid.UUID {
+	me := g.Seats[0]
+	return effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: "The Strixhaven-Lorwyn Rover", TypeLine: "Legendary Artifact Creature — Construct",
+		OracleID: strixhavenLorwynRoverOracle, Power: 3, Toughness: 3, Owner: me.ID, Controller: me.ID,
+		DeckChoices: choice,
+	})
+}
+
+// A creature spell of the chosen type is copied: two Kithkin end on the
+// battlefield, one a token.
+func TestRoverCopiesACreatureSpellOfTheChosenType(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	effectstest.AdvanceToMain(t, g)
+	roverOnBattlefield(g, "Lorehold", "Kithkin")
+	kithkin := effectstest.HandCardFull(me, "Kithkin Soldier", "Creature — Kithkin Soldier", "{W}", "", []string{"W"})
+	effectstest.FloatForTest(g, me, "W")
+	if err := g.CastSpell(me.ID, kithkin, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("cast: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(effectstest.BattlefieldIDsNamed(g, "Kithkin Soldier")); n != 2 {
+		t.Errorf("%d Kithkin Soldiers on the battlefield, want 2 (the spell and its copy)", n)
+	}
+}
+
+// A spell that matches neither half is not copied: a Kithkin needs the
+// type, a white-and-red instant the college, a mono-white instant both
+// colours.
+func TestRoverMatchesOnlyItsChoice(t *testing.T) {
+	rover := game.Card{DeckChoices: []string{"Lorehold", "Kithkin"}}
+	for _, tc := range []struct {
+		spell game.Card
+		want  bool
+	}{
+		{game.Card{TypeLine: "Instant", Colors: []string{"W", "R"}}, true},
+		{game.Card{TypeLine: "Sorcery", Colors: []string{"W", "U", "R"}}, true},
+		{game.Card{TypeLine: "Instant", Colors: []string{"W"}}, false},
+		{game.Card{TypeLine: "Creature — Elf", Colors: []string{"W", "R"}}, false},
+		{game.Card{TypeLine: "Creature — Kithkin", Colors: []string{"G"}}, true},
+		{game.Card{TypeLine: "Tribal Instant — Kithkin", Colors: []string{"G"}}, false},
+	} {
+		if got := effects.RoverSpellMatches(tc.spell, rover); got != tc.want {
+			t.Errorf("%s %v: %v, want %v", tc.spell.TypeLine, tc.spell.Colors, got, tc.want)
+		}
+	}
+	if effects.RoverSpellMatches(game.Card{TypeLine: "Creature — Kithkin"}, game.Card{}) {
+		t.Error("a Rover with no choice matched")
 	}
 }
