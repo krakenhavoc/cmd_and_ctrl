@@ -300,6 +300,9 @@ const digitalDefinitionRecordsJSON = `[
 				"colors": [
 					"G"
 				],
+				"color_indicator": [
+					"G"
+				],
 				"power": "4",
 				"toughness": "4"
 			}
@@ -559,6 +562,10 @@ const digitalDefinitionRecordsJSON = `[
 					"G",
 					"R"
 				],
+				"color_indicator": [
+					"G",
+					"R"
+				],
 				"power": "4",
 				"toughness": "4"
 			}
@@ -636,6 +643,9 @@ const digitalDefinitionRecordsJSON = `[
 				"type_line": "Creature — Werewolf",
 				"oracle_text": "Whenever this creature or another Wolf or Werewolf you control dies, draw a card.\nNightbound (If a player casts at least two spells during their own turn, it becomes day next turn.)",
 				"colors": [
+					"G"
+				],
+				"color_indicator": [
 					"G"
 				],
 				"power": "6",
