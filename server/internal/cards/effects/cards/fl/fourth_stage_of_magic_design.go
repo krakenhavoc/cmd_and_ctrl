@@ -26,6 +26,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		CastAs: []game.CastAsPermission{{
 			Label:       "Cast as another card with the same mana cost",
+			Text:        "Once per turn, you may cast a nonland card as though it was another card of your choice with the same mana cost. You can't choose the same card twice.",
 			Who:         game.CastAsYou,
 			To:          game.CastAsSameManaCost,
 			NonLand:     true,

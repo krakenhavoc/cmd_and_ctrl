@@ -28,6 +28,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		CastAs: []game.CastAsPermission{{
 			Label:    "Play as a random basic land",
+			Text:     "You may play any colored card from your hand as a copy of a basic land card chosen at random that can produce mana of one of the card's colors.",
 			Who:      game.CastAsYou,
 			To:       game.CastAsRandomBasicLand,
 			Colored:  true,

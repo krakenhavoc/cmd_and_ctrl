@@ -2,6 +2,7 @@ package game
 
 import (
 	"errors"
+	"reflect"
 	"slices"
 	"strings"
 
@@ -108,6 +109,10 @@ const (
 type CastAsPermission struct {
 	// Label is the row the caster takes ("Cast as Mulldrifter").
 	Label string
+	// Text is the printed sentence, the permanent's ability row ("You may
+	// cast creature cards from your hand as though they were the card
+	// Mulldrifter."). Empty reads Label.
+	Text string
 	// Who is whom it covers.
 	Who CastAsWho
 	// To is what the card may be cast as; Card is the oracle ID of
@@ -768,4 +773,19 @@ func basicLandColors(t Card) []string {
 // Caller must hold g.mu.
 func (g *Game) HasCastAsPermissionLocked(player uuid.UUID) bool {
 	return len(g.castAsGrantsLocked(player)) > 0
+}
+
+// castAsRows words a CardDef.CastAs slot as ability rows: each
+// permission's printed sentence.
+func castAsRows(v reflect.Value) []string {
+	perms, _ := v.Interface().([]CastAsPermission)
+	out := make([]string, 0, len(perms))
+	for _, p := range perms {
+		if t := strings.TrimSpace(p.Text); t != "" {
+			out = append(out, t)
+		} else {
+			out = append(out, strings.TrimSpace(p.Label))
+		}
+	}
+	return out
 }

@@ -29,6 +29,7 @@ func init() {
 		Completeness: effects.CompletenessFull,
 		CastAs: []game.CastAsPermission{{
 			Label:    "Play as another card with the same mana cost",
+			Text:     "You may play cards as though they were other cards of your choice with the same mana cost. You can't choose the same card twice.",
 			Who:      game.CastAsYou,
 			To:       game.CastAsSameManaCost,
 			Lands:    true,

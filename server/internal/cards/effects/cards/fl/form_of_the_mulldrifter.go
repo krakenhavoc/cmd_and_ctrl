@@ -31,6 +31,7 @@ func init() {
 		},
 		CastAs: []game.CastAsPermission{{
 			Label:    "Cast as Mulldrifter",
+			Text:     "You may cast creature cards from your hand as though they were the card Mulldrifter.",
 			Who:      game.CastAsYou,
 			To:       game.CastAsNamedCard,
 			Card:     "24d0f5e7-0d9e-4b76-900e-a7274e80312d", // Mulldrifter
