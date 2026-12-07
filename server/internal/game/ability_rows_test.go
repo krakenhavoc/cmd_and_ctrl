@@ -67,6 +67,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"SpecialActions":             "special actions (CR 116), not abilities: ADR 0105's star pip",
 	"OpeningHand":                "an action taken from the opening hand before the game (CR 103.6, ADR 0133), not an ability of the permanent",
 	"MulliganExileHand":          "an action taken during the mulligan (Serum Powder, #6126), offered by the opening-hand dock and not an ability of the permanent",
+	"MulliganRevealLookTop":      "an action taken during the mulligan (No-Regrets Egret, S9-13), offered by the opening-hand dock and not an ability of the permanent",
 	"ChoosesCommanderColor":      "a choice made before the game (CR 903.4b); its colour is the card's colour, shown by the commander_color chip, not an ability row",
 	"CastCondition":              "the spell's own cast gate",
 	"CastConditionLabel":         "the spell's own cast gate's text",

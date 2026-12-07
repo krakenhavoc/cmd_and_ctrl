@@ -959,6 +959,20 @@ export const LABEL_SPECS = {
     owners: ["routes/Game.svelte"],
     doc: "#6126: the opening hand sheet's Serum Powder button, shown only while the server offers the move; exiles the hand and draws as many, not a mulligan",
   }),
+  mulliganRevealLook: label({
+    name: "Reveal and look at the top",
+    kind: "text",
+    role: "button",
+    owners: ["routes/Game.svelte"],
+    doc: "S9-13: the opening hand sheet's No-Regrets Egret button, shown only while the server offers the move; reveals the card and looks at the top of the library, not a mulligan",
+  }),
+  libraryTopSeen: label({
+    name: "Top of your library",
+    kind: "text",
+    role: "generic",
+    owners: ["routes/Game.svelte"],
+    doc: "S9-13: the opening hand sheet's line naming the top library cards the viewer has looked at (No-Regrets Egret), top first",
+  }),
   openingHandDecisions: label({
     name: "opening hand decisions",
     kind: "aria",

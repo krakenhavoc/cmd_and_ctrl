@@ -357,6 +357,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		OpeningHand:                                spec.OpeningHand,
 		ChoosesCommanderColor:                      spec.ChoosesCommanderColor,
 		MulliganExileHand:                          spec.MulliganExileHand,
+		MulliganRevealLookTop:                      spec.MulliganRevealLookTop,
 		LibraryTopVisible:                          spec.LibraryTopVisible,
 		LibraryTopVisibleWhen:                      spec.LibraryTopVisibleWhen,
 		LibraryTopVisibleIf:                        spec.LibraryTopVisibleIf,

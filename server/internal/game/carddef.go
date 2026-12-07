@@ -980,6 +980,12 @@ type CardDef struct {
 	// mulligan_exile_hand.go (#6126).
 	MulliganExileHand bool
 
+	// MulliganRevealLookTop is No-Regrets Egret's "Any time you could
+	// mulligan and this card is in your hand, you may reveal it. If you
+	// do, look at the top N cards of your library." N, or 0 for every
+	// other card; see mulligan_look_top.go (S9-13, #6479).
+	MulliganRevealLookTop int
+
 	// LibraryTopVisible is how far this permanent makes its
 	// controller's top library card visible (CR 401.5) — "you may look
 	// at the top card of your library any time" is LibraryTopOwner,

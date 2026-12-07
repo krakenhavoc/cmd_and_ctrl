@@ -290,6 +290,10 @@ export type ActionType =
   // #6126: Serum Powder's clause, the mulligan window's third answer.
   // Params `{card_id}`; offered as a legal_moves entry of the same type.
   | "mulligan_exile_hand"
+  // S9-13: No-Regrets Egret's clause, a further mulligan-window answer:
+  // reveal the card, look at the top of the library. Params `{card_id}`;
+  // offered as a legal_moves entry of the same type.
+  | "mulligan_reveal_look"
   | "pass_priority"
   | "pass_turn"
   | "end_turn"

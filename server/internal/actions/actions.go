@@ -46,6 +46,10 @@ const (
 	// answer: exile the whole hand and draw that many cards, not a
 	// mulligan. Params `{card_id}`, the card in hand that offers it.
 	TypeMulliganExileHand Type = "mulligan_exile_hand"
+	// S9-13 — No-Regrets Egret's clause, a further answer in the
+	// mulligan window: reveal the card, look at the top of the library,
+	// not a mulligan. Params `{card_id}`, the card in hand that offers it.
+	TypeMulliganRevealLook Type = "mulligan_reveal_look"
 
 	TypeDeclareAttacker Type = "declare_attacker"
 	// TypeDeclareAttackers (plural) declares a whole attacking set in
@@ -617,6 +621,8 @@ var playerScopedActions = map[Type]struct{}{
 	TypeKeepHand:       {},
 	// #6126: a seat exiles only its own hand.
 	TypeMulliganExileHand: {},
+	// S9-13: a seat reveals only its own card and looks at its own library.
+	TypeMulliganRevealLook: {},
 	// ADR 0121 §3: a seat rolls its own opening die, and only the
 	// winner chooses who goes first. The admin acts for any seat.
 	TypeRollOpening:          {},
@@ -1322,6 +1328,18 @@ func dispatch(g *game.Game, a Action) error {
 			return err
 		}
 		return g.MulliganExileHand(a.Player, p.CardID)
+
+	case TypeMulliganRevealLook:
+		if a.Player == uuid.Nil {
+			return ErrInvalidPlayer
+		}
+		var p struct {
+			CardID uuid.UUID `json:"card_id"`
+		}
+		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
+			return err
+		}
+		return g.MulliganRevealLook(a.Player, p.CardID)
 
 	case TypeRollOpening:
 		if a.Player == uuid.Nil {

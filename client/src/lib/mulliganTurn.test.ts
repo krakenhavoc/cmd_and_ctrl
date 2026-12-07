@@ -3,7 +3,9 @@ import {
   keepCostText,
   mulliganCostText,
   mulliganDecider,
+  knownLibraryTopNames,
   mulliganExileHandMove,
+  mulliganRevealLookMove,
   mulliganWaitingText,
   nextMulliganBottom,
   freeMulliganCount,
@@ -109,5 +111,32 @@ describe("mulliganExileHandMove (#6126, Serum Powder)", () => {
 
   it("reads only a mulligan-window move of that type", () => {
     expect(mulliganExileHandMove([{ ...powder, kind: "choice" }])).toBeNull();
+  });
+});
+
+describe("mulliganRevealLookMove (S9-13, No-Regrets Egret)", () => {
+  const keep = { type: "keep_hand", player: "p", kind: "mulligan", label: "Keep hand" } as const;
+  const egret = {
+    type: "mulligan_reveal_look",
+    player: "p",
+    kind: "mulligan",
+    label: "Reveal No-Regrets Egret and look at the top of your library (not a mulligan)",
+    source: "c1",
+    params: { card_id: "c1" },
+  } as const;
+
+  it("finds the server's offer, and nothing when there is none", () => {
+    expect(mulliganRevealLookMove([keep, egret])).toEqual(egret);
+    expect(mulliganRevealLookMove([keep])).toBeNull();
+    expect(mulliganRevealLookMove(undefined)).toBeNull();
+  });
+
+  it("names the known top of a library, top first, up to the first unknown card", () => {
+    expect(knownLibraryTopNames([{ name: "Island" }, { name: "" }, { name: "Opt" }, { name: "Shock" }])).toEqual([
+      "Shock",
+      "Opt",
+    ]);
+    expect(knownLibraryTopNames([{ name: "" }])).toEqual([]);
+    expect(knownLibraryTopNames(undefined)).toEqual([]);
   });
 });

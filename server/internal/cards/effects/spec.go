@@ -2132,6 +2132,13 @@ type Spec struct {
 	// (game/mulligan_exile_hand.go, #6126).
 	MulliganExileHand bool
 
+	// MulliganRevealLookTop declares No-Regrets Egret's "Any time you
+	// could mulligan and this card is in your hand, you may reveal it.
+	// If you do, look at the top N cards of your library." N; the engine
+	// offers the deciding seat a further answer in the mulligan window
+	// (game/mulligan_look_top.go, S9-13).
+	MulliganRevealLookTop int
+
 	// LibraryTopVisible declares the printed clause that makes this
 	// permanent's controller's top library card visible (CR 401.5) —
 	// game.LibraryTopOwner for "you may look at the top card of your
