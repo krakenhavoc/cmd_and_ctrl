@@ -425,6 +425,10 @@ func (e *enumerator) abilityMovesForSource(source *game.Card, zone game.ZoneKind
 			if g.ActivationSummoningSickLocked(source, e.seat) {
 				continue
 			}
+			// S8-31: the "{Q}, {T}" pairs after the {T} (Snow Mercy).
+			if !g.TapUntapPairsPayableLocked(source, ab.Cost) {
+				continue
+			}
 		}
 		if ab.Cost.UntapSelf {
 			// CR 107.6, through the gates ActivateCatalogAbility refuses with.

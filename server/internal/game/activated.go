@@ -45,6 +45,20 @@ type AbilityCost struct {
 	// and, for a creature, past summoning sickness (CR 302.6).
 	UntapSelf bool
 
+	// TapUntapPairs is the number of further "{Q}, {T}" pairs printed
+	// after the {T} of a cost that alternates the two symbols (S8-31,
+	// #6479): Snow Mercy's "{T}, {Q}, {T}, {Q}, {T}" is Tap with
+	// TapUntapPairs 2. It is read only with Tap set. An untapped source
+	// is the only one that can pay such a cost in any order (CR 601.2h
+	// via CR 602.2b: each {T} needs it untapped and each {Q} needs it
+	// tapped, CR 107.5 and CR 107.6), so it pays in printed order: it
+	// taps, then untaps and taps again once per pair, each step its own
+	// tap or untap event, and ends tapped. A source that can't become
+	// untapped, or whose untap a stun counter would replace (CR 122.1d),
+	// cannot pay the {Q} that follows its first {T} and so cannot
+	// activate. Zero on every other ability.
+	TapUntapPairs int
+
 	// TapOthers taps OTHER untapped permanents the activator
 	// controls — Earthcraft's "tap an untapped creature you
 	// control", Heritage Druid's three Elves, the station ability's
@@ -2136,6 +2150,9 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		if g.ActivationSummoningSickLocked(source, playerID) {
 			return ErrSummoningSick
 		}
+		if !g.TapUntapPairsPayableLocked(source, ab.Cost) {
+			return ErrNotTapped
+		}
 	}
 	if ab.Cost.UntapSelf {
 		if !source.Tapped || g.CantBecomeUntappedLocked(source) {
@@ -2745,6 +2762,12 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		}
 		source.Tapped = true
 		g.EmitEvent(Event{Kind: EventTapCard, Actor: playerID, CardID: cardID})
+		// S8-31: Snow Mercy's further "{Q}, {T}" pairs, in printed order.
+		for range ab.Cost.TapUntapPairs {
+			g.untapPermanentLocked(source)
+			source.Tapped = true
+			g.EmitEvent(Event{Kind: EventTapCard, Actor: playerID, CardID: cardID})
+		}
 	}
 	// CR 107.6: the untap symbol untaps the source as a cost.
 	if ab.Cost.UntapSelf {
