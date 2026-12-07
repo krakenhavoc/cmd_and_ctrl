@@ -9015,6 +9015,7 @@ frozenEntries[].event.entryControllerPrior	custom(uuid.UUID)
 frozenEntries[].event.entryControllerSet	bool
 frozenEntries[].event.entryRefused	bool
 frozenEntries[].event.entryResumable	bool
+frozenEntries[].event.entryRollWaits	bool
 frozenEntries[].event.entryTail	object
 frozenEntries[].event.entryTail.batch	object
 frozenEntries[].event.entryTail.batch.attraction	object
@@ -38817,6 +38818,7 @@ movesAwaitingTokens[].entryControllerPrior	custom(uuid.UUID)
 movesAwaitingTokens[].entryControllerSet	bool
 movesAwaitingTokens[].entryRefused	bool
 movesAwaitingTokens[].entryResumable	bool
+movesAwaitingTokens[].entryRollWaits	bool
 movesAwaitingTokens[].entryTail	object
 movesAwaitingTokens[].entryTail.batch	object
 movesAwaitingTokens[].entryTail.batch.attraction	object
@@ -76384,6 +76386,7 @@ pendingChoices[].replacementResume.event.entryControllerPrior	custom(uuid.UUID)
 pendingChoices[].replacementResume.event.entryControllerSet	bool
 pendingChoices[].replacementResume.event.entryRefused	bool
 pendingChoices[].replacementResume.event.entryResumable	bool
+pendingChoices[].replacementResume.event.entryRollWaits	bool
 pendingChoices[].replacementResume.event.entryTail	object
 pendingChoices[].replacementResume.event.entryTail.batch	object
 pendingChoices[].replacementResume.event.entryTail.batch.attraction	object
