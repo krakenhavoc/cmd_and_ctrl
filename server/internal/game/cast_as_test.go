@@ -25,13 +25,13 @@ func withCastAs(t *testing.T) {
 	CatalogCastAs = func(key string) []CastAsPermission {
 		switch key {
 		case castAsNamedSource:
-			return []CastAsPermission{{Label: "Cast as Mulldrifter", Who: CastAsYou, To: CastAsNamedCard, Card: "oracle-Mulldrifter", CardType: "creature"}}
+			return []CastAsPermission{{Label: "Cast as Mulldrifter", Who: CastAsYou, To: CastAsNamedCard, Card: "oracle-Mulldrifter", CardType: "creature", FromHand: true}}
 		case castAsChosenSource:
 			return []CastAsPermission{{Label: "Play as another card", Who: CastAsYou, To: CastAsSameManaCost, Lands: true, NotTwice: true}}
 		case castAsOnceSource:
 			return []CastAsPermission{{Label: "Cast as another card", Who: CastAsYou, To: CastAsSameManaCost, NonLand: true, OncePerTurn: true, NotTwice: true}}
 		case castAsBasicSource:
-			return []CastAsPermission{{Label: "Play as a basic land", Who: CastAsYou, To: CastAsRandomBasicLand, Colored: true}}
+			return []CastAsPermission{{Label: "Play as a basic land", Who: CastAsYou, To: CastAsRandomBasicLand, Colored: true, FromHand: true}}
 		}
 		if prev != nil {
 			return prev(key)
@@ -299,5 +299,61 @@ func TestCastAsRecordSurvivesTheSnapshot(t *testing.T) {
 	c, zone := castAsFind(restored, giant.InstanceID)
 	if zone != ZoneStack || c.Name != "Mulldrifter" || c.CastAs == nil || c.CastAs.Own.Name != "Hill Giant" {
 		t.Fatalf("restored %q in %s with record %+v", c.Name, zone, c.CastAs)
+	}
+}
+
+func TestCastAsReachesACommanderAndAPermittedExileCardButNotABareGraveyardCard(t *testing.T) {
+	g, me := castAsTable(t)
+	castAsSource(g, me.ID, castAsChosenSource)
+	cmdr := NewCard("Elf Commander", me.ID)
+	cmdr.OracleID, cmdr.TypeLine, cmdr.ManaCost, cmdr.IsCommander = "oracle-Elf Commander", "Legendary Creature — Elf", "{1}{G}", true
+	exiled := NewCard("Exiled Elf", me.ID)
+	exiled.OracleID, exiled.TypeLine, exiled.ManaCost = "oracle-Exiled Elf", "Creature — Elf", "{1}{G}"
+	buried := NewCard("Buried Elf", me.ID)
+	buried.OracleID, buried.TypeLine, buried.ManaCost = "oracle-Buried Elf", "Creature — Elf", "{1}{G}"
+	g.WithWriteLock(func() {
+		me.Command.PushTop(cmdr)
+		g.Exile.PushTop(exiled)
+		me.Graveyard.PushTop(buried)
+		g.GrantCastPermissionToCardsForEffect(CastPermission{Player: me.ID, Zone: ZoneExile, Duration: g.UntilEndOfTurnDuration(), CastOnly: true, Label: "test"}, []Card{exiled})
+	})
+	offered := func(c Card, zone ZoneKind) bool {
+		var out bool
+		g.WithWriteLock(func() {
+			for _, sa := range g.SpecialActionsOfferedLocked(me.ID, c, zone) {
+				out = out || sa.Kind == SpecialActionCastAsChosen
+			}
+		})
+		return out
+	}
+	if !offered(cmdr, ZoneCommand) {
+		t.Error("the commander in the command zone is not offered")
+	}
+	if !offered(exiled, ZoneExile) {
+		t.Error("an exiled card a permission opens is not offered")
+	}
+	if offered(buried, ZoneGraveyard) {
+		t.Error("a graveyard card no permission opens is offered")
+	}
+	castAsChoose(t, g, me, cmdr.InstanceID, SpecialActionCastAsChosen, "Grizzly Bears")
+	if err := g.CastSpell(me.ID, cmdr.InstanceID, CastSpellParams{FromZone: "command"}); err != nil {
+		t.Fatal(err)
+	}
+	if c, zone := castAsFind(g, cmdr.InstanceID); zone != ZoneStack || c.Name != "Grizzly Bears" || !c.IsCommander {
+		t.Fatalf("the commander was cast as %q in %s (commander %v)", c.Name, zone, c.IsCommander)
+	}
+}
+
+func TestCastAsFromHandOnlyReachesTheHand(t *testing.T) {
+	g, me := castAsTable(t)
+	castAsSource(g, me.ID, castAsBasicSource)
+	exiled := NewCard("Exiled Green", me.ID)
+	exiled.OracleID, exiled.TypeLine, exiled.ManaCost, exiled.Colors = "oracle-Exiled Green", "Creature — Elf", "{1}{G}", []string{"G"}
+	g.WithWriteLock(func() {
+		g.Exile.PushTop(exiled)
+		g.GrantCastPermissionToCardsForEffect(CastPermission{Player: me.ID, Zone: ZoneExile, Duration: g.UntilEndOfTurnDuration(), Label: "test"}, []Card{exiled})
+	})
+	if err := g.PerformSpecialAction(me.ID, exiled.InstanceID, SpecialActionPlayAsBasicLand, SpecialActionParams{}); err == nil {
+		t.Error("a \"from your hand\" permission reached an exiled card")
 	}
 }
