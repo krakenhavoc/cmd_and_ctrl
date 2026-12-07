@@ -168,3 +168,108 @@ func TestWaffleHovelPlaneswalkAwayDrawsForTheMostFood(t *testing.T) {
 		}
 	}
 }
+
+// --- Mysterious Planet ------------------------------------------------------
+
+var h008Mysterious = effectstest.PlaneFixture{Oracle: "a6139356-cb6d-4e49-83d3-9688aaee8596", Name: "Mysterious Planet", TypeLine: "Plane — Sothera System"}
+
+func h008PlaneCounters(g *game.Game, oracle string) int {
+	up, ok := effectstest.FaceUpPlane(g, oracle)
+	if !ok {
+		return -1
+	}
+	return up.Counters[game.CounterCharge]
+}
+
+func h008Landers(g *game.Game, p uuid.UUID) int {
+	n := 0
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == p && c.IsToken() && c.Name == "Lander" {
+			n++
+		}
+	}
+	return n
+}
+
+func TestMysteriousPlanetIsRegisteredFull(t *testing.T) {
+	requirePlaneRegisteredFull(t, h008Mysterious)
+}
+
+func TestMysteriousPlanetStationsFromTheCommandZoneAsASorcery(t *testing.T) {
+	g, plane := effectstest.NewPlaneGame(t, h008Mysterious)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	big := effectstest.B12Creature(g, me.ID, "Big Bear", "Creature — Bear", 4, 4)
+	small := effectstest.B12Creature(g, me.ID, "Small Bear", "Creature — Bear", 2, 2)
+	// The draw step is not a sorcery's time.
+	if err := g.ActivateCatalogAbility(me.ID, plane.InstanceID, 0, game.ActivateAbilityParams{Strict: true, TapIDs: []uuid.UUID{big}}); err == nil {
+		t.Fatal("stationed during the draw step")
+	}
+	effectstest.AdvanceToMain(t, g)
+	theirs := effectstest.B12Creature(g, opp.ID, "Their Bear", "Creature — Bear", 5, 5)
+	if err := g.ActivateCatalogAbility(opp.ID, plane.InstanceID, 0, game.ActivateAbilityParams{Strict: true, TapIDs: []uuid.UUID{theirs}}); err == nil {
+		t.Fatal("a player who is not the planar controller stationed the plane")
+	}
+	if err := g.ActivateCatalogAbility(me.ID, plane.InstanceID, 0, game.ActivateAbilityParams{Strict: true, TapIDs: []uuid.UUID{big}}); err != nil {
+		t.Fatalf("station: %v", err)
+	}
+	h008Settle(t, g)
+	if n := h008PlaneCounters(g, h008Mysterious.Oracle); n != 4 {
+		t.Fatalf("the plane has %d charge counters after stationing with a 4-power creature, want 4", n)
+	}
+	if err := g.ActivateCatalogAbility(me.ID, plane.InstanceID, 0, game.ActivateAbilityParams{Strict: true, TapIDs: []uuid.UUID{small}}); err != nil {
+		t.Fatalf("station again: %v", err)
+	}
+	h008Settle(t, g)
+	if n := h008PlaneCounters(g, h008Mysterious.Oracle); n != 6 {
+		t.Fatalf("the plane has %d charge counters, want 6", n)
+	}
+}
+
+func TestMysteriousPlanetMakesALanderOnlyFromSixCounters(t *testing.T) {
+	for _, counters := range []int{5, 6} {
+		g, plane := effectstest.NewPlaneGame(t, h008Mysterious)
+		effectstest.AdvanceToMain(t, g)
+		me := g.Seats[g.Turn.ActiveSeat]
+		opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+		g.WithWriteLock(func() { g.PutCountersOnFaceUpPlanarCardForEffect(plane.InstanceID, game.CounterCharge, counters) })
+		a := effectstest.B12Creature(g, me.ID, "Attacker", "Creature — Bear", 2, 2)
+		effectstest.DeclareAttack(t, g, opp.ID, a)
+		h008Settle(t, g)
+		want := 0
+		if counters >= 6 {
+			want = 1
+		}
+		if n := h008Landers(g, me.ID); n != want {
+			t.Errorf("%d charge counters: %d Landers after attacking a player, want %d", counters, n, want)
+		}
+	}
+}
+
+func TestMysteriousPlanetChaosPutsCountersAndUntaps(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, h008Mysterious)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	mine := effectstest.B12Creature(g, me.ID, "My Bear", "Creature — Bear", 2, 2)
+	theirs := effectstest.B12Creature(g, opp.ID, "Their Bear", "Creature — Bear", 2, 2)
+	g.WithWriteLock(func() {
+		for i := range g.Battlefield.Cards {
+			g.Battlefield.Cards[i].Tapped = true
+		}
+	})
+	rollChaos(t, g, me.ID)
+	h008Settle(t, g)
+	for _, c := range g.Battlefield.Cards {
+		switch c.InstanceID {
+		case mine:
+			if c.Counters[game.CounterPlusOne] != 1 || c.Tapped {
+				t.Errorf("your creature: %d +1/+1 counters, tapped %v; want 1 and untapped", c.Counters[game.CounterPlusOne], c.Tapped)
+			}
+		case theirs:
+			if c.Counters[game.CounterPlusOne] != 0 || !c.Tapped {
+				t.Errorf("their creature: %d +1/+1 counters, tapped %v; want 0 and tapped", c.Counters[game.CounterPlusOne], c.Tapped)
+			}
+		}
+	}
+}
