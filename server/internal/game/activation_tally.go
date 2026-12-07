@@ -138,6 +138,44 @@ type ActivationTally struct {
 	// apart from Turn for OwnCreatureTargeted's reason, and emptied with
 	// it on the turn advance. Additive within the snapshot version.
 	ArtifactActivated map[string]int `json:"artifact_activated,omitempty"`
+
+	// ByActivator is Ever split by ACTIVATOR: the key is the object's
+	// tally key (activationTallyKeyLocked) and the activating player's ID,
+	// joined by activatorTallySep, written at the announce once every
+	// cost is paid. Its reader is "this creature can't attack or block
+	// unless you have paid its motivate cost once" (Lazier Goblin, S8-31,
+	// #6479): "you" is the controller now, so a creature that changed
+	// control must be paid for again by its new controller, and a new
+	// object (CR 400.7) has no history. Never reset. Kept apart from Ever
+	// for OwnCreatureTargeted's reason (sumTally sums Ever by prefix).
+	// Additive within the snapshot version.
+	ByActivator map[string]int `json:"by_activator,omitempty"`
+}
+
+// activatorTallySep joins an object tally key and a player ID in
+// ActivationTally.ByActivator.
+const activatorTallySep = "|by|"
+
+// noteActivatorLocked records that `player` activated the ability whose
+// object tally key is `key`. Caller must hold g.mu.
+func (g *Game) noteActivatorLocked(key string, player uuid.UUID) {
+	if key == "" || player == uuid.Nil {
+		return
+	}
+	if g.Activations.ByActivator == nil {
+		g.Activations.ByActivator = map[string]int{}
+	}
+	g.Activations.ByActivator[key+activatorTallySep+player.String()]++
+}
+
+// PlayerActivatedThisGame reports whether `player` has activated the
+// ability labelled `label` of the OBJECT `source` names (paying its cost)
+// at any time in this game. Caller must hold g.mu.
+func (g *Game) PlayerActivatedThisGame(player, source uuid.UUID, label string) bool {
+	if player == uuid.Nil {
+		return false
+	}
+	return g.Activations.ByActivator[g.activationTallyKeyLocked(source, label)+activatorTallySep+player.String()] > 0
 }
 
 // noteArtifactActivationLocked records that `activator` just activated an
@@ -351,5 +389,6 @@ func cloneActivationTally(t ActivationTally) ActivationTally {
 
 		OwnCreatureTargeted: copyStringIntMap(t.OwnCreatureTargeted),
 		ArtifactActivated:   copyStringIntMap(t.ArtifactActivated),
+		ByActivator:         copyStringIntMap(t.ByActivator),
 	}
 }

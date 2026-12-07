@@ -1,6 +1,7 @@
 package game
 
 import (
+	"math"
 	"sort"
 
 	"github.com/google/uuid"
@@ -195,6 +196,16 @@ type StaticAbility struct {
 	// abilities only are kept, and everything else goes. Meaningful only
 	// beside RemovesAbilities. See Characteristic.ManaAbilitiesKept.
 	KeepsManaAbilities bool
+
+	// CantGainAbilities is "lose all abilities and can't gain abilities"
+	// (Margle, Cousin of Yargle, S8-32): a RemovesAbilities row whose
+	// "can't" beats every grant whatever its timestamp (CR 101.2). The
+	// row sorts after every other effect in the layer-6 bucket (its
+	// timestamp reads as the latest), so a grant made later is emptied
+	// all the same; the removal-before-victim order (ADR 0093 Decision 3)
+	// still puts it before the effects of the sources it silences, and
+	// a borrow (ADR 0155) is later than no removal of it.
+	CantGainAbilities bool
 
 	// Ignorable marks a restriction static whose effect a player may
 	// ignore until end of turn (CR 116.2d, S82): an Aura's "enchanted
@@ -640,7 +651,13 @@ func (e staticContinuousEffect) Layer() (Layer, SubLayer) {
 	return e.ability.Layer, e.ability.SubLayer
 }
 
-func (e staticContinuousEffect) Timestamp() int64 { return e.timestamp }
+func (e staticContinuousEffect) Timestamp() int64 {
+	if e.ability.CantGainAbilities {
+		// CR 101.2: "can't gain abilities" is later than any grant.
+		return math.MaxInt64
+	}
+	return e.timestamp
+}
 
 func (e staticContinuousEffect) AppliesTo(target *Card, g *Game) bool {
 	if e.ability.SameSetAs != "" {
@@ -1411,6 +1428,9 @@ func (g *Game) layerPassWithLocked(extra []ContinuousEffect) {
 			}
 		}
 	}
+	// S8-32: "can't be anything other than N/M" over the whole of layer
+	// 7 (pt_lock.go), before anything below reads a power.
+	g.foldPTLockLocked()
 	// #1650: a restriction over a live rule reads the finished
 	// characteristics, so it is applied once every layer has run.
 	g.foldRuleScopedRestrictionsLocked()

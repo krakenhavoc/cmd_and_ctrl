@@ -801,6 +801,13 @@ type Player struct {
 	// against them. Written only by SetPriorGames, before Start; nil for a
 	// guest, a bot or a table with no history. Plain data.
 	LostToSinceLastWin map[uuid.UUID]int
+
+	// GamesWonOn is the rest of that history (S8-33, Q14 (a),
+	// prior_games.go): by UTC calendar day ("2006-01-02"), how many
+	// games this seat's person had won that day when the table started.
+	// Written only by SetGamesWonOn, before Start; nil for a guest, a
+	// bot or a table with no history. Plain data.
+	GamesWonOn map[string]int
 }
 
 // newPlayer constructs a player with empty zones and their starting

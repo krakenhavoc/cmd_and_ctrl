@@ -2505,6 +2505,10 @@ type TapCostView struct {
 	// than tapping a colorless one. Absent for waterbend, where every
 	// permanent pays exactly {1}.
 	ColorClause bool `json:"color_clause,omitempty"`
+	// Untaps marks untap convoke (Shadowmoor Draw Spell, S8-31): the
+	// options are the viewer's TAPPED creatures, and each one picked is
+	// untapped to pay. Absent for every other tap cost.
+	Untaps bool `json:"untaps,omitempty"`
 	// Max is how many permanents may be tapped: the mana value of
 	// what the cast owes. 0 means "derive it from the announced X" —
 	// a waterbend {X} cost, whose size the caster has not chosen yet
@@ -9321,6 +9325,7 @@ func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.Tap
 		Key:         tc.Key,
 		Label:       tc.ChainLabel(),
 		ColorClause: tc.ColorClause,
+		Untaps:      tc.Untaps,
 		DemandsX:    tc.DemandsX(),
 	}
 	// SpecCandidatesForEffect, not LegalTargetsForEffect: tapping a
@@ -14525,7 +14530,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 			TargetMode: game.TargetModeFor(game.CatalogKeyOf(c)),
 		},
 		oracleID:      c.OracleID,
-		ManaCost:      c.ManaCost,
+		ManaCost:      c.CurrentManaCost(),
 		ManaAbilities: viewOfManaAbilities(c),
 		SummoningSick: game.HasSummoningSickness(c),
 		Abilities:     viewOfAbilityBadges(eff),

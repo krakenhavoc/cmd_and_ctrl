@@ -868,6 +868,7 @@ func clonePlayer(p *Player) *Player {
 		Agent:                       p.Agent,
 		AgentClient:                 p.AgentClient,
 		LostToSinceLastWin:          copyIntMap(p.LostToSinceLastWin),
+		GamesWonOn:                  copyDayIntMap(p.GamesWonOn),
 		CitysBlessing:               p.CitysBlessing,
 		EnduringStory:               p.EnduringStory,
 		TokensAreCards:              p.TokensAreCards,

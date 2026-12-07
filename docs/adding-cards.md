@@ -37,6 +37,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
+  - [A mana ability that rolls a die or flips a coin (S8-06, #6479)](#a-mana-ability-that-rolls-a-die-or-flips-a-coin-s8-06-6479)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
   - [A static whose effect outlives its source, and one set across layers (ADR 0067 amendment 2026-12-01, #5640)](#a-static-whose-effect-outlives-its-source-and-one-set-across-layers-adr-0067-amendment-2026-12-01-5640)
@@ -48,6 +49,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [A random discard, "discard your hand" and a kicker that discards a creature card (ADR 0021 amendment 2026-11-30, #5458)](#a-random-discard-discard-your-hand-and-a-kicker-that-discards-a-creature-card-adr-0021-amendment-2026-11-30-5458)
   - [Granting an ability to another permanent (ADR 0093, #754)](#granting-an-ability-to-another-permanent-adr-0093-754)
   - [An Emblem card cast as a spell (S82 #6479)](#an-emblem-card-cast-as-a-spell-s82-6479)
+  - [Keywords granted to cards in a hand or a graveyard, priced off the card (S8-09, #6479)](#keywords-granted-to-cards-in-a-hand-or-a-graveyard-priced-off-the-card-s8-09-6479)
   - [Contraptions: assemble and crank (S82 #6479, seam S7-08)](#contraptions-assemble-and-crank-s82-6479-seam-s7-08)
   - [Coststorm (S82 #6479)](#coststorm-s82-6479)
   - [A granted block rule: daunt (S82 #6479)](#a-granted-block-rule-daunt-s82-6479)
@@ -78,6 +80,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [A delayed trigger "for as long as this remains tapped" (S82 #5458)](#a-delayed-trigger-for-as-long-as-this-remains-tapped-s82-5458)
   - [A player's coolness (S82 #5458)](#a-players-coolness-s82-5458)
   - [Adding a replacement effect (S17+)](#adding-a-replacement-effect-s17)
+  - ["As this enters, roll" for any entry, and "you choose which one counter" (S8-05, #6479)](#as-this-enters-roll-for-any-entry-and-you-choose-which-one-counter-s8-05-6479)
   - ["They are Food artifacts": putting a card onto the battlefield as a different type (ADR 0210, #4506)](#they-are-food-artifacts-putting-a-card-onto-the-battlefield-as-a-different-type-adr-0210-4506)
   - [Adding a copy effect (S16.5+)](#adding-a-copy-effect-s165)
   - ["Exile a creature card from a graveyard" as this enters, and copying the exiled card (ADR 0170 amendment 2026-11-30, #5458)](#exile-a-creature-card-from-a-graveyard-as-this-enters-and-copying-the-exiled-card-adr-0170-amendment-2026-11-30-5458)
@@ -223,6 +226,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Targets and picks made by another player (S8-08, #6479)](#targets-and-picks-made-by-another-player-s8-08-6479)
   - [Drawing a card from another player's library (S8-10, #6479)](#drawing-a-card-from-another-players-library-s8-10-6479)
   - [Player affiliations: guilds, clans, colleges, roles (S8-13, #6479)](#player-affiliations-guilds-clans-colleges-roles-s8-13-6479)
+  - [Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)](#continuous-effect-one-offs-plane-statics-locks-and-spell-types-s8-32-6479)
 
   - [Aetherdrift leftovers: "no abilities", "exile X" and an event amount (#4464)](#aetherdrift-leftovers-no-abilities-exile-x-and-an-event-amount-4464)
   - [Ante cards: built, with their ante text inert (#5724, CR 407)](#ante-cards-built-with-their-ante-text-inert-5724-cr-407)
@@ -1758,6 +1762,20 @@ Costs compose as on any other mana ability (Valleymaker's
 `SacrificeOther: B27SacrificeAForest()`). The auto-tapper never plans the
 row.
 
+
+### A mana ability that rolls a die or flips a coin (S8-06, #6479)
+
+`ManaAbility.Random` (`game.ManaRandom`, game/mana_random.go) decides the
+output: `DieSides` with one `ManaRandomFace` per result (Jack-in-the-Mox: a
+face may sacrifice the source and lose life instead of adding mana), or
+`CallCoin` with faces `[lost, won]` (`effects.FlipToWinColorless`, Mana
+Screw). A die is rolled settled (`DiceRoll.Settle`): replacements of the roll
+apply, nobody is asked, since a mana ability may run mid-payment (CR 605.3a).
+A called coin asks for the call, so its row must also carry
+`OnlyAsAnInstant()`. The auto-tapper never plans a `Random` row, and
+`Produced` is ignored. A row whose printed line never says "Add" is pinned in
+`knownOracleMismatches` (coverage/oracle_test.go).
+
 ### Words for the ◆ chip (#2410)
 
 An art tile's ◆ chip lists a card's static abilities by their wording
@@ -2212,6 +2230,49 @@ resolves, put it into the command zone." Declare the emblem's abilities in
 `game.PutResolvingSpellIntoCommandZoneAsEmblemForEffect(ctx.Source())`: the
 card moves itself off the stack into its owner's command zone, filed under its
 emblem key. A copy makes no emblem (CR 707.10a).
+
+### Keywords granted to cards in a hand or a graveyard, priced off the card (S8-09, #6479)
+
+"Each creature card in your graveyard has fossilize. Its fossilize cost is
+equal to its mana cost minus {2}" (Sue, Everlasting Dinosaur), "blue, black,
+and/or red creature cards in your graveyard have unearth. The unearth cost is
+equal to the card's mana cost" (Grixis), "cards in each player's hand have
+cycling {2}" (Bicycle Rack). An activated keyword is a zone grant: declare the
+row in an `AbilityGrant` with `Zone`, and a `GrantAbilitiesInZone` static
+(`CardsYouOwn(...)` for "your", `AnyCardInAnyZonePile` for "each player's").
+A face-up plane's grant works from the command zone. Price the row with
+`ItsManaCost()` or `ItsManaCostMinus(n)` (`AbilityCost.ManaFromSourceReducedBy`):
+the row builder writes the card's own cost, less n generic, into `Mana`.
+
+An alternative cost granted to cards in a hand ("cards in your hand have
+spectacle. Their spectacle cost is equal to their mana cost minus {2}",
+Falko; "each card in your hand has miracle …", Terminus) is a
+`GrantedAlternativeCost` with `Zones: hand`, `PricedAtManaCost` and
+`ManaCostReducedBy` (`SpectacleForCardsInYourHandWhile`,
+`MiracleForEachCardInYourHandReducedBy`). A plane may be the source of
+either.
+
+The rest of S8-09, each a data field read where the engine already looks:
+
+- "That card gains warp {0} until end of turn" over one card in hand
+  (Gravitic Herald): `GainsWarpUntilEndOfTurn`, a stored hand permission
+  under `game.GrantedAltCostWarp`.
+- "You may spend mana as though it were mana of any color the next time you
+  cast that card" (Five-Finger Discount): a stored hand permission with
+  `AnyColor` and no price (`CastPermission.HandSpendRule`), which applies to
+  every claim and ends as the card leaves the hand.
+- "Spells you cast with jump-start aren't exiled" (Jiffy, Vehicle Repairer):
+  `Spec.JumpStartSpellsArentExiled`, read as the spell leaves the stack.
+- "As long as this card is the top card of your library, you may look at it
+  any time and you may cast it" (Chittering Illuminator, Pearl Lake Warden):
+  `Spec.CastableFromLibraryTop`, derived from the top card of each library.
+- "You may play lands and cast spells from the top of any player's library"
+  (Windriddle Palaces): `CastPermission.AllLibraries`. A face-up plane's
+  `LibraryTopVisible` is read from the command zone.
+- "As an additional cost to cast creature spells, you may pay {3}. If you do,
+  when that creature enters, …" (Jace's Bloomburrow): a face-up plane is a
+  grantor of `GrantedOptionalCosts`; the linked trigger is
+  `game.RegisterGrantedOptionalEntryTrigger`.
 
 ### Contraptions: assemble and crank (S82 #6479, seam S7-08)
 
@@ -3410,6 +3471,23 @@ seat shows it as a chip in `PlayerIdentity.svelte` (`L.coolness`) while
 it is above 0%. Sonic Rainboom is a mana ability (CR 605.1a) whose
 `ProducedFunc` adds nothing below 100% and whose `Rider` draws and
 resets.
+
+### "As this enters, roll" for any entry, and "you choose which one counter" (S8-05, #6479)
+
+`effects.SelfEntersRolling(label, game.EntryRoll{Sides, N, Counters, Plus, BasePT})`
+is "As this permanent enters, roll N dSides" for every entry, cast or not
+(game/entry_roll.go). It rolls inside the CR 614 window through the dice
+door; a roll that asks a question (Squid Fire Knight's sticker) freezes the
+entry behind it, and an entry that cannot pause rolls settled
+(`DiceRoll.Settle`). `Counters` puts the total (plus `Plus`) on as counters
+of that kind (Jumbo Imp, Temp of the Damned); `BasePT` makes the first two
+results its base power and toughness (Elvish Impersonators). An X-dice roll
+that reads the cast stays `effects.RollXDiceCounters`.
+
+`effects.SelfEntersWithOneCounterOfYourChoice(label, question, kinds, when)`
+is "you choose which one counter it enters with" (Red and Black Legac): the
+entry_counter_kind prompt, P/T or keyword counters, the first kind when the
+entry cannot ask.
 
 ### Adding a replacement effect (S17+)
 
@@ -18660,3 +18738,29 @@ else is needed for that sentence.
   zone, and the card is that colour (a CDA in the printed colour baseline) and
   that colour joins its commander's colour identity.
 - A card that is not the commander, or a copy of one, is colourless.
+
+### Continuous-effect one-offs: plane statics, locks and spell types (S8-32, #6479)
+
+- **"Players reveal each card they draw"** is `RevealsEveryPlayersDraws: true`
+  on the `Spec` (Sea of Sand); it works on a permanent and on a face-up plane.
+- **"Players play with the top card of their libraries revealed"** on a plane
+  is `LibraryTopVisible: game.LibraryTopRevealedEachPlayer`, as on a
+  permanent (Skybreen).
+- **A plane's damage and its counters.** A planar card is outside the card
+  index; the damage pipeline and a trigger's snapshot find it in the planar
+  zones, so a shield's `Queries` read a plane's name and types, and a "when
+  you planeswalk away from ~" ability reads the counters it left with through
+  `ctx.Trigger().Object.Counters` (Mount Keralia).
+- **"Can't be anything other than N/M"** is `game.LockPTMod(n, m)` in a scoped
+  record: a 7b set held over the rest of layer 7 and the counters (CR 101.2,
+  `game/pt_lock.go`; Just a Li'l Guy).
+- **"Lose all abilities and can't gain abilities"** is a `RemovesAbilities`
+  static that also sets `CantGainAbilities`: it sorts after every grant in the
+  layer-6 bucket (Margle, Cousin of Yargle).
+- **"It becomes a black Zombie Knight" said of a spell** is
+  `g.ModifySpellForEffect(source, spell, mods, d, label)`: colours, keywords
+  and creature types apply on the stack, and the record goes with the spell to
+  the permanent it becomes (Haakon, Stromgald Scourge Avatar).
+- **"That creature gains ward {2}" with no duration** is a granted bundle in a
+  scoped record pinned to the creature with `game.IndefiniteDuration()`
+  (Tasha, Unholy Archmage).

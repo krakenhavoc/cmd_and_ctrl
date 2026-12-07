@@ -99,8 +99,17 @@ var perpetualModKinds = map[ModKind]bool{
 	// rest of the game (commander_variants.go, S7-22).
 	ModAddSupertypes: true, // layer 4
 
-	ModPerpetualCostLess: true, // read by the cast pricer: "perpetually gains 'This spell costs {N} less to cast'" (perpetual_cost.go)
-	ModPerpetualCostMore: true, // read by the cast pricer: "... costs {N} more to cast"
+	ModPerpetualCostLess:       true, // read by the cast pricer: "perpetually gains 'This spell costs {N} less to cast'" (perpetual_cost.go)
+	ModPerpetualCostMore:       true, // read by the cast pricer: "... costs {N} more to cast"
+	ModPerpetualLoyaltyCostAdd: true, // read by LoyaltyAdjustedCostForEffect: "loyalty abilities of this planeswalker cost an additional [+N]" (perpetual_loyalty_cost.go)
+
+	// S8-01 (perpetual kinds II): "its mana cost perpetually becomes {5}"
+	// and "perpetually incorporates {1}{G}" (perpetual_mana_cost.go), and
+	// "it perpetually loses this ability" for one of the card's own
+	// printed rows (layer 6, own_ability_removal.go).
+	ModSetManaCost:    true,
+	ModIncorporate:    true,
+	ModLoseOwnAbility: true, // layer 6
 }
 
 // PerpetualModKindAllowed reports whether a perpetual change may be the
@@ -116,6 +125,12 @@ func perpetualModProblem(m Mod) string {
 		return "a perpetual grant names no ability bundle"
 	}
 	if problem := setCreatureTypesModProblem(m); problem != "" {
+		return problem
+	}
+	if problem := perpetualManaCostModProblem(m); problem != "" {
+		return problem
+	}
+	if problem := loseOwnAbilityModProblem(m); problem != "" {
 		return problem
 	}
 	return ""

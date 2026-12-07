@@ -151,6 +151,12 @@ func TestEveryModKindAppliesInItsLayer(t *testing.T) {
 				t.Errorf("P/T = %d/%d switched %v, want %d/%d switched", c.Power, c.Toughness, c.PTSwitched, b.Toughness, b.Power+3)
 			}
 		}},
+		// S8-32: a 1/1 lock over a pump and a switch (pt_lock.go).
+		{"lockPT", []Mod{LockPTMod(1, 1), ModifyPTMod(3, 0), SwitchPTMod()}, func(t *testing.T, _, c Characteristic, _ *Game) {
+			if c.Power != 1 || c.Toughness != 1 || !c.PTLocked || c.PTSwitched {
+				t.Errorf("P/T = %d/%d locked %v switched %v, want 1/1 locked and not switched", c.Power, c.Toughness, c.PTLocked, c.PTSwitched)
+			}
+		}},
 		// #1571: one requirement per mod, attributed to the source.
 		{"addAttackRequirement", []Mod{AddAttackRequirementMod(uuid.Nil), AddAttackRequirementMod(attackRequirementTestPlayer)}, func(t *testing.T, _, c Characteristic, _ *Game) {
 			if len(c.AttackRequirements) != 2 || c.AttackRequirements[0].OtherThan != uuid.Nil ||
@@ -286,7 +292,7 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		ModSetController: true, ModAddTypes: true, ModRemoveTypes: true, ModAddSubtypes: true,
 		ModAllCreatureTypes: true, ModSetColors: true, ModAddColors: true, ModAddKeywords: true, ModRemoveKeywords: true,
 		ModLoseAllAbilities: true, ModLoseOwnAbility: true, ModAddRestrictions: true, ModSetBasePower: true,
-		ModSetBaseToughness: true, ModModifyPT: true, ModSwitchPT: true, ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
+		ModSetBaseToughness: true, ModModifyPT: true, ModSwitchPT: true, ModLockPT: true, ModAddAttackRequirement: true, ModAttackPlayerIfAble: true, ModAttackPermanentIfAble: true, ModGoad: true,
 		ModAddBlockRequirement: true, ModAddBlockCapacity: true, ModBlockAnyNumber: true,
 		ModCantAttackUnlessDefenderControls: true,
 		ModCantAttackPlayer:                 true, // #3400: cases in cards/effects/promise_of_loyalty_test.go
@@ -351,6 +357,12 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82 GAP7 f118: a card's own perpetual cost change, read by the cast pricer;
 		// its cases are in perpetual_cost_test.go.
 		ModPerpetualCostLess: true, ModPerpetualCostMore: true,
+		// S82 GAP8 S8-01: a card's own perpetual mana cost, read through
+		// Card.CurrentManaCost; its cases are in perpetual_mana_cost_test.go.
+		ModSetManaCost: true, ModIncorporate: true,
+		// S8-31: Prophet of the Planeswalker's perpetual loyalty-cost addition, read by
+		// LoyaltyAdjustedCostForEffect; cases in perpetual_loyalty_cost_test.go.
+		ModPerpetualLoyaltyCostAdd: true,
 		// S82 #5473: The Dining Car's activation reduction; cases in
 		// cards/effects (planes_seam5_d_dining_car_test.go).
 		ModArtifactTokenAbilitiesCostLess: true,

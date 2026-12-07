@@ -919,6 +919,14 @@ type ReplacementEvent struct {
 	// faithful resume should set this and inherit the prompt.
 	entryResumable bool
 
+	// entryRollWaits marks an entry frozen behind its own "as this
+	// enters, roll" (entry_roll.go, S8-05) whose dice are waiting on a
+	// question: the roll's tail resumes the entry. entryRolls is the
+	// kept results handed back to the offer when the roll asked nothing;
+	// it is only ever set inside that one call.
+	entryRollWaits bool
+	entryRolls     []int
+
 	// entryTail is the entry half's answer to zoneRoute: what the
 	// effect that asked for this battlefield ENTRY still owes once the
 	// pipeline settles — the new object identity an exile return mints,
@@ -1750,6 +1758,20 @@ type ReplacementEffect struct {
 	// rather than skipping it. See entry_controller.go and ADR 0102.
 	EntryController *EntryControllerChoice
 
+	// EntryRoll, when non-nil, makes this an "as this permanent enters,
+	// roll <dice>" effect for ANY entry, cast or not (entry_roll.go,
+	// S8-05): Jumbo Imp's counters, Elvish Impersonators' base power and
+	// toughness, Dungeon Master's loyalty. Data only; Replace is not
+	// called.
+	EntryRoll *EntryRoll
+
+	// EntryCounterKinds, when it has two or more kinds, makes this "you
+	// choose which one counter it enters with" (Red and Black Legac,
+	// S8-05): the entering permanent's controller picks one kind, and one
+	// counter of it is added to the entry. An entry that cannot ask takes
+	// the first kind (entry_counter_kind.go). Replace is not called.
+	EntryCounterKinds []string
+
 	// EntryAttack, when non-nil, makes this an "instead it enters
 	// tapped and attacking" effect (CR 614.1d) with CR 508.4's choice of
 	// what the creature attacks, made before it enters (CR 614.12a) —
@@ -2567,7 +2589,8 @@ func sameModification(applicable []activeReplacement) bool {
 // rather than quietly by deciding.
 func asksItsOwnQuestion(e ReplacementEffect) bool {
 	return e.Optional || e.EntryLifeCost > 0 || e.EntryCardChoice != nil || e.CopySelector != nil ||
-		e.entryKeyword == KeywordRiot || e.entryKeyword == KeywordReadAhead || e.EntryAttack != nil
+		e.entryKeyword == KeywordRiot || e.entryKeyword == KeywordReadAhead || e.EntryAttack != nil ||
+		e.EntryRoll != nil || len(e.EntryCounterKinds) > 0
 }
 
 // declineIsReplace reports that this effect's Replace IS the "you
@@ -2610,6 +2633,12 @@ func (g *Game) skipOwnQuestionLocked(ev *ReplacementEvent, a activeReplacement) 
 		// Mandatory (entry_attack.go): the default defender, never a
 		// skip.
 		g.settleEntryAttackByDefaultLocked(ev, a)
+		return
+	}
+	if a.effect.EntryRoll != nil || len(a.effect.EntryCounterKinds) > 0 {
+		// Mandatory (entry_roll.go): the dice are rolled without a
+		// question, or the first counter kind is taken, never a skip.
+		g.settleEntryRollOrKindLocked(ev, a)
 		return
 	}
 	if !declineIsReplace(a.effect) || a.effect.Replace == nil || ev.Canceled {
@@ -2666,6 +2695,13 @@ func (g *Game) offerOwnQuestionLocked(ev *ReplacementEvent, chosen activeReplace
 		// "Instead it enters tapped and attacking", and what it
 		// attacks (CR 508.4) — entry_attack.go.
 		return g.offerEntryAttackLocked(ev, chosen), true
+	case chosen.effect.EntryRoll != nil:
+		// "As this enters, roll ..." for any entry — entry_roll.go.
+		return g.offerEntryRollLocked(ev, chosen), true
+	case len(chosen.effect.EntryCounterKinds) > 0:
+		// "You choose which one counter it enters with" — entry_roll.go.
+		g.markReplacementAppliedLocked(ev, chosen.id)
+		return g.offerEntryCounterKindLocked(ev, chosen, chosen.effect.EntryCounterKinds, 1), true
 	case chosen.effect.Optional:
 		// A "may" (#847) — the owner decides each time. The two cases
 		// that decline it inline — a chooser who has left, an event

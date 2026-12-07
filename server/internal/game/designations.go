@@ -2,6 +2,7 @@ package game
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -180,6 +181,15 @@ const (
 	// Appended so no existing kind's value moves.
 	DesignationHasntDealtDamage
 
+	// DesignationChosenOptionAmong is DesignationChosenOption for "As
+	// this enters, choose two abilities for it to gain" (Ano'thr,
+	// Equipment Commander, S8-33 #6479): the prompt offers each allowed
+	// combination as one answer, its words joined by
+	// ChosenOptionSeparator, and the ability printed after a word exists
+	// while that word is one of the chosen answer's parts. Option is the
+	// word. Appended so no existing kind's value moves.
+	DesignationChosenOptionAmong
+
 	// DesignationNoted is the anchor-word gate for a permanent that makes
 	// several as-enters choices, "choose one for each of the following"
 	// (Catch of the Day, S82 GAP6): the ability printed after a word
@@ -189,6 +199,10 @@ const (
 	// Appended so no existing kind's value moves.
 	DesignationNoted
 )
+
+// ChosenOptionSeparator joins the words of one answer that chooses
+// several of a permanent's options at once (DesignationChosenOptionAmong).
+const ChosenOptionSeparator = " + "
 
 // DoorSide names which half of a Room a DesignationDoorUnlocked gate
 // is printed on (CR 709.5a). Meaningless for every other kind.
@@ -270,6 +284,18 @@ func (d Designation) Active(c Card) bool {
 		// never both, which would be the stronger-than-printed
 		// direction.
 		return d.Option != "" && c.ChosenOption == d.Option
+	case DesignationChosenOptionAmong:
+		// As DesignationChosenOption: an unanswered prompt switches
+		// nothing on.
+		if d.Option == "" || c.ChosenOption == "" {
+			return false
+		}
+		for _, part := range strings.Split(c.ChosenOption, ChosenOptionSeparator) {
+			if part == d.Option {
+				return true
+			}
+		}
+		return false
 	case DesignationDoorUnlocked:
 		// CR 709.5: a locked half has no rules text, so an ability
 		// printed on a door exists only while that door is unlocked
@@ -341,6 +367,13 @@ func SaddledGate() Designation { return Designation{Kind: DesignationSaddled} }
 // exists while `option` is the permanent's chosen option (#1572).
 func ChosenOptionIs(option string) Designation {
 	return Designation{Kind: DesignationChosenOption, Option: option}
+}
+
+// ChosenOptionAmong builds the gate for one ability of a "choose two
+// abilities for it to gain" list: the ability exists while `option` is
+// one of the words of the permanent's chosen answer (S8-33).
+func ChosenOptionAmong(option string) Designation {
+	return Designation{Kind: DesignationChosenOptionAmong, Option: option}
 }
 
 // NotedIs builds the gate for an ability printed after one answer of a

@@ -1043,6 +1043,15 @@ type CastPermission struct {
 	// which cards. Meaningless on any other zone. A derived permission
 	// stores nothing, so the key is never written for it; additive.
 	AllGraveyards bool `json:"allGraveyards,omitempty"`
+	// AllLibraries is AllGraveyards' library twin: a STANDING permission
+	// over the top of every library, not only its holder's: Windriddle
+	// Palaces' "You may play lands and cast spells from the top of any
+	// player's library" (S82 seam S8-09, #6479). permissionReachesPileLocked
+	// lets it reach a card in any player's library; TopOfLibraryOnly and
+	// the visibility rule (permissionPositionOKLocked, CR 401.5) still hold
+	// it to a top card its holder can see. Meaningless on any other zone.
+	// Additive.
+	AllLibraries bool `json:"allLibraries,omitempty"`
 
 	// DiscardLandCard is retrace's "discarding a land card in addition
 	// to paying its other costs" (CR 702.81a), Six's grant. It makes
@@ -2871,13 +2880,27 @@ func (g *Game) storedHandPermissionForLocked(p *Player, card Card, key string) *
 // CastSpell narrows once the claim is resolved and before the timing
 // gate; the enumerator narrows per offer, so the two agree.
 func (p *CastPermission) ForClaim(alt *AlternativeCost) *CastPermission {
-	if p == nil || p.Zone != ZoneHand || p.ForeignHandRule() {
+	if p == nil || p.Zone != ZoneHand || p.ForeignHandRule() || p.HandSpendRule() {
 		return p
 	}
 	if alt == nil || AltCostKeyword(alt.Key) != p.AltCostKey {
 		return nil
 	}
 	return p
+}
+
+// HandSpendRule reports a stored permission over one card in its HOLDER's
+// own hand that only changes how mana may be spent on it: "You may spend
+// mana as though it were mana of any color the next time you cast that
+// card" (Five-Finger Discount, S82 seam S8-09, #6479). It names no price
+// and no claim, so it applies to every claim the card offers, at the
+// card's own timing and price (CR 609.4b: it changes how a cost may be
+// paid, not the cost). The cast is legal without it (CR 601.2); it opens
+// nothing. It names the object, so it ends as the card leaves the hand
+// (CR 400.7), which is the next time it is cast. Nil-safe.
+func (p *CastPermission) HandSpendRule() bool {
+	return p != nil && p.Zone == ZoneHand && p.Scope == ScopeCards && p.AltCostKey == "" && p.Cost == "" &&
+		(p.ZoneOwner == uuid.Nil || p.ZoneOwner == p.Player) && (p.AnyColor || p.AnyType)
 }
 
 // ForeignHandRule reports a stored standing permission over ANOTHER
@@ -2987,6 +3010,10 @@ func (g *Game) permissionReachesPileLocked(holder uuid.UUID, perm *CastPermissio
 	}
 	// #6092: "cards in graveyards" (Coram, the Undertaker).
 	if zone == ZoneGraveyard && perm.AllGraveyards {
+		return true
+	}
+	// S8-09: "the top of any player's library" (Windriddle Palaces).
+	if zone == ZoneLibrary && perm.AllLibraries {
 		return true
 	}
 	// Shaman's Trance (#4177): "as though those cards were in your
@@ -3177,6 +3204,11 @@ func (g *Game) standingCastPermissionsLocked(p *Player) []CastPermission {
 				out = append(out, stamped)
 			}
 		}
+	}
+	// S8-09: the top card of the holder's own library may say it of
+	// itself (library_top_self.go).
+	if perm, ok := g.libraryTopSelfPermissionLocked(p); ok {
+		out = append(out, perm)
 	}
 	// #2528, CR 114.3: an emblem's abilities function in the command
 	// zone, so the derived home has a second address — this seat's own
