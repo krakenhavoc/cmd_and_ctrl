@@ -106,21 +106,29 @@ func theBloodbileSwarmExile(g *game.Game, item *game.StackItem) error {
 	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneGraveyard {
 		return nil
 	}
-	if err := (effects.ExileTarget{Target: id}).Apply(ctx); err != nil {
-		return err
-	}
-	if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
-		return nil
-	}
-	if err := effects.GainPrismatic(ctx, id); err != nil {
-		return err
-	}
-	g.GrantCastPermissionOverCardForEffect(id, game.CastPermission{
-		Player:   item.Controller,
-		Zone:     game.ZoneExile,
-		CastOnly: true,
-		Duration: g.UntilEndOfYourNextTurnDuration(item.Controller),
-		Label:    "The Bloodbile Swarm — you may cast it until the end of your next turn",
-	})
-	return nil
+	return effects.ExileTarget{Target: id, ThenTail: ctx.Tail(theBloodbileSwarmExiled)}.Apply(ctx)
 }
+
+// theBloodbileSwarmExiled runs once the exile is done, with the card that
+// actually went (none when a replacement sent it elsewhere): it perpetually
+// gains prismatic and the Swarm's controller may cast it until the end of
+// their next turn. An on-disk key: never renamed, never reused.
+var theBloodbileSwarmExiled = effects.CardTail("then/the-bloodbile-swarm-exiled", func(ctx *effects.Context, o game.TailOutcome) error {
+	g := ctx.Game
+	for _, id := range o.IDs {
+		if z := g.FindCardZoneForEffect(id); z == nil || z.Kind != game.ZoneExile {
+			continue
+		}
+		if err := effects.GainPrismatic(ctx, id); err != nil {
+			return err
+		}
+		g.GrantCastPermissionOverCardForEffect(id, game.CastPermission{
+			Player:   ctx.Controller(),
+			Zone:     game.ZoneExile,
+			CastOnly: true,
+			Duration: g.UntilEndOfYourNextTurnDuration(ctx.Controller()),
+			Label:    "The Bloodbile Swarm — you may cast it until the end of your next turn",
+		})
+	}
+	return nil
+})

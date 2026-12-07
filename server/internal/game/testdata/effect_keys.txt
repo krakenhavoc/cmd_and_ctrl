@@ -7688,6 +7688,7 @@ tail then/temporary-lockdown-exiled-one
 tail then/thalia-and-the-gitrog-monster-draw
 tail then/that-which-was-compleated-poison
 tail then/the-black-arrow-destroy-dragon
+tail then/the-bloodbile-swarm-exiled
 tail then/the-cloning-of-shredder-copy
 tail then/the-curse-of-fenric-mutants
 tail then/the-falcon-when-you-do
