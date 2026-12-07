@@ -235,3 +235,38 @@ func CastForItsSpectacleCost(ev game.Event, source *game.Card, _ game.Characteri
 	it := g.StackItemForEffect(ev.CardID)
 	return it != nil && (it.AltCost == "spectacle" || it.AltCost == GrantedAltCostSpectacle)
 }
+
+// WhenYouPlaneswalkToThisAndAtEachUpkeep is "When you planeswalk here and at
+// the beginning of each upkeep, <effect>" (Overstuffed Bicycle Rack): ONE
+// triggered ability with two trigger conditions, like
+// WhenYouPlaneswalkToThisAndAtYourUpkeep, but its upkeep half is every
+// player's upkeep, not only the planar controller's (they differ only while
+// the planar controller is not the active player, CR 901.6).
+func WhenYouPlaneswalkToThisAndAtEachUpkeep(label string, effect Effect) game.TriggeredAbility {
+	return OnAny([]game.EventKind{game.EventPlaneswalkTo, game.EventBeginUpkeep}, youPlaneswalkedToThisOrAnUpkeep, label, effect)
+}
+
+func youPlaneswalkedToThisOrAnUpkeep(ev game.Event, source *game.Card, _ game.Characteristic, _ *game.Game) bool {
+	switch ev.Kind {
+	case game.EventPlaneswalkTo:
+		return ev.CardID == source.InstanceID && ev.Actor == source.Controller
+	case game.EventBeginUpkeep:
+		return true
+	}
+	return false
+}
+
+// CreaturesYouControlGetPlusXForEachCardYouDrewThisTurn is "creatures you
+// control get +X/+X until end of turn, where X is the number of cards you've
+// drawn this turn" (Overstuffed Bicycle Rack's chaos ability): X is counted
+// once, as the ability resolves (CR 608.2h), and the creatures are those you
+// control then (CR 611.2c).
+func CreaturesYouControlGetPlusXForEachCardYouDrewThisTurn(label string) Effect {
+	return func(g *game.Game, item *game.StackItem) error {
+		n := g.TurnTallyFor(item.Controller).CardsDrawn
+		if n == 0 {
+			return nil
+		}
+		return BoostUntilEOT{Match: And(Creature(), YouControl()), Power: n, Toughness: n, Label: label}.Apply(NewContext(g, item))
+	}
+}
