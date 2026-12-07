@@ -295,3 +295,124 @@ func TestH042SlySpyReachesATokenAndMayDecline(t *testing.T) {
 		t.Error("declining the trigger still destroyed the token")
 	}
 }
+
+// --- Don't Try This at Home ---------------------------------------------------
+
+func h042DontTry(g *game.Game, owner uuid.UUID) uuid.UUID {
+	return effectstest.PushCatalogPermanent(g, owner, "Don't Try This at Home", "Enchantment", h042DontTryOID, false)
+}
+
+func h042DamagePlayer(t *testing.T, g *game.Game, source, player uuid.UUID, n int) {
+	t.Helper()
+	g.WithWriteLock(func() {
+		if err := g.DealDamageToPlayerForEffect(source, player, n); err != nil {
+			t.Fatalf("damage: %v", err)
+		}
+	})
+}
+
+func TestH042DontTryAddsOneToAHotSourceYouControl(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		p     *game.PrintedFacts
+		mine  bool
+		extra int
+	}{
+		{"your hot source", h042Art("fire", "hot"), true, 1},
+		{"your source, not hot", h042Art("water"), true, 0},
+		{"your source, unknown art", &game.PrintedFacts{IllustrationID: uuid.NewString()}, true, 0},
+		{"your source, no printing", nil, true, 0},
+		{"an opponent's hot source", h042Art("hot"), false, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			g, me, opp := h042Table(t)
+			h042DontTry(g, me.ID)
+			owner := me.ID
+			if !tc.mine {
+				owner = opp.ID
+			}
+			src := h042Creature(g, owner, "Source", tc.p)
+			victim := effectstest.B12Creature(g, opp.ID, "Victim", "Creature — Bear", 0, 9)
+			effectstest.Pr6Damage(t, g, src, victim, 2)
+			if got := effectstest.Pr6Marked(g, victim); got != 2+tc.extra {
+				t.Errorf("a permanent was dealt %d, want %d", got, 2+tc.extra)
+			}
+			life := effectstest.LifeOf(g, opp.ID)
+			h042DamagePlayer(t, g, src, opp.ID, 2)
+			if got := life - effectstest.LifeOf(g, opp.ID); got != 2+tc.extra {
+				t.Errorf("a player was dealt %d, want %d", got, 2+tc.extra)
+			}
+		})
+	}
+}
+
+// A token is hot when the art it is drawn with is; one with no printed art
+// is not.
+func TestH042DontTryReadsATokensArt(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		printing string
+		tags     []string
+		extra    int
+	}{
+		{"a token drawn hot", uuid.NewString(), []string{"explosion", "hot"}, 1},
+		{"a token drawn cold", uuid.NewString(), []string{"water"}, 0},
+		{"a token with no printed art", "", nil, 0},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			h042TokenArt(t, tc.printing, tc.tags...)
+			g, me, opp := h042Table(t)
+			h042DontTry(g, me.ID)
+			tok := h042Token(t, g, me.ID, "Elemental")
+			life := effectstest.LifeOf(g, opp.ID)
+			h042DamagePlayer(t, g, tok, opp.ID, 3)
+			if got := life - effectstest.LifeOf(g, opp.ID); got != 3+tc.extra {
+				t.Errorf("dealt %d, want %d", got, 3+tc.extra)
+			}
+		})
+	}
+}
+
+// Two copies each add one (CR 616.1: each replacement applies once).
+func TestH042TwoDontTrysAddTwo(t *testing.T) {
+	g, me, opp := h042Table(t)
+	h042DontTry(g, me.ID)
+	h042DontTry(g, me.ID)
+	src := h042Creature(g, me.ID, "Source", h042Art("hot"))
+	life := effectstest.LifeOf(g, opp.ID)
+	h042DamagePlayer(t, g, src, opp.ID, 1)
+	if got := life - effectstest.LifeOf(g, opp.ID); got != 3 {
+		t.Errorf("dealt %d, want 3", got)
+	}
+}
+
+func TestH042DontTrySacrificeDealsTwiceTheHotCardsInYourGraveyard(t *testing.T) {
+	g, me, opp := h042Table(t)
+	dont := h042DontTry(g, me.ID)
+	for i, p := range []*game.PrintedFacts{h042Art("hot"), h042Art("fire", "hot"), h042Art("water"), {IllustrationID: uuid.NewString()}, nil} {
+		effectstest.PushGraveyardMaterial(me, game.Card{InstanceID: uuid.New(), Name: "Card " + string(rune('A'+i)), TypeLine: "Sorcery",
+			Owner: me.ID, Controller: me.ID, Printed: p})
+	}
+	// An opponent's hot card does not count.
+	effectstest.PushGraveyardMaterial(opp, game.Card{InstanceID: uuid.New(), Name: "Their Fire", TypeLine: "Instant",
+		Owner: opp.ID, Controller: opp.ID, Printed: h042Art("hot")})
+	victim := effectstest.B12Creature(g, opp.ID, "Victim", "Creature — Giant", 9, 9)
+	effectstest.FloatMana(t, g, me, "{R}")
+	if err := g.ActivateCatalogAbility(me.ID, dont, 0, game.ActivateAbilityParams{Strict: true, Targets: []game.TargetRef{{Kind: game.TargetCard, ID: victim}}}); err == nil {
+		t.Fatal("the ability was activated with {R} for {1}{R}")
+	}
+	if !g.Battlefield.Contains(dont) {
+		t.Fatal("a refused activation sacrificed the enchantment")
+	}
+	effectstest.FloatMana(t, g, me, "{C}")
+	if err := g.ActivateCatalogAbility(me.ID, dont, 0, game.ActivateAbilityParams{Strict: true, Targets: []game.TargetRef{{Kind: game.TargetCard, ID: victim}}}); err != nil {
+		t.Fatalf("activate: %v", err)
+	}
+	if g.Battlefield.Contains(dont) || !me.Graveyard.Contains(dont) {
+		t.Fatal("the enchantment was not sacrificed")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if got := effectstest.Pr6Marked(g, victim); got != 4 {
+		t.Errorf("the target was dealt %d, want 4 (two hot cards)", got)
+	}
+}
