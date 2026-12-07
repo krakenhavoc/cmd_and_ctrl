@@ -39,9 +39,10 @@ func init() {
 		Grants: []effects.AbilityGrant{{
 			Key: roaleskTurnUpGrant,
 			Activated: []effects.ActivatedAbility{{
-				Label:  "{G/U}: Turn this creature face up.",
-				Cost:   effects.ManaCost("{G/U}"),
-				Effect: roaleskTurnThisFaceUp,
+				Label:   "{G/U}: Turn this creature face up.",
+				Purpose: game.Purpose{Answers: game.AnswerValue},
+				Cost:    effects.ManaCost("{G/U}"),
+				Effect:  roaleskTurnThisFaceUp,
 			}},
 			Text: "{G/U}: Turn this creature face up.",
 		}},
