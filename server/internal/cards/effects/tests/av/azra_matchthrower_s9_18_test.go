@@ -137,3 +137,21 @@ func TestS918AzraPairedBattleDealtCombatDamagePingsAndThePairEndsWithControl(t *
 		t.Error("the pair outlived a change of control")
 	}
 }
+
+// TestS918AzraDeclinedLeavesTheBattleWithoutTheTrigger — the pairing is a
+// "may": declined, neither permanent has the granted ability.
+func TestS918AzraDeclinedLeavesTheBattleWithoutTheTrigger(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	battle := s918Point(t, g, me)
+	azra := s918EnterFromHand(t, g, me, s918AzraCard())
+	s918AnswerPair(t, g, me.ID, nil)
+	if s918Partner(g, azra) != uuid.Nil {
+		t.Fatal("a declined battlebond paired anyway")
+	}
+	for _, id := range []uuid.UUID{azra, battle} {
+		if n := effectstest.GrantedTriggerCount(g, id); n != 0 {
+			t.Errorf("%v has %d granted triggers while unpaired", id, n)
+		}
+	}
+}
