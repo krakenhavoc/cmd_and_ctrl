@@ -1215,6 +1215,16 @@ face up (CR 903.6), so it holds for every player in the game.
   for the rest of the game.
 - **"The commander tax on each of your commanders is reduced back to zero"** is
   `g.ResetCommanderTaxForEffect(you)` (Shedding Snake).
+- **Deck-construction clauses of S8-14** (`deck/commander_deck_rules.go`), read
+  off the commander's oracle text: "If X is your Commander, you may include
+  <legendary permanents | creature cards of power 4 or greater | instant and
+  sorcery cards> of any color in your deck regardless of color identity"
+  (Arvad, Hadran, Daxiver); "your deck can include cards of any color
+  identity" (The Paradise Bird); "your starting deck can contain any number of
+  cards beyond the maximum deck size" (The Covert Blue Mage); "<Type> cards in
+  your deck have "Your deck may contain any number of this card."" (Mister
+  Cheddar). "Partner with Knight (You may select any legendary Knight …)" is a
+  pair rule in `commander_variants.go`. In the game these lines do nothing.
 
 ### What a card's art shows (S7-31, #6479)
 
@@ -6868,10 +6878,20 @@ carried by the snapshot and the last-known record (CR 608.2h).
   The owner is asked as the deal begins, the deal waits, and a yes puts the card
   in the hand after the shuffle with one card fewer drawn; mulligans are unchanged.
 - A starting hand size set by a commander is built (Lorthos, "Commander-rule
-  variants" below). Not built yet: a starting life total set by a commander
-  ("If X is your commander, your starting life total is 30"). Sixteen catalog
-  readers use the table's `StartingLifeOf(g)`, and a per-player value has to
-  replace them together; the first card that needs it builds it.
+  variants" below), and so is a player's own starting life total (S8-14):
+  `Player.StartingLife`, set as the game begins from the table's total, the
+  archenemy's, a rank, a vanguard and a commander's
+  `ConspiracyPregame{CommanderMonoColor: "W", StartingLifeAdd: 10}`
+  (Theopholos). "Your starting life total" is `effects.StartingLifeFor(g, player)`
+  (or `StartingLifeOfPlayer(g, p)`); `StartingLifeOf(g)` is only the table's,
+  the fallback for a player that never began a game. Not built yet: a
+  commander that SETS the starting life ("your starting life total is 30",
+  The Zonian Brawler) or the minimum deck size.
+- **"Your starting library had at least N cards over the minimum"** (Witty
+  Demon) is `g.StartingLibraryOverMinimumOf(player) >= N` (owner answer Q22
+  (a)): the starting deck less `g.MinimumDeckSizeOf(player)`, the format's
+  minimum less a face-up conspiracy's `ConspiracyPregame.MinDeckSizeReduction`
+  (Advantageous Proclamation); the commanders come off both sides.
 
 ### Intensity (S7-14, #6479)
 

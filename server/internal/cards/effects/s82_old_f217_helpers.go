@@ -82,11 +82,11 @@ func F217OpponentsCreaturesBecomeVanilla1x1(ctx *Context, label string) error {
 }
 
 // F217PlayerBelowHalfStartingLife is "that player has less than half their
-// starting life total": the player's life against the table's starting total,
+// starting life total": the player's life against the player's own starting total (StartingLifeFor),
 // compared as life*2 < starting so an odd total has no rounding.
 func F217PlayerBelowHalfStartingLife(g *game.Game, player uuid.UUID) bool {
 	p := g.PlayerByIDForEffect(player)
-	return p != nil && !p.Eliminated && p.Life*2 < StartingLifeOf(g)
+	return p != nil && !p.Eliminated && p.Life*2 < StartingLifeOfPlayer(g, p)
 }
 
 // F217DamageEachAsOneEvent is "it deals N damage to each of these": the

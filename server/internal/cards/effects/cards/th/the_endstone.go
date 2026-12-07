@@ -39,7 +39,7 @@ func init() {
 				return effects.B31YouPlayedALandOrCastASpell(ev, source, g)
 			}, "The Endstone — draw a card", effects.Do(effects.DrawCards{N: 1})),
 			effects.AtYourEndStep("The Endstone — your life total becomes half your starting life total", func(g *game.Game, item *game.StackItem) error {
-				return effects.B31LifeBecomes(effects.NewContext(g, item), item.Controller, (game.StartingLife+1)/2)
+				return effects.B31LifeBecomes(effects.NewContext(g, item), item.Controller, (effects.StartingLifeFor(g, item.Controller)+1)/2)
 			}),
 		},
 	})

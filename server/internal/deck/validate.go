@@ -275,9 +275,9 @@ func validateCommander(list *List, casual bool) error {
 	total := len(list.Commanders) + len(list.Mainboard)
 	cr := conspiracyRules(list)
 	minCards := 100 - cr.minReduction
-	if rb := commanderRulebreaker(list.Commanders); rb.noMaxDeckSize {
-		// "No maximum deck size" (rulebreaker.go): a deck still holds at
-		// least 100 cards.
+	if rb := commanderRulebreaker(list.Commanders); rb.noMaxDeckSize || commanderDeckRulesOf(list.Commanders).noMaxDeckSize {
+		// "No maximum deck size" (rulebreaker.go; The Covert Blue Mage,
+		// commander_deck_rules.go): a deck still holds at least 100 cards.
 		if total < minCards {
 			vs = append(vs, Violation{
 				Code:    CodeWrongCardCount,
@@ -302,8 +302,11 @@ func validateCommander(list *List, casual bool) error {
 	// own text says otherwise (CR 113.6n, CR 903.5b's exception).
 	seen := make(map[string]int, len(list.Mainboard))
 	limits := make(map[string]copyLimit, len(list.Mainboard))
+	deckRules := commanderDeckRulesOf(list.Commanders)
 	for _, c := range list.Mainboard {
-		if isBasicLand(c) {
+		// S8-14: a commander's "<Type> cards in your deck have 'Your deck
+		// may contain any number of this card.'" (Mister Cheddar).
+		if isBasicLand(c) || deckRules.anyNumber(c) {
 			continue
 		}
 		seen[c.Name]++

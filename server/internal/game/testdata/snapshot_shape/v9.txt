@@ -119123,6 +119123,7 @@ seats[].sideboard.owner	custom(uuid.UUID)
 seats[].speed	number:int
 seats[].startingDeckSet	bool
 seats[].startingDeckSize	number:int
+seats[].startingLife	number:int
 seats[].statics	array
 seats[].statics[]	object
 seats[].statics[].activationTiming	object
