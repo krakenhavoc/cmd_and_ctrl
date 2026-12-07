@@ -1083,6 +1083,10 @@ func effectiveOf(c *Card) Characteristic {
 	if c.stackColored {
 		ch.Colors = append([]string(nil), c.stackColors...)
 	}
+	// S8-32: and the creature types the stack step set on a spell.
+	if c.stackSubtyped {
+		ch.Subtypes = append([]string(nil), c.stackSubtypes...)
+	}
 	// ADR 0107 §3: and a keyword the stack step gave a spell, the same
 	// list forEachAbilityToken reads, so the stack view shows the
 	// rebound a Cast Through Time gives.
