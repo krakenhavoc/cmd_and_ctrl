@@ -6402,8 +6402,9 @@ export interface ProtectionView {
   // "mana_value_even", "multityped_creatures", "noncreature_permanents"
   // (#4307), "multicolored" (#4834), "mana_value_at_least" (value = N)
   // or "colorless" (a source with no colour, #5650), "mana_value"
-  // (exactly N, #6149) or "permanents_with_counter" (value = the
-  // counter kind, #6149).
+  // (exactly N, #6149), "permanents_with_counter" (value = the
+  // counter kind, #6149) or "non_shiny_cards" (a card source that is
+  // neither foil-marked in its deck nor a Secret Lair printing, S8-39).
   kind: string;
   // What the rules compare — the wire colour ("R"), the lowercase
   // card type ("artifact"), the canonical singular subtype
