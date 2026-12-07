@@ -351,6 +351,7 @@ func (g *Game) cloneLocked() *Game {
 			cloned.nameThen = copyKeyedTail(c.nameThen)
 			cloned.sourceShield = cloneSourceShield(c.sourceShield)
 			cloned.PickWords = copyStrings(c.PickWords)
+			cloned.NameVocabulary = copyStrings(c.NameVocabulary)
 			cloned.PickNums = copyInts(c.PickNums)
 			cloned.OptionObjects = cloneObjectRefs(c.OptionObjects)
 			// ADR 0146: a ballot's vote is mutated as it is cast.

@@ -816,6 +816,7 @@ body the-ancient-one/mill
 body the-balrog-of-moria/exile
 body the-bloodsky-massacre/draw-and-lose-life
 body the-deck-of-many-things/owner-loses
+body the-disciple-of-nissa/walkers
 body the-doctors-childhood-barn/those-permanents-phase-in
 body the-falcon-airship-restored/return
 body the-fire-nation-drill/destroy
@@ -3563,6 +3564,8 @@ option option-pick/intellectual-offering-untap
 option option-pick/interplanar-tunnel-top
 option option-pick/intrude-on-the-mind-chooser
 option option-pick/invasion-of-arcavios-zones
+option option-pick/investi-gate-first-guild
+option option-pick/investi-gate-second-guild
 option option-pick/itazura-lingering-wick-opponent
 option option-pick/jeweled-spirit-protection
 option option-pick/jhoiras-timebug-time-counter
@@ -4382,6 +4385,7 @@ payunless pay-unless/teneb-the-harvester-reanimate
 payunless pay-unless/terra-herald-of-hope-return
 payunless pay-unless/terror-of-towashi-return
 payunless pay-unless/tester-of-the-tangential-move
+payunless pay-unless/the-disciple-of-nissa-walkers
 payunless pay-unless/the-great-juggernaut-sacrifice
 payunless pay-unless/the-motherlode-paid
 payunless pay-unless/the-thing-double-counters
@@ -4715,6 +4719,7 @@ run prompt-run/greven-predator-captain-sacrifice
 run prompt-run/grist-the-hunger-tide-sacrifice
 run prompt-run/groaaaaag-sacrifice
 run prompt-run/guard-dogs-compare
+run prompt-run/happy-yargle-day-bargle
 run prompt-run/harvester-troll-sacrifice-counters
 run prompt-run/heart-piercer-manticore-sacrifice
 run prompt-run/hecatomb-four-creatures
@@ -5275,6 +5280,8 @@ tail cantankerous-keepers/after-mill
 tail capricious-hellraiser/choose-and-copy
 tail card-name/a-girl-and-her-dogs-name-the-dog
 tail card-name/day-of-the-moon-goad
+tail card-name/gallery-of-legends-copy
+tail card-name/killer-cosplay-copy
 tail card-name/old-d094-dementia-sliver
 tail card-name/s82-old-b321-infinite-obliteration
 tail card-name/s82-old-b426-slaughter-games
@@ -5784,6 +5791,7 @@ tail exile-then/skywarp-skaab-draw
 tail exile-then/trystan-penitent-culler
 tail exile-then/tymaret-calls-the-dead-zombie
 tail exile-then/venom-deadly-devourer-counters
+tail exile-until-nonland/gallery-of-legends
 tail exile-until-nonland/grant-cast
 tail exile-until-nonland/no-secret-is-hidden-from-me
 tail exile-until/record-event-return
