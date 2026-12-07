@@ -59,7 +59,7 @@ func longRestReturn(ctx *effects.Context) error {
 	if p == nil {
 		return nil
 	}
-	delta := effects.StartingLifeOf(ctx.Game) - p.Life
+	delta := effects.StartingLifeOfPlayer(ctx.Game, p) - p.Life
 	if delta == 0 {
 		return nil
 	}

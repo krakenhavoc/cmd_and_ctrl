@@ -822,6 +822,7 @@ func clonePlayer(p *Player) *Player {
 		ID:                          p.ID,
 		Name:                        p.Name,
 		Seat:                        p.Seat,
+		StartingLife:                p.StartingLife,
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,

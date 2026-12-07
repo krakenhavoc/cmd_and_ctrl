@@ -95,6 +95,13 @@ type Player struct {
 	// and ReplaceDeck; it never changes once the game starts.
 	StartingDeckSize int
 
+	// StartingLife is the player's own starting life total (CR 103.4), set
+	// as the game begins (beginPregameLocked): the table's (or the
+	// archenemy's) total as a rank, a commander's start-of-game rule and a
+	// vanguard modify it (S8-14, #6479). Zero for a player that has not
+	// begun a game; StartingLifeOf reads the table's total then.
+	StartingLife int
+
 	// Life, starting at StartingLife. Can go negative — death-by-life
 	// is a state-based action evaluated in S13+ rules work.
 	Life int

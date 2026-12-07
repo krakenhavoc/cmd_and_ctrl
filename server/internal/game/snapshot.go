@@ -1136,6 +1136,11 @@ type playerSnapshot struct {
 	// StartingDeckSize is Player.StartingDeckSize (Whtz, the Bibliophile).
 	// Additive within version 9 (#522): absent in older saves, read as 0.
 	StartingDeckSize int `json:"startingDeckSize,omitempty"`
+
+	// StartingLife is Player.StartingLife (S8-14, #6479). Additive within
+	// the version (#522): absent in older saves, read as 0, which
+	// StartingLifeOf reads as the table's starting total.
+	StartingLife int `json:"startingLife,omitempty"`
 }
 
 type zoneSnapshot struct {
@@ -3682,6 +3687,7 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Name:                        p.Name,
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
+		StartingLife:                p.StartingLife,
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
@@ -4973,6 +4979,7 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Name:                        p.Name,
 		Seat:                        p.Seat,
 		StartingDeckSize:            p.StartingDeckSize,
+		StartingLife:                p.StartingLife,
 		Life:                        p.Life,
 		Poison:                      p.Poison,
 		Energy:                      p.Energy,
