@@ -17,6 +17,7 @@ const (
 	g4Thorna   = "302be741-0bf0-4fe7-817f-6a3f3511c28e"
 	g4Pep      = "355ed68c-1b8f-4f30-acab-1d214ccd86d8"
 	g4Kiln     = "324e1f46-8c1b-41a8-9b7b-7914487d1825"
+	g4HotDog   = "7eb14f19-0e53-4c1b-9edd-4fbe15198432"
 )
 
 func g4SeatIndex(g *game.Game, id uuid.UUID) int {
@@ -45,6 +46,7 @@ func TestG004CardsAreFullWithNoCaveats(t *testing.T) {
 		g4Thorna:   "Thorna and Twigtooth",
 		g4Pep:      "Pep, Raucous Raider",
 		g4Kiln:     "Tend to the Kiln",
+		g4HotDog:   "Urza's Hot Dog Stand",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -517,5 +519,97 @@ func TestG004TendToTheKilnConjuresAHastyShortLivedFlamebraiderOnTheThirdElementa
 	}
 	if g.Battlefield.Contains(braider.InstanceID) {
 		t.Error("the Flamebraider was not sacrificed at the beginning of the end step")
+	}
+}
+
+func g4HotDogStand(t *testing.T) (*game.Game, *game.Player, uuid.UUID) {
+	t.Helper()
+	g, me, _ := effectstest.EoTable(t)
+	stand := effectstest.PushCatalogPermanent(g, me.ID, "Urza's Hot Dog Stand", "Artifact Land — Urza's Vehicle", g4HotDog, false)
+	g.WithWriteLock(func() {
+		c := effectstest.FindBattlefieldCardForTest(g, stand)
+		c.Power, c.Toughness = 3, 3
+	})
+	effectstest.AdvanceToMainOf(t, g, g4SeatIndex(g, me.ID))
+	return g, me, stand
+}
+
+func g4HotDogs(g *game.Game, who uuid.UUID) []uuid.UUID {
+	var out []uuid.UUID
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == who && c.Name == "Hot Dog" && c.IsToken() {
+			out = append(out, c.InstanceID)
+		}
+	}
+	return out
+}
+
+func TestG004HotDogStandMakesTwoNamedFoodsAndRewardsSacrificingOne(t *testing.T) {
+	g, me, stand := g4HotDogStand(t)
+	effectstest.B06AddMana(me, "C", "C", "C", "C", "C", "C", "C")
+	if err := g.ActivateCatalogAbility(me.ID, stand, 0, game.ActivateAbilityParams{}); err != nil {
+		t.Fatalf("{7}, {T}: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	dogs := g4HotDogs(g, me.ID)
+	if len(dogs) != 2 {
+		t.Fatalf("%d Hot Dogs, want 2", len(dogs))
+	}
+	if c := g4Find(g, dogs[0]); !c.IsArtifact() || !g4HasSubtype(c, "Food") {
+		t.Errorf("a Hot Dog is %v — %v, want an artifact Food", c.Effective().Types, c.Effective().Subtypes)
+	}
+	g.WithWriteLock(func() {
+		if err := g.SacrificePermanentForEffect(dogs[0]); err != nil {
+			t.Errorf("sacrifice: %v", err)
+		}
+	})
+	effectstest.PassPriorityAroundTable(t, g)
+	treasures := 0
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == me.ID && c.Name == "Treasure" {
+			treasures++
+		}
+	}
+	if treasures != 1 {
+		t.Errorf("%d Treasures after sacrificing a Hot Dog, want 1", treasures)
+	}
+	// A plain Food is not a Hot Dog.
+	food := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Food", TypeLine: "Token Artifact — Food"})
+	g.WithWriteLock(func() { _ = g.SacrificePermanentForEffect(food) })
+	effectstest.PassPriorityAroundTable(t, g)
+	treasures = 0
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == me.ID && c.Name == "Treasure" {
+			treasures++
+		}
+	}
+	if treasures != 1 {
+		t.Errorf("%d Treasures after sacrificing a plain Food, want still 1", treasures)
+	}
+}
+
+func TestG004HotDogStandFoodCrewTapsTwoFoodsAndBecomesAnArtifactCreature(t *testing.T) {
+	g, me, stand := g4HotDogStand(t)
+	f1 := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Food", TypeLine: "Token Artifact — Food"})
+	f2 := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Food", TypeLine: "Token Artifact — Food"})
+	if c := g4Find(g, stand); c.IsCreature() {
+		t.Fatal("the Stand starts as a creature")
+	}
+	if err := g.ActivateCatalogAbility(me.ID, stand, 1, game.ActivateAbilityParams{TapIDs: []uuid.UUID{f1}}); err == nil {
+		t.Error("one Food paid for Food Crew 2")
+	}
+	if err := g.ActivateCatalogAbility(me.ID, stand, 1, game.ActivateAbilityParams{TapIDs: []uuid.UUID{f1, f2}}); err != nil {
+		t.Fatalf("Food Crew 2: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	c := g4Find(g, stand)
+	if !c.IsCreature() || !c.IsArtifact() || !c.IsLand() {
+		t.Errorf("the Stand is %v after crewing, want an artifact land creature", c.Effective().Types)
+	}
+	if p, tt := effectstest.PtOf(t, g, stand); p != 3 || tt != 3 {
+		t.Errorf("the Stand is %d/%d, want 3/3", p, tt)
+	}
+	if !effectstest.RvBattlefieldCard(g, f1).Tapped || !effectstest.RvBattlefieldCard(g, f2).Tapped {
+		t.Error("the Foods were not tapped")
 	}
 }
