@@ -121,6 +121,10 @@ type DiceRoll struct {
 	// ignore" ignores the die it added, as for a chooser who has left.
 	// Never written: a settled roll is never a paused one.
 	Settle bool
+	// Summed is how many of the dice are each "two six-sided dice and
+	// the total of those results" (The Big Idea, S9-03, dice_summed.go):
+	// the first Summed dice rolled. Set by the window, never by a card.
+	Summed int
 }
 
 // diceShield is one applied "then you choose one of those rolls to
@@ -148,6 +152,14 @@ type diceRollPause struct {
 	Adjust  []int
 	Passed  []uuid.UUID
 	Several *diceSeveral
+	// Pairs marks, per die of Rolls, a die that is two dice summed
+	// (DiceRoll.Summed): a reroll of it rolls both again. Nil when none.
+	Pairs []bool
+	// Exchanged lists the permanents whose "you may exchange one result
+	// with this creature's base power or base toughness" has been
+	// answered for this roll (Vedalken Squirrel-Whacker, S9-03,
+	// dice_exchange.go).
+	Exchanged []uuid.UUID
 }
 
 // RollDiceThenForEffect rolls the dice of r and runs r.Then with the kept
@@ -185,6 +197,8 @@ func (g *Game) RollDiceThenForEffect(r DiceRoll) error {
 	// increase.
 	if !r.Planar {
 		r.Modifier += out.rollModifier
+		// The Big Idea (S9-03): that many d6 are each two d6 summed.
+		r.Summed = min(out.rollSummed, r.N)
 	}
 	return g.continueDiceRollLocked(diceRollPause{Roll: r, Pending: append([]diceShield(nil), out.rollShields...)})
 }
@@ -298,8 +312,16 @@ func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 		}
 		r := g.randForLocked(rngStream{kind: kind, player: p.Roll.Player, source: p.Roll.Source})
 		p.Rolls = make([]int, p.Roll.N)
+		if p.Roll.Summed > 0 {
+			p.Pairs = make([]bool, p.Roll.N)
+		}
 		for i := range p.Rolls {
 			p.Rolls[i] = r.IntN(p.Roll.Sides) + 1
+			if i < p.Roll.Summed {
+				// S9-03: two dice, and the total is the result.
+				p.Rolls[i] += r.IntN(p.Roll.Sides) + 1
+				p.Pairs[i] = true
+			}
 		}
 	}
 	for len(p.Ordered) > 0 && len(p.Rolls) > 1 {
@@ -309,7 +331,7 @@ func (g *Game) continueDiceRollLocked(p diceRollPause) error {
 		}
 		// A chooser who has left the game chooses nothing: the die the
 		// replacement added, the last one rolled, is the one ignored.
-		p.Rolls = p.Rolls[: len(p.Rolls)-1 : len(p.Rolls)-1]
+		p.dropDie(len(p.Rolls) - 1)
 		p.Ordered = p.Ordered[1:]
 	}
 	// CR 706.2b: the rolls that are not ignored may be modified before
@@ -537,10 +559,7 @@ func diceIgnoreAnswered(g *Game, r OptionPicked) error {
 	if drop < 0 || drop >= len(p.Rolls) {
 		drop = len(p.Rolls) - 1
 	}
-	rolls := make([]int, 0, len(p.Rolls)-1)
-	rolls = append(rolls, p.Rolls[:drop]...)
-	rolls = append(rolls, p.Rolls[drop+1:]...)
-	p.Rolls = rolls
+	p.dropDie(drop)
 	p.Ordered = p.Ordered[1:]
 	return g.continueDiceRollLocked(p)
 }
@@ -587,6 +606,10 @@ type diceRollPauseSnapshot struct {
 	Adjust       []int              `json:"adjust,omitempty"`
 	Passed       []uuid.UUID        `json:"passed,omitempty"`
 	Several      *diceSeveral       `json:"several,omitempty"`
+	// S9-03 (additive): summed dice, and the exchanges answered.
+	Summed    int         `json:"summed,omitempty"`
+	Pairs     []bool      `json:"pairs,omitempty"`
+	Exchanged []uuid.UUID `json:"exchanged,omitempty"`
 }
 
 func snapshotDiceRollPause(p *diceRollPause) *diceRollPauseSnapshot {
@@ -597,6 +620,7 @@ func snapshotDiceRollPause(p *diceRollPause) *diceRollPauseSnapshot {
 		Ordered: append([]diceShield(nil), p.Ordered...),
 		Stage:   p.Stage, Adjust: append([]int(nil), p.Adjust...), Passed: append([]uuid.UUID(nil), p.Passed...),
 		Several: copyDiceSeveral(p.Several),
+		Summed:  p.Roll.Summed, Pairs: append([]bool(nil), p.Pairs...), Exchanged: append([]uuid.UUID(nil), p.Exchanged...),
 	}
 }
 
@@ -614,10 +638,12 @@ func restoreDiceRollPause(s *diceRollPauseSnapshot) *diceRollPause {
 		Roll: DiceRoll{
 			Player: s.Player, Source: uuidOrNil(s.Source), Sides: s.Sides, N: s.N,
 			IgnoreLowest: s.IgnoreLowest, Then: restoreKeyedTail(s.Then), Planar: s.Planar, Modifier: s.Modifier,
+			Summed: s.Summed,
 		},
 		Rolls: append([]int(nil), s.Rolls...), Pending: append([]diceShield(nil), s.Pending...),
 		Ordered: append([]diceShield(nil), s.Ordered...),
 		Stage:   s.Stage, Adjust: append([]int(nil), s.Adjust...), Passed: append([]uuid.UUID(nil), s.Passed...),
 		Several: copyDiceSeveral(s.Several),
+		Pairs:   append([]bool(nil), s.Pairs...), Exchanged: append([]uuid.UUID(nil), s.Exchanged...),
 	}
 }

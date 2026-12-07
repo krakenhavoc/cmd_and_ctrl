@@ -5636,6 +5636,7 @@ tail dice/swarming-goblins-tokens
 tail dice/sword-of-dungeons-and-dragons
 tail dice/sword-of-hours-double
 tail dice/sylvan-shepherd-life
+tail dice/the-big-idea-brainiacs
 tail dice/the-deck-of-many-things-result
 tail dice/thud-for-duds-damage
 tail dice/thunderwave-rolled

@@ -538,6 +538,11 @@ func (g *Game) rerollDiceLocked(p *diceRollPause, dice []int) []int {
 	for _, d := range dice {
 		if d >= 0 && d < len(rolls) {
 			rolls[d] = r.IntN(p.Roll.Sides) + 1
+			if d < len(p.Pairs) && p.Pairs[d] {
+				// S9-03: a die that is two dice summed is rerolled as
+				// what it replaced, two dice and their total.
+				rolls[d] += r.IntN(p.Roll.Sides) + 1
+			}
 		}
 	}
 	return rolls
