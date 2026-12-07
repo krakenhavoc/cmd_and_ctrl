@@ -57,6 +57,38 @@ func RegisterGrantedOptionalEntryTrigger(key string, t TriggeredAbility) {
 	grantedOptionalEntryTriggers[key] = t
 }
 
+// grantedOptionalEntryTriggersOnce are the keys whose entry trigger is
+// ONE trigger however many times the cost was paid (S82 seam S9-16,
+// #6479): squad, "When this creature enters, if its squad cost was paid,
+// create a token that's a copy of it for each time its squad cost was
+// paid" (CR 702.157a), one trigger that counts the payments, where
+// offspring is one trigger per payment (CR 702.175b). Package state
+// filled at init, like the registry.
+var grantedOptionalEntryTriggersOnce = map[string]bool{}
+
+// RegisterGrantedOptionalEntryTriggerOnce is RegisterGrantedOptionalEntryTrigger
+// for a keyword whose entry trigger fires once and counts its payments
+// (squad): a permanent whose record names `key` N times gets `t` once,
+// and `t` reads N off the record (GrantedOptionalTimesPaid over
+// Card.Provenance.GrantedOptional). Robby, Another Dwarf's granted squad.
+func RegisterGrantedOptionalEntryTriggerOnce(key string, t TriggeredAbility) {
+	RegisterGrantedOptionalEntryTrigger(key, t)
+	grantedOptionalEntryTriggersOnce[key] = true
+}
+
+// GrantedOptionalKeyTimesOn is how many times the granted optional cost
+// `key` was paid for the spell `c` was cast as, read off its cast record
+// (CR 400.7d). Zero for a permanent that was not cast.
+func GrantedOptionalKeyTimesOn(c Card, key string) int {
+	n := 0
+	for _, k := range c.Provenance.GrantedOptional {
+		if k == key {
+			n++
+		}
+	}
+	return n
+}
+
 // grantedOptionalWithEntryTrigger narrows a payment record's granted
 // optional keys to the ones with a registered entry trigger, as a slice
 // of its own. Nil when there is none, which is every cast before #5428.
@@ -79,8 +111,18 @@ func grantedEntryTriggersFor(c *Card) []TriggeredAbility {
 		return nil
 	}
 	var out []TriggeredAbility
+	var once map[string]bool
 	for _, k := range c.Provenance.GrantedOptional {
 		if t, ok := grantedOptionalEntryTriggers[k]; ok {
+			if grantedOptionalEntryTriggersOnce[k] {
+				if once[k] {
+					continue
+				}
+				if once == nil {
+					once = map[string]bool{}
+				}
+				once[k] = true
+			}
 			out = append(out, t)
 		}
 	}
