@@ -4814,6 +4814,11 @@ Replacements: []game.ReplacementEffect{
 | "except it has '\<ability\>'" | `v.GrantAbility("<card>/<what>")` (CR 707.9a), naming a bundle the card declared in `Spec.Grants` — see below |
 | "except … it has flying" (a KEYWORD) | `v.AddKeyword("flying")` (Mockingbird, Cursed Mirror's haste) |
 | "except it doesn't have this ability" / "except it lacks this ability" (one of the copied card's OWN rows) | `v.LoseOwnAbility(game.AbilitySlotTriggered, row)` on a `PrintedValues`, or `Except: effects.ExceptLacksOwnAbility(slot, row)` on `CreateTokenCopy` (S8-23, CR 707.9b). Copiable: a copy of the copy lacks it too (`Card.CopyLostAbilities`). Slots: triggered, replacement, activated, and `game.AbilitySlotAsEnters` (row 0) for the card's "as this enters" clause (Inchblade Companion, Mirrored Lotus) |
+| "and it's the colors of your choice in addition to its other colors" | `r.CopySelector.AddChosenColors = true` on the `EntersAsCopyOf` replacement (S9-10): a colour question over the same paused entry, then `v.AddColors(...)` (Higher Level Zone Monster). `v.AddColors` alone for fixed colours |
+| "the first letter of its name is Z" | `v.SetName(effects.FirstLetterZ(v.Name))` (The Cosplayzer) |
+| "except its name is N and it has its other abilities" | `v.SetName("N")` and `v.GrantAbility(...)` naming a bundle of the other abilities; a bundle may carry `SplitSecondGrants` (The Misty Stepper, S9-10) |
+| "Each creature token you control enters as a copy of this creature" | `effects.CreatureTokensYouControlEnterAsCopyOfThis(label)` (Thunderbond Vanguard; Essence of the Wild's static, narrowed) |
+| an Aura's "Enchanted permanent is a <card>" | `Spec.EnchantedIsCopyOf: &game.EnchantedCopy{OracleID: …, Label: …}`: a static layer-1 copy of that catalog card while attached, at the Aura's timestamp (Ensoul Ring, `game/static_aura_copy.go`) |
 | branch on what was copied | `v.HasCardType("Creature")` / `"Planeswalker"` / `v.HasSubtype("Illusion")` |
 
 **A candidate filter that reads the CAST (#1735).** "Any creature on the
