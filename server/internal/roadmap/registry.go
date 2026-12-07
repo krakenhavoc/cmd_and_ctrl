@@ -4332,6 +4332,18 @@ var items = []Item{
 		Printed:  printedKeyword("double team"),
 		Examples: []string{"Soldiers of the Watch", "Ranger Squadron", "Syr Joshua and Syr Saxon"},
 	},
+	{
+		// S82 GAP8 seam S8-34 (#6479): an Alchemy keyword the CR does not
+		// define (game/prismatic.go); its definition is the checked-in
+		// s82/data/q16_digital_definitions.json (owner answer Q16).
+		Slug: "prismatic", Name: "Prismatic", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "Mana of any type can be spent to cast a prismatic spell. No card prints it: a card gains it perpetually, so it keeps it in every zone.",
+		Rules:    []string{"609.4b"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordPrismatic},
+		Printed:  printedWords("perpetually gains prismatic"),
+		Examples: []string{"Clone Crafter", "Grave Choice", "Agent of Raffine"},
+	},
 }
 
 // declaresModesNotChosen is the "that hasn't been chosen" probe (ADR

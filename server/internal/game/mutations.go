@@ -4541,6 +4541,9 @@ func (g *Game) printedCostLocked(p *Player, card Card, params CastSpellParams) (
 	// needs red creatures for its {R}{R}, exactly as the player static
 	// (costAsPaidByLocked) is read after the taps.
 	cost = spendAsThoughAny(grant, cost)
+	// S8-34: a prismatic spell's own "mana of any type can be spent to
+	// cast this spell" (prismatic.go), the same widening in the same place.
+	cost = prismaticCost(card, cost)
 	// #2556: the spell's own "Spend only black mana on X" — resolved
 	// against THIS card and stamped last, as the ability pricer stamps
 	// an ability's (cost_modifier.go), so every copy of the cost made

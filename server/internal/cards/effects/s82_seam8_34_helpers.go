@@ -1,0 +1,62 @@
+package effects
+
+import (
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// s82_seam8_34_helpers.go — the catalog side of S82 GAP8 seam S8-34
+// (#6479; owner answer Q16 of s82/GAP8PLAN.md): the digital-only
+// definitions that are not in Scryfall or the Comprehensive Rules,
+// transcribed with their sources in s82/data/q16_digital_definitions.json.
+//
+//	GainPrismatic(ctx, ids...)            "<it> perpetually gains prismatic"
+//	ThenPerpetuallyGainsPrismatic         the same, as a conjure's keyed tail
+//	ConjureDuplicatesWithPrismatic(…)     "conjure a duplicate of <it> into
+//	                                      your hand. It perpetually gains
+//	                                      prismatic."
+//
+// Prismatic itself is game.KeywordPrismatic (game/prismatic.go): "Mana of
+// any type can be spent to cast prismatic spells", always granted
+// perpetually, read by the one cast pricer.
+
+// GainPrismatic is "<each of ids> perpetually gains prismatic". A card
+// that is gone gains nothing.
+func GainPrismatic(ctx *Context, ids ...uuid.UUID) error {
+	for _, id := range ids {
+		if id == uuid.Nil {
+			continue
+		}
+		if err := ctx.Game.GainKeywordPerpetuallyForEffect(id, game.KeywordPrismatic); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// ThenPerpetuallyGainsPrismatic is the keyed tail of a conjure whose text
+// goes on "It perpetually gains prismatic" / "The duplicates perpetually
+// gain prismatic": every card that landed gains it. An on-disk key.
+var ThenPerpetuallyGainsPrismatic = CardTail("s82-seam8-34/then-perpetually-gains-prismatic", func(ctx *Context, o game.TailOutcome) error {
+	return GainPrismatic(ctx, o.IDs...)
+})
+
+// ConjureDuplicatesWithPrismatic is "<who> conjures a duplicate of <each
+// of `of`> into <zone>. It perpetually gains prismatic." It returns the
+// IDs that landed by the time it returned.
+func ConjureDuplicatesWithPrismatic(ctx *Context, who uuid.UUID, zone game.ZoneKind, of ...uuid.UUID) ([]uuid.UUID, error) {
+	return ConjureDuplicates(ctx, who, zone, ctx.Tail(ThenPerpetuallyGainsPrismatic), of...)
+}
+
+// ConjureDuplicatesOfCardsWithPrismatic is ConjureDuplicatesWithPrismatic
+// from the objects' last-known values (CR 608.2h), for an object that has
+// left the zone the instruction names.
+func ConjureDuplicatesOfCardsWithPrismatic(ctx *Context, who uuid.UUID, zone game.ZoneKind, of ...game.Card) ([]uuid.UUID, error) {
+	return ctx.Game.ConjureDuplicateOfCardsForEffect(game.ConjureSpec{
+		Player: who,
+		Source: ctx.Source(),
+		Zone:   zone,
+		Then:   ctx.Tail(ThenPerpetuallyGainsPrismatic),
+	}, of...)
+}
