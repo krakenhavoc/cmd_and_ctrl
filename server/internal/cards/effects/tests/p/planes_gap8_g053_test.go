@@ -147,3 +147,42 @@ func TestSkybreenChaosCostsLifeForEachCardInHand(t *testing.T) {
 		t.Errorf("the target lost %d life, want %d", life-opp.Life, n)
 	}
 }
+
+var PlaneKessig = effectstest.PlaneFixture{Oracle: "b54d9a4a-1d55-4ceb-96fd-2b1d5e46de14", Name: "Kessig", TypeLine: "Plane — Innistrad"}
+
+func TestKessigPreventsCombatDamageFromNonWerewolves(t *testing.T) {
+	requirePlaneRegisteredFull(t, PlaneKessig)
+	g, _ := effectstest.NewPlaneGame(t, PlaneKessig)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	wolf := effectstest.SfPush(g, me.ID, "Wolf", "Creature — Human Werewolf", 3, nil)
+	bear := effectstest.SfPush(g, me.ID, "Bear", "Creature — Bear", 2, nil)
+	shifter := effectstest.SfPush(g, me.ID, "Shifter", "Creature — Shapeshifter", 4, nil, "changeling")
+	effectstest.SfAttackHold(t, g, opp.ID, wolf, bear, shifter)
+	if lost := effectstest.SfCombat(t, g)[opp.ID]; lost != 7 {
+		t.Errorf("the defender lost %d, want 7 (the Werewolf's 3 and the changeling's 4, not the Bear's 2)", lost)
+	}
+}
+
+func TestKessigChaosMakesYourCreaturesBigTramplingWerewolves(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, PlaneKessig)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], effectstest.OpponentOf(g)
+	bear := effectstest.SfPush(g, me.ID, "Bear", "Creature — Bear", 2, nil)
+	theirs := effectstest.SfPush(g, opp.ID, "Their Bear", "Creature — Bear", 2, nil)
+	rollChaos(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	if p, _ := effectstest.MkmMPPT(t, g, bear); p != 4 || !effectstest.P1g2HasKeyword(g, bear, "trample") {
+		t.Errorf("my Bear has power %d trample=%v, want 4 with trample", p, effectstest.P1g2HasKeyword(g, bear, "trample"))
+	}
+	if c := effectstest.TmtB1Card(t, g, bear); !c.HasSubtype("Werewolf") || !c.HasSubtype("Bear") {
+		t.Error("my Bear is not a Werewolf Bear")
+	}
+	if c := effectstest.TmtB1Card(t, g, theirs); c.HasSubtype("Werewolf") {
+		t.Error("an opponent's creature became a Werewolf")
+	}
+	effectstest.SfAttackHold(t, g, opp.ID, bear)
+	if lost := effectstest.SfCombat(t, g)[opp.ID]; lost != 4 {
+		t.Errorf("the defender lost %d to the Werewolf Bear, want 4", lost)
+	}
+}
