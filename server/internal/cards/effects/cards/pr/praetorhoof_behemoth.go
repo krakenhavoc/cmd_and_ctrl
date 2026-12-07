@@ -47,10 +47,12 @@ func init() {
 			effects.WhenThisEnters("Praetorhoof Behemoth — reveal any number of Praetors from your library and hand; creatures you control gain trample and get +X/+X until end of turn",
 				func(g *game.Game, item *game.StackItem) error {
 					ctx := effects.NewContext(g, item)
+					// "Praetors" is a word of this card's text (CR 612.2).
+					praetor := ctx.TextSubtype("Praetor")
 					return g.SearchLibraryThenForEffect(game.SearchLibrarySpec{
 						Player:    ctx.Controller(),
 						Source:    ctx.Source(),
-						Pred:      func(c game.Card) bool { return c.HasSubtype("Praetor") },
+						Pred:      func(c game.Card) bool { return c.HasSubtype(praetor) },
 						Dest:      game.ZoneLibrary,
 						HoldFound: true,
 						AlsoHand:  true,
@@ -87,7 +89,7 @@ var praetorhoofBehemothShowing = effects.CardTail("praetorhoof-behemoth/showing"
 		Cards:  fromHand,
 		Reason: "Praetorhoof Behemoth — reveal Praetors from your hand",
 	})
-	x := PraetorhoofBehemothShowing(ctx.Game, me, o.IDs)
+	x := PraetorhoofBehemothShowing(ctx.Game, me, o.IDs, ctx.TextSubtype("Praetor"))
 	yours := effects.And(effects.Creature(), effects.YouControl())
 	if err := (effects.GrantKeywordUntilEOT{
 		Match:    yours,
@@ -105,9 +107,9 @@ var praetorhoofBehemothShowing = effects.CardTail("praetorhoof-behemoth/showing"
 })
 
 // PraetorhoofBehemothShowing is X: the revealed cards still in `me`'s hand
-// or library, the Praetor permanents `me` controls, and the Praetor cards
-// in `me`'s graveyard.
-func PraetorhoofBehemothShowing(g *game.Game, me uuid.UUID, revealed []uuid.UUID) int {
+// or library, the `praetor` permanents `me` controls, and the `praetor`
+// cards in `me`'s graveyard (`praetor` is the card's text word, "Praetor").
+func PraetorhoofBehemothShowing(g *game.Game, me uuid.UUID, revealed []uuid.UUID, praetor string) int {
 	p := g.PlayerByIDForEffect(me)
 	if p == nil {
 		return 0
@@ -119,12 +121,12 @@ func PraetorhoofBehemothShowing(g *game.Game, me uuid.UUID, revealed []uuid.UUID
 		}
 	}
 	for _, c := range g.BattlefieldCardsForEffect() {
-		if c.Controller == me && c.HasSubtype("Praetor") {
+		if c.Controller == me && c.HasSubtype(praetor) {
 			n++
 		}
 	}
 	for _, c := range p.Graveyard.Cards {
-		if c.HasSubtype("Praetor") {
+		if c.HasSubtype(praetor) {
 			n++
 		}
 	}
