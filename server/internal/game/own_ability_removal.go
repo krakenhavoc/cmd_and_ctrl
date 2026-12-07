@@ -50,6 +50,16 @@ import (
 // layered result, and a permanent that flickers is a new object the
 // record no longer follows (CR 400.7).
 //
+// # A copy that lacks one of its own rows (S8-23)
+//
+// "A token that's a copy of this, except it doesn't have this ability"
+// (CR 707.9b) is the same row removal made a COPIABLE value:
+// Card.CopyLostAbilities, written by PrintedValues.LoseOwnAbility. It is
+// the layer-0 baseline of Characteristic.RemovedOwnAbilities (so every
+// reader above honours it with no change), the ability key honours it off
+// the battlefield, and a copy of the copy carries it. It may also name
+// AbilitySlotAsEnters, which fireETBHookLocked reads.
+//
 // # What it deliberately does not do
 //
 // Static and mana rows. A static is gathered by the layer pass BEFORE
