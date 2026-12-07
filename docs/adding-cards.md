@@ -35,6 +35,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
+  - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -1282,6 +1283,40 @@ the vocabulary). A card is Full only when every artwork its question can
 reach is listed: Selfie Preservation asks about every basic land printing a
 deck can name. A card asked about an object the file cannot cover (a token's
 art, a plane's provenance) stays out.
+
+### Choose an artist, choose a word (S8-35, #6479)
+
+The owner's answer to Q17 (a) (GAP8 plan): a typeahead over a closed
+vocabulary for "choose an artist", and a letters-only word matched
+case-insensitively against Oracle text for "choose a word". Trivia Contest
+and Goblin Cruciverbalist, whose answers need a judge or a dictionary, stay
+out. Both ride one prompt, `game.PendingChoiceWord` (`choose_word`,
+`server/internal/game/word_prompt.go`), with its vocabulary on the prompt.
+
+- **As it enters**: `effects.ChooseArtistAsEnters(label)` or
+  `effects.ChooseWordAsEnters(label, minLetters)` in `AsEnters`. The answer is
+  noted on the permanent (`Card.Notes`, prefixed `artist:` / `word:`); read it
+  with `effects.ChosenArtistOf(source)` / `effects.ChosenWordOf(source)`, or
+  `game.ChosenArtistOn(&game.Card{Notes: g.NotesForEffect(id)})` for a source
+  that may have left (CR 608.2h).
+- **As it resolves**: `effects.ChooseArtistThen(ctx, reason, tail, exclude...)`
+  or `effects.ChooseWordThen(ctx, reason, minLetters, tail)`; the tail is a
+  `CardTail` that reads the answer as `o.Tail.Word`.
+- **Art by**: `game.ArtBy(card, artist)` reads the printing's artist line
+  (`PrintedFacts.Artist`, "A & B" credits both). A token, a copy and a card with
+  no printing have art by no one. `effects.WithArtBy(artist)` is the predicate,
+  `effects.ArtByChosenArtistAnthem(p, t)` Drawn Together's static,
+  `game.PermanentQuery{Artist: a}` a source query (Circle of Protection: Art)
+  and `game.ProtectionFromArtist(a)` the protection keyword.
+- **A word in its text**: `game.RulesTextHasWord(card, word)` matches a whole
+  word (a possessive "creature's" reads as "creature"; "fly" is not in
+  "flying") against the card's Oracle text, which the server installs from the
+  card index (`game.OracleRulesText`). In a test, install one with
+  `effectstest.InstallRulesTexts` and artists with `effectstest.InstallArtists`.
+
+An artist or a word that an effect *changes* (Brushstroke Paintermage, Greater
+Morphling) is not built: printed facts are stamped once and never changed by
+an effect.
 
 ### Adding a mana ability (S15+)
 
