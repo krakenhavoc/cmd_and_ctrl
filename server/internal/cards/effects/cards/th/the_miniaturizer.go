@@ -67,6 +67,8 @@ func init() {
 			Cost: effects.Plus(effects.ManaCost("{4}{W}"), game.AbilityCost{
 				ExileCards: effects.ExileCardsFromGraveyard(1, "a creature card", func(c game.Card) bool { return c.IsCreature() }),
 			}),
+			// A noncreature token: it answers nothing (ADR 0142).
+			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				for _, id := range ctx.Exiled() {

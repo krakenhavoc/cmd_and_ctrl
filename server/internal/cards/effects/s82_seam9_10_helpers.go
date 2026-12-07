@@ -17,6 +17,7 @@ import (
 // is read as it would enter (CR 614.12).
 func CreatureTokensYouControlEnterAsCopyOfThis(label string) game.ReplacementEffect {
 	r := CreaturesYouControlEnterAsCopyOfThis(label)
+	r.RowLabel = "Creature tokens you control enter as a copy of this."
 	applies := r.AppliesTo
 	r.AppliesTo = func(ev *game.ReplacementEvent, g *game.Game, src *game.Card) bool {
 		if !applies(ev, g, src) {
