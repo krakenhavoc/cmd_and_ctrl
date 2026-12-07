@@ -1,0 +1,1618 @@
+{
+ "made": "2026-12-07 from Scryfall oracle/default bulk 20261207 vs origin/develop 63e8188d91 (oracle fixtures and quoted ids agree)",
+ "note": "paper cards unregistered on develop and absent from s82/gap8.json: dropped between plans (SEAM5 groups A/C/D, SEAM6, GAP6) or never registered (Island, Swamp, Mountain)",
+ "cards": [
+  {
+   "oracle_id": "b08dc5e4-04fc-48ae-a5f8-7d6cbad00a74",
+   "name": "\"Zekes, Acid Rock Fan\"",
+   "sets": [
+    "nac"
+   ],
+   "set_types": [
+    "commander"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "b53be2ae-f5f3-4196-a13f-c1875192cdc8",
+   "name": "All-You-Can-Eat Buffet",
+   "sets": [
+    "pf25"
+   ],
+   "set_types": [
+    "promo"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "c81f22a3-b93a-4ea4-b2ae-557c12e07288",
+   "name": "Applejack",
+   "sets": [
+    "sld"
+   ],
+   "set_types": [
+    "box"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "9ab97610-76ad-4631-825e-8596dc9cfd4c",
+   "name": "Aswan Jaguar",
+   "sets": [
+    "past",
+    "pmic"
+   ],
+   "set_types": [
+    "box",
+    "memorabilia"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "0c4c37e4-3764-4b12-88ac-bb95a626b08f",
+   "name": "Bicycle Elemental",
+   "sets": [
+    "pf26"
+   ],
+   "set_types": [
+    "promo"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "37c09de4-7cc3-457e-9471-e9a9fc73339d",
+   "name": "Blurry Visionary",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "c17c0a21-ee10-4303-9c7f-24ba3e832a32",
+   "name": "Boltfire",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "e8b11347-69ea-4703-9625-c998b45a198a",
+   "name": "Boulder Jockey",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "f4bf3077-b06b-4cb8-8ff4-3adf4f9da8e9",
+   "name": "Brigid, Who's Seen Some Stuff",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "9a422c31-817d-4a86-b54b-720de3a4c50d",
+   "name": "Built Bear",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "6656d47a-9490-46ee-a6ed-7cbcab7539c8",
+   "name": "Butcher Orgg",
+   "sets": [
+    "ons"
+   ],
+   "set_types": [
+    "expansion"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "9681be84-240c-4ea9-9aa0-5563c7933ceb",
+   "name": "Catch of the Day",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "edb455f4-8dc9-4b7c-b25c-cb51b7dfbb41",
+   "name": "Chaos Orb",
+   "sets": [
+    "2ed",
+    "30a",
+    "ced",
+    "cei",
+    "lea",
+    "leb",
+    "o90p"
+   ],
+   "set_types": [
+    "core",
+    "memorabilia"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "fd92bb50-de99-4f07-ad61-defc4b68515c",
+   "name": "Cleaver Blow",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "4f3fbf2b-006e-4b3f-8a58-e9dc155f56d8",
+   "name": "Convention Maro",
+   "sets": [
+    "pf24"
+   ],
+   "set_types": [
+    "promo"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "6d6a25fb-0432-4c7d-b0e6-e787ddc71218",
+   "name": "Cryptic Spires",
+   "sets": [
+    "2x2",
+    "plst"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "14a40b09-13fe-402f-97d6-e08e0b5ff764",
+   "name": "Defender of the Queue",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "ff57cf4a-be86-4ef6-9165-dc1e2324615e",
+   "name": "Don't Worry About It",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "f5ca7b13-8003-4361-b827-7095c89f2750",
+   "name": "Falling Star",
+   "sets": [
+    "leg"
+   ],
+   "set_types": [
+    "expansion"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "f281fb62-83d8-4721-b1d1-20aab3e008cf",
+   "name": "Fludge, Gunk Guardian",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "df6c25c9-da2b-44f5-97bc-3eef4d795ff9",
+   "name": "Fluttershy",
+   "sets": [
+    "sld"
+   ],
+   "set_types": [
+    "box"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "7bf6cb04-a987-4f8f-a070-7ba801ab01ac",
+   "name": "Glade of the Pump Spells",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "ab6b0048-0be6-4ff2-916e-b6a246eb765f",
+   "name": "Glimpse, the Unthinkable",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "2b77b14d-7c85-4eb5-87b4-542a88957242",
+   "name": "Goramou the Coral-Taken",
+   "sets": [
+    "nau"
+   ],
+   "set_types": [
+    "expansion"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "b7608bd3-8e59-494b-a737-ee25a9b39db7",
+   "name": "Heart of a Duelist",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "63640d0d-0e67-4080-8349-f32648cf0fd7",
+   "name": "Immersturm Battlefield",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "87500290-cd00-4622-a97c-903447337bc7",
+   "name": "In Residence",
+   "sets": [
+    "pf26"
+   ],
+   "set_types": [
+    "promo"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "f08383c6-1701-4817-9cd6-cd66e9d4119a",
+   "name": "Intangible Vibes",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "b2c6aa39-2d2a-459c-a555-fb48ba993373",
+   "name": "Island",
+   "sets": [
+    "10e",
+    "2ed",
+    "2xm",
+    "30a",
+    "3ed",
+    "40k",
+    "4bb",
+    "4ed",
+    "5ed",
+    "6ed",
+    "7ed",
+    "8ed",
+    "9ed",
+    "acr",
+    "afr",
+    "akh",
+    "akr",
+    "ala",
+    "ana",
+    "anb",
+    "arc",
+    "avr",
+    "bbd",
+    "bfz",
+    "blb",
+    "brb",
+    "brc",
+    "bro",
+    "btd",
+    "c13",
+    "c14",
+    "c15",
+    "c16",
+    "c17",
+    "c18",
+    "c19",
+    "ced",
+    "cei",
+    "chk",
+    "clb",
+    "clu",
+    "cm2",
+    "cma",
+    "cmd",
+    "cmm",
+    "cmr",
+    "cst",
+    "dd2",
+    "dde",
+    "ddf",
+    "ddh",
+    "ddi",
+    "ddj",
+    "ddm",
+    "ddn",
+    "ddo",
+    "ddq",
+    "dds",
+    "ddt",
+    "ddu",
+    "dft",
+    "dmr",
+    "dmu",
+    "dom",
+    "dpa",
+    "dsk",
+    "dtk",
+    "e01",
+    "ecl",
+    "eld",
+    "eoe",
+    "fbb",
+    "fdn",
+    "fic",
+    "fin",
+    "fra",
+    "frf",
+    "g17",
+    "gk1",
+    "gk2",
+    "gn2",
+    "gn3",
+    "gnt",
+    "grn",
+    "gs1",
+    "h09",
+    "hbg",
+    "hob",
+    "hop",
+    "hou",
+    "ice",
+    "iko",
+    "inr",
+    "inv",
+    "isd",
+    "itp",
+    "j14",
+    "j22",
+    "j25",
+    "jmp",
+    "jvc",
+    "khm",
+    "kld",
+    "klr",
+    "ktk",
+    "lci",
+    "lea",
+    "leb",
+    "lrw",
+    "ltr",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m19",
+    "m20",
+    "m21",
+    "mbs",
+    "mdd",
+    "me1",
+    "me3",
+    "mh2",
+    "mh3",
+    "mid",
+    "mir",
+    "mkm",
+    "mmq",
+    "mom",
+    "mrd",
+    "msh",
+    "neo",
+    "nph",
+    "ody",
+    "olep",
+    "one",
+    "ons",
+    "ori",
+    "otj",
+    "p02",
+    "p23",
+    "pal00",
+    "pal01",
+    "pal02",
+    "pal03",
+    "pal04",
+    "pal05",
+    "pal06",
+    "pal99",
+    "palp",
+    "pana",
+    "parl",
+    "pc2",
+    "pca",
+    "pelp",
+    "pf19",
+    "pf20",
+    "pgpx",
+    "pgru",
+    "pip",
+    "plst",
+    "pmps",
+    "pmps06",
+    "pmps07",
+    "pmps08",
+    "pmps09",
+    "pmps10",
+    "pmps11",
+    "por",
+    "ppp1",
+    "prm",
+    "prw2",
+    "prwk",
+    "ps11",
+    "psal",
+    "pss2",
+    "pss3",
+    "pss4",
+    "ptc",
+    "ptk",
+    "pz2",
+    "rav",
+    "rex",
+    "rix",
+    "rna",
+    "roe",
+    "rqs",
+    "rtr",
+    "s99",
+    "scd",
+    "shm",
+    "sir",
+    "sld",
+    "slp",
+    "slz",
+    "snc",
+    "soi",
+    "som",
+    "sos",
+    "spm",
+    "stx",
+    "sum",
+    "td0",
+    "td2",
+    "tdm",
+    "thb",
+    "ths",
+    "tla",
+    "tmp",
+    "tmt",
+    "tpr",
+    "trk",
+    "tsp",
+    "ugl",
+    "und",
+    "unf",
+    "unh",
+    "usg",
+    "ust",
+    "vow",
+    "war",
+    "wc00",
+    "wc01",
+    "wc02",
+    "wc03",
+    "wc04",
+    "wc97",
+    "wc98",
+    "who",
+    "woe",
+    "xana",
+    "xln",
+    "zen",
+    "znr"
+   ],
+   "set_types": [
+    "alchemy",
+    "archenemy",
+    "box",
+    "commander",
+    "core",
+    "draft_innovation",
+    "duel_deck",
+    "eternal",
+    "expansion",
+    "funny",
+    "masters",
+    "memorabilia",
+    "planechase",
+    "premium_deck",
+    "promo",
+    "starter",
+    "treasure_chest"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "9416bfc9-53bf-4213-b6f2-bcdbb5762ad4",
+   "name": "Knight of Lost Causes",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "cb2c8ea9-c125-4742-a562-b693254152e5",
+   "name": "Lunar Hatchling",
+   "sets": [
+    "who"
+   ],
+   "set_types": [
+    "commander"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "23b10fbe-8de0-4829-ac49-6ff425acca1e",
+   "name": "Luxior, Ignited",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "8ef14bd8-f40a-46cb-adc3-137951ad4e25",
+   "name": "Map to Lorthos's Temple",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "d6541327-14ad-4617-ae75-7dfac12a9939",
+   "name": "Marchesa's Surprise Party",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "a3fb7228-e76b-4e96-a40e-20b5fed75685",
+   "name": "Mountain",
+   "sets": [
+    "10e",
+    "2ed",
+    "2xm",
+    "30a",
+    "3ed",
+    "40k",
+    "4bb",
+    "4ed",
+    "5ed",
+    "6ed",
+    "7ed",
+    "8ed",
+    "9ed",
+    "acr",
+    "afr",
+    "akh",
+    "akr",
+    "ala",
+    "ana",
+    "anb",
+    "arc",
+    "arn",
+    "ath",
+    "avr",
+    "bbd",
+    "bfz",
+    "blb",
+    "brb",
+    "brc",
+    "bro",
+    "btd",
+    "c13",
+    "c14",
+    "c15",
+    "c16",
+    "c17",
+    "c18",
+    "c19",
+    "ced",
+    "cei",
+    "chk",
+    "clb",
+    "clu",
+    "cm2",
+    "cma",
+    "cmd",
+    "cmm",
+    "cmr",
+    "cst",
+    "dd1",
+    "dd2",
+    "dde",
+    "ddg",
+    "ddh",
+    "ddi",
+    "ddj",
+    "ddk",
+    "ddl",
+    "ddn",
+    "ddp",
+    "dds",
+    "ddt",
+    "ddu",
+    "dft",
+    "dkm",
+    "dmr",
+    "dmu",
+    "dom",
+    "dpa",
+    "dsk",
+    "dtk",
+    "e01",
+    "ecl",
+    "eld",
+    "eoe",
+    "evg",
+    "fbb",
+    "fdn",
+    "fic",
+    "fin",
+    "fra",
+    "frf",
+    "g17",
+    "gk1",
+    "gk2",
+    "gn2",
+    "gn3",
+    "gnt",
+    "grn",
+    "gs1",
+    "h09",
+    "hbg",
+    "hob",
+    "hop",
+    "hou",
+    "ice",
+    "iko",
+    "inr",
+    "inv",
+    "isd",
+    "itp",
+    "j14",
+    "j22",
+    "j25",
+    "jmp",
+    "jvc",
+    "khm",
+    "kld",
+    "klr",
+    "ktk",
+    "lci",
+    "lea",
+    "leb",
+    "lrw",
+    "ltr",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m19",
+    "m20",
+    "m21",
+    "mbs",
+    "mdd",
+    "me1",
+    "me3",
+    "mh2",
+    "mh3",
+    "mid",
+    "mir",
+    "mkm",
+    "mmq",
+    "mom",
+    "mrd",
+    "msc",
+    "msh",
+    "neo",
+    "nph",
+    "ody",
+    "olep",
+    "one",
+    "ons",
+    "ori",
+    "otj",
+    "p02",
+    "p23",
+    "pal00",
+    "pal01",
+    "pal03",
+    "pal04",
+    "pal05",
+    "pal06",
+    "pal99",
+    "palp",
+    "pana",
+    "parl",
+    "pc2",
+    "pca",
+    "pd2",
+    "pelp",
+    "pf19",
+    "pf20",
+    "pgpx",
+    "pgru",
+    "pip",
+    "pl24",
+    "plst",
+    "pmps",
+    "pmps06",
+    "pmps07",
+    "pmps08",
+    "pmps09",
+    "pmps10",
+    "pmps11",
+    "por",
+    "ppp1",
+    "prm",
+    "prw2",
+    "prwk",
+    "ps11",
+    "psal",
+    "pss2",
+    "pss3",
+    "pss4",
+    "ptc",
+    "ptk",
+    "pz2",
+    "rav",
+    "rex",
+    "rix",
+    "rna",
+    "roe",
+    "rqs",
+    "rtr",
+    "s99",
+    "scd",
+    "shm",
+    "sir",
+    "sld",
+    "slp",
+    "slz",
+    "snc",
+    "soi",
+    "som",
+    "sos",
+    "spm",
+    "stx",
+    "sum",
+    "td0",
+    "tdm",
+    "thb",
+    "ths",
+    "tla",
+    "tle",
+    "tmp",
+    "tmt",
+    "tpr",
+    "trk",
+    "tsp",
+    "ugl",
+    "und",
+    "unf",
+    "unh",
+    "usg",
+    "ust",
+    "vow",
+    "war",
+    "wc00",
+    "wc01",
+    "wc02",
+    "wc03",
+    "wc97",
+    "wc98",
+    "wc99",
+    "who",
+    "woe",
+    "xana",
+    "xln",
+    "zen",
+    "znr"
+   ],
+   "set_types": [
+    "alchemy",
+    "archenemy",
+    "box",
+    "commander",
+    "core",
+    "draft_innovation",
+    "duel_deck",
+    "eternal",
+    "expansion",
+    "funny",
+    "masters",
+    "memorabilia",
+    "planechase",
+    "premium_deck",
+    "promo",
+    "starter",
+    "treasure_chest"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "e73e2f8a-44d8-4fc3-afa9-3eec2d61d88c",
+   "name": "Muraganda Eldrazi",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "ba1b998b-228b-49fb-b77f-632a295ba440",
+   "name": "Naturalize 2",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "ddcd5366-0a7d-4878-95b2-b3e3d12f8571",
+   "name": "Night of the Flying Merfolk",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "9ee38cb1-6a7f-42b7-814b-3c633f6762ac",
+   "name": "No-Regrets Egret",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "99db3404-1b0e-4d31-8781-b12b01ee68f6",
+   "name": "Oddric, Lunar Marquis",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "fef7369d-ebd6-4616-8a37-1f57b12bf2c8",
+   "name": "Omnipresent Impostor",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "d911e3a0-7b85-44fe-a622-e087f00d0d2b",
+   "name": "Orb of Origin",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "0b60ea9f-a9d5-45cd-ac10-dfc443944ffe",
+   "name": "Panglacial Shinobi",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "c6ae196c-3700-48cd-ae40-b66d2995b8b6",
+   "name": "Phyrexian Seedling",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "818f7024-bdce-4cf2-af64-00ae7864defb",
+   "name": "Pinkie Pie",
+   "sets": [
+    "sld"
+   ],
+   "set_types": [
+    "box"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "a2e4b83d-efef-480f-a624-7a055d98e589",
+   "name": "Planeswalkerificate",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "9a847227-1b19-46a9-8f14-30b2eb0e78a4",
+   "name": "Plant a Sapling // Fully-Grown Treefolk",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "transform"
+  },
+  {
+   "oracle_id": "146fe477-129f-42af-825d-6e524089fd5a",
+   "name": "Pokey, the Scallywagg",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "05cae189-f0c5-403b-9216-262ff186c92d",
+   "name": "Pyromancy 101",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "b33fc3cd-da49-46d7-9816-a2ea50fba2ce",
+   "name": "Red Mana",
+   "sets": [
+    "sld"
+   ],
+   "set_types": [
+    "box"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "23a31434-6923-47bb-9d6e-ae774573116e",
+   "name": "Rule with an Even Hand",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "bf1a8680-7e90-4492-ac70-0ff11f9213dd",
+   "name": "Runed Terror",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "763382f5-146b-45aa-a306-03406dd6abd6",
+   "name": "Salinae, the Ocean Mother",
+   "sets": [
+    "nau"
+   ],
+   "set_types": [
+    "expansion"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "ee164c25-aab0-4568-9be7-1c26fb401ccd",
+   "name": "Second City",
+   "sets": [
+    "pf25"
+   ],
+   "set_types": [
+    "promo"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "fc04f621-338b-4d4c-bf57-5e5a00d990f0",
+   "name": "Shahrazad",
+   "sets": [
+    "arn"
+   ],
+   "set_types": [
+    "expansion"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "cbcf6924-3e97-4940-867a-3cedd4052c9f",
+   "name": "Skirk Volcanist",
+   "sets": [
+    "scg"
+   ],
+   "set_types": [
+    "expansion"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "cfca44cb-8ca5-4ebb-bd5c-b621eca41944",
+   "name": "Space Beleren",
+   "sets": [
+    "plst",
+    "unf"
+   ],
+   "set_types": [
+    "funny",
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "209377f6-e958-43dc-94f6-eb4e6ac6ecc4",
+   "name": "Spuzzem Strategist",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "88309ff4-a49f-4a16-b3ac-4fc1710e5223",
+   "name": "Starting Town NPC",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "f5ad2fc1-79c1-4d37-ad3e-e57e67ce2739",
+   "name": "Storm Counter",
+   "sets": [
+    "sld"
+   ],
+   "set_types": [
+    "box"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "56719f6a-1a6c-4c0a-8d21-18f7d7350b68",
+   "name": "Swamp",
+   "sets": [
+    "10e",
+    "2ed",
+    "2xm",
+    "30a",
+    "3ed",
+    "40k",
+    "4bb",
+    "4ed",
+    "5ed",
+    "6ed",
+    "7ed",
+    "8ed",
+    "9ed",
+    "acr",
+    "afr",
+    "akh",
+    "akr",
+    "ala",
+    "ana",
+    "anb",
+    "arc",
+    "ath",
+    "avr",
+    "bbd",
+    "bfz",
+    "blb",
+    "brb",
+    "brc",
+    "bro",
+    "btd",
+    "c13",
+    "c14",
+    "c15",
+    "c16",
+    "c17",
+    "c18",
+    "c19",
+    "ced",
+    "cei",
+    "chk",
+    "clb",
+    "clu",
+    "cm2",
+    "cma",
+    "cmd",
+    "cmm",
+    "cst",
+    "ddc",
+    "ddd",
+    "dde",
+    "ddh",
+    "ddj",
+    "ddk",
+    "ddm",
+    "ddn",
+    "ddp",
+    "ddq",
+    "ddr",
+    "dft",
+    "dkm",
+    "dmr",
+    "dmu",
+    "dom",
+    "dpa",
+    "dsk",
+    "dtk",
+    "dvd",
+    "e01",
+    "ecl",
+    "eld",
+    "eoe",
+    "fbb",
+    "fdn",
+    "fic",
+    "fin",
+    "fra",
+    "frf",
+    "g17",
+    "gk1",
+    "gk2",
+    "gn2",
+    "gn3",
+    "gnt",
+    "grn",
+    "gvl",
+    "h09",
+    "hbg",
+    "hob",
+    "hop",
+    "hou",
+    "ice",
+    "iko",
+    "inr",
+    "inv",
+    "isd",
+    "itp",
+    "j14",
+    "j22",
+    "j25",
+    "jmp",
+    "khm",
+    "kld",
+    "klr",
+    "ktk",
+    "lci",
+    "lea",
+    "leb",
+    "lrw",
+    "ltr",
+    "m10",
+    "m11",
+    "m12",
+    "m13",
+    "m14",
+    "m15",
+    "m19",
+    "m20",
+    "m21",
+    "mbs",
+    "md1",
+    "mdd",
+    "me1",
+    "me3",
+    "mh2",
+    "mh3",
+    "mid",
+    "mir",
+    "mkm",
+    "mmq",
+    "mom",
+    "mrd",
+    "msh",
+    "neo",
+    "nph",
+    "ody",
+    "olep",
+    "one",
+    "ons",
+    "ori",
+    "otj",
+    "p02",
+    "p23",
+    "pal00",
+    "pal01",
+    "pal03",
+    "pal04",
+    "pal05",
+    "pal06",
+    "pal99",
+    "palp",
+    "pana",
+    "parl",
+    "pc2",
+    "pca",
+    "pd3",
+    "pelp",
+    "pf19",
+    "pf20",
+    "pgpx",
+    "pgru",
+    "phuk",
+    "pip",
+    "plst",
+    "pmps",
+    "pmps06",
+    "pmps07",
+    "pmps08",
+    "pmps09",
+    "pmps10",
+    "pmps11",
+    "por",
+    "ppp1",
+    "prm",
+    "prw2",
+    "prwk",
+    "ps11",
+    "psal",
+    "pss2",
+    "pss3",
+    "pss4",
+    "ptc",
+    "ptk",
+    "rav",
+    "rex",
+    "rix",
+    "rna",
+    "roe",
+    "rqs",
+    "rtr",
+    "s99",
+    "scd",
+    "shm",
+    "sir",
+    "sld",
+    "slp",
+    "slz",
+    "snc",
+    "soi",
+    "som",
+    "sos",
+    "spm",
+    "stx",
+    "sum",
+    "td0",
+    "td2",
+    "tdm",
+    "thb",
+    "ths",
+    "tla",
+    "tmp",
+    "tmt",
+    "tpr",
+    "trk",
+    "tsp",
+    "ugl",
+    "und",
+    "unf",
+    "unh",
+    "usg",
+    "ust",
+    "vow",
+    "war",
+    "wc01",
+    "wc02",
+    "wc03",
+    "wc97",
+    "wc98",
+    "wc99",
+    "who",
+    "woe",
+    "xana",
+    "xln",
+    "zen",
+    "znr"
+   ],
+   "set_types": [
+    "alchemy",
+    "archenemy",
+    "box",
+    "commander",
+    "core",
+    "draft_innovation",
+    "duel_deck",
+    "eternal",
+    "expansion",
+    "funny",
+    "masters",
+    "memorabilia",
+    "planechase",
+    "premium_deck",
+    "promo",
+    "starter"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "eed742c3-006f-475c-aa62-41f971d328cb",
+   "name": "Swirl the Mists",
+   "sets": [
+    "chk"
+   ],
+   "set_types": [
+    "expansion"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "071de5f6-4b88-421c-847c-14efa774268d",
+   "name": "TL;DR",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "b58e7316-57e1-4cd7-a1d2-885a5338f951",
+   "name": "Tax Taker",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "549443ab-620e-433a-b782-386cb23b0052",
+   "name": "The Colossal Dreadmaw",
+   "sets": [
+    "mb2",
+    "unk"
+   ],
+   "set_types": [
+    "funny",
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "4e7d4fdb-ff80-4192-a78c-78c8bce8c955",
+   "name": "The Heron Moon",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "db99d574-b082-4383-b7f4-70ae7b2c8a37",
+   "name": "The Many Deeds of Belzenlok",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "71112e61-a9af-47a9-9798-5bace5b2886c",
+   "name": "The Noble Serpent",
+   "sets": [
+    "nac"
+   ],
+   "set_types": [
+    "commander"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "d4389272-603b-4530-80c3-969fd944c52b",
+   "name": "Toofer, Keeper of the Full Grip",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "660ac55e-023e-4153-bfc1-42995cb9cd77",
+   "name": "Werewhat",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "0664dcc8-fa68-4802-936f-ecd2979ebf3c",
+   "name": "Wicked // Cursed",
+   "sets": [
+    "plst",
+    "twoe"
+   ],
+   "set_types": [
+    "masters",
+    "token"
+   ],
+   "layout": "flip"
+  },
+  {
+   "oracle_id": "22f5e27d-dc22-4acc-9189-c00d912c49e8",
+   "name": "Yawgmoth's Day Planner",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "1f55303e-1369-4e42-9ed4-36609887c7c1",
+   "name": "Yixlid Jailer",
+   "sets": [
+    "dci",
+    "fut",
+    "prm",
+    "tsr"
+   ],
+   "set_types": [
+    "expansion",
+    "masters",
+    "promo"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "01ac8323-28c5-4ab6-984c-5067aacb89c5",
+   "name": "You Compleat Me",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "47a6a5e9-61a2-45a8-b2b9-90d12d16658d",
+   "name": "Your Wish Is My Command",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  },
+  {
+   "oracle_id": "b5fb9366-8541-46d8-ac4a-f80d639bbdda",
+   "name": "Zone of Flame",
+   "sets": [
+    "mb2"
+   ],
+   "set_types": [
+    "masters"
+   ],
+   "layout": "normal"
+  }
+ ]
+}
