@@ -1311,6 +1311,11 @@ reminder-text Gunk, Item Crate's four). A token the text only *names*
   one. Gunk is `effects.DefineGunk(oracle)`; `effects.ShuffleGunkInto` shuffles N
   into a player's library.
 
+Not built on this seam: a vanguard's "you begin the game with" token (Elvish
+Champion Avatar: no start-of-game action from a vanguard exists), and Circus of
+the Sun, whose "one or more creatures ... return it to your hand" has no single
+referent for "it".
+
 ### Adding a mana ability (S15+)
 
 Mana abilities live on the same `Spec{}` struct via the optional
