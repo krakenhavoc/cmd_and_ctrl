@@ -180,7 +180,9 @@ func (p *diceRollPause) diceValue(i int) int {
 //
 // Caller must hold g.mu (write).
 func (g *Game) modifyDiceLocked(p diceRollPause) error {
-	if CatalogDiceModifiers == nil || len(p.Rolls) == 0 {
+	// A settled roll (DiceRoll.Settle: an entry that cannot pause, a mana
+	// ability, CR 605.3a) asks nobody, so no optional modifier is used.
+	if CatalogDiceModifiers == nil || len(p.Rolls) == 0 || p.Roll.Settle {
 		return g.finishDiceRollPauseLocked(p)
 	}
 	if p.Stage == 0 {
