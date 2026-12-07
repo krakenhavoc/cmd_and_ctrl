@@ -249,6 +249,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		GrantedTapCosts:                   spec.GrantedTapCosts,
 		CostModifiers:                     spec.CostModifiers,
 		SelfCostModifiers:                 spec.SelfCostModifiers,
+		SetInMotionChoosesOpponent:        spec.SetInMotionChoosesOpponent,
 		ExhaustPermissions:                spec.ExhaustPermissions,
 		BoastLimits:                       spec.BoastLimits,
 		PowerUpExtras:                     spec.PowerUpExtras,

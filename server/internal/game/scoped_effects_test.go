@@ -350,6 +350,9 @@ func TestEveryModKindHasATestCase(t *testing.T) {
 		// S82 GAP8 S8-01: a card's own perpetual mana cost, read through
 		// Card.CurrentManaCost; its cases are in perpetual_mana_cost_test.go.
 		ModSetManaCost: true, ModIncorporate: true,
+		// S8-31: Prophet of the Planeswalker's perpetual loyalty-cost addition, read by
+		// LoyaltyAdjustedCostForEffect; cases in perpetual_loyalty_cost_test.go.
+		ModPerpetualLoyaltyCostAdd: true,
 		// S82 #5473: The Dining Car's activation reduction; cases in
 		// cards/effects (planes_seam5_d_dining_car_test.go).
 		ModArtifactTokenAbilitiesCostLess: true,

@@ -4220,6 +4220,10 @@ export interface TapCostView {
   // picker's hint. Absent for waterbend, where each permanent pays
   // exactly {1}.
   color_clause?: boolean;
+  // Untap convoke (Shadowmoor Draw Spell): `options` are the viewer's
+  // TAPPED creatures, and each one picked is untapped to pay. Absent for
+  // every other tap cost.
+  untaps?: boolean;
   // How many permanents may be tapped — the mana value of what the
   // cast owes. 0 means "as many as the announced X", which is how a
   // waterbend {X} cost arrives (its size isn't chosen yet when the

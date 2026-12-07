@@ -1556,6 +1556,9 @@ var modKinds = map[ModKind]modKindSpec{
 	// read through Card.CurrentManaCost, never by the layer pass.
 	ModSetManaCost: {reader: readerRule},
 	ModIncorporate: {reader: readerRule},
+	// S8-31: Prophet of the Planeswalker's perpetual loyalty-cost addition
+	// (perpetual_loyalty_cost.go).
+	ModPerpetualLoyaltyCostAdd: {reader: readerRule},
 	// S82 #5473: The Dining Car's timed reduction of artifact tokens'
 	// activated abilities (scoped_cost_reduction.go).
 	ModArtifactTokenAbilitiesCostLess: {reader: readerRule},

@@ -1899,6 +1899,7 @@ choose choose-cards/processing-plant-picked
 choose choose-cards/professor-onyx-discard-or-lose
 choose choose-cards/professor-onyx-take
 choose choose-cards/proliferate
+choose choose-cards/prophet-of-the-planeswalker-behold
 choose choose-cards/pulsar-squadron-ace-take
 choose choose-cards/put-from-hand-on-top-in-any-order
 choose choose-cards/put-from-hand-onto-battlefield
@@ -2338,6 +2339,7 @@ choose choose-cards/tezzeret-betrayer-of-flesh-discard-the-one
 choose choose-cards/tezzeret-betrayer-of-flesh-discard-two-or-artifact
 choose choose-cards/tezzeret-cruel-machinist-face-down
 choose choose-cards/thassas-oracle-arranged
+choose choose-cards/that-which-was-compleated-picked
 choose choose-cards/the-ancient-one-discard
 choose choose-cards/the-conundrum-of-bowls-cast
 choose choose-cards/the-day-of-the-doctor-spare
@@ -3752,6 +3754,7 @@ option option-pick/sacrifice-this-unless-you-sacrifice-an-enchantment
 option option-pick/sanctuary-warden-remove-a-counter
 option option-pick/sans-mercy-punisher
 option option-pick/saurons-ransom-splitter
+option option-pick/scheme-set-in-motion-choose-opponent
 option option-pick/scrying-sheets-top-card
 option option-pick/season-of-gathering-type
 option option-pick/secret-choice
@@ -4540,6 +4543,8 @@ run leviathan/sacrifice-two-islands
 run old-b814/lord-of-tresserhorn-sacrifice-two
 run permanents-pick/s82-old-b432-sunken-hope-bounce
 run permanents-pick/s82-old-c020-return-together
+run prompt-run/a-golden-opportunity-bird
+run prompt-run/a-golden-opportunity-egg
 run prompt-run/ace-fearless-rebel-sacrifice
 run prompt-run/acererak-the-archlich-sacrificed
 run prompt-run/aclazotz-draw
@@ -4574,6 +4579,7 @@ run prompt-run/bob-bevy-of-beebles-sacrifice
 run prompt-run/boilerbilges-ripper-sacrifice
 run prompt-run/bolg-of-the-north-sacrifice
 run prompt-run/bound-sacrificed
+run prompt-run/bow-to-my-command-tap
 run prompt-run/brawl-bash-ogre-sacrifice
 run prompt-run/breath-of-fury-attach
 run prompt-run/breena-the-demagogue-counters
@@ -6552,6 +6558,7 @@ tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
+tail sacrificed-one/prompt-run/a-golden-opportunity-egg
 tail sacrificed-one/prompt-run/ace-fearless-rebel-sacrifice
 tail sacrificed-one/prompt-run/ashnod-flesh-mechanist-powerstone
 tail sacrificed-one/prompt-run/automated-warfare-system-draw
@@ -7565,6 +7572,7 @@ tail then/tamiyo-compleated-sage-copy
 tail then/teferi-temporal-pilgrim-shuffle-nonland
 tail then/temporary-lockdown-exiled-one
 tail then/thalia-and-the-gitrog-monster-draw
+tail then/that-which-was-compleated-poison
 tail then/the-black-arrow-destroy-dragon
 tail then/the-cloning-of-shredder-copy
 tail then/the-curse-of-fenric-mutants

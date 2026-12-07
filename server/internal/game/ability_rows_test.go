@@ -90,6 +90,7 @@ var abilityRowFieldsNotRows = map[string]string{
 	"CommanderTaxInLife":         "a commander tax paid in life, read when pricing the cast (#6151)",
 	"LoyaltyCostAddSubtype":      "narrows LoyaltyCostAdd to one planeswalker subtype (S7-22); its row is LoyaltyCostAdd's printed static text",
 	"PromotesCommanderPartner":   "a deck-construction rule applied as the game begins (S7-22, CR 903.3a), not an ability of the permanent",
+	"SetInMotionChoosesOpponent": "the as-set-in-motion choice of a scheme (S8-31), run once as it turns face up, like AsEnters",
 	"XCeiling":                   "a bound on a spell's announced X, read at cast",
 	"DefinedX":                   "the X values a spell may announce (one opponent's count), read at cast",
 	"XFloor":                     "a floor on a spell's announced X, read at cast",

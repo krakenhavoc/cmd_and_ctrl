@@ -2713,10 +2713,10 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// already on the stack, so anything watching the taps triggers
 	// above it. The mana side of the payment was already folded into
 	// the cost gate above; this is the board half.
-	g.payTapPermanentsCostLocked(playerID, params.TapIDs)
+	castTapCost := g.tapCostForCastParamsLocked(playerID, card, params)
+	g.payTapPermanentsCostForLocked(playerID, castTapCost, params.TapIDs)
 	// #3172: convoke records WHO tapped, for "each creature that
 	// convoked this spell" (Lethal Scheme). Waterbend is not convoke.
-	castTapCost := g.tapCostForCastParamsLocked(playerID, card, params)
 	if convoked := g.tapConvokersForCastLocked(p, card, castTapCost, params); len(convoked) > 0 {
 		if item := g.StackMeta[cardID]; item != nil {
 			item.Paid.Convoked = convoked
