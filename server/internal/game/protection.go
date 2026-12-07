@@ -310,7 +310,26 @@ const (
 	// name, or a face-down one (CR 708.2). Appended last so every earlier kind
 	// keeps its value.
 	ProtectionQualityNamelessCreatures
+	// ProtectionQualityArtist is "protection from the artist <name>"
+	// (Fascist Art Director's "protection from the artist of your choice",
+	// S82 seam S8-35): the source card's printing credits that artist
+	// (ArtBy). A token, a copy and an ability of a source with no printing
+	// have art by no one. Value is the artist's name. Appended last so
+	// every earlier kind keeps its value.
+	ProtectionQualityArtist
 )
+
+// protectionArtist heads the token of ProtectionQualityArtist, lowercase.
+const protectionArtist = "the artist "
+
+// ProtectionFromArtist is the token for "protection from the artist
+// <name>". Empty for an empty name.
+func ProtectionFromArtist(name string) string {
+	if strings.TrimSpace(name) == "" {
+		return ""
+	}
+	return protectionPrefix + protectionArtist + strings.TrimSpace(name)
+}
 
 // ProtectionFromNamelessCreatures is the token for "protection from creatures
 // with no names" (Fear of Forgetting Names).
@@ -448,6 +467,8 @@ func (k ProtectionQualityKind) String() string {
 		return "two_word_names"
 	case ProtectionQualityNamelessCreatures:
 		return "nameless_creatures"
+	case ProtectionQualityArtist:
+		return "artist"
 	}
 	return ""
 }
@@ -786,6 +807,13 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 	}
 	if ct, ok := protectionCardTypes[lower]; ok {
 		return ProtectionQuality{Kind: ProtectionQualityCardType, Value: ct, Printed: printed}, true
+	}
+	if strings.HasPrefix(lower, protectionArtist) {
+		// The name keeps its printed case; matching ignores it.
+		if name := strings.TrimSpace(printed[len(protectionArtist):]); name != "" {
+			return ProtectionQuality{Kind: ProtectionQualityArtist, Value: name, Printed: printed}, true
+		}
+		return ProtectionQuality{}, false
 	}
 	if strings.HasPrefix(lower, protectionCardNamed) {
 		// The name keeps its printed case; matching ignores it.
@@ -1290,6 +1318,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return ok && n%2 == 0
 	case ProtectionQualityTwoWordNames:
 		return len(strings.Fields(src.Name)) == 2
+	case ProtectionQualityArtist:
+		return src.SourcePrinted != nil && ArtistCredited(src.SourcePrinted.Artist, q.Value)
 	case ProtectionQualityColorless:
 		// CR 105.2c. The snapshot's colours are the post-layer ones, so
 		// an artifact an effect made red is not colourless and a

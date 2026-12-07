@@ -3561,6 +3561,7 @@ option option-pick/fertile-imagination-card-type
 option option-pick/fervent-mastery-opponent
 option option-pick/flicker-return-under-an-opponent
 option option-pick/forbidden-ritual-punisher
+option option-pick/framed-tap-or-untap
 option option-pick/galloping-lizrog-how-many
 option option-pick/gap-b82-indoraptor-answer
 option option-pick/gap-b82-owen-grady-counter
@@ -3904,6 +3905,7 @@ option option-pick/withercrown-sacrifice-or-lose-life
 option option-pick/words-of-war-kind
 option option-pick/words-of-war-player
 option option-pick/world-bottling-kit-set
+option option-pick/xantcha-keyword
 option option-pick/your-inescapable-doom-chosen
 option option-pick/zara-renegade-recruiter-attack
 option option-pick/zevlor-chosen
@@ -7095,6 +7097,7 @@ tail then/abdel-adrian-exiled-one
 tail then/academic-probation-named
 tail then/acolyte-hybrid-controller-draws
 tail then/addle-color-chosen
+tail then/aesthetic-consultation-artist-chosen
 tail then/ajani-inspiring-leader-controller-gains
 tail then/ajanis-last-stand-avatar
 tail then/ancient-vendetta-named
@@ -7232,6 +7235,7 @@ tail then/face-down-piles-to-hand
 tail then/fact-or-fiction-take
 tail then/faiths-shield-fateful-hour-protection
 tail then/fandaniel-telophoroi-ascian-next-opponent
+tail then/fascist-art-director-artist-chosen
 tail then/fateful-tempest-past-then-present
 tail then/feral-encounter-bottom-then-permission
 tail then/fight-or-flight-chosen-pile
@@ -7244,6 +7248,7 @@ tail then/flaxen-intruder-sacrificed
 tail then/for-the-ancestors-type-chosen
 tail then/forbidden-ritual-punisher-sacrificed
 tail then/forbidden-ritual-sacrificed
+tail then/framed-artist-chosen
 tail then/frodo-adventurous-hobbit-draw
 tail then/full-flowering-populate-again
 tail then/furnace-scamp-damage
@@ -7271,6 +7276,7 @@ tail then/goblin-recruiter-order
 tail then/god-pharaohs-gift-copy
 tail then/god-pharaohs-gift-haste
 tail then/gorbag-sacrificed
+tail then/graphic-violence-artist-chosen
 tail then/grasp-of-fate-exiled-one
 tail then/grave-endeavor-drain
 tail then/grave-sifter-type-chosen
@@ -7343,6 +7349,7 @@ tail then/lumbering-battlement-exiled-one
 tail then/luminescent-rain-type-chosen
 tail then/make-an-example-chosen-pile
 tail then/make-yourself-useful-gain-life
+tail then/mana-flair-artist-chosen
 tail then/manabond-discard-hand
 tail then/manhole-missile-draw-if-tucked
 tail then/manifest-dread
@@ -7440,6 +7447,7 @@ tail then/patient-rebuilding-draw
 tail then/patriarchs-bidding-type-chosen
 tail then/perforating-artist-punisher-sacrificed
 tail then/perish-the-thought-shuffled
+tail then/persecute-artist-chosen
 tail then/persecute-color-chosen
 tail then/phenomenon-investigators-draw
 tail then/photon-mighty-marvel-color-chosen
@@ -7660,6 +7668,8 @@ tail then/sway-of-the-stars-shuffle-draw-life
 tail then/sylvan-library-next-card
 tail then/sylvia-tilly-joy-of-discovery-when-you-do
 tail then/synth-eradicator-ask
+tail then/tainted-monkey-milled
+tail then/tainted-monkey-word-chosen
 tail then/tamiyo-collector-named
 tail then/tamiyo-compleated-sage-copy
 tail then/teferi-temporal-pilgrim-shuffle-nonland
@@ -7734,6 +7744,7 @@ tail then/witchs-vengeance-type-chosen
 tail then/woodland-guidance-clashed
 tail then/worldpurge-after-the-bounce
 tail then/worldpurge-shuffle
+tail then/xantcha-name-chosen
 tail then/xenagos-the-reveler-exiled
 tail then/young-necromancer-when-you-do
 tail then/zaffai-after-scry
@@ -7857,6 +7868,7 @@ tail winota/entered-indestructible
 tail winter-soldier-icy-assassin/attach
 tail wishclaw-talisman/hand-it-over
 tail wondrous-crucible/copy-and-cast
+tail word/noted-as-enters
 tail words-of-war/draw-resumes
 tail worlds-within-worlds/return
 tail wormhole-warp/reveal

@@ -778,6 +778,7 @@ func Handler(c Config) http.Handler {
 	// prompt (Psychic Paper). Answers only the seat that owes the named
 	// prompt. Read-only.
 	mux.Handle(CreatureNamesRoute, auth.Middleware(c.Auth)(handlerFunc(c, creatureNameSearch)))
+	mux.Handle(WordOptionsRoute, auth.Middleware(c.Auth)(handlerFunc(c, wordOptionSearch)))
 	mux.Handle("POST /games/{id}/decks", deckLimit.Middleware(auth.Middleware(c.Auth)(handlerFunc(c, uploadDeck))))
 	// Seat a deck already in the caller's library (ADR 0051 decision
 	// 7, S34 sub-PR 5) without re-pasting it. Same rate bucket as

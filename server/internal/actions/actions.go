@@ -2419,6 +2419,11 @@ func dispatch(g *game.Game, a Action) error {
 			// engine validates only its shape. Routed by presence,
 			// like CreatureType and Color above.
 			CardName string `json:"card_name"`
+			// Word answers a PendingChoiceWord (S82 seam S8-35): an
+			// artist from the card database, or a letters-only word.
+			// The engine checks it against the prompt's vocabulary.
+			// Routed by presence, like CardName.
+			Word string `json:"word"`
 			// CardNames answers a PendingChoiceOutsideCollection (ADR
 			// 0198): the cards taken from the database as a player's
 			// collection, by name. Routed by the choice's KIND, because
@@ -2564,6 +2569,10 @@ func dispatch(g *game.Game, a Action) error {
 		// refuses it against any other kind.
 		if p.CardName != "" {
 			return g.ResolveCardNameChoice(choiceID, a.Player, p.CardName)
+		}
+		// S8-35: "choose an artist" / "choose a word".
+		if p.Word != "" {
+			return g.ResolveWordChoice(choiceID, a.Player, p.Word)
 		}
 		// The scry family — scry, surveil, "look at the top N and put
 		// them back in any order" — routes on the CHOICE'S KIND, not

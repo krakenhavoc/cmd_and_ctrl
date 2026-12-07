@@ -37,6 +37,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
+  - [Choose an artist, choose a word (S8-35, #6479)](#choose-an-artist-choose-a-word-s8-35-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - [A mana ability that rolls a die or flips a coin (S8-06, #6479)](#a-mana-ability-that-rolls-a-die-or-flips-a-coin-s8-06-6479)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
@@ -1357,6 +1358,47 @@ answered by the tag's list alone; a question with an "otherwise", or one that
 can reach a token, an art sticker or a player, still needs every artwork it
 can reach to be known. To add a slug, add it to `vocabulary` and give each
 listed illustration its tag from the same lists.
+
+### Choose an artist, choose a word (S8-35, #6479)
+
+The owner's answer to Q17 (a) (GAP8 plan): a typeahead over a closed
+vocabulary for "choose an artist", and a letters-only word matched
+case-insensitively against Oracle text for "choose a word". Trivia Contest
+and Goblin Cruciverbalist, whose answers need a judge or a dictionary, stay
+out. Both ride one prompt, `game.PendingChoiceWord` (`choose_word`,
+`server/internal/game/word_prompt.go`), with its vocabulary on the prompt.
+
+- **As it enters**: `effects.ChooseArtistAsEnters(label)` or
+  `effects.ChooseWordAsEnters(label, minLetters)` in `AsEnters`. The answer is
+  noted on the permanent (`Card.Notes`, prefixed `artist:` / `word:`); read it
+  with `effects.ChosenArtistOf(source)` / `effects.ChosenWordOf(source)`, or
+  `game.ChosenArtistOn(&game.Card{Notes: g.NotesForEffect(id)})` for a source
+  that may have left (CR 608.2h).
+- **As it resolves**: `effects.ChooseArtistThen(ctx, reason, tail, exclude...)`
+  or `effects.ChooseWordThen(ctx, reason, minLetters, tail)`; the tail is a
+  `CardTail` that reads the answer as `o.Tail.Word`.
+- **Art by**: `game.ArtBy(card, artist)` reads the printing's artist line
+  (`PrintedFacts.Artist`, "A & B" credits both). A token, a copy and a card with
+  no printing have art by no one. `effects.WithArtBy(artist)` is the predicate,
+  `effects.ArtByChosenArtistAnthem(p, t)` Drawn Together's static,
+  `game.PermanentQuery{Artist: a}` a source query (Circle of Protection: Art)
+  and `game.ProtectionFromArtist(a)` the protection keyword.
+- **A word in its text**: `game.RulesTextHasWord(card, word)` matches a whole
+  word (a possessive "creature's" reads as "creature"; "fly" is not in
+  "flying") against the card's Oracle text, which the server installs from the
+  card index (`game.OracleRulesText`). In a test, install one with
+  `effectstest.InstallRulesTexts` and artists with `effectstest.InstallArtists`.
+
+An artist or a word that an effect *changes* (Brushstroke Paintermage, Greater
+Morphling) is not built: printed facts are stamped once and never changed by
+an effect.
+
+Also not built on this seam: a hidden noted word other players guess letters of
+(Hangman), a guess about a hidden artist credit (Squirrel Farm, Q13), an
+ability activated from any zone (_____), an as-enters name for *another*
+entering token and a text-defined Hero token (Naming Screen), a colorless 2/2
+token with no name or types (Third Stage of Magic Design, S8-36's kind of
+token) and a named Spacecraft token with station (Pirk, Heroic Captain).
 
 ### Adding a mana ability (S15+)
 

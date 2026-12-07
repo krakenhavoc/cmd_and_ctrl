@@ -1149,7 +1149,7 @@ export interface LegalMoveView {
   // ADR 0122 §6.2: the move's answer is an open set — any card name
   // ("card_name"), or any X from `min` to `max` ("x") — with the rest
   // of `params` unchanged. Advice, never sent back.
-  value?: { kind: "card_name" | "x"; min?: number; max?: number };
+  value?: { kind: "card_name" | "creature_card_name" | "word" | "x"; min?: number; max?: number };
   // What the move charges beyond its mana, in the components `params`
   // cannot name — the ones the engine reads off the ability rather
   // than off the payload. Absent for the overwhelming majority of
@@ -1929,6 +1929,13 @@ export interface PendingChoiceView {
     // filter over it beside a free-text box. The server accepts
     // whatever comes back, trimmed and non-empty.
     | "choose_card_name"
+    // S8-35 (#6479): "choose an artist" / "choose a word" — Drawn
+    // Together, Meddling Kids, Tainted Monkey. Answered with
+    // resolve_choice { word: "Rebecca Guay" }. word_vocabulary says
+    // which: "artist" is a closed list the server checks (word_options
+    // suggest, api.searchWordOptions finds the rest), "word" is letters
+    // only, word_min to word_max letters.
+    | "choose_word"
     // ADR 0198: "a card you own from outside the game" for a seat whose
     // deck has no sideboard — any card in the card database the effect's
     // filter accepts. collection_options are suggestions (no
@@ -2244,6 +2251,16 @@ export interface PendingChoiceView {
   // then holds only creature card names, and the picker searches the
   // rest (api.searchCreatureNames). Absent on every other prompt.
   creature_card_name?: boolean;
+  // S8-35: on a "choose_word" prompt. word_vocabulary is "artist" (an
+  // illustrator the card database credits; word_options suggests the
+  // artists of cards in public zones) or "word" (letters only, word_min
+  // to word_max letters; absent means 1 and 40). word_exclude are answers
+  // the card rules out. Absent on every other prompt.
+  word_vocabulary?: "artist" | "word";
+  word_min?: number;
+  word_max?: number;
+  word_exclude?: string[];
+  word_options?: string[];
   // ADR 0198: populated for kind "outside_collection" — the cards the
   // prompt suggests from the card database, each with an empty
   // instance_id (no card exists until one is taken). Sent to the chooser
