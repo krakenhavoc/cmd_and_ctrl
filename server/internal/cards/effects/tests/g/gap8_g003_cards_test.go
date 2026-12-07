@@ -35,7 +35,6 @@ func g3TryCast(g *game.Game, p *game.Player, name, typeLine, cost, oracle string
 	return id, g.CastSpell(p.ID, id, params)
 }
 
-
 func TestG003CardsAreFullWithNoCaveats(t *testing.T) {
 	for oracle, name := range map[string]string{
 		g3Terror:   "Sheoldred's Terror",
