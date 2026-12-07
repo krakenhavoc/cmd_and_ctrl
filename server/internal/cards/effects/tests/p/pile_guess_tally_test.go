@@ -196,6 +196,10 @@ var pgReviewed = map[string]string{
 	// #6102: the guess is made during the draft (internal/draft), not in a
 	// game, so there is nothing for the game's tally to count.
 	"d5fc017a-7517-4737-ad5b-cc45f1e139ea": "Spire Phantasm — guesses during the draft, not the game",
+
+	"9b7d76c6-82a1-4c4a-96ed-ee47f0859c10": "Identify the Culprit — notes the opponent's guess (S8-21)",
+	"b40202ff-8c51-4ca5-a641-61bc5c21ba79": "Six-y Beast — notes the opponent's guess (S8-21)",
+	"e33aaabf-5720-4326-bafd-1220c37c51cf": "The Trivia Mastermind — notes the opponent's guess (S8-21)",
 }
 
 // Every catalog card whose printed text says "pile" or "guess" is
