@@ -108,7 +108,12 @@ describe("CompanionSlot", () => {
         is_companion: true,
         type_line: "Legendary Artifact — Equipment",
         special_actions: [
-          { kind: "companion", label: "Put into your hand (companion)", cost: "{3}", available: true },
+          {
+            kind: "companion",
+            label: "Put into your hand (companion)",
+            cost: "{3}",
+            available: true,
+          },
         ],
       }) as CardView;
     const helm = kaldra("helm", "Helm of Kaldra");
@@ -119,7 +124,11 @@ describe("CompanionSlot", () => {
           id: ME,
           name: "Me",
           companion: helm,
-          companions: [helm, kaldra("shield", "Shield of Kaldra"), kaldra("sword", "Sword of Kaldra")],
+          companions: [
+            helm,
+            kaldra("shield", "Shield of Kaldra"),
+            kaldra("sword", "Sword of Kaldra"),
+          ],
         },
         onSpecialAction: (a: MenuAction) => sent.push(a),
       } as never,
