@@ -123,8 +123,8 @@ var deckChoiceRules = []deckChoiceRule{
 	},
 	{
 		// The Strixhaven-Lorwyn Rover.
-		phrase:    "choose a Strixhaven college and a Lorwyn creature type",
-		want:      "a Strixhaven college and a Lorwyn creature type, e.g. {choice: Lorehold, Kithkin}",
+		phrase:          "choose a Strixhaven college and a Lorwyn creature type",
+		want:            "a Strixhaven college and a Lorwyn creature type, e.g. {choice: Lorehold, Kithkin}",
 		normalize:       choiceCollegeAndType,
 		collegeIdentity: true,
 	},
