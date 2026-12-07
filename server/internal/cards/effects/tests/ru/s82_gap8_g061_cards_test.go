@@ -3,6 +3,7 @@ package testsru
 import (
 	"testing"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -10,11 +11,13 @@ import (
 
 const (
 	g061CloneCrafter = "78d5694e-14ec-4e6b-9519-13ba0ccb853b"
+	g061VesuvanMist  = "994342ec-9e03-4b67-aa62-ef67d08b12ce"
 )
 
 func TestG061CardsAreRegisteredFull(t *testing.T) {
 	g06xRegisteredFull(t, map[string]string{
 		g061CloneCrafter: "Clone Crafter",
+		g061VesuvanMist:  "Vesuvan Mist",
 	})
 }
 
@@ -56,5 +59,34 @@ func TestG061CloneCrafterFindsNoCreature(t *testing.T) {
 	g06xSettle(t, g)
 	if me.Hand.Size() != before-1 {
 		t.Errorf("hand %d, want %d: nothing is conjured", me.Hand.Size(), before-1)
+	}
+}
+
+// --- Vesuvan Mist ----------------------------------------------------------
+
+// Kicked, it returns the permanent and conjures a prismatic duplicate of the
+// returned card; unkicked, it only returns it.
+func TestG061VesuvanMistKickedDuplicatesTheReturnedCard(t *testing.T) {
+	for _, kicked := range []bool{true, false} {
+		g, me, opp := g06xTable(t)
+		giant := g06xCreature(g, opp.ID, "Hill Giant", "{3}{R}", 3, 3)
+		mist := g06xHand(me, game.Card{Name: "Vesuvan Mist", TypeLine: "Instant", ManaCost: "{1}{U}", OracleID: g061VesuvanMist})
+		params := game.CastSpellParams{Targets: effectstest.Pr7bTargets(giant)}
+		mana := "{U}{U}"
+		if kicked {
+			params.OptionalCosts = []int{0}
+			mana = "{U}{U}{B}{B}"
+		}
+		g06xCast(t, g, me, mist, mana, params)
+		g06xSettle(t, g)
+		if !opp.Hand.Contains(giant) {
+			t.Fatalf("kicked %v: the creature was not returned to its owner's hand", kicked)
+		}
+		n := len(g06xConjured(me.Hand, "Hill Giant"))
+		if kicked {
+			g06xOnePrismatic(t, me.Hand, "Hill Giant")
+		} else if n != 0 {
+			t.Errorf("unkicked: %d duplicates, want 0", n)
+		}
 	}
 }
