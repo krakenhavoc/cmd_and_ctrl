@@ -317,3 +317,54 @@ func TestS831GoldenOpportunityAsksNothingWithoutAnArtifact(t *testing.T) {
 		t.Error("a Golden Egg was conjured with no payment")
 	}
 }
+
+const s831InvasionSpecialist = "118473a2-51c4-47f2-a121-fcf62784648c"
+
+func TestS831InvasionSpecialistBattlesPayMinusThreeInDefense(t *testing.T) {
+	s831RegisteredFull(t, "Invasion Specialist", s831InvasionSpecialist)
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	effectstest.PushCatalogPermanent(g, me.ID, "Invasion Specialist", "Creature — Phyrexian Cleric", s831InvasionSpecialist, false)
+	battle := effectstest.B12Permanent(g, me.ID, "My Siege", "Battle — Siege")
+	effectstest.SetCounters(g, battle, map[string]int{game.CounterDefense: 5})
+	theirs := effectstest.B12Permanent(g, opp.ID, "Their Siege", "Battle — Siege")
+	effectstest.SetCounters(g, theirs, map[string]int{game.CounterDefense: 5})
+	effectstest.AdvanceToMain(t, g)
+	effectstest.SeedLibrary(me, "A", "B", "C")
+
+	if err := g.ActivateCatalogAbility(opp.ID, theirs, 0, game.ActivateAbilityParams{Strict: true}); err == nil {
+		t.Error("a battle the Specialist's controller doesn't control had the ability")
+	}
+	hand, life := me.Hand.Size(), me.Life
+	if err := g.ActivateCatalogAbility(me.ID, battle, 0, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatalf("activate: %v", err)
+	}
+	if got := effectstest.CountersOn(g, battle, game.CounterDefense); got != 2 {
+		t.Errorf("%d defense counters after paying -3, want 2", got)
+	}
+	if got := effectstest.CountersOn(g, battle, game.CounterLoyalty); got != 0 {
+		t.Errorf("%d loyalty counters on the battle, want 0", got)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Hand.Size() != hand+1 || me.Life != life-1 {
+		t.Errorf("hand %d -> %d, life %d -> %d; want +1 card and -1 life", hand, me.Hand.Size(), life, me.Life)
+	}
+	// CR 606.3: once each turn per permanent; CR 606.6: not with two.
+	effectstest.SetCounters(g, battle, map[string]int{game.CounterDefense: 5})
+	if err := g.ActivateCatalogAbility(me.ID, battle, 0, game.ActivateAbilityParams{Strict: true}); err == nil {
+		t.Error("a second loyalty activation of the battle this turn was allowed")
+	}
+}
+
+func TestS831InvasionSpecialistNeedsThreeDefenseCounters(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.PushCatalogPermanent(g, me.ID, "Invasion Specialist", "Creature — Phyrexian Cleric", s831InvasionSpecialist, false)
+	battle := effectstest.B12Permanent(g, me.ID, "My Siege", "Battle — Siege")
+	effectstest.SetCounters(g, battle, map[string]int{game.CounterDefense: 2, game.CounterLoyalty: 5})
+	effectstest.AdvanceToMain(t, g)
+	if err := g.ActivateCatalogAbility(me.ID, battle, 0, game.ActivateAbilityParams{Strict: true}); err == nil {
+		t.Error("activated with two defense counters (loyalty counters don't pay)")
+	}
+}

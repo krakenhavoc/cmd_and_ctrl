@@ -359,6 +359,17 @@ type AbilityCost struct {
 	// SorcerySpeed therefore does not need to be set alongside it.
 	Loyalty *int
 
+	// LoyaltyCounterKind is the counter a loyalty cost puts on or removes
+	// instead of loyalty counters, when a card's reminder text says so
+	// (S8-31, #6479): Invasion Specialist's granted battle ability "-3:
+	// You draw a card and lose 1 life. (Activate by removing three
+	// defense counters.)" is Loyalty -3 with CounterDefense. Everything
+	// else about a loyalty ability is unchanged (CR 606.3 timing and once
+	// per turn, CR 606.6 read against this counter). Empty means loyalty
+	// counters, which is every other loyalty ability. Read it with
+	// LoyaltyCounter.
+	LoyaltyCounterKind string
+
 	// LoyaltyX is a loyalty cost of −X (CR 107.3a, CR 606.4; ADR 0032's
 	// amendment of 2026-10-10, #1944): Chandra, Awakened Inferno's
 	// "−X: Chandra deals X damage to target creature or planeswalker".
@@ -981,6 +992,15 @@ func (c AbilityCost) DemandsX() bool {
 	return c.XSlots() > 0 || SacrificeCountFromX(c.SacrificeOther) || TapOthersCountFromX(c.TapOthers) || c.EnergyX || c.LifeX || c.LoyaltyX || SacrificeManaValueX(c.SacrificeOther) ||
 		DiscardCountFromX(c.DiscardCards) || DiscardManaValueX(c.DiscardCards) || RevealCardsCountFromX(c.RevealCards) ||
 		ExileTotalManaValueX(c.ExilePermanents) || ExileManaValueX(c.ExileCards)
+}
+
+// LoyaltyCounter is the counter kind a loyalty cost is paid in:
+// LoyaltyCounterKind when set, otherwise loyalty (CR 606.4).
+func (c AbilityCost) LoyaltyCounter() string {
+	if c.LoyaltyCounterKind != "" {
+		return c.LoyaltyCounterKind
+	}
+	return CounterLoyalty
 }
 
 // LoyaltyDelta is the loyalty counters an activation of this cost puts
@@ -2122,7 +2142,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// a planeswalker, which is the one place that rule does ask.
 		// A −X cost is the same rule at the announced X (#1944): X may
 		// not exceed the loyalty there.
-		if n := ab.Cost.LoyaltyDelta(params.XValue); n < 0 && source.Counters[CounterLoyalty] < -n {
+		if n := ab.Cost.LoyaltyDelta(params.XValue); n < 0 && source.Counters[ab.Cost.LoyaltyCounter()] < -n {
 			return ErrInsufficientLoyalty
 		}
 		// #4692, CR 118.3: a +N cost puts loyalty counters on, which a
@@ -2845,7 +2865,7 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// (Vorinclex, Monstrous Raider) does apply, which is why this
 		// goes through the CR 614 window at all rather than writing the
 		// map directly. ADR 0073's 2026-09-28 amendment, #1710.
-		if _, err := g.payCostCounterLocked(playerID, cardID, CounterLoyalty, ab.Cost.LoyaltyDelta(params.XValue)); err != nil {
+		if _, err := g.payCostCounterLocked(playerID, cardID, ab.Cost.LoyaltyCounter(), ab.Cost.LoyaltyDelta(params.XValue)); err != nil {
 			return err
 		}
 		g.recordLoyaltyActivationLocked(cardID)
