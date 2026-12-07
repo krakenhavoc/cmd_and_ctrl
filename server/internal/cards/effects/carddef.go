@@ -371,6 +371,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		AttackOnlyNearestOpponentInChosenDirection: spec.AttackOnlyNearestOpponentInChosenDirection,
 		LooksAtFaceDownCreatures:                   spec.LooksAtFaceDownCreatures,
 		InvertsUntilEndOfTurnPumps:                 spec.InvertsUntilEndOfTurnPumps,
+		PowerPerShorterCreature:                    spec.PowerPerShorterCreature,
 		DiscardByOpponent:                          spec.DiscardByOpponent,
 		DiscardByOpponentForHand:                   spec.DiscardByOpponentForHand,
 		CastCondition:                              spec.CastCondition,

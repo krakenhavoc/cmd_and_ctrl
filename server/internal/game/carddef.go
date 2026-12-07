@@ -1072,6 +1072,13 @@ type CardDef struct {
 	// from a permanent with its abilities.
 	InvertsUntilEndOfTurnPumps bool
 
+	// PowerPerShorterCreature is "~ gets +N/+0 for each creature on the
+	// battlefield that it's taller than. (A creature's height is equal to
+	// its toughness plus its mana value.)" (The Judge of Height, S9-21):
+	// N, read once every other layer-7 effect has applied
+	// (height_power.go). Zero for every other card.
+	PowerPerShorterCreature int
+
 	// DiscardByOpponent and DiscardByOpponentForHand are what the card
 	// declares about "if a spell or ability an opponent controls causes
 	// you to discard" (ADR 0153 §5): its own shape while it sits in a

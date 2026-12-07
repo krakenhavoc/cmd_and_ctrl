@@ -2237,6 +2237,11 @@ type Spec struct {
 	// game.CardDef.InvertsUntilEndOfTurnPumps).
 	InvertsUntilEndOfTurnPumps bool
 
+	// PowerPerShorterCreature declares "~ gets +N/+0 for each creature on
+	// the battlefield that it's taller than" (The Judge of Height, S9-21;
+	// game.CardDef.PowerPerShorterCreature).
+	PowerPerShorterCreature int
+
 	// DiscardByOpponent declares what "if a spell or ability an
 	// opponent controls causes you to discard this card" does for this
 	// card while it sits in a hand: game.DiscardByOpponentBattlefield

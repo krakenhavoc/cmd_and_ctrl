@@ -1431,6 +1431,9 @@ func (g *Game) layerPassWithLocked(extra []ContinuousEffect) {
 	// S8-32: "can't be anything other than N/M" over the whole of layer
 	// 7 (pt_lock.go), before anything below reads a power.
 	g.foldPTLockLocked()
+	// S9-21: The Judge of Height's "+1/+0 for each creature it's taller
+	// than" reads every creature's toughness (height_power.go).
+	g.foldHeightPowerLocked()
 	// #1650: a restriction over a live rule reads the finished
 	// characteristics, so it is applied once every layer has run.
 	g.foldRuleScopedRestrictionsLocked()
