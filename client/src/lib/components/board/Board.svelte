@@ -4962,7 +4962,11 @@
          opponents' row and your board (z 35: under the stack pile, 38,
          and the strip, 40; the dock, 55, is never under it). -->
     <div class="planar-anchor">
-      <PlanarZone {view} />
+      <PlanarZone
+        {view}
+        hasPriority={viewerID === prioritySeatID}
+        onActivateAbility={isSpectator ? undefined : handleActivateAbility}
+      />
     </div>
   {/if}
   <!-- ADR 0119 §4: what the stack targets is ringed in every style,

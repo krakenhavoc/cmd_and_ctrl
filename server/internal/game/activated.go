@@ -1847,6 +1847,12 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		source, srcZone = g.emblemByIDLocked(cardID)
 	}
 	if source == nil {
+		// S9-02, CR 311.4 / CR 901.7: a face-up plane's activated
+		// ability functions from the command zone. The planar zones are
+		// outside the card index too, so the plane is found here.
+		source, srcZone = g.planarActivationSourceLocked(cardID)
+	}
+	if source == nil {
 		return ErrCardNotFound
 	}
 	if srcZone == ZoneBattlefield {
@@ -1880,6 +1886,14 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 		// has nothing to say about a spell, so CanActivateAbilities is
 		// not asked.
 		if source.Controller != playerID && !HasAnyPlayerAbility(*source) {
+			return ErrCardCallerMismatch
+		}
+	} else if IsFaceUpPlanarActivationSource(*source, srcZone) {
+		// S9-02, CR 901.6: a face-up plane is controlled by the planar
+		// controller, stamped on the card, and only that player may
+		// activate its abilities. Arrest and its kin restrict a
+		// permanent; a plane is not one (CR 311.2).
+		if source.Controller != playerID {
 			return ErrCardCallerMismatch
 		}
 	} else if source.Owner != playerID {

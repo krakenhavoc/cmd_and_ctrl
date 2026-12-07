@@ -95,6 +95,11 @@ func MayActivate(player uuid.UUID, source Card, zone ZoneKind, ab ActivatedAbili
 		}
 		return source.Controller == player
 	}
+	// S9-02, CR 901.6: a face-up plane's abilities are its planar
+	// controller's, stamped on the card as its Controller.
+	if IsFaceUpPlanarActivationSource(source, zone) {
+		return source.Controller == player
+	}
 	return source.Owner == player
 }
 
