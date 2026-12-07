@@ -4972,6 +4972,8 @@ func (g *Game) resolveTopOfStackLocked() error {
 	// controller's permanents before any of its other instructions, so
 	// "if you have the city's blessing" below reads the answer.
 	g.ascendSpellLocked(&top, item)
+	// S82 gap8 g003: an epic the spell was given resolves before its text.
+	g.grantedEpicSpellLocked(&top, item)
 	// ADR 0202, CR 608.2b: a spell with spliced text resolves while any of
 	// its texts has a legal target, and a text whose every target is
 	// illegal does nothing. Only a spliced spell can get here with its own

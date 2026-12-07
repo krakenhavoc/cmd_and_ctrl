@@ -46,7 +46,7 @@ func (g *Game) drawsFromBottomLocked(player uuid.UUID) bool {
 //
 // Caller must hold g.mu.
 func (g *Game) popDrawnCardLocked(p *Player) (Card, error) {
-	if !g.drawsFromBottomLocked(p.ID) {
+	if !g.drawsFromBottomLocked(p.ID) && !g.takeBottomDrawLocked(p.ID) {
 		return p.Library.PopTop()
 	}
 	bottom, err := p.Library.Bottom()
@@ -54,4 +54,57 @@ func (g *Game) popDrawnCardLocked(p *Player) (Card, error) {
 		return Card{}, err
 	}
 	return p.Library.Remove(bottom.InstanceID)
+}
+
+// ModDrawNextFromBottom is "draw a card from the bottom of your library"
+// as ONE draw (Finally! Left-Handed Magic Cards' chaos ability, S82 gap8
+// g003): a scoped rule record whose controller is the drawer, taken by the
+// first draw that player performs after it is registered, which then takes
+// the bottom card of their library instead of the top one. It is data on the
+// registry, so a draw that pauses for a replacement answer (a dredge offer,
+// CR 616) still takes the bottom card when it resumes, and an undo or a
+// restore keeps it. Not a layer operation: popDrawnCardLocked reads it.
+const ModDrawNextFromBottom ModKind = "drawNextFromBottom"
+
+// DrawNextFromBottomMod is the record's mod.
+func DrawNextFromBottomMod() Mod { return Mod{Kind: ModDrawNextFromBottom} }
+
+// takeBottomDrawLocked consumes one ModDrawNextFromBottom record of `player`'s
+// and reports whether there was one: this draw is from the bottom.
+//
+// Caller must hold g.mu.
+func (g *Game) takeBottomDrawLocked(player uuid.UUID) bool {
+	taken := false
+	g.dropScopedEffectsLocked(func(_ int, e ScopedEffect) bool {
+		if taken || e.Controller != player {
+			return false
+		}
+		for _, m := range e.Mods {
+			if m.Kind == ModDrawNextFromBottom {
+				taken = true
+				return true
+			}
+		}
+		return false
+	})
+	return taken
+}
+
+// DrawFromBottomForEffect is "draw a card from the bottom of your library"
+// for `player`: one draw, replacements and triggers as for any draw (CR
+// 121.1), the card taken from the bottom of the library. A draw that did not
+// happen (a replacement skipped it) leaves nothing behind: the record is
+// dropped once no question is waiting on the table, and it lapses at the end
+// of the turn in any case.
+//
+// Caller must hold g.mu (write).
+func (g *Game) DrawFromBottomForEffect(source, player uuid.UUID) error {
+	if !g.RegisterScopedRuleEffectForEffect(source, ScopeGame, player, []Mod{DrawNextFromBottomMod()}, g.UntilEndOfTurnDuration(), "draw a card from the bottom of your library") {
+		return nil
+	}
+	err := g.DrawNForEffect(player, 1)
+	if len(g.PendingChoices) == 0 {
+		g.takeBottomDrawLocked(player)
+	}
+	return err
 }

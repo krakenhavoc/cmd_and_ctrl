@@ -335,6 +335,7 @@ body gap-b220-swashbuckler-extraordinaire/double-strike
 body gap-b55-voltstorm-angel/modes
 body gap-b82/land-damages-creature
 body gap7-f202/princess-snowfall-dwarves
+body gap8-g003-math-is-for-blockers/return
 body garruk-curse-breaker/attacker-gets-plus-two-and-trample
 body gastal-blockbuster/destroy
 body gaze-of-pain/damage-equal-to-its-power
@@ -909,6 +910,7 @@ castfollowup ogre-battlecaster-cast
 castfollowup pass-the-torch/lose-the-ability
 castfollowup s82-gap7-f185/chitinous-crawler-not-cast
 castfollowup s82-gap7-f188/jarsyl-intensifies
+castfollowup s82-gap8-g003/five-stages-of-grief-epic
 castfollowup share-the-spoils-played
 castfollowup soundwave/convert-if-cast
 castfollowup spellweaver-volute-exile-and-reattach
@@ -3540,6 +3542,7 @@ option option-pick/gap7-f036-conjure-tapped-and-attacking
 option option-pick/gap7-f120-smogbelcher-chariot-keyword
 option option-pick/gap7-f131-mardu-thunderkite-keyword
 option option-pick/gap7-f131-phoenix-of-iteration-return
+option option-pick/gap8-g003-math-is-for-blockers-attacks
 option option-pick/garruk-wrath-of-the-wilds-creature
 option option-pick/garth-one-eye-name
 option option-pick/ghostly-dancers-return-or-unlock
@@ -6911,6 +6914,8 @@ tail tail/gap7-f120-housemeld-exiled
 tail tail/gap7-f121-elvish-elegy-milled
 tail tail/gap7-f132-paths-of-tuinvale-less
 tail tail/gap7-f132-paths-of-tuinvale-more
+tail tail/gap8-g003-bus-runner-eight-hour-counters
+tail tail/gap8-g003-math-is-for-blockers-exiled
 tail tail/gifts-given-found
 tail tail/hellcarver-demon-exiled
 tail tail/hellcarver-demon-sacrificed
