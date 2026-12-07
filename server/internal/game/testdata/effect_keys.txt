@@ -1026,6 +1026,7 @@ choose choose-cards/brutal-command-the-brute
 choose choose-cards/bull-elephant-return-two-forests
 choose choose-cards/burning-wish-take
 choose choose-cards/buster-sword-cast
+choose choose-cards/by-elspeths-command-soldier
 choose choose-cards/cabal-interrogator-discard
 choose choose-cards/cabal-interrogator-reveal
 choose choose-cards/calamity-galloping-inferno-copy
