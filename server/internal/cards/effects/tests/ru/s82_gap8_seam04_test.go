@@ -25,7 +25,7 @@ const (
 )
 
 func TestG8Seam04CardsAreRegisteredFull(t *testing.T) {
-	for _, id := range []string{g8ClamIAm, g8Snickering, g8WallFortune, g8Monitor, g8NightShift, g8Xenosquirrel} {
+	for _, id := range []string{g8ClamIAm, g8Snickering, g8WallFortune, g8Monitor, g8NightShift, g8Xenosquirrel, g8DropTower} {
 		spec, ok := effects.Lookup(id)
 		if !ok {
 			t.Errorf("%s is not registered", id)
@@ -299,9 +299,6 @@ const g8DropTower = "54c4fd18-adf5-408b-a529-019ebc24ca8d"
 // Drop Tower: the visit gives flying until any player rolls a 1, or until
 // end of turn.
 func TestG8DropTowerFlyingEndsOnAnyPlayersOne(t *testing.T) {
-	if spec, ok := effects.Lookup(g8DropTower); !ok || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
-		t.Fatalf("Drop Tower is not registered Full: %+v", spec)
-	}
 	g := effectstest.InMainPhase(t)
 	me, them := g.Seats[0], g.Seats[1]
 	bear := effectstest.PushVanillaCreature(g, them.ID, "Their Bear", 2, 2)
