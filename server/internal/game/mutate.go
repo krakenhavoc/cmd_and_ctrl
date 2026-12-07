@@ -160,6 +160,12 @@ func splitMergedForMove(m Card, dst ZoneKind) []Card {
 		if part.InstanceID == m.InstanceID {
 			carrier := m
 			carrier.MergedFrom = nil
+			// S8-18: a combined spell countered off the stack is its own
+			// card again where it lands (a permanent's own values come
+			// back on the battlefield-leave path, which this repeats).
+			if carrier.Combined {
+				carrier.restorePrintedSelf()
+			}
 			carrier.IsCommander = part.IsCommander
 			carrier.NeedsEffect = part.NeedsEffect
 			carrier.CommanderReturnDue = commanderReturnDueOn(carrier, dst)

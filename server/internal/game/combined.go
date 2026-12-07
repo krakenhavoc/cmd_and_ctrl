@@ -309,3 +309,94 @@ var combinedEnteredTail = RegisterTail("engine/combined-entered", func(g *Game, 
 	}
 	return nil
 })
+
+// CombineIntoSpellForEffect combines the card `cardID`, in exile, into the
+// creature spell `spellID` on the stack (The Meld Hound's "It melds with
+// that spell"): the spell becomes one combined creature spell with both
+// cards' characteristics (combinedValues), and resolves into one combined
+// permanent; countered or otherwise put anywhere but the battlefield, its
+// cards separate (splitMergedForMove). A spell that is already combined
+// takes the card in beside the others. Reports whether it combined: false,
+// and nothing changes, when the spell is gone, is a copy, or is not a
+// creature spell, or the card is no longer in exile.
+//
+// Caller must hold g.mu, inside a resolution.
+func (g *Game) CombineIntoSpellForEffect(spellID, cardID uuid.UUID) bool {
+	if g.Stack == nil || g.Exile == nil || !g.Stack.Contains(spellID) || !g.Exile.Contains(cardID) || spellID == cardID {
+		return false
+	}
+	item := g.StackItemForEffect(spellID)
+	if item == nil || item.Kind != StackItemSpell || item.IsCopy {
+		return false
+	}
+	spell, ok := g.stackCardLocked(spellID)
+	if !ok || !spell.IsCreature() {
+		return false
+	}
+	scratch := &Zone{Kind: ZoneExile}
+	if _, err := MoveCard(g.Exile, scratch, cardID); err != nil {
+		return false
+	}
+	comp := scratch.Cards[0]
+	comp.Controller = comp.Owner
+	comp.ManaAbilities, comp.ActivatedAbilities = nil, nil
+	comp.CommanderReturnDue = false
+	spell, ok = g.stackCardLocked(spellID)
+	if !ok {
+		return false
+	}
+	v := combinedValues([]PrintedValues{CopiableValuesOf(*spell), CopiableValuesOf(comp)})
+	if spell.PrintedSelf == nil {
+		own := printedValuesOf(*spell)
+		spell.PrintedSelf = &own
+	}
+	self := Card{
+		InstanceID:  spell.InstanceID,
+		ObjectEpoch: spell.ObjectEpoch,
+		Owner:       spell.Owner,
+		Controller:  spell.Owner,
+		IsCommander: spell.IsCommander,
+		NeedsEffect: spell.NeedsEffect,
+	}
+	self.setPrintedValues(v)
+	if len(spell.MergedFrom) == 0 {
+		spell.MergedFrom = []Card{self}
+	} else {
+		for i := range spell.MergedFrom {
+			if spell.MergedFrom[i].InstanceID == spellID {
+				spell.MergedFrom[i].setPrintedValues(v)
+			}
+		}
+	}
+	spell.MergedFrom = append(spell.MergedFrom, comp)
+	spell.setPrintedValues(v)
+	spell.NeedsEffect = spell.NeedsEffect || comp.NeedsEffect
+	spell.IsCommander = spell.IsCommander || comp.IsCommander
+	g.layerVersion.Add(1)
+	return true
+}
+
+// RenameCombinedSpellForEffect gives the combined creature spell `spellID`
+// a new name (The Meld Hound's "You may give the combined creature spell a
+// new name"): its only name from now on, carried onto the permanent it
+// becomes. Reports whether it renamed: false for a spell that is gone or
+// not combined, or an empty name.
+//
+// Caller must hold g.mu.
+func (g *Game) RenameCombinedSpellForEffect(spellID uuid.UUID, name string) bool {
+	name = strings.TrimSpace(name)
+	spell, ok := g.stackCardLocked(spellID)
+	if !ok || !spell.Combined || name == "" {
+		return false
+	}
+	// The new name is one name, never split back into several.
+	name = strings.ReplaceAll(name, CombinedNameSeparator, " ")
+	spell.Name = name
+	for i := range spell.MergedFrom {
+		if spell.MergedFrom[i].InstanceID == spellID {
+			spell.MergedFrom[i].Name = name
+		}
+	}
+	g.layerVersion.Add(1)
+	return true
+}
