@@ -680,6 +680,7 @@ func deepenCard(out *Card) {
 	if len(out.LostKeywords) > 0 {
 		out.LostKeywords = append([]string(nil), out.LostKeywords...)
 	}
+	out.CopyLostAbilities = copyLostAbilities(out.CopyLostAbilities)
 	if len(out.PerpetualKeywords) > 0 {
 		out.PerpetualKeywords = append([]string(nil), out.PerpetualKeywords...)
 	}

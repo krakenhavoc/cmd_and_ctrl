@@ -799,6 +799,9 @@ func printedFresh(c *Card) Characteristic {
 	// The layer-0 baseline for control (CR 613.1b): who controls
 	// this object absent any control-changing continuous effect.
 	ch.Controller = c.baseController()
+	// S8-23, CR 707.9b: the own rows a copy exception left out are part
+	// of the copiable values, so they are missing from the start.
+	ch.RemovedOwnAbilities = copyLostAbilities(c.CopyLostAbilities)
 	return ch
 }
 

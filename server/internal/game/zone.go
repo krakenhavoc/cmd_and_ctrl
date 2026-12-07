@@ -352,6 +352,7 @@ func MoveCard(src, dst *Zone, id uuid.UUID) (Card, error) {
 		c.ColorCDADropped = false
 		// #5675 / CR 400.7: and so does a keyword a copy exception took.
 		c.LostKeywords = nil
+		c.CopyLostAbilities = nil
 		// #742: the chosen colour belongs to the entry too, for the
 		// same reason — a bounced Coldsteel Heart chooses again.
 		c.ChosenColor = ""

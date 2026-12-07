@@ -475,6 +475,7 @@ body minister-of-pain/shrink
 body minsc-and-boo/damage
 body miracle/granted-offer
 body miracle/offer
+body mirrored-lotus/reflect
 body modular/move-counters
 body mohiam-imperial-truthsayer/exile-top
 body monarch/become
@@ -3618,6 +3619,7 @@ option option-pick/meandering-towershell-attacks
 option option-pick/memories-returning-opponent
 option option-pick/mercurial-transformation-shape
 option option-pick/minion-of-the-mighty-attacks
+option option-pick/mirrored-lotus-reflect
 option option-pick/mister-hyde-remove-a-counter
 option option-pick/mogis-god-of-slaughter-damage-or-sacrifice
 option option-pick/moonlight-bargain-card

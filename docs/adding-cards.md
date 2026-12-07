@@ -4882,6 +4882,7 @@ Replacements: []game.ReplacementEffect{
 | "except it's an Illusion in addition to its other types" | `v.AddSubtype("Illusion")` (CR 707.9b). An ADD: the copied Bear stays a Bear. The SET form ("except it's a 4/4 black Zombie") is `retypedTypeLine` in `token_copy.go`, not this |
 | "except it has '\<ability\>'" | `v.GrantAbility("<card>/<what>")` (CR 707.9a), naming a bundle the card declared in `Spec.Grants` — see below |
 | "except … it has flying" (a KEYWORD) | `v.AddKeyword("flying")` (Mockingbird, Cursed Mirror's haste) |
+| "except it doesn't have this ability" / "except it lacks this ability" (one of the copied card's OWN rows) | `v.LoseOwnAbility(game.AbilitySlotTriggered, row)` on a `PrintedValues`, or `Except: effects.ExceptLacksOwnAbility(slot, row)` on `CreateTokenCopy` (S8-23, CR 707.9b). Copiable: a copy of the copy lacks it too (`Card.CopyLostAbilities`). Slots: triggered, replacement, activated, and `game.AbilitySlotAsEnters` (row 0) for the card's "as this enters" clause (Inchblade Companion, Mirrored Lotus) |
 | branch on what was copied | `v.HasCardType("Creature")` / `"Planeswalker"` / `v.HasSubtype("Illusion")` |
 
 **A candidate filter that reads the CAST (#1735).** "Any creature on the
