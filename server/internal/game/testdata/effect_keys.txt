@@ -415,6 +415,7 @@ body itzquinth/dinosaur-bites
 body jace-architect-of-thought/attacker-gets-minus-one-zero
 body jace-reality-sculptor/attacker-gets-minus-five
 body jailbreak/return-equal-or-lesser
+body jaliras-show/reveal-until-creature
 body jaya-fiery-negotiator/damage
 body kardum-patron-of-flames/discard-those-cards
 body kardurs-vicious-return/damage

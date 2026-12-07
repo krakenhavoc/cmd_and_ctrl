@@ -106,3 +106,42 @@ func RegisterSelfDefinedTokenCard(definedBy string, t TokenTemplate) {
 	registerConjurables()
 	game.RegisterConjurable(c)
 }
+
+var selfDefinedTokenTemplates = map[string]bool{}
+
+// RegisterSelfDefinedToken files a token with abilities that the card with
+// oracle ID `definedBy` describes (Item Crate's Banana): its abilities under
+// game.TokenKey(t.Slug), as a TokenTemplate's are, and returns the template
+// with that key stamped on. Idempotent per slug. Call it from the defining
+// card's init and keep the returned template.
+func RegisterSelfDefinedToken(definedBy string, t TokenTemplate) game.Card {
+	selfDefinedMu.Lock()
+	done := selfDefinedTokenTemplates[t.Slug]
+	selfDefinedTokenTemplates[t.Slug] = true
+	selfDefinedMu.Unlock()
+	DefineTokenByText(t.Card.Name, definedBy)
+	key := game.TokenKey(t.Slug)
+	if !done {
+		if why := CheckTokenTemplate(t); why != "" {
+			panic(fmt.Sprintf("effects: self-defined token %q %s", t.Slug, why))
+		}
+		if _, taken := Defs[key]; taken {
+			panic(fmt.Sprintf("effects: two token templates claim %q", key))
+		}
+		for i, ab := range t.Activated {
+			CheckActivatedAnswers(t.Slug+" token", fmt.Sprintf("activated ability %d", i), ab, false)
+		}
+		for i, m := range t.Mana {
+			CheckManaAnswers(t.Slug+" token", fmt.Sprintf("mana ability %d", i), m)
+		}
+		FileDef(key, BuildTokenDef(t))
+	}
+	c := t.Card
+	c.TokenKey = key
+	return c
+}
+
+// ManaShapes is the catalog's mana-ability shapes for `in`, for a token
+// template declared outside the core (Item Crate's Banana): the same
+// conversion a card's ManaAbilities go through, riders included.
+func ManaShapes(in []ManaAbility) []game.ManaAbilityShape { return manaShapes(in) }
