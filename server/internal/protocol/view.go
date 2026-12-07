@@ -12154,6 +12154,12 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				}
 				v.NameOptions = kept
 			}
+			// S82 GAP8 seam S8-03: a closed vocabulary (catalog card
+			// names, Killer Cosplay). Its names are the whole legal set,
+			// and none is hidden information.
+			if len(c.NameVocabulary) > 0 {
+				v.NameOptions = append([]string(nil), c.NameVocabulary...)
+			}
 		}
 		// ADR 0198: a pick from the card database as the chooser's
 		// collection. The suggestions are plain names on the choice; the

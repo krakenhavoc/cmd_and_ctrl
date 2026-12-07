@@ -71343,6 +71343,8 @@ pendingChoices[].nameThen.source	custom(uuid.UUID)
 pendingChoices[].nameThen.word	string
 pendingChoices[].nameThen.words	array
 pendingChoices[].nameThen.words[]	string
+pendingChoices[].nameVocabulary	array
+pendingChoices[].nameVocabulary[]	string
 pendingChoices[].noGain	bool
 pendingChoices[].noLegalTarget	bool
 pendingChoices[].notBasicLandName	bool

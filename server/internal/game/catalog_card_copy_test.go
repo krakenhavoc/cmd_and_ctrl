@@ -1,6 +1,7 @@
 package game
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/google/uuid"
@@ -152,4 +153,99 @@ func TestCopyCatalogCardsOffersEachCopyWithoutALimit(t *testing.T) {
 			t.Errorf("a player not in the game got copies %v", got)
 		}
 	})
+}
+
+func TestCatalogCardFilterReadsSupertypeAndIdenticalManaCost(t *testing.T) {
+	legend := FactsOfCatalogCard(poolCard("Pool Legend", "Legendary Creature — Elf", "{1}{G}{G}"))
+	elf := FactsOfCatalogCard(poolCard("Pool Elf", "Creature — Elf", "{G}{1}{G}"))
+	other := FactsOfCatalogCard(poolCard("Pool Other", "Creature — Elf", "{2}{G}"))
+	free := FactsOfCatalogCard(poolCard("Pool Free", "Creature — Construct", ""))
+	cases := []struct {
+		name string
+		f    CatalogCardFilter
+		c    CatalogCardFacts
+		want bool
+	}{
+		{"legendary", CatalogCardFilter{Supertype: "legendary"}, legend, true},
+		{"not legendary", CatalogCardFilter{Supertype: "legendary"}, elf, false},
+		{"same cost in another order", CatalogCardFilter{ManaCost: "{1}{G}{G}", HasManaCost: true}, elf, true},
+		{"same mana value, another cost", CatalogCardFilter{ManaCost: "{1}{G}{G}", HasManaCost: true}, other, false},
+		{"no mana cost asks for none", CatalogCardFilter{HasManaCost: true}, free, true},
+		{"no mana cost is not {2}{G}", CatalogCardFilter{HasManaCost: true}, other, false},
+	}
+	for _, tc := range cases {
+		if got := tc.f.Matches(tc.c); got != tc.want {
+			t.Errorf("%s: Matches = %v, want %v", tc.name, got, tc.want)
+		}
+	}
+	if SameManaCost("{2}{G}", "{1}{1}{G}") {
+		t.Error("{2}{G} read as {1}{1}{G}")
+	}
+}
+
+var (
+	catalogNameTold     string
+	catalogNameTailTest = RegisterTail("test/s803-catalog-name", func(_ *Game, o TailOutcome) error {
+		catalogNameTold = o.Tail.Word
+		return nil
+	})
+)
+
+// A "choose a <quality> card name" prompt over the catalog offers only the
+// matching catalog names, refuses any other, keeps its vocabulary through a
+// snapshot, and hands the vocabulary's spelling to its tail.
+func TestCatalogCardNameChoiceIsAClosedVocabulary(t *testing.T) {
+	withCatalogPool(t,
+		poolCard("Pool Bear", "Creature — Bear", "{1}{G}"),
+		poolCard("Pool Ogre", "Creature — Ogre", "{G}{1}"),
+		poolCard("Pool Bolt", "Instant", "{1}{G}"),
+		poolCard("Pool Giant", "Creature — Giant", "{2}{G}"))
+	f := CatalogCardFilter{CardType: "creature", ManaCost: "{1}{G}", HasManaCost: true}
+	names := CatalogCardNamesForEffect(f)
+	if len(names) != 2 || names[0] != "Pool Bear" || names[1] != "Pool Ogre" {
+		t.Fatalf("vocabulary = %v, want [Pool Bear Pool Ogre]", names)
+	}
+	if tmpl, ok := CatalogTemplateNamedForEffect("pool ogre", f); !ok || tmpl.Name != "Pool Ogre" {
+		t.Errorf("template named pool ogre = %+v, %v", tmpl, ok)
+	}
+	if _, ok := CatalogTemplateNamedForEffect("Pool Giant", f); ok {
+		t.Error("a template for a name the filter leaves out")
+	}
+
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	var choice, none uuid.UUID
+	g.WithWriteLock(func() {
+		choice = g.QueueCatalogCardNameChoiceKeyedForEffect(me.ID, uuid.New(), "Test — choose a creature card name", names,
+			KeyedTail{Ref: catalogNameTailTest, Player: me.ID})
+		none = g.QueueCatalogCardNameChoiceKeyedForEffect(me.ID, uuid.New(), "Test — nothing", nil,
+			KeyedTail{Ref: catalogNameTailTest, Player: me.ID})
+	})
+	if choice == uuid.Nil || none != uuid.Nil {
+		t.Fatalf("queued %v and %v; want one prompt and none for an empty vocabulary", choice, none)
+	}
+	_, restored := roundTrip(t, g)
+	var kept []string
+	restored.ReadSnapshot(func() {
+		for _, c := range restored.PendingChoices {
+			if c != nil && c.ID == choice {
+				kept = c.NameVocabulary
+			}
+		}
+	})
+	if len(kept) != 2 {
+		t.Errorf("restored vocabulary = %v", kept)
+	}
+	for _, bad := range []string{"Pool Giant", "Pool Bolt", "Grizzly Bears"} {
+		if err := g.ResolveCardNameChoice(choice, me.ID, bad); !errors.Is(err, ErrInvalidParam) {
+			t.Errorf("%q: err = %v, want ErrInvalidParam", bad, err)
+		}
+	}
+	catalogNameTold = ""
+	if err := g.ResolveCardNameChoice(choice, me.ID, "  pool BEAR "); err != nil {
+		t.Fatalf("resolve: %v", err)
+	}
+	if catalogNameTold != "Pool Bear" {
+		t.Errorf("tail told %q, want the vocabulary's spelling Pool Bear", catalogNameTold)
+	}
 }

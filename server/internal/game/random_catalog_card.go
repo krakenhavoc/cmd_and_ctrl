@@ -77,6 +77,15 @@ type CatalogCardFilter struct {
 	// GameChanger is "a game changer": Scryfall's game_changer flag, the
 	// Commander format's list.
 	GameChanger bool
+	// Supertype is a supertype the card has ("legendary"), read as CardType
+	// is; empty is any.
+	Supertype string
+	// ManaCost is "with an identical mana cost" (Killer Cosplay) or "with
+	// the same mana cost" (Maelstrom Archangel Avatar): the printed mana
+	// cost, symbol for symbol in any order (CR 202.1). With HasManaCost an
+	// empty ManaCost is "no mana cost" (CR 202.1b).
+	ManaCost    string
+	HasManaCost bool
 }
 
 // CatalogCardFacts are the characteristics a CatalogCardFilter reads of one
@@ -102,12 +111,14 @@ type CatalogCardFacts struct {
 	Legal       []string
 	OriginalSet string
 	GameChanger bool
+	// ManaCost is the printed mana cost, as the template carries it.
+	ManaCost string
 }
 
 // FactsOfCatalogCard reads a template's CatalogCardFacts.
 func FactsOfCatalogCard(c Card) CatalogCardFacts {
 	mv, ok := c.ParsedManaValue()
-	return CatalogCardFacts{OracleID: c.OracleID, TypeLine: c.TypeLine, ManaValue: mv, ManaValueKnown: ok, Name: c.Name, Colors: c.Colors}
+	return CatalogCardFacts{OracleID: c.OracleID, TypeLine: c.TypeLine, ManaValue: mv, ManaValueKnown: ok, Name: c.Name, Colors: c.Colors, ManaCost: c.ManaCost}
 }
 
 // Matches reports whether a card with these facts has the filter's quality.
@@ -147,6 +158,39 @@ func (f CatalogCardFilter) Matches(c CatalogCardFacts) bool {
 	}
 	if f.GameChanger && !c.GameChanger {
 		return false
+	}
+	if f.Supertype != "" && !typeLineHas(c.TypeLine, f.Supertype) {
+		return false
+	}
+	if f.HasManaCost && !SameManaCost(c.ManaCost, f.ManaCost) {
+		return false
+	}
+	return true
+}
+
+// SameManaCost is whether two printed mana costs are identical: the same
+// symbols, each as many times, in any order and case (CR 202.1). "{2}{G}"
+// and "{G}{2}" are the same cost; "{1}{1}{G}" is read symbol by symbol and so
+// is not "{2}{G}". An empty cost is the same only as another empty one
+// (CR 202.1b: a card with no mana cost).
+func SameManaCost(a, b string) bool {
+	count := func(s string) map[string]int {
+		m := map[string]int{}
+		for _, sym := range strings.SplitAfter(strings.ToUpper(strings.ReplaceAll(s, " ", "")), "}") {
+			if sym != "" {
+				m[sym]++
+			}
+		}
+		return m
+	}
+	ca, cb := count(a), count(b)
+	if len(ca) != len(cb) {
+		return false
+	}
+	for k, n := range ca {
+		if cb[k] != n {
+			return false
+		}
 	}
 	return true
 }

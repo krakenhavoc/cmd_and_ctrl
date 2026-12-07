@@ -2234,6 +2234,9 @@ export interface PendingChoiceView {
   // the stack), sorted. A SUGGESTION list and not a legal set: the
   // picker filters it and also offers a free-text box, because CR
   // 201.2 lets a player name a card nobody at the table is holding.
+  // S8-03 (#6479): on a prompt whose named card is then copied (Killer
+  // Cosplay), name_options is the CLOSED legal set of catalog card names
+  // and the server refuses any other answer.
   name_options?: string[];
   // #6097: on a "choose_card_name" prompt, true when the answer must be
   // the name of a creature card (Psychic Paper). The server checks it

@@ -1,7 +1,9 @@
 package game
 
 import (
+	"sort"
 	"strconv"
+	"strings"
 
 	"github.com/google/uuid"
 )
@@ -129,4 +131,66 @@ func (g *Game) CopyCatalogCardsAndOfferCastForEffect(offer CardCopyOffer, templa
 		g.queueResolutionCastLocked(offer, ids)
 	}
 	return ids
+}
+
+// CatalogCardNamesForEffect lists the distinct names of the catalog cards
+// with the filter's quality, sorted: the closed vocabulary of "choose a
+// <quality> card name" when the card named is then copied (S8-03, Killer
+// Cosplay, Gallery of Legends). None with no pool.
+func CatalogCardNamesForEffect(f CatalogCardFilter) []string {
+	if CatalogCardPool == nil {
+		return nil
+	}
+	seen := map[string]bool{}
+	var out []string
+	for _, c := range CatalogCardPool.CatalogCardFacts() {
+		if c.Name == "" || seen[c.Name] || !f.Matches(c) {
+			continue
+		}
+		seen[c.Name] = true
+		out = append(out, c.Name)
+	}
+	sort.Strings(out)
+	return out
+}
+
+// CatalogTemplateNamedForEffect is the printed template of the catalog card
+// with this name and the filter's quality ("the card with the chosen name",
+// CR 707.13), compared as card names are (case-insensitive, trimmed), or
+// false. The first in oracle-ID order when two catalog cards share a name.
+func CatalogTemplateNamedForEffect(name string, f CatalogCardFilter) (Card, bool) {
+	if CatalogCardPool == nil {
+		return Card{}, false
+	}
+	want := strings.ToLower(strings.TrimSpace(name))
+	for _, c := range CatalogCardPool.CatalogCardFacts() {
+		if strings.ToLower(strings.TrimSpace(c.Name)) == want && f.Matches(c) {
+			return CatalogCardPool.CatalogCardTemplate(c.OracleID)
+		}
+	}
+	return Card{}, false
+}
+
+// QueueCatalogCardNameChoiceKeyedForEffect asks `chooser` to choose a card
+// name from the closed vocabulary `names` (CatalogCardNamesForEffect) while
+// an effect resolves, and hands the answer to the keyed tail `then` as its
+// Word, as QueueCardNameChoiceKeyedForEffect does. It returns uuid.Nil, and
+// queues nothing, when the vocabulary is empty or the chooser has left: there
+// is no name to choose, and the tail does not run.
+//
+// Caller must hold g.mu.
+func (g *Game) QueueCatalogCardNameChoiceKeyedForEffect(chooser, source uuid.UUID, reason string, names []string, then KeyedTail) uuid.UUID {
+	if len(names) == 0 {
+		return uuid.Nil
+	}
+	c := PendingChoice{
+		Kind:           PendingChoiceCardName,
+		Chooser:        chooser,
+		Count:          1,
+		Source:         source,
+		Reason:         reason,
+		NameVocabulary: append([]string(nil), names...),
+	}
+	g.keyValueThenLocked(&c, then)
+	return g.QueueChoiceForEffect(c)
 }
