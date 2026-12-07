@@ -2107,6 +2107,7 @@ delayedTriggers[].copiesSpell.item.trigger	object
 delayedTriggers[].copiesSpell.item.trigger.Event	object
 delayedTriggers[].copiesSpell.item.trigger.Event.activated_from	string
 delayedTriggers[].copiesSpell.item.trigger.Event.actor	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.item.trigger.Event.additional_cost_paid	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.already_attached	bool
 delayedTriggers[].copiesSpell.item.trigger.Event.amount	number:int
 delayedTriggers[].copiesSpell.item.trigger.Event.answer_key	string
@@ -3230,6 +3231,7 @@ events	array
 events[]	object
 events[].activated_from	string
 events[].actor	custom(uuid.UUID)
+events[].additional_cost_paid	bool
 events[].already_attached	bool
 events[].amount	number:int
 events[].answer_key	string
@@ -4590,6 +4592,7 @@ followUpParks[].then.asked.trigger	object
 followUpParks[].then.asked.trigger.Event	object
 followUpParks[].then.asked.trigger.Event.activated_from	string
 followUpParks[].then.asked.trigger.Event.actor	custom(uuid.UUID)
+followUpParks[].then.asked.trigger.Event.additional_cost_paid	bool
 followUpParks[].then.asked.trigger.Event.already_attached	bool
 followUpParks[].then.asked.trigger.Event.amount	number:int
 followUpParks[].then.asked.trigger.Event.answer_key	string
@@ -5407,6 +5410,7 @@ frozenEntries[].event.counterTail.then.asked.trigger	object
 frozenEntries[].event.counterTail.then.asked.trigger.Event	object
 frozenEntries[].event.counterTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.counterTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.counterTail.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.counterTail.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.counterTail.then.asked.trigger.Event.answer_key	string
@@ -6200,6 +6204,7 @@ frozenEntries[].event.damageTail.each.each.asked.trigger	object
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event	object
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.activated_from	string
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.each.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.amount	number:int
 frozenEntries[].event.damageTail.each.each.asked.trigger.Event.answer_key	string
@@ -6984,6 +6989,7 @@ frozenEntries[].event.damageTail.each.then.asked.trigger	object
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event	object
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.damageTail.each.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.damageTail.each.then.asked.trigger.Event.answer_key	string
@@ -8162,6 +8168,7 @@ frozenEntries[].event.damageTail.then.asked.trigger	object
 frozenEntries[].event.damageTail.then.asked.trigger.Event	object
 frozenEntries[].event.damageTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.damageTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.damageTail.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.damageTail.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.damageTail.then.asked.trigger.Event.answer_key	string
@@ -9102,6 +9109,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger	object
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event	object
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.asked.trigger.Event.answer_key	string
@@ -9967,6 +9975,7 @@ frozenEntries[].event.entryTail.batch.then.asked.trigger	object
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event	object
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.entryTail.batch.then.asked.trigger.Event.answer_key	string
@@ -10751,6 +10760,7 @@ frozenEntries[].event.entryTail.keyed.asked.trigger	object
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event	object
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.activated_from	string
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.entryTail.keyed.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.amount	number:int
 frozenEntries[].event.entryTail.keyed.asked.trigger.Event.answer_key	string
@@ -11571,6 +11581,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger	object
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event	object
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.activated_from	string
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.amount	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.asked.trigger.Event.answer_key	string
@@ -12377,6 +12388,7 @@ frozenEntries[].event.entryTail.tokens.then.asked.trigger	object
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event	object
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.entryTail.tokens.then.asked.trigger.Event.answer_key	string
@@ -14065,6 +14077,7 @@ frozenEntries[].event.keywordActionTail.then.asked.trigger	object
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event	object
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.keywordActionTail.then.asked.trigger.Event.answer_key	string
@@ -14878,6 +14891,7 @@ frozenEntries[].event.lifeTail.each.then.asked.trigger	object
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event	object
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.lifeTail.each.then.asked.trigger.Event.answer_key	string
@@ -15665,6 +15679,7 @@ frozenEntries[].event.lifeTail.then.asked.trigger	object
 frozenEntries[].event.lifeTail.then.asked.trigger.Event	object
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.lifeTail.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.lifeTail.then.asked.trigger.Event.answer_key	string
@@ -18206,6 +18221,7 @@ frozenEntries[].event.millTail.run.then.asked.trigger	object
 frozenEntries[].event.millTail.run.then.asked.trigger.Event	object
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.millTail.run.then.asked.trigger.Event.answer_key	string
@@ -18988,6 +19004,7 @@ frozenEntries[].event.millTail.then.asked.trigger	object
 frozenEntries[].event.millTail.then.asked.trigger.Event	object
 frozenEntries[].event.millTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.millTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.millTail.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.millTail.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.millTail.then.asked.trigger.Event.answer_key	string
@@ -20400,6 +20417,7 @@ frozenEntries[].event.stackItem.trigger	object
 frozenEntries[].event.stackItem.trigger.Event	object
 frozenEntries[].event.stackItem.trigger.Event.activated_from	string
 frozenEntries[].event.stackItem.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.stackItem.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.stackItem.trigger.Event.already_attached	bool
 frozenEntries[].event.stackItem.trigger.Event.amount	number:int
 frozenEntries[].event.stackItem.trigger.Event.answer_key	string
@@ -21494,6 +21512,7 @@ frozenEntries[].event.tokenTail.then.asked.trigger	object
 frozenEntries[].event.tokenTail.then.asked.trigger.Event	object
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.tokenTail.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.tokenTail.then.asked.trigger.Event.answer_key	string
@@ -24939,6 +24958,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.answer_key	string
@@ -25759,6 +25779,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger	object
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event	object
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.activated_from	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.answer_key	string
@@ -26541,6 +26562,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger	object
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event	object
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.asked.trigger.Event.answer_key	string
@@ -27343,6 +27365,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger	object
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event	object
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.asked.trigger.Event.answer_key	string
@@ -28216,6 +28239,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger	object
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event	object
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.activated_from	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.additional_cost_paid	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.already_attached	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.amount	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.asked.trigger.Event.answer_key	string
@@ -32289,6 +32313,7 @@ lastKnownStack[].item.trigger	object
 lastKnownStack[].item.trigger.Event	object
 lastKnownStack[].item.trigger.Event.activated_from	string
 lastKnownStack[].item.trigger.Event.actor	custom(uuid.UUID)
+lastKnownStack[].item.trigger.Event.additional_cost_paid	bool
 lastKnownStack[].item.trigger.Event.already_attached	bool
 lastKnownStack[].item.trigger.Event.amount	number:int
 lastKnownStack[].item.trigger.Event.answer_key	string
@@ -35287,6 +35312,7 @@ movesAwaitingTokens[].counterTail.then.asked.trigger	object
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event	object
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].counterTail.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].counterTail.then.asked.trigger.Event.answer_key	string
@@ -36080,6 +36106,7 @@ movesAwaitingTokens[].damageTail.each.each.asked.trigger	object
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event	object
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].damageTail.each.each.asked.trigger.Event.answer_key	string
@@ -36864,6 +36891,7 @@ movesAwaitingTokens[].damageTail.each.then.asked.trigger	object
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event	object
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].damageTail.each.then.asked.trigger.Event.answer_key	string
@@ -38042,6 +38070,7 @@ movesAwaitingTokens[].damageTail.then.asked.trigger	object
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event	object
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].damageTail.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].damageTail.then.asked.trigger.Event.answer_key	string
@@ -38982,6 +39011,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger	object
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event	object
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.asked.trigger.Event.answer_key	string
@@ -39847,6 +39877,7 @@ movesAwaitingTokens[].entryTail.batch.then.asked.trigger	object
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event	object
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].entryTail.batch.then.asked.trigger.Event.answer_key	string
@@ -40631,6 +40662,7 @@ movesAwaitingTokens[].entryTail.keyed.asked.trigger	object
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event	object
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].entryTail.keyed.asked.trigger.Event.answer_key	string
@@ -41451,6 +41483,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger	object
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event	object
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.asked.trigger.Event.answer_key	string
@@ -42257,6 +42290,7 @@ movesAwaitingTokens[].entryTail.tokens.then.asked.trigger	object
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event	object
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].entryTail.tokens.then.asked.trigger.Event.answer_key	string
@@ -43945,6 +43979,7 @@ movesAwaitingTokens[].keywordActionTail.then.asked.trigger	object
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event	object
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].keywordActionTail.then.asked.trigger.Event.answer_key	string
@@ -44758,6 +44793,7 @@ movesAwaitingTokens[].lifeTail.each.then.asked.trigger	object
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event	object
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].lifeTail.each.then.asked.trigger.Event.answer_key	string
@@ -45545,6 +45581,7 @@ movesAwaitingTokens[].lifeTail.then.asked.trigger	object
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event	object
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].lifeTail.then.asked.trigger.Event.answer_key	string
@@ -48086,6 +48123,7 @@ movesAwaitingTokens[].millTail.run.then.asked.trigger	object
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event	object
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].millTail.run.then.asked.trigger.Event.answer_key	string
@@ -48868,6 +48906,7 @@ movesAwaitingTokens[].millTail.then.asked.trigger	object
 movesAwaitingTokens[].millTail.then.asked.trigger.Event	object
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].millTail.then.asked.trigger.Event.answer_key	string
@@ -50280,6 +50319,7 @@ movesAwaitingTokens[].stackItem.trigger	object
 movesAwaitingTokens[].stackItem.trigger.Event	object
 movesAwaitingTokens[].stackItem.trigger.Event.activated_from	string
 movesAwaitingTokens[].stackItem.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].stackItem.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].stackItem.trigger.Event.already_attached	bool
 movesAwaitingTokens[].stackItem.trigger.Event.amount	number:int
 movesAwaitingTokens[].stackItem.trigger.Event.answer_key	string
@@ -51374,6 +51414,7 @@ movesAwaitingTokens[].tokenTail.then.asked.trigger	object
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event	object
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].tokenTail.then.asked.trigger.Event.answer_key	string
@@ -54819,6 +54860,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.asked.trigger.Event.answer_key	string
@@ -55639,6 +55681,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger	object
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event	object
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.answer_key	string
@@ -56421,6 +56464,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger	object
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event	object
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.asked.trigger.Event.answer_key	string
@@ -57223,6 +57267,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger	object
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event	object
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.asked.trigger.Event.answer_key	string
@@ -58096,6 +58141,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger	object
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event	object
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.activated_from	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.additional_cost_paid	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.already_attached	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.amount	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.asked.trigger.Event.answer_key	string
@@ -60043,6 +60089,7 @@ pausedModeWalk.item.trigger	object
 pausedModeWalk.item.trigger.Event	object
 pausedModeWalk.item.trigger.Event.activated_from	string
 pausedModeWalk.item.trigger.Event.actor	custom(uuid.UUID)
+pausedModeWalk.item.trigger.Event.additional_cost_paid	bool
 pausedModeWalk.item.trigger.Event.already_attached	bool
 pausedModeWalk.item.trigger.Event.amount	number:int
 pausedModeWalk.item.trigger.Event.answer_key	string
@@ -60452,6 +60499,7 @@ pausedResolutionTail.item.trigger	object
 pausedResolutionTail.item.trigger.Event	object
 pausedResolutionTail.item.trigger.Event.activated_from	string
 pausedResolutionTail.item.trigger.Event.actor	custom(uuid.UUID)
+pausedResolutionTail.item.trigger.Event.additional_cost_paid	bool
 pausedResolutionTail.item.trigger.Event.already_attached	bool
 pausedResolutionTail.item.trigger.Event.amount	number:int
 pausedResolutionTail.item.trigger.Event.answer_key	string
@@ -60855,6 +60903,7 @@ pausedStepWalk.item.trigger	object
 pausedStepWalk.item.trigger.Event	object
 pausedStepWalk.item.trigger.Event.activated_from	string
 pausedStepWalk.item.trigger.Event.actor	custom(uuid.UUID)
+pausedStepWalk.item.trigger.Event.additional_cost_paid	bool
 pausedStepWalk.item.trigger.Event.already_attached	bool
 pausedStepWalk.item.trigger.Event.amount	number:int
 pausedStepWalk.item.trigger.Event.answer_key	string
@@ -61075,6 +61124,7 @@ pendingChoices[].asked.trigger	object
 pendingChoices[].asked.trigger.Event	object
 pendingChoices[].asked.trigger.Event.activated_from	string
 pendingChoices[].asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].asked.trigger.Event.already_attached	bool
 pendingChoices[].asked.trigger.Event.amount	number:int
 pendingChoices[].asked.trigger.Event.answer_key	string
@@ -63258,6 +63308,7 @@ pendingChoices[].attackSplit.tail.asked.trigger	object
 pendingChoices[].attackSplit.tail.asked.trigger.Event	object
 pendingChoices[].attackSplit.tail.asked.trigger.Event.activated_from	string
 pendingChoices[].attackSplit.tail.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].attackSplit.tail.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.already_attached	bool
 pendingChoices[].attackSplit.tail.asked.trigger.Event.amount	number:int
 pendingChoices[].attackSplit.tail.asked.trigger.Event.answer_key	string
@@ -65163,6 +65214,7 @@ pendingChoices[].copyWalk.item.trigger	object
 pendingChoices[].copyWalk.item.trigger.Event	object
 pendingChoices[].copyWalk.item.trigger.Event.activated_from	string
 pendingChoices[].copyWalk.item.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].copyWalk.item.trigger.Event.additional_cost_paid	bool
 pendingChoices[].copyWalk.item.trigger.Event.already_attached	bool
 pendingChoices[].copyWalk.item.trigger.Event.amount	number:int
 pendingChoices[].copyWalk.item.trigger.Event.answer_key	string
@@ -66753,6 +66805,7 @@ pendingChoices[].diceRoll.then.asked.trigger	object
 pendingChoices[].diceRoll.then.asked.trigger.Event	object
 pendingChoices[].diceRoll.then.asked.trigger.Event.activated_from	string
 pendingChoices[].diceRoll.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].diceRoll.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].diceRoll.then.asked.trigger.Event.amount	number:int
 pendingChoices[].diceRoll.then.asked.trigger.Event.answer_key	string
@@ -68364,6 +68417,7 @@ pendingChoices[].divideShield.walk.each.asked.trigger	object
 pendingChoices[].divideShield.walk.each.asked.trigger.Event	object
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.activated_from	string
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.each.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.already_attached	bool
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.amount	number:int
 pendingChoices[].divideShield.walk.each.asked.trigger.Event.answer_key	string
@@ -69148,6 +69202,7 @@ pendingChoices[].divideShield.walk.then.asked.trigger	object
 pendingChoices[].divideShield.walk.then.asked.trigger.Event	object
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.activated_from	string
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].divideShield.walk.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.amount	number:int
 pendingChoices[].divideShield.walk.then.asked.trigger.Event.answer_key	string
@@ -69938,6 +69993,7 @@ pendingChoices[].libraryOrder.then.asked.trigger	object
 pendingChoices[].libraryOrder.then.asked.trigger.Event	object
 pendingChoices[].libraryOrder.then.asked.trigger.Event.activated_from	string
 pendingChoices[].libraryOrder.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].libraryOrder.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].libraryOrder.then.asked.trigger.Event.amount	number:int
 pendingChoices[].libraryOrder.then.asked.trigger.Event.answer_key	string
@@ -70787,6 +70843,7 @@ pendingChoices[].nameThen.asked.trigger	object
 pendingChoices[].nameThen.asked.trigger.Event	object
 pendingChoices[].nameThen.asked.trigger.Event.activated_from	string
 pendingChoices[].nameThen.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].nameThen.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].nameThen.asked.trigger.Event.already_attached	bool
 pendingChoices[].nameThen.asked.trigger.Event.amount	number:int
 pendingChoices[].nameThen.asked.trigger.Event.answer_key	string
@@ -71578,6 +71635,7 @@ pendingChoices[].ordered.asked.trigger	object
 pendingChoices[].ordered.asked.trigger.Event	object
 pendingChoices[].ordered.asked.trigger.Event.activated_from	string
 pendingChoices[].ordered.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].ordered.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].ordered.asked.trigger.Event.already_attached	bool
 pendingChoices[].ordered.asked.trigger.Event.amount	number:int
 pendingChoices[].ordered.asked.trigger.Event.answer_key	string
@@ -72116,6 +72174,7 @@ pendingChoices[].pickTail.asked.trigger	object
 pendingChoices[].pickTail.asked.trigger.Event	object
 pendingChoices[].pickTail.asked.trigger.Event.activated_from	string
 pendingChoices[].pickTail.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].pickTail.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].pickTail.asked.trigger.Event.already_attached	bool
 pendingChoices[].pickTail.asked.trigger.Event.amount	number:int
 pendingChoices[].pickTail.asked.trigger.Event.answer_key	string
@@ -72948,6 +73007,7 @@ pendingChoices[].replacementResume.event.counterTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.counterTail.then.asked.trigger.Event.answer_key	string
@@ -73741,6 +73801,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger	obje
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.asked.trigger.Event.answer_key	string
@@ -74525,6 +74586,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger	obje
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.asked.trigger.Event.answer_key	string
@@ -75703,6 +75765,7 @@ pendingChoices[].replacementResume.event.damageTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.damageTail.then.asked.trigger.Event.answer_key	string
@@ -76643,6 +76706,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.asked.trigger.Event.answer_key	string
@@ -77508,6 +77572,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger	obje
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.asked.trigger.Event.answer_key	string
@@ -78292,6 +78357,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger	object
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.asked.trigger.Event.answer_key	string
@@ -79112,6 +79178,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.tr
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.asked.trigger.Event.answer_key	string
@@ -79918,6 +79985,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger	obj
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.asked.trigger.Event.answer_key	string
@@ -81606,6 +81674,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger	ob
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.asked.trigger.Event.answer_key	string
@@ -82419,6 +82488,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger	object
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.asked.trigger.Event.answer_key	string
@@ -83206,6 +83276,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.asked.trigger.Event.answer_key	string
@@ -85747,6 +85818,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger	object
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.asked.trigger.Event.answer_key	string
@@ -86529,6 +86601,7 @@ pendingChoices[].replacementResume.event.millTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.millTail.then.asked.trigger.Event.answer_key	string
@@ -87941,6 +88014,7 @@ pendingChoices[].replacementResume.event.stackItem.trigger	object
 pendingChoices[].replacementResume.event.stackItem.trigger.Event	object
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.stackItem.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.stackItem.trigger.Event.answer_key	string
@@ -89035,6 +89109,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger	object
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.asked.trigger.Event.answer_key	string
@@ -92480,6 +92555,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.tri
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.asked.trigger.Event.answer_key	string
@@ -93300,6 +93376,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.ask
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.asked.trigger.Event.answer_key	string
@@ -94082,6 +94159,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger	
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.asked.trigger.Event.answer_key	string
@@ -94884,6 +94962,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigge
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.asked.trigger.Event.answer_key	string
@@ -95757,6 +95836,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigg
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event	object
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.activated_from	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.already_attached	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.amount	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.asked.trigger.Event.answer_key	string
@@ -97449,6 +97529,7 @@ pendingChoices[].scryThen.asked.trigger	object
 pendingChoices[].scryThen.asked.trigger.Event	object
 pendingChoices[].scryThen.asked.trigger.Event.activated_from	string
 pendingChoices[].scryThen.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].scryThen.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].scryThen.asked.trigger.Event.already_attached	bool
 pendingChoices[].scryThen.asked.trigger.Event.amount	number:int
 pendingChoices[].scryThen.asked.trigger.Event.answer_key	string
@@ -98285,6 +98366,7 @@ pendingChoices[].searchPrompt.spec.thenTail.asked.trigger	object
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event	object
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.activated_from	string
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.additional_cost_paid	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.already_attached	bool
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.amount	number:int
 pendingChoices[].searchPrompt.spec.thenTail.asked.trigger.Event.answer_key	string
@@ -100723,6 +100805,7 @@ pendingChoices[].targetWalk.frame.trigger	object
 pendingChoices[].targetWalk.frame.trigger.Event	object
 pendingChoices[].targetWalk.frame.trigger.Event.activated_from	string
 pendingChoices[].targetWalk.frame.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].targetWalk.frame.trigger.Event.additional_cost_paid	bool
 pendingChoices[].targetWalk.frame.trigger.Event.already_attached	bool
 pendingChoices[].targetWalk.frame.trigger.Event.amount	number:int
 pendingChoices[].targetWalk.frame.trigger.Event.answer_key	string
@@ -102193,6 +102276,7 @@ pendingChoices[].triggerFrame.trigger	object
 pendingChoices[].triggerFrame.trigger.Event	object
 pendingChoices[].triggerFrame.trigger.Event.activated_from	string
 pendingChoices[].triggerFrame.trigger.Event.actor	custom(uuid.UUID)
+pendingChoices[].triggerFrame.trigger.Event.additional_cost_paid	bool
 pendingChoices[].triggerFrame.trigger.Event.already_attached	bool
 pendingChoices[].triggerFrame.trigger.Event.amount	number:int
 pendingChoices[].triggerFrame.trigger.Event.answer_key	string
@@ -102605,6 +102689,7 @@ pendingTriggers[].trigger	object
 pendingTriggers[].trigger.Event	object
 pendingTriggers[].trigger.Event.activated_from	string
 pendingTriggers[].trigger.Event.actor	custom(uuid.UUID)
+pendingTriggers[].trigger.Event.additional_cost_paid	bool
 pendingTriggers[].trigger.Event.already_attached	bool
 pendingTriggers[].trigger.Event.amount	number:int
 pendingTriggers[].trigger.Event.answer_key	string
@@ -105798,6 +105883,7 @@ promptRuns[].asked.trigger	object
 promptRuns[].asked.trigger.Event	object
 promptRuns[].asked.trigger.Event.activated_from	string
 promptRuns[].asked.trigger.Event.actor	custom(uuid.UUID)
+promptRuns[].asked.trigger.Event.additional_cost_paid	bool
 promptRuns[].asked.trigger.Event.already_attached	bool
 promptRuns[].asked.trigger.Event.amount	number:int
 promptRuns[].asked.trigger.Event.answer_key	string
@@ -107101,6 +107187,7 @@ resolving.item.trigger	object
 resolving.item.trigger.Event	object
 resolving.item.trigger.Event.activated_from	string
 resolving.item.trigger.Event.actor	custom(uuid.UUID)
+resolving.item.trigger.Event.additional_cost_paid	bool
 resolving.item.trigger.Event.already_attached	bool
 resolving.item.trigger.Event.amount	number:int
 resolving.item.trigger.Event.answer_key	string
@@ -121028,6 +121115,7 @@ stackMeta[].trigger	object
 stackMeta[].trigger.Event	object
 stackMeta[].trigger.Event.activated_from	string
 stackMeta[].trigger.Event.actor	custom(uuid.UUID)
+stackMeta[].trigger.Event.additional_cost_paid	bool
 stackMeta[].trigger.Event.already_attached	bool
 stackMeta[].trigger.Event.amount	number:int
 stackMeta[].trigger.Event.answer_key	string
