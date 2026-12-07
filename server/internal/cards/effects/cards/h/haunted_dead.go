@@ -34,12 +34,7 @@ func init() {
 			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Cost:    effects.Plus(effects.ManaCost("{1}{B}"), effects.DiscardN(2, "two cards")),
 			Zones:   []game.ZoneKind{game.ZoneGraveyard},
-			Effect: func(g *game.Game, item *game.StackItem) error {
-				if z := g.FindCardZoneForEffect(item.SourceCardID); z == nil || z.Kind != game.ZoneGraveyard {
-					return nil
-				}
-				return effects.ReturnFromGraveyard{Target: item.SourceCardID, Dest: game.ZoneBattlefield, Tapped: true}.Apply(effects.NewContext(g, item))
-			},
+			Effect:  effects.ReturnThisFromGraveyardTapped,
 		}},
 	})
 }

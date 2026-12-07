@@ -2716,6 +2716,20 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}ChoicePromptModal.svelte`],
     doc: 'a "search your graveyard, hand, and/or library" prompt zone question (#5408): search the graveyard and the hand, not the library; it is never shown or shuffled',
   }),
+  wordArtistSearch: label({
+    name: "Search artists",
+    kind: "aria",
+    role: "textbox",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: 'a "choose an artist" prompt (S8-35, #6479): the box that searches every artist the card database credits',
+  }),
+  wordLettersInput: label({
+    name: "Type a word",
+    kind: "aria",
+    role: "textbox",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: 'a "choose a word" prompt (S8-35, #6479): the box the letters-only word is typed into',
+  }),
   searchLibraryOnly: label({
     name: "Library only",
     kind: "text",

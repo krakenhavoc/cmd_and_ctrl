@@ -39,7 +39,7 @@ func (g *Game) keyValueThenOrNothingLocked(c *PendingChoice, then KeyedTail) {
 // carriesValueThen reports whether a prompt kind may carry a keyed value
 // "then" (nameThen).
 func carriesValueThen(k PendingChoiceKind) bool {
-	return k == PendingChoiceCardName || k == PendingChoiceColor || k == PendingChoiceCreatureType
+	return k == PendingChoiceCardName || k == PendingChoiceColor || k == PendingChoiceCreatureType || k == PendingChoiceWord
 }
 
 // keyValueThenLocked makes c a keyed value prompt answered through `then`.
