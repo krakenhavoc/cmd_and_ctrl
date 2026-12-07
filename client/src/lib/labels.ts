@@ -471,6 +471,17 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}PlayerIdentity.svelte`],
     doc: "#5868: an emblem's activated ability (Karn, Living Legacy's), the button beside its owner's emblem chip; only the owner's frame carries the row",
   }),
+  planeAbility: dynamicLabel({
+    stem: "Activate plane ",
+    match: "prefix",
+    shape: "Activate plane <plane name>: <cost>",
+    make: (plane: string, cost: string) => `Activate plane ${plane}: ${cost}`,
+    example: ["Waffle Hovel", "{5}"],
+    kind: "aria",
+    role: "button",
+    owners: [`${BOARD}PlanarZone.svelte`],
+    doc: "S9-02: a face-up plane's activated ability (CR 311.4, Waffle Hovel's {5} fight), the button under the plane in the planar zone; only the planar controller's frame carries the row (CR 901.6)",
+  }),
   stackAbilityGone: dynamicLabel({
     stem: " left the stack",
     match: "suffix",

@@ -13294,7 +13294,7 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 		// ADR 0121 §3: every die is public the moment it lands.
 		OpeningRoll: v.OpeningRoll,
 		// ADR 0216 §9: the face-up planar cards are public.
-		Planechase: filterPlanechaseFor(v.Planechase, isKnower),
+		Planechase: filterPlanechaseFor(v.Planechase, isKnower, viewerID, playingFor...),
 		// ADR 0231 §7: the face-up schemes are public.
 		Archenemy: filterArchenemyFor(v.Archenemy, isKnower),
 		// ADR 0222 §3: a pool is its owner's, and so is the choice of
@@ -16415,6 +16415,7 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 	if face == nil {
 		face = []CardView{}
 	}
+	stampPlanarAbilities(g, face)
 	out := &PlanechaseView{
 		PlanarController: uuidStringOrEmpty(g.Planechase.Controller),
 		DeckCount:        len(g.PlanarDeckCards()),
@@ -16433,16 +16434,43 @@ func viewOfPlanechase(g *game.Game, ids *idStrings) *PlanechaseView {
 	return out
 }
 
+// stampPlanarAbilities files each face-up plane's CR 602 activation rows
+// (S9-02, CR 311.4 / CR 901.7) for its planar controller alone, on the
+// per-seat carrier a graveyard card's rows ride (#1055): the target sets
+// are narrowed by who is asking. CR 901.6 makes the planar controller
+// the only player who may activate them. Runs under the read lock
+// ViewOfGame already holds.
+func stampPlanarAbilities(g *game.Game, face []CardView) {
+	if g.Planechase == nil || g.Planechase.Controller == uuid.Nil || len(face) == 0 {
+		return
+	}
+	controller := g.Planechase.Controller
+	sources := g.FaceUpPlanarActivationSourcesForEffect(controller)
+	if len(sources) == 0 {
+		return
+	}
+	restricted := g.AnyActivationRestrictionsForEffect()
+	for i := range face {
+		for _, src := range sources {
+			if face[i].InstanceID != src.InstanceID.String() {
+				continue
+			}
+			face[i].stampZoneAbilitiesFor(controller, viewOfActivatedAbilities(g, src, controller, game.ZoneCommand, restricted))
+		}
+	}
+}
+
 // filterPlanechaseFor is the per-viewer copy. The face-up cards are
 // known to every seat (turnUpStartingPlaneLocked), so redaction leaves
 // them as they are; it runs anyway so a card a seat could not know
-// would never be shown to it.
-func filterPlanechaseFor(v *PlanechaseView, isKnower func(CardView) bool) *PlanechaseView {
+// would never be shown to it. A plane's activation rows (S9-02) reach
+// only the planar controller, or the seat playing for them (ADR 0167 §9).
+func filterPlanechaseFor(v *PlanechaseView, isKnower func(CardView) bool, viewerID string, playingFor ...string) *PlanechaseView {
 	if v == nil {
 		return nil
 	}
 	out := *v
-	out.FaceUp = redactZone(ZoneView{Cards: v.FaceUp}, isKnower).Cards
+	out.FaceUp = applyCastStampsFor(redactZone(ZoneView{Cards: v.FaceUp}, isKnower), viewerID, playingFor...).Cards
 	return &out
 }
 
