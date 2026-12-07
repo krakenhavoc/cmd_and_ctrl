@@ -35,6 +35,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
+  - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
   - ["May add" and "spend this mana only to …" on a triggered mana ability (ADR 0074 amendment 2026-11-30, #5458)](#may-add-and-spend-this-mana-only-to--on-a-triggered-mana-ability-adr-0074-amendment-2026-11-30-5458)
   - [Adding a static ability (S16+)](#adding-a-static-ability-s16)
@@ -1284,6 +1285,23 @@ the vocabulary). A card is Full only when every artwork its question can
 reach is listed: Selfie Preservation asks about every basic land printing a
 deck can name. A card asked about an object the file cannot cover (a token's
 art, a plane's provenance) stays out.
+
+### Outside the game II (S8-11, #6479)
+
+The doors `game/outside_game_2.go` adds to the outside-the-game container
+(ADR 0191, ADR 0198), each an effect that names the card it moves:
+`ExileFromOutsideForEffect(game.OutsideExile{…})` puts a card from outside
+the game into exile, face up or face down (`FaceDownHidden`, the imprint
+kind) and linked to the exiling object; `PutFromHandOutsideForEffect` is the
+hand-to-outside half of an exchange (Wizened Arbiter);
+`GiveOutsideCardForEffect` moves a card into another player's container and
+makes them its owner (The Charitable Kids); `LookAtRandomOutsideCardsForEffect`
+is "look at N random cards from your sideboard" (random catalog cards for a
+deck that seated none, as Wormhole Warp reads it). "A playtest card" is
+`Card.PrintedPlaytest()` / `PermissionFilter.PlaytestOnly`, and Playtest
+Wish's right is `GrantOutsidePlayPlaytestRightForEffect`. Casting a card from
+ANOTHER player's sideboard (Command the Chaff) and a pile of cards underneath
+a permanent (Mountain Mover, upgrade) are not built.
 
 ### Adding a mana ability (S15+)
 

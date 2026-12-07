@@ -4943,6 +4943,7 @@ followUpParks[].then.permission.filter.notOwnedByHolder	bool
 followUpParks[].then.permission.filter.notSubtype	string
 followUpParks[].then.permission.filter.ownedByHolder	bool
 followUpParks[].then.permission.filter.permanentOnly	bool
+followUpParks[].then.permission.filter.playtestOnly	bool
 followUpParks[].then.permission.filter.powerAtLeast	number:int
 followUpParks[].then.permission.filter.powerAtLeastCapped	bool
 followUpParks[].then.permission.filter.powerAtMost	number:int
@@ -5759,6 +5760,7 @@ frozenEntries[].event.counterTail.then.permission.filter.notOwnedByHolder	bool
 frozenEntries[].event.counterTail.then.permission.filter.notSubtype	string
 frozenEntries[].event.counterTail.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.counterTail.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.counterTail.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.counterTail.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.counterTail.then.permission.filter.powerAtMost	number:int
@@ -6551,6 +6553,7 @@ frozenEntries[].event.damageTail.each.each.permission.filter.notOwnedByHolder	bo
 frozenEntries[].event.damageTail.each.each.permission.filter.notSubtype	string
 frozenEntries[].event.damageTail.each.each.permission.filter.ownedByHolder	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.permanentOnly	bool
+frozenEntries[].event.damageTail.each.each.permission.filter.playtestOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.damageTail.each.each.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.powerAtMost	number:int
@@ -7334,6 +7337,7 @@ frozenEntries[].event.damageTail.each.then.permission.filter.notOwnedByHolder	bo
 frozenEntries[].event.damageTail.each.then.permission.filter.notSubtype	string
 frozenEntries[].event.damageTail.each.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.damageTail.each.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.damageTail.each.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.powerAtMost	number:int
@@ -8507,6 +8511,7 @@ frozenEntries[].event.damageTail.then.permission.filter.notOwnedByHolder	bool
 frozenEntries[].event.damageTail.then.permission.filter.notSubtype	string
 frozenEntries[].event.damageTail.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.damageTail.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.damageTail.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.damageTail.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.damageTail.then.permission.filter.powerAtMost	number:int
@@ -9446,6 +9451,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.notOwn
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.notSubtype	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.powerAtMost	number:int
@@ -10310,6 +10316,7 @@ frozenEntries[].event.entryTail.batch.then.permission.filter.notOwnedByHolder	bo
 frozenEntries[].event.entryTail.batch.then.permission.filter.notSubtype	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.entryTail.batch.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.entryTail.batch.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.powerAtMost	number:int
@@ -11093,6 +11100,7 @@ frozenEntries[].event.entryTail.keyed.permission.filter.notOwnedByHolder	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.notSubtype	string
 frozenEntries[].event.entryTail.keyed.permission.filter.ownedByHolder	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.permanentOnly	bool
+frozenEntries[].event.entryTail.keyed.permission.filter.playtestOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.entryTail.keyed.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.powerAtMost	number:int
@@ -11912,6 +11920,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.notOwnedB
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.notSubtype	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.ownedByHolder	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.permanentOnly	bool
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.playtestOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.powerAtMost	number:int
@@ -12717,6 +12726,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.filter.notOwnedByHolder	b
 frozenEntries[].event.entryTail.tokens.then.permission.filter.notSubtype	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.entryTail.tokens.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.powerAtMost	number:int
@@ -14403,6 +14413,7 @@ frozenEntries[].event.keywordActionTail.then.permission.filter.notOwnedByHolder	
 frozenEntries[].event.keywordActionTail.then.permission.filter.notSubtype	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.keywordActionTail.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.keywordActionTail.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.powerAtMost	number:int
@@ -15215,6 +15226,7 @@ frozenEntries[].event.lifeTail.each.then.permission.filter.notOwnedByHolder	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.notSubtype	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.lifeTail.each.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.lifeTail.each.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.powerAtMost	number:int
@@ -16001,6 +16013,7 @@ frozenEntries[].event.lifeTail.then.permission.filter.notOwnedByHolder	bool
 frozenEntries[].event.lifeTail.then.permission.filter.notSubtype	string
 frozenEntries[].event.lifeTail.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.lifeTail.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.lifeTail.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.lifeTail.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.lifeTail.then.permission.filter.powerAtMost	number:int
@@ -18539,6 +18552,7 @@ frozenEntries[].event.millTail.run.then.permission.filter.notOwnedByHolder	bool
 frozenEntries[].event.millTail.run.then.permission.filter.notSubtype	string
 frozenEntries[].event.millTail.run.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.millTail.run.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.millTail.run.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.millTail.run.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.millTail.run.then.permission.filter.powerAtMost	number:int
@@ -19320,6 +19334,7 @@ frozenEntries[].event.millTail.then.permission.filter.notOwnedByHolder	bool
 frozenEntries[].event.millTail.then.permission.filter.notSubtype	string
 frozenEntries[].event.millTail.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.millTail.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.millTail.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.millTail.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.millTail.then.permission.filter.powerAtMost	number:int
@@ -21820,6 +21835,7 @@ frozenEntries[].event.tokenTail.then.permission.filter.notOwnedByHolder	bool
 frozenEntries[].event.tokenTail.then.permission.filter.notSubtype	string
 frozenEntries[].event.tokenTail.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.tokenTail.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.tokenTail.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.tokenTail.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.tokenTail.then.permission.filter.powerAtMost	number:int
@@ -25261,6 +25277,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.notOwnedBy
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.notSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.powerAtMost	number:int
@@ -26080,6 +26097,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.notO
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.notSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.ownedByHolder	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.permanentOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.playtestOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerAtMost	number:int
@@ -26861,6 +26879,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.notOwnedByHolde
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.notSubtype	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.powerAtMost	number:int
@@ -27662,6 +27681,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.notOwnedByHol
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.notSubtype	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.powerAtMost	number:int
@@ -28534,6 +28554,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.notOwnedByHo
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.notSubtype	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.ownedByHolder	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.permanentOnly	bool
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.playtestOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.powerAtLeast	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.powerAtLeastCapped	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.powerAtMost	number:int
@@ -35586,6 +35607,7 @@ movesAwaitingTokens[].counterTail.then.permission.filter.notOwnedByHolder	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].counterTail.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].counterTail.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].counterTail.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.powerAtMost	number:int
@@ -36378,6 +36400,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.filter.notOwnedByHolder	bo
 movesAwaitingTokens[].damageTail.each.each.permission.filter.notSubtype	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].damageTail.each.each.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.powerAtMost	number:int
@@ -37161,6 +37184,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.filter.notOwnedByHolder	bo
 movesAwaitingTokens[].damageTail.each.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].damageTail.each.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.powerAtMost	number:int
@@ -38334,6 +38358,7 @@ movesAwaitingTokens[].damageTail.then.permission.filter.notOwnedByHolder	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].damageTail.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].damageTail.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].damageTail.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.powerAtMost	number:int
@@ -39273,6 +39298,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.notOwn
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.powerAtMost	number:int
@@ -40137,6 +40163,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.filter.notOwnedByHolder	bo
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].entryTail.batch.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.powerAtMost	number:int
@@ -40920,6 +40947,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.filter.notOwnedByHolder	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.notSubtype	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].entryTail.keyed.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.powerAtMost	number:int
@@ -41739,6 +41767,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.notOwnedB
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.notSubtype	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.powerAtMost	number:int
@@ -42544,6 +42573,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.filter.notOwnedByHolder	b
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].entryTail.tokens.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.powerAtMost	number:int
@@ -44230,6 +44260,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.filter.notOwnedByHolder	
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].keywordActionTail.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.powerAtMost	number:int
@@ -45042,6 +45073,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.filter.notOwnedByHolder	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].lifeTail.each.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.powerAtMost	number:int
@@ -45828,6 +45860,7 @@ movesAwaitingTokens[].lifeTail.then.permission.filter.notOwnedByHolder	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].lifeTail.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].lifeTail.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.powerAtMost	number:int
@@ -48366,6 +48399,7 @@ movesAwaitingTokens[].millTail.run.then.permission.filter.notOwnedByHolder	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].millTail.run.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].millTail.run.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.powerAtMost	number:int
@@ -49147,6 +49181,7 @@ movesAwaitingTokens[].millTail.then.permission.filter.notOwnedByHolder	bool
 movesAwaitingTokens[].millTail.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].millTail.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].millTail.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].millTail.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].millTail.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].millTail.then.permission.filter.powerAtMost	number:int
@@ -51647,6 +51682,7 @@ movesAwaitingTokens[].tokenTail.then.permission.filter.notOwnedByHolder	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].tokenTail.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].tokenTail.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.powerAtMost	number:int
@@ -55088,6 +55124,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.notOwnedBy
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.powerAtMost	number:int
@@ -55907,6 +55944,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.notO
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.notSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.powerAtMost	number:int
@@ -56688,6 +56726,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.notOwnedByHolde
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.powerAtMost	number:int
@@ -57489,6 +57528,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.notOwnedByHol
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.powerAtMost	number:int
@@ -58361,6 +58401,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.notOwnedByHo
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.notSubtype	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.ownedByHolder	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.permanentOnly	bool
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.playtestOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.powerAtLeast	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.powerAtLeastCapped	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.powerAtMost	number:int
@@ -63520,6 +63561,7 @@ pendingChoices[].attackSplit.tail.permission.filter.notOwnedByHolder	bool
 pendingChoices[].attackSplit.tail.permission.filter.notSubtype	string
 pendingChoices[].attackSplit.tail.permission.filter.ownedByHolder	bool
 pendingChoices[].attackSplit.tail.permission.filter.permanentOnly	bool
+pendingChoices[].attackSplit.tail.permission.filter.playtestOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.powerAtLeast	number:int
 pendingChoices[].attackSplit.tail.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].attackSplit.tail.permission.filter.powerAtMost	number:int
@@ -66998,6 +67040,7 @@ pendingChoices[].diceRoll.then.permission.filter.notOwnedByHolder	bool
 pendingChoices[].diceRoll.then.permission.filter.notSubtype	string
 pendingChoices[].diceRoll.then.permission.filter.ownedByHolder	bool
 pendingChoices[].diceRoll.then.permission.filter.permanentOnly	bool
+pendingChoices[].diceRoll.then.permission.filter.playtestOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].diceRoll.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].diceRoll.then.permission.filter.powerAtMost	number:int
@@ -68600,6 +68643,7 @@ pendingChoices[].divideShield.walk.each.permission.filter.notOwnedByHolder	bool
 pendingChoices[].divideShield.walk.each.permission.filter.notSubtype	string
 pendingChoices[].divideShield.walk.each.permission.filter.ownedByHolder	bool
 pendingChoices[].divideShield.walk.each.permission.filter.permanentOnly	bool
+pendingChoices[].divideShield.walk.each.permission.filter.playtestOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.powerAtLeast	number:int
 pendingChoices[].divideShield.walk.each.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].divideShield.walk.each.permission.filter.powerAtMost	number:int
@@ -69383,6 +69427,7 @@ pendingChoices[].divideShield.walk.then.permission.filter.notOwnedByHolder	bool
 pendingChoices[].divideShield.walk.then.permission.filter.notSubtype	string
 pendingChoices[].divideShield.walk.then.permission.filter.ownedByHolder	bool
 pendingChoices[].divideShield.walk.then.permission.filter.permanentOnly	bool
+pendingChoices[].divideShield.walk.then.permission.filter.playtestOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].divideShield.walk.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].divideShield.walk.then.permission.filter.powerAtMost	number:int
@@ -70172,6 +70217,7 @@ pendingChoices[].libraryOrder.then.permission.filter.notOwnedByHolder	bool
 pendingChoices[].libraryOrder.then.permission.filter.notSubtype	string
 pendingChoices[].libraryOrder.then.permission.filter.ownedByHolder	bool
 pendingChoices[].libraryOrder.then.permission.filter.permanentOnly	bool
+pendingChoices[].libraryOrder.then.permission.filter.playtestOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].libraryOrder.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].libraryOrder.then.permission.filter.powerAtMost	number:int
@@ -71020,6 +71066,7 @@ pendingChoices[].nameThen.permission.filter.notOwnedByHolder	bool
 pendingChoices[].nameThen.permission.filter.notSubtype	string
 pendingChoices[].nameThen.permission.filter.ownedByHolder	bool
 pendingChoices[].nameThen.permission.filter.permanentOnly	bool
+pendingChoices[].nameThen.permission.filter.playtestOnly	bool
 pendingChoices[].nameThen.permission.filter.powerAtLeast	number:int
 pendingChoices[].nameThen.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].nameThen.permission.filter.powerAtMost	number:int
@@ -72350,6 +72397,7 @@ pendingChoices[].pickTail.permission.filter.notOwnedByHolder	bool
 pendingChoices[].pickTail.permission.filter.notSubtype	string
 pendingChoices[].pickTail.permission.filter.ownedByHolder	bool
 pendingChoices[].pickTail.permission.filter.permanentOnly	bool
+pendingChoices[].pickTail.permission.filter.playtestOnly	bool
 pendingChoices[].pickTail.permission.filter.powerAtLeast	number:int
 pendingChoices[].pickTail.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].pickTail.permission.filter.powerAtMost	number:int
@@ -73181,6 +73229,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.filter.notO
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.counterTail.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.powerAtMost	number:int
@@ -73973,6 +74022,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.powerAtMost	number:int
@@ -74756,6 +74806,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.powerAtMost	number:int
@@ -75929,6 +75980,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.filter.notOw
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.damageTail.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.powerAtMost	number:int
@@ -76868,6 +76920,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.powerAtMost	number:int
@@ -77732,6 +77785,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.powerAtMost	number:int
@@ -78515,6 +78569,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.notOw
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.powerAtMost	number:int
@@ -79334,6 +79389,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.powerAtMost	number:int
@@ -80139,6 +80195,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.powerAtMost	number:int
@@ -81825,6 +81882,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filte
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.powerAtMost	number:int
@@ -82637,6 +82695,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.no
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.powerAtMost	number:int
@@ -83423,6 +83482,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.notOwne
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.powerAtMost	number:int
@@ -85961,6 +86021,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.not
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.powerAtMost	number:int
@@ -86742,6 +86803,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.filter.notOwne
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.millTail.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.powerAtMost	number:int
@@ -89242,6 +89304,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.notOwn
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.powerAtMost	number:int
@@ -92683,6 +92746,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.powerAtMost	number:int
@@ -93502,6 +93566,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.powerAtMost	number:int
@@ -94283,6 +94348,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fil
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.powerAtMost	number:int
@@ -95084,6 +95150,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.f
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.powerAtMost	number:int
@@ -95956,6 +96023,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.notSubtype	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.ownedByHolder	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.permanentOnly	bool
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.playtestOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.powerAtLeast	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.powerAtMost	number:int
@@ -97646,6 +97714,7 @@ pendingChoices[].scryThen.permission.filter.notOwnedByHolder	bool
 pendingChoices[].scryThen.permission.filter.notSubtype	string
 pendingChoices[].scryThen.permission.filter.ownedByHolder	bool
 pendingChoices[].scryThen.permission.filter.permanentOnly	bool
+pendingChoices[].scryThen.permission.filter.playtestOnly	bool
 pendingChoices[].scryThen.permission.filter.powerAtLeast	number:int
 pendingChoices[].scryThen.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].scryThen.permission.filter.powerAtMost	number:int
@@ -98481,6 +98550,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.filter.notOwnedByHolder	b
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.notSubtype	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.ownedByHolder	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.permanentOnly	bool
+pendingChoices[].searchPrompt.spec.thenTail.permission.filter.playtestOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.powerAtLeast	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.powerAtLeastCapped	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.powerAtMost	number:int
@@ -108410,6 +108480,7 @@ seats[].castPermissions[].filter.notOwnedByHolder	bool
 seats[].castPermissions[].filter.notSubtype	string
 seats[].castPermissions[].filter.ownedByHolder	bool
 seats[].castPermissions[].filter.permanentOnly	bool
+seats[].castPermissions[].filter.playtestOnly	bool
 seats[].castPermissions[].filter.powerAtLeast	number:int
 seats[].castPermissions[].filter.powerAtLeastCapped	bool
 seats[].castPermissions[].filter.powerAtMost	number:int
@@ -119316,6 +119387,7 @@ seats[].statics[].cantBeCountered.filter.notOwnedByHolder	bool
 seats[].statics[].cantBeCountered.filter.notSubtype	string
 seats[].statics[].cantBeCountered.filter.ownedByHolder	bool
 seats[].statics[].cantBeCountered.filter.permanentOnly	bool
+seats[].statics[].cantBeCountered.filter.playtestOnly	bool
 seats[].statics[].cantBeCountered.filter.powerAtLeast	number:int
 seats[].statics[].cantBeCountered.filter.powerAtLeastCapped	bool
 seats[].statics[].cantBeCountered.filter.powerAtMost	number:int
@@ -119381,6 +119453,7 @@ seats[].statics[].castBan.filter.notOwnedByHolder	bool
 seats[].statics[].castBan.filter.notSubtype	string
 seats[].statics[].castBan.filter.ownedByHolder	bool
 seats[].statics[].castBan.filter.permanentOnly	bool
+seats[].statics[].castBan.filter.playtestOnly	bool
 seats[].statics[].castBan.filter.powerAtLeast	number:int
 seats[].statics[].castBan.filter.powerAtLeastCapped	bool
 seats[].statics[].castBan.filter.powerAtMost	number:int
@@ -119504,6 +119577,7 @@ seats[].statics[].nextSpell.filter.notOwnedByHolder	bool
 seats[].statics[].nextSpell.filter.notSubtype	string
 seats[].statics[].nextSpell.filter.ownedByHolder	bool
 seats[].statics[].nextSpell.filter.permanentOnly	bool
+seats[].statics[].nextSpell.filter.playtestOnly	bool
 seats[].statics[].nextSpell.filter.powerAtLeast	number:int
 seats[].statics[].nextSpell.filter.powerAtLeastCapped	bool
 seats[].statics[].nextSpell.filter.powerAtMost	number:int
@@ -119581,6 +119655,7 @@ seats[].statics[].timing.filter.notOwnedByHolder	bool
 seats[].statics[].timing.filter.notSubtype	string
 seats[].statics[].timing.filter.ownedByHolder	bool
 seats[].statics[].timing.filter.permanentOnly	bool
+seats[].statics[].timing.filter.playtestOnly	bool
 seats[].statics[].timing.filter.powerAtLeast	number:int
 seats[].statics[].timing.filter.powerAtLeastCapped	bool
 seats[].statics[].timing.filter.powerAtMost	number:int

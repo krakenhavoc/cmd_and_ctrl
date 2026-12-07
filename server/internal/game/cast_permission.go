@@ -303,6 +303,12 @@ type PermissionFilter struct {
 	// (Card.PrintedSecretLair). A card with no printing never qualifies.
 	SecretLairOnly bool `json:"secretLairOnly,omitempty"`
 
+	// PlaytestOnly is Playtest Wish's "a PLAYTEST card you own from outside
+	// the game" (S82 seam S8-11): the card's printing is a playtest card
+	// (Card.PrintedPlaytest). A card with no printing never qualifies.
+	// Additive within the snapshot version (#522).
+	PlaytestOnly bool `json:"playtestOnly,omitempty"`
+
 	// PrintedRarity is Lila, Hospitality Hostess's "common spells" (S82
 	// seam S7-10): the rarity its printing shows, in Scryfall's spelling
 	// ("common"). A card with no printing never qualifies. Additive.
@@ -645,6 +651,9 @@ func (f PermissionFilter) Matches(c Card) bool {
 		return false
 	}
 	if f.SecretLairOnly && !c.PrintedSecretLair() {
+		return false
+	}
+	if f.PlaytestOnly && !c.PrintedPlaytest() {
 		return false
 	}
 	if f.PrintedRarity != "" && !strings.EqualFold(c.PrintedRarity(), f.PrintedRarity) {
