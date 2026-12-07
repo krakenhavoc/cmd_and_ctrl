@@ -16,6 +16,8 @@ const (
 	g3Lizard   = "89e00b4b-2e26-4cc2-bc8a-e62b6703d55e"
 	g3Grief    = "a8ed25e1-b95c-469e-865f-738b09a7f56f"
 	g3Rebel    = "2c582cc7-95c3-492d-9832-075e1e64bccb"
+	g3Myco     = "422f0c13-6bd5-40d1-af03-00af5c01780e"
+	g3Math     = "22463f1b-4331-4200-bf11-49a5a2cdc9b3"
 )
 
 func g3Find(g *game.Game, id uuid.UUID) game.Card {
@@ -43,6 +45,8 @@ func TestG003CardsAreFullWithNoCaveats(t *testing.T) {
 		g3Lizard:   "The Lorwyn Lizard",
 		g3Grief:    "The Five Stages of Grief",
 		g3Rebel:    "The Rebellious Intelligence",
+		g3Myco:     "Mycosynthwave",
+		g3Math:     "Math is for Blockers (Plane)",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -389,4 +393,133 @@ func TestG003RebelliousIntelligenceManaCannotPayGenericCosts(t *testing.T) {
 		t.Error("the mana paid a generic cost")
 	}
 	effectstest.CastFromHandForTest(t, g, me, "Coloured Spell", "Instant", "{W}{U}{B}{R}{G}", "", game.CastSpellParams{Strict: true})
+}
+
+// --- Mycosynthwave ---------------------------------------------------------------
+
+var g3MycoPlane = effectstest.PlaneFixture{Oracle: g3Myco, Name: "Mycosynthwave", TypeLine: "Plane — Secret Lair"}
+
+func g3Chaos(t *testing.T, g *game.Game) {
+	t.Helper()
+	me := g.Seats[g.Turn.ActiveSeat]
+	g.WithWriteLock(func() {
+		g.EmitEvent(game.Event{Kind: game.EventRollDie, Actor: me.ID, Sides: 6, PlanarFace: game.PlanarFaceChaos})
+	})
+	g.RunStateChecksForTest()
+	effectstest.PassPriorityAroundTable(t, g)
+}
+
+func TestG003MycosynthwaveMakesPermanentsArtifactsAndEveryCardColorless(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, g3MycoPlane)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	bear := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Bear", TypeLine: "Creature — Bear", Colors: []string{"G"}, Power: 2, Toughness: 2})
+	hand := uuid.New()
+	g.WithWriteLock(func() {
+		me.Hand.PushTop(game.Card{InstanceID: hand, Name: "Red Bolt", TypeLine: "Instant", ManaCost: "{R}", Colors: []string{"R"}, Owner: me.ID, Controller: me.ID})
+		me.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Blue Card", TypeLine: "Sorcery", ManaCost: "{U}", Colors: []string{"U"}, Owner: me.ID, Controller: me.ID})
+	})
+	g.BumpLayerVersionForTest()
+	c := g3Find(g, bear)
+	if !c.IsArtifact() || !c.IsCreature() {
+		t.Errorf("the Bear is %v, want an artifact creature", c.Effective().Types)
+	}
+	if len(c.EffectiveColors()) != 0 {
+		t.Errorf("the Bear is %v, want colorless", c.EffectiveColors())
+	}
+	if h := g3Find(g, hand); len(h.EffectiveColors()) != 0 {
+		t.Errorf("a card in hand is %v, want colorless", h.EffectiveColors())
+	}
+	for _, lc := range me.Library.Cards {
+		if lc.Name == "Blue Card" && len(g3Find(g, lc.InstanceID).EffectiveColors()) != 0 {
+			t.Errorf("a card in the library is %v, want colorless", g3Find(g, lc.InstanceID).EffectiveColors())
+		}
+	}
+}
+
+func TestG003MycosynthwaveLetsPlayersSpendManaOfAnyColorAndChaosGivesAffinity(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, g3MycoPlane)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	effectstest.FloatMana(t, g, me, "{R}")
+	effectstest.CastFromHandForTest(t, g, me, "White Spell", "Instant", "{W}", "", game.CastSpellParams{Strict: true})
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Bear A", TypeLine: "Creature — Bear", Power: 1, Toughness: 1})
+	effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Bear B", TypeLine: "Creature — Bear", Power: 1, Toughness: 1})
+	if _, err := g3TryCast(g, me, "Costly Spell", "Instant", "{2}", "", game.CastSpellParams{Strict: true}); err == nil {
+		t.Fatal("a {2} spell was cast for free before chaos")
+	}
+	g3Chaos(t, g)
+	if _, err := g3TryCast(g, me, "Costly Spell Two", "Instant", "{2}", "", game.CastSpellParams{Strict: true}); err != nil {
+		t.Errorf("after chaos the next spell has affinity for artifacts and two permanents are artifacts: %v", err)
+	}
+}
+
+// --- Math is for Blockers (Plane) ----------------------------------------------
+
+var g3MathPlane = effectstest.PlaneFixture{Oracle: g3Math, Name: "Math is for Blockers (Plane)", TypeLine: "Plane — Secret Lair"}
+
+func TestG003MathExilesANontokenAttackerAndReturnsItAttackingOnItsOwnersNextTurn(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, g3MathPlane)
+	effectstest.AdvanceToMain(t, g)
+	me, opp := g.Seats[g.Turn.ActiveSeat], g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	myIndex := g.Turn.ActiveSeat
+	bear := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Bear", TypeLine: "Creature — Bear", Power: 2, Toughness: 2})
+	token := effectstest.ApaPush(g, me.ID, me.ID, game.Card{Name: "Soldier", TypeLine: "Token Creature — Soldier", Power: 1, Toughness: 1})
+	effectstest.DeclareAttack(t, g, opp.ID, bear, token)
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g.Exile.Contains(bear) || g.Battlefield.Contains(bear) {
+		t.Fatal("the nontoken attacker was not exiled")
+	}
+	if !g.Battlefield.Contains(token) {
+		t.Error("the token attacker was exiled")
+	}
+	for i := 0; i < len(g.Seats)-1; i++ {
+		effectstest.EndTurn(t, g)
+		effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+		effectstest.PassPriorityAroundTable(t, g)
+		if !g.Exile.Contains(bear) {
+			t.Fatalf("returned on another player's turn %d", i+1)
+		}
+	}
+	effectstest.EndTurn(t, g)
+	effectstest.AssertTurnOf(t, g, myIndex, false, "its owner's next turn")
+	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+	effectstest.PassPriorityAroundTable(t, g)
+	if pc := effectstest.LatestOptionPickFor(g, me.ID); pc != nil {
+		if err := g.ResolveOptionPick(pc.ID, me.ID, 0); err != nil {
+			t.Fatalf("ResolveOptionPick: %v", err)
+		}
+		effectstest.PassPriorityAroundTable(t, g)
+	}
+	var c game.Card
+	for _, bc := range g.Battlefield.Cards {
+		if bc.Name == "Bear" {
+			c = bc
+		}
+	}
+	if c.InstanceID == uuid.Nil {
+		t.Fatal("the Bear did not return to the battlefield")
+	}
+	if !c.Tapped || c.AttackingTarget == uuid.Nil || c.Controller != me.ID {
+		t.Errorf("returned tapped=%v attacking=%v controller=%v, want tapped and attacking under its owner's control", c.Tapped, c.AttackingTarget, c.Controller)
+	}
+}
+
+func TestG003MathChaosGoadsTheTarget(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, g3MathPlane)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	victim := effectstest.PushVanillaCreature(g, opp.ID, "Victim", 2, 2)
+	g.WithWriteLock(func() {
+		g.EmitEvent(game.Event{Kind: game.EventRollDie, Actor: me.ID, Sides: 6, PlanarFace: game.PlanarFaceChaos})
+	})
+	g.RunStateChecksForTest()
+	effectstest.AnswerPickTarget(t, g, victim)
+	effectstest.PassPriorityAroundTable(t, g)
+	if !g3Find(g, victim).IsGoadedBy(me.ID) {
+		t.Error("the creature is not goaded by the planar controller")
+	}
 }
