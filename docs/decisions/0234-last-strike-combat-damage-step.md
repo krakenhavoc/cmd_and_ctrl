@@ -14,12 +14,12 @@ A fourth card, Throat Wolf, prints "firstest strike (This creature deals combat 
 
 ## Decision
 
-1. **A step, `last_strike_damage`,** after `combat_damage` in the turn sequence and in every added combat. Like `first_strike_damage` it is walked through, never entered, unless it is needed, so every other combat is unchanged.
+1. **A step, `last_strike_damage`,** after `combat_damage`, added to the turn plan ([ADR 0059](0059-turn-machinery.md)'s `TurnPlan`) only for a combat that needs it: as the first combat damage step begins with a non-empty last-strike record, the step is spliced in after that combat's regular step. It is not in the template (`turnSequence`), unlike `first_strike_damage`: putting it there grew every turn's plan by one entry, which changed what every restore point in the fixture corpus recaptures (and the event batches of a combat walked through it). Spliced in, a turn without last strike has exactly the plan it always had.
 2. **Who deals damage in it is recorded once,** as the first combat damage step begins (the first-strike step when it exists, else the regular one), on `Game.lastStrikeStepParticipants`: the combatants with last strike or triple strike then. That is the #716 reading for the third step. The step's participants are the record plus any combatant with triple strike now (as the regular step's are "the rest plus any with double strike now"). A recorded creature deals no regular damage unless it has triple strike now. Triple strike also counts as first strike for the first-strike step and as double strike for the regular step.
 3. **The step grants priority** like the other two, after its state checks and trigger drain.
 4. **Wire.** The step name `last_strike_damage` and the combat damage tag `combat_step: "last_strike"` are additive; with the step, regular damage is tagged `"regular"`. The client's step bar, stops (the step shares the combat damage stop), icons, beats and sounds know it. `last strike` and `triple strike` are canonical keywords.
 
-The record is plain data, cleared with the rest of combat and carried by Clone and the snapshot (`lastStrikeStepParticipants`, `omitempty`): no route from `Game` to a func, no schema bump.
+The record is plain data, cleared with the rest of combat and carried by Clone and the snapshot (`lastStrikeStepParticipants`, `omitempty`); the added plan entry rides `TurnPlan` like any added step. No route from `Game` to a func, no schema bump, no fixture changed.
 
 ## Consequences
 
