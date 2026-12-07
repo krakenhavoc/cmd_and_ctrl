@@ -3588,9 +3588,15 @@ type OutcomeView struct {
 	Kind       string `json:"kind"`
 	Winner     string `json:"winner,omitempty"`
 	WinnerSeat *int   `json:"winner_seat,omitempty"`
-	Cause      string `json:"cause"`
-	Source     string `json:"source,omitempty"`
-	SourceName string `json:"source_name,omitempty"`
+	// Winners and WinnerSeats name every winner of a game several
+	// players won at once (S8-16: Princess Twilight Sparkle, Team-Up!),
+	// in seat order; Winner and WinnerSeat are then absent. Omitted for
+	// a game with one winner and for a draw.
+	Winners     []string `json:"winners,omitempty"`
+	WinnerSeats []int    `json:"winner_seats,omitempty"`
+	Cause       string   `json:"cause"`
+	Source      string   `json:"source,omitempty"`
+	SourceName  string   `json:"source_name,omitempty"`
 }
 
 // EmblemView is one emblem on the wire (CR 114). Label is what the
@@ -12739,6 +12745,15 @@ func viewOfOutcome(o *game.GameOutcome, v *GameView) *OutcomeView {
 			if v.Seats[i].ID == out.Winner {
 				seat := v.Seats[i].Seat
 				out.WinnerSeat = &seat
+				break
+			}
+		}
+	}
+	for _, seat := range o.WinnerSeatList() {
+		for i := range v.Seats {
+			if v.Seats[i].Seat == seat {
+				out.Winners = append(out.Winners, v.Seats[i].ID)
+				out.WinnerSeats = append(out.WinnerSeats, seat)
 				break
 			}
 		}

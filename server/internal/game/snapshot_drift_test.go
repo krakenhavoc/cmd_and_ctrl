@@ -135,6 +135,8 @@ var gameFields = plan(
 	"Settings", carried, "",
 	"StartingSeat", carried, "",
 	"TurnOrderReversed", carried, "",
+	// S8-16: Team-Up!'s rule, plain data.
+	"NeighboursOutWinSource", carried, "",
 	"StackMeta", carried, "",
 	"PendingTriggers", carried, "",
 	"DelayedTriggers", carried, "",

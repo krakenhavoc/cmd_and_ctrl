@@ -35122,6 +35122,7 @@ match.games[].kind	string
 match.games[].startingSeat	number:int
 match.games[].turns	number:int
 match.games[].winner	custom(uuid.UUID)
+match.games[].winnerSeats	number:uint8
 match.over	bool
 match.winner	custom(uuid.UUID)
 match.winnerTakesMatch	bool
@@ -59578,6 +59579,7 @@ movesAwaitingTokens[].zoneRoute.stateBased	bool
 movesAwaitingTokens[].zoneRoute.toBottom	bool
 movesAwaitingTokens[].zoneRoute.viaBattlefieldLeave	bool
 mulligansOpen	bool
+neighboursOutWinSource	custom(uuid.UUID)
 nextExtraRef	number:int
 nextPhaseId	number:int
 nextReplacementSerial	number:int
@@ -59601,6 +59603,7 @@ outcome.cause	string
 outcome.kind	string
 outcome.source	custom(uuid.UUID)
 outcome.winner	custom(uuid.UUID)
+outcome.winnerSeats	number:uint8
 parkedDraws	array
 parkedDraws[]	object
 parkedDraws[].actor	custom(uuid.UUID)
