@@ -369,6 +369,23 @@ const (
 	// the flag, as for UntilCardCast.
 	UntilTurnedFaceDown
 
+	// UntilEndOfTurnOrRollOfOne is "until end of turn, or until any player
+	// rolls a 1, whichever comes first" (#6479 S8-04, Drop Tower): it ends
+	// during the cleanup step as UntilEndOfTurn does (CR 514.2), or on the
+	// EVENT of any player's die roll whose result is 1 (CR 611.2b), the
+	// result after every modifier (CR 706.2). The planar die has no
+	// numerical result (CR 706.7) and never ends it.
+	//
+	// The nineteenth kind, appended after UntilTurnedFaceDown so every
+	// persisted int keeps its meaning; a binary from before it refuses a
+	// file carrying it through Known.
+	//
+	// The dice door (finishDiceRollAdjustedLocked), as it announces a
+	// result of 1, calls endRollOfOneDurationsLocked, which sets Ended on
+	// every effect of this kind and sweeps them. durationExpiredLocked
+	// reads the flag and the cleanup step.
+	UntilEndOfTurnOrRollOfOne
+
 	// durationKindEnd is a sentinel, not a kind: every kind this binary
 	// knows is below it. Keep it LAST. DurationKind is persisted as a
 	// bare int (a restore point's `duration.Kind`), so a kind a newer
@@ -583,7 +600,7 @@ func (d Duration) Problem() string {
 		return "an until-it-is-turned-face-down duration names no permanent"
 	}
 	if d.Kind != UntilSourceExilesAnother && d.Kind != UntilCardCast && d.Kind != UntilPlaneswalkAway &&
-		d.Kind != UntilACreatureSpellIsCast && d.Kind != UntilTurnedFaceDown && (d.SourceEpoch != 0 || d.Ended) {
+		d.Kind != UntilACreatureSpellIsCast && d.Kind != UntilTurnedFaceDown && d.Kind != UntilEndOfTurnOrRollOfOne && (d.SourceEpoch != 0 || d.Ended) {
 		return fmt.Sprintf("a source-exile stamp on a %s duration", d.Kind)
 	}
 	if d.Kind == UntilPlaneswalkAway && d.Source == uuid.Nil {
@@ -845,6 +862,15 @@ func (g *Game) UntilEndOfTurnDuration() Duration {
 	}
 }
 
+// UntilEndOfTurnOrRollOfOneDuration is "until end of turn, or until any
+// player rolls a 1, whichever comes first" (Drop Tower, S8-04), stamped as
+// UntilEndOfTurnDuration. Caller must hold g.mu.
+func (g *Game) UntilEndOfTurnOrRollOfOneDuration() Duration {
+	d := g.UntilEndOfTurnDuration()
+	d.Kind = UntilEndOfTurnOrRollOfOne
+	return d
+}
+
 // UntilYourNextTurnDuration is "until <player>'s next turn"
 // (CR 611.2b), stamped against that player's seat-turn count. Caller
 // must hold g.mu.
@@ -945,7 +971,23 @@ func UntilACreatureSpellIsCastDuration() Duration { return Duration{Kind: UntilA
 //
 // Caller must hold g.mu (write).
 func (g *Game) endCreatureSpellCastDurationsLocked() {
-	matches := func(d Duration) bool { return d.Kind == UntilACreatureSpellIsCast && !d.Ended }
+	g.endEventDurationsLocked(func(d Duration) bool { return d.Kind == UntilACreatureSpellIsCast && !d.Ended })
+}
+
+// endRollOfOneDurationsLocked ends every UntilEndOfTurnOrRollOfOne
+// duration (S8-04): a player has just rolled a 1.
+//
+// Caller must hold g.mu (write).
+func (g *Game) endRollOfOneDurationsLocked() {
+	g.endEventDurationsLocked(func(d Duration) bool { return d.Kind == UntilEndOfTurnOrRollOfOne && !d.Ended })
+}
+
+// endEventDurationsLocked sets Ended on every player static and scoped
+// effect whose duration matches, each written to a fresh slice (the backing
+// arrays are shared with the undo snapshots), then sweeps.
+//
+// Caller must hold g.mu (write).
+func (g *Game) endEventDurationsLocked(matches func(Duration) bool) {
 	// A player-level static with this duration ("creatures can't attack you
 	// until a player planeswalks", Agyrem) ends with it. Written to a fresh
 	// slice: the backing array is shared with the undo snapshots.
@@ -1637,6 +1679,11 @@ func (g *Game) durationExpiredLocked(d Duration, endOfTurn bool) bool {
 	case UntilTurnedFaceDown:
 		// Over once TurnFaceDownListedForEffect marked it (S82).
 		return d.Ended
+	case UntilEndOfTurnOrRollOfOne:
+		// Over once a roll of 1 marked it (S8-04), or as UntilEndOfTurn
+		// is over: its stamp is UntilEndOfTurnDuration's.
+		turns := g.turnsBegunForLocked(d.Player)
+		return d.Ended || (endOfTurn && turns >= d.ExpiresAfterTurnsBegun) || turns > d.ExpiresAfterTurnsBegun
 	case UntilEndOfYourNextUpkeep:
 		// Over once the player's next upkeep has begun and ended (#6229),
 		// or, once they have left, as the turn holding it would have
@@ -1909,6 +1956,8 @@ func (k DurationKind) String() string {
 		return "until the end of your next upkeep"
 	case UntilTurnedFaceDown:
 		return "until it is turned face down"
+	case UntilEndOfTurnOrRollOfOne:
+		return "until end of turn or until a player rolls a 1"
 	}
 	return "unknown duration"
 }

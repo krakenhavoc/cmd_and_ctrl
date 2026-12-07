@@ -334,6 +334,7 @@ func (g *Game) finishDiceRollAdjustedLocked(r DiceRoll, rolls, adjust []int) err
 		kept = keepAllButLowest(rolls, r.IgnoreLowest)
 	}
 	batch := g.eventSeq + 1
+	rolledOne := false
 	for i, result := range kept {
 		mod := r.Modifier
 		if i < len(keptAdjust) {
@@ -343,8 +344,15 @@ func (g *Game) finishDiceRollAdjustedLocked(r DiceRoll, rolls, adjust []int) err
 		if r.Planar {
 			// CR 901.9d: the planar die has no numerical result.
 			ev.Amount, ev.Modifier, ev.PlanarFace = 0, 0, g.planarFaceShownLocked(result)
+		} else if result+mod == 1 {
+			// CR 706.2: a final result of 1 ends "until any player rolls
+			// a 1" (Drop Tower, S8-04).
+			rolledOne = true
 		}
 		g.EmitEvent(ev)
+	}
+	if rolledOne {
+		g.endRollOfOneDurationsLocked()
 	}
 	modifier := r.Modifier
 	if r.Planar {

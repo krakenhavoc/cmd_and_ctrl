@@ -10,7 +10,7 @@ import (
 // point may already carry, so their persisted ints keep their meaning, and
 // it is the last kind this binary knows.
 func TestUntilTurnedFaceDownKeepsItsPersistedInt(t *testing.T) {
-	if int(UntilTurnedFaceDown) != 17 || !UntilTurnedFaceDown.Known() || (UntilTurnedFaceDown + 1).Known() {
+	if int(UntilTurnedFaceDown) != 17 || !UntilTurnedFaceDown.Known() || (UntilEndOfTurnOrRollOfOne + 1).Known() {
 		t.Errorf("UntilTurnedFaceDown = %d; want 17 and the last known kind", UntilTurnedFaceDown)
 	}
 	if UntilTurnedFaceDown.String() == "unknown duration" {

@@ -207,6 +207,8 @@ func (g *Game) durationPhraseLocked(d Duration, sourceName string) string {
 		return "until a player casts a creature spell"
 	case UntilTurnedFaceDown:
 		return "until it is turned face down"
+	case UntilEndOfTurnOrRollOfOne:
+		return "until end of turn or until a player rolls a 1"
 	case UntilEndOfCombat:
 		return "until end of combat"
 	case ThisTurnAndNextTurn:
