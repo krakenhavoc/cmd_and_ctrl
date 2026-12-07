@@ -43,9 +43,19 @@ func init() {
 			Text:      "Unearth. The unearth cost is equal to the card's mana cost.",
 		}},
 		Static: []game.StaticAbility{
-			effects.Labelled(effects.GrantAbilitiesInZone(game.ZoneGraveyard, effects.CardsYouOwn(func(c *game.Card) bool {
-				return c.IsCreature() && (c.HasColor("U") || c.HasColor("B") || c.HasColor("R"))
-			}), grant),
+			// "Blue, black, and/or red" are words of the plane's text (CR
+			// 612.2), read through the source.
+			effects.Labelled(effects.GrantAbilitiesInZone(game.ZoneGraveyard, func(c *game.Card, _ *game.Game, source *game.Card) bool {
+				if source == nil || c.Owner != source.Controller || !c.IsCreature() {
+					return false
+				}
+				for _, col := range source.TextColors("U", "B", "R") {
+					if c.HasColor(col) {
+						return true
+					}
+				}
+				return false
+			}, grant),
 				"Blue, black, and/or red creature cards in your graveyard have unearth. The unearth cost is equal to the card's mana cost."),
 		},
 		Triggered: []game.TriggeredAbility{

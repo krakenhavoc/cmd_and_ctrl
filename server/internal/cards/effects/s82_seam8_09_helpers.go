@@ -41,10 +41,13 @@ const fossilizeText = "Return this card from your graveyard to the battlefield w
 // restriction, so it may be activated whenever its owner has priority.
 func Fossilize(cost string) ActivatedAbility {
 	return ActivatedAbility{
-		Label:  "Fossilize " + cost + " (" + cost + ": " + fossilizeText + ")",
-		Cost:   ManaCost(cost),
-		Zones:  []game.ZoneKind{game.ZoneGraveyard},
-		Effect: fossilizeReturn,
+		Label: "Fossilize " + cost + " (" + cost + ": " + fossilizeText + ")",
+		Cost:  ManaCost(cost),
+		Zones: []game.ZoneKind{game.ZoneGraveyard},
+		// It returns a noncreature artifact: no answer to a spell or an
+		// attack (ADR 0142).
+		Purpose: game.Purpose{Answers: game.AnswerValue},
+		Effect:  fossilizeReturn,
 	}
 }
 

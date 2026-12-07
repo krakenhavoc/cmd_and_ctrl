@@ -42,7 +42,7 @@ func init() {
 				if !ok {
 					return nil
 				}
-				if err := effects.PerpetuallyModifyCard(ctx, id, game.AddSubtypesMod("Goat")); err != nil {
+				if err := effects.PerpetuallyModifyCard(ctx, id, game.AddSubtypesMod(ctx.TextSubtype("Goat"))); err != nil {
 					return err
 				}
 				return effects.Do(effects.CheckConjure(name, effects.Conjure{Names: []string{"Goatnap"}, Zone: game.ZoneHand}))(g, item)
