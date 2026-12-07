@@ -270,3 +270,44 @@ func CreaturesYouControlGetPlusXForEachCardYouDrewThisTurn(label string) Effect 
 		return BoostUntilEOT{Match: And(Creature(), YouControl()), Power: n, Toughness: n, Label: label}.Apply(NewContext(g, item))
 	}
 }
+
+// GainsWarpUntilEndOfTurn is "That card gains warp {cost} until end of
+// turn" over one card in its owner's hand (Gravitic Herald, S82 seam
+// S8-09): a stored hand permission over that one instance claimed under
+// the granted-warp key (game.GrantedAltCostWarp), so the cast for `cost`
+// carries warp's exile clause (CR 702.185a) and the warped card may be
+// cast from exile on a later turn. It ends at cleanup with the turn
+// (CR 514.2) and with the card leaving the hand (CR 400.7). The card is
+// cast at its own timing; the printed cost stays available beside it.
+// `sourceName` names the grant. Reports whether the card was still in a
+// hand.
+func GainsWarpUntilEndOfTurn(ctx *Context, cardID uuid.UUID, cost, sourceName string) bool {
+	return ctx.Game.GrantCastPermissionOverCardForEffect(cardID, game.CastPermission{
+		Zone:       game.ZoneHand,
+		AltCostKey: game.GrantedAltCostWarp,
+		Cost:       cost,
+		Duration:   ctx.Game.UntilEndOfTurnDuration(),
+		CastOnly:   true,
+		Source:     ctx.Source(),
+		SourceName: sourceName,
+		Label:      "Warp " + cost,
+	})
+}
+
+// SeekThenItGainsWarpUntilEndOfTurn is "seek a <quality> card. That card
+// gains warp {cost} until end of turn." (Gravitic Herald): the found card
+// goes to its seeker's hand and gains the granted warp there. Finding
+// nothing grants nothing.
+func SeekThenItGainsWarpUntilEndOfTurn(match func(c game.Card) bool, cost, sourceName string) Instruction {
+	return func(ctx *Context) error {
+		ids := SeekPick(ctx, ctx.Controller(), match, 1)
+		if len(ids) == 0 {
+			return nil
+		}
+		if err := ctx.Game.TakeFromLibraryToHandKeyedForEffect(ctx.Controller(), ids, game.KeyedTail{}); err != nil {
+			return err
+		}
+		GainsWarpUntilEndOfTurn(ctx, ids[0], cost, sourceName)
+		return nil
+	}
+}
