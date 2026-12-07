@@ -351,7 +351,6 @@ var staticRowSlots = []staticRowSlot{
 	{field: "LibraryTopVisible", label: libraryTopRows},
 	{field: "HandsRevealed", label: handsRevealedRows},
 	{field: "RevealsChosenPlayersDraws", label: revealsChosenPlayersDrawsRows},
-	{field: "RevealsEveryPlayersDraws", label: revealsEveryPlayersDrawsRows},
 	// S8-15: Triple Threat's and Spice Rack's statics.
 	{field: "OpponentCommanderDamageMultiplier", label: opponentCommanderDamageMultiplierRows},
 	{field: "ChosenPlayerCommanderLimit", label: chosenPlayerCommanderLimitRows},
