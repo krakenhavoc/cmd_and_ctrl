@@ -86,6 +86,7 @@ var permissionFilterDerived = map[string]string{
 	"hunting_velociraptor.go":         "granted prowl (grantedAlternativeCostsLocked)",
 	"quick_sliver.go":                 "standing cast timing (castTimingVerdictLocked)",
 	"korlessa_scale_singer.go":        "standing cast permission (stampStandingPermissionLocked)",
+	"s82_old_f209_helpers.go":         "Sliver Weftwinder's granted warp (grantedAlternativeCostsLocked)",
 }
 
 func TestTokenDescriptionsReadThroughText(t *testing.T) {
