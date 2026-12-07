@@ -44,8 +44,9 @@ func init() {
 		Name:         "The Trivia Mastermind",
 		Completeness: effects.CompletenessFull,
 		Activated: []effects.ActivatedAbility{{
-			Label: "{1}, {T}: Look at the top three cards of your library. Choose one that isn't a playtest card and say its name, then choose power, toughness or mana value. An opponent guesses it; if they're wrong, put the card into your hand. Put the rest on the bottom in any order.",
-			Cost:  effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
+			Label:   "{1}, {T}: Look at the top three cards of your library. Choose one that isn't a playtest card and say its name, then choose power, toughness or mana value. An opponent guesses it; if they're wrong, put the card into your hand. Put the rest on the bottom in any order.",
+			Cost:    effects.Plus(effects.ManaCost("{1}"), effects.TapCost()),
+			Purpose: game.Purpose{Answers: game.AnswerValue},
 			Effect: func(g *game.Game, item *game.StackItem) error {
 				ctx := effects.NewContext(g, item)
 				you := ctx.Controller()
