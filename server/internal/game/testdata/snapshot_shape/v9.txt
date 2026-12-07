@@ -66524,6 +66524,8 @@ pendingChoices[].damageAssignment.TrampleOverPlaneswalkers	bool
 pendingChoices[].declineEndsLoop	bool
 pendingChoices[].declineLabel	string
 pendingChoices[].diceRoll	object
+pendingChoices[].diceRoll.adjust	array
+pendingChoices[].diceRoll.adjust[]	number:int
 pendingChoices[].diceRoll.ignoreLowest	number:int
 pendingChoices[].diceRoll.modifier	number:int
 pendingChoices[].diceRoll.n	number:int
@@ -66532,6 +66534,8 @@ pendingChoices[].diceRoll.ordered[]	object
 pendingChoices[].diceRoll.ordered[].chooser	custom(uuid.UUID)
 pendingChoices[].diceRoll.ordered[].label	string
 pendingChoices[].diceRoll.ordered[].source	custom(uuid.UUID)
+pendingChoices[].diceRoll.passed	array
+pendingChoices[].diceRoll.passed[]	custom(uuid.UUID)
 pendingChoices[].diceRoll.pending	array
 pendingChoices[].diceRoll.pending[]	object
 pendingChoices[].diceRoll.pending[].chooser	custom(uuid.UUID)
@@ -66541,8 +66545,14 @@ pendingChoices[].diceRoll.planar	bool
 pendingChoices[].diceRoll.player	custom(uuid.UUID)
 pendingChoices[].diceRoll.rolls	array
 pendingChoices[].diceRoll.rolls[]	number:int
+pendingChoices[].diceRoll.several	object
+pendingChoices[].diceRoll.several.card	custom(uuid.UUID)
+pendingChoices[].diceRoll.several.dice	array
+pendingChoices[].diceRoll.several.dice[]	number:int
+pendingChoices[].diceRoll.several.slot	number:int
 pendingChoices[].diceRoll.sides	number:int
 pendingChoices[].diceRoll.source	custom(uuid.UUID)
+pendingChoices[].diceRoll.stage	number:int
 pendingChoices[].diceRoll.then	object
 pendingChoices[].diceRoll.then.asked	object
 pendingChoices[].diceRoll.then.asked.controller	custom(uuid.UUID)

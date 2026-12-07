@@ -743,6 +743,11 @@ type CardDef struct {
 	// controller flips (Edgar, King of Figaro's Two-Headed Coin), read from
 	// the battlefield through CatalogAbilityKey; see coin_flip_rules.go.
 	CoinFlipRules []CoinFlipRule
+	// DiceModifiers are this permanent's printed "you may ... to reroll /
+	// increase / decrease a die" (Monitor Monitor, Wall of Fortune), read
+	// from the battlefield through CatalogAbilityKey in a dice roll's modify
+	// window; see dice_modifiers.go.
+	DiceModifiers []DiceModifier
 	// Emblem is the presentation half of an EMBLEM's catalog entry
 	// (CR 114) — its board label and its printed ability text. Set
 	// only on an emblem's own def, the one effects.Register files
@@ -1718,6 +1723,12 @@ func init() {
 	CatalogCoinFlipRules = func(key string) []CoinFlipRule {
 		if d := catalogDef(key); d != nil {
 			return d.CoinFlipRules
+		}
+		return nil
+	}
+	CatalogDiceModifiers = func(key string) []DiceModifier {
+		if d := catalogDef(key); d != nil {
+			return d.DiceModifiers
 		}
 		return nil
 	}

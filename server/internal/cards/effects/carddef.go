@@ -327,6 +327,7 @@ func BuildDef(spec Spec) *game.CardDef {
 		GameEndGates:                               spec.GameEndGates,
 		GameActionReplacements:                     spec.GameActionReplacements,
 		CoinFlipRules:                              spec.CoinFlipRules,
+		DiceModifiers:                              spec.DiceModifiers,
 		WantsDistinctColors:                        spec.WantsDistinctColors,
 		ReadsManaSpent:                             spec.ReadsManaSpent,
 		WantsManaFrom:                              spec.WantsManaFrom,

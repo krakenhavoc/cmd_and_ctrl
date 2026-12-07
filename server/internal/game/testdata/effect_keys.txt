@@ -3378,6 +3378,8 @@ option conspiracy/pre-deal-number
 option contraption/assemble-sprocket
 option contraption/reassemble-sprocket
 option dice/ignore-roll
+option dice/modify
+option dice/modify-more
 option dice/order-replacements
 option meld/order
 option mutate/over-under
