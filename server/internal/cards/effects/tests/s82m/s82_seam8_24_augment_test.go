@@ -173,3 +173,29 @@ func TestS824ZombifiedGraveyardCombineIsNotFromTheHand(t *testing.T) {
 		t.Fatal("the graveyard ability was activated from the hand")
 	}
 }
+
+// The combined activated ability waiting on the stack is restored strictly
+// through JSON, as a deploy restores it, and resolves in the restored game:
+// its row is named by the augment part key, so it needs no new effect key.
+func TestS824CombinedActivatedAbilityRestoresFromTheStack(t *testing.T) {
+	g, me, _ := s709Table(t)
+	engine := s709OnBattlefield(g, me.ID, f154EngineCard())
+	aug := s824Card(me, "Steam-Powered", "Artifact Creature — Construct", s824Steam, nil, 0, 4)
+	me.Hand.PushTop(aug)
+	s709Give(g, me, "C", "C", "C", "C")
+	s709Augment(t, g, me, aug.InstanceID, engine)
+	idx := s824RowIndex(t, g, engine, "{5}:")
+	s709Give(g, me, "C", "C", "C", "C", "C")
+	if err := g.ActivateCatalogAbility(me.ID, engine, idx, game.ActivateAbilityParams{Strict: true}); err != nil {
+		t.Fatal(err)
+	}
+	if len(g.StackMeta) != 1 {
+		t.Fatalf("%d items on the stack, want the activated ability", len(g.StackMeta))
+	}
+	restored := effectstest.RestoreThroughJSON(t, g)
+	rme := restored.Seats[restored.Turn.ActiveSeat]
+	f154Run(t, restored, rme, uuid.Nil)
+	if got := f154Gnomes(restored, rme); got != 1 {
+		t.Fatalf("restored game: %d Gnomes, want 1", got)
+	}
+}
