@@ -734,6 +734,14 @@ type TurnTally struct {
 	// snapshots and undoes with the rest of the tally. Read through
 	// Game.WasDealtNoncombatDamageLastTurn.
 	PrevNoncombatVictims []uuid.UUID `json:"prevNoncombatVictims,omitempty"`
+	// PermanentDamagers are the permanents that dealt damage to a player
+	// this turn, by name and victim, and PrevPermanentDamagers the previous
+	// turn's list, stamped in resetTurnTallyLocked (Herald of Vengeance's
+	// "a permanent that dealt damage to you last turn", S8-30,
+	// damaged_by_name_last_turn.go). Additive: a file without them restores
+	// empty lists (weaker, never stronger).
+	PermanentDamagers     []PermanentDamagerRecord `json:"permanentDamagers,omitempty"`
+	PrevPermanentDamagers []PermanentDamagerRecord `json:"prevPermanentDamagers,omitempty"`
 	// PrevLifeLosers are the players who lost life during the PREVIOUS
 	// turn (Feast on the Fallen's "if an opponent lost life last turn").
 	// Stamped in resetTurnTallyLocked from the turn that is ending, like
@@ -2413,7 +2421,8 @@ func (g *Game) resetTurnTallyLocked() {
 		}
 	}
 	g.TurnTally = TurnTally{FirstEvent: len(g.Events), MonarchAtStart: g.Monarch, PrevNoncombatVictims: prevVictims,
-		PrevLifeLosers: g.lifeLosersThisTurnLocked(g.TurnTally), PrevEnteredCreatures: g.TurnTally.EnteredCreatures}
+		PrevLifeLosers: g.lifeLosersThisTurnLocked(g.TurnTally), PrevEnteredCreatures: g.TurnTally.EnteredCreatures,
+		PrevPermanentDamagers: g.TurnTally.PermanentDamagers}
 	// #628: the loop notice is a claim about THIS turn's resolutions,
 	// so it dies with the counts it was derived from. A table that
 	// stepped its way past a loop by hand starts the next turn with
@@ -2450,6 +2459,8 @@ func cloneTurnTally(t TurnTally) TurnTally {
 	}
 	out.PrevNoncombatVictims = append([]uuid.UUID(nil), t.PrevNoncombatVictims...)
 	out.PrevLifeLosers = append([]uuid.UUID(nil), t.PrevLifeLosers...)
+	out.PermanentDamagers = append([]PermanentDamagerRecord(nil), t.PermanentDamagers...)
+	out.PrevPermanentDamagers = append([]PermanentDamagerRecord(nil), t.PrevPermanentDamagers...)
 	out.EnteredSubtypes = copyStringIntMap(t.EnteredSubtypes)
 	out.EnteredCardTypes = copyStringIntMap(t.EnteredCardTypes)
 	out.EnteredCreatureColors = copyStringIntMap(t.EnteredCreatureColors)
@@ -2588,6 +2599,9 @@ func (turnTallyListener) OnEvent(g *Game, ev Event) {
 		// #5674: how much this source object has dealt to this player,
 		// for "if it has dealt 10 or more damage to that player this turn".
 		g.recordDamagedPlayerLocked(ev)
+		// S8-30: the permanent's name, for "a permanent that dealt
+		// damage to you last turn" (Herald of Vengeance).
+		g.recordPermanentDamagerLocked(ev)
 		// #2105: the life the damage COST, not the damage — infect
 		// damage and damage to a locked life total lose no life.
 		if lost := ev.DamageLifeLoss(); lost > 0 {

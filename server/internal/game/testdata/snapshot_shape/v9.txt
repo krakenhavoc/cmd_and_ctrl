@@ -121083,6 +121083,10 @@ turnTally.noncombatDamage[].spellTypes[]	string
 turnTally.noncombatDamage[].victim	custom(uuid.UUID)
 turnTally.nonlandPermanentsLeft	number:int
 turnTally.nontokenCreaturesDied	number:int
+turnTally.permanentDamagers	array
+turnTally.permanentDamagers[]	object
+turnTally.permanentDamagers[].name	string
+turnTally.permanentDamagers[].victim	custom(uuid.UUID)
 turnTally.permissionTypes	map:string
 turnTally.permissionTypes{}	number:int
 turnTally.phaseStarted	number:int
@@ -121147,6 +121151,10 @@ turnTally.prevLifeLosers	array
 turnTally.prevLifeLosers[]	custom(uuid.UUID)
 turnTally.prevNoncombatVictims	array
 turnTally.prevNoncombatVictims[]	custom(uuid.UUID)
+turnTally.prevPermanentDamagers	array
+turnTally.prevPermanentDamagers[]	object
+turnTally.prevPermanentDamagers[].name	string
+turnTally.prevPermanentDamagers[].victim	custom(uuid.UUID)
 turnTally.replacementsApplied	map:string
 turnTally.replacementsApplied{}	number:int
 turnTally.resolved	map:string
