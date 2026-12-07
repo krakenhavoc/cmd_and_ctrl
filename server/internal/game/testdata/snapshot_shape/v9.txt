@@ -8062,6 +8062,9 @@ frozenEntries[].event.damageTail.sourceLki.MustAssignAsThoughUnblocked	bool
 frozenEntries[].event.damageTail.sourceLki.Name	string
 frozenEntries[].event.damageTail.sourceLki.NoDeathAtZeroToughness	bool
 frozenEntries[].event.damageTail.sourceLki.PTDefined	bool
+frozenEntries[].event.damageTail.sourceLki.PTLockPower	number:int
+frozenEntries[].event.damageTail.sourceLki.PTLockToughness	number:int
+frozenEntries[].event.damageTail.sourceLki.PTLocked	bool
 frozenEntries[].event.damageTail.sourceLki.PTSwitched	bool
 frozenEntries[].event.damageTail.sourceLki.Power	number:int
 frozenEntries[].event.damageTail.sourceLki.PowerGatedGoads	array
@@ -20066,6 +20069,9 @@ frozenEntries[].event.sourceLki.MustAssignAsThoughUnblocked	bool
 frozenEntries[].event.sourceLki.Name	string
 frozenEntries[].event.sourceLki.NoDeathAtZeroToughness	bool
 frozenEntries[].event.sourceLki.PTDefined	bool
+frozenEntries[].event.sourceLki.PTLockPower	number:int
+frozenEntries[].event.sourceLki.PTLockToughness	number:int
+frozenEntries[].event.sourceLki.PTLocked	bool
 frozenEntries[].event.sourceLki.PTSwitched	bool
 frozenEntries[].event.sourceLki.Power	number:int
 frozenEntries[].event.sourceLki.PowerGatedGoads	array
@@ -30133,6 +30139,9 @@ heldCombatDamage.answers[].frame.SourceLKI.MustAssignAsThoughUnblocked	bool
 heldCombatDamage.answers[].frame.SourceLKI.Name	string
 heldCombatDamage.answers[].frame.SourceLKI.NoDeathAtZeroToughness	bool
 heldCombatDamage.answers[].frame.SourceLKI.PTDefined	bool
+heldCombatDamage.answers[].frame.SourceLKI.PTLockPower	number:int
+heldCombatDamage.answers[].frame.SourceLKI.PTLockToughness	number:int
+heldCombatDamage.answers[].frame.SourceLKI.PTLocked	bool
 heldCombatDamage.answers[].frame.SourceLKI.PTSwitched	bool
 heldCombatDamage.answers[].frame.SourceLKI.Power	number:int
 heldCombatDamage.answers[].frame.SourceLKI.PowerGatedGoads	array
@@ -30530,6 +30539,9 @@ lastKnownBattlefield{}.MustAssignAsThoughUnblocked	bool
 lastKnownBattlefield{}.Name	string
 lastKnownBattlefield{}.NoDeathAtZeroToughness	bool
 lastKnownBattlefield{}.PTDefined	bool
+lastKnownBattlefield{}.PTLockPower	number:int
+lastKnownBattlefield{}.PTLockToughness	number:int
+lastKnownBattlefield{}.PTLocked	bool
 lastKnownBattlefield{}.PTSwitched	bool
 lastKnownBattlefield{}.Power	number:int
 lastKnownBattlefield{}.PowerGatedGoads	array
@@ -30931,6 +30943,9 @@ lastKnownPermanents{}[].characteristic.MustAssignAsThoughUnblocked	bool
 lastKnownPermanents{}[].characteristic.Name	string
 lastKnownPermanents{}[].characteristic.NoDeathAtZeroToughness	bool
 lastKnownPermanents{}[].characteristic.PTDefined	bool
+lastKnownPermanents{}[].characteristic.PTLockPower	number:int
+lastKnownPermanents{}[].characteristic.PTLockToughness	number:int
+lastKnownPermanents{}[].characteristic.PTLocked	bool
 lastKnownPermanents{}[].characteristic.PTSwitched	bool
 lastKnownPermanents{}[].characteristic.Power	number:int
 lastKnownPermanents{}[].characteristic.PowerGatedGoads	array
@@ -37864,6 +37879,9 @@ movesAwaitingTokens[].damageTail.sourceLki.MustAssignAsThoughUnblocked	bool
 movesAwaitingTokens[].damageTail.sourceLki.Name	string
 movesAwaitingTokens[].damageTail.sourceLki.NoDeathAtZeroToughness	bool
 movesAwaitingTokens[].damageTail.sourceLki.PTDefined	bool
+movesAwaitingTokens[].damageTail.sourceLki.PTLockPower	number:int
+movesAwaitingTokens[].damageTail.sourceLki.PTLockToughness	number:int
+movesAwaitingTokens[].damageTail.sourceLki.PTLocked	bool
 movesAwaitingTokens[].damageTail.sourceLki.PTSwitched	bool
 movesAwaitingTokens[].damageTail.sourceLki.Power	number:int
 movesAwaitingTokens[].damageTail.sourceLki.PowerGatedGoads	array
@@ -49868,6 +49886,9 @@ movesAwaitingTokens[].sourceLki.MustAssignAsThoughUnblocked	bool
 movesAwaitingTokens[].sourceLki.Name	string
 movesAwaitingTokens[].sourceLki.NoDeathAtZeroToughness	bool
 movesAwaitingTokens[].sourceLki.PTDefined	bool
+movesAwaitingTokens[].sourceLki.PTLockPower	number:int
+movesAwaitingTokens[].sourceLki.PTLockToughness	number:int
+movesAwaitingTokens[].sourceLki.PTLocked	bool
 movesAwaitingTokens[].sourceLki.PTSwitched	bool
 movesAwaitingTokens[].sourceLki.Power	number:int
 movesAwaitingTokens[].sourceLki.PowerGatedGoads	array
@@ -66477,6 +66498,9 @@ pendingChoices[].damageAssignment.SourceLKI.MustAssignAsThoughUnblocked	bool
 pendingChoices[].damageAssignment.SourceLKI.Name	string
 pendingChoices[].damageAssignment.SourceLKI.NoDeathAtZeroToughness	bool
 pendingChoices[].damageAssignment.SourceLKI.PTDefined	bool
+pendingChoices[].damageAssignment.SourceLKI.PTLockPower	number:int
+pendingChoices[].damageAssignment.SourceLKI.PTLockToughness	number:int
+pendingChoices[].damageAssignment.SourceLKI.PTLocked	bool
 pendingChoices[].damageAssignment.SourceLKI.PTSwitched	bool
 pendingChoices[].damageAssignment.SourceLKI.Power	number:int
 pendingChoices[].damageAssignment.SourceLKI.PowerGatedGoads	array
@@ -67712,6 +67736,9 @@ pendingChoices[].divideShield.staged[].lki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].divideShield.staged[].lki.Name	string
 pendingChoices[].divideShield.staged[].lki.NoDeathAtZeroToughness	bool
 pendingChoices[].divideShield.staged[].lki.PTDefined	bool
+pendingChoices[].divideShield.staged[].lki.PTLockPower	number:int
+pendingChoices[].divideShield.staged[].lki.PTLockToughness	number:int
+pendingChoices[].divideShield.staged[].lki.PTLocked	bool
 pendingChoices[].divideShield.staged[].lki.PTSwitched	bool
 pendingChoices[].divideShield.staged[].lki.Power	number:int
 pendingChoices[].divideShield.staged[].lki.PowerGatedGoads	array
@@ -68097,6 +68124,9 @@ pendingChoices[].divideShield.staged[].sourceLki.MustAssignAsThoughUnblocked	boo
 pendingChoices[].divideShield.staged[].sourceLki.Name	string
 pendingChoices[].divideShield.staged[].sourceLki.NoDeathAtZeroToughness	bool
 pendingChoices[].divideShield.staged[].sourceLki.PTDefined	bool
+pendingChoices[].divideShield.staged[].sourceLki.PTLockPower	number:int
+pendingChoices[].divideShield.staged[].sourceLki.PTLockToughness	number:int
+pendingChoices[].divideShield.staged[].sourceLki.PTLocked	bool
 pendingChoices[].divideShield.staged[].sourceLki.PTSwitched	bool
 pendingChoices[].divideShield.staged[].sourceLki.Power	number:int
 pendingChoices[].divideShield.staged[].sourceLki.PowerGatedGoads	array
@@ -75431,6 +75461,9 @@ pendingChoices[].replacementResume.event.damageTail.sourceLki.MustAssignAsThough
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Name	string
 pendingChoices[].replacementResume.event.damageTail.sourceLki.NoDeathAtZeroToughness	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.PTDefined	bool
+pendingChoices[].replacementResume.event.damageTail.sourceLki.PTLockPower	number:int
+pendingChoices[].replacementResume.event.damageTail.sourceLki.PTLockToughness	number:int
+pendingChoices[].replacementResume.event.damageTail.sourceLki.PTLocked	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.PTSwitched	bool
 pendingChoices[].replacementResume.event.damageTail.sourceLki.Power	number:int
 pendingChoices[].replacementResume.event.damageTail.sourceLki.PowerGatedGoads	array
@@ -87435,6 +87468,9 @@ pendingChoices[].replacementResume.event.sourceLki.MustAssignAsThoughUnblocked	b
 pendingChoices[].replacementResume.event.sourceLki.Name	string
 pendingChoices[].replacementResume.event.sourceLki.NoDeathAtZeroToughness	bool
 pendingChoices[].replacementResume.event.sourceLki.PTDefined	bool
+pendingChoices[].replacementResume.event.sourceLki.PTLockPower	number:int
+pendingChoices[].replacementResume.event.sourceLki.PTLockToughness	number:int
+pendingChoices[].replacementResume.event.sourceLki.PTLocked	bool
 pendingChoices[].replacementResume.event.sourceLki.PTSwitched	bool
 pendingChoices[].replacementResume.event.sourceLki.Power	number:int
 pendingChoices[].replacementResume.event.sourceLki.PowerGatedGoads	array
@@ -99519,6 +99555,9 @@ pendingChoices[].targetWalk.frame.lki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].targetWalk.frame.lki.Name	string
 pendingChoices[].targetWalk.frame.lki.NoDeathAtZeroToughness	bool
 pendingChoices[].targetWalk.frame.lki.PTDefined	bool
+pendingChoices[].targetWalk.frame.lki.PTLockPower	number:int
+pendingChoices[].targetWalk.frame.lki.PTLockToughness	number:int
+pendingChoices[].targetWalk.frame.lki.PTLocked	bool
 pendingChoices[].targetWalk.frame.lki.PTSwitched	bool
 pendingChoices[].targetWalk.frame.lki.Power	number:int
 pendingChoices[].targetWalk.frame.lki.PowerGatedGoads	array
@@ -100982,6 +101021,9 @@ pendingChoices[].triggerFrame.lki.MustAssignAsThoughUnblocked	bool
 pendingChoices[].triggerFrame.lki.Name	string
 pendingChoices[].triggerFrame.lki.NoDeathAtZeroToughness	bool
 pendingChoices[].triggerFrame.lki.PTDefined	bool
+pendingChoices[].triggerFrame.lki.PTLockPower	number:int
+pendingChoices[].triggerFrame.lki.PTLockToughness	number:int
+pendingChoices[].triggerFrame.lki.PTLocked	bool
 pendingChoices[].triggerFrame.lki.PTSwitched	bool
 pendingChoices[].triggerFrame.lki.Power	number:int
 pendingChoices[].triggerFrame.lki.PowerGatedGoads	array

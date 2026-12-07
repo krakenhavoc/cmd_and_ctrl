@@ -1311,6 +1311,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModSetBaseToughness: {layer: Layer7PT, subLayer: SubLayer7B_Set},
 	ModModifyPT:         {layer: Layer7PT, subLayer: SubLayer7C_Modify},
 	ModSwitchPT:         {layer: Layer7PT, subLayer: SubLayer7E_Switch},
+	// S8-32: "can't be anything other than N/M" (pt_lock.go).
+	ModLockPT: {layer: Layer7PT, subLayer: SubLayer7B_Set},
 	// #1571
 	ModAddAttackRequirement: {layer: Layer6Ability},
 	// #3172
@@ -2191,6 +2193,9 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 		if problem := hexproofModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
+		if problem := lockPTModProblem(m); problem != "" {
+			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+		}
 		if problem := loseKeywordFamiliesModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
@@ -3041,6 +3046,8 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 		return func(ch *Characteristic, _ *Card, _ *Game, _ *Card) {
 			SwitchPowerAndToughness(ch)
 		}
+	case ModLockPT:
+		return lockPTApply(m.Power, m.Toughness)
 	}
 	return nil
 }

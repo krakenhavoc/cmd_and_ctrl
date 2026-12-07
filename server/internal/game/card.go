@@ -2643,6 +2643,11 @@ func (c Card) CountedPower(use CostPowerUse) int {
 // definition PowerForComparison, CurrentToughness and PowerToughness
 // share, so the three cannot drift.
 func ptWithCounters(eff Characteristic, counters map[string]int) (power, toughness int) {
+	if eff.PTLocked {
+		// pt_lock.go: "can't be anything other than N/M" beats the
+		// counters too (CR 101.2).
+		return eff.PTLockPower, eff.PTLockToughness
+	}
 	power, toughness = eff.Power, eff.Toughness
 	if counters != nil {
 		dp, dt := PTCounterDelta(counters)

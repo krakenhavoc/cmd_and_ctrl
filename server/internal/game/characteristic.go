@@ -684,6 +684,14 @@ type Characteristic struct {
 	// before the switch: it crosses their deltas. Written only through
 	// SwitchPowerAndToughness.
 	PTSwitched bool `json:",omitempty"`
+
+	// PTLocked records that a ModLockPT record applies (pt_lock.go): the
+	// object can't have any power and toughness but PTLockPower and
+	// PTLockToughness, whatever else layer 7 and its counters say (CR
+	// 101.2). Written only by the record's Apply.
+	PTLocked        bool `json:",omitempty"`
+	PTLockPower     int  `json:",omitempty"`
+	PTLockToughness int  `json:",omitempty"`
 }
 
 // SwitchPowerAndToughness is CR 613.4d's switch on a characteristic in
