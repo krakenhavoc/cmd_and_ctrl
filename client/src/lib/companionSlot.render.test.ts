@@ -96,4 +96,41 @@ describe("CompanionSlot", () => {
     );
     expect(container.querySelector(".companion-slot")).toBeNull();
   });
+
+  it("renders a slot and a button for each of several companions (S9-05)", () => {
+    const sent: MenuAction[] = [];
+    const kaldra = (id: string, name: string): CardView =>
+      ({
+        instance_id: id,
+        name,
+        owner: ME,
+        controller: ME,
+        is_companion: true,
+        type_line: "Legendary Artifact — Equipment",
+        special_actions: [
+          { kind: "companion", label: "Put into your hand (companion)", cost: "{3}", available: true },
+        ],
+      }) as CardView;
+    const helm = kaldra("helm", "Helm of Kaldra");
+    const { container } = render(
+      CompanionSlot as never,
+      {
+        seat: {
+          id: ME,
+          name: "Me",
+          companion: helm,
+          companions: [helm, kaldra("shield", "Shield of Kaldra"), kaldra("sword", "Sword of Kaldra")],
+        },
+        onSpecialAction: (a: MenuAction) => sent.push(a),
+      } as never,
+    );
+    expect(container.querySelectorAll(".companion-slot")).toHaveLength(3);
+    const button = container.querySelector<HTMLButtonElement>(
+      "button[aria-label='Pay {3}: put Shield of Kaldra into your hand (companion)']",
+    );
+    expect(button).not.toBeNull();
+    click(button!);
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({ params: { card_id: "shield", kind: "companion" } });
+  });
 });

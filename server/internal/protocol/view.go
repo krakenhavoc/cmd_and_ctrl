@@ -3318,6 +3318,15 @@ type PlayerView struct {
 	// owner's `special_action {kind: "companion"}` names.
 	Companion *CardView `json:"companion,omitempty"`
 
+	// Companions lists EVERY companion this seat has waiting outside the
+	// game, in order, when there is more than one (S9-05, #6479: The
+	// Keeper of Kaldra adds three mid-game). Absent with one or none, so
+	// a seat with a single companion carries only `companion`; when it is
+	// present its first entry is `companion`. Same posture as
+	// `companion`: public, each entry's `special_actions` the owner's
+	// alone.
+	Companions []CardView `json:"companions,omitempty"`
+
 	// Conspiracies are this seat's conspiracy cards in the command zone
 	// (CR 315, #6102, ADR 0227), in the order they were put there. Absent
 	// for a seat with none.
@@ -10686,6 +10695,12 @@ func stampCompanionSpecialActions(g *game.Game, seat *PlayerView, owner uuid.UUI
 		if card, ok := p.CompanionCard(); ok {
 			seat.Companion.SpecialActions = viewOfSpecialActions(g, card, owner, game.ZoneOutside)
 		}
+		cards := p.CompanionCards()
+		for i := range seat.Companions {
+			if i < len(cards) && cards[i].InstanceID.String() == seat.Companions[i].InstanceID {
+				seat.Companions[i].SpecialActions = viewOfSpecialActions(g, cards[i], owner, game.ZoneOutside)
+			}
+		}
 		return
 	}
 }
@@ -12614,6 +12629,13 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		cv := viewOfCard(c)
 		companion = &cv
 	}
+	// S9-05: every companion waiting, when there is more than one.
+	var companions []CardView
+	if all := p.CompanionCards(); len(all) > 1 {
+		for _, c := range all {
+			companions = append(companions, viewOfCard(c))
+		}
+	}
 	// ADR 0227: the conspiracies in the command zone. FilterViewFor
 	// redacts a face-down one for every viewer but its owner.
 	var conspiracies []CardView
@@ -12703,6 +12725,7 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		ManaAbilities:        viewOfPlayerManaAbilities(g, p.ID),
 		Emblems:              emblems,
 		Companion:            companion,
+		Companions:           companions,
 		Conspiracies:         conspiracies,
 		Vanguard:             vanguard,
 		Rank:                 rank,
@@ -13211,6 +13234,17 @@ func FilterViewFor(v GameView, viewerID string) GameView {
 			}
 			c.knowers = nil
 			out.Companion = &c
+		}
+		if len(p.Companions) > 0 {
+			cs := make([]CardView, len(p.Companions))
+			for i, c := range p.Companions {
+				if p.ID != viewerID && !slices.Contains(playingFor, p.ID) {
+					c.SpecialActions = nil
+				}
+				c.knowers = nil
+				cs[i] = c
+			}
+			out.Companions = cs
 		}
 		// ADR 0227: a face-down conspiracy is its owner's to look at
 		// (CR 315.7); its reveal row is the owner's (or the controller's

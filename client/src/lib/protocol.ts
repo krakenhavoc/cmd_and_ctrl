@@ -3292,6 +3292,11 @@ export interface PlayerView {
   // (companion)", kind "companion") for the owner only, and the row
   // sends `special_action { card_id, kind: "companion" }`.
   companion?: CardView;
+  // S9-05 (#6479): every companion this seat has waiting outside the
+  // game, in order, when there is more than one (The Keeper of Kaldra
+  // adds three mid-game). Absent with one or none; when present its first
+  // entry is `companion`. Same posture as `companion`.
+  companions?: CardView[];
   // ADR 0227: this seat's conspiracy cards in the command zone (CR 315).
   // Absent for a seat with none. A face-up one is public; a face-down
   // one (hidden agenda) is redacted for everyone but its owner, who sees
