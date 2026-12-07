@@ -270,3 +270,42 @@ func TestWondrousArchitectTurnsBasicsIntoUrzaLands(t *testing.T) {
 		t.Errorf("no choice: %+v", vs)
 	}
 }
+
+const awokenText = "During deck construction, name a Nephilim card originally printed in Guildpact. Awoken Nephilim has that card's color identity and is a copy of that card in all zones except it's also Legendary."
+
+// Awoken Nephilim is seated as the Nephilim it names, Legendary, with that
+// card's colour identity for the deck checker.
+func TestAwokenNephilimIsACopyOfTheNamedNephilim(t *testing.T) {
+	awoken := withText(basicLegal("Awoken Nephilim", "Legendary Creature — Nephilim"), awokenText)
+	glint := basicLegal("Glint-Eye Nephilim", "Creature — Nephilim", "U", "B", "R")
+	glint.OracleID = uuid.New()
+	glint.Power, glint.Toughness, glint.ManaCost = "2", "2", "{U}{B}{R}"
+	idx := choiceIndex(awoken, glint, basicLegal("Wastes", "Basic Land"), basicLegal("Blue Card", "Instant", "U"))
+	entries, err := ParseText("Commander:\n1 Awoken Nephilim {choice: glint-eye nephilim}\nDeck:\n1 Blue Card\n98 Wastes\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := Resolve(idx, "", entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := Validate(list, game.FormatCommander); err != nil {
+		t.Fatalf("Validate (a blue card under a Grixis identity): %v", err)
+	}
+	cmd := list.ToGameCards()[0]
+	if cmd.Name != "Glint-Eye Nephilim" || cmd.OracleID != glint.OracleID.String() || !cmd.IsCommander ||
+		!strings.HasPrefix(cmd.TypeLine, "Legendary Creature") || cmd.Power != 2 || cmd.ManaCost != "{U}{B}{R}" {
+		t.Errorf("seated %+v", cmd)
+	}
+	if cmd.ScryfallID != list.Commanders[0].ID.String() {
+		t.Error("the seated copy lost Awoken Nephilim's own picture")
+	}
+	// A card that is no Guildpact Nephilim is refused; so is no choice.
+	for _, bad := range []string{"1 Awoken Nephilim {choice: Wastes}\n", "1 Awoken Nephilim\n"} {
+		entries, _ := ParseText(bad)
+		list, _ := Resolve(idx, "", entries)
+		if vs := deckChoiceViolations(list); len(vs) != 1 {
+			t.Errorf("%q: %+v", bad, vs)
+		}
+	}
+}

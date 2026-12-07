@@ -94,6 +94,10 @@ type deckChoiceRule struct {
 	// to become that card": each value is "<basic land>=<card>", and every
 	// such basic land card in the deck is seated as that card.
 	becomes bool
+	// copyOf is Awoken Nephilim's "name a <card> ... is a copy of that
+	// card in all zones except it's also Legendary": the one value names
+	// the card, which the deck checker and the game read in its place.
+	copyOf bool
 	// collegeIdentity is the Rover's "This card has the color identity
 	// of the college chosen this way": the first value is a college.
 	collegeIdentity bool
@@ -116,7 +120,18 @@ var LorwynCreatureTypes = []string{"Elemental", "Elf", "Faerie", "Giant", "Gobli
 // card become.
 var architectTargets = []string{"Urza's Mine", "Urza's Power Plant", "Urza's Tower"}
 
+// GuildpactNephilim are the Nephilim cards originally printed in Guildpact,
+// the cards Awoken Nephilim may name.
+var GuildpactNephilim = []string{"Dune-Brood Nephilim", "Glint-Eye Nephilim", "Ink-Treader Nephilim", "Witch-Maw Nephilim", "Yore-Tiller Nephilim"}
+
 var deckChoiceRules = []deckChoiceRule{
+	{
+		// Awoken Nephilim.
+		phrase:    "During deck construction, name a Nephilim card originally printed in Guildpact",
+		want:      "a Nephilim card first printed in Guildpact, e.g. {choice: Glint-Eye Nephilim}",
+		normalize: choiceGuildpactNephilim,
+		copyOf:    true,
+	},
 	{
 		// The Wondrous Architect.
 		phrase:        "you may choose a basic land card to become that card before the game begins",
@@ -250,6 +265,19 @@ func choiceCollegeAndType(vals []string) ([]string, bool) {
 	return []string{college, typ}, true
 }
 
+// choiceGuildpactNephilim reads one Guildpact Nephilim's name.
+func choiceGuildpactNephilim(vals []string) ([]string, bool) {
+	if len(vals) != 1 {
+		return nil, false
+	}
+	for _, n := range GuildpactNephilim {
+		if strings.EqualFold(n, vals[0]) {
+			return []string{n}, true
+		}
+	}
+	return nil, false
+}
+
 // choiceBasicBecomes reads "<basic>=<Urza land>" pairs: each Urza land at
 // most once, each basic land name at most once. Whether the name is a basic
 // land card is Resolve's to check against the index.
@@ -330,6 +358,23 @@ func (l *List) applyDeckChoice(idx *cards.Index, c *cards.Card, written []string
 	}
 	if rule.becomes && !l.resolveBecomes(idx, c, vals, isCommander) {
 		return
+	}
+	if rule.copyOf {
+		named, ok := idx.FindByName(vals[0])
+		if !ok {
+			l.badChoices = append(l.badChoices, Violation{
+				Code:    CodeDeckChoice,
+				Card:    c.Name,
+				Message: fmt.Sprintf("%q: %q is not in the card index", c.Name, vals[0]),
+			})
+			return
+		}
+		if l.copiesAs == nil {
+			l.copiesAs = map[string]cards.Card{}
+		}
+		l.copiesAs[key] = named
+		// "Awoken Nephilim has that card's color identity."
+		c.ColorIdentity = append([]string(nil), named.ColorIdentity...)
 	}
 	if l.Choices == nil {
 		l.Choices = map[string][]string{}

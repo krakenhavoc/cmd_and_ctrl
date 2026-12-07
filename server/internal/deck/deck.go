@@ -115,6 +115,9 @@ type List struct {
 	// becomes maps a basic land card's lower-case name to the card it is
 	// seated as (The Wondrous Architect's choice, deck_choices.go).
 	becomes map[string]cards.Card
+	// copiesAs maps a card's deck-choice key to the card it is a copy of
+	// in every zone (Awoken Nephilim's choice, deck_choices.go).
+	copiesAs map[string]cards.Card
 
 	// ParsedAt is wall-clock time when this list was resolved against
 	// the Scryfall index. The validator uses this to cross-check
@@ -370,7 +373,7 @@ func hasCompanionLine(text string) bool {
 func (l *List) ToGameCards() []game.Card {
 	out := make([]game.Card, 0, len(l.Commanders)+len(l.Mainboard)+len(l.Sideboard)+1)
 	for _, c := range l.Commanders {
-		out = append(out, toGameCard(c, true))
+		out = append(out, l.seatedCard(c, true))
 	}
 	for _, c := range l.Mainboard {
 		// S9-07: a basic land card the commander's choice turns into
@@ -378,15 +381,15 @@ func (l *List) ToGameCards() []game.Card {
 		if into, ok := l.becomes[strings.ToLower(c.Name)]; ok && isBasicLand(c) {
 			c = into
 		}
-		out = append(out, toGameCard(c, false))
+		out = append(out, l.seatedCard(c, false))
 	}
 	if l.Companion != nil {
-		companion := toGameCard(*l.Companion, false)
+		companion := l.seatedCard(*l.Companion, false)
 		companion.IsCompanion = true
 		out = append(out, companion)
 	}
 	for _, c := range l.SeatedSideboard() {
-		card := toGameCard(c, false)
+		card := l.seatedCard(c, false)
 		card.IsSideboard = true
 		out = append(out, card)
 	}
@@ -416,6 +419,23 @@ func (l *List) ToGameCards() []game.Card {
 				out[i].DeckChoices = append([]string(nil), ch...)
 			}
 		}
+	}
+	return out
+}
+
+// seatedCard is toGameCard with the deck's choices applied (S82 seam
+// S9-07): a card that is a copy of the card its choice names in every zone
+// (Awoken Nephilim) is seated as that card, "except it's also Legendary",
+// keeping its own printing's picture.
+func (l *List) seatedCard(c cards.Card, isCommander bool) game.Card {
+	named, ok := l.copiesAs[deckChoiceKey(c)]
+	if !ok {
+		return toGameCard(c, isCommander)
+	}
+	out := toGameCard(named, isCommander)
+	out.ScryfallID = c.ID.String()
+	if !strings.Contains(out.TypeLine, "Legendary") {
+		out.TypeLine = "Legendary " + out.TypeLine
 	}
 	return out
 }

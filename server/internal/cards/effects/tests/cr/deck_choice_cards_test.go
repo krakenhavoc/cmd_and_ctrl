@@ -404,3 +404,42 @@ func TestWondrousArchitectAttacksMakesAnotherCopy(t *testing.T) {
 		t.Errorf("tokens after the attack: %v, want one", toks)
 	}
 }
+
+// Every card this seam built is registered Full with no caveats.
+func TestDeckChoiceCardsAreRegisteredFull(t *testing.T) {
+	for oracle, name := range map[string]string{
+		crypticSpiresOracle:                    "Cryptic Spires",
+		unknownEventShoresOracle:               "Unknown Event Shores",
+		generationalHistorianOracle:            "The Generational Historian",
+		theMysteryBoosterOracle:                "The Mystery Booster",
+		strixhavenLorwynRoverOracle:            "The Strixhaven-Lorwyn Rover",
+		wondrousArchitectOracle:                "The Wondrous Architect",
+		"b890b2d4-4baa-4be6-996f-5333a4a767c8": "Awoken Nephilim",
+	} {
+		effectstest.StdRegisteredFull(t, oracle, name)
+	}
+}
+
+// Awoken Nephilim is seated as the Nephilim it names with Legendary added
+// (deck.List.seatedCard): on the battlefield it is legendary, and the
+// named card's catalog entry runs its abilities.
+func TestAwokenNephilimSeatedAsALegendaryCopy(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	const glintEye = "Glint-Eye Nephilim"
+	def, ok := effects.Lookup("d6b6d965-1401-4566-adb3-90b03218af8d")
+	if !ok {
+		t.Fatalf("%s is not a catalog card", glintEye)
+	}
+	id := effectstest.PushBattlefieldCardWithTimestamp(g, game.Card{
+		InstanceID: uuid.New(), Name: glintEye, TypeLine: "Legendary Creature — Nephilim",
+		OracleID: def.OracleID, Power: 2, Toughness: 2, Owner: me.ID, Controller: me.ID,
+	})
+	c := effectstest.B12Card(t, g, id)
+	if !c.HasSupertype("Legendary") {
+		t.Error("the seated copy is not legendary")
+	}
+	if got, ok := effects.Lookup(c.OracleID); !ok || got.Name != glintEye {
+		t.Errorf("the seated copy runs %q, want %s's entry", got.Name, glintEye)
+	}
+}
