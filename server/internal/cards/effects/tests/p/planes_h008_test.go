@@ -273,3 +273,85 @@ func TestMysteriousPlanetChaosPutsCountersAndUntaps(t *testing.T) {
 		}
 	}
 }
+
+// --- Talon Gates ------------------------------------------------------------
+
+var h008Talon = effectstest.PlaneFixture{Oracle: "c85d3740-8c8d-4fef-ad33-a6f446b883ac", Name: "Talon Gates", TypeLine: "Plane — Dominaria"}
+
+func h008Exiled(g *game.Game, id uuid.UUID) (game.Card, bool) {
+	for _, c := range g.Exile.Cards {
+		if c.InstanceID == id {
+			return c, true
+		}
+	}
+	return game.Card{}, false
+}
+
+func TestTalonGatesIsRegisteredFull(t *testing.T) {
+	requirePlaneRegisteredFull(t, h008Talon)
+}
+
+func TestTalonGatesSuspendsANonlandCardAtSorceryTimingForItsManaValue(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, h008Talon)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	instant := effectstest.HandSpell(me, "Test Bolt", "Instant", "{1}{R}")
+	sorcery := effectstest.HandSpell(me, "Test Rift", "Sorcery", "{2}{R}")
+	free := effectstest.HandSpell(me, "Test Ornithopter", "Artifact Creature — Thopter", "{0}")
+	land := effectstest.HandSpell(me, "Test Land", "Land", "")
+	theirs := effectstest.HandSpell(opp, "Their Rift", "Sorcery", "{2}{R}")
+	take := func(p uuid.UUID, id uuid.UUID) error {
+		return g.PerformSpecialAction(p, id, game.SpecialActionSuspend, game.SpecialActionParams{Strict: true, Cost: game.GrantedSuspendCost})
+	}
+	// The draw step is no sorcery's time, even for an instant.
+	if err := take(me.ID, instant); err == nil {
+		t.Fatal("exiled an instant with Talon Gates during the draw step")
+	}
+	effectstest.AdvanceToMain(t, g)
+	if err := take(me.ID, land); err == nil {
+		t.Fatal("exiled a land with Talon Gates")
+	}
+	if err := take(opp.ID, theirs); err == nil {
+		t.Fatal("a player who is not the planar controller used Talon Gates")
+	}
+	for _, tc := range []struct {
+		id       uuid.UUID
+		counters int
+	}{{sorcery, 3}, {instant, 2}, {free, 0}} {
+		if err := take(me.ID, tc.id); err != nil {
+			t.Fatalf("take: %v", err)
+		}
+		c, ok := h008Exiled(g, tc.id)
+		if !ok {
+			t.Fatalf("the card is not in exile")
+		}
+		if c.Counters[game.CounterTime] != tc.counters || !game.CardHasSuspend(c) {
+			t.Errorf("%s: %d time counters, suspend %v; want %d and suspend", c.Name, c.Counters[game.CounterTime], game.CardHasSuspend(c), tc.counters)
+		}
+		if got := game.CardIsSuspended(c); got != (tc.counters > 0) {
+			t.Errorf("%s: suspended %v", c.Name, got)
+		}
+	}
+	// The enumerator offers the opponent nothing from Talon Gates.
+	for _, m := range legal.EnumerateFor(g, opp.ID) {
+		if m.Type == legal.TypeSpecialAction && m.Source == theirs {
+			t.Error("the enumerator offers Talon Gates to a player who is not the planar controller")
+		}
+	}
+}
+
+func TestTalonGatesChaosRemovesTwoTimeCounters(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, h008Talon)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	rift := effectstest.HandSpell(me, "Test Rift", "Sorcery", "{3}{R}{R}")
+	if err := g.PerformSpecialAction(me.ID, rift, game.SpecialActionSuspend, game.SpecialActionParams{Strict: true, Cost: game.GrantedSuspendCost}); err != nil {
+		t.Fatalf("take: %v", err)
+	}
+	rollChaos(t, g, me.ID)
+	h008Settle(t, g)
+	c, ok := h008Exiled(g, rift)
+	if !ok || c.Counters[game.CounterTime] != 3 {
+		t.Fatalf("after chaos the card has %d time counters (in exile %v), want 3", c.Counters[game.CounterTime], ok)
+	}
+}

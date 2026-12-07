@@ -10749,7 +10749,7 @@ func viewOfSpecialActions(g *game.Game, card game.Card, owner uuid.UUID, zone ga
 			Kind:      string(sa.Kind),
 			Label:     sa.Label,
 			Cost:      sa.Cost,
-			Available: g.SpecialActionTimingOKLocked(owner, card, sa.Kind),
+			Available: g.SpecialActionOfferTimingOKLocked(owner, card, sa),
 			Door:      game.DoorName(sa.Door),
 			Route:     string(sa.Route),
 		}

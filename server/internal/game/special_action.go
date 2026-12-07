@@ -246,6 +246,17 @@ type SpecialAction struct {
 	// the payload.
 	PayLife int
 
+	// GrantedSuspend is a suspend offer a plane's SpecialActionGrant makes
+	// on a nonland card in its controller's hand (S9-02, Talon Gates:
+	// "Any time you could cast a sorcery, you may exile a nonland card
+	// from your hand with X time counters on it, where X is its mana
+	// value. If the exiled card doesn't have suspend, it gains suspend."):
+	// taken any time its actor could cast a sorcery, whatever the card's
+	// own casting window (SpecialActionOfferTimingOKLocked), for no cost,
+	// with Counters time counters (zero for a card of mana value 0), and
+	// the card gains suspend in exile if it has none.
+	GrantedSuspend bool
+
 	// CommanderTax is a suspend offer whose "command tax applies to the
 	// suspend" (S8-15, Commander Suspend, commander_followups.go). It is
 	// declared with Zone set to the command zone: taken there on a
@@ -474,6 +485,19 @@ type SpecialActionParams struct {
 // casting window.
 //
 // Caller must hold g.mu.
+// SpecialActionOfferTimingOKLocked is SpecialActionTimingOKLocked for one
+// offer: the kind's window, except that a GrantedSuspend offer (Talon
+// Gates) is taken "any time you could cast a sorcery" (S9-02). The engine,
+// the legal-move enumerator and the view all ask through it.
+//
+// Caller must hold g.mu.
+func (g *Game) SpecialActionOfferTimingOKLocked(playerID uuid.UUID, card Card, sa SpecialAction) bool {
+	if sa.GrantedSuspend {
+		return g.SorcerySpeedOpenLocked(playerID)
+	}
+	return g.SpecialActionTimingOKLocked(playerID, card, sa.Kind)
+}
+
 func (g *Game) SpecialActionTimingOKLocked(playerID uuid.UUID, card Card, kind SpecialActionKind) bool {
 	switch kind {
 	case SpecialActionForetell:
@@ -784,7 +808,7 @@ func (g *Game) PerformSpecialAction(playerID, cardID uuid.UUID, kind SpecialActi
 	if perform == nil {
 		return ErrSpecialActionNotOffered
 	}
-	if !g.SpecialActionTimingOKLocked(playerID, card, kind) {
+	if !g.SpecialActionOfferTimingOKLocked(playerID, card, taken) {
 		return ErrSpecialActionTiming
 	}
 	// #1341: a special action is its own CR 116.2 event, so it opens
