@@ -579,6 +579,9 @@ func lastKnownSourceCharacteristics(rec PermanentInfo) *Characteristic {
 	ch.SourceCounters = copyCounterMap(rec.Counters)
 	ch.SourcePrinted = rec.Printed
 	stampLastKnownOracleFacts(ch, rec.Copiable)
+	if rec.Printed != nil {
+		ch.SourceArtTags, ch.SourceArtTagged = rec.Printed.ArtTags, rec.Printed.ArtTagged
+	}
 	return ch
 }
 

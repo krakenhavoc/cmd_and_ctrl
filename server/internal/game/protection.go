@@ -36,6 +36,7 @@ package game
 // See docs/decisions/0072-protection.md.
 
 import (
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -338,7 +339,25 @@ const (
 	// whose power, toughness or abilities differ from its printed ones
 	// (modified.go, Characteristic.SourceModified). Appended last.
 	ProtectionQualityModifiedCreatures
+	// ProtectionQualityArtTag is a quality of the source's artwork: Value is
+	// a Scryfall Tagger slug (cards/art_tags.json) the art is known to show.
+	// "Protection from loose lips" (Knight of the Kitchen Sink, Unstable:
+	// "Nothing with an open mouth in its artwork can block, target, deal
+	// damage to, or attach to this creature.") is the slug "open-mouth". An
+	// artwork whose tags are unknown is not stopped. S82 GAP9, owner answer
+	// Q25 (b). Appended last.
+	ProtectionQualityArtTag
 )
+
+// ProtectionFromLooseLips is the token for "protection from loose lips"
+// (Knight of the Kitchen Sink): nothing with an open mouth in its artwork.
+const ProtectionFromLooseLips = protectionPrefix + "loose lips"
+
+// protectionArtQualities maps an art quality's printed words to the Tagger
+// slug it reads.
+var protectionArtQualities = map[string]string{
+	"loose lips": "open-mouth",
+}
 
 // ProtectionFromModifiedCreatures is the token for "protection from
 // modified creatures" (Louvaq, the Aberrant).
@@ -521,6 +540,8 @@ func (k ProtectionQualityKind) String() string {
 		return "name_sticker_letter"
 	case ProtectionQualityModifiedCreatures:
 		return "modified_creatures"
+	case ProtectionQualityArtTag:
+		return "art_tag"
 	}
 	return ""
 }
@@ -855,6 +876,11 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityNameStickerLetter, Printed: printed}, true
 	case "modified creatures":
 		return ProtectionQuality{Kind: ProtectionQualityModifiedCreatures, Printed: printed}, true
+	}
+	if slug, ok := protectionArtQualities[lower]; ok {
+		return ProtectionQuality{Kind: ProtectionQualityArtTag, Value: slug, Printed: printed}, true
+	}
+	switch lower {
 	case protectionColorless:
 		return ProtectionQuality{Kind: ProtectionQualityColorless, Printed: printed}, true
 	}
@@ -1386,6 +1412,8 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 			return unicode.IsLetter(r) && strings.ContainsRune(q.Value, unicode.ToLower(r))
 		}
 		return false
+	case ProtectionQualityArtTag:
+		return src.SourceArtTagged && slices.ContainsFunc(src.SourceArtTags, func(t string) bool { return strings.EqualFold(t, q.Value) })
 	case ProtectionQualityColorless:
 		// CR 105.2c. The snapshot's colours are the post-layer ones, so
 		// an artifact an effect made red is not colourless and a
@@ -1562,6 +1590,8 @@ func stampSourceFacts(ch *Characteristic, c *Card, x int) {
 	f, _ := CardOracleFacts(*c)
 	ch.SourceRollsDie = f.RollsDie
 	ch.SourceHybridCost = !c.FaceDown && ManaCostHasHybrid(manaCostForValue(*c))
+	// What its artwork shows, for the face that is up (S82 GAP9, Q25 b).
+	ch.SourceArtTags, ch.SourceArtTagged = c.printedArt()
 }
 
 // stampLastKnownOracleFacts writes the S8-12 source facts of a departed

@@ -148,3 +148,27 @@ func SwapArtTagsForTest(f ArtTagsFile) (restore func()) {
 	artTags, artTagsErr = f, nil
 	return func() { artTags, artTagsErr = prev, prevErr }
 }
+
+// PrintingArtTagsHook is the game.PrintingArtTags hook over idx (S82 GAP9,
+// owner answer Q25 (b)): a Scryfall printing id, a card's or a token's, to
+// its illustration and that artwork's tags. A printing the index does not
+// hold, or one with no illustration, answers ("", nil, false). A nil idx
+// yields a nil func, which leaves the hook unset.
+func PrintingArtTagsHook(idx *Index) func(scryfallID string) (string, []string, bool) {
+	if idx == nil {
+		return nil
+	}
+	return func(scryfallID string) (string, []string, bool) {
+		id, err := uuid.Parse(scryfallID)
+		if err != nil {
+			return "", nil, false
+		}
+		c, ok := idx.Get(id)
+		if !ok {
+			return "", nil, false
+		}
+		illustration := c.PrintedIllustrationID()
+		tags, tagged := ArtTagsOf(illustration)
+		return illustration, tags, tagged
+	}
+}
