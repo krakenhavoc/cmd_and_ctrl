@@ -55,6 +55,37 @@ type CatalogCardFilter struct {
 	// read never matches it.
 	LessThanManaValue    int
 	HasLessThanManaValue bool
+
+	// The pool filters of S82 GAP8 seam S8-03 (#6479), each read from the
+	// card index's own record of the card (CatalogCardFacts):
+
+	// NameContains is "with the word <w> in its name" (The Urza Finder),
+	// case-insensitive; empty is any.
+	NameContains string
+	// Colors, with HasColors, is "exactly these colours" as WUBRG letters
+	// ("a Grixis card": U, B and R; none is a colourless card). The order
+	// does not matter.
+	Colors    []string
+	HasColors bool
+	// LegalIn is "legal in <format>" ("Vintage-legal": vintage): the card is
+	// legal or restricted in at least one of the named formats (Scryfall's
+	// legality keys). Empty is any.
+	LegalIn []string
+	// OriginalSet is "from the <set> expansion" read as the set the card was
+	// first printed in (Scryfall set code, "leg"); empty is any.
+	OriginalSet string
+	// GameChanger is "a game changer": Scryfall's game_changer flag, the
+	// Commander format's list.
+	GameChanger bool
+	// Supertype is a supertype the card has ("legendary"), read as CardType
+	// is; empty is any.
+	Supertype string
+	// ManaCost is "with an identical mana cost" (Killer Cosplay) or "with
+	// the same mana cost" (Maelstrom Archangel Avatar): the printed mana
+	// cost, symbol for symbol in any order (CR 202.1). With HasManaCost an
+	// empty ManaCost is "no mana cost" (CR 202.1b).
+	ManaCost    string
+	HasManaCost bool
 }
 
 // CatalogCardFacts are the characteristics a CatalogCardFilter reads of one
@@ -69,12 +100,25 @@ type CatalogCardFacts struct {
 	// cost could not be read.
 	ManaValue      int
 	ManaValueKnown bool
+	// Name and Colors are the printed name and colour letters (S8-03).
+	Name   string
+	Colors []string
+	// Legal lists the formats the card is legal or restricted in, from the
+	// card index; OriginalSet is the code of the set it was first printed
+	// in; GameChanger is Scryfall's game_changer flag. A template alone does
+	// not carry them (FactsOfCatalogCard leaves them empty); the server's
+	// pool fills them (deck.Collection).
+	Legal       []string
+	OriginalSet string
+	GameChanger bool
+	// ManaCost is the printed mana cost, as the template carries it.
+	ManaCost string
 }
 
 // FactsOfCatalogCard reads a template's CatalogCardFacts.
 func FactsOfCatalogCard(c Card) CatalogCardFacts {
 	mv, ok := c.ParsedManaValue()
-	return CatalogCardFacts{OracleID: c.OracleID, TypeLine: c.TypeLine, ManaValue: mv, ManaValueKnown: ok}
+	return CatalogCardFacts{OracleID: c.OracleID, TypeLine: c.TypeLine, ManaValue: mv, ManaValueKnown: ok, Name: c.Name, Colors: c.Colors, ManaCost: c.ManaCost}
 }
 
 // Matches reports whether a card with these facts has the filter's quality.
@@ -100,7 +144,89 @@ func (f CatalogCardFilter) Matches(c CatalogCardFacts) bool {
 	if f.HasLessThanManaValue && (!c.ManaValueKnown || c.ManaValue >= f.LessThanManaValue) {
 		return false
 	}
+	if f.NameContains != "" && !strings.Contains(strings.ToLower(c.Name), strings.ToLower(f.NameContains)) {
+		return false
+	}
+	if f.HasColors && !sameColorLetters(c.Colors, f.Colors) {
+		return false
+	}
+	if len(f.LegalIn) > 0 && !anyFoldIn(f.LegalIn, c.Legal) {
+		return false
+	}
+	if f.OriginalSet != "" && !strings.EqualFold(f.OriginalSet, c.OriginalSet) {
+		return false
+	}
+	if f.GameChanger && !c.GameChanger {
+		return false
+	}
+	if f.Supertype != "" && !typeLineHas(c.TypeLine, f.Supertype) {
+		return false
+	}
+	if f.HasManaCost && !SameManaCost(c.ManaCost, f.ManaCost) {
+		return false
+	}
 	return true
+}
+
+// SameManaCost is whether two printed mana costs are identical: the same
+// symbols, each as many times, in any order and case (CR 202.1). "{2}{G}"
+// and "{G}{2}" are the same cost; "{1}{1}{G}" is read symbol by symbol and so
+// is not "{2}{G}". An empty cost is the same only as another empty one
+// (CR 202.1b: a card with no mana cost).
+func SameManaCost(a, b string) bool {
+	count := func(s string) map[string]int {
+		m := map[string]int{}
+		for _, sym := range strings.SplitAfter(strings.ToUpper(strings.ReplaceAll(s, " ", "")), "}") {
+			if sym != "" {
+				m[sym]++
+			}
+		}
+		return m
+	}
+	ca, cb := count(a), count(b)
+	if len(ca) != len(cb) {
+		return false
+	}
+	for k, n := range ca {
+		if cb[k] != n {
+			return false
+		}
+	}
+	return true
+}
+
+// sameColorLetters is whether two colour-letter lists name the same set of
+// colours, in any order and case.
+func sameColorLetters(a, b []string) bool {
+	set := func(l []string) map[string]bool {
+		m := map[string]bool{}
+		for _, x := range l {
+			m[strings.ToUpper(strings.TrimSpace(x))] = true
+		}
+		return m
+	}
+	sa, sb := set(a), set(b)
+	if len(sa) != len(sb) {
+		return false
+	}
+	for k := range sa {
+		if !sb[k] {
+			return false
+		}
+	}
+	return true
+}
+
+// anyFoldIn is whether any of `want` is in `have`, case-insensitively.
+func anyFoldIn(want, have []string) bool {
+	for _, w := range want {
+		for _, h := range have {
+			if strings.EqualFold(w, h) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // catalogSubtypeHas is whether the type line prints `subtype` after a dash on

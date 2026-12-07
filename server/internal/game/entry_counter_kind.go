@@ -118,8 +118,9 @@ func (g *Game) settleEntryCountersByDefaultLocked(ev *ReplacementEvent, kinds []
 // the same question is asked again with one fewer; after the last, the
 // apply-loop is re-entered (CR 616.1f) and the settled entry is landed.
 //
-// An out-of-range index, or an option that does not name a P/T counter,
-// is refused with the prompt still open.
+// An out-of-range index, or an option that names neither a P/T counter
+// nor a keyword counter (CR 122.1b; Red and Black Legac's deathtouch or
+// first strike, S8-05), is refused with the prompt still open.
 //
 // Caller must NOT hold g.mu.
 func (g *Game) ResolveEntryCounterKind(choiceID, chooserID uuid.UUID, index int) error {
@@ -142,7 +143,7 @@ func (g *Game) ResolveEntryCounterKind(choiceID, chooserID uuid.UUID, index int)
 		return ErrInvalidParam
 	}
 	kind := choice.PickOptions[index].Label
-	if _, _, ok := ParsePTCounter(kind); !ok {
+	if _, _, ok := ParsePTCounter(kind); !ok && !IsKeywordCounter(kind) {
 		return ErrInvalidParam
 	}
 	frame := choice.replacementResume

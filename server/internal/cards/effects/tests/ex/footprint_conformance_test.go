@@ -53,6 +53,9 @@ type conformanceCase struct {
 	setup func(t *testing.T, g *game.Game, me *game.Player, src uuid.UUID)
 	// x is the item's XValue, as XFromCast stamps it (CreateXByXToken).
 	x int
+	// amount is the item's Params.Amount, as a row's Build freezes it
+	// (Gap8DrainItemAmount).
+	amount int
 }
 
 // ifCase is an If case: its condition is made to hold by setup, and its
@@ -88,6 +91,7 @@ var footprintConformanceCases = map[string]conformanceCase{
 	"DamageController:departed": {step: effects.DamageController{N: 2}, departed: true},
 	"TargetPlayerLosesLife":     {step: effects.TargetPlayerLosesLife{N: 2}, targetPlayer: true},
 	"EachOpponentLosesLife":     {step: effects.EachOpponentLosesLife{N: 2}},
+	"Gap8DrainItemAmount":       {step: effects.Gap8DrainItemAmount{}, amount: 2},
 	"ExileChosenTarget":         {step: effects.ExileChosenTarget{}, target: true},
 	"GainLifeEqualToSubject": {
 		step: effects.GainLifeEqualToSubject{Stat: effects.SubjectToughness}, subject: true,
@@ -383,6 +387,7 @@ func TestFootprintStepsDoOnlyWhatTheyDeclare(t *testing.T) {
 				item.Targets = []game.TargetRef{{Kind: game.TargetCard, ID: victim}}
 			}
 			item.XValue = c.x
+			item.Params.Amount = c.amount
 			if c.targetPlayer {
 				item.Targets = []game.TargetRef{{Kind: game.TargetPlayer, ID: opp.ID}}
 			}

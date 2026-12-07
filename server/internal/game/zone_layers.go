@@ -188,8 +188,10 @@ func (g *Game) zoneLayerSourcesLocked() []zoneLayerSource {
 	}
 	// A card in a command zone works from there too (a vanguard's statics,
 	// CR 902.7, ADR 0232: Seshiro the Anointed Avatar's chosen type for
-	// creature spells and creature cards).
-	g.forEachEmblemLocked(func(src *Card) bool {
+	// creature spells and creature cards), and so does a face-up plane
+	// (CR 901.7; S82 gap8 g003: Mycosynthwave's colourless cards in every
+	// zone).
+	g.forEachCommandSourceLocked(func(src *Card) bool {
 		gather(src)
 		return true
 	})

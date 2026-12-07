@@ -747,6 +747,31 @@ const conjurableRecordsJSON = `[
 		"toughness": "1"
 	},
 	{
+		"id": "b8aa428c-5a77-444f-b75e-a113e46fe4e0",
+		"oracle_id": "c552bd73-ce75-40fd-9d80-9e90b6f45274",
+		"name": "Flamebraider",
+		"layout": "normal",
+		"type_line": "Creature — Elemental Bard",
+		"mana_cost": "{1}{R}",
+		"cmc": 2.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "{T}: Add two mana in any combination of colors. Spend this mana only to cast Elemental spells or activate abilities of Elemental sources.",
+		"power": "2",
+		"toughness": "2",
+		"produced_mana": [
+			"B",
+			"G",
+			"R",
+			"U",
+			"W"
+		]
+	},
+	{
 		"id": "431eca69-ba8c-47c8-a325-22a844f83e80",
 		"oracle_id": "f3c7af78-a77d-4134-82a2-a5ce84285a84",
 		"name": "Flooded Strand",
@@ -816,6 +841,22 @@ const conjurableRecordsJSON = `[
 			"Repartee"
 		],
 		"oracle_text": "Exalted\nRepartee — Whenever you cast an instant or sorcery spell that targets a creature, conjure a card named Glorifying Verse into your hand."
+	},
+	{
+		"id": "7d8dbec5-ae71-4f82-898a-b930ec677403",
+		"oracle_id": "060e7187-0c7d-4022-9a1f-36a6f75314ca",
+		"name": "Goatnap",
+		"layout": "normal",
+		"type_line": "Sorcery",
+		"mana_cost": "{2}{R}",
+		"cmc": 3.0,
+		"colors": [
+			"R"
+		],
+		"color_identity": [
+			"R"
+		],
+		"oracle_text": "Gain control of target creature until end of turn. Untap that creature. It gains haste until end of turn. If that creature is a Goat, it also gets +3/+0 until end of turn."
 	},
 	{
 		"id": "3f44f3ea-504e-4745-9716-cbe28ed7873d",

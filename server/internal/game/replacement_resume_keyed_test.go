@@ -43,7 +43,7 @@ func keyedFrameSample() *ReplacementEvent {
 	id := func(s string) uuid.UUID { return uuid.NewSHA1(uuid.Nil, []byte(s)) }
 	return &ReplacementEvent{
 		ID: 41, Kind: RepEventMove, Canceled: true, Actor: id("actor"), Source: id("source"), mustSettleNow: true,
-		DrawPlayer: id("drawer"), DrawCount: 2, DrawCycled: id("cycled"),
+		DrawPlayer: id("drawer"), DrawCount: 2, DrawCycled: id("cycled"), DrawFrom: id("from"),
 		drawPending:    []pendingDraw{{player: id("p"), count: 3, applied: []ReplacementEffectID{7, 9}, after: []drawAfterRun{{ref: DrawAfterRef{key: "pa"}, source: id("pa-src")}}}},
 		drawInstead:    drawInsteadRun{ref: DrawInsteadRef{key: "di"}, source: id("di-src"), applied: []ReplacementEffectID{4}, epoch: 2},
 		drawAfter:      []drawAfterRun{{ref: DrawAfterRef{key: "da"}, source: id("da-src")}},
@@ -78,6 +78,7 @@ func keyedFrameSample() *ReplacementEvent {
 		putByEntering:      true,
 		EntersWithCounters: map[string]int{CounterPlusOne: 2},
 		entryResumable:     true,
+		entryRollWaits:     true,
 		entryTail: &entryTail{
 			newObject: true, craftedWith: []ObjectRef{{ID: id("crafted"), Epoch: 1}}, batchIndex: 2,
 			// #4253 slice 6: the caller's "then" of a single permanent's

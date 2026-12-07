@@ -105,6 +105,11 @@ type TailOutcome struct {
 	// 706.2, DiceRoll.Modifier, #5681): a die's result is its natural
 	// result in Rolls plus this.
 	RollModifier int
+	// RollAdjust is what the modify window (dice_modifiers.go, CR 706.2b)
+	// added to or subtracted from each of Rolls, in the same order, or nil
+	// when nothing changed a result: die i's result is Rolls[i] plus
+	// RollModifier plus RollAdjust[i].
+	RollAdjust []int
 }
 
 // TailFunc is the body of a keyed continuation. It runs with g.mu held,
@@ -183,6 +188,12 @@ func (g *Game) runKeyedTailLocked(t KeyedTail, ids []uuid.UUID, amount int) erro
 //
 // Caller must hold g.mu.
 func (g *Game) runKeyedRollTailLocked(t KeyedTail, rolls []int, modifier int) error {
+	return g.runKeyedRollTailAdjustedLocked(t, rolls, modifier, nil)
+}
+
+// runKeyedRollTailAdjustedLocked is runKeyedRollTailLocked with the modify
+// window's per-die changes (TailOutcome.RollAdjust).
+func (g *Game) runKeyedRollTailAdjustedLocked(t KeyedTail, rolls []int, modifier int, adjust []int) error {
 	if t.IsZero() {
 		return nil
 	}
@@ -192,7 +203,7 @@ func (g *Game) runKeyedRollTailLocked(t KeyedTail, rolls []int, modifier int) er
 	if body == nil {
 		return nil
 	}
-	return body(g, TailOutcome{Tail: copyKeyedTail(t), Amount: len(rolls), Rolls: append([]int(nil), rolls...), RollModifier: modifier})
+	return body(g, TailOutcome{Tail: copyKeyedTail(t), Amount: len(rolls), Rolls: append([]int(nil), rolls...), RollModifier: modifier, RollAdjust: append([]int(nil), adjust...)})
 }
 
 // Run runs the tail at once, told ids: for a caller whose event never

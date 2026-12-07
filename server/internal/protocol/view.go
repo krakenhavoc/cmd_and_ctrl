@@ -2518,6 +2518,10 @@ type TapCostView struct {
 	// than tapping a colorless one. Absent for waterbend, where every
 	// permanent pays exactly {1}.
 	ColorClause bool `json:"color_clause,omitempty"`
+	// Untaps marks untap convoke (Shadowmoor Draw Spell, S8-31): the
+	// options are the viewer's TAPPED creatures, and each one picked is
+	// untapped to pay. Absent for every other tap cost.
+	Untaps bool `json:"untaps,omitempty"`
 	// Max is how many permanents may be tapped: the mana value of
 	// what the cast owes. 0 means "derive it from the announced X" —
 	// a waterbend {X} cost, whose size the caster has not chosen yet
@@ -3021,11 +3025,20 @@ type PlayerView struct {
 	Speed int `json:"speed,omitempty"`
 	// Coolness is the player's coolness, a percentage (Rainbow Dash, S82
 	// #5458): omitted at 0%. Public: every viewer gets the same number.
-	Coolness  int      `json:"coolness,omitempty"`
-	Library   ZoneView `json:"library"`
-	Hand      ZoneView `json:"hand"`
-	Graveyard ZoneView `json:"graveyard"`
-	Command   ZoneView `json:"command"`
+	Coolness int `json:"coolness,omitempty"`
+	// Guild is the player's Ravnican guild as its two colour letters in
+	// WUBRG order ("WU"), omitted for none (S82 seam S8-13, The Roaming
+	// Guild Pack). Public.
+	Guild string `json:"guild,omitempty"`
+	// Affiliations are the clans, colleges and roles a face-up plane gave
+	// the player, omitted for none (S82 seam S8-13: Goldengrave,
+	// Strixhaven Rivalry, Showdown of the Supers). Only revealed answers
+	// are ever stored, so every viewer gets the same list. Public.
+	Affiliations []AffiliationView `json:"affiliations,omitempty"`
+	Library      ZoneView          `json:"library"`
+	Hand         ZoneView          `json:"hand"`
+	Graveyard    ZoneView          `json:"graveyard"`
+	Command      ZoneView          `json:"command"`
 	// CommanderDamage maps commander card instance ID → total damage
 	// that commander has dealt to this player (CR 903.10a). Keyed by
 	// COMMANDER, not by opposing player, since S25 (#77) — which is
@@ -9325,6 +9338,7 @@ func viewOfTapCost(g *game.Game, caster uuid.UUID, manaCost string, tc *game.Tap
 		Key:         tc.Key,
 		Label:       tc.ChainLabel(),
 		ColorClause: tc.ColorClause,
+		Untaps:      tc.Untaps,
 		DemandsX:    tc.DemandsX(),
 	}
 	// SpecCandidatesForEffect, not LegalTargetsForEffect: tapping a
@@ -12180,6 +12194,12 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				}
 				v.NameOptions = kept
 			}
+			// S82 GAP8 seam S8-03: a closed vocabulary (catalog card
+			// names, Killer Cosplay). Its names are the whole legal set,
+			// and none is hidden information.
+			if len(c.NameVocabulary) > 0 {
+				v.NameOptions = append([]string(nil), c.NameVocabulary...)
+			}
 		}
 		// S8-35: "choose an artist" / "choose a word". An artist prompt
 		// suggests the artists of the cards in public zones (rebuilt here,
@@ -12638,6 +12658,8 @@ func viewOfPlayer(g *game.Game, p *game.Player, ids *idStrings) PlayerView {
 		Energy:                p.Energy,
 		Speed:                 p.Speed,
 		Coolness:              p.Coolness,
+		Guild:                 g.GuildForEffect(p.ID),
+		Affiliations:          viewOfAffiliations(g.LivePlaneAffiliationsForEffect(p.ID)),
 		Library:               viewOfZone(p.Library, ids),
 		Hand:                  viewOfZone(p.Hand, ids),
 		Graveyard:             viewOfZone(p.Graveyard, ids),
@@ -14536,7 +14558,7 @@ func viewOfCardPtrIDs(c *game.Card, ids *idStrings) CardView {
 			TargetMode: game.TargetModeFor(game.CatalogKeyOf(c)),
 		},
 		oracleID:      c.OracleID,
-		ManaCost:      c.ManaCost,
+		ManaCost:      c.CurrentManaCost(),
 		ManaAbilities: viewOfManaAbilities(c),
 		SummoningSick: game.HasSummoningSickness(c),
 		Abilities:     viewOfAbilityBadges(eff),
@@ -16950,4 +16972,24 @@ func filterArchenemyFor(v *ArchenemyView, isKnower func(CardView) bool) *Archene
 		out.Schemes = []CardView{}
 	}
 	return &out
+}
+
+// AffiliationView is one plane affiliation of a player (S82 seam S8-13):
+// its kind ("clan", "college", "super") and value ("Abzan", "Lorehold",
+// "Super Hero").
+type AffiliationView struct {
+	Kind  string `json:"kind"`
+	Value string `json:"value"`
+}
+
+// viewOfAffiliations projects a player's live plane affiliations.
+func viewOfAffiliations(in []game.PlaneAffiliation) []AffiliationView {
+	if len(in) == 0 {
+		return nil
+	}
+	out := make([]AffiliationView, 0, len(in))
+	for _, a := range in {
+		out = append(out, AffiliationView{Kind: a.Kind, Value: a.Value})
+	}
+	return out
 }

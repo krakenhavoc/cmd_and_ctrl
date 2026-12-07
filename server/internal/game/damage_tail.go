@@ -502,7 +502,15 @@ func (g *Game) damageSourceLKILocked(sourceID uuid.UUID) *Characteristic {
 	}
 	c, ok := g.LookupCardForEffect(sourceID)
 	if !ok {
-		return nil
+		// A planar card is outside the card index (planar_counters.go): a
+		// face-up plane dealing damage (CR 901.7), or one just planeswalked
+		// away from whose "when you planeswalk away" ability deals it, is
+		// read off the planar zones (S8-32, Mount Keralia).
+		pc := g.planarCardLocked(sourceID)
+		if pc == nil {
+			return nil
+		}
+		c = *pc
 	}
 	// CR 202.3e: a spell on the stack counts its announced X.
 	ch := SourceCharacteristicsX(&c, g.announcedXOnStackLocked(c.InstanceID))
@@ -564,6 +572,8 @@ func damageTailFromFrame(kind damageTailKind, frame *DamageAssignmentFrame) *dam
 		Infect:     frame.SourceInfect,
 		Wither:     frame.SourceWither,
 		ToxicTotal: frame.SourceToxic,
+		// S82 GAP6.
+		Proliferatelink: frame.SourceProliferatelink,
 	}
 	t.controller = frame.SourceController
 	return t
@@ -911,6 +921,7 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 	// step, so a halving replacement rounds the sum once.
 	g.placeDamageResultCountersLocked(ev, t, CounterPoison, poison)
 	g.creditLifelinkLocked(t, ev.DamageSource, ev.DamageAmount)
+	g.proliferateLinkLocked(t, ev.DamageSource, ev.DamageAmount)
 	// #5678: a loss the window rewrote into a gain, and a "Then ... you
 	// lose the game" it carries, land once the damage has (Enduring
 	// Angel, life_instead.go).
@@ -1006,6 +1017,7 @@ func (g *Game) applyResolvedDamageToPermanentLocked(ev *ReplacementEvent, t *dam
 	// ruling says was dealt however many counters land.
 	g.placeDamageResultCountersLocked(ev, t, CounterMinusOne, minusOne)
 	g.creditLifelinkLocked(t, ev.DamageSource, ev.DamageAmount)
+	g.proliferateLinkLocked(t, ev.DamageSource, ev.DamageAmount)
 	return ev.DamageAmount, nil
 }
 

@@ -1160,6 +1160,17 @@ type Card struct {
 	// read with Game.NotesForEffect (notes.go).
 	Notes []string
 
+	// Hosted are the creatures this Realm hosts (S82 GAP6, Immersturm
+	// Battlefield's "Host target creature at this Realm. A Realm can host
+	// any number of creatures."), in the order hosted. OBJECTS, not cards:
+	// a hosted creature that leaves the battlefield and returns is a new
+	// object nobody hosted (CR 400.7). Notes' lifecycle: per INSTANCE,
+	// carried by the snapshot and by clone, cleared when this permanent
+	// leaves the battlefield, and NOT a copiable value (CR 707.2). Always
+	// replaced, never appended in place. Written by HostForEffect and read
+	// with Hosts (hosted.go).
+	Hosted []ObjectRef
+
 	// PlayerNotes are words this object's abilities have recorded for a
 	// PLAYER (#6097): Archangel of Strife's "each player chooses war or
 	// peace" (a choice per player, read by its statics), Diseased Vermin's
@@ -1691,6 +1702,12 @@ type Card struct {
 	// 400.7); a permanent spell's pinned record is handed to the
 	// permanent it becomes (CR 400.7a) and applies there in layer 5.
 	stackColors []string
+	// stackSubtypes is stackColors' layer-4 sibling (S8-32,
+	// spell_creature_types.go): the subtypes a setCreatureTypes record
+	// pinned to this SPELL gives it, read by HasSubtype and Effective()
+	// while stackSubtyped is set. A derived cache: never snapshotted,
+	// cleared with stackColors.
+	stackSubtypes []string
 	// stackColored lives in the bool block at the end of Card, for
 	// alignment.
 
@@ -1849,6 +1866,8 @@ type Card struct {
 	FlashbackText PrintedFact
 
 	// ArtifactTextRef lives in the one-byte block at the end of Card, for alignment.
+	// KeywordsOnlyText is with the bools at the end of Card, for
+	// alignment (S82 GAP6).
 
 	// ColorCDADropped records that a CR 707.9d copy exception gave
 	// this object a colour, so the copy did not take the copied
@@ -1880,6 +1899,9 @@ type Card struct {
 	// that is not a flip card keeps it once set, irrelevant (CR
 	// 110.5c). Written only by flip.go and MoveCard.
 	Flipped bool
+
+	// SleevedTransformed lives in the bool block at the end of Card, for
+	// alignment.
 
 	// IsCommander marks a card as a commander for the Commander format.
 	// Commanders live in the command zone at game start.
@@ -2476,10 +2498,24 @@ type Card struct {
 	// battlefield (CR 400.7). Not a copiable value (CR 707.2).
 	TributePaid bool
 
+	// KeywordsOnlyText records whether every ability the card's printed
+	// oracle text prints is a keyword ability (CR 702), per
+	// KeywordsOnlyInText (S82 GAP6, TL;DR's "if it has any abilities other
+	// than keywords"). Stamped by the deck importer beside NoAbilitiesText,
+	// for the same reason: game.Card carries no oracle text, and the
+	// catalog runs some keywords as triggers or replacements, so its rows
+	// cannot tell a keyword from any other ability. PrintedUnknown (the
+	// zero value) on a card that was never imported. Re-derived from the
+	// face that is up by SetFace, and a copiable value (PrintedValues).
+	// Read through HasNonKeywordAbility.
+	KeywordsOnlyText PrintedFact
+
 	// stackColored says stackColors is the spell's colour (#6088,
 	// spell_colors.go; documented beside stackColors, kept here for
 	// alignment). A derived cache: never snapshotted.
 	stackColored bool
+	// stackSubtyped says stackSubtypes is the spell's subtype list.
+	stackSubtyped bool
 
 	// ContraptionBack marks a Contraption card (the Unstable Contraption
 	// back; contraptions.go). Like AstrotoriumBack it is a fact about the
@@ -2488,6 +2524,18 @@ type Card struct {
 	// it (HasContraptionBack). It seats the card in its owner's
 	// Contraption deck and drives the scrapheap replacement.
 	ContraptionBack bool
+
+	// SleevedTransformed marks a transform card its own front face put
+	// into a library "transformed" (Plant a Sapling, a Mystery Booster 2
+	// playtest card: "shuffle this spell into its owner's library
+	// transformed. (For playtesting purposes, put it into its sleeve upside
+	// down.)"). The card is back face up from then on in every zone, an
+	// exception to CR 712.8a that the card itself prints, and it may be
+	// cast as its back face only (CastableFaces): "You can't cast this face
+	// unless it's been transformed by the front face." Written only by
+	// SleeveTransformedInLibraryForEffect; never cleared, since the card
+	// stays upside down in its sleeve. See sleeved_transformed.go.
+	SleevedTransformed bool
 
 	// ArtifactTextRef records whether the card's printed rules text
 	// uses the word artifact or Contraption, per ArtifactTextRefInText
@@ -2660,6 +2708,11 @@ func (c Card) CountedPower(use CostPowerUse) int {
 // definition PowerForComparison, CurrentToughness and PowerToughness
 // share, so the three cannot drift.
 func ptWithCounters(eff Characteristic, counters map[string]int) (power, toughness int) {
+	if eff.PTLocked {
+		// pt_lock.go: "can't be anything other than N/M" beats the
+		// counters too (CR 101.2).
+		return eff.PTLockPower, eff.PTLockToughness
+	}
 	power, toughness = eff.Power, eff.Toughness
 	if counters != nil {
 		dp, dt := PTCounterDelta(counters)
@@ -2996,6 +3049,11 @@ func hasSubtype(c *Card, subtype string) bool {
 			return true
 		}
 	}
+	if c.effective == nil && c.stackSubtyped {
+		// S8-32: creature types an effect set on a SPELL
+		// (spell_creature_types.go).
+		return typeListHas(c.stackSubtypes, subtype)
+	}
 	if c.effective == nil {
 		// ADR 0141, CR 702.103b: a bestowed spell is an Aura and has no
 		// creature types, changeling or not (bestow.go).
@@ -3204,6 +3262,12 @@ func (c Card) EffectiveColors() []string {
 	// projection through printedCharacteristic.
 	if c.FaceDownIsPermanent() {
 		return nil
+	}
+	// S7-04, S8-01: a card's perpetual colour or mana-cost change is
+	// its colour in every zone; the baseline folds it (perpetual.go,
+	// perpetual_mana_cost.go).
+	if perpetualChangesColors(&c) {
+		return effectiveOf(&c).Colors
 	}
 	// CR 903.4b: the chosen colour of a commander that prints it
 	// (commander_color.go), the baseline printedInputsOf builds too.

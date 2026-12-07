@@ -42,6 +42,20 @@ func ThatPlayerControls(spec *game.TargetSpec) *game.TargetSpec {
 	return spec
 }
 
+// TheOpponentWhoChoseTheMode is "target opponent" on a bullet of a spell
+// whose mode that opponent chooses: Truth or Dare's "Target opponent chooses
+// one —" (game.TargetSpec.IsModeChooser, seam S8-08). Build the spell with
+// OpponentChoosesOne and give every bullet this clause: the caster names the
+// opponent, who must be a legal target (CR 700.2a), that opponent chooses the
+// bullet (CR 700.2e), and the caster then targets them (CR 601.2c). Only on
+// such a bullet; effects.Register refuses it anywhere else.
+//
+//	TheOpponentWhoChoseTheMode(TargetPlayer("target opponent", Opponent()))
+func TheOpponentWhoChoseTheMode(spec *game.TargetSpec) *game.TargetSpec {
+	spec.IsModeChooser = true
+	return spec
+}
+
 // ModeChooser is the opponent who chose this spell's mode, "that player"
 // of an OpponentChoosesOne spell's bullets (game.StackItem.ModeChooser),
 // or uuid.Nil for every other item.
@@ -86,7 +100,7 @@ func refuseOpponentChoosesMode(name, owner string, ms *game.ModeSpec) {
 // a mode there is no "that player".
 func refuseThatPlayerControls(name, owner string, spec *game.TargetSpec) {
 	for i := 0; i < spec.ClauseCount(); i++ {
-		if spec.Clause(i).ControlledByModeChooser {
+		if spec.Clause(i).ControlledByModeChooser || spec.Clause(i).IsModeChooser {
 			panic(fmt.Sprintf("effects.Register: %q says \"that player controls\" on %s clause %d, where no opponent chose a mode — only a bullet of OpponentChoosesOne can", name, owner, i))
 		}
 	}

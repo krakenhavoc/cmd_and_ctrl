@@ -443,6 +443,7 @@ var cardFields = plan(
 	"PrintsTapAbility", carried, "",
 	"ManaAbilityText", carried, "",
 	"NoAbilitiesText", carried, "",
+	"KeywordsOnlyText", carried, "",
 	"WarpText", carried, "",
 	"FlashbackText", carried, "",
 	"ArtifactTextRef", carried, "",
@@ -454,6 +455,10 @@ var cardFields = plan(
 	// a copy effect reading the copier's status would pick the wrong
 	// half (CR 707.3).
 	"Flipped", carried, "",
+	// Plant a Sapling: the card stays back face up in every zone, and
+	// only its back face may be cast. Carried: a restore that dropped it
+	// would reset the card to a front face it can no longer show.
+	"SleevedTransformed", carried, "",
 	"NextUntapSkips", carried, "",
 	"BattleX", carried, "",
 	"BattleY", carried, "",
@@ -687,6 +692,7 @@ var cardFields = plan(
 	// creature types, Day of the Moon's names). Player choices nothing
 	// can re-derive.
 	"Notes", carried, "",
+	"Hosted", carried, "",
 	// #6097: the words recorded for a player by this permanent (Archangel
 	// of Strife's war or peace). Player choices nothing can re-derive.
 	"PlayerNotes", carried, "",
@@ -851,6 +857,8 @@ var cardFields = plan(
 	"baseToughness", rebuilt, "the layer pass's toughness after layer 7b (CR 208.4b, Card.BaseToughness); derived, rebuilt by the recompute restore forces",
 	"stackColors", rebuilt, "the colour the stack step set on a spell (#6088, spell_colors.go); rebuilt from the ScopedEffect records by the recompute restore forces",
 	"stackColored", rebuilt, "whether stackColors is set (#6088); rebuilt with it",
+	"stackSubtypes", rebuilt, "the creature types the stack step set on a spell (S8-32, spell_creature_types.go); rebuilt from the ScopedEffect records by the recompute restore forces",
+	"stackSubtyped", rebuilt, "whether stackSubtypes is set (S8-32); rebuilt with it",
 	"stackGranted", rebuilt, "the keywords the stack step gave a spell (ADR 0107 §3); rebuilt from the ScopedEffect records and battlefield statics by the recompute restore forces",
 	"zoneGranted", rebuilt, "the ability bundles a battlefield static gave this card in a hand, graveyard or exile (ADR 0093 amendment 2026-10-13); rebuilt from the battlefield statics by the recompute restore forces",
 	"zoneLayered", rebuilt, "the types and colours a battlefield static gave this object off the battlefield (#3862, zone_layers.go); rebuilt from the battlefield statics by the recompute restore forces",
@@ -992,6 +1000,7 @@ var playerFields = plan(
 	"Agent", carried, "",
 	"AgentClient", carried, "",
 	"LostToSinceLastWin", carried, "",
+	"GamesWonOn", carried, "",
 	"CitysBlessing", carried, "",
 	"EnduringStory", carried, "",
 	"TokensAreCards", carried, "",
@@ -1014,6 +1023,12 @@ var playerFields = plan(
 	// S82 #5458: the player's coolness (Rainbow Dash). Carried: it is a
 	// fact of the player, not of any permanent.
 	"Coolness", carried, "",
+	// S82 seam S8-13: the player's guild and plane affiliations. Carried:
+	// facts of the player.
+	"Affiliations", carried, "",
+	// You Compleat Me's "for the rest of the game, your maximum life
+	// total is 10". Carried: a fact of the player for the rest of the game.
+	"MaxLife", carried, "",
 	// #5465: the player's buddy list (Champion of the Hareish). Carried:
 	// a fact of the player for the rest of the game.
 	"BuddyList", carried, "",
@@ -1429,6 +1444,8 @@ var pendingChoiceFields = plan(
 	"WordMin", carried, "",
 	"WordMax", carried, "",
 	"WordExclude", carried, "",
+	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
+	"NameVocabulary", carried, "",
 	"ScryCards", carried, "",
 	"LibraryPlacement", carried, "",
 	"LibraryTopCount", carried, "",

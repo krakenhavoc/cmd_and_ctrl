@@ -65,7 +65,22 @@ func DiceResult(o game.TailOutcome) int {
 	if len(o.Rolls) == 0 {
 		return 0
 	}
-	return o.Rolls[0] + o.RollModifier
+	return DiceResultAt(o, 0)
+}
+
+// DiceResultAt is the result of kept die i: its natural result, the
+// instruction's modifier and any increase or decrease the dice roll's
+// modify window made (game.TailOutcome.RollAdjust, CR 706.2). Zero when
+// there is no such die.
+func DiceResultAt(o game.TailOutcome, i int) int {
+	if i < 0 || i >= len(o.Rolls) {
+		return 0
+	}
+	r := o.Rolls[i] + o.RollModifier
+	if i < len(o.RollAdjust) {
+		r += o.RollAdjust[i]
+	}
+	return r
 }
 
 // RollOneMoreDieAndIgnoreTheLowest is the static "If you would roll one or

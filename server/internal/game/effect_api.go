@@ -1792,7 +1792,7 @@ func (g *Game) spellExitRouteLocked(spellID uuid.UUID, dst *ZoneRef, fallback Zo
 	// resolution, and the only place in the engine where it is
 	// observable.
 	for _, c := range g.Stack.Cards {
-		if c.InstanceID == spellID && altCostExilesFromStack(c, item) {
+		if c.InstanceID == spellID && g.altCostExilesFromStackLocked(c, item) {
 			destKind, destOwner = ZoneExile, uuid.Nil
 			break
 		}

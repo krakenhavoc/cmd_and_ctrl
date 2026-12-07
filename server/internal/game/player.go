@@ -127,6 +127,18 @@ type Player struct {
 	// coolness.go.
 	Coolness int
 
+	// Affiliations is the player's guild and the clans, colleges and
+	// roles a face-up plane gave them (S82 seam S8-13, affiliations.go).
+	// Nil until the first one. Written only by affiliations.go.
+	Affiliations *Affiliations
+	// MaxLife is the player's maximum life total, 0 for none (You
+	// Compleat Me, a Mystery Booster 2 playtest card: "For the rest of
+	// the game, your maximum life total is 10"). A life gain raises the
+	// total only up to it, and a gain at or above it gains nothing
+	// (max_life.go). Written only by LimitMaxLifeTotalForEffect, which
+	// keeps the lowest cap; it lasts for the rest of the game.
+	MaxLife int
+
 	// BuddyList is the creature types written on the player's buddy list
 	// (Champion of the Hareish, a Mystery Booster 2 playtest card, #5465),
 	// in the order written, each once. Written only by
@@ -789,6 +801,13 @@ type Player struct {
 	// against them. Written only by SetPriorGames, before Start; nil for a
 	// guest, a bot or a table with no history. Plain data.
 	LostToSinceLastWin map[uuid.UUID]int
+
+	// GamesWonOn is the rest of that history (S8-33, Q14 (a),
+	// prior_games.go): by UTC calendar day ("2006-01-02"), how many
+	// games this seat's person had won that day when the table started.
+	// Written only by SetGamesWonOn, before Start; nil for a guest, a
+	// bot or a table with no history. Plain data.
+	GamesWonOn map[string]int
 }
 
 // newPlayer constructs a player with empty zones and their starting
