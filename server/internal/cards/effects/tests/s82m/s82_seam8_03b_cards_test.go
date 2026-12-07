@@ -27,6 +27,8 @@ const (
 
 	s803bRekindling = "85923c82-16c8-4291-b7c0-b8a4b9355804"
 
+	s803bOko = "f34f2d6f-2843-4f13-9e7b-63a934a5e66e"
+
 	s803bThraben = "caa02547-66e3-4e27-a2d3-5e94f3e7a069"
 	s803bLurrus  = "3bc757c1-3adb-4321-8832-8e1cc9e687f7"
 	s803bCloak   = "15397a59-70a8-441f-abf7-230405a1602b"
@@ -42,6 +44,7 @@ func s803bRegistered() map[string]string {
 		s803bJoiner:     "The Joiner of Cats",
 		s803bInspector:  "The Inspector Inspector",
 		s803bRekindling: "Limitless Rekindling",
+		s803bOko:        "Oko, Lord of the Fae",
 	}
 }
 
@@ -514,5 +517,92 @@ func TestS803bLimitlessRekindlingConjuresAnEclipsedSpellIntoExileToCastFree(t *t
 	}
 	if !free {
 		t.Error("the conjured card may not be cast without paying its mana cost")
+	}
+}
+
+// --- Oko, Lord of the Fae ---------------------------------------------------
+
+func TestS803bOkoTaxesAttacksOnPlaneswalkersOnly(t *testing.T) {
+	g, bear, opp := effectstest.TaxTable(t)
+	oko := effectstest.PushCatalogWalkerWithLine(g, opp.ID, "Oko, Lord of the Fae", "Legendary Planeswalker — Oko", s803bOko, 3)
+	if p := g.PriceAttackDeclaration([]game.AttackDeclaration{{Attacker: bear, Target: opp.ID}}); !p.IsFree() {
+		t.Errorf("attacking the player cost %q", p.Cost)
+	}
+	if p := g.PriceAttackDeclaration([]game.AttackDeclaration{{Attacker: bear, Target: oko}}); p.Total.Generic != 1 {
+		t.Errorf("attacking Oko cost %q, want {1}", p.Cost)
+	}
+}
+
+func TestS803bOkoPlusOneStripsAbilitiesUntilItsControllersNextTurn(t *testing.T) {
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = nil
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	oko := effectstest.PushCatalogWalkerWithLine(g, me.ID, "Oko, Lord of the Fae", "Legendary Planeswalker — Oko", s803bOko, 3)
+	flyer := effectstest.B12Creature(g, opp.ID, "A Flyer", "Creature — Bird", 1, 1)
+	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, flyer).Keywords = []string{"flying"} })
+	effectstest.AdvanceToMain(t, g)
+	effectstest.B16Activate(t, g, me.ID, oko, 0, game.ActivateAbilityParams{Targets: []game.TargetRef{{Kind: game.TargetCard, ID: flyer}}})
+	effectstest.PassPriorityAroundTable(t, g)
+	if eff := effectstest.EffectiveCardForTest(t, g, flyer); game.HasKeyword(&eff, "flying") {
+		t.Fatal("the target still has flying")
+	}
+	effectstest.AdvanceToUpkeepOf(t, g, 1)
+	if eff := effectstest.EffectiveCardForTest(t, g, flyer); game.HasKeyword(&eff, "flying") {
+		t.Error("the abilities came back before Oko's controller's next turn")
+	}
+	effectstest.AdvanceToUpkeepOf(t, g, 0)
+	if eff := effectstest.EffectiveCardForTest(t, g, flyer); !game.HasKeyword(&eff, "flying") {
+		t.Error("the abilities did not come back on Oko's controller's next turn")
+	}
+}
+
+func TestS803bOkoMinusOneMakesAnOx(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	oko := effectstest.PushCatalogWalkerWithLine(g, me.ID, "Oko, Lord of the Fae", "Legendary Planeswalker — Oko", s803bOko, 3)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.B16Activate(t, g, me.ID, oko, 1, game.ActivateAbilityParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	toks := s803Tokens(g, me.ID)
+	if len(toks) != 1 || toks[0].Name != "Ox" || toks[0].Power != 2 || toks[0].Toughness != 2 {
+		t.Fatalf("tokens %v; want one 2/2 Ox", toks)
+	}
+}
+
+func TestS803bOkoEmblemConjuresAPlaneswalkerToCastFreeEachUpkeep(t *testing.T) {
+	s803Install(t,
+		s803Card("0ba134d8-ee7d-48ec-8dc6-57942b8e9261", "Pool Liliana", "Legendary Planeswalker — Liliana", "{1}{B}{B}", 0, 0),
+		s803Card("pool-bear", "Pool Bear", "Creature — Bear", "{1}{G}", 2, 2))
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	oko := effectstest.PushCatalogWalkerWithLine(g, me.ID, "Oko, Lord of the Fae", "Legendary Planeswalker — Oko", s803bOko, 7)
+	effectstest.AdvanceToMain(t, g)
+	effectstest.B16Activate(t, g, me.ID, oko, 2, game.ActivateAbilityParams{})
+	effectstest.PassPriorityAroundTable(t, g)
+	if n := len(effectstest.EmblemsOf(g, me.ID)); n != 1 {
+		t.Fatalf("%d emblems, want 1", n)
+	}
+	effectstest.AdvanceToUpkeepOf(t, g, 1)
+	effectstest.AdvanceToUpkeepOf(t, g, 0)
+	effectstest.FrSettle(t, g)
+	var conjured *game.Card
+	for i := range g.Exile.Cards {
+		if g.Exile.Cards[i].Conjured {
+			conjured = &g.Exile.Cards[i]
+		}
+	}
+	if conjured == nil || conjured.Name != "Pool Liliana" {
+		t.Fatalf("conjured %+v, want the Liliana (the only planeswalker card)", conjured)
+	}
+	free := false
+	for _, p := range me.CastPermissions {
+		if p.Zone == game.ZoneExile && p.Cost == "{0}" && len(p.Cards) == 1 && p.Cards[0].ID == conjured.InstanceID {
+			free = true
+		}
+	}
+	if !free {
+		t.Error("the conjured planeswalker may not be cast without paying its mana cost")
 	}
 }

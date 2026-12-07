@@ -135,3 +135,14 @@ func ConjureRandomCatalogCardIntoExileCastFree(ctx *Context, f game.CatalogCardF
 	}, cards)
 	return nil
 }
+
+// PlaneswalkersOnlyAttackTax is "creatures can't attack planeswalkers you
+// control unless their controller pays <cost> for each of those creatures"
+// (Onakke Oathkeeper; Oko, Lord of the Fae): the CR 508.1h attack tax with
+// the planeswalker scope narrowed to attacks that name a planeswalker, so an
+// attack on the player is free, charged per creature attacking one.
+func PlaneswalkersOnlyAttackTax(cost, label string) game.AttackTax {
+	t := ProtectingPlaneswalkers(AttackTax(cost, label))
+	t.AppliesTo = func(q game.AttackTaxQuery) bool { return q.TargetKind == game.AttackTargetPlaneswalker }
+	return t
+}
