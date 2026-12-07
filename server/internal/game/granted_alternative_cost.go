@@ -505,6 +505,16 @@ const GrantedAltCostBlitz = "granted-blitz"
 // reused.
 const GrantedAltCostBlitzFixed = "granted-blitz-fixed"
 
+// GrantedAltCostSpectacle is the key of a granted spectacle: "cards in
+// your hand have spectacle. Their spectacle cost is equal to their mana
+// cost minus {2}" (Falko, Showoff Pilot, S82 seam S8-09, #6479; CR
+// 702.137a). Spectacle adds nothing on resolution, so the key carries no
+// clause; the offer's Condition holds "if an opponent lost life this turn".
+// Its own key so its ability row reads as printed and a "cast for its
+// spectacle cost" trigger can tell it from the printed "spectacle". An
+// on-disk identity: never renamed, never reused.
+const GrantedAltCostSpectacle = "granted-spectacle"
+
 // GrantedAltCostNextFree is the key of the free offer a live
 // NextSpellPromise.WithoutPayingManaCost makes (#2709). An on-disk
 // identity, like every granted key: never renamed, never reused.

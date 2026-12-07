@@ -5835,6 +5835,7 @@ tail forgotten-creation/draw-per-discarded
 tail fork-in-the-road/choose
 tail fortune-loyal-steed/return-exiled-together
 tail forum-filibuster/inkling-created
+tail fossilize/artifact-not-creature
 tail founding-the-third-path/copy-exiled
 tail fractal-harness/attach
 tail fractal-harness/fractal-created
