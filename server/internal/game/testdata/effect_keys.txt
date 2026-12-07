@@ -3847,6 +3847,7 @@ option option-pick/withercrown-sacrifice-or-lose-life
 option option-pick/words-of-war-kind
 option option-pick/words-of-war-player
 option option-pick/world-bottling-kit-set
+option option-pick/xantcha-keyword
 option option-pick/your-inescapable-doom-chosen
 option option-pick/zara-renegade-recruiter-attack
 option option-pick/zevlor-chosen
@@ -7623,6 +7624,7 @@ tail then/witchs-vengeance-type-chosen
 tail then/woodland-guidance-clashed
 tail then/worldpurge-after-the-bounce
 tail then/worldpurge-shuffle
+tail then/xantcha-name-chosen
 tail then/xenagos-the-reveler-exiled
 tail then/young-necromancer-when-you-do
 tail then/zaffai-after-scry
