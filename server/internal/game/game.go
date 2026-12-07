@@ -1265,6 +1265,11 @@ type Game struct {
 	// persisted: a restore runs a fresh pass, which re-arms it.
 	libraryTopWatch []libraryTopMark
 
+	// calendarHourWatch is the hour (1..12, twelve-hour system) the last layer pass read, recorded
+	// only while a static declaring DependsOnCalendarHour is on the battlefield
+	// (calendar_hour_watch.go); 0 is no watch. A cache, never persisted.
+	calendarHourWatch int
+
 	// recomputeCount instruments the layer engine for the fast-path
 	// regression test (exit criterion #10): two consecutive snapshot
 	// reads with no events between invoke RecomputeLayersLocked
@@ -3389,7 +3394,7 @@ func (g *Game) WithWriteLock(fn func()) {
 // built from game types).
 func (g *Game) ReadSnapshot(fn func()) {
 	g.mu.RLock()
-	for g.layerVersion.Load() != g.lastResolvedVersion.Load() || g.libraryTopMovedLocked() {
+	for g.layerVersion.Load() != g.lastResolvedVersion.Load() || g.libraryTopMovedLocked() || g.calendarHourMovedLocked() {
 		g.mu.RUnlock()
 		g.mu.Lock()
 		g.RecomputeLayersIfStaleLocked()

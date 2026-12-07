@@ -636,6 +636,7 @@ func (g *Game) cloneLocked() *Game {
 	// the flag that says to clear them goes with them.
 	out.zoneLayersStamped = g.zoneLayersStamped
 	out.libraryTopWatch = append([]libraryTopMark(nil), g.libraryTopWatch...)
+	out.calendarHourWatch = g.calendarHourWatch
 	return out
 }
 
