@@ -34,6 +34,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Rank cards (S7-21, #6479)](#rank-cards-s7-21-6479)
   - [Commander-rule variants (S7-22, #6479)](#commander-rule-variants-s7-22-6479)
   - [Command-zone follow-ups (S8-15, #6479)](#command-zone-follow-ups-s8-15-6479)
+  - [Perpetual grants that work off the battlefield (S8-02, #6479)](#perpetual-grants-that-work-off-the-battlefield-s8-02-6479)
   - [What a card's art shows (S7-31, #6479)](#what-a-cards-art-shows-s7-31-6479)
   - [Outside the game II (S8-11, #6479)](#outside-the-game-ii-s8-11-6479)
   - [Adding a mana ability (S15+)](#adding-a-mana-ability-s15)
@@ -1269,6 +1270,42 @@ from `Game`.
   `g.PutCommanderIntoCommandZoneForEffect(owner, id)` moves a new commander from
   the battlefield, hand or graveyard into the command zone (Year-End Review, The
   Highland Runner). "The first upkeep" of the game is `g.Turn.Seq == 1`.
+
+### Perpetual grants that work off the battlefield (S8-02, #6479)
+
+A perpetual grant (`game.GrantAbilitiesMod(key)` through
+`effects.PerpetuallyModifyCard`) names an `effects.AbilityGrant` bundle the
+granting card registers. Where each kind of gained ability works:
+
+- **"When you cast this spell, …"**: a `Triggered` row built with
+  `effects.WhenYouCastThisSpell` (`FromStack`), harvested from the card's
+  perpetual grants as it is cast. Storm is `effects.Storm()` in the bundle.
+- **An alternative cost** ("You may pay {0} rather than pay this spell's mana
+  cost", blitz equal to its mana cost, evoke, "{X} where X is its mana value"):
+  `AbilityGrant.SelfAlternativeCosts`, a `game.GrantedAlternativeCost` the card
+  offers itself wherever it is cast from (`game/perpetual_self_costs.go`).
+  `effects.Gap8PayRatherThan(key, mana)` is the plain price; a granted blitz or
+  evoke uses `effects.GrantedAltCostBlitz` / `GrantedAltCostEvoke` so its rider
+  applies, and `PricedAtManaCost` / `PricedAtManaValue` derive the price. The
+  offer is never a permanent's offer to other spells.
+- **An optional additional cost** (offspring, casualty):
+  `AbilityGrant.SelfOptionalCosts`, recorded by key like a permanent's granted
+  cost (`effects.GrantedOffspringKey`, `effects.Casualty(n)`).
+- **A graveyard or exile trigger**: a bundle with `Zone` set and its triggers
+  wrapped in `effects.InGraveyard` / `effects.InExile`. The declared-zone
+  harvest reads a card's perpetual grants and `Card.ExileGrants`
+  (`GrantAbilityToExiledCardForEffect`, Tawnos Endures' non-perpetual "It
+  gains"). An activated ability from a graveyard (unearth, renew) is a `Zone`
+  bundle's `Activated` row.
+- **Entry replacements** ("enters tapped") and permanent replacements ("if
+  this permanent would die, exile it instead"): `Replacements`.
+- **A triggered mana ability**: `AbilityGrant.ManaTriggers`.
+
+Not modelled yet: a damage replacement on a spell ("If this spell would deal
+noncombat damage …", gathered from the stack), a look-back "when this card
+leaves your graveyard", a granted mutate (its target is re-read from the
+printed offers at resolution), and an alternative cost for an activated
+ability ("{0} rather than pay the unearth cost").
 
 ### What a card's art shows (S7-31, #6479)
 
