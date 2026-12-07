@@ -37,7 +37,11 @@ export interface CatalogEntry {
   color_identity?: string[];
   colors?: string[];
   completeness: Completeness;
-  /** Present exactly when completeness is "caveats". */
+  /**
+   * Present when completeness is "caveats". A "full" card built under an
+   * owner-adopted reading (docs/rulings/un-readings.md) carries one
+   * sentence naming that reading.
+   */
   caveats?: string[];
   faces?: CatalogFace[];
   /**

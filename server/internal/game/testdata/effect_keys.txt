@@ -365,6 +365,7 @@ body good-king-mog/copy-a-non-saga-token
 body gorbag-of-minas-morgul/modes
 body graf-reaver/destroy
 body grant/double-strike-and-trample-until-eot
+body granted-storm/copy
 body grave-betrayal/return
 body graveyard/gap7-return-listed-to-battlefield-tapped
 body graveyard/return-listed-to-hand
@@ -2377,6 +2378,7 @@ choose choose-cards/the-key-to-the-vault
 choose choose-cards/the-ravens-warning-top
 choose choose-cards/the-restoration-of-eiganjo-return
 choose choose-cards/the-ruinous-wrecking-crew-draw
+choose choose-cards/the-sabertooth-wizard-return
 choose choose-cards/the-seventh-doctor-chosen
 choose choose-cards/the-three-seasons-graveyard
 choose choose-cards/the-trivia-mastermind-chosen
@@ -2715,6 +2717,7 @@ condition exiled-with/apple-of-eden-played
 condition fra-creature-c/lyra-combat-damage-to-a-player
 condition girl-in-the-fireplace/creature-combat-damage-to-player
 condition good-king-mog/you-cast-a-noncreature-spell
+condition granted-storm/cast-from-graveyard
 condition graveyard/card-into-an-opponents
 condition havengul-lich/you-cast-it
 condition leaves/the-linked-creature
@@ -3613,6 +3616,7 @@ option option-pick/inspirit-flagship-vessel-counters
 option option-pick/intellectual-offering-draw
 option option-pick/intellectual-offering-untap
 option option-pick/interplanar-tunnel-top
+option option-pick/interrogation-robot-name
 option option-pick/intrude-on-the-mind-chooser
 option option-pick/invasion-of-arcavios-zones
 option option-pick/investi-gate-first-guild
@@ -3701,6 +3705,7 @@ option option-pick/pile-split-take
 option option-pick/pippin-guard-of-the-citadel-card-type
 option option-pick/plague-boiler-put-or-remove
 option option-pick/plargg-and-nassari-opponent
+option option-pick/pledge-join-guild
 option option-pick/polygraph-orb-punisher
 option option-pick/polymorphous-rush-model
 option option-pick/power-level-analyzer-opponent
@@ -4461,6 +4466,7 @@ payunless pay-unless/tester-of-the-tangential-move
 payunless pay-unless/the-disciple-of-nissa-walkers
 payunless pay-unless/the-great-juggernaut-sacrifice
 payunless pay-unless/the-motherlode-paid
+payunless pay-unless/the-sabertooth-wizard-return
 payunless pay-unless/the-thing-double-counters
 payunless pay-unless/thousand-moons-crackshot-tap
 payunless pay-unless/three-dog-sacrifice-an-aura
@@ -7016,6 +7022,7 @@ tail tail/lazav-investigate
 tail tail/lord-of-the-void-exiled
 tail tail/lost-legacy-exiled
 tail tail/mohiam-imperial-truthsayer-exiled
+tail tail/mojave-desert-snake
 tail tail/mordenkainen-hand-to-library
 tail tail/mordenkainen-shuffle
 tail tail/morphic-tide-bottom
