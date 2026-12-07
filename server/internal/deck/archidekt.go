@@ -34,7 +34,9 @@ type archidektDeck struct {
 }
 
 type archidektCard struct {
-	Quantity   int      `json:"quantity"`
+	Quantity int `json:"quantity"`
+	// Modifier is the copy's finish: "Normal", "Foil" or "Etched" (S8-39).
+	Modifier   string   `json:"modifier"`
 	Categories []string `json:"categories"`
 	Card       struct {
 		// UID is the Scryfall printing id of the printing the
@@ -77,6 +79,7 @@ func ParseArchidekt(raw []byte) (name string, entries []Entry, err error) {
 			PrintingID:  parsePrintingID(c.Card.UID),
 			SetCode:     c.Card.Edition.EditionCode,
 			CollectorNo: c.Card.CollectorNumber,
+			Foil:        strings.EqualFold(c.Modifier, "foil") || strings.EqualFold(c.Modifier, "etched"),
 		}
 		switch archidektBoard(c.Categories) {
 		case boardCommander:

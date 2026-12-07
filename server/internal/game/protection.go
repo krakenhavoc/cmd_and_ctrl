@@ -317,6 +317,16 @@ const (
 	// have art by no one. Value is the artist's name. Appended last so
 	// every earlier kind keeps its value.
 	ProtectionQualityArtist
+	// ProtectionQualityNonShinyCards is "protection from non-shiny cards"
+	// (Secret Lair, the plane; S82 seam S8-39, owner answer Q21 c): the
+	// source is a CARD that is not shiny. "Foil cards and Secret Lair cards
+	// are shiny": a copy whose deck entry was marked foil
+	// (PrintedFacts.Foil) or whose printing is a Secret Lair one. Only a
+	// card has a printing (a token, a copy of a card or spell and an
+	// ability of either have none, CR 707.10), so a source with no printing
+	// is not a card and is not stopped. Appended last so every earlier kind
+	// keeps its value.
+	ProtectionQualityNonShinyCards
 )
 
 // protectionArtist heads the token of ProtectionQualityArtist, lowercase.
@@ -330,6 +340,10 @@ func ProtectionFromArtist(name string) string {
 	}
 	return protectionPrefix + protectionArtist + strings.TrimSpace(name)
 }
+
+// ProtectionFromNonShinyCards is the token for "protection from non-shiny
+// cards" (Secret Lair, the plane).
+const ProtectionFromNonShinyCards = protectionPrefix + "non-shiny cards"
 
 // ProtectionFromNamelessCreatures is the token for "protection from creatures
 // with no names" (Fear of Forgetting Names).
@@ -469,6 +483,8 @@ func (k ProtectionQualityKind) String() string {
 		return "nameless_creatures"
 	case ProtectionQualityArtist:
 		return "artist"
+	case ProtectionQualityNonShinyCards:
+		return "non_shiny_cards"
 	}
 	return ""
 }
@@ -783,6 +799,8 @@ func parseQuality(raw string) (ProtectionQuality, bool) {
 		return ProtectionQuality{Kind: ProtectionQualityLegendaryCreatures, Printed: printed}, true
 	case "creatures with no names":
 		return ProtectionQuality{Kind: ProtectionQualityNamelessCreatures, Printed: printed}, true
+	case "non-shiny cards":
+		return ProtectionQuality{Kind: ProtectionQualityNonShinyCards, Printed: printed}, true
 	case "snow":
 		return ProtectionQuality{Kind: ProtectionQualitySnow, Printed: printed}, true
 	case "black borders":
@@ -1297,6 +1315,9 @@ func (q ProtectionQuality) Matches(src *Characteristic) bool {
 		return typeListHas(src.Types, "creature") && typeListHas(src.Supertypes, "legendary")
 	case ProtectionQualityNamelessCreatures:
 		return typeListHas(src.Types, "creature") && strings.TrimSpace(src.Name) == ""
+	case ProtectionQualityNonShinyCards:
+		p := src.SourcePrinted
+		return p != nil && !p.Foil && !strings.HasPrefix(p.SetName, SecretLairSetPrefix)
 	case ProtectionQualitySnow:
 		return typeListHas(src.Supertypes, "snow")
 	case ProtectionQualityOpponentsCreatures:
