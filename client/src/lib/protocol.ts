@@ -4600,6 +4600,13 @@ export interface ActivatedAbilityView {
   // cannot be paid (CR 701.68b).
   blight?: number;
   blight_options?: LegalTargetsView;
+  // S9-12: "Blight X", "X can't be greater than the greatest toughness
+  // among creatures you control" (Blighted Nightmare). `demands_x` is set
+  // too; the announced X is the number of -1/-1 counters, put on the one
+  // creature picked from `blight_options` (none needed at X = 0).
+  // `blight_x_max` is the ceiling, absent at 0.
+  blight_x?: boolean;
+  blight_x_max?: number;
   // #1310: the CR 701.67 clause of a "Waterbend {N}:" cost (Aang,
   // Swift Savior; Katara, Water Tribe's Hope), in the same TapCostView
   // shape a hand card's convoke / waterbend ships as `tap_cost`, so

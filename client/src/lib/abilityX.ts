@@ -64,6 +64,9 @@ export function suggestedAbilityX(
   loyalty = 0,
 ): number {
   const floor = abilityMinX(ability);
+  // S9-12: a "Blight X" cost pays no mana for X; its ceiling is the guess.
+  const blightMax = abilityBlightMaxX(ability);
+  if (blightMax !== undefined) return Math.max(floor, blightMax);
   const loyaltyMax = abilityLoyaltyMaxX(ability, loyalty);
   if (loyaltyMax !== undefined) return Math.max(floor, loyaltyMax - 1);
   const energyMax = abilityEnergyMaxX(ability, energy);
@@ -94,7 +97,20 @@ export function abilityMaxX(
   energy: number,
   loyalty: number,
 ): number | undefined {
-  return abilityLoyaltyMaxX(ability, loyalty) ?? abilityEnergyMaxX(ability, energy);
+  return (
+    abilityBlightMaxX(ability) ??
+    abilityLoyaltyMaxX(ability, loyalty) ??
+    abilityEnergyMaxX(ability, energy)
+  );
+}
+
+// abilityBlightMaxX is the largest X a "Blight X" cost lets the player
+// announce: the greatest toughness among their creatures, which the
+// server ships as `blight_x_max` (S9-12, Blighted Nightmare). Undefined
+// for an ability with no blight X.
+export function abilityBlightMaxX(ability: ActivatedAbilityView): number | undefined {
+  if (!ability.blight_x) return undefined;
+  return Math.max(0, ability.blight_x_max ?? 0);
 }
 
 // abilityEnergyMaxX is the largest X a "Pay X {E}" ability lets the

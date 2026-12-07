@@ -5947,6 +5947,16 @@ type ActivatedAbilityView struct {
 	// control is on it.
 	Blight        int               `json:"blight,omitempty"`
 	BlightOptions *LegalTargetsView `json:"blight_options,omitempty"`
+	// BlightX / BlightXMax are "Blight X", "X can't be greater than the
+	// greatest toughness among creatures you control" (Blighted
+	// Nightmare, S9-12): `demands_x` is set too, so the X prompt opens,
+	// and the announced X is the number of -1/-1 counters, put on the
+	// one creature named in `blight_ids` out of `blight_options`.
+	// BlightXMax is that ceiling for the viewer right now, absent at 0
+	// (X = 0 is then the only announcement, which puts nothing and may
+	// name no creature). The server refuses a larger X.
+	BlightX    bool `json:"blight_x,omitempty"`
+	BlightXMax int  `json:"blight_x_max,omitempty"`
 	// Waterbend is the CR 701.67 clause of a "Waterbend {N}:" cost
 	// (#1310) — Aang, Swift Savior, Katara, Water Tribe's Hope — in
 	// the SAME TapCostView shape a hand card's convoke / waterbend
@@ -15574,6 +15584,12 @@ func viewOfActivatedAbilities(g *game.Game, c game.Card, caster uuid.UUID, zone 
 		if n := a.Cost.Blight; n > 0 {
 			v.Blight = n
 			v.BlightOptions = &LegalTargetsView{Min: 1, Max: 1, Cards: cardIDStrings(g.BlightOptionsForEffect(caster))}
+		}
+		// S9-12: "Blight X" — the same picker, and the X ceiling.
+		if a.Cost.BlightX {
+			v.BlightX = true
+			v.BlightXMax = g.BlightXCeilingForEffect(caster)
+			v.BlightOptions = &LegalTargetsView{Min: 0, Max: 1, Cards: cardIDStrings(g.BlightOptionsForEffect(caster))}
 		}
 		// #1310: the waterbend clause, sized against the same priced
 		// cost the activation path charges. X is not announced yet,

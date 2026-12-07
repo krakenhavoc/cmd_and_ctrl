@@ -889,6 +889,11 @@ func Register(spec Spec) {
 		}
 		// #4684: "Blight N" puts at least one counter; a negative N is a
 		// card-file mistake (zero is "no component").
+		// S9-12: "Blight X" is the X form of Blight, never beside it, and
+		// shares one announced X with no other X component.
+		if ab.Cost.BlightX && (ab.Cost.Blight != 0 || ab.Cost.XSlots() > 0 || ab.Cost.EnergyX || ab.Cost.LifeX || ab.Cost.LoyaltyX) {
+			panic(fmt.Sprintf("effects.Register: %q activated ability %d declares Blight X beside Blight N or another X cost — one announced X cannot pay both", spec.Name, i))
+		}
 		if ab.Cost.Blight < 0 {
 			panic(fmt.Sprintf("effects.Register: %q ability %d blights %d — blight N is at least 1 (CR 701.68a)",
 				spec.Name, i, ab.Cost.Blight))

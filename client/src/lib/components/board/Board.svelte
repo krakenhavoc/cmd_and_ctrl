@@ -3305,7 +3305,10 @@
   // the unattach pick: which creature you control takes the -1/-1
   // counters. Skipped when you control exactly one that could.
   function askAbilityBlightCost(card: CardView, ability: ActivatedAbilityView): void {
-    const options = ability.blight ? (ability.blight_options?.cards ?? []) : [];
+    // S9-12: "Blight X" asks for its creature here too, before X; at
+    // X = 0 the server accepts the pick and puts nothing on it.
+    const options =
+      ability.blight || ability.blight_x ? (ability.blight_options?.cards ?? []) : [];
     if (options.length > 1) {
       abilityBlightPrompt = { card, ability };
       return;

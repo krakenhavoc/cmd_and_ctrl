@@ -29,6 +29,19 @@ func (e *enumerator) expandBlightPicks(rows []costBranchRow) []costBranchRow {
 	out := rows[:0:0]
 	for _, r := range rows {
 		n := r.ab.Cost.Blight
+		if r.ab.Cost.BlightX {
+			// S9-12: "Blight X" names one creature whatever X is (X = 0
+			// accepts it too), the one the policy would hurt least; the
+			// X rungs come later, off BlightXCeilingForEffect.
+			if ids := e.blightCandidates(1, nil); len(ids) > 0 {
+				pick := r
+				pick.blight = []uuid.UUID{ids[0]}
+				out = append(out, pick)
+			} else {
+				out = append(out, r)
+			}
+			continue
+		}
 		if n <= 0 {
 			out = append(out, r)
 			continue
