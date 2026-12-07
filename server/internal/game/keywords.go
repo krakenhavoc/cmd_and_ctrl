@@ -424,6 +424,11 @@ var canonicalKeywords = map[string]bool{
 	// does not define, a TRIGGERED keyword built like melee
 	// (keywordTriggersFor, double_team.go). CUMULATIVE (CR 113.2c).
 	KeywordDoubleTeam: true,
+	// prismatic (S82 GAP8 seam S8-34, #6479) joins in the same change that
+	// teaches the engine to honour it: an Alchemy keyword the CR does not
+	// define, "Mana of any type can be spent to cast prismatic spells"
+	// (prismatic.go). Its consumer is the one cast pricer.
+	KeywordPrismatic: true,
 	// banding (CR 702.22) joins with #5723 (ADR 0224), in the same change
 	// that teaches the engine to honour it (banding.go): the attack
 	// declaration's bands (CR 702.22c-e), a blocker of one member
