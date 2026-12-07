@@ -144,7 +144,9 @@ var battlebondPicked = RegisterPermanentsPick("battlebond/pair", PermanentsDef{
 // each of those permanents has '<ability>'": PairedCreaturesHave's grant,
 // read for a battlebond pair.
 func PairedPermanentsHave(label string, keys ...string) game.StaticAbility {
-	return PairedCreaturesHave(label, keys...)
+	ab := GrantAbilities(pairedWithSource, keys...)
+	ab.Label = label
+	return ab
 }
 
 // WheneverThisIsDealtCombatDamage is "Whenever this permanent is dealt
