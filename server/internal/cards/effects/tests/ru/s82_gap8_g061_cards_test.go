@@ -12,12 +12,14 @@ import (
 const (
 	g061CloneCrafter = "78d5694e-14ec-4e6b-9519-13ba0ccb853b"
 	g061VesuvanMist  = "994342ec-9e03-4b67-aa62-ef67d08b12ce"
+	g061Slicer       = "e6ea1ff2-0cfc-46cb-845c-06faf98cd388"
 )
 
 func TestG061CardsAreRegisteredFull(t *testing.T) {
 	g06xRegisteredFull(t, map[string]string{
 		g061CloneCrafter: "Clone Crafter",
 		g061VesuvanMist:  "Vesuvan Mist",
+		g061Slicer:       "Nantuko Slicer",
 	})
 }
 
@@ -86,6 +88,44 @@ func TestG061VesuvanMistKickedDuplicatesTheReturnedCard(t *testing.T) {
 		if kicked {
 			g06xOnePrismatic(t, me.Hand, "Hill Giant")
 		} else if n != 0 {
+			t.Errorf("unkicked: %d duplicates, want 0", n)
+		}
+	}
+}
+
+// --- Nantuko Slicer --------------------------------------------------------
+
+// Kicked: my card returns and the opponent's graveyard card is duplicated
+// with prismatic. Unkicked: only the first target is chosen.
+func TestG061NantukoSlicerKickedTakesASecondTarget(t *testing.T) {
+	for _, kicked := range []bool{true, false} {
+		g, me, opp := g06xTable(t)
+		mine := effectstest.PushGraveyardPermanent(me, "Opt", "Instant", "{U}")
+		theirs := effectstest.PushGraveyardPermanent(opp, "Hill Giant", "Creature — Giant", "{3}{R}")
+		slicer := g06xHand(me, game.Card{Name: "Nantuko Slicer", TypeLine: "Creature — Insect", ManaCost: "{2}{G}{G}", Power: 3, Toughness: 2, OracleID: g061Slicer})
+		params := game.CastSpellParams{}
+		mana := "{G}{G}{G}{G}"
+		if kicked {
+			params.OptionalCosts = []int{0}
+			mana += "{B}"
+		}
+		g06xCast(t, g, me, slicer, mana, params)
+		effectstest.PickCard(t, g, me.ID, mine)
+		if kicked {
+			effectstest.PickCard(t, g, me.ID, theirs)
+		} else if p := effectstest.LatestPickTarget(g, me.ID); p != nil {
+			t.Fatalf("unkicked: a second target is asked: %+v", p)
+		}
+		g06xSettle(t, g)
+		if !me.Hand.Contains(mine) {
+			t.Errorf("kicked %v: my card did not return to my hand", kicked)
+		}
+		if kicked {
+			g06xOnePrismatic(t, me.Hand, "Hill Giant")
+			if !opp.Graveyard.Contains(theirs) {
+				t.Error("the opponent's card left their graveyard")
+			}
+		} else if n := len(g06xConjured(me.Hand, "Hill Giant")); n != 0 {
 			t.Errorf("unkicked: %d duplicates, want 0", n)
 		}
 	}
