@@ -133,6 +133,11 @@ type phaseOutOptions struct {
 	// ending — neither uses the stack (CR 702.26a), so there is
 	// nothing for a trigger to sit on.
 	TapOnPhaseIn bool
+
+	// UntilPlaneswalk is Unyaro's "phase out until a player planeswalks"
+	// (S8-07): off the untap step's clock, in as the next player
+	// planeswalks (Card.PhaseInOnPlaneswalk).
+	UntilPlaneswalk bool
 }
 
 // phaseOutSetLocked expands a list of named permanents into the full
@@ -252,6 +257,7 @@ func (g *Game) phaseOutLocked(source uuid.UUID, ids []uuid.UUID, opts phaseOutOp
 		c.PhasedOutBy = c.Controller
 		c.PhasedOutIndirect = indirect[id]
 		c.PhaseInLockedBy = opts.LockedBy
+		c.PhaseInOnPlaneswalk = opts.UntilPlaneswalk
 		c.TapOnPhaseIn = opts.TapOnPhaseIn
 		// The layer cache is a battlefield-only cache and this object
 		// is leaving the battlefield SLICE. Nilled here rather than in
@@ -325,6 +331,7 @@ func (g *Game) phaseInLocked(ids []uuid.UUID) []uuid.UUID {
 		c.PhaseInLockedBy = uuid.Nil
 		c.PhaseInBarredBy, c.PhaseInBarredEpoch, c.PhaseInBarredFor = uuid.Nil, 0, uuid.Nil
 		c.PhaseInBarredWhileTapped = false
+		c.PhaseInOnPlaneswalk = false
 		c.PhaseInBarredThroughPlayer, c.PhaseInBarredThroughTurn = uuid.Nil, 0
 		if c.TapOnPhaseIn {
 			// Oubliette. Written directly rather than through
@@ -470,7 +477,7 @@ func (g *Game) performPhasingLocked(activePlayer uuid.UUID) {
 			// The "phases out until ~ leaves the battlefield" family
 			// is not on the untap step's clock at all; its phase-in is
 			// sweepPhaseInLocksLocked.
-			if c.PhaseInLockedBy != uuid.Nil {
+			if c.PhaseInLockedBy != uuid.Nil || c.PhaseInOnPlaneswalk {
 				continue
 			}
 			// "It can't phase in for as long as you control ~"
