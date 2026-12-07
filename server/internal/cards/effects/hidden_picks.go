@@ -60,3 +60,30 @@ func TargetableOpponents(ctx *Context, controller uuid.UUID, source *game.Card) 
 	}
 	return out
 }
+
+// ExiledUntilSourceLeavesToHand is the continuation of a hand pick exiled
+// "until <this> leaves the battlefield" (Kitesail Freebooter's shape, The
+// River Warlock): the exile linked the card to the source object (CR
+// 607.2a), and the card returns to its owner's hand when that object
+// leaves (CR 610.3). `key` is the card's on-disk key; `label` names the
+// return in the log.
+func ExiledUntilSourceLeavesToHand(key, label string) game.RevealedPickThen {
+	return RevealedPickThen(key, func(ctx *Context, pick game.RevealedPick) error {
+		if len(pick.Chosen) == 0 {
+			return nil
+		}
+		id := pick.Chosen[0].InstanceID
+		c, ok := ctx.Game.LookupCardForEffect(id)
+		if !ok || c.ExiledWith.ID == uuid.Nil {
+			return nil
+		}
+		ctx.Game.ScheduleUntilReturnForEffect(id, game.UntilReturn{
+			Controller:   pick.Chooser,
+			SourceCardID: pick.Source,
+			Label:        label,
+			Leaves:       game.ObjectRef(c.ExiledWith),
+			ToHand:       true,
+		})
+		return nil
+	})
+}

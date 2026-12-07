@@ -19,6 +19,7 @@ const (
 	hiddenCulprit = "9b7d76c6-82a1-4c4a-96ed-ee47f0859c10"
 	hiddenSixy    = "b40202ff-8c51-4ca5-a641-61bc5c21ba79"
 	hiddenPLA     = "13e13155-93b1-49ee-9f18-4dd0d2b3dd06"
+	hiddenWarlock = "5c15e4dd-6529-43aa-a58c-31ea8dd83ae9"
 )
 
 func TestHiddenPickCardsAreRegisteredFull(t *testing.T) {
@@ -26,6 +27,7 @@ func TestHiddenPickCardsAreRegisteredFull(t *testing.T) {
 		hiddenCulprit: "Identify the Culprit",
 		hiddenSixy:    "Six-y Beast",
 		hiddenPLA:     "Power Level Analyzer",
+		hiddenWarlock: "The River Warlock",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -233,5 +235,85 @@ func TestPowerLevelAnalyzerCannotChooseAHexproofOpponent(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	if got := plusOnes(g, pla); got != 2 {
 		t.Errorf("counters %d, want 2", got)
+	}
+}
+
+// --- The River Warlock -------------------------------------------------
+
+func warlockBoard(t *testing.T, mineCost, theirsCost string) (*game.Game, *game.Player, *game.Player, uuid.UUID, uuid.UUID, uuid.UUID, uuid.UUID) {
+	t.Helper()
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	warlock := effectstest.B12Push(g, me.ID, "The River Warlock", "Legendary Creature — Human Warlock", hiddenWarlock, 1, 1)
+	for _, p := range []*game.Player{me, opp} {
+		for p.Hand.Size() > 0 {
+			_, _ = p.Hand.PopTop()
+		}
+		p.Library.PushTop(game.Card{InstanceID: uuid.New(), Name: "Drawn Land", TypeLine: "Basic Land — Forest", Owner: p.ID, Controller: p.ID})
+	}
+	mine := uuid.New()
+	me.Hand.PushTop(game.Card{InstanceID: mine, Name: "My Discard", TypeLine: "Sorcery", ManaCost: mineCost, Owner: me.ID, Controller: me.ID})
+	theirs := uuid.New()
+	opp.Hand.PushTop(game.Card{InstanceID: theirs, Name: "Their Discard", TypeLine: "Sorcery", ManaCost: theirsCost, Owner: opp.ID, Controller: opp.ID})
+	keep := uuid.New()
+	opp.Hand.PushTop(game.Card{InstanceID: keep, Name: "Their Spell", TypeLine: "Instant", ManaCost: "{U}", Owner: opp.ID, Controller: opp.ID})
+	effectstest.AdvanceTo(t, g, game.StepDeclareAttackers)
+	if !effectstest.HasEffectiveKeyword(t, g, warlock, "flying") || !effectstest.HasEffectiveKeyword(t, g, warlock, "indestructible") ||
+		!effectstest.HasEffectiveKeyword(t, g, warlock, "lifelink") {
+		t.Fatal("during your turn it does not have flying, lifelink and indestructible")
+	}
+	if err := g.DeclareAttacker(warlock, opp.ID); err != nil {
+		t.Fatal(err)
+	}
+	effectstest.LockInAttacks(t, g)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerDiscard(t, g, me.ID, mine)
+	effectstest.AnswerDiscard(t, g, opp.ID, theirs)
+	return g, me, opp, warlock, mine, theirs, keep
+}
+
+func TestTheRiverWarlockHigherDiscardExilesACardUntilItLeaves(t *testing.T) {
+	g, me, opp, warlock, mine, theirs, keep := warlockBoard(t, "{3}{B}", "{1}{G}")
+	for _, id := range []uuid.UUID{mine, theirs} {
+		if effectstest.ZoneOfCard(g, id) != game.ZoneGraveyard {
+			t.Fatalf("a discard is in %v, want the graveyard", effectstest.ZoneOfCard(g, id))
+		}
+	}
+	pick := effectstest.OpenVariant(t, g)
+	if pick.Chooser != me.ID {
+		t.Fatalf("the pick is asked of %v", pick.Chooser)
+	}
+	if err := g.ResolvePendingChoice(pick.ID, me.ID, []uuid.UUID{keep}); err != nil {
+		t.Fatalf("resolve the pick: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if effectstest.ZoneOfCard(g, keep) != game.ZoneExile {
+		t.Fatalf("the card is in %v, want exile", effectstest.ZoneOfCard(g, keep))
+	}
+	g.WithWriteLock(func() { _ = g.ExileCardForEffect(warlock) })
+	g.RunStateChecksForTest()
+	effectstest.PassPriorityAroundTable(t, g)
+	if !opp.Hand.Contains(keep) {
+		t.Errorf("the card did not return when the Warlock left (it is in %v)", effectstest.ZoneOfCard(g, keep))
+	}
+}
+
+func TestTheRiverWarlockEqualDiscardCounts(t *testing.T) {
+	g, _, _, _, _, _, _ := warlockBoard(t, "{2}", "{1}{G}")
+	if effectstest.OpenVariant(t, g) == nil {
+		t.Fatal("an equal mana value did not look at the hand")
+	}
+}
+
+func TestTheRiverWarlockLowerDiscardDoesNothing(t *testing.T) {
+	g, _, _, _, _, _, keep := warlockBoard(t, "{G}", "{3}{G}")
+	effectstest.PassPriorityAroundTable(t, g)
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Kind == game.PendingChoiceRevealedHandPick {
+			t.Fatalf("a lower discard asked %+v", c)
+		}
+	}
+	if effectstest.ZoneOfCard(g, keep) != game.ZoneHand {
+		t.Errorf("the card left the hand")
 	}
 }
