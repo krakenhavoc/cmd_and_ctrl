@@ -106,3 +106,30 @@ func Gap8PayRatherThan(key, mana string) game.GrantedAlternativeCost {
 	}
 	return game.GrantedAlternativeCost{Offer: game.AlternativeCost{Key: key, Label: label, ManaCost: mana}}
 }
+
+// Gap8HasBlitz reports whether a card has blitz: printed (an alternative cost
+// marked Blitz), or one of its perpetual grants gives it one ("choose a
+// creature card in your hand without blitz", Riveteers Provocateur).
+func Gap8HasBlitz(c game.Card) bool {
+	for _, ac := range game.AlternativeCostsFor(game.CatalogKey(c)) {
+		if ac.Blitz {
+			return true
+		}
+	}
+	for _, p := range c.Perpetual {
+		if p.Mod.Kind != game.ModGrantAbilities {
+			continue
+		}
+		for _, k := range p.Mod.Grants {
+			if game.CatalogSelfAlternativeCosts == nil {
+				continue
+			}
+			for _, gr := range game.CatalogSelfAlternativeCosts(k) {
+				if gr.Offer.Blitz {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}

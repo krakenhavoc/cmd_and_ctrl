@@ -195,3 +195,18 @@ func TestExileGrantBundleTriggerFiresFromExile(t *testing.T) {
 		t.Fatalf("fired %d times after the grant, want 1", w.fired)
 	}
 }
+
+func TestPerpetualSetCreatureTypesReplacesThePrintedOnesOffTheBattlefield(t *testing.T) {
+	g := newActiveGame(t)
+	me := g.Seats[0]
+	id := spellInHand(t, g, me, "Giant", "Creature — Giant Warrior", "{5}")
+	g.WithWriteLock(func() {
+		if err := g.PerpetuallyModifyForEffect(id, "test", SetCreatureTypesMod("Spirit")); err != nil {
+			t.Fatal(err)
+		}
+	})
+	c, _ := g.LookupCardForEffect(id)
+	if !c.HasSubtype("Spirit") || c.HasSubtype("Giant") || c.HasSubtype("Warrior") {
+		t.Errorf("in hand: Spirit %v, Giant %v, Warrior %v; want a Spirit only", c.HasSubtype("Spirit"), c.HasSubtype("Giant"), c.HasSubtype("Warrior"))
+	}
+}
