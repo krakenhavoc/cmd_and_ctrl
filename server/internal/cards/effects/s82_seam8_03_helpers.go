@@ -154,3 +154,27 @@ func ChooseCatalogCardName(ctx *Context, f game.CatalogCardFilter, reason string
 func CatalogTemplateNamed(name string, f game.CatalogCardFilter) (game.Card, bool) {
 	return game.CatalogTemplateNamedForEffect(name, f)
 }
+
+// CreateTokenCopyOfTemplateExiledAtNextEndStep creates, for `controller`, one
+// token that's a copy of the catalog template `tmpl` (CR 707.2), with
+// `except` applied to its values (TokenCopyGainsHaste is "that token gains
+// haste"), and exiles it at the beginning of the next end step: Mimic Vat's
+// shape (TrekB40CreateCopyExiledAtNextEndStep) for a card that is not in the
+// game (Gallery of Legends).
+func CreateTokenCopyOfTemplateExiledAtNextEndStep(ctx *Context, controller uuid.UUID, tmpl game.Card, except func(*game.Card), label string) error {
+	tok := TokenCopyTemplateFromCard(tmpl)
+	if except != nil {
+		except(&tok)
+	}
+	made, err := ctx.Game.CreateTokensForEffect(controller, CopiedToken(tok), 1, game.TokenEntryOptions{})
+	if err != nil || len(made) == 0 {
+		return err
+	}
+	return ScheduleDelayedTrigger{
+		At:         game.StepEnd,
+		Controller: controller,
+		Label:      label,
+		Cards:      made,
+		Body:       ExileListedCardsBody,
+	}.Apply(ctx)
+}

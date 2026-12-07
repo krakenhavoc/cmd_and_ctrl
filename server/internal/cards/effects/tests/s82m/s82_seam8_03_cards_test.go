@@ -35,7 +35,7 @@ func TestS803CardsAreRegisteredFull(t *testing.T) {
 		s803Yargle: "Happy Yargle Day!", s803Pandora: "Pandora's Box", s803Stax: "Form of the Stax Player",
 		s803Confluence: "Mysterious Confluence", s803Prince: "Really Charming Prince",
 		s803AshLizard: "The Ash Lizard", s803CrabQueen: "The Crab Queen",
-		s803KillerCosplay: "Killer Cosplay",
+		s803KillerCosplay: "Killer Cosplay", s803Gallery: "Gallery of Legends",
 	} {
 		effectstest.StdRegisteredFull(t, oracle, name)
 	}
@@ -643,5 +643,75 @@ func TestS803KillerCosplayWithNoCreatureCardOfThatCostAsksNothing(t *testing.T) 
 	}
 	if got := effectstest.AegisCardNow(g, bear).Name; got != "Grizzly Bears" {
 		t.Errorf("the creature is %q", got)
+	}
+}
+
+// --- Gallery of Legends ----------------------------------------------------
+
+const s803Gallery = "11c5785f-9c14-4d82-9810-3ed827796771"
+
+func TestS803GalleryOfLegendsCopiesANamedLegendWithTheExiledCardsManaValue(t *testing.T) {
+	s803Install(t,
+		s803Card("pool-legend3", "Pool Legend", "Legendary Creature — Human", "{1}{W}{W}", 3, 2),
+		s803Card("pool-other3", "Pool Other Legend", "Legendary Creature — Elf", "{2}{G}", 2, 4),
+		s803Card("pool-plain3", "Pool Plain", "Creature — Human", "{2}{W}", 2, 2),
+		s803Card("pool-legend2", "Pool Small Legend", "Legendary Creature — Elf", "{1}{G}", 1, 1))
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	effectstest.PushAttraction(g, me.ID, "Gallery of Legends", s803Gallery, effectstest.EveryNumber...)
+	me.Library.Cards = nil
+	effectstest.SeedLibraryTop(me, "Deep Card", "Sorcery", "{5}")
+	nonland := effectstest.SeedLibraryTop(me, "Three Drop", "Sorcery", "{1}{U}{U}")
+	land := effectstest.SeedLibraryTop(me, "Top Land", "Land", "")
+	effectstest.RollToVisit(t, g, me.ID)
+	effectstest.FrSettle(t, g)
+
+	for _, id := range []uuid.UUID{land, nonland} {
+		if z := effectstest.ZoneOf(g, id); z != game.ZoneExile {
+			t.Errorf("card %v is in %v, want exile", id, z)
+		}
+	}
+	prompt := s803NamePrompt(g, me.ID)
+	if prompt == nil {
+		t.Fatal("no card-name prompt after the visit")
+	}
+	if !slices.Equal(prompt.NameVocabulary, []string{"Pool Legend", "Pool Other Legend"}) {
+		t.Errorf("offered %v, want the legendary creatures with mana value 3", prompt.NameVocabulary)
+	}
+	if err := g.ResolveCardNameChoice(prompt.ID, me.ID, "Pool Small Legend"); err == nil {
+		t.Error("the prompt took a legend with another mana value")
+	}
+	if err := g.ResolveCardNameChoice(prompt.ID, me.ID, "Pool Legend"); err != nil {
+		t.Fatalf("name Pool Legend: %v", err)
+	}
+	effectstest.FrSettle(t, g)
+	toks := s803Tokens(g, me.ID)
+	if len(toks) != 1 || toks[0].Name != "Pool Legend" {
+		t.Fatalf("tokens = %v, want one Pool Legend", toks)
+	}
+	if !effectstest.HasKeywordOnBattlefield(t, g, toks[0].InstanceID, "haste") {
+		t.Error("the token has no haste")
+	}
+	effectstest.AdvanceTo(t, g, game.StepEnd)
+	effectstest.FrSettle(t, g)
+	if len(s803Tokens(g, me.ID)) != 0 {
+		t.Error("the token is still on the battlefield after the end step began")
+	}
+}
+
+func TestS803GalleryOfLegendsWithNoNonlandCardMakesNothing(t *testing.T) {
+	s803Install(t, s803Card("pool-legend0", "Pool Zero", "Legendary Creature — Construct", "", 0, 1))
+	g := effectstest.InMainPhase(t)
+	me := g.Seats[0]
+	effectstest.PushAttraction(g, me.ID, "Gallery of Legends", s803Gallery, effectstest.EveryNumber...)
+	me.Library.Cards = nil
+	effectstest.SeedLibraryTop(me, "Only Land", "Land", "")
+	effectstest.RollToVisit(t, g, me.ID)
+	effectstest.FrSettle(t, g)
+	if p := s803NamePrompt(g, me.ID); p != nil {
+		t.Errorf("asked for a name with no nonland card exiled: %v", p.NameVocabulary)
+	}
+	if len(s803Tokens(g, me.ID)) != 0 {
+		t.Error("a token was made")
 	}
 }

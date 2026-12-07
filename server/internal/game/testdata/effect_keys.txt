@@ -5264,6 +5264,7 @@ tail cantankerous-keepers/after-mill
 tail capricious-hellraiser/choose-and-copy
 tail card-name/a-girl-and-her-dogs-name-the-dog
 tail card-name/day-of-the-moon-goad
+tail card-name/gallery-of-legends-copy
 tail card-name/killer-cosplay-copy
 tail card-name/old-d094-dementia-sliver
 tail card-name/s82-old-b321-infinite-obliteration
@@ -5773,6 +5774,7 @@ tail exile-then/skywarp-skaab-draw
 tail exile-then/trystan-penitent-culler
 tail exile-then/tymaret-calls-the-dead-zombie
 tail exile-then/venom-deadly-devourer-counters
+tail exile-until-nonland/gallery-of-legends
 tail exile-until-nonland/grant-cast
 tail exile-until-nonland/no-secret-is-hidden-from-me
 tail exile-until/record-event-return
