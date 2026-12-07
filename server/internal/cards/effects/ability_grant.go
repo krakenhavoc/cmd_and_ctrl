@@ -95,6 +95,12 @@ type AbilityGrant struct {
 	// permanents you control" (a copy of Sakashima of a Thousand Faces).
 	LegendRuleExempt []game.LegendRuleExemption
 
+	// SplitSecondGrants is a granted "spells you cast have split second"
+	// (CR 702.61): The Misty Stepper's copy keeps it among "its other
+	// abilities" (S9-10). Read live off the recipient's composite key, so
+	// "you" is the recipient's controller.
+	SplitSecondGrants []game.SplitSecondGrant
+
 	// AttackLimits is a granted CR 508.1c count limit — Tomik, Orzhov
 	// Lawmage's "Planeswalkers you control have 'No more than one
 	// creature can attack this planeswalker each combat.'" (#2821).
@@ -279,6 +285,7 @@ func BuildGrantDef(gr AbilityGrant) *game.CardDef {
 		LibraryTopVisible: gr.LibraryTopVisible,
 
 		LegendRuleExemptions:  gr.LegendRuleExempt,
+		SplitSecondGrants:     gr.SplitSecondGrants,
 		AttackLimits:          gr.AttackLimits,
 		BlockRules:            gr.BlockRules,
 		DamageCantBePrevented: gr.DamageCantBePrevented,
@@ -399,7 +406,7 @@ func CheckGrants(name string, grants []AbilityGrant) {
 			panic("effects.Register: " + name + " declares an ability grant with no Key — the recipient has no name to carry")
 		}
 		if len(gr.Triggered) == 0 && len(gr.Static) == 0 && len(gr.Activated) == 0 && len(gr.Mana) == 0 && len(gr.LegendRuleExempt) == 0 && len(gr.AttackLimits) == 0 &&
-			len(gr.BlockRules) == 0 && len(gr.DamageCantBePrevented) == 0 &&
+			len(gr.SplitSecondGrants) == 0 && len(gr.BlockRules) == 0 && len(gr.DamageCantBePrevented) == 0 &&
 			len(gr.AttackTaxes) == 0 && len(gr.BlockTaxes) == 0 &&
 			len(gr.DealtDamageCantBeRegenerated) == 0 && len(gr.GameEndGates) == 0 && len(gr.TriggerDoublers) == 0 &&
 			gr.AdditionalLandPlays == 0 && len(gr.CastPermissions) == 0 && len(gr.CostModifiers) == 0 && len(gr.SelfCostModifiers) == 0 && len(gr.Replacements) == 0 && len(gr.UntapCounterRemovals) == 0 && len(gr.UntapStepRestrictions) == 0 && !gr.DamageStaysThroughCleanup && !gr.DamageStaysOnAllCreatures && gr.LibraryTopVisible == game.LibraryTopHidden {
@@ -547,7 +554,7 @@ func checkZoneGrantBundle(name string, gr AbilityGrant, where func(kind string, 
 		panic(fmt.Sprintf("effects.Register: %q ability grant %s is given to cards in %s — %s", name, gr.Key, gr.Zone, why))
 	}
 	if len(gr.Triggered) > 0 || len(gr.Static) > 0 || len(gr.Mana) > 0 || len(gr.LegendRuleExempt) > 0 || len(gr.AttackLimits) > 0 ||
-		len(gr.BlockRules) > 0 || len(gr.DamageCantBePrevented) > 0 ||
+		len(gr.SplitSecondGrants) > 0 || len(gr.BlockRules) > 0 || len(gr.DamageCantBePrevented) > 0 ||
 		len(gr.AttackTaxes) > 0 || len(gr.BlockTaxes) > 0 ||
 		len(gr.DealtDamageCantBeRegenerated) > 0 || len(gr.GameEndGates) > 0 || len(gr.TriggerDoublers) > 0 {
 		panic(fmt.Sprintf("effects.Register: %q ability grant %s is given to cards in %s but declares more than activated abilities — only an activated ability is modelled on a card off the battlefield", name, gr.Key, gr.Zone))

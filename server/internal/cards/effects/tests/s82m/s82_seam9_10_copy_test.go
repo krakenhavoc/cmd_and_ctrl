@@ -1,0 +1,173 @@
+package testss82m
+
+import (
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// s82_seam9_10_copy_test.go — S9-10 (#6479): copy effects II. Every copy
+// is made through the engine's own paths, on the real catalog rows.
+
+const (
+	s910Thunderbond = "5728bbea-74ae-4f55-9d59-43ce8d11c895"
+	s910Misty       = "e875898b-a6cf-437b-970b-457fc8620c6a"
+)
+
+func TestS910CardsAreRegisteredFull(t *testing.T) {
+	for oracle, name := range map[string]string{
+		s910Thunderbond: "Thunderbond Vanguard",
+		s910Misty:       "The Misty Stepper",
+	} {
+		spec, ok := effects.Lookup(oracle)
+		if !ok {
+			t.Errorf("%s is not registered", name)
+			continue
+		}
+		if spec.Name != name || spec.Completeness != effects.CompletenessFull || len(spec.Caveats) != 0 {
+			t.Errorf("%s: name %q, completeness %s, caveats %v", name, spec.Name, spec.Completeness, spec.Caveats)
+		}
+	}
+}
+
+// s910Tokens creates n 1/1 Soldier tokens (or a noncreature Clue when
+// `clue`) for `controller` through the engine's token path.
+func s910Tokens(t *testing.T, g *game.Game, controller uuid.UUID, n int, clue bool) []uuid.UUID {
+	t.Helper()
+	tmpl := game.Card{Name: "Soldier", TypeLine: "Token Creature — Soldier", Power: 1, Toughness: 1, PrintedPTKnown: true}
+	if clue {
+		tmpl = game.Card{Name: "Clue", TypeLine: "Token Artifact — Clue"}
+	}
+	var made []uuid.UUID
+	g.WithWriteLock(func() {
+		var err error
+		made, err = g.CreateTokensForEffect(controller, tmpl, n, game.TokenEntryOptions{})
+		if err != nil {
+			t.Fatalf("CreateTokensForEffect: %v", err)
+		}
+	})
+	return made
+}
+
+// --- Thunderbond Vanguard ----------------------------------------------
+
+func TestThunderbondVanguardMakesCreatureTokensEnterAsCopies(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	van := effectstest.B12Push(g, me.ID, "Thunderbond Vanguard", "Creature — Human Warrior", s910Thunderbond, 0, 0)
+	bear := effectstest.SeedBear(g, me.ID)
+
+	if c := effectstest.DcCard(t, g, van); c.Effective().Power != 2 || c.Effective().Toughness != 2 {
+		t.Fatalf("Vanguard is %d/%d with two creatures, want 2/2", c.Effective().Power, c.Effective().Toughness)
+	}
+	toks := s910Tokens(t, g, me.ID, 2, false)
+	for _, id := range toks {
+		tc := effectstest.DcCard(t, g, id)
+		if tc.Name != "Thunderbond Vanguard" || !tc.IsToken() || tc.OracleID != s910Thunderbond {
+			t.Fatalf("a Soldier token entered as %q (token %v, oracle %q), want a token Thunderbond Vanguard", tc.Name, tc.IsToken(), tc.OracleID)
+		}
+		// Four creatures now: both copies have the CDA too.
+		if tc.Effective().Power != 4 || tc.Effective().Toughness != 4 {
+			t.Errorf("token copy is %d/%d, want 4/4 (four creatures)", tc.Effective().Power, tc.Effective().Toughness)
+		}
+	}
+	// A nontoken creature is not a token: the bear stays a Bear, and so
+	// does a card entering later.
+	if c := effectstest.DcCard(t, g, bear); c.Name != "Bear" {
+		t.Errorf("the nontoken Bear became %q", c.Name)
+	}
+	// A noncreature token enters as itself.
+	for _, id := range s910Tokens(t, g, me.ID, 1, true) {
+		if c := effectstest.DcCard(t, g, id); c.Name != "Clue" {
+			t.Errorf("a Clue token entered as %q, want itself: the clause says creature token", c.Name)
+		}
+	}
+	// "You control": an opponent's token enters as itself.
+	for _, id := range s910Tokens(t, g, opp.ID, 1, false) {
+		if c := effectstest.DcCard(t, g, id); c.Name != "Soldier" {
+			t.Errorf("an opponent's token entered as %q, want itself", c.Name)
+		}
+	}
+}
+
+// --- The Misty Stepper -------------------------------------------------
+
+func s910SplitSecond(g *game.Game, spell uuid.UUID) bool {
+	var out bool
+	g.ReadSnapshot(func() { out = g.SpellHasSplitSecondForEffect(spell) })
+	return out
+}
+
+func TestTheMistyStepperCopiesYourCreatureKeepingItsNameAndOtherAbilities(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	giant := effectstest.SeedCopyableCreature(g, me.ID, "Hill Giant", "Creature — Giant", 3, 3)
+	effectstest.SeedCopyableCreature(g, opp.ID, "Their Giant", "Creature — Giant", 5, 5)
+
+	var asked []uuid.UUID
+	stepper := effectstest.CastCatalogSpell(t, g, "The Misty Stepper", "Legendary Creature — Human Wizard", s910Misty, nil)
+	for i := 0; i < 32 && effectstest.CopyPrompt(g) == nil; i++ {
+		if err := g.PassPriority(); err != nil {
+			t.Fatalf("pass: %v", err)
+		}
+	}
+	if c := effectstest.CopyPrompt(g); c != nil {
+		asked = c.CopyOptions
+	}
+	if len(asked) != 1 || asked[0] != giant {
+		t.Fatalf("copy options %v, want only my Hill Giant (a creature you control)", asked)
+	}
+	effectstest.ResolveWithCopyChoice(t, g, giant)
+	c := effectstest.DcCard(t, g, stepper)
+	if c.Name != "The Misty Stepper" || c.Effective().Power != 3 || c.Effective().Toughness != 3 || !c.HasCardType("Creature") {
+		t.Fatalf("Stepper entered as %q %d/%d, want a 3/3 named The Misty Stepper", c.Name, c.Effective().Power, c.Effective().Toughness)
+	}
+	if c.HasSupertype("Legendary") {
+		t.Error("the copy is legendary: the Hill Giant it copies is not")
+	}
+	effectstest.AssertRestrictions(t, g, stepper, game.CantBeBlocked)
+
+	// Spells you cast have split second; an opponent's do not.
+	bolt := effectstest.CastCatalogSpell(t, g, "Lightning Bolt", "Instant", effectstest.LightningBoltOracle,
+		[]game.TargetRef{{Kind: game.TargetPlayer, ID: opp.ID}})
+	if !s910SplitSecond(g, bolt) || !g.SplitSecondActive {
+		t.Fatal("a spell cast by the copy's controller has no split second")
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+
+	// CR 707.9a: the grant is copiable. A Clone of the Stepper is a Hill
+	// Giant named The Misty Stepper that can't be blocked.
+	clone := effectstest.CastCatalogSpell(t, g, "Clone", "Creature — Shapeshifter", effectstest.OracleClone, nil)
+	effectstest.ResolveWithCopyChoice(t, g, stepper)
+	cc := effectstest.DcCard(t, g, clone)
+	if cc.Name != "The Misty Stepper" || cc.Effective().Power != 3 {
+		t.Fatalf("Clone of the Stepper is %q %d/%d", cc.Name, cc.Effective().Power, cc.Effective().Toughness)
+	}
+	effectstest.AssertRestrictions(t, g, clone, game.CantBeBlocked)
+}
+
+// Uncopied, the Stepper is itself: a 2/2 that can't be blocked and gives
+// its controller's spells split second. Another player's spell gets none.
+func TestTheMistyStepperUncopiedGivesOnlyItsControllersSpellsSplitSecond(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	stepper := effectstest.B12Push(g, opp.ID, "The Misty Stepper", "Legendary Creature — Human Wizard", s910Misty, 2, 2)
+	effectstest.AssertRestrictions(t, g, stepper, game.CantBeBlocked)
+
+	bolt := effectstest.CastCatalogSpell(t, g, "Lightning Bolt", "Instant", effectstest.LightningBoltOracle,
+		[]game.TargetRef{{Kind: game.TargetPlayer, ID: opp.ID}})
+	if s910SplitSecond(g, bolt) || g.SplitSecondActive {
+		t.Error("my spell has split second from an opponent's Misty Stepper")
+	}
+	_ = me
+}

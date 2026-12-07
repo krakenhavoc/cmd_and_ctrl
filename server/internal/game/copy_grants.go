@@ -316,6 +316,13 @@ func mergeCatalogParts(parts []*CardDef) *CardDef {
 		// the cleanup step, so it ends with the grant.
 		merged.DamageStaysThroughCleanup = merged.DamageStaysThroughCleanup || g.DamageStaysThroughCleanup
 		merged.CreaturesKeepDamageThroughCleanup = merged.CreaturesKeepDamageThroughCleanup || g.CreaturesKeepDamageThroughCleanup
+		// S9-10 (#6479): a copy grant may carry "spells you cast have
+		// split second" (The Misty Stepper's "it has its other
+		// abilities"). Read live off the composite key by
+		// spellGrantedSplitSecondLocked, so the recipient is the source.
+		if len(g.SplitSecondGrants) > 0 {
+			merged.SplitSecondGrants = append(append([]SplitSecondGrant(nil), merged.SplitSecondGrants...), g.SplitSecondGrants...)
+		}
 		if len(g.TriggerDoublers) > 0 {
 			merged.TriggerDoublers = append(append([]TriggerDoubler(nil), merged.TriggerDoublers...), g.TriggerDoublers...)
 		}
