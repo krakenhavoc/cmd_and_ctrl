@@ -2723,6 +2723,17 @@ export const LABEL_SPECS = {
     owners: [`${BOARD}ChoicePromptModal.svelte`],
     doc: "a search prompt's cast of a card its owner may cast while searching their library (#6216, CR 608.2g, Panglacial Wurm): casts it, auto-tapping, and the search goes on",
   }),
+  castWhileScrying: dynamicLabel({
+    stem: " for its scrycast cost",
+    match: "suffix",
+    shape: "Reveal and cast <name> for its scrycast cost",
+    make: (name: string) => `Reveal and cast ${name} for its scrycast cost`,
+    example: ["Biting Remark"],
+    kind: "text",
+    role: "button",
+    owners: [`${BOARD}ChoicePromptModal.svelte`],
+    doc: "a scry prompt's cast of a card its owner sees while scrying (S9-13, scrycast, CR 608.2g, Biting Remark): casts it for its scrycast cost, and the scry goes on",
+  }),
   searchGraveyardAndHand: label({
     name: "Graveyard and hand",
     kind: "text",
