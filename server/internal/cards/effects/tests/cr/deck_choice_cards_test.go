@@ -317,3 +317,90 @@ func TestRoverMatchesOnlyItsChoice(t *testing.T) {
 		t.Error("a Rover with no choice matched")
 	}
 }
+
+const wondrousArchitectOracle = "dec02f68-8094-4d02-92fa-d3470277a348"
+
+// architectPool is a catalog card pool holding the Architect's six
+// artifacts, Chaos Orb included, so the test sees that the draw never
+// reaches it.
+type architectPool struct{ cards []game.Card }
+
+func (p architectPool) CatalogCardFacts() []game.CatalogCardFacts {
+	var out []game.CatalogCardFacts
+	for _, c := range p.cards {
+		out = append(out, game.FactsOfCatalogCard(c))
+	}
+	return out
+}
+
+func (p architectPool) CatalogCardTemplate(oracleID string) (game.Card, bool) {
+	for _, c := range p.cards {
+		if c.OracleID == oracleID {
+			return c, true
+		}
+	}
+	return game.Card{}, false
+}
+
+func installArchitectPool(t *testing.T) {
+	t.Helper()
+	var cs []game.Card
+	for id, name := range map[string]string{
+		"397f53f7-f801-4442-a778-2f26ac246b62": "Dark Sphere",
+		"2aa2f96b-5784-4767-b9ea-b8d9222cb1de": "Aladdin's Lamp",
+		"39ee576a-0803-4063-9c84-f2b537e4d44c": "Jayemdae Tome",
+		"edb455f4-8dc9-4b7c-b25c-cb51b7dfbb41": "Chaos Orb",
+		"99d4d99d-cf56-45aa-aa39-a250695612f2": "Time Vault",
+		"6ad8011d-3471-4369-9d68-b264cc027487": "Sol Ring",
+	} {
+		cs = append(cs, game.Card{Name: name, OracleID: id, TypeLine: "Artifact"})
+	}
+	prev := game.CatalogCardPool
+	game.CatalogCardPool = architectPool{cs}
+	t.Cleanup(func() { game.CatalogCardPool = prev })
+}
+
+func architectTokens(g *game.Game, who uuid.UUID) []string {
+	var out []string
+	for _, c := range g.Battlefield.Cards {
+		if c.IsToken() && c.Controller == who {
+			out = append(out, c.Name)
+		}
+	}
+	return out
+}
+
+// Entering makes one token copy of a listed artifact, never Chaos Orb (Q9).
+func TestWondrousArchitectEntersMakesARandomArtifactCopy(t *testing.T) {
+	seen := map[string]bool{}
+	for i := 0; i < 15; i++ {
+		installArchitectPool(t)
+		g := effectstest.NewCatalogGame(t)
+		effectstest.CastCatalogSpell(t, g, "The Wondrous Architect", "Legendary Artifact Creature — Construct", wondrousArchitectOracle, nil)
+		effectstest.MonSettle(t, g)
+		toks := architectTokens(g, g.Seats[0].ID)
+		if len(toks) != 1 {
+			t.Fatalf("%d tokens, want 1", len(toks))
+		}
+		if toks[0] == "Chaos Orb" {
+			t.Fatal("Chaos Orb was copied; Q9 leaves it out of the pool")
+		}
+		seen[toks[0]] = true
+	}
+	if len(seen) < 2 {
+		t.Errorf("the same artifact every time over 15 games: %v", seen)
+	}
+}
+
+// Attacking makes another.
+func TestWondrousArchitectAttacksMakesAnotherCopy(t *testing.T) {
+	installArchitectPool(t)
+	g := effectstest.NewCatalogGame(t)
+	me, opp := g.Seats[0], g.Seats[1]
+	arch := effectstest.B12Push(g, me.ID, "The Wondrous Architect", "Legendary Artifact Creature — Construct", wondrousArchitectOracle, 2, 2)
+	effectstest.DeclareAttack(t, g, opp.ID, arch)
+	effectstest.PassPriorityAroundTable(t, g)
+	if toks := architectTokens(g, me.ID); len(toks) != 1 {
+		t.Errorf("tokens after the attack: %v, want one", toks)
+	}
+}

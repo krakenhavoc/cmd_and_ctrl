@@ -213,3 +213,60 @@ func TestHistorianChoosesOnlyAsCommander(t *testing.T) {
 		t.Errorf("a Historian in the 99 with a year: %+v", vs)
 	}
 }
+
+const architectText = "If The Wondrous Architect is your commander, your deck may have any number of cards named Urza's Mine, Urza's Power Plant, and Urza's Tower. For each one that isn't in your deck, you may choose a basic land card to become that card before the game begins. (For example, each Mountain in your deck is an Urza's Mine and each Forest is an Urza's Tower.)"
+
+// The Wondrous Architect: any number of Urza lands, and a basic land card
+// chosen for a missing one is seated as it.
+func TestWondrousArchitectTurnsBasicsIntoUrzaLands(t *testing.T) {
+	arch := withText(basicLegal("The Wondrous Architect", "Legendary Artifact Creature — Construct"), architectText)
+	mine := basicLegal("Urza's Mine", "Land — Urza's Mine")
+	tower := basicLegal("Urza's Tower", "Land — Urza's Tower")
+	plant := basicLegal("Urza's Power Plant", "Land — Urza's Power-Plant")
+	idx := choiceIndex(arch, mine, tower, plant, basicLegal("Mountain", "Basic Land — Mountain"), basicLegal("Forest", "Basic Land — Forest"), basicLegal("Wastes", "Basic Land"))
+	text := "Commander:\n1 The Wondrous Architect {choice: Mountain=urza's mine, Forest=Urza's Tower}\nDeck:\n10 Urza's Power Plant\n20 Mountain\n20 Forest\n49 Wastes\n"
+	entries, err := ParseText(text)
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := Resolve(idx, "", entries)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := Validate(list, game.FormatCommander); err != nil {
+		t.Fatalf("Validate: %v", err)
+	}
+	count := map[string]int{}
+	for _, gc := range list.ToGameCards() {
+		count[gc.Name]++
+	}
+	if count["Urza's Mine"] != 20 || count["Urza's Tower"] != 20 || count["Urza's Power Plant"] != 10 || count["Mountain"] != 0 || count["Forest"] != 0 || count["Wastes"] != 49 {
+		t.Errorf("seated %v", count)
+	}
+	if !strings.Contains(list.Text(), "{choice: Mountain=Urza's Mine, Forest=Urza's Tower}") {
+		t.Errorf("Text() lost the choice:\n%s", list.Text())
+	}
+
+	// A basic may not become an Urza land the deck already holds, and a
+	// nonbasic may not become one at all.
+	for _, bad := range []string{
+		"Commander:\n1 The Wondrous Architect {choice: Mountain=Urza's Power Plant}\nDeck:\n10 Urza's Power Plant\n89 Mountain\n",
+		"Commander:\n1 The Wondrous Architect {choice: Urza's Tower=Urza's Mine}\nDeck:\n99 Wastes\n",
+		"Commander:\n1 The Wondrous Architect {choice: Mountain=Sol Ring}\nDeck:\n99 Mountain\n",
+	} {
+		entries, _ := ParseText(bad)
+		list, err := Resolve(idx, "", entries)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if vs := deckChoiceViolations(list); len(vs) != 1 || vs[0].Code != CodeDeckChoice {
+			t.Errorf("%q: violations %+v", bad, vs)
+		}
+	}
+	// "you may": no choice is legal, and the basics stay basics.
+	entries, _ = ParseText("Commander:\n1 The Wondrous Architect\nDeck:\n99 Mountain\n")
+	list, _ = Resolve(idx, "", entries)
+	if vs := deckChoiceViolations(list); len(vs) != 0 {
+		t.Errorf("no choice: %+v", vs)
+	}
+}

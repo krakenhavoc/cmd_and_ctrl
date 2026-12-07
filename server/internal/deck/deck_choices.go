@@ -88,6 +88,12 @@ type deckChoiceRule struct {
 	// copy in the command zone asks for the choice, and a copy anywhere
 	// else may not make one.
 	commanderOnly bool
+	// optional is "you may choose": a card with no choice is legal.
+	optional bool
+	// becomes is The Wondrous Architect's "you may choose a basic land card
+	// to become that card": each value is "<basic land>=<card>", and every
+	// such basic land card in the deck is seated as that card.
+	becomes bool
 	// collegeIdentity is the Rover's "This card has the color identity
 	// of the college chosen this way": the first value is a college.
 	collegeIdentity bool
@@ -106,7 +112,20 @@ var StrixhavenColleges = map[string][]string{
 // LorwynCreatureTypes are the Rover's eight printed Lorwyn creature types.
 var LorwynCreatureTypes = []string{"Elemental", "Elf", "Faerie", "Giant", "Goblin", "Kithkin", "Merfolk", "Treefolk"}
 
+// architectTargets are the cards The Wondrous Architect lets a basic land
+// card become.
+var architectTargets = []string{"Urza's Mine", "Urza's Power Plant", "Urza's Tower"}
+
 var deckChoiceRules = []deckChoiceRule{
+	{
+		// The Wondrous Architect.
+		phrase:        "you may choose a basic land card to become that card before the game begins",
+		want:          "pairs of a basic land and an Urza land, e.g. {choice: Mountain=Urza's Mine, Forest=Urza's Tower}",
+		normalize:     choiceBasicBecomes,
+		commanderOnly: true,
+		optional:      true,
+		becomes:       true,
+	},
 	{
 		// Cryptic Spires.
 		phrase:    "As you create your deck, circle two of the colors below",
@@ -231,6 +250,36 @@ func choiceCollegeAndType(vals []string) ([]string, bool) {
 	return []string{college, typ}, true
 }
 
+// choiceBasicBecomes reads "<basic>=<Urza land>" pairs: each Urza land at
+// most once, each basic land name at most once. Whether the name is a basic
+// land card is Resolve's to check against the index.
+func choiceBasicBecomes(vals []string) ([]string, bool) {
+	if len(vals) == 0 || len(vals) > len(architectTargets) {
+		return nil, false
+	}
+	seenBasic, seenTarget := map[string]bool{}, map[string]bool{}
+	var out []string
+	for _, v := range vals {
+		basic, target, ok := strings.Cut(v, "=")
+		basic, target = strings.TrimSpace(basic), strings.TrimSpace(target)
+		if !ok || basic == "" {
+			return nil, false
+		}
+		canon := ""
+		for _, t := range architectTargets {
+			if strings.EqualFold(t, target) {
+				canon = t
+			}
+		}
+		if canon == "" || seenTarget[canon] || seenBasic[strings.ToLower(basic)] {
+			return nil, false
+		}
+		seenTarget[canon], seenBasic[strings.ToLower(basic)] = true, true
+		out = append(out, basic+"="+canon)
+	}
+	return out, true
+}
+
 // deckChoiceKey is the key List.Choices files a card's choice under.
 func deckChoiceKey(c cards.Card) string {
 	if c.OracleID != uuid.Nil {
@@ -244,7 +293,7 @@ func deckChoiceKey(c cards.Card) string {
 // Validate otherwise. A choice the card's own deck-checker facts depend on
 // is applied to the card here (the Rover's colour identity), so every
 // later check reads the card as chosen.
-func (l *List) applyDeckChoice(c *cards.Card, written []string, hasMarker bool) {
+func (l *List) applyDeckChoice(idx *cards.Index, c *cards.Card, written []string, hasMarker, isCommander bool) {
 	rule := deckChoiceRuleOf(*c)
 	key := deckChoiceKey(*c)
 	switch {
@@ -279,6 +328,9 @@ func (l *List) applyDeckChoice(c *cards.Card, written []string, hasMarker bool) 
 		})
 		return
 	}
+	if rule.becomes && !l.resolveBecomes(idx, c, vals, isCommander) {
+		return
+	}
 	if l.Choices == nil {
 		l.Choices = map[string][]string{}
 	}
@@ -288,6 +340,63 @@ func (l *List) applyDeckChoice(c *cards.Card, written []string, hasMarker bool) 
 	if rule.collegeIdentity {
 		c.ColorIdentity = append([]string(nil), StrixhavenColleges[vals[0]]...)
 	}
+}
+
+// resolveBecomes looks up each pair of The Wondrous Architect's choice: the
+// basic land card and the card it becomes. A commander's pairs are kept for
+// ToGameCards (List.becomes); a name that is not a basic land card is
+// refused.
+func (l *List) resolveBecomes(idx *cards.Index, c *cards.Card, vals []string, isCommander bool) bool {
+	targets := map[string]cards.Card{}
+	for _, v := range vals {
+		basicName, targetName, _ := strings.Cut(v, "=")
+		basic, okB := idx.FindByName(basicName)
+		target, okT := idx.FindByName(targetName)
+		if !okB || !isBasicLand(basic) || !okT {
+			l.badChoices = append(l.badChoices, Violation{
+				Code:    CodeDeckChoice,
+				Card:    c.Name,
+				Message: fmt.Sprintf("%q: %q is not a basic land card that can become %s", c.Name, basicName, targetName),
+			})
+			return false
+		}
+		targets[strings.ToLower(basic.Name)] = target
+	}
+	if isCommander {
+		if l.becomes == nil {
+			l.becomes = map[string]cards.Card{}
+		}
+		for k, v := range targets {
+			l.becomes[k] = v
+		}
+	}
+	return true
+}
+
+// becomesViolations is "For each one that isn't in your deck": a basic
+// land may not become a card the deck already holds.
+func becomesViolations(list *List) []Violation {
+	var vs []Violation
+	for _, cmd := range list.Commanders {
+		rule := deckChoiceRuleOf(cmd)
+		if rule == nil || !rule.becomes {
+			continue
+		}
+		for _, v := range list.DeckChoiceOf(cmd) {
+			_, target, _ := strings.Cut(v, "=")
+			for _, c := range list.Mainboard {
+				if strings.EqualFold(c.Name, target) {
+					vs = append(vs, Violation{
+						Code:    CodeDeckChoice,
+						Card:    cmd.Name,
+						Message: fmt.Sprintf("%q: the deck already has %s, so no basic land can become it", cmd.Name, target),
+					})
+					break
+				}
+			}
+		}
+	}
+	return vs
 }
 
 // DeckChoiceOf is the normalised deck-building choice the list records for
@@ -303,6 +412,7 @@ func (l *List) DeckChoiceOf(c cards.Card) []string {
 // card that asks for a choice the list does not make.
 func deckChoiceViolations(list *List) []Violation {
 	vs := append([]Violation(nil), list.badChoices...)
+	vs = append(vs, becomesViolations(list)...)
 	said := map[string]bool{}
 	for _, v := range vs {
 		said[v.Card] = true
@@ -327,7 +437,7 @@ func deckChoiceViolations(list *List) []Violation {
 			}
 			continue
 		}
-		if list.DeckChoiceOf(c) != nil {
+		if list.DeckChoiceOf(c) != nil || rule.optional {
 			continue
 		}
 		said[c.Name] = true

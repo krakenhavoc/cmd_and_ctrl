@@ -112,6 +112,9 @@ type List struct {
 
 	// badChoices are the written choices Resolve refused, for Validate.
 	badChoices []Violation
+	// becomes maps a basic land card's lower-case name to the card it is
+	// seated as (The Wondrous Architect's choice, deck_choices.go).
+	becomes map[string]cards.Card
 
 	// ParsedAt is wall-clock time when this list was resolved against
 	// the Scryfall index. The validator uses this to cross-check
@@ -215,7 +218,7 @@ func Resolve(idx *cards.Index, name string, entries []Entry) (*List, error) {
 			c = p
 		}
 		// S9-07: the row's deck-building choice (deck_choices.go).
-		list.applyDeckChoice(&c, splitDeckChoice(e.Choice), e.HasChoice)
+		list.applyDeckChoice(idx, &c, splitDeckChoice(e.Choice), e.HasChoice, e.IsCommander)
 		switch {
 		case e.IsCommander:
 			for range e.Count {
@@ -370,6 +373,11 @@ func (l *List) ToGameCards() []game.Card {
 		out = append(out, toGameCard(c, true))
 	}
 	for _, c := range l.Mainboard {
+		// S9-07: a basic land card the commander's choice turns into
+		// another card (The Wondrous Architect) is seated as that card.
+		if into, ok := l.becomes[strings.ToLower(c.Name)]; ok && isBasicLand(c) {
+			c = into
+		}
 		out = append(out, toGameCard(c, false))
 	}
 	if l.Companion != nil {
