@@ -664,6 +664,7 @@ body s82-gap7-f184/spellchain-scatter-duplicate
 body s82-gap7-f185/endless-corridor-first-strike
 body s82-gap7-f187/dragonsoul-prodigy-shuffle
 body s82-gap7-f188/exile-until-next-upkeep-return
+body s82-gap8-g062/soul-servitude-discard
 body s82-mid-b14/lynde-return-curse
 body s82-mid/spirit-1-1-flying
 body s82-mom-b12/flitting-guerrilla-top
@@ -2005,6 +2006,8 @@ choose choose-cards/s82-gap7-f186-holographic-double
 choose choose-cards/s82-gap7-f186-nashi
 choose choose-cards/s82-gap7-f188-hellion-discard-or-sacrifice
 choose choose-cards/s82-gap7-f189-legions-chant-return
+choose choose-cards/s82-gap8-g062-undercity-plunder-if-they-dont
+choose choose-cards/s82-gap8-g062-undercity-plunder-may-discard
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -2205,6 +2208,7 @@ choose choose-cards/s82-seam-glyph-of-reincarnation
 choose choose-cards/s82-seam5-c-revealed-card-to-library-bottom
 choose choose-cards/s82-seam6-h-maestros-hideout-land-casualty
 choose choose-cards/s82-seam7-12-blood-poet-gain
+choose choose-cards/s82-seam8-34-discarded-to-duplicate-with-prismatic
 choose choose-cards/s82-snc-turf-war-take
 choose choose-cards/s82-vow-b15-jacob-hauken-exile
 choose choose-cards/s82-vow-b15-runo-reveal
@@ -3669,6 +3673,7 @@ option option-pick/s82-bns-b45-alchemists-gift-keyword
 option option-pick/s82-bro-b11-argivian-avenger-keyword
 option option-pick/s82-gap-b154-kenessos-top-card
 option option-pick/s82-gap-b36-assassin-initiate-keyword
+option option-pick/s82-gap8-g062-gutmorn-chosen-conjures
 option option-pick/s82-mid-b14-lynde-attach
 option option-pick/s82-neo-b18-long-reach-of-night
 option option-pick/s82-old-b005-karn-scion-chooser
@@ -3722,6 +3727,8 @@ option option-pick/s82-old-f018-tunnel-of-love-opponent
 option option-pick/s82-old-f069-sawtooth-avenger-keyword
 option option-pick/s82-rpr-b25-jace-architect-splitter
 option option-pick/s82-seam5-b-callous-oppressor-opponent
+option option-pick/s82-seam8-34-random-card-from-an-opponents-library
+option option-pick/s82-seam8-34-random-creature-from-an-opponents-library
 option option-pick/sacrifice-this-unless-you-sacrifice-a-creature
 option option-pick/sacrifice-this-unless-you-sacrifice-a-land
 option option-pick/sacrifice-this-unless-you-sacrifice-a-mountain
@@ -4828,6 +4835,7 @@ run prompt-run/s82-gap-b156-kuldotha-flamefiend-sacrifice
 run prompt-run/s82-gap7-f145-chipper-chopper
 run prompt-run/s82-gap7-f146-duplication-device
 run prompt-run/s82-gap7-f184-replicating-terror
+run prompt-run/s82-gap8-g062-gutmorn-discard
 run prompt-run/s82-neo-b18-echo-of-deaths-wail
 run prompt-run/s82-neo-sokenzan-smelter-construct
 run prompt-run/s82-old-b062-master-skald-exile
@@ -4995,6 +5003,8 @@ run s82-gap7-f143/wyll-celestial-sacrificed
 run s82-gap7-f143/wyll-elder-sacrificed
 run s82-gap7-f143/wyll-fey-sacrificed
 run s82-gap7-f143/wyll-fiend-sacrificed
+run s82-gap8-g060/grave-choice-duplicate
+run s82-gap8-g062/soul-servitude-when-they-do
 run sacrifice/f015-balloon-stand
 run shire-shirriff/exile
 run soulbond/pair
@@ -6518,6 +6528,8 @@ tail s82-old-f004/the-western-cloud-treasures-deal
 tail s82-one-b08/expand-the-sphere-rest
 tail s82-seam-graveyard-order/reorder-your-graveyard
 tail s82-seam-subset/put-the-rest-back-in-any-order
+tail s82-seam8-34/then-duplicate-the-carried-card-with-prismatic
+tail s82-seam8-34/then-perpetually-gains-prismatic
 tail s82-snc/life-of-the-party-goad-then-next
 tail sacrificed-one/braids-frightful-return/each-opponent-discards
 tail sacrificed-one/prompt-run/ace-fearless-rebel-sacrifice
