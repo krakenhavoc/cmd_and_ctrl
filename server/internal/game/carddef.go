@@ -582,6 +582,14 @@ type CardDef struct {
 	// Teferi). Read from the battlefield through CatalogAbilityKey; see
 	// loyalty_limit.go.
 	YourPlaneswalkersLoyaltyTwiceEachTurn bool
+	// YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn is the same
+	// static gated on its source having entered the battlefield this
+	// turn: "As long as <this> entered this turn, you may activate the
+	// loyalty abilities of planeswalkers you control twice this turn
+	// rather than only once" (Quintorius, Fate Splitter, S8-32). Read
+	// from the battlefield through CatalogAbilityKey and the turn tally;
+	// see loyalty_limit.go.
+	YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn bool
 	// YouAssignAttackersDamage is this permanent's printed "Rather than
 	// the attacking player, you assign the combat damage of each creature
 	// attacking you. You can divide that creature's combat damage as you
