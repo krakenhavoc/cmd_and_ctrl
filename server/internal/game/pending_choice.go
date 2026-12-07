@@ -2248,6 +2248,10 @@ func (g *Game) removeChoiceAtLocked(idx int) {
 	if idx < 0 || idx >= len(g.PendingChoices) {
 		return
 	}
+	// S9-09: a timed prompt's timer goes with it.
+	if c := g.PendingChoices[idx]; c != nil {
+		g.stopPromptTimerLocked(c.ID)
+	}
 	g.PendingChoices = append(g.PendingChoices[:idx], g.PendingChoices[idx+1:]...)
 	if len(g.PendingChoices) == 0 {
 		g.PendingChoices = nil

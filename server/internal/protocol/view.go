@@ -16965,6 +16965,10 @@ type WallTimerView struct {
 	// while the table clock is held (a seat disconnected, the table
 	// paused).
 	Running bool `json:"running,omitempty"`
+	// PromptID is the pending choice this timer bounds (S9-09, a timed
+	// prompt: "you have ten seconds to ..."). Absent for a card's own
+	// timer.
+	PromptID string `json:"prompt_id,omitempty"`
 }
 
 // viewOfWallTimers projects a player's timers (S8-20). nil for none.
@@ -16974,13 +16978,17 @@ func viewOfWallTimers(in []game.WallTimerStatus) []WallTimerView {
 	}
 	out := make([]WallTimerView, 0, len(in))
 	for _, t := range in {
-		out = append(out, WallTimerView{
+		v := WallTimerView{
 			ID:          t.ID.String(),
 			SourceName:  t.SourceName,
 			LengthMS:    t.LengthMS,
 			RemainingMS: t.RemainingMS,
 			Running:     t.Running,
-		})
+		}
+		if t.Prompt != uuid.Nil {
+			v.PromptID = t.Prompt.String()
+		}
+		out = append(out, v)
 	}
 	return out
 }

@@ -85,6 +85,14 @@ func (g *Game) fireEndedWallTimersLocked(now time.Time) bool {
 			Source: t.ID,
 		})
 	}
+	// S9-09: a timed prompt whose time ran out is answered as time
+	// running out, and its timer goes with it.
+	for _, t := range ended {
+		if t.Prompt != uuid.Nil {
+			g.timeOutPromptLocked(t.Prompt)
+			g.StopWallTimerForEffect(t.ID)
+		}
+	}
 	g.runStateChecksLocked()
 	if g.stackSizeLocked() != stack {
 		g.restartPassSuccessionLocked()
@@ -121,6 +129,9 @@ type WallTimerStatus struct {
 	LengthMS    int64
 	RemainingMS int64
 	Running     bool
+	// Prompt is the pending choice the timer bounds (S9-09), uuid.Nil
+	// for a card's own timer.
+	Prompt uuid.UUID
 }
 
 // WallTimersForLocked lists `player`'s timers in the order they started.
@@ -144,6 +155,7 @@ func (g *Game) WallTimersForLocked(player uuid.UUID) []WallTimerStatus {
 			LengthMS:    t.LengthMS,
 			RemainingMS: left,
 			Running:     left > 0 && !g.wallClock.held,
+			Prompt:      t.Prompt,
 		})
 	}
 	return out

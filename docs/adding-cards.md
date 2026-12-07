@@ -1289,6 +1289,12 @@ source, length)`; "if you don't have a timer running" is
   counts down.
 - **"Can't create <subtype> tokens"** for a duration is
   `g.CantCreateTokensOfSubtypeForEffect` (`ModPlayerCantCreateTokensOfSubtype`).
+- **A timed prompt** (S9-09): "you have ten seconds to search your library" is
+  `SearchLibrarySpec.TimeLimit`. The prompt is bounded by a timer on the table
+  clock (`WallTimer.Prompt`, `game/timed_prompt.go`), shown on the seat and in
+  the chooser's sheet. When it runs out the search ends having found nothing
+  (CR 701.23b), the library is still shuffled and `ThenTail` runs with no card;
+  a pick the server receives after time is up counts as the same.
 
 ### What a card's art shows (S7-31, #6479)
 
