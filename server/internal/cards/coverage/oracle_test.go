@@ -69,6 +69,11 @@ var knownOracleMismatches = map[string]string{
 	// c022, #5606).
 	"Skeleton Shard | cost not printed | {3}, {t}": "one choice of cost written as two rows; this is the {3} row",
 	"Skeleton Shard | cost not printed | {b}, {t}": "one choice of cost written as two rows; this is the {B} row",
+
+	// Buzzing Whack-a-Doodle prints its three abilities as "•" lines, and the line parser folds a
+	// bullet into the cost line above it, so only the first ({T}) reads as a cost line; Buzz's
+	// "{2}, {T}: Draw a card." is printed (the third bullet) and the card has it.
+	"Buzzing Whack-a-Doodle | cost not printed | {2}, {t}": "a bullet after a cost line is folded into it",
 }
 
 func loadOracleFixture(t *testing.T) map[string]OracleCard {

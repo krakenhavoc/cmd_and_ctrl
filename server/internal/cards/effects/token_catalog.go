@@ -392,6 +392,8 @@ var TokenTemplates = []tokenTemplateBuilder{
 	printedScytheEquipmentToken,
 	// The Bringer of the Red Beard's Red Beard: a red Equipment token, equip {1} (S82 gap7 f262).
 	printedRedBeardEquipmentToken,
+	// The Keeper of the Yellow Hat's Yellow Hat: a legendary Equipment token, +4/+4 and lifelink, equip {2} (S82 gap7 f263).
+	printedYellowHatEquipmentToken,
 
 	// Alien Invasion's Alien: haste, and it must attack each combat.
 	printedAlienToken,
