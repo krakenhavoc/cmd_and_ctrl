@@ -144,6 +144,11 @@ func (g *Game) cardOpensZoneLocked(card Card, key string, zone ZoneKind) bool {
 	if zone == ZoneLibrary && g.searchCastOpenLocked(card.Owner, card) {
 		return true
 	}
+	// S9-13: "If you see this card while scrying, you may reveal it and
+	// cast it" (scrycast, scry_cast.go).
+	if zone == ZoneLibrary && g.scryCastOpenLocked(card.Owner, card) {
+		return true
+	}
 	if CardCastableFromZone(key, zone) {
 		return true
 	}

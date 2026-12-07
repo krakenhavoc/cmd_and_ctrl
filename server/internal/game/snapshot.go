@@ -2482,6 +2482,7 @@ type pendingChoiceSnapshot struct {
 	SearchCards          []uuid.UUID `json:"searchCards,omitempty"`
 	SearchGraveyardCards []uuid.UUID `json:"searchGraveyardCards,omitempty"`
 	SearchHandCards      []uuid.UUID `json:"searchHandCards,omitempty"`
+	SearchLibraryBottom  uuid.UUID   `json:"searchLibraryBottom,omitempty"`
 	SearchMax            int         `json:"searchMax"`
 	SearchMin            int         `json:"searchMin,omitempty"`
 	MayCastCard          uuid.UUID   `json:"mayCastCard,omitempty"`
@@ -4188,6 +4189,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		SearchCards:           copyUUIDs(c.SearchCards),
 		SearchGraveyardCards:  copyUUIDs(c.SearchGraveyardCards),
 		SearchHandCards:       copyUUIDs(c.SearchHandCards),
+		SearchLibraryBottom:   c.SearchLibraryBottom,
 		SearchMax:             c.SearchMax,
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,
@@ -5441,6 +5443,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		SearchCards:           copyUUIDs(c.SearchCards),
 		SearchGraveyardCards:  copyUUIDs(c.SearchGraveyardCards),
 		SearchHandCards:       copyUUIDs(c.SearchHandCards),
+		SearchLibraryBottom:   c.SearchLibraryBottom,
 		SearchMax:             c.SearchMax,
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,

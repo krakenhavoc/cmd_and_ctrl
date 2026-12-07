@@ -112,6 +112,9 @@ const (
 	// TypeMulliganExileHand is Serum Powder's third answer in the
 	// mulligan window (#6126): exile the hand, draw that many cards.
 	TypeMulliganExileHand = "mulligan_exile_hand"
+	// TypeMulliganRevealLook is No-Regrets Egret's answer in the
+	// mulligan window (S9-13): reveal it, look at the top of the library.
+	TypeMulliganRevealLook = "mulligan_reveal_look"
 )
 
 // Move is one fully-specified thing a seat may do right now. Type

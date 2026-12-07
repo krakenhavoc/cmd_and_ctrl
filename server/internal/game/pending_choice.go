@@ -1066,6 +1066,17 @@ type PendingChoice struct {
 	// PendingChoiceView.SearchHand, chooser-only.
 	SearchHandCards []uuid.UUID
 
+	// SearchLibraryBottom is the bottom card of the searcher's own
+	// library as the prompt opened, for "If this card is on the bottom of
+	// your library as you begin searching it" (reverse miracle, Sunimret;
+	// S9-13, reverse_miracle.go). The library cannot change between the
+	// prompt opening and the search beginning (nobody has priority and no
+	// card may be cast from it while the search is undecided), so it is
+	// the bottom card as the search begins. uuid.Nil for a search of
+	// another player's library or of an empty one. Server-only: not on
+	// the wire.
+	SearchLibraryBottom uuid.UUID
+
 	// SearchMax is how many of SearchCards the chooser may take.
 	SearchMax int
 

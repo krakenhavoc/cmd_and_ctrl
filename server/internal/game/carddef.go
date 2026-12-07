@@ -1007,6 +1007,25 @@ type CardDef struct {
 	// mulligan_exile_hand.go (#6126).
 	MulliganExileHand bool
 
+	// MulliganRevealLookTop is No-Regrets Egret's "Any time you could
+	// mulligan and this card is in your hand, you may reveal it. If you
+	// do, look at the top N cards of your library." N, or 0 for every
+	// other card; see mulligan_look_top.go (S9-13, #6479).
+	MulliganRevealLookTop int
+
+	// ReverseMiracleCost is Sunimret's "Reverse miracle {B} (If this card
+	// is on the bottom of your library as you begin searching it, you may
+	// cast it by paying its reverse miracle cost.)": the cost, or "" for
+	// every other card. Read through catalogDef while a library search is
+	// open; see reverse_miracle.go (S9-13, #6479).
+	ReverseMiracleCost string
+
+	// ScrycastCost is Biting Remark's "Scrycast {0} (If you see this card
+	// while scrying, you may reveal it and cast it by paying {0}.)": the
+	// cost, or "" for every other card. Read through catalogDef while a
+	// scry prompt is open; see scry_cast.go (S9-13, #6479).
+	ScrycastCost string
+
 	// LibraryTopVisible is how far this permanent makes its
 	// controller's top library card visible (CR 401.5) — "you may look
 	// at the top card of your library any time" is LibraryTopOwner,

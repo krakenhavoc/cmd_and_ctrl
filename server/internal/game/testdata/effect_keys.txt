@@ -2367,6 +2367,7 @@ choose choose-cards/the-gitrog-ravenous-ride-sacrifice
 choose choose-cards/the-grand-evolution-put
 choose choose-cards/the-grim-captain-put
 choose choose-cards/the-joiner-of-cats-cat
+choose choose-cards/the-karst-enchanted-split
 choose choose-cards/the-key-to-the-vault
 choose choose-cards/the-mystery-booster-cast
 choose choose-cards/the-ravens-warning-top
@@ -2495,6 +2496,7 @@ choose choose-cards/zimones-experiment-reveal
 choose choose-cards/zndrsplts-judgment-creature
 choose choose-cards/zoological-study-take
 choose choose-cards/zurgo-and-ojutai-return
+choose choose-cards/zyym-mesmeric-lord-next
 choose choose-source/desperate-gambit
 choose choose-source/shield
 choose contraption/crank
@@ -3169,6 +3171,7 @@ confirm confirm/zagorka-sanctum
 confirm confirm/zareth-san-reanimate
 confirm confirm/zealot-il-vec-damage
 confirm confirm/zinnia-born-for-the-stage-give
+confirm confirm/zyym-mesmeric-lord-stop
 confirm engine/mana-trigger-may-add
 confirm fin-b1/sidequest-catch-a-fish-take
 confirm harbor-guardian/draw
@@ -5093,6 +5096,7 @@ searchrule search/one-card-per-color
 searchrule search/s82-old-b428-island-swamp-mountain
 searchrule search/s82-old-b506-plains-island-swamp-mountain
 searchrule search/s82-old-b629-land-of-each-basic-type
+searchrule search/the-karst-enchanted-pairwise-distinct
 searchrule search/total-mana-value-at-most
 searchrule search/yasharn-forest-and-plains
 steps steps/ad-nauseam-pass
@@ -6425,6 +6429,7 @@ tail portent/ask-shuffle
 tail possibility-storm/walk
 tail postmortem-lunge/haste-and-exile
 tail power-pack/after-exile
+tail praetorhoof-behemoth/showing
 tail predict/milled
 tail predict/named
 tail preeminent-captain/entered
@@ -7083,6 +7088,9 @@ tail the-gitrog-ravenous-ride/sacrificed
 tail the-grand-evolution/after-mill
 tail the-invincible-iron-man/attach-equipment
 tail the-joiner-of-cats/entered
+tail the-karst-enchanted/found
+tail the-karst-enchanted/shuffle
+tail the-karst-enchanted/to-hand
 tail the-kenriths-royal-funeral/draw-and-lose
 tail the-master-transcendent/green-mutant
 tail the-parting-of-the-ways/time-counters

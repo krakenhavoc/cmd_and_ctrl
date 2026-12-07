@@ -1477,6 +1477,9 @@ var pendingChoiceFields = plan(
 	"SearchCards", carried, "",
 	"SearchGraveyardCards", carried, "",
 	"SearchHandCards", carried, "",
+	// S9-13: the bottom card as the search began, which a reverse
+	// miracle (Sunimret) reads for as long as the search is open.
+	"SearchLibraryBottom", carried, "",
 	"SearchMax", carried, "",
 	"SearchMin", carried, "",
 	// S28 cascade: which card the "you may cast it without paying
