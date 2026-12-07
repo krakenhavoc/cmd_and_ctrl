@@ -2862,13 +2862,27 @@ func (g *Game) storedHandPermissionForLocked(p *Player, card Card, key string) *
 // CastSpell narrows once the claim is resolved and before the timing
 // gate; the enumerator narrows per offer, so the two agree.
 func (p *CastPermission) ForClaim(alt *AlternativeCost) *CastPermission {
-	if p == nil || p.Zone != ZoneHand || p.ForeignHandRule() {
+	if p == nil || p.Zone != ZoneHand || p.ForeignHandRule() || p.HandSpendRule() {
 		return p
 	}
 	if alt == nil || AltCostKeyword(alt.Key) != p.AltCostKey {
 		return nil
 	}
 	return p
+}
+
+// HandSpendRule reports a stored permission over one card in its HOLDER's
+// own hand that only changes how mana may be spent on it: "You may spend
+// mana as though it were mana of any color the next time you cast that
+// card" (Five-Finger Discount, S82 seam S8-09, #6479). It names no price
+// and no claim, so it applies to every claim the card offers, at the
+// card's own timing and price (CR 609.4b: it changes how a cost may be
+// paid, not the cost). The cast is legal without it (CR 601.2); it opens
+// nothing. It names the object, so it ends as the card leaves the hand
+// (CR 400.7), which is the next time it is cast. Nil-safe.
+func (p *CastPermission) HandSpendRule() bool {
+	return p != nil && p.Zone == ZoneHand && p.Scope == ScopeCards && p.AltCostKey == "" && p.Cost == "" &&
+		(p.ZoneOwner == uuid.Nil || p.ZoneOwner == p.Player) && (p.AnyColor || p.AnyType)
 }
 
 // ForeignHandRule reports a stored standing permission over ANOTHER

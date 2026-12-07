@@ -311,3 +311,45 @@ func SeekThenItGainsWarpUntilEndOfTurn(match func(c game.Card) bool, cost, sourc
 		return nil
 	}
 }
+
+// fiveFingerDiscountAnyColor is "You may spend mana as though it were mana
+// of any color the next time you cast that card" as the bounce's keyed
+// "then" (Five-Finger Discount): told the card when it reached a hand. The
+// card goes to its owner's hand (CR 400.3), so the clause reaches it only
+// when the spell's controller owns it; a card in another player's hand is
+// one "you" never cast from there. The grant is a stored hand permission
+// over that object that only widens payment (game.CastPermission
+// HandSpendRule, CR 609.4b), and it ends as the card leaves the hand
+// (CR 400.7), which is the next time it is cast. An on-disk key.
+var fiveFingerDiscountAnyColor = CardTail("five-finger-discount/any-color", func(ctx *Context, o game.TailOutcome) error {
+	if len(o.IDs) == 0 {
+		return nil
+	}
+	id := o.IDs[0]
+	z := ctx.Game.FindCardZoneForEffect(id)
+	if z == nil || z.Kind != game.ZoneHand || z.Owner != ctx.Controller() {
+		return nil
+	}
+	ctx.Game.GrantCastPermissionOverCardForEffect(id, game.CastPermission{
+		Player:     ctx.Controller(),
+		Zone:       game.ZoneHand,
+		AnyColor:   true,
+		Duration:   game.WhileInZoneDuration(),
+		Source:     ctx.Source(),
+		SourceName: "Five-Finger Discount",
+		Label:      "Five-Finger Discount — spend mana as though it were mana of any color to cast it",
+	})
+	return nil
+})
+
+// BounceTargetToYourHandThenSpendAnyColorNextCast is Five-Finger Discount's
+// whole resolution: "Put target nonland permanent into your hand. You may
+// spend mana as though it were mana of any color the next time you cast
+// that card." An illegal target leaves nothing to do (CR 608.2b).
+func BounceTargetToYourHandThenSpendAnyColorNextCast(_ *game.StackItem, ctx *Context) error {
+	id, ok := B16FirstLegalTargetCard(ctx)
+	if !ok {
+		return nil
+	}
+	return BounceToHand{Target: id, ThenTail: ctx.Tail(fiveFingerDiscountAnyColor)}.Apply(ctx)
+}
