@@ -1,4 +1,4 @@
-package testscm
+package testsru
 
 import (
 	"testing"
