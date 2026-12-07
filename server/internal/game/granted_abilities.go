@@ -318,6 +318,11 @@ func activatedAbilityRows(c *Card, wantOrigins bool) ([]ActivatedAbilityShape, A
 				if removedRows {
 					own, ownIdx = dropRemovedActivated(c, own, ownIdx)
 				}
+				// S9-10: a copy grant's bundle (CR 707.9a) is merged
+				// into the composite key, so its "equal to its mana
+				// cost" row is one of the object's own (The
+				// Miniaturizer's Equipment token copy).
+				own = withSourceManaCosts(c, own)
 			}
 		}
 	}
@@ -351,14 +356,7 @@ func activatedAbilityRows(c *Card, wantOrigins bool) ([]ActivatedAbilityShape, A
 			// "Its cost is equal to its mana cost" (embalm from Cursecloth
 			// Wrappings): one bundle serves every card, so the cost is read
 			// off the card that has the row.
-			if a.Cost.ManaFromSource && a.Cost.Mana == "" {
-				a.Cost.Mana = manaCostReducedBy(c.ManaCost, a.Cost.ManaFromSourceReducedBy)
-			}
-			// "{X}, where X is its mana value" (Graywater's Fixer's encore):
-			// the same, read off the card's mana value (CR 202.3).
-			if a.Cost.ManaValueFromSource && a.Cost.Mana == "" {
-				a.Cost.Mana = "{" + strconv.Itoa(c.ManaValue()) + "}"
-			}
+			a = withSourceManaCost(c, a)
 			out = append(out, a)
 			if wantOrigins {
 				origins = append(origins, AbilityOrigin{
@@ -728,4 +726,38 @@ func manaCostReducedBy(cost string, n int) string {
 		return out
 	}
 	return "{0}"
+}
+
+// withSourceManaCost writes a bundle row's "equal to its mana cost" or
+// "{X}, where X is its mana value" mana from the card that has the row.
+// One bundle serves every card, so the cost is read off that card: the
+// embalm from Cursecloth Wrappings, Graywater's Fixer's encore (CR 202.3).
+func withSourceManaCost(c *Card, a ActivatedAbilityShape) ActivatedAbilityShape {
+	if a.Cost.ManaFromSource && a.Cost.Mana == "" {
+		a.Cost.Mana = manaCostReducedBy(c.ManaCost, a.Cost.ManaFromSourceReducedBy)
+	}
+	if a.Cost.ManaValueFromSource && a.Cost.Mana == "" {
+		a.Cost.Mana = "{" + strconv.Itoa(c.ManaValue()) + "}"
+	}
+	return a
+}
+
+// withSourceManaCosts is withSourceManaCost over the object's own rows. It
+// copies the list only when a row needs writing, so the catalog's slice is
+// never changed and an object with no such row allocates nothing.
+func withSourceManaCosts(c *Card, rows []ActivatedAbilityShape) []ActivatedAbilityShape {
+	var out []ActivatedAbilityShape
+	for i, a := range rows {
+		if (!a.Cost.ManaFromSource && !a.Cost.ManaValueFromSource) || a.Cost.Mana != "" {
+			continue
+		}
+		if out == nil {
+			out = append([]ActivatedAbilityShape(nil), rows...)
+		}
+		out[i] = withSourceManaCost(c, a)
+	}
+	if out == nil {
+		return rows
+	}
+	return out
 }

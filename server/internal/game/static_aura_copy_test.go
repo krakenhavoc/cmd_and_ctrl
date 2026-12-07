@@ -151,3 +151,33 @@ func TestCopyGrantCarriesSplitSecondGrants(t *testing.T) {
 		t.Fatalf("merged def's split-second grants = %+v, want the bundle's", d)
 	}
 }
+
+// S9-10: a copy grant's "equal to its mana cost" row is one of the
+// object's own rows (the bundle is merged into the composite key), and it
+// is priced off the object's mana cost as a layer-6 grant's row is.
+func TestCopyGrantRowCostsItsOwnersManaCost(t *testing.T) {
+	prev := CatalogLookup
+	t.Cleanup(func() { CatalogLookup = prev })
+	prevActs := CatalogActivatedAbilities
+	t.Cleanup(func() { CatalogActivatedAbilities = prevActs })
+	row := ActivatedAbilityShape{Label: "Equip — its mana cost", Cost: AbilityCost{ManaFromSource: true}}
+	defs := map[string]*CardDef{
+		"oracle-Ogre":           {},
+		GrantKey("probe/equip"): {Activated: []ActivatedAbilityShape{row}},
+	}
+	CatalogLookup = func(key string) *CardDef { return defs[key] }
+	CatalogActivatedAbilities = func(key string) []ActivatedAbilityShape {
+		if d := catalogDef(key); d != nil {
+			return d.Activated
+		}
+		return nil
+	}
+	c := Card{Name: "Ogre", OracleID: "oracle-Ogre", ManaCost: "{2}{R}", GrantedAbilities: []string{GrantKey("probe/equip")}}
+	rows := ActivatedAbilitiesForCard(c)
+	if len(rows) != 1 || rows[0].Cost.Mana != "{2}{R}" {
+		t.Fatalf("rows %+v, want one row costing {2}{R}", rows)
+	}
+	if defs[GrantKey("probe/equip")].Activated[0].Cost.Mana != "" {
+		t.Error("the catalog's bundle row was written")
+	}
+}

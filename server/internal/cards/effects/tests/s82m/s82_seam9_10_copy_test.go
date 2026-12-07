@@ -20,6 +20,7 @@ const (
 	s910Zone        = "4761bc3e-ded5-45c9-be05-8a143c30eb39"
 	s910Cosplayzer  = "6a82d247-749f-48ff-acad-414553f02fcd"
 	s910Pyromancer  = "29b3cb3e-aeb1-43eb-8095-9f7881aa34bd"
+	s910Mini        = "68f61e52-a00e-493a-b2b4-fc87bc85b3e7"
 )
 
 func TestS910CardsAreRegisteredFull(t *testing.T) {
@@ -29,6 +30,7 @@ func TestS910CardsAreRegisteredFull(t *testing.T) {
 		s910EnsoulRing:  "Ensoul Ring",
 		s910Zone:        "Higher Level Zone Monster",
 		s910Cosplayzer:  "The Cosplayzer",
+		s910Mini:        "The Miniaturizer",
 	} {
 		spec, ok := effects.Lookup(oracle)
 		if !ok {
@@ -477,5 +479,100 @@ func TestFirstLetterZ(t *testing.T) {
 		if got := effects.FirstLetterZ(in); got != want {
 			t.Errorf("FirstLetterZ(%q) = %q, want %q", in, got, want)
 		}
+	}
+}
+
+// --- The Miniaturizer --------------------------------------------------
+
+func TestTheMiniaturizerSoospectsUpToOneCreature(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	bear := effectstest.SeedBear(g, opp.ID)
+	effectstest.CastCatalogSpell(t, g, "The Miniaturizer", "Legendary Creature — Human Artificer", s910Mini, nil)
+	for i := 0; i < 32; i++ {
+		if c := effectstest.PendingOfKind(g, game.PendingChoicePickTarget); c != nil {
+			if err := g.ResolvePickTargets(c.ID, c.Chooser, []game.TargetRef{{Kind: game.TargetCard, ID: bear}}); err != nil {
+				t.Fatalf("pick: %v", err)
+			}
+			continue
+		}
+		if effectstest.StackFullyEmpty(g) {
+			break
+		}
+		if err := g.PassPriority(); err != nil {
+			t.Fatalf("pass: %v", err)
+		}
+	}
+	effectstest.AssertKeywords(t, g, bear, "first strike")
+	effectstest.AssertRestrictions(t, g, bear, game.CantBlock)
+	// Indefinite: it is still soospected next turn.
+	effectstest.AdvanceToEndStepOf(t, g, g.Turn.ActiveSeat)
+	effectstest.AssertRestrictions(t, g, bear, game.CantBlock)
+}
+
+func TestTheMiniaturizerMakesAnEquipmentTokenCopy(t *testing.T) {
+	g := effectstest.NewCatalogGame(t)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	mini := effectstest.B12Push(g, me.ID, "The Miniaturizer", "Legendary Creature — Human Artificer", s910Mini, 5, 5)
+	host := effectstest.SeedBear(g, me.ID)
+	ogre := uuid.New()
+	g.WithWriteLock(func() {
+		me.Graveyard.PushTop(game.Card{InstanceID: ogre, Name: "Gray Ogre", TypeLine: "Creature — Ogre", OracleID: "oracle-Gray Ogre",
+			ManaCost: "{2}{R}", Colors: []string{"R"}, Power: 2, Toughness: 2, PrintedPTKnown: true, Owner: me.ID, Controller: me.ID})
+	})
+	row := -1
+	for i, ab := range game.ActivatedAbilitiesForCard(game.Card{OracleID: s910Mini}) {
+		if ab.Label != "" && ab.Label[0] == '{' {
+			row = i
+		}
+	}
+	if row < 0 {
+		t.Fatal("no {4}{W} row")
+	}
+	if err := g.ActivateCatalogAbility(me.ID, mini, row, game.ActivateAbilityParams{Strict: true}); err == nil {
+		t.Fatal("activated with an empty pool")
+	}
+	effectstest.B06AddMana(me, "W", "C", "C", "C", "C")
+	if err := g.ActivateCatalogAbility(me.ID, mini, row, game.ActivateAbilityParams{Strict: true, ExileIDs: []uuid.UUID{ogre}}); err != nil {
+		t.Fatalf("activate: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	var tok game.Card
+	for _, c := range g.BattlefieldCardsForEffect() {
+		if c.IsToken() && c.Name == "Gray Ogre" {
+			tok = c
+		}
+	}
+	if tok.InstanceID == uuid.Nil {
+		t.Fatal("no Gray Ogre token")
+	}
+	tc := effectstest.DcCard(t, g, tok.InstanceID)
+	if tc.IsCreature() || !tc.HasCardType("Artifact") || !tc.HasSubtype("Equipment") || tc.HasSubtype("Ogre") {
+		t.Fatalf("the token is %q, want an Equipment artifact token and no creature", tc.TypeLine)
+	}
+	// Equip {2}{R}: its mana cost.
+	equip := -1
+	for i, ab := range game.ActivatedAbilitiesForCard(tc) {
+		if ab.Label == "Equip — pay a cost equal to its mana cost" {
+			equip = i
+		}
+	}
+	if equip < 0 {
+		t.Fatal("the token has no equip ability")
+	}
+	params := game.ActivateAbilityParams{Strict: true, Targets: []game.TargetRef{{Kind: game.TargetCard, ID: host}}}
+	effectstest.B06AddMana(me, "C", "C", "C")
+	if err := g.ActivateCatalogAbility(me.ID, tok.InstanceID, equip, params); err == nil {
+		t.Fatal("equipped paying {3} with no red: the cost is {2}{R}")
+	}
+	effectstest.B06AddMana(me, "R")
+	if err := g.ActivateCatalogAbility(me.ID, tok.InstanceID, equip, params); err != nil {
+		t.Fatalf("equip paying {2}{R}: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if hc := effectstest.DcCard(t, g, host); hc.Effective().Power != 4 || hc.Effective().Toughness != 4 {
+		t.Errorf("the equipped Bear is %d/%d, want 4/4 (+2/+2, the Ogre's power)", hc.Effective().Power, hc.Effective().Toughness)
 	}
 }
