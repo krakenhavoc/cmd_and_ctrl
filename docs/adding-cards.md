@@ -16384,6 +16384,15 @@ On(game.EventClashWon, youWonAClash, label, effect)     // "Whenever you win a c
   yet.
 - A clasher who leaves the game with their question open leaves their
   card on top, and the clash still finishes.
+- **"Clash with each opponent"** (Clash Me Outside, S9-17) is
+  `ClashWithEachOpponent{Then: …}` (`Game.ClashWithEachOpponentForEffect`):
+  ONE clash among the controller and every opponent still in the game. All
+  reveal at once and decide in APNAP order, each question saying what the
+  earlier clashers did; the one card higher than every other revealed card
+  wins (CR 701.30d), so a tie for the highest has no winner. `Then` is told
+  the winner and their revealed card, read with `ClashWinner(o)`; its
+  `Amount` is still 1 when the controller won. In the events, an opponent's
+  `Target` is the controller and the controller's is `uuid.Nil`.
 - Not built: a replacement window on the action.
 
 ### Reconfigure (CR 702.151, #2639)
