@@ -18071,7 +18071,6 @@ above. Their rows are in `coverage/planar_cards.txt`.
   puts it onto the battlefield, the rest on the bottom" for another player is
   `RevealUntilThenPutOntoBattlefieldFor` (Jalira's Showroom).
 
-
 ### Drawing a card from another player's library (S8-10, #6479)
 
 "Draw a card from an opponent's library" is a draw by the drawer (CR 121.1)
