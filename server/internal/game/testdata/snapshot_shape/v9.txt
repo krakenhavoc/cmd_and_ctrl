@@ -119329,6 +119329,7 @@ seats[].statics[].cantBeCountered.nextOnly	bool
 seats[].statics[].cantBeCountered.text	string
 seats[].statics[].cantBeCountered.whose	number:uint8
 seats[].statics[].castBan	object
+seats[].statics[].castBan.card	string
 seats[].statics[].castBan.exceptFromZone	string
 seats[].statics[].castBan.filter	object
 seats[].statics[].castBan.filter.artifactInstantOrSorceryOnly	bool
