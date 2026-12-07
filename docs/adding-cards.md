@@ -1121,6 +1121,14 @@ not dealt the card. "Draw an additional card" for a spell of yours is a
 `g.ResolvingSpellKindForEffect()`. "Return a creature with mana value X" as a
 cost sets `ManaValueEqualsX` on the `ReturnToHandCost` filter.
 
+"At the beginning of the game, …" is `effects.AtTheBeginningOfTheGame` (the
+`game.EventBeginGame` event, emitted as the mulligan window closes). A
+vanguard's own memory ("the amount of life paid", death counters) is
+`g.AddVanguardCounterForEffect` / `VanguardCountersForEffect`: a vanguard is
+in no card index, so the ordinary counter door cannot reach it. "You can't draw
+cards" from a vanguard is `Spec.DrawLimits` with `game.DrawLimitYou`, read from
+the command zone too.
+
 ### Rank cards (S7-21, #6479)
 
 Rank cards ride the vanguard shape (ADR 0232's 2026-12-06 amendment,
