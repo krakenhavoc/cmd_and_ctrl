@@ -81,7 +81,11 @@ type moxfieldBoard struct {
 // etc.) — we carry only quantity + the nested card name.
 type moxfieldBoardEntry struct {
 	Quantity int `json:"quantity"`
-	Card     struct {
+	// S8-39: the copy's finish, "foil" or "etched" for a premium one
+	// ("nonFoil" otherwise); older documents carry only isFoil.
+	Finish string `json:"finish"`
+	IsFoil bool   `json:"isFoil"`
+	Card   struct {
 		Name       string `json:"name"`
 		ScryfallID string `json:"scryfall_id"`
 		Set        string `json:"set"`
@@ -108,6 +112,7 @@ func collectMoxfieldBoard(b moxfieldBoard, tag func(*Entry)) []Entry {
 			PrintingID:  parsePrintingID(e.Card.ScryfallID),
 			SetCode:     e.Card.Set,
 			CollectorNo: e.Card.CN,
+			Foil:        e.IsFoil || strings.EqualFold(e.Finish, "foil") || strings.EqualFold(e.Finish, "etched"),
 		}
 		if tag != nil {
 			tag(&entry)

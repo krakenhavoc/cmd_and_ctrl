@@ -251,6 +251,16 @@ type CardDef struct {
 	// priced and never from the battlefield.
 	SelfCostModifiers []CostModifier
 
+	// SelfAlternativeCosts and SelfOptionalCosts are a GRANT BUNDLE's
+	// alternative and optional additional costs for the card that has the
+	// bundle perpetually (S8-02, perpetual_self_costs.go): "It perpetually
+	// gains 'You may pay {0} rather than pay this spell's mana cost.'"
+	// Read only for the card being cast, through CatalogSelfAlternativeCosts
+	// and CatalogSelfOptionalCosts under the bundle's own key; never merged
+	// into a permanent's statics.
+	SelfAlternativeCosts []GrantedAlternativeCost
+	SelfOptionalCosts    []AdditionalCost
+
 	// SetInMotionChoosesOpponent is a scheme's "As you set this scheme in
 	// motion, choose an opponent." (Bow to My Command, S8-31, #6479):
 	// turnSchemeFaceUpLocked asks the archenemy as the scheme turns face
@@ -611,6 +621,14 @@ type CardDef struct {
 	// Teferi). Read from the battlefield through CatalogAbilityKey; see
 	// loyalty_limit.go.
 	YourPlaneswalkersLoyaltyTwiceEachTurn bool
+	// YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn is the same
+	// static gated on its source having entered the battlefield this
+	// turn: "As long as <this> entered this turn, you may activate the
+	// loyalty abilities of planeswalkers you control twice this turn
+	// rather than only once" (Quintorius, Fate Splitter, S8-32). Read
+	// from the battlefield through CatalogAbilityKey and the turn tally;
+	// see loyalty_limit.go.
+	YourPlaneswalkersLoyaltyTwiceWhileEnteredThisTurn bool
 	// YouAssignAttackersDamage is this permanent's printed "Rather than
 	// the attacking player, you assign the combat damage of each creature
 	// attacking you. You can divide that creature's combat damage as you
@@ -1979,6 +1997,18 @@ func init() {
 	CatalogSplitSecondGrants = func(key string) []SplitSecondGrant {
 		if d := catalogDef(key); d != nil {
 			return d.SplitSecondGrants
+		}
+		return nil
+	}
+	CatalogSelfAlternativeCosts = func(key string) []GrantedAlternativeCost {
+		if d := catalogDef(key); d != nil {
+			return d.SelfAlternativeCosts
+		}
+		return nil
+	}
+	CatalogSelfOptionalCosts = func(key string) []AdditionalCost {
+		if d := catalogDef(key); d != nil {
+			return d.SelfOptionalCosts
 		}
 		return nil
 	}

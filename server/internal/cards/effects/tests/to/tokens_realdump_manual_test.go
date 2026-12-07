@@ -502,6 +502,12 @@ func TestRealDumpEveryTokenTemplateMatchesAPrintedToken(t *testing.T) {
 	}
 
 	for key, why := range unmatched {
+		// S8-36 (Q18 (a)): a token its defining card's own text describes
+		// has no printed token card by design; the coverage audit holds it
+		// to that card's text instead (TestSelfDefinedTokensAreDefinedByTheirCard).
+		if _, selfDefined := effects.SelfDefinedTokens[key]; selfDefined {
+			continue
+		}
 		if _, ok := knownUnmatchedTokens[key]; !ok {
 			t.Errorf("%s matches no printed token card (%s).\n"+
 				"\tEither the template's characteristics are wrong — check the oracle text of the card "+

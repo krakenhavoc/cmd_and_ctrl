@@ -277,6 +277,10 @@ const (
 	// of any creature card (#6097, CR 201.4b-d). The server checks a free
 	// one against the card database and refuses any other name.
 	ValueCreatureCardName = "creature_card_name"
+	// ValueWord: the move's params.word may be any answer the choose_word
+	// prompt takes (S82 seam S8-35): an artist the card database credits,
+	// or a letters-only word of the prompt's length.
+	ValueWord = "word"
 	// ValueX: the move's params.x_value may be any whole number from
 	// Min to Max. Every value in the range is payable with the move's
 	// other params unchanged; the enumerator offers Max.

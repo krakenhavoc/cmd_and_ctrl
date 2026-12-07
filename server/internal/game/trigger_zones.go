@@ -289,7 +289,8 @@ func (g *Game) harvestFromDeclaredZone(pass *harvestPass, z *Zone, kind ZoneKind
 		// any card with this key declare a zone at all" — and it is
 		// answered before anything else because it is one map read
 		// and it skips the whole of every ordinary card.
-		if !z.Cards[i].SuspendGranted && !z.Cards[i].ExileCountdown.Active() && !triggerZones.declares(CatalogKey(z.Cards[i])) {
+		granted := zoneGrantedTriggersOf(&z.Cards[i])
+		if !z.Cards[i].SuspendGranted && !z.Cards[i].ExileCountdown.Active() && !triggerZones.declares(CatalogKey(z.Cards[i])) && len(granted) == 0 {
 			continue
 		}
 		source := z.Cards[i]
@@ -309,6 +310,9 @@ func (g *Game) harvestFromDeclaredZone(pass *harvestPass, z *Zone, kind ZoneKind
 		// CatalogKey off the battlefield, and no declared zone is the
 		// battlefield.
 		triggers := TriggersForCard(source)
+		if len(granted) > 0 {
+			triggers = append(triggers[:len(triggers):len(triggers)], granted...)
+		}
 		if len(triggers) == 0 {
 			continue
 		}
@@ -326,4 +330,29 @@ func (g *Game) harvestFromDeclaredZone(pass *harvestPass, z *Zone, kind ZoneKind
 			g.harvestMatchLocked(pass, source, lki, t, triggerOfNonPermanent)
 		}
 	}
+}
+
+// zoneGrantedTriggersOf is S8-02's half of the declared-zone walk: the
+// triggered abilities of the grant bundles a card off the battlefield has
+// (abilityGrantsOf: a static's zone grant, a resolved effect's
+// Card.ExileGrants, and the card's own perpetual grants), for the bundles
+// that declare a trigger from a zone other than the battlefield. "It
+// perpetually gains 'Whenever a creature you control with greater mana value
+// than this card dies, return this card from your graveyard to the
+// battlefield tapped.'" (Kami of Mourning) is such a row, and the card in the
+// graveyard is the object that has it (CR 113.6). Each row still watches
+// only the zone it names (TriggerWatchesFromZone). Nil for every card with
+// no such grant, which is one length check for nearly all of them.
+func zoneGrantedTriggersOf(c *Card) []TriggeredAbility {
+	if c.effective != nil || (len(c.Perpetual) == 0 && len(c.ExileGrants) == 0 && len(c.zoneGranted) == 0) || CatalogTriggers == nil {
+		return nil
+	}
+	var out []TriggeredAbility
+	for _, gr := range abilityGrantsOf(c) {
+		if !triggerZones.declares(gr.Key) {
+			continue
+		}
+		out = append(out, CatalogTriggers(gr.Key)...)
+	}
+	return out
 }

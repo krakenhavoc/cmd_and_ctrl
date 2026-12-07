@@ -186,6 +186,7 @@ var gameFields = plan(
 	// for Activations' reason: it never refreshes, so a restore that
 	// dropped it would let the ability trigger a second time.
 	"OnlyOnceTriggered", carried, "",
+	"AbilityCountsEver", carried, "",
 	// #628 CR 732 loop breaker. Carried for the same reason the
 	// per-turn tallies are: a restore mid-loop that forgot the notice
 	// would come back with automatic passing live again, and the
@@ -1469,6 +1470,10 @@ var pendingChoiceFields = plan(
 	"ManaRainbow", carried, "",
 	// S82 GAP8 seam S8-03: a card-name prompt's closed vocabulary.
 	"NameVocabulary", carried, "",
+	"WordVocabulary", carried, "",
+	"WordMin", carried, "",
+	"WordMax", carried, "",
+	"WordExclude", carried, "",
 	"ScryCards", carried, "",
 	"LibraryPlacement", carried, "",
 	"LibraryTopCount", carried, "",

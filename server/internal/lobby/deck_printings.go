@@ -80,6 +80,10 @@ func entryLine(c Config, e deck.Entry) string {
 	if e.SetCode != "" && e.CollectorNo != "" {
 		line += fmt.Sprintf(" (%s) %s", strings.ToUpper(e.SetCode), e.CollectorNo)
 	}
+	// S8-39: the row's foil mark survives a rewrite of the stored list.
+	if e.Foil {
+		line += " *F*"
+	}
 	return line
 }
 

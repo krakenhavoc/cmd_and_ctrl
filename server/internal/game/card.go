@@ -3139,6 +3139,11 @@ func hasSubtype(c *Card, subtype string) bool {
 		if typeListHas(effectiveOf(c).Subtypes, subtype) {
 			return true
 		}
+		// S8-02: "perpetually becomes a Spirit" REPLACES its creature
+		// types, so a printed one it lost is not read below.
+		if IsCreatureType(subtype) && perpetualSetsCreatureTypes(c) {
+			return HasAllCreatureTypes(c)
+		}
 	}
 	if c.effective == nil && c.stackSubtyped {
 		// S8-32: creature types an effect set on a SPELL

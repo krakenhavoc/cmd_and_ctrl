@@ -1,10 +1,5 @@
 package game
 
-import (
-	"slices"
-	"sort"
-)
-
 // spell_creature_types.go — layer 4 creature types for SPELLS (S8-32):
 // "Whenever you cast a creature spell from your graveyard, it becomes a
 // black Zombie Knight" (Haakon, Stromgald Scourge Avatar). The colour half
@@ -22,41 +17,56 @@ import (
 //
 // Caller must hold g.mu (write).
 func (g *Game) spellSetCreatureTypesLocked(c *Card) ([]string, bool) {
-	type rec struct {
-		ts  int64
-		mod Mod
-	}
-	var recs []rec
+	var (
+		types []string
+		ts    int64
+		found bool
+		// S8-32 (Wickerwing Effigy): "it becomes a black Bird in
+		// addition to its other colors and types": addSubtypes records
+		// pinned to the spell, applied after a set with an earlier
+		// timestamp and dropped by a later one (CR 613.7).
+		adds []timedSubtypes
+	)
 	for i := range g.ScopedEffects {
 		e := &g.ScopedEffects[i]
 		if !pinsStackObject(e.Affected, c.InstanceID, c.ObjectEpoch) {
 			continue
 		}
 		for _, m := range e.Mods {
-			// S9-15 (#6479): "becomes a Zombie in addition to its other
-			// types" (Halana and Alena and Gisa and Geralf) adds a subtype
-			// to the spell, in timestamp order with any set (CR 613.7).
-			if m.Kind == ModSetCreatureTypes || m.Kind == ModAddSubtypes {
-				recs = append(recs, rec{e.Timestamp, m})
+			switch m.Kind {
+			case ModAddSubtypes:
+				adds = append(adds, timedSubtypes{ts: e.Timestamp, subtypes: m.Subtypes})
+			case ModSetCreatureTypes:
+				if found && e.Timestamp < ts {
+					continue
+				}
+				types, ts, found = m.Subtypes, e.Timestamp, true
 			}
 		}
 	}
-	if len(recs) == 0 {
+	if !found && len(adds) == 0 {
 		return nil, false
 	}
-	sort.SliceStable(recs, func(i, j int) bool { return recs[i].ts < recs[j].ts })
 	ch := effectiveOf(c)
 	ch.Subtypes = copyStrings(ch.Subtypes)
-	for _, r := range recs {
-		if r.mod.Kind == ModSetCreatureTypes {
-			ch.setCreatureTypes(r.mod.Subtypes)
+	if found {
+		ch.setCreatureTypes(types)
+	}
+	for _, a := range adds {
+		if found && a.ts < ts {
 			continue
 		}
-		for _, sub := range r.mod.Subtypes {
-			if !slices.Contains(ch.Subtypes, sub) {
-				ch.Subtypes = append(ch.Subtypes, sub)
+		for _, s := range a.subtypes {
+			if !typeListHas(ch.Subtypes, s) {
+				ch.Subtypes = append(ch.Subtypes, s)
 			}
 		}
 	}
 	return ch.Subtypes, true
+}
+
+// timedSubtypes is one addSubtypes record's subtypes and timestamp.
+type timedSubtypes struct {
+	ts       int64
+	subtypes []string
 }
