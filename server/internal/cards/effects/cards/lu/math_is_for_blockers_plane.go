@@ -52,15 +52,8 @@ func init() {
 					ctx := effects.NewContext(g, item)
 					return effects.ExileTarget{Target: item.Trigger.Event.CardID, ThenTail: ctx.ItemTail(mathIsForBlockersExiled)}.Apply(ctx)
 				}),
-			effects.Targeting(effects.WheneverChaosEnsues(name+" — goad target creature",
-				func(g *game.Game, item *game.StackItem) error {
-					id, ok := effects.B16FirstLegalTargetCard(effects.NewContext(g, item))
-					if !ok {
-						return nil
-					}
-					effects.B33Goad(g, id, item.Controller)
-					return nil
-				}), effects.TargetCreature("target creature")),
+			effects.Targeting(effects.WheneverChaosEnsues(name+" — goad target creature", effects.GoadTheFirstTarget),
+				effects.TargetCreature("target creature")),
 		},
 	})
 }

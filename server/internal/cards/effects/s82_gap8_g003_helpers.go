@@ -113,3 +113,15 @@ func CreateDesertVehicleWithHours(g *game.Game, item *game.StackItem) error {
 		Groups:     []game.TokenGroup{{Template: ctx.TextToken(DesertVehicleHourToken()), Count: 1}},
 	}, ctx.ItemTail(desertVehicleEightHours))
 }
+
+// GoadTheFirstTarget is "goad target creature" for the item's controller: the
+// first target still legal as the ability resolves (CR 608.2b), goaded until
+// the controller's next turn (CR 701.15).
+func GoadTheFirstTarget(g *game.Game, item *game.StackItem) error {
+	id, ok := B16FirstLegalTargetCard(NewContext(g, item))
+	if !ok {
+		return nil
+	}
+	B33Goad(g, id, item.Controller)
+	return nil
+}

@@ -550,7 +550,9 @@ func TestG003LeftHandedSwapsEveryCreaturesPrintedPowerAndToughness(t *testing.T)
 		t.Errorf("the opponent's Ogre is %d/%d, want 1/4", p, tt)
 	}
 	// A +1/+1 counter and an anthem apply on top of the swapped base.
-	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, theirs).Counters = map[string]int{game.CounterPlusOne: 2} })
+	g.WithWriteLock(func() {
+		effectstest.FindBattlefieldCardForTest(g, theirs).Counters = map[string]int{game.CounterPlusOne: 2}
+	})
 	g.BumpLayerVersionForTest()
 	if p, tt := effectstest.PtOf(t, g, theirs); p != 3 || tt != 6 {
 		t.Errorf("the Ogre with two counters is %d/%d, want 3/6", p, tt)
@@ -660,7 +662,9 @@ func TestG003BusRunnerHoursCountDownWhenTheTokenOrAGamerBecomesTappedThenDrain(t
 	for _, s := range g.Seats {
 		life[s.ID] = s.Life
 	}
-	g.WithWriteLock(func() { effectstest.FindBattlefieldCardForTest(g, bus.InstanceID).Counters = map[string]int{effects.HourCounter: 1} })
+	g.WithWriteLock(func() {
+		effectstest.FindBattlefieldCardForTest(g, bus.InstanceID).Counters = map[string]int{effects.HourCounter: 1}
+	})
 	tapEvent(gamer)
 	for _, s := range g.Seats {
 		want := life[s.ID] - 1

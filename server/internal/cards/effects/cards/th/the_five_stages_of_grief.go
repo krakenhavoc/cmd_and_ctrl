@@ -53,14 +53,7 @@ func init() {
 					return nil
 				}),
 			effects.ChapterTriggerTargeting(2, chapter(2, "goad target creature"), effects.TargetCreature("target creature"),
-				func(g *game.Game, item *game.StackItem) error {
-					id, ok := effects.B16FirstLegalTargetCard(effects.NewContext(g, item))
-					if !ok {
-						return nil
-					}
-					effects.B33Goad(g, id, item.Controller)
-					return nil
-				}),
+				effects.GoadTheFirstTarget),
 			effects.ChapterTrigger(3, chapter(3, "each player sacrifices an artifact, enchantment, or token"),
 				effects.Do(effects.EachPlayerSacrifices{
 					Match: effects.Or(effects.Artifact(), effects.Enchantment(), effects.IsTokenPredicate()),
