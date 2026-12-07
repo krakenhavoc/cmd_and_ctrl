@@ -203,6 +203,7 @@ func (g *Game) finishRestartLocked() {
 func (g *Game) resetTransientsForNewGameLocked() {
 	g.openingHands = nil
 	g.libraryTopWatch = nil
+	g.calendarHourWatch = 0
 	g.scopedEffectMemo = scopedEffectAdapterMemo{}
 	g.promptKeys = promptKeyState{}
 	g.TurnTally = TurnTally{FirstEvent: len(g.Events)}
