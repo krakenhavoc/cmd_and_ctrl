@@ -35194,6 +35194,7 @@ match.games[]	object
 match.games[].cause	string
 match.games[].chooser	custom(uuid.UUID)
 match.games[].decidedMatch	bool
+match.games[].endedOn	string
 match.games[].kind	string
 match.games[].startingSeat	number:int
 match.games[].turns	number:int
@@ -113153,6 +113154,8 @@ seats[].finalBoard.hand[].typeLine	string
 seats[].firstSpellCast	object
 seats[].firstSpellCast.epoch	number:int
 seats[].firstSpellCast.id	custom(uuid.UUID)
+seats[].gamesWonOn	map:string
+seats[].gamesWonOn{}	number:int
 seats[].graveyard	object
 seats[].graveyard.cards	array
 seats[].graveyard.cards[]	object
@@ -121428,6 +121431,7 @@ turnTally.sacrificedSubtypes	map:string
 turnTally.sacrificedSubtypes{}	number:int
 turnTally.spellColors	array
 turnTally.spellColors[]	object
+turnTally.spellColors[].artifact	bool
 turnTally.spellColors[].colors	string
 turnTally.spellColors[].player	custom(uuid.UUID)
 turnTally.spellColors[].spell	custom(uuid.UUID)
