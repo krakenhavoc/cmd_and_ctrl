@@ -2022,10 +2022,10 @@ choose choose-cards/s82-gap7-f186-holographic-double
 choose choose-cards/s82-gap7-f186-nashi
 choose choose-cards/s82-gap7-f188-hellion-discard-or-sacrifice
 choose choose-cards/s82-gap7-f189-legions-chant-return
-choose choose-cards/s82-gap8-g062-undercity-plunder-if-they-dont
-choose choose-cards/s82-gap8-g062-undercity-plunder-may-discard
 choose choose-cards/s82-gap8-g059-cogwork-progenitor-exile
 choose choose-cards/s82-gap8-g059-unexpected-conversion-exile
+choose choose-cards/s82-gap8-g062-undercity-plunder-if-they-dont
+choose choose-cards/s82-gap8-g062-undercity-plunder-may-discard
 choose choose-cards/s82-mid-b03-take-reveal-rest-graveyard
 choose choose-cards/s82-mom-b12-skaab-top
 choose choose-cards/s82-mom-b12-warcrafting-exile
@@ -7330,10 +7330,10 @@ tail then/manabond-discard-hand
 tail then/manhole-missile-draw-if-tucked
 tail then/manifest-dread
 tail then/manipulate-fate-searched
-tail then/map-to-lorthoss-temple-lorthos
 tail then/many-deeds-of-belzenlok-copy-chapter-1
 tail then/many-deeds-of-belzenlok-copy-chapter-2
 tail then/many-deeds-of-belzenlok-copy-chapter-3
+tail then/map-to-lorthoss-temple-lorthos
 tail then/march-from-velis-vel-type-chosen
 tail then/marit-lages-slumber-marit-lage
 tail then/mazemind-tome-gain-life
