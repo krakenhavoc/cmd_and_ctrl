@@ -582,6 +582,9 @@ var reviewedNotAWipe = map[string]string{
 
 	// S82 gap7 batch f086 (#6479).
 	"Hag of Scoured Thoughts": "mills each opponent and exiles their graveyards, cards and no permanents",
+
+	// S82 gap7 batch f272 (#6479).
+	"Zzzyxas's Abyss": "destroys only the nonland permanents that share the first name alphabetically, usually one permanent: removal, never a board",
 }
 
 // anyPurpose reports whether a spec declares a purpose in any slot.
