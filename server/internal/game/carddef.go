@@ -212,6 +212,16 @@ type CardDef struct {
 	// each of your turns has assist" (Yume, Chronicler of Valor). Read from
 	// the battlefield through SpellHasAssistLocked.
 	FirstSpellHasAssist bool
+	// JumpStartSpellsArentExiled is a permanent's "Spells you cast with
+	// jump-start aren't exiled" (Jiffy, Vehicle Repairer; S82 seam S8-09).
+	// Read from the battlefield as the spell leaves the stack, through
+	// altCostExilesFromStackLocked.
+	JumpStartSpellsArentExiled bool
+	// CastableFromLibraryTop is a card's own "As long as this card is the
+	// top card of your library, you may look at it any time and you may
+	// cast it" (Chittering Illuminator, Pearl Lake Warden; S82 seam S8-09).
+	// Read off the top card of each library (library_top_self.go).
+	CastableFromLibraryTop bool
 
 	// AsYouCascadePutALand is "As you cascade, you may put a land card from
 	// among the exiled cards onto the battlefield tapped" (Averna, the Chaos
@@ -240,6 +250,13 @@ type CardDef struct {
 	// addendum §11), read by SelfCostModifiersFor for the spell being
 	// priced and never from the battlefield.
 	SelfCostModifiers []CostModifier
+
+	// SetInMotionChoosesOpponent is a scheme's "As you set this scheme in
+	// motion, choose an opponent." (Bow to My Command, S8-31, #6479):
+	// turnSchemeFaceUpLocked asks the archenemy as the scheme turns face
+	// up, and the answer lands on the face-up scheme's Card.ChosenPlayer.
+	// False for every other card.
+	SetInMotionChoosesOpponent bool
 	// ExhaustPermissions are the "you may activate exhaust abilities
 	// as though they haven't been activated" statics this permanent
 	// contributes (#1184) — Elvish Refueler. Read from the
@@ -353,6 +370,11 @@ type CardDef struct {
 	// but not from anywhere else" (Spec.CastsOnlyFromGraveyard), read by
 	// aftermathZoneRule.
 	CastsOnlyFromGraveyard bool
+	// LandPlayPaysManaCost is "You have to pay [this land's mana cost] to
+	// play this land as your land drop" (Glade of the Pump Spells,
+	// Spec.LandPlayPaysManaCost), read through CatalogLandPlayPaysManaCost
+	// by the land-play branch of CastSpell.
+	LandPlayPaysManaCost bool
 	// CantSpendManaToCast is "You can't spend mana to cast this spell"
 	// (Hogaak, Arisen Necropolis; Spec.CantSpendManaToCast), read through
 	// cantSpendManaToCastLocked: the spell can be cast only when convoke,
@@ -364,6 +386,13 @@ type CardDef struct {
 	// change is asked for (becomeDayNightLocked). Read through
 	// CatalogCantBecomeNight.
 	CantBecomeNight bool
+	// BedtimeStory is the Saga keyword "Bedtime story" (Night of the Flying
+	// Merfolk, Mystery Booster 2 playtest; Spec.BedtimeStory): "Don't put a
+	// lore counter on this Saga as it enters. Put a lore counter on it at
+	// the beginning of your end step rather than your main phase." Read
+	// through the ability key the Saga has now (sagaHasBedtimeStoryLocked),
+	// so a Saga that lost its abilities (CR 613.1f) is an ordinary one.
+	BedtimeStory bool
 
 	// SpecialActions are the CR 116.2 special actions the card offers
 	// from its owner's hand — foretell (CR 702.143a) and suspend
@@ -665,6 +694,11 @@ type CardDef struct {
 	// #6089). Read from the battlefield through CatalogDrawsFromBottom,
 	// keyed by CatalogAbilityKey; see draw_from_bottom.go.
 	DrawsFromBottom bool
+	// DrawsFromAnywhere is this permanent's printed "You may draw cards
+	// from anywhere in your library" (Heart of a Duelist, S82). Read from
+	// the battlefield through CatalogDrawsFromAnywhere, keyed by
+	// CatalogAbilityKey; see draw_from_anywhere.go.
+	DrawsFromAnywhere bool
 	// DamageCantBePrevented are this permanent's printed "damage can't
 	// be prevented" statics (CR 615.12, ADR 0107 §5). Read from the
 	// battlefield through CatalogUnpreventableDamage, keyed by
@@ -674,6 +708,11 @@ type CardDef struct {
 	// statics (CR 119.7, ADR 0107 §5). Read from the battlefield
 	// through CatalogCantGainLife; see cant_gain_life.go.
 	CantGainLife []CantGainLifeStatic
+	// PlayersCantBecomeMonarch is this permanent's printed "Players can't
+	// become the monarch" (Fioran Reformist's democracy, S82 seam S8-13).
+	// Read from the battlefield through CatalogPlayersCantBecomeMonarch;
+	// see affiliations.go.
+	PlayersCantBecomeMonarch bool
 	// DrawLimits are this permanent's printed "can't draw more than one
 	// card each turn" and "can't draw cards" statics (CR 121.2b, #3927).
 	// Read from the battlefield through CatalogDrawLimits; see
@@ -743,6 +782,11 @@ type CardDef struct {
 	// controller flips (Edgar, King of Figaro's Two-Headed Coin), read from
 	// the battlefield through CatalogAbilityKey; see coin_flip_rules.go.
 	CoinFlipRules []CoinFlipRule
+	// DiceModifiers are this permanent's printed "you may ... to reroll /
+	// increase / decrease a die" (Monitor Monitor, Wall of Fortune), read
+	// from the battlefield through CatalogAbilityKey in a dice roll's modify
+	// window; see dice_modifiers.go.
+	DiceModifiers []DiceModifier
 	// Emblem is the presentation half of an EMBLEM's catalog entry
 	// (CR 114) — its board label and its printed ability text. Set
 	// only on an emblem's own def, the one effects.Register files
@@ -999,6 +1043,12 @@ type CardDef struct {
 	// abilities. Read in the draw path (draw_reveal.go).
 	RevealsChosenPlayersDraws bool
 
+	// RevealsEveryPlayersDraws is "Players reveal each card they draw"
+	// (Sea of Sand, S8-32): every card any player draws is revealed as
+	// it is drawn (CR 701.20a), from a permanent with its abilities or a
+	// face-up plane (CR 901.7). Read in the draw path (draw_reveal.go).
+	RevealsEveryPlayersDraws bool
+
 	// AttackOnlyNearestOpponentInChosenDirection is "each player may
 	// attack only the nearest opponent in the chosen direction and
 	// planeswalkers controlled by that opponent" (Pramikon, Sky
@@ -1029,6 +1079,13 @@ type CardDef struct {
 	// the colour baseline (devoid.go printsColorlessCDA, printed_cache.go).
 	// False for every other card.
 	PrintedColorless bool
+
+	// TeachCost is a printed "Teach {cost}" (Pyromancy 101, a Mystery
+	// Booster 2 playtest Lesson; teach.go): as the spell resolves it is
+	// exiled taught to a creature its controller controls, which then has
+	// "{T}: Copy the exiled card. You may cast the copy for its teach
+	// cost." Empty for every other card.
+	TeachCost string
 }
 
 // CatalogLookup is the one production hook: the catalog's definition
@@ -1239,6 +1296,18 @@ func init() {
 		}
 		return false
 	}
+	CatalogCastableFromLibraryTop = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.CastableFromLibraryTop
+		}
+		return false
+	}
+	CatalogJumpStartSpellsArentExiled = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.JumpStartSpellsArentExiled
+		}
+		return false
+	}
 	CatalogFirstSpellHasAssist = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.FirstSpellHasAssist
@@ -1378,6 +1447,12 @@ func init() {
 	CatalogCantBecomeNight = func(key string) bool {
 		if d := catalogDef(key); d != nil {
 			return d.CantBecomeNight
+		}
+		return false
+	}
+	CatalogLandPlayPaysManaCost = func(key string) bool {
+		if d := catalogDef(key); d != nil {
+			return d.LandPlayPaysManaCost
 		}
 		return false
 	}
@@ -1650,11 +1725,19 @@ func init() {
 		d := catalogDef(key)
 		return d != nil && d.DrawsFromBottom
 	}
+	CatalogDrawsFromAnywhere = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.DrawsFromAnywhere
+	}
 	CatalogUnpreventableDamage = func(key string) []UnpreventableDamageStatic {
 		if d := catalogDef(key); d != nil {
 			return d.DamageCantBePrevented
 		}
 		return nil
+	}
+	CatalogPlayersCantBecomeMonarch = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.PlayersCantBecomeMonarch
 	}
 	CatalogCantGainLife = func(key string) []CantGainLifeStatic {
 		if d := catalogDef(key); d != nil {
@@ -1731,6 +1814,12 @@ func init() {
 	CatalogCoinFlipRules = func(key string) []CoinFlipRule {
 		if d := catalogDef(key); d != nil {
 			return d.CoinFlipRules
+		}
+		return nil
+	}
+	CatalogDiceModifiers = func(key string) []DiceModifier {
+		if d := catalogDef(key); d != nil {
+			return d.DiceModifiers
 		}
 		return nil
 	}

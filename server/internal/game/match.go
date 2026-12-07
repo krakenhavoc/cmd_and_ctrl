@@ -163,6 +163,10 @@ type MatchGame struct {
 	// DecidedMatch says this game's winner won the match with it
 	// because an effect said so (Match.WinnerTakesMatch).
 	DecidedMatch bool `json:"decidedMatch,omitempty"`
+	// EndedOn is the UTC calendar day ("2006-01-02") the game ended on,
+	// for "games won that day" (S8-33, Ghazbán Ogress). Additive: a game
+	// recorded before it has none and is no day's.
+	EndedOn string `json:"endedOn,omitempty"`
 }
 
 // MatchDeck is one seat's pool: the cards it registered, split the way
@@ -393,6 +397,7 @@ func (g *Game) matchGameEndedLocked(o GameOutcome) {
 		StartingSeat: g.StartingSeat,
 		Turns:        g.Turn.Round,
 		Chooser:      m.Chooser,
+		EndedOn:      Today(),
 	})
 	if m.ConcededBy != uuid.Nil {
 		m.Over = true

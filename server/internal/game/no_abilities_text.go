@@ -47,6 +47,13 @@ func (c Card) HasNoAbilities() bool {
 	if ch == nil {
 		return PrintsNoAbilities(c)
 	}
+	// S82 GAP8b: deworded ("this creature counts as having no
+	// abilities", deworded.go), read off the layered list, so a deworded
+	// creature that lost its abilities answers through the removal below
+	// all the same.
+	if c.IsCreature() && containsKeyword(ch.Abilities, KeywordDeworded) {
+		return true
+	}
 	if len(ch.Abilities) > 0 || len(ch.GrantedAbilities) > 0 {
 		return false
 	}

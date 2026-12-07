@@ -401,6 +401,8 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"StickerSheetPool": true,
 		// S7-30: C2's game history from before the table started.
 		"LostToSinceLastWin": true,
+		// S8-33: the games won today, from before the table started.
+		"GamesWonOn": true,
 	}
 	reset := map[string]bool{
 		// S8-14: StartingLife is recomputed as the new game begins.
@@ -444,6 +446,11 @@ func TestRestartClassifiesEveryPlayerField(t *testing.T) {
 		"BeginInGraveyardAsked": true,
 		// S82 #5458: a new game starts every player at 0% coolness.
 		"Coolness": true,
+		// S82 seam S8-13: a new game starts every player with no guild,
+		// clan, college or role.
+		"Affiliations": true,
+		// You Compleat Me: a new game starts with no maximum life total.
+		"MaxLife": true,
 		// #5465: a new game starts every buddy list empty.
 		"BuddyList": true,
 		// ADR 0231: the new game's archenemy is chosen and dealt a scheme

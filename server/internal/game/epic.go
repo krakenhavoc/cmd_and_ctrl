@@ -162,3 +162,23 @@ func cloneEpicSpell(r *EpicSpell) *EpicSpell {
 	out := *r
 	return &out
 }
+
+// grantedEpicSpellLocked is the epic a spell was GIVEN ("The next spell you
+// cast has epic", The Five Stages of Grief's chapter V, S82 gap8 g003): a spell
+// whose epic is not printed on its card applies it as it begins to resolve, as a
+// printed one does from its own resolution (effects.Epic). A card that prints
+// epic is left to that wrapper, so no spell applies it twice. A copy that lost
+// the keyword (CR 707.9b) is never given it back.
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) grantedEpicSpellLocked(spell *Card, item *StackItem) {
+	if spell == nil || item == nil || item.Kind != StackItemSpell || !HasKeyword(spell, strings.ToLower(KeywordEpic)) {
+		return
+	}
+	for _, k := range spell.Keywords {
+		if strings.EqualFold(k, KeywordEpic) {
+			return
+		}
+	}
+	g.EpicForEffect(spell.InstanceID, "")
+}

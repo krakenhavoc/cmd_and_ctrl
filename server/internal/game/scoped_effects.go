@@ -1320,6 +1320,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModSetBaseToughness: {layer: Layer7PT, subLayer: SubLayer7B_Set},
 	ModModifyPT:         {layer: Layer7PT, subLayer: SubLayer7C_Modify},
 	ModSwitchPT:         {layer: Layer7PT, subLayer: SubLayer7E_Switch},
+	// S8-32: "can't be anything other than N/M" (pt_lock.go).
+	ModLockPT: {layer: Layer7PT, subLayer: SubLayer7B_Set},
 	// #1571
 	ModAddAttackRequirement: {layer: Layer6Ability},
 	// #3172
@@ -1554,6 +1556,12 @@ var modKinds = map[ModKind]modKindSpec{
 	// #5514: Elspeth Conquers Death's chapter II, the same increase for
 	// noncreature spells only (scoped_cost_tax.go).
 	ModNoncreatureSpellsCostMoreForOpponents: {reader: readerRule},
+	// S82 gap8 g003: The Five Stages of Grief's chapter I, the same increase
+	// for every caster (scoped_cost_tax.go).
+	ModNoncreatureSpellsCostMore: {reader: readerRule},
+	// S82 gap8 g003: one draw from the bottom of the library, read by the draw
+	// (draw_from_bottom.go).
+	ModDrawNextFromBottom: {reader: readerRule},
 	// #6093: Commander Liara Portyr's and Will Kenrith's timed reduction
 	// (scoped_cost_reduction.go).
 	ModSpellsCostLessForPlayer:          {reader: readerRule},
@@ -1563,6 +1571,13 @@ var modKinds = map[ModKind]modKindSpec{
 	// S82 GAP7 f118: a card's own perpetual cost change (perpetual_cost.go).
 	ModPerpetualCostLess: {reader: readerRule},
 	ModPerpetualCostMore: {reader: readerRule},
+	// S82 GAP8 S8-01: a card's own perpetual mana cost (perpetual_mana_cost.go),
+	// read through Card.CurrentManaCost, never by the layer pass.
+	ModSetManaCost: {reader: readerRule},
+	ModIncorporate: {reader: readerRule},
+	// S8-31: Prophet of the Planeswalker's perpetual loyalty-cost addition
+	// (perpetual_loyalty_cost.go).
+	ModPerpetualLoyaltyCostAdd: {reader: readerRule},
 	// S82 #5473: The Dining Car's timed reduction of artifact tokens'
 	// activated abilities (scoped_cost_reduction.go).
 	ModArtifactTokenAbilitiesCostLess: {reader: readerRule},
@@ -2200,6 +2215,9 @@ func (g *Game) buildScopedEffectLocked(sourceID uuid.UUID, affected []AffectedOb
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := hexproofModProblem(m); problem != "" {
+			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
+		}
+		if problem := lockPTModProblem(m); problem != "" {
 			panic(fmt.Sprintf("game: scoped effect %q: %s", label, problem))
 		}
 		if problem := loseKeywordFamiliesModProblem(m); problem != "" {
@@ -3052,6 +3070,8 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 		return func(ch *Characteristic, _ *Card, _ *Game, _ *Card) {
 			SwitchPowerAndToughness(ch)
 		}
+	case ModLockPT:
+		return lockPTApply(m.Power, m.Toughness)
 	}
 	return nil
 }

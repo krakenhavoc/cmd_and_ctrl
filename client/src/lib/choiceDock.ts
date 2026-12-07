@@ -417,7 +417,7 @@ function copyFor(c: PendingChoiceView, ctx: ChoiceDockContext): Copy {
         hint:
           left > 1
             ? `It hasn't entered yet: choose the counter one exiled card buys (${left} left to choose).`
-            : "It hasn't entered yet: choose the counter the last exiled card buys.",
+            : "It hasn't entered yet: choose the counter it enters with.",
       };
     }
     case "entry_attack_target":
