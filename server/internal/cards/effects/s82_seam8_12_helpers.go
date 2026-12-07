@@ -2,6 +2,7 @@ package effects
 
 import (
 	"slices"
+	"strings"
 
 	"github.com/google/uuid"
 
@@ -244,4 +245,21 @@ func ChooseAPrintedCounterKindForTheTarget(name string, then game.OptionPickThen
 			Carry:    []uuid.UUID{target},
 		}.Apply(ctx)
 	}
+}
+
+// DifferentlyNamedTokensControlledBy is how many different names the tokens
+// `player` controls have (The Brewing Chef): a face-down token has none. It
+// walks the battlefield directly, as a layer-7 Apply must.
+func DifferentlyNamedTokensControlledBy(g *game.Game, player uuid.UUID) int {
+	seen := map[string]bool{}
+	for i := range g.Battlefield.Cards {
+		c := &g.Battlefield.Cards[i]
+		if c.Controller != player || c.FaceDown || !c.IsToken() {
+			continue
+		}
+		if n := strings.ToLower(strings.TrimSpace(c.Name)); n != "" {
+			seen[n] = true
+		}
+	}
+	return len(seen)
 }
