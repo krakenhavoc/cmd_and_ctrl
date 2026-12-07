@@ -677,9 +677,17 @@ func oneManaColor(made []string) (string, bool) {
 	return made[0], true
 }
 
+// maxRepeatColor bounds one slot's mana. No real effect comes near it;
+// it keeps a runaway amount from sizing an allocation (CodeQL
+// go/uncontrolled-allocation-size).
+const maxRepeatColor = 1 << 20
+
 func repeatColor(color string, n int) []string {
 	if color == "" || n <= 0 {
 		return nil
+	}
+	if n > maxRepeatColor {
+		n = maxRepeatColor
 	}
 	out := make([]string, n)
 	for i := range out {
