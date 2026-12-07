@@ -361,6 +361,17 @@ type ReplacementEvent struct {
 	// discarded by then (CR 702.29c), so it is read in the graveyard (or
 	// wherever a replacement put it). Unpredictable Cyclone reads it.
 	DrawCycled uuid.UUID
+	// DrawFrom is the player whose library this draw takes its card from
+	// when that is not the drawer's own (seam S8-10): "draw a card from an
+	// opponent's library" (Very Cryptic Command, Spy Eye, Centrifuge). The
+	// draw is still the drawer's draw (CR 121.1): every draw replacement,
+	// limit and payoff reads DrawPlayer as for any draw; only the card that
+	// actuallyDrawCardLocked takes changes, the top card of this library,
+	// which stays its owner's card in the drawer's hand. An empty library
+	// is an attempted draw from an empty library by the drawer (CR 121.4).
+	// uuid.Nil, the zero value, is the drawer's own library. Descendants of
+	// an amount replacement inherit it.
+	DrawFrom uuid.UUID
 	// DrawInstruction marks the synthetic event Quantum Riddler's kind of
 	// effect is asked about: the WHOLE "draw N cards" instruction, before
 	// any single draw opens its window (draw_instruction.go, CR 121.2).
