@@ -1318,6 +1318,13 @@ An artist or a word that an effect *changes* (Brushstroke Paintermage, Greater
 Morphling) is not built: printed facts are stamped once and never changed by
 an effect.
 
+Also not built on this seam: a hidden noted word other players guess letters of
+(Hangman), a guess about a hidden artist credit (Squirrel Farm, Q13), an
+ability activated from any zone (_____), an as-enters name for *another*
+entering token and a text-defined Hero token (Naming Screen), a colorless 2/2
+token with no name or types (Third Stage of Magic Design, S8-36's kind of
+token) and a named Spacecraft token with station (Pirk, Heroic Captain).
+
 ### Adding a mana ability (S15+)
 
 Mana abilities live on the same `Spec{}` struct via the optional
