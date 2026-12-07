@@ -12,7 +12,7 @@ import "github.com/google/uuid"
 //	       for each previous time the player casting it has cast it from
 //	       the command zone that game. This additional cost is informally
 //	       known as the "commander tax."
-//	903.10a A player that's been dealt 21 or more combat damage by the
+//	903.10a A player who's been dealt 21 or more combat damage by the
 //	       same commander over the course of the game loses the game.
 //
 // Everything here is DATA the engine already carries or a catalog field
@@ -319,4 +319,31 @@ func (g *Game) commanderLimitPromptOpenLocked(owner uuid.UUID) bool {
 		}
 	}
 	return false
+}
+
+// PutCommanderIntoCommandZoneForEffect is Year-End Review's "Each player
+// may put their new commander into the command zone": the card `cardID`,
+// which `owner` owns and which is their commander, moves from the
+// battlefield, their hand or their graveyard into their command zone
+// through the routed move every zone change shares. A card that is no
+// longer a commander of `owner`, or is somewhere else, is left alone and
+// reports false (CR 400.7).
+//
+// Caller must hold g.mu in write mode.
+func (g *Game) PutCommanderIntoCommandZoneForEffect(owner, cardID uuid.UUID) (bool, error) {
+	c := g.findCardByIDLocked(cardID)
+	if c == nil || c.Owner != owner || !c.IsCommander {
+		return false, nil
+	}
+	z := g.findCardZoneLocked(cardID)
+	if z == nil {
+		return false, nil
+	}
+	switch z.Kind {
+	case ZoneBattlefield, ZoneHand, ZoneGraveyard:
+	default:
+		return false, nil
+	}
+	_, err := g.routeCardToZoneLocked(zoneRoute{CardID: cardID, Dst: ZoneCommand, Actor: owner})
+	return err == nil, err
 }

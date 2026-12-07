@@ -157,7 +157,7 @@ func CommanderNinjutsu(cost string) ActivatedAbility {
 
 // FixedCommanderNinjutsu is "Fixed commander ninjutsu <cost> (It's like
 // commander ninjutsu, but the commander tax applies.)" (S8-15, The
-// Multifaceted Phyrexian): CommanderNinjutsu with the commander tax
+// Multifaceted Phyrexian): CommanderNinjutsu (CR 702.49d) with the commander tax
 // (CR 903.8) added when it is activated from the command zone, and the
 // activation counted with the casts for the next
 // (game.ActivatedAbilityShape.CommanderTax, game/commander_followups.go).

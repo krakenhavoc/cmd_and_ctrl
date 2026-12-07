@@ -22,7 +22,7 @@ import (
 // type to Elk, its colour to green and its base power and toughness to
 // 3/3, for the rest of the game; it keeps its abilities (no "loses all
 // abilities" is printed). Fixed commander ninjutsu is commander ninjutsu
-// (CR 702.49c) whose cost, activated from the command zone, also carries
+// (CR 702.49d) whose cost, activated from the command zone, also carries
 // the commander tax (CR 903.8): {2} more for each previous time you've
 // cast it from the command zone, and the activation counts as one of
 // those times for the next (FixedCommanderNinjutsu).
