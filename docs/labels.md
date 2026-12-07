@@ -122,6 +122,8 @@ registered, or when this file is stale.
 | `mulligan` | `keep or mulligan your hand` | dialog | aria | `routes/Game.svelte` | the opening hand sheet; the tutorial's play-land and cast-creature steps detour here while it waits |
 | `keepHand` | `Keep hand` | button | text | `routes/Game.svelte` | the opening hand sheet's primary |
 | `mulliganExileHand` | `Exile hand and redraw` | button | text | `routes/Game.svelte` | #6126: the opening hand sheet's Serum Powder button, shown only while the server offers the move; exiles the hand and draws as many, not a mulligan |
+| `mulliganRevealLook` | `Reveal and look at the top` | button | text | `routes/Game.svelte` | S9-13: the opening hand sheet's No-Regrets Egret button, shown only while the server offers the move; reveals the card and looks at the top of the library, not a mulligan |
+| `libraryTopSeen` | `Top of your library` | generic | text | `routes/Game.svelte` | S9-13: the opening hand sheet's line naming the top library cards the viewer has looked at (No-Regrets Egret), top first |
 | `openingHandDecisions` | `opening hand decisions` | generic | aria | `routes/Game.svelte` | the strip's roll call while hands are kept or mulliganed |
 | `discard` | `Discard <N> card(s)` (starts with `Discard `) | dialog | aria | `lib/components/board/DiscardPromptModal.svelte` | the discard request (cleanup or an effect) |
 | `crewCountsAs` | `counts as <N>` (starts with `counts as `) | generic | text | `lib/components/board/CrewCostModal.svelte` | ADR 0186 Decision 6 (#3550): the crew or saddle picker's note on a creature that counts for something other than its power on this cost |

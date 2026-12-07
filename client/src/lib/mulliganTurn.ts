@@ -103,9 +103,7 @@ export function mulliganRevealLookMove(
  * A library zone lists its top card last; a card the viewer has not seen
  * arrives without a name.
  */
-export function knownLibraryTopNames(
-  cards: readonly { name?: string }[] | undefined,
-): string[] {
+export function knownLibraryTopNames(cards: readonly { name?: string }[] | undefined): string[] {
   const out: string[] = [];
   if (!cards) return out;
   for (let i = cards.length - 1; i >= 0; i--) {

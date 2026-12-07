@@ -132,10 +132,9 @@ describe("mulliganRevealLookMove (S9-13, No-Regrets Egret)", () => {
   });
 
   it("names the known top of a library, top first, up to the first unknown card", () => {
-    expect(knownLibraryTopNames([{ name: "Island" }, { name: "" }, { name: "Opt" }, { name: "Shock" }])).toEqual([
-      "Shock",
-      "Opt",
-    ]);
+    expect(
+      knownLibraryTopNames([{ name: "Island" }, { name: "" }, { name: "Opt" }, { name: "Shock" }]),
+    ).toEqual(["Shock", "Opt"]);
     expect(knownLibraryTopNames([{ name: "" }])).toEqual([]);
     expect(knownLibraryTopNames(undefined)).toEqual([]);
   });
