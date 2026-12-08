@@ -172,6 +172,7 @@ func (g *Game) produceManaTappedByLocked(
 	// "when THAT mana is spent" is one activation's mana, however many
 	// tokens a CR 106.12b doubler turned it into.
 	riders = stampProduction(riders)
+	kinds, rainbow := splitRainbow(kinds)
 	for _, color := range produced {
 		if color == "" {
 			continue
@@ -181,6 +182,7 @@ func (g *Game) produceManaTappedByLocked(
 			Source:       source,
 			Restrictions: copyRestrictions(restrictions),
 			SourceKinds:  kinds,
+			Rainbow:      rainbow,
 			Riders:       copyManaRiders(riders),
 		})
 		g.EmitEvent(Event{Kind: EventManaAdded, Actor: p.ID, Source: source, Colors: []string{color}})

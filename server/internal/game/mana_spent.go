@@ -179,7 +179,7 @@ func (m ManaSpent) CountFrom(kinds ManaSourceKinds) int {
 	}
 	n := 0
 	for _, t := range m.tokens {
-		if t.SourceKinds.HasAny(kinds) {
+		if t.Kinds().HasAny(kinds) {
 			n += t.N()
 		}
 	}

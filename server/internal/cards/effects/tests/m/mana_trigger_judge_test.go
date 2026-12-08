@@ -128,6 +128,13 @@ func buildJudgeBoard(t *testing.T, key, chosen string, monarch bool) (*game.Game
 		if oracle == "45284633-8aab-4078-ae5c-7b0d75efe2f5" {
 			c.Counters = map[string]int{"tide": 3}
 		}
+		// S8-02: a granted "whenever this land is tapped for mana" (Vigorous
+		// Farming's bundle) fires when its own land is tapped, so the card
+		// under test is that land and taps itself.
+		if strings.HasPrefix(oracle, game.GrantKeyPrefix) {
+			c.TypeLine, c.AttachedTo = "Basic Land — Forest", game.TargetRef{}
+			probes = append(probes, judgeProbe{"the granted land itself {G}", c, p.ID, []string{"G"}})
+		}
 		effectstest.PushBattlefieldCardWithTimestamp(g, c)
 		triggerSources = append(triggerSources, id)
 		// Extraplanar Lens fires only for lands named like a card exiled

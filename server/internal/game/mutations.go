@@ -9814,7 +9814,8 @@ func (g *Game) activateManaAbilityLocked(playerID, cardID uuid.UUID, abilityIdx 
 			// answered after the Treasure has gone. Without this the
 			// one source every "mana from a Treasure" card is printed
 			// about would be the one source that records nothing.
-			ManaSourceKinds: srcKinds,
+			ManaSourceKinds: srcKinds &^ ManaSourceRainbow,
+			ManaRainbow:     srcKinds.Has(ManaSourceRainbow),
 			// #1547: and the spend riders, for the reason the
 			// restrictions ride here — a Cavern of Souls pick answered
 			// without them would mint mana whose spell CAN be countered.
@@ -11652,8 +11653,13 @@ func (g *Game) resolveCombatDamageLocked() {
 	// Untagged unless the first-strike step ran, which is exactly
 	// "the participation record is non-empty": the step exists only
 	// when at least one combatant is in it (stepExistsLocked).
+	// S8-17: with no first-strike step this is the first combat damage
+	// step, so the last-strike record is taken now.
+	if len(g.firstStrikeStepParticipants) == 0 {
+		g.recordLastStrikeStepLocked()
+	}
 	step := ""
-	if len(g.firstStrikeStepParticipants) > 0 {
+	if len(g.firstStrikeStepParticipants) > 0 || len(g.lastStrikeStepParticipants) > 0 {
 		step = CombatStepRegular
 	}
 	g.assignAndDealCombatDamageLocked(step)
@@ -11693,6 +11699,8 @@ func (g *Game) resolveFirstStrikeCombatDamageLocked() {
 	// keywords and power.
 	g.RecomputeLayersIfStaleLocked()
 	g.firstStrikeStepParticipants = g.firstStrikeStepParticipantSetLocked()
+	// S8-17: the last-strike record is taken at the same moment.
+	g.recordLastStrikeStepLocked()
 	g.assignAndDealCombatDamageLocked(CombatStepFirstStrike)
 	// SBA + trigger drain so creatures that died to first-strike
 	// damage exit, and the triggers that damage caused go on the
@@ -11722,7 +11730,7 @@ func (g *Game) firstStrikeStepParticipantSetLocked() map[uuid.UUID]bool {
 		if c.AttackingTarget == uuid.Nil && c.BlockingTarget == uuid.Nil {
 			continue
 		}
-		if !HasKeyword(c, "first strike") && !HasKeyword(c, "double strike") && !g.alphaStrikesLocked(c) {
+		if !HasKeyword(c, "first strike") && !HasKeyword(c, "double strike") && !HasKeyword(c, KeywordTripleStrike) && !g.alphaStrikesLocked(c) {
 			continue
 		}
 		if out == nil {
@@ -11755,11 +11763,25 @@ func (g *Game) firstStrikeStepParticipantSetLocked() map[uuid.UUID]bool {
 // strike anywhere.
 //
 // Caller must hold g.mu.
-func (g *Game) participatesInStepLocked(c *Card, firstStrike bool) bool {
-	if firstStrike {
+//
+// S8-17 adds the third step. The last-strike step's participants are
+// the creatures in its record (last strike or triple strike as the first
+// combat damage step began) plus any with triple strike now; a creature
+// in that record deals no regular damage unless it has triple strike
+// now. Triple strike also counts as double strike does for the regular
+// step.
+func (g *Game) participatesInStepLocked(c *Card, step string) bool {
+	switch step {
+	case CombatStepFirstStrike:
 		return g.firstStrikeStepParticipants[c.InstanceID]
+	case CombatStepLastStrike:
+		return g.lastStrikeStepParticipants[c.InstanceID] || HasKeyword(c, KeywordTripleStrike)
 	}
-	return !g.firstStrikeStepParticipants[c.InstanceID] || HasKeyword(c, "double strike")
+	triple := HasKeyword(c, KeywordTripleStrike)
+	if g.lastStrikeStepParticipants[c.InstanceID] && !triple {
+		return false
+	}
+	return !g.firstStrikeStepParticipants[c.InstanceID] || HasKeyword(c, "double strike") || triple
 }
 
 // LethalDamageThreshold is the amount of damage that is lethal to this
@@ -11862,7 +11884,6 @@ func (c *Card) combatDamagePower() int {
 //
 // Caller must hold g.mu.
 func (g *Game) assignAndDealCombatDamageLocked(step string) {
-	firstStrike := step == CombatStepFirstStrike
 	// ADR 0107 §1: combat damage is dealt simultaneously (CR 510.2),
 	// and this loop deals it attacker by attacker. A life total that has
 	// taken half of it is not a game state, so the per-event CR 603.8
@@ -11899,7 +11920,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// #6219: a masked combatant that would assign combat damage is
 	// turned face up first, and assigns as the face-up creature
 	// (Illusionary Mask, illusionary_mask.go).
-	g.unmaskCombatantsLocked(firstStrike)
+	g.unmaskCombatantsLocked(step)
 	// Snapshot per-card power BEFORE marking any damage so
 	// simultaneous resolution (CR 510.1c/d) sees consistent inputs.
 	power := make(map[uuid.UUID]int, len(g.Battlefield.Cards))
@@ -11979,7 +12000,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 		if atk == nil {
 			continue
 		}
-		atkParticipates := g.participatesInStepLocked(atk, firstStrike)
+		atkParticipates := g.participatesInStepLocked(atk, step)
 		atkPower := power[atkID]
 		// Blocker list for this attacker — taken as the live (not
 		// reverted) set. Per-step participation is checked later
@@ -12135,7 +12156,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 				continue // divides its damage below (#1706)
 			}
 			blk := findBattlefieldCard(g, blkID)
-			if blk == nil || !g.participatesInStepLocked(blk, firstStrike) {
+			if blk == nil || !g.participatesInStepLocked(blk, step) {
 				continue
 			}
 			blkPower := power[blkID]
@@ -12159,7 +12180,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	// is held with the rest of the step's until it is answered.
 	for _, blkID := range dividing {
 		blk := findBattlefieldCard(g, blkID)
-		if blk == nil || !g.participatesInStepLocked(blk, firstStrike) || power[blkID] <= 0 {
+		if blk == nil || !g.participatesInStepLocked(blk, step) || power[blkID] <= 0 {
 			continue
 		}
 		if live := g.liveBlockedAttackersLocked(blk); len(live) >= 2 {
@@ -12193,7 +12214,7 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 	for i := range g.Battlefield.Cards {
 		blk := &g.Battlefield.Cards[i]
 		if blk.BlockingTarget == uuid.Nil || power[blk.InstanceID] <= 0 || !HasKeyword(blk, KeywordTantrum) ||
-			!g.participatesInStepLocked(blk, firstStrike) || len(g.liveBlockedAttackersLocked(blk)) > 0 {
+			!g.participatesInStepLocked(blk, step) || len(g.liveBlockedAttackersLocked(blk)) > 0 {
 			continue
 		}
 		markAttackTarget(g.activePlayerIDLocked(), blk.InstanceID, power[blk.InstanceID])
@@ -12491,6 +12512,7 @@ func (g *Game) clearCombatLocked() {
 	// #716: and so does the combat damage steps' participation
 	// record — it describes these same attackers and blockers.
 	g.firstStrikeStepParticipants = nil
+	g.lastStrikeStepParticipants = nil
 	// #3665: a hold is settled before the cursor can leave its step;
 	// one still here describes a combat that is over.
 	g.heldCombatDamage = nil

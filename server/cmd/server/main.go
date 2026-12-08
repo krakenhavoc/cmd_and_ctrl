@@ -626,6 +626,10 @@ func main() {
 		// chosen word in its rules text" reads its Oracle text.
 		game.Artists = col
 		game.OracleRulesText = col.OracleRulesText
+		// S8-12: the facts of a card's oracle text (counter kinds named,
+		// keywords and ability words, tokens, die rolls, capital letters)
+		// and Mise's "choose a nonland card name", from the same database.
+		game.OracleTextFacts = col
 		// Discord, Lord of Disharmony's random nonland card name is chosen
 		// from every nonland card the catalog implements (ADR 0099's
 		// 2026-11-30 amendment).

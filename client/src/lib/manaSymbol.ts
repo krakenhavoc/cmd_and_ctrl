@@ -109,6 +109,7 @@ export type PipKind =
   | "phyrexian"
   | "snow"
   | "legendary"
+  | "rainbow"
   | "energy"
   | "tap";
 
@@ -122,7 +123,10 @@ const COLOUR_LETTERS = ["W", "U", "B", "R", "G"];
 
 function pipKind(sym: string): PipKind {
   if (/^\d+$/.test(sym)) return "generic";
-  if (sym === "X" || sym === "Y" || sym === "Z") return "x";
+  // {Z}: rainbow mana, one mana from a source that could add two or more
+  // colours (the Unknown Event playtest cards, S82 seam S8-19).
+  if (sym === "Z") return "rainbow";
+  if (sym === "X" || sym === "Y") return "x";
   if (sym === "C") return "colourless";
   if (sym === "S") return "snow";
   // {L}: one mana from a legendary source (Keeper of the Crown).
@@ -138,7 +142,7 @@ function pipKind(sym: string): PipKind {
 /**
  * pipRun turns symbols into what is drawn: every generic number is
  * summed into ONE grey circle (`{1}{1}{U}` becomes 2, U), as a person
- * reads a cost; {C}, X, hybrid, Phyrexian, snow and {L} stay one pip each.
+ * reads a cost; {C}, X, hybrid, Phyrexian, snow, {L} and {Z} stay one pip each.
  * The generic total takes the place of the first generic symbol. A bare
  * `{0}` is a "0" circle; a zero beside other pips is dropped.
  */
@@ -190,6 +194,8 @@ export function pipWords(p: ManaPip): string {
       return "snow";
     case "legendary":
       return "legendary";
+    case "rainbow":
+      return "rainbow";
     case "energy":
       return "energy";
     case "tap":

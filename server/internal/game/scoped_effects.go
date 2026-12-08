@@ -69,11 +69,15 @@ const (
 	// activated row of the object's definition, named by Slot and Row.
 	// Layer 6, in the record's timestamp slot; a later grant of the
 	// same text is a different row and survives.
-	ModLoseOwnAbility   ModKind = "loseOwnAbility"   // layer 6
-	ModAddRestrictions  ModKind = "addRestrictions"  // layer 6
-	ModSetBasePower     ModKind = "setBasePower"     // layer 7b
-	ModSetBaseToughness ModKind = "setBaseToughness" // layer 7b
-	ModModifyPT         ModKind = "modifyPT"         // layer 7c
+	ModLoseOwnAbility ModKind = "loseOwnAbility" // layer 6
+	// S8-32: "loses all abilities except mana abilities" as a one-shot
+	// effect (Town-Razer Tyrant): ModLoseAllAbilities narrowed as Blood
+	// Sun's static is (lose_abilities_except_mana.go).
+	ModLoseAllAbilitiesExceptMana ModKind = "loseAllAbilitiesExceptMana" // layer 6
+	ModAddRestrictions            ModKind = "addRestrictions"            // layer 6
+	ModSetBasePower               ModKind = "setBasePower"               // layer 7b
+	ModSetBaseToughness           ModKind = "setBaseToughness"           // layer 7b
+	ModModifyPT                   ModKind = "modifyPT"                   // layer 7c
 	// ModSwitchPT is "switch <affected>'s power and toughness" (CR
 	// 613.4d, #3996): layer 7d, after every set, modify and counter.
 	// Reads nothing. See SwitchPowerAndToughness for how the counters
@@ -433,6 +437,15 @@ const (
 	// ScopedEffect for ModCantPlayLands' reason: an older binary refuses
 	// the file instead of banning nothing. Reads Text.
 	ModCantPlayLandsNamed ModKind = "cantPlayLandsNamed"
+	// ModPlayerCantCreateTokensOfSubtype is "<player> can't create <subtype>
+	// tokens" for a duration (S8-20, Noyd, Keeper of the Void's "You can't
+	// ... create Food tokens for the rest of the game"; CR 101.2, CR
+	// 111.2). Scope ScopeGame with Player set to the one banned player and
+	// Text the subtype. Read by the token creation (token_ban.go): a token
+	// of that subtype the player would create is not created. A
+	// ScopedEffect for ModCantPlayLands' reason: an older binary refuses
+	// the file instead of banning nothing. Reads Player and Text.
+	ModPlayerCantCreateTokensOfSubtype ModKind = "playerCantCreateTokensOfSubtype"
 	// ModIgnoreEffect is "<player> ignores <the source's> effect until
 	// end of turn" (ADR 0109 §4 amendment 2026-10-23, #1986; CR 116.2d):
 	// Damping Engine's "That player may sacrifice a permanent of their
@@ -1286,6 +1299,8 @@ type modKindSpec struct {
 	layer    Layer
 	subLayer SubLayer
 	removes  bool // CR 613.1f ability removal (ADR 0046)
+	// keepsMana narrows the removal to "except mana abilities" (S8-32).
+	keepsMana bool
 }
 
 // modKinds is the closed vocabulary. A kind missing here is unknown:
@@ -1304,6 +1319,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModRemoveKeywordPrefixes: {layer: Layer6Ability},
 	ModSuppressWard:          {reader: readerRule},
 	ModLoseAllAbilities:      {layer: Layer6Ability, removes: true},
+	// S8-32: Town-Razer Tyrant.
+	ModLoseAllAbilitiesExceptMana: {layer: Layer6Ability, removes: true, keepsMana: true},
 	// #1859: one own row, not every ability, so it is not `removes`.
 	ModLoseOwnAbility:   {layer: Layer6Ability},
 	ModAddRestrictions:  {layer: Layer6Ability},
@@ -1470,6 +1487,8 @@ var modKinds = map[ModKind]modKindSpec{
 	ModCantPlayFromOwnGraveyard: {reader: readerRule},
 	// S82 OLD batch 573: Conjurer's Ban's named land-play ban.
 	ModCantPlayLandsNamed: {reader: readerRule},
+	// S8-20: Noyd's Food-token ban, read by the token creation.
+	ModPlayerCantCreateTokensOfSubtype: {reader: readerRule},
 	// ADR 0109 §4 amendment 2026-10-23 (#1986): an ignored static
 	// ability, read by both gates.
 	ModIgnoreEffect: {reader: readerRule},
@@ -1757,6 +1776,15 @@ func RemoveKeywordsMod(keywords ...string) Mod {
 // grant. Reads Keywords.
 func LoseAllAbilitiesMod(keep ...string) Mod {
 	return Mod{Kind: ModLoseAllAbilities, Keywords: copyStrings(keep)}
+}
+
+// LoseAllAbilitiesExceptManaMod is "loses all abilities except mana
+// abilities" (layer 6, CR 613.1f; CR 605.1a says which are mana
+// abilities): LoseAllAbilitiesMod narrowed as Blood Sun's static is, so
+// the object's own mana rows, a basic land type's intrinsic mana
+// ability and a mana-only grant survive (S8-32, Town-Razer Tyrant).
+func LoseAllAbilitiesExceptManaMod() Mod {
+	return Mod{Kind: ModLoseAllAbilitiesExceptMana}
 }
 
 // AddRestrictionsMod adds restriction bits (layer 6, ADR 0045). Reads
@@ -2586,8 +2614,10 @@ func adaptScopedEffects(records []ScopedEffect) []ContinuousEffect {
 					Layer:            spec.layer,
 					SubLayer:         spec.subLayer,
 					RemovesAbilities: spec.removes,
-					AppliesTo:        applies,
-					Apply:            apply,
+					// S8-32: "except mana abilities".
+					KeepsManaAbilities: spec.keepsMana,
+					AppliesTo:          applies,
+					Apply:              apply,
 					// ModGrantAbilities (ADR 0093 PR 4): the same
 					// declaration a granting static makes, so the
 					// engine writes the grant in this slot with the
@@ -2886,7 +2916,7 @@ func modApply(m Mod) func(*Characteristic, *Card, *Game, *Card) {
 				}
 			}
 		}
-	case ModAddKeywords, ModLoseAllAbilities:
+	case ModAddKeywords, ModLoseAllAbilities, ModLoseAllAbilitiesExceptMana:
 		// loseAllAbilities: the engine empties the list for a
 		// RemovesAbilities effect before Apply runs (ADR 0046), so
 		// Apply only appends what the same effect grants back.

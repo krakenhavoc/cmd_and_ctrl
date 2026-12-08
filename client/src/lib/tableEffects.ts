@@ -489,7 +489,7 @@ export interface PlanContext {
   typeLineOf?(cardID: string): string | undefined;
 }
 
-const DAMAGE_STEPS = new Set(["first_strike_damage", "combat_damage"]);
+const DAMAGE_STEPS = new Set(["first_strike_damage", "combat_damage", "last_strike_damage"]);
 
 interface Exit {
   e: LogEvent;

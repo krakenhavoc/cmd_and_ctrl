@@ -53,6 +53,8 @@ func (g *Game) cloneLocked() *Game {
 		StartingSeat:      g.StartingSeat,
 		SplitSecondActive: g.SplitSecondActive,
 		TurnOrderReversed: g.TurnOrderReversed,
+		// S8-16: Team-Up!'s rule.
+		NeighboursOutWinSource: g.NeighboursOutWinSource,
 		// ADR 0057: the result of an ended game (its own pointer, so an
 		// undo snapshot never shares it) and the deferred departure of
 		// an active player who lost mid-resolution.
@@ -187,6 +189,7 @@ func (g *Game) cloneLocked() *Game {
 	out.TurnTally = cloneTurnTally(g.TurnTally)
 	out.Activations = cloneActivationTally(g.Activations)
 	out.OnlyOnceTriggered = copyStringIntMap(g.OnlyOnceTriggered)
+	out.AbilityCountsEver = copyStringIntMap(g.AbilityCountsEver)
 	if g.DrawnThisStep != nil {
 		out.DrawnThisStep = make(map[uuid.UUID]int, len(g.DrawnThisStep))
 		for player, n := range g.DrawnThisStep {
@@ -488,6 +491,8 @@ func (g *Game) cloneLocked() *Game {
 	// window between the two steps that dropped it would let every
 	// first-striker deal its damage a second time in the regular step.
 	out.firstStrikeStepParticipants = copyBoolMap(g.firstStrikeStepParticipants)
+	// S8-17: and the last-strike record.
+	out.lastStrikeStepParticipants = copyBoolMap(g.lastStrikeStepParticipants)
 	// #6098: and the record of what had to attack.
 	out.hadToAttack = copyBoolMap(g.hadToAttack)
 	// #3665: the step's damage held behind its prompts rewinds with
@@ -677,6 +682,7 @@ func deepenCard(out *Card) {
 	if len(out.LostKeywords) > 0 {
 		out.LostKeywords = append([]string(nil), out.LostKeywords...)
 	}
+	out.CopyLostAbilities = copyLostAbilities(out.CopyLostAbilities)
 	if len(out.PerpetualKeywords) > 0 {
 		out.PerpetualKeywords = append([]string(nil), out.PerpetualKeywords...)
 	}
@@ -1423,6 +1429,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.StartingSeat = src.StartingSeat
 	g.SplitSecondActive = src.SplitSecondActive
 	g.TurnOrderReversed = src.TurnOrderReversed
+	g.NeighboursOutWinSource = src.NeighboursOutWinSource
 	g.Outcome = src.Outcome
 	g.ActiveSeatLeftPending = src.ActiveSeatLeftPending
 	g.TurnChangePending = src.TurnChangePending
@@ -1469,6 +1476,8 @@ func (g *Game) RestoreFrom(src *Game) {
 	// #5245: and so does the "triggers only once" record, for the same
 	// reason: an undo past the trigger must give the ability back.
 	g.OnlyOnceTriggered = src.OnlyOnceTriggered
+	// S8-32: and the game-long ability counts, for the same reason.
+	g.AbilityCountsEver = src.AbilityCountsEver
 	// #628's loop breaker, missed by this list when it landed: the
 	// clone carries the notice (cloneLocked, above) and the persisted
 	// snapshot carries it, but the undo path did not put it back, so
@@ -1532,6 +1541,7 @@ func (g *Game) RestoreFrom(src *Game) {
 	g.attacksDeclared = src.attacksDeclared
 	g.combatHadAttackers = src.combatHadAttackers
 	g.firstStrikeStepParticipants = src.firstStrikeStepParticipants
+	g.lastStrikeStepParticipants = src.lastStrikeStepParticipants
 	g.hadToAttack = src.hadToAttack
 	g.heldCombatDamage = src.heldCombatDamage
 	g.Listeners = src.Listeners

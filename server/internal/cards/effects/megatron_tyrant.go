@@ -80,7 +80,7 @@ func init() {
 func InCombatStep(s game.Step) bool {
 	switch s {
 	case game.StepBeginCombat, game.StepDeclareAttackers, game.StepDeclareBlockers,
-		game.StepFirstStrikeDamage, game.StepCombatDamage, game.StepEndCombat:
+		game.StepFirstStrikeDamage, game.StepCombatDamage, game.StepLastStrikeDamage, game.StepEndCombat:
 		return true
 	}
 	return false

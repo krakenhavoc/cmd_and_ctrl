@@ -278,6 +278,8 @@ func (l *Lobby) TickAway() {
 		l.refreshMovable(p, t, now)
 		// S7-27: the table clock stands still while a seat is gone.
 		holdWallClock(p, t)
+		// S8-20: a card's timer that has run out triggers now.
+		l.fireWallTimers(t)
 	}
 	l.away.mu.Lock()
 	for id := range l.away.seen {

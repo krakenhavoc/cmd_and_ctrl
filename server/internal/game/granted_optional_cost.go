@@ -98,6 +98,33 @@ func (g *Game) optionalCostsWithGrantorsLocked(caster uuid.UUID, card Card) ([]A
 	for _, oc := range own {
 		seen[oc.Key] = true
 	}
+	add := func(c AdditionalCost, grantor uuid.UUID) {
+		seen[c.Key] = true
+		if out == nil {
+			out = append([]AdditionalCost(nil), own...)
+			grantors = make([]uuid.UUID, len(own))
+		}
+		c.Optional = true
+		c.Granted = true
+		if c.ManaCostIsSpellCost && c.ManaCost == "" {
+			c.ManaCost = card.ManaCost
+			if c.Label != "" && card.ManaCost != "" {
+				c.Label += " " + card.ManaCost
+			}
+		}
+		out = append(out, c)
+		grantors = append(grantors, grantor)
+	}
+	// S8-02 (perpetual_self_costs.go): the costs the card's own perpetual
+	// grants give it, before any permanent's, one per key.
+	for _, key := range perpetualSelfGrantKeys(&card) {
+		for _, c := range selfOptionalCostsOf(key) {
+			if c.Key == "" || seen[c.Key] {
+				continue
+			}
+			add(c, card.InstanceID)
+		}
+	}
 	// The grantors are the caster's permanents, in battlefield order, then
 	// the face-up planes the caster controls (CR 901.7: a plane's static
 	// functions from the command zone; its controller is the planar
@@ -129,22 +156,7 @@ func (g *Game) optionalCostsWithGrantorsLocked(caster uuid.UUID, card Card) ([]A
 			if gr.Spells != nil && !gr.Spells(g, caster, ThroughTextOf(src, card)) {
 				continue
 			}
-			seen[gr.Cost.Key] = true
-			if out == nil {
-				out = append([]AdditionalCost(nil), own...)
-				grantors = make([]uuid.UUID, len(own))
-			}
-			c := gr.Cost
-			c.Optional = true
-			c.Granted = true
-			if c.ManaCostIsSpellCost && c.ManaCost == "" {
-				c.ManaCost = card.ManaCost
-				if c.Label != "" && card.ManaCost != "" {
-					c.Label += " " + card.ManaCost
-				}
-			}
-			out = append(out, c)
-			grantors = append(grantors, src.InstanceID)
+			add(gr.Cost, src.InstanceID)
 		}
 	}
 	if out == nil {

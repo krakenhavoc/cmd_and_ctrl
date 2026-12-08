@@ -407,6 +407,10 @@ type PendingChoice struct {
 	// A plain value, so the clone and the snapshot carry it with the
 	// rest of the struct.
 	ManaSourceKinds ManaSourceKinds
+	// ManaRainbow is ManaSourceRainbow for the same source (S8-19), kept
+	// out of ManaSourceKinds, whose recorded value every existing snapshot
+	// fixes. Additive.
+	ManaRainbow bool
 
 	// ManaAmounts is how many mana a PendingChoiceMana adds for each
 	// colour in ColorOptions — "{T}: Add three mana of any one color"
@@ -923,15 +927,13 @@ type PendingChoice struct {
 	// those out. False on every other prompt.
 	CreatureCardName bool
 
-	// WordVocabulary, WordMin, WordMax and WordExclude spell out a
-	// PendingChoiceWord (S82 seam S8-35, word_prompt.go): which vocabulary
-	// the answer comes from (WordVocabularyArtist or WordVocabularyLetters),
-	// the letters a word must have, and the answers the card rules out.
-	// Empty on every other prompt.
-	WordVocabulary string
-	WordMin        int
-	WordMax        int
-	WordExclude    []string
+	// NonlandCardName marks a PendingChoiceCardName whose answer must be a
+	// nonland card's name (Mise's "choose a nonland card name", S82 seam
+	// S8-12), checked against the card database (OracleTextFacts) and
+	// stored in its spelling. The resolver refuses a land card's name, and
+	// the wire's name_options leave those out. False on every other prompt.
+	NonlandCardName bool
+
 	// NameVocabulary, when not empty, is the closed set a
 	// PendingChoiceCardName may be answered with (S82 GAP8 seam S8-03,
 	// #6479): "choose a creature card name with an identical mana cost"
@@ -943,6 +945,15 @@ type PendingChoice struct {
 	// wire's name_options are exactly these names. Nil on every other
 	// prompt.
 	NameVocabulary []string
+	// WordVocabulary, WordMin, WordMax and WordExclude spell out a
+	// PendingChoiceWord (S82 seam S8-35, word_prompt.go): which vocabulary
+	// the answer comes from (WordVocabularyArtist or WordVocabularyLetters),
+	// the letters a word must have, and the answers the card rules out.
+	// Empty on every other prompt.
+	WordVocabulary string
+	WordMin        int
+	WordMax        int
+	WordExclude    []string
 
 	// ScryCards is the set of cards a PendingChoiceScry's chooser is
 	// looking at, in top-to-bottom library order (so the first entry
@@ -2153,7 +2164,7 @@ func (g *Game) ResolveManaChoice(choiceID, chooserID uuid.UUID, color string) er
 		// #1212: the snapshot the CHOICE carried, not a live lookup —
 		// the source may have been sacrificed to pay for the ability
 		// whose colour is being answered here.
-		choice.ManaSourceKinds,
+		withRainbow(choice.ManaSourceKinds, choice.ManaRainbow),
 		tapped,
 		nil,
 	)
