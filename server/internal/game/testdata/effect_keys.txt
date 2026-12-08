@@ -1176,6 +1176,7 @@ choose choose-cards/currency-converter-put-away
 choose choose-cards/curse-of-oblivion-exile
 choose choose-cards/cyclonus-connive-discarded
 choose choose-cards/cytoshape-copy
+choose choose-cards/damage-counts-as-commander-damage
 choose choose-cards/dance-pathetic-marionette-picked
 choose choose-cards/danitha-benalias-hope-attach
 choose choose-cards/danse-macabre-return
@@ -5455,6 +5456,7 @@ tail card/cosmic-horror-damage
 tail card/deepfathom-echo-then
 tail card/gloomlance-discard
 tail card/poison-the-well-damage
+tail card/the-good-gamers/unique-names
 tail carnival-of-souls/add-mana
 tail carrion-cruiser/after-mill
 tail carrion-locust/lose-life

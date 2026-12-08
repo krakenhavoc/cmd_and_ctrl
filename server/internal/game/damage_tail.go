@@ -913,8 +913,10 @@ func (g *Game) applyResolvedDamageToPlayerLocked(ev *ReplacementEvent, t *damage
 		if t.commanderSource != uuid.Nil {
 			p.RecordCommanderDamage(t.commanderSource, g.commanderDamageTallyLocked(p.ID, ev.DamageAmount))
 		}
+		g.damageCountsAsCommanderDamageLocked(ev, t, p)
 		g.emitDealDamageLocked(ev, t, notLost, 0)
 	} else {
+		g.damageCountsAsCommanderDamageLocked(ev, t, p)
 		g.emitDealDamageLocked(ev, t, notLost, 0)
 		if loseLife {
 			p.ChangeLife(-lifeLoss)

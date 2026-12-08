@@ -86,6 +86,12 @@ type CardDef struct {
 	// the deal. Nil for every other card. ADR 0227's 2026-11-30
 	// amendment; see conspiracy_pregame.go.
 	Pregame *ConspiracyPregame
+	// DamageCountsAsYourCommanderDamage is "All damage dealt by this
+	// creature to an opponent counts as commander damage for your commander
+	// (including noncombat damage and even if this isn't your commander)"
+	// (The Good Gamers, S82 seam S10-20): read in the player-damage tail
+	// (commander_damage_counts_as.go). False for every other card.
+	DamageCountsAsYourCommanderDamage bool
 	// Rank is a Rank card's start-of-game rules (S82 seam S7-21,
 	// rank.go): a starting life total, "you choose the starting player",
 	// tokens its owner starts the game with. Nil for every other card.

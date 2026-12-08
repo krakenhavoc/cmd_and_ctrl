@@ -2547,6 +2547,12 @@ type Spec struct {
 	// "before drawing your opening hand, choose 1, 2, or 3" (Emissary's
 	// Ploy). Nil for every other card. ADR 0227's 2026-11-30 amendment.
 	Pregame *game.ConspiracyPregame
+	// DamageCountsAsYourCommanderDamage is "All damage dealt by this
+	// creature to an opponent counts as commander damage for your commander
+	// (including noncombat damage and even if this isn't your commander)"
+	// (The Good Gamers, S82 seam S10-20): game.CardDef's field of the same
+	// name.
+	DamageCountsAsYourCommanderDamage bool
 
 	// Rank is a Rank card's start-of-game rules (S82 seam S7-21,
 	// game/rank.go): "You start at 50 life", "You choose the starting

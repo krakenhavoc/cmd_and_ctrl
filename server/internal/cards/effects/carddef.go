@@ -415,6 +415,7 @@ func BuildDef(spec Spec) *game.CardDef {
 	}
 	d.StartingPlayer = spec.StartingPlayer
 	d.Pregame = spec.Pregame
+	d.DamageCountsAsYourCommanderDamage = spec.DamageCountsAsYourCommanderDamage
 	d.Rank = spec.Rank
 	// #659 / CR 702.62b: suspend's two triggered abilities are the
 	// KEYWORD's, not the card's. Grown here from the declaration so
