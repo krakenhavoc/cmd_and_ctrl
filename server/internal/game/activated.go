@@ -1329,6 +1329,15 @@ type ActivatedAbilityShape struct {
 	// AbilityCostSubject.Ninjutsu) and must not match on label prose.
 	Ninjutsu bool
 
+	// WhileSearchingLibrary is "Activate only while searching your
+	// library" (S10-17, #6479: Panglacial Shinobi's library ninjutsu): the
+	// row functions from its owner's library (Zones) and may be activated
+	// only while that player is answering an open search of it, for a card
+	// the search can see (search_activate.go). The search prompt offers it
+	// and the activation needs no priority, as a cast while searching does
+	// (search_cast.go). Data; false for every other row.
+	WhileSearchingLibrary bool `json:",omitempty"`
+
 	// CommanderTax is "the commander tax applies" on an ability that
 	// works from the command zone (S8-15, commander_followups.go): fixed
 	// commander ninjutsu (The Multifaceted Phyrexian). Activated from the
@@ -2002,6 +2011,10 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// nothing and pays nothing.
 	if !AbilityFunctionsFromZone(ab, srcZone) {
 		return ErrActivationZoneNotAllowed
+	}
+	// S10-17: "Activate only while searching your library".
+	if ab.WhileSearchingLibrary && !g.searchActivationOpenLocked(playerID, *source, srcZone) {
+		return ErrNotSearchingLibrary
 	}
 	// #1210, CR 602.5 / CR 101.2: the board-wide "can't be
 	// activated" gate — Cursed Totem, Linvala, Collector Ouphe,
@@ -3004,7 +3017,14 @@ func (g *Game) activateCatalogAbilityLocked(playerID, cardID uuid.UUID, index in
 	// are drained ABOVE the ability by the closing state-check pass
 	// (CR 603.3b).
 	returnedRefs := g.sacrificeRefsLocked(params.ReturnIDs) // #5948: which, named before they move
-	returnedAttacking, err := g.payReturnToHandCostLocked(playerID, cardID, params.ReturnIDs, params.commanderAnswers)
+	var returnedAttacking uuid.UUID
+	if ab.Cost.ReturnToHand != nil && ab.Cost.ReturnToHand.ShuffleIntoLibrary {
+		// S10-17: "Shuffle an unblocked attacker you control into its
+		// owner's library" (library ninjutsu).
+		returnedAttacking, err = g.payShuffleIntoLibraryCostLocked(playerID, cardID, params.ReturnIDs)
+	} else {
+		returnedAttacking, err = g.payReturnToHandCostLocked(playerID, cardID, params.ReturnIDs, params.commanderAnswers)
+	}
 	if err != nil {
 		return err
 	}

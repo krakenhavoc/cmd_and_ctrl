@@ -3068,6 +3068,8 @@ func (g *Game) queueSearchChoiceLocked(spec SearchLibrarySpec, p *Player, matche
 		SearchHandCards: append([]uuid.UUID(nil), handMatches...),
 		// S9-13: reverse miracle reads the bottom card as the search began.
 		SearchLibraryBottom: searchLibraryBottomLocked(spec, p),
+		// S10-17: what a card shuffled in mid-search may be.
+		SearchAdmitsShuffled: g.searchAdmitsShuffledLocked(spec, p),
 		// #4253 slice 5: the prompt holds the spec without its predicate,
 		// which listed the candidates above and is not read again.
 		// #4361 S4: as data, the same frame a restore point rebuilds.

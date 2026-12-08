@@ -77,6 +77,7 @@ Each link goes to one subsection below. [AGENTS.md](../AGENTS.md) §7 points her
   - [Paying energy (ADR 0129, #1995)](#paying-energy-adr-0129-1995)
   - [Paying {S}: snow mana (#5986, CR 107.4h)](#paying-s-snow-mana-5986-cr-1074h)
   - [Paying {L}: mana from a legendary source (S82 #6479)](#paying-l-mana-from-a-legendary-source-s82-6479)
+  - [Library ninjutsu: activating while searching (S82 seam S10-17, #6479)](#library-ninjutsu-activating-while-searching-s82-seam-s10-17-6479)
   - [The turn's pile and guess tally (#6175, CR 700.3)](#the-turns-pile-and-guess-tally-6175-cr-7003)
   - [Hidden picks and guesses (S8-21, #6479)](#hidden-picks-and-guesses-s8-21-6479)
   - [Two face-down piles (#5458, CR 700.3)](#two-face-down-piles-5458-cr-7003)
@@ -3647,6 +3648,22 @@ client speaks the pip as "rainbow". The bit is never written into a recorded
 `SourceKinds` value (that would change existing snapshot fixtures): a mana token
 carries it as `ManaToken.Rainbow` and a pending colour pick as
 `PendingChoice.ManaRainbow`; read a token's kinds through `ManaToken.Kinds()`.
+
+### Library ninjutsu: activating while searching (S82 seam S10-17, #6479)
+
+"Activate only while searching your library" is
+`ActivatedAbility.WhileSearchingLibrary` with `Zones` naming the library
+(`effects.LibraryNinjutsu(cost)` builds Panglacial Shinobi's row: the
+ninjutsu bit and label prefix, the mana, an unblocked attacker shuffled into
+its owner's library through `ReturnToHandCost.ShuffleIntoLibrary`, and the
+ninjutsu entry from the library). `game/search_activate.go` opens it while
+the owner answers an open search of their own library, for a card the search
+can see: the search prompt offers it (`search_activatable`), the activation
+needs no priority (`activate_ability`'s `search_activate`), and the bot
+enumerator does not walk the library, as it offers no cast while searching.
+The search keeps no predicate, so a permanent shuffled in mid-search joins
+the candidates only if it was judged to match, as its library self, when the
+search opened (`PendingChoice.SearchAdmitsShuffled`).
 
 ### The turn's pile and guess tally (#6175, CR 700.3)
 

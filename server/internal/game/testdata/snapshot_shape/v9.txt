@@ -104826,6 +104826,8 @@ pendingChoices[].scryThen.source	custom(uuid.UUID)
 pendingChoices[].scryThen.word	string
 pendingChoices[].scryThen.words	array
 pendingChoices[].scryThen.words[]	string
+pendingChoices[].searchAdmitsShuffled	array
+pendingChoices[].searchAdmitsShuffled[]	custom(uuid.UUID)
 pendingChoices[].searchCards	array
 pendingChoices[].searchCards[]	custom(uuid.UUID)
 pendingChoices[].searchGraveyardCards	array

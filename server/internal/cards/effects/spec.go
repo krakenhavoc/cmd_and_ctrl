@@ -2713,6 +2713,12 @@ type ActivatedAbility struct {
 	// also write the label.
 	Ninjutsu bool
 
+	// WhileSearchingLibrary is "Activate only while searching your
+	// library" (S10-17: library ninjutsu, game.ActivatedAbility's field of
+	// the same name). Set it through LibraryNinjutsu (ninjutsu.go), with
+	// Zones naming the library.
+	WhileSearchingLibrary bool
+
 	// CommanderTax is "the commander tax applies" on an ability that
 	// works from the command zone (S8-15): fixed commander ninjutsu. Set
 	// it through FixedCommanderNinjutsu (ninjutsu.go).

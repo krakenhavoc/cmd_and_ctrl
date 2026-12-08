@@ -1097,6 +1097,17 @@ type PendingChoice struct {
 	// the wire.
 	SearchLibraryBottom uuid.UUID
 
+	// SearchAdmitsShuffled are the permanents that would match this
+	// search's criteria as cards in the searched library (S10-17,
+	// search_activate.go): judged as the prompt opens, while the search's
+	// predicate is still live, and only when the searched library holds a
+	// row that can be activated while searching it (library ninjutsu,
+	// whose cost shuffles an attacker into its owner's library). A card
+	// shuffled in mid-search joins SearchCards only if it is listed here,
+	// so the prompt keeps no predicate (no route from Game to a func).
+	// Empty for every other search. Server-only: not on the wire.
+	SearchAdmitsShuffled []uuid.UUID
+
 	// SearchMax is how many of SearchCards the chooser may take.
 	SearchMax int
 

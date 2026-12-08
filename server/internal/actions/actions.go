@@ -2008,16 +2008,19 @@ func dispatch(g *game.Game, a Action) error {
 		if a.Player == uuid.Nil {
 			return ErrInvalidPlayer
 		}
-		if err := requirePriorityHolder(g, a.Caller); err != nil {
-			return err
-		}
 		var p struct {
-			SourceCardID string           `json:"source_card_id"`
-			Label        string           `json:"label,omitempty"`
-			Targets      []castTargetWire `json:"targets,omitempty"`
-			Modes        []int            `json:"modes,omitempty"`
-			XValue       int              `json:"x_value,omitempty"`
-			Distribution map[string]int   `json:"distribution,omitempty"`
+			// S10-17: the open search_library prompt this activation is
+			// made during ("Activate only while searching your library",
+			// library ninjutsu). Set, it needs no priority, as
+			// cast_spell's search_cast; the searcher activates as
+			// themselves.
+			SearchActivate string           `json:"search_activate,omitempty"`
+			SourceCardID   string           `json:"source_card_id"`
+			Label          string           `json:"label,omitempty"`
+			Targets        []castTargetWire `json:"targets,omitempty"`
+			Modes          []int            `json:"modes,omitempty"`
+			XValue         int              `json:"x_value,omitempty"`
+			Distribution   map[string]int   `json:"distribution,omitempty"`
 			// S21 sub-PR 2 — catalog activated abilities. AbilityIndex
 			// selects the entry in Spec.Activated; sacrifice_ids names
 			// the permanents paid to a "Sacrifice a creature" cost.
@@ -2120,6 +2123,22 @@ func dispatch(g *game.Game, a Action) error {
 			CostBranch *int `json:"cost_branch,omitempty"`
 		}
 		if err := unmarshalParams(a.Params, a.Type, &p); err != nil {
+			return err
+		}
+		var searchChoice uuid.UUID
+		if p.SearchActivate != "" {
+			id, err := uuid.Parse(p.SearchActivate)
+			if err != nil {
+				return fmt.Errorf("activate_ability search_activate: %w", err)
+			}
+			if a.Actor != a.Caller && !g.ControlUntilOfPlayer(a.Caller).PlaysForThem() {
+				return game.ErrPlayerControlled
+			}
+			if p.AbilityIndex == nil {
+				return fmt.Errorf("activate_ability search_activate: %w", game.ErrInvalidParam)
+			}
+			searchChoice = id
+		} else if err := requirePriorityHolder(g, a.Caller); err != nil {
 			return err
 		}
 		srcID, err := uuid.Parse(p.SourceCardID)
@@ -2249,7 +2268,14 @@ func dispatch(g *game.Game, a Action) error {
 			if err != nil {
 				return fmt.Errorf("activate_ability: %w", err)
 			}
-			return g.ActivateCatalogAbility(a.Player, srcID, *p.AbilityIndex, game.ActivateAbilityParams{
+			activate := g.ActivateCatalogAbility
+			if searchChoice != uuid.Nil {
+				// S10-17: during the open search (search_activate.go).
+				activate = func(player, card uuid.UUID, index int, params game.ActivateAbilityParams) error {
+					return g.ActivateWhileSearching(player, searchChoice, card, index, params)
+				}
+			}
+			return activate(a.Player, srcID, *p.AbilityIndex, game.ActivateAbilityParams{
 				Ref:               p.Ref,
 				SacrificeIDs:      sacIDs,
 				TapIDs:            tapIDs,
