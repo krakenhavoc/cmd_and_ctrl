@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "a8fdbcdf-479d-4582-9ad5-9fbd4c740c29",
 		Name:            "Spectral Sailor",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Activated: []effects.ActivatedAbility{{

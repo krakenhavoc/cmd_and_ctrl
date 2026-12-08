@@ -1,6 +1,8 @@
 package cardsso
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -16,6 +18,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "447b9412-2649-4548-8e9b-eed5e92ad92a",
 		Name:            "Spire Monitor",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 	})

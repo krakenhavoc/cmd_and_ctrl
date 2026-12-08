@@ -58,6 +58,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "9d2460c3-8eeb-4f35-b6f6-748c478664c7",
 		Name:            "Enduring Curiosity",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Triggered: []game.TriggeredAbility{

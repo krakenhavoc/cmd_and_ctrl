@@ -28,6 +28,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "659bc01c-fa60-4d00-bdad-5bca1d2a978f",
 		Name:            "Anafenza, Unyielding Lineage",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "first strike"},
 		Triggered: []game.TriggeredAbility{

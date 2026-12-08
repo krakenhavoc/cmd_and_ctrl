@@ -1,6 +1,8 @@
 package cardsx
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -17,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "508fdfb1-87d6-4342-a05a-01158f253896",
 		Name:            "Zealous Guardian",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 	})

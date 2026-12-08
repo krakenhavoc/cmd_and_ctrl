@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "de5c6c9d-04a2-4287-8c6e-fdf56c411507",
 		Name:            "Unrooted Ancestor",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Activated: []effects.ActivatedAbility{{

@@ -19,6 +19,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "7891ec87-8d1c-42fc-b00a-4c64ee5edbff",
 		Name:            "Wydwen, the Biting Gale",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "flying"},
 		Activated: []effects.ActivatedAbility{{

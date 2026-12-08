@@ -26,6 +26,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "b93732e4-7aeb-4c37-a415-2b0ff46e2056",
 		Name:            "Dimensional Infiltrator",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{game.KeywordDevoid, "flash", "flying"},
 		Activated: []effects.ActivatedAbility{{

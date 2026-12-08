@@ -23,6 +23,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "d63adbed-07d3-44e4-83f8-1cbdfc186df4",
 		Name:            "Izzet Staticaster",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash", "haste"},
 		Activated: []effects.ActivatedAbility{{

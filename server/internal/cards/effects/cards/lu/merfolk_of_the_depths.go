@@ -1,6 +1,8 @@
 package cardslu
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -15,6 +17,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "263df914-aea1-48dc-b517-7d515307789e",
 		Name:            "Merfolk of the Depths",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 	})

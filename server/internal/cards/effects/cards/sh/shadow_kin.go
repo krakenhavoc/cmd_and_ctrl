@@ -43,6 +43,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "7ecc506e-bed0-4ae2-9d2f-5143ef63f62c",
 		Name:            "Shadow Kin",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"flash"},
 		Grants: []effects.AbilityGrant{{

@@ -1,6 +1,8 @@
 package cardsmi
 
 import (
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 )
 
@@ -13,6 +15,7 @@ func init() {
 	effects.Register(effects.Spec{
 		OracleID:        "fe7a4361-561a-4bab-921e-d01bab19dad3",
 		Name:            "Mischievous Sneakling",
+		Purpose:         game.Purpose{Answers: game.AnswerMakesBlocker},
 		Completeness:    effects.CompletenessFull,
 		PrintedKeywords: []string{"changeling", "flash"},
 	})
