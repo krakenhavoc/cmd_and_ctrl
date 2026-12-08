@@ -261,3 +261,81 @@ func sameFoldSet(a, b []string) bool {
 	slices.Sort(bs)
 	return slices.Equal(as, bs)
 }
+
+// TokenTypesACardCanCreate is "a token of the type of your choice that card
+// can create" (The Traveling Postman): one C2 token for each printed token
+// other than a copy that the catalog card with this oracle ID can create
+// (OracleFacts.Tokens), the best match of each, in the database's order and
+// without repeats. Empty when no card database is installed, the card makes
+// no such token, or the catalog can make none of its tokens.
+func TokenTypesACardCanCreate(oracleID string) []PrintedTokenMatch {
+	if game.OracleTextFacts == nil || oracleID == "" {
+		return nil
+	}
+	f, ok := game.OracleTextFacts.OracleFacts(oracleID, -1)
+	if !ok {
+		return nil
+	}
+	var out []PrintedTokenMatch
+	seen := map[string]bool{}
+	for _, p := range f.Tokens {
+		if p.IsCopyToken() {
+			continue
+		}
+		ms := MatchPrintedToken(p)
+		if len(ms) == 0 || seen[ms[0].ID] {
+			continue
+		}
+		seen[ms[0].ID] = true
+		out = append(out, ms[0])
+	}
+	return out
+}
+
+// TokenTypeACardCanCreate is the token TokenTypesACardCanCreate names id for
+// the card with this oracle ID, fresh to mint, or false.
+func TokenTypeACardCanCreate(oracleID, id string) (game.Card, bool) {
+	for _, m := range TokenTypesACardCanCreate(oracleID) {
+		if m.ID == id {
+			if c, ok := TokenMatchByID(id); ok {
+				return c, true
+			}
+			return m.Card, true
+		}
+	}
+	return game.Card{}, false
+}
+
+// DescribeTokenType is a token's name as a choice reads it: "1/1 white
+// Soldier creature token", "Food token".
+func DescribeTokenType(c game.Card) string {
+	_, types, _ := game.ParseTypeLine(c.TypeLine)
+	words := []string{}
+	if slices.Contains(types, "Creature") {
+		words = append(words, strconv.Itoa(c.Power)+"/"+strconv.Itoa(c.Toughness))
+	}
+	names := map[string]string{"W": "white", "U": "blue", "B": "black", "R": "red", "G": "green"}
+	var cols []string
+	for _, col := range c.Colors {
+		if n, ok := names[strings.ToUpper(col)]; ok {
+			cols = append(cols, n)
+		}
+	}
+	switch {
+	case len(cols) == 1:
+		words = append(words, cols[0])
+	case len(cols) > 1:
+		words = append(words, strings.Join(cols[:len(cols)-1], ", ")+" and "+cols[len(cols)-1])
+	case slices.Contains(types, "Creature"):
+		words = append(words, "colorless")
+	}
+	words = append(words, c.Name)
+	if slices.Contains(types, "Creature") {
+		words = append(words, "creature")
+	}
+	words = append(words, "token")
+	if len(c.Keywords) > 0 {
+		words = append(words, "with "+strings.Join(c.Keywords, ", "))
+	}
+	return strings.Join(words, " ")
+}
