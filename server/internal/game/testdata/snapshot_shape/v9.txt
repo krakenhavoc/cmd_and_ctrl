@@ -5160,6 +5160,7 @@ followUpParks[].then.permission.filter.cardTypesAny	string
 followUpParks[].then.permission.filter.colorCountExactly	number:int
 followUpParks[].then.permission.filter.colorlessOnly	bool
 followUpParks[].then.permission.filter.colorsAny	string
+followUpParks[].then.permission.filter.colorsExactly	string
 followUpParks[].then.permission.filter.creatureOnly	bool
 followUpParks[].then.permission.filter.creatureType	string
 followUpParks[].then.permission.filter.creatureTypesAny	array
@@ -5996,6 +5997,7 @@ frozenEntries[].event.counterTail.then.permission.filter.cardTypesAny	string
 frozenEntries[].event.counterTail.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.counterTail.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.colorsAny	string
+frozenEntries[].event.counterTail.then.permission.filter.colorsExactly	string
 frozenEntries[].event.counterTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.counterTail.then.permission.filter.creatureType	string
 frozenEntries[].event.counterTail.then.permission.filter.creatureTypesAny	array
@@ -6806,6 +6808,7 @@ frozenEntries[].event.damageTail.each.each.permission.filter.cardTypesAny	string
 frozenEntries[].event.damageTail.each.each.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.damageTail.each.each.permission.filter.colorlessOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.colorsAny	string
+frozenEntries[].event.damageTail.each.each.permission.filter.colorsExactly	string
 frozenEntries[].event.damageTail.each.each.permission.filter.creatureOnly	bool
 frozenEntries[].event.damageTail.each.each.permission.filter.creatureType	string
 frozenEntries[].event.damageTail.each.each.permission.filter.creatureTypesAny	array
@@ -7607,6 +7610,7 @@ frozenEntries[].event.damageTail.each.then.permission.filter.cardTypesAny	string
 frozenEntries[].event.damageTail.each.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.damageTail.each.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.colorsAny	string
+frozenEntries[].event.damageTail.each.then.permission.filter.colorsExactly	string
 frozenEntries[].event.damageTail.each.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.damageTail.each.then.permission.filter.creatureType	string
 frozenEntries[].event.damageTail.each.then.permission.filter.creatureTypesAny	array
@@ -8817,6 +8821,7 @@ frozenEntries[].event.damageTail.then.permission.filter.cardTypesAny	string
 frozenEntries[].event.damageTail.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.damageTail.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.colorsAny	string
+frozenEntries[].event.damageTail.then.permission.filter.colorsExactly	string
 frozenEntries[].event.damageTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.damageTail.then.permission.filter.creatureType	string
 frozenEntries[].event.damageTail.then.permission.filter.creatureTypesAny	array
@@ -9781,6 +9786,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.cardTy
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.colorsAny	string
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.colorsExactly	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.creatureType	string
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.filter.creatureTypesAny	array
@@ -10663,6 +10669,7 @@ frozenEntries[].event.entryTail.batch.then.permission.filter.cardTypesAny	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.entryTail.batch.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.colorsAny	string
+frozenEntries[].event.entryTail.batch.then.permission.filter.colorsExactly	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.entryTail.batch.then.permission.filter.creatureType	string
 frozenEntries[].event.entryTail.batch.then.permission.filter.creatureTypesAny	array
@@ -11464,6 +11471,7 @@ frozenEntries[].event.entryTail.keyed.permission.filter.cardTypesAny	string
 frozenEntries[].event.entryTail.keyed.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.entryTail.keyed.permission.filter.colorlessOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.colorsAny	string
+frozenEntries[].event.entryTail.keyed.permission.filter.colorsExactly	string
 frozenEntries[].event.entryTail.keyed.permission.filter.creatureOnly	bool
 frozenEntries[].event.entryTail.keyed.permission.filter.creatureType	string
 frozenEntries[].event.entryTail.keyed.permission.filter.creatureTypesAny	array
@@ -12301,6 +12309,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.cardTypes
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.colorlessOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.colorsAny	string
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.colorsExactly	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.creatureOnly	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.creatureType	string
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.filter.creatureTypesAny	array
@@ -13124,6 +13133,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.filter.cardTypesAny	strin
 frozenEntries[].event.entryTail.tokens.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.colorsAny	string
+frozenEntries[].event.entryTail.tokens.then.permission.filter.colorsExactly	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.entryTail.tokens.then.permission.filter.creatureType	string
 frozenEntries[].event.entryTail.tokens.then.permission.filter.creatureTypesAny	array
@@ -14885,6 +14895,7 @@ frozenEntries[].event.keywordActionTail.then.permission.filter.cardTypesAny	stri
 frozenEntries[].event.keywordActionTail.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.keywordActionTail.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.colorsAny	string
+frozenEntries[].event.keywordActionTail.then.permission.filter.colorsExactly	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.keywordActionTail.then.permission.filter.creatureType	string
 frozenEntries[].event.keywordActionTail.then.permission.filter.creatureTypesAny	array
@@ -15715,6 +15726,7 @@ frozenEntries[].event.lifeTail.each.then.permission.filter.cardTypesAny	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.lifeTail.each.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.colorsAny	string
+frozenEntries[].event.lifeTail.each.then.permission.filter.colorsExactly	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.lifeTail.each.then.permission.filter.creatureType	string
 frozenEntries[].event.lifeTail.each.then.permission.filter.creatureTypesAny	array
@@ -16519,6 +16531,7 @@ frozenEntries[].event.lifeTail.then.permission.filter.cardTypesAny	string
 frozenEntries[].event.lifeTail.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.lifeTail.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.colorsAny	string
+frozenEntries[].event.lifeTail.then.permission.filter.colorsExactly	string
 frozenEntries[].event.lifeTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.lifeTail.then.permission.filter.creatureType	string
 frozenEntries[].event.lifeTail.then.permission.filter.creatureTypesAny	array
@@ -19189,6 +19202,7 @@ frozenEntries[].event.millTail.run.then.permission.filter.cardTypesAny	string
 frozenEntries[].event.millTail.run.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.millTail.run.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.colorsAny	string
+frozenEntries[].event.millTail.run.then.permission.filter.colorsExactly	string
 frozenEntries[].event.millTail.run.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.millTail.run.then.permission.filter.creatureType	string
 frozenEntries[].event.millTail.run.then.permission.filter.creatureTypesAny	array
@@ -19988,6 +20002,7 @@ frozenEntries[].event.millTail.then.permission.filter.cardTypesAny	string
 frozenEntries[].event.millTail.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.millTail.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.colorsAny	string
+frozenEntries[].event.millTail.then.permission.filter.colorsExactly	string
 frozenEntries[].event.millTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.millTail.then.permission.filter.creatureType	string
 frozenEntries[].event.millTail.then.permission.filter.creatureTypesAny	array
@@ -22582,6 +22597,7 @@ frozenEntries[].event.tokenTail.then.permission.filter.cardTypesAny	string
 frozenEntries[].event.tokenTail.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.tokenTail.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.colorsAny	string
+frozenEntries[].event.tokenTail.then.permission.filter.colorsExactly	string
 frozenEntries[].event.tokenTail.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.tokenTail.then.permission.filter.creatureType	string
 frozenEntries[].event.tokenTail.then.permission.filter.creatureTypesAny	array
@@ -26212,6 +26228,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.cardTypesA
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.colorsAny	string
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.colorsExactly	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.creatureType	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.filter.creatureTypesAny	array
@@ -27049,6 +27066,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.card
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.colorlessOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.colorsAny	string
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.colorsExactly	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureType	string
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureTypesAny	array
@@ -27848,6 +27866,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.cardTypesAny	st
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.colorsAny	string
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.colorsExactly	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.creatureType	string
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.filter.creatureTypesAny	array
@@ -28667,6 +28686,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.cardTypesAny	
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.colorsAny	string
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.colorsExactly	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.creatureType	string
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.filter.creatureTypesAny	array
@@ -29563,6 +29583,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.cardTypesAny
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.colorCountExactly	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.colorlessOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.colorsAny	string
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.colorsExactly	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.creatureOnly	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.creatureType	string
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.filter.creatureTypesAny	array
@@ -36993,6 +37014,7 @@ movesAwaitingTokens[].counterTail.then.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].counterTail.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].counterTail.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].counterTail.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].counterTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].counterTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].counterTail.then.permission.filter.creatureTypesAny	array
@@ -37803,6 +37825,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.colorsAny	string
+movesAwaitingTokens[].damageTail.each.each.permission.filter.colorsExactly	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].damageTail.each.each.permission.filter.creatureType	string
 movesAwaitingTokens[].damageTail.each.each.permission.filter.creatureTypesAny	array
@@ -38604,6 +38627,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].damageTail.each.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].damageTail.each.then.permission.filter.creatureType	string
 movesAwaitingTokens[].damageTail.each.then.permission.filter.creatureTypesAny	array
@@ -39814,6 +39838,7 @@ movesAwaitingTokens[].damageTail.then.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].damageTail.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].damageTail.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].damageTail.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].damageTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].damageTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].damageTail.then.permission.filter.creatureTypesAny	array
@@ -40778,6 +40803,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.cardTy
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.creatureType	string
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.filter.creatureTypesAny	array
@@ -41660,6 +41686,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].entryTail.batch.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.creatureType	string
 movesAwaitingTokens[].entryTail.batch.then.permission.filter.creatureTypesAny	array
@@ -42461,6 +42488,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.colorsAny	string
+movesAwaitingTokens[].entryTail.keyed.permission.filter.colorsExactly	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].entryTail.keyed.permission.filter.creatureType	string
 movesAwaitingTokens[].entryTail.keyed.permission.filter.creatureTypesAny	array
@@ -43298,6 +43326,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.cardTypes
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.colorsAny	string
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.colorsExactly	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.creatureType	string
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.filter.creatureTypesAny	array
@@ -44121,6 +44150,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.filter.cardTypesAny	strin
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].entryTail.tokens.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.creatureType	string
 movesAwaitingTokens[].entryTail.tokens.then.permission.filter.creatureTypesAny	array
@@ -45882,6 +45912,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.filter.cardTypesAny	stri
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].keywordActionTail.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].keywordActionTail.then.permission.filter.creatureTypesAny	array
@@ -46712,6 +46743,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].lifeTail.each.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.creatureType	string
 movesAwaitingTokens[].lifeTail.each.then.permission.filter.creatureTypesAny	array
@@ -47516,6 +47548,7 @@ movesAwaitingTokens[].lifeTail.then.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].lifeTail.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].lifeTail.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].lifeTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].lifeTail.then.permission.filter.creatureTypesAny	array
@@ -50186,6 +50219,7 @@ movesAwaitingTokens[].millTail.run.then.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].millTail.run.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].millTail.run.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].millTail.run.then.permission.filter.creatureType	string
 movesAwaitingTokens[].millTail.run.then.permission.filter.creatureTypesAny	array
@@ -50985,6 +51019,7 @@ movesAwaitingTokens[].millTail.then.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].millTail.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].millTail.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].millTail.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].millTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].millTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].millTail.then.permission.filter.creatureTypesAny	array
@@ -53579,6 +53614,7 @@ movesAwaitingTokens[].tokenTail.then.permission.filter.cardTypesAny	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].tokenTail.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].tokenTail.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].tokenTail.then.permission.filter.creatureType	string
 movesAwaitingTokens[].tokenTail.then.permission.filter.creatureTypesAny	array
@@ -57209,6 +57245,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.cardTypesA
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.creatureType	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.filter.creatureTypesAny	array
@@ -58046,6 +58083,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.card
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.colorsAny	string
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.colorsExactly	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.creatureType	string
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.filter.creatureTypesAny	array
@@ -58845,6 +58883,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.cardTypesAny	st
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.creatureType	string
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.filter.creatureTypesAny	array
@@ -59664,6 +59703,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.cardTypesAny	
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.creatureType	string
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.filter.creatureTypesAny	array
@@ -60560,6 +60600,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.cardTypesAny
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.colorCountExactly	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.colorlessOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.colorsAny	string
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.colorsExactly	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.creatureOnly	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.creatureType	string
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.filter.creatureTypesAny	array
@@ -65913,6 +65954,7 @@ pendingChoices[].attackSplit.tail.permission.filter.cardTypesAny	string
 pendingChoices[].attackSplit.tail.permission.filter.colorCountExactly	number:int
 pendingChoices[].attackSplit.tail.permission.filter.colorlessOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.colorsAny	string
+pendingChoices[].attackSplit.tail.permission.filter.colorsExactly	string
 pendingChoices[].attackSplit.tail.permission.filter.creatureOnly	bool
 pendingChoices[].attackSplit.tail.permission.filter.creatureType	string
 pendingChoices[].attackSplit.tail.permission.filter.creatureTypesAny	array
@@ -69553,6 +69595,7 @@ pendingChoices[].diceRoll.then.permission.filter.cardTypesAny	string
 pendingChoices[].diceRoll.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].diceRoll.then.permission.filter.colorlessOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.colorsAny	string
+pendingChoices[].diceRoll.then.permission.filter.colorsExactly	string
 pendingChoices[].diceRoll.then.permission.filter.creatureOnly	bool
 pendingChoices[].diceRoll.then.permission.filter.creatureType	string
 pendingChoices[].diceRoll.then.permission.filter.creatureTypesAny	array
@@ -71210,6 +71253,7 @@ pendingChoices[].divideShield.walk.each.permission.filter.cardTypesAny	string
 pendingChoices[].divideShield.walk.each.permission.filter.colorCountExactly	number:int
 pendingChoices[].divideShield.walk.each.permission.filter.colorlessOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.colorsAny	string
+pendingChoices[].divideShield.walk.each.permission.filter.colorsExactly	string
 pendingChoices[].divideShield.walk.each.permission.filter.creatureOnly	bool
 pendingChoices[].divideShield.walk.each.permission.filter.creatureType	string
 pendingChoices[].divideShield.walk.each.permission.filter.creatureTypesAny	array
@@ -72011,6 +72055,7 @@ pendingChoices[].divideShield.walk.then.permission.filter.cardTypesAny	string
 pendingChoices[].divideShield.walk.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].divideShield.walk.then.permission.filter.colorlessOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.colorsAny	string
+pendingChoices[].divideShield.walk.then.permission.filter.colorsExactly	string
 pendingChoices[].divideShield.walk.then.permission.filter.creatureOnly	bool
 pendingChoices[].divideShield.walk.then.permission.filter.creatureType	string
 pendingChoices[].divideShield.walk.then.permission.filter.creatureTypesAny	array
@@ -72818,6 +72863,7 @@ pendingChoices[].libraryOrder.then.permission.filter.cardTypesAny	string
 pendingChoices[].libraryOrder.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].libraryOrder.then.permission.filter.colorlessOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.colorsAny	string
+pendingChoices[].libraryOrder.then.permission.filter.colorsExactly	string
 pendingChoices[].libraryOrder.then.permission.filter.creatureOnly	bool
 pendingChoices[].libraryOrder.then.permission.filter.creatureType	string
 pendingChoices[].libraryOrder.then.permission.filter.creatureTypesAny	array
@@ -73685,6 +73731,7 @@ pendingChoices[].nameThen.permission.filter.cardTypesAny	string
 pendingChoices[].nameThen.permission.filter.colorCountExactly	number:int
 pendingChoices[].nameThen.permission.filter.colorlessOnly	bool
 pendingChoices[].nameThen.permission.filter.colorsAny	string
+pendingChoices[].nameThen.permission.filter.colorsExactly	string
 pendingChoices[].nameThen.permission.filter.creatureOnly	bool
 pendingChoices[].nameThen.permission.filter.creatureType	string
 pendingChoices[].nameThen.permission.filter.creatureTypesAny	array
@@ -75036,6 +75083,7 @@ pendingChoices[].pickTail.permission.filter.cardTypesAny	string
 pendingChoices[].pickTail.permission.filter.colorCountExactly	number:int
 pendingChoices[].pickTail.permission.filter.colorlessOnly	bool
 pendingChoices[].pickTail.permission.filter.colorsAny	string
+pendingChoices[].pickTail.permission.filter.colorsExactly	string
 pendingChoices[].pickTail.permission.filter.creatureOnly	bool
 pendingChoices[].pickTail.permission.filter.creatureType	string
 pendingChoices[].pickTail.permission.filter.creatureTypesAny	array
@@ -75887,6 +75935,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.filter.card
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.counterTail.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.counterTail.then.permission.filter.creatureTypesAny	array
@@ -76697,6 +76746,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.filter.creatureTypesAny	array
@@ -77498,6 +77548,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.filter.creatureTypesAny	array
@@ -78708,6 +78759,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.filter.cardT
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.damageTail.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.damageTail.then.permission.filter.creatureTypesAny	array
@@ -79672,6 +79724,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.filter.creatureTypesAny	array
@@ -80554,6 +80607,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.filter.creatureTypesAny	array
@@ -81355,6 +81409,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.cardT
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.filter.creatureTypesAny	array
@@ -82192,6 +82247,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.filter.creatureTypesAny	array
@@ -83015,6 +83071,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.filter.creatureTypesAny	array
@@ -84776,6 +84833,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filte
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.filter.creatureTypesAny	array
@@ -85606,6 +85664,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.ca
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.filter.creatureTypesAny	array
@@ -86410,6 +86469,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.cardTyp
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.lifeTail.then.permission.filter.creatureTypesAny	array
@@ -89080,6 +89140,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.car
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.millTail.run.then.permission.filter.creatureTypesAny	array
@@ -89879,6 +89940,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.filter.cardTyp
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.millTail.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.millTail.then.permission.filter.creatureTypesAny	array
@@ -92473,6 +92535,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.cardTy
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.tokenTail.then.permission.filter.creatureTypesAny	array
@@ -96103,6 +96166,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.filter.creatureTypesAny	array
@@ -96940,6 +97004,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.filter.creatureTypesAny	array
@@ -97739,6 +97804,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.fil
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.filter.creatureTypesAny	array
@@ -98558,6 +98624,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.f
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.filter.creatureTypesAny	array
@@ -99454,6 +99521,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.colorCountExactly	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.colorlessOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.colorsAny	string
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.colorsExactly	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.creatureOnly	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.creatureType	string
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.filter.creatureTypesAny	array
@@ -101219,6 +101287,7 @@ pendingChoices[].scryThen.permission.filter.cardTypesAny	string
 pendingChoices[].scryThen.permission.filter.colorCountExactly	number:int
 pendingChoices[].scryThen.permission.filter.colorlessOnly	bool
 pendingChoices[].scryThen.permission.filter.colorsAny	string
+pendingChoices[].scryThen.permission.filter.colorsExactly	string
 pendingChoices[].scryThen.permission.filter.creatureOnly	bool
 pendingChoices[].scryThen.permission.filter.creatureType	string
 pendingChoices[].scryThen.permission.filter.creatureTypesAny	array
@@ -102072,6 +102141,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.filter.cardTypesAny	strin
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.colorCountExactly	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.colorlessOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.colorsAny	string
+pendingChoices[].searchPrompt.spec.thenTail.permission.filter.colorsExactly	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.creatureOnly	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.creatureType	string
 pendingChoices[].searchPrompt.spec.thenTail.permission.filter.creatureTypesAny	array
@@ -112512,6 +112582,7 @@ seats[].castPermissions[].filter.cardTypesAny	string
 seats[].castPermissions[].filter.colorCountExactly	number:int
 seats[].castPermissions[].filter.colorlessOnly	bool
 seats[].castPermissions[].filter.colorsAny	string
+seats[].castPermissions[].filter.colorsExactly	string
 seats[].castPermissions[].filter.creatureOnly	bool
 seats[].castPermissions[].filter.creatureType	string
 seats[].castPermissions[].filter.creatureTypesAny	array
@@ -124107,6 +124178,7 @@ seats[].statics[].cantBeCountered.filter.cardTypesAny	string
 seats[].statics[].cantBeCountered.filter.colorCountExactly	number:int
 seats[].statics[].cantBeCountered.filter.colorlessOnly	bool
 seats[].statics[].cantBeCountered.filter.colorsAny	string
+seats[].statics[].cantBeCountered.filter.colorsExactly	string
 seats[].statics[].cantBeCountered.filter.creatureOnly	bool
 seats[].statics[].cantBeCountered.filter.creatureType	string
 seats[].statics[].cantBeCountered.filter.creatureTypesAny	array
@@ -124174,6 +124246,7 @@ seats[].statics[].castBan.filter.cardTypesAny	string
 seats[].statics[].castBan.filter.colorCountExactly	number:int
 seats[].statics[].castBan.filter.colorlessOnly	bool
 seats[].statics[].castBan.filter.colorsAny	string
+seats[].statics[].castBan.filter.colorsExactly	string
 seats[].statics[].castBan.filter.creatureOnly	bool
 seats[].statics[].castBan.filter.creatureType	string
 seats[].statics[].castBan.filter.creatureTypesAny	array
@@ -124298,6 +124371,7 @@ seats[].statics[].nextSpell.filter.cardTypesAny	string
 seats[].statics[].nextSpell.filter.colorCountExactly	number:int
 seats[].statics[].nextSpell.filter.colorlessOnly	bool
 seats[].statics[].nextSpell.filter.colorsAny	string
+seats[].statics[].nextSpell.filter.colorsExactly	string
 seats[].statics[].nextSpell.filter.creatureOnly	bool
 seats[].statics[].nextSpell.filter.creatureType	string
 seats[].statics[].nextSpell.filter.creatureTypesAny	array
@@ -124376,6 +124450,7 @@ seats[].statics[].timing.filter.cardTypesAny	string
 seats[].statics[].timing.filter.colorCountExactly	number:int
 seats[].statics[].timing.filter.colorlessOnly	bool
 seats[].statics[].timing.filter.colorsAny	string
+seats[].statics[].timing.filter.colorsExactly	string
 seats[].statics[].timing.filter.creatureOnly	bool
 seats[].statics[].timing.filter.creatureType	string
 seats[].statics[].timing.filter.creatureTypesAny	array

@@ -2381,6 +2381,7 @@ choose choose-cards/the-gitrog-ravenous-ride-sacrifice
 choose choose-cards/the-grand-evolution-put
 choose choose-cards/the-grim-captain-put
 choose choose-cards/the-key-to-the-vault
+choose choose-cards/the-king-of-grixis-sacrifice
 choose choose-cards/the-ravens-warning-top
 choose choose-cards/the-restoration-of-eiganjo-return
 choose choose-cards/the-ruinous-wrecking-crew-draw
@@ -2552,6 +2553,7 @@ choose resolution-cast/spellshift-shuffle
 choose resolution-cast/swindlers-scheme-free-cast
 choose resolution-cast/talent-of-the-telepath-first
 choose resolution-cast/talent-of-the-telepath-rest
+choose resolution-cast/the-king-of-grixis-if-not-cast
 choose resolution-cast/the-seventh-doctor-investigate
 choose resolution-cast/treasure-keeper-bottom-rest
 choose resolution-cast/vaan-street-thief-after-cast
@@ -7718,6 +7720,7 @@ tail then/the-curse-of-fenric-mutants
 tail then/the-falcon-when-you-do
 tail then/the-fantasticar-constructs
 tail then/the-key-to-the-vault-bottom-then-cast
+tail then/the-king-of-grixis-sacrificed
 tail then/the-misty-mountains-cold-dragon
 tail then/the-mouth-of-sauron-milled
 tail then/the-neutrinos-return-attacking
