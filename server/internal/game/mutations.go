@@ -1085,6 +1085,14 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// a live miracle grant does not make a hard-cast sorcery an
 	// instant. A no-op for every other zone. See CastPermission.ForClaim.
 	grant = grant.ForClaim(alt)
+	// S10-16 (Ring Out): a permission that names the spell's targets
+	// announces them, for the cast it is the reason for.
+	if grant != nil && len(grant.FixedTargets) > 0 && g.castUsesGrantLocked(card, src.Kind, alt) {
+		var ferr error
+		if params, ferr = g.applyFixedCastTargetsLocked(grant, params); ferr != nil {
+			return ferr
+		}
+	}
 	// #5457: a card in ANOTHER player's hand has no ordinary cast. The
 	// permission that reached it (foreignHandForCastLocked) is the whole
 	// reason the cast exists, so a cast that does not claim its offer is
@@ -1470,14 +1478,18 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 	// any number instead" (Inscription of Ruin) reads the kicker the
 	// caster is announcing alongside the modes.
 	modeSpec := ModeSpecFor(CatalogKey(card))
-	modeMin, modeMax := g.modeBoundsLocked(modeSpec, ModeCountQuery{
+	modeQuery := ModeCountQuery{
 		Chooser:       playerID,
 		OracleID:      CatalogKey(card),
 		OptionalCosts: params.OptionalCosts,
 		// #6125: "Choose X" (Doomsday Confluence) reads the X announced
 		// with the modes (CR 601.2b).
 		X: params.XValue,
-	})
+		// S82 #5465: a permission that lets the spell choose more modes
+		// (Your Wish Is My Command).
+		ExtraModes: grant.ExtraModesOrZero(),
+	}
+	modeMin, modeMax := g.modeBoundsLocked(modeSpec, modeQuery)
 	// #5771, CR 700.2e: "An opponent chooses one —". The caster's payload
 	// names no mode; the cast parks below, before anything is paid, until
 	// the opponent has chosen, and the answer rides params.opponentMode.
@@ -1494,7 +1506,7 @@ func (g *Game) castSpellLocked(playerID, cardID uuid.UUID, params CastSpellParam
 		// Nothing to validate yet: the opponent's answer is checked
 		// against the same bounds when it is given (validateModePick),
 		// and again here on the re-run.
-	} else if err := validateModes(modeSpec, modeMin, modeMax, params.Modes); err != nil {
+	} else if err := g.validateModeChoiceLocked(modeSpec, modeQuery, params.Modes); err != nil {
 		slog.Warn("cast_spell rejected: bad mode choice",
 			"card_name", card.Name,
 			"oracle_id", card.OracleID,
@@ -3265,6 +3277,13 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 		})
 		return paid, note, fmt.Errorf("%w for %s: %w", ErrUnparseableCost, card.Name, err)
 	}
+	// S10-15: {D} is paid by giving up land plays, an engine resource
+	// like life, so it is checked in every mode, before anything is
+	// paid, and given up only once the cast is paid (payLandDrops).
+	if !g.CanGiveUpLandDropsLocked(p.ID, cost.LandDrops) {
+		return paid, note, ErrNoLandDropToGiveUp
+	}
+	payLandDrops := func() error { return g.GiveUpLandDropsLocked(p.ID, cost.LandDrops) }
 	// #1600, CR 609.4b: "you may spend mana as though it were mana of
 	// any color" (Chromatic Orrery) widens what may pay the cost — read
 	// here, after convoke and delve have taken their share and before
@@ -3339,7 +3358,7 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 			// records the shortfall's amount as paid on paper.
 			recordPaperPayment(&paid, short, declared, note)
 		}
-		return paid, note, nil
+		return paid, note, payLandDrops()
 	}
 	// S32 (#352): the spend context is what lets restricted mana pay
 	// — and what stops it paying for the wrong thing. Ancient
@@ -3372,7 +3391,7 @@ func (g *Game) applyCastCostLocked(p *Player, card Card, params CastSpellParams,
 	spent, _ := p.ManaPool.SpendManaForWith(cost, params.XValue, spendCtx, spendStrategyForCast(card))
 	paid.Mana = spent
 	g.EmitEvent(manaSpentEvent(p.ID, cardID, spent))
-	return paid, note, nil
+	return paid, note, payLandDrops()
 }
 
 // spendStrategyForCast asks the catalog whether this spell reads the
@@ -5060,7 +5079,10 @@ func (g *Game) resolveTopOfStackLocked() error {
 	// illegal does nothing. Only a spliced spell can get here with its own
 	// text in that state; for every other spell this is always true.
 	ownText := len(item.Spliced) == 0 || !textTargetsAllIllegalLocked(g, item)
-	if ownText {
+	// S10-10: a spell resolving with more modes than its count, on
+	// bullets its OnResolve performs, runs that OnResolve once per mode
+	// in the walk below instead of once here (far_out.go).
+	if ownText && !modePassesFor(item, ModeSpecFor(CatalogKey(top))) {
 		g.fireEffectResolverLocked(item, CatalogKey(top), top.InstanceID)
 	}
 	// CR 608.2c / 700.2d: each chosen bullet's own body, in printed
@@ -6788,6 +6810,11 @@ func (g *Game) sbaLossCauseLocked(p *Player, drew bool) (LossCause, bool) {
 	if p.IsDeadByCommanderDamage(g.Settings.CommanderDamage) && g.canLoseLocked(p, LossCommanderDamage) {
 		return LossCommanderDamage, true
 	}
+	// S10-20: "a player who's been dealt 20 psychic damage loses the
+	// game" (psychic_damage.go), a loss the card's own text states.
+	if p.PsychicDamage >= PsychicDamageLethal && g.canLoseLocked(p, LossEffect) {
+		return LossEffect, true
+	}
 	return "", false
 }
 
@@ -6978,6 +7005,9 @@ func (g *Game) cleanupStackForEliminatedLocked(playerID uuid.UUID) {
 	for _, frame := range dropped {
 		g.finishDroppedReplacementLocked(playerID, frame)
 	}
+	// S10-20: a starting-player reveal the departed seat was asked
+	// (starting_player_reveal.go) no longer holds turn one.
+	g.releaseHeldFirstStepLocked()
 }
 
 // dropChoicesForPlayerLocked settles every PendingChoice owed by
@@ -12134,6 +12164,15 @@ func (g *Game) assignAndDealCombatDamageLocked(step string) {
 						g.queueBandingAssignmentPromptLocked(atk, blockers, p, step, chooser, by)
 					})
 				}
+			} else if frame := g.amongDefenderFrameLocked(atk, liveBlockers, atkPower, step); frame != nil {
+				// S10-19, Butcher Orgg: its controller may divide its
+				// damage among the defending player and their creatures,
+				// blocked or not; the damage it would assign anyway is one
+				// of the answers (divide_among_defender.go).
+				atk, frame := atk, frame
+				prompts = append(prompts, func() {
+					g.queueAmongDefenderPromptLocked(atk, frame)
+				})
 			} else if len(liveBlockers) == 0 {
 				// Nothing is blocking it now — but that is not the
 				// same question as whether it is BLOCKED (CR 509.1h).

@@ -1133,6 +1133,13 @@ type playerSnapshot struct {
 	// Additive within the version: a file without it restores as an
 	// empty list.
 	BuddyList []string `json:"buddyList,omitempty"`
+	// Favorites is Player.Favorites (The Keeper of Favorite Cards, S10-20).
+	// Additive within the version: a file without it restores as an empty
+	// list.
+	Favorites []string `json:"favorites,omitempty"`
+	// PsychicDamage is Player.PsychicDamage (S10-20). Additive within the
+	// version: a file without it restores as none dealt.
+	PsychicDamage int `json:"psychicDamage,omitempty"`
 	// FirstSpellCast is Player.FirstSpellCast (#4973). Additive within
 	// the version: a file without it restores a player who has cast no
 	// spell yet.
@@ -1642,6 +1649,11 @@ type cardSnapshot struct {
 	// MergedFrom is Card.MergedFrom: a mutated permanent's components,
 	// topmost first (ADR 0223).
 	MergedFrom []cardSnapshot `json:"mergedFrom,omitempty"`
+	// Underneath is Card.Underneath: the cards underneath the object, in
+	// no zone (S82 seam S10-12, ADR 0235). Carried: they are cards their
+	// owners will get back. Additive within the schema; an older file has
+	// no key and reads as an empty pile.
+	Underneath []cardSnapshot `json:"underneath,omitempty"`
 	// MeldSplitFrom is CR 712.21c's link from the card that carried a
 	// melded permanent out of play to the other card it became, carried
 	// because a delayed "return it" can outlive a restore. ADR 0145.
@@ -1791,6 +1803,9 @@ type cardSnapshot struct {
 	// CardCopy is a copy of a card made to be cast (CR 707.12, #3258):
 	// the not-a-card marker, carried for PrepareCopy's reason. Additive.
 	CardCopy bool `json:"cardCopy,omitempty"`
+	// NoExtraTurnsFor is Niv-Mizzet's Diary's "It can't cause you to take
+	// extra turns" (S10-16). Additive.
+	NoExtraTurnsFor uuid.UUID `json:"noExtraTurnsFor,omitempty"`
 	// No `omitzero` on PreparedBy or HiddenBy below — see Provenance's
 	// comment above (#1492).
 	PreparedBy PermissionCardRef `json:"preparedBy"`
@@ -2465,6 +2480,9 @@ type pendingChoiceSnapshot struct {
 	ModeMin             int         `json:"modeMin,omitempty"`
 	ModeMax             int         `json:"modeMax,omitempty"`
 	ModeRepeatable      bool        `json:"modeRepeatable,omitempty"`
+	ModeFarOut          bool        `json:"modeFarOut,omitempty"`     // S10-10: PendingChoice.ModeFarOut
+	ModePrintedMin      int         `json:"modePrintedMin,omitempty"` // S10-10
+	ModePrintedMax      int         `json:"modePrintedMax,omitempty"` // S10-10
 	ModeUsedIndex       []int       `json:"modeUsedIndex,omitempty"`
 	ModeUsedLabel       []string    `json:"modeUsedLabel,omitempty"`
 	ModeNotChosen       ModeMemory  `json:"modeNotChosen,omitempty"`
@@ -2532,6 +2550,8 @@ type pendingChoiceSnapshot struct {
 	SearchGraveyardCards []uuid.UUID `json:"searchGraveyardCards,omitempty"`
 	SearchHandCards      []uuid.UUID `json:"searchHandCards,omitempty"`
 	SearchLibraryBottom  uuid.UUID   `json:"searchLibraryBottom,omitempty"`
+	// S10-17: PendingChoice.SearchAdmitsShuffled. Additive.
+	SearchAdmitsShuffled []uuid.UUID `json:"searchAdmitsShuffled,omitempty"`
 	SearchMax            int         `json:"searchMax"`
 	SearchMin            int         `json:"searchMin,omitempty"`
 	MayCastCard          uuid.UUID   `json:"mayCastCard,omitempty"`
@@ -3769,6 +3789,7 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 		Prepared:                   c.Prepared,
 		PrepareCopy:                c.PrepareCopy,
 		CardCopy:                   c.CardCopy,
+		NoExtraTurnsFor:            c.NoExtraTurnsFor,
 		PreparedBy:                 c.PreparedBy,
 		Ransom:                     c.Ransom,
 		HiddenBy:                   c.HiddenBy,
@@ -3816,6 +3837,9 @@ func snapshotCard(c Card, cen *ContinuationCensus) cardSnapshot {
 	}
 	for i := range c.MergedFrom {
 		out.MergedFrom = append(out.MergedFrom, snapshotCard(c.MergedFrom[i], cen))
+	}
+	for i := range c.Underneath {
+		out.Underneath = append(out.Underneath, snapshotCard(c.Underneath[i], cen))
 	}
 	return out
 }
@@ -3913,6 +3937,8 @@ func snapshotPlayer(p *Player, cen *ContinuationCensus) playerSnapshot {
 		Affiliations:                p.Affiliations.Clone(),
 		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
+		Favorites:                   append([]string(nil), p.Favorites...),
+		PsychicDamage:               p.PsychicDamage,
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
 	if p.FirstSpellCast.ID != uuid.Nil {
@@ -4226,6 +4252,9 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		ModeMin:               c.ModeMin,
 		ModeMax:               c.ModeMax,
 		ModeRepeatable:        c.ModeRepeatable,
+		ModeFarOut:            c.ModeFarOut,
+		ModePrintedMin:        c.ModePrintedMin,
+		ModePrintedMax:        c.ModePrintedMax,
 		ModeUsedIndex:         copyInts(c.ModeUsedIndex),
 		ModeUsedLabel:         copyStrings(c.ModeUsedLabel),
 		ModeNotChosen:         c.ModeNotChosen,
@@ -4269,6 +4298,7 @@ func snapshotPendingChoiceFrame(c *PendingChoice, cen *ContinuationCensus, keyed
 		SearchGraveyardCards:  copyUUIDs(c.SearchGraveyardCards),
 		SearchHandCards:       copyUUIDs(c.SearchHandCards),
 		SearchLibraryBottom:   c.SearchLibraryBottom,
+		SearchAdmitsShuffled:  copyUUIDs(c.SearchAdmitsShuffled),
 		SearchMax:             c.SearchMax,
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,
@@ -5065,6 +5095,7 @@ func restoreCard(c *cardSnapshot) Card {
 		Prepared:                   c.Prepared,
 		PrepareCopy:                c.PrepareCopy,
 		CardCopy:                   c.CardCopy,
+		NoExtraTurnsFor:            c.NoExtraTurnsFor,
 		PreparedBy:                 c.PreparedBy,
 		Ransom:                     c.Ransom,
 		HiddenBy:                   c.HiddenBy,
@@ -5145,6 +5176,9 @@ func restoreCard(c *cardSnapshot) Card {
 	}
 	for i := range c.MergedFrom {
 		out.MergedFrom = append(out.MergedFrom, restoreCard(&c.MergedFrom[i]))
+	}
+	for i := range c.Underneath {
+		out.Underneath = append(out.Underneath, restoreCard(&c.Underneath[i]))
 	}
 	return out
 }
@@ -5239,6 +5273,8 @@ func restorePlayer(p *playerSnapshot) *Player {
 		Affiliations:                p.Affiliations.Clone(),
 		MaxLife:                     p.MaxLife,
 		BuddyList:                   append([]string(nil), p.BuddyList...),
+		Favorites:                   append([]string(nil), p.Favorites...),
+		PsychicDamage:               p.PsychicDamage,
 		LandDropsPerTurn:            p.LandDropsPerTurn,
 	}
 	// ADR 0018's eighth amendment (#3016): additive, absent restores empty.
@@ -5498,6 +5534,9 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		ModeMin:               c.ModeMin,
 		ModeMax:               c.ModeMax,
 		ModeRepeatable:        c.ModeRepeatable,
+		ModeFarOut:            c.ModeFarOut,
+		ModePrintedMin:        c.ModePrintedMin,
+		ModePrintedMax:        c.ModePrintedMax,
 		ModeUsedIndex:         copyInts(c.ModeUsedIndex),
 		ModeUsedLabel:         copyStrings(c.ModeUsedLabel),
 		ModeNotChosen:         c.ModeNotChosen,
@@ -5541,6 +5580,7 @@ func restorePendingChoice(c *pendingChoiceSnapshot) *PendingChoice {
 		SearchGraveyardCards:  copyUUIDs(c.SearchGraveyardCards),
 		SearchHandCards:       copyUUIDs(c.SearchHandCards),
 		SearchLibraryBottom:   c.SearchLibraryBottom,
+		SearchAdmitsShuffled:  copyUUIDs(c.SearchAdmitsShuffled),
 		SearchMax:             c.SearchMax,
 		SearchMin:             c.SearchMin,
 		MayCastCard:           c.MayCastCard,

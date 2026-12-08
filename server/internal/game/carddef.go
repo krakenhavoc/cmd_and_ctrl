@@ -86,6 +86,12 @@ type CardDef struct {
 	// the deal. Nil for every other card. ADR 0227's 2026-11-30
 	// amendment; see conspiracy_pregame.go.
 	Pregame *ConspiracyPregame
+	// DamageCountsAsYourCommanderDamage is "All damage dealt by this
+	// creature to an opponent counts as commander damage for your commander
+	// (including noncombat damage and even if this isn't your commander)"
+	// (The Good Gamers, S82 seam S10-20): read in the player-damage tail
+	// (commander_damage_counts_as.go). False for every other card.
+	DamageCountsAsYourCommanderDamage bool
 	// Rank is a Rank card's start-of-game rules (S82 seam S7-21,
 	// rank.go): a starting life total, "you choose the starting player",
 	// tokens its owner starts the game with. Nil for every other card.
@@ -427,6 +433,12 @@ type CardDef struct {
 	// see special_action_grant.go.
 	SpecialActionGrants []SpecialActionGrant
 
+	// ChooseOneOrMoreModes is Far Out's static rule for its controller
+	// (S10-10, far_out.go): "Rather than choose the indicated number of
+	// modes for spells and abilities you control, you may choose one or
+	// more modes. You can't choose any mode more than once."
+	ChooseOneOrMoreModes bool
+
 	UntapStep             []UntapStepPermission
 	UntapStepRestrictions []UntapStepRestriction
 
@@ -651,6 +663,12 @@ type CardDef struct {
 	// a creature defending player controls." (Cunning Giant, #6192). Read
 	// off the attacker through CatalogAbilityKey; see defender_assigns.go.
 	UnblockedAssignsToACreature bool
+	// DividesAmongDefender is this creature's printed "You may assign
+	// this creature's combat damage divided as you choose among defending
+	// player and/or any number of creatures they control." (Butcher
+	// Orgg; S82 seam S10-19). Read off the attacker through
+	// CatalogAbilityKey; see divide_among_defender.go.
+	DividesAmongDefender bool
 	// ActivateAsThoughHaste is this permanent's printed "You may
 	// activate abilities of creatures you control as though those
 	// creatures had haste" (CR 302.6, 609.4; Thousand-Year Elixir).
@@ -1787,6 +1805,10 @@ func init() {
 	CatalogUnblockedAssignsToACreature = func(key string) bool {
 		d := catalogDef(key)
 		return d != nil && d.UnblockedAssignsToACreature
+	}
+	CatalogDividesAmongDefender = func(key string) bool {
+		d := catalogDef(key)
+		return d != nil && d.DividesAmongDefender
 	}
 	CatalogActivateAsThoughHaste = func(key string) bool {
 		d := catalogDef(key)

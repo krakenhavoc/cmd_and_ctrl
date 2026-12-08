@@ -78,12 +78,13 @@ import "github.com/google/uuid"
 // uuid.Nil is an unattributed mark and is recorded as one source too.
 //
 // Returns ok=false when the card is not on the battlefield. excess is the
-// excess damage (CR 120.10) this event dealt, for the damage event to carry.
+// excess damage (CR 120.10) this event dealt, for the damage event to carry,
+// and lethal whether it was lethal damage to a creature (CR 120.6, S10-20).
 //
 // Caller must hold g.mu.
-func (g *Game) applyDamageToPermanentLocked(cardID, sourceID uuid.UUID, amount int, t *damageTail, result DamageResultSource, inst DamageInstance) (ok bool, minusOneCounters, excess int) {
+func (g *Game) applyDamageToPermanentLocked(cardID, sourceID uuid.UUID, amount int, t *damageTail, result DamageResultSource, inst DamageInstance) (ok bool, minusOneCounters, excess int, lethal bool) {
 	if amount <= 0 {
-		return false, 0, 0
+		return false, 0, 0, false
 	}
 	if t == nil {
 		t = &damageTail{}
@@ -104,7 +105,7 @@ func (g *Game) applyDamageToPermanentLocked(cardID, sourceID uuid.UUID, amount i
 		}
 	}
 	if idx < 0 {
-		return false, 0, 0
+		return false, 0, 0, false
 	}
 	c := &g.Battlefield.Cards[idx]
 	isCreature := c.IsCreature()
@@ -113,6 +114,8 @@ func (g *Game) applyDamageToPermanentLocked(cardID, sourceID uuid.UUID, amount i
 	// #5663: whether this is excess damage (CR 120.10) is read off the
 	// permanent as the damage finds it, before anything is marked.
 	excess = g.recordExcessDamageLocked(c, amount, t.deathtouch)
+	// S10-20: and whether it is lethal damage (CR 120.6), read the same way.
+	lethal = isCreature && creatureDamageIsLethal(c, amount, t.deathtouch)
 
 	if isCreature {
 		// CR 120.3d / 120.3e: counters or marked damage, never both.
@@ -150,7 +153,7 @@ func (g *Game) applyDamageToPermanentLocked(cardID, sourceID uuid.UUID, amount i
 	// planeswalker or battle has no effect). Returning true anyway:
 	// the damage WAS dealt, the event has already been emitted by the
 	// caller, and lifelink still triggers off it.
-	return true, minusOneCounters, excess
+	return true, minusOneCounters, excess, lethal
 }
 
 // clearBattlefieldDamage wipes the damage marked on a permanent and

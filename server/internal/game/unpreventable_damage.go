@@ -72,6 +72,10 @@ type DamageMarks struct {
 	// CantBeRedirected is Lava Burst's "or dealt instead to another
 	// permanent or player": no redirection replacement applies to it.
 	CantBeRedirected bool
+	// Psychic is "deals N psychic damage to that player" (The Countering
+	// Runner, S82 seam S10-20, psychic_damage.go): damage to a player that
+	// costs no life and is added to Player.PsychicDamage instead. Additive.
+	Psychic bool `json:",omitempty"`
 }
 
 // SpellCondition is a printed condition on a rider of a SPELL's own,

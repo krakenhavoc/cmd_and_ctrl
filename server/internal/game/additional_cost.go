@@ -327,6 +327,14 @@ type AdditionalCost struct {
 	// cost.
 	Targets *TargetSpec
 
+	// TargetsByPaidSet, when non-nil, makes the target clause depend on
+	// WHICH of several optional costs were paid together (S10-15, Cleaver
+	// Blow's multicleave: each payment removes one bracketed restriction,
+	// so three brackets make eight clauses). See optional_cost_target_sets.go.
+	// Data, not a predicate: the clauses are catalog TargetSpecs like
+	// Targets. Nil for every other cost.
+	TargetsByPaidSet *PaidSetTargets `json:",omitempty"`
+
 	// Teamwork is CR 702.194a's "tap any number of creatures you
 	// control with total power N or more" — N, the floor the tapped
 	// creatures' effective power must reach. The caster names them in

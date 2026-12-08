@@ -235,8 +235,39 @@ func ninjutsuEnter(g *game.Game, item *game.StackItem) error {
 		// CR 702.49c.
 		_, err := g.PutFromCommandZoneOntoBattlefieldForEffect(id, opts)
 		return err
+	case game.ZoneLibrary:
+		// S10-17: library ninjutsu. A search that took the card before
+		// this resolves left it nothing to do (the zone check above).
+		_, err := g.PutFromLibraryOntoBattlefieldForEffect(id, opts)
+		return err
 	}
 	return nil
+}
+
+// LibraryNinjutsu is "Library ninjutsu <cost>" (Panglacial Shinobi,
+// Mystery Booster 2 playtest, S10-17, #6479):
+//
+//	"<cost>, Shuffle an unblocked attacker you control into its owner's
+//	 library: Put this card onto the battlefield from your library tapped
+//	 and attacking. Activate only while searching your library."
+//
+// Ninjutsu with the library as its zone, a shuffle in place of the
+// return, and the window game/search_activate.go opens while its owner
+// searches their library. A ninjutsu ability for every reader of the
+// keyword (the label prefix and the bit), as commander ninjutsu is.
+func LibraryNinjutsu(cost string) ActivatedAbility {
+	shuffle := ReturnAnUnblockedAttacker()
+	shuffle.ReturnToHand.ShuffleIntoLibrary = true
+	return ActivatedAbility{
+		Label: libraryNinjutsuLabelPrefix + cost + " (" + cost + ", Shuffle an unblocked attacker you control into its owner's library: " +
+			"Put this card onto the battlefield from your library tapped and attacking. Activate only while searching your library.)",
+		Cost:                  Plus(ManaCost(cost), shuffle),
+		Zones:                 []game.ZoneKind{game.ZoneLibrary},
+		Ninjutsu:              true,
+		WhileSearchingLibrary: true,
+		Purpose:               game.Purpose{Answers: game.AnswerSurvive},
+		Effect:                ninjutsuEnter,
+	}
 }
 
 // The printed label of a ninjutsu row starts with its keyword. The
@@ -249,6 +280,8 @@ const (
 	commanderNinjutsuLabelPrefix = "Commander ninjutsu "
 	// S8-15: the variant whose commander tax applies.
 	fixedCommanderNinjutsuLabelPrefix = "Fixed commander ninjutsu "
+	// S10-17: library ninjutsu.
+	libraryNinjutsuLabelPrefix = "Library ninjutsu "
 )
 
 // ANinjutsuAbility — the activation event is of a ninjutsu ability
@@ -263,7 +296,7 @@ func ANinjutsuAbility(ev game.Event, _ *game.Card, _ game.Characteristic, _ *gam
 // ninjutsu (S8-15).
 func printsNinjutsu(label string) bool {
 	return strings.HasPrefix(label, ninjutsuLabelPrefix) || strings.HasPrefix(label, commanderNinjutsuLabelPrefix) ||
-		strings.HasPrefix(label, fixedCommanderNinjutsuLabelPrefix)
+		strings.HasPrefix(label, fixedCommanderNinjutsuLabelPrefix) || strings.HasPrefix(label, libraryNinjutsuLabelPrefix)
 }
 
 // ANinjutsuAbilityCost — the ability being priced is a ninjutsu ability

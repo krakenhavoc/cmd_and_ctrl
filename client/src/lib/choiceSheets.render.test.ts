@@ -325,6 +325,46 @@ describe("a card grid is a sheet", () => {
     ]);
   });
 
+  it("search: library ninjutsu is activated from the sheet, naming the prompt and the attacker (S10-17)", () => {
+    const { sent } = mount(
+      snap(
+        {
+          kind: "search_library",
+          reason: "Misty Rainforest — a Forest or Island card",
+          search_max: 1,
+          options: [card("i", "Island")],
+          search_activatable: [
+            {
+              card: card("s", "Panglacial Shinobi"),
+              ability_index: 0,
+              label: "Library ninjutsu {1}{U}",
+              return_options: ["rat"],
+            },
+          ],
+        },
+        { battlefield: [card("rat", "Sneaky Rat")] },
+      ),
+    );
+    const act = inSheet("button.search-cast-button");
+    expect(act).toHaveLength(1);
+    expect(act[0].textContent?.trim()).toBe(
+      L.activateWhileSearching("Panglacial Shinobi", "Sneaky Rat"),
+    );
+    click(act[0]);
+    expect(sent).toEqual([
+      {
+        type: "activate_ability",
+        params: {
+          source_card_id: "s",
+          ability_index: 0,
+          search_activate: "choice-1",
+          return_ids: ["rat"],
+          auto_tap: true,
+        },
+      },
+    ]);
+  });
+
   it("scry: a card seen with scrycast is cast from the sheet, naming the prompt (S9-13)", () => {
     const { sent } = mount(
       snap({

@@ -14,6 +14,7 @@ import (
 // of CardDef exactly once (TestEveryCardDefSlotIsClassifiedForAbilityRows),
 // so a slot added to CardDef is placed rather than silently dropped.
 var abilityRowFieldsNotRows = map[string]string{
+	"ChooseOneOrMoreModes":       "Far Out's mode-count rule (S10-10), a flag the mode bounds read; the card's own text is the row",
 	"GrantedReplacements":        "a grant bundle's replacement effects; the recipient's composite definition merges them into Replacements, which is the row",
 	"UntapCounterRemovals":       "an untap-step replacement a grant bundle carries (#6095); the bundle's GrantText is its row on the recipient",
 	"Resolve":                    "the spell's effect as it resolves, not an ability of the object",
@@ -111,6 +112,10 @@ var abilityRowFieldsNotRows = map[string]string{
 	"ReadsManaSpent":             "a waived payment's question, not an ability (#3855)",
 	"WantsManaFrom":              "an auto-tapper hint",
 	"WantsColors":                "an auto-tapper hint",
+
+	// S10-20: The Good Gamers' commander-damage clause, read as its damage to a
+	// player settles (commander_damage_counts_as.go).
+	"DamageCountsAsYourCommanderDamage": "its row is the printed static text",
 }
 
 func TestEveryCardDefSlotIsClassifiedForAbilityRows(t *testing.T) {

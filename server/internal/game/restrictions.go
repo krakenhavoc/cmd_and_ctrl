@@ -292,6 +292,18 @@ const (
 	// illegal and becomes unattached (CR 704.5n, attachmentLegalLocked).
 	// Absent from any wire list: it is no badge on the permanent.
 	CantBeEquipped
+
+	// CantBeGoaded is "<creatures> can't be goaded." (The Kami Knight,
+	// S82 seam S10-14, #6479; the owner's Q27 reading: goad effects do
+	// nothing to those creatures). Written on each creature the static
+	// covers, and read wherever a goad is: the marker (Card.Goads) and a
+	// continuous goad (an AttackRequirement with GoadedBy) both do
+	// nothing while the creature has it, so it is not goaded, has no
+	// goad requirement and names no goader (goad.go,
+	// attackRequirementsOfLocked). The marker itself is kept, so a goad
+	// that has not ended applies again once the creature loses the bit.
+	// Absent from any wire list.
+	CantBeGoaded
 )
 
 // Has reports whether every bit in `want` is set.

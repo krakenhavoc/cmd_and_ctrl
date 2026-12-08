@@ -48,7 +48,17 @@ var (
 	// commanderAnyNumberOfType is "As long as <Name> is your commander, <Type>
 	// cards in your deck have "Your deck may contain any number of this
 	// card.""
+	// commanderMinDeckSize is "If <Name> is your commander, your minimum
+	// deck size is N" (The Zonian Brawler, S82 seam S10-20, owner answer
+	// Q27 (a)): N in place of Commander's 100 as the minimum; the maximum
+	// stays 100.
+	commanderMinDeckSize     = regexp.MustCompile(`(?i)is your commander, your minimum deck size is (\d+)`)
 	commanderAnyNumberOfType = regexp.MustCompile(`(?i)is your commander, (\w+) cards in your deck have ["“]Your deck may contain any number of this card`)
+	// commanderFoodMakers is The Waffle Restaurant's "<Name> can be your
+	// commander. If it is, your deck can contain any basic land cards and
+	// cards of any color identity that can create Food tokens." (S82 GAP10
+	// seam S10-11, owner answer Q24 (a)).
+	commanderFoodMakers = regexp.MustCompile(`(?i)if it is, your deck can contain any basic land cards and cards of any colou?r identity that can create Food tokens`)
 )
 
 // The identity classes commanderAnyColorClass names.
@@ -72,6 +82,14 @@ type commanderDeckRules struct {
 	// number of cards named A, B, and C" lets the deck repeat (The
 	// Wondrous Architect, S82 seam S9-07).
 	anyNumberNamed []string
+	// basicsAndFoodMakers is The Waffle Restaurant's rule: basic land cards
+	// and cards that can create Food tokens (CanCreateFoodTokens), of any
+	// colour identity.
+	basicsAndFoodMakers bool
+
+	// minDeckSize is a commander's "your minimum deck size is N" (The
+	// Zonian Brawler); zero is Commander's own minimum. The smallest wins.
+	minDeckSize int
 }
 
 func commanderDeckRulesOf(commanders []cards.Card) commanderDeckRules {
@@ -83,6 +101,14 @@ func commanderDeckRulesOf(commanders []cards.Card) commanderDeckRules {
 			}
 			if commanderNoMaximum.MatchString(text) {
 				r.noMaxDeckSize = true
+			}
+			if commanderFoodMakers.MatchString(text) {
+				r.basicsAndFoodMakers = true
+			}
+			if m := commanderMinDeckSize.FindStringSubmatch(text); m != nil {
+				if n, err := strconv.Atoi(m[1]); err == nil && n > 0 && (r.minDeckSize == 0 || n < r.minDeckSize) {
+					r.minDeckSize = n
+				}
 			}
 			for _, m := range commanderAnyColorClass.FindAllStringSubmatch(text, -1) {
 				switch strings.ToLower(strings.TrimSpace(m[1])) {
@@ -117,8 +143,66 @@ func (r commanderDeckRules) identityExempt(c cards.Card) bool {
 		return true
 	case r.instantsAndSorceries && isInstantOrSorcery(c):
 		return true
+	case r.basicsAndFoodMakers && (isBasicLand(c) || CanCreateFoodTokens(c)):
+		return true
 	}
 	return false
+}
+
+// HasFoodMakersDeckRule reports whether c prints The Waffle Restaurant's
+// deck rule ("cards of any color identity that can create Food tokens").
+func HasFoodMakersDeckRule(c cards.Card) bool {
+	for _, text := range oracleTexts(c) {
+		if commanderFoodMakers.MatchString(text) {
+			return true
+		}
+	}
+	return false
+}
+
+// symbolColorIdentity is CR 903.4's colour identity read off the card itself:
+// the colours of the mana symbols in its mana costs and rules text, and its
+// colour indicators. The Waffle Restaurant's record carries all five colours
+// though it prints no coloured symbol; its own deck rule ("cards of any color
+// identity that can create Food tokens") is only a rule because its identity
+// is the colourless one CR 903.4 gives it, so a commander printing that rule
+// is judged by this reading, in the deck check and in the game.
+func symbolColorIdentity(c cards.Card) []string {
+	texts := []string{c.ManaCost, c.OracleText}
+	for _, f := range c.CardFaces {
+		texts = append(texts, f.ManaCost, f.OracleText)
+	}
+	seen := map[string]bool{}
+	for _, f := range c.CardFaces {
+		for _, col := range f.ColorIndicator {
+			seen[col] = true
+		}
+	}
+	for _, t := range texts {
+		for _, m := range manaSymbolRE.FindAllString(t, -1) {
+			for _, part := range strings.Split(strings.ToUpper(strings.Trim(m, "{}")), "/") {
+				if strings.Contains("WUBRG", part) && len(part) == 1 {
+					seen[part] = true
+				}
+			}
+		}
+	}
+	var out []string
+	for _, col := range []string{"W", "U", "B", "R", "G"} {
+		if seen[col] {
+			out = append(out, col)
+		}
+	}
+	return out
+}
+
+// commanderColorIdentity is the colour identity a commander counts with:
+// its record's, or symbolColorIdentity for one printing the Food-makers rule.
+func commanderColorIdentity(c cards.Card) []string {
+	if HasFoodMakersDeckRule(c) {
+		return symbolColorIdentity(c)
+	}
+	return c.ColorIdentity
 }
 
 // anyNumber reports whether c is a card the commander lets the deck hold any

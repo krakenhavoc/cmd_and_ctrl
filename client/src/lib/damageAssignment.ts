@@ -53,7 +53,7 @@ export function initialShares(frame: DamageAssignmentView): DamageShares {
   for (const a of s.assignments) {
     if (a.blocker_id in amounts) amounts[a.blocker_id] = Math.max(0, a.amount);
   }
-  const toPlayer = frame.allow_trample || frame.as_though_unblocked;
+  const toPlayer = frame.allow_trample || frame.as_though_unblocked || frame.among_defender;
   return { amounts, trample: toPlayer ? Math.max(0, s.trample_to_player ?? 0) : 0 };
 }
 
@@ -166,6 +166,8 @@ export function setTrample(s: DamageShares, n: number): DamageShares {
  */
 export function trampleShort(frame: DamageAssignmentView, s: DamageShares): string[] {
   if (s.trample <= 0) return [];
+  // S10-19, Butcher Orgg: the player share is the ability's, owed nothing.
+  if (frame.among_defender) return [];
   // All of it on the player and none on a blocker is "as though it
   // weren't blocked", which owes no blocker lethal damage.
   if (frame.as_though_unblocked && !hasBlockerDamage(s)) return [];
@@ -199,6 +201,16 @@ export function oneCreatureSplit(frame: DamageAssignmentView, s: DamageShares): 
   return hit !== 1;
 }
 
+/**
+ * usualMixed is S10-19's refusal (Butcher Orgg): damage on the attacked
+ * planeswalker or battle is the ordinary assignment, so none of it may go to
+ * the defending player at the same time.
+ */
+export function usualMixed(frame: DamageAssignmentView, s: DamageShares): boolean {
+  const usual = frame.among_defender ? frame.usual_target_card_id : undefined;
+  return !!usual && (s.amounts[usual] ?? 0) > 0 && s.trample > 0;
+}
+
 export function canDealDamage(frame: DamageAssignmentView, s: DamageShares): boolean {
   // With no blocker left to divide among, assigning nothing is the
   // other answer (CR 510.1c: a blocked creature with no blocker).
@@ -209,7 +221,8 @@ export function canDealDamage(frame: DamageAssignmentView, s: DamageShares): boo
     assignedTotal(s) === frame.attacker_power &&
     trampleShort(frame, s).length === 0 &&
     !unblockedMixed(frame, s) &&
-    !oneCreatureSplit(frame, s)
+    !oneCreatureSplit(frame, s) &&
+    !usualMixed(frame, s)
   );
 }
 

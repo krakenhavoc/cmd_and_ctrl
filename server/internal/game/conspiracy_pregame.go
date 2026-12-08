@@ -84,6 +84,17 @@ type ConspiracyPregame struct {
 	// reads the same clause off the oracle text (internal/deck); the game
 	// reads this for "cards over the minimum" (MinimumDeckSizeOf, S8-14).
 	MinDeckSizeReduction int
+	// CommanderStartingLife and CommanderMinDeckSize are a commander's
+	// "If <this> is your commander, your minimum deck size is N and your
+	// starting life total is M" (The Zonian Brawler, S82 seam S10-20, owner
+	// answer Q27 (a)): M in place of the table's starting life total (CR
+	// 103.4; a rank or vanguard change still applies on top), and N in
+	// place of the format's minimum deck size for MinimumDeckSizeOf. The
+	// deck checker reads the deck half off the oracle text
+	// (deck/commander_deck_rules.go). Read for a card that is a commander
+	// of the player's (commander_rule_numbers.go); zero changes nothing.
+	CommanderStartingLife int
+	CommanderMinDeckSize  int
 	// BeginWithTokens is a vanguard's "You begin the game with <a token> on
 	// the battlefield" (Elvish Champion Avatar, S82 seam S9-01, #6479): each
 	// template is created under the vanguard's owner's control as the game

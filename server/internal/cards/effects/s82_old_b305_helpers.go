@@ -22,17 +22,26 @@ func OldB305OpponentExileCards(g *game.Game, you uuid.UUID) []uuid.UUID {
 	return out
 }
 
-// OldB305Ingest is the ingest keyword (CR 702.115a): "whenever this creature
-// deals combat damage to a player, that player exiles the top card of their
-// library".
+// OldB305Ingest is the ingest row the Battle for Zendikar ingest cards
+// shipped with, retired by S82 seam S10-14 (#6479) as flanking's was by
+// #5784: ingest (CR 702.115a) is now an engine keyword trigger
+// (game/ingest.go) read off the creature's ability list, so a granted
+// ingest (Oddric, Lunar Marquis) triggers and a creature that loses it does
+// not. The row is kept so a restore point written before the seam, with
+// its trigger waiting on the stack, still resolves through the catalog
+// (ADR 0041 P9); it never triggers. Each card declares game.KeywordIngest
+// in PrintedKeywords beside it. No new card uses this row.
 func OldB305Ingest(name string) game.TriggeredAbility {
-	return WheneverThisDealsCombatDamageToAPlayer(name+" — ingest: that player exiles the top card of their library",
+	row := WheneverThisDealsCombatDamageToAPlayer(name+" — ingest: that player exiles the top card of their library",
 		func(g *game.Game, item *game.StackItem) error {
 			if item.Trigger == nil {
 				return nil
 			}
 			return MillToZone{Player: item.Trigger.Event.Target, N: 1, To: game.ZoneExile}.Apply(NewContext(g, item))
 		})
+	row.AppliesTo = func(game.Event, *game.Card, game.Characteristic, *game.Game) bool { return false }
+	row.Keyword = game.KeywordIngest
+	return row
 }
 
 // OldB305WhenThisEntersMayProcess is the Eldrazi Processor trigger "When this

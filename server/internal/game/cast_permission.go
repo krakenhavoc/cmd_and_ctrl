@@ -1701,6 +1701,28 @@ type CastPermission struct {
 	// Additive within a snapshot version.
 	XIs int `json:"xIs,omitempty"`
 
+	// ExtraModes is "If you cast a modal spell this way, you may choose an
+	// additional mode" (Your Wish Is My Command, a Mystery Booster 2
+	// playtest card; S82 #5465): a spell cast through this permission may
+	// choose up to this many more modes than its count allows, never more
+	// than it has bullets unless they may repeat (CR 700.2d). Read through
+	// ModeCountQuery.ExtraModes by the cast path and the view alike. Zero
+	// for every other permission.
+	ExtraModes int `json:"extraModes,omitempty"`
+
+	// FixedTargets is "cast it ... targeting that Sol Ring" (Ring Out, S82
+	// GAP10 seam S10-16, #6479): the effect, not the caster, chooses the
+	// spell's targets (CR 601.2c is followed with the choice already made),
+	// one object per target clause in clause order. A cast this permission
+	// is the reason for announces exactly these targets: an empty
+	// announcement is given them, any other is refused, and while the
+	// permission names the card its legal targets as a spell being cast are
+	// these objects only (pinnedCastTargetsLocked), so the view, the
+	// enumerator and the cast cannot disagree. A target that is no longer
+	// legal leaves the cast with none, so it cannot be made. Nil leaves the
+	// targets to the caster. Additive within a snapshot version.
+	FixedTargets []uuid.UUID `json:"fixedTargets,omitempty"`
+
 	// --- provenance ------------------------------------------------
 
 	// Source is the card instance whose effect granted this, and
@@ -4077,4 +4099,13 @@ func (c Card) auraEnchantsCreature() bool {
 	}
 	spec := CatalogTargetSpec(key)
 	return spec != nil && spec.Mode == "creature" && spec.Label == "enchant creature"
+}
+
+// ExtraModesOrZero is p.ExtraModes, nil-safe: the cast path's grant is
+// nil for a card cast with no permission.
+func (p *CastPermission) ExtraModesOrZero() int {
+	if p == nil {
+		return 0
+	}
+	return p.ExtraModes
 }

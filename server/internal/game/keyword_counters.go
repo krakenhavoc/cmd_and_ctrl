@@ -112,7 +112,7 @@ func KeywordCounterKinds() []string {
 // Keyword kinds only — a +1/+1 counter has no layer-6 meaning, and a
 // stamp for it would be snapshot noise.
 func (c *Card) stampKeywordCounter(kind string, delta, count int, now func() int64) {
-	if !IsKeywordCounter(kind) && !IsBasePTCounter(kind) {
+	if !IsKeywordCounter(kind) && !IsBasePTCounter(kind) && !HasCounterStatics(kind) {
 		return
 	}
 	switch {

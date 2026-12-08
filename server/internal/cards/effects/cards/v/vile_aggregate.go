@@ -26,7 +26,7 @@ func init() {
 		OracleID:        "4a6b254e-76fb-4712-ac34-5e26c311b2e4",
 		Name:            name,
 		Completeness:    effects.CompletenessFull,
-		PrintedKeywords: []string{game.KeywordDevoid, "trample"},
+		PrintedKeywords: []string{game.KeywordDevoid, game.KeywordIngest, "trample"},
 		Triggered:       []game.TriggeredAbility{effects.OldB305Ingest(name)},
 		Static: []game.StaticAbility{{
 			Label:     "Vile Aggregate's power is equal to the number of colorless creatures you control.",

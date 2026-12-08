@@ -1304,6 +1304,12 @@ type Spec struct {
 	// cannot carry out (game.SpecialActionGrantBuilt).
 	SpecialActionGrants []game.SpecialActionGrant
 
+	// ChooseOneOrMoreModes is Far Out's rule (S10-10, game/far_out.go):
+	// while this permanent is on the battlefield, its controller may
+	// choose one or more different modes for the spells and abilities they
+	// control, rather than the indicated number.
+	ChooseOneOrMoreModes bool
+
 	// Madness is the card's madness cost (CR 702.35), as printed:
 	//
 	//	Madness: "{R}",   // Fiery Temper
@@ -1630,6 +1636,15 @@ type Spec struct {
 	// in the combat damage step, for all of its damage to one such creature
 	// or to what it attacks. Judged through CatalogAbilityKey. #6192.
 	UnblockedAssignsToACreature bool
+
+	// DividesAmongDefender declares the printed "You may assign this
+	// creature's combat damage divided as you choose among defending
+	// player and/or any number of creatures they control." (Butcher
+	// Orgg): its controller is asked, in the combat damage step, for any
+	// division among the defending player and that player's creatures,
+	// or for the damage it would assign anyway. Judged through
+	// CatalogAbilityKey. S82 seam S10-19.
+	DividesAmongDefender bool
 
 	// ActivateAsThoughHaste declares the printed static "You may
 	// activate abilities of creatures you control as though those
@@ -2570,6 +2585,12 @@ type Spec struct {
 	// "before drawing your opening hand, choose 1, 2, or 3" (Emissary's
 	// Ploy). Nil for every other card. ADR 0227's 2026-11-30 amendment.
 	Pregame *game.ConspiracyPregame
+	// DamageCountsAsYourCommanderDamage is "All damage dealt by this
+	// creature to an opponent counts as commander damage for your commander
+	// (including noncombat damage and even if this isn't your commander)"
+	// (The Good Gamers, S82 seam S10-20): game.CardDef's field of the same
+	// name.
+	DamageCountsAsYourCommanderDamage bool
 
 	// Rank is a Rank card's start-of-game rules (S82 seam S7-21,
 	// game/rank.go): "You start at 50 life", "You choose the starting
@@ -2735,6 +2756,12 @@ type ActivatedAbility struct {
 	// Ninjutsu and CommanderNinjutsu constructors (ninjutsu.go), which
 	// also write the label.
 	Ninjutsu bool
+
+	// WhileSearchingLibrary is "Activate only while searching your
+	// library" (S10-17: library ninjutsu, game.ActivatedAbility's field of
+	// the same name). Set it through LibraryNinjutsu (ninjutsu.go), with
+	// Zones naming the library.
+	WhileSearchingLibrary bool
 
 	// CommanderTax is "the commander tax applies" on an ability that
 	// works from the command zone (S8-15): fixed commander ninjutsu. Set

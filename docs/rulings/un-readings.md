@@ -91,3 +91,27 @@ A faction is a watermark with a fixed colour set: the ten Ravnica guilds, the fi
 ### Saga of Krark Losing His Thumb
 
 "Flip a coin with them. The loser of the flip ...": you flip; if you lose, you are the loser, and if you win, the target opponent is. Flip Ahead replaces each lore counter with a flip (a counter replacement that parks on the coin door of S10-07).
+
+### Wrath of Sod
+
+"{T}: Add one mana of this card's color": a multicoloured land adds one mana of any one of its colours, and a colourless one adds {C}. The manabond counter keeps the creature a land with only that ability for as long as the counter stays.
+
+### The Kami Knight
+
+"Bonuses conferred by equipment" are the parts of an attached Equipment's equipped-creature effects that raise power or toughness or grant a keyword or an ability; restrictions and penalties are not bonuses. "Can't be goaded": goad effects do nothing to those creatures.
+
+### Standard Procedure
+
+"Becomes that card until end of turn" lasts while it is cast: it is cast as the chosen card (its mana cost, text and types) and stays that card on the stack until end of turn or until it leaves the stack. "Currently legal in Standard" is Scryfall's `legalities.standard` at the catalog's last refresh.
+
+### Niv-Mizzet's Diary
+
+"Niv-Mizzet, Firemind" means Niv-Mizzet, the Firemind (no card has the printed name; the Firemind is a catalog card). "It can't cause you to take extra turns": the copy's extra-turn effects give you no extra turn.
+
+### Trigger Happy
+
+The chosen triggered ability goes on the stack under your control as though its trigger event had happened with no event objects: words that refer to the event ("that creature", "that player", "that much") refer to nothing and count as 0, and an intervening "if" is checked as usual. Delayed and reflexive triggers can't be chosen.
+
+### The Zonian Brawler
+
+A "fighting or biting creature" is one dealing damage because a fight or bite effect told it to (the damage event tagged by its cause); combat damage does not count. The commander rule sets starting life to 30 and the minimum deck to 60 in place of Commander's numbers.

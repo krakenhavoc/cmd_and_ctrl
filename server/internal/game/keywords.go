@@ -418,6 +418,12 @@ var canonicalKeywords = map[string]bool{
 	// printed, imported or granted flanking triggers and a creature
 	// that loses it does not. CUMULATIVE (CR 702.25b).
 	KeywordFlanking: true,
+	// ingest (CR 702.115) joins with S82 seam S10-14 (#6479), in the same
+	// change that teaches the engine to honour it: a TRIGGERED keyword
+	// built like flanking (keywordTriggersFor, ingest.go), so a printed,
+	// imported or granted ingest (Oddric, Lunar Marquis) triggers and a
+	// creature that loses it does not. CUMULATIVE (CR 702.115b).
+	KeywordIngest: true,
 	// alpha strike (Unfinity's Aardwolf's Advantage, S82 gap7 f158, #6479)
 	// is first strike for one combat pairing: a creature with it has first
 	// strike as long as it is blocking, or being blocked by, a creature

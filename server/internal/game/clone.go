@@ -317,6 +317,10 @@ func (g *Game) cloneLocked() *Game {
 			if len(c.SearchHandCards) > 0 {
 				cloned.SearchHandCards = append([]uuid.UUID(nil), c.SearchHandCards...)
 			}
+			// S10-17: and what a card shuffled in mid-search may be.
+			if len(c.SearchAdmitsShuffled) > 0 {
+				cloned.SearchAdmitsShuffled = append([]uuid.UUID(nil), c.SearchAdmitsShuffled...)
+			}
 			// S16.5 copy chooser: same reason again — the candidate
 			// list a Clone is choosing from is a slice.
 			if len(c.CopyOptions) > 0 {
@@ -820,6 +824,14 @@ func deepenCard(out *Card) {
 			deepenCard(&out.MergedFrom[i])
 		}
 	}
+	// S10-12 (ADR 0235): the cards underneath, the same shape.
+	if from := out.Underneath; len(from) > 0 {
+		out.Underneath = make([]Card, len(from))
+		copy(out.Underneath, from)
+		for i := range out.Underneath {
+			deepenCard(&out.Underneath[i])
+		}
+	}
 	// S13.5 knowledge set: a value copy would alias the live map, so
 	// reveals after the snapshot would leak into it and undo couldn't
 	// roll knowledge back.
@@ -948,6 +960,8 @@ func clonePlayer(p *Player) *Player {
 	out.Affiliations = p.Affiliations.Clone()
 	out.MaxLife = p.MaxLife
 	out.BuddyList = append([]string(nil), p.BuddyList...)
+	out.Favorites = append([]string(nil), p.Favorites...)
+	out.PsychicDamage = p.PsychicDamage
 	out.LandDropsPerTurn = p.LandDropsPerTurn
 	if len(p.LifeHistory) > 0 {
 		out.LifeHistory = make([]LifeChange, len(p.LifeHistory))
@@ -997,6 +1011,9 @@ func cloneCastPermissions(in []CastPermission) []CastPermission {
 		}
 		if len(in[i].Faces) > 0 {
 			out[i].Faces = append([]int(nil), in[i].Faces...)
+		}
+		if len(in[i].FixedTargets) > 0 {
+			out[i].FixedTargets = append([]uuid.UUID(nil), in[i].FixedTargets...)
 		}
 		if in[i].Condition != nil {
 			cond := *in[i].Condition

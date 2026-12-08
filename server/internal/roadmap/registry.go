@@ -1694,6 +1694,19 @@ var items = []Item{
 		Examples: []string{"Zhalfirin Crusader", "Knight of the Holy Nimbus", "Outrider en-Kor"},
 	},
 	{
+		// S82 seam S10-14, #6479: a keyword trigger the engine derives
+		// from the ability list (game/ingest.go), one per instance, as
+		// flanking's. A granted ingest (Oddric, Lunar Marquis) triggers,
+		// and a lost one does not.
+		Slug: "ingest", Name: "Ingest", Kind: KindKeyword, Status: StatusImplemented,
+		Summary:  "Whenever a creature with ingest deals combat damage to a player, that player exiles the top card of their library. Each instance triggers separately.",
+		Rules:    []string{"702.115"},
+		Issue:    6479,
+		Keywords: []string{game.KeywordIngest},
+		Printed:  printedKeyword("ingest"),
+		Examples: []string{"Culling Drone", "Benthic Infiltrator", "Salvage Drone"},
+	},
+	{
 		// S82 gap7 f158, #6479: Unfinity's alpha strike (game/alpha_strike.go),
 		// first strike for one combat pairing, read as the first combat
 		// damage step's participants are taken. In no Comprehensive Rules

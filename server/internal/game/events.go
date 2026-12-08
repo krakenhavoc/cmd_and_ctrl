@@ -1982,6 +1982,20 @@ type Event struct {
 	// 0 for any other event. Additive (#5908): "is dealt excess damage".
 	ExcessDamage int `json:"excess_damage,omitempty"`
 
+	// Lethal is, on an EventDealDamage to a creature, whether the damage
+	// was lethal damage as it landed: at least the creature's toughness
+	// less the damage already marked on it (CR 120.6), any nonzero amount
+	// from a source with deathtouch (CR 120.4a's reading of 702.2). False
+	// for any other event. Additive (S10-20, #6479): "deals lethal damage
+	// to a creature" (The Zonian Brawler).
+	Lethal bool `json:"lethal,omitempty"`
+
+	// DamageCause is, on a noncombat EventDealDamage a creature dealt to
+	// another creature, the instruction that made it deal the damage:
+	// DamageCauseFight or DamageCauseBite (damage_cause.go). Empty for
+	// anything else. Additive (S10-20, #6479).
+	DamageCause DamageCause `json:"damage_cause,omitempty"`
+
 	// DamageInstance is the ADR 0108 damage instance an EventDealDamage
 	// was dealt in (2026-10-13 amendment): every damage event one
 	// instruction or one combat damage step opens shares it, which is

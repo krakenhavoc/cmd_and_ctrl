@@ -748,6 +748,7 @@ var cardFields = plan(
 	"Meld", carried, "",
 	"MeldedFrom", carried, "",
 	"MergedFrom", carried, "",
+	"Underneath", carried, "",
 	"MeldSplitFrom", carried, "",
 	// ADR 0071 (#757): the CR 716.2 level and CR 719.3 solved
 	// designations. Carried, and the reason is sharper than for the
@@ -814,6 +815,7 @@ var cardFields = plan(
 	// PrepareCopy's reason: a restore that dropped it would bring back
 	// a real card beside a permission that was meant to expire.
 	"CardCopy", carried, "",
+	"NoExtraTurnsFor", carried, "",
 	"PreparedBy", carried, "",
 	"Ransom", carried, "",
 	// ADR 0091 (#1331): the hideaway link. Carried — the zero value is
@@ -1063,6 +1065,8 @@ var playerFields = plan(
 	// #5465: the player's buddy list (Champion of the Hareish). Carried:
 	// a fact of the player for the rest of the game.
 	"BuddyList", carried, "",
+	"Favorites", carried, "",
+	"PsychicDamage", carried, "",
 	"LandDropsPerTurn", carried, "",
 	"ManaPool", carried, "",
 	// ADR 0066 granted cast and play permissions. Carried, not
@@ -1428,6 +1432,10 @@ var pendingChoiceFields = plan(
 	"ModeMin", carried, "",
 	"ModeMax", carried, "",
 	"ModeRepeatable", carried, "",
+	// S10-10: Far Out's widened prompt and the count without it.
+	"ModeFarOut", carried, "",
+	"ModePrintedMin", carried, "",
+	"ModePrintedMax", carried, "",
 	// ADR 0097: the used half of the offer and which restriction it
 	// is — shown greyed by the picker, so carried with the offer.
 	"ModeUsedIndex", carried, "",
@@ -1505,6 +1513,9 @@ var pendingChoiceFields = plan(
 	// S9-13: the bottom card as the search began, which a reverse
 	// miracle (Sunimret) reads for as long as the search is open.
 	"SearchLibraryBottom", carried, "",
+	// S10-17: the permanents a card shuffled in mid-search may be, judged
+	// as the search opened; read for as long as it is open.
+	"SearchAdmitsShuffled", carried, "",
 	"SearchMax", carried, "",
 	"SearchMin", carried, "",
 	// S28 cascade: which card the "you may cast it without paying

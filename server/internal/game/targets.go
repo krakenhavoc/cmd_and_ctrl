@@ -2080,6 +2080,12 @@ func (g *Game) specMatchesLocked(src TargetSource, spec *TargetSpec, targeting b
 			out.Cards = append(out.Cards, item.ID)
 		}
 	}
+	// S10-16: a cast whose permission fixes its targets (Ring Out).
+	if targeting {
+		if pinned, ok := g.pinnedCastTargetsLocked(src); ok {
+			out = keepPinnedTargets(out, pinned)
+		}
+	}
 	return out
 }
 

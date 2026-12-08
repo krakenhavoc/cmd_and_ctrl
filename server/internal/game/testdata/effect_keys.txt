@@ -409,6 +409,7 @@ body indulge-excess/citizen-tapped-and-attacking
 body infernal-captor/steal
 body inferno-of-the-star-mounts/damage
 body infested-thrinax/saprolings-equal-to-power
+body ingest/exile-top
 body initiative/take
 body initiative/venture
 body inkshield/inklings
@@ -639,6 +640,7 @@ body red-hulk/damage
 body redirection/that-much-to-the-sources-controller
 body rediscover-the-way/double-strike
 body reflexive/gap7-f119-richlau-headmaster
+body reflexive/stet-draconic-proofreader
 body reflexive/the-cobra-king-modes
 body regenerations-restored/extra-turn
 body remnant-of-the-rising-star/counters
@@ -1180,6 +1182,7 @@ choose choose-cards/currency-converter-put-away
 choose choose-cards/curse-of-oblivion-exile
 choose choose-cards/cyclonus-connive-discarded
 choose choose-cards/cytoshape-copy
+choose choose-cards/damage-counts-as-commander-damage
 choose choose-cards/dance-pathetic-marionette-picked
 choose choose-cards/danitha-benalias-hope-attach
 choose choose-cards/danse-macabre-return
@@ -1756,6 +1759,7 @@ choose choose-cards/moorland-rescuer-total-power-99
 choose choose-cards/moorland-rescuer-total-power-unbounded
 choose choose-cards/mordor-on-the-march-exile
 choose choose-cards/mount-doom-keep
+choose choose-cards/mountain-mover-underneath
 choose choose-cards/msc-m1-romantic-rendezvous-draw
 choose choose-cards/mudslide-untap
 choose choose-cards/mulligan-bottom
@@ -1798,6 +1802,7 @@ choose choose-cards/nihiloor-tap-for-opponent
 choose choose-cards/ninjas-blades-loot
 choose choose-cards/nissa-of-shadowed-boughs-put
 choose choose-cards/niv-mizzet-reborn-color-pair
+choose choose-cards/niv-mizzets-diary-copy
 choose choose-cards/no-secret-is-hidden-from-me-repeat
 choose choose-cards/north-wind-avatar-take
 choose choose-cards/northampton-farm-return
@@ -2339,6 +2344,7 @@ choose choose-cards/std-b15-strongbox-raider-play
 choose choose-cards/std-b26-nashi-to-hand
 choose choose-cards/std-b40-exile-from-hand
 choose choose-cards/steamcore-scholar-discard
+choose choose-cards/stet-draconic-proofreader
 choose choose-cards/stillness-in-motion-restack
 choose choose-cards/stitcher-geralf-exile
 choose choose-cards/stonehewer-giant-attach
@@ -2412,6 +2418,7 @@ choose choose-cards/the-three-seasons-graveyard
 choose choose-cards/the-trivia-mastermind-chosen
 choose choose-cards/the-ur-sphinx-cast
 choose choose-cards/the-vast-scrier-put
+choose choose-cards/the-waffle-restaurant-foods
 choose choose-cards/the-weaver-king-reanimate
 choose choose-cards/the-wedding-of-river-song-opponent
 choose choose-cards/the-wedding-of-river-song-you
@@ -2547,9 +2554,11 @@ choose engine/outside-pick-plain
 choose engine/outside-pick-playtest
 choose grasping-tentacles/take-pick
 choose hama/exile-pick
+choose manifest-bread/pick
 choose manifest-dread/pick
 choose outside-pick/old-b891-ring-of-maruf
 choose outside-pick/s82-gap7-f185-grizzled-huntmaster
+choose outside-pick/s82-seam10-10-your-wish-is-my-command
 choose outside-pick/s82-seam8-11-charitable-kids-gift
 choose outside-pick/s82-seam8-11-fear-of-the-unknown
 choose outside-pick/s82-seam8-11-wizened-arbiter
@@ -3013,6 +3022,7 @@ confirm confirm/old-b898-natural-selection-shuffle
 confirm confirm/opening-hand-exile
 confirm confirm/opening-hand-offer
 confirm confirm/opening-hand-reveal
+confirm confirm/opening-hand-starting-player
 confirm confirm/ophidian-draw
 confirm confirm/orcish-squatters-gain-control
 confirm confirm/ordinary-pony-flicker
@@ -3926,6 +3936,7 @@ option option-pick/the-master-gallifreys-end-opponent
 option option-pick/the-mighty-will-fall-opponent
 option option-pick/the-night-of-the-doctor-counter
 option option-pick/the-third-doctor-token
+option option-pick/the-traveling-postman-token-type
 option option-pick/the-trivia-mastermind-category
 option option-pick/the-trivia-mastermind-guesser
 option option-pick/the-unluckiest-planeswalker-attach
@@ -3946,6 +3957,7 @@ option option-pick/town-razer-tyrant-sacrifice-or-damage
 option option-pick/toymakers-trap-guesser
 option option-pick/tresserhorns-lord-returned-choice
 option option-pick/triarch-stalker-opponent
+option option-pick/trigger-happy-ability
 option option-pick/trigger-opponent-chooser
 option option-pick/truth-or-tale-chooser
 option option-pick/turnabout-type-and-direction
@@ -4054,6 +4066,7 @@ payunless pay-unless/bloodthirsty-adversary-times
 payunless pay-unless/bns-b52-slinza-fight
 payunless pay-unless/bns-b52-taeko-unblockable
 payunless pay-unless/boneyard-scourge-return
+payunless pay-unless/boulder-jockey-boulder
 payunless pay-unless/bramble-sovereign-copy
 payunless pay-unless/brass-man-untap
 payunless pay-unless/breathstealers-crypt
@@ -5332,6 +5345,7 @@ tail ashling-the-limitless/haste-and-pay-or-sacrifice
 tail asmodeus-the-archfiend/returned
 tail assemble-the-legion/muster
 tail astarions-thirst/exiled
+tail attacking-tokens/boulder-jockey-sacrifice
 tail attacking-tokens/calamity-sacrifice-then-next-round
 tail attacking-tokens/dalkovan-encampment-sacrifice-the-warriors
 tail attacking-tokens/delina-token-made
@@ -5466,7 +5480,9 @@ tail card-name/s82-old-b757-cursed-scroll
 tail card-name/s82-old-b865-nebuchadnezzar
 tail card-name/s82-old-d097-magus-of-the-scroll
 tail card-name/s82-old-d107-cranial-extraction
+tail card-name/standard-procedure-becomes
 tail card-name/svega-copy
+tail card-name/the-keeper-of-favorite-cards
 tail card-name/the-meld-hound-new-name
 tail card-name/wood-sage-reveal
 tail card-tail/im-going-on-an-adventure-exiled
@@ -5475,6 +5491,7 @@ tail card/cosmic-horror-damage
 tail card/deepfathom-echo-then
 tail card/gloomlance-discard
 tail card/poison-the-well-damage
+tail card/the-good-gamers/unique-names
 tail carnival-of-souls/add-mana
 tail carrion-cruiser/after-mill
 tail carrion-locust/lose-life
@@ -5931,6 +5948,7 @@ tail engine/gain-suspend-exiled
 tail engine/impulse-exile-granted
 tail engine/investigated
 tail engine/library-order-leg-landed
+tail engine/manifest-bread-entered
 tail engine/manifest-dread-entered
 tail engine/manifest-dread-finished
 tail engine/meddling-exiled
@@ -6650,6 +6668,7 @@ tail rex-cyber-hound/after-exile
 tail rhino-terrible-trampler/counters-and-trample
 tail rhystic-mana/color
 tail riders-of-the-mark/human-soldiers
+tail ring-out/found
 tail rionya-fire-dancer/exile-the-copies
 tail ripples-of-undeath/after-mill
 tail risen-reef/rest-into-hand
@@ -7319,6 +7338,7 @@ tail then/cindervines-damage
 tail then/circus-of-the-sun-draw
 tail then/clash-me-outside-cast
 tail then/clash-me-outside-omenpath
+tail then/cleaver-blow-draw-lose-spirit
 tail then/clone-saga-named
 tail then/clutch-of-the-undercity-controller-loses-3
 tail then/cmdr2-s43-tectonic-giant-choose
@@ -7975,6 +7995,7 @@ tail ultimecia/transform
 tail ultra-magnus-tactician/convert-at-end-of-combat
 tail under-the-skin/offer-return
 tail undercity-throne-of-the-dead-three/hexproof-then-shuffle
+tail underneath/onto-battlefield-next
 tail underrealm-lich/taken
 tail underworld-cerberus/after-exile
 tail undying-flames/damage

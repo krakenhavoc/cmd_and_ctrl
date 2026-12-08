@@ -154,7 +154,7 @@ func keywordTriggersFor(c *Card) []TriggeredAbility {
 // tokens: the object's own, or the triggered keywords a borrow lent it
 // (borrowedTriggersOf, ADR 0155's 2026-11-05 amendment).
 func keywordTriggersOver(walk func(fn func(string) bool)) []TriggeredAbility {
-	prowess, evolve, exalted, decayed, melee, enlist, flanking, doubleTeam := 0, 0, 0, 0, 0, 0, 0, 0
+	prowess, evolve, exalted, decayed, melee, enlist, flanking, doubleTeam, ingest := 0, 0, 0, 0, 0, 0, 0, 0, 0
 	var annihilator, renown, rampage []int
 	walk(func(a string) bool {
 		switch a {
@@ -174,6 +174,8 @@ func keywordTriggersOver(walk func(fn func(string) bool)) []TriggeredAbility {
 			flanking++
 		case KeywordDoubleTeam:
 			doubleTeam++
+		case KeywordIngest:
+			ingest++
 		default:
 			// CR 702.86b (#2073, annihilator.go): one trigger per
 			// "annihilator N" instance, each with its own N.
@@ -193,7 +195,7 @@ func keywordTriggersOver(walk func(fn func(string) bool)) []TriggeredAbility {
 		}
 		return true
 	})
-	if prowess+evolve+exalted+decayed+melee+enlist+flanking+doubleTeam+len(annihilator)+len(renown)+len(rampage) == 0 {
+	if prowess+evolve+exalted+decayed+melee+enlist+flanking+doubleTeam+ingest+len(annihilator)+len(renown)+len(rampage) == 0 {
 		return nil
 	}
 	out := make([]TriggeredAbility, 0, len(annihilator))
@@ -229,6 +231,9 @@ func keywordTriggersOver(walk func(fn func(string) bool)) []TriggeredAbility {
 	}
 	for i := 0; i < doubleTeam; i++ {
 		out = append(out, doubleTeamTrigger)
+	}
+	for i := 0; i < ingest; i++ {
+		out = append(out, ingestTrigger)
 	}
 	return out
 }

@@ -2440,6 +2440,13 @@ export interface PendingChoiceView {
   // cast with a cast_spell naming this prompt as `search_cast`; the search
   // then goes on. Chooser-only.
   search_castable?: CardView[];
+  // S10-17: the abilities of cards in the searcher's library they may
+  // activate right now because they are searching it ("Activate only while
+  // searching your library", Panglacial Shinobi's library ninjutsu). Each is
+  // activated with an activate_ability naming this prompt as
+  // `search_activate`, its `ability_index` and one of `return_options` as
+  // `return_ids`; the search then goes on. Chooser-only.
+  search_activatable?: SearchActivationView[];
   // S9-13: on a scry prompt, the cards the chooser sees and may cast right
   // now for their scrycast cost (Biting Remark), each with a cast_spell
   // naming this prompt as `scry_cast`; the scry then goes on without it.
@@ -2802,6 +2809,18 @@ export interface DamageAssignmentView {
   // blocker_card_ids are those creatures, and the answer is all of
   // attacker_power on exactly one of them, or all of it to the player.
   one_creature?: boolean;
+  // S82 seam S10-19: an attacker that may divide its combat damage as its
+  // controller chooses among the defending player and any creatures that
+  // player controls, blocked or not (Butcher Orgg). blocker_card_ids are
+  // those creatures, its blockers first; trample_to_player is the
+  // defending player's share. Any split adding up to attacker_power is
+  // accepted, with no lethal damage owed. usual_target_card_id, when set,
+  // is the planeswalker or battle it attacks, listed last in
+  // blocker_card_ids: damage on it is the ordinary assignment (all of it
+  // when unblocked; for a trampler, lethal on each blocker and the rest on
+  // it), with nothing on the player or another creature.
+  among_defender?: boolean;
+  usual_target_card_id?: string;
   // #2956 (ADR 0147): the server's canonical split
   // (legal.CanonicalDamageSplit), the one the bots answer with. The
   // prompt pre-fills it, and with "Auto-assign combat damage" on the
@@ -3232,6 +3251,15 @@ export interface PlayerView {
   discord_id?: string;
   discord_avatar_hash?: string;
   display_name?: string;
+  // S82 seam S10-20: the seat's name as the game reads it this turn, set
+  // only while an effect has changed it (Stet, Draconic Proofreader's
+  // "delete the first letter of target player's name until end of turn").
+  // Shown in place of display_name / name while it is set.
+  game_name?: string;
+  // S82 seam S10-20: the psychic damage the seat has been dealt this game
+  // (The Countering Runner); it costs no life and 20 of it loses the game.
+  // Absent at zero.
+  psychic_damage?: number;
   // Bot seat (S31, ADR 0033). is_bot marks a seat driven by a
   // server-side policy runner rather than a WebSocket client;
   // bot_tier is its difficulty tier ("random", "heuristic", …) and
@@ -3992,6 +4020,36 @@ export interface OptionalCostView {
   target_mode?: string;
   legal_targets?: LegalTargetsView;
   clauses?: LegalTargetsView[];
+  // S10-15: the target clause for each COMBINATION of several offers
+  // paid together (Cleaver Blow's multicleave). `costs` are the offer
+  // indices whose payment changes the clause; `sets[m]` is the clause
+  // when exactly the costs whose bit is set in m are paid (bit k is
+  // costs[k]). Stamped on the first of those offers only; while it is
+  // present no offer carries its own trio. Absent on every other card.
+  paid_set_targets?: PaidSetTargetsView;
+}
+
+// PaidSetTargetsView is OptionalCostView.paid_set_targets.
+export interface PaidSetTargetsView {
+  costs: number[];
+  sets: TargetClauseSetView[];
+}
+
+// TargetClauseSetView is one combination's clause, in an offer's shape.
+export interface TargetClauseSetView {
+  target_mode?: string;
+  legal_targets?: LegalTargetsView;
+  clauses?: LegalTargetsView[];
+}
+
+// SearchActivationView is one PendingChoiceView.search_activatable row
+// (S10-17): the library card, the index activate_ability names, the
+// ability's label, and the permanents its cost may shuffle or return.
+export interface SearchActivationView {
+  card: CardView;
+  ability_index: number;
+  label: string;
+  return_options?: string[];
 }
 
 // AlternativeCostView is one "you may cast this spell for its
@@ -4265,7 +4323,8 @@ export interface PayCardsView {
 
 // A pay-unless payment that names nothing and is not mana (#6189).
 export interface PayStateView {
-  action: "counters_on_source" | "draw" | "exile_library_top";
+  // "land_drop" (S10-15): give up `count` land plays left this turn ({D}).
+  action: "counters_on_source" | "draw" | "exile_library_top" | "land_drop";
   count: number;
   payable: boolean;
 }
@@ -6454,6 +6513,11 @@ export interface CardView extends CastSurfaceView {
   // of, and what its owner gets back when it leaves. Absent on every
   // other card.
   merged_from?: CardFaceView[];
+  // S82 seam S10-12 (ADR 0235): the cards underneath this object, bottom
+  // first — Mountain Mover's Mountains, the artifact Weaponized Scrap
+  // covers. They are in no zone and go wherever this card goes. Absent on
+  // every other card and on a face-down object.
+  underneath?: CardFaceView[];
   // S8-18: a COMBINED creature — several cards combined into one, a copy
   // of several creatures at once, or an augmented host. Its merged_from,
   // when present, are the cards it is made of. Absent on every other card.

@@ -697,6 +697,14 @@ type PendingChoice struct {
 	ModeMin, ModeMax int
 	ModeRepeatable   bool
 
+	// ModeFarOut marks a prompt Far Out widened (S10-10, far_out.go):
+	// ModeMin / ModeMax are the widened bounds, and ModePrintedMin /
+	// ModePrintedMax the count without it. A choice is legal as printed
+	// (repeats allowed where ModeRepeatable says so) or as one or more
+	// different modes.
+	ModeFarOut                     bool
+	ModePrintedMin, ModePrintedMax int
+
 	// ModeUsedIndex / ModeUsedLabel are the options the ability has
 	// ALREADY chosen under its "that hasn't been chosen" restriction
 	// (ADR 0097), in printed order — not on offer, and never a legal
@@ -1096,6 +1104,17 @@ type PendingChoice struct {
 	// another player's library or of an empty one. Server-only: not on
 	// the wire.
 	SearchLibraryBottom uuid.UUID
+
+	// SearchAdmitsShuffled are the permanents that would match this
+	// search's criteria as cards in the searched library (S10-17,
+	// search_activate.go): judged as the prompt opens, while the search's
+	// predicate is still live, and only when the searched library holds a
+	// row that can be activated while searching it (library ninjutsu,
+	// whose cost shuffles an attacker into its owner's library). A card
+	// shuffled in mid-search joins SearchCards only if it is listed here,
+	// so the prompt keeps no predicate (no route from Game to a func).
+	// Empty for every other search. Server-only: not on the wire.
+	SearchAdmitsShuffled []uuid.UUID
 
 	// SearchMax is how many of SearchCards the chooser may take.
 	SearchMax int
@@ -1757,6 +1776,29 @@ type DamageAssignmentFrame struct {
 	// all of it to what the attacker attacks (trample_to_player). Zero in
 	// every other prompt, and in a frame restored from before the field.
 	OneCreature bool `json:",omitempty"`
+	// AmongDefender marks an attacker that "may assign [its] combat damage
+	// divided as you choose among defending player and/or any number of
+	// creatures they control" (Butcher Orgg; S82 seam S10-19,
+	// divide_among_defender.go), blocked or not. BlockerIDs are every
+	// creature DefendingPlayer controls, the attacker's blockers first,
+	// then UsualTarget when there is one; trample_to_player is the share
+	// dealt to DefendingPlayer, never to a planeswalker or battle. Any
+	// division that adds up is accepted, with no lethal damage owed.
+	// Zero in every other prompt, and in a frame restored from before the
+	// field.
+	AmongDefender bool `json:",omitempty"`
+	// DefendingPlayer is the player an AmongDefender attacker's player
+	// share is dealt to. Nil in every other prompt.
+	DefendingPlayer uuid.UUID `json:",omitempty"`
+	// UsualTarget is, on an AmongDefender prompt, the planeswalker or
+	// battle the attacker attacks when the damage it would assign anyway
+	// can reach it (it is unblocked, or it has trample): listed last in
+	// BlockerIDs so the ordinary assignment stays an answer. Damage on it
+	// is that ordinary assignment: all of the power when unblocked, or,
+	// for a trampler, lethal damage on every live blocker and the rest on
+	// it, with nothing on the defending player or another creature. Nil
+	// when the attacker attacks a player, and in every other prompt.
+	UsualTarget uuid.UUID `json:",omitempty"`
 	// HasDeathtouch is true when the attacker has deathtouch (CR
 	// 702.2c — 1 damage is lethal). The server uses this to relax
 	// trample's lethal-to-every-blocker rule (CR 702.19b): 1 damage
@@ -3871,7 +3913,14 @@ func (g *Game) ResolveDamageAssignment(
 			asUnblocked = false
 		}
 	}
-	if trampleToPlayer > 0 && !frame.AllowTrample && !asUnblocked {
+	if frame.AmongDefender {
+		// S10-19, Butcher Orgg: any division among the defending player
+		// and their creatures, or the ordinary assignment
+		// (divide_among_defender.go); none of the checks below apply.
+		if !g.amongDefenderAnswerOKLocked(frame, ordered, trampleToPlayer) {
+			return ErrInvalidParam
+		}
+	} else if trampleToPlayer > 0 && !frame.AllowTrample && !asUnblocked {
 		return ErrInvalidParam
 	}
 	// Sum check.
@@ -3881,7 +3930,7 @@ func (g *Game) ResolveDamageAssignment(
 	}
 	// With no blocker left to divide among, the same attacker may also
 	// decline (assign nothing): the only other thing it could do.
-	declined := frame.AsThoughUnblocked && len(frame.BlockerIDs) == 0 && total == 0
+	declined := (frame.AsThoughUnblocked && len(frame.BlockerIDs) == 0 && total == 0) || frame.AmongDefender
 	if total != frame.AttackerPower && !declined {
 		return ErrInvalidParam
 	}
@@ -3910,7 +3959,7 @@ func (g *Game) ResolveDamageAssignment(
 	// max(1, toughness less damage marked), and 1 from deathtouch (CR
 	// 702.2c). A blocker that has left the battlefield, or that already
 	// carries lethal damage, needs nothing.
-	if trampleToPlayer > 0 && !asUnblocked {
+	if trampleToPlayer > 0 && !asUnblocked && !frame.AmongDefender {
 		for _, e := range ordered {
 			lethal := 1
 			blk := findBattlefieldCard(g, e.BlockerID)
@@ -4005,6 +4054,12 @@ func (g *Game) applyDamageAssignmentLocked(frame *DamageAssignmentFrame, ordered
 	// player or permanent the creature is attacking). So the target id
 	// is used as-is and the routing happens in
 	// dealCombatDamageToAttackTargetLocked.
+	if frame.AmongDefender && frame.DefendingPlayer != uuid.Nil {
+		// S10-19, Butcher Orgg: the player share is the defending
+		// player's, whatever the attacker attacks.
+		g.markCombatDamageToPlayerFromFrameLocked(frame.DefendingPlayer, trampleToPlayer, frame)
+		return
+	}
 	var defenderID uuid.UUID
 	if atkCard := findBattlefieldCard(g, frame.AttackerID); atkCard != nil {
 		defenderID = atkCard.AttackingTarget
