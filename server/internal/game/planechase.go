@@ -194,6 +194,10 @@ type PlanechaseState struct {
 	// RolledTurnSeq is not Turn.Seq is 0.
 	RolledTurnSeq int
 	Rolled        []PlanarRollCount
+	// NoPlanarDie marks planar state an effect made outside a Planechase
+	// game (S82 seam S10-05, planeswalk_named.go): a face-up plane with no
+	// planar die to roll.
+	NoPlanarDie bool
 }
 
 // PlanarRollCount is one player's planar die rolls this turn.
