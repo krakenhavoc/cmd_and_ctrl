@@ -2662,6 +2662,12 @@ func (e *enumerator) manaMoves() {
 			e.manaMovesForSource(src, zone.kind, restricted)
 		}
 	}
+	// S10-06, CR 311.4 / CR 605.1a: a face-up plane the seat controls as
+	// planar controller, whose mana abilities function from the command
+	// zone (The Food Court), walked as its CR 602 rows are.
+	for _, pl := range g.FaceUpPlanarActivationSourcesForEffect(e.seat) {
+		e.manaMovesForSource(&pl, game.ZoneCommand, restricted)
+	}
 	// #4885: the mana abilities the seat has as a PLAYER (Channel).
 	e.playerManaMoves()
 }

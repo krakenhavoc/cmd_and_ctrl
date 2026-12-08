@@ -8,6 +8,8 @@ import (
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/legal"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/protocol"
 )
 
 // planes_s10_06_test.go — the planes of GAP10 seam S10-06, one-offs: planes
@@ -16,6 +18,7 @@ import (
 var (
 	s1006EventHorizon = effectstest.PlaneFixture{Oracle: "41babf95-a5f8-42a8-92f5-df2032b1ba2a", Name: "Event Horizon", TypeLine: "Plane — Blind Eternities"}
 	s1006Circus       = effectstest.PlaneFixture{Oracle: "fb061505-a3d6-45a4-a9ba-2adb1883c77d", Name: "Circus of the Sun", TypeLine: "Plane — Las Vegas"}
+	s1006FoodCourt    = effectstest.PlaneFixture{Oracle: "5c28d927-7c8b-4a31-8767-ce053159dfdc", Name: "The Food Court", TypeLine: "Plane — Eldraine"}
 	s1006Preston      = effectstest.PlaneFixture{Oracle: "804c913e-7dcd-4e83-a8d2-47b26e796c2e", Name: "Preston's Stage", TypeLine: "Plane — Las Vegas"}
 )
 
@@ -290,7 +293,9 @@ func TestS1006PrestonsStageMagicTricksMakeHats(t *testing.T) {
 	rollChaos(t, g, me.ID)
 	effectstest.PassPriorityAroundTable(t, g)
 	var live bool
-	g.WithWriteLock(func() { live = g.PlayerHasLiveStaticForEffect(me.ID, "Preston's Stage — creature cards in your hand have flash until your next turn") })
+	g.WithWriteLock(func() {
+		live = g.PlayerHasLiveStaticForEffect(me.ID, "Preston's Stage — creature cards in your hand have flash until your next turn")
+	})
 	if !live {
 		t.Fatalf("no flash grant after chaos: %+v", me.Statics)
 	}
@@ -326,5 +331,116 @@ func TestS1006PrestonsStageTurningFaceUpIsATrickForWhoeverDoesIt(t *testing.T) {
 	effectstest.PassPriorityAroundTable(t, g)
 	if len(s1006Tokens(g, opp.ID, "Hat")) != 1 || len(s1006Tokens(g, me.ID, "Hat")) != 0 {
 		t.Errorf("the opponent who turned a creature face up should get the Hat")
+	}
+}
+
+func TestS1006FullPlanesAreRegistered(t *testing.T) {
+	requirePlaneRegisteredFull(t, s1006FoodCourt)
+}
+
+// The Food Court: every artifact is a Food with the Food ability. The
+// plane's mana ability (S10-06) sacrifices three Foods for {W}{U}{B}{R}{G},
+// from the command zone, without the stack; it is offered to the planar
+// controller, refused a second time this turn and refused to anyone else.
+func TestS1006FoodCourtPlaneManaAbility(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006FoodCourt)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	s1006Walk(t, g, s1006FoodCourt)
+	plane, ok := effectstest.FaceUpPlane(g, s1006FoodCourt.Oracle)
+	if !ok {
+		t.Fatal("The Food Court is not face up")
+	}
+
+	var rocks []uuid.UUID
+	for range 4 {
+		rocks = append(rocks, effectstest.B12Permanent(g, me.ID, "Rock", "Artifact"))
+	}
+	c := effectstest.EffectiveCardForTest(t, g, rocks[0])
+	if !c.HasSubtype("Food") {
+		t.Fatalf("an artifact under The Food Court is not a Food: %v", c.Effective().Subtypes)
+	}
+
+	offered := false
+	for _, m := range legal.EnumerateFor(g, me.ID) {
+		if m.Type == legal.TypeActivateManaAbility && m.Source == plane.InstanceID {
+			offered = true
+		}
+	}
+	if !offered {
+		t.Errorf("the planar controller is not offered the plane's mana ability")
+	}
+	for _, m := range legal.EnumerateFor(g, opp.ID) {
+		if m.Type == legal.TypeActivateManaAbility && m.Source == plane.InstanceID {
+			t.Errorf("another player is offered the plane's mana ability")
+		}
+	}
+	// The view: the row rides the plane's zone_mana_abilities on the
+	// planar controller's frame alone, with its sacrifice options.
+	// A plane turned face up is known to every seat; the harness put this
+	// one there by hand.
+	g.WithWriteLock(func() {
+		var seats []uuid.UUID
+		for _, p := range g.Seats {
+			seats = append(seats, p.ID)
+		}
+		g.PlanarFaceUp.Cards[0].AddKnowersAll(seats)
+	})
+	rowsFor := func(viewer uuid.UUID) []protocol.ManaAbilityView {
+		v := protocol.ViewOfGameFor(g, viewer.String())
+		if v.Planechase == nil || len(v.Planechase.FaceUp) != 1 {
+			t.Fatalf("no face-up plane in the view")
+		}
+		return v.Planechase.FaceUp[0].ZoneManaAbilities
+	}
+	if rows := rowsFor(me.ID); len(rows) != 1 || rows[0].SacrificeOptions == nil || rows[0].Produced != "{W}{U}{B}{R}{G}" {
+		t.Errorf("planar controller's mana rows = %+v, want the one row with its sacrifice options", rows)
+	}
+	if rows := rowsFor(opp.ID); len(rows) != 0 {
+		t.Errorf("another player's frame carries the plane's mana rows: %+v", rows)
+	}
+	if err := g.ActivateManaAbility(opp.ID, plane.InstanceID, 0, game.ManaAbilityParams{SacrificeIDs: rocks[:3]}); err == nil {
+		t.Fatalf("a player who is not the planar controller activated the plane")
+	}
+
+	stack := g.Stack.Size()
+	if err := g.ActivateManaAbility(me.ID, plane.InstanceID, 0, game.ManaAbilityParams{SacrificeIDs: rocks[:3]}); err != nil {
+		t.Fatalf("ActivateManaAbility: %v", err)
+	}
+	if got := effectstest.SortedPool(me); len(got) != 5 {
+		t.Errorf("pool = %v, want {W}{U}{B}{R}{G}", got)
+	}
+	if g.Stack.Size() != stack {
+		t.Errorf("the mana ability used the stack")
+	}
+	for _, id := range rocks[:3] {
+		if g.Battlefield.Contains(id) {
+			t.Errorf("a sacrificed Food is still on the battlefield")
+		}
+	}
+	more := []uuid.UUID{rocks[3], effectstest.B12Permanent(g, me.ID, "Rock", "Artifact"), effectstest.B12Permanent(g, me.ID, "Rock", "Artifact")}
+	if err := g.ActivateManaAbility(me.ID, plane.InstanceID, 0, game.ManaAbilityParams{SacrificeIDs: more}); err == nil {
+		t.Errorf("the plane's mana ability was activated twice in one turn")
+	}
+}
+
+// The Food Court's chaos: you become the monarch; if you already are, you
+// draw a card too.
+func TestS1006FoodCourtChaosCrownsOrDraws(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006FoodCourt)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	s1006Walk(t, g, s1006FoodCourt)
+	hand := me.Hand.Size()
+	rollChaos(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	if g.Monarch != me.ID || me.Hand.Size() != hand {
+		t.Fatalf("after the first chaos: monarch %v (want me), hand %d -> %d (want no draw)", g.Monarch, hand, me.Hand.Size())
+	}
+	rollChaos(t, g, me.ID)
+	effectstest.PassPriorityAroundTable(t, g)
+	if g.Monarch != me.ID || me.Hand.Size() != hand+1 {
+		t.Errorf("after the second chaos: monarch %v, hand %d -> %d (want one draw)", g.Monarch, hand, me.Hand.Size())
 	}
 }

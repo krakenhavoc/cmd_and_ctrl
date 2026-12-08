@@ -22,8 +22,16 @@
   // controller alone (CR 901.6); each is a button under the plane's name
   // that hands Board's announce chain the plane, so the activation is the
   // ordinary `activate_ability` with the plane as source.
+  //
+  // S10-06 (CR 605.1a): a plane's mana abilities (The Food Court's
+  // "Sacrifice three Foods: Add {W}{U}{B}{R}{G}") ride the plane's
+  // `zone_mana_abilities`, to the planar controller alone; each is a
+  // button that hands Board's mana chain the plane, so the sacrifice
+  // picker and the `activate_mana_ability` are the ones a card's rows use.
+  // A mana ability needs no priority (CR 605.3a), so only the server's
+  // own reasons disable it.
 
-  import type { CardView, GameView } from "../../protocol";
+  import type { CardView, GameView, ManaAbilityView } from "../../protocol";
   import Card from "./Card.svelte";
   import { L } from "../../labels";
   import { seatColor } from "../../colors";
@@ -38,9 +46,27 @@
     // S9-02: a plane's activated ability, handed to Board's announce
     // chain. Undefined where nobody may announce (a spectator).
     onActivateAbility?: (card: CardView, abilityIndex: number) => void;
+    // S10-06: a plane's mana ability, handed to Board's mana chain.
+    // Undefined where nobody may activate (a spectator).
+    onActivateManaAbility?: (card: CardView, abilityIndex: number) => void;
   }
 
-  const { view, hasPriority = false, onActivateAbility }: Props = $props();
+  const { view, hasPriority = false, onActivateAbility, onActivateManaAbility }: Props = $props();
+
+  // Why a mana row can't be activated now, or "" when it can.
+  function manaRowBlocked(row: ManaAbilityView): string {
+    if (row.cant_activate) return row.cant_activate;
+    if (row.exhausted) return "already activated this turn";
+    if (row.condition_unmet) return "not now";
+    return "";
+  }
+
+  // The cost half of a mana row's "cost: effect" label.
+  function manaRowCost(row: ManaAbilityView): string {
+    const label = row.label ?? "";
+    const at = label.indexOf(":");
+    return at > 0 ? label.slice(0, at).trim() : label || "Activate";
+  }
 
   const pc = $derived(view.planechase ?? null);
   const faceUp = $derived<CardView[]>(pc?.face_up ?? []);
@@ -84,6 +110,24 @@
               }}
             >
               <Icon name="bolt" size={11} />{emblemAbilityCost(row)}
+            </button>
+          {/each}
+        {/if}
+        {#if onActivateManaAbility}
+          {#each card.zone_mana_abilities ?? [] as row (row.index)}
+            {@const why = manaRowBlocked(row)}
+            <button
+              type="button"
+              class="plane-ability"
+              disabled={why !== ""}
+              aria-label={L.planeAbility(card.name, manaRowCost(row))}
+              title={why === "" ? (row.label ?? "") : `${row.label ?? ""} (${why})`}
+              onclick={(e) => {
+                e.stopPropagation();
+                onActivateManaAbility(card, row.index);
+              }}
+            >
+              <Icon name="bolt" size={11} />{manaRowCost(row)}
             </button>
           {/each}
         {/if}

@@ -50,6 +50,18 @@ var defaultManaAbilityZones = []ZoneKind{ZoneBattlefield}
 // zone are each one line here on the day a printed card asks.
 var supportedManaAbilityZones = []ZoneKind{ZoneHand, ZoneGraveyard}
 
+// planarManaAbilityZone is the command zone, for a face-up PLANE's mana
+// ability alone (S10-06, The Food Court's "Sacrifice three Foods: Add
+// {W}{U}{B}{R}{G}"): CR 311.4 lets a face-up plane's activated abilities
+// be activated, and a mana ability is one (CR 605.1a). It is not in
+// supportedManaAbilityZones, whose piles are a seat's own cards walked by
+// owner: a plane is walked where its CR 602 rows are (S9-02), the face-up
+// planar cards of the planar controller — the activation path
+// (planarActivationSourceLocked), the enumerator and the view's stamp.
+// The auto-tapper does not plan it: its only printed cost sacrifices
+// other permanents, a decision the planner never makes for a player.
+const planarManaAbilityZone = ZoneCommand
+
 // ManaAbilityZones is the zones a mana ability functions from. Never
 // empty.
 func ManaAbilityZones(ab ManaAbilityShape) []ZoneKind {
@@ -95,7 +107,7 @@ func ManaAbilityDeclaresZone(ab ManaAbilityShape, zone ZoneKind) bool {
 // declare `zone`, or "" when it may. The mana sibling of
 // StaticZoneUnsupported (#1221), called by effects.Register at boot.
 func ManaAbilityZoneUnsupported(zone ZoneKind) string {
-	if zone == ZoneBattlefield {
+	if zone == ZoneBattlefield || zone == planarManaAbilityZone {
 		return ""
 	}
 	for _, z := range supportedManaAbilityZones {
@@ -103,7 +115,7 @@ func ManaAbilityZoneUnsupported(zone ZoneKind) string {
 			return ""
 		}
 	}
-	return "only the hand and the graveyard are walked for mana abilities (game.supportedManaAbilityZones); " +
+	return "only the hand, the graveyard and a face-up plane's command zone are walked for mana abilities (game.supportedManaAbilityZones); " +
 		"a zone nothing walks is a mana ability the engine would silently never offer"
 }
 

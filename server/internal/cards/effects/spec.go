@@ -2846,7 +2846,8 @@ type ManaAbility struct {
 	// hand — the zone, the exile cost and the label travel together
 	// and a declaration missing any of them is refused at boot.
 	//
-	// Only the hand and the graveyard are supported (game.supportedManaAbilityZones);
+	// Only the hand, the graveyard and, for a face-up plane, the command
+	// zone are supported (game.supportedManaAbilityZones, S10-06);
 	// Register refuses the rest, because a zone no consumer walks is
 	// a mana ability the engine would silently never offer.
 	Zones []game.ZoneKind
