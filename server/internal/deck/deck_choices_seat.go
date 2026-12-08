@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards"
 	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
 )
 
@@ -321,4 +322,38 @@ func seatFactionDragon(vals []string, c *game.Card) {
 	c.ManaCost = FactionManaCost(f)
 	c.Colors = append([]string(nil), Factions[f]...)
 	c.ColorIdentity = append([]string(nil), Factions[f]...)
+}
+
+// partnerCopyPhrase is Enolc, Perfect Clone's "If Enolc is one of two partner
+// commanders, it's a copy of your other commander except it retains its
+// name. (Including mana cost.)"
+const partnerCopyPhrase = "it's a copy of your other commander except it retains its name"
+
+// partnerCopyOf is the other commander when the i-th commander is one of two
+// and prints partnerCopyPhrase. Whether the pair may be commanders together
+// (partner, CR 702.124) is Validate's.
+func (l *List) partnerCopyOf(i int) (cards.Card, bool) {
+	if len(l.Commanders) != 2 || i < 0 || i > 1 {
+		return cards.Card{}, false
+	}
+	c, other := l.Commanders[i], l.Commanders[1-i]
+	if !strings.Contains(strings.ToLower(c.OracleText), partnerCopyPhrase) {
+		return cards.Card{}, false
+	}
+	// Two such cards would each copy the other: neither has values of its
+	// own to give, so neither is seated as a copy.
+	if strings.Contains(strings.ToLower(other.OracleText), partnerCopyPhrase) {
+		return cards.Card{}, false
+	}
+	return other, true
+}
+
+// seatPartnerCopy seats c as a copy of the other commander in every zone,
+// mana cost included, keeping its own name and its own printing's picture
+// (CR 707.9b: the exception is part of the copiable values).
+func seatPartnerCopy(c, other cards.Card) game.Card {
+	out := toGameCard(other, true)
+	out.Name = c.Name
+	out.ScryfallID = c.ID.String()
+	return out
 }

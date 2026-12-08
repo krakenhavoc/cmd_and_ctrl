@@ -382,7 +382,13 @@ func hasCompanionLine(text string) bool {
 // re-stamps them at seat time.
 func (l *List) ToGameCards() []game.Card {
 	out := make([]game.Card, 0, len(l.Commanders))
-	for _, c := range l.Commanders {
+	for i, c := range l.Commanders {
+		// S10-01: a partner commander that is a copy of the other one
+		// (Enolc, Perfect Clone; deck_choices_seat.go).
+		if other, ok := l.partnerCopyOf(i); ok {
+			out = append(out, seatPartnerCopy(c, other))
+			continue
+		}
 		out = append(out, l.seatedCard(c, true))
 	}
 	for _, c := range l.Mainboard {

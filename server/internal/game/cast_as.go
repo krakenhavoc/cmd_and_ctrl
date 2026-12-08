@@ -100,6 +100,11 @@ const (
 	// random that can produce mana of one of the card's colors" (Dakkon
 	// Blackblade Avatar): played as a land at once.
 	CastAsRandomBasicLand CastAsTo = "random_basic_land"
+	// CastAsYourCommander is "as though it was a copy of any of your
+	// commanders" (Enolc, Perfect Clone; S10-01): the catalog card of one of
+	// the caster's commanders, of their choice (the closed card-name prompt
+	// over their commanders' names).
+	CastAsYourCommander CastAsTo = "your_commander"
 )
 
 // CastAsPermission is one printed "you may cast <cards> as though they
@@ -148,6 +153,12 @@ type CastAsPermission struct {
 	// as is remembered on the source object, which may not be chosen
 	// again while it is that object.
 	NotTwice bool
+	// Self is "you may cast IT as though ..." (Enolc, Perfect Clone,
+	// S10-01): the card's own permission, which reaches that card alone,
+	// wherever its owner may begin to cast it, while it is not a commander
+	// ("If Enolc isn't a commander"). The card is its own source; no other
+	// object's permission is read from it.
+	Self bool
 }
 
 // CatalogCastAs is the catalog's cast-as permissions for a catalog key.
@@ -204,7 +215,7 @@ func castAsKindFor(to CastAsTo) SpecialActionKind {
 	switch to {
 	case CastAsNamedCard:
 		return SpecialActionCastAs
-	case CastAsSameManaCost:
+	case CastAsSameManaCost, CastAsYourCommander:
 		return SpecialActionCastAsChosen
 	case CastAsRandomBasicLand:
 		return SpecialActionPlayAsBasicLand
@@ -218,6 +229,9 @@ type castAsGrant struct {
 	perm   CastAsPermission
 	source *Card
 	slot   int
+	// allowed are the oracle IDs a CastAsYourCommander grant may cast the
+	// card as: the caster's commanders, read as the grant is gathered.
+	allowed []string
 }
 
 // castAsGrantsLocked lists the cast-as permissions in force for `player`:
@@ -236,7 +250,7 @@ func (g *Game) castAsGrantsLocked(player uuid.UUID) []castAsGrant {
 			return
 		}
 		for i, perm := range CatalogCastAs(key) {
-			if perm.Who == CastAsYou && src.Controller != player {
+			if perm.Self || (perm.Who == CastAsYou && src.Controller != player) {
 				continue
 			}
 			out = append(out, castAsGrant{perm: perm, source: src, slot: i})
@@ -320,6 +334,10 @@ func castAsTargetAllowed(gr castAsGrant, own PrintedValues, f CatalogCardFacts) 
 		if f.OracleID != gr.perm.Card {
 			return false
 		}
+	case CastAsYourCommander:
+		if !slices.Contains(gr.allowed, f.OracleID) {
+			return false
+		}
 	case CastAsSameManaCost:
 		// "Other cards": never the card itself.
 		if strings.EqualFold(strings.TrimSpace(f.Name), strings.TrimSpace(own.Name)) || !SameManaCost(f.ManaCost, own.ManaCost) {
@@ -378,7 +396,7 @@ func (g *Game) castAsOffersLocked(actor uuid.UUID, card Card, zone ZoneKind) []S
 	}
 	own := printedValuesOf(card)
 	var out []SpecialAction
-	for _, gr := range g.castAsGrantsLocked(actor) {
+	for _, gr := range g.castAsGrantsForCardLocked(actor, &card) {
 		kind := castAsKindFor(gr.perm.To)
 		if kind == "" || !g.castAsReaches(gr, own, zone) {
 			continue
@@ -442,7 +460,7 @@ func (g *Game) performCastAsLocked(p *Player, cardID uuid.UUID, kind SpecialActi
 	}
 	own := printedValuesOf(card)
 	var grants []castAsGrant
-	for _, gr := range g.castAsGrantsLocked(p.ID) {
+	for _, gr := range g.castAsGrantsForCardLocked(p.ID, ptr) {
 		if castAsKindFor(gr.perm.To) == kind && g.castAsReaches(gr, own, zone) {
 			grants = append(grants, gr)
 		}
@@ -518,7 +536,7 @@ var castAsChosenTail = RegisterTail("cast-as/chosen", func(g *Game, o TailOutcom
 	}
 	own := printedValuesOf(*card)
 	want := strings.ToLower(strings.TrimSpace(o.Tail.Word))
-	for _, gr := range g.castAsGrantsLocked(p.ID) {
+	for _, gr := range g.castAsGrantsForCardLocked(p.ID, card) {
 		if castAsKindFor(gr.perm.To) != SpecialActionCastAsChosen || !g.castAsReaches(gr, own, zone) {
 			continue
 		}
@@ -625,6 +643,11 @@ func (g *Game) checkCastAsDeclarationLocked(playerID, cardID uuid.UUID, src *Zon
 
 func (g *Game) castAsStillAllowedLocked(playerID uuid.UUID, card Card, zone ZoneKind) bool {
 	rec := card.CastAs
+	if rec.Source.ID == card.InstanceID {
+		// A card's own permission (Self): read off its own values, which
+		// the declaration put aside.
+		return g.castAsSelfStillAllowedLocked(playerID, card, zone)
+	}
 	src := g.castAsSourceLocked(rec.Source)
 	if src == nil || CatalogCastAs == nil {
 		return false
@@ -772,7 +795,7 @@ func basicLandColors(t Card) []string {
 //
 // Caller must hold g.mu.
 func (g *Game) HasCastAsPermissionLocked(player uuid.UUID) bool {
-	return len(g.castAsGrantsLocked(player)) > 0
+	return len(g.castAsGrantsLocked(player)) > 0 || g.ownsSelfCastAsCardOffHandLocked(player)
 }
 
 // castAsRows words a CardDef.CastAs slot as ability rows: each

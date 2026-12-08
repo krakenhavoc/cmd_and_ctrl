@@ -175,3 +175,31 @@ func TestFactionDragonSeatsTheFactionsManaCost(t *testing.T) {
 		t.Error("a dragonlord was accepted as a faction")
 	}
 }
+
+// Enolc, one of two partner commanders, is seated as a copy of the other,
+// mana cost included, with its own name and picture; in the 99 it is
+// itself.
+func TestEnolcPartnerCommanderIsACopyOfTheOther(t *testing.T) {
+	enolc := withText(basicLegal("Enolc, Perfect Clone", "Legendary Creature — Shapeshifter"),
+		"If Enolc is one of two partner commanders, it's a copy of your other commander except it retains its name. (Including mana cost.)\nIf Enolc isn't a commander, you may cast it as though it was a copy of any of your commanders.\nPartner (You can have two commanders if both have partner.)")
+	other := withText(basicLegal("Partner Wizard", "Legendary Creature — Human Wizard", "U"), "Partner")
+	other.ManaCost, other.Power, other.Toughness = "{2}{U}", "1", "3"
+	idx := choiceIndex(enolc, other)
+	list, cs := seatOne(t, idx, "Commander\n1 Enolc, Perfect Clone\n1 Partner Wizard\n")
+	var e game.Card
+	for _, c := range cs {
+		if c.ScryfallID == list.Commanders[0].ID.String() {
+			e = c
+		}
+	}
+	if e.Name != "Enolc, Perfect Clone" || e.ManaCost != "{2}{U}" || e.TypeLine != "Legendary Creature — Human Wizard" ||
+		e.OracleID != list.Commanders[1].OracleID.String() || !e.IsCommander || e.Power != 1 || e.Toughness != 3 {
+		t.Fatalf("seated Enolc %+v", e)
+	}
+	_, cs = seatOne(t, idx, "Commander\n1 Partner Wizard\n\nDeck\n1 Enolc, Perfect Clone\n")
+	for _, c := range cs {
+		if c.Name == "Enolc, Perfect Clone" && c.OracleID != list.Commanders[0].OracleID.String() {
+			t.Fatalf("Enolc in the 99 was seated as %s", c.OracleID)
+		}
+	}
+}

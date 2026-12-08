@@ -23,6 +23,8 @@ const (
 	s1001Bear   = "9a422c31-817d-4a86-b54b-720de3a4c50d"
 	s1001Fav    = "d0908840-684a-40fe-a066-88f0f97d010c"
 	s1001Dragon = "68a71222-aa93-465f-8f8c-73a241c88ba5"
+	s1001Enolc  = "d4b9e533-a46a-4d07-acf0-b018153e2d12"
+	s1001Cmdr   = "00000000-0000-4000-8000-00000000e001"
 )
 
 func s1001Find(g *game.Game, id uuid.UUID) game.Card {
@@ -357,5 +359,66 @@ func TestS1001FactionDragonSeatsTheFactionsCost(t *testing.T) {
 	seated := s1001Seat(t, c, "Commander\n1 The Faction Dragon {choice: Temur}\n")
 	if seated.ManaCost != "{U}{R}{G}" || !slices.Equal(seated.Colors, []string{"U", "R", "G"}) || !seated.IsCommander {
 		t.Fatalf("seated %s %v commander=%v", seated.ManaCost, seated.Colors, seated.IsCommander)
+	}
+}
+
+// --- Enolc, Perfect Clone ----------------------------------------------------
+
+func s1001EnolcGame(t *testing.T) (*game.Game, *game.Player) {
+	t.Helper()
+	s803Install(t, s803Card(s1001Cmdr, "Commander Bear", "Legendary Creature — Bear", "{1}{G}", 3, 3))
+	g := effectstest.NewCatalogGame(t)
+	me := g.Seats[0]
+	g.WithWriteLock(func() {
+		me.Command.PushTop(game.Card{InstanceID: uuid.New(), Name: "Commander Bear", TypeLine: "Legendary Creature — Bear",
+			ManaCost: "{1}{G}", Power: 3, Toughness: 3, OracleID: s1001Cmdr, IsCommander: true, Owner: me.ID, Controller: me.ID})
+	})
+	effectstest.AdvanceToMain(t, g)
+	return g, me
+}
+
+func s1001EnolcInHand(g *game.Game, p *game.Player, commander bool) uuid.UUID {
+	id := uuid.New()
+	g.WithWriteLock(func() {
+		p.Hand.PushTop(game.Card{InstanceID: id, Name: "Enolc, Perfect Clone", TypeLine: "Legendary Creature — Shapeshifter",
+			OracleID: s1001Enolc, IsCommander: commander, Owner: p.ID, Controller: p.ID})
+	})
+	return id
+}
+
+// In the 99 Enolc is cast as a copy of one of its owner's commanders: the
+// prompt offers their names only, it costs the commander's cost, and it
+// resolves as that commander.
+func TestS1001EnolcIsCastAsACopyOfYourCommander(t *testing.T) {
+	g, me := s1001EnolcGame(t)
+	enolc := s1001EnolcInHand(g, me, false)
+	if err := g.PerformSpecialAction(me.ID, enolc, game.SpecialActionCastAsChosen, game.SpecialActionParams{}); err != nil {
+		t.Fatal(err)
+	}
+	if vocab := s825Choose(t, g, me.ID, "Commander Bear"); !slices.Equal(vocab, []string{"Commander Bear"}) {
+		t.Fatalf("offered %v, want only the commander", vocab)
+	}
+	effectstest.B06AddMana(me, "G", "C")
+	if err := g.CastSpell(me.ID, enolc, game.CastSpellParams{Strict: true}); err != nil {
+		t.Fatalf("cast as the commander: %v", err)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+	if c, zone := s825Where(g, enolc); zone != game.ZoneBattlefield || c.Name != "Commander Bear" || c.Power != 3 || c.IsCommander {
+		t.Fatalf("resolved as %q %d/%d in %s (commander %v)", c.Name, c.Power, c.Toughness, zone, c.IsCommander)
+	}
+}
+
+// A commander Enolc has no such permission, and the permission is Enolc's
+// own: another card is not reached by an Enolc on the battlefield.
+func TestS1001EnolcPermissionIsItsOwnAndNotACommanders(t *testing.T) {
+	g, me := s1001EnolcGame(t)
+	cmdEnolc := s1001EnolcInHand(g, me, true)
+	if err := g.PerformSpecialAction(me.ID, cmdEnolc, game.SpecialActionCastAsChosen, game.SpecialActionParams{}); err == nil {
+		t.Error("a commander Enolc was declared as a copy of a commander")
+	}
+	effectstest.PushCatalogPermanentWithID(g, uuid.New(), me.ID, "Enolc, Perfect Clone", "Legendary Creature — Shapeshifter", s1001Enolc, false)
+	bear := s825Hand(g, me, "Some Bear", "Creature — Bear", "{1}{G}", "G")
+	if err := g.PerformSpecialAction(me.ID, bear, game.SpecialActionCastAsChosen, game.SpecialActionParams{}); err == nil {
+		t.Error("Enolc's permission reached another card")
 	}
 }
