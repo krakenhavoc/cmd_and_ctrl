@@ -759,6 +759,8 @@ func (p *Policy) payoffOf(st *state, m legal.Move) (float64, string) {
 			// evaluator prices on the card's own face; declared and not
 			// cast, it is undone at the pass. Never taken on its own.
 			return -1, "cast a card as another card"
+		case "planar_die":
+			return p.valueOfPlanarDie(st)
 		case "end_effect":
 			// #5781, CR 116.2c: ending a licid's effect (the licids) takes
 			// its Aura off the creature it was put on, which this
@@ -1496,6 +1498,26 @@ func (p *Policy) valueOfCompanion(st *state, sp specialActionParams) (float64, s
 		return v, "take companion " + c.Name
 	}
 	return v, "take companion"
+}
+
+// valueOfPlanarDie prices CR 901.9's planar die (ADR 0216 §4, #6519, a
+// follow-up to epic #4870): the first roll each turn is free, and the
+// bot takes it at the flat special-action value, so it rolls once it
+// has nothing better to do in its main phase. Each later roll costs one
+// more, and this evaluator cannot see what a chaos face or a planeswalk
+// is worth, so a roll the wire prices above {0} is never taken: the bot
+// would otherwise tap its lands into the die turn after turn. The
+// enumerator offers the move only in the bot's own main phase with
+// priority and an empty stack; the price reads the die cost the view
+// carries (PlanechaseView.DieCost), already through the CR 601.2f pass.
+func (p *Policy) valueOfPlanarDie(st *state) (float64, string) {
+	if st.view == nil || st.view.Planechase == nil {
+		return -1, "planar die: no planar state"
+	}
+	if cost := st.view.Planechase.DieCost; cost != "{0}" {
+		return -1, "planar die costs " + cost
+	}
+	return p.cfg.SpecialActionValue, "roll the free planar die"
 }
 
 // valueOfUnlock prices the CR 709.5e unlock special action (ADR 0103,
