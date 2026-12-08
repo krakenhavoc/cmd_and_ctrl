@@ -932,6 +932,7 @@ castfollowup share-the-spoils-played
 castfollowup soundwave/convert-if-cast
 castfollowup spellweaver-volute-exile-and-reattach
 castfollowup summon-brynhildr-gestalt-haste
+castfollowup the-mysterious-sphere/creature-gains-haste-and-sacrifice
 choose any-player-each/cleansing-destroy
 choose any-player-each/killing-wave-sacrifice
 choose avatar-b30/azula-experience-after-discard
@@ -7814,6 +7815,7 @@ tail then/the-key-to-the-vault-bottom-then-cast
 tail then/the-king-of-grixis-sacrificed
 tail then/the-misty-mountains-cold-dragon
 tail then/the-mouth-of-sauron-milled
+tail then/the-mysterious-sphere-copies
 tail then/the-neutrinos-return-attacking
 tail then/the-ring-goes-south-reveal
 tail then/the-stone-brain-draw
