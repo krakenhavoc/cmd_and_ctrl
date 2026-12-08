@@ -14,26 +14,25 @@ import (
 // (#6479): the Intensity cards on seam S7-14 (game/intensity.go).
 
 const (
-	f188Minthara   = "587fb8c0-ba33-4c5e-9ab3-dc75eb30da5f"
-	f188Discharge  = "cdbe8211-1d52-4857-8ed8-134a46095168"
-	f188Cygnet     = "8562a27c-f858-460c-a57e-2a45edb668b3"
-	f188Skull      = "323b642e-d709-4768-a130-30b4389c66e2"
-	f188Hellion    = "b78dd31f-cc1e-4e7e-8930-dd3378dcb772"
-	f188Jarsyl     = "a38ee1da-bdc7-4893-88f6-d23ed30b7418"
-	f188Piece      = "bdf4c82b-b3bd-4d57-8c2c-c99f1270577a"
-	f188Amulet     = "b1e650eb-aa18-4fda-bb8d-9c60ffc9d136"
-	f188Drix       = "c1d9e7c8-008b-4043-908e-cf64d690628f"
-	f188Colossal   = "8e4d8bf5-2b67-4ef8-b83d-2324070d7d49"
-	f189Hymn       = "7c71821d-2ac2-4fcd-b672-d4ce4a83cdb8"
-	f189Legion     = "92b44644-cd7b-4568-911c-8a0fdccf4882"
-	f189Mycelic    = "c271c1c2-d7b8-4aef-9bd4-59d641afd595"
-	f189Shanty     = "aab3b43f-dea4-42c6-abaa-55b3a914259a"
-	f189Ogre       = "7eb3d5af-c455-441b-9b8c-1bce45ea4b46"
-	f189Runaway    = "89036ad4-0b21-470c-8dd5-49e0351cf2f3"
-	f189Arek       = "ea1130c0-0bf1-47e6-a475-c5eaeddbbba1"
-	f189Teysa      = "65213e52-3f49-42d9-92b2-a97b3943d6c7"
-	f189Summitfest = "dcbe6911-0071-4305-a9f5-3396ce4f5618"
-	f189Sentinel   = "93d28a2f-b559-47a6-8e89-cc09e50e54bf"
+	f188Minthara  = "587fb8c0-ba33-4c5e-9ab3-dc75eb30da5f"
+	f188Discharge = "cdbe8211-1d52-4857-8ed8-134a46095168"
+	f188Cygnet    = "8562a27c-f858-460c-a57e-2a45edb668b3"
+	f188Skull     = "323b642e-d709-4768-a130-30b4389c66e2"
+	f188Hellion   = "b78dd31f-cc1e-4e7e-8930-dd3378dcb772"
+	f188Jarsyl    = "a38ee1da-bdc7-4893-88f6-d23ed30b7418"
+	f188Piece     = "bdf4c82b-b3bd-4d57-8c2c-c99f1270577a"
+	f188Amulet    = "b1e650eb-aa18-4fda-bb8d-9c60ffc9d136"
+	f188Drix      = "c1d9e7c8-008b-4043-908e-cf64d690628f"
+	f188Colossal  = "8e4d8bf5-2b67-4ef8-b83d-2324070d7d49"
+	f189Hymn      = "7c71821d-2ac2-4fcd-b672-d4ce4a83cdb8"
+	f189Legion    = "92b44644-cd7b-4568-911c-8a0fdccf4882"
+	f189Mycelic   = "c271c1c2-d7b8-4aef-9bd4-59d641afd595"
+	f189Shanty    = "aab3b43f-dea4-42c6-abaa-55b3a914259a"
+	f189Ogre      = "7eb3d5af-c455-441b-9b8c-1bce45ea4b46"
+	f189Runaway   = "89036ad4-0b21-470c-8dd5-49e0351cf2f3"
+	f189Arek      = "ea1130c0-0bf1-47e6-a475-c5eaeddbbba1"
+	f189Teysa     = "65213e52-3f49-42d9-92b2-a97b3943d6c7"
+	f189Sentinel  = "93d28a2f-b559-47a6-8e89-cc09e50e54bf"
 )
 
 func TestF188F189IntensityCardsAreRegisteredFull(t *testing.T) {
@@ -64,7 +63,9 @@ func TestF188F189IntensityCardsAreRegisteredFull(t *testing.T) {
 		}
 	}
 	// Skipped with their clause (see the batch's commit message).
-	for _, oracle := range []string{f188Cygnet, f189Summitfest} {
+	// Summitfest Closing Ceremony was built by S82 GAP9 seam S9-22
+	// (summitfest_closing_ceremony_test.go).
+	for _, oracle := range []string{f188Cygnet} {
 		if _, ok := effects.Lookup(oracle); ok {
 			t.Errorf("%s is registered but was skipped", oracle)
 		}

@@ -5524,6 +5524,7 @@ followUpParks[].then.permission.maxSpellManaValueCountersOnSource	string
 followUpParks[].then.permission.minSpellManaValue	number:int
 followUpParks[].then.permission.notBeforeSeq	number:int
 followUpParks[].then.permission.notBeforeTurn	number:int
+followUpParks[].then.permission.onAdventure	bool
 followUpParks[].then.permission.perType	array
 followUpParks[].then.permission.perTypeUsed	array
 followUpParks[].then.permission.perTypeUsed[]	string
@@ -6363,6 +6364,7 @@ frozenEntries[].event.counterTail.then.permission.maxSpellManaValueCountersOnSou
 frozenEntries[].event.counterTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.counterTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.counterTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.counterTail.then.permission.onAdventure	bool
 frozenEntries[].event.counterTail.then.permission.perType	array
 frozenEntries[].event.counterTail.then.permission.perTypeUsed	array
 frozenEntries[].event.counterTail.then.permission.perTypeUsed[]	string
@@ -7176,6 +7178,7 @@ frozenEntries[].event.damageTail.each.each.permission.maxSpellManaValueCountersO
 frozenEntries[].event.damageTail.each.each.permission.minSpellManaValue	number:int
 frozenEntries[].event.damageTail.each.each.permission.notBeforeSeq	number:int
 frozenEntries[].event.damageTail.each.each.permission.notBeforeTurn	number:int
+frozenEntries[].event.damageTail.each.each.permission.onAdventure	bool
 frozenEntries[].event.damageTail.each.each.permission.perType	array
 frozenEntries[].event.damageTail.each.each.permission.perTypeUsed	array
 frozenEntries[].event.damageTail.each.each.permission.perTypeUsed[]	string
@@ -7980,6 +7983,7 @@ frozenEntries[].event.damageTail.each.then.permission.maxSpellManaValueCountersO
 frozenEntries[].event.damageTail.each.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.damageTail.each.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.damageTail.each.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.damageTail.each.then.permission.onAdventure	bool
 frozenEntries[].event.damageTail.each.then.permission.perType	array
 frozenEntries[].event.damageTail.each.then.permission.perTypeUsed	array
 frozenEntries[].event.damageTail.each.then.permission.perTypeUsed[]	string
@@ -9193,6 +9197,7 @@ frozenEntries[].event.damageTail.then.permission.maxSpellManaValueCountersOnSour
 frozenEntries[].event.damageTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.damageTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.damageTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.damageTail.then.permission.onAdventure	bool
 frozenEntries[].event.damageTail.then.permission.perType	array
 frozenEntries[].event.damageTail.then.permission.perTypeUsed	array
 frozenEntries[].event.damageTail.then.permission.perTypeUsed[]	string
@@ -10160,6 +10165,7 @@ frozenEntries[].event.entryTail.batch.discard.legs.then.permission.maxSpellManaV
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.entryTail.batch.discard.legs.then.permission.onAdventure	bool
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.perType	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.perTypeUsed	array
 frozenEntries[].event.entryTail.batch.discard.legs.then.permission.perTypeUsed[]	string
@@ -11045,6 +11051,7 @@ frozenEntries[].event.entryTail.batch.then.permission.maxSpellManaValueCountersO
 frozenEntries[].event.entryTail.batch.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.entryTail.batch.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.entryTail.batch.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.entryTail.batch.then.permission.onAdventure	bool
 frozenEntries[].event.entryTail.batch.then.permission.perType	array
 frozenEntries[].event.entryTail.batch.then.permission.perTypeUsed	array
 frozenEntries[].event.entryTail.batch.then.permission.perTypeUsed[]	string
@@ -11849,6 +11856,7 @@ frozenEntries[].event.entryTail.keyed.permission.maxSpellManaValueCountersOnSour
 frozenEntries[].event.entryTail.keyed.permission.minSpellManaValue	number:int
 frozenEntries[].event.entryTail.keyed.permission.notBeforeSeq	number:int
 frozenEntries[].event.entryTail.keyed.permission.notBeforeTurn	number:int
+frozenEntries[].event.entryTail.keyed.permission.onAdventure	bool
 frozenEntries[].event.entryTail.keyed.permission.perType	array
 frozenEntries[].event.entryTail.keyed.permission.perTypeUsed	array
 frozenEntries[].event.entryTail.keyed.permission.perTypeUsed[]	string
@@ -12689,6 +12697,7 @@ frozenEntries[].event.entryTail.search.spec.thenTail.permission.maxSpellManaValu
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.minSpellManaValue	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.notBeforeSeq	number:int
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.notBeforeTurn	number:int
+frozenEntries[].event.entryTail.search.spec.thenTail.permission.onAdventure	bool
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.perType	array
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.perTypeUsed	array
 frozenEntries[].event.entryTail.search.spec.thenTail.permission.perTypeUsed[]	string
@@ -13515,6 +13524,7 @@ frozenEntries[].event.entryTail.tokens.then.permission.maxSpellManaValueCounters
 frozenEntries[].event.entryTail.tokens.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.entryTail.tokens.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.entryTail.tokens.then.permission.onAdventure	bool
 frozenEntries[].event.entryTail.tokens.then.permission.perType	array
 frozenEntries[].event.entryTail.tokens.then.permission.perTypeUsed	array
 frozenEntries[].event.entryTail.tokens.then.permission.perTypeUsed[]	string
@@ -15349,6 +15359,7 @@ frozenEntries[].event.keywordActionTail.then.permission.maxSpellManaValueCounter
 frozenEntries[].event.keywordActionTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.keywordActionTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.keywordActionTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.keywordActionTail.then.permission.onAdventure	bool
 frozenEntries[].event.keywordActionTail.then.permission.perType	array
 frozenEntries[].event.keywordActionTail.then.permission.perTypeUsed	array
 frozenEntries[].event.keywordActionTail.then.permission.perTypeUsed[]	string
@@ -16182,6 +16193,7 @@ frozenEntries[].event.lifeTail.each.then.permission.maxSpellManaValueCountersOnS
 frozenEntries[].event.lifeTail.each.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.lifeTail.each.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.lifeTail.each.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.lifeTail.each.then.permission.onAdventure	bool
 frozenEntries[].event.lifeTail.each.then.permission.perType	array
 frozenEntries[].event.lifeTail.each.then.permission.perTypeUsed	array
 frozenEntries[].event.lifeTail.each.then.permission.perTypeUsed[]	string
@@ -16989,6 +17001,7 @@ frozenEntries[].event.lifeTail.then.permission.maxSpellManaValueCountersOnSource
 frozenEntries[].event.lifeTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.lifeTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.lifeTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.lifeTail.then.permission.onAdventure	bool
 frozenEntries[].event.lifeTail.then.permission.perType	array
 frozenEntries[].event.lifeTail.then.permission.perTypeUsed	array
 frozenEntries[].event.lifeTail.then.permission.perTypeUsed[]	string
@@ -19802,6 +19815,7 @@ frozenEntries[].event.millTail.run.then.permission.maxSpellManaValueCountersOnSo
 frozenEntries[].event.millTail.run.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.millTail.run.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.millTail.run.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.millTail.run.then.permission.onAdventure	bool
 frozenEntries[].event.millTail.run.then.permission.perType	array
 frozenEntries[].event.millTail.run.then.permission.perTypeUsed	array
 frozenEntries[].event.millTail.run.then.permission.perTypeUsed[]	string
@@ -20604,6 +20618,7 @@ frozenEntries[].event.millTail.then.permission.maxSpellManaValueCountersOnSource
 frozenEntries[].event.millTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.millTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.millTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.millTail.then.permission.onAdventure	bool
 frozenEntries[].event.millTail.then.permission.perType	array
 frozenEntries[].event.millTail.then.permission.perTypeUsed	array
 frozenEntries[].event.millTail.then.permission.perTypeUsed[]	string
@@ -23274,6 +23289,7 @@ frozenEntries[].event.tokenTail.then.permission.maxSpellManaValueCountersOnSourc
 frozenEntries[].event.tokenTail.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.tokenTail.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.tokenTail.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.tokenTail.then.permission.onAdventure	bool
 frozenEntries[].event.tokenTail.then.permission.perType	array
 frozenEntries[].event.tokenTail.then.permission.perTypeUsed	array
 frozenEntries[].event.tokenTail.then.permission.perTypeUsed[]	string
@@ -27117,6 +27133,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.maxSpellManaValue
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.onAdventure	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.perType	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.perTypeUsed	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.then.permission.perTypeUsed[]	string
@@ -27957,6 +27974,7 @@ frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.maxSpellMan
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.minSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.notBeforeSeq	number:int
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.notBeforeTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.onAdventure	bool
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.perType	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed	array
 frozenEntries[].event.zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed[]	string
@@ -28759,6 +28777,7 @@ frozenEntries[].event.zoneRoute.batchLegs.then.permission.maxSpellManaValueCount
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.zoneRoute.batchLegs.then.permission.onAdventure	bool
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.perType	array
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.perTypeUsed	array
 frozenEntries[].event.zoneRoute.batchLegs.then.permission.perTypeUsed[]	string
@@ -29581,6 +29600,7 @@ frozenEntries[].event.zoneRoute.discardLegs.then.permission.maxSpellManaValueCou
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.zoneRoute.discardLegs.then.permission.onAdventure	bool
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.perType	array
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.perTypeUsed	array
 frozenEntries[].event.zoneRoute.discardLegs.then.permission.perTypeUsed[]	string
@@ -30480,6 +30500,7 @@ frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.maxSpellManaValueCo
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.minSpellManaValue	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.notBeforeSeq	number:int
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.notBeforeTurn	number:int
+frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.onAdventure	bool
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.perType	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.perTypeUsed	array
 frozenEntries[].event.zoneRoute.faceDownLegs.then.permission.perTypeUsed[]	string
@@ -38267,6 +38288,7 @@ movesAwaitingTokens[].counterTail.then.permission.maxSpellManaValueCountersOnSou
 movesAwaitingTokens[].counterTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].counterTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].counterTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].counterTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].counterTail.then.permission.perType	array
 movesAwaitingTokens[].counterTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].counterTail.then.permission.perTypeUsed[]	string
@@ -39080,6 +39102,7 @@ movesAwaitingTokens[].damageTail.each.each.permission.maxSpellManaValueCountersO
 movesAwaitingTokens[].damageTail.each.each.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].damageTail.each.each.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].damageTail.each.each.permission.onAdventure	bool
 movesAwaitingTokens[].damageTail.each.each.permission.perType	array
 movesAwaitingTokens[].damageTail.each.each.permission.perTypeUsed	array
 movesAwaitingTokens[].damageTail.each.each.permission.perTypeUsed[]	string
@@ -39884,6 +39907,7 @@ movesAwaitingTokens[].damageTail.each.then.permission.maxSpellManaValueCountersO
 movesAwaitingTokens[].damageTail.each.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].damageTail.each.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].damageTail.each.then.permission.onAdventure	bool
 movesAwaitingTokens[].damageTail.each.then.permission.perType	array
 movesAwaitingTokens[].damageTail.each.then.permission.perTypeUsed	array
 movesAwaitingTokens[].damageTail.each.then.permission.perTypeUsed[]	string
@@ -41097,6 +41121,7 @@ movesAwaitingTokens[].damageTail.then.permission.maxSpellManaValueCountersOnSour
 movesAwaitingTokens[].damageTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].damageTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].damageTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].damageTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].damageTail.then.permission.perType	array
 movesAwaitingTokens[].damageTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].damageTail.then.permission.perTypeUsed[]	string
@@ -42064,6 +42089,7 @@ movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.maxSpellManaV
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.onAdventure	bool
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.perType	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.perTypeUsed	array
 movesAwaitingTokens[].entryTail.batch.discard.legs.then.permission.perTypeUsed[]	string
@@ -42949,6 +42975,7 @@ movesAwaitingTokens[].entryTail.batch.then.permission.maxSpellManaValueCountersO
 movesAwaitingTokens[].entryTail.batch.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].entryTail.batch.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].entryTail.batch.then.permission.onAdventure	bool
 movesAwaitingTokens[].entryTail.batch.then.permission.perType	array
 movesAwaitingTokens[].entryTail.batch.then.permission.perTypeUsed	array
 movesAwaitingTokens[].entryTail.batch.then.permission.perTypeUsed[]	string
@@ -43753,6 +43780,7 @@ movesAwaitingTokens[].entryTail.keyed.permission.maxSpellManaValueCountersOnSour
 movesAwaitingTokens[].entryTail.keyed.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].entryTail.keyed.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].entryTail.keyed.permission.onAdventure	bool
 movesAwaitingTokens[].entryTail.keyed.permission.perType	array
 movesAwaitingTokens[].entryTail.keyed.permission.perTypeUsed	array
 movesAwaitingTokens[].entryTail.keyed.permission.perTypeUsed[]	string
@@ -44593,6 +44621,7 @@ movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.maxSpellManaValu
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.onAdventure	bool
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.perType	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.perTypeUsed	array
 movesAwaitingTokens[].entryTail.search.spec.thenTail.permission.perTypeUsed[]	string
@@ -45419,6 +45448,7 @@ movesAwaitingTokens[].entryTail.tokens.then.permission.maxSpellManaValueCounters
 movesAwaitingTokens[].entryTail.tokens.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].entryTail.tokens.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].entryTail.tokens.then.permission.onAdventure	bool
 movesAwaitingTokens[].entryTail.tokens.then.permission.perType	array
 movesAwaitingTokens[].entryTail.tokens.then.permission.perTypeUsed	array
 movesAwaitingTokens[].entryTail.tokens.then.permission.perTypeUsed[]	string
@@ -47253,6 +47283,7 @@ movesAwaitingTokens[].keywordActionTail.then.permission.maxSpellManaValueCounter
 movesAwaitingTokens[].keywordActionTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].keywordActionTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].keywordActionTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].keywordActionTail.then.permission.perType	array
 movesAwaitingTokens[].keywordActionTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].keywordActionTail.then.permission.perTypeUsed[]	string
@@ -48086,6 +48117,7 @@ movesAwaitingTokens[].lifeTail.each.then.permission.maxSpellManaValueCountersOnS
 movesAwaitingTokens[].lifeTail.each.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].lifeTail.each.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].lifeTail.each.then.permission.onAdventure	bool
 movesAwaitingTokens[].lifeTail.each.then.permission.perType	array
 movesAwaitingTokens[].lifeTail.each.then.permission.perTypeUsed	array
 movesAwaitingTokens[].lifeTail.each.then.permission.perTypeUsed[]	string
@@ -48893,6 +48925,7 @@ movesAwaitingTokens[].lifeTail.then.permission.maxSpellManaValueCountersOnSource
 movesAwaitingTokens[].lifeTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].lifeTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].lifeTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].lifeTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].lifeTail.then.permission.perType	array
 movesAwaitingTokens[].lifeTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].lifeTail.then.permission.perTypeUsed[]	string
@@ -51706,6 +51739,7 @@ movesAwaitingTokens[].millTail.run.then.permission.maxSpellManaValueCountersOnSo
 movesAwaitingTokens[].millTail.run.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].millTail.run.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].millTail.run.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].millTail.run.then.permission.onAdventure	bool
 movesAwaitingTokens[].millTail.run.then.permission.perType	array
 movesAwaitingTokens[].millTail.run.then.permission.perTypeUsed	array
 movesAwaitingTokens[].millTail.run.then.permission.perTypeUsed[]	string
@@ -52508,6 +52542,7 @@ movesAwaitingTokens[].millTail.then.permission.maxSpellManaValueCountersOnSource
 movesAwaitingTokens[].millTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].millTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].millTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].millTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].millTail.then.permission.perType	array
 movesAwaitingTokens[].millTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].millTail.then.permission.perTypeUsed[]	string
@@ -55178,6 +55213,7 @@ movesAwaitingTokens[].tokenTail.then.permission.maxSpellManaValueCountersOnSourc
 movesAwaitingTokens[].tokenTail.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].tokenTail.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].tokenTail.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].tokenTail.then.permission.onAdventure	bool
 movesAwaitingTokens[].tokenTail.then.permission.perType	array
 movesAwaitingTokens[].tokenTail.then.permission.perTypeUsed	array
 movesAwaitingTokens[].tokenTail.then.permission.perTypeUsed[]	string
@@ -59021,6 +59057,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.maxSpellManaValue
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.onAdventure	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.perType	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.perTypeUsed	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.then.permission.perTypeUsed[]	string
@@ -59861,6 +59898,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.maxSpellMan
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.onAdventure	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.perType	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed	array
 movesAwaitingTokens[].zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed[]	string
@@ -60663,6 +60701,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.maxSpellManaValueCount
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.onAdventure	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.perType	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.perTypeUsed	array
 movesAwaitingTokens[].zoneRoute.batchLegs.then.permission.perTypeUsed[]	string
@@ -61485,6 +61524,7 @@ movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.maxSpellManaValueCou
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.onAdventure	bool
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.perType	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.perTypeUsed	array
 movesAwaitingTokens[].zoneRoute.discardLegs.then.permission.perTypeUsed[]	string
@@ -62384,6 +62424,7 @@ movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.maxSpellManaValueCo
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.minSpellManaValue	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.notBeforeSeq	number:int
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.notBeforeTurn	number:int
+movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.onAdventure	bool
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.perType	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.perTypeUsed	array
 movesAwaitingTokens[].zoneRoute.faceDownLegs.then.permission.perTypeUsed[]	string
@@ -67961,6 +68002,7 @@ pendingChoices[].attackSplit.tail.permission.maxSpellManaValueCountersOnSource	s
 pendingChoices[].attackSplit.tail.permission.minSpellManaValue	number:int
 pendingChoices[].attackSplit.tail.permission.notBeforeSeq	number:int
 pendingChoices[].attackSplit.tail.permission.notBeforeTurn	number:int
+pendingChoices[].attackSplit.tail.permission.onAdventure	bool
 pendingChoices[].attackSplit.tail.permission.perType	array
 pendingChoices[].attackSplit.tail.permission.perTypeUsed	array
 pendingChoices[].attackSplit.tail.permission.perTypeUsed[]	string
@@ -71752,6 +71794,7 @@ pendingChoices[].diceRoll.then.permission.maxSpellManaValueCountersOnSource	stri
 pendingChoices[].diceRoll.then.permission.minSpellManaValue	number:int
 pendingChoices[].diceRoll.then.permission.notBeforeSeq	number:int
 pendingChoices[].diceRoll.then.permission.notBeforeTurn	number:int
+pendingChoices[].diceRoll.then.permission.onAdventure	bool
 pendingChoices[].diceRoll.then.permission.perType	array
 pendingChoices[].diceRoll.then.permission.perTypeUsed	array
 pendingChoices[].diceRoll.then.permission.perTypeUsed[]	string
@@ -73412,6 +73455,7 @@ pendingChoices[].divideShield.walk.each.permission.maxSpellManaValueCountersOnSo
 pendingChoices[].divideShield.walk.each.permission.minSpellManaValue	number:int
 pendingChoices[].divideShield.walk.each.permission.notBeforeSeq	number:int
 pendingChoices[].divideShield.walk.each.permission.notBeforeTurn	number:int
+pendingChoices[].divideShield.walk.each.permission.onAdventure	bool
 pendingChoices[].divideShield.walk.each.permission.perType	array
 pendingChoices[].divideShield.walk.each.permission.perTypeUsed	array
 pendingChoices[].divideShield.walk.each.permission.perTypeUsed[]	string
@@ -74216,6 +74260,7 @@ pendingChoices[].divideShield.walk.then.permission.maxSpellManaValueCountersOnSo
 pendingChoices[].divideShield.walk.then.permission.minSpellManaValue	number:int
 pendingChoices[].divideShield.walk.then.permission.notBeforeSeq	number:int
 pendingChoices[].divideShield.walk.then.permission.notBeforeTurn	number:int
+pendingChoices[].divideShield.walk.then.permission.onAdventure	bool
 pendingChoices[].divideShield.walk.then.permission.perType	array
 pendingChoices[].divideShield.walk.then.permission.perTypeUsed	array
 pendingChoices[].divideShield.walk.then.permission.perTypeUsed[]	string
@@ -75026,6 +75071,7 @@ pendingChoices[].libraryOrder.then.permission.maxSpellManaValueCountersOnSource	
 pendingChoices[].libraryOrder.then.permission.minSpellManaValue	number:int
 pendingChoices[].libraryOrder.then.permission.notBeforeSeq	number:int
 pendingChoices[].libraryOrder.then.permission.notBeforeTurn	number:int
+pendingChoices[].libraryOrder.then.permission.onAdventure	bool
 pendingChoices[].libraryOrder.then.permission.perType	array
 pendingChoices[].libraryOrder.then.permission.perTypeUsed	array
 pendingChoices[].libraryOrder.then.permission.perTypeUsed[]	string
@@ -75896,6 +75942,7 @@ pendingChoices[].nameThen.permission.maxSpellManaValueCountersOnSource	string
 pendingChoices[].nameThen.permission.minSpellManaValue	number:int
 pendingChoices[].nameThen.permission.notBeforeSeq	number:int
 pendingChoices[].nameThen.permission.notBeforeTurn	number:int
+pendingChoices[].nameThen.permission.onAdventure	bool
 pendingChoices[].nameThen.permission.perType	array
 pendingChoices[].nameThen.permission.perTypeUsed	array
 pendingChoices[].nameThen.permission.perTypeUsed[]	string
@@ -77251,6 +77298,7 @@ pendingChoices[].pickTail.permission.maxSpellManaValueCountersOnSource	string
 pendingChoices[].pickTail.permission.minSpellManaValue	number:int
 pendingChoices[].pickTail.permission.notBeforeSeq	number:int
 pendingChoices[].pickTail.permission.notBeforeTurn	number:int
+pendingChoices[].pickTail.permission.onAdventure	bool
 pendingChoices[].pickTail.permission.perType	array
 pendingChoices[].pickTail.permission.perTypeUsed	array
 pendingChoices[].pickTail.permission.perTypeUsed[]	string
@@ -78105,6 +78153,7 @@ pendingChoices[].replacementResume.event.counterTail.then.permission.maxSpellMan
 pendingChoices[].replacementResume.event.counterTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.counterTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.counterTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.counterTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.counterTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.counterTail.then.permission.perTypeUsed[]	string
@@ -78918,6 +78967,7 @@ pendingChoices[].replacementResume.event.damageTail.each.each.permission.maxSpel
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.damageTail.each.each.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.perType	array
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.damageTail.each.each.permission.perTypeUsed[]	string
@@ -79722,6 +79772,7 @@ pendingChoices[].replacementResume.event.damageTail.each.then.permission.maxSpel
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.damageTail.each.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.perType	array
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.damageTail.each.then.permission.perTypeUsed[]	string
@@ -80935,6 +80986,7 @@ pendingChoices[].replacementResume.event.damageTail.then.permission.maxSpellMana
 pendingChoices[].replacementResume.event.damageTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.damageTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.damageTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.damageTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.damageTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.damageTail.then.permission.perTypeUsed[]	string
@@ -81902,6 +81954,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permi
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.perType	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.entryTail.batch.discard.legs.then.permission.perTypeUsed[]	string
@@ -82787,6 +82840,7 @@ pendingChoices[].replacementResume.event.entryTail.batch.then.permission.maxSpel
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.batch.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.perType	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.entryTail.batch.then.permission.perTypeUsed[]	string
@@ -83591,6 +83645,7 @@ pendingChoices[].replacementResume.event.entryTail.keyed.permission.maxSpellMana
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.keyed.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.perType	array
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.entryTail.keyed.permission.perTypeUsed[]	string
@@ -84431,6 +84486,7 @@ pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permissi
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.perType	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.entryTail.search.spec.thenTail.permission.perTypeUsed[]	string
@@ -85257,6 +85313,7 @@ pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.maxSpe
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.perType	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.entryTail.tokens.then.permission.perTypeUsed[]	string
@@ -87091,6 +87148,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.then.permission.maxSp
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.keywordActionTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.keywordActionTail.then.permission.perTypeUsed[]	string
@@ -87924,6 +87982,7 @@ pendingChoices[].replacementResume.event.lifeTail.each.then.permission.maxSpellM
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.lifeTail.each.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.perType	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.lifeTail.each.then.permission.perTypeUsed[]	string
@@ -88731,6 +88790,7 @@ pendingChoices[].replacementResume.event.lifeTail.then.permission.maxSpellManaVa
 pendingChoices[].replacementResume.event.lifeTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.lifeTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.lifeTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.lifeTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.lifeTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.lifeTail.then.permission.perTypeUsed[]	string
@@ -91544,6 +91604,7 @@ pendingChoices[].replacementResume.event.millTail.run.then.permission.maxSpellMa
 pendingChoices[].replacementResume.event.millTail.run.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.millTail.run.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.millTail.run.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.millTail.run.then.permission.perType	array
 pendingChoices[].replacementResume.event.millTail.run.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.millTail.run.then.permission.perTypeUsed[]	string
@@ -92346,6 +92407,7 @@ pendingChoices[].replacementResume.event.millTail.then.permission.maxSpellManaVa
 pendingChoices[].replacementResume.event.millTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.millTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.millTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.millTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.millTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.millTail.then.permission.perTypeUsed[]	string
@@ -95016,6 +95078,7 @@ pendingChoices[].replacementResume.event.tokenTail.then.permission.maxSpellManaV
 pendingChoices[].replacementResume.event.tokenTail.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.tokenTail.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.tokenTail.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.tokenTail.then.permission.perType	array
 pendingChoices[].replacementResume.event.tokenTail.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.tokenTail.then.permission.perTypeUsed[]	string
@@ -98859,6 +98922,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permissio
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.perType	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.then.permission.perTypeUsed[]	string
@@ -99699,6 +99763,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.per
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.perType	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.search.thenTail.permission.perTypeUsed[]	string
@@ -100501,6 +100566,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.max
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.perType	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.then.permission.perTypeUsed[]	string
@@ -101323,6 +101389,7 @@ pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.m
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.perType	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.zoneRoute.discardLegs.then.permission.perTypeUsed[]	string
@@ -102222,6 +102289,7 @@ pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.minSpellManaValue	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.notBeforeSeq	number:int
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.notBeforeTurn	number:int
+pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.onAdventure	bool
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.perType	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.perTypeUsed	array
 pendingChoices[].replacementResume.event.zoneRoute.faceDownLegs.then.permission.perTypeUsed[]	string
@@ -104060,6 +104128,7 @@ pendingChoices[].scryThen.permission.maxSpellManaValueCountersOnSource	string
 pendingChoices[].scryThen.permission.minSpellManaValue	number:int
 pendingChoices[].scryThen.permission.notBeforeSeq	number:int
 pendingChoices[].scryThen.permission.notBeforeTurn	number:int
+pendingChoices[].scryThen.permission.onAdventure	bool
 pendingChoices[].scryThen.permission.perType	array
 pendingChoices[].scryThen.permission.perTypeUsed	array
 pendingChoices[].scryThen.permission.perTypeUsed[]	string
@@ -104917,6 +104986,7 @@ pendingChoices[].searchPrompt.spec.thenTail.permission.maxSpellManaValueCounters
 pendingChoices[].searchPrompt.spec.thenTail.permission.minSpellManaValue	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.notBeforeSeq	number:int
 pendingChoices[].searchPrompt.spec.thenTail.permission.notBeforeTurn	number:int
+pendingChoices[].searchPrompt.spec.thenTail.permission.onAdventure	bool
 pendingChoices[].searchPrompt.spec.thenTail.permission.perType	array
 pendingChoices[].searchPrompt.spec.thenTail.permission.perTypeUsed	array
 pendingChoices[].searchPrompt.spec.thenTail.permission.perTypeUsed[]	string
@@ -115858,6 +115928,7 @@ seats[].castPermissions[].maxSpellManaValueCountersOnSource	string
 seats[].castPermissions[].minSpellManaValue	number:int
 seats[].castPermissions[].notBeforeSeq	number:int
 seats[].castPermissions[].notBeforeTurn	number:int
+seats[].castPermissions[].onAdventure	bool
 seats[].castPermissions[].perType	array
 seats[].castPermissions[].perTypeUsed	array
 seats[].castPermissions[].perTypeUsed[]	string

@@ -199,6 +199,7 @@ body delayed/gap7-f084-swashbuckler-return
 body delayed/gap7-f113-alora-scout-return
 body delayed/gap7-f113-alora-thief-return
 body delayed/gap7-f120-housemeld-return
+body delayed/im-going-on-an-adventure-explores
 body delayed/old-b443-return-this-card-transformed
 body delayed/old-b846-seraph-return
 body delayed/s82-old-b905-cyclopean-tomb-upkeep
@@ -2697,6 +2698,7 @@ condition combat/vigorous-charge-creature-dealt-combat-damage
 condition combat/your-creature-hit-a-player
 condition combat/your-creature-hit-a-player-or-planeswalker
 condition combat/your-creature-hit-the-player
+condition condition/im-going-on-an-adventure-enters
 condition damage/a-creature-combat-to-you
 condition damage/a-creature-deals-combat-damage-to-this-planeswalker
 condition damage/acidic-dagger-non-wall
@@ -5423,6 +5425,7 @@ tail card-name/s82-old-d107-cranial-extraction
 tail card-name/svega-copy
 tail card-name/the-meld-hound-new-name
 tail card-name/wood-sage-reveal
+tail card-tail/im-going-on-an-adventure-exiled
 tail card/break-the-spell-draw
 tail card/cosmic-horror-damage
 tail card/deepfathom-echo-then

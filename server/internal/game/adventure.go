@@ -220,6 +220,8 @@ func (g *Game) grantAdventureCastFromExileLocked(cardID, player uuid.UUID) {
 			// Adventure half cannot be recast.
 			CastOnly: !adventureMainHalfIsLand(exiled),
 			Label:    "Adventure — cast " + exiled.Name + " from exile",
+			// S9-22: the card is on an adventure (adventure_status.go).
+			OnAdventure: true,
 		}, []Card{exiled})
 		return
 	}
