@@ -996,4 +996,7 @@ var TokenTable = map[string]game.Card{
 	// Fblthp Toy artifact creature token" (no colour given: colourless).
 	"1/1 colorless Toy artifact creature named Fblthp": {Name: "Fblthp", TypeLine: "Token Artifact Creature — Toy", Power: 1, Toughness: 1},
 	"1/1 colorless Fblthp Toy artifact creature":       {Name: "Fblthp Toy", TypeLine: "Token Artifact Creature — Fblthp Toy", Power: 1, Toughness: 1},
+	// S10-15 (#6479): Boulder Jockey's "a 3/3 colorless Construct artifact
+	// creature token named Boulder", defined by its text (SelfDefinedTokens).
+	"3/3 colorless Construct artifact creature named Boulder": {Name: "Boulder", TypeLine: "Token Artifact Creature — Construct", Power: 3, Toughness: 3},
 }

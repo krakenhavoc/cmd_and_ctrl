@@ -62,6 +62,12 @@ describe("costPips", () => {
       ["Z", "rainbow"],
     ]);
     expect(costWords("{4}{Z}")).toBe("4 generic and 1 rainbow");
+    expect(costPips("{2}{R}{D}").map((p) => [p.symbol, p.kind])).toEqual([
+      ["2", "generic"],
+      ["R", "colour"],
+      ["D", "landdrop"],
+    ]);
+    expect(costWords("{2}{R}{D}")).toBe("2 generic, 1 red and 1 land drop");
     expect(run("{0}")).toEqual(["0"]);
     expect(run("{0}{R}")).toEqual(["R"]);
   });

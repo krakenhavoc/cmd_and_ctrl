@@ -2637,7 +2637,8 @@ type PayCardsView struct {
 // mana (#6189): what it does, how much of it, and whether the chooser
 // can make it right now.
 type PayStateView struct {
-	// Action is "counters_on_source", "draw" or "exile_library_top".
+	// Action is "counters_on_source", "draw", "exile_library_top" or
+	// "land_drop" (S10-15: give up that many land plays this turn).
 	Action string `json:"action"`
 	// Count is how many counters, cards drawn or cards exiled.
 	Count int `json:"count"`
@@ -11808,7 +11809,7 @@ func viewOfPendingChoices(g *game.Game) []PendingChoiceView {
 				v.PayDamage = &n
 			case game.PayActionNothing:
 				v.PayNothing = true
-			case game.PayActionCountersOnSource, game.PayActionDraw, game.PayActionExileLibraryTop:
+			case game.PayActionCountersOnSource, game.PayActionDraw, game.PayActionExileLibraryTop, game.PayActionLandDrop:
 				// #6189: a payment that names nothing and is not mana.
 				v.PayState = &PayStateView{
 					Action:  string(a.Kind),

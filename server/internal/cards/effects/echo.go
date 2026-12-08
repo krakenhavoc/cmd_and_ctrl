@@ -153,6 +153,8 @@ func (p UpkeepPayment) times(n int, noun, plural string) UpkeepPayment {
 		return DrawPayment(count)
 	case game.PayActionExileLibraryTop:
 		return ExileLibraryTopPayment(count)
+	case game.PayActionLandDrop:
+		return LandDropPayment(count)
 	case game.PayActionGraveyardToLibraryBottom:
 		// #6121: the group stays the printed one; only the total grows.
 		return GraveyardToLibraryBottomPayment(count, p.Action.GroupSize)

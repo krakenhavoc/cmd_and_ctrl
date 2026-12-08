@@ -4276,7 +4276,8 @@ export interface PayCardsView {
 
 // A pay-unless payment that names nothing and is not mana (#6189).
 export interface PayStateView {
-  action: "counters_on_source" | "draw" | "exile_library_top";
+  // "land_drop" (S10-15): give up `count` land plays left this turn ({D}).
+  action: "counters_on_source" | "draw" | "exile_library_top" | "land_drop";
   count: number;
   payable: boolean;
 }
