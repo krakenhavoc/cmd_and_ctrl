@@ -159,6 +159,9 @@ func (g *Game) sweepTurnEndLocked() {
 	// `true` — this moment is a cleanup step, and that is the only
 	// thing the sweep has to tell it.
 	g.sweepCastPermissionsLocked(true)
+	// S10-16: a card that became another card until end of turn
+	// (Standard Procedure) is its own card again.
+	g.sweepCastAsUntilEndOfTurnLocked()
 	// #663: an event-conditioned delayed trigger is "this turn" —
 	// "when you NEXT cast an instant or sorcery spell THIS TURN" —
 	// and CR 514.2 ends it here whether or not the cast it was

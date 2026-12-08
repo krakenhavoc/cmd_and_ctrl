@@ -69,6 +69,10 @@ answer Q27 (a)), on the same terms as Q23 above. Each card built under one of
 them names its reading in a one-sentence caveat. The text of each reading is
 the planner's, word for word from `s82/GAP10PLAN.md` on `work/s82-cards`.
 
+## Standard Procedure
+
+"Becomes that card until end of turn" lasts while it is cast: it is cast as the chosen card (its mana cost, text and types) and stays that card on the stack until end of turn or until it leaves the stack. "Currently legal in Standard" is Scryfall's `legalities.standard` at the catalog's last refresh.
+
 ## Niv-Mizzet's Diary
 
 "Niv-Mizzet, Firemind" means Niv-Mizzet, the Firemind (no card has the printed name; the Firemind is a catalog card). "It can't cause you to take extra turns": the copy's extra-turn effects give you no extra turn.

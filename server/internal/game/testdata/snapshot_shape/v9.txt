@@ -131,6 +131,7 @@ battlefield.cards[].castAs.slot	number:int
 battlefield.cards[].castAs.source	object
 battlefield.cards[].castAs.source.epoch	number:int
 battlefield.cards[].castAs.source.id	custom(uuid.UUID)
+battlefield.cards[].castAs.untilEndOfTurn	bool
 battlefield.cards[].castAsChosen	array
 battlefield.cards[].castAsChosen[]	string
 battlefield.cards[].castAsTurn	number:int
@@ -1207,6 +1208,7 @@ delayedTriggers[].copiesSpell.card.castAs.slot	number:int
 delayedTriggers[].copiesSpell.card.castAs.source	object
 delayedTriggers[].copiesSpell.card.castAs.source.epoch	number:int
 delayedTriggers[].copiesSpell.card.castAs.source.id	custom(uuid.UUID)
+delayedTriggers[].copiesSpell.card.castAs.untilEndOfTurn	bool
 delayedTriggers[].copiesSpell.card.castAsChosen	array
 delayedTriggers[].copiesSpell.card.castAsChosen[]	string
 delayedTriggers[].copiesSpell.card.castAsTurn	number:int
@@ -2705,6 +2707,7 @@ enteringTokens[].castAs.slot	number:int
 enteringTokens[].castAs.source	object
 enteringTokens[].castAs.source.epoch	number:int
 enteringTokens[].castAs.source.id	custom(uuid.UUID)
+enteringTokens[].castAs.untilEndOfTurn	bool
 enteringTokens[].castAsChosen	array
 enteringTokens[].castAsChosen[]	string
 enteringTokens[].castAsTurn	number:int
@@ -3841,6 +3844,7 @@ exile.cards[].castAs.slot	number:int
 exile.cards[].castAs.source	object
 exile.cards[].castAs.source.epoch	number:int
 exile.cards[].castAs.source.id	custom(uuid.UUID)
+exile.cards[].castAs.untilEndOfTurn	bool
 exile.cards[].castAsChosen	array
 exile.cards[].castAsChosen[]	string
 exile.cards[].castAsTurn	number:int
@@ -14064,6 +14068,7 @@ frozenEntries[].event.keywordActionTail.armyToken.castAs.slot	number:int
 frozenEntries[].event.keywordActionTail.armyToken.castAs.source	object
 frozenEntries[].event.keywordActionTail.armyToken.castAs.source.epoch	number:int
 frozenEntries[].event.keywordActionTail.armyToken.castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.keywordActionTail.armyToken.castAs.untilEndOfTurn	bool
 frozenEntries[].event.keywordActionTail.armyToken.castAsChosen	array
 frozenEntries[].event.keywordActionTail.armyToken.castAsChosen[]	string
 frozenEntries[].event.keywordActionTail.armyToken.castAsTurn	number:int
@@ -17544,6 +17549,7 @@ frozenEntries[].event.millTail.run.planned[].castAs.slot	number:int
 frozenEntries[].event.millTail.run.planned[].castAs.source	object
 frozenEntries[].event.millTail.run.planned[].castAs.source.epoch	number:int
 frozenEntries[].event.millTail.run.planned[].castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.planned[].castAs.untilEndOfTurn	bool
 frozenEntries[].event.millTail.run.planned[].castAsChosen	array
 frozenEntries[].event.millTail.run.planned[].castAsChosen[]	string
 frozenEntries[].event.millTail.run.planned[].castAsTurn	number:int
@@ -18550,6 +18556,7 @@ frozenEntries[].event.millTail.run.seen[].castAs.slot	number:int
 frozenEntries[].event.millTail.run.seen[].castAs.source	object
 frozenEntries[].event.millTail.run.seen[].castAs.source.epoch	number:int
 frozenEntries[].event.millTail.run.seen[].castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.millTail.run.seen[].castAs.untilEndOfTurn	bool
 frozenEntries[].event.millTail.run.seen[].castAsChosen	array
 frozenEntries[].event.millTail.run.seen[].castAsChosen[]	string
 frozenEntries[].event.millTail.run.seen[].castAsTurn	number:int
@@ -22039,6 +22046,7 @@ frozenEntries[].event.tokenGroups[].template.castAs.slot	number:int
 frozenEntries[].event.tokenGroups[].template.castAs.source	object
 frozenEntries[].event.tokenGroups[].template.castAs.source.epoch	number:int
 frozenEntries[].event.tokenGroups[].template.castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.tokenGroups[].template.castAs.untilEndOfTurn	bool
 frozenEntries[].event.tokenGroups[].template.castAsChosen	array
 frozenEntries[].event.tokenGroups[].template.castAsChosen[]	string
 frozenEntries[].event.tokenGroups[].template.castAsTurn	number:int
@@ -23875,6 +23883,7 @@ frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.slot	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.source	object
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.source.epoch	number:int
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.tokensAfterMove[].groups[].template.castAs.untilEndOfTurn	bool
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAsChosen	array
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAsChosen[]	string
 frozenEntries[].event.tokensAfterMove[].groups[].template.castAsTurn	number:int
@@ -24895,6 +24904,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.slot	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.source	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.source.epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAs.untilEndOfTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAsChosen	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAsChosen[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.planned[].castAsTurn	number:int
@@ -25901,6 +25911,7 @@ frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.slot	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.source	object
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.source.epoch	number:int
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAs.untilEndOfTurn	bool
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAsChosen	array
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAsChosen[]	string
 frozenEntries[].event.zoneRoute.batchLegs.mill.seen[].castAsTurn	number:int
@@ -31104,6 +31115,7 @@ frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.slot	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.source	object
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.source.epoch	number:int
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.source.id	custom(uuid.UUID)
+frozenEntries[].event.zoneRoute.simultaneousExit[].castAs.untilEndOfTurn	bool
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAsChosen	array
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAsChosen[]	string
 frozenEntries[].event.zoneRoute.simultaneousExit[].castAsTurn	number:int
@@ -33502,6 +33514,7 @@ lastKnownStack[].card.castAs.slot	number:int
 lastKnownStack[].card.castAs.source	object
 lastKnownStack[].card.castAs.source.epoch	number:int
 lastKnownStack[].card.castAs.source.id	custom(uuid.UUID)
+lastKnownStack[].card.castAs.untilEndOfTurn	bool
 lastKnownStack[].card.castAsChosen	array
 lastKnownStack[].card.castAsChosen[]	string
 lastKnownStack[].card.castAsTurn	number:int
@@ -35050,6 +35063,7 @@ match.decks[].fixed[].castAs.slot	number:int
 match.decks[].fixed[].castAs.source	object
 match.decks[].fixed[].castAs.source.epoch	number:int
 match.decks[].fixed[].castAs.source.id	custom(uuid.UUID)
+match.decks[].fixed[].castAs.untilEndOfTurn	bool
 match.decks[].fixed[].castAsChosen	array
 match.decks[].fixed[].castAsChosen[]	string
 match.decks[].fixed[].castAsTurn	number:int
@@ -36054,6 +36068,7 @@ match.decks[].main[].castAs.slot	number:int
 match.decks[].main[].castAs.source	object
 match.decks[].main[].castAs.source.epoch	number:int
 match.decks[].main[].castAs.source.id	custom(uuid.UUID)
+match.decks[].main[].castAs.untilEndOfTurn	bool
 match.decks[].main[].castAsChosen	array
 match.decks[].main[].castAsChosen[]	string
 match.decks[].main[].castAsTurn	number:int
@@ -37061,6 +37076,7 @@ match.decks[].side[].castAs.slot	number:int
 match.decks[].side[].castAs.source	object
 match.decks[].side[].castAs.source.epoch	number:int
 match.decks[].side[].castAs.source.id	custom(uuid.UUID)
+match.decks[].side[].castAs.untilEndOfTurn	bool
 match.decks[].side[].castAsChosen	array
 match.decks[].side[].castAsChosen[]	string
 match.decks[].side[].castAsTurn	number:int
@@ -46148,6 +46164,7 @@ movesAwaitingTokens[].keywordActionTail.armyToken.castAs.slot	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.source	object
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.source.epoch	number:int
 movesAwaitingTokens[].keywordActionTail.armyToken.castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].keywordActionTail.armyToken.castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].keywordActionTail.armyToken.castAsChosen	array
 movesAwaitingTokens[].keywordActionTail.armyToken.castAsChosen[]	string
 movesAwaitingTokens[].keywordActionTail.armyToken.castAsTurn	number:int
@@ -49628,6 +49645,7 @@ movesAwaitingTokens[].millTail.run.planned[].castAs.slot	number:int
 movesAwaitingTokens[].millTail.run.planned[].castAs.source	object
 movesAwaitingTokens[].millTail.run.planned[].castAs.source.epoch	number:int
 movesAwaitingTokens[].millTail.run.planned[].castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.planned[].castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].millTail.run.planned[].castAsChosen	array
 movesAwaitingTokens[].millTail.run.planned[].castAsChosen[]	string
 movesAwaitingTokens[].millTail.run.planned[].castAsTurn	number:int
@@ -50634,6 +50652,7 @@ movesAwaitingTokens[].millTail.run.seen[].castAs.slot	number:int
 movesAwaitingTokens[].millTail.run.seen[].castAs.source	object
 movesAwaitingTokens[].millTail.run.seen[].castAs.source.epoch	number:int
 movesAwaitingTokens[].millTail.run.seen[].castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].millTail.run.seen[].castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].millTail.run.seen[].castAsChosen	array
 movesAwaitingTokens[].millTail.run.seen[].castAsChosen[]	string
 movesAwaitingTokens[].millTail.run.seen[].castAsTurn	number:int
@@ -54123,6 +54142,7 @@ movesAwaitingTokens[].tokenGroups[].template.castAs.slot	number:int
 movesAwaitingTokens[].tokenGroups[].template.castAs.source	object
 movesAwaitingTokens[].tokenGroups[].template.castAs.source.epoch	number:int
 movesAwaitingTokens[].tokenGroups[].template.castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].tokenGroups[].template.castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].tokenGroups[].template.castAsChosen	array
 movesAwaitingTokens[].tokenGroups[].template.castAsChosen[]	string
 movesAwaitingTokens[].tokenGroups[].template.castAsTurn	number:int
@@ -55959,6 +55979,7 @@ movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.slot	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.source	object
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.source.epoch	number:int
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAsChosen	array
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAsChosen[]	string
 movesAwaitingTokens[].tokensAfterMove[].groups[].template.castAsTurn	number:int
@@ -56979,6 +57000,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.slot	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.source	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.source.epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAsChosen	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAsChosen[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.planned[].castAsTurn	number:int
@@ -57985,6 +58007,7 @@ movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.slot	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.source	object
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.source.epoch	number:int
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAsChosen	array
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAsChosen[]	string
 movesAwaitingTokens[].zoneRoute.batchLegs.mill.seen[].castAsTurn	number:int
@@ -63188,6 +63211,7 @@ movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.slot	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.source	object
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.source.epoch	number:int
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.source.id	custom(uuid.UUID)
+movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAs.untilEndOfTurn	bool
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAsChosen	array
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAsChosen[]	string
 movesAwaitingTokens[].zoneRoute.simultaneousExit[].castAsTurn	number:int
@@ -65937,6 +65961,7 @@ pendingChoices[].attackSplit.settled.chosen[].template.castAs.slot	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.source	object
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.source.epoch	number:int
 pendingChoices[].attackSplit.settled.chosen[].template.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.chosen[].template.castAs.untilEndOfTurn	bool
 pendingChoices[].attackSplit.settled.chosen[].template.castAsChosen	array
 pendingChoices[].attackSplit.settled.chosen[].template.castAsChosen[]	string
 pendingChoices[].attackSplit.settled.chosen[].template.castAsTurn	number:int
@@ -66963,6 +66988,7 @@ pendingChoices[].attackSplit.settled.groups[].template.castAs.slot	number:int
 pendingChoices[].attackSplit.settled.groups[].template.castAs.source	object
 pendingChoices[].attackSplit.settled.groups[].template.castAs.source.epoch	number:int
 pendingChoices[].attackSplit.settled.groups[].template.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].attackSplit.settled.groups[].template.castAs.untilEndOfTurn	bool
 pendingChoices[].attackSplit.settled.groups[].template.castAsChosen	array
 pendingChoices[].attackSplit.settled.groups[].template.castAsChosen[]	string
 pendingChoices[].attackSplit.settled.groups[].template.castAsTurn	number:int
@@ -68779,6 +68805,7 @@ pendingChoices[].attackSplit.template.castAs.slot	number:int
 pendingChoices[].attackSplit.template.castAs.source	object
 pendingChoices[].attackSplit.template.castAs.source.epoch	number:int
 pendingChoices[].attackSplit.template.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].attackSplit.template.castAs.untilEndOfTurn	bool
 pendingChoices[].attackSplit.template.castAsChosen	array
 pendingChoices[].attackSplit.template.castAsChosen[]	string
 pendingChoices[].attackSplit.template.castAsTurn	number:int
@@ -70244,6 +70271,7 @@ pendingChoices[].copyWalk.src.castAs.slot	number:int
 pendingChoices[].copyWalk.src.castAs.source	object
 pendingChoices[].copyWalk.src.castAs.source.epoch	number:int
 pendingChoices[].copyWalk.src.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].copyWalk.src.castAs.untilEndOfTurn	bool
 pendingChoices[].copyWalk.src.castAsChosen	array
 pendingChoices[].copyWalk.src.castAsChosen[]	string
 pendingChoices[].copyWalk.src.castAsTurn	number:int
@@ -86208,6 +86236,7 @@ pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.slot
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.source	object
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAsChosen	array
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAsChosen[]	string
 pendingChoices[].replacementResume.event.keywordActionTail.armyToken.castAsTurn	number:int
@@ -89688,6 +89717,7 @@ pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.slot	numb
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.source	object
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.planned[].castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAsChosen	array
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAsChosen[]	string
 pendingChoices[].replacementResume.event.millTail.run.planned[].castAsTurn	number:int
@@ -90694,6 +90724,7 @@ pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.slot	number:
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.source	object
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.millTail.run.seen[].castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAsChosen	array
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAsChosen[]	string
 pendingChoices[].replacementResume.event.millTail.run.seen[].castAsTurn	number:int
@@ -94183,6 +94214,7 @@ pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.slot	numb
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.source	object
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokenGroups[].template.castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAsChosen	array
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAsChosen[]	string
 pendingChoices[].replacementResume.event.tokenGroups[].template.castAsTurn	number:int
@@ -96019,6 +96051,7 @@ pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.cas
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.source	object
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAsChosen	array
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAsChosen[]	string
 pendingChoices[].replacementResume.event.tokensAfterMove[].groups[].template.castAsTurn	number:int
@@ -97039,6 +97072,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].cast
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.source	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAsChosen	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAsChosen[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.planned[].castAsTurn	number:int
@@ -98045,6 +98079,7 @@ pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.source	object
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAsChosen	array
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAsChosen[]	string
 pendingChoices[].replacementResume.event.zoneRoute.batchLegs.mill.seen[].castAsTurn	number:int
@@ -103248,6 +103283,7 @@ pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.slo
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.source	object
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.source.epoch	number:int
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.source.id	custom(uuid.UUID)
+pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAs.untilEndOfTurn	bool
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAsChosen	array
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAsChosen[]	string
 pendingChoices[].replacementResume.event.zoneRoute.simultaneousExit[].castAsTurn	number:int
@@ -106803,6 +106839,7 @@ pendingChoices[].targetWalk.frame.source.castAs.slot	number:int
 pendingChoices[].targetWalk.frame.source.castAs.source	object
 pendingChoices[].targetWalk.frame.source.castAs.source.epoch	number:int
 pendingChoices[].targetWalk.frame.source.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].targetWalk.frame.source.castAs.untilEndOfTurn	bool
 pendingChoices[].targetWalk.frame.source.castAsChosen	array
 pendingChoices[].targetWalk.frame.source.castAsChosen[]	string
 pendingChoices[].targetWalk.frame.source.castAsTurn	number:int
@@ -108420,6 +108457,7 @@ pendingChoices[].triggerFrame.source.castAs.slot	number:int
 pendingChoices[].triggerFrame.source.castAs.source	object
 pendingChoices[].triggerFrame.source.castAs.source.epoch	number:int
 pendingChoices[].triggerFrame.source.castAs.source.id	custom(uuid.UUID)
+pendingChoices[].triggerFrame.source.castAs.untilEndOfTurn	bool
 pendingChoices[].triggerFrame.source.castAsChosen	array
 pendingChoices[].triggerFrame.source.castAsChosen[]	string
 pendingChoices[].triggerFrame.source.castAsTurn	number:int
@@ -110332,6 +110370,7 @@ phasedOut.cards[].castAs.slot	number:int
 phasedOut.cards[].castAs.source	object
 phasedOut.cards[].castAs.source.epoch	number:int
 phasedOut.cards[].castAs.source.id	custom(uuid.UUID)
+phasedOut.cards[].castAs.untilEndOfTurn	bool
 phasedOut.cards[].castAsChosen	array
 phasedOut.cards[].castAsChosen[]	string
 phasedOut.cards[].castAsTurn	number:int
@@ -111344,6 +111383,7 @@ planechase.deck.cards[].castAs.slot	number:int
 planechase.deck.cards[].castAs.source	object
 planechase.deck.cards[].castAs.source.epoch	number:int
 planechase.deck.cards[].castAs.source.id	custom(uuid.UUID)
+planechase.deck.cards[].castAs.untilEndOfTurn	bool
 planechase.deck.cards[].castAsChosen	array
 planechase.deck.cards[].castAsChosen[]	string
 planechase.deck.cards[].castAsTurn	number:int
@@ -112353,6 +112393,7 @@ planechase.faceUp.cards[].castAs.slot	number:int
 planechase.faceUp.cards[].castAs.source	object
 planechase.faceUp.cards[].castAs.source.epoch	number:int
 planechase.faceUp.cards[].castAs.source.id	custom(uuid.UUID)
+planechase.faceUp.cards[].castAs.untilEndOfTurn	bool
 planechase.faceUp.cards[].castAsChosen	array
 planechase.faceUp.cards[].castAsChosen[]	string
 planechase.faceUp.cards[].castAsTurn	number:int
@@ -113631,6 +113672,7 @@ resolving.card.castAs.slot	number:int
 resolving.card.castAs.source	object
 resolving.card.castAs.source.epoch	number:int
 resolving.card.castAs.source.id	custom(uuid.UUID)
+resolving.card.castAs.untilEndOfTurn	bool
 resolving.card.castAsChosen	array
 resolving.card.castAsChosen[]	string
 resolving.card.castAsTurn	number:int
@@ -115399,6 +115441,7 @@ seats[].attractionDeck.cards[].castAs.slot	number:int
 seats[].attractionDeck.cards[].castAs.source	object
 seats[].attractionDeck.cards[].castAs.source.epoch	number:int
 seats[].attractionDeck.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].attractionDeck.cards[].castAs.untilEndOfTurn	bool
 seats[].attractionDeck.cards[].castAsChosen	array
 seats[].attractionDeck.cards[].castAsChosen[]	string
 seats[].attractionDeck.cards[].castAsTurn	number:int
@@ -116626,6 +116669,7 @@ seats[].command.cards[].castAs.slot	number:int
 seats[].command.cards[].castAs.source	object
 seats[].command.cards[].castAs.source.epoch	number:int
 seats[].command.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].command.cards[].castAs.untilEndOfTurn	bool
 seats[].command.cards[].castAsChosen	array
 seats[].command.cards[].castAsChosen[]	string
 seats[].command.cards[].castAsTurn	number:int
@@ -117637,6 +117681,7 @@ seats[].companion.cards[].castAs.slot	number:int
 seats[].companion.cards[].castAs.source	object
 seats[].companion.cards[].castAs.source.epoch	number:int
 seats[].companion.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].companion.cards[].castAs.untilEndOfTurn	bool
 seats[].companion.cards[].castAsChosen	array
 seats[].companion.cards[].castAsChosen[]	string
 seats[].companion.cards[].castAsTurn	number:int
@@ -118646,6 +118691,7 @@ seats[].contraptionDeck.cards[].castAs.slot	number:int
 seats[].contraptionDeck.cards[].castAs.source	object
 seats[].contraptionDeck.cards[].castAs.source.epoch	number:int
 seats[].contraptionDeck.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].contraptionDeck.cards[].castAs.untilEndOfTurn	bool
 seats[].contraptionDeck.cards[].castAsChosen	array
 seats[].contraptionDeck.cards[].castAsChosen[]	string
 seats[].contraptionDeck.cards[].castAsTurn	number:int
@@ -119658,6 +119704,7 @@ seats[].departedPermanents[].source.castAs.slot	number:int
 seats[].departedPermanents[].source.castAs.source	object
 seats[].departedPermanents[].source.castAs.source.epoch	number:int
 seats[].departedPermanents[].source.castAs.source.id	custom(uuid.UUID)
+seats[].departedPermanents[].source.castAs.untilEndOfTurn	bool
 seats[].departedPermanents[].source.castAsChosen	array
 seats[].departedPermanents[].source.castAsChosen[]	string
 seats[].departedPermanents[].source.castAsTurn	number:int
@@ -120693,6 +120740,7 @@ seats[].emblems.cards[].castAs.slot	number:int
 seats[].emblems.cards[].castAs.source	object
 seats[].emblems.cards[].castAs.source.epoch	number:int
 seats[].emblems.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].emblems.cards[].castAs.untilEndOfTurn	bool
 seats[].emblems.cards[].castAsChosen	array
 seats[].emblems.cards[].castAsChosen[]	string
 seats[].emblems.cards[].castAsTurn	number:int
@@ -121802,6 +121850,7 @@ seats[].graveyard.cards[].castAs.slot	number:int
 seats[].graveyard.cards[].castAs.source	object
 seats[].graveyard.cards[].castAs.source.epoch	number:int
 seats[].graveyard.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].graveyard.cards[].castAs.untilEndOfTurn	bool
 seats[].graveyard.cards[].castAsChosen	array
 seats[].graveyard.cards[].castAsChosen[]	string
 seats[].graveyard.cards[].castAsTurn	number:int
@@ -122809,6 +122858,7 @@ seats[].hand.cards[].castAs.slot	number:int
 seats[].hand.cards[].castAs.source	object
 seats[].hand.cards[].castAs.source.epoch	number:int
 seats[].hand.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].hand.cards[].castAs.untilEndOfTurn	bool
 seats[].hand.cards[].castAsChosen	array
 seats[].hand.cards[].castAsChosen[]	string
 seats[].hand.cards[].castAsTurn	number:int
@@ -123821,6 +123871,7 @@ seats[].junkyard.cards[].castAs.slot	number:int
 seats[].junkyard.cards[].castAs.source	object
 seats[].junkyard.cards[].castAs.source.epoch	number:int
 seats[].junkyard.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].junkyard.cards[].castAs.untilEndOfTurn	bool
 seats[].junkyard.cards[].castAsChosen	array
 seats[].junkyard.cards[].castAsChosen[]	string
 seats[].junkyard.cards[].castAsTurn	number:int
@@ -124863,6 +124914,7 @@ seats[].library.cards[].castAs.slot	number:int
 seats[].library.cards[].castAs.source	object
 seats[].library.cards[].castAs.source.epoch	number:int
 seats[].library.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].library.cards[].castAs.untilEndOfTurn	bool
 seats[].library.cards[].castAsChosen	array
 seats[].library.cards[].castAsChosen[]	string
 seats[].library.cards[].castAsTurn	number:int
@@ -125924,6 +125976,7 @@ seats[].schemeDeck.cards[].castAs.slot	number:int
 seats[].schemeDeck.cards[].castAs.source	object
 seats[].schemeDeck.cards[].castAs.source.epoch	number:int
 seats[].schemeDeck.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].schemeDeck.cards[].castAs.untilEndOfTurn	bool
 seats[].schemeDeck.cards[].castAsChosen	array
 seats[].schemeDeck.cards[].castAsChosen[]	string
 seats[].schemeDeck.cards[].castAsTurn	number:int
@@ -126933,6 +126986,7 @@ seats[].scrapheap.cards[].castAs.slot	number:int
 seats[].scrapheap.cards[].castAs.source	object
 seats[].scrapheap.cards[].castAs.source.epoch	number:int
 seats[].scrapheap.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].scrapheap.cards[].castAs.untilEndOfTurn	bool
 seats[].scrapheap.cards[].castAsChosen	array
 seats[].scrapheap.cards[].castAsChosen[]	string
 seats[].scrapheap.cards[].castAsTurn	number:int
@@ -127941,6 +127995,7 @@ seats[].sideboard.cards[].castAs.slot	number:int
 seats[].sideboard.cards[].castAs.source	object
 seats[].sideboard.cards[].castAs.source.epoch	number:int
 seats[].sideboard.cards[].castAs.source.id	custom(uuid.UUID)
+seats[].sideboard.cards[].castAs.untilEndOfTurn	bool
 seats[].sideboard.cards[].castAsChosen	array
 seats[].sideboard.cards[].castAsChosen[]	string
 seats[].sideboard.cards[].castAsTurn	number:int
@@ -129430,6 +129485,7 @@ stack.cards[].castAs.slot	number:int
 stack.cards[].castAs.source	object
 stack.cards[].castAs.source.epoch	number:int
 stack.cards[].castAs.source.id	custom(uuid.UUID)
+stack.cards[].castAs.untilEndOfTurn	bool
 stack.cards[].castAsChosen	array
 stack.cards[].castAsChosen[]	string
 stack.cards[].castAsTurn	number:int
