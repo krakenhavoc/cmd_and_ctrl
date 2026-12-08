@@ -724,6 +724,20 @@ func WheneverAnotherCreatureEntersUnderYourControl(label string, effect Effect) 
 	return On(game.EventETB, AnotherCreatureEnteredUnderYourControl, label, effect)
 }
 
+// AnotherLegendaryCreatureYouControlDied is "whenever another legendary
+// creature you control dies" (Ratadrabik of Urborg, Barce, Friend Finder):
+// another creature that was legendary and under the trigger's
+// controller's control as it last existed on the battlefield went to a
+// graveyard (CR 603.10a).
+func AnotherLegendaryCreatureYouControlDied(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
+	if ev.Kind != game.EventLTB || ev.NewZone != game.ZoneGraveyard || ev.CardID == uuid.Nil || ev.CardID == source.InstanceID {
+		return false
+	}
+	dead, ok := g.LookupCardForEffect(ev.CardID)
+	return ok && LeftAsType(ev, dead, "Creature") && LeftAsSupertype(ev, dead, "Legendary") &&
+		LeftUnderControlOf(ev, dead) == source.Controller
+}
+
 // WheneverACreatureYouControlDies — "Whenever a creature you control
 // dies".
 func WheneverACreatureYouControlDies(label string, effect Effect) game.TriggeredAbility {

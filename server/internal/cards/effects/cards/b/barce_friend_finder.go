@@ -37,7 +37,7 @@ func init() {
 		// The owner's Q27 reading, not a gap in the card (docs/rulings/un-readings.md).
 		CaveatIsReading: true,
 		Triggered: []game.TriggeredAbility{
-			effects.On(game.EventLTB, barceAnotherLegendYouControlDied,
+			effects.On(game.EventLTB, effects.AnotherLegendaryCreatureYouControlDied,
 				"Barce, Friend Finder — you may put it into your command zone; it replaces one of your commanders",
 				func(g *game.Game, item *game.StackItem) error {
 					if item.Trigger == nil {
@@ -65,18 +65,6 @@ func init() {
 
 // barceReading is the owner's Q27 reading, as the card's caveat.
 const barceReading = "Read as: the creature becomes your commander even if another player owns it, and the commander it replaces stops being one and, if it is in the command zone, goes to its owner's graveyard."
-
-// barceAnotherLegendYouControlDied is the trigger's condition: another
-// creature that was legendary and under the trigger's controller's control
-// as it last existed on the battlefield went to a graveyard.
-func barceAnotherLegendYouControlDied(ev game.Event, source *game.Card, _ game.Characteristic, g *game.Game) bool {
-	if ev.Kind != game.EventLTB || ev.NewZone != game.ZoneGraveyard || ev.CardID == uuid.Nil || ev.CardID == source.InstanceID {
-		return false
-	}
-	dead, ok := g.LookupCardForEffect(ev.CardID)
-	return ok && effects.LeftAsType(ev, dead, "Creature") && effects.LeftAsSupertype(ev, dead, "Legendary") &&
-		effects.LeftUnderControlOf(ev, dead) == source.Controller
-}
 
 // barcePutIntoCommandZone is the "yes": with one commander or none there is
 // nothing to choose; with more, the controller chooses the one it replaces.

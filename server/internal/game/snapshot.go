@@ -1314,9 +1314,9 @@ type cardSnapshot struct {
 	// every card in every file written before the choice existed.
 	CommanderColor string `json:"commanderColor,omitempty"`
 	// CommanderOf is Card.CommanderOf (S10-03, Barce). Additive within
-	// the version; absent means the card is its owner's commander, which
-	// is every commander in every file written before it existed.
-	CommanderOf uuid.UUID `json:"commanderOf,omitzero"`
+	// the version; absent or nil means the card is its owner's commander,
+	// which is every commander in every file written before it existed.
+	CommanderOf uuid.UUID `json:"commanderOf,omitempty"`
 	// IsCompanion is Card.IsCompanion (ADR 0172 §4). Additive within
 	// v8; absent means not a companion, which is every card in every
 	// file written before companions could be seated. An older binary
