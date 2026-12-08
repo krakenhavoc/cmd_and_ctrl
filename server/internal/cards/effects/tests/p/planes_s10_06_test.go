@@ -1,0 +1,254 @@
+package testsp
+
+import (
+	"testing"
+
+	"github.com/google/uuid"
+
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/cards/effects/effectstest"
+	"github.com/krakenhavoc/cmd_and_ctrl/server/internal/game"
+)
+
+// planes_s10_06_test.go — the planes of GAP10 seam S10-06, one-offs: planes
+// (batch j007 and the Q27 planes, S82 #6479), on the real Planechase table.
+
+var (
+	s1006EventHorizon = effectstest.PlaneFixture{Oracle: "41babf95-a5f8-42a8-92f5-df2032b1ba2a", Name: "Event Horizon", TypeLine: "Plane — Blind Eternities"}
+	s1006Circus       = effectstest.PlaneFixture{Oracle: "fb061505-a3d6-45a4-a9ba-2adb1883c77d", Name: "Circus of the Sun", TypeLine: "Plane — Las Vegas"}
+)
+
+const s1006AncientTombOracle = "23467047-6dba-4498-b783-1ebc4f74b8c2"
+
+// s1006Walk puts `plane` face up as the current plane and resolves its
+// planeswalk triggers, if any.
+func s1006Walk(t *testing.T, g *game.Game, plane effectstest.PlaneFixture) {
+	t.Helper()
+	if _, ok := effectstest.FaceUpPlane(g, plane.Oracle); !ok {
+		planeswalkToPlane(t, g, plane.Oracle)
+	}
+	effectstest.PassPriorityAroundTable(t, g)
+}
+
+// requirePlaneRegisteredReading is requirePlaneRegisteredFull for a plane
+// built on an owner-adopted reading: Full, with exactly one reading caveat.
+func requirePlaneRegisteredReading(t *testing.T, planes ...effectstest.PlaneFixture) {
+	t.Helper()
+	for _, p := range planes {
+		spec, ok := effects.Lookup(p.Oracle)
+		if !ok {
+			t.Errorf("%s is not registered", p.Name)
+			continue
+		}
+		if spec.Name != p.Name || spec.Completeness != effects.CompletenessFull || !spec.CaveatIsReading || len(spec.Caveats) != 1 {
+			t.Errorf("%s: name %q, completeness %s, reading %v, caveats %v", p.Name, spec.Name, spec.Completeness, spec.CaveatIsReading, spec.Caveats)
+		}
+	}
+}
+
+func TestS1006ReadingPlanesAreRegistered(t *testing.T) {
+	requirePlaneRegisteredReading(t, s1006EventHorizon, s1006Circus)
+}
+
+// Event Horizon: a nonbasic land is named Wastes, has no land types and
+// none of its own abilities, and taps for {C}, which the plane doubles.
+// A basic land is untouched. Off the plane, the land is itself again.
+func TestS1006EventHorizonNonbasicLandsAreWastes(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006EventHorizon)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	s1006Walk(t, g, s1006EventHorizon)
+
+	tomb := effectstest.B31Push(g, me.ID, "Ancient Tomb", "Land", s1006AncientTombOracle, "", 0, 0)
+	vault := effectstest.B12Permanent(g, me.ID, "Desert Vault", "Land — Desert")
+	forest := effectstest.B12Permanent(g, me.ID, "Forest", "Basic Land — Forest")
+
+	if c := effectstest.EffectiveCardForTest(t, g, vault); c.Effective().Name != "Wastes" || c.HasSubtype("Desert") || !c.IsLand() || c.HasSupertype("basic") {
+		t.Errorf("Desert Vault under Event Horizon: name %q, Desert %v, land %v, basic %v; want a nonbasic land named Wastes with no land type",
+			c.Effective().Name, c.HasSubtype("Desert"), c.IsLand(), c.HasSupertype("basic"))
+	}
+	if c := effectstest.EffectiveCardForTest(t, g, forest); c.Effective().Name != "Forest" || !c.HasSubtype("Forest") {
+		t.Errorf("a basic Forest changed: name %q", c.Name)
+	}
+
+	life := me.Life
+	effectstest.TapForMana(t, g, me.ID, tomb)
+	if got := effectstest.SortedPool(me); len(got) != 2 || got[0] != "C" || got[1] != "C" {
+		t.Errorf("Ancient Tomb under Event Horizon made %v, want {C} plus the plane's {C}", got)
+	}
+	if me.Life != life {
+		t.Errorf("life %d -> %d: the Tomb's own ability (2 damage) is gone under Event Horizon", life, me.Life)
+	}
+
+	g.WithWriteLock(func() {
+		if err := g.PlaneswalkForEffect(me.ID); err != nil {
+			t.Fatalf("PlaneswalkForEffect: %v", err)
+		}
+	})
+	if c := effectstest.EffectiveCardForTest(t, g, vault); c.Effective().Name != "Desert Vault" || !c.HasSubtype("Desert") {
+		t.Errorf("off the plane, Desert Vault is %q (Desert %v); want itself", c.Name, c.HasSubtype("Desert"))
+	}
+}
+
+// Event Horizon's chaos: the third mode returns the targeted creature card
+// on a yes; the second destroys the target.
+func TestS1006EventHorizonChaosModes(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006EventHorizon)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	s1006Walk(t, g, s1006EventHorizon)
+
+	bear := effectstest.PushGraveyardCardTyped(me, "Grizzly Bears", "Creature — Bear")
+	rollChaos(t, g, me.ID)
+	s1006PickMode(t, g, me.ID, 2)
+	effectstest.AnswerPickTarget(t, g, bear)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerMayChoice(t, g, me.ID, true)
+	if !g.Battlefield.Contains(bear) {
+		t.Fatalf("the creature card did not return on a yes")
+	}
+
+	rock := effectstest.B12Permanent(g, opp.ID, "Rock", "Artifact")
+	rollChaos(t, g, me.ID)
+	s1006PickMode(t, g, me.ID, 1)
+	effectstest.AnswerPickTarget(t, g, rock)
+	effectstest.PassPriorityAroundTable(t, g)
+	if g.Battlefield.Contains(rock) {
+		t.Errorf("the targeted permanent was not destroyed")
+	}
+
+	hand := me.Hand.Size()
+	rollChaos(t, g, me.ID)
+	s1006PickMode(t, g, me.ID, 0)
+	effectstest.PassPriorityAroundTable(t, g)
+	if me.Hand.Size() != hand+4 {
+		t.Errorf("hand %d -> %d, want four more", hand, me.Hand.Size())
+	}
+}
+
+// Declining the return leaves the card in the graveyard.
+func TestS1006EventHorizonReturnIsOptional(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006EventHorizon)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	s1006Walk(t, g, s1006EventHorizon)
+	bear := effectstest.PushGraveyardCardTyped(me, "Grizzly Bears", "Creature — Bear")
+	rollChaos(t, g, me.ID)
+	s1006PickMode(t, g, me.ID, 2)
+	effectstest.AnswerPickTarget(t, g, bear)
+	effectstest.PassPriorityAroundTable(t, g)
+	effectstest.AnswerMayChoice(t, g, me.ID, false)
+	if !me.Graveyard.Contains(bear) {
+		t.Errorf("a declined return moved the card")
+	}
+}
+
+func s1006PickMode(t *testing.T, g *game.Game, chooser uuid.UUID, mode int) {
+	t.Helper()
+	c := effectstest.ModePickChoiceFor(g, chooser)
+	if c == nil {
+		t.Fatalf("no mode pick for %s: %+v", chooser, g.PendingChoices)
+	}
+	if err := g.ResolveModePick(c.ID, chooser, []int{mode}); err != nil {
+		t.Fatalf("ResolveModePick: %v", err)
+	}
+}
+
+func s1006Performers(g *game.Game, controller uuid.UUID) []game.Card {
+	var out []game.Card
+	for _, c := range g.Battlefield.Cards {
+		if c.Controller == controller && c.IsToken() && c.Name == "Performer" {
+			out = append(out, c)
+		}
+	}
+	return out
+}
+
+// Circus of the Sun: planeswalking here makes two 1/1 red Performers with
+// flying and haste.
+func TestS1006CircusOfTheSunMakesPerformers(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006Circus)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	before := len(s1006Performers(g, me.ID))
+	planeswalkToPlane(t, g, s1006Circus.Oracle)
+	effectstest.PassPriorityAroundTable(t, g)
+	ps := s1006Performers(g, me.ID)
+	if len(ps)-before != 2 {
+		t.Fatalf("%d new Performers, want 2", len(ps)-before)
+	}
+	c := effectstest.EffectiveCardForTest(t, g, ps[len(ps)-1].InstanceID)
+	if c.Power != 1 || c.Toughness != 1 || !game.HasKeyword(&c, "flying") || !game.HasKeyword(&c, "haste") || len(c.Colors) != 1 || c.Colors[0] != "R" {
+		t.Errorf("Performer = %d/%d %v %v, want a 1/1 red flier with haste", c.Power, c.Toughness, c.Colors, c.Keywords)
+	}
+}
+
+// Circus of the Sun, the Q27 reading: two flyers connect with one player in
+// one combat damage step; one trigger offers both, you return one, and draw
+// cards equal to its power. A ground creature in the same step is not
+// offered.
+func TestS1006CircusOfTheSunReturnsEachFlyerYouChoose(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006Circus)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	opp := g.Seats[(g.Turn.ActiveSeat+1)%len(g.Seats)]
+	s1006Walk(t, g, s1006Circus)
+
+	drake := effectstest.B12Creature(g, me.ID, "Drake", "Creature — Drake", 3, 2)
+	bird := effectstest.B12Creature(g, me.ID, "Bird", "Creature — Bird", 1, 1)
+	bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
+	g.WithWriteLock(func() {
+		for _, id := range []uuid.UUID{drake, bird} {
+			for i := range g.Battlefield.Cards {
+				if g.Battlefield.Cards[i].InstanceID == id {
+					g.Battlefield.Cards[i].Keywords = []string{"flying"}
+				}
+			}
+		}
+		for _, id := range []uuid.UUID{drake, bird, bear} {
+			g.EmitEvent(game.Event{Kind: game.EventDealDamage, Source: id, Target: opp.ID, Amount: 1, Combat: true})
+		}
+	})
+	g.RunStateChecksForTest()
+	effectstest.PassPriorityAroundTable(t, g)
+	var prompt *game.PendingChoice
+	for _, c := range g.PendingChoices {
+		if c != nil && c.Kind == game.PendingChoiceChooseCards && c.Chooser == me.ID {
+			prompt = c
+		}
+	}
+	if prompt == nil {
+		t.Fatalf("no return prompt: %+v", g.PendingChoices)
+	}
+	if len(prompt.ChooseCards) != 2 {
+		t.Fatalf("offered %+v, want the two flyers", prompt.ChooseCards)
+	}
+	hand := me.Hand.Size()
+	if err := g.ResolveChooseCards(prompt.ID, me.ID, []uuid.UUID{drake}); err != nil {
+		t.Fatalf("ResolveChooseCards: %v", err)
+	}
+	if !me.Hand.Contains(drake) || !g.Battlefield.Contains(bird) {
+		t.Fatalf("want the Drake returned and the Bird kept")
+	}
+	if got := me.Hand.Size() - hand; got != 1+3 {
+		t.Errorf("hand grew by %d, want the Drake plus three cards (its power)", got)
+	}
+}
+
+// Circus of the Sun's chaos: a flying counter, and the creature is a
+// Performer in addition to its other types.
+func TestS1006CircusOfTheSunChaosMakesAPerformer(t *testing.T) {
+	g, _ := effectstest.NewPlaneGame(t, s1006Circus)
+	effectstest.AdvanceToMain(t, g)
+	me := g.Seats[g.Turn.ActiveSeat]
+	s1006Walk(t, g, s1006Circus)
+	bear := effectstest.B12Creature(g, me.ID, "Bear", "Creature — Bear", 2, 2)
+	rollChaos(t, g, me.ID)
+	effectstest.AnswerPickTarget(t, g, bear)
+	effectstest.PassPriorityAroundTable(t, g)
+	c := effectstest.EffectiveCardForTest(t, g, bear)
+	if c.Counters[game.CounterFlying] != 1 || !game.HasKeyword(&c, "flying") || !c.HasSubtype("Performer") || !c.HasSubtype("Bear") {
+		t.Errorf("Bear after chaos: counters %v, flying %v, Performer %v, Bear %v", c.Counters, game.HasKeyword(&c, "flying"), c.HasSubtype("Performer"), c.HasSubtype("Bear"))
+	}
+}

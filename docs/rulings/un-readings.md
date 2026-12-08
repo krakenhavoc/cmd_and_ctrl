@@ -61,3 +61,17 @@ a creature granted devoid is colourless from the grant's timestamp. Ingest becom
 ## Ass Whuppin'
 
 "in any game you can see from your seat" is this game. Silver-bordered comes from Scryfall's `border_color`, acorn from its security stamp.
+
+## Q27
+
+The owner adopted these readings on 2026-12-08 for #6479 (GAP10 plan, owner
+answer Q27 (a)). The text of each reading is the planner's, word for word
+from `s82/GAP10PLAN.md` on `work/s82-cards`.
+
+### Circus of the Sun
+
+"Whenever one or more creatures you control with flying deal combat damage to a player, you may return it to your hand": "it" is each such creature. For each, you may return it; if you do, you draw cards equal to its power. The Performer tokens are S9-01 rows.
+
+### Event Horizon
+
+"Nonbasic lands are Wastes": each nonbasic land loses its land types and abilities, is named Wastes and has "{T}: Add {C}". It does not become basic.
