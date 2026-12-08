@@ -1302,6 +1302,16 @@ the ordinary resolution_cast prompt; a card not cast is its own card again.
 `effects.ExileUntilNonlandMayCastFreeAsAnotherCard` is the exile-until run
 around it.
 
+Companions added in the middle of a game ("add Helm of Kaldra, Shield of
+Kaldra, and Sword of Kaldra as your companions", The Keeper of Kaldra, seam
+S9-05) are `g.AddCompanionsFromOutsideForEffect(player, names)`
+([game/companions_added.go](../server/internal/game/companions_added.go)):
+each named card is minted from the card database into the player's
+companion container, revealed, and offers the companion special action on
+its own; the view lists them all in `companions`. "If it's the first time
+this ability has resolved this game" is `g.ResolvedThisGameForEffect` and
+`g.NoteResolvedThisGameForEffect`, keyed by the physical card.
+
 ### Deck-building choices on a deck row (S9-07, #6479)
 
 A card that asks for a choice "as you create your deck" or "before the game
